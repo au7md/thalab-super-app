@@ -19,7 +19,6 @@ import 'lyrics_logic.dart';
 import 'm3u_playlist.dart';
 import 'music_models.dart';
 import 'playlist_logic.dart';
-import 'practice_transcript.dart';
 
 part 'music_controller_eq.dart';
 part 'music_controller_library.dart';
@@ -27,7 +26,6 @@ part 'music_controller_playback.dart';
 part 'music_controller_queue.dart';
 part 'music_controller_playlists.dart';
 part 'music_controller_longshelf.dart';
-part 'music_controller_practice.dart';
 part 'music_controller_tracks.dart';
 part 'music_controller_sleep.dart';
 part 'music_controller_stats.dart';
@@ -107,17 +105,6 @@ class MusicController extends ChangeNotifier {
   /// عناصر «رفّ الصوتيات الطويلة» (Mu2): مواضع وعلامات وسرعات
   /// بمفاتيح اسم/مدة — انظر long_audio_shelf.dart لقرار النسخة.
   List<LongShelfItem> longShelf = <LongShelfItem>[];
-
-  /// مقاطع تدريب A–B (Mu1) وتفريغات يدوية (Mu5) بمفاتيح اسم/مدة
-  /// — انظر practice_transcript.dart لقرار النسخة الاحتياطية.
-  List<PracticeSegment> practiceSegments = <PracticeSegment>[];
-  List<TranscriptDoc> transcripts = <TranscriptDoc>[];
-
-  /// حلقة A–B الجارية؛ null = لا تكرار مقطع. تُطفأ عند تغيّر
-  /// المقطع الجاري أو إيقاف المشغّل، فلا تقفز في مقطع آخر.
-  final ValueNotifier<PracticeSegment?> activePracticeLoop =
-      ValueNotifier<PracticeSegment?>(null);
-  bool _practiceSeeking = false;
 
   /// وقت الاستماع المتراكم وآخر استماعة محسوبة لكل مقطع
   /// (العدّ نفسه في [playCounts] — انظر listening_stats.dart
@@ -254,25 +241,6 @@ class MusicController extends ChangeNotifier {
   /// علامة عند موضع التشغيل الحالي لعنصر الرف الجاري؛ null إن لم
   /// يكن هذا العنصر هو الجاري — لا علامة بموضع مخترع.
 
-  // ===================================================================
-  // استوديو التدريب (Mu1) ومكتب التفريغ اليدوي (Mu5)
-  // ===================================================================
-
-  /// حفظ مقطع تدريب (الأحدث أولًا)؛ false إن النطاق غير صالح.
-
-  /// مقاطع تدريب مقطع صوتي بعينه بمفتاح الاسم/المدة.
-
-  /// تفعيل/إطفاء حلقة A–B للمقطع الجاري نفسه؛ تفعيلها على مقطع
-  /// غير الجاري لا يحدث صامتًا (يُشغَّل أولًا بـ[playPracticeSegment]).
-
-  /// تشغيل مقطع تدريب محفوظ: حلّ ملفه على هذا الجهاز، سرعته،
-  /// البدء من A وتفعيل الحلقة. false إن الملف غير موجود هنا.
-
-  /// تفريغ مقطع صوتي إن وُجد، وإلا وثيقة فارغة بمفتاحه للبدء.
-
-  /// تحويل أسطر التفريغ لبطاقات مراجعة ركن الطلاب؛ يرجع عدد
-  /// المضاف فعلًا (المكرر لا يُضاف ثانية).
-
   List<ThalabAudioTrack> get favoriteTracks =>
       tracks.where((t) => favorites.contains(t.id)).toList();
 
@@ -311,7 +279,7 @@ class MusicController extends ChangeNotifier {
   /// يرجع عدد المقاطع المحذوفة فعلاً.
 
   // ===================================================================
-  // المؤقّت (النوم/التركيز)
+  // المؤقّت (النوم/الاسترخاء)
   // ===================================================================
 
   bool get sleepActive => sleepLeft.value > 0 || sleepAtTrackEnd;

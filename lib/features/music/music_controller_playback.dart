@@ -240,7 +240,6 @@ extension MusicControllerPlayback on MusicController {
 
   Future<void> stopAndClear() async {
     _playGen++;
-    activePracticeLoop.value = null;
     _endSession();
     cancelSleep();
     await player.stop();

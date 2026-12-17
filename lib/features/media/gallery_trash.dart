@@ -4,7 +4,6 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'gallery_organize.dart';
-import 'gallery_private_album.dart';
 import 'media_thumb_cache.dart';
 
 /// سلة محذوفات المعرض: نقل لسلة نظام أندرويد (MediaStore trash، أندرويد 11+)
@@ -35,7 +34,7 @@ const String galleryFavoriteIdsKey = 'gallery_favorite_ids';
 
 /// تنظيف ما بعد الحذف النهائي وحده — مشترك بين حذف المعرض المباشر
 /// وحذف شاشة السلة، فلا يبقى أثر لعنصر مات فعلًا: مصغّراته من
-/// الكاش، ووسومه، ومفضلته، وإخفاؤه الفردي. النقل للسلة لا يناديه:
+/// الكاش، ووسومه، ومفضلته. النقل للسلة لا يناديه:
 /// الاستعادة يجب أن تعيد العنصر بتنظيمه كاملًا.
 Future<void> cleanupDeletedForever(Iterable<String> ids) async {
   final done = ids.where((id) => id.isNotEmpty).toSet();
@@ -51,15 +50,6 @@ Future<void> cleanupDeletedForever(Iterable<String> ids) async {
   final tags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey))
       .forgetAssets(done);
   await prefs.setString(galleryTagsPrefsKey, tags.encode());
-  final private = PrivateAlbumStore.decode(
-    prefs.getStringList(PrivateAlbumStore.assetIdsKey),
-    prefs.getStringList(PrivateAlbumStore.albumIdsKey),
-  );
-  if (private.assetIds.any(done.contains)) {
-    await PrivateAlbumStore.save(
-      private.copyWith(assetIds: {...private.assetIds}..removeAll(done)),
-    );
-  }
 }
 
 /// مدة احتفاظ نظام أندرويد المعتادة بعناصر السلة (تقريبية، للعرض فقط).

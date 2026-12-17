@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-/// منطق نقي لركن الطلاب ومتتبع العادات (قابل للاختبار بلا واجهة).
+/// منطق نقي لركن الطلاب (قابل للاختبار بلا واجهة).
 ///
 /// كل قراءة من التخزين تمرّ من هنا: قيمة مشوّهة واحدة (نسخة احتياطية
 /// معدّلة يدويًا، استيراد من إصدار آخر) كانت توقّع الشاشة كلها بCast
@@ -158,48 +158,6 @@ double? cumulativeGpa({
   return (prevCredits * prevGpa + semesterCredits * semesterGpaValue) / total;
 }
 
-/// عادات: عنوان غير فارغ، وroute معروف فقط (غير المعروف كان يعرض زر
-/// «انتقل» لا يفعل شيئًا).
-const Set<String> knownHabitRoutes = {'adhkar', 'quran', 'pomodoro'};
-
-List<Map<String, dynamic>> parseHabits(String? raw) {
-  final out = <Map<String, dynamic>>[];
-  for (final e in _decodeList(raw)) {
-    if (e is! Map) continue;
-    final title = _str(e['title']);
-    if (title.isEmpty) continue;
-    final route = e['route'];
-    out.add({
-      'title': title,
-      'done': e['done'] == true,
-      'route': route is String && knownHabitRoutes.contains(route)
-          ? route
-          : null,
-    });
-  }
-  return out;
-}
-
-/// سجل العادات: مفاتيح تاريخ صالحة وقيم عددية غير سالبة فقط.
-Map<String, int> parseHabitHistory(String? raw) {
-  final out = <String, int>{};
-  if (raw == null || raw.trim().isEmpty) return out;
-  try {
-    final v = jsonDecode(raw);
-    if (v is! Map) return out;
-    for (final entry in v.entries) {
-      final key = '${entry.key}';
-      final value = entry.value;
-      if (DateTime.tryParse(key) == null) continue;
-      if (value is! num || !value.isFinite) continue;
-      out[key] = value.toInt().clamp(0, 1000);
-    }
-  } catch (_) {
-    return out;
-  }
-  return out;
-}
-
 /// مواد الدراسة: اسم غير فارغ، هدف 1..300 ساعة، دقائق منجزة ≥ 0.
 List<Map<String, dynamic>> parseSubjects(String? raw) {
   final out = <Map<String, dynamic>>[];
@@ -207,9 +165,11 @@ List<Map<String, dynamic>> parseSubjects(String? raw) {
     if (e is! Map) continue;
     final name = _str(e['name']);
     if (name.isEmpty) continue;
-    final target = (e['target'] as num?)?.toInt() ?? 10;
-    final doneHours = (e['done'] as num?)?.toInt() ?? 0;
-    final doneMinutes = (e['doneMinutes'] as num?)?.toInt() ?? (doneHours * 60);
+    int numOr(Object? v, int fallback) =>
+        v is num && v.isFinite ? v.toInt() : fallback;
+    final target = numOr(e['target'], 10);
+    final doneHours = numOr(e['done'], 0);
+    final doneMinutes = numOr(e['doneMinutes'], doneHours * 60);
     out.add({
       'name': name,
       'target': target.clamp(1, 300),
@@ -311,57 +271,6 @@ Map<String, List<String>> parseSchedule(String? raw) {
   }
   for (final code in out.keys) {
     out[code] = sortScheduleTasks(out[code]!);
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------
-// سلسلة العادات وسجل الأيام
-// ---------------------------------------------------------------------
-
-/// أيام متتالية أُنجزت فيها عادة واحدة على الأقل، منتهية باليوم إن
-/// أُنجز شيء اليوم وإلا بأمس (اليوم لم ينتهِ بعد فلا يكسر السلسلة).
-int habitStreakDays({
-  required Map<String, int> history,
-  required int todayDoneCount,
-  required DateTime now,
-}) {
-  var streak = 0;
-  var cursor = DateTime(now.year, now.month, now.day);
-  if (todayDoneCount > 0) {
-    streak++;
-  } else {
-    cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
-  }
-  while (true) {
-    if (streak > 0 || todayDoneCount == 0) {
-      // أول يوم نفحصه في السجل: أمس إن بدأنا من اليوم، أو أمس نفسه
-      // إن لم يُنجز اليوم شيء.
-      final check = streak == 0
-          ? cursor
-          : DateTime(cursor.year, cursor.month, cursor.day - 1);
-      if ((history[studyDayKey(check)] ?? 0) <= 0) break;
-      streak++;
-      cursor = check;
-    }
-    if (streak > 3660) break; // سقف أمان
-  }
-  return streak;
-}
-
-/// آخر [days] يوم (آخر عنصر = اليوم) بعدّ كل يوم، بتقويم حائطي
-/// (طرح Duration عبر توقيت صيفي كان يزيح اليوم).
-List<MapEntry<DateTime, int>> habitLastDays({
-  required Map<String, int> history,
-  required int todayDoneCount,
-  required int days,
-  required DateTime now,
-}) {
-  final out = <MapEntry<DateTime, int>>[];
-  for (var i = days - 1; i >= 0; i--) {
-    final d = DateTime(now.year, now.month, now.day - i);
-    final done = i == 0 ? todayDoneCount : (history[studyDayKey(d)] ?? 0);
-    out.add(MapEntry(d, done));
   }
   return out;
 }

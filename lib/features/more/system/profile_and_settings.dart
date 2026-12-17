@@ -1,21 +1,29 @@
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:image/image.dart' as img;
+
 import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
+import '../../../core/motion.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
-import '../../../core/motion.dart';
-import '../../../core/user_gender.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/design/thalab_design.dart';
+import '../vault2/vault2_picker.dart';
 
 export 'app_settings_screen.dart';
 
-/// قائمة شخصيات الثعلب القابلة للاختيار في الملف الشخصي
+/// شخصيات الثعلب القديمة: لم تعد خيارًا في الملف الشخصي الجديد
+/// (صورة/لون فقط)، وتبقى هذه الواجهة مؤقتًا لأن بطاقة «المزيد»
+/// الرئيسية ما زالت تقرأها — شريحة المزيد تستبدلها بالصورة/اللون.
 class FoxAvatarOption {
   final String id;
   final String emoji;
@@ -80,8 +88,50 @@ FoxAvatarOption getAvatarOption(String id) {
   );
 }
 
+/// ألوان بديل الصورة في الملف الجديد (قيم ARGB ثابتة تُحفظ في
+/// profile_color).
+const List<int> kProfileColors = [
+  0xFFF36B21,
+  0xFFB83A18,
+  0xFF2E7D5B,
+  0xFF2563EB,
+  0xFF7C3AED,
+  0xFF0F766E,
+  0xFFB45309,
+  0xFF334155,
+];
+
+/// تصغير صورة الملف إلى مصغّرة مربعة صغيرة (256px JPEG) تُحفظ
+/// base64 في prefs: تسافر في النسخة الاحتياطية وتُستعاد على جهاز
+/// جديد، بلا مسار ملف محلي وبلا صلاحية معرض (الاختيار بمنتقي
+/// نظام SAF القائم). يعيد null لو الصورة غير قابلة للفك.
+Uint8List? profileThumbJob(Uint8List bytes) {
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) return null;
+  final side = decoded.width < decoded.height
+      ? decoded.width
+      : decoded.height;
+  if (side <= 0) return null;
+  final square = img.copyCrop(
+    decoded,
+    x: (decoded.width - side) ~/ 2,
+    y: (decoded.height - side) ~/ 2,
+    width: side,
+    height: side,
+  );
+  final small = side > 256
+      ? img.copyResize(square, width: 256, height: 256)
+      : square;
+  return Uint8List.fromList(img.encodeJpg(small, quality: 82));
+}
+
 // =========================================================================
-// 1. شاشة الملف الشخصي (الهوية والتخصيص فقط)
+// الملف الشخصي الجديد: صورة/لون واسم ونبذة وهدف تركيز فقط.
+// بلا جنس ولا شخصية ولا كلية مخفية. الاسم بمفتاحه القائم user_name
+// فينعكس على تحية الرئيسية، وهدف التركيز daily_focus_goal_min،
+// والجديد موثق في hub: profile_bio وprofile_photo_b64 وprofile_color.
+// تسميات الصورة/النبذة/اللون تحتاج مفاتيح ARB جديدة (profilePhoto,
+// profileBio, profileColor) — مؤقتًا أقرب مفاتيح قائمة بلا نص صلب.
 // =========================================================================
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -94,15 +144,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   AppLocalizations get l10n => AppLocalizations.of(context);
   final _hub = ThalabHubService.instance;
   final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _bioCtrl = TextEditingController();
   final FocusNode _nameFocus = FocusNode();
-  final ScrollController _scroll = ScrollController();
-  final GlobalKey _sectionName = GlobalKey();
-  final GlobalKey _sectionCustomize = GlobalKey();
 
-  UserGender _gender = UserGender.male;
-  String _avatarId = 'fox_classic';
+  String _photoB64 = '';
+  int _colorValue = kProfileColors.first;
   int _focusGoalMin = 60;
   bool _hasChanges = false;
+  bool _picking = false;
 
   @override
   void initState() {
@@ -111,9 +160,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (mounted) {
         setState(() {
           _nameCtrl.text = _hub.userName;
-          _gender = _hub.userGender;
-          _avatarId = _hub.userAvatarId;
-          _focusGoalMin = _hub.dailyFocusGoalMinutes;
+          _bioCtrl.text = _hub.profileBio;
+          _photoB64 = _hub.profilePhotoB64;
+          _colorValue = _hub.profileColorValue == 0
+              ? kProfileColors.first
+              : _hub.profileColorValue;
+          _focusGoalMin = _hub.dailyFocusGoalMinutes.clamp(15, 240);
           _hasChanges = false;
         });
       }
@@ -123,44 +175,66 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _bioCtrl.dispose();
     _nameFocus.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
-  /// يوصّل المستخدم لقسم معيّن في الصفحة بحركة ناعمة.
-  void _goTo(GlobalKey key) {
-    final ctx = key.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(ctx,
-        duration:
-            ThalabMotion.effective(context, const Duration(milliseconds: 380)),
-        curve: Curves.easeOutCubic,
-        alignment: 0.02);
-  }
-
-  /// القلم: يوصّل لحقل الاسم (أعلى الصفحة تحت البطاقة) ويفتح الكتابة.
-  void _focusName() {
-    Haptics.selectionClick();
-    _goTo(_sectionName);
-    _nameFocus.requestFocus();
-    _nameCtrl.selection =
-        TextSelection(baseOffset: 0, extentOffset: _nameCtrl.text.length);
-  }
-
   void _markDirty() {
-    if (!_hasChanges) {
-      setState(() => _hasChanges = true);
+    if (!_hasChanges) setState(() => _hasChanges = true);
+  }
+
+  Uint8List? get _photoBytes {
+    if (_photoB64.isEmpty) return null;
+    try {
+      return base64Decode(_photoB64);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String get _initial {
+    final name = _nameCtrl.text.trim();
+    return name.isEmpty ? '🦊' : String.fromCharCode(name.runes.first);
+  }
+
+  Future<void> _pickPhoto() async {
+    if (_picking) return;
+    setState(() => _picking = true);
+    var picked = const <Vault2PickedFile>[];
+    try {
+      picked = await Vault2Picker.pick(imagesOnly: true, multiple: false);
+      if (picked.isEmpty || !mounted) return;
+      final bytes = await File(picked.first.path).readAsBytes();
+      final thumb = await compute(profileThumbJob, bytes);
+      if (!mounted) return;
+      if (thumb == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.vaultPhotoDecryptFailed)),
+        );
+        return;
+      }
+      setState(() => _photoB64 = base64Encode(thumb));
+      _markDirty();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$e')),
+        );
+      }
+    } finally {
+      await Vault2Picker.cleanup(picked);
+      if (mounted) setState(() => _picking = false);
     }
   }
 
   Future<void> _save() async {
     Haptics.mediumImpact();
-    await _hub.updateProfileExtended(
+    await _hub.updateProfileBasic(
       name: _nameCtrl.text,
-      gender: _gender,
-      avatarId: _avatarId,
-      faculty: _hub.userFaculty,
+      bio: _bioCtrl.text,
+      photoB64: _photoB64,
+      colorValue: _colorValue,
       focusGoalMin: _focusGoalMin,
     );
     if (mounted) {
@@ -173,10 +247,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           content: Row(
             children: [
-              Icon(Icons.check_circle_rounded, color: Colors.white),
-              SizedBox(width: 10),
-              Text(l10n.profileSaved,
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const Icon(Icons.check_circle_rounded, color: Colors.white),
+              const SizedBox(width: 10),
+              Text(
+                l10n.profileSaved,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ],
           ),
         ),
@@ -184,397 +260,303 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
   }
 
+  Future<bool> _confirmDiscard() async {
+    if (!_hasChanges) return true;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.editorDiscardTitle),
+        content: Text(l10n.editorDiscardBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.editorKeepEditing),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.editorDiscard),
+          ),
+        ],
+      ),
+    );
+    return discard == true;
+  }
+
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final secondary = Theme.of(context).colorScheme.secondary;
+    final photo = _photoBytes;
 
-    return AnimatedBuilder(
-      animation: _hub,
-      builder: (context, _) {
-        final avatar = getAvatarOption(_avatarId);
-
-        return Scaffold(
-          backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            title: Text(l10n.profileTitle),
-            actions: [
-              IconButton(
-                tooltip: l10n.profileEditTooltip,
-                icon: Icon(Icons.edit_rounded, color: primary),
-                onPressed: _focusName,
-              ),
-            ],
-          ),
-          body: Stack(
-            children: [
-              ListView(
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
-                children: [
-                  // 1. بطاقة الهوية والمستوى والالتزام
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [primary, secondary],
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
+    return PopScope(
+      canPop: !_hasChanges,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final navigator = Navigator.of(context);
+        if (await _confirmDiscard() && mounted) navigator.pop();
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(l10n.profileTitle)),
+        body: Stack(
+          children: [
+            ListView(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
+              children: [
+                // بطاقة الهوية: صورة أو لون/حرف، اسم، نبذة.
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: Theme.of(context).dividerColor),
+                  ),
+                  child: Column(
+                    children: [
+                      Stack(
+                        alignment: AlignmentDirectional.bottomEnd,
+                        children: [
+                          CircleAvatar(
+                            radius: 44,
+                            backgroundColor: Color(_colorValue),
+                            backgroundImage:
+                                photo == null ? null : MemoryImage(photo),
+                            child: photo == null
+                                ? Text(
+                                    _initial,
+                                    style: const TextStyle(
+                                      fontSize: 34,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          IconButton.filled(
+                            tooltip: l10n.vaultAddPhoto,
+                            onPressed: _picking ? null : _pickPhoto,
+                            icon: _picking
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.photo_camera_rounded,
+                                    size: 18,
+                                  ),
+                          ),
+                        ],
                       ),
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primary.withValues(alpha: 0.28),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
+                      const SizedBox(height: 10),
+                      Text(
+                        _nameCtrl.text.trim().isEmpty
+                            ? l10n.profileAddName
+                            : _nameCtrl.text.trim(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 18.5,
+                        ),
+                      ),
+                      if (_bioCtrl.text.trim().isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          _bioCtrl.text.trim(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: thalabMuted(context)),
                         ),
                       ],
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Stack(
-                              alignment: Alignment.bottomRight,
-                              children: [
-                                FoxMascot(
-                                    size: 74,
-                                    mood: avatar.mood,
-                                    showBadge: false),
-                                Container(
-                                  padding: const EdgeInsets.all(5),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black
-                                            .withValues(alpha: 0.15),
-                                        blurRadius: 6,
-                                      ),
-                                    ],
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final c in kProfileColors)
+                            PressableScale(
+                              onTap: () {
+                                Haptics.selectionClick();
+                                setState(() => _colorValue = c);
+                                _markDirty();
+                              },
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: Color(c),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: _colorValue == c
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                        : Colors.transparent,
+                                    width: 2.5,
                                   ),
-                                  child: Text(avatar.emoji,
-                                      style: const TextStyle(fontSize: 15)),
                                 ),
-                              ],
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          _nameCtrl.text.trim().isEmpty
-                                              ? l10n.profileAddName
-                                              : _nameCtrl.text.trim(),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 18.5,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                child: _colorValue == c
+                                    ? const Icon(
+                                        Icons.check_rounded,
+                                        color: Colors.white,
+                                        size: 18,
+                                      )
+                                    : null,
                               ),
                             ),
-                          ],
+                        ],
+                      ),
+                      if (photo != null)
+                        TextButton.icon(
+                          onPressed: () {
+                            setState(() => _photoB64 = '');
+                            _markDirty();
+                          },
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          label: Text(l10n.commonDelete),
                         ),
-                      ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 18),
-                  // اسمك: أول حقل تحت البطاقة (القلم في الأعلى يوصّل له)
-                  Container(
-                    key: _sectionName,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Theme.of(context).dividerColor),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.profileYourName,
-                            style: TextStyle(
-                                fontWeight: FontWeight.w900, fontSize: 15)),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _nameCtrl,
-                          focusNode: _nameFocus,
-                          textInputAction: TextInputAction.done,
-                          onChanged: (_) => _markDirty(),
-                          decoration: InputDecoration(
-                            labelText: l10n.profilePersonalName,
-                            hintText: l10n.profileNameHint,
-                            prefixIcon: const Icon(Icons.person_rounded),
-                            filled: true,
-                            fillColor:
-                                Theme.of(context).scaffoldBackgroundColor,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16)),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: Theme.of(context).dividerColor),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: _nameCtrl,
+                        focusNode: _nameFocus,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (_) {
+                          _markDirty();
+                          setState(() {});
+                        },
+                        decoration: InputDecoration(
+                          labelText: l10n.profilePersonalName,
+                          hintText: l10n.profileNameHint,
+                          prefixIcon: const Icon(Icons.person_rounded),
+                          filled: true,
+                          fillColor: Theme.of(context).scaffoldBackgroundColor,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _bioCtrl,
+                        maxLines: 2,
+                        maxLength: 120,
+                        onChanged: (_) {
+                          _markDirty();
+                          setState(() {});
+                        },
+                        decoration: InputDecoration(
+                          // نبذة: مفتاح ARB جديد مطلوب (profileBio).
+                          labelText: l10n.vaultContentLabel,
+                          prefixIcon: const Icon(Icons.short_text_rounded),
+                          filled: true,
+                          fillColor: Theme.of(context).scaffoldBackgroundColor,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  // اختصارات للأقسام
-                  SizedBox(
-                    height: 40,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        _shortcutChip(
-                            Icons.tune_rounded,
-                            l10n.profileShortcutCustomize,
-                            () => _goTo(_sectionCustomize)),
-                      ],
-                    ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: Theme.of(context).dividerColor),
                   ),
-                  const SizedBox(height: 18),
-
-                  const SizedBox(height: 20),
-                  Container(
-                    key: _sectionCustomize,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(24),
-                        border:
-                            Border.all(color: Theme.of(context).dividerColor)),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.profileGoalTitle,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // (تعديل) اختيار شخصية الأفاتار التفاعلية
-                          Text(l10n.profileChooseAvatar,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 14)),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            height: 86,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: kFoxAvatars.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(width: 10),
-                              itemBuilder: (ctx, i) {
-                                final opt = kFoxAvatars[i];
-                                final selected = opt.id == _avatarId;
-                                return PressableScale(
-                                  onTap: () {
-                                    Haptics.selectionClick();
-                                    setState(() => _avatarId = opt.id);
-                                    _markDirty();
-                                  },
-                                  child: AnimatedContainer(
-                                    duration: ThalabMotion.effective(context,
-                                        const Duration(milliseconds: 220)),
-                                    width: 92,
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? opt.color.withValues(alpha: 0.16)
-                                          : Theme.of(context).cardColor,
-                                      borderRadius: BorderRadius.circular(18),
-                                      border: Border.all(
-                                        color: selected
-                                            ? opt.color
-                                            : Theme.of(context).dividerColor,
-                                        width: selected ? 2 : 1,
-                                      ),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(opt.emoji,
-                                            style:
-                                                const TextStyle(fontSize: 24)),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          opt.labelFor(l10n),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: selected
-                                                ? opt.color
-                                                : Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurface,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
+                          Text(
+                            l10n.profileFocusGoal,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            l10n.profileFocusGoalMinutes(_focusGoalMin),
+                            style: TextStyle(
+                              color: primary,
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          // (تعديل) تخصيص البيانات الشخصية والأهداف
-                          Container(
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                  color: Theme.of(context).dividerColor),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(l10n.profileGoalTitle,
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 15)),
-                                const SizedBox(height: 14),
-                                const SizedBox(height: 16),
-                                Text(l10n.profileGender,
-                                    style:
-                                        TextStyle(fontWeight: FontWeight.bold)),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: ChoiceChip(
-                                        label: Center(
-                                            child: Text(l10n.profileMale)),
-                                        selected: _gender == UserGender.male,
-                                        selectedColor: primary,
-                                        labelStyle: TextStyle(
-                                          color: _gender == UserGender.male
-                                              ? Colors.white
-                                              : Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        onSelected: (_) {
-                                          setState(
-                                              () => _gender = UserGender.male);
-                                          _markDirty();
-                                        },
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: ChoiceChip(
-                                        label: Center(
-                                            child: Text(l10n.profileFemale)),
-                                        selected: _gender == UserGender.female,
-                                        selectedColor: primary,
-                                        labelStyle: TextStyle(
-                                          color: _gender == UserGender.female
-                                              ? Colors.white
-                                              : Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        onSelected: (_) {
-                                          setState(() =>
-                                              _gender = UserGender.female);
-                                          _markDirty();
-                                        },
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 16),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(l10n.profileFocusGoal,
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold)),
-                                    Text(
-                                        l10n.profileFocusGoalMinutes(
-                                            _focusGoalMin),
-                                        style: TextStyle(
-                                            color: primary,
-                                            fontWeight: FontWeight.w900)),
-                                  ],
-                                ),
-                                Slider(
-                                  value: _focusGoalMin.toDouble(),
-                                  min: 30,
-                                  max: 240,
-                                  divisions: 14,
-                                  activeColor: primary,
-                                  onChanged: (v) {
-                                    setState(() => _focusGoalMin = v.round());
-                                    _markDirty();
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ]),
+                        ],
+                      ),
+                      Slider(
+                        value: _focusGoalMin.toDouble(),
+                        min: 15,
+                        max: 240,
+                        divisions: 15,
+                        activeColor: primary,
+                        onChanged: (v) {
+                          setState(() => _focusGoalMin = v.round());
+                          _markDirty();
+                        },
+                      ),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+            AnimatedPositioned(
+              duration: ThalabMotion.effective(
+                context,
+                const Duration(milliseconds: 300),
               ),
-
-              // زر حفظ عائم يظهر بانسيابية عند تعديل أي بيان
-              AnimatedPositioned(
-                duration: ThalabMotion.effective(
-                    context, const Duration(milliseconds: 300)),
-                curve: Curves.easeOutCubic,
-                left: 18,
-                right: 18,
-                bottom: _hasChanges ? 20 : -85,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primary,
-                    foregroundColor: ThalabTheme.onAccent,
-                    elevation: 8,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18)),
+              curve: Curves.easeOutCubic,
+              left: 18,
+              right: 18,
+              bottom: _hasChanges ? 20 : -85,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: ThalabTheme.onAccent,
+                  elevation: 8,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  onPressed: _save,
-                  icon: const Icon(Icons.check_circle_rounded),
-                  label: Text(l10n.profileSaveChanges,
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                ),
+                onPressed: _save,
+                icon: const Icon(Icons.check_circle_rounded),
+                label: Text(
+                  l10n.profileSaveChanges,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _shortcutChip(IconData icon, String label, VoidCallback onTap) {
-    final primary = Theme.of(context).colorScheme.primary;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: ActionChip(
-        avatar: Icon(icon, size: 16, color: primary),
-        label: Text(label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-        onPressed: () {
-          Haptics.selectionClick();
-          onTap();
-        },
+            ),
+          ],
+        ),
       ),
     );
   }
 }
-
-// =========================================================================
-// 2. شاشة الإعدادات والتخصيص البصري والنسخ الاحتياطي
-// =========================================================================

@@ -4,16 +4,17 @@ import '../l10n/app_localizations.dart';
 import 'arabic_text.dart';
 import 'vault2_models.dart';
 
-/// بحث داخل الخزنة المفتوحة فقط.
+/// بحث داخل الجيب المفتوح فقط.
 ///
 /// قواعد الأمان:
-/// - لا يُستدعى إلا والخزنة مفتوحة (الفهرس مفكوك في الذاكرة أصلاً)،
+/// - لا يُستدعى إلا والجيب مفتوح (الفهرس مفكوك في الذاكرة أصلاً)،
 ///   ولا يكتب ولا يسجّل أي شيء: مطابقة في الذاكرة فقط.
 /// - الكبسولة التي لم يحن موعد فتحها تُبحث بعنوانها فقط، أبداً
 ///   بمحتواها؛ وإلا صار البحث نفسه وسيلة لقراءة الرسالة قبل ميعادها
 ///   (مطابقة/لا مطابقة) أو لتسريب مقتطف منها.
 /// - الكبسولة المفتوحة والملاحظة تُبحثان بالعنوان والمحتوى والوسم،
-///   والصور والملفات بالاسم، واسم المجلد يُبحث لأي عنصر داخله.
+///   والحساب بعنوانه واسم مستخدمه فقط — كلمة السر لا تُبحث أبدًا
+///   حتى لا يصير البحث وسيلة تخمين لها — والصور والملفات بالاسم.
 
 /// هل الكبسولة جاهزة للقراءة الآن؟ (موعد صفر = بلا قفل زمني)
 bool vaultCapsuleIsOpen(Vault2Item item, int nowMs) =>
@@ -23,10 +24,11 @@ bool vaultCapsuleIsOpen(Vault2Item item, int nowMs) =>
 List<String> vaultSearchFields(
   Vault2Item item, {
   required int nowMs,
-  String folderName = '',
 }) {
-  final fields = <String>[item.name, folderName];
+  final fields = <String>[item.name];
   switch (item.kind) {
+    case Vault2Kind.account:
+      fields.add(item.secretUser);
     case Vault2Kind.note:
       // الوسم يُبحث برمزه وبتسميتيه العربية والإنجليزية معًا، فالبحث
       // يعمل باللغتين مهما كانت لغة الواجهة أو صيغة الوسم المخزّنة.
@@ -51,7 +53,6 @@ bool vaultItemMatches(
   Vault2Item item,
   String query, {
   required int nowMs,
-  String folderName = '',
 }) {
   final tokens = normalizeArabic(query)
       .split(RegExp(r'\s+'))
@@ -59,7 +60,7 @@ bool vaultItemMatches(
       .toList();
   if (tokens.isEmpty) return true;
   final haystacks =
-      vaultSearchFields(item, nowMs: nowMs, folderName: folderName)
+      vaultSearchFields(item, nowMs: nowMs)
           .map(normalizeArabic)
           .toList();
   return tokens.every((t) => haystacks.any((h) => h.contains(t)));
@@ -71,16 +72,10 @@ List<Vault2Item> searchVaultItems(
   List<Vault2Item> items,
   String query, {
   required int nowMs,
-  Map<String, String> folderNames = const {},
 }) {
   if (normalizeArabic(query).isEmpty) return const [];
   final out = items
-      .where((i) => vaultItemMatches(
-            i,
-            query,
-            nowMs: nowMs,
-            folderName: folderNames[i.folderId] ?? '',
-          ))
+      .where((i) => vaultItemMatches(i, query, nowMs: nowMs))
       .toList();
   out.sort((a, b) {
     if (a.pinned != b.pinned) return a.pinned ? -1 : 1;

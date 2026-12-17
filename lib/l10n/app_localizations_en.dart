@@ -299,8 +299,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProfileTitle => 'Profile & identity';
 
   @override
-  String get settingsProfileSub =>
-      'Name, fox character, gender, motto, and daily focus goal';
+  String get settingsProfileSub => 'Photo, name, bio and daily focus goal';
 
   @override
   String get settingsThemeModeTitle => 'Appearance mode';
@@ -319,20 +318,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageSub => 'Arabic or English (experimental)';
-
-  @override
-  String get settingsMuezzinTitle => 'Muezzin & adhan sound';
-
-  @override
-  String get settingsMuezzinSub =>
-      'Choose the muezzin, volume, and import your own sound — in the notifications center';
-
-  @override
-  String get settingsReminderTimesTitle => 'Adhkar & wird reminder times';
-
-  @override
-  String get settingsReminderTimesSub =>
-      'Morning, evening and sleep adhkar, and the daily wird — in the notifications center';
 
   @override
   String get settingsHijriOffsetTitle =>
@@ -1119,52 +1104,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreFavoritesTitle => 'Favorites';
-
-  @override
-  String get moreFavoritesEmptyTitle => 'No favorite tools yet';
-
-  @override
-  String get moreFavoritesEmptyHint =>
-      'Tap a tool\'s star, or long-press it, to pin it up here.';
-
-  @override
-  String get moreRecentsTitle => 'Recently used';
-
-  @override
-  String get moreRecentsClear => 'Clear';
-
-  @override
-  String get moreRecentsCleared => 'Recently used tools cleared';
-
-  @override
-  String get moreFavoriteState => 'Favorite';
-
-  @override
-  String get morePinHint =>
-      'Tap the star or long-press any tool to pin it to Favorites';
-
-  @override
-  String moreFavoriteAdd(String tool) {
-    return 'Add “$tool” to favorites';
-  }
-
-  @override
-  String moreFavoriteRemove(String tool) {
-    return 'Remove “$tool” from favorites';
-  }
-
-  @override
-  String moreFavoriteAdded(String tool) {
-    return '“$tool” added to favorites';
-  }
-
-  @override
-  String moreFavoriteRemoved(String tool) {
-    return '“$tool” removed from favorites';
-  }
-
-  @override
   String get rafiqHomeGreeting => 'As-salamu alaykum wa rahmatullah';
 
   @override
@@ -1725,25 +1664,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get focusAmbientTitle => 'Background focus sounds';
-
-  @override
-  String get focusSoundNone => 'No sound';
-
-  @override
-  String get focusSoundRain => 'Gentle rain';
-
-  @override
-  String get focusSoundForest => 'Forest';
-
-  @override
-  String get focusSoundFire => 'Warm fireplace';
-
-  @override
-  String get focusSoundError =>
-      'Could not play the ambient sound (check your connection)';
-
-  @override
   String get focusWorkSession => 'Work session (minutes)';
 
   @override
@@ -1793,7 +1713,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get focusTimerNote =>
-      'The timer runs to a fixed deadline: it stays correct in the background, and if the app is closed a finished session is counted once when you return.';
+      'The timer runs to a fixed deadline with a finish alert and vibration even in the background; if the app is closed a finished session is counted once when you return.';
 
   @override
   String focusTimerSemantics(String phase, String time) {
@@ -1836,26 +1756,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get focusHistoryNote =>
       'The daily log starts with your first session after this update; the overall total includes your older sessions.';
-
-  @override
-  String get focusHabitTitle => 'Daily focus habit';
-
-  @override
-  String get focusHabitDone => 'Done today — well done';
-
-  @override
-  String get focusHabitPending =>
-      'Completing a focus session today will mark this habit automatically.';
-
-  @override
-  String get focusHabitMissing =>
-      'You don\'t have a focus habit in your daily habits yet.';
-
-  @override
-  String get focusHabitAdd => 'Add a focus habit';
-
-  @override
-  String get focusHabitDefaultTitle => 'Pomodoro focus session';
 
   @override
   String get focusWeekdayMon => 'Monday';
@@ -2912,445 +2812,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentsCardsResetKnown => 'Reset known marks';
 
   @override
-  String get habitsTitle => 'Habits & tasks tracker';
-
-  @override
-  String get habitsTodayProgress => 'Today\'s progress';
-
-  @override
-  String habitsDoneOfTotal(String done, String total) {
-    return '$done of $total';
-  }
-
-  @override
-  String get habitsAddHint => 'Add a new habit...';
-
-  @override
-  String get habitsAdd => 'Add habit';
-
-  @override
-  String get habitsDelete => 'Delete habit';
-
-  @override
-  String get habitsGo => 'Open';
-
-  @override
-  String get habitsGoAdhkar => 'Open adhkar';
-
-  @override
-  String get habitsGoQuran => 'Open the Mushaf';
-
-  @override
-  String get habitsGoPomodoro => 'Open the focus timer';
-
-  @override
-  String get habitsEmptyTitle => 'No habits yet';
-
-  @override
-  String get habitsEmptySubtitle =>
-      'Add a small habit and repeat it daily; the list resets each new day and your history stays.';
-
-  @override
-  String habitsStreak(String days) {
-    return '$days-day streak';
-  }
-
-  @override
-  String get habitsStreakNone =>
-      'No streak yet — complete a habit today to start';
-
-  @override
-  String get habitsLast7 => 'Last 7 days';
-
-  @override
-  String get habitsAutoNote =>
-      'Quran, adhkar and focus habits complete automatically when you actually do them in their sections. Habit reminders are not scheduled yet.';
-
-  @override
-  String get gisUtmTitle => 'UTM ⇄ geographic coordinates';
-
-  @override
-  String get gisBearingTitle => 'Distance & azimuth';
-
-  @override
-  String get gisPolygonTitle => 'Land plot area & perimeter';
-
-  @override
-  String get gisScaleTitle => 'Map scale calculator';
-
-  @override
-  String get gisLevelingTitle => 'Leveling table';
-
-  @override
-  String get gisLat => 'Latitude (Lat)';
-
-  @override
-  String get gisLon => 'Longitude (Lon)';
-
-  @override
-  String get gisExampleBeniSuef => 'Example: Beni Suef';
-
-  @override
-  String get gisZone => 'Zone';
-
-  @override
-  String get gisEasting => 'Easting (m)';
-
-  @override
-  String get gisNorthing => 'Northing (m)';
-
-  @override
-  String get gisNorthHemisphere => 'Northern hemisphere N';
-
-  @override
-  String get gisSouthHemisphere => 'Southern S';
-
-  @override
-  String get gisUtmRangeWarning =>
-      'UTM covers 80°S to 84°N, longitude -180 to 180';
-
-  @override
-  String get gisZoneRangeWarning =>
-      'Zone must be a whole number between 1 and 60';
-
-  @override
-  String get gisEastingWarning =>
-      'Easting looks wrong (usually 100000 to 900000)';
-
-  @override
-  String get gisNorthingWarning => 'Northing looks wrong (0 to 10000000)';
-
-  @override
-  String get gisUtmResult => 'UTM coordinates (WGS84)';
-
-  @override
-  String get gisGeoResult => 'Geographic coordinates (WGS84)';
-
-  @override
-  String gisZoneCentralMeridian(String zone, String meridian) {
-    return 'Zone $zone  •  central meridian $meridian°';
-  }
-
-  @override
-  String get gisUtmHint =>
-      'Egypt is mostly in zones 35N and 36N. The conversion itself is millimetre-accurate for the same WGS84 datum, but real accuracy is limited by the input coordinates and their original datum.';
-
-  @override
-  String get gisModeGeographic => 'Geographic';
-
-  @override
-  String get gisModePlanar => 'Planar E,N';
-
-  @override
-  String get gisModeForward => 'Point from azimuth';
-
-  @override
-  String get gisP1Lat => 'Point 1: Lat';
-
-  @override
-  String get gisP1Lon => 'Point 1: Lon';
-
-  @override
-  String get gisP2Lat => 'Point 2: Lat';
-
-  @override
-  String get gisP2Lon => 'Point 2: Lon';
-
-  @override
-  String get gisP1E => 'Point 1: E';
-
-  @override
-  String get gisP1N => 'Point 1: N';
-
-  @override
-  String get gisP2E => 'Point 2: E';
-
-  @override
-  String get gisP2N => 'Point 2: N';
-
-  @override
-  String get gisStartE => 'Start point: E';
-
-  @override
-  String get gisStartN => 'Start point: N';
-
-  @override
-  String get gisAzimuthDecimal => 'Azimuth (decimal degrees)';
-
-  @override
-  String get gisDistanceM => 'Distance (m)';
-
-  @override
-  String get gisGeodesicDistance => 'Geodesic distance (WGS84)';
-
-  @override
-  String get gisSphericalDistance => 'Approximate distance (spherical)';
-
-  @override
-  String get gisHorizontalDistance => 'Horizontal distance';
-
-  @override
-  String get gisNewPoint => 'New point coordinates';
-
-  @override
-  String gisAzimuthLine(String dms, String deg) {
-    return 'Azimuth: $dms  ($deg°)';
-  }
-
-  @override
-  String gisBackAzimuthLine(String dms) {
-    return 'Back azimuth: $dms';
-  }
-
-  @override
-  String gisKm(String value) {
-    return '$value km';
-  }
-
-  @override
-  String gisM(String value) {
-    return '$value m';
-  }
-
-  @override
-  String get gisLatRangeWarning => 'Latitude must be between -90 and 90';
-
-  @override
-  String get gisLonRangeWarning => 'Longitude must be between -180 and 180';
-
-  @override
-  String get gisSamePointWarning =>
-      'The two points are identical: zero distance, no defined azimuth';
-
-  @override
-  String get gisNegativeDistanceWarning => 'Distance cannot be negative';
-
-  @override
-  String get gisBearingHint =>
-      'Azimuth is clockwise from north (0–360°). Geographic mode uses Vincenty\'s formula on the WGS84 ellipsoid; near antipodal points it falls back to a labelled spherical approximation.';
-
-  @override
-  String get gisModePlanarEN => 'Planar (E N in metres)';
-
-  @override
-  String get gisModeGeoLatLon => 'Geographic (Lat Lon)';
-
-  @override
-  String get gisBoundaryPoints => 'Boundary points in order (one per line)';
-
-  @override
-  String gisLineInvalid(String line) {
-    return 'Line $line is invalid: write two numbers per line';
-  }
-
-  @override
-  String get gisGeoPointsWarning =>
-      'In geographic mode write Lat Lon per line (Lat -80 to 84 for UTM)';
-
-  @override
-  String gisNeedPoints(String remaining, String current) {
-    return 'Enter at least $remaining more point(s) to compute area (now: $current).';
-  }
-
-  @override
-  String get gisArea => 'Area';
-
-  @override
-  String gisAreaValue(String value) {
-    return '$value m²';
-  }
-
-  @override
-  String gisFeddanParts(String feddan, String qirat, String sahm) {
-    return '$feddan feddan  $qirat qirat  $sahm sahm';
-  }
-
-  @override
-  String gisAreaSub(String hectare, String perimeter, String points) {
-    return 'Hectares: $hectare  •  Perimeter: $perimeter m  •  $points points';
-  }
-
-  @override
-  String get gisPolygonHintGeo =>
-      'Area is computed after projecting to UTM (first point\'s zone): a projected area with scale distortion up to ~0.04% at zone edges, only as accurate as your points.';
-
-  @override
-  String get gisPolygonHintPlanar =>
-      'Do not repeat the first point at the end; the polygon closes automatically. Order points around the boundary, not across it.';
-
-  @override
-  String get gisSelfIntersectWarning =>
-      'Warning: the boundary crosses itself — the shown figure is a misleading net area. Check the point order around the boundary.';
-
-  @override
-  String get gisProjectName => 'Project name (to save points)';
-
-  @override
-  String get gisSaveProject => 'Save as project';
-
-  @override
-  String get gisSavedProjects => 'Saved projects';
-
-  @override
-  String get gisNoProjects => 'No saved projects yet';
-
-  @override
-  String gisLoadProject(String name) {
-    return 'Load $name';
-  }
-
-  @override
-  String gisDeleteProject(String name) {
-    return 'Delete $name';
-  }
-
-  @override
-  String get gisProjectSaved => 'Project saved ✓';
-
-  @override
-  String get gisProjectDeleted => 'Project deleted';
-
-  @override
-  String get gisProjectNeedsNamePoints =>
-      'Enter a name and at least 3 valid points to save';
-
-  @override
-  String get gisExportCsv => 'Export CSV';
-
-  @override
-  String get gisExportGpx => 'Export GPX';
-
-  @override
-  String get gisGpxGeoOnly =>
-      'GPX is for geographic coordinates only; planar exports as CSV';
-
-  @override
-  String get gisExportFailed => 'Export failed';
-
-  @override
-  String get gisGpsAddPoint => 'Add my GPS point';
-
-  @override
-  String get gisGpsBusy => 'Locating…';
-
-  @override
-  String gisGpsAccuracy(String accuracy) {
-    return 'GPS point added with reported accuracy ±$accuracy m — phone accuracy, not survey equipment';
-  }
-
-  @override
-  String gisGpsLowAccuracy(String accuracy) {
-    return 'Point added but reported accuracy is poor (±$accuracy m): do not rely on it for land boundaries';
-  }
-
-  @override
-  String get gisGpsServiceOff => 'Device location service is off';
-
-  @override
-  String get gisGpsDenied => 'Location permission denied';
-
-  @override
-  String get gisGpsDeniedForever =>
-      'Location permission permanently denied — enable it in app settings';
-
-  @override
-  String get gisOpenSettings => 'Open settings';
-
-  @override
-  String get gisGpsFailed => 'Could not get location';
-
-  @override
-  String get gisProjectsBackupHint =>
-      'Saved projects are excluded from the unencrypted backup (sensitive boundary coordinates); export CSV/GPX to keep or move them.';
-
-  @override
-  String get gisScaleDenominator => 'Scale denominator (1 : ?)';
-
-  @override
-  String get gisMapLength => 'Length on map';
-
-  @override
-  String get gisGroundLength => 'Length on ground';
-
-  @override
-  String get gisMapArea => 'Area on map';
-
-  @override
-  String get gisGroundArea => 'Ground area';
-
-  @override
-  String get gisCm => 'cm';
-
-  @override
-  String get gisCm2 => 'cm²';
-
-  @override
-  String get gisMetreSuffix => 'm';
-
-  @override
-  String get gisScaleHint =>
-      'Length: map cm × denominator ÷ 100 = metres. Area scales with the square of the denominator.';
-
-  @override
-  String get gisNegativeWarning => 'Negative values make no sense here';
-
-  @override
-  String get gisBmRl => 'Benchmark level BM (RL)';
-
-  @override
-  String get gisClosingRl => 'Known closing level (optional)';
-
-  @override
-  String get gisPointName => 'Point';
-
-  @override
-  String get gisRemoveRow => 'Remove row';
-
-  @override
-  String get gisAddPoint => 'Add point';
-
-  @override
-  String get gisLastLevel => 'Last point level';
-
-  @override
-  String gisLevelValue(String value) {
-    return '$value m';
-  }
-
-  @override
-  String get gisArithmeticCheckOk =>
-      'Arithmetic check ✓ ΣBS − ΣFS = last − first level (not a field closure)';
-
-  @override
-  String gisArithmeticCheckBad(String diff) {
-    return 'Arithmetic difference $diff: check readings and incomplete rows';
-  }
-
-  @override
-  String gisMisclosure(String value) {
-    return 'Misclosure: $value m (computed − known)';
-  }
-
-  @override
-  String get gisIncompleteRows =>
-      'Incomplete rows broke the chain (missing FS or change-point BS) — later results are unreliable';
-
-  @override
-  String get gisLevelingStartHint =>
-      'Enter the BM level and BS reading, then FS readings';
-
-  @override
-  String get gisLevelingHint =>
-      'BS is the backsight and FS the foresight; put a BS on the change-point row to move the instrument. Entering a known closing level gives the true misclosure.';
-
-  @override
-  String get gisProjectsFull =>
-      'Saved-project limit reached; delete or export one first';
-
-  @override
-  String get gisExportNeedsPoints => 'Enter at least 3 valid points to export';
-
-  @override
   String get vaultSearchHint => 'Search the vault: note, file, photo, capsule…';
 
   @override
@@ -3448,151 +2909,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupEncryptedNote =>
       'The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it.';
-
-  @override
-  String get zakatTitle => 'Zakat calculator';
-
-  @override
-  String get zakatGoldPrice => 'Today\'s price per gram of 24k gold';
-
-  @override
-  String get zakatSilverPrice => 'Today\'s price per gram of silver';
-
-  @override
-  String get zakatCurrency => 'EGP';
-
-  @override
-  String get zakatCash => 'Cash savings';
-
-  @override
-  String get zakatGoldGrams => 'Gold (grams)';
-
-  @override
-  String get zakatKarat => 'Karat';
-
-  @override
-  String zakatKaratValue(String karat) {
-    return '${karat}k';
-  }
-
-  @override
-  String get zakatSilverGrams => 'Silver (grams)';
-
-  @override
-  String get zakatTradeGoods => 'Trade goods (current value)';
-
-  @override
-  String get zakatOtherAssets => 'Other assets you add yourself (optional)';
-
-  @override
-  String get zakatDebts => 'Debts you owe';
-
-  @override
-  String get zakatDeductDebts => 'Deduct debts from wealth';
-
-  @override
-  String get zakatDeductDebtsSub =>
-      'Deducting debts is a matter of scholarly difference; choose what you are confident in or ask a qualified scholar';
-
-  @override
-  String get zakatNisabBasis => 'Estimate nisab by';
-
-  @override
-  String get zakatBasisGold => 'Gold (85 g)';
-
-  @override
-  String get zakatBasisSilver => 'Silver (595 g)';
-
-  @override
-  String get zakatBasisNote =>
-      'Estimating the cash nisab by gold or silver differs among contemporary scholars; gold is the default here, as before';
-
-  @override
-  String get zakatDueTitle => 'Zakat due (2.5%)';
-
-  @override
-  String get zakatNeedGoldPrice =>
-      'Enter the 24k gold price per gram to determine the nisab';
-
-  @override
-  String get zakatNeedSilverPrice =>
-      'Enter the silver price per gram to determine the nisab';
-
-  @override
-  String get zakatReached =>
-      'Wealth reaches the nisab: zakat is due once a full lunar year (hawl) passes while it remains at or above the nisab';
-
-  @override
-  String zakatBelow(String amount) {
-    return 'Wealth is below the nisab (short by $amount)';
-  }
-
-  @override
-  String get zakatBreakdown => 'Calculation breakdown';
-
-  @override
-  String get zakatRowCash => 'Cash';
-
-  @override
-  String get zakatRowGold => 'Gold value';
-
-  @override
-  String get zakatRowSilver => 'Silver value';
-
-  @override
-  String get zakatRowTrade => 'Trade goods';
-
-  @override
-  String get zakatRowOther => 'Other assets you added';
-
-  @override
-  String get zakatRowGross => 'Total before debts';
-
-  @override
-  String get zakatRowDebt => 'Debts deducted';
-
-  @override
-  String get zakatRowNet => 'Net wealth';
-
-  @override
-  String get zakatRowNisab => 'Nisab';
-
-  @override
-  String get zakatHawlNote =>
-      'Hawl reminder: zakat applies to wealth that has completed a full lunar year at or above the nisab. The calculator does not know when your wealth reached the nisab, so keep track of your hawl date yourself.';
-
-  @override
-  String get zakatSources =>
-      'Sources: the gold nisab of 85 g (20 dinars) and silver nisab of 595 g (200 dirhams) are the common contemporary gram equivalents of the classical nisab weights; the hadith “No charity is due on less than five awaq” is agreed upon (al-Bukhari 1405, Muslim 979); the rate is one quarter of a tenth, 2.5%, as in Abu Bakr\'s letter (al-Bukhari 1454); zakat categories are in Qur\'an 9:60.';
-
-  @override
-  String get zakatDisclaimer =>
-      'This is an assisting calculator, not a fatwa. Matters such as jewelry, salaries, stocks, and debt deduction differ among scholars and are not decided here; enter what you consider part of your wealth, and consult a qualified scholar for your own case.';
-
-  @override
-  String get zakatSaveHistory => 'Save to history';
-
-  @override
-  String get zakatSaved => 'Calculation saved to history on this device';
-
-  @override
-  String get zakatHistory => 'Calculation history';
-
-  @override
-  String get zakatHistoryNote =>
-      'Stored on this device only; not included in backups';
-
-  @override
-  String get zakatHistoryEmpty => 'No saved calculations yet';
-
-  @override
-  String get zakatClearHistory => 'Clear history';
-
-  @override
-  String get zakatCopyResult => 'Copy result';
-
-  @override
-  String get zakatCopied => 'Result copied ✓';
 
   @override
   String get commonCopy => 'Copy result';
@@ -4395,9 +3711,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateCheckNow => 'Check now';
-
-  @override
-  String get developerAbout => 'About the developer';
 
   @override
   String get developerName => 'Ahmed Mohamed Ahmed';
@@ -5206,85 +4519,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreToolFocusTitle => 'Focus oasis';
 
   @override
-  String get moreToolFocusSubtitle => 'Pomodoro and ambient sounds';
+  String get moreToolFocusSubtitle => 'Pomodoro with timer and finish alert';
 
   @override
-  String get moreToolHabitsTitle => 'Habit tracker';
-
-  @override
-  String get moreToolHabitsSubtitle => 'Linked to Quran, adhkar, and focus';
-
-  @override
-  String get moreToolVaultTitle => 'The vault';
+  String get moreToolVaultTitle => 'The Fox Secret Pocket';
 
   @override
   String get moreToolVaultSubtitle =>
       'Notes, photos, files, and capsules — one PIN';
-
-  @override
-  String get moreToolUnitsTitle => 'Area & units';
-
-  @override
-  String get moreToolUnitsSubtitle => 'Feddan, qirat, sahm, hectare, and more';
-
-  @override
-  String get moreToolCoordsTitle => 'GIS coordinates';
-
-  @override
-  String get moreToolCoordsSubtitle =>
-      'Decimal degrees ⇄ degrees/minutes/seconds';
-
-  @override
-  String get moreToolUtmTitle => 'UTM ⇄ coordinates';
-
-  @override
-  String get moreToolUtmSubtitle => 'Lat/Lon and UTM on the WGS84 datum';
-
-  @override
-  String get moreToolBearingTitle => 'Distance & bearing';
-
-  @override
-  String get moreToolBearingSubtitle =>
-      'Azimuth, distance, and quadrant bearing';
-
-  @override
-  String get moreToolPolygonAreaTitle => 'Land parcel area';
-
-  @override
-  String get moreToolPolygonAreaSubtitle =>
-      'From coordinates: m² and feddan, projects, CSV/GPX export';
-
-  @override
-  String get moreToolLevelingTitle => 'Leveling table';
-
-  @override
-  String get moreToolLevelingSubtitle => 'BS/FS elevations with the HI method';
-
-  @override
-  String get moreToolScaleTitle => 'Map scale';
-
-  @override
-  String get moreToolScaleSubtitle => 'Map length & area ⇄ ground';
-
-  @override
-  String get moreToolReportProblemTitle => 'Report a problem';
-
-  @override
-  String get moreToolReportProblemSubtitle =>
-      'Describe what happened and send the log with it';
-
-  @override
-  String get moreToolErrorLogTitle => 'Error log';
-
-  @override
-  String get moreToolErrorLogSubtitle =>
-      'Recent on-device errors and sharing them';
-
-  @override
-  String get moreToolVoiceStudioTitle => 'Voice studio';
-
-  @override
-  String get moreToolVoiceStudioSubtitle => 'Record, trim, and export';
 
   @override
   String get moreToolAgeTitle => 'Age calculator';
@@ -5326,49 +4568,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Text, link, Wi-Fi, and contact — on your device';
 
   @override
-  String get moreToolQrReaderTitle => 'QR code reader';
-
-  @override
-  String get moreToolQrReaderSubtitle =>
-      'Paste a code and analyze it safely before opening';
-
-  @override
   String get moreToolBackupTitle => 'Backup';
 
   @override
   String get moreToolBackupSubtitle =>
       'Export and restore your data (excluding the vault)';
-
-  @override
-  String get moreToolZakatTitle => 'Zakat calculator';
-
-  @override
-  String get moreToolZakatSubtitle => 'Nisab and the amount due';
-
-  @override
-  String get moreToolAdhkarTitle => 'Adhkar';
-
-  @override
-  String get moreToolAdhkarSubtitle =>
-      'Morning, evening, selections from Hisnul Muslim, and favorites';
-
-  @override
-  String get moreToolTasbihTitle => 'Tasbih';
-
-  @override
-  String get moreToolTasbihSubtitle => 'A tasbeeh counter with vibration';
-
-  @override
-  String get moreToolQiblaTitle => 'Qibla';
-
-  @override
-  String get moreToolQiblaSubtitle => 'A compass for the qibla direction';
-
-  @override
-  String get moreToolQuranTitle => 'Quran wird';
-
-  @override
-  String get moreToolQuranSubtitle => 'The Mushaf and the khatmah';
 
   @override
   String get moreHubSettingsTooltip => 'Settings, personalization, and backup';
@@ -5396,7 +4600,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubShareText =>
-      'Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, an encrypted vault, gallery and audio, plus study and surveying tools. Most features work offline.\nGet it here: https://github.com/au7md/thalab/releases/latest';
+      'Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Fox Secret Pocket, gallery and audio, focus oasis and study tools. Most features work offline.\nGet it here: https://github.com/au7md/thalab/releases/latest';
 
   @override
   String get moreHubShareSubject => 'The Thalab app';
@@ -5470,7 +4674,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSemanticSeparator => ', ';
 
   @override
-  String get vaultTitle => 'Vault';
+  String get vaultTitle => 'Fox Secret Pocket';
 
   @override
   String get vaultBiometricReason => 'Unlock the vault';
@@ -7473,13 +6677,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicRadioReasonUnplayed => 'No counted play yet';
 
   @override
-  String get moreToolLibraryRadioTitle => 'My library radio';
-
-  @override
-  String get moreToolLibraryRadioSubtitle =>
-      'A rule-generated queue from your audio';
-
-  @override
   String get musicRadioModeArtist => 'One artist';
 
   @override
@@ -7754,12 +6951,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Starts your audio with a timer that stops it gently:';
 
   @override
-  String get musicPresetFocusLabel => 'Focus session (25 min)';
-
-  @override
-  String get musicPresetFocus => 'Focus session';
-
-  @override
   String get musicPresetSleepLabel => 'Listening before sleep (30 min)';
 
   @override
@@ -7895,9 +7086,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get musicRelaxMode => 'Relax mode';
 
   @override
-  String get musicSleepFocusTimer => 'Sleep & focus timer';
-
-  @override
   String musicSearchInFolder(String folder) {
     return 'Search in $folder...';
   }
@@ -7987,13 +7175,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicMoreOptions => 'More options';
-
-  @override
-  String get moreToolCollageTitle => 'My Collages';
-
-  @override
-  String get moreToolCollageSubtitle =>
-      'Select 2 to 9 photos in the gallery and combine them into one collage';
 
   @override
   String get collageTitle => 'My Collages';
@@ -8222,285 +7403,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get musicSleepWillStopAtEnd =>
       'Playback will stop at the end of the current track';
-
-  @override
-  String get unitCategoryArea => 'Area';
-
-  @override
-  String get unitCategoryLength => 'Length';
-
-  @override
-  String get unitCategoryWeight => 'Weight';
-
-  @override
-  String get unitCategoryVolume => 'Volume';
-
-  @override
-  String get unitCategorySpeed => 'Speed';
-
-  @override
-  String get unitCategoryTime => 'Time';
-
-  @override
-  String get unitCategoryData => 'Data';
-
-  @override
-  String get unitCategoryAngles => 'Angles';
-
-  @override
-  String get unitCategoryTemperature => 'Temperature';
-
-  @override
-  String get unitNameSqm => 'Square meter';
-
-  @override
-  String get unitNameFeddan => 'Feddan';
-
-  @override
-  String get unitNameQirat => 'Qirat';
-
-  @override
-  String get unitNameSahm => 'Sahm';
-
-  @override
-  String get unitNameSqQasaba => 'Square qasaba';
-
-  @override
-  String get unitNameHectare => 'Hectare';
-
-  @override
-  String get unitNameSqKm => 'Square kilometer';
-
-  @override
-  String get unitNameSqFt => 'Square foot';
-
-  @override
-  String get unitNameSqYd => 'Square yard';
-
-  @override
-  String get unitNameAcre => 'Acre';
-
-  @override
-  String get unitNameMeter => 'Meter';
-
-  @override
-  String get unitNameKm => 'Kilometer';
-
-  @override
-  String get unitNameCm => 'Centimeter';
-
-  @override
-  String get unitNameMm => 'Millimeter';
-
-  @override
-  String get unitNameQasaba => 'Qasaba';
-
-  @override
-  String get unitNameMile => 'Mile';
-
-  @override
-  String get unitNameNauticalMile => 'Nautical mile';
-
-  @override
-  String get unitNameYard => 'Yard';
-
-  @override
-  String get unitNameFoot => 'Foot';
-
-  @override
-  String get unitNameInch => 'Inch';
-
-  @override
-  String get unitNameKg => 'Kilogram';
-
-  @override
-  String get unitNameGram => 'Gram';
-
-  @override
-  String get unitNameTonne => 'Tonne';
-
-  @override
-  String get unitNamePound => 'Pound (lb)';
-
-  @override
-  String get unitNameOunce => 'Ounce';
-
-  @override
-  String get unitNameLiter => 'Liter';
-
-  @override
-  String get unitNameMl => 'Milliliter';
-
-  @override
-  String get unitNameCubicMeter => 'Cubic meter';
-
-  @override
-  String get unitNameGallonUs => 'Gallon (US)';
-
-  @override
-  String get unitNameDegree => 'Degree';
-
-  @override
-  String get unitNameGon => 'Gon';
-
-  @override
-  String get unitNameRadian => 'Radian';
-
-  @override
-  String get unitNameArcMinute => 'Arcminute';
-
-  @override
-  String get unitNameArcSecond => 'Arcsecond';
-
-  @override
-  String get unitNameKmh => 'km/h';
-
-  @override
-  String get unitNameMs => 'm/s';
-
-  @override
-  String get unitNameMph => 'mph';
-
-  @override
-  String get unitNameKnot => 'Knot (nautical mile/hour)';
-
-  @override
-  String get unitNameSecond => 'Second';
-
-  @override
-  String get unitNameMinute => 'Minute';
-
-  @override
-  String get unitNameHour => 'Hour';
-
-  @override
-  String get unitNameDay => 'Day';
-
-  @override
-  String get unitNameWeek => 'Week';
-
-  @override
-  String get unitNameByte => 'Byte';
-
-  @override
-  String get unitNameKb => 'Kilobyte (KB)';
-
-  @override
-  String get unitNameMb => 'Megabyte (MB)';
-
-  @override
-  String get unitNameGb => 'Gigabyte (GB)';
-
-  @override
-  String get unitNameTb => 'Terabyte (TB)';
-
-  @override
-  String get unitNameKib => 'Kibibyte (KiB)';
-
-  @override
-  String get unitNameMib => 'Mebibyte (MiB)';
-
-  @override
-  String get unitNameGib => 'Gibibyte (GiB)';
-
-  @override
-  String get unitNameCelsius => 'Celsius';
-
-  @override
-  String get unitNameFahrenheit => 'Fahrenheit';
-
-  @override
-  String get unitNameKelvin => 'Kelvin';
-
-  @override
-  String get unitBelowAbsoluteZero =>
-      'Below absolute zero (-273.15° Celsius) there is no temperature';
-
-  @override
-  String get unitNegativeImpossible => 'This quantity cannot be negative';
-
-  @override
-  String unitEgyptianSystem(String breakdown) {
-    return 'In the Egyptian system: $breakdown';
-  }
-
-  @override
-  String get unitValueLabel => 'Value';
-
-  @override
-  String get unitFromLabel => 'From';
-
-  @override
-  String get unitToLabel => 'To';
-
-  @override
-  String get unitSwapTooltip => 'Swap units';
-
-  @override
-  String get coordLatRange => 'Latitude must be between -90 and 90';
-
-  @override
-  String get coordLonRange => 'Longitude must be between -180 and 180';
-
-  @override
-  String get coordMinSecNumeric => 'Minutes and seconds must be numbers';
-
-  @override
-  String get coordMinSecRange =>
-      'Minutes and seconds must be from 0 to under 60';
-
-  @override
-  String get coordDegreeRange => 'Degrees must be between -180 and 180';
-
-  @override
-  String get coordFractionalDegree =>
-      'A fractional degree with minutes/seconds counts twice; make the degree a whole number';
-
-  @override
-  String get coordSignConflict =>
-      'Conflict: negative sign with north/east — choose one';
-
-  @override
-  String coordHigherPrecision(String value) {
-    return 'Higher precision: $value°';
-  }
-
-  @override
-  String get coordDecimalDegrees => 'Decimal degrees';
-
-  @override
-  String get coordKindGeneral => 'General';
-
-  @override
-  String get coordKindLat => 'Latitude (N/S)';
-
-  @override
-  String get coordKindLon => 'Longitude (E/W)';
-
-  @override
-  String get coordDegreeField => 'Degree °';
-
-  @override
-  String get coordMinuteField => 'Minute ′';
-
-  @override
-  String get coordSecondField => 'Second ″';
-
-  @override
-  String get coordNoDirection => 'No direction';
-
-  @override
-  String get coordNorthEast => 'North / East';
-
-  @override
-  String get coordSouthWest => 'South / West';
-
-  @override
-  String get coordConvertedTitle => 'Converted coordinate';
-
-  @override
-  String get coordHint =>
-      'South and west are negative in decimal form. Rounded to the nearest 0.01 second.';
 
   @override
   String get agePickHint =>
@@ -8805,9 +7707,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get backupSummaryHabits => 'Habits';
-
-  @override
   String get backupSummarySubjects => 'Subjects';
 
   @override
@@ -8844,7 +7743,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupIncludes =>
-      'Includes: profile, statistics, habits, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the vault (notes, accounts, and capsules): it is encrypted with your PIN, and the backup is a plain text file. If you need it, keep it inside the app.';
+      'Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup is a plain text file. The pocket has its own encrypted export.';
 
   @override
   String get backupUnencryptedWarning =>
@@ -8895,13 +7794,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get releaseNote110Vault =>
       'Unified vault with one PIN and fingerprint.';
-
-  @override
-  String get moreToolLongShelfTitle => 'Long-Audio Shelf';
-
-  @override
-  String get moreToolLongShelfSubtitle =>
-      'Lessons and audiobooks you resume where you left off';
 
   @override
   String get musicShelfTitle => 'Long-Audio Shelf';
@@ -8995,262 +7887,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your local files only: no podcast catalogue, nothing fetched. Places and bookmarks are keyed by name and duration, never by device path.';
 
   @override
-  String get moreToolCompareCullTitle => 'Compare & Cull';
-
-  @override
-  String get moreToolCompareCullSubtitle =>
-      'Compare photos side by side and cull a shoot fast';
-
-  @override
-  String get galleryCompareTitle => 'Compare & Cull';
-
-  @override
-  String get galleryCompareAction => 'Compare & cull selected';
-
-  @override
-  String get galleryCompareModeCompare => 'Compare';
-
-  @override
-  String get galleryCompareModeCull => 'Quick cull';
-
-  @override
-  String get galleryCompareSyncZoom => 'Sync zoom';
-
-  @override
-  String get galleryCompareSyncZoomSub =>
-      'Pan or zoom one photo and the rest follow exactly';
-
-  @override
-  String get galleryCompareKeep => 'Keep';
-
-  @override
-  String get galleryCompareTrash => 'To trash';
-
-  @override
-  String get galleryCompareSkip => 'Skip';
-
-  @override
-  String get galleryCompareUndo => 'Undo';
-
-  @override
-  String galleryCompareProgress(int current, int total) {
-    return '$current of $total';
-  }
-
-  @override
-  String galleryCompareSummary(int keep, int trash) {
-    return 'Keeping $keep, to trash $trash';
-  }
-
-  @override
-  String galleryCompareApplyTrash(int count) {
-    return 'Move $count to trash';
-  }
-
-  @override
-  String galleryCompareApplyConfirm(int count) {
-    return '$count photos will move to the system trash, where they can be restored. Nothing is permanently deleted here.';
-  }
-
-  @override
-  String get galleryCompareDoneTitle => 'Session done';
-
-  @override
-  String get galleryCompareDoneSub =>
-      'Review your decisions, then move to trash — or go back and change any decision.';
-
-  @override
-  String get galleryCompareKeptBadge => 'Kept';
-
-  @override
-  String get galleryCompareTrashBadge => 'To trash';
-
-  @override
-  String galleryComparePhotoSemantics(int index, int total) {
-    return 'Photo $index of $total';
-  }
-
-  @override
-  String galleryCompareKeepSemantics(int index) {
-    return 'Keep photo $index';
-  }
-
-  @override
-  String galleryCompareTrashSemantics(int index) {
-    return 'Move photo $index to trash';
-  }
-
-  @override
-  String get galleryCompareHonestyNote =>
-      'No automatic deletion and no “best photo” suggested by the app: every decision is yours, and moves go only to the restorable system trash.';
-
-  @override
-  String galleryCompareTooMany(int count) {
-    return 'A cull session covers up to $count photos at a time';
-  }
-
-  @override
-  String get moreToolMedicationsTitle => 'My Medications';
-
-  @override
-  String get moreToolMedicationsSubtitle =>
-      'Medication & measurement times with dose reminders';
-
-  @override
-  String get medTitle => 'My Medications';
-
-  @override
-  String get medSubtitle =>
-      'Times you set yourself, confirmed with one tap per dose.';
-
-  @override
-  String get medDisclaimer =>
-      'The app only reminds you of what you wrote: it suggests no doses, knows no drug interactions, and diagnoses nothing — ask your doctor or pharmacist any medical question.';
-
-  @override
-  String get medAdd => 'New medication or measurement';
-
-  @override
-  String get medEdit => 'Edit';
-
-  @override
-  String get medEmptyTitle => 'No schedules yet';
-
-  @override
-  String get medEmptySubtitle =>
-      'Add your first medication or measurement with its times, and the app will remind you.';
-
-  @override
-  String get medNameLabel => 'Name, as you write it';
-
-  @override
-  String get medNameHint => 'e.g. Blood-pressure pill';
-
-  @override
-  String get medDoseNoteLabel => 'Your note (optional)';
-
-  @override
-  String get medDoseNoteHint =>
-      'e.g. After food — shown exactly as you wrote it';
-
-  @override
-  String get medKindMedication => 'Medication';
-
-  @override
-  String get medKindMeasurement => 'Measurement';
-
-  @override
-  String get medTimesLabel => 'Times of day';
-
-  @override
-  String get medAddTime => 'Add a time';
-
-  @override
-  String medRemoveTime(String time) {
-    return 'Remove time $time';
-  }
-
-  @override
-  String get medRepeatLabel => 'Repeat';
-
-  @override
-  String get medRepeatDaily => 'Every day';
-
-  @override
-  String get medRepeatWeekdays => 'Specific weekdays';
-
-  @override
-  String get medRepeatInterval => 'Every few days';
-
-  @override
-  String get medIntervalLabel => 'Every how many days? (from today)';
-
-  @override
-  String get medInvalid =>
-      'Write a name, add at least one time, and check the repeat.';
-
-  @override
-  String get medSaved => 'Schedule saved ✓';
-
-  @override
-  String get medDeleted => 'Schedule and its confirmation log deleted';
-
-  @override
-  String get medDelete => 'Delete schedule';
-
-  @override
-  String get medDeleteConfirm =>
-      'Delete this schedule and its confirmation log for good?';
-
-  @override
-  String get medTodayTitle => 'Today\'s doses';
-
-  @override
-  String get medNoDosesToday => 'No doses scheduled today.';
-
-  @override
-  String get medTaken => 'Taken ✓';
-
-  @override
-  String get medSkipped => 'Skipped';
-
-  @override
-  String get medMarkTaken => 'Taken';
-
-  @override
-  String get medMarkSkipped => 'Skip';
-
-  @override
-  String get medUndoMark => 'Undo confirmation';
-
-  @override
-  String medDueAt(String time) {
-    return 'at $time';
-  }
-
-  @override
-  String get medOverdue => 'Past its time, unconfirmed';
-
-  @override
-  String get medUpcoming => 'Upcoming';
-
-  @override
-  String get medPaused => 'Paused';
-
-  @override
-  String get medPause => 'Pause';
-
-  @override
-  String get medResume => 'Resume';
-
-  @override
-  String get medAdherenceTitle => 'Last 7 days';
-
-  @override
-  String medAdherenceBody(
-      int scheduled, int taken, int skipped, int unconfirmed) {
-    return 'Scheduled $scheduled — taken $taken, skipped $skipped, unconfirmed $unconfirmed. Numbers for your own review, not a judgment from the app.';
-  }
-
-  @override
-  String get medBackupTitle => 'Include medications in the encrypted backup';
-
-  @override
-  String get medBackupSubtitle =>
-      'Health data, excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.';
-
-  @override
-  String get medHideNameTitle => 'Hide the name in notifications';
-
-  @override
-  String get medHideNameSubtitle =>
-      'A generic notification with no medication name, so it never shows on your lock screen.';
-
-  @override
-  String get medPrivacyNote =>
-      'Your medications and confirmation log stay on this device only: no account, no upload, no cloud backup. Reminders follow the app\'s master notification switch and your device\'s exact-alarm permission.';
-
-  @override
   String notifMedTitle(String name) {
     return 'Time for $name';
   }
@@ -9282,315 +7918,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Medication and measurement dose reminders and missed-dose alerts';
 
   @override
-  String get moreToolRingtoneMakerTitle => 'Ringtone Maker';
-
-  @override
-  String get moreToolRingtoneMakerSubtitle =>
-      'Trim a clip into a ringtone, alarm or notification sound';
-
-  @override
-  String get ringtoneTitle => 'Ringtone Maker';
-
-  @override
-  String get ringtoneEntrySub =>
-      'Trim a clip into a ringtone, alarm or notification sound';
-
-  @override
-  String get ringtoneIntro =>
-      'Pick a track and select a part (1 to 40 seconds), then set it as a tone. Setting it needs the modify-system-settings permission; without it, the file is saved to the tones folder as an explicit fallback.';
-
-  @override
-  String get ringtonePickTrack => 'Choose a track';
-
-  @override
-  String get ringtoneSearchHint => 'Search your library';
-
-  @override
-  String get ringtoneNoTracks => 'No tracks in your music library yet';
-
-  @override
-  String get ringtoneKindRingtone => 'Ringtone';
-
-  @override
-  String get ringtoneKindAlarm => 'Alarm';
-
-  @override
-  String get ringtoneKindNotification => 'Notification';
-
-  @override
-  String get ringtoneNameLabel => 'Tone name';
-
-  @override
-  String get ringtoneStart => 'Start';
-
-  @override
-  String get ringtoneEnd => 'End';
-
-  @override
-  String ringtoneSelectionLength(String seconds) {
-    return 'Selection length $seconds seconds';
-  }
-
-  @override
-  String get ringtonePreview => 'Preview selection';
-
-  @override
-  String get ringtonePreviewStop => 'Stop preview';
-
-  @override
-  String get ringtoneMake => 'Make it a tone';
-
-  @override
-  String get ringtoneBusy => 'Trimming and setting…';
-
-  @override
-  String ringtoneSetDone(String name) {
-    return 'Done — “$name” is now the default';
-  }
-
-  @override
-  String ringtoneSavedOnly(String name) {
-    return '“$name” was saved to the tones folder but not set as default';
-  }
-
-  @override
-  String get ringtoneFailed => 'Could not make the tone — nothing was saved';
-
-  @override
-  String get ringtonePermissionTitle => 'Modify system settings permission';
-
-  @override
-  String get ringtonePermissionBody =>
-      'To set the tone as default, Thalab needs the “modify system settings” permission from a special system screen. Without it, the tone is saved to its folder and you pick it yourself in sound settings.';
-
-  @override
-  String get ringtoneOpenSettings => 'Open permission screen';
-
-  @override
-  String get ringtoneSaveOnlyInstead => 'Save to folder only';
-
-  @override
-  String get ringtoneShareFile => 'Share tone file';
-
-  @override
-  String get ringtoneTooShort =>
-      'Selection is under one second — widen it a little';
-
-  @override
-  String get ringtoneTooLong =>
-      'Selection is over 40 seconds — ringtone systems usually accept no more';
-
-  @override
-  String get ringtoneInvalidRange => 'Invalid selection inside this track';
-
-  @override
-  String get ringtoneUnknownDuration =>
-      'This track\'s duration is unknown, so it cannot be trimmed honestly';
-
-  @override
-  String get ringtoneHistoryTitle => 'Tones you made';
-
-  @override
-  String get ringtoneHistoryEmpty => 'No tones made yet';
-
-  @override
-  String get ringtoneHistorySet => 'Set as default';
-
-  @override
-  String get ringtoneHistorySaved => 'Saved to folder only';
-
-  @override
-  String ringtoneFromSource(String name) {
-    return 'From: $name';
-  }
-
-  @override
-  String get ringtoneMakeFromTrimmer => 'Make it a ringtone';
-
-  @override
-  String get moreToolPracticeStudioTitle => 'Practice Studio';
-
-  @override
-  String get moreToolPracticeStudioSubtitle =>
-      'Loop an A–B section slower, with a metronome';
-
-  @override
-  String get moreToolTranscriptDeskTitle => 'Transcript Desk';
-
-  @override
-  String get moreToolTranscriptDeskSubtitle =>
-      'Transcribe by hand with timestamps; export text or SRT';
-
-  @override
-  String get practiceTitle => 'Practice Studio';
-
-  @override
-  String get practiceEntrySub =>
-      'A–B looping, slow-down and a metronome for learning';
-
-  @override
-  String get practiceHonest =>
-      'Speed comes from the app player itself, and the metronome is a pulse generated on your device — no audio files, no network.';
-
-  @override
-  String get practicePickTrack => 'Choose a track to practise';
-
-  @override
-  String get practiceChangeTrack => 'Change track';
-
-  @override
-  String get practiceSetA => 'Set A here';
-
-  @override
-  String get practiceSetB => 'Set B here';
-
-  @override
-  String get practiceLoop => 'Loop A–B';
-
-  @override
-  String get practiceSpeed => 'Speed';
-
-  @override
-  String get practiceMetronome => 'Metronome';
-
-  @override
-  String practiceBpm(int bpm) {
-    return '$bpm BPM';
-  }
-
-  @override
-  String get practiceSaveSegment => 'Save practice segment';
-
-  @override
-  String get practiceSegmentName => 'Practice segment name';
-
-  @override
-  String get practiceSegmentNameHint =>
-      'e.g. The hard part, verse to memorise…';
-
-  @override
-  String get practiceSaved => 'Practice segment saved';
-
-  @override
-  String get practiceInvalidRange => 'Set A before B inside the track first';
-
-  @override
-  String get practiceSegmentsTitle => 'My practice segments';
-
-  @override
-  String get practiceSegmentsEmpty =>
-      'No saved segments yet — set A and B and save your first';
-
-  @override
-  String practicePlaySegment(String name) {
-    return 'Play practice segment $name';
-  }
-
-  @override
-  String practiceDeleteSegment(String name) {
-    return 'Delete practice segment $name';
-  }
-
-  @override
-  String get practiceTrackMissing =>
-      'This segment\'s file is not on this device';
-
-  @override
-  String practiceRange(String start, String end) {
-    return '$start → $end';
-  }
-
-  @override
-  String get practiceChaptersTitle => 'From recording chapters';
-
-  @override
-  String get practiceChapterHint =>
-      'Tap a chapter to make it A and the next chapter B';
-
-  @override
-  String practicePosition(String position, String duration) {
-    return 'Position $position of $duration';
-  }
-
-  @override
-  String get transcriptTitle => 'Transcript Desk';
-
-  @override
-  String get transcriptEntrySub =>
-      'By hand: timestamps, export and review cards';
-
-  @override
-  String get transcriptHonest =>
-      'Transcription by your own hand, plainly — there is no automatic transcription in the app. Play slowly, type, and stamp with one tap.';
-
-  @override
-  String get transcriptPickTrack =>
-      'Choose a recording or lesson to transcribe';
-
-  @override
-  String get transcriptChangeTrack => 'Change track';
-
-  @override
-  String get transcriptAddLine => 'Add a line at the current position';
-
-  @override
-  String get transcriptLineHint => 'Type what you hear now…';
-
-  @override
-  String get transcriptLinesEmpty =>
-      'No lines yet — play the track and write your first stamped line';
-
-  @override
-  String get transcriptExportSrt => 'Share SRT';
-
-  @override
-  String get transcriptExportText => 'Share text';
-
-  @override
-  String get transcriptCopy => 'Copy transcript';
-
-  @override
-  String get transcriptCopied => 'Transcript copied';
-
-  @override
-  String get transcriptToFlashcards => 'Turn lines into review cards';
-
-  @override
-  String transcriptFlashcardsAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Added $count review cards',
-      one: 'Added 1 review card',
-      zero: 'No new cards — already there',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String transcriptEditLine(String time) {
-    return 'Edit line at $time';
-  }
-
-  @override
-  String transcriptDeleteLine(String time) {
-    return 'Delete line at $time';
-  }
-
-  @override
-  String transcriptSeekLine(String time) {
-    return 'Jump to $time and play';
-  }
-
-  @override
-  String transcriptCardFront(String title, String time) {
-    return '$title at $time — what was said?';
-  }
-
-  @override
-  String get transcriptSaved => 'Line saved';
-
-  @override
   String get recorderStartRecording => 'Start recording';
 
   @override
@@ -9606,627 +7933,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recorderLoading => 'Loading your recordings…';
 
   @override
-  String get moreToolDashboardTitle => 'My Dashboard';
-
-  @override
-  String get moreToolDashboardSubtitle =>
-      'Live tiles from your four sections, in your order';
-
-  @override
-  String get dashboardTitle => 'My Dashboard';
-
-  @override
-  String get dashboardHint =>
-      'Drag a tile\'s handle to reorder it; tapping opens its original corner. Numbers come straight from their sources, and a tile with no data says so.';
-
-  @override
-  String get dashboardHabitsTitle => 'My habits today';
-
-  @override
-  String get dashboardHabitsEmpty => 'No habits yet — create your first';
-
-  @override
-  String get dashboardFocusTitle => 'Focus today';
-
-  @override
-  String dashboardFocusValue(int minutes, int goal) {
-    return '$minutes of $goal minutes';
-  }
-
-  @override
-  String get dashboardFocusEmpty => 'No focus sessions today yet';
-
-  @override
-  String get dashboardMedicationTitle => 'Next medication';
-
-  @override
-  String dashboardMedicationValue(String name, String time) {
-    return '$name • $time';
-  }
-
-  @override
-  String dashboardMedicationTomorrow(String name, String time) {
-    return '$name • tomorrow $time';
-  }
-
-  @override
-  String get dashboardMedicationEmpty => 'No scheduled medications';
-
-  @override
-  String get dashboardListeningTitle => 'My listening';
-
-  @override
-  String dashboardListeningValue(int hours, int minutes) {
-    return '${hours}h ${minutes}m in total';
-  }
-
-  @override
-  String dashboardListeningMinutes(int minutes) {
-    return '$minutes minutes in total';
-  }
-
-  @override
-  String get dashboardListeningEmpty => 'No counted listening yet';
-
-  @override
-  String dashboardDragHandle(String title) {
-    return 'Drag to reorder the $title tile';
-  }
-
-  @override
-  String dashboardTileSemantics(String title, String value) {
-    return '$title: $value';
-  }
-
-  @override
-  String get privateAlbumTitle => 'My Private Album';
-
-  @override
-  String get privateAlbumLockedTitle => 'Your private album is locked';
-
-  @override
-  String get privateAlbumLockedBody =>
-      'What you hid does not appear in the gallery grid, its search, or favorites inside Thalab. Unlock with your device fingerprint or PIN. Honest note: this is hiding inside Thalab only, not encryption — the files stay in device storage and appear in other apps.';
-
-  @override
-  String get privateAlbumUnlock => 'Unlock with fingerprint or device PIN';
-
-  @override
-  String get privateAlbumUnlockFailed =>
-      'Authentication didn\'t complete, so the album stays locked.';
-
-  @override
-  String get privateAlbumGateUnavailable =>
-      'This device has no fingerprint or lock PIN, so the private album cannot be protected. Set a screen lock in device settings first.';
-
-  @override
-  String get privateAlbumAuthReason => 'Unlock your private album';
-
-  @override
-  String get privateAlbumHideAction => 'Hide in my private album';
-
-  @override
-  String get privateAlbumUnhideAction => 'Unhide from my private album';
-
-  @override
-  String get privateAlbumHideConfirmTitle => 'Hide in your private album?';
-
-  @override
-  String get privateAlbumHideConfirmBody =>
-      'The selected items will disappear from the gallery grid, its search, and favorites inside Thalab, and you\'ll find them in “My Private Album” after your fingerprint or device PIN. This is hiding inside Thalab only, not encryption: the files stay on the device and appear in other apps.';
-
-  @override
-  String privateAlbumHiddenCount(int count) {
-    return 'Hid $count items in your private album';
-  }
-
-  @override
-  String privateAlbumUnhiddenCount(int count) {
-    return 'Unhid $count items from your private album';
-  }
-
-  @override
-  String get privateAlbumHideAlbum => 'Hide this whole album';
-
-  @override
-  String privateAlbumAlbumHidden(String name) {
-    return 'Hid the whole “$name” album';
-  }
-
-  @override
-  String get privateAlbumHiddenAlbumsTitle => 'Whole hidden albums';
-
-  @override
-  String get privateAlbumUnhideAlbum => 'Unhide album';
-
-  @override
-  String privateAlbumAlbumUnhidden(String name) {
-    return 'Unhid the “$name” album';
-  }
-
-  @override
-  String get privateAlbumStillHiddenByAlbum =>
-      'Some items are still hidden because their whole album is hidden; unhide the album from the hidden albums section.';
-
-  @override
-  String get privateAlbumEmptyTitle => 'Nothing hidden yet';
-
-  @override
-  String get privateAlbumEmptyBody =>
-      'Select photos or videos in the gallery and choose “Hide in my private album”, or long-press an album to hide it whole.';
-
-  @override
-  String get privateAlbumHonestNote =>
-      'Hiding inside Thalab only, not encryption: the files stay in device storage and appear in other apps. The hide list never enters any backup.';
-
-  @override
-  String get privateAlbumLockNow => 'Lock now';
-
-  @override
-  String get moreToolPrivateAlbumTitle => 'My Private Album';
-
-  @override
-  String get moreToolPrivateAlbumSubtitle =>
-      'Photos hidden from the gallery behind your fingerprint';
-
-  @override
-  String get moreToolExpensesTitle => 'My Expenses';
-
-  @override
-  String get moreToolExpensesSubtitle =>
-      'Expenses, income, and a monthly budget on your device';
-
-  @override
-  String get expensesTitle => 'My Expenses';
-
-  @override
-  String get expensesAdd => 'New entry';
-
-  @override
-  String get expensesEdit => 'Edit entry';
-
-  @override
-  String get expensesDeleteConfirmTitle => 'Delete this entry?';
-
-  @override
-  String get expensesDeleteConfirmBody =>
-      'The entry will be permanently deleted from your device.';
-
-  @override
-  String get expensesKindExpense => 'Expense';
-
-  @override
-  String get expensesKindIncome => 'Income';
-
-  @override
-  String get expensesAmountLabel => 'Amount';
-
-  @override
-  String get expensesAmountHint => 'Example: 150.50';
-
-  @override
-  String get expensesAmountInvalid =>
-      'Enter a positive amount with at most two decimal places.';
-
-  @override
-  String get expensesCategoryLabel => 'Category';
-
-  @override
-  String get expensesCatFood => 'Food & drink';
-
-  @override
-  String get expensesCatTransport => 'Transport';
-
-  @override
-  String get expensesCatHome => 'Home';
-
-  @override
-  String get expensesCatBills => 'Bills & services';
-
-  @override
-  String get expensesCatHealth => 'Health';
-
-  @override
-  String get expensesCatEducation => 'Education';
-
-  @override
-  String get expensesCatFamily => 'Family';
-
-  @override
-  String get expensesCatCharity => 'Charity & zakat';
-
-  @override
-  String get expensesCatShopping => 'Shopping';
-
-  @override
-  String get expensesCatSalary => 'Salary';
-
-  @override
-  String get expensesCatBusiness => 'Work & business';
-
-  @override
-  String get expensesCatGift => 'Gift';
-
-  @override
-  String get expensesCatOther => 'Other';
-
-  @override
-  String get expensesNoteLabel => 'Note (optional)';
-
-  @override
-  String get expensesNoteHint => 'Example: supermarket';
-
-  @override
-  String get expensesDateLabel => 'Date';
-
-  @override
-  String get expensesIncomeTotal => 'Month income';
-
-  @override
-  String get expensesExpenseTotal => 'Month expenses';
-
-  @override
-  String get expensesNetTotal => 'Net';
-
-  @override
-  String get expensesBudgetLabel => 'Monthly budget';
-
-  @override
-  String get expensesBudgetSet => 'Set budget';
-
-  @override
-  String get expensesBudgetNone => 'No monthly budget yet';
-
-  @override
-  String expensesBudgetRemaining(String amount) {
-    return '$amount of the budget remains';
-  }
-
-  @override
-  String expensesBudgetOver(String amount) {
-    return 'Over budget by $amount';
-  }
-
-  @override
-  String expensesBudgetSemantic(String spent, String budget) {
-    return 'Month expenses $spent of a $budget budget';
-  }
-
-  @override
-  String get expensesByCategoryTitle => 'Expenses by category';
-
-  @override
-  String get expensesEmptyTitle => 'No entries this month';
-
-  @override
-  String get expensesEmptyBody =>
-      'Add your first expense or income with “New entry” and the month summary will appear here.';
-
-  @override
-  String get expensesSearchHint => 'Search notes and categories';
-
-  @override
-  String get expensesSearchEmpty => 'No entries match your search.';
-
-  @override
-  String get expensesPrevMonth => 'Previous month';
-
-  @override
-  String get expensesNextMonth => 'Next month';
-
-  @override
-  String get expensesCurrencyLabel => 'Currency symbol';
-
-  @override
-  String get expensesCurrencyHint => 'Example: EGP or \$';
-
-  @override
-  String get expensesCurrencyNote =>
-      'One currency for all entries. Changing the symbol does not convert or revalue amounts.';
-
-  @override
-  String get expensesBackupTitle => 'Include expenses in the encrypted backup';
-
-  @override
-  String get expensesBackupSubtitle =>
-      'Financial data excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.';
-
-  @override
-  String get expensesRemindTitle => 'Month-end reminder';
-
-  @override
-  String get expensesRemindSubtitle =>
-      'A general reminder on the last day of the month to review your expenses, with no amount in its text.';
-
-  @override
-  String get expensesZakatButton => 'Suggest a cash balance for zakat';
-
-  @override
-  String get expensesZakatConfirmTitle =>
-      'Open the zakat calculator with this balance?';
-
-  @override
-  String expensesZakatConfirmBody(String amount) {
-    return 'The net of all your recorded entries is $amount. It will be typed into the calculator\'s cash field for you to edit or confirm yourself; it is not saved or sent anywhere.';
-  }
-
-  @override
-  String get expensesZakatConfirmAction => 'Open calculator';
-
-  @override
-  String get expensesZakatNoBalance =>
-      'Your entries\' net is not positive, so there is no balance to suggest for zakat.';
-
-  @override
-  String get expensesHonestNote =>
-      'No bank link and no exchange rates: entries you write yourself, staying on your device.';
-
-  @override
   String get notifExpensesTitle => 'Review this month\'s expenses';
 
   @override
   String get notifExpensesBody =>
       'Last day of the month: review your expenses and budget in “My Expenses”.';
-
-  @override
-  String get moreToolScannerTitle => 'Document Scanner';
-
-  @override
-  String get moreToolScannerSubtitle =>
-      'Photograph a document, crop it manually, save as PDF';
-
-  @override
-  String get moreToolShareInboxTitle => 'Share Inbox';
-
-  @override
-  String get moreToolShareInboxSubtitle =>
-      'Share text, a link or an image from any app and organize it here';
-
-  @override
-  String get scannerTitle => 'Document Scanner';
-
-  @override
-  String get scannerHonestNote =>
-      'Manual corner cropping and contrast enhancement — no text extraction (OCR) and no automatic edge detection. The camera is your system camera, and the file stays on your device.';
-
-  @override
-  String get scannerNew => 'New document';
-
-  @override
-  String get scannerCamera => 'Take a photo';
-
-  @override
-  String get scannerPickImages => 'Pick images';
-
-  @override
-  String get scannerSearchHint => 'Search by title or tag';
-
-  @override
-  String get scannerFavoritesOnly => 'Favorites only';
-
-  @override
-  String get scannerEmptyTitle => 'No documents yet';
-
-  @override
-  String get scannerEmptySubtitle =>
-      'Photograph your first document or pick its images, crop the corners, and save it as PDF.';
-
-  @override
-  String scannerPagesCount(int count) {
-    return '$count pages';
-  }
-
-  @override
-  String get scannerFileMissing =>
-      'This document\'s file is not on this device (titles and tags travel in backups, files do not).';
-
-  @override
-  String get scannerSharePdf => 'Share PDF';
-
-  @override
-  String get scannerSaveDownloads => 'Save a copy to Downloads';
-
-  @override
-  String get scannerSaveVault => 'Save to vault';
-
-  @override
-  String get scannerVaultLocked =>
-      'The vault is locked — unlock it first, then come back to save into it.';
-
-  @override
-  String get scannerVaultSaved => 'Document saved encrypted in the vault.';
-
-  @override
-  String get scannerDownloadsSaved =>
-      'A copy was saved to the Downloads folder.';
-
-  @override
-  String get scannerDownloadsSavedApp =>
-      'A copy was saved in the app folder (Downloads unavailable).';
-
-  @override
-  String scannerDeleteConfirm(String title) {
-    return 'Delete “$title” and its file from this device?';
-  }
-
-  @override
-  String get scannerEditTitleTags => 'Title and tags';
-
-  @override
-  String get scannerTitleHint => 'Document title';
-
-  @override
-  String get scannerTagsHint => 'Tags separated by commas';
-
-  @override
-  String get scannerFavorite => 'Add to favorites';
-
-  @override
-  String get scannerUnfavorite => 'Remove from favorites';
-
-  @override
-  String get scannerEditorTitle => 'Prepare pages';
-
-  @override
-  String get scannerCornersHint =>
-      'Drag the four corners onto the document edges. No automatic detection — you set the crop.';
-
-  @override
-  String get scannerCornerInvalid =>
-      'Corners cross or are too narrow — move them to surround the document.';
-
-  @override
-  String scannerCornerLabel(int n) {
-    return 'Corner $n';
-  }
-
-  @override
-  String get scannerRotate => 'Rotate page';
-
-  @override
-  String get scannerEnhanceOriginal => 'Original';
-
-  @override
-  String get scannerEnhanceGrayscale => 'Grayscale';
-
-  @override
-  String get scannerEnhanceDocument => 'Document';
-
-  @override
-  String get scannerEnhanceColor => 'Color';
-
-  @override
-  String get scannerAddPageCamera => 'Add page with camera';
-
-  @override
-  String get scannerAddPagePick => 'Add page from images';
-
-  @override
-  String get scannerRemovePage => 'Remove page';
-
-  @override
-  String get scannerMoveEarlier => 'Move page earlier';
-
-  @override
-  String get scannerMoveLater => 'Move page later';
-
-  @override
-  String scannerPageLabel(int n, int total) {
-    return 'Page $n of $total';
-  }
-
-  @override
-  String get scannerSaveDocument => 'Save document as PDF';
-
-  @override
-  String get scannerProcessing => 'Preparing pages…';
-
-  @override
-  String get scannerPickFailed => 'Could not pick images.';
-
-  @override
-  String get scannerCameraFailed => 'Could not open the camera.';
-
-  @override
-  String get scannerNoCamera =>
-      'No camera app on this device — pick images instead.';
-
-  @override
-  String get scannerPageUnreadable =>
-      'A page could not be read and was skipped — check the rest.';
-
-  @override
-  String get scannerSaved => 'Document saved.';
-
-  @override
-  String get scannerDefaultTitle => 'Scanned document';
-
-  @override
-  String get scannerDiscardConfirm => 'Discard the unsaved pages?';
-
-  @override
-  String get inboxTitle => 'Share Inbox';
-
-  @override
-  String get inboxHonestNote =>
-      'Share text, a link or an image from any app to Thalab and it lands here. We never fetch link content or previews — what you shared is saved verbatim, and a link opens only when you tap it.';
-
-  @override
-  String get inboxSearchHint => 'Search title, text or tag';
-
-  @override
-  String get inboxFilterAll => 'All';
-
-  @override
-  String get inboxFilterFavorites => 'Favorites';
-
-  @override
-  String get inboxFilterArchived => 'Archived';
-
-  @override
-  String get inboxEmptyTitle => 'Inbox is empty';
-
-  @override
-  String get inboxEmptySubtitle =>
-      'From any app tap Share and choose “Save to Thalab inbox”, or add text manually here.';
-
-  @override
-  String get inboxAddManual => 'Add manually';
-
-  @override
-  String get inboxAddHint => 'Paste text or a link to save for later';
-
-  @override
-  String get inboxOpen => 'Open';
-
-  @override
-  String get inboxOpenFailed => 'Could not open this link.';
-
-  @override
-  String get inboxArchive => 'Archive';
-
-  @override
-  String get inboxUnarchive => 'Unarchive';
-
-  @override
-  String get inboxDeleteConfirm => 'Delete this item from the inbox?';
-
-  @override
-  String get inboxEditTitleTags => 'Title and tags';
-
-  @override
-  String get inboxTitleHint => 'Item title';
-
-  @override
-  String get inboxTagsHint => 'Tags separated by commas';
-
-  @override
-  String get inboxRedactedNote =>
-      'Sensitive content was withheld when saving (a password or dangerous scheme), so it is neither stored nor opened.';
-
-  @override
-  String get inboxImageMissing =>
-      'This item\'s image is not on this device (titles travel in backups, images do not).';
-
-  @override
-  String inboxReceived(int count) {
-    return '$count arrived in your inbox';
-  }
-
-  @override
-  String get inboxOpenInbox => 'Open inbox';
-
-  @override
-  String get inboxKindLink => 'Link';
-
-  @override
-  String get inboxKindText => 'Text';
-
-  @override
-  String get inboxKindImage => 'Image';
-
-  @override
-  String get inboxAlreadySaved => 'Already in your inbox.';
 
   @override
   String get vaultUnlockReason => 'Open Thalab vault';
@@ -10277,9 +7988,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultWipeAll => 'Wipe everything';
 
   @override
-  String get vaultLegacyWiped => 'Vault wiped. Create a new PIN.';
-
-  @override
   String get vaultBiometricOn => 'Biometric unlock enabled ✓';
 
   @override
@@ -10290,9 +7998,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultEnterPin => 'Enter the PIN';
-
-  @override
-  String get vaultLegacyTitle => 'Thalab vault';
 
   @override
   String get vaultOpenBiometric => 'Unlock with biometrics';
@@ -10311,9 +8016,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultNewCapsule => 'New capsule';
-
-  @override
-  String get vaultLegacySearchHint => 'Search your notes...';
 
   @override
   String get vaultEmptyTitle => 'The vault is empty';
@@ -10443,20 +8145,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreToolCalendarTitle => 'Calendar';
-
-  @override
-  String get moreToolCalendarSubtitle =>
-      'Hijri occasions and your personal calendar in one place';
-
-  @override
   String get musicLibraryTitle => 'Music library';
 
   @override
   String get moreToolRamadanTitle => 'Ramadan';
-
-  @override
-  String get moreToolRamadanSubtitle => 'Iftar, suhoor and countdown';
 
   @override
   String get profileGoalTitle => 'Your daily goal';
@@ -12632,4 +10324,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rafiqiTasbihPhrase8 => 'La hawla wa la quwwata illa billah';
+
+  @override
+  String get pocketTitle => 'The Fox Secret Pocket';
+
+  @override
+  String get morePocketTitle => 'The Fox Secret Pocket';
+
+  @override
+  String get morePocketSubtitle =>
+      'Your accounts, notes, files and capsules, locked with your PIN';
+
+  @override
+  String get moreSmallToolsTitle => 'Small tools';
+
+  @override
+  String get smallToolsTitle => 'Small tools';
+
+  @override
+  String get moreQrCornerTitle => 'QR corner';
+
+  @override
+  String get qrCornerTitle => 'QR corner';
+
+  @override
+  String get qrTabCreate => 'Create';
+
+  @override
+  String get qrReaderUssdNote => 'USSD codes are blocked and never opened';
+
+  @override
+  String get ageDeleteBirthDate => 'Delete saved birth date';
+
+  @override
+  String get passwordClipboardClears =>
+      'It will be cleared from the clipboard after a minute';
+
+  @override
+  String get focusWorkDoneTitle => 'Focus session done';
+
+  @override
+  String get focusWorkDoneBody => 'Well done, take your break';
+
+  @override
+  String get focusBreakDoneTitle => 'Break over';
+
+  @override
+  String get focusBreakDoneBody => 'Ready for a new session?';
+
+  @override
+  String get focusNotifChannelName => 'Focus timer';
+
+  @override
+  String get pocketExport => 'Encrypted pocket export';
+
+  @override
+  String get pocketImport => 'Import encrypted pocket';
+
+  @override
+  String get pocketCapsuleNotifTitle => 'A capsule is due';
+
+  @override
+  String get pocketCapsuleNotifBody => 'Open the Fox Secret Pocket to see it';
+
+  @override
+  String get profilePhoto => 'Profile photo';
+
+  @override
+  String get profileBio => 'Bio';
+
+  @override
+  String get profileColor => 'Profile color';
+
+  @override
+  String get moreHubSubtitle =>
+      'Everything that matters, no clutter or duplication';
 }

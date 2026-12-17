@@ -212,7 +212,7 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     for (final id in outcome.doneIds) {
       ThumbCache.instance.invalidate(id);
     }
-    // الوسوم والمفضلة والإخفاء تبقى حتى الحذف النهائي: الاستعادة من
+    // الوسوم والمفضلة تبقى حتى الحذف النهائي: الاستعادة من
     // السلة يجب أن تعيد العنصر كما كان، لا مجردًا من تنظيمه.
     _applyRemovedFromGallery(outcome, forever: false);
     _snack(outcome.allDone
@@ -220,33 +220,6 @@ extension _GalleryScreenSelection on _GalleryScreenState {
         : l10n.galleryTrashedPartial(outcome.done, outcome.remaining));
     _loadAssets(silent: true);
     return outcome.doneIds;
-  }
-
-  Future<void> _openCompareCull() async {
-    final l10n = AppLocalizations.of(context);
-    final assets =
-        _selected.values.where((a) => a.type == AssetType.image).toList();
-    if (assets.length < 2) return;
-    if (assets.length > cullSessionCap) {
-      _snack(l10n.galleryCompareTooMany(cullSessionCap));
-    }
-    final result = await Navigator.push<CullReturn>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => GalleryCompareScreen(
-          assets: assets,
-          onTrash: _moveSelectedToTrash,
-        ),
-      ),
-    );
-    if (!mounted) return;
-    // المراجَع وحده يُرفع تحديده؛ ما فوق سقف الجلسة وما لم يصل إليه
-    // الفرز يبقى محددًا لجلسة تالية بدل ضياع التحديد كله.
-    final reviewed = result?.reviewedIds.toSet() ?? const <String>{};
-    _refresh(() {
-      _selected.removeWhere((id, _) => reviewed.contains(id));
-      if (_selected.isEmpty) _isSelectionMode = false;
-    });
   }
 
   Future<void> _deleteSelectedForever(List<AssetEntity> items) async {
@@ -265,13 +238,10 @@ extension _GalleryScreenSelection on _GalleryScreenState {
       _snack(l10n.galleryDeletedNone);
       return;
     }
-    // تنظيف مشترك مع شاشة السلة: مصغّرات ووسوم ومفضلة وإخفاء.
+    // تنظيف مشترك مع شاشة السلة: مصغّرات ووسوم ومفضلة.
     await cleanupDeletedForever(outcome.doneIds);
     if (!mounted) return;
     _tags = _tags.forgetAssets(outcome.doneIds);
-    _private = _private.copyWith(
-      assetIds: {..._private.assetIds}..removeAll(outcome.doneIds),
-    );
     _applyRemovedFromGallery(outcome, forever: true);
     _snack(outcome.allDone
         ? l10n.galleryDeletedDone(outcome.done)
@@ -288,7 +258,6 @@ extension _GalleryScreenSelection on _GalleryScreenState {
       _allAssets.removeWhere((a) => done.contains(a.id));
       _albumAssets.removeWhere((a) => done.contains(a.id));
       _favAssets.removeWhere((a) => done.contains(a.id));
-      _privateAssets.removeWhere((a) => done.contains(a.id));
       if (forever) _favoriteIds.removeAll(done);
       _allTotal = math.max(0, _allTotal - outcome.done);
       _selected.removeWhere((id, _) => done.contains(id));

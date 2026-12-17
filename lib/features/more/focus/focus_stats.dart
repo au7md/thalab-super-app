@@ -132,9 +132,6 @@ int focusSessionsLastDays(
 int focusBestDayMinutes(Map<String, FocusDay> history) =>
     history.values.fold(0, (best, d) => d.minutes > best ? d.minutes : best);
 
-int focusActiveDays(Map<String, FocusDay> history) =>
-    history.values.where((d) => d.minutes > 0).length;
-
 /// سلسلة التركيز الحالية: أيام متتالية فيها تركيز، تنتهي اليوم أو
 /// أمس (اليوم لم ينتهِ بعد فلا يكسر السلسلة قبل أول جلسة فيه).
 int focusCurrentStreak(Map<String, FocusDay> history, DateTime today) {

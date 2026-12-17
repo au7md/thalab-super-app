@@ -5,13 +5,18 @@ import 'package:flutter/widgets.dart';
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 
-/// نصوص الخزنة بلغة الواجهة الحالية (بلا BuildContext: تُستدعى من
+/// «جيب الثعلب السري» — إعادة بناء من الصفر بأمر أحمد (2026-12-17):
+/// الخزنة القديمة حُذفت نهائيًا (شاشتها وتشفيرها وجزء hub_service_vault)
+/// و**بلا أي ترحيل** منها، فلا كود ترحيل ولا legacy هنا ولا في المخزن.
+/// البنية مبنية على vault2 السابق بعد تجريده من القديمة: أربعة أدراج
+/// فقط — حسابات وملاحظات وملفات (صور وملفات معًا) وكبسولات زمنية.
+///
+/// نصوص الجيب بلغة الواجهة الحالية (بلا BuildContext: تُستدعى من
 /// طبقة البيانات ورسائل الأخطاء).
 AppLocalizations vaultL10n() =>
     lookupAppLocalizations(LocaleController.instance.locale.value);
 
-/// رموز وسوم الملاحظات الثابتة في التخزين؛ العرض يترجمها، والوسوم
-/// العربية القديمة المخزّنة تُطبَّع إليها عند التحرير فقط.
+/// رموز وسوم الملاحظات الثابتة في التخزين؛ العرض يترجمها.
 const String vaultTagPersonalCode = 'personal';
 const String vaultTagAccountsCode = 'accounts';
 const String vaultTagStudyCode = 'study';
@@ -24,8 +29,8 @@ String vaultTagLabel(AppLocalizations l10n, String tag) =>
       _ => tag,
     };
 
-/// يحوّل وسمًا مخزّنًا (رمزًا أو تسمية عربية/إنجليزية قديمة) إلى رمزه
-/// الثابت، ويترك أي وسم حر آخر كما هو.
+/// يحوّل وسمًا مخزّنًا (رمزًا أو تسمية عربية/إنجليزية) إلى رمزه الثابت،
+/// ويترك أي وسم حر آخر كما هو.
 String vaultTagCode(String raw) {
   final ar = lookupAppLocalizations(const Locale('ar'));
   final en = lookupAppLocalizations(const Locale('en'));
@@ -44,10 +49,11 @@ String vaultTagCode(String raw) {
   };
 }
 
-/// نوع عنصر داخل الخزنة الجديدة.
-enum Vault2Kind { photo, file, note, capsule }
+/// درج العنصر داخل الجيب. الصور والملفات درج واحد «ملفات» في الواجهة،
+/// والنوعان منفصلان هنا لأن الصورة لها مصغّرة وعارض.
+enum Vault2Kind { account, note, photo, file, capsule }
 
-/// قواعد الرقم السري الجديد (6 أرقام).
+/// قواعد الرقم السري (6 أرقام).
 class Vault2Pin {
   Vault2Pin._();
 
@@ -57,57 +63,28 @@ class Vault2Pin {
   static bool isValid(String pin) => RegExp(r'^\d{6}$').hasMatch(pin);
 
   /// أرقام مكرّرة كلها (000000 / 111111) أسهل تخميناً من غيرها.
-  static bool isWeak(String pin) =>
-      RegExp(r'^(\d)\1{5}$').hasMatch(pin);
+  static bool isWeak(String pin) => RegExp(r'^(\d)\1{5}$').hasMatch(pin);
 
   /// وصف قصير يُعرض تحت حقل الرقم.
   static String ruleHint() => vaultL10n().vaultPinRuleHint;
 }
 
-/// مجلد لتنظيم عناصر الخزنة. المجلد الجذري معرّفه نص فارغ.
-class Vault2Folder {
-  final String id;
-  final String name;
-  final int createdAtMs;
-
-  const Vault2Folder({
-    required this.id,
-    required this.name,
-    required this.createdAtMs,
-  });
-
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'name': name,
-        'createdAtMs': createdAtMs,
-      };
-
-  factory Vault2Folder.fromJson(Map<String, dynamic> j) => Vault2Folder(
-        id: '${j['id'] ?? ''}',
-        name: '${j['name'] ?? ''}',
-        createdAtMs: (j['createdAtMs'] as num?)?.toInt() ?? 0,
-      );
-
-  Vault2Folder copyWith({String? name}) => Vault2Folder(
-        id: id,
-        name: name ?? this.name,
-        createdAtMs: createdAtMs,
-      );
-}
-
-/// عنصر واحد: صورة أو ملف أو ملاحظة.
+/// عنصر واحد في الجيب.
 ///
-/// الصور والملفات: البايتات المشفّرة في ملف منفصل على الجهاز، والعنصر هنا
-/// بيانات وصفية فقط (الاسم، الحجم، المجلد).
-/// الملاحظات: النص نفسه داخل الفهرس، والفهرس كله مشفّر بمفتاح الخزنة.
+/// الصور والملفات: البايتات المشفّرة في ملف منفصل على الجهاز، والعنصر
+/// هنا بيانات وصفية فقط (الاسم، الحجم).
+/// الحسابات والملاحظات والكبسولات: المحتوى داخل الفهرس، والفهرس كله
+/// مشفّر بمفتاح الجيب — فاسم المستخدم وكلمة السر لا يوجدان نصًا صريحًا
+/// في أي مكان على الجهاز.
 class Vault2Item {
   final String id;
   final Vault2Kind kind;
   final String name;
-  final String folderId;
   final String mime;
   final int size;
   final int addedAtMs;
+
+  /// نص الملاحظة/الكبسولة، أو ملاحظة اختيارية بجوار الحساب.
   final String text;
   final String tag;
   final bool pinned;
@@ -115,14 +92,18 @@ class Vault2Item {
   /// موعد فتح الكبسولة بالمللي ثانية (0 = ليست كبسولة زمن).
   final int openAtMs;
 
-  /// معرّف الملاحظة في الخزنة القديمة (للاستيراد بلا تكرار).
-  final String legacyId;
+  /// حساب سري: اسم المستخدم وكلمة السر (داخل الفهرس المشفّر فقط).
+  final String secretUser;
+  final String secretPass;
+
+  /// انتهاء ذاتي اختياري (حساب/ملاحظة): بعد هذا الموعد يُحذف العنصر
+  /// عند أول فتح للجيب. 0 = بلا انتهاء.
+  final int expiresAtMs;
 
   const Vault2Item({
     required this.id,
     required this.kind,
     required this.name,
-    this.folderId = '',
     this.mime = '',
     this.size = 0,
     required this.addedAtMs,
@@ -130,16 +111,19 @@ class Vault2Item {
     this.tag = '',
     this.pinned = false,
     this.openAtMs = 0,
-    this.legacyId = '',
+    this.secretUser = '',
+    this.secretPass = '',
+    this.expiresAtMs = 0,
   });
 
-  bool get isBinary => kind != Vault2Kind.note;
+  bool get isBinary => kind == Vault2Kind.photo || kind == Vault2Kind.file;
+
+  bool isExpiredAt(int nowMs) => expiresAtMs > 0 && nowMs >= expiresAtMs;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,
         'kind': kind.name,
         'name': name,
-        'folderId': folderId,
         'mime': mime,
         'size': size,
         'addedAtMs': addedAtMs,
@@ -147,12 +131,16 @@ class Vault2Item {
         'tag': tag,
         'pinned': pinned,
         'openAtMs': openAtMs,
-        if (legacyId.isNotEmpty) 'legacyId': legacyId,
+        if (secretUser.isNotEmpty) 'secretUser': secretUser,
+        if (secretPass.isNotEmpty) 'secretPass': secretPass,
+        if (expiresAtMs > 0) 'expiresAtMs': expiresAtMs,
       };
 
   /// أي نوع غير معروف يُعامَل كملف حتى لا يضيع شيء.
   static Vault2Kind kindFrom(String? raw) {
     switch (raw) {
+      case 'account':
+        return Vault2Kind.account;
       case 'photo':
         return Vault2Kind.photo;
       case 'note':
@@ -168,7 +156,6 @@ class Vault2Item {
         id: '${j['id'] ?? ''}',
         kind: kindFrom(j['kind'] as String?),
         name: '${j['name'] ?? ''}',
-        folderId: '${j['folderId'] ?? ''}',
         mime: '${j['mime'] ?? ''}',
         size: (j['size'] as num?)?.toInt() ?? 0,
         addedAtMs: (j['addedAtMs'] as num?)?.toInt() ?? 0,
@@ -176,22 +163,26 @@ class Vault2Item {
         tag: '${j['tag'] ?? ''}',
         pinned: j['pinned'] == true,
         openAtMs: (j['openAtMs'] as num?)?.toInt() ?? 0,
-        legacyId: '${j['legacyId'] ?? ''}',
+        secretUser: '${j['secretUser'] ?? ''}',
+        secretPass: '${j['secretPass'] ?? ''}',
+        expiresAtMs: (j['expiresAtMs'] as num?)?.toInt() ?? 0,
       );
 
   Vault2Item copyWith({
+    String? id,
     String? name,
-    String? folderId,
     String? text,
     String? tag,
     bool? pinned,
     int? openAtMs,
+    String? secretUser,
+    String? secretPass,
+    int? expiresAtMs,
   }) =>
       Vault2Item(
-        id: id,
+        id: id ?? this.id,
         kind: kind,
         name: name ?? this.name,
-        folderId: folderId ?? this.folderId,
         mime: mime,
         size: size,
         addedAtMs: addedAtMs,
@@ -199,34 +190,26 @@ class Vault2Item {
         tag: tag ?? this.tag,
         pinned: pinned ?? this.pinned,
         openAtMs: openAtMs ?? this.openAtMs,
-        legacyId: legacyId,
+        secretUser: secretUser ?? this.secretUser,
+        secretPass: secretPass ?? this.secretPass,
+        expiresAtMs: expiresAtMs ?? this.expiresAtMs,
       );
 }
 
-/// الفهرس الكامل للخزنة: مجلدات + عناصر. يُشفَّر كوحدة واحدة.
+/// الفهرس الكامل للجيب: عناصره الأربعة الأدراج. يُشفَّر كوحدة واحدة.
+/// (مجلدات vault2 السابقة أُلغيت مع الأدراج الأربعة؛ فهرس قديم يحملها
+/// تُقرأ عناصره وتُتجاهل مجلداته، فلا يضيع محتوى.)
 class Vault2Index {
-  final List<Vault2Folder> folders;
   final List<Vault2Item> items;
 
-  const Vault2Index({this.folders = const [], this.items = const []});
+  const Vault2Index({this.items = const []});
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'version': 1,
-        'folders': folders.map((f) => f.toJson()).toList(),
+        'version': 2,
         'items': items.map((i) => i.toJson()).toList(),
       };
 
   factory Vault2Index.fromJson(Map<String, dynamic> j) {
-    final folders = <Vault2Folder>[];
-    final rawFolders = j['folders'];
-    if (rawFolders is List) {
-      for (final f in rawFolders) {
-        if (f is Map) {
-          final folder = Vault2Folder.fromJson(Map<String, dynamic>.from(f));
-          if (folder.id.isNotEmpty) folders.add(folder);
-        }
-      }
-    }
     final items = <Vault2Item>[];
     final rawItems = j['items'];
     if (rawItems is List) {
@@ -237,7 +220,7 @@ class Vault2Index {
         }
       }
     }
-    return Vault2Index(folders: folders, items: items);
+    return Vault2Index(items: items);
   }
 
   /// قراءة متسامحة: أي نص تالف يُرجع فهرساً فارغاً بدل أن يرمي استثناء.
@@ -253,105 +236,4 @@ class Vault2Index {
     }
     return const Vault2Index();
   }
-
-  Vault2Index copyWith({List<Vault2Folder>? folders, List<Vault2Item>? items}) =>
-      Vault2Index(
-        folders: folders ?? this.folders,
-        items: items ?? this.items,
-      );
-}
-
-/// يحوّل ملاحظة من الخزنة القديمة إلى عنصر في الخزنة الجديدة.
-///
-/// نسخة فقط: لا يُعدّل الأصل ولا يحذفه. يُرجع null لو الملاحظة بلا معرّف.
-Vault2Item? itemFromLegacyNote(Map<String, dynamic> note, {int? fallbackMs}) {
-  final legacyId = '${note['id'] ?? ''}'.trim();
-  if (legacyId.isEmpty) return null;
-  final title = '${note['title'] ?? ''}'.trim();
-  final body = '${note['body'] ?? ''}';
-  if (title.isEmpty && body.trim().isEmpty) return null;
-  final tag = '${note['tag'] ?? ''}'.trim();
-  return Vault2Item(
-    id: 'legacy-$legacyId',
-    kind: Vault2Kind.note,
-    name: title.isEmpty ? vaultL10n().vaultMigratedNoteTitle : title,
-    addedAtMs: fallbackMs ?? DateTime.now().millisecondsSinceEpoch,
-    text: body,
-    tag: tag,
-    pinned: note['pinned'] == true,
-    legacyId: legacyId,
-  );
-}
-
-/// ملاحظات الخزنة القديمة التي لم تُنقل بعد إلى الخزنة الجديدة.
-List<Vault2Item> pendingLegacyNotes(
-  List<Map<String, dynamic>> legacyNotes,
-  List<Vault2Item> current,
-) {
-  final seen = <String>{
-    for (final i in current)
-      if (i.legacyId.isNotEmpty) i.legacyId,
-  };
-  final out = <Vault2Item>[];
-  final now = DateTime.now().millisecondsSinceEpoch;
-  for (final n in legacyNotes) {
-    final item = itemFromLegacyNote(n, fallbackMs: now);
-    if (item == null) continue;
-    if (seen.contains(item.legacyId)) continue;
-    seen.add(item.legacyId);
-    out.add(item);
-  }
-  return out;
-}
-
-/// يحوّل كبسولة زمن من الخزنة القديمة إلى عنصر في الخزنة الموحّدة.
-///
-/// نسخة فقط: لا يُعدّل الأصل ولا يحذفه.
-Vault2Item? itemFromLegacyCapsule(Map<String, dynamic> capsule, {int? fallbackMs}) {
-  final legacyId = '${capsule['id'] ?? ''}'.trim();
-  final title = '${capsule['title'] ?? ''}'.trim();
-  final message = '${capsule['message'] ?? ''}';
-  if (legacyId.isEmpty) return null;
-  if (title.isEmpty && message.trim().isEmpty) return null;
-  return Vault2Item(
-    id: 'legacy-cap-$legacyId',
-    kind: Vault2Kind.capsule,
-    name: title.isEmpty ? vaultL10n().hubFutureMessageTitle : title,
-    addedAtMs: fallbackMs ?? DateTime.now().millisecondsSinceEpoch,
-    text: message,
-    openAtMs: (capsule['unlockAtMs'] as num?)?.toInt() ?? 0,
-    legacyId: 'cap:$legacyId',
-  );
-}
-
-/// كل عناصر الخزنة القديمة (ملاحظات + كبسولات) التي لم تُنقل بعد.
-///
-/// معرّف الملاحظة القديم يُحفظ كما هو (legacyId) حتى لا تتكرر الملاحظات
-/// التي نُقلت في نسخة سابقة، والكبسولات تأخذ بادئة cap: لتفريقها عنها.
-List<Vault2Item> pendingLegacyItems({
-  required List<Map<String, dynamic>> notes,
-  required List<Map<String, dynamic>> capsules,
-  required List<Vault2Item> current,
-}) {
-  final seen = <String>{
-    for (final i in current)
-      if (i.legacyId.isNotEmpty) i.legacyId,
-  };
-  final now = DateTime.now().millisecondsSinceEpoch;
-  final out = <Vault2Item>[];
-  for (final n in notes) {
-    final item = itemFromLegacyNote(n, fallbackMs: now);
-    if (item == null) continue;
-    if (seen.contains(item.legacyId)) continue;
-    seen.add(item.legacyId);
-    out.add(item);
-  }
-  for (final c in capsules) {
-    final item = itemFromLegacyCapsule(c, fallbackMs: now);
-    if (item == null) continue;
-    if (seen.contains(item.legacyId)) continue;
-    seen.add(item.legacyId);
-    out.add(item);
-  }
-  return out;
 }

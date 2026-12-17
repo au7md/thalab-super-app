@@ -76,13 +76,6 @@ WhatsNewDecision whatsNewDecision({
   return WhatsNewDecision.show;
 }
 
-/// هل ده أول تشغيل بعد ترقية؟ [lastSeen] آخر إصدار فتحه المستخدم.
-/// الرجوع لإصدار أقدم ليس ترقية ولا يعرض «الجديد».
-bool isNewVersion(String? lastSeen, [String current = AppInfo.version]) =>
-    lastSeen != null &&
-    lastSeen.trim().isNotEmpty &&
-    compareVersions(lastSeen, current) < 0;
-
 /// مقارنة نسختين على شكل "1.2.3". سالب لو [a] أقدم من [b].
 ///
 /// تتسامح مع بادئة v ورقم بناء بعد + ("v1.2.3+9300" == "1.2.3")،

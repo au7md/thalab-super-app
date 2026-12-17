@@ -1,9 +1,6 @@
 part of 'vault2_screen.dart';
 
-/// واجهة قفل الخزنة: لوحة الرقم السري ومفاتيحها.
-///
-/// تقسيم ملفات فقط (phase4-batch4): نفس الحالة والمنطق حرفيًا،
-/// بلا أي تغيير سلوك — الامتداد على حالة الشاشة نفسها.
+/// واجهة قفل الجيب: لوحة الرقم السري ومفاتيحها وتحذير النسيان.
 extension _Vault2LockViewPart on _Vault2ScreenState {
   Widget _buildLock(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -89,6 +86,19 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 11, color: thalabMuted(context)),
             ),
+            if (creating && !_changing)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 6, 28, 0),
+                child: Text(
+                  l10n.vaultForgotPinBody,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.5,
+                    color: MoreSunny.goldDeep,
+                  ),
+                ),
+              ),
             if (_fails > 0 && !locked)
               Text(
                 l10n.vaultFailedAttempts(_fails, Vault2Store.maxFails),
@@ -195,8 +205,14 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                           _first = null;
                           _entered = '';
                           _unlocked = _store.unlocked;
+                          if (_unlocked) _armAutoLock();
                         }),
                 child: Text(l10n.vaultCancelPinChange),
+              )
+            else if (_hasPin)
+              TextButton(
+                onPressed: _busy ? null : _forgotPinFlow,
+                child: Text(l10n.vaultForgotPinShort),
               )
             else
               const SizedBox(height: 8),

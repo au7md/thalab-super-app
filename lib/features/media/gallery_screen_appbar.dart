@@ -63,16 +63,10 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                     ),
                   );
                   if (mounted) _clearSelection();
-                case 'compare':
-                  _openCompareCull();
                 case 'pdf':
                   _exportSelectedImagesToPdf();
                 case 'favorite':
                   _toggleFavoriteSelected();
-                case 'hide':
-                  _hideSelected();
-                case 'unhide':
-                  _unhideSelected();
                 case 'tags':
                   _showTagsSheet();
               }
@@ -85,12 +79,6 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                   value: 'collage',
                   child:
                       overflowItem(Icons.dashboard_rounded, l10n.collageAction),
-                ),
-              if (_onlyImagesSelected && _selected.length >= 2)
-                PopupMenuItem(
-                  value: 'compare',
-                  child: overflowItem(
-                      Icons.compare_rounded, l10n.galleryCompareAction),
                 ),
               if (_onlyImagesSelected)
                 PopupMenuItem(
@@ -125,18 +113,6 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                   iconColor: thalabDangerOnSurface(isDark: _isDark),
                 ),
               ),
-              if (_inPrivateCategory)
-                PopupMenuItem(
-                  value: 'unhide',
-                  child: overflowItem(
-                      Icons.visibility_rounded, l10n.privateAlbumUnhideAction),
-                )
-              else
-                PopupMenuItem(
-                  value: 'hide',
-                  child: overflowItem(Icons.visibility_off_rounded,
-                      l10n.privateAlbumHideAction),
-                ),
               PopupMenuItem(
                 value: 'tags',
                 child: overflowItem(Icons.sell_rounded, l10n.galleryTagsAction),
@@ -196,20 +172,10 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           : null,
       title: Text(_inAlbumView
           ? galleryAlbumTitle(l10n, _selectedAlbum!)
-          : _inPrivateCategory
-              ? l10n.privateAlbumTitle
-              : l10n.gallerySmartTitle),
+          : l10n.gallerySmartTitle),
       actions: [
-        if (_inAlbumView && !_selectedAlbum!.path.isAll)
-          IconButton(
-            tooltip: l10n.privateAlbumHideAlbum,
-            icon: Icon(Icons.visibility_off_rounded,
-                color: GallerySunny.readable(context, GallerySunny.orange)),
-            onPressed: () => _hideAlbum(_selectedAlbum!),
-          ),
         // قائمة الألبومات بلا بحث: الزر هناك كان بلا أثر.
-        if ((!_inPrivateCategory || _privateUnlocked) &&
-            !(_selectedCategory == 3 && _selectedAlbum == null))
+        if (!(_selectedCategory == 3 && _selectedAlbum == null))
           IconButton(
             tooltip: l10n.commonSearch,
             icon: Icon(Icons.search_rounded,
@@ -416,7 +382,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 : const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (_isLimited) SliverToBoxAdapter(child: _limitedBanner()),
-              if (!_inAlbumView && !_searching && !_inPrivateCategory)
+              if (!_inAlbumView && !_searching)
                 SliverToBoxAdapter(child: _statsCard()),
               SliverPersistentHeader(
                 pinned: true,
@@ -428,19 +394,9 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
               ),
               if (_searching && !showAlbums)
                 SliverToBoxAdapter(child: _filterBar(list.length)),
-              if (!_inAlbumView &&
-                  !_searching &&
-                  _selectedCategory >= 7 &&
-                  !_inPrivateCategory)
+              if (!_inAlbumView && !_searching && _selectedCategory >= 7)
                 SliverToBoxAdapter(child: _organizeHeader(list, dupGroups)),
-              if (_inPrivateCategory && _privateUnlocked && !_searching)
-                SliverToBoxAdapter(child: _privateHeader()),
-              if (_inPrivateCategory && !_privateUnlocked)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _privateLocked(),
-                )
-              else if (showAlbums)
+              if (showAlbums)
                 _albumsSliver()
               else if (list.isEmpty)
                 SliverFillRemaining(hasScrollBody: false, child: _emptyState())

@@ -27,10 +27,11 @@ void main() {
     // وسوم المعرض: معرّفات MediaStore جهازية ونص حر قد يكون حساسًا —
     // قرار الاستبعاد موثّق في gallery_organize.dart
     expect(isBackupSecretKey('gallery_asset_tags_json'), isTrue);
-    // إعدادات عادية لازم تعدّي — ومنها مفاتيح thalab_*_json الشرعية
-    expect(isBackupSecretKey('thalab_habits_v2_json'), isFalse);
-    expect(isBackupSecretKey('thalab_habit_history_json'), isFalse);
+    // قائمة سماح: الباقي يعدّي والمحذوف/المجهول محجوب.
+    expect(isBackupSecretKey('thalab_habits_v2_json'), isTrue);
+    expect(isBackupSecretKey('thalab_habit_history_json'), isTrue);
     expect(isBackupSecretKey('thalab_exams_json'), isFalse);
+    expect(isBackupSecretKey('some_future_key'), isTrue);
     expect(isBackupSecretKey('prayer_muezzin_fajr'), isFalse);
     expect(isBackupSecretKey('prayer_method_override'), isFalse);
     expect(isBackupSecretKey('saved_lat'), isFalse);
@@ -70,6 +71,7 @@ void main() {
       'prayer_method_override': 'ummalqura',
       'prayer_offset_fajr': 3,
       'saved_lat': 30.0444,
+      'saved_lng': 31.2357,
       'notif_master_enabled': true,
       'quran_bookmarks': <String>['2:255', '18:10'],
       'vault_pin_hash_v2': 'deadbeef',
@@ -98,8 +100,8 @@ void main() {
     expect(snap.containsKey('vault2_dek_wrapped'), isFalse);
     expect(snap.containsKey('thalab_time_capsules_json'), isFalse);
     expect(snap.containsKey('thalab_vault_notes_json'), isFalse);
-    // مفاتيح شرعية بنفس النمط لازم تفضل تتصدّر
-    expect(snap['thalab_habits_v2_json'], '[{"name":"قراءة"}]');
+    // مفاتيح العادات المحذوفة لا تتصدّر.
+    expect(snap.containsKey('thalab_habits_v2_json'), isFalse);
     // مفاتيح محلية للجهاز لا تتصدّر
     expect(snap.containsKey('error_log_v1'), isFalse);
     expect(snap.containsKey('notif_last_error'), isFalse);

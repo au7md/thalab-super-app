@@ -4,8 +4,8 @@
 // المعرض U7). أي نص
 // الشامل + الخزنة U2 + المواقيت U3 + المصحف U4 + رفيق U5:
 // هجري/رمضان/أذكار/قبلة/سبحة/رئيسية رفيق + إشعارات U6). أي نص
-// واجهة جديد يروح ARB عربي+إنجليزي معًا. الخزنة القديمة
-// (vault_screen) خارج القائمة عمدًا حتى قرار إبقائها/حذفها.
+// واجهة جديد يروح ARB عربي+إنجليزي معًا. الخزنة القديمة حُذفت
+// نهائيًا (جيب الثعلب السري بدلها) فلا ملف خارج القائمة.
 //
 // قائمة السماح المقصودة فقط:
 // - كلمات بحث سجل «المزيد» (keywords): عربية وإنجليزية بالتصميم
@@ -65,8 +65,6 @@ const _extractedFiles = [
   'lib/core/hub_service_backup.dart',
   'lib/core/hub_service_load.dart',
   'lib/core/hub_service_progress.dart',
-  'lib/core/hub_service_tools.dart',
-  'lib/core/hub_service_vault.dart',
   'lib/main.dart',
   'lib/widgets/floating_nav_bar.dart',
   'lib/widgets/quick_actions_sheet.dart',
@@ -76,10 +74,14 @@ const _extractedFiles = [
   // G4: لوحاتي موطّنة من اليوم الأول.
   'lib/features/media/gallery_collage.dart',
   'lib/features/media/gallery_collage_screen.dart',
-  // الخزنة القديمة (vault_screen): اترحّلت بالكامل في مرحلة التنظيف.
-  'lib/features/more/vault/vault_screen.dart',
-  // U2: الخزنة الموحّدة (شاشة + مساعدات + منتقي + نماذج/مخزن/بحث).
+  // جيب الثعلب السري (القديمة محذوفة): شاشة وأجزاؤها + مساعدات +
+  // منتقي + نماذج/مخزن/بحث.
   'lib/features/more/vault2/vault2_screen.dart',
+  'lib/features/more/vault2/vault2_lock_part.dart',
+  'lib/features/more/vault2/vault2_lock_view_part.dart',
+  'lib/features/more/vault2/vault2_browse_part.dart',
+  'lib/features/more/vault2/vault2_actions_part.dart',
+  'lib/features/more/vault2/vault2_lists_part.dart',
   'lib/features/more/vault2/vault2_helpers.dart',
   'lib/features/more/vault2/vault2_picker.dart',
   'lib/core/vault2_models.dart',
@@ -146,12 +148,6 @@ const _extractedFiles = [
   // Mu4: محطة مكتبتي وُلدت موطّنة من اليوم الأول.
   'lib/features/music/library_radio.dart',
   'lib/features/music/library_radio_view.dart',
-  // Mu3 صانع النغمات: موطّن من اليوم الأول.
-  'lib/features/music/ringtone_maker.dart',
-  'lib/features/music/ringtone_maker_screen.dart',
-  // Mu1+Mu5: استوديو التدريب ومكتب التفريغ موطّنان من اليوم الأول.
-  'lib/features/music/practice_transcript.dart',
-  'lib/features/music/practice_transcript_screens.dart',
   // U6: إشعارات رفيق ومركزها (أسماء المؤذنين من كتالوج الأذان).
   'lib/core/rafiq_notifications_service.dart',
   'lib/features/rafiq/notifications_hub_screen.dart',
@@ -174,7 +170,6 @@ const _extractedFiles = [
   'lib/features/music/music_controller_queue.dart',
   'lib/features/music/music_controller_playlists.dart',
   'lib/features/music/music_controller_longshelf.dart',
-  'lib/features/music/music_controller_practice.dart',
   'lib/features/music/music_controller_tracks.dart',
   'lib/features/music/music_controller_sleep.dart',
   'lib/features/music/music_controller_stats.dart',
@@ -186,7 +181,6 @@ const _extractedFiles = [
   // U9أ: الأدوات السريعة (رموز وحدات ثابتة والعرض من ARB).
   'lib/features/more/utilities/quick_tool_bodies.dart',
   'lib/features/more/utilities/quick_tool_bodies_math.dart',
-  'lib/features/more/utilities/quick_tool_bodies_money.dart',
   'lib/features/more/utilities/quick_tool_bodies_text.dart',
   'lib/features/more/utilities/quick_tools_math.dart',
   'lib/features/more/utilities/quick_utilities.dart',
@@ -198,23 +192,11 @@ const _extractedFiles = [
   // U10: المشترك المتبقي (ملاحظات إصدار من ARB، وملفات بيانات/تطبيع/
   // كلمات بحث مقصودة بقائمة السماح أدناه).
   'lib/core/release_notes.dart',
-  'lib/features/more/utilities/geo_math.dart',
   'lib/core/study_habits_logic.dart',
   'lib/core/arabic_text.dart',
   'lib/core/user_gender.dart',
   'lib/core/settings_map.dart',
   'lib/features/more/more_registry.dart',
-  // Mo4: أدويتي وُلدت موطّنة من اليوم الأول.
-  'lib/core/medications.dart',
-  'lib/features/more/medications_screen.dart',
-  // Mo2+Mo3: ماسح المستندات وصندوق الوارد وُلدا موطّنين.
-  'lib/core/document_scanner.dart',
-  'lib/features/more/scanner/scanner_files.dart',
-  'lib/features/more/scanner/document_scanner_screen.dart',
-  'lib/features/more/scanner/scan_editor_screen.dart',
-  'lib/features/more/inbox/share_inbox.dart',
-  'lib/features/more/inbox/share_inbox_intake.dart',
-  'lib/features/more/inbox/share_inbox_screen.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
@@ -488,20 +470,10 @@ void main() {
         expect(_arabic.hasMatch(t.titleFor(en)), isFalse, reason: t.id);
         expect(_arabic.hasMatch(t.subtitleFor(en)), isFalse, reason: t.id);
       }
-      expect(MoreRegistry.byId('vault')!.titleFor(ar), 'الخزنة');
-      expect(MoreRegistry.byId('vault')!.titleFor(en), 'The vault');
-      expect(MoreCategory.tools.labelFor(ar), 'أدوات');
-      expect(MoreCategory.faith.labelFor(en), 'Islamic');
+      expect(MoreRegistry.byId('vault')!.titleFor(ar), 'جيب الثعلب السري');
+      expect(MoreRegistry.byId('vault')!.titleFor(en), 'The Fox Secret Pocket');
     });
 
-    test('البحث يعمل بالعربية والإنجليزية معًا', () {
-      expect(MoreRegistry.byId('zakat')!.matches('زكاة'), isTrue);
-      expect(MoreRegistry.byId('zakat')!.matches('zakat'), isTrue);
-      expect(MoreRegistry.byId('vault')!.matches('encryption'), isTrue);
-      expect(MoreRegistry.byId('age')!.matches('calculator'), isTrue);
-      expect(MoreRegistry.byId('age')!.matches('عمر'), isTrue);
-      expect(MoreRegistry.byId('age')!.matches('زكاة'), isFalse);
-    });
   });
 
   group('مساعدات التاريخ المشتركة', () {
@@ -537,7 +509,7 @@ void main() {
     final en = lookupAppLocalizations(const Locale('en'));
 
     test('العربي مطابق للنصوص الأصلية والإنجليزي بلا عربية', () {
-      expect(ar.vaultTitle, 'الخزنة');
+      expect(ar.vaultTitle, 'جيب الثعلب السري');
       expect(ar.vaultWipeTitle, 'مسح الخزنة؟');
       expect(ar.vaultPinReenter, 'أعد إدخال الرقم للتأكيد');
       expect(ar.vaultWrongPinAttempts(3), 'الرقم غير صحيح (3 محاولات متبقية)');
@@ -550,7 +522,7 @@ void main() {
         '«سرّي» هيتحذف نهائياً. لا يمكن التراجع.',
       );
       expect(ar.vaultFolderItemCount(5), '5 عنصر');
-      expect(en.vaultTitle, 'Vault');
+      expect(en.vaultTitle, 'Fox Secret Pocket');
       expect(en.vaultWrongPinAttempts(1), 'Wrong PIN (1 attempt left)');
       expect(en.vaultWrongPinAttempts(3), 'Wrong PIN (3 attempts left)');
       expect(en.vaultImportedCount(2), '2 files encrypted and saved ✓');

@@ -1,21 +1,17 @@
 part of 'vault2_screen.dart';
 
-/// قفل الخزنة: تهيئة ورقم سري وبصمة ونقل من الخزنة القديمة.
-///
-/// تقسيم ملفات فقط (phase4-batch4): نفس الحالة والمنطق حرفيًا،
-/// بلا أي تغيير سلوك — الامتداد على حالة الشاشة نفسها.
+/// قفل الجيب: تهيئة ورقم سري وبصمة ونسيان الرقم ومسح وتصدير/استيراد.
+/// لا ترحيل من القديمة المحذوفة — بقاياها تُطهَّر عند أول فتح.
 extension _Vault2LockPart on _Vault2ScreenState {
   Future<void> _init() async {
     await Vault2Picker.sweepStale();
-    await _hub.init();
-    final prefs = await SharedPreferences.getInstance();
+    // حذف القديمة بأمر أحمد وبلا ترحيل: تطهير مفاتيحها بلا قراءة.
+    await Vault2Store.purgeOldVaultRemnants();
     final has = await _store.hasPin();
     final orphan = await _store.hasOrphanIndex();
     final bio = await _store.biometricEnabled();
     final fails = await _store.failCount();
     final until = await _store.lockUntil();
-    final legacy = prefs.getInt(_kOldNotesCount) ?? 0;
-    final legacyCaps = prefs.getInt(_kOldCapsCount) ?? 0;
     if (!mounted) return;
     _setState(() {
       _hasPin = has;
@@ -23,8 +19,6 @@ extension _Vault2LockPart on _Vault2ScreenState {
       _bioEnabled = bio;
       _fails = fails;
       _lockUntil = until;
-      _legacyCount = legacy;
-      _legacyCapsCount = legacyCaps;
       _ready = true;
     });
     _startTicker();
@@ -68,13 +62,14 @@ extension _Vault2LockPart on _Vault2ScreenState {
         if (opened && mounted) {
           Haptics.mediumImpact();
           _setState(() => _unlocked = true);
-          await _maybeOfferMigration();
+          _armAutoLock();
+          await _syncCapsuleReminders();
         } else if (mounted) {
           _toast(l10n.vaultEnterPinToOpen);
         }
       }
     } catch (e) {
-      debugPrint('vault2 biometric: $e');
+      debugPrint('pocket biometric: $e');
     } finally {
       _authBusy = false;
     }
@@ -106,7 +101,6 @@ extension _Vault2LockPart on _Vault2ScreenState {
     });
     try {
       if (!_hasPin || _changing) {
-        // رفض فوري مع شرح قبل طلب التأكيد، لا بعد إدخالين.
         if (!Vault2Pin.isValid(pin)) {
           Haptics.heavyImpact();
           _toast(l10n.vaultPinInvalidExplain);
@@ -159,9 +153,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
           _first = null;
           _unlocked = true;
         });
+        _armAutoLock();
         Haptics.mediumImpact();
         _toast(created ? l10n.vaultCreated : l10n.vaultPinChanged);
-        if (created) await _maybeOfferMigration();
+        await _syncCapsuleReminders();
         return;
       }
 
@@ -173,7 +168,8 @@ extension _Vault2LockPart on _Vault2ScreenState {
           _fails = 0;
           _lockUntil = null;
         });
-        await _maybeOfferMigration();
+        _armAutoLock();
+        await _syncCapsuleReminders();
         return;
       }
       Haptics.heavyImpact();
@@ -205,6 +201,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
       return;
     }
     if (!mounted) return;
+    _autoLockTimer?.cancel();
     _setState(() {
       _changing = true;
       _first = null;
@@ -212,6 +209,31 @@ extension _Vault2LockPart on _Vault2ScreenState {
       _unlocked = false;
     });
     _toast(l10n.vaultNewPinLabel);
+  }
+
+  /// نسيان الرقم: تحذير صريح أن القفل نهائي، والمسار الوحيد مسح
+  /// كل شيء والبدء برقم جديد — لا التفاف ولا استرجاع.
+  Future<void> _forgotPinFlow() async {
+    final l10n = AppLocalizations.of(context);
+    final wipe = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.vaultForgotPin),
+        content: Text(l10n.vaultForgotPinBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.vaultWipeAll),
+          ),
+        ],
+      ),
+    );
+    if (wipe == true) await _wipeFlow();
   }
 
   Future<void> _wipeFlow() async {
@@ -235,7 +257,16 @@ extension _Vault2LockPart on _Vault2ScreenState {
       ),
     );
     if (ok != true) return;
+    _autoLockTimer?.cancel();
     await _store.wipe();
+    // إلغاء إشعارات الكبسولات المجدولة نفسها، لا مفاتيحها فقط.
+    if (mounted) {
+      await RafiqNotificationsService.instance.syncPocketCapsuleReminders(
+        const {},
+        title: l10n.vaultKindCapsule,
+        body: l10n.vaultCapsuleOpen,
+      );
+    }
     if (!mounted) return;
     _setState(() {
       _hasPin = false;
@@ -247,7 +278,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
       _lockUntil = null;
       _bioEnabled = false;
       _tab = 0;
-      _folder = '';
+      _clearSearch();
     });
     _toast(l10n.vaultWiped);
   }
@@ -292,234 +323,127 @@ extension _Vault2LockPart on _Vault2ScreenState {
     _toast(l10n.vaultOrphanDeleted);
   }
 
-  // ------------------------------------------------------------- النقل من القديمة
-  /// يعرض النقل مرة واحدة بعد الفتح، لو فيه محتوى قديم لسه ما اتنقلش.
-  Future<void> _maybeOfferMigration() async {
+  // ------------------------------------------- تصدير/استيراد مشفر مستقل
+  /// كلمة مرور التصدير/الاستيراد (8+ عند الإنشاء، مع تأكيد).
+  Future<String?> _askExportPassword({required bool confirm}) async {
     final l10n = AppLocalizations.of(context);
-    if (_migrationOffered || !mounted) return;
-    _migrationOffered = true;
-    final prefs = await SharedPreferences.getInstance();
-    final hasOld = prefs.getString(_kOldNotesJson) != null ||
-        prefs.getString(_kOldCapsJson) != null;
-    if (!hasOld) return;
-    if (await _store.legacyMigrated()) return;
-    final notes = prefs.getInt(_kOldNotesCount) ?? 0;
-    final caps = prefs.getInt(_kOldCapsCount) ?? 0;
-    if (notes == 0 && caps == 0) return;
-    if (!mounted) return;
-    final ok = await showDialog<bool>(
+    final pass = TextEditingController();
+    final again = TextEditingController();
+    final value = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.vaultLegacyMigrateTitle),
-        content: Text(l10n.vaultLegacyOfferBody(notes, caps)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.vaultLater),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          title: Text(l10n.backupPasswordLabel),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: pass,
+                obscureText: true,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: l10n.backupPasswordLabel,
+                  hintText: confirm ? l10n.backupPasswordHint : null,
+                ),
+              ),
+              if (confirm) ...[
+                const SizedBox(height: 8),
+                TextField(
+                  controller: again,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.backupPasswordConfirmLabel,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.backupPasswordWarning,
+                  style: TextStyle(fontSize: 12, color: thalabMuted(ctx)),
+                ),
+              ],
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.vaultMigrateNow),
-          ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.commonCancel),
+            ),
+            TextButton(
+              onPressed: () {
+                if (confirm && pass.text.length < 8) {
+                  _toast(l10n.backupPasswordTooShort);
+                  return;
+                }
+                if (confirm && pass.text != again.text) {
+                  _toast(l10n.backupPasswordMismatch);
+                  return;
+                }
+                Navigator.pop(ctx, pass.text);
+              },
+              child: Text(l10n.vaultConfirm),
+            ),
+          ],
+        ),
       ),
     );
-    if (ok == true) await _migrateLegacyFlow();
+    pass.dispose();
+    again.dispose();
+    return value;
   }
 
-  /// نقل كل شيء: يفتح القديمة برقمها، يفك كل عنصر، يشفّره بالمفتاح الجديد،
-  /// ويتحقق من كل عنصر بعد إعادة القراءة. لا يكتب ولا يحذف من القديمة.
-  Future<void> _migrateLegacyFlow() async {
+  Future<void> _exportFlow() async {
     final l10n = AppLocalizations.of(context);
-    if (_busy) return;
-    final prefs = await SharedPreferences.getInstance();
-    final hash = prefs.getString(_kOldPinHash);
-    final plain = prefs.getString(_kOldPlainPin);
-    if (hash == null && plain == null) {
-      _toast(l10n.vaultNoLegacy);
-      return;
-    }
-    final pin = await _askPin(l10n.vaultLegacyPinLabel, maxLength: 4);
-    if (pin == null || pin.isEmpty) return;
-
-    var pinOk = false;
-    if (hash != null) {
-      pinOk = await PinHash.verifyAsync(
-        pin,
-        prefs.getString(_kOldPinSalt) ?? '',
-        hash,
-      );
-    } else {
-      pinOk = plain == pin;
-    }
-    if (!pinOk) {
-      _toast(l10n.vaultLegacyPinWrong);
-      return;
-    }
-
+    final password = await _askExportPassword(confirm: true);
+    if (password == null || password.isEmpty || !mounted) return;
     _setState(() => _busy = true);
-    final wasOpen = _hub.vaultUnlocked;
     try {
-      final opened = await _hub.unlockVault(pin);
-      if (!opened) {
-        _toast(l10n.vaultLegacyOpenFailed);
+      final envelope = await _store.exportPocketEncrypted(password);
+      final path = await _store.exportTextToTemp(
+        envelope,
+        'thalab-pocket-export.json',
+      );
+      if (path == null) {
+        _toast(l10n.vaultFilePrepareFailed);
         return;
       }
-      final notes = <Map<String, dynamic>>[
-        for (final n in _hub.notes) Map<String, dynamic>.from(n),
-      ];
-      final caps = <Map<String, dynamic>>[
-        for (final c in _hub.timeCapsules) Map<String, dynamic>.from(c),
-      ];
-      final report = await _store.migrateLegacy(notes: notes, capsules: caps);
-      if (!wasOpen) _hub.lockVault();
-      if (!mounted) return;
-      _setState(() {
-        _legacyCount = 0;
-        _legacyCapsCount = 0;
-      });
-      await _showMigrationReport(report);
+      _pauseLock = true;
+      try {
+        await Share.shareXFiles([XFile(path)], subject: l10n.vaultTitle);
+      } finally {
+        _pauseLock = false;
+        _armAutoLock();
+      }
+    } catch (e) {
+      if (mounted) _toast('$e');
     } finally {
       if (mounted) _setState(() => _busy = false);
     }
   }
 
-  Future<void> _showMigrationReport(Vault2MigrationReport r) async {
+  Future<void> _importFlow() async {
     final l10n = AppLocalizations.of(context);
-    if (!mounted) return;
-    final ok = r.ok;
-    final body = ok
-        ? l10n.vaultMigrationSuccessBody(
-            r.verified,
-            r.notesFound,
-            r.capsulesFound,
-          )
-        : r.failures.isEmpty
-            ? l10n.vaultMigrationFailureBody(
-                r.error ?? l10n.vaultMigrationFailed,
-                r.verified,
-              )
-            : l10n.vaultMigrationFailureBodyWithFailures(
-                r.error ?? l10n.vaultMigrationFailed,
-                r.verified,
-                r.failed,
-              );
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          ok
-              ? l10n.vaultMigrationSuccessTitle
-              : l10n.vaultMigrationFailureTitle,
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(body),
-              if (r.failures.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                for (final f in r.failures.take(6))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text('• $f', style: const TextStyle(fontSize: 12)),
-                  ),
-              ],
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.vaultOk),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// فتح نسخة الخزنة القديمة الاحتياطية كما هي، من داخل الخزنة
-  /// الموحّدة المفتوحة فقط. هذا هو المدخل الصريح الوحيد للقديمة:
-  /// أي فتح افتراضي آخر لها يُحوَّل للموحّدة (توحيد الخزنة، Task C).
-  Future<void> _openOldVault() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const SecureNotesVaultScreen(legacyBackupAccess: true),
-      ),
-    );
-    if (mounted) _setState(() {});
-  }
-
-  /// حذف نسخة الخزنة القديمة بعد ما يتأكد إن كل حاجة اتنقلت.
-  Future<void> _deleteOldCopyFlow() async {
-    final l10n = AppLocalizations.of(context);
-    final migrated = await _store.legacyMigrated();
-    final prefs = await SharedPreferences.getInstance();
-    final notes = prefs.getInt(_kOldNotesCount) ?? 0;
-    final caps = prefs.getInt(_kOldCapsCount) ?? 0;
-    if (!mounted) return;
-    if (!migrated) {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n.vaultNotYetTitle),
-          content: Text(l10n.vaultDeleteLegacyBlockedBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.vaultOk),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-    if (!mounted) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.vaultDeleteLegacyTitle),
-        content: Text(l10n.vaultDeleteLegacyBody(notes, caps)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.vaultKeepIt),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.vaultDeleteLegacyConfirm),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    for (final k in const <String>[
-      _kOldNotesJson,
-      _kOldCapsJson,
-      _kOldDekSalt,
-      _kOldDekWrapped,
-      _kOldPinHash,
-      _kOldPinSalt,
-      _kOldPlainPin,
-      _kOldNotesCount,
-      _kOldCapsCount,
-    ]) {
-      await prefs.remove(k);
-    }
+    _pauseLock = true;
+    var picked = const <Vault2PickedFile>[];
     try {
-      const storage = FlutterSecureStorage();
-      await storage.delete(key: _kOldSecureDek);
+      picked = await Vault2Picker.pick(imagesOnly: false, multiple: false);
+      if (picked.isEmpty || !mounted) return;
+      final envelope = await File(picked.first.path).readAsString();
+      if (!mounted) return;
+      final password = await _askExportPassword(confirm: false);
+      if (password == null || password.isEmpty || !mounted) return;
+      _setState(() => _busy = true);
+      final count = await _store.importPocketEncrypted(envelope, password);
+      await _syncCapsuleReminders();
+      if (mounted) _toast(l10n.vaultImportedCount(count));
+    } on BackupCryptoException {
+      if (mounted) _toast(l10n.vaultWrongPin);
     } catch (e) {
-      debugPrint('old vault secure delete: $e');
+      if (mounted) _toast('$e');
+    } finally {
+      await Vault2Picker.cleanup(picked);
+      _pauseLock = false;
+      _armAutoLock();
+      if (mounted) _setState(() => _busy = false);
     }
-    _hub.lockVault();
-    if (!mounted) return;
-    _setState(() {
-      _legacyCount = 0;
-      _legacyCapsCount = 0;
-    });
-    _toast(l10n.vaultLegacyDeleted);
   }
 }

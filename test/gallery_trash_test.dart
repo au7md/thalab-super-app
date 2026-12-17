@@ -133,12 +133,12 @@ void main() {
       expect(isBackupSecretKey(galleryTrashKey), isTrue);
       SharedPreferences.setMockInitialValues({
         galleryTrashKey: encodeTrashRecords([_record('5')]),
-        'prayer_method_override': 3,
+        'prayer_method_override': 'ummalqura',
       });
       final prefs = await SharedPreferences.getInstance();
       final snapshot = backupSnapshotPrefs(prefs);
       expect(snapshot.containsKey(galleryTrashKey), isFalse);
-      expect(snapshot['prayer_method_override'], 3);
+      expect(snapshot['prayer_method_override'], 'ummalqura');
       final applied = await restoreBackupPrefs(prefs, {
         galleryTrashKey: '[{"id":"999","trashedAt":1}]',
       });

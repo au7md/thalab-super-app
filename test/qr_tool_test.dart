@@ -12,6 +12,7 @@ import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_registry.dart';
 import 'package:thalab_app/features/more/utilities/qr_payload.dart';
+import 'package:thalab_app/features/more/utilities/qr_corner_screen.dart';
 import 'package:thalab_app/features/more/utilities/qr_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
@@ -243,18 +244,11 @@ void main() {
     });
   });
 
-  test('مسجلة في المزيد وقابلة للبحث بالعربية والإنجليزية', () {
+  test('مسجل في المزيد كركن QR واحد', () {
     final tool = MoreRegistry.byId('qr');
     expect(tool, isNotNull);
-    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))),
-        contains('QR'));
-    expect(tool.category, MoreCategory.tools);
-    expect(
-      MoreRegistry.all.any((t) => t.matches('منشئ')),
-      isTrue,
-    );
-    expect(tool.keywords.any((k) => arabicContains(k, 'واي فاي')), isTrue);
-    expect(tool.matches('qr'), isTrue);
+    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))), contains('QR'));
+    expect(MoreRegistry.byId('qr-reader'), isNull);
   });
 
   group('الشاشة', () {
@@ -281,7 +275,7 @@ void main() {
             // ignore: deprecated_member_use
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: const QrToolScreen(),
+          home: const QrCornerScreen(),
         ),
       );
       for (var i = 0; i < 5; i++) {
@@ -291,7 +285,7 @@ void main() {
 
     testWidgets('عربي: كتابة نص تُظهر المعاينة وتفعّل المشاركة', (t) async {
       await pump(t);
-      expect(find.text('منشئ رمز QR'), findsOneWidget);
+      expect(find.textContaining('QR'), findsWidgets);
       expect(find.text('اكتب المحتوى وسيظهر الرمز هنا فورًا'), findsOneWidget);
       await t.enterText(find.byType(TextField).first, 'مرحبًا بالعالم');
       await t.pump();
@@ -336,7 +330,7 @@ void main() {
 
     testWidgets('إنجليزي: العنوان والقوالب مترجمة', (t) async {
       await pump(t, locale: const Locale('en'));
-      expect(find.text('QR code maker'), findsOneWidget);
+      expect(find.textContaining('QR'), findsWidgets);
       expect(find.text('Wi-Fi'), findsOneWidget);
       expect(find.text('Contact'), findsOneWidget);
       expect(t.takeException(), isNull);

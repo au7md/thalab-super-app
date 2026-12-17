@@ -82,8 +82,6 @@ void main() {
 
     test('رجوع لإصدار أقدم: لا «جديد» يُدّعى', () {
       expect(decide('9.9.9'), WhatsNewDecision.downgrade);
-      expect(isNewVersion('9.9.9', '1.1.1'), isFalse);
-      expect(isNewVersion('1.1.0', '1.1.1'), isTrue);
     });
   });
 

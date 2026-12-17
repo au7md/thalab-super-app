@@ -17,9 +17,7 @@ import 'audio_trimmer_screen.dart';
 import 'music_controller.dart';
 import 'music_lyrics_eq_sheet.dart';
 import 'music_models.dart';
-import 'practice_transcript_screens.dart';
 import 'music_stats_view.dart';
-import 'ringtone_maker_screen.dart';
 import '../../core/design/thalab_design.dart';
 
 RoundedRectangleBorder _sheetShape([double r = 28]) => RoundedRectangleBorder(
@@ -155,25 +153,6 @@ Future<void> showTrackMenu(
                   color: isFav ? MusicSunny.ember : null),
               item(Icons.content_cut_rounded, l10n.trimmerTitle,
                   () => openTrimmerFor(context, track)),
-              item(
-                  Icons.repeat_rounded,
-                  l10n.practiceTitle,
-                  () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) =>
-                          PracticeStudioScreen(initialTrack: track)))),
-              item(
-                  Icons.subtitles_rounded,
-                  l10n.transcriptTitle,
-                  () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) =>
-                          TranscriptDeskScreen(initialTrack: track)))),
-              item(
-                  Icons.ring_volume_rounded,
-                  l10n.ringtoneMakeFromTrimmer,
-                  () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => RingtoneMakerScreen(
-                          initialTrackPath: track.path,
-                          initialTrackTitle: c.titleOf(track))))),
               item(Icons.edit_rounded, l10n.musicTrackRename,
                   () => showRenameDialog(context, track)),
               item(
@@ -629,7 +608,7 @@ Future<void> showSleepSheet(BuildContext context) {
 }
 
 // =====================================================================
-// وضع التركيز والاسترخاء
+// وضع الاسترخاء (نوم/قراءة/خلط — بلا وضع تركيز)
 // =====================================================================
 Future<void> showRelaxSheet(BuildContext context) {
   final c = MusicController.instance;
@@ -688,45 +667,47 @@ Future<void> showRelaxSheet(BuildContext context) {
             Text(AppLocalizations.of(ctx).musicRelaxNote,
                 style: TextStyle(color: MusicSunny.muted(ctx), fontSize: 12.5)),
             const SizedBox(height: 14),
-            SizedBox(
-              height: 140,
-              child: GridView.count(
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 2.4,
-                children: [
-                  preset(
-                      ctx,
-                      AppLocalizations.of(ctx).musicPresetFocusLabel,
-                      Icons.bolt_rounded,
-                      () => c.startSleep(
-                          25, AppLocalizations.of(ctx).musicPresetFocus,
-                          autoPlay: true)),
-                  preset(
-                      ctx,
-                      AppLocalizations.of(ctx).musicPresetSleepLabel,
-                      Icons.nights_stay_rounded,
-                      () => c.startSleep(
-                          30, AppLocalizations.of(ctx).musicPresetSleep,
-                          autoPlay: true)),
-                  preset(
-                      ctx,
-                      AppLocalizations.of(ctx).musicPresetReadingLabel,
-                      Icons.menu_book_rounded,
-                      () => c.startSleep(
-                          45, AppLocalizations.of(ctx).musicPresetReading,
-                          autoPlay: true)),
-                  preset(ctx, AppLocalizations.of(ctx).musicShuffleContinuous,
-                      Icons.shuffle_rounded, () {
-                    c.cancelSleep(silent: true);
-                    c.repeat = RepeatMode.all;
-                    c.playShuffled(c.tracks);
-                  }),
-                ],
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 64,
+                    child: preset(
+                        ctx,
+                        AppLocalizations.of(ctx).musicPresetSleepLabel,
+                        Icons.nights_stay_rounded,
+                        () => c.startSleep(
+                            30, AppLocalizations.of(ctx).musicPresetSleep,
+                            autoPlay: true)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 64,
+                    child: preset(
+                        ctx,
+                        AppLocalizations.of(ctx).musicPresetReadingLabel,
+                        Icons.menu_book_rounded,
+                        () => c.startSleep(
+                            45, AppLocalizations.of(ctx).musicPresetReading,
+                            autoPlay: true)),
+                  ),
+                ),
+              ],
             ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 64,
+              child: preset(
+                  ctx, AppLocalizations.of(ctx).musicShuffleContinuous,
+                  Icons.shuffle_rounded, () {
+                c.cancelSleep(silent: true);
+                c.repeat = RepeatMode.all;
+                c.playShuffled(c.tracks);
+              }),
+            ),
+            const SizedBox(height: 6),
             AnimatedBuilder(
               animation:
                   Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),

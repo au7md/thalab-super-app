@@ -57,7 +57,6 @@ void main() {
       expect(focusMinutesLastDays(h, today, 7), 140);
       expect(focusSessionsLastDays(h, today, 7), 5);
       expect(focusBestDayMinutes(h), 200);
-      expect(focusActiveDays(h), 3);
     });
 
     test('سلسلة حالية: اليوم أو أمس مرساة، وفجوة تكسرها', () {
@@ -202,7 +201,7 @@ void main() {
       expect(prefs.getString('focus_history_v1_json'), contains('2026-12-12'));
     });
 
-    test('إكمال جلسة: سجل يومي + عادة + مادة، وعبور منتصف الليل', () async {
+    test('إكمال جلسة: سجل يومي + مادة، وعبور منتصف الليل', () async {
       final now = DateTime.now();
       final yesterday = DateTime(now.year, now.month, now.day - 1);
       SharedPreferences.setMockInitialValues(<String, Object>{
@@ -229,7 +228,6 @@ void main() {
       expect(hub.focusSessionsToday, 1);
       expect(hub.focusWeekMinutes, 25);
       expect(hub.focusStreakDays, 1);
-      expect(hub.focusHabitDoneToday, isTrue);
       expect(hub.subjects.first['doneMinutes'], 55);
       final prefs = await SharedPreferences.getInstance();
       expect(
@@ -237,8 +235,8 @@ void main() {
         1,
       );
 
-      // إنهاء مبكر قصير: دقائق تُحسب والعادة لا تتكرر ولا تُزرع
-      await hub.completeFocusSession(minutes: 3, countsForHabit: false);
+      // إنهاء مبكر قصير: دقائق تُحسب
+      await hub.completeFocusSession(minutes: 3);
       expect(hub.focusTodayMinutes, 28);
       expect(hub.focusSessionsToday, 2);
     });
@@ -260,7 +258,6 @@ void main() {
         hub.focusHistory[ThalabHubService.dayKey(yesterday)]?.minutes,
         25,
       );
-      expect(hub.focusHabitDoneToday, isFalse);
       expect(hub.totalFocusMinutes, 25);
     });
 

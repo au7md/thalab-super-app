@@ -79,7 +79,7 @@ void main() {
       expect(policy, isNot(contains('"$scheme"')));
     }
     final qr = File(
-      'lib/features/more/utilities/qr_reader_screen.dart',
+      'lib/features/more/utilities/qr_corner_screen.dart',
     ).readAsStringSync();
     expect(qr, contains('openUserConfirmedUrl'));
     expect(qr, isNot(contains('openExternalUrl')));

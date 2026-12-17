@@ -21,9 +21,6 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
-    <!-- صانع النغمات (Mu3): تعيين النغمة الافتراضية؛ إذن خاص يمنحه
-         المستخدم من شاشة نظام عند الحاجة فقط، لا عند التثبيت. -->
-    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
 
     <!-- البصمة / القفل -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
@@ -56,24 +53,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-            <!-- صندوق الوارد (Mo3): مشاركة نص/رابط/صورة من أي تطبيق.
-                 يُحفظ ما شاركه المستخدم حرفيًا فقط؛ لا جلب روابط. -->
-            <intent-filter android:label="@string/share_inbox_label">
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
-            <intent-filter android:label="@string/share_inbox_label">
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="image/*" />
-            </intent-filter>
-            <intent-filter android:label="@string/share_inbox_label">
-                <action android:name="android.intent.action.SEND_MULTIPLE" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
 

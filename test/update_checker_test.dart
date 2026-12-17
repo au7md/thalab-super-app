@@ -23,7 +23,6 @@ void main() {
       'update_latest_v1': '99.0.0',
       'update_last_check_v1': '${DateTime.now().millisecondsSinceEpoch}',
     });
-    expect(await UpdateChecker.latest(), isNull);
     expect(await UpdateChecker.newerVersion(), isNull);
   });
 }

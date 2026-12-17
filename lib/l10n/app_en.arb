@@ -88,17 +88,13 @@
   "settingsNoResultsSub": "Try another word or part of the name, in Arabic or English.",
   "settingsProfileGroup": "Profile",
   "settingsProfileTitle": "Profile & identity",
-  "settingsProfileSub": "Name, fox character, gender, motto, and daily focus goal",
+  "settingsProfileSub": "Photo, name, bio and daily focus goal",
   "settingsThemeModeTitle": "Appearance mode",
   "settingsThemeModeSub": "Light, dark, or follow the device system",
   "settingsAccentTitle": "Theme color",
   "settingsAccentSub": "The accent color used across the app",
   "settingsLanguageTitle": "App language",
   "settingsLanguageSub": "Arabic or English (experimental)",
-  "settingsMuezzinTitle": "Muezzin & adhan sound",
-  "settingsMuezzinSub": "Choose the muezzin, volume, and import your own sound — in the notifications center",
-  "settingsReminderTimesTitle": "Adhkar & wird reminder times",
-  "settingsReminderTimesSub": "Morning, evening and sleep adhkar, and the daily wird — in the notifications center",
   "settingsHijriOffsetTitle": "Moon-sighting offset (Hijri calendar)",
   "settingsHijriOffsetSub": "Shift the Hijri date by up to two days — on the occasions screen",
   "settingsDataPrivacyGroup": "Data & privacy",
@@ -390,46 +386,6 @@
   "galleryAlbumLatest": "Latest item: {date}",
   "galleryAlbumCardSemantic": "Album {name}, {count}",
   "galleryGroupHeaderSemantic": "{label}, {count}",
-  "moreFavoritesTitle": "Favorites",
-  "moreFavoritesEmptyTitle": "No favorite tools yet",
-  "moreFavoritesEmptyHint": "Tap a tool's star, or long-press it, to pin it up here.",
-  "moreRecentsTitle": "Recently used",
-  "moreRecentsClear": "Clear",
-  "moreRecentsCleared": "Recently used tools cleared",
-  "moreFavoriteState": "Favorite",
-  "morePinHint": "Tap the star or long-press any tool to pin it to Favorites",
-  "moreFavoriteAdd": "Add “{tool}” to favorites",
-  "@moreFavoriteAdd": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "moreFavoriteRemove": "Remove “{tool}” from favorites",
-  "@moreFavoriteRemove": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "moreFavoriteAdded": "“{tool}” added to favorites",
-  "@moreFavoriteAdded": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "moreFavoriteRemoved": "“{tool}” removed from favorites",
-  "@moreFavoriteRemoved": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqHomeGreeting": "As-salamu alaykum wa rahmatullah",
   "rafiqHomeGreetingNamed": "As-salamu alaykum, {name}",
   "rafiqHomeEnableNotificationsSnack": "Enable notifications in your phone settings so the adhan reaches you on time",
@@ -672,12 +628,6 @@
       }
     }
   },
-  "focusAmbientTitle": "Background focus sounds",
-  "focusSoundNone": "No sound",
-  "focusSoundRain": "Gentle rain",
-  "focusSoundForest": "Forest",
-  "focusSoundFire": "Warm fireplace",
-  "focusSoundError": "Could not play the ambient sound (check your connection)",
   "focusWorkSession": "Work session (minutes)",
   "focusBreak": "Break (minutes)",
   "focusMinutesShort": "{minutes} min",
@@ -713,7 +663,7 @@
   "focusReset": "Reset",
   "focusFinishEarly": "Finish session now",
   "focusSkipBreak": "Skip break",
-  "focusTimerNote": "The timer runs to a fixed deadline: it stays correct in the background, and if the app is closed a finished session is counted once when you return.",
+  "focusTimerNote": "The timer runs to a fixed deadline with a finish alert and vibration even in the background; if the app is closed a finished session is counted once when you return.",
   "focusTimerSemantics": "{phase}, {time} remaining",
   "@focusTimerSemantics": {
     "placeholders": {
@@ -746,12 +696,6 @@
   },
   "focusNoHistory": "No sessions in the daily log yet — finish your first session and your stats and streak will appear here.",
   "focusHistoryNote": "The daily log starts with your first session after this update; the overall total includes your older sessions.",
-  "focusHabitTitle": "Daily focus habit",
-  "focusHabitDone": "Done today — well done",
-  "focusHabitPending": "Completing a focus session today will mark this habit automatically.",
-  "focusHabitMissing": "You don't have a focus habit in your daily habits yet.",
-  "focusHabitAdd": "Add a focus habit",
-  "focusHabitDefaultTitle": "Pomodoro focus session",
   "focusWeekdayMon": "Monday",
   "focusWeekdayTue": "Tuesday",
   "focusWeekdayWed": "Wednesday",
@@ -1068,272 +1012,6 @@
   "studentsCardsDelete": "Delete card",
   "studentsCardsKnownBadge": "Known",
   "studentsCardsResetKnown": "Reset known marks",
-  "habitsTitle": "Habits & tasks tracker",
-  "habitsTodayProgress": "Today's progress",
-  "habitsDoneOfTotal": "{done} of {total}",
-  "habitsAddHint": "Add a new habit...",
-  "habitsAdd": "Add habit",
-  "habitsDelete": "Delete habit",
-  "habitsGo": "Open",
-  "habitsGoAdhkar": "Open adhkar",
-  "habitsGoQuran": "Open the Mushaf",
-  "habitsGoPomodoro": "Open the focus timer",
-  "habitsEmptyTitle": "No habits yet",
-  "habitsEmptySubtitle": "Add a small habit and repeat it daily; the list resets each new day and your history stays.",
-  "habitsStreak": "{days}-day streak",
-  "habitsStreakNone": "No streak yet — complete a habit today to start",
-  "habitsLast7": "Last 7 days",
-  "habitsAutoNote": "Quran, adhkar and focus habits complete automatically when you actually do them in their sections. Habit reminders are not scheduled yet.",
-  "gisUtmTitle": "UTM ⇄ geographic coordinates",
-  "gisBearingTitle": "Distance & azimuth",
-  "gisPolygonTitle": "Land plot area & perimeter",
-  "gisScaleTitle": "Map scale calculator",
-  "gisLevelingTitle": "Leveling table",
-  "gisLat": "Latitude (Lat)",
-  "gisLon": "Longitude (Lon)",
-  "gisExampleBeniSuef": "Example: Beni Suef",
-  "gisZone": "Zone",
-  "gisEasting": "Easting (m)",
-  "gisNorthing": "Northing (m)",
-  "gisNorthHemisphere": "Northern hemisphere N",
-  "gisSouthHemisphere": "Southern S",
-  "gisUtmRangeWarning": "UTM covers 80°S to 84°N, longitude -180 to 180",
-  "gisZoneRangeWarning": "Zone must be a whole number between 1 and 60",
-  "gisEastingWarning": "Easting looks wrong (usually 100000 to 900000)",
-  "gisNorthingWarning": "Northing looks wrong (0 to 10000000)",
-  "gisUtmResult": "UTM coordinates (WGS84)",
-  "gisGeoResult": "Geographic coordinates (WGS84)",
-  "gisZoneCentralMeridian": "Zone {zone}  •  central meridian {meridian}°",
-  "@gisZoneCentralMeridian": {
-    "placeholders": {
-      "zone": {
-        "type": "String"
-      },
-      "meridian": {
-        "type": "String"
-      }
-    }
-  },
-  "gisUtmHint": "Egypt is mostly in zones 35N and 36N. The conversion itself is millimetre-accurate for the same WGS84 datum, but real accuracy is limited by the input coordinates and their original datum.",
-  "gisModeGeographic": "Geographic",
-  "gisModePlanar": "Planar E,N",
-  "gisModeForward": "Point from azimuth",
-  "gisP1Lat": "Point 1: Lat",
-  "gisP1Lon": "Point 1: Lon",
-  "gisP2Lat": "Point 2: Lat",
-  "gisP2Lon": "Point 2: Lon",
-  "gisP1E": "Point 1: E",
-  "gisP1N": "Point 1: N",
-  "gisP2E": "Point 2: E",
-  "gisP2N": "Point 2: N",
-  "gisStartE": "Start point: E",
-  "gisStartN": "Start point: N",
-  "gisAzimuthDecimal": "Azimuth (decimal degrees)",
-  "gisDistanceM": "Distance (m)",
-  "gisGeodesicDistance": "Geodesic distance (WGS84)",
-  "gisSphericalDistance": "Approximate distance (spherical)",
-  "gisHorizontalDistance": "Horizontal distance",
-  "gisNewPoint": "New point coordinates",
-  "gisAzimuthLine": "Azimuth: {dms}  ({deg}°)",
-  "@gisAzimuthLine": {
-    "placeholders": {
-      "dms": {
-        "type": "String"
-      },
-      "deg": {
-        "type": "String"
-      }
-    }
-  },
-  "gisBackAzimuthLine": "Back azimuth: {dms}",
-  "@gisBackAzimuthLine": {
-    "placeholders": {
-      "dms": {
-        "type": "String"
-      }
-    }
-  },
-  "gisKm": "{value} km",
-  "@gisKm": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisM": "{value} m",
-  "@gisM": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisLatRangeWarning": "Latitude must be between -90 and 90",
-  "gisLonRangeWarning": "Longitude must be between -180 and 180",
-  "gisSamePointWarning": "The two points are identical: zero distance, no defined azimuth",
-  "gisNegativeDistanceWarning": "Distance cannot be negative",
-  "gisBearingHint": "Azimuth is clockwise from north (0–360°). Geographic mode uses Vincenty's formula on the WGS84 ellipsoid; near antipodal points it falls back to a labelled spherical approximation.",
-  "gisModePlanarEN": "Planar (E N in metres)",
-  "gisModeGeoLatLon": "Geographic (Lat Lon)",
-  "gisBoundaryPoints": "Boundary points in order (one per line)",
-  "gisLineInvalid": "Line {line} is invalid: write two numbers per line",
-  "@gisLineInvalid": {
-    "placeholders": {
-      "line": {
-        "type": "String"
-      }
-    }
-  },
-  "gisGeoPointsWarning": "In geographic mode write Lat Lon per line (Lat -80 to 84 for UTM)",
-  "gisNeedPoints": "Enter at least {remaining} more point(s) to compute area (now: {current}).",
-  "@gisNeedPoints": {
-    "placeholders": {
-      "remaining": {
-        "type": "String"
-      },
-      "current": {
-        "type": "String"
-      }
-    }
-  },
-  "gisArea": "Area",
-  "gisAreaValue": "{value} m²",
-  "@gisAreaValue": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisFeddanParts": "{feddan} feddan  {qirat} qirat  {sahm} sahm",
-  "@gisFeddanParts": {
-    "placeholders": {
-      "feddan": {
-        "type": "String"
-      },
-      "qirat": {
-        "type": "String"
-      },
-      "sahm": {
-        "type": "String"
-      }
-    }
-  },
-  "gisAreaSub": "Hectares: {hectare}  •  Perimeter: {perimeter} m  •  {points} points",
-  "@gisAreaSub": {
-    "placeholders": {
-      "hectare": {
-        "type": "String"
-      },
-      "perimeter": {
-        "type": "String"
-      },
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "gisPolygonHintGeo": "Area is computed after projecting to UTM (first point's zone): a projected area with scale distortion up to ~0.04% at zone edges, only as accurate as your points.",
-  "gisPolygonHintPlanar": "Do not repeat the first point at the end; the polygon closes automatically. Order points around the boundary, not across it.",
-  "gisSelfIntersectWarning": "Warning: the boundary crosses itself — the shown figure is a misleading net area. Check the point order around the boundary.",
-  "gisProjectName": "Project name (to save points)",
-  "gisSaveProject": "Save as project",
-  "gisSavedProjects": "Saved projects",
-  "gisNoProjects": "No saved projects yet",
-  "gisLoadProject": "Load {name}",
-  "@gisLoadProject": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gisDeleteProject": "Delete {name}",
-  "@gisDeleteProject": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gisProjectSaved": "Project saved ✓",
-  "gisProjectDeleted": "Project deleted",
-  "gisProjectNeedsNamePoints": "Enter a name and at least 3 valid points to save",
-  "gisExportCsv": "Export CSV",
-  "gisExportGpx": "Export GPX",
-  "gisGpxGeoOnly": "GPX is for geographic coordinates only; planar exports as CSV",
-  "gisExportFailed": "Export failed",
-  "gisGpsAddPoint": "Add my GPS point",
-  "gisGpsBusy": "Locating…",
-  "gisGpsAccuracy": "GPS point added with reported accuracy ±{accuracy} m — phone accuracy, not survey equipment",
-  "@gisGpsAccuracy": {
-    "placeholders": {
-      "accuracy": {
-        "type": "String"
-      }
-    }
-  },
-  "gisGpsLowAccuracy": "Point added but reported accuracy is poor (±{accuracy} m): do not rely on it for land boundaries",
-  "@gisGpsLowAccuracy": {
-    "placeholders": {
-      "accuracy": {
-        "type": "String"
-      }
-    }
-  },
-  "gisGpsServiceOff": "Device location service is off",
-  "gisGpsDenied": "Location permission denied",
-  "gisGpsDeniedForever": "Location permission permanently denied — enable it in app settings",
-  "gisOpenSettings": "Open settings",
-  "gisGpsFailed": "Could not get location",
-  "gisProjectsBackupHint": "Saved projects are excluded from the unencrypted backup (sensitive boundary coordinates); export CSV/GPX to keep or move them.",
-  "gisScaleDenominator": "Scale denominator (1 : ?)",
-  "gisMapLength": "Length on map",
-  "gisGroundLength": "Length on ground",
-  "gisMapArea": "Area on map",
-  "gisGroundArea": "Ground area",
-  "gisCm": "cm",
-  "gisCm2": "cm²",
-  "gisMetreSuffix": "m",
-  "gisScaleHint": "Length: map cm × denominator ÷ 100 = metres. Area scales with the square of the denominator.",
-  "gisNegativeWarning": "Negative values make no sense here",
-  "gisBmRl": "Benchmark level BM (RL)",
-  "gisClosingRl": "Known closing level (optional)",
-  "gisPointName": "Point",
-  "gisRemoveRow": "Remove row",
-  "gisAddPoint": "Add point",
-  "gisLastLevel": "Last point level",
-  "gisLevelValue": "{value} m",
-  "@gisLevelValue": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisArithmeticCheckOk": "Arithmetic check ✓ ΣBS − ΣFS = last − first level (not a field closure)",
-  "gisArithmeticCheckBad": "Arithmetic difference {diff}: check readings and incomplete rows",
-  "@gisArithmeticCheckBad": {
-    "placeholders": {
-      "diff": {
-        "type": "String"
-      }
-    }
-  },
-  "gisMisclosure": "Misclosure: {value} m (computed − known)",
-  "@gisMisclosure": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisIncompleteRows": "Incomplete rows broke the chain (missing FS or change-point BS) — later results are unreliable",
-  "gisLevelingStartHint": "Enter the BM level and BS reading, then FS readings",
-  "gisLevelingHint": "BS is the backsight and FS the foresight; put a BS on the change-point row to move the instrument. Entering a known closing level gives the true misclosure.",
-  "gisProjectsFull": "Saved-project limit reached; delete or export one first",
-  "gisExportNeedsPoints": "Enter at least 3 valid points to export",
   "vaultSearchHint": "Search the vault: note, file, photo, capsule…",
   "vaultSearchClear": "Clear search",
   "vaultSearchResultsCount": "{count} results in the vault",
@@ -1383,64 +1061,6 @@
   "backupWrongPassword": "Wrong password or modified file — no data was restored",
   "backupUnsupportedEncrypted": "This encrypted backup is from a newer version — update the app and try again",
   "backupEncryptedNote": "The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it.",
-  "zakatTitle": "Zakat calculator",
-  "zakatGoldPrice": "Today's price per gram of 24k gold",
-  "zakatSilverPrice": "Today's price per gram of silver",
-  "zakatCurrency": "EGP",
-  "zakatCash": "Cash savings",
-  "zakatGoldGrams": "Gold (grams)",
-  "zakatKarat": "Karat",
-  "zakatKaratValue": "{karat}k",
-  "@zakatKaratValue": {
-    "placeholders": {
-      "karat": {
-        "type": "String"
-      }
-    }
-  },
-  "zakatSilverGrams": "Silver (grams)",
-  "zakatTradeGoods": "Trade goods (current value)",
-  "zakatOtherAssets": "Other assets you add yourself (optional)",
-  "zakatDebts": "Debts you owe",
-  "zakatDeductDebts": "Deduct debts from wealth",
-  "zakatDeductDebtsSub": "Deducting debts is a matter of scholarly difference; choose what you are confident in or ask a qualified scholar",
-  "zakatNisabBasis": "Estimate nisab by",
-  "zakatBasisGold": "Gold (85 g)",
-  "zakatBasisSilver": "Silver (595 g)",
-  "zakatBasisNote": "Estimating the cash nisab by gold or silver differs among contemporary scholars; gold is the default here, as before",
-  "zakatDueTitle": "Zakat due (2.5%)",
-  "zakatNeedGoldPrice": "Enter the 24k gold price per gram to determine the nisab",
-  "zakatNeedSilverPrice": "Enter the silver price per gram to determine the nisab",
-  "zakatReached": "Wealth reaches the nisab: zakat is due once a full lunar year (hawl) passes while it remains at or above the nisab",
-  "zakatBelow": "Wealth is below the nisab (short by {amount})",
-  "@zakatBelow": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "zakatBreakdown": "Calculation breakdown",
-  "zakatRowCash": "Cash",
-  "zakatRowGold": "Gold value",
-  "zakatRowSilver": "Silver value",
-  "zakatRowTrade": "Trade goods",
-  "zakatRowOther": "Other assets you added",
-  "zakatRowGross": "Total before debts",
-  "zakatRowDebt": "Debts deducted",
-  "zakatRowNet": "Net wealth",
-  "zakatRowNisab": "Nisab",
-  "zakatHawlNote": "Hawl reminder: zakat applies to wealth that has completed a full lunar year at or above the nisab. The calculator does not know when your wealth reached the nisab, so keep track of your hawl date yourself.",
-  "zakatSources": "Sources: the gold nisab of 85 g (20 dinars) and silver nisab of 595 g (200 dirhams) are the common contemporary gram equivalents of the classical nisab weights; the hadith “No charity is due on less than five awaq” is agreed upon (al-Bukhari 1405, Muslim 979); the rate is one quarter of a tenth, 2.5%, as in Abu Bakr's letter (al-Bukhari 1454); zakat categories are in Qur'an 9:60.",
-  "zakatDisclaimer": "This is an assisting calculator, not a fatwa. Matters such as jewelry, salaries, stocks, and debt deduction differ among scholars and are not decided here; enter what you consider part of your wealth, and consult a qualified scholar for your own case.",
-  "zakatSaveHistory": "Save to history",
-  "zakatSaved": "Calculation saved to history on this device",
-  "zakatHistory": "Calculation history",
-  "zakatHistoryNote": "Stored on this device only; not included in backups",
-  "zakatHistoryEmpty": "No saved calculations yet",
-  "zakatClearHistory": "Clear history",
-  "zakatCopyResult": "Copy result",
-  "zakatCopied": "Result copied ✓",
   "commonCopy": "Copy result",
   "commonShare": "Share",
   "commonCopied": "Copied ✓",
@@ -1781,7 +1401,6 @@
   "updateRetry": "Try again",
   "updateDisabled": "Automatic update checks are off in Settings.",
   "updateCheckNow": "Check now",
-  "developerAbout": "About the developer",
   "developerName": "Ahmed Mohamed Ahmed",
   "developerNickname": "Ahmed Thalab  •  {handle}",
   "developerCopyHandle": "Copy the developer's handle {handle}",
@@ -2083,31 +1702,9 @@
   "moreToolStudentHubTitle": "Student corner",
   "moreToolStudentHubSubtitle": "Goals, schedule, and a GPA calculator",
   "moreToolFocusTitle": "Focus oasis",
-  "moreToolFocusSubtitle": "Pomodoro and ambient sounds",
-  "moreToolHabitsTitle": "Habit tracker",
-  "moreToolHabitsSubtitle": "Linked to Quran, adhkar, and focus",
-  "moreToolVaultTitle": "The vault",
+  "moreToolFocusSubtitle": "Pomodoro with timer and finish alert",
+  "moreToolVaultTitle": "The Fox Secret Pocket",
   "moreToolVaultSubtitle": "Notes, photos, files, and capsules — one PIN",
-  "moreToolUnitsTitle": "Area & units",
-  "moreToolUnitsSubtitle": "Feddan, qirat, sahm, hectare, and more",
-  "moreToolCoordsTitle": "GIS coordinates",
-  "moreToolCoordsSubtitle": "Decimal degrees ⇄ degrees/minutes/seconds",
-  "moreToolUtmTitle": "UTM ⇄ coordinates",
-  "moreToolUtmSubtitle": "Lat/Lon and UTM on the WGS84 datum",
-  "moreToolBearingTitle": "Distance & bearing",
-  "moreToolBearingSubtitle": "Azimuth, distance, and quadrant bearing",
-  "moreToolPolygonAreaTitle": "Land parcel area",
-  "moreToolPolygonAreaSubtitle": "From coordinates: m² and feddan, projects, CSV/GPX export",
-  "moreToolLevelingTitle": "Leveling table",
-  "moreToolLevelingSubtitle": "BS/FS elevations with the HI method",
-  "moreToolScaleTitle": "Map scale",
-  "moreToolScaleSubtitle": "Map length & area ⇄ ground",
-  "moreToolReportProblemTitle": "Report a problem",
-  "moreToolReportProblemSubtitle": "Describe what happened and send the log with it",
-  "moreToolErrorLogTitle": "Error log",
-  "moreToolErrorLogSubtitle": "Recent on-device errors and sharing them",
-  "moreToolVoiceStudioTitle": "Voice studio",
-  "moreToolVoiceStudioSubtitle": "Record, trim, and export",
   "moreToolAgeTitle": "Age calculator",
   "moreToolAgeSubtitle": "Your age in years, months, and days",
   "moreToolPasswordTitle": "Passwords",
@@ -2120,20 +1717,8 @@
   "moreToolDateDiffSubtitle": "Days between two dates, and adding days to a date",
   "moreToolQrTitle": "QR code maker",
   "moreToolQrSubtitle": "Text, link, Wi-Fi, and contact — on your device",
-  "moreToolQrReaderTitle": "QR code reader",
-  "moreToolQrReaderSubtitle": "Paste a code and analyze it safely before opening",
   "moreToolBackupTitle": "Backup",
   "moreToolBackupSubtitle": "Export and restore your data (excluding the vault)",
-  "moreToolZakatTitle": "Zakat calculator",
-  "moreToolZakatSubtitle": "Nisab and the amount due",
-  "moreToolAdhkarTitle": "Adhkar",
-  "moreToolAdhkarSubtitle": "Morning, evening, selections from Hisnul Muslim, and favorites",
-  "moreToolTasbihTitle": "Tasbih",
-  "moreToolTasbihSubtitle": "A tasbeeh counter with vibration",
-  "moreToolQiblaTitle": "Qibla",
-  "moreToolQiblaSubtitle": "A compass for the qibla direction",
-  "moreToolQuranTitle": "Quran wird",
-  "moreToolQuranSubtitle": "The Mushaf and the khatmah",
   "moreHubSettingsTooltip": "Settings, personalization, and backup",
   "moreHubThemeLightTooltip": "Light mode",
   "moreHubThemeDarkTooltip": "Dark mode",
@@ -2142,7 +1727,7 @@
   "moreHubToolbox": "Toolbox",
   "moreHubNoTool": "No tool with that name",
   "moreHubShareApp": "Share the app",
-  "moreHubShareText": "Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, an encrypted vault, gallery and audio, plus study and surveying tools. Most features work offline.\nGet it here: https://github.com/au7md/thalab/releases/latest",
+  "moreHubShareText": "Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Fox Secret Pocket, gallery and audio, focus oasis and study tools. Most features work offline.\nGet it here: https://github.com/au7md/thalab/releases/latest",
   "moreHubShareSubject": "The Thalab app",
   "moreHubGreetingWithName": "{greeting}, {name}",
   "@moreHubGreetingWithName": {
@@ -2219,7 +1804,7 @@
     }
   },
   "commonSemanticSeparator": ", ",
-  "vaultTitle": "Vault",
+  "vaultTitle": "Fox Secret Pocket",
   "vaultBiometricReason": "Unlock the vault",
   "vaultEnterPinToOpen": "Enter your PIN to open the vault",
   "vaultPinReenter": "Re-enter the PIN to confirm",
@@ -3581,8 +3166,6 @@
     }
   },
   "musicRadioReasonUnplayed": "No counted play yet",
-  "moreToolLibraryRadioTitle": "My library radio",
-  "moreToolLibraryRadioSubtitle": "A rule-generated queue from your audio",
   "musicRadioModeArtist": "One artist",
   "musicRadioRuleArtist": "Only tracks by \"{artist}\", most played first.",
   "@musicRadioRuleArtist": {
@@ -3808,8 +3391,6 @@
   "musicStopSleepTimer": "Stop current timer",
   "musicRelaxTitle": "Focus & relax mode",
   "musicRelaxNote": "Starts your audio with a timer that stops it gently:",
-  "musicPresetFocusLabel": "Focus session (25 min)",
-  "musicPresetFocus": "Focus session",
   "musicPresetSleepLabel": "Listening before sleep (30 min)",
   "musicPresetSleep": "Listening before sleep",
   "musicPresetReadingLabel": "Quiet reading (45 min)",
@@ -3880,7 +3461,6 @@
   "musicRecorderTitle": "Voice recorder",
   "musicRecorderSub": "Record, trim, and edit",
   "musicRelaxMode": "Relax mode",
-  "musicSleepFocusTimer": "Sleep & focus timer",
   "musicSearchInFolder": "Search in {folder}...",
   "@musicSearchInFolder": {
     "placeholders": {
@@ -3947,8 +3527,6 @@
   "musicPlayPauseTooltip": "Play or pause",
   "musicClosePlayer": "Close player",
   "musicMoreOptions": "More options",
-  "moreToolCollageTitle": "My Collages",
-  "moreToolCollageSubtitle": "Select 2 to 9 photos in the gallery and combine them into one collage",
   "collageTitle": "My Collages",
   "collageAction": "Make a collage",
   "collageCount": "{count} photos",
@@ -4089,110 +3667,6 @@
     }
   },
   "musicSleepWillStopAtEnd": "Playback will stop at the end of the current track",
-  "unitCategoryArea": "Area",
-  "unitCategoryLength": "Length",
-  "unitCategoryWeight": "Weight",
-  "unitCategoryVolume": "Volume",
-  "unitCategorySpeed": "Speed",
-  "unitCategoryTime": "Time",
-  "unitCategoryData": "Data",
-  "unitCategoryAngles": "Angles",
-  "unitCategoryTemperature": "Temperature",
-  "unitNameSqm": "Square meter",
-  "unitNameFeddan": "Feddan",
-  "unitNameQirat": "Qirat",
-  "unitNameSahm": "Sahm",
-  "unitNameSqQasaba": "Square qasaba",
-  "unitNameHectare": "Hectare",
-  "unitNameSqKm": "Square kilometer",
-  "unitNameSqFt": "Square foot",
-  "unitNameSqYd": "Square yard",
-  "unitNameAcre": "Acre",
-  "unitNameMeter": "Meter",
-  "unitNameKm": "Kilometer",
-  "unitNameCm": "Centimeter",
-  "unitNameMm": "Millimeter",
-  "unitNameQasaba": "Qasaba",
-  "unitNameMile": "Mile",
-  "unitNameNauticalMile": "Nautical mile",
-  "unitNameYard": "Yard",
-  "unitNameFoot": "Foot",
-  "unitNameInch": "Inch",
-  "unitNameKg": "Kilogram",
-  "unitNameGram": "Gram",
-  "unitNameTonne": "Tonne",
-  "unitNamePound": "Pound (lb)",
-  "unitNameOunce": "Ounce",
-  "unitNameLiter": "Liter",
-  "unitNameMl": "Milliliter",
-  "unitNameCubicMeter": "Cubic meter",
-  "unitNameGallonUs": "Gallon (US)",
-  "unitNameDegree": "Degree",
-  "unitNameGon": "Gon",
-  "unitNameRadian": "Radian",
-  "unitNameArcMinute": "Arcminute",
-  "unitNameArcSecond": "Arcsecond",
-  "unitNameKmh": "km/h",
-  "unitNameMs": "m/s",
-  "unitNameMph": "mph",
-  "unitNameKnot": "Knot (nautical mile/hour)",
-  "unitNameSecond": "Second",
-  "unitNameMinute": "Minute",
-  "unitNameHour": "Hour",
-  "unitNameDay": "Day",
-  "unitNameWeek": "Week",
-  "unitNameByte": "Byte",
-  "unitNameKb": "Kilobyte (KB)",
-  "unitNameMb": "Megabyte (MB)",
-  "unitNameGb": "Gigabyte (GB)",
-  "unitNameTb": "Terabyte (TB)",
-  "unitNameKib": "Kibibyte (KiB)",
-  "unitNameMib": "Mebibyte (MiB)",
-  "unitNameGib": "Gibibyte (GiB)",
-  "unitNameCelsius": "Celsius",
-  "unitNameFahrenheit": "Fahrenheit",
-  "unitNameKelvin": "Kelvin",
-  "unitBelowAbsoluteZero": "Below absolute zero (-273.15° Celsius) there is no temperature",
-  "unitNegativeImpossible": "This quantity cannot be negative",
-  "unitEgyptianSystem": "In the Egyptian system: {breakdown}",
-  "@unitEgyptianSystem": {
-    "placeholders": {
-      "breakdown": {
-        "type": "String"
-      }
-    }
-  },
-  "unitValueLabel": "Value",
-  "unitFromLabel": "From",
-  "unitToLabel": "To",
-  "unitSwapTooltip": "Swap units",
-  "coordLatRange": "Latitude must be between -90 and 90",
-  "coordLonRange": "Longitude must be between -180 and 180",
-  "coordMinSecNumeric": "Minutes and seconds must be numbers",
-  "coordMinSecRange": "Minutes and seconds must be from 0 to under 60",
-  "coordDegreeRange": "Degrees must be between -180 and 180",
-  "coordFractionalDegree": "A fractional degree with minutes/seconds counts twice; make the degree a whole number",
-  "coordSignConflict": "Conflict: negative sign with north/east — choose one",
-  "coordHigherPrecision": "Higher precision: {value}°",
-  "@coordHigherPrecision": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "coordDecimalDegrees": "Decimal degrees",
-  "coordKindGeneral": "General",
-  "coordKindLat": "Latitude (N/S)",
-  "coordKindLon": "Longitude (E/W)",
-  "coordDegreeField": "Degree °",
-  "coordMinuteField": "Minute ′",
-  "coordSecondField": "Second ″",
-  "coordNoDirection": "No direction",
-  "coordNorthEast": "North / East",
-  "coordSouthWest": "South / West",
-  "coordConvertedTitle": "Converted coordinate",
-  "coordHint": "South and west are negative in decimal form. Rounded to the nearest 0.01 second.",
   "agePickHint": "Pick your birth date; it will be saved on your device for next time and included in your backup if you export one yourself.",
   "ageSummary": "I am {years} years, {months} months, and {days} days old ({totalDays} days in total)",
   "@ageSummary": {
@@ -4445,7 +3919,6 @@
       }
     }
   },
-  "backupSummaryHabits": "Habits",
   "backupSummarySubjects": "Subjects",
   "backupRestoreAction": "Restore",
   "backupPasteFirst": "Paste the backup file content first",
@@ -4464,7 +3937,7 @@
   "backupTitle": "Backup",
   "backupDataSafe": "Your data is safe",
   "backupNoneThisSession": "No backup created in this session yet",
-  "backupIncludes": "Includes: profile, statistics, habits, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the vault (notes, accounts, and capsules): it is encrypted with your PIN, and the backup is a plain text file. If you need it, keep it inside the app.",
+  "backupIncludes": "Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup is a plain text file. The pocket has its own encrypted export.",
   "backupUnencryptedWarning": "\nWarning: the backup is unencrypted and may include your saved location and birth date if you entered them. Keep it somewhere safe and share it only with yourself.",
   "backupShareFile": "Share file",
   "backupCopyToClipboard": "Copy to clipboard",
@@ -4479,8 +3952,6 @@
   "releaseNote110First": "First official release: prayer times and adhan, Mushaf, adhkar, qibla, Hijri calendar.",
   "releaseNote110Gallery": "Gallery, audio, and everyday tools.",
   "releaseNote110Vault": "Unified vault with one PIN and fingerprint.",
-  "moreToolLongShelfTitle": "Long-Audio Shelf",
-  "moreToolLongShelfSubtitle": "Lessons and audiobooks you resume where you left off",
   "musicShelfTitle": "Long-Audio Shelf",
   "musicShelfEntrySub": "Resume, bookmarks and speed for each lesson or audiobook",
   "musicShelfEmptyTitle": "Your shelf is empty",
@@ -4554,174 +4025,6 @@
   },
   "musicShelfBookmarkNeedsPlaying": "Play this item first, then bookmark your current position",
   "musicShelfHonestyNote": "Your local files only: no podcast catalogue, nothing fetched. Places and bookmarks are keyed by name and duration, never by device path.",
-  "moreToolCompareCullTitle": "Compare & Cull",
-  "moreToolCompareCullSubtitle": "Compare photos side by side and cull a shoot fast",
-  "galleryCompareTitle": "Compare & Cull",
-  "galleryCompareAction": "Compare & cull selected",
-  "galleryCompareModeCompare": "Compare",
-  "galleryCompareModeCull": "Quick cull",
-  "galleryCompareSyncZoom": "Sync zoom",
-  "galleryCompareSyncZoomSub": "Pan or zoom one photo and the rest follow exactly",
-  "galleryCompareKeep": "Keep",
-  "galleryCompareTrash": "To trash",
-  "galleryCompareSkip": "Skip",
-  "galleryCompareUndo": "Undo",
-  "galleryCompareProgress": "{current} of {total}",
-  "@galleryCompareProgress": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareSummary": "Keeping {keep}, to trash {trash}",
-  "@galleryCompareSummary": {
-    "placeholders": {
-      "keep": {
-        "type": "int"
-      },
-      "trash": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareApplyTrash": "Move {count} to trash",
-  "@galleryCompareApplyTrash": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareApplyConfirm": "{count} photos will move to the system trash, where they can be restored. Nothing is permanently deleted here.",
-  "@galleryCompareApplyConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareDoneTitle": "Session done",
-  "galleryCompareDoneSub": "Review your decisions, then move to trash — or go back and change any decision.",
-  "galleryCompareKeptBadge": "Kept",
-  "galleryCompareTrashBadge": "To trash",
-  "galleryComparePhotoSemantics": "Photo {index} of {total}",
-  "@galleryComparePhotoSemantics": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareKeepSemantics": "Keep photo {index}",
-  "@galleryCompareKeepSemantics": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareTrashSemantics": "Move photo {index} to trash",
-  "@galleryCompareTrashSemantics": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareHonestyNote": "No automatic deletion and no “best photo” suggested by the app: every decision is yours, and moves go only to the restorable system trash.",
-  "galleryCompareTooMany": "A cull session covers up to {count} photos at a time",
-  "@galleryCompareTooMany": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreToolMedicationsTitle": "My Medications",
-  "moreToolMedicationsSubtitle": "Medication & measurement times with dose reminders",
-  "medTitle": "My Medications",
-  "medSubtitle": "Times you set yourself, confirmed with one tap per dose.",
-  "medDisclaimer": "The app only reminds you of what you wrote: it suggests no doses, knows no drug interactions, and diagnoses nothing — ask your doctor or pharmacist any medical question.",
-  "medAdd": "New medication or measurement",
-  "medEdit": "Edit",
-  "medEmptyTitle": "No schedules yet",
-  "medEmptySubtitle": "Add your first medication or measurement with its times, and the app will remind you.",
-  "medNameLabel": "Name, as you write it",
-  "medNameHint": "e.g. Blood-pressure pill",
-  "medDoseNoteLabel": "Your note (optional)",
-  "medDoseNoteHint": "e.g. After food — shown exactly as you wrote it",
-  "medKindMedication": "Medication",
-  "medKindMeasurement": "Measurement",
-  "medTimesLabel": "Times of day",
-  "medAddTime": "Add a time",
-  "medRemoveTime": "Remove time {time}",
-  "@medRemoveTime": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "medRepeatLabel": "Repeat",
-  "medRepeatDaily": "Every day",
-  "medRepeatWeekdays": "Specific weekdays",
-  "medRepeatInterval": "Every few days",
-  "medIntervalLabel": "Every how many days? (from today)",
-  "medInvalid": "Write a name, add at least one time, and check the repeat.",
-  "medSaved": "Schedule saved ✓",
-  "medDeleted": "Schedule and its confirmation log deleted",
-  "medDelete": "Delete schedule",
-  "medDeleteConfirm": "Delete this schedule and its confirmation log for good?",
-  "medTodayTitle": "Today's doses",
-  "medNoDosesToday": "No doses scheduled today.",
-  "medTaken": "Taken ✓",
-  "medSkipped": "Skipped",
-  "medMarkTaken": "Taken",
-  "medMarkSkipped": "Skip",
-  "medUndoMark": "Undo confirmation",
-  "medDueAt": "at {time}",
-  "@medDueAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "medOverdue": "Past its time, unconfirmed",
-  "medUpcoming": "Upcoming",
-  "medPaused": "Paused",
-  "medPause": "Pause",
-  "medResume": "Resume",
-  "medAdherenceTitle": "Last 7 days",
-  "medAdherenceBody": "Scheduled {scheduled} — taken {taken}, skipped {skipped}, unconfirmed {unconfirmed}. Numbers for your own review, not a judgment from the app.",
-  "@medAdherenceBody": {
-    "placeholders": {
-      "scheduled": {
-        "type": "int"
-      },
-      "taken": {
-        "type": "int"
-      },
-      "skipped": {
-        "type": "int"
-      },
-      "unconfirmed": {
-        "type": "int"
-      }
-    }
-  },
-  "medBackupTitle": "Include medications in the encrypted backup",
-  "medBackupSubtitle": "Health data, excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.",
-  "medHideNameTitle": "Hide the name in notifications",
-  "medHideNameSubtitle": "A generic notification with no medication name, so it never shows on your lock screen.",
-  "medPrivacyNote": "Your medications and confirmation log stay on this device only: no account, no upload, no cloud backup. Reminders follow the app's master notification switch and your device's exact-alarm permission.",
   "notifMedTitle": "Time for {name}",
   "@notifMedTitle": {
     "placeholders": {
@@ -4744,423 +4047,13 @@
   "notifMedMissedGenericTitle": "Missed a dose?",
   "notifChannelCareName": "My Medications",
   "notifChannelCareDesc": "Medication and measurement dose reminders and missed-dose alerts",
-  "moreToolRingtoneMakerTitle": "Ringtone Maker",
-  "moreToolRingtoneMakerSubtitle": "Trim a clip into a ringtone, alarm or notification sound",
-  "ringtoneTitle": "Ringtone Maker",
-  "ringtoneEntrySub": "Trim a clip into a ringtone, alarm or notification sound",
-  "ringtoneIntro": "Pick a track and select a part (1 to 40 seconds), then set it as a tone. Setting it needs the modify-system-settings permission; without it, the file is saved to the tones folder as an explicit fallback.",
-  "ringtonePickTrack": "Choose a track",
-  "ringtoneSearchHint": "Search your library",
-  "ringtoneNoTracks": "No tracks in your music library yet",
-  "ringtoneKindRingtone": "Ringtone",
-  "ringtoneKindAlarm": "Alarm",
-  "ringtoneKindNotification": "Notification",
-  "ringtoneNameLabel": "Tone name",
-  "ringtoneStart": "Start",
-  "ringtoneEnd": "End",
-  "ringtoneSelectionLength": "Selection length {seconds} seconds",
-  "@ringtoneSelectionLength": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "ringtonePreview": "Preview selection",
-  "ringtonePreviewStop": "Stop preview",
-  "ringtoneMake": "Make it a tone",
-  "ringtoneBusy": "Trimming and setting…",
-  "ringtoneSetDone": "Done — “{name}” is now the default",
-  "@ringtoneSetDone": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "ringtoneSavedOnly": "“{name}” was saved to the tones folder but not set as default",
-  "@ringtoneSavedOnly": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "ringtoneFailed": "Could not make the tone — nothing was saved",
-  "ringtonePermissionTitle": "Modify system settings permission",
-  "ringtonePermissionBody": "To set the tone as default, Thalab needs the “modify system settings” permission from a special system screen. Without it, the tone is saved to its folder and you pick it yourself in sound settings.",
-  "ringtoneOpenSettings": "Open permission screen",
-  "ringtoneSaveOnlyInstead": "Save to folder only",
-  "ringtoneShareFile": "Share tone file",
-  "ringtoneTooShort": "Selection is under one second — widen it a little",
-  "ringtoneTooLong": "Selection is over 40 seconds — ringtone systems usually accept no more",
-  "ringtoneInvalidRange": "Invalid selection inside this track",
-  "ringtoneUnknownDuration": "This track's duration is unknown, so it cannot be trimmed honestly",
-  "ringtoneHistoryTitle": "Tones you made",
-  "ringtoneHistoryEmpty": "No tones made yet",
-  "ringtoneHistorySet": "Set as default",
-  "ringtoneHistorySaved": "Saved to folder only",
-  "ringtoneFromSource": "From: {name}",
-  "@ringtoneFromSource": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "ringtoneMakeFromTrimmer": "Make it a ringtone",
-  "moreToolPracticeStudioTitle": "Practice Studio",
-  "moreToolPracticeStudioSubtitle": "Loop an A–B section slower, with a metronome",
-  "moreToolTranscriptDeskTitle": "Transcript Desk",
-  "moreToolTranscriptDeskSubtitle": "Transcribe by hand with timestamps; export text or SRT",
-  "practiceTitle": "Practice Studio",
-  "practiceEntrySub": "A–B looping, slow-down and a metronome for learning",
-  "practiceHonest": "Speed comes from the app player itself, and the metronome is a pulse generated on your device — no audio files, no network.",
-  "practicePickTrack": "Choose a track to practise",
-  "practiceChangeTrack": "Change track",
-  "practiceSetA": "Set A here",
-  "practiceSetB": "Set B here",
-  "practiceLoop": "Loop A–B",
-  "practiceSpeed": "Speed",
-  "practiceMetronome": "Metronome",
-  "practiceBpm": "{bpm} BPM",
-  "@practiceBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "int"
-      }
-    }
-  },
-  "practiceSaveSegment": "Save practice segment",
-  "practiceSegmentName": "Practice segment name",
-  "practiceSegmentNameHint": "e.g. The hard part, verse to memorise…",
-  "practiceSaved": "Practice segment saved",
-  "practiceInvalidRange": "Set A before B inside the track first",
-  "practiceSegmentsTitle": "My practice segments",
-  "practiceSegmentsEmpty": "No saved segments yet — set A and B and save your first",
-  "practicePlaySegment": "Play practice segment {name}",
-  "@practicePlaySegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceDeleteSegment": "Delete practice segment {name}",
-  "@practiceDeleteSegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceTrackMissing": "This segment's file is not on this device",
-  "practiceRange": "{start} → {end}",
-  "@practiceRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceChaptersTitle": "From recording chapters",
-  "practiceChapterHint": "Tap a chapter to make it A and the next chapter B",
-  "practicePosition": "Position {position} of {duration}",
-  "@practicePosition": {
-    "placeholders": {
-      "position": {
-        "type": "String"
-      },
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptTitle": "Transcript Desk",
-  "transcriptEntrySub": "By hand: timestamps, export and review cards",
-  "transcriptHonest": "Transcription by your own hand, plainly — there is no automatic transcription in the app. Play slowly, type, and stamp with one tap.",
-  "transcriptPickTrack": "Choose a recording or lesson to transcribe",
-  "transcriptChangeTrack": "Change track",
-  "transcriptAddLine": "Add a line at the current position",
-  "transcriptLineHint": "Type what you hear now…",
-  "transcriptLinesEmpty": "No lines yet — play the track and write your first stamped line",
-  "transcriptExportSrt": "Share SRT",
-  "transcriptExportText": "Share text",
-  "transcriptCopy": "Copy transcript",
-  "transcriptCopied": "Transcript copied",
-  "transcriptToFlashcards": "Turn lines into review cards",
-  "transcriptFlashcardsAdded": "{count, plural, =0{No new cards — already there} =1{Added 1 review card} other{Added {count} review cards}}",
-  "@transcriptFlashcardsAdded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "transcriptEditLine": "Edit line at {time}",
-  "@transcriptEditLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptDeleteLine": "Delete line at {time}",
-  "@transcriptDeleteLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSeekLine": "Jump to {time} and play",
-  "@transcriptSeekLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptCardFront": "{title} at {time} — what was said?",
-  "@transcriptCardFront": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSaved": "Line saved",
   "recorderStartRecording": "Start recording",
   "recorderStopAndSave": "Stop recording and save",
   "recorderChapterDeleteHint": "Long-press to delete the chapter",
   "musicLoadingLibrary": "Loading your library…",
   "recorderLoading": "Loading your recordings…",
-  "moreToolDashboardTitle": "My Dashboard",
-  "moreToolDashboardSubtitle": "Live tiles from your four sections, in your order",
-  "dashboardTitle": "My Dashboard",
-  "dashboardHint": "Drag a tile's handle to reorder it; tapping opens its original corner. Numbers come straight from their sources, and a tile with no data says so.",
-  "dashboardHabitsTitle": "My habits today",
-  "dashboardHabitsEmpty": "No habits yet — create your first",
-  "dashboardFocusTitle": "Focus today",
-  "dashboardFocusValue": "{minutes} of {goal} minutes",
-  "dashboardFocusEmpty": "No focus sessions today yet",
-  "dashboardMedicationTitle": "Next medication",
-  "dashboardMedicationValue": "{name} • {time}",
-  "dashboardMedicationTomorrow": "{name} • tomorrow {time}",
-  "dashboardMedicationEmpty": "No scheduled medications",
-  "dashboardListeningTitle": "My listening",
-  "dashboardListeningValue": "{hours}h {minutes}m in total",
-  "dashboardListeningMinutes": "{minutes} minutes in total",
-  "dashboardListeningEmpty": "No counted listening yet",
-  "dashboardDragHandle": "Drag to reorder the {title} tile",
-  "dashboardTileSemantics": "{title}: {value}",
-  "privateAlbumTitle": "My Private Album",
-  "privateAlbumLockedTitle": "Your private album is locked",
-  "privateAlbumLockedBody": "What you hid does not appear in the gallery grid, its search, or favorites inside Thalab. Unlock with your device fingerprint or PIN. Honest note: this is hiding inside Thalab only, not encryption — the files stay in device storage and appear in other apps.",
-  "privateAlbumUnlock": "Unlock with fingerprint or device PIN",
-  "privateAlbumUnlockFailed": "Authentication didn't complete, so the album stays locked.",
-  "privateAlbumGateUnavailable": "This device has no fingerprint or lock PIN, so the private album cannot be protected. Set a screen lock in device settings first.",
-  "privateAlbumAuthReason": "Unlock your private album",
-  "privateAlbumHideAction": "Hide in my private album",
-  "privateAlbumUnhideAction": "Unhide from my private album",
-  "privateAlbumHideConfirmTitle": "Hide in your private album?",
-  "privateAlbumHideConfirmBody": "The selected items will disappear from the gallery grid, its search, and favorites inside Thalab, and you'll find them in “My Private Album” after your fingerprint or device PIN. This is hiding inside Thalab only, not encryption: the files stay on the device and appear in other apps.",
-  "privateAlbumHiddenCount": "Hid {count} items in your private album",
-  "privateAlbumUnhiddenCount": "Unhid {count} items from your private album",
-  "privateAlbumHideAlbum": "Hide this whole album",
-  "privateAlbumAlbumHidden": "Hid the whole “{name}” album",
-  "privateAlbumHiddenAlbumsTitle": "Whole hidden albums",
-  "privateAlbumUnhideAlbum": "Unhide album",
-  "privateAlbumAlbumUnhidden": "Unhid the “{name}” album",
-  "privateAlbumStillHiddenByAlbum": "Some items are still hidden because their whole album is hidden; unhide the album from the hidden albums section.",
-  "privateAlbumEmptyTitle": "Nothing hidden yet",
-  "privateAlbumEmptyBody": "Select photos or videos in the gallery and choose “Hide in my private album”, or long-press an album to hide it whole.",
-  "privateAlbumHonestNote": "Hiding inside Thalab only, not encryption: the files stay in device storage and appear in other apps. The hide list never enters any backup.",
-  "privateAlbumLockNow": "Lock now",
-  "moreToolPrivateAlbumTitle": "My Private Album",
-  "moreToolPrivateAlbumSubtitle": "Photos hidden from the gallery behind your fingerprint",
-  "moreToolExpensesTitle": "My Expenses",
-  "moreToolExpensesSubtitle": "Expenses, income, and a monthly budget on your device",
-  "expensesTitle": "My Expenses",
-  "expensesAdd": "New entry",
-  "expensesEdit": "Edit entry",
-  "expensesDeleteConfirmTitle": "Delete this entry?",
-  "expensesDeleteConfirmBody": "The entry will be permanently deleted from your device.",
-  "expensesKindExpense": "Expense",
-  "expensesKindIncome": "Income",
-  "expensesAmountLabel": "Amount",
-  "expensesAmountHint": "Example: 150.50",
-  "expensesAmountInvalid": "Enter a positive amount with at most two decimal places.",
-  "expensesCategoryLabel": "Category",
-  "expensesCatFood": "Food & drink",
-  "expensesCatTransport": "Transport",
-  "expensesCatHome": "Home",
-  "expensesCatBills": "Bills & services",
-  "expensesCatHealth": "Health",
-  "expensesCatEducation": "Education",
-  "expensesCatFamily": "Family",
-  "expensesCatCharity": "Charity & zakat",
-  "expensesCatShopping": "Shopping",
-  "expensesCatSalary": "Salary",
-  "expensesCatBusiness": "Work & business",
-  "expensesCatGift": "Gift",
-  "expensesCatOther": "Other",
-  "expensesNoteLabel": "Note (optional)",
-  "expensesNoteHint": "Example: supermarket",
-  "expensesDateLabel": "Date",
-  "expensesIncomeTotal": "Month income",
-  "expensesExpenseTotal": "Month expenses",
-  "expensesNetTotal": "Net",
-  "expensesBudgetLabel": "Monthly budget",
-  "expensesBudgetSet": "Set budget",
-  "expensesBudgetNone": "No monthly budget yet",
-  "expensesBudgetRemaining": "{amount} of the budget remains",
-  "expensesBudgetOver": "Over budget by {amount}",
-  "expensesBudgetSemantic": "Month expenses {spent} of a {budget} budget",
-  "expensesByCategoryTitle": "Expenses by category",
-  "expensesEmptyTitle": "No entries this month",
-  "expensesEmptyBody": "Add your first expense or income with “New entry” and the month summary will appear here.",
-  "expensesSearchHint": "Search notes and categories",
-  "expensesSearchEmpty": "No entries match your search.",
-  "expensesPrevMonth": "Previous month",
-  "expensesNextMonth": "Next month",
-  "expensesCurrencyLabel": "Currency symbol",
-  "expensesCurrencyHint": "Example: EGP or $",
-  "expensesCurrencyNote": "One currency for all entries. Changing the symbol does not convert or revalue amounts.",
-  "expensesBackupTitle": "Include expenses in the encrypted backup",
-  "expensesBackupSubtitle": "Financial data excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.",
-  "expensesRemindTitle": "Month-end reminder",
-  "expensesRemindSubtitle": "A general reminder on the last day of the month to review your expenses, with no amount in its text.",
-  "expensesZakatButton": "Suggest a cash balance for zakat",
-  "expensesZakatConfirmTitle": "Open the zakat calculator with this balance?",
-  "expensesZakatConfirmBody": "The net of all your recorded entries is {amount}. It will be typed into the calculator's cash field for you to edit or confirm yourself; it is not saved or sent anywhere.",
-  "expensesZakatConfirmAction": "Open calculator",
-  "expensesZakatNoBalance": "Your entries' net is not positive, so there is no balance to suggest for zakat.",
-  "expensesHonestNote": "No bank link and no exchange rates: entries you write yourself, staying on your device.",
   "notifExpensesTitle": "Review this month's expenses",
   "notifExpensesBody": "Last day of the month: review your expenses and budget in “My Expenses”.",
-  "moreToolScannerTitle": "Document Scanner",
-  "moreToolScannerSubtitle": "Photograph a document, crop it manually, save as PDF",
-  "moreToolShareInboxTitle": "Share Inbox",
-  "moreToolShareInboxSubtitle": "Share text, a link or an image from any app and organize it here",
-  "scannerTitle": "Document Scanner",
-  "scannerHonestNote": "Manual corner cropping and contrast enhancement — no text extraction (OCR) and no automatic edge detection. The camera is your system camera, and the file stays on your device.",
-  "scannerNew": "New document",
-  "scannerCamera": "Take a photo",
-  "scannerPickImages": "Pick images",
-  "scannerSearchHint": "Search by title or tag",
-  "scannerFavoritesOnly": "Favorites only",
-  "scannerEmptyTitle": "No documents yet",
-  "scannerEmptySubtitle": "Photograph your first document or pick its images, crop the corners, and save it as PDF.",
-  "scannerPagesCount": "{count} pages",
-  "@scannerPagesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scannerFileMissing": "This document's file is not on this device (titles and tags travel in backups, files do not).",
-  "scannerSharePdf": "Share PDF",
-  "scannerSaveDownloads": "Save a copy to Downloads",
-  "scannerSaveVault": "Save to vault",
-  "scannerVaultLocked": "The vault is locked — unlock it first, then come back to save into it.",
-  "scannerVaultSaved": "Document saved encrypted in the vault.",
-  "scannerDownloadsSaved": "A copy was saved to the Downloads folder.",
-  "scannerDownloadsSavedApp": "A copy was saved in the app folder (Downloads unavailable).",
-  "scannerDeleteConfirm": "Delete “{title}” and its file from this device?",
-  "@scannerDeleteConfirm": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "scannerEditTitleTags": "Title and tags",
-  "scannerTitleHint": "Document title",
-  "scannerTagsHint": "Tags separated by commas",
-  "scannerFavorite": "Add to favorites",
-  "scannerUnfavorite": "Remove from favorites",
-  "scannerEditorTitle": "Prepare pages",
-  "scannerCornersHint": "Drag the four corners onto the document edges. No automatic detection — you set the crop.",
-  "scannerCornerInvalid": "Corners cross or are too narrow — move them to surround the document.",
-  "scannerCornerLabel": "Corner {n}",
-  "@scannerCornerLabel": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "scannerRotate": "Rotate page",
-  "scannerEnhanceOriginal": "Original",
-  "scannerEnhanceGrayscale": "Grayscale",
-  "scannerEnhanceDocument": "Document",
-  "scannerEnhanceColor": "Color",
-  "scannerAddPageCamera": "Add page with camera",
-  "scannerAddPagePick": "Add page from images",
-  "scannerRemovePage": "Remove page",
-  "scannerMoveEarlier": "Move page earlier",
-  "scannerMoveLater": "Move page later",
-  "scannerPageLabel": "Page {n} of {total}",
-  "@scannerPageLabel": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "scannerSaveDocument": "Save document as PDF",
-  "scannerProcessing": "Preparing pages…",
-  "scannerPickFailed": "Could not pick images.",
-  "scannerCameraFailed": "Could not open the camera.",
-  "scannerNoCamera": "No camera app on this device — pick images instead.",
-  "scannerPageUnreadable": "A page could not be read and was skipped — check the rest.",
-  "scannerSaved": "Document saved.",
-  "scannerDefaultTitle": "Scanned document",
-  "scannerDiscardConfirm": "Discard the unsaved pages?",
-  "inboxTitle": "Share Inbox",
-  "inboxHonestNote": "Share text, a link or an image from any app to Thalab and it lands here. We never fetch link content or previews — what you shared is saved verbatim, and a link opens only when you tap it.",
-  "inboxSearchHint": "Search title, text or tag",
-  "inboxFilterAll": "All",
-  "inboxFilterFavorites": "Favorites",
-  "inboxFilterArchived": "Archived",
-  "inboxEmptyTitle": "Inbox is empty",
-  "inboxEmptySubtitle": "From any app tap Share and choose “Save to Thalab inbox”, or add text manually here.",
-  "inboxAddManual": "Add manually",
-  "inboxAddHint": "Paste text or a link to save for later",
-  "inboxOpen": "Open",
-  "inboxOpenFailed": "Could not open this link.",
-  "inboxArchive": "Archive",
-  "inboxUnarchive": "Unarchive",
-  "inboxDeleteConfirm": "Delete this item from the inbox?",
-  "inboxEditTitleTags": "Title and tags",
-  "inboxTitleHint": "Item title",
-  "inboxTagsHint": "Tags separated by commas",
-  "inboxRedactedNote": "Sensitive content was withheld when saving (a password or dangerous scheme), so it is neither stored nor opened.",
-  "inboxImageMissing": "This item's image is not on this device (titles travel in backups, images do not).",
-  "inboxReceived": "{count} arrived in your inbox",
-  "@inboxReceived": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "inboxOpenInbox": "Open inbox",
-  "inboxKindLink": "Link",
-  "inboxKindText": "Text",
-  "inboxKindImage": "Image",
-  "inboxAlreadySaved": "Already in your inbox.",
   "vaultUnlockReason": "Open Thalab vault",
   "vaultEnterPinHint": "Enter the PIN to open the encrypted notes",
   "vaultWeakPin": "An all-same-digit PIN is easy to guess. Choose another.",
@@ -5175,19 +4068,16 @@
   "vaultForgotPin": "Forgot the PIN?",
   "vaultForgotPinBody": "The PIN can't be recovered, and your notes are encrypted with it. The only option is to wipe the vault completely (all notes and capsules), then start with a new PIN. This can't be undone.",
   "vaultWipeAll": "Wipe everything",
-  "vaultLegacyWiped": "Vault wiped. Create a new PIN.",
   "vaultBiometricOn": "Biometric unlock enabled ✓",
   "vaultBiometricOff": "Biometric unlock disabled",
   "vaultCreatePin": "Create a PIN (4 digits)",
   "vaultEnterPin": "Enter the PIN",
-  "vaultLegacyTitle": "Thalab vault",
   "vaultOpenBiometric": "Unlock with biometrics",
   "vaultDeletePin": "Delete PIN",
   "vaultForgotPinShort": "Forgot the PIN?",
   "vaultLockNow": "Lock the vault",
   "vaultNewVaultEntry": "New vault (photos and files)",
   "vaultNewCapsule": "New capsule",
-  "vaultLegacySearchHint": "Search your notes...",
   "vaultEmptyTitle": "The vault is empty",
   "vaultEmptySubtitle": "Save your notes or important account details here.",
   "vaultPinAction": "Pin",
@@ -5280,11 +4170,8 @@
       }
     }
   },
-  "moreToolCalendarTitle": "Calendar",
-  "moreToolCalendarSubtitle": "Hijri occasions and your personal calendar in one place",
   "musicLibraryTitle": "Music library",
   "moreToolRamadanTitle": "Ramadan",
-  "moreToolRamadanSubtitle": "Iftar, suhoor and countdown",
   "profileGoalTitle": "Your daily goal",
   "rafiqHomeGreetingSub": "May your morning be fragrant with remembrance 🌿",
   "rafiqHomeGreetingFajr": "May your dawn be light and blessing 🌅",
@@ -6726,5 +5613,29 @@
   "rafiqiTasbihPhrase5": "La ilaha illa Allah, wahdahu la sharika lah",
   "rafiqiTasbihPhrase6": "Allahumma salli wa sallim ala nabiyyina Muhammad",
   "rafiqiTasbihPhrase7": "SubhanAllahi wa bihamdih, SubhanAllahil-Azim",
-  "rafiqiTasbihPhrase8": "La hawla wa la quwwata illa billah"
+  "rafiqiTasbihPhrase8": "La hawla wa la quwwata illa billah",
+  "pocketTitle": "The Fox Secret Pocket",
+  "morePocketTitle": "The Fox Secret Pocket",
+  "morePocketSubtitle": "Your accounts, notes, files and capsules, locked with your PIN",
+  "moreSmallToolsTitle": "Small tools",
+  "smallToolsTitle": "Small tools",
+  "moreQrCornerTitle": "QR corner",
+  "qrCornerTitle": "QR corner",
+  "qrTabCreate": "Create",
+  "qrReaderUssdNote": "USSD codes are blocked and never opened",
+  "ageDeleteBirthDate": "Delete saved birth date",
+  "passwordClipboardClears": "It will be cleared from the clipboard after a minute",
+  "focusWorkDoneTitle": "Focus session done",
+  "focusWorkDoneBody": "Well done, take your break",
+  "focusBreakDoneTitle": "Break over",
+  "focusBreakDoneBody": "Ready for a new session?",
+  "focusNotifChannelName": "Focus timer",
+  "pocketExport": "Encrypted pocket export",
+  "pocketImport": "Import encrypted pocket",
+  "pocketCapsuleNotifTitle": "A capsule is due",
+  "pocketCapsuleNotifBody": "Open the Fox Secret Pocket to see it",
+  "profilePhoto": "Profile photo",
+  "profileBio": "Bio",
+  "profileColor": "Profile color",
+  "moreHubSubtitle": "Everything that matters, no clutter or duplication"
 }

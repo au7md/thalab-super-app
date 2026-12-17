@@ -39,12 +39,6 @@ extension _GalleryScreenData on _GalleryScreenState {
     await prefs.setString(galleryTagsPrefsKey, _tags.encode());
   }
 
-  bool _isHidden(String id) => isPrivateHidden(
-        id,
-        assetIds: _private.assetIds,
-        albumMemberIds: _privateAlbumMembers,
-      );
-
   String _categoryLabel(AppLocalizations l10n, int idx) => switch (idx) {
         1 => l10n.galleryCategoryPhotos,
         2 => l10n.galleryCategoryVideos,
@@ -55,7 +49,6 @@ extension _GalleryScreenData on _GalleryScreenState {
         7 => l10n.galleryTagsCategory,
         8 => l10n.galleryMemoriesCategory,
         9 => l10n.galleryDuplicatesCategory,
-        10 => l10n.privateAlbumTitle,
         _ => l10n.commonAll,
       };
 

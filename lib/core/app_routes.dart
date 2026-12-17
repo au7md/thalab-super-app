@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import '../features/more/academic/academic_hub.dart';
 import '../features/more/backup/backup_screen.dart';
 import '../features/more/focus/pomodoro_screen.dart';
-import '../features/more/productivity/productivity_suite.dart';
 import '../features/more/system/error_log_screen.dart';
 import '../features/more/system/profile_and_settings.dart';
 import '../features/more/vault2/vault2_screen.dart';
@@ -36,7 +35,6 @@ enum AppRoute {
   vault2,
 
   pomodoro,
-  habits,
   studentHub,
   errorLog,
 }
@@ -56,7 +54,7 @@ class AppRoutes {
       case AppRoute.quran:
         return const QuranScreen();
       case AppRoute.adhkar:
-        // مدخل موحّد واحد: مركز الأذكار (المزيد/العادات/أي مسار قديم).
+        // مدخل موحّد واحد: مركز الأذكار.
         return const AdhkarHubScreen();
       case AppRoute.tasbih:
         return const TasbihScreen();
@@ -70,8 +68,6 @@ class AppRoutes {
         return const Vault2Screen();
       case AppRoute.pomodoro:
         return const PomodoroProScreen();
-      case AppRoute.habits:
-        return const IntegratedHabitScreen();
       case AppRoute.studentHub:
         return const StudentHubScreen();
       case AppRoute.errorLog:

@@ -260,16 +260,8 @@ void main() {
   });
 
   group('الدمج في البحث الشامل والمفضلة', () {
-    test('أداة المحطة في السجل وتطابق البحث بالعربية والإنجليزية', () {
-      final tool = MoreRegistry.all.firstWhere((t) => t.id == 'library_radio');
-      expect(tool.matches('محطة مكتبتي'), isTrue);
-      expect(tool.matches('راديو'), isTrue);
-      expect(tool.matches('library radio'), isTrue);
-      expect(tool.matches('unplayed'), isTrue);
-      expect(tool.titleFor(lookupAppLocalizations(const Locale('ar'))),
-          'محطة مكتبتي');
-      expect(tool.titleFor(lookupAppLocalizations(const Locale('en'))),
-          'My library radio');
+    test('لا مدخل مكرر في سجل المزيد', () {
+      expect(MoreRegistry.byId('library_radio'), isNull);
     });
   });
 

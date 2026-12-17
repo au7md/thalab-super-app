@@ -4,30 +4,21 @@ import '../features/more/focus/focus_stats.dart';
 import 'backup_crypto.dart';
 import 'backup_prefs.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'prayer_settings.dart';
 import 'rafiq_notifications_service.dart';
-import 'tool_organization.dart';
 import 'study_habits_logic.dart';
 import 'user_gender.dart';
-import 'vault_crypto.dart';
 
-part 'hub_service_vault.dart';
 part 'hub_service_load.dart';
 part 'hub_service_progress.dart';
-part 'hub_service_tools.dart';
 part 'hub_service_backup.dart';
 
-/// خدمة البيانات المركزية والتكامل بين أقسام التطبيق (رفيق، الإنتاجية، الدراسة، الأدوات)
-///
-/// تغييرات الباتش 1:
-/// - العادات تُصفَّر تلقائياً كل يوم مع حفظ سجل آخر الأيام.
-/// - عادات «القرآن» و«الأذكار» تكتمل تلقائياً عند قراءتها فعلاً من شاشات رفيق.
-/// - تركيز اليوم (مرتبط بهدف التركيز اليومي) + تتبّع الأدوات المفضلة والأخيرة.
+/// خدمة البيانات المركزية والتكامل بين أقسام التطبيق (الملف
+/// الشخصي، ركن الطلاب، واحة التركيز، والنسخ الاحتياطي).
 
 /// نتيجة استيراد نسخة احتياطية، بدقة تكفي لرسالة صادقة في الواجهة.
 /// في كل حالات الفشل لم يُكتب أي شيء: الفك والتحقق الكامل قبل الاستعادة.
@@ -69,7 +60,6 @@ class ThalabHubService extends ChangeNotifier {
   String get userFaculty => _userFaculty ?? _l10n.hubDefaultFaculty;
   set userFaculty(String value) => _userFaculty = value;
   int dailyFocusGoalMinutes = 60;
-  int dailyHabitsGoal = 3;
 
   // --- الإحصائيات والالتزام ---
   int pomodoroCount = 0;
@@ -81,153 +71,36 @@ class ThalabHubService extends ChangeNotifier {
   /// لقطة الإعدادات (بيانات إنجاز، لا أسرار). انظر focus_stats.dart.
   Map<String, FocusDay> focusHistory = {};
   int sadaqahDuaCount = 0;
-  int lifetimeHabitsDone = 0;
 
   // --- البيانات الموحدة ---
-  List<Map<String, dynamic>> habits = [];
-  Map<String, int> habitHistory = {}; // yyyy-MM-dd -> عدد العادات المنجزة
   List<Map<String, dynamic>> subjects = [];
   Map<String, List<String>> schedule = {};
+  /// بقايا واجهة توافق فقط: الخزنة القديمة حُذفت نهائيًا بأمر أحمد
+  /// وبلا ترحيل، و«جيب الثعلب السري» (Vault2Store) هو الوحيد.
+  /// هذه الحقول تبقى فارغة دائمًا حتى لا تنكسر ملفات خارج شريحة
+  /// الجيب (النسخ الاحتياطي يفحص vaultUnlocked قبل زرع ملاحظات
+  /// نسخة قديمة — وبقاؤه false يمنع الزرع الصامت نهائيًا، وبطاقة
+  /// المزيد تقرأ العدّادين فيبقيان صفرًا صادقًا والجيب مقفول).
   List<Map<String, dynamic>> notes = [];
   List<Map<String, dynamic>> timeCapsules = [];
-
-  /// عدد الملاحظات والكبسولات (رقم فقط، لا محتوى) يُحفظ لتبقى العدّادات صحيحة والخزنة مقفولة.
   int vaultNoteCount = 0;
   int vaultCapsuleCount = 0;
+  bool get vaultUnlocked => false;
 
-  // --- تشفير محتوى الخزنة على الجهاز ---
-  static const String _kNotes = 'thalab_vault_notes_json';
-  static const String _kCapsules = 'thalab_time_capsules_json';
-  static const String _kDekSalt = 'vault_dek_salt_v1';
-  static const String _kDekWrapped = 'vault_dek_wrapped_v1';
-  static const String _kSecureDek = 'thalab_vault_dek_v1';
+  /// لا حفظ لملاحظات قديمة بعد حذفها: استدعاء النسخ الاحتياطي
+  /// لها صار بلا أثر مقصودًا.
 
-  /// الملح والمغلّف في قيمة واحدة ذرية (نفس سبب vault2_kek_bundle_v1):
-  /// كتابتهما منفصلين نافذة فقد عند الانقطاع بينهما.
-  static const String _kKekBundle = 'vault_kek_bundle_v1';
-
-  static (String, String)? _readVaultKekBundle(SharedPreferences prefs) {
-    final raw = prefs.getString(_kKekBundle);
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        final j = jsonDecode(raw);
-        if (j is Map) {
-          final salt = '${j['salt'] ?? ''}';
-          final wrapped = '${j['wrapped'] ?? ''}';
-          if (salt.isNotEmpty && wrapped.isNotEmpty) return (salt, wrapped);
-        }
-      } catch (_) {
-        // حزمة تالفة: نرجع للمفاتيح القديمة.
-      }
-    }
-    final salt = prefs.getString(_kDekSalt);
-    final wrapped = prefs.getString(_kDekWrapped);
-    if (salt == null || wrapped == null) return null;
-    return (salt, wrapped);
-  }
-
-  static Future<void> _writeVaultKekBundle(
-    SharedPreferences prefs,
-    String salt,
-    String wrapped, {
-    String? pinSalt,
-    String? pinHash,
-  }) async {
-    // الحزمة قد تحمل ملح/بصمة الرقم أيضًا: تغيير الرقم كان 4 كتابات
-    // (ملح DEK، مغلّف، ملح الرقم، بصمته) وكل انقطاع بينها قفل نهائي.
-    // كتابة واحدة هنا هي نقطة الالتزام، والباقي توافق رجعي فقط.
-    final bundle = <String, String>{'salt': salt, 'wrapped': wrapped};
-    if (pinSalt != null && pinHash != null) {
-      bundle['pinSalt'] = pinSalt;
-      bundle['pinHash'] = pinHash;
-    } else {
-      // حافظ على بيانات الرقم الحالية إن وُجدت.
-      final raw = prefs.getString(_kKekBundle);
-      if (raw != null) {
-        try {
-          final j = jsonDecode(raw);
-          if (j is Map && j['pinSalt'] != null && j['pinHash'] != null) {
-            bundle['pinSalt'] = '${j['pinSalt']}';
-            bundle['pinHash'] = '${j['pinHash']}';
-          }
-        } catch (_) {}
-      }
-    }
-    await prefs.setString(_kKekBundle, jsonEncode(bundle));
-    await prefs.setString(_kDekSalt, salt);
-    await prefs.setString(_kDekWrapped, wrapped);
-    if (bundle['pinSalt'] != null) {
-      await prefs.setString('vault_pin_salt_v2', bundle['pinSalt']!);
-      await prefs.setString('vault_pin_hash_v2', bundle['pinHash']!);
-    }
-  }
-
-  /// ملح/بصمة الرقم من الحزمة الذرية إن وُجدا (الشاشة تفضّلهما على
-  /// المفاتيح القديمة المنفصلة).
-  static (String, String)? vaultPinRecord(SharedPreferences prefs) {
-    final raw = prefs.getString(_kKekBundle);
-    if (raw == null || raw.isEmpty) return null;
-    try {
-      final j = jsonDecode(raw);
-      if (j is Map) {
-        final salt = '${j['pinSalt'] ?? ''}';
-        final hash = '${j['pinHash'] ?? ''}';
-        if (salt.isNotEmpty && hash.isNotEmpty) return (salt, hash);
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  /// رقم خزنة قديمة ضعيف: 4 أرقام مكرّرة كلها (0000 / 1111)، بنفس
-  /// منطق Vault2Pin.isWeak في الخزنة الجديدة مضبوطًا على طول 4.
-  /// يُرفض عند التعيين/التغيير فقط؛ رقم ضعيف موجود أصلًا يفضل يفتح
-  /// الخزنة (unlockVault لا يفحصه) حتى لا يُقفل صاحبها برّه.
-  static bool isWeakVaultPin(String pin) =>
-      RegExp(r'^(\d)\1{3}$').hasMatch(pin);
-
-  Uint8List? _vaultKey;
-
-  /// هل الخزنة مفتوحة الآن (المفتاح في الذاكرة)؟
-  bool get vaultUnlocked => _vaultKey != null;
-
-  /// فتح الخزنة بالرقم السري: يفك المفتاح ثم يقرأ الملاحظات والكبسولات.
-  /// أول مرة بعد التحديث ينشئ مفتاحاً ويرحّل المحتوى القديم بلا فقد.
-
-  /// إعادة لفّ المفتاح برقم سري جديد (تغيير الرقم بدون فقد أي ملاحظة).
-
-  /// تعيين/تغيير الرقم في كتابة ذرية واحدة: مغلّف DEK وملح/بصمة
-  /// الرقم معًا. الشاشة تحسب البصمة وتمرّرها؛ لا كتابة منفصلة بعدها.
-
-  /// قفل الخزنة: المفتاح والمحتوى يخرجان من الذاكرة.
-
-  /// حفظ مفتاح الخزنة في التخزين الآمن (Android Keystore) لفتح البصمة.
-
-  /// حذف مفتاح البصمة (عند إيقاف البصمة أو تغيير الرقم).
-
-  /// فتح الخزنة بعد نجاح البصمة، بلا رقم سري.
-
-  /// يقرأ الملاحظات ويفك تشفيرها، ويرحّل النص القديم مرة واحدة.
-
-  /// يحفظ الملاحظات مشفّرة. لا يكتب أبداً نصاً عادياً.
-
-  // --- الأدوات ---
-  List<String> favoriteTools = [];
-  List<String> recentTools = [];
+  // --- الملف الشخصي الجديد (صورة/لون/نبذة؛ الاسم وهدف التركيز
+  // بمفتاحيهما القائمين user_name وdaily_focus_goal_min) ---
+  String profileBio = '';
+  String profilePhotoB64 = '';
+  int profileColorValue = 0;
 
   /// مفتاح يوم مرتّب (2026-12-04).
   static String dayKey(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   /// إعادة قراءة كل شيء (تُستدعى عند العودة من شاشة أو فتح التبويب).
-
-  /// يُكمل عادات القرآن والأذكار تلقائياً عندما يحدث النشاط فعلاً (لا يُلغي أي عادة).
-
-  /// شاشة الأذكار تحفظ تاريخها بصيغة غير مرتّبة؛ نقبل الصيغتين.
-
-  /// إحصائيات سريعة للوحة القيادة
-  int get completedHabitsCount => habits.where((h) => h['done'] == true).length;
-  double get habitsProgress =>
-      habits.isEmpty ? 0.0 : completedHabitsCount / habits.length;
 
   double get focusTodayProgress => dailyFocusGoalMinutes <= 0
       ? 0.0
@@ -253,12 +126,6 @@ class ThalabHubService extends ChangeNotifier {
   List<MapEntry<DateTime, FocusDay>> focusLast7Days() =>
       focusLastDays(focusHistory, DateTime.now(), 7);
 
-  /// هل عادة التركيز موجودة/مكتملة اليوم؟ (ربط الجلسة بالعادة موجود
-  /// أصلًا في completeFocusSession لكنه لم يكن يظهر في شاشة التركيز.)
-  bool get hasFocusHabit => habits.any((h) => h['route'] == 'pomodoro');
-  bool get focusHabitDoneToday =>
-      habits.any((h) => h['route'] == 'pomodoro' && h['done'] == true);
-
   int get totalStudyTargetMinutes => subjects.fold<int>(
       0, (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60));
 
@@ -271,77 +138,33 @@ class ThalabHubService extends ChangeNotifier {
       ? 0.0
       : (totalStudyDoneMinutes / totalStudyTargetMinutes).clamp(0.0, 1.0);
 
-  /// عدد العادات المنجزة في آخر [days] يوم (آخر عنصر = اليوم)،
-  /// بتقويم حائطي لا يزيحه توقيت صيفي.
-  List<MapEntry<DateTime, int>> habitsLastDays(int days) => habitLastDays(
-        history: habitHistory,
-        todayDoneCount: completedHabitsCount,
-        days: days,
-        now: DateTime.now(),
-      );
-
-  /// سلسلة أيام العادات: أيام متتالية أُنجزت فيها عادة على الأقل.
-  int get habitStreak => habitStreakDays(
-        history: habitHistory,
-        todayDoneCount: completedHabitsCount,
-        now: DateTime.now(),
-      );
-
   /// تسجيل إتمام جلسة بومودورو (أو إنهاء مبكر بدقائق كاملة منقضية).
   ///
   /// إعادة التحميل أولًا تصلح عبور منتصف الليل: قبلها كانت دقائق أمس
-  /// في الذاكرة تُضاف لليوم وتُكتب بتاريخ اليوم، والعادات لا تتصفّر.
-  /// [countsForHabit] للإنهاء المبكر القصير: تُحسب الدقائق ولا تُكمل
-  /// العادة (انظر focusEarlyFinishCountsForHabit). [at] لاستعادة جلسة
+  /// في الذاكرة تُضاف لليوم وتُكتب بتاريخ اليوم. [at] لاستعادة جلسة
   /// انتهت أثناء إغلاق التطبيق: تُسجَّل في يوم انتهائها الفعلي.
 
   // --- إدارة الملف الشخصي الموسع ---
-
-  // --- إدارة العادات ---
 
   // --- إدارة المواد الدراسية ---
 
   // --- إدارة الجدول الأسبوعي ---
 
-  // --- إدارة الملاحظات السرية ---
+  /// تصدير نسخة احتياطية كاملة بصيغة JSON: قائمة سماح صريحة
+  /// (backup_prefs.dart) فلا يخرج سر ولا محذوف ولا مفتاح جهازي.
 
-  /// تعديل ملاحظة موجودة (بالمعرّف) مع الإبقاء على التثبيت والتاريخ.
-
-  /// مسح الخزنة بالكامل (الملاحظات، الكبسولات، المفتاح المغلّف، مفتاح البصمة).
-  /// هذا هو المسار الوحيد عند نسيان الرقم: المحتوى مشفّر ولا يوجد التفاف عليه.
-
-  // --- كبسولة الزمن ---
-
-  // --- الأدوات المفضلة والأخيرة ---
-  // القواعد النقية في ToolOrganization؛ هنا التخزين والإشعار فقط.
-  // قبل أي كتابة ننتظر التحميل: الفتح المباشر لشاشة قد
-  // يسبق أول init، والكتابة فوق قوائم فارغة في الذاكرة كانت ستمسح
-  // مفضلة/أخيرة محفوظة على الجهاز.
-
-  /// مسح «استخدمتها مؤخرًا» كلها بطلب صريح من المستخدم.
-
-  /// تصدير نسخة احتياطية كاملة بصيغة JSON.
-  ///
-  /// [includeSensitiveOptIn] للمسار المشفّر فقط: الحمولة الحساسة
-  /// الاختيارية (أدويتي/مصروفاتي بموافقة صريحة) لا تخرج في
-  /// نسخة عادية أبدًا — انظر backup_prefs.
-
-  /// تصدير نفس النسخة العادية مشفّرة بكلمة مرور المستخدم.
-  ///
-  /// التشفير يلفّ ناتج [exportBackupJson] نفسه، فاستبعاد الخزنة
-  /// والأسرار (backup_prefs.dart) يسري على النسخة المشفّرة حرفيًا،
-  /// ولا يوجد مسار تصدير موازٍ قد يتسرب منه سر. الاستثناء الوحيد
-  /// المقصود: الحمولة الحساسة الاختيارية (أدويتي/مصروفاتي) تدخل
-  /// هنا فقط إن وافق صاحبها صراحةً في شاشتها. كلمة المرور لا
-  /// تُخزَّن ولا تُسجَّل؛ نسيانها يعني النسخة غير قابلة للاستعادة.
+  /// تصدير نفس النسخة مشفّرة بكلمة مرور المستخدم: التشفير يلفّ
+  /// ناتج [exportBackupJson] نفسه فلا مسار موازٍ يتسرب منه شيء.
+  /// كلمة المرور لا تُخزَّن؛ نسيانها يعني النسخة غير قابلة للاستعادة.
 
   /// استيراد نسخة احتياطية كاملة من نص JSON (عادية أو مشفّرة).
 
   /// استيراد بنتيجة مفصّلة للواجهة.
   ///
-  /// النسخة المشفّرة تُفك بالكامل وتُتحقق بنية حمولتها قبل كتابة أي
-  /// قيمة، فكلمة مرور خاطئة أو ملف مُعدَّل أو بنية فاسدة لا تترك
-  /// استعادة جزئية. النسخ العادية القديمة تظل تُستورد كما هي.
+  /// تُفك المشفّرة بالكامل وتُبنى خطة كتابة كاملة محصورة القيم
+  /// قبل أي كتابة، ثم تُطبَّق دفعة واحدة مع تراجع كامل عند أي
+  /// فشل — لا استعادة جزئية أبدًا. حقول المحذوفات والخزنة
+  /// القديمة في نسخ عتيقة تُتجاهل ولا تُزرع بصمت.
 
   /// تحقق بنيوي كامل من حمولة النسخة قبل كتابة أي قيمة.
   ///
@@ -351,33 +174,16 @@ class ThalabHubService extends ChangeNotifier {
   static bool _isValidBackupPayload(Map<String, dynamic> d) {
     if (d['app'] != 'Thalab Super App') return false;
     if (d['version'] != null && d['version'] is! num) return false;
-    for (final k in const [
-      'profile',
-      'stats',
-      'quran',
-      'habitHistory',
-      'schedule',
-      'prefs'
-    ]) {
+    for (final k in const ['profile', 'stats', 'quran', 'schedule', 'prefs']) {
       if (d[k] != null && d[k] is! Map) return false;
     }
-    for (final k in const ['habits', 'subjects', 'favoriteTools']) {
-      if (d[k] != null && d[k] is! List) return false;
-    }
-    // قوائم الخزنة القديمة تُحوَّل لـList<Map> عند الاستيراد،
-    // فعناصرها يجب أن تكون خرائط فعلاً قبل أي كتابة.
-    for (final k in const ['notes', 'timeCapsules']) {
-      final v = d[k];
-      if (v != null && (v is! List || v.any((e) => e is! Map))) return false;
-    }
+    if (d['subjects'] != null && d['subjects'] is! List) return false;
     final quran = d['quran'];
     if (quran is Map) {
       for (final k in const ['bookmarks', 'favSurahs']) {
         if (quran[k] != null && quran[k] is! List) return false;
       }
     }
-    // القيم المفردة الشاذة داخل الأقسام (إحصائية نصية مثلاً) يتخطاها
-    // منطق الاستعادة بأمان كما كان، فلا نرفض نسخة قديمة بسببها.
     return true;
   }
 }

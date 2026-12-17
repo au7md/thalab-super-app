@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
@@ -12,31 +14,17 @@ import '../../../core/motion.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
-import 'geo_math.dart';
-import 'quick_tools_math.dart' hide ZakatResult, computeZakat;
+import 'quick_tools_math.dart';
 import 'tool_kit.dart';
-import 'zakat_math.dart';
 import '../../../core/design/thalab_design.dart';
 
 part 'quick_tool_bodies.dart';
 part 'quick_tool_bodies_text.dart';
-part 'quick_tool_bodies_money.dart';
 part 'quick_tool_bodies_math.dart';
 
-/// الأدوات السريعة: كل أداة تُفتح كـ Bottom Sheet فوق الشاشة.
+/// الأدوات الصغيرة الخمس فقط: عمر، كلمات مرور، محلل نصوص،
+/// نسبة، فرق تواريخ. كل أداة تُفتح كـ Bottom Sheet فوق الشاشة.
 class QuickUtilitiesSheet {
-  static void showUnitConverter(BuildContext context) => present(
-        context,
-        AppLocalizations.of(context).quickUnitTitle,
-        const _UnitConverterBody(),
-      );
-
-  static void showCoordConverter(BuildContext context) => present(
-        context,
-        AppLocalizations.of(context).quickCoordTitle,
-        const _CoordinateConverterBody(),
-      );
-
   static void showAgeCalculator(BuildContext context) => present(
         context,
         AppLocalizations.of(context).quickAgeTitle,
@@ -53,18 +41,6 @@ class QuickUtilitiesSheet {
         context,
         AppLocalizations.of(context).quickTextTitle,
         const _TextAnalyzerBody(),
-      );
-
-  /// [initialCashText] رصيد نقدي مقترح من «مصروفاتي» بعد تأكيد
-  /// صريح من المستخدم كل مرة؛ يُكتب في خانة النقد ليعدّله بنفسه.
-  static void showZakatCalculator(
-    BuildContext context, {
-    String? initialCashText,
-  }) =>
-      present(
-        context,
-        AppLocalizations.of(context).zakatTitle,
-        _ZakatCalculatorBody(initialCashText: initialCashText),
       );
 
   static void showPercentCalculator(BuildContext context) => present(
@@ -143,3 +119,65 @@ class QuickUtilitiesSheet {
 // -------------------------------------------------------------------------
 // 1. محول الوحدات (مساحات مصرية + طول/وزن/حجم/سرعة/وقت/بيانات/زوايا/حرارة)
 // -------------------------------------------------------------------------
+
+/// شاشة «أدوات صغيرة» واحدة بقائمة الخمس — مدخل واحد في المزيد
+/// بدل خمس بلاطات متناثرة.
+class SmallToolsScreen extends StatelessWidget {
+  const SmallToolsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tools = <(IconData, String, void Function(BuildContext))>[
+      (
+        Icons.cake_rounded,
+        l10n.quickAgeTitle,
+        QuickUtilitiesSheet.showAgeCalculator,
+      ),
+      (
+        Icons.password_rounded,
+        l10n.quickPasswordTitle,
+        QuickUtilitiesSheet.showPasswordGenerator,
+      ),
+      (
+        Icons.text_fields_rounded,
+        l10n.quickTextTitle,
+        QuickUtilitiesSheet.showTextAnalyzer,
+      ),
+      (
+        Icons.percent_rounded,
+        l10n.quickPercentTitle,
+        QuickUtilitiesSheet.showPercentCalculator,
+      ),
+      (
+        Icons.date_range_rounded,
+        l10n.quickDateDiffTitle,
+        QuickUtilitiesSheet.showDateDiffCalculator,
+      ),
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.smallToolsTitle),
+      ),
+      body: ListView.separated(
+        padding: const EdgeInsets.all(20),
+        itemCount: tools.length,
+        separatorBuilder: (context, index) => const SizedBox(height: 10),
+        itemBuilder: (context, i) {
+          final (icon, title, open) = tools[i];
+          return Card(
+            child: ListTile(
+              leading: Icon(icon),
+              title: Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => open(context),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

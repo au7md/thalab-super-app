@@ -7,10 +7,11 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'backup_crypto.dart';
 import 'vault2_crypto.dart';
 import 'vault2_models.dart';
 
-/// خطأ مفهوم للمستخدم من داخل الخزنة الجديدة.
+/// خطأ مفهوم للمستخدم من داخل الجيب.
 class Vault2Exception implements Exception {
   final String message;
   const Vault2Exception(this.message);
@@ -19,7 +20,7 @@ class Vault2Exception implements Exception {
   String toString() => message;
 }
 
-/// نتيجة إنشاء/تغيير رقم الخزنة، مكتوبة النوع حتى تعرض الواجهة
+/// نتيجة إنشاء/تغيير رقم الجيب، مكتوبة النوع حتى تعرض الواجهة
 /// سببًا واضحًا لكل حالة بدل رسالة واحدة غامضة.
 enum Vault2SetupResult {
   success,
@@ -32,28 +33,27 @@ enum Vault2SetupResult {
   locked,
 }
 
-/// خزنة الثعلب الجديدة: صور وملفات وملاحظات مشفّرة، مجلدات، ورقم سري من 6 أرقام.
+/// «جيب الثعلب السري»: حسابات وملاحظات وملفات وكبسولات مشفّرة،
+/// برقم سري من 6 أرقام أو بصمة.
 ///
-/// مستقلّة تماماً عن الخزنة القديمة (ThalabHubService + vault_crypto):
-/// - مفاتيح تخزين منفصلة (vault2_*) فلا يقرأ أو يكتب أي منهما في الآخر.
-/// - مفتاح تشفير (DEK) خاص بها، ملفوف بالرقم السري الجديد.
-/// - ملفات الصور والملفات مشفّرة على القرص داخل مجلد التطبيق.
-/// أي فشل هنا لا يمسّ بيانات الخزنة القديمة، وأي فشل في الخزنة القديمة
-/// لا يمنع فتح هذه.
+/// إعادة بناء من الصفر بأمر أحمد (2026-12-17): الخزنة القديمة حُذفت
+/// نهائيًا وبلا ترحيل، فبقايا مفاتيحها على الجهاز تُطهَّر عند أول فتح
+/// للجيب ([purgeOldVaultRemnants]) ولا تُقرأ أبدًا. مفاتيح التخزين
+/// vault2_* كما هي حتى لا يضيع محتوى vault2 الحالي على الجهاز،
+/// ومجلداته السابقة تُتجاهل عند القراءة (الأدراج أربعة فقط).
 class Vault2Store extends ChangeNotifier {
   Vault2Store._();
   static final Vault2Store instance = Vault2Store._();
 
-  // --- مفاتيح التخزين (كلها مستقلة عن القديمة) ---
+  // --- مفاتيح التخزين ---
   static const String kPinHash = 'vault2_pin_hash';
   static const String kPinSalt = 'vault2_pin_salt';
   static const String kKekSalt = 'vault2_kek_salt';
   static const String kWrapped = 'vault2_dek_wrapped';
 
-  /// الملح والمفتاح المغلّف في قيمة واحدة: كتابتهما مفتاحين منفصلين
-  /// كانت نافذة فقد — انقطاع بينهما يترك ملحًا جديدًا مع مغلّف قديم
-  /// فلا يفتح الرقم القديم ولا الجديد. الحزمة تُكتب أولًا دفعة واحدة،
-  /// والمفاتيح القديمة تُحدَّث بعدها للتوافق مع الرجوع لإصدار أقدم.
+  /// الملح والمفتاح المغلّف في قيمة واحدة ذرية: كتابتهما منفصلين
+  /// نافذة فقد عند الانقطاع بينهما. الحزمة أولًا، والمفاتيح المنفصلة
+  /// بعدها للتوافق مع الرجوع لإصدار أقدم.
   static const String kKekBundle = 'vault2_kek_bundle_v1';
   static const String kIndex = 'vault2_index_v1';
   static const String kFails = 'vault2_fail_count';
@@ -61,25 +61,65 @@ class Vault2Store extends ChangeNotifier {
   static const String kBio = 'vault2_biometric';
   static const String kSecureDek = 'vault2_dek_secure';
 
-  /// علامة أن كل ما في الخزنة القديمة اتنقل واتحقق منه.
-  static const String kLegacyMigrated = 'vault2_legacy_migrated';
-  static const String kLegacyNotesMigrated = 'vault2_legacy_notes_migrated';
-  static const String kLegacyCapsMigrated = 'vault2_legacy_caps_migrated';
+  /// مواعيد إشعارات الكبسولات المجدولة (معرّفات ومواعيد فقط، بلا أي
+  /// عنوان أو محتوى). البادئة vault2_ تُبقيها خارج النسخة الاحتياطية.
+  static const String kCapsuleNotif = 'vault2_capsule_notif_v1';
+
+  /// علامات ترحيل القديمة السابقة: لم يعد لها كود، وتُمسح مع المسح
+  /// الكامل حتى لا يبقى أثر.
+  static const List<String> _deadMigrationKeys = [
+    'vault2_legacy_migrated',
+    'vault2_legacy_notes_migrated',
+    'vault2_legacy_caps_migrated',
+  ];
+
+  /// كل مفاتيح الخزنة القديمة المحذوفة (prefs) — تطهير بلا قراءة.
+  static const List<String> _oldVaultPrefKeys = [
+    'thalab_vault_notes_json',
+    'thalab_time_capsules_json',
+    'vault_dek_salt_v1',
+    'vault_dek_wrapped_v1',
+    'vault_kek_bundle_v1',
+    'vault_pin_hash_v2',
+    'vault_pin_salt_v2',
+    'vault_pin_code',
+    'vault_biometric_enabled',
+    'vault_fail_count',
+    'vault_lock_until_ms',
+    'vault_notes_count',
+    'vault_capsules_count',
+  ];
+
+  /// مفاتيح القديمة في التخزين الآمن (مفتاح البصمة وأعلام القفل).
+  static const List<String> _oldVaultSecureKeys = [
+    'thalab_vault_dek_v1',
+    'vault_fail_count',
+    'vault_lock_until_ms',
+  ];
 
   static const int maxFails = 5;
   static const int maxFileBytes = 40 * 1024 * 1024; // 40 ميجا
+
+  /// سقف التصدير المشفر المستقل: الحمولة كلها (بما فيها بايتات
+  /// الملفات base64) داخل ظرف واحد، فالملفات الضخمة تُرفض صراحة
+  /// بدل فشل غامض عند الاستيراد.
+  static const int maxExportBinaryBytes = 20 * 1024 * 1024;
   static const int _thumbCacheMax = 64;
 
   Uint8List? _key;
-  List<Vault2Folder> folders = [];
   List<Vault2Item> items = [];
   final Map<String, Uint8List> _thumbs = {};
 
   bool get unlocked => _key != null;
 
+  int get accountCount =>
+      items.where((i) => i.kind == Vault2Kind.account).length;
+  int get noteCount => items.where((i) => i.kind == Vault2Kind.note).length;
   int get photoCount => items.where((i) => i.kind == Vault2Kind.photo).length;
   int get fileCount => items.where((i) => i.kind == Vault2Kind.file).length;
-  int get noteCount => items.where((i) => i.kind == Vault2Kind.note).length;
+
+  /// درج الملفات: صور وملفات معًا.
+  int get filesDrawerCount => photoCount + fileCount;
   int get capsuleCount =>
       items.where((i) => i.kind == Vault2Kind.capsule).length;
 
@@ -90,19 +130,26 @@ class Vault2Store extends ChangeNotifier {
     return null;
   }
 
-  Vault2Folder? folderById(String id) {
-    for (final f in folders) {
-      if (f.id == id) return f;
-    }
-    return null;
-  }
-
-  int itemsInFolder(String folderId) =>
-      items.where((i) => i.folderId == folderId).length;
-
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
-  /// يقرأ (الملح، المغلّف) من الحزمة الذرية، أو من المفاتيح القديمة
+  /// تطهير بقايا الخزنة القديمة المحذوفة بأمر أحمد وبلا ترحيل:
+  /// حذف مفاتيح فقط، بلا قراءة أي محتوى وبلا فك تشفير. آمن تكراره.
+  static Future<void> purgeOldVaultRemnants() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final k in _oldVaultPrefKeys) {
+      await prefs.remove(k);
+    }
+    try {
+      const storage = FlutterSecureStorage();
+      for (final k in _oldVaultSecureKeys) {
+        await storage.delete(key: k);
+      }
+    } catch (e) {
+      debugPrint('pocket purge old secure: $e');
+    }
+  }
+
+  /// يقرأ (الملح، المغلّف) من الحزمة الذرية، أو من المفاتيح المنفصلة
   /// لتثبيتات ما قبل الحزمة.
   static (String, String)? _readKekBundle(SharedPreferences prefs) {
     final raw = prefs.getString(kKekBundle);
@@ -115,7 +162,7 @@ class Vault2Store extends ChangeNotifier {
           if (salt.isNotEmpty && wrapped.isNotEmpty) return (salt, wrapped);
         }
       } catch (_) {
-        // حزمة تالفة: نرجع للمفاتيح القديمة بدل القفل النهائي.
+        // حزمة تالفة: نرجع للمفاتيح المنفصلة بدل القفل النهائي.
       }
     }
     final salt = prefs.getString(kKekSalt);
@@ -124,7 +171,7 @@ class Vault2Store extends ChangeNotifier {
     return (salt, wrapped);
   }
 
-  /// يكتب الحزمة الذرية أولًا، ثم المفاتيح القديمة للتوافق الرجعي.
+  /// يكتب الحزمة الذرية أولًا، ثم المفاتيح المنفصلة للتوافق الرجعي.
   static Future<void> _writeKekBundle(
     SharedPreferences prefs,
     String salt,
@@ -178,7 +225,7 @@ class Vault2Store extends ChangeNotifier {
   }
 
   /// حذف صريح للفهرس اليتيم فقط، بعد تأكيد المستخدم في شاشة
-  /// الاسترداد. لا يمس الخزنة القديمة ولا أي مفتاح آخر.
+  /// الاسترداد. لا يمس أي مفتاح آخر.
   Future<void> deleteOrphanIndex() async {
     if (!await hasOrphanIndex()) return;
     final prefs = await _prefs;
@@ -214,7 +261,7 @@ class Vault2Store extends ChangeNotifier {
   }
 
   // ------------------------------------------------------------ الإنشاء والفتح
-  /// أول مرة: ينشئ مفتاحاً جديداً ويغلّفه بالرقم السري. لا يمسّ أي بيانات قديمة.
+  /// أول مرة: ينشئ مفتاحاً جديداً ويغلّفه بالرقم السري.
   Future<bool> setup(String pin) async =>
       await setupDetailed(pin) == Vault2SetupResult.success;
 
@@ -242,7 +289,6 @@ class Vault2Store extends ChangeNotifier {
     }
 
     _key = dek;
-    folders = [];
     items = [];
     if (!await _saveIndex(prefs, dek)) {
       _key = null;
@@ -278,8 +324,8 @@ class Vault2Store extends ChangeNotifier {
     return true;
   }
 
-  /// يمسح هاش PIN القديم (SHA بسيط) من التثبيتات اللي اتعملت قبل التعديل.
-  /// الحماية الحقيقية هي المفتاح المغلّف بـ PBKDF2 فقط.
+  /// يمسح هاش PIN القديم (SHA بسيط) من التثبيتات اللي اتعملت قبل
+  /// التعديل. الحماية الحقيقية هي المفتاح المغلّف بـ PBKDF2 فقط.
   Future<void> _dropLegacyPinHash(SharedPreferences prefs) async {
     await prefs.remove(kPinHash);
     await prefs.remove(kPinSalt);
@@ -299,22 +345,22 @@ class Vault2Store extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      debugPrint('vault2 secure read: $e');
+      debugPrint('pocket secure read: $e');
       return false;
     }
   }
 
   void lock() {
-    // أي نسخة مشاركة صريحة في الكاش تتمسح مع القفل، لا عند الفتح الجاي.
+    // أي نسخة مشاركة/تصدير صريحة في الكاش تتمسح مع القفل.
     clearExportTemp();
     _key = null;
-    folders = [];
     items = [];
     _thumbs.clear();
     notifyListeners();
   }
 
-  /// تغيير الرقم: يعيد لفّ نفس المفتاح برقم جديد، فلا يُعاد تشفير أي ملف.
+  /// تغيير الرقم: يعيد لفّ نفس المفتاح برقم جديد، فلا يُعاد تشفير
+  /// أي ملف.
   Future<bool> changePin(String newPin) async =>
       await changePinDetailed(newPin) == Vault2SetupResult.success;
 
@@ -351,12 +397,6 @@ class Vault2Store extends ChangeNotifier {
     return fails;
   }
 
-  Future<void> clearFails() async {
-    final prefs = await _prefs;
-    await prefs.setInt(kFails, 0);
-    await prefs.remove(kLockUntil);
-  }
-
   Future<void> storeKeyForBiometrics() async {
     final key = _key;
     if (key == null) return;
@@ -367,7 +407,7 @@ class Vault2Store extends ChangeNotifier {
         value: Vault2Crypto.bytesToB64(key),
       );
     } catch (e) {
-      debugPrint('vault2 secure store: $e');
+      debugPrint('pocket secure store: $e');
     }
   }
 
@@ -376,7 +416,7 @@ class Vault2Store extends ChangeNotifier {
       const storage = FlutterSecureStorage();
       await storage.delete(key: kSecureDek);
     } catch (e) {
-      debugPrint('vault2 secure clear: $e');
+      debugPrint('pocket secure clear: $e');
     }
   }
 
@@ -384,23 +424,29 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> _loadIndex(Uint8List key, SharedPreferences prefs) async {
     final raw = prefs.getString(kIndex);
     if (raw == null || raw.isEmpty) {
-      folders = [];
       items = [];
       return true;
     }
     final plain = Vault2Crypto.decryptText(raw, key);
     if (plain == null) return false;
     final idx = Vault2Index.parse(plain);
-    folders = idx.folders;
-    items = idx.items;
+    // الانتهاء الذاتي يُنفَّذ عند أول فتح بعد الموعد: العنصر المنتهي
+    // يُحذف من الفهرس وملفاته، ويُعاد حفظ الفهرس بلا أثر له.
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final expired = idx.items.where((i) => i.isExpiredAt(nowMs)).toList();
+    items = idx.items.where((i) => !i.isExpiredAt(nowMs)).toList();
+    if (expired.isNotEmpty) {
+      for (final i in expired) {
+        await _deleteBlobs(i.id);
+      }
+      await _saveIndex(prefs, key);
+    }
     return true;
   }
 
   /// يكتب الفهرس مشفّراً، ويتحقق من إمكانية فكّه قبل الكتابة.
   Future<bool> _saveIndex(SharedPreferences prefs, Uint8List key) async {
-    final plain = jsonEncode(
-      Vault2Index(folders: folders, items: items).toJson(),
-    );
+    final plain = jsonEncode(Vault2Index(items: items).toJson());
     final enc = Vault2Crypto.encryptText(plain, key);
     if (Vault2Crypto.decryptText(enc, key) == null) return false;
     await prefs.setString(kIndex, enc);
@@ -416,82 +462,11 @@ class Vault2Store extends ChangeNotifier {
     return ok;
   }
 
-  // ------------------------------------------------------------ المجلدات
-  Future<Vault2Folder?> addFolder(String name) async {
-    final n = name.trim();
-    if (n.isEmpty) return null;
-    if (_key == null) return null;
-    final folder = Vault2Folder(
-      id: _newId('f'),
-      name: n,
-      createdAtMs: DateTime.now().millisecondsSinceEpoch,
-    );
-    folders = [...folders, folder];
-    if (!await saveIndex()) {
-      folders = folders.where((f) => f.id != folder.id).toList();
-      notifyListeners();
-      return null;
-    }
-    return folder;
-  }
-
-  Future<bool> renameFolder(String id, String name) async {
-    final n = name.trim();
-    if (n.isEmpty) return false;
-    final i = folders.indexWhere((f) => f.id == id);
-    if (i < 0) return false;
-    final before = folders[i];
-    folders = [
-      for (final f in folders) f.id == id ? f.copyWith(name: n) : f,
-    ];
-    if (!await saveIndex()) {
-      folders = [
-        for (final f in folders) f.id == id ? before : f,
-      ];
-      notifyListeners();
-      return false;
-    }
-    return true;
-  }
-
-  /// حذف مجلد. افتراضياً عناصره تنتقل للجذر (لا حذف بيانات بالغلط).
-  Future<bool> deleteFolder(String id, {bool deleteItems = false}) async {
-    final beforeFolders = List<Vault2Folder>.from(folders);
-    final beforeItems = List<Vault2Item>.from(items);
-    final toDelete = items.where((i) => i.folderId == id).toList();
-    folders = folders.where((f) => f.id != id).toList();
-    items = [
-      for (final i in items)
-        if (i.folderId != id)
-          i
-        else if (!deleteItems)
-          i.copyWith(folderId: '')
-        else
-          i,
-    ];
-    if (deleteItems) {
-      items = items.where((i) => i.folderId != id).toList();
-    }
-    if (!await saveIndex()) {
-      folders = beforeFolders;
-      items = beforeItems;
-      notifyListeners();
-      return false;
-    }
-    if (deleteItems) {
-      for (final i in toDelete) {
-        await _deleteBlobs(i.id);
-      }
-    }
-    return true;
-  }
-
   // ------------------------------------------------------------ العناصر
   Future<Vault2Item> importBytes({
     required Uint8List bytes,
     required String name,
     String mime = '',
-    String folderId = '',
     bool preferPhoto = false,
   }) async {
     final key = _key;
@@ -507,7 +482,7 @@ class Vault2Store extends ChangeNotifier {
       flush: true,
     );
     // تحقق فعلي بعد الكتابة. للملفات الصغيرة نفكّ ونقارن الحجم فعلياً،
-    // وللملفات الكبيرة نتحقق من طول المشفّر فقط حتى لا نستهلك ذاكرة مضاعفة.
+    // وللكبيرة نتحقق من طول المشفّر فقط حتى لا نستهلك ذاكرة مضاعفة.
     var verified = true;
     if (bytes.length <= 8 * 1024 * 1024) {
       Uint8List? check;
@@ -549,7 +524,6 @@ class Vault2Store extends ChangeNotifier {
       id: id,
       kind: kind,
       name: name.trim().isEmpty ? vaultL10n().vaultKindFile : name.trim(),
-      folderId: folderId,
       mime: mime,
       size: bytes.length,
       addedAtMs: DateTime.now().millisecondsSinceEpoch,
@@ -565,12 +539,78 @@ class Vault2Store extends ChangeNotifier {
     return item;
   }
 
+  /// حساب سري: مستخدم وكلمة سر (وملاحظة اختيارية وانتهاء اختياري)
+  /// داخل الفهرس المشفّر فقط.
+  Future<Vault2Item?> addAccount({
+    required String title,
+    required String user,
+    required String pass,
+    String note = '',
+    int expiresAtMs = 0,
+    bool pinned = false,
+  }) async {
+    if (_key == null) return null;
+    if (title.trim().isEmpty && user.trim().isEmpty && pass.isEmpty) {
+      return null;
+    }
+    final item = Vault2Item(
+      id: _newId('a'),
+      kind: Vault2Kind.account,
+      name: title.trim().isEmpty
+          ? vaultL10n().vaultAccountDataTitle
+          : title.trim(),
+      addedAtMs: DateTime.now().millisecondsSinceEpoch,
+      text: note.trim(),
+      pinned: pinned,
+      secretUser: user.trim(),
+      secretPass: pass,
+      expiresAtMs: expiresAtMs,
+    );
+    return _insert(item);
+  }
+
+  Future<bool> updateAccount(
+    String id, {
+    required String title,
+    required String user,
+    required String pass,
+    String note = '',
+    int expiresAtMs = 0,
+  }) async {
+    final i = items.indexWhere((x) => x.id == id);
+    if (i < 0) return false;
+    final before = items[i];
+    items = [
+      for (final x in items)
+        if (x.id == id)
+          x.copyWith(
+            name: title.trim().isEmpty
+                ? vaultL10n().vaultAccountDataTitle
+                : title.trim(),
+            text: note.trim(),
+            secretUser: user.trim(),
+            secretPass: pass,
+            expiresAtMs: expiresAtMs,
+          )
+        else
+          x,
+    ];
+    if (!await saveIndex()) {
+      items = [
+        for (final x in items) x.id == id ? before : x,
+      ];
+      notifyListeners();
+      return false;
+    }
+    return true;
+  }
+
   Future<Vault2Item?> addNote(
     String title,
     String body, {
     String tag = vaultTagPersonalCode,
-    String folderId = '',
     bool pinned = false,
+    int expiresAtMs = 0,
   }) async {
     if (_key == null) return null;
     if (title.trim().isEmpty && body.trim().isEmpty) return null;
@@ -578,28 +618,20 @@ class Vault2Store extends ChangeNotifier {
       id: _newId('n'),
       kind: Vault2Kind.note,
       name: title.trim().isEmpty ? vaultL10n().hubQuickNoteTitle : title.trim(),
-      folderId: folderId,
       addedAtMs: DateTime.now().millisecondsSinceEpoch,
       text: body.trim(),
       tag: tag,
       pinned: pinned,
+      expiresAtMs: expiresAtMs,
     );
-    final before = List<Vault2Item>.from(items);
-    items = [item, ...items];
-    if (!await saveIndex()) {
-      items = before;
-      notifyListeners();
-      return null;
-    }
-    return item;
+    return _insert(item);
   }
 
-  /// كبسولة زمن: رسالة لنفسك تُفتح في تاريخ محدد.
+  /// كبسولة زمن: رسالة لنفسك تُفتح في موعد محدد وتنبّه عند حلوله.
   Future<Vault2Item?> addCapsule(
     String title,
     String body, {
     required int openAtMs,
-    String folderId = '',
   }) async {
     if (_key == null) return null;
     if (title.trim().isEmpty && body.trim().isEmpty) return null;
@@ -609,11 +641,14 @@ class Vault2Store extends ChangeNotifier {
       name: title.trim().isEmpty
           ? vaultL10n().hubFutureMessageTitle
           : title.trim(),
-      folderId: folderId,
       addedAtMs: DateTime.now().millisecondsSinceEpoch,
       text: body.trim(),
       openAtMs: openAtMs,
     );
+    return _insert(item);
+  }
+
+  Future<Vault2Item?> _insert(Vault2Item item) async {
     final before = List<Vault2Item>.from(items);
     items = [item, ...items];
     if (!await saveIndex()) {
@@ -630,7 +665,7 @@ class Vault2Store extends ChangeNotifier {
     String? body,
     String? tag,
     bool? pinned,
-    String? folderId,
+    int? expiresAtMs,
   }) async {
     final i = items.indexWhere((x) => x.id == id);
     if (i < 0) return false;
@@ -644,7 +679,7 @@ class Vault2Store extends ChangeNotifier {
             text: body?.trim(),
             tag: tag,
             pinned: pinned,
-            folderId: folderId,
+            expiresAtMs: expiresAtMs,
           )
         else
           x,
@@ -665,23 +700,6 @@ class Vault2Store extends ChangeNotifier {
     return updateNote(id, pinned: !item.pinned);
   }
 
-  Future<bool> moveItem(String id, String folderId) async {
-    final i = items.indexWhere((x) => x.id == id);
-    if (i < 0) return false;
-    final before = items[i];
-    items = [
-      for (final x in items) x.id == id ? x.copyWith(folderId: folderId) : x,
-    ];
-    if (!await saveIndex()) {
-      items = [
-        for (final x in items) x.id == id ? before : x,
-      ];
-      notifyListeners();
-      return false;
-    }
-    return true;
-  }
-
   Future<bool> deleteItem(String id) async {
     final before = List<Vault2Item>.from(items);
     items = items.where((i) => i.id != id).toList();
@@ -700,13 +718,13 @@ class Vault2Store extends ChangeNotifier {
       final f = await _blobFile(id);
       if (await f.exists()) await f.delete();
     } catch (e) {
-      debugPrint('vault2 blob delete: $e');
+      debugPrint('pocket blob delete: $e');
     }
     try {
       final t = await _thumbFile(id);
       if (await t.exists()) await t.delete();
     } catch (e) {
-      debugPrint('vault2 thumb delete: $e');
+      debugPrint('pocket thumb delete: $e');
     }
   }
 
@@ -719,7 +737,7 @@ class Vault2Store extends ChangeNotifier {
       if (!await f.exists()) return null;
       return Vault2Crypto.decryptBytes(await f.readAsBytes(), key);
     } catch (e) {
-      debugPrint('vault2 read blob: $e');
+      debugPrint('pocket read blob: $e');
       return null;
     }
   }
@@ -741,18 +759,18 @@ class Vault2Store extends ChangeNotifier {
       _thumbs[id] = plain;
       return plain;
     } catch (e) {
-      debugPrint('vault2 read thumb: $e');
+      debugPrint('pocket read thumb: $e');
       return null;
     }
   }
 
-  /// يكتب نسخة مؤقتة مفكوكة لمشاركتها مع تطبيق آخر (تُحذف من الكاش لاحقاً).
+  /// يكتب نسخة مؤقتة مفكوكة لمشاركتها مع تطبيق آخر (تُحذف من
+  /// الكاش عند القفل أو قبل أي تصدير جديد).
   Future<String?> exportToTemp(String id) async {
     final item = itemById(id);
     if (item == null) return null;
     final bytes = await readItemBytes(id);
     if (bytes == null) return null;
-    // نسخة صريحة واحدة في الكاش في أي وقت: امسح أي تصدير سابق أولًا.
     await clearExportTemp();
     final base = await getTemporaryDirectory();
     final dir = Directory('${base.path}/thalab_vault2_export');
@@ -763,153 +781,136 @@ class Vault2Store extends ChangeNotifier {
     return f.path;
   }
 
+  /// يكتب نصًا (ظرف التصدير المشفر) في ملف مؤقت للمشاركة.
+  Future<String?> exportTextToTemp(String text, String fileName) async {
+    await clearExportTemp();
+    final base = await getTemporaryDirectory();
+    final dir = Directory('${base.path}/thalab_vault2_export');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    final f = File('${dir.path}/$fileName');
+    await f.writeAsString(text, flush: true);
+    return f.path;
+  }
+
   Future<void> clearExportTemp() async {
     try {
       final base = await getTemporaryDirectory();
       final dir = Directory('${base.path}/thalab_vault2_export');
       if (await dir.exists()) await dir.delete(recursive: true);
     } catch (e) {
-      debugPrint('vault2 clear export: $e');
+      debugPrint('pocket clear export: $e');
     }
   }
 
-  // ------------------------------------------------------------ الترحيل
-  /// هل اتنقلت كل عناصر الخزنة القديمة واتحقق منها؟
-  Future<bool> legacyMigrated() async {
-    final prefs = await _prefs;
-    return prefs.getBool(kLegacyMigrated) ?? false;
+  // ------------------------------------------------- تصدير/استيراد مستقل
+  /// تصدير مشفر مستقل اختياري: ظرف واحد بكلمة مرور يختارها
+  /// المستخدم (نفس تشفير النسخة الاحتياطية القوي PBKDF2 310k +
+  /// AES-256-GCM)، وحمولته موسومة `thalab-pocket-export` فلا تُقبل
+  /// كنسخة احتياطية عامة ولا العكس. كلمة المرور لا تُحفظ؛ نسيانها
+  /// يعني التصدير غير قابل للاستعادة. الجيب لا يدخل النسخة العامة
+  /// أبدًا — هذا مساره الوحيد للخروج، وبطلب صريح فقط.
+  Future<String> exportPocketEncrypted(String password) async {
+    if (_key == null) throw Vault2Exception(vaultL10n().vaultLockedError);
+    var binaryBytes = 0;
+    final out = <Map<String, dynamic>>[];
+    for (final item in items) {
+      final j = item.toJson();
+      if (item.isBinary) {
+        final bytes = await readItemBytes(item.id);
+        if (bytes == null) {
+          throw Vault2Exception(vaultL10n().vaultFilePrepareFailed);
+        }
+        binaryBytes += bytes.length;
+        if (binaryBytes > maxExportBinaryBytes) {
+          throw Vault2Exception(vaultL10n().vaultFileTooBig);
+        }
+        j['bytesB64'] = base64Encode(bytes);
+      }
+      out.add(j);
+    }
+    final payload = jsonEncode(<String, dynamic>{
+      'app': 'Thalab Super App',
+      'format': 'thalab-pocket-export',
+      'version': 1,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'items': out,
+    });
+    return BackupCrypto.encryptBackupJsonAsync(payload, password);
   }
 
-  /// نسخ ملاحظات الخزنة القديمة فقط (يُبقى للتوافق مع الاستدعاءات القديمة).
-  Future<int> copyLegacyNotes(List<Map<String, dynamic>> legacyNotes) async {
-    final r = await migrateLegacy(notes: legacyNotes, capsules: const []);
-    return r.saved ? r.verified : 0;
-  }
-
-  /// ينقل كل عناصر الخزنة القديمة (ملاحظات + كبسولات) إلى الخزنة الموحّدة.
-  ///
-  /// خطوات صارمة، وأي فشل فيها لا يترك أثراً:
-  /// 1. يبني العناصر من المحتوى المفكوك أصلاً من الخزنة القديمة.
-  /// 2. يشفّرها داخل الفهرس بمفتاح الخزنة الجديد ويكتبه.
-  /// 3. يعيد قراءة الفهرس من التخزين ويفكّه بالمفتاح الجديد، ويقارن كل عنصر
-  ///    (النوع، العنوان، النص، الوسم، التثبيت، موعد الكبسولة) بالأصل حرفياً.
-  /// 4. لو أي عنصر اختلف أو ضاع: يرجع الفهرس كما كان، ولا يضع علامة النقل.
-  /// 5. لا يكتب ولا يحذف أي مفتاح من مفاتيح الخزنة القديمة إطلاقاً.
-  Future<Vault2MigrationReport> migrateLegacy({
-    required List<Map<String, dynamic>> notes,
-    required List<Map<String, dynamic>> capsules,
-  }) async {
+  /// استيراد تصدير جيب مشفر إلى الجيب المفتوح: عناصر جديدة
+  /// بمعرّفات جديدة (لا تصادم ملفات)، وأي فشل في المنتصف يرجع
+  /// بالفهرس والملفات كما كانا. يُرجع عدد العناصر المستوردة.
+  Future<int> importPocketEncrypted(
+    String envelope,
+    String password,
+  ) async {
     final key = _key;
-    if (key == null) {
-      return Vault2MigrationReport(
-        saved: false,
-        error: vaultL10n().vaultLockedError,
-      );
-    }
-    final fresh = pendingLegacyItems(
-      notes: notes,
-      capsules: capsules,
-      current: items,
+    if (key == null) throw Vault2Exception(vaultL10n().vaultLockedError);
+    final plain = await BackupCrypto.decryptBackupJsonAsync(
+      envelope,
+      password,
     );
-    final notesCount = fresh.where((i) => i.kind == Vault2Kind.note).length;
-    final capsCount = fresh.where((i) => i.kind == Vault2Kind.capsule).length;
-    if (fresh.isEmpty) {
-      // مفيش جديد: لو القديمة فاضية أو كله متنقل قبل كده، نختم بالنقل.
-      await _markMigrated(notesCount: 0, capsCount: 0);
-      return const Vault2MigrationReport(saved: true);
+    final decoded = jsonDecode(plain);
+    if (decoded is! Map ||
+        decoded['format'] != 'thalab-pocket-export' ||
+        decoded['items'] is! List) {
+      throw Vault2Exception(vaultL10n().vaultFilePrepareFailed);
     }
-
     final before = List<Vault2Item>.from(items);
-    items = [...fresh, ...items];
-    final prefs = await _prefs;
-    if (!await _saveIndex(prefs, key)) {
-      items = before;
-      notifyListeners();
-      return Vault2MigrationReport(
-        saved: false,
-        error: vaultL10n().vaultMigrationSaveIndexFailed,
-      );
-    }
-
-    // التحقق: قراءة فعلية من التخزين وفك تشفير حقيقي بالمفتاح الجديد.
-    final raw = prefs.getString(kIndex);
-    final plain = raw == null ? null : Vault2Crypto.decryptText(raw, key);
-    if (plain == null) {
-      items = before;
-      await _saveIndex(prefs, key);
-      notifyListeners();
-      return Vault2MigrationReport(
-        saved: false,
-        error: vaultL10n().vaultMigrationIndexUnreadable,
-      );
-    }
-    final reread = Vault2Index.parse(plain);
-    var verified = 0;
-    final failures = <String>[];
-    for (final src in fresh) {
-      final matches =
-          reread.items.where((x) => x.legacyId == src.legacyId).toList();
-      if (matches.length != 1) {
-        failures.add(vaultL10n().vaultMigrationItemMissing(src.name));
-        continue;
+    final writtenIds = <String>[];
+    final imported = <Vault2Item>[];
+    try {
+      for (final raw in decoded['items'] as List) {
+        if (raw is! Map) continue;
+        final j = Map<String, dynamic>.from(raw);
+        var item = Vault2Item.fromJson(j);
+        if (item.id.isEmpty) continue;
+        item = item.copyWith(id: _newId('x'));
+        if (item.isBinary) {
+          final b64 = j['bytesB64'];
+          if (b64 is! String || b64.isEmpty) continue;
+          final bytes = base64Decode(b64);
+          if (bytes.length > maxFileBytes) continue;
+          final f = await _blobFile(item.id);
+          await f.writeAsBytes(
+            Vault2Crypto.encryptBytes(bytes, key),
+            flush: true,
+          );
+          writtenIds.add(item.id);
+          if (item.kind == Vault2Kind.photo) {
+            final thumb = await _makeThumb(bytes);
+            if (thumb != null) {
+              final tf = await _thumbFile(item.id);
+              await tf.writeAsBytes(
+                Vault2Crypto.encryptBytes(thumb, key),
+                flush: true,
+              );
+            }
+          }
+        }
+        imported.add(item);
       }
-      final got = matches.first;
-      final same = got.kind == src.kind &&
-          got.name == src.name &&
-          got.text == src.text &&
-          got.tag == src.tag &&
-          got.pinned == src.pinned &&
-          got.openAtMs == src.openAtMs;
-      if (!same) {
-        failures.add(vaultL10n().vaultMigrationItemChanged(src.name));
-      } else {
-        verified++;
+      items = [...imported, ...items];
+      if (!await saveIndex()) {
+        throw Vault2Exception(vaultL10n().vaultIndexSaveFailedExplain);
       }
-    }
-
-    if (failures.isNotEmpty) {
-      // رجوع كامل: مفيش عناصر ناقصة ولا علامة نقل.
+      return imported.length;
+    } catch (_) {
       items = before;
-      await _saveIndex(prefs, key);
+      for (final id in writtenIds) {
+        await _deleteBlobs(id);
+      }
       notifyListeners();
-      return Vault2MigrationReport(
-        saved: false,
-        verified: verified,
-        notesFound: notesCount,
-        capsulesFound: capsCount,
-        failures: failures,
-        error: vaultL10n().vaultMigrationVerifyFailed(failures.length),
-      );
+      rethrow;
     }
-
-    await _markMigrated(notesCount: notesCount, capsCount: capsCount);
-    notifyListeners();
-    return Vault2MigrationReport(
-      saved: true,
-      verified: verified,
-      notesFound: notesCount,
-      capsulesFound: capsCount,
-    );
-  }
-
-  Future<void> _markMigrated({
-    required int notesCount,
-    required int capsCount,
-  }) async {
-    final prefs = await _prefs;
-    await prefs.setBool(kLegacyMigrated, true);
-    await prefs.setInt(
-      kLegacyNotesMigrated,
-      (prefs.getInt(kLegacyNotesMigrated) ?? 0) + notesCount,
-    );
-    await prefs.setInt(
-      kLegacyCapsMigrated,
-      (prefs.getInt(kLegacyCapsMigrated) ?? 0) + capsCount,
-    );
   }
 
   // ------------------------------------------------------------ المسح
-  /// مسح الخزنة الجديدة بالكامل. لا يمسّ الخزنة القديمة إطلاقاً.
+  /// مسح الجيب بالكامل: كل مفاتيحه وبصمته وملفاته ومواعيد إشعارات
+  /// كبسولاته وبقايا القديمة وعلامات الترحيل الميتة — يصفّر كل شيء
+  /// فيبدأ الجيب من إنشاء رقم جديد. إلغاء الإشعارات المجدولة نفسها
+  /// مسؤولية الواجهة عبر خدمة الإشعارات (sync بقائمة فارغة).
   Future<void> wipe() async {
     final prefs = await _prefs;
     for (final k in <String>[
@@ -922,19 +923,21 @@ class Vault2Store extends ChangeNotifier {
       kFails,
       kLockUntil,
       kBio,
+      kCapsuleNotif,
+      ..._deadMigrationKeys,
     ]) {
       await prefs.remove(k);
     }
+    await purgeOldVaultRemnants();
     await clearKeyForBiometrics();
     await clearExportTemp();
     try {
       final root = await _rootDir();
       if (await root.exists()) await root.delete(recursive: true);
     } catch (e) {
-      debugPrint('vault2 wipe dir: $e');
+      debugPrint('pocket wipe dir: $e');
     }
     _key = null;
-    folders = [];
     items = [];
     _thumbs.clear();
     notifyListeners();
@@ -961,7 +964,7 @@ class Vault2Store extends ChangeNotifier {
     try {
       return await compute(_thumbJob, bytes);
     } catch (e) {
-      debugPrint('vault2 thumb: $e');
+      debugPrint('pocket thumb: $e');
       return null;
     }
   }
@@ -985,26 +988,4 @@ class Vault2Store extends ChangeNotifier {
     final small = img.copyResize(decoded, width: w, height: h);
     return Uint8List.fromList(img.encodeJpg(small, quality: 72));
   }
-}
-
-/// نتيجة نقل الخزنة القديمة: أعداد حقيقية من التحقق، مش تقديرات.
-class Vault2MigrationReport {
-  final bool saved;
-  final int verified;
-  final int notesFound;
-  final int capsulesFound;
-  final List<String> failures;
-  final String? error;
-
-  const Vault2MigrationReport({
-    required this.saved,
-    this.verified = 0,
-    this.notesFound = 0,
-    this.capsulesFound = 0,
-    this.failures = const [],
-    this.error,
-  });
-
-  int get failed => failures.length;
-  bool get ok => saved && failed == 0;
 }

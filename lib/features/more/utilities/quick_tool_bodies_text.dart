@@ -20,10 +20,44 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   String _password = '';
   double _bits = 0;
 
+  Timer? _clipboardClearTimer;
+
   @override
   void initState() {
     super.initState();
     _generate();
+  }
+
+  @override
+  void dispose() {
+    _clipboardClearTimer?.cancel();
+    super.dispose();
+  }
+
+  /// نسخ مع مسح تلقائي من الحافظة بعد دقيقة إن بقيت كلمة
+  /// المرور نفسها فيها (لا نمسح ما نسخه المستخدم بعدها).
+  Future<void> _copyPassword() async {
+    final copied = _password;
+    await Clipboard.setData(ClipboardData(text: copied));
+    Haptics.lightImpact();
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text("${l10n.commonCopied} — ${l10n.passwordClipboardClears}")),
+        );
+    }
+    _clipboardClearTimer?.cancel();
+    _clipboardClearTimer = Timer(const Duration(seconds: 60), () async {
+      try {
+        final current = await Clipboard.getData(Clipboard.kTextPlain);
+        if (current?.text == copied) {
+          await Clipboard.setData(const ClipboardData(text: ''));
+        }
+      } catch (_) {
+        // حافظة لا تُقرأ: لا نمسح أعمى ما قد يكون نسخًا أحدث.
+      }
+    });
   }
 
   void _generate() {
@@ -120,7 +154,7 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
                   backgroundColor: ThalabTheme.foxOrange,
                   foregroundColor: ThalabTheme.onAccent,
                 ),
-                onPressed: () => copyWithToast(context, _password),
+                onPressed: _copyPassword,
                 icon: const Icon(Icons.copy_rounded, size: 16),
                 label: Text(l10n.commonCopy),
               ),

@@ -123,7 +123,6 @@ class _BackupScreenState extends State<BackupScreen> {
     final m = decoded is Map ? decoded : <String, dynamic>{};
     int len(String k) => (m[k] is List) ? (m[k] as List).length : 0;
     return {
-      AppLocalizations.of(context).backupSummaryHabits: len('habits'),
       AppLocalizations.of(context).backupSummarySubjects: len('subjects'),
     };
   }

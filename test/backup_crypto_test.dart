@@ -27,7 +27,7 @@ String _plainPayload() => jsonEncode({
       'app': 'Thalab Super App',
       'version': 3,
       'profile': {'userName': 'أحمد'},
-      'habits': [
+      'subjects': [
         {'name': 'قراءة'},
       ],
       'prefs': {'user_name': 'أحمد', 'quran_last_page': 42},
@@ -241,7 +241,7 @@ void main() {
       expect(prefs.getInt('quran_last_page'), 7);
     });
 
-    test('حمولة فاسدة البنية بعد الفك تُرفض قبل أي كتابة', () async {
+    test('حقل عتيق فاسد البنية يُتجاهل ولا يُزرع بصمت', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'user_name': 'قبل',
       });
@@ -254,9 +254,10 @@ void main() {
       final envelope =
           BackupCrypto.encryptBackupJson(bad, _password, iterations: _fast);
       final result = await hub.importBackup(envelope, password: _password);
-      expect(result, BackupImportResult.invalidFile);
+      // الحقول العتيقة (notes) تُتجاهل ولا تُزرع؛ الباقي الصالح يُطبق.
+      expect(result, BackupImportResult.success);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('user_name'), 'قبل');
+      expect(prefs.getString('thalab_vault_notes_json'), isNull);
     });
 
     test('تصدير مشفّر من الخدمة يلفّ نفس الحمولة ويستبعد الأسرار', () async {

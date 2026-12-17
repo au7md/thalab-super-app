@@ -13,10 +13,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     final savedFavs =
         (prefs.getStringList(_GalleryScreenState._favKey) ?? []).toSet();
     final savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
-    final savedPrivate = PrivateAlbumStore.decode(
-      prefs.getStringList(PrivateAlbumStore.assetIdsKey),
-      prefs.getStringList(PrivateAlbumStore.albumIdsKey),
-    );
     final savedCols =
         (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
     final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
@@ -33,7 +29,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       _refresh(() {
         _favoriteIds = savedFavs;
         _tags = savedTags;
-        _private = savedPrivate;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -101,7 +96,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       _refresh(() {
         _favoriteIds = savedFavs;
         _tags = savedTags;
-        _private = savedPrivate;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -117,41 +111,14 @@ extension _GalleryScreenLoad on _GalleryScreenState {
         _isLoading = false;
       });
 
-      // عضوية الألبومات المخفية كاملة تُحسب الآن فتشمل ما أُضيف
-      // إليها بعد إخفائها؛ والألبوم المخفي نفسه لا يظهر في القائمة.
-      final privateMembers = <String>{};
-      final privateNames = <String, String>{};
-      for (final path in paths) {
-        if (!savedPrivate.albumIds.contains(path.id) || path.isAll) {
-          continue;
-        }
-        privateNames[path.id] = path.name;
-        try {
-          final count = await path.assetCountAsync;
-          if (count > 0) {
-            final members = await path.getAssetListRange(start: 0, end: count);
-            privateMembers.addAll(members.map((a) => a.id));
-          }
-        } catch (e) {
-          debugPrint('private album members: $e');
-        }
-      }
-      final hiddenNow = {...savedPrivate.assetIds, ...privateMembers};
-
       // الألبومات: عدد + غلاف مرة واحدة (بدل FutureBuilder يتكرر مع كل إعادة بناء)
-      // الغلاف أول عنصر غير مخفي: غلاف مخفي كان سيسرّب صورته.
       final metas = <AlbumMeta>[];
       for (final p in paths) {
-        if (savedPrivate.albumIds.contains(p.id) && !p.isAll) continue;
         try {
           final c = await p.assetCountAsync;
           if (c == 0) continue;
-          final first = await p.getAssetListRange(
-            start: 0,
-            end: math.min(c, hiddenNow.isEmpty ? 1 : 30),
-          );
-          final cover = first.where((a) => !hiddenNow.contains(a.id));
-          metas.add(AlbumMeta(p, c, cover.isEmpty ? null : cover.first));
+          final first = await p.getAssetListRange(start: 0, end: 1);
+          metas.add(AlbumMeta(p, c, first.isEmpty ? null : first.first));
         } catch (e) {
           debugPrint('album meta: $e');
         }
@@ -163,8 +130,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
 
       if (!mounted) return;
       _refresh(() {
-        _privateAlbumMembers = privateMembers;
-        _privateAlbumNames = privateNames;
         _albums = metas;
         if (_selectedAlbum != null) {
           final still =
@@ -174,18 +139,14 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       });
       if (_selectedAlbum != null) await _reloadAlbum(silent: true);
       await _loadFavAssets();
-      await _loadPrivateAssets();
-      // «ألبومي الخاص» يُحلّ بمعرّفاته فقط؛ تحميل المكتبة كلها
-      // عنده بلا حاجة ويوسّع ما في الذاكرة بلا داعٍ.
-      if (_selectedCategory >= 7 && !_inPrivateCategory) {
+      if (_selectedCategory >= 7) {
         _loadEverything();
       }
       // ترتيب محفوظ غير «الأحدث» (ومنها «الأقدم») يحتاج المكتبة
       // كلها، وإلا كان أقدمَ أول 240 فقط عند إعادة الفتح.
-      // المفضلة/الخاص تُحلّ بمعرّفاتها كاملة، وقائمة الألبومات
+      // المفضلة تُحلّ بمعرّفاتها كاملة، وقائمة الألبومات
       // لا شبكة فيها (الألبوم نفسه يُحمَّل كاملًا عند فتحه).
       if (_sortType != GallerySort.newest &&
-          !_inPrivateCategory &&
           _selectedCategory != 4 &&
           !(_selectedCategory == 3 && _selectedAlbum == null)) {
         _loadEverything();
@@ -291,32 +252,4 @@ extension _GalleryScreenLoad on _GalleryScreenState {
         _GalleryScreenState._favKey, _favoriteIds.toList());
   }
 
-  Future<void> _loadPrivateAssets() async {
-    final ids = _hiddenIds.toList();
-    if (ids.isEmpty) {
-      if (mounted) _refresh(() => _privateAssets = []);
-      return;
-    }
-    final byId = {for (final a in _allAssets) a.id: a};
-    final out = <AssetEntity>[];
-    for (final id in ids) {
-      final a = byId[id];
-      if (a != null) {
-        out.add(a);
-        continue;
-      }
-      try {
-        final fetched = await AssetEntity.fromId(id);
-        if (fetched != null) out.add(fetched);
-        // fromId فارغ لا يلغي الإخفاء: وصول محدود أو سلة أو فهرس
-        // متأخر. إلغاء الإخفاء قرار صريح أو حذف نهائي فقط، وإلا
-        // ظهر مخفيٌّ في العرض العام بمجرد تعثّر حلّ معرّفه.
-      } catch (_) {
-        // كما فوق.
-      }
-    }
-    out.sort((a, b) => b.createDateTime.compareTo(a.createDateTime));
-    if (!mounted) return;
-    _refresh(() => _privateAssets = out);
-  }
 }

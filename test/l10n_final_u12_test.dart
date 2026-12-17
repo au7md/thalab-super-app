@@ -28,8 +28,6 @@ const _knownArabicFiles = <String, String>{
   'lib/core/settings_map.dart': 'bilingual settings search keywords',
   'lib/core/study_habits_logic.dart': 'digits and legacy weekday names',
   'lib/core/user_gender.dart': 'legacy stored gender values',
-  'lib/features/more/more_registry.dart': 'bilingual tool search keywords',
-  'lib/features/more/utilities/geo_math.dart': 'input digits/separators',
   'lib/features/more/utilities/quick_tools_math.dart': 'sentence punctuation',
   'lib/features/music/m3u_playlist.dart': 'normalization letters',
   'lib/features/music/music_models.dart': 'normalization letters',
@@ -43,15 +41,11 @@ const _knownArabicFiles = <String, String>{
   'lib/features/rafiq/quran_mushaf_data.dart':
       'Eastern Arabic digits and digit input range',
   'lib/core/muezzin_catalog.dart': 'bilingual muezzin and country names',
-  'lib/core/expenses.dart': 'Eastern digit amount input',
-  'lib/features/more/expenses_screen.dart': 'Eastern digit amount input',
   // أسماء ملفات/مطابقة خطأ نظام ثابتة عمدًا (U8ب).
   'lib/features/music/audio_channel_hub.dart': 'recording fallback title',
   'lib/features/music/audio_trim_logic.dart': 'recording fallback title',
   'lib/features/music/audio_trimmer_screen.dart': 'native error matching',
   'lib/features/music/voice_recorder_screen.dart': 'recording filename prefix',
-  // بانتظار قرار أحمد: إبقاء الخزنة القديمة أو حذفها.
-  'lib/features/more/vault/vault_screen.dart': 'old vault pending decision',
   // بانتظار مزامنة U7 (المعرض) عند الشحن، لا توطين جديد هنا.
   'lib/features/media/gallery_filter.dart': 'gallery pending U7 sync',
   'lib/features/media/gallery_grid.dart': 'gallery pending U7 sync',

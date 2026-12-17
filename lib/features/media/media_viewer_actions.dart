@@ -525,77 +525,6 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     }
   }
 
-  /// إخفاء/إظهار العنصر الحالي في «ألبومي الخاص» من العارض نفسه،
-  /// بنفس صدق المعرض: أول إخفاء يحتاج مصادقة ناجحة حتى لا تُحبس
-  /// العناصر بلا وسيلة فتح، والتأكيد يشرح أنه إخفاء لا تشفير.
-  Future<void> _togglePrivateHidden(AssetEntity asset) async {
-    final l10n = AppLocalizations.of(context);
-    final prefs = await SharedPreferences.getInstance();
-    var data = PrivateAlbumStore.decode(
-      prefs.getStringList(PrivateAlbumStore.assetIdsKey),
-      prefs.getStringList(PrivateAlbumStore.albumIdsKey),
-    );
-    if (!mounted) return;
-    if (data.assetIds.contains(asset.id)) {
-      data = data.copyWith(
-        assetIds: {...data.assetIds}..remove(asset.id),
-      );
-      await PrivateAlbumStore.save(data);
-      if (!mounted) return;
-      _refresh(() => _privateAssetIds = data.assetIds);
-      MediaEvents.bump();
-      _toast(l10n.privateAlbumUnhiddenCount(1));
-      return;
-    }
-    if (data.isEmpty) {
-      final ok = await authenticatePrivateAlbum(
-        reason: l10n.privateAlbumAuthReason,
-      );
-      if (!mounted) return;
-      if (!ok) {
-        _toast(l10n.privateAlbumUnlockFailed);
-        return;
-      }
-    } else if (!await privateAlbumGateAvailable()) {
-      if (mounted) _toast(l10n.privateAlbumGateUnavailable);
-      return;
-    }
-    if (!mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: GallerySunny.night,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(
-          l10n.privateAlbumHideConfirmTitle,
-          style:
-              const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
-        ),
-        content: Text(
-          l10n.privateAlbumHideConfirmBody,
-          style: const TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.privateAlbumHideAction),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    data = data.copyWith(assetIds: {...data.assetIds, asset.id});
-    await PrivateAlbumStore.save(data);
-    if (!mounted) return;
-    _refresh(() => _privateAssetIds = data.assetIds);
-    MediaEvents.bump();
-    _toast(l10n.privateAlbumHiddenCount(1));
-  }
-
   Future<void> _useAs(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
     try {
@@ -676,14 +605,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
   Future<_AlbumChoice?> _pickAlbumDir(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
     final isVideo = asset.type == AssetType.video;
-    // ألبوم مخفي كاملًا لا يظهر حتى كوجهة نقل/نسخ باسمه وعدده.
-    final prefs = await SharedPreferences.getInstance();
-    final privateAlbumIds =
-        (prefs.getStringList(PrivateAlbumStore.albumIdsKey) ?? const <String>[])
-            .toSet();
     final paths =
         (await PhotoManager.getAssetPathList(type: RequestType.common))
-            .where((p) => !p.isAll && !privateAlbumIds.contains(p.id))
+            .where((p) => !p.isAll)
             .toList();
     final currentDir = asset.relativePath == null
         ? null
