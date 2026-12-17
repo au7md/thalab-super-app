@@ -49,29 +49,12 @@ void main() {
       expect(parseExams(null), isEmpty);
     });
 
-    test('عادات: route غير معروف يصبح null والعنوان الفارغ يُسقَط', () {
-      final raw = jsonEncode([
-        {'title': 'أذكار', 'done': true, 'route': 'adhkar'},
-        {'title': 'غريبة', 'done': 'نعم', 'route': 'nowhere'},
-        {'title': '  ', 'done': false},
-        {'title': 42, 'done': false},
-      ]);
-      final habits = parseHabits(raw);
-      expect(habits.length, 2);
-      expect(habits[0]['route'], 'adhkar');
-      expect(habits[1]['route'], isNull);
-      expect(habits[1]['done'], isFalse);
-    });
-
-    test('مواد وجدول وسجل وبطاقات تالفة لا توقّع شيئًا', () {
+    test('مواد وبطاقات تالفة لا توقّع شيئًا', () {
       expect(
         parseSubjects('[{"name":1},{"name":"GIS","target":999}]')
             .single['target'],
         300,
       );
-      expect(parseHabitHistory('{"2026-12-12":3,"bad":2,"2026-12-11":"x"}'), {
-        '2026-12-12': 3,
-      });
       expect(
         parseFlashcards('[{"front":"س","back":"ج"},{"front":"س"}]').length,
         1,
@@ -187,58 +170,19 @@ void main() {
     });
   });
 
-  group('سلسلة العادات وآخر الأيام', () {
-    final now = DateTime(2026, 12, 13, 9);
-    final history = {'2026-12-12': 2, '2026-12-11': 1, '2026-12-10': 0};
-
-    test('سلسلة تنتهي باليوم إن أُنجز شيء', () {
-      expect(habitStreakDays(history: history, todayDoneCount: 1, now: now), 3);
-    });
-
-    test('يوم لم ينتهِ لا يكسر السلسلة', () {
-      expect(habitStreakDays(history: history, todayDoneCount: 0, now: now), 2);
-    });
-
-    test('لا إنجاز أمس ولا اليوم: لا سلسلة', () {
-      expect(
-        habitStreakDays(
-          history: {'2026-12-11': 3},
-          todayDoneCount: 0,
-          now: now,
-        ),
-        0,
-      );
-    });
-
-    test('آخر 7 أيام بتقويم حائطي عبر نهاية شهر', () {
-      final days = habitLastDays(
-        history: {'2026-11-30': 4},
-        todayDoneCount: 2,
-        days: 7,
-        now: DateTime(2026, 12, 2),
-      );
-      expect(days.length, 7);
-      expect(studyDayKey(days.first.key), '2026-11-26');
-      expect(days[4].value, 4); // 2026-11-30
-      expect(days.last.value, 2);
-    });
-  });
-
   group('النسخة الاحتياطية', () {
-    // قرار موثّق: بيانات الطلاب/العادات/البطاقات بيانات مستخدم عادية
+    // قرار موثّق: بيانات الطلاب/البطاقات بيانات مستخدم عادية
     // (لا أسرار ولا مسارات جهاز) فتدخل النسخة عبر لقطة الإعدادات.
     const keys = [
       'thalab_exams_json',
       'thalab_gpa_courses_v2',
       'thalab_gpa_prev_v1',
       'thalab_flashcards_json',
-      'thalab_habits_v2_json',
-      'thalab_habit_history_json',
       'student_subjects_json',
       'student_schedule_json',
     ];
 
-    test('مفاتيح الركنين ليست سرّية', () {
+    test('مفاتيح ركن الطلاب ليست سرّية', () {
       for (final k in keys) {
         expect(isBackupSecretKey(k), isFalse, reason: k);
       }

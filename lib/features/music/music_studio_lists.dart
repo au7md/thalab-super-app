@@ -177,17 +177,6 @@ extension _MusicStudioLists on _MusicStudioScreenState {
         const SizedBox(height: 10),
         _buildShelfEntry(),
         const SizedBox(height: 16),
-        // استوديو الصوت: التدريب والتفريغ والقص وصانع النغمات.
-        _buildCornerSectionHeader(
-            Icons.mic_rounded, l.moreToolVoiceStudioTitle),
-        _buildPracticeEntry(),
-        const SizedBox(height: 10),
-        _buildTranscriptEntry(),
-        const SizedBox(height: 10),
-        _buildTrimmerEntry(),
-        const SizedBox(height: 10),
-        _buildRingtoneEntry(),
-        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(

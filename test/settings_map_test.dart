@@ -15,7 +15,7 @@ import 'support/screen_harness.dart';
 
 /// نص عرض عربي ثابت للاختبار النقي (الواجهة تأخذه من ARB فعليًا).
 String _arText(SettingsEntry e) => switch (e.id) {
-      'muezzin_sound' => 'المؤذن وصوت الأذان اختيار المؤذن ومستوى الصوت',
+      'notifications_center' => 'مركز الإشعارات المؤذن وصوت الأذان وأوقات التذكير',
       'theme_mode' => 'وضع المظهر فاتح أو ليلي أو حسب نظام الجهاز',
       'backup' => 'النسخ الاحتياطي والاستعادة تصدير بياناتك',
       'licenses' => 'التراخيص والإسناد تراخيص الحزم',
@@ -68,7 +68,7 @@ void main() {
       SettingsEntry byId(String id) =>
           kSettingsMap.firstWhere((e) => e.id == id);
       expect(byId('profile').destination, SettingsDestination.profile);
-      expect(byId('muezzin_sound').destination,
+      expect(byId('notifications_center').destination,
           SettingsDestination.notificationsHub);
       // موقع المواقيت يُضبط من بطاقة العدّاد فقط، لا من الإعدادات.
       expect(kSettingsMap.any((e) => e.id == 'prayer_location'), isFalse);
@@ -83,21 +83,21 @@ void main() {
 
   group('بحث الإعدادات', () {
     test('عربي بلا همزات وتاء مربوطة يجد الإعداد', () {
-      expect(_ids('الاذان'), contains('muezzin_sound'));
+      expect(_ids('الاذان'), contains('notifications_center'));
       expect(_ids('التراخيص'), contains('licenses'));
       expect(_ids('نسخ احتياطي'), contains('backup'));
       expect(_ids('اللغه'), contains('language'));
     });
 
     test('إنجليزي يجد الإعداد نفسه من كلمات البحث', () {
-      expect(_ids('muezzin'), contains('muezzin_sound'));
+      expect(_ids('muezzin'), contains('notifications_center'));
       expect(_ids('dark'), contains('theme_mode'));
       expect(_ids('screenshot'), contains('vault_secure'));
     });
 
     test('كل كلمات البحث مطلوبة معًا', () {
-      expect(_ids('صوت الأذان'), contains('muezzin_sound'));
-      expect(_ids('صوت النسخ'), isNot(contains('muezzin_sound')));
+      expect(_ids('صوت الأذان'), contains('notifications_center'));
+      expect(_ids('صوت النسخ'), isNot(contains('notifications_center')));
       expect(_ids('صوت النسخ'), isNot(contains('backup')));
     });
 
@@ -144,7 +144,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
-      expect(find.text('المؤذن وصوت الأذان'), findsOneWidget);
+      expect(find.textContaining('مركز الإشعارات'), findsWidgets);
       expect(find.text('الأذان والتنبيهات'), findsOneWidget);
       expect(find.text('المظهر والهوية اللونية'), findsNothing);
       expect(t.takeException(), isNull);

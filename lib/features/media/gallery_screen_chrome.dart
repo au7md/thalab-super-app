@@ -4,8 +4,7 @@ part of 'gallery_screen.dart';
 extension _GalleryScreenChrome on _GalleryScreenState {
   void _startSearch() {
     _refresh(() => _searching = true);
-    // بحث «ألبومي الخاص» المفتوح داخل عناصره المحلولة فقط.
-    if (!_inPrivateCategory) _loadEverything();
+    _loadEverything();
   }
 
   void _stopSearch() {
@@ -187,8 +186,7 @@ extension _GalleryScreenChrome on _GalleryScreenState {
               _MiniStatChip(
                 icon: Icons.photo_rounded,
                 label: l10n.galleryCategoryPhotos,
-                count:
-                    '${_imageTotal - _privateAssets.where((a) => a.type == AssetType.image).length}',
+                count: '$_imageTotal',
                 onTap: () => _goCategory(1),
               ),
               Container(
@@ -198,8 +196,7 @@ extension _GalleryScreenChrome on _GalleryScreenState {
               _MiniStatChip(
                 icon: Icons.videocam_rounded,
                 label: l10n.galleryStatVideo,
-                count:
-                    '${_videoTotal - _privateAssets.where((a) => a.type == AssetType.video).length}',
+                count: '$_videoTotal',
                 onTap: () => _goCategory(2),
               ),
               Container(
@@ -209,7 +206,7 @@ extension _GalleryScreenChrome on _GalleryScreenState {
               _MiniStatChip(
                 icon: Icons.favorite_rounded,
                 label: l10n.galleryCategoryFavorites,
-                count: '${_favoriteIds.where((id) => !_isHidden(id)).length}',
+                count: '${_favoriteIds.length}',
                 onTap: () => _goCategory(4),
               ),
             ],

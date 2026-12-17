@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data' show Int64List;
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/haptics.dart';
@@ -35,27 +37,6 @@ class FocusTimerController extends ChangeNotifier {
 
   static const String stateKey = 'focus_timer_state_v1';
 
-  static const ambient = <Map<String, String>>[
-    {'id': 'none', 'icon': '🔇', 'url': ''},
-    {
-      'id': 'rain',
-      'icon': '🌧️',
-      'url':
-          'https://cdn.pixabay.com/download/audio/2022/05/13/audio_257112ce99.mp3',
-    },
-    {
-      'id': 'forest',
-      'icon': '🌿',
-      'url':
-          'https://cdn.pixabay.com/download/audio/2021/09/06/audio_37906725a5.mp3',
-    },
-    {
-      'id': 'fire',
-      'icon': '🔥',
-      'url':
-          'https://cdn.pixabay.com/download/audio/2022/03/10/audio_c8c8a73467.mp3',
-    },
-  ];
 
   int workMin = 25;
   int breakMin = 5;
@@ -67,15 +48,49 @@ class FocusTimerController extends ChangeNotifier {
   int secondsLeft = 25 * 60;
   bool running = false;
   String? subject;
-  String soundId = 'none';
-  bool soundLoading = false;
-  bool soundFailed = false;
   int sessionsThisRun = 0;
 
   Timer? _timer;
-  AudioPlayer? _player;
   int? _deadlineMs;
   Future<void>? _restoreFuture;
+
+  /// حارس الإنهاء: نبضة المؤقت و«إنهاء الآن» وتبديل التشغيل قد
+  /// تتزامن، وبدون هذا العلم تُحسب الجلسة مرتين.
+  bool _finishing = false;
+
+  /// سلسلة حفظ متسلسلة: الحفظات المتزامنة غير المرتبة كانت قد
+  /// تُحيي حالة قديمة (إيقاف يُكتب بعد إنهاء فيعود المؤقت).
+  Future<void> _persistChain = Future.value();
+
+  // --- إشعار الانتهاء (خلفية/قفل شاشة) ---
+  // معرّف خارج نطاقات خدمة إشعارات رفيق (صلاة 100+، أذكار 501+،
+  // تقويم 700+، أدوية 2000+، مصروفات 2600+، أصلي 20000+).
+  static const int notificationId = 3900;
+  static const String notificationPayload = 'pomodoro';
+  final FlutterLocalNotificationsPlugin _notifications =
+      FlutterLocalNotificationsPlugin();
+
+  /// نصوص الإشعار من الشاشة (المتحكم بلا سياق/لغة).
+  String _notifTitle = '';
+  String _notifWorkDoneBody = '';
+  String _notifBreakDoneBody = '';
+  String _notifChannelName = '';
+
+  void setNotificationTexts({
+    required String title,
+    required String workDoneBody,
+    required String breakDoneBody,
+    required String channelName,
+  }) {
+    _notifTitle = title;
+    _notifWorkDoneBody = workDoneBody;
+    _notifBreakDoneBody = breakDoneBody;
+    _notifChannelName = channelName;
+  }
+
+  /// جيل الجدولة: أي إلغاء/إعادة جدولة يُبطل جدولة سابقة ما زالت
+  /// في الطريق (أذونات/قناة منصة) فلا يظهر إشعار لجلسة موقوفة.
+  int _notifGeneration = 0;
 
   int get totalSeconds => (isWork ? workMin : breakPhaseMin) * 60;
   double get progress =>
@@ -87,15 +102,21 @@ class FocusTimerController extends ChangeNotifier {
       ? focusSessionsPerCycle
       : sessionsThisRun % focusSessionsPerCycle;
 
+  /// بدأت المرحلة الحالية فعلًا (تعمل أو موقوفة في منتصفها).
+  bool get phaseStarted => running || started;
+
   void setSubject(String? s) {
-    if (running) return;
+    // تغيير المادة في منتصف جلسة موقوفة كان ينقل رصيدها بصمت
+    // لمادة أخرى؛ أثناء الاستراحة تغيير مادة الجلسة القادمة آمن.
+    if (isWork && phaseStarted) return;
     subject = s;
     notifyListeners();
     _persist();
   }
 
   void setWork(int min) {
-    if (running) return;
+    // تغيير المدة في منتصف جلسة موقوفة كان يصفّر التقدم بصمت.
+    if (isWork && phaseStarted) return;
     workMin = min;
     if (isWork) secondsLeft = min * 60;
     notifyListeners();
@@ -103,7 +124,7 @@ class FocusTimerController extends ChangeNotifier {
   }
 
   void setBreak(int min) {
-    if (running) return;
+    if (!isWork && phaseStarted) return;
     breakMin = min;
     if (!isWork && !isLongBreak) {
       breakPhaseMin = min;
@@ -161,6 +182,9 @@ class FocusTimerController extends ChangeNotifier {
         secondsLeft = focusRemainingSeconds(deadlineMs, nowMs);
         running = true;
         _startTicker();
+        // إعادة جدولة: الإشعار الأصلي قد يكون أُلغي بمزامنة
+        // إشعارات رفيق (cancelAll) أو بقتل العملية.
+        unawaited(_scheduleEndNotification());
       case FocusRestoreAction.completeWork:
         // امسح الحالة قبل الحساب: لا تُحسب الجلسة مرتين أبدًا.
         await prefs.remove(stateKey);
@@ -179,23 +203,25 @@ class FocusTimerController extends ChangeNotifier {
     _persist();
   }
 
-  Future<void> _persist() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      stateKey,
-      jsonEncode({
-        'workMin': workMin,
-        'breakMin': breakMin,
-        'breakPhaseMin': breakPhaseMin,
-        'isWork': isWork,
-        'isLongBreak': isLongBreak,
-        'secondsLeft': secondsLeft,
-        'running': running,
-        'deadlineMs': _deadlineMs,
-        'subject': subject,
-        'sessionsThisRun': sessionsThisRun,
-      }),
-    );
+  Future<void> _persist() {
+    // لقطة الحالة الآن، والكتابة بالترتيب عبر السلسلة.
+    final snapshot = jsonEncode({
+      'workMin': workMin,
+      'breakMin': breakMin,
+      'breakPhaseMin': breakPhaseMin,
+      'isWork': isWork,
+      'isLongBreak': isLongBreak,
+      'secondsLeft': secondsLeft,
+      'running': running,
+      'deadlineMs': _deadlineMs,
+      'subject': subject,
+      'sessionsThisRun': sessionsThisRun,
+    });
+    _persistChain = _persistChain.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(stateKey, snapshot);
+    }).catchError((_) {});
+    return _persistChain;
   }
 
   void _startTicker() {
@@ -205,6 +231,7 @@ class FocusTimerController extends ChangeNotifier {
 
   Future<void> toggle() async {
     await ensureRestored();
+    if (_finishing) return;
     Haptics.lightImpact();
     if (running) {
       if (_deadlineMs != null) {
@@ -213,19 +240,103 @@ class FocusTimerController extends ChangeNotifier {
           DateTime.now().millisecondsSinceEpoch,
         );
       }
+      if (secondsLeft <= 0) {
+        // إيقاف عند لحظة الانتهاء نفسها: إنهاء طبيعي محسوب،
+        // لا إيقاف بصفر يصفّر الجلسة عند الاستئناف.
+        await _finishPhase(early: false);
+        return;
+      }
       _timer?.cancel();
       running = false;
       _deadlineMs = null;
       notifyListeners();
       _persist();
+      unawaited(_cancelEndNotification());
       return;
     }
+    final freshPhase = !started;
     if (secondsLeft <= 0) secondsLeft = totalSeconds;
     _deadlineMs = DateTime.now().millisecondsSinceEpoch + secondsLeft * 1000;
     running = true;
     notifyListeners();
     _persist();
     _startTicker();
+    unawaited(
+      _scheduleEndNotification(requestPermission: freshPhase),
+    );
+  }
+
+  /// جدولة إشعار انتهاء المرحلة عند الموعد النهائي نفسه، فيصل
+  /// واهتزازه حتى والتطبيق في الخلفية أو مقتول. لا نعيد تهيئة
+  /// الإضافة هنا: خدمة إشعارات رفيق تهيئها عند الإقلاع ومعالج
+  /// ضغطتها هو صاحب الحمولة ('pomodoro').
+  Future<void> _scheduleEndNotification({
+    bool requestPermission = false,
+  }) async {
+    final deadline = _deadlineMs;
+    if (!running || deadline == null) return;
+    final generation = ++_notifGeneration;
+    final work = isWork;
+    try {
+      final android = _notifications.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (requestPermission) {
+        await android?.requestNotificationsPermission();
+      }
+      if (generation != _notifGeneration ||
+          !running ||
+          _deadlineMs != deadline) {
+        return;
+      }
+      final exact = await android?.canScheduleExactNotifications() ?? false;
+      if (generation != _notifGeneration ||
+          !running ||
+          _deadlineMs != deadline) {
+        return;
+      }
+      // إشعار مرحلة سابقة معروض بنفس المعرّف لم يعد له معنى.
+      await _notifications.cancel(notificationId);
+      await _notifications.zonedSchedule(
+        notificationId,
+        _notifTitle,
+        work ? _notifWorkDoneBody : _notifBreakDoneBody,
+        // لحظة مطلقة: UTC يكفي ولا يعتمد على تهيئة المنطقة المحلية.
+        tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, deadline),
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'focus_timer',
+            _notifChannelName.isEmpty ? _notifTitle : _notifChannelName,
+            importance: Importance.max,
+            priority: Priority.max,
+            category: AndroidNotificationCategory.reminder,
+            enableVibration: true,
+            vibrationPattern: Int64List.fromList([0, 400, 200, 400]),
+            playSound: true,
+            autoCancel: true,
+          ),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        payload: notificationPayload,
+      );
+    } catch (_) {
+      // فشل الجدولة لا يكسر المؤقت: الاهتزاز داخل التطبيق باقٍ،
+      // والجلسة تُحسب عند العودة من الموعد النهائي المحفوظ.
+    }
+  }
+
+  Future<void> _cancelEndNotification() async {
+    _notifGeneration++;
+    try {
+      await _notifications.cancel(notificationId);
+    } catch (_) {}
   }
 
   void _tick() {
@@ -268,34 +379,43 @@ class FocusTimerController extends ChangeNotifier {
   }
 
   Future<void> _finishPhase({required bool early}) async {
-    _timer?.cancel();
-    running = false;
-    _deadlineMs = null;
-    Haptics.heavyImpact();
-    if (isWork) {
-      final elapsedMin =
-          early ? focusElapsedWholeMinutes(totalSeconds, secondsLeft) : workMin;
-      if (elapsedMin > 0) {
-        sessionsThisRun++;
-        await ThalabHubService.instance.completeFocusSession(
-          minutes: elapsedMin,
-          linkedSubjectName: subject,
-          countsForHabit: !early ||
-              focusEarlyFinishCountsForHabit(totalSeconds, secondsLeft),
-        );
+    if (_finishing) return;
+    _finishing = true;
+    try {
+      _timer?.cancel();
+      running = false;
+      _deadlineMs = null;
+      // الإنهاء الطبيعي يترك الإشعار المجدول يصل/يبقى معروضًا
+      // (إلغاؤه هنا كان يمسحه قبل أن يراه المستخدم في الخلفية)؛
+      // الإنهاء المبكر وحده يلغيه.
+      if (early) unawaited(_cancelEndNotification());
+      Haptics.heavyImpact();
+      if (isWork) {
+        final elapsedMin = early
+            ? focusElapsedWholeMinutes(totalSeconds, secondsLeft)
+            : workMin;
+        if (elapsedMin > 0) {
+          sessionsThisRun++;
+          await ThalabHubService.instance.completeFocusSession(
+            minutes: elapsedMin,
+            linkedSubjectName: subject,
+          );
+        }
+        _enterBreak();
+      } else {
+        _enterWork();
       }
-      _enterBreak();
-    } else {
-      _enterWork();
+      notifyListeners();
+      await _persist();
+    } finally {
+      _finishing = false;
     }
-    notifyListeners();
-    _persist();
   }
 
   /// إنهاء الجلسة الآن (أو تخطي الاستراحة).
   Future<void> finishEarly() async {
     await ensureRestored();
-    if (!started && !running) return;
+    if (_finishing || (!started && !running)) return;
     if (running && _deadlineMs != null) {
       secondsLeft = focusRemainingSeconds(
         _deadlineMs!,
@@ -307,46 +427,16 @@ class FocusTimerController extends ChangeNotifier {
 
   Future<void> reset() async {
     await ensureRestored();
+    if (_finishing) return;
     _timer?.cancel();
     running = false;
     _deadlineMs = null;
     secondsLeft = totalSeconds;
     notifyListeners();
     _persist();
+    unawaited(_cancelEndNotification());
   }
 
-  Future<void> selectSound(String id, String url) async {
-    Haptics.selectionClick();
-    if (id == 'none' || soundId == id) {
-      await _player?.stop();
-      soundId = 'none';
-      soundFailed = false;
-      notifyListeners();
-      return;
-    }
-    soundId = id;
-    soundLoading = true;
-    soundFailed = false;
-    notifyListeners();
-    try {
-      _player ??= AudioPlayer();
-      await _player!.setLoopMode(LoopMode.one);
-      await _player!.setUrl(url);
-      await _player!.play();
-    } catch (_) {
-      soundId = 'none';
-      soundFailed = true;
-    } finally {
-      soundLoading = false;
-      notifyListeners();
-    }
-  }
-
-  /// يوقف الصوت لما تطفي التطبيق بالكامل (مش مجرد الخروج من الشاشة).
-  Future<void> disposeAudio() async {
-    await _player?.dispose();
-    _player = null;
-  }
 }
 
 /// واحة التركيز (بومودورو): مؤقت بموعد نهائي + إحصاء وسلسلة وربط عادة.
@@ -361,13 +451,31 @@ class PomodoroProScreen extends StatefulWidget {
 class _PomodoroProScreenState extends State<PomodoroProScreen> {
   final _c = FocusTimerController.instance;
   final _hub = ThalabHubService.instance;
-  static const _workPresets = [25, 45, 60];
+  static const _workPresets = [15, 25, 45, 60];
   static const _breakPresets = [5, 10, 15];
+
+  bool _wired = false;
 
   @override
   void initState() {
     super.initState();
     _hub.init();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final l10n = AppLocalizations.of(context);
+    // نصوص إشعار الانتهاء بلغة الواجهة الحالية (انظر TODO في
+    // المتحكم عن المفاتيح المخصصة المطلوبة).
+    _c.setNotificationTexts(
+      title: l10n.focusWorkDoneTitle,
+      workDoneBody: l10n.focusWorkDoneBody,
+      breakDoneBody: l10n.focusBreakDoneBody,
+      channelName: l10n.focusNotifChannelName,
+    );
+    if (_wired) return;
+    _wired = true;
     _c.ensureRestored().then((_) {
       if (widget.initialSubject != null && !_c.running && mounted) {
         _c.setSubject(widget.initialSubject);
@@ -377,13 +485,6 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
 
   String _mmss(int s) =>
       '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
-
-  String _soundLabel(AppLocalizations l10n, String id) => switch (id) {
-        'rain' => l10n.focusSoundRain,
-        'forest' => l10n.focusSoundForest,
-        'fire' => l10n.focusSoundFire,
-        _ => l10n.focusSoundNone,
-      };
 
   String _weekday(AppLocalizations l10n, int weekday) => switch (weekday) {
         DateTime.monday => l10n.focusWeekdayMon,
@@ -407,7 +508,11 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
       animation: Listenable.merge([_c, _hub]),
       builder: (context, _) {
         final active = _c.isWork ? primary : teal;
-        final subjects = _hub.subjects.map((e) => e['name'] as String).toList();
+        final subjects = <String>{
+          for (final e in _hub.subjects)
+            if (e['name'] is String && (e['name'] as String).isNotEmpty)
+              e['name'] as String,
+        }.toList();
         final goal = _hub.dailyFocusGoalMinutes;
         final today = _hub.focusTodayMinutes;
         final phaseLabel = _c.isWork
@@ -500,70 +605,8 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
                         ),
                       ),
                     ],
-                    onChanged: _c.running ? null : (v) => _c.setSubject(v),
+                    onChanged: (_c.isWork && _c.phaseStarted) ? null : (v) => _c.setSubject(v),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              _box(
-                card,
-                border,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.focusAmbientTitle,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12.5,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final s in FocusTimerController.ambient)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 8),
-                              child: ChoiceChip(
-                                label: Text(
-                                  '${s['icon']} ${_soundLabel(l10n, s['id']!)}',
-                                ),
-                                selected: _c.soundId == s['id'],
-                                showCheckmark: false,
-                                selectedColor: primary,
-                                labelStyle: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: _c.soundId == s['id']
-                                      ? Colors.white
-                                      : Theme.of(context).colorScheme.onSurface,
-                                ),
-                                onSelected: (_) =>
-                                    _c.selectSound(s['id']!, s['url']!),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (_c.soundLoading)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
-                        child: LinearProgressIndicator(minHeight: 2),
-                      ),
-                    if (_c.soundFailed)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          l10n.focusSoundError,
-                          style: const TextStyle(
-                            color: MoreSunny.ember,
-                            fontSize: 11.5,
-                          ),
-                        ),
-                      ),
-                  ],
                 ),
               ),
               const SizedBox(height: 12),
@@ -587,7 +630,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
                       _c.workMin,
                       true,
                       primary,
-                      _c.running ? null : _c.setWork,
+                      (_c.isWork && _c.phaseStarted) ? null : _c.setWork,
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -604,7 +647,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
                       _c.breakMin,
                       !_c.isLongBreak,
                       teal,
-                      _c.running ? null : _c.setBreak,
+                      (!_c.isWork && _c.phaseStarted) ? null : _c.setBreak,
                     ),
                   ],
                 ),
@@ -748,7 +791,6 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
                 style: TextStyle(fontSize: 11, color: thalabMuted(context)),
               ),
               const SizedBox(height: 16),
-              FadeSlideIn(child: _habitCard(context, l10n, card, border)),
               const SizedBox(height: 12),
               FadeSlideIn(
                 delay: ThalabMotion.stagger,
@@ -758,56 +800,6 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _habitCard(
-    BuildContext context,
-    AppLocalizations l10n,
-    Color card,
-    Color border,
-  ) {
-    final primary = Theme.of(context).colorScheme.primary;
-    return _box(
-      card,
-      border,
-      child: Row(
-        children: [
-          Icon(
-            _hub.focusHabitDoneToday
-                ? Icons.check_circle_rounded
-                : Icons.self_improvement_rounded,
-            color: primary,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.focusHabitTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  !_hub.hasFocusHabit
-                      ? l10n.focusHabitMissing
-                      : (_hub.focusHabitDoneToday
-                          ? l10n.focusHabitDone
-                          : l10n.focusHabitPending),
-                  style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-                ),
-              ],
-            ),
-          ),
-          if (!_hub.hasFocusHabit)
-            TextButton(
-              onPressed: () =>
-                  _hub.addHabit(l10n.focusHabitDefaultTitle, route: 'pomodoro'),
-              child: Text(l10n.focusHabitAdd),
-            ),
-        ],
-      ),
     );
   }
 

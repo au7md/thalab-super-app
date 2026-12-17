@@ -41,12 +41,7 @@ import 'features/rafiq/adhkar_hub_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/rafiqi_screen.dart';
 import 'features/more/more_hub_screen.dart';
-import 'features/more/inbox/share_inbox_intake.dart';
-import 'features/more/inbox/share_inbox_screen.dart';
-import 'features/more/expenses_screen.dart';
-import 'features/more/medications_screen.dart';
 import 'features/more/academic/academic_hub.dart';
-import 'features/more/productivity/productivity_suite.dart';
 import 'features/more/focus/pomodoro_screen.dart';
 import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
@@ -177,22 +172,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) maybeShowWhatsNew(context);
     });
-    // «صندوق الوارد» (Mo3): مشاركة من تطبيق آخر تُحفظ فورًا
-    // ويُبلَّغ المستخدم بتنبيه يفتح الصندوق، بلا مقاطعة ما يفعله.
-    ShareInboxIntake.onReceived = (savedCount) {
-      if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.inboxReceived(savedCount)),
-          action: SnackBarAction(
-            label: l10n.inboxOpenInbox,
-            onPressed: () => _openScreen(const ShareInboxScreen()),
-          ),
-        ),
-      );
-    };
-    ShareInboxIntake.start();
     // ضغطة إشعار رفيق تفتح وجهتها (صلاة/أذكار/مصحف/رمضان...).
     RafiqNotificationsService.onNotificationTap = _openNotificationPayload;
     final pending = RafiqNotificationsService.pendingPayload;
@@ -225,15 +204,14 @@ class _MainShellScreenState extends State<MainShellScreen> {
         _openNotificationPayload) {
       RafiqNotificationsService.onNotificationTap = null;
     }
-    ShareInboxIntake.onReceived = null;
     _openPayloadChannel.setMethodCallHandler(null);
     super.dispose();
   }
 
   void _openNotificationPayload(String payload) {
     if (!mounted) return;
-    // الأدوية والمصاريف من «المزيد»؛ باقي وجهات رفيق من تبويبه.
-    _select(payload == 'medications' || payload == 'expenses' ? 3 : 0);
+    // وجهتا التركيز والجيب من تبويب المزيد، وباقي الإشعارات من رفيق.
+    _select(payload == 'pomodoro' || payload == 'pocket_capsule' ? 3 : 0);
     final screen = switch (payload) {
       'prayer' => const PrayerTimesScreen(),
       'mushaf' => const QuranScreen(),
@@ -243,8 +221,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
       // إشعار مناسبة هجرية يفتح تبويب المناسبات (0) لا التقويم.
       'calendar' => const HijriEventsScreen(initialTab: 0),
       'tasbih' => const TasbihScreen(),
-      'medications' => const MedicationsScreen(),
-      'expenses' => const ExpensesScreen(),
+      'pomodoro' => const PomodoroProScreen(),
+      'pocket_capsule' => const Vault2Screen(),
       _ when payload.startsWith('adhkar:') =>
         AdhkarHubScreen(initialCategoryKey: payload.substring(7)),
       _ => const RafiqiScreen(),
@@ -375,11 +353,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
               Icons.timer_rounded,
               const Color(0xFF5F6B52),
               () => _openScreen(const PomodoroProScreen())),
-          NavQuickAction(
-              l10n.quickHabits,
-              Icons.checklist_rounded,
-              const Color(0xFFC65B3C),
-              () => _openScreen(const IntegratedHabitScreen())),
           NavQuickAction(l10n.quickVault, Icons.enhanced_encryption_rounded,
               const Color(0xFF8A2E14), () => _openScreen(const Vault2Screen())),
           NavQuickAction(

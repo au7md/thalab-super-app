@@ -4,6 +4,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/app_info.dart';
@@ -17,8 +18,10 @@ enum _ReportAction { cancel, prepare, viewLog }
 
 /// «بلّغ عن مشكلة»: المستخدم بيكتب ملاحظة، والتطبيق بيجهّز رسالة فيها
 /// الملاحظة + إصدار التطبيق + سجل الأخطاء (منقّح، وباختيار المستخدم)،
-/// وبيفتحها في مشاركة النظام. **مفيش أي إرسال تلقائي** — المستخدم هو
-/// اللي بيختار يبعتها فين، ويقدر يشوف السجل قبل ما يرفقه.
+/// وبيفتح بريد المستخدم موجهًا لإيميل المطوّر ([AppInfo.developerEmail])
+/// ليراجع ويرسل بنفسه. **مفيش أي إرسال تلقائي**، ويقدر يشوف السجل
+/// قبل ما يرفقه. لو الإيميل فارغ (غير موثّق بعد) ترجع الرسالة
+/// لمشاركة النظام كما كانت، بلا اختراع عنوان.
 Future<void> showReportProblemSheet(BuildContext context) async {
   // بناخد كل حاجة من الـcontext قبل أي await.
   final l10n = AppLocalizations.of(context);
@@ -113,7 +116,12 @@ Future<void> showReportProblemSheet(BuildContext context) async {
                           backgroundColor: ThalabTheme.foxOrange),
                       onPressed: () =>
                           Navigator.pop(ctx, _ReportAction.prepare),
-                      icon: const Icon(Icons.ios_share_rounded, size: 18),
+                      icon: Icon(
+                        AppInfo.developerEmail.trim().isEmpty
+                            ? Icons.ios_share_rounded
+                            : Icons.mail_outline_rounded,
+                        size: 18,
+                      ),
                       label: Text(l10n.reportPrepare),
                     ),
                   ),
@@ -157,5 +165,28 @@ Future<void> showReportProblemSheet(BuildContext context) async {
     body.writeln(l10n.reportLogNotIncluded);
   }
 
-  await Share.share(body.toString(), subject: l10n.reportSubject);
+  final email = AppInfo.developerEmail.trim();
+  if (email.isEmpty) {
+    await Share.share(body.toString(), subject: l10n.reportSubject);
+    return;
+  }
+  // فتح البريد موجهًا للمطوّر عبر قناة الروابط القائمة نفسها
+  // (مسار user-confirmed يسمح mailto أصلًا في السياسة الأصلية).
+  // الموضوع والجسم مرمّزان، فلا مسافات ولا تحكم في الرابط.
+  final mailto = 'mailto:$email'
+      '?subject=${Uri.encodeComponent(l10n.reportSubject)}'
+      '&body=${Uri.encodeComponent(body.toString())}';
+  var opened = false;
+  try {
+    const channel = MethodChannel('com.au7md.thalab_app/audio_studio');
+    opened =
+        await channel.invokeMethod('openUserConfirmedUrl', {'url': mailto}) ==
+            true;
+  } catch (_) {
+    opened = false;
+  }
+  if (!opened) {
+    // لا تطبيق بريد: مشاركة النظام بدل ضياع البلاغ.
+    await Share.share(body.toString(), subject: l10n.reportSubject);
+  }
 }

@@ -11,7 +11,8 @@ Vault2Item _item({
   String name = '',
   String text = '',
   String tag = '',
-  String folderId = '',
+  String secretUser = '',
+  String secretPass = '',
   bool pinned = false,
   int addedAtMs = _now,
   int openAtMs = 0,
@@ -22,14 +23,15 @@ Vault2Item _item({
       name: name,
       text: text,
       tag: tag,
-      folderId: folderId,
+      secretUser: secretUser,
+      secretPass: secretPass,
       pinned: pinned,
       addedAtMs: addedAtMs,
       openAtMs: openAtMs,
     );
 
 void main() {
-  group('بحث الخزنة', () {
+  group('بحث الجيب', () {
     final note = _item(
       id: 'n1',
       kind: Vault2Kind.note,
@@ -56,10 +58,8 @@ void main() {
     );
     final all = [note, photo, file, lockedCapsule, openCapsule];
 
-    List<String> ids(String q, {Map<String, String> folders = const {}}) =>
-        searchVaultItems(all, q, nowMs: _now, folderNames: folders)
-            .map((i) => i.id)
-            .toList();
+    List<String> ids(String q) =>
+        searchVaultItems(all, q, nowMs: _now).map((i) => i.id).toList();
 
     test('يلاقي الملاحظة بالعنوان والمحتوى والوسم', () {
       expect(ids('أرقام'), ['n1']);
@@ -93,20 +93,24 @@ void main() {
       expect(ids('أرقام جواز'), isEmpty);
     });
 
-    test('اسم المجلد قابل للبحث', () {
-      final inFolder = _item(
-        id: 'n2',
-        kind: Vault2Kind.note,
-        name: 'ملاحظة',
-        folderId: 'fld1',
+    test('الحساب يُبحث بعنوانه ومستخدمه، وكلمة سره لا تُبحث أبداً', () {
+      final account = _item(
+        id: 'a1',
+        kind: Vault2Kind.account,
+        name: 'بنك مصر',
+        secretUser: 'ahmed.bank',
+        secretPass: 's3cret-pass',
       );
-      final found = searchVaultItems(
-        [inFolder],
-        'مستندات',
-        nowMs: _now,
-        folderNames: const {'fld1': 'مستندات رسمية'},
+      expect(
+        searchVaultItems([account], 'بنك', nowMs: _now).map((i) => i.id),
+        ['a1'],
       );
-      expect(found.map((i) => i.id), ['n2']);
+      expect(
+        searchVaultItems([account], 'ahmed.bank', nowMs: _now)
+            .map((i) => i.id),
+        ['a1'],
+      );
+      expect(searchVaultItems([account], 's3cret', nowMs: _now), isEmpty);
     });
 
     test('استعلام فارغ أو مسافات = بحث غير مفعّل', () {

@@ -24,8 +24,6 @@ import 'music_controller.dart';
 import 'music_models.dart';
 import 'music_sheets.dart';
 import 'music_stats_view.dart';
-import 'practice_transcript_screens.dart';
-import 'ringtone_maker_screen.dart';
 import 'voice_recorder_screen.dart';
 
 // نصدّر هذه الأنواع لأن ملفات أخرى (المزيد/المعرض) كانت تستوردها من هنا.
@@ -235,12 +233,6 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
 
   /// مدخل «رفّ الصوتيات الطويلة» من تبويب القوائم بجانب محطة
   /// مكتبتي: دروس وكتب صوتية تُستكمل، لا قوائم أغانٍ قصيرة.
-
-  /// مدخل «صانع النغمات» (Mu3) من تبويب القوائم بجانب الرفّ:
-  /// قصّ مقطع وتعيينه نغمة رنين/منبّه/إشعار.
-
-  /// مدخل ركن موسيقى (Mu1/Mu5) من تبويب القوائم بجانب صانع
-  /// النغمات: بطاقة محتوى معتمة، هدف لمس كامل، تسمية قارئ شاشة.
 
   // ------------------------------------------------------------------
   // المشغّل المصغّر

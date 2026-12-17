@@ -1,31 +1,29 @@
 import 'dart:async';
-import 'vault2_helpers.dart';
 import 'dart:io';
-import 'dart:typed_data';
+
+import 'vault2_helpers.dart';
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/backup_crypto.dart';
 import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
-import '../../../core/pin_hash.dart';
+import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/screen_secure.dart';
-import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/vault2_models.dart';
 import '../../../core/vault2_search.dart';
 import '../../../core/vault2_store.dart';
 import '../../../l10n/app_localizations.dart';
-import '../vault/vault_screen.dart';
 import 'vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
 
@@ -35,22 +33,17 @@ part 'vault2_lock_view_part.dart';
 part 'vault2_browse_part.dart';
 part 'vault2_lists_part.dart';
 
-// مفاتيح الخزنة القديمة (قراءة فقط، للاستيراد). لا نكتب فيها شيئاً هنا.
-const String _kOldPinHash = 'vault_pin_hash_v2';
-const String _kOldPinSalt = 'vault_pin_salt_v2';
-const String _kOldPlainPin = 'vault_pin_code';
-const String _kOldNotesCount = 'vault_notes_count';
-const String _kOldCapsCount = 'vault_capsules_count';
-const String _kOldNotesJson = 'thalab_vault_notes_json';
-const String _kOldCapsJson = 'thalab_time_capsules_json';
-const String _kOldDekSalt = 'vault_dek_salt_v1';
-const String _kOldDekWrapped = 'vault_dek_wrapped_v1';
-const String _kOldSecureDek = 'thalab_vault_dek_v1';
-
-/// الخزنة الجديدة: صور وملفات وملاحظات مشفّرة، مجلدات، ورقم سري من 6 أرقام.
+/// «جيب الثعلب السري» — جيب واحد مقفول في «المزيد»، لا نسخة ثانية
+/// مخفية ولا أثر للخزنة القديمة المحذوفة بأمر أحمد وبلا ترحيل.
 ///
-/// مستقلّة عن «خزنة الثعلب» القديمة تماماً: لا تقرأ مفاتيحها ولا تكتب فيها
-/// إلا في مسار الاستيراد، وهو نسخ بلا أي حذف من القديم.
+/// فتح برقم 6 أرقام أو بصمة، وأربعة أدراج فقط: حسابات وملاحظات
+/// وملفات وكبسولات تنبّه في موعدها. بحث بعد الفتح فقط، قفل تلقائي
+/// (خلفية + خمول)، منع لقطات، تصدير مشفر مستقل اختياري، ونسيان
+/// الرقم قفل نهائي لا يفتحه إلا مسح كل شيء.
+///
+/// العنوان الحالي من مفتاح vaultTitle القائم؛ اسم «جيب الثعلب
+/// السري» يحتاج مفتاح ARB جديدًا (pocketTitle) — هذه الشريحة لا
+/// تلمس ARB/المولّدة.
 class Vault2Screen extends StatefulWidget {
   const Vault2Screen({super.key});
 
@@ -61,7 +54,6 @@ class Vault2Screen extends StatefulWidget {
 class _Vault2ScreenState extends State<Vault2Screen>
     with WidgetsBindingObserver {
   final _store = Vault2Store.instance;
-  final _hub = ThalabHubService.instance;
   final _localAuth = LocalAuthentication();
 
   bool _ready = false;
@@ -71,7 +63,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   bool _busy = false;
   bool _changing = false;
   bool _authBusy = false;
-  // نافذة نظام مفتوحة (اختيار ملف/مشاركة): لا نقفل الخزنة بسببها.
+  // نافذة نظام مفتوحة (اختيار ملف/مشاركة): لا نقفل الجيب بسببها.
   bool _pauseLock = false;
   bool _bioEnabled = false;
   String _entered = '';
@@ -79,18 +71,21 @@ class _Vault2ScreenState extends State<Vault2Screen>
   int _fails = 0;
   DateTime? _lockUntil;
   Timer? _ticker;
-  int _tab = 0; // 0 صور، 1 ملفات، 2 ملاحظات، 3 مجلدات
-  String _folder = ''; // '' الكل، 'root' بدون مجلد، أو معرّف مجلد
-  int _legacyCount = 0;
-  int _legacyCapsCount = 0;
-  bool _migrationOffered = false;
-  // بحث داخل الخزنة المفتوحة فقط؛ يُمسح مع أي قفل حتى لا يبقى أثر
-  // لما كان يبحث عنه المستخدم بعد إغلاق الخزنة.
+  Timer? _autoLockTimer;
+  Timer? _clipTimer;
+
+  /// قفل تلقائي بعد خمول: أي لمس داخل الجيب المفتوح يعيد التسليح.
+  static const Duration _autoLockAfter = Duration(minutes: 3);
+
+  /// الدرج الحالي: 0 حسابات، 1 ملاحظات، 2 ملفات، 3 كبسولات.
+  int _tab = 0;
+
+  // بحث داخل الجيب المفتوح فقط؛ يُمسح مع أي قفل حتى لا يبقى أثر
+  // لما كان يبحث عنه المستخدم بعد إغلاق الجيب.
   final _searchController = TextEditingController();
   String _query = '';
 
-  /// جسر setState لأجزاء part (امتدادات على هذه الحالة): setState
-  /// محمية لا تُستدعى من امتداد، وهذا الاستدعاء نفسه حرفيًا.
+  /// جسر setState لأجزاء part (امتدادات على هذه الحالة).
   void _setState(VoidCallback fn) => setState(fn);
 
   void _clearSearch() {
@@ -102,6 +97,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // منع لقطات الشاشة وإخفاء الجيب في التطبيقات الأخيرة ما دامت
+    // الشاشة مفتوحة (إعداد في الإعدادات، والافتراضي مفعّل).
     ScreenSecure.enabled().then((on) {
       if (on) ScreenSecure.apply(true);
     });
@@ -112,6 +109,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
+    _autoLockTimer?.cancel();
+    _clipTimer?.cancel();
     _searchController.dispose();
     ScreenSecure.apply(false);
     final store = _store;
@@ -127,17 +126,55 @@ class _Vault2ScreenState extends State<Vault2Screen>
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
       if (_authBusy || _pauseLock) return;
-      if ((_unlocked || _changing) && mounted) {
-        setState(() {
-          _unlocked = false;
-          _changing = false;
-          _first = null;
-          _entered = '';
-          _clearSearch();
-        });
-        _store.lock();
-      }
+      _lockNow();
     }
+  }
+
+  /// قفل فوري: المفتاح والمحتوى والبحث يخرجون من الذاكرة.
+  void _lockNow() {
+    _autoLockTimer?.cancel();
+    if ((_unlocked || _changing) && mounted) {
+      setState(() {
+        _unlocked = false;
+        _changing = false;
+        _first = null;
+        _entered = '';
+        _clearSearch();
+      });
+      _store.lock();
+    }
+  }
+
+  /// تسليح/إعادة تسليح القفل التلقائي بالخمول. لا يعمل أثناء
+  /// نافذة نظام (منتقي/مشاركة/بصمة) حتى لا يقفل فوقها.
+  void _armAutoLock() {
+    _autoLockTimer?.cancel();
+    if (!_unlocked) return;
+    _autoLockTimer = Timer(_autoLockAfter, () {
+      if (_authBusy || _pauseLock) {
+        _armAutoLock();
+        return;
+      }
+      _lockNow();
+    });
+  }
+
+  /// مزامنة إشعارات الكبسولات القادمة عبر خدمة الإشعارات الحالية.
+  /// النص عام: لا عنوان كبسولة ولا محتواها في الإشعار أبدًا.
+  Future<void> _syncCapsuleReminders() async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final reminders = <String, DateTime>{
+      for (final i in _store.items)
+        if (i.kind == Vault2Kind.capsule && i.openAtMs > nowMs)
+          i.id: DateTime.fromMillisecondsSinceEpoch(i.openAtMs),
+    };
+    await RafiqNotificationsService.instance.syncPocketCapsuleReminders(
+      reminders,
+      title: l10n.vaultKindCapsule,
+      body: l10n.vaultCapsuleOpen,
+    );
   }
 
   // ------------------------------------------------------------- الواجهة
@@ -150,6 +187,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
       );
     }
     if (!_unlocked) return _buildLock(context);
-    return _buildVault(context);
+    // أي لمس يعيد تسليح قفل الخمول.
+    return Listener(
+      onPointerDown: (_) => _armAutoLock(),
+      child: _buildVault(context),
+    );
   }
 }

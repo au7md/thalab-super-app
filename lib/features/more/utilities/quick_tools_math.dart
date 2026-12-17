@@ -1,130 +1,7 @@
 import 'dart:math' as math;
 
-/// منطق الأدوات السريعة النقي (بدون Flutter) حتى يُختبر مباشرة:
-/// تحويل وحدات، عمر، كلمات مرور، نص، زكاة، نسبة مئوية، وتواريخ.
-
-// ------------------------------------------------------------ محول الوحدات
-/// مفاتيح الفئات والوحدات رموز ثابتة (area/feddan/…) والعرض من ARB
-/// (unitCategory*/unitName*) حتى لا تتغير البيانات بتغير اللغة.
-/// مفاتيح الفئات والوحدات رموز ثابتة (area/feddan/…) والعرض من ARB
-/// (unitCategory*/unitName*) حتى لا تتغير البيانات بتغير اللغة.
-/// عوامل التحويل لوحدة الأساس في كل فئة (الحرارة تُعالج منفصلة لأنها إزاحة
-/// لا عامل ضرب). الفئات الجديدة: السرعة والوقت وحجم البيانات.
-const Map<String, Map<String, double>> unitFactors = {
-  'area': {
-    'sqm': 1.0,
-    'feddan': 4200.8333,
-    'qirat': 4200.8333 / 24,
-    'sahm': 4200.8333 / 24 / 24,
-    'sqQasaba': 12.6025,
-    'hectare': 10000.0,
-    'sqKm': 1000000.0,
-    'sqFt': 0.09290304,
-    'sqYd': 0.83612736,
-    'acre': 4046.8564224,
-  },
-  'length': {
-    'meter': 1.0,
-    'km': 1000.0,
-    'cm': 0.01,
-    'mm': 0.001,
-    'qasaba': 3.55,
-    'mile': 1609.344,
-    'nauticalMile': 1852.0,
-    'yard': 0.9144,
-    'foot': 0.3048,
-    'inch': 0.0254,
-  },
-  'weight': {
-    'kg': 1.0,
-    'gram': 0.001,
-    'tonne': 1000.0,
-    'pound': 0.45359237,
-    'ounce': 0.028349523125,
-  },
-  'volume': {
-    'liter': 1.0,
-    'ml': 0.001,
-    'cubicMeter': 1000.0,
-    'gallonUs': 3.785411784,
-  },
-  'angles': {
-    'degree': 1.0,
-    'gon': 0.9,
-    'radian': 180.0 / math.pi,
-    'arcMinute': 1 / 60,
-    'arcSecond': 1 / 3600,
-  },
-  'speed': {
-    'kmh': 1.0,
-    'ms': 3.6,
-    'mph': 1.609344,
-    'knot': 1.852,
-  },
-  'time': {
-    'second': 1.0,
-    'minute': 60.0,
-    'hour': 3600.0,
-    'day': 86400.0,
-    'week': 604800.0,
-  },
-  'data': {
-    'byte': 1.0,
-    'kb': 1000.0,
-    'mb': 1000000.0,
-    'gb': 1000000000.0,
-    'tb': 1000000000000.0,
-    'kib': 1024.0,
-    'mib': 1048576.0,
-    'gib': 1073741824.0,
-  },
-};
-
-const List<String> unitCategories = [
-  'area',
-  'length',
-  'weight',
-  'volume',
-  'speed',
-  'time',
-  'data',
-  'angles',
-  'temperature',
-];
-
-const List<String> temperatureUnits = ['celsius', 'fahrenheit', 'kelvin'];
-
-double toCelsius(double v, String from) => switch (from) {
-      'fahrenheit' => (v - 32) * 5 / 9,
-      'kelvin' => v - 273.15,
-      _ => v,
-    };
-
-double fromCelsius(double c, String to) => switch (to) {
-      'fahrenheit' => c * 9 / 5 + 32,
-      'kelvin' => c + 273.15,
-      _ => c,
-    };
-
-/// هل القيمة مستحيلة فيزيائيًا في فئتها؟ (سالب لكمية لا تكون سالبة،
-/// أو حرارة تحت الصفر المطلق). الزوايا تقبل السالب.
-bool isImpossibleUnitValue(String category, String fromUnit, double v) {
-  if (category == 'temperature') return toCelsius(v, fromUnit) < -273.15 - 1e-9;
-  if (category == 'angles') return false;
-  return v < 0;
-}
-
-double? convertUnit(String category, String from, String to, double v) {
-  if (!v.isFinite || isImpossibleUnitValue(category, from, v)) return null;
-  if (category == 'temperature') {
-    return fromCelsius(toCelsius(v, from), to);
-  }
-  final map = unitFactors[category];
-  if (map == null || !map.containsKey(from) || !map.containsKey(to)) {
-    return null;
-  }
-  return v * map[from]! / map[to]!;
-}
+/// منطق الأدوات الصغيرة الخمس النقي (بدون Flutter) حتى يُختبر
+/// مباشرة: عمر، كلمات مرور، محلل نصوص، نسبة مئوية، فرق تواريخ.
 
 // ------------------------------------------------------------------- العمر
 class AgeParts {
@@ -214,8 +91,13 @@ List<String> passwordSets({
   ];
 }
 
-/// توليد كلمة مرور بـ [math.Random.secure] افتراضيًا، مع حرف واحد على
-/// الأقل من كل مجموعة مختارة ثم خلط آمن. لا تُحفظ ولا تُسجَّل في أي مكان.
+/// توليد كلمة مرور بـ [math.Random.secure] افتراضيًا، موزعة
+/// بالتساوي على كل الكلمات الصالحة (حرف من كل مجموعة على الأقل)
+/// بأخذ عينات مرفوضة: نولّد من المجموع الكلي ونرفض ما نقصته
+/// مجموعة. بهذا تكون الإنتروبيا المعلنة (لوغاريتم عدد الكلمات
+/// الصالحة) صادقة حرفيًا — البناء القديم (حرف مضمون + ملء +
+/// خلط) لم يكن منتظمًا فكانت إنتروبياه الفعلية أقل من المعلنة.
+/// لا تُحفظ ولا تُسجَّل في أي مكان.
 String generatePassword({
   required int length,
   required List<String> sets,
@@ -224,14 +106,15 @@ String generatePassword({
   assert(sets.isNotEmpty && length >= sets.length);
   final random = rng ?? math.Random.secure();
   final pool = sets.join();
-  final chars = <String>[
-    for (final s in sets) s[random.nextInt(s.length)],
-  ];
-  while (chars.length < length) {
-    chars.add(pool[random.nextInt(pool.length)]);
+  while (true) {
+    final chars = [
+      for (var i = 0; i < length; i++) pool[random.nextInt(pool.length)],
+    ];
+    final candidate = chars.join();
+    if (sets.every((set) => candidate.split('').any(set.contains))) {
+      return candidate;
+    }
   }
-  chars.shuffle(random);
-  return chars.join();
 }
 
 /// إنتروبيا صادقة: لوغاريتم عدد الكلمات الممكنة فعلًا مع قيد
@@ -309,45 +192,6 @@ TextStats analyzeText(String raw) {
   );
 }
 
-// ------------------------------------------------------------------ الزكاة
-class ZakatResult {
-  final double goldValue;
-  final double net;
-  final double nisab;
-  final bool due;
-  final double zakat;
-  const ZakatResult({
-    required this.goldValue,
-    required this.net,
-    required this.nisab,
-    required this.due,
-    required this.zakat,
-  });
-}
-
-/// زكاة المال: نصاب 85 جرام ذهب خالص، والمستحق 2.5% من الصافي بعد
-/// خصم الديون الحالّة، ولا زكاة قبل بلوغ النصاب.
-ZakatResult computeZakat({
-  required double goldPrice24,
-  required double cash,
-  required double goldGrams,
-  required int karat,
-  required double trade,
-  required double debt,
-}) {
-  final goldValue = goldGrams * (karat / 24.0) * goldPrice24;
-  final net = math.max(0.0, cash + goldValue + trade - debt);
-  final nisab = goldPrice24 * 85.0;
-  final due = goldPrice24 > 0 && net >= nisab;
-  return ZakatResult(
-    goldValue: goldValue,
-    net: net,
-    nisab: nisab,
-    due: due,
-    zakat: due ? net * 0.025 : 0.0,
-  );
-}
-
 // ------------------------------------------------------------ نسبة مئوية
 /// كم تساوي [percent]% من [value].
 double percentOf(double percent, double value) => value * percent / 100.0;
@@ -359,3 +203,33 @@ double? percentRatio(double part, double whole) =>
 /// نسبة التغيّر من [from] إلى [to]. null إذا كانت البداية صفرًا.
 double? percentChange(double from, double to) =>
     from == 0 ? null : (to - from) / from.abs() * 100.0;
+
+/// تحليل رقم من إدخال المستخدم: أرقام عربية/إنجليزية، فاصلة
+/// عشرية عربية/إنجليزية، وفاصل آلاف لا يُقرأ فاصلة عشرية.
+double? parseNum(String raw) {
+  var t = raw.trim().replaceAll(' ', '').replaceAll('٬', ',');
+  const arabic = '٠١٢٣٤٥٦٧٨٩';
+  for (var i = 0; i < 10; i++) {
+    t = t.replaceAll(arabic[i], '$i');
+  }
+  t = t.replaceAll('٫', '.');
+  if (t.isEmpty) return null;
+  if (t.contains(',')) {
+    final parts = t.split(',');
+    final thousands = parts.length > 1 &&
+        parts.skip(1).every((p) => p.split('.').first.length == 3);
+    t = thousands ? t.replaceAll(',', '') : t.replaceAll(',', '.');
+  }
+  final v = double.tryParse(t);
+  return (v == null || !v.isFinite) ? null : v;
+}
+
+/// تنسيق رقم بلا أصفار زائدة.
+String fmtNum(double v, {int decimals = 2}) {
+  if (!v.isFinite) return '—';
+  var s = v.toStringAsFixed(decimals);
+  if (s.contains('.')) {
+    s = s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
+  }
+  return s.isEmpty || s == '-0' ? '0' : s;
+}

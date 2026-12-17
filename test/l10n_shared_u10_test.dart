@@ -1,9 +1,8 @@
-// المشترك المتبقي (U10): ملاحظات الإصدار وتنسيق الفدان من ARB.
+// المشترك المتبقي (U10): ملاحظات الإصدار من ARB.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/release_notes.dart';
-import 'package:thalab_app/features/more/utilities/geo_math.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 void main() {
@@ -21,9 +20,4 @@ void main() {
     }
   });
 
-  test('تنسيق الفدان بلغة الواجهة', () {
-    final parts = feddanBreakdown(feddanM2);
-    expect(parts.format(ar), '1 فدان  0 قيراط  0.00 سهم');
-    expect(parts.format(en), '1 feddan  0 qirat  0.00 sahm');
-  });
 }

@@ -84,9 +84,6 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
           case 'moveAlbum':
             await _withVideoSuspended(() => _transfer(a, move: true));
             break;
-          case 'hidePrivate':
-            await _withVideoSuspended(() => _togglePrivateHidden(a));
-            break;
           case 'playbackOptions':
             // خيارات التشغيل داخل صفحة الفيديو نفسها؛ القائمة تطلبها
             // عبر حدث داخلي بسيط حتى لا تتكرر الورقة في مكانين.
@@ -188,15 +185,6 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
                   l10n.galleryViewerCopyToAlbum),
               _menuItem('moveAlbum', Icons.drive_file_move_outline,
                   l10n.galleryViewerMoveToAlbum),
-              _menuItem(
-                'hidePrivate',
-                _privateAssetIds.contains(a.id)
-                    ? Icons.visibility_rounded
-                    : Icons.visibility_off_rounded,
-                _privateAssetIds.contains(a.id)
-                    ? l10n.privateAlbumUnhideAction
-                    : l10n.privateAlbumHideAction,
-              ),
               const PopupMenuDivider(height: 1),
               if (isImage) ...[
                 _menuGroup(l10n.galleryViewerMenuImageOnly),

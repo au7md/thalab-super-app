@@ -295,8 +295,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsProfileTitle => 'الملف الشخصي والهوية';
 
   @override
-  String get settingsProfileSub =>
-      'الاسم، شخصية الثعلب، الجنس، الشعار وهدف التركيز اليومي';
+  String get settingsProfileSub => 'الصورة والاسم والنبذة وهدف التركيز اليومي';
 
   @override
   String get settingsThemeModeTitle => 'وضع المظهر';
@@ -315,20 +314,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLanguageSub => 'العربية أو الإنجليزية (تجريبي)';
-
-  @override
-  String get settingsMuezzinTitle => 'المؤذن وصوت الأذان';
-
-  @override
-  String get settingsMuezzinSub =>
-      'اختيار المؤذن ومستوى الصوت واستيراد صوتك — في مركز الإشعارات';
-
-  @override
-  String get settingsReminderTimesTitle => 'أوقات تذكير الأذكار والورد';
-
-  @override
-  String get settingsReminderTimesSub =>
-      'أذكار الصباح والمساء والنوم والورد اليومي — في مركز الإشعارات';
 
   @override
   String get settingsHijriOffsetTitle => 'فرق الهلال (التقويم الهجري)';
@@ -1107,52 +1092,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get moreFavoritesTitle => 'المفضلة';
-
-  @override
-  String get moreFavoritesEmptyTitle => 'لا أدوات مفضلة بعد';
-
-  @override
-  String get moreFavoritesEmptyHint =>
-      'اضغط نجمة أي أداة أو اضغطها مطولًا لتثبيتها هنا في الأعلى.';
-
-  @override
-  String get moreRecentsTitle => 'استخدمتها مؤخرًا';
-
-  @override
-  String get moreRecentsClear => 'مسح';
-
-  @override
-  String get moreRecentsCleared => 'مُسحت الأدوات الأخيرة';
-
-  @override
-  String get moreFavoriteState => 'مفضلة';
-
-  @override
-  String get morePinHint =>
-      'اضغط النجمة أو اضغط مطولًا على أي أداة لتثبيتها في المفضلة';
-
-  @override
-  String moreFavoriteAdd(String tool) {
-    return 'إضافة «$tool» إلى المفضلة';
-  }
-
-  @override
-  String moreFavoriteRemove(String tool) {
-    return 'إزالة «$tool» من المفضلة';
-  }
-
-  @override
-  String moreFavoriteAdded(String tool) {
-    return 'أُضيفت «$tool» إلى المفضلة';
-  }
-
-  @override
-  String moreFavoriteRemoved(String tool) {
-    return 'أُزيلت «$tool» من المفضلة';
-  }
-
-  @override
   String get rafiqHomeGreeting => 'السلام عليكم ورحمة الله وبركاته';
 
   @override
@@ -1713,24 +1652,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get focusAmbientTitle => 'أصوات التركيز الخلفية';
-
-  @override
-  String get focusSoundNone => 'بدون صوت';
-
-  @override
-  String get focusSoundRain => 'مطر هادئ';
-
-  @override
-  String get focusSoundForest => 'غابة';
-
-  @override
-  String get focusSoundFire => 'موقد دافئ';
-
-  @override
-  String get focusSoundError => 'تعذر تشغيل الصوت المحيطي (تأكد من الإنترنت)';
-
-  @override
   String get focusWorkSession => 'جلسة العمل (دقيقة)';
 
   @override
@@ -1780,7 +1701,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get focusTimerNote =>
-      'المؤقت يعمل بموعد نهائي ثابت: يبقى صحيحًا في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.';
+      'المؤقت يعمل بموعد نهائي ثابت ويصلك إشعار واهتزاز عند الانتهاء حتى في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.';
 
   @override
   String focusTimerSemantics(String phase, String time) {
@@ -1823,25 +1744,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get focusHistoryNote =>
       'السجل اليومي يبدأ من أول جلسة بعد هذا التحديث؛ الإجمالي العام يشمل جلساتك الأقدم.';
-
-  @override
-  String get focusHabitTitle => 'عادة التركيز اليومية';
-
-  @override
-  String get focusHabitDone => 'مكتملة اليوم — أحسنت';
-
-  @override
-  String get focusHabitPending =>
-      'إكمال جلسة تركيز اليوم سيعلّم هذه العادة تلقائيًا.';
-
-  @override
-  String get focusHabitMissing => 'لا توجد عادة تركيز في عاداتك اليومية بعد.';
-
-  @override
-  String get focusHabitAdd => 'أضف عادة تركيز';
-
-  @override
-  String get focusHabitDefaultTitle => 'جلسة تركيز بومودورو';
 
   @override
   String get focusWeekdayMon => 'الاثنين';
@@ -2892,445 +2794,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentsCardsResetKnown => 'إعادة تعيين «أعرفها»';
 
   @override
-  String get habitsTitle => 'متتبع العادات والمهام';
-
-  @override
-  String get habitsTodayProgress => 'إنجاز اليوم';
-
-  @override
-  String habitsDoneOfTotal(String done, String total) {
-    return '$done من $total';
-  }
-
-  @override
-  String get habitsAddHint => 'أضف عادة جديدة...';
-
-  @override
-  String get habitsAdd => 'إضافة العادة';
-
-  @override
-  String get habitsDelete => 'حذف العادة';
-
-  @override
-  String get habitsGo => 'انتقل';
-
-  @override
-  String get habitsGoAdhkar => 'انتقل إلى الأذكار';
-
-  @override
-  String get habitsGoQuran => 'انتقل إلى المصحف';
-
-  @override
-  String get habitsGoPomodoro => 'انتقل إلى مؤقت التركيز';
-
-  @override
-  String get habitsEmptyTitle => 'لا عادات بعد';
-
-  @override
-  String get habitsEmptySubtitle =>
-      'أضف عادة صغيرة وكررها كل يوم؛ تُصفَّر القائمة مع بداية يوم جديد ويبقى سجلّك.';
-
-  @override
-  String habitsStreak(String days) {
-    return 'سلسلة $days يوم';
-  }
-
-  @override
-  String get habitsStreakNone => 'لا سلسلة بعد — أنجز عادة اليوم لتبدأ';
-
-  @override
-  String get habitsLast7 => 'آخر 7 أيام';
-
-  @override
-  String get habitsAutoNote =>
-      'عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.';
-
-  @override
-  String get gisUtmTitle => 'UTM ⇄ إحداثيات جغرافية';
-
-  @override
-  String get gisBearingTitle => 'المسافة والاتجاه (Azimuth)';
-
-  @override
-  String get gisPolygonTitle => 'مساحة ومحيط قطعة أرض';
-
-  @override
-  String get gisScaleTitle => 'حاسبة مقياس الرسم';
-
-  @override
-  String get gisLevelingTitle => 'جدول الميزانية (Leveling)';
-
-  @override
-  String get gisLat => 'خط العرض (Lat)';
-
-  @override
-  String get gisLon => 'خط الطول (Lon)';
-
-  @override
-  String get gisExampleBeniSuef => 'مثال: بني سويف';
-
-  @override
-  String get gisZone => 'النطاق';
-
-  @override
-  String get gisEasting => 'Easting (م)';
-
-  @override
-  String get gisNorthing => 'Northing (م)';
-
-  @override
-  String get gisNorthHemisphere => 'نصف الكرة الشمالي N';
-
-  @override
-  String get gisSouthHemisphere => 'الجنوبي S';
-
-  @override
-  String get gisUtmRangeWarning =>
-      'UTM يغطي من 80°S إلى 84°N وخط الطول بين -180 و 180';
-
-  @override
-  String get gisZoneRangeWarning =>
-      'رقم النطاق يجب أن يكون عددًا صحيحًا بين 1 و 60';
-
-  @override
-  String get gisEastingWarning =>
-      'قيمة Easting غير منطقية (المعتاد بين 100000 و 900000)';
-
-  @override
-  String get gisNorthingWarning =>
-      'قيمة Northing غير منطقية (بين 0 و 10000000)';
-
-  @override
-  String get gisUtmResult => 'إحداثيات UTM (WGS84)';
-
-  @override
-  String get gisGeoResult => 'الإحداثيات الجغرافية (WGS84)';
-
-  @override
-  String gisZoneCentralMeridian(String zone, String meridian) {
-    return 'النطاق $zone  •  خط الطول المركزي $meridian°';
-  }
-
-  @override
-  String get gisUtmHint =>
-      'مصر في النطاقين 35 و36 شمالًا غالبًا. التحويل نفسه بدقة مليمترية لنفس المرجع WGS84، لكن دقة النتيجة الفعلية محدودة بدقة الإحداثيات المدخلة ومرجعها الأصلي.';
-
-  @override
-  String get gisModeGeographic => 'جغرافي';
-
-  @override
-  String get gisModePlanar => 'مستوي E,N';
-
-  @override
-  String get gisModeForward => 'نقطة من سمت';
-
-  @override
-  String get gisP1Lat => 'النقطة 1: Lat';
-
-  @override
-  String get gisP1Lon => 'النقطة 1: Lon';
-
-  @override
-  String get gisP2Lat => 'النقطة 2: Lat';
-
-  @override
-  String get gisP2Lon => 'النقطة 2: Lon';
-
-  @override
-  String get gisP1E => 'النقطة 1: E';
-
-  @override
-  String get gisP1N => 'النقطة 1: N';
-
-  @override
-  String get gisP2E => 'النقطة 2: E';
-
-  @override
-  String get gisP2N => 'النقطة 2: N';
-
-  @override
-  String get gisStartE => 'نقطة البداية: E';
-
-  @override
-  String get gisStartN => 'نقطة البداية: N';
-
-  @override
-  String get gisAzimuthDecimal => 'السمت (درجات عشرية)';
-
-  @override
-  String get gisDistanceM => 'المسافة (م)';
-
-  @override
-  String get gisGeodesicDistance => 'المسافة الجيوديسية (WGS84)';
-
-  @override
-  String get gisSphericalDistance => 'المسافة تقريبية (كروية)';
-
-  @override
-  String get gisHorizontalDistance => 'المسافة الأفقية';
-
-  @override
-  String get gisNewPoint => 'إحداثيات النقطة الجديدة';
-
-  @override
-  String gisAzimuthLine(String dms, String deg) {
-    return 'السمت: $dms  ($deg°)';
-  }
-
-  @override
-  String gisBackAzimuthLine(String dms) {
-    return 'السمت العكسي: $dms';
-  }
-
-  @override
-  String gisKm(String value) {
-    return '$value كم';
-  }
-
-  @override
-  String gisM(String value) {
-    return '$value م';
-  }
-
-  @override
-  String get gisLatRangeWarning => 'خط العرض يجب أن يكون بين -90 و 90';
-
-  @override
-  String get gisLonRangeWarning => 'خط الطول يجب أن يكون بين -180 و 180';
-
-  @override
-  String get gisSamePointWarning =>
-      'النقطتان متطابقتان: المسافة صفر ولا سمت معرف';
-
-  @override
-  String get gisNegativeDistanceWarning => 'المسافة لا تكون سالبة';
-
-  @override
-  String get gisBearingHint =>
-      'السمت من الشمال مع عقارب الساعة (0–360°). الجغرافي بصيغة Vincenty على إهليجي WGS84؛ قرب النقطتين المتقابلتين يتحول لتقريب كروي ويُسمّى كذلك.';
-
-  @override
-  String get gisModePlanarEN => 'مستوي (E N بالمتر)';
-
-  @override
-  String get gisModeGeoLatLon => 'جغرافي (Lat Lon)';
-
-  @override
-  String get gisBoundaryPoints => 'نقاط الحدود بالترتيب (نقطة في كل سطر)';
-
-  @override
-  String gisLineInvalid(String line) {
-    return 'السطر $line غير صالح: اكتب رقمين في كل سطر';
-  }
-
-  @override
-  String get gisGeoPointsWarning =>
-      'في الوضع الجغرافي اكتب: Lat Lon لكل سطر (Lat بين -80 و84 لـUTM)';
-
-  @override
-  String gisNeedPoints(String remaining, String current) {
-    return 'أدخل $remaining نقاط على الأقل لحساب المساحة (الآن: $current).';
-  }
-
-  @override
-  String get gisArea => 'المساحة';
-
-  @override
-  String gisAreaValue(String value) {
-    return '$value م²';
-  }
-
-  @override
-  String gisFeddanParts(String feddan, String qirat, String sahm) {
-    return '$feddan فدان  $qirat قيراط  $sahm سهم';
-  }
-
-  @override
-  String gisAreaSub(String hectare, String perimeter, String points) {
-    return 'هكتار: $hectare  •  المحيط: $perimeter م  •  $points نقطة';
-  }
-
-  @override
-  String get gisPolygonHintGeo =>
-      'تُحسب المساحة بعد الإسقاط إلى UTM (نطاق أول نقطة): مساحة إسقاطية بتشوه مقياس حتى ~0.04٪ عند حواف النطاق، ودقتها من دقة نقاطك.';
-
-  @override
-  String get gisPolygonHintPlanar =>
-      'لا تكرّر النقطة الأولى في النهاية؛ المضلع يُغلق تلقائيًا. رتّب النقاط حول الحدود لا عبرها.';
-
-  @override
-  String get gisSelfIntersectWarning =>
-      'تنبيه: حد المضلع يتقاطع مع نفسه — الرقم المعروض مساحة صافية مضللة. راجع ترتيب النقاط حول الحدود.';
-
-  @override
-  String get gisProjectName => 'اسم المشروع (لحفظ النقاط)';
-
-  @override
-  String get gisSaveProject => 'حفظ كمشروع';
-
-  @override
-  String get gisSavedProjects => 'مشاريع محفوظة';
-
-  @override
-  String get gisNoProjects => 'لا مشاريع محفوظة بعد';
-
-  @override
-  String gisLoadProject(String name) {
-    return 'تحميل $name';
-  }
-
-  @override
-  String gisDeleteProject(String name) {
-    return 'حذف $name';
-  }
-
-  @override
-  String get gisProjectSaved => 'حُفظ المشروع ✓';
-
-  @override
-  String get gisProjectDeleted => 'حُذف المشروع';
-
-  @override
-  String get gisProjectNeedsNamePoints =>
-      'اكتب اسمًا وأدخل 3 نقاط صحيحة على الأقل للحفظ';
-
-  @override
-  String get gisExportCsv => 'تصدير CSV';
-
-  @override
-  String get gisExportGpx => 'تصدير GPX';
-
-  @override
-  String get gisGpxGeoOnly =>
-      'GPX للإحداثيات الجغرافية فقط؛ المستوي يُصدَّر CSV';
-
-  @override
-  String get gisExportFailed => 'تعذّر التصدير';
-
-  @override
-  String get gisGpsAddPoint => 'إضافة نقطتي GPS';
-
-  @override
-  String get gisGpsBusy => 'جارٍ تحديد الموقع…';
-
-  @override
-  String gisGpsAccuracy(String accuracy) {
-    return 'أُضيفت نقطة GPS بدقة معلنة ±$accuracy م — دقة هاتف لا جهاز مساحة';
-  }
-
-  @override
-  String gisGpsLowAccuracy(String accuracy) {
-    return 'أُضيفت النقطة لكن الدقة المعلنة ضعيفة (±$accuracy م): لا تعتمد عليها لحدود أرض';
-  }
-
-  @override
-  String get gisGpsServiceOff => 'خدمة الموقع مغلقة في الجهاز';
-
-  @override
-  String get gisGpsDenied => 'إذن الموقع مرفوض';
-
-  @override
-  String get gisGpsDeniedForever =>
-      'إذن الموقع مرفوض نهائيًا — فعّله من إعدادات التطبيق';
-
-  @override
-  String get gisOpenSettings => 'فتح الإعدادات';
-
-  @override
-  String get gisGpsFailed => 'تعذّر الحصول على الموقع';
-
-  @override
-  String get gisProjectsBackupHint =>
-      'المشاريع المحفوظة لا تدخل النسخة الاحتياطية غير المشفرة (إحداثيات حدود حساسة)؛ صدّر CSV/GPX لحفظها أو نقلها.';
-
-  @override
-  String get gisScaleDenominator => 'مقام المقياس (1 : ؟)';
-
-  @override
-  String get gisMapLength => 'الطول على الخريطة';
-
-  @override
-  String get gisGroundLength => 'الطول على الطبيعة';
-
-  @override
-  String get gisMapArea => 'مساحة على الخريطة';
-
-  @override
-  String get gisGroundArea => 'المساحة على الطبيعة';
-
-  @override
-  String get gisCm => 'سم';
-
-  @override
-  String get gisCm2 => 'سم²';
-
-  @override
-  String get gisMetreSuffix => 'م';
-
-  @override
-  String get gisScaleHint =>
-      'الطول: سم الخريطة × المقام ÷ 100 = متر. المساحة تتضاعف بمربع المقام.';
-
-  @override
-  String get gisNegativeWarning => 'القيم السالبة لا معنى لها هنا';
-
-  @override
-  String get gisBmRl => 'منسوب النقطة المعلومة BM (RL)';
-
-  @override
-  String get gisClosingRl => 'منسوب الإغلاق المعلوم (اختياري)';
-
-  @override
-  String get gisPointName => 'النقطة';
-
-  @override
-  String get gisRemoveRow => 'إزالة الصف';
-
-  @override
-  String get gisAddPoint => 'إضافة نقطة';
-
-  @override
-  String get gisLastLevel => 'منسوب آخر نقطة';
-
-  @override
-  String gisLevelValue(String value) {
-    return '$value م';
-  }
-
-  @override
-  String get gisArithmeticCheckOk =>
-      'تحقق حسابي ✓ ΣBS − ΣFS = آخر منسوب − أول منسوب (ليس إغلاقًا ميدانيًا)';
-
-  @override
-  String gisArithmeticCheckBad(String diff) {
-    return 'فرق حسابي $diff: راجع الأرصاد والصفوف الناقصة';
-  }
-
-  @override
-  String gisMisclosure(String value) {
-    return 'خطأ الإغلاق: $value م (المحسوب − المعلوم)';
-  }
-
-  @override
-  String get gisIncompleteRows =>
-      'صفوف ناقصة كسرت السلسلة (FS أو BS تحويل مفقودة) — النتائج بعدها غير موثوقة';
-
-  @override
-  String get gisLevelingStartHint =>
-      'أدخل منسوب BM وقراءة BS ثم قراءات FS للنقاط';
-
-  @override
-  String get gisLevelingHint =>
-      'BS قراءة خلفية وFS أمامية؛ اكتب BS في صف نقطة التحويل لتغيير موضع الجهاز. إدخال منسوب إغلاق معلوم يعطي خطأ الإغلاق الحقيقي.';
-
-  @override
-  String get gisProjectsFull =>
-      'وصلت لحد المشاريع المحفوظة؛ احذف مشروعًا أو صدّره أولًا';
-
-  @override
-  String get gisExportNeedsPoints => 'أدخل 3 نقاط صحيحة على الأقل للتصدير';
-
-  @override
   String get vaultSearchHint => 'ابحث في الخزنة: ملاحظة، ملف، صورة، كبسولة…';
 
   @override
@@ -3426,149 +2889,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get backupEncryptedNote =>
       'النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك.';
-
-  @override
-  String get zakatTitle => 'حاسبة الزكاة';
-
-  @override
-  String get zakatGoldPrice => 'سعر جرام الذهب عيار 24 اليوم';
-
-  @override
-  String get zakatSilverPrice => 'سعر جرام الفضة اليوم';
-
-  @override
-  String get zakatCurrency => 'جنيه';
-
-  @override
-  String get zakatCash => 'المدخرات النقدية';
-
-  @override
-  String get zakatGoldGrams => 'ذهب بالجرام';
-
-  @override
-  String get zakatKarat => 'العيار';
-
-  @override
-  String zakatKaratValue(String karat) {
-    return 'عيار $karat';
-  }
-
-  @override
-  String get zakatSilverGrams => 'فضة بالجرام';
-
-  @override
-  String get zakatTradeGoods => 'عروض التجارة (قيمتها الحالية)';
-
-  @override
-  String get zakatOtherAssets => 'أموال أخرى تضيفها بنفسك (اختياري)';
-
-  @override
-  String get zakatDebts => 'ديون عليك';
-
-  @override
-  String get zakatDeductDebts => 'خصم الديون من المال';
-
-  @override
-  String get zakatDeductDebtsSub =>
-      'خصم الديون محل اختلاف بين أهل العلم؛ اختر ما تطمئن إليه أو اسأل عالمًا مؤهلًا';
-
-  @override
-  String get zakatNisabBasis => 'تقدير النصاب بـ';
-
-  @override
-  String get zakatBasisGold => 'الذهب (85 جم)';
-
-  @override
-  String get zakatBasisSilver => 'الفضة (595 جم)';
-
-  @override
-  String get zakatBasisNote =>
-      'تقدير نصاب النقود بالذهب أو الفضة محل اختلاف معاصر؛ الافتراضي هنا الذهب كما كان';
-
-  @override
-  String get zakatDueTitle => 'الزكاة المستحقة (2.5%)';
-
-  @override
-  String get zakatNeedGoldPrice => 'أدخل سعر جرام الذهب عيار 24 لتحديد النصاب';
-
-  @override
-  String get zakatNeedSilverPrice => 'أدخل سعر جرام الفضة لتحديد النصاب';
-
-  @override
-  String get zakatReached =>
-      'بلغ المال النصاب: تجب الزكاة إذا مرّ عليه حول هجري كامل وهو بالغ النصاب';
-
-  @override
-  String zakatBelow(String amount) {
-    return 'لم يبلغ المال النصاب (ينقصه $amount)';
-  }
-
-  @override
-  String get zakatBreakdown => 'تفصيل الحساب';
-
-  @override
-  String get zakatRowCash => 'النقود';
-
-  @override
-  String get zakatRowGold => 'قيمة الذهب';
-
-  @override
-  String get zakatRowSilver => 'قيمة الفضة';
-
-  @override
-  String get zakatRowTrade => 'عروض التجارة';
-
-  @override
-  String get zakatRowOther => 'أموال أخرى أضفتها';
-
-  @override
-  String get zakatRowGross => 'المجموع قبل الديون';
-
-  @override
-  String get zakatRowDebt => 'الديون المخصومة';
-
-  @override
-  String get zakatRowNet => 'صافي المال';
-
-  @override
-  String get zakatRowNisab => 'النصاب';
-
-  @override
-  String get zakatHawlNote =>
-      'تنبيه الحول: الزكاة على المال الذي مرّ عليه عام هجري كامل (حول) وهو بالغ النصاب؛ الحاسبة لا تعرف تاريخ بلوغ مالك النصاب، فتذكّر موعد حولك بنفسك.';
-
-  @override
-  String get zakatSources =>
-      'المصادر: نصاب الذهب 85 جرامًا (20 دينارًا) والفضة 595 جرامًا (200 درهم) تقدير معاصر شائع لأوزان النصاب الشرعية، وحديث «ليس فيما دون خمس أواق صدقة» متفق عليه (البخاري 1405، مسلم 979)، والنسبة ربع العشر 2.5% كما في كتاب أبي بكر (البخاري 1454)، ومصارف الزكاة في سورة التوبة، الآية 60.';
-
-  @override
-  String get zakatDisclaimer =>
-      'هذه حاسبة مساعدة وليست فتوى. مسائل كزكاة الحلي والرواتب والأسهم وخصم الديون مختلف فيها بين أهل العلم ولا تحسمها الحاسبة؛ أدخل ما تراه داخلًا في مالك، وراجع عالمًا مؤهلًا لحالتك الخاصة.';
-
-  @override
-  String get zakatSaveHistory => 'حفظ في السجل';
-
-  @override
-  String get zakatSaved => 'حُفظ الحساب في السجل على هذا الجهاز';
-
-  @override
-  String get zakatHistory => 'سجل الحسابات';
-
-  @override
-  String get zakatHistoryNote =>
-      'محفوظ على هذا الجهاز فقط، ولا يدخل النسخة الاحتياطية';
-
-  @override
-  String get zakatHistoryEmpty => 'لا حسابات محفوظة بعد';
-
-  @override
-  String get zakatClearHistory => 'مسح السجل';
-
-  @override
-  String get zakatCopyResult => 'نسخ النتيجة';
-
-  @override
-  String get zakatCopied => 'تم نسخ النتيجة ✓';
 
   @override
   String get commonCopy => 'نسخ النتيجة';
@@ -4365,9 +3685,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateCheckNow => 'افحص دلوقتي';
 
   @override
-  String get developerAbout => 'عن المطور';
-
-  @override
   String get developerName => 'أحمد محمد أحمد';
 
   @override
@@ -4466,13 +3783,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingReplayDone => 'عودة للإعدادات';
-
-  @override
-  String get settingsReplayOnboarding => 'إعادة جولة الترحيب';
-
-  @override
-  String get settingsReplayOnboardingSub =>
-      'مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات';
 
   @override
   String get galleryTagsCategory => 'الوسوم';
@@ -5167,81 +4477,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreToolFocusTitle => 'واحة التركيز';
 
   @override
-  String get moreToolFocusSubtitle => 'بومودورو وأصوات محيطية';
+  String get moreToolFocusSubtitle => 'بومودورو بمؤقت وإشعار انتهاء';
 
   @override
-  String get moreToolHabitsTitle => 'متتبع العادات';
-
-  @override
-  String get moreToolHabitsSubtitle => 'مربوط بالقرآن والأذكار والتركيز';
-
-  @override
-  String get moreToolVaultTitle => 'الخزنة';
+  String get moreToolVaultTitle => 'جيب الثعلب السري';
 
   @override
   String get moreToolVaultSubtitle =>
       'ملاحظات وصور وملفات وكبسولات — رقم سري واحد';
-
-  @override
-  String get moreToolUnitsTitle => 'المساحة والوحدات';
-
-  @override
-  String get moreToolUnitsSubtitle => 'فدان، قيراط، سهم، هكتار وأكثر';
-
-  @override
-  String get moreToolCoordsTitle => 'إحداثيات GIS';
-
-  @override
-  String get moreToolCoordsSubtitle => 'درجات عشرية ⇄ درجة/دقيقة/ثانية';
-
-  @override
-  String get moreToolUtmTitle => 'UTM ⇄ إحداثيات';
-
-  @override
-  String get moreToolUtmSubtitle => 'Lat/Lon وUTM على مرجع WGS84';
-
-  @override
-  String get moreToolBearingTitle => 'المسافة والاتجاه';
-
-  @override
-  String get moreToolBearingSubtitle => 'سمت، مسافة، واتجاه ربعي';
-
-  @override
-  String get moreToolPolygonAreaTitle => 'مساحة قطعة أرض';
-
-  @override
-  String get moreToolPolygonAreaSubtitle =>
-      'من الإحداثيات: م² وفدان، مشاريع وتصدير CSV/GPX';
-
-  @override
-  String get moreToolLevelingTitle => 'جدول الميزانية';
-
-  @override
-  String get moreToolLevelingSubtitle => 'مناسيب BS/FS بطريقة HI';
-
-  @override
-  String get moreToolScaleTitle => 'مقياس الرسم';
-
-  @override
-  String get moreToolScaleSubtitle => 'طول ومساحة الخريطة ⇄ الطبيعة';
-
-  @override
-  String get moreToolReportProblemTitle => 'بلّغ عن مشكلة';
-
-  @override
-  String get moreToolReportProblemSubtitle => 'اكتب اللي حصل وابعت السجل معاه';
-
-  @override
-  String get moreToolErrorLogTitle => 'سجل الأخطاء';
-
-  @override
-  String get moreToolErrorLogSubtitle => 'آخر الأخطاء على الجهاز ومشاركتها';
-
-  @override
-  String get moreToolVoiceStudioTitle => 'استوديو الصوت';
-
-  @override
-  String get moreToolVoiceStudioSubtitle => 'تسجيل وقص وتصدير';
 
   @override
   String get moreToolAgeTitle => 'حاسبة العمر';
@@ -5281,47 +4524,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreToolQrSubtitle => 'نص ورابط وواي فاي وجهة اتصال — على جهازك';
 
   @override
-  String get moreToolQrReaderTitle => 'قارئ رمز QR';
-
-  @override
-  String get moreToolQrReaderSubtitle => 'الصق محتوى رمز وحلّله بأمان قبل فتحه';
-
-  @override
   String get moreToolBackupTitle => 'النسخ الاحتياطي';
 
   @override
   String get moreToolBackupSubtitle => 'تصدير واستعادة بياناتك (من غير الخزنة)';
-
-  @override
-  String get moreToolZakatTitle => 'حاسبة الزكاة';
-
-  @override
-  String get moreToolZakatSubtitle => 'النصاب والمبلغ المستحق';
-
-  @override
-  String get moreToolAdhkarTitle => 'الأذكار';
-
-  @override
-  String get moreToolAdhkarSubtitle =>
-      'الصباح والمساء ومختارات من حصن المسلم والمفضلة';
-
-  @override
-  String get moreToolTasbihTitle => 'السبحة';
-
-  @override
-  String get moreToolTasbihSubtitle => 'عدّاد تسبيح بالاهتزاز';
-
-  @override
-  String get moreToolQiblaTitle => 'القبلة';
-
-  @override
-  String get moreToolQiblaSubtitle => 'بوصلة اتجاه القبلة';
-
-  @override
-  String get moreToolQuranTitle => 'ورد القرآن';
-
-  @override
-  String get moreToolQuranSubtitle => 'المصحف والختمة';
 
   @override
   String get moreHubSettingsTooltip => 'الإعدادات والتخصيص والنسخ الاحتياطي';
@@ -5349,7 +4555,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreHubShareText =>
-      'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، الخزنة المشفّرة، المعرض والصوتيات، وأدوات الدراسة والمساحة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest';
+      'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest';
 
   @override
   String get moreHubShareSubject => 'تطبيق الثعلب';
@@ -5411,7 +4617,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonSemanticSeparator => '، ';
 
   @override
-  String get vaultTitle => 'الخزنة';
+  String get vaultTitle => 'جيب الثعلب السري';
 
   @override
   String get vaultBiometricReason => 'افتح الخزنة';
@@ -7353,12 +6559,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get musicRadioReasonUnplayed => 'لم تُحسب له استماعة بعد';
 
   @override
-  String get moreToolLibraryRadioTitle => 'محطة مكتبتي';
-
-  @override
-  String get moreToolLibraryRadioSubtitle => 'طابور مولّد بقواعد من صوتياتك';
-
-  @override
   String get musicRadioModeArtist => 'فنان واحد';
 
   @override
@@ -7624,12 +6824,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get musicRelaxNote => 'يبدأ تشغيل صوتياتك مع مؤقّت يوقفها بهدوء:';
 
   @override
-  String get musicPresetFocusLabel => 'جلسة تركيز (25 د)';
-
-  @override
-  String get musicPresetFocus => 'جلسة تركيز';
-
-  @override
   String get musicPresetSleepLabel => 'استماع قبل النوم (30 د)';
 
   @override
@@ -7765,9 +6959,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get musicRelaxMode => 'وضع الاسترخاء';
 
   @override
-  String get musicSleepFocusTimer => 'مؤقّت النوم والتركيز';
-
-  @override
   String musicSearchInFolder(String folder) {
     return 'ابحث داخل $folder...';
   }
@@ -7857,13 +7048,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicMoreOptions => 'خيارات إضافية';
-
-  @override
-  String get moreToolCollageTitle => 'لوحاتي';
-
-  @override
-  String get moreToolCollageSubtitle =>
-      'حدّد 2 إلى 9 صور في المعرض واجمعها في لوحة واحدة';
 
   @override
   String get collageTitle => 'لوحاتي';
@@ -8093,285 +7277,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get musicSleepWillStopAtEnd =>
       'سيتوقف التشغيل عند نهاية المقطع الحالي';
-
-  @override
-  String get unitCategoryArea => 'المساحة';
-
-  @override
-  String get unitCategoryLength => 'الطول';
-
-  @override
-  String get unitCategoryWeight => 'الوزن';
-
-  @override
-  String get unitCategoryVolume => 'الحجم';
-
-  @override
-  String get unitCategorySpeed => 'السرعة';
-
-  @override
-  String get unitCategoryTime => 'الوقت';
-
-  @override
-  String get unitCategoryData => 'البيانات';
-
-  @override
-  String get unitCategoryAngles => 'الزوايا';
-
-  @override
-  String get unitCategoryTemperature => 'الحرارة';
-
-  @override
-  String get unitNameSqm => 'متر مربع';
-
-  @override
-  String get unitNameFeddan => 'فدان';
-
-  @override
-  String get unitNameQirat => 'قيراط';
-
-  @override
-  String get unitNameSahm => 'سهم';
-
-  @override
-  String get unitNameSqQasaba => 'قصبة مربعة';
-
-  @override
-  String get unitNameHectare => 'هكتار';
-
-  @override
-  String get unitNameSqKm => 'كيلومتر مربع';
-
-  @override
-  String get unitNameSqFt => 'قدم مربع';
-
-  @override
-  String get unitNameSqYd => 'ياردة مربعة';
-
-  @override
-  String get unitNameAcre => 'أكر (Acre)';
-
-  @override
-  String get unitNameMeter => 'متر';
-
-  @override
-  String get unitNameKm => 'كيلومتر';
-
-  @override
-  String get unitNameCm => 'سنتيمتر';
-
-  @override
-  String get unitNameMm => 'مليمتر';
-
-  @override
-  String get unitNameQasaba => 'قصبة';
-
-  @override
-  String get unitNameMile => 'ميل';
-
-  @override
-  String get unitNameNauticalMile => 'ميل بحري';
-
-  @override
-  String get unitNameYard => 'ياردة';
-
-  @override
-  String get unitNameFoot => 'قدم';
-
-  @override
-  String get unitNameInch => 'بوصة';
-
-  @override
-  String get unitNameKg => 'كيلوجرام';
-
-  @override
-  String get unitNameGram => 'جرام';
-
-  @override
-  String get unitNameTonne => 'طن';
-
-  @override
-  String get unitNamePound => 'رطل (باوند)';
-
-  @override
-  String get unitNameOunce => 'أوقية';
-
-  @override
-  String get unitNameLiter => 'لتر';
-
-  @override
-  String get unitNameMl => 'مليلتر';
-
-  @override
-  String get unitNameCubicMeter => 'متر مكعب';
-
-  @override
-  String get unitNameGallonUs => 'جالون (US)';
-
-  @override
-  String get unitNameDegree => 'درجة';
-
-  @override
-  String get unitNameGon => 'جراد (Gon)';
-
-  @override
-  String get unitNameRadian => 'راديان';
-
-  @override
-  String get unitNameArcMinute => 'دقيقة قوسية';
-
-  @override
-  String get unitNameArcSecond => 'ثانية قوسية';
-
-  @override
-  String get unitNameKmh => 'كيلومتر/ساعة';
-
-  @override
-  String get unitNameMs => 'متر/ثانية';
-
-  @override
-  String get unitNameMph => 'ميل/ساعة';
-
-  @override
-  String get unitNameKnot => 'عقدة (ميل بحري/ساعة)';
-
-  @override
-  String get unitNameSecond => 'ثانية';
-
-  @override
-  String get unitNameMinute => 'دقيقة';
-
-  @override
-  String get unitNameHour => 'ساعة';
-
-  @override
-  String get unitNameDay => 'يوم';
-
-  @override
-  String get unitNameWeek => 'أسبوع';
-
-  @override
-  String get unitNameByte => 'بايت';
-
-  @override
-  String get unitNameKb => 'كيلوبايت (KB)';
-
-  @override
-  String get unitNameMb => 'ميجابايت (MB)';
-
-  @override
-  String get unitNameGb => 'جيجابايت (GB)';
-
-  @override
-  String get unitNameTb => 'تيرابايت (TB)';
-
-  @override
-  String get unitNameKib => 'كيبي بايت (KiB)';
-
-  @override
-  String get unitNameMib => 'ميبي بايت (MiB)';
-
-  @override
-  String get unitNameGib => 'جيبي بايت (GiB)';
-
-  @override
-  String get unitNameCelsius => 'سيلزيوس';
-
-  @override
-  String get unitNameFahrenheit => 'فهرنهايت';
-
-  @override
-  String get unitNameKelvin => 'كلفن';
-
-  @override
-  String get unitBelowAbsoluteZero =>
-      'تحت الصفر المطلق (-273.15° سيلزيوس) لا توجد حرارة';
-
-  @override
-  String get unitNegativeImpossible => 'هذه الكمية لا تكون سالبة';
-
-  @override
-  String unitEgyptianSystem(String breakdown) {
-    return 'بالنظام المصري: $breakdown';
-  }
-
-  @override
-  String get unitValueLabel => 'القيمة';
-
-  @override
-  String get unitFromLabel => 'من';
-
-  @override
-  String get unitToLabel => 'إلى';
-
-  @override
-  String get unitSwapTooltip => 'تبديل الوحدتين';
-
-  @override
-  String get coordLatRange => 'خط العرض يجب أن يكون بين -90 و 90';
-
-  @override
-  String get coordLonRange => 'خط الطول يجب أن يكون بين -180 و 180';
-
-  @override
-  String get coordMinSecNumeric => 'الدقائق والثواني أرقام فقط';
-
-  @override
-  String get coordMinSecRange =>
-      'الدقائق والثواني يجب أن تكون من 0 إلى أقل من 60';
-
-  @override
-  String get coordDegreeRange => 'الدرجات يجب أن تكون بين -180 و 180';
-
-  @override
-  String get coordFractionalDegree =>
-      'درجة كسرية مع دقائق/ثوانٍ تُحسب مرتين؛ اجعل الدرجة صحيحة';
-
-  @override
-  String get coordSignConflict =>
-      'تعارض: إشارة سالبة مع شمال/شرق — اختر واحدًا';
-
-  @override
-  String coordHigherPrecision(String value) {
-    return 'بدقة أعلى: $value°';
-  }
-
-  @override
-  String get coordDecimalDegrees => 'الدرجات العشرية (Decimal Degrees)';
-
-  @override
-  String get coordKindGeneral => 'عام';
-
-  @override
-  String get coordKindLat => 'خط عرض (N/S)';
-
-  @override
-  String get coordKindLon => 'خط طول (E/W)';
-
-  @override
-  String get coordDegreeField => 'درجة °';
-
-  @override
-  String get coordMinuteField => 'دقيقة ′';
-
-  @override
-  String get coordSecondField => 'ثانية ″';
-
-  @override
-  String get coordNoDirection => 'بدون اتجاه';
-
-  @override
-  String get coordNorthEast => 'شمال / شرق';
-
-  @override
-  String get coordSouthWest => 'جنوب / غرب';
-
-  @override
-  String get coordConvertedTitle => 'الإحداثي المحوّل';
-
-  @override
-  String get coordHint =>
-      'الجنوب والغرب سالبان في الصيغة العشرية. التقريب لأقرب 0.01 ثانية.';
 
   @override
   String get agePickHint =>
@@ -8639,13 +7544,6 @@ class AppLocalizationsAr extends AppLocalizations {
       '18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.';
 
   @override
-  String get licensesAmbienceTitle => 'أصوات الأجواء';
-
-  @override
-  String get licensesAmbienceBody =>
-      'أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.';
-
-  @override
   String get licensesAdhkarTitle => 'الأذكار والأدعية';
 
   @override
@@ -8671,9 +7569,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String backupCreateFailed(String error) {
     return 'تعذر إنشاء النسخة: $error';
   }
-
-  @override
-  String get backupSummaryHabits => 'العادات';
 
   @override
   String get backupSummarySubjects => 'المواد';
@@ -8712,7 +7607,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupIncludes =>
-      'يشمل: الملف الشخصي، الإحصائيات، العادات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.';
+      'يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة ملف نصي عادي. للجيب تصديره المشفر المستقل.';
 
   @override
   String get backupUnencryptedWarning =>
@@ -8760,13 +7655,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get releaseNote110Vault => 'الخزنة الموحّدة برقم سري واحد وبصمة.';
-
-  @override
-  String get moreToolLongShelfTitle => 'رفّ الصوتيات الطويلة';
-
-  @override
-  String get moreToolLongShelfSubtitle =>
-      'دروس وكتب صوتية تستكملها من حيث وقفت';
 
   @override
   String get musicShelfTitle => 'رفّ الصوتيات الطويلة';
@@ -8859,259 +7747,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'ملفاتك المحلية فقط: لا كتالوج بودكاست ولا جلب من الشبكة. المواضع والعلامات تُحفظ بمفتاح الاسم والمدة لا بمسار الجهاز.';
 
   @override
-  String get moreToolCompareCullTitle => 'قارن وصفِّ';
-
-  @override
-  String get moreToolCompareCullSubtitle =>
-      'قارن صورًا جنبًا لجنب وفرز جلسة تصوير بسرعة';
-
-  @override
-  String get galleryCompareTitle => 'قارن وصفِّ';
-
-  @override
-  String get galleryCompareAction => 'قارن وصفِّ المحدد';
-
-  @override
-  String get galleryCompareModeCompare => 'مقارنة';
-
-  @override
-  String get galleryCompareModeCull => 'فرز سريع';
-
-  @override
-  String get galleryCompareSyncZoom => 'تكبير متزامن';
-
-  @override
-  String get galleryCompareSyncZoomSub =>
-      'حرّك أو كبّر صورة فتتحرك البقية معها بنفس القدر';
-
-  @override
-  String get galleryCompareKeep => 'احتفظ';
-
-  @override
-  String get galleryCompareTrash => 'للسلة';
-
-  @override
-  String get galleryCompareSkip => 'تخطَّ';
-
-  @override
-  String get galleryCompareUndo => 'تراجع';
-
-  @override
-  String galleryCompareProgress(int current, int total) {
-    return '$current من $total';
-  }
-
-  @override
-  String galleryCompareSummary(int keep, int trash) {
-    return 'احتفظت بـ$keep، وللسلة $trash';
-  }
-
-  @override
-  String galleryCompareApplyTrash(int count) {
-    return 'انقل $count للسلة';
-  }
-
-  @override
-  String galleryCompareApplyConfirm(int count) {
-    return 'ستُنقل $count صورة لسلة النظام القابلة للاستعادة. لا حذف نهائي هنا.';
-  }
-
-  @override
-  String get galleryCompareDoneTitle => 'انتهت الجلسة';
-
-  @override
-  String get galleryCompareDoneSub =>
-      'راجع قراراتك ثم نفّذ النقل للسلة، أو ارجع وغيّر أي قرار.';
-
-  @override
-  String get galleryCompareKeptBadge => 'محفوظة';
-
-  @override
-  String get galleryCompareTrashBadge => 'للسلة';
-
-  @override
-  String galleryComparePhotoSemantics(int index, int total) {
-    return 'صورة $index من $total';
-  }
-
-  @override
-  String galleryCompareKeepSemantics(int index) {
-    return 'احتفظ بالصورة $index';
-  }
-
-  @override
-  String galleryCompareTrashSemantics(int index) {
-    return 'انقل الصورة $index للسلة';
-  }
-
-  @override
-  String get galleryCompareHonestyNote =>
-      'لا حذف تلقائي ولا «أفضل صورة» يقترحها التطبيق: كل قرار قرارك، والنقل لسلة النظام القابلة للاستعادة فقط.';
-
-  @override
-  String galleryCompareTooMany(int count) {
-    return 'جلسة الفرز حتى $count صورة في المرة';
-  }
-
-  @override
-  String get moreToolMedicationsTitle => 'أدويتي';
-
-  @override
-  String get moreToolMedicationsSubtitle =>
-      'مواعيد أدوية وقياسات وتذكير بالجرعات';
-
-  @override
-  String get medTitle => 'أدويتي';
-
-  @override
-  String get medSubtitle => 'مواعيد تكتبها بنفسك، وتأكيد بضغطة عند كل جرعة.';
-
-  @override
-  String get medDisclaimer =>
-      'التطبيق يذكّرك فقط بما كتبته: لا يقترح جرعات، ولا يعرف تفاعلات الأدوية، ولا يشخّص — لأي سؤال طبي اسأل طبيبك أو الصيدلي.';
-
-  @override
-  String get medAdd => 'دواء أو قياس جديد';
-
-  @override
-  String get medEdit => 'تعديل';
-
-  @override
-  String get medEmptyTitle => 'لا مواعيد بعد';
-
-  @override
-  String get medEmptySubtitle =>
-      'أضف أول دواء أو قياس بمواعيده، وسيذكّرك التطبيق في وقتها.';
-
-  @override
-  String get medNameLabel => 'الاسم كما تكتبه';
-
-  @override
-  String get medNameHint => 'مثال: دواء الضغط';
-
-  @override
-  String get medDoseNoteLabel => 'ملاحظتك (اختيارية)';
-
-  @override
-  String get medDoseNoteHint => 'مثال: بعد الأكل — تُعرض كما كتبتها';
-
-  @override
-  String get medKindMedication => 'دواء';
-
-  @override
-  String get medKindMeasurement => 'قياس';
-
-  @override
-  String get medTimesLabel => 'مواعيد اليوم';
-
-  @override
-  String get medAddTime => 'أضف وقتًا';
-
-  @override
-  String medRemoveTime(String time) {
-    return 'احذف وقت $time';
-  }
-
-  @override
-  String get medRepeatLabel => 'التكرار';
-
-  @override
-  String get medRepeatDaily => 'كل يوم';
-
-  @override
-  String get medRepeatWeekdays => 'أيام محددة';
-
-  @override
-  String get medRepeatInterval => 'كل عدة أيام';
-
-  @override
-  String get medIntervalLabel => 'كل كم يوم؟ (من اليوم)';
-
-  @override
-  String get medInvalid =>
-      'اكتب الاسم وأضف وقتًا واحدًا على الأقل، وراجع التكرار.';
-
-  @override
-  String get medSaved => 'حُفظ الموعد ✓';
-
-  @override
-  String get medDeleted => 'حُذف الموعد وسجل تأكيداته';
-
-  @override
-  String get medDelete => 'حذف الموعد';
-
-  @override
-  String get medDeleteConfirm => 'حذف هذا الموعد وسجل تأكيداته نهائيًا؟';
-
-  @override
-  String get medTodayTitle => 'جرعات اليوم';
-
-  @override
-  String get medNoDosesToday => 'لا جرعات مجدولة اليوم.';
-
-  @override
-  String get medTaken => 'أخذته ✓';
-
-  @override
-  String get medSkipped => 'تخطيته';
-
-  @override
-  String get medMarkTaken => 'أخذته';
-
-  @override
-  String get medMarkSkipped => 'تخطيت';
-
-  @override
-  String get medUndoMark => 'تراجع عن التأكيد';
-
-  @override
-  String medDueAt(String time) {
-    return 'في $time';
-  }
-
-  @override
-  String get medOverdue => 'فات وقتها بلا تأكيد';
-
-  @override
-  String get medUpcoming => 'قادمة';
-
-  @override
-  String get medPaused => 'موقوف مؤقتًا';
-
-  @override
-  String get medPause => 'إيقاف مؤقت';
-
-  @override
-  String get medResume => 'استئناف';
-
-  @override
-  String get medAdherenceTitle => 'آخر ٧ أيام';
-
-  @override
-  String medAdherenceBody(
-      int scheduled, int taken, int skipped, int unconfirmed) {
-    return 'مجدولة $scheduled — أُخذت $taken، تُخطيت $skipped، بلا تأكيد $unconfirmed. أرقام لمراجعتك أنت، لا تقييم من التطبيق.';
-  }
-
-  @override
-  String get medBackupTitle => 'إدخال الأدوية في النسخة المشفّرة';
-
-  @override
-  String get medBackupSubtitle =>
-      'بيانات صحية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.';
-
-  @override
-  String get medHideNameTitle => 'إخفاء الاسم من الإشعار';
-
-  @override
-  String get medHideNameSubtitle =>
-      'إشعار عام بلا اسم دواء، لمن لا يريد ظهوره على شاشة القفل.';
-
-  @override
-  String get medPrivacyNote =>
-      'أدويتك وسجل تأكيداتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. التذكيرات تخضع لمفتاح الإشعارات العام وإذن المنبهات الدقيقة في جهازك.';
-
-  @override
   String notifMedTitle(String name) {
     return 'موعد $name';
   }
@@ -9143,311 +7778,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تذكيرات جرعات الأدوية والقياسات وتنبيه فواتها';
 
   @override
-  String get moreToolRingtoneMakerTitle => 'صانع النغمات';
-
-  @override
-  String get moreToolRingtoneMakerSubtitle =>
-      'قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار';
-
-  @override
-  String get ringtoneTitle => 'صانع النغمات';
-
-  @override
-  String get ringtoneEntrySub => 'قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار';
-
-  @override
-  String get ringtoneIntro =>
-      'اختر مقطعًا وحدّد الجزء (من ثانية إلى 40 ثانية)، ثم عيّنه نغمة. التعيين يحتاج إذن تعديل إعدادات النظام؛ إن لم تمنحه يُحفظ الملف في مجلد النغمات كبديل صريح.';
-
-  @override
-  String get ringtonePickTrack => 'اختر مقطعًا';
-
-  @override
-  String get ringtoneSearchHint => 'ابحث في مكتبتك';
-
-  @override
-  String get ringtoneNoTracks => 'لا مقاطع في مكتبة الموسيقى بعد';
-
-  @override
-  String get ringtoneKindRingtone => 'نغمة رنين';
-
-  @override
-  String get ringtoneKindAlarm => 'منبّه';
-
-  @override
-  String get ringtoneKindNotification => 'إشعار';
-
-  @override
-  String get ringtoneNameLabel => 'اسم النغمة';
-
-  @override
-  String get ringtoneStart => 'البداية';
-
-  @override
-  String get ringtoneEnd => 'النهاية';
-
-  @override
-  String ringtoneSelectionLength(String seconds) {
-    return 'طول التحديد $seconds ثانية';
-  }
-
-  @override
-  String get ringtonePreview => 'سماع التحديد';
-
-  @override
-  String get ringtonePreviewStop => 'إيقاف السماع';
-
-  @override
-  String get ringtoneMake => 'اجعله نغمة';
-
-  @override
-  String get ringtoneBusy => 'جارٍ القصّ والتعيين…';
-
-  @override
-  String ringtoneSetDone(String name) {
-    return 'تم — عُيّنت «$name» افتراضية';
-  }
-
-  @override
-  String ringtoneSavedOnly(String name) {
-    return 'حُفظت «$name» في مجلد النغمات، ولم تُعيَّن افتراضية';
-  }
-
-  @override
-  String get ringtoneFailed => 'تعذّر صنع النغمة — لم يُحفظ شيء';
-
-  @override
-  String get ringtonePermissionTitle => 'إذن تعديل إعدادات النظام';
-
-  @override
-  String get ringtonePermissionBody =>
-      'لتعيين النغمة افتراضية يحتاج الثعلب إذن «تعديل إعدادات النظام» من شاشة نظام خاصة. إن لم تمنحه، تُحفظ النغمة في مجلدها وتختارها بنفسك من إعدادات الصوت.';
-
-  @override
-  String get ringtoneOpenSettings => 'فتح شاشة الإذن';
-
-  @override
-  String get ringtoneSaveOnlyInstead => 'حفظ في المجلد فقط';
-
-  @override
-  String get ringtoneShareFile => 'مشاركة ملف النغمة';
-
-  @override
-  String get ringtoneTooShort => 'التحديد أقصر من ثانية — وسّعه قليلًا';
-
-  @override
-  String get ringtoneTooLong =>
-      'التحديد أطول من 40 ثانية — أنظمة الرنين لا تقبل أطول من ذلك عادةً';
-
-  @override
-  String get ringtoneInvalidRange => 'تحديد غير صالح داخل هذا المقطع';
-
-  @override
-  String get ringtoneUnknownDuration =>
-      'مدة هذا المقطع غير معروفة، فلا يمكن قصّه بصدق';
-
-  @override
-  String get ringtoneHistoryTitle => 'نغمات صنعتها';
-
-  @override
-  String get ringtoneHistoryEmpty => 'لا نغمات مصنوعة بعد';
-
-  @override
-  String get ringtoneHistorySet => 'عُيّنت افتراضية';
-
-  @override
-  String get ringtoneHistorySaved => 'حُفظت في المجلد فقط';
-
-  @override
-  String ringtoneFromSource(String name) {
-    return 'من: $name';
-  }
-
-  @override
-  String get ringtoneMakeFromTrimmer => 'اجعله نغمة';
-
-  @override
-  String get moreToolPracticeStudioTitle => 'استوديو التدريب';
-
-  @override
-  String get moreToolPracticeStudioSubtitle =>
-      'كرّر مقطع A–B بسرعة أبطأ ومترونوم';
-
-  @override
-  String get moreToolTranscriptDeskTitle => 'مكتب التفريغ اليدوي';
-
-  @override
-  String get moreToolTranscriptDeskSubtitle =>
-      'فرّغ بيدك بأختام زمنية وصدّر نصًا أو SRT';
-
-  @override
-  String get practiceTitle => 'استوديو التدريب';
-
-  @override
-  String get practiceEntrySub => 'تكرار A–B وإبطاء ومترونوم للتعلم والحفظ';
-
-  @override
-  String get practiceHonest =>
-      'السرعة من مشغّل التطبيق نفسه، والمترونوم نبضة مولّدة على جهازك — بلا ملفات صوت وبلا شبكة.';
-
-  @override
-  String get practicePickTrack => 'اختر مقطعًا للتدريب';
-
-  @override
-  String get practiceChangeTrack => 'تغيير المقطع';
-
-  @override
-  String get practiceSetA => 'تعيين A هنا';
-
-  @override
-  String get practiceSetB => 'تعيين B هنا';
-
-  @override
-  String get practiceLoop => 'تكرار A–B';
-
-  @override
-  String get practiceSpeed => 'السرعة';
-
-  @override
-  String get practiceMetronome => 'المترونوم';
-
-  @override
-  String practiceBpm(int bpm) {
-    return '$bpm نبضة/دقيقة';
-  }
-
-  @override
-  String get practiceSaveSegment => 'حفظ مقطع التدريب';
-
-  @override
-  String get practiceSegmentName => 'اسم مقطع التدريب';
-
-  @override
-  String get practiceSegmentNameHint => 'مثال: المقطع الصعب، آية الحفظ…';
-
-  @override
-  String get practiceSaved => 'حُفظ مقطع التدريب';
-
-  @override
-  String get practiceInvalidRange => 'عيّن A قبل B داخل المقطع أولًا';
-
-  @override
-  String get practiceSegmentsTitle => 'مقاطع تدريبي';
-
-  @override
-  String get practiceSegmentsEmpty =>
-      'لا مقاطع محفوظة بعد — عيّن A وB واحفظ أول مقطع';
-
-  @override
-  String practicePlaySegment(String name) {
-    return 'تشغيل مقطع التدريب $name';
-  }
-
-  @override
-  String practiceDeleteSegment(String name) {
-    return 'حذف مقطع التدريب $name';
-  }
-
-  @override
-  String get practiceTrackMissing => 'ملف هذا المقطع غير موجود على هذا الجهاز';
-
-  @override
-  String practiceRange(String start, String end) {
-    return '$start ← $end';
-  }
-
-  @override
-  String get practiceChaptersTitle => 'من فصول التسجيل';
-
-  @override
-  String get practiceChapterHint => 'نقر فصل يجعله A والفصل التالي B';
-
-  @override
-  String practicePosition(String position, String duration) {
-    return 'الموضع $position من $duration';
-  }
-
-  @override
-  String get transcriptTitle => 'مكتب التفريغ اليدوي';
-
-  @override
-  String get transcriptEntrySub =>
-      'تفريغ بيدك: أختام زمنية وتصدير وبطاقات مراجعة';
-
-  @override
-  String get transcriptHonest =>
-      'تفريغ بيدك صراحة — لا تفريغ تلقائي في التطبيق. شغّل ببطء، واكتب، واختم بضغطة.';
-
-  @override
-  String get transcriptPickTrack => 'اختر تسجيلًا أو درسًا لتفريغه';
-
-  @override
-  String get transcriptChangeTrack => 'تغيير المقطع';
-
-  @override
-  String get transcriptAddLine => 'إضافة سطر عند الموضع الحالي';
-
-  @override
-  String get transcriptLineHint => 'اكتب ما تسمعه الآن…';
-
-  @override
-  String get transcriptLinesEmpty =>
-      'لا أسطر بعد — شغّل المقطع واكتب أول سطر بختمه الزمني';
-
-  @override
-  String get transcriptExportSrt => 'مشاركة SRT';
-
-  @override
-  String get transcriptExportText => 'مشاركة نص';
-
-  @override
-  String get transcriptCopy => 'نسخ التفريغ';
-
-  @override
-  String get transcriptCopied => 'نُسخ التفريغ';
-
-  @override
-  String get transcriptToFlashcards => 'تحويل الأسطر لبطاقات مراجعة';
-
-  @override
-  String transcriptFlashcardsAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'أُضيفت $count بطاقة مراجعة',
-      many: 'أُضيفت $count بطاقة مراجعة',
-      few: 'أُضيفت $count بطاقات مراجعة',
-      two: 'أُضيفت بطاقتا مراجعة',
-      one: 'أُضيفت بطاقة مراجعة واحدة',
-      zero: 'لا بطاقات جديدة — موجودة أصلًا',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String transcriptEditLine(String time) {
-    return 'تعديل سطر $time';
-  }
-
-  @override
-  String transcriptDeleteLine(String time) {
-    return 'حذف سطر $time';
-  }
-
-  @override
-  String transcriptSeekLine(String time) {
-    return 'القفز إلى $time وتشغيله';
-  }
-
-  @override
-  String transcriptCardFront(String title, String time) {
-    return '$title عند $time — ماذا قيل؟';
-  }
-
-  @override
-  String get transcriptSaved => 'حُفظ السطر';
-
-  @override
   String get recorderStartRecording => 'بدء التسجيل';
 
   @override
@@ -9463,623 +7793,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recorderLoading => 'جارٍ تحميل تسجيلاتك…';
 
   @override
-  String get moreToolDashboardTitle => 'لوحتي';
-
-  @override
-  String get moreToolDashboardSubtitle =>
-      'بلاطات حية من أقسامك الأربعة بترتيبك';
-
-  @override
-  String get dashboardTitle => 'لوحتي';
-
-  @override
-  String get dashboardHint =>
-      'اسحب مقبض أي بلاطة لترتيبها، ونقرها يفتح ركنها الأصلي. الأرقام من مصادرها مباشرة، والبلاطة بلا بيانات تقول ذلك.';
-
-  @override
-  String get dashboardHabitsTitle => 'عاداتي اليوم';
-
-  @override
-  String get dashboardHabitsEmpty => 'لا عادات بعد — أنشئ أول عادة';
-
-  @override
-  String get dashboardFocusTitle => 'تركيز اليوم';
-
-  @override
-  String dashboardFocusValue(int minutes, int goal) {
-    return '$minutes من $goal دقيقة';
-  }
-
-  @override
-  String get dashboardFocusEmpty => 'لا جلسات تركيز اليوم بعد';
-
-  @override
-  String get dashboardMedicationTitle => 'الدواء القادم';
-
-  @override
-  String dashboardMedicationValue(String name, String time) {
-    return '$name • $time';
-  }
-
-  @override
-  String dashboardMedicationTomorrow(String name, String time) {
-    return '$name • غدًا $time';
-  }
-
-  @override
-  String get dashboardMedicationEmpty => 'لا أدوية مجدولة';
-
-  @override
-  String get dashboardListeningTitle => 'استماعي';
-
-  @override
-  String dashboardListeningValue(int hours, int minutes) {
-    return '$hours ساعة و$minutes دقيقة إجمالًا';
-  }
-
-  @override
-  String dashboardListeningMinutes(int minutes) {
-    return '$minutes دقيقة إجمالًا';
-  }
-
-  @override
-  String get dashboardListeningEmpty => 'لا استماع محسوب بعد';
-
-  @override
-  String dashboardDragHandle(String title) {
-    return 'اسحب لترتيب بلاطة $title';
-  }
-
-  @override
-  String dashboardTileSemantics(String title, String value) {
-    return '$title: $value';
-  }
-
-  @override
-  String get privateAlbumTitle => 'ألبومي الخاص';
-
-  @override
-  String get privateAlbumLockedTitle => 'ألبومك الخاص مقفل';
-
-  @override
-  String get privateAlbumLockedBody =>
-      'ما أخفيته لا يظهر في شبكة المعرض ولا بحثه ولا المفضلة داخل الثعلب. افتحه ببصمة جهازك أو رمزه. تنبيه صادق: هذا إخفاء داخل الثعلب فقط وليس تشفيرًا — الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى.';
-
-  @override
-  String get privateAlbumUnlock => 'فتح ببصمة الجهاز أو رمزه';
-
-  @override
-  String get privateAlbumUnlockFailed =>
-      'لم تتم المصادقة، وبقي الألبوم مقفلًا.';
-
-  @override
-  String get privateAlbumGateUnavailable =>
-      'لا توجد بصمة ولا رمز قفل على هذا الجهاز، فلا يمكن حماية الألبوم الخاص. فعّل قفل شاشة من إعدادات الجهاز أولًا.';
-
-  @override
-  String get privateAlbumAuthReason => 'افتح ألبومك الخاص';
-
-  @override
-  String get privateAlbumHideAction => 'إخفاء في ألبومي الخاص';
-
-  @override
-  String get privateAlbumUnhideAction => 'إظهار من ألبومي الخاص';
-
-  @override
-  String get privateAlbumHideConfirmTitle => 'إخفاء في ألبومك الخاص؟';
-
-  @override
-  String get privateAlbumHideConfirmBody =>
-      'ستختفي العناصر المحددة من شبكة المعرض وبحثه والمفضلة داخل الثعلب، وتجدها في «ألبومي الخاص» بعد بصمة جهازك أو رمزه. هذا إخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى على الجهاز وتظهر في تطبيقات أخرى.';
-
-  @override
-  String privateAlbumHiddenCount(int count) {
-    return 'أُخفي $count عنصر في ألبومك الخاص';
-  }
-
-  @override
-  String privateAlbumUnhiddenCount(int count) {
-    return 'أُظهر $count عنصر من ألبومك الخاص';
-  }
-
-  @override
-  String get privateAlbumHideAlbum => 'إخفاء هذا الألبوم كاملًا';
-
-  @override
-  String privateAlbumAlbumHidden(String name) {
-    return 'أُخفي ألبوم «$name» كاملًا';
-  }
-
-  @override
-  String get privateAlbumHiddenAlbumsTitle => 'ألبومات مخفية كاملة';
-
-  @override
-  String get privateAlbumUnhideAlbum => 'إظهار الألبوم';
-
-  @override
-  String privateAlbumAlbumUnhidden(String name) {
-    return 'أُظهر ألبوم «$name»';
-  }
-
-  @override
-  String get privateAlbumStillHiddenByAlbum =>
-      'بعض العناصر ما تزال مخفية لأن ألبومها مخفي كاملًا؛ أظهر الألبوم من قسم الألبومات المخفية.';
-
-  @override
-  String get privateAlbumEmptyTitle => 'لا شيء مخفي بعد';
-
-  @override
-  String get privateAlbumEmptyBody =>
-      'حدّد صورًا أو فيديوهات في المعرض واختر «إخفاء في ألبومي الخاص»، أو أخفِ ألبومًا كاملًا بالضغط المطوّل عليه.';
-
-  @override
-  String get privateAlbumHonestNote =>
-      'الإخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى. قائمة الإخفاء لا تدخل أي نسخة احتياطية.';
-
-  @override
-  String get privateAlbumLockNow => 'قفل الآن';
-
-  @override
-  String get moreToolPrivateAlbumTitle => 'ألبومي الخاص';
-
-  @override
-  String get moreToolPrivateAlbumSubtitle =>
-      'صور مخفية من المعرض خلف بصمة جهازك';
-
-  @override
-  String get moreToolExpensesTitle => 'مصروفاتي';
-
-  @override
-  String get moreToolExpensesSubtitle =>
-      'مصروفات ودخل وميزانية شهرية على جهازك';
-
-  @override
-  String get expensesTitle => 'مصروفاتي';
-
-  @override
-  String get expensesAdd => 'قيد جديد';
-
-  @override
-  String get expensesEdit => 'تعديل القيد';
-
-  @override
-  String get expensesDeleteConfirmTitle => 'حذف هذا القيد؟';
-
-  @override
-  String get expensesDeleteConfirmBody => 'سيُحذف القيد نهائيًا من جهازك.';
-
-  @override
-  String get expensesKindExpense => 'مصروف';
-
-  @override
-  String get expensesKindIncome => 'دخل';
-
-  @override
-  String get expensesAmountLabel => 'المبلغ';
-
-  @override
-  String get expensesAmountHint => 'مثال: 150.50';
-
-  @override
-  String get expensesAmountInvalid =>
-      'أدخل مبلغًا موجبًا بخانتين عشريتين على الأكثر.';
-
-  @override
-  String get expensesCategoryLabel => 'الفئة';
-
-  @override
-  String get expensesCatFood => 'طعام وشراب';
-
-  @override
-  String get expensesCatTransport => 'مواصلات';
-
-  @override
-  String get expensesCatHome => 'البيت';
-
-  @override
-  String get expensesCatBills => 'فواتير وخدمات';
-
-  @override
-  String get expensesCatHealth => 'صحة';
-
-  @override
-  String get expensesCatEducation => 'تعليم';
-
-  @override
-  String get expensesCatFamily => 'العائلة';
-
-  @override
-  String get expensesCatCharity => 'صدقة وزكاة';
-
-  @override
-  String get expensesCatShopping => 'تسوّق';
-
-  @override
-  String get expensesCatSalary => 'راتب';
-
-  @override
-  String get expensesCatBusiness => 'عمل وتجارة';
-
-  @override
-  String get expensesCatGift => 'هدية';
-
-  @override
-  String get expensesCatOther => 'أخرى';
-
-  @override
-  String get expensesNoteLabel => 'ملاحظة (اختيارية)';
-
-  @override
-  String get expensesNoteHint => 'مثال: سوبر ماركت';
-
-  @override
-  String get expensesDateLabel => 'التاريخ';
-
-  @override
-  String get expensesIncomeTotal => 'دخل الشهر';
-
-  @override
-  String get expensesExpenseTotal => 'مصروف الشهر';
-
-  @override
-  String get expensesNetTotal => 'الصافي';
-
-  @override
-  String get expensesBudgetLabel => 'الميزانية الشهرية';
-
-  @override
-  String get expensesBudgetSet => 'تعيين الميزانية';
-
-  @override
-  String get expensesBudgetNone => 'بلا ميزانية شهرية بعد';
-
-  @override
-  String expensesBudgetRemaining(String amount) {
-    return 'تبقّى $amount من الميزانية';
-  }
-
-  @override
-  String expensesBudgetOver(String amount) {
-    return 'تجاوزت الميزانية بمقدار $amount';
-  }
-
-  @override
-  String expensesBudgetSemantic(String spent, String budget) {
-    return 'مصروف الشهر $spent من ميزانية $budget';
-  }
-
-  @override
-  String get expensesByCategoryTitle => 'المصروف حسب الفئة';
-
-  @override
-  String get expensesEmptyTitle => 'لا قيود هذا الشهر';
-
-  @override
-  String get expensesEmptyBody =>
-      'أضف أول مصروف أو دخل بزر «قيد جديد»، وستظهر ملخصات الشهر هنا.';
-
-  @override
-  String get expensesSearchHint => 'ابحث في الملاحظات والفئات';
-
-  @override
-  String get expensesSearchEmpty => 'لا قيود تطابق بحثك.';
-
-  @override
-  String get expensesPrevMonth => 'الشهر السابق';
-
-  @override
-  String get expensesNextMonth => 'الشهر التالي';
-
-  @override
-  String get expensesCurrencyLabel => 'رمز العملة';
-
-  @override
-  String get expensesCurrencyHint => 'مثال: ج.م أو EGP';
-
-  @override
-  String get expensesCurrencyNote =>
-      'عملة واحدة لكل القيود. تغيير الرمز لا يحوّل المبالغ ولا يعيد تقييمها.';
-
-  @override
-  String get expensesBackupTitle => 'إدخال المصروفات في النسخة المشفّرة';
-
-  @override
-  String get expensesBackupSubtitle =>
-      'بيانات مالية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.';
-
-  @override
-  String get expensesRemindTitle => 'تذكير نهاية الشهر';
-
-  @override
-  String get expensesRemindSubtitle =>
-      'تنبيه عام آخر يوم من الشهر لمراجعة مصروفاتك، بلا أي مبلغ في نصه.';
-
-  @override
-  String get expensesZakatButton => 'اقتراح رصيد نقدي للزكاة';
-
-  @override
-  String get expensesZakatConfirmTitle => 'فتح حاسبة الزكاة بهذا الرصيد؟';
-
-  @override
-  String expensesZakatConfirmBody(String amount) {
-    return 'صافي كل قيودك المسجّلة $amount. سيُكتب في خانة النقد بالحاسبة لتعدّله أو تؤكّده بنفسك؛ لا يُحفظ ولا يُرسل لأي مكان.';
-  }
-
-  @override
-  String get expensesZakatConfirmAction => 'فتح الحاسبة';
-
-  @override
-  String get expensesZakatNoBalance =>
-      'صافي قيودك ليس موجبًا، فلا رصيد يُقترح للزكاة.';
-
-  @override
-  String get expensesHonestNote =>
-      'لا ربط بنكي ولا أسعار صرف: قيود تكتبها بنفسك وتبقى على جهازك.';
-
-  @override
   String get notifExpensesTitle => 'مراجعة مصروفات الشهر';
 
   @override
   String get notifExpensesBody =>
       'آخر يوم من الشهر: راجع مصروفاتك وميزانيتك في «مصروفاتي».';
-
-  @override
-  String get moreToolScannerTitle => 'ماسح المستندات';
-
-  @override
-  String get moreToolScannerSubtitle => 'صوّر مستندًا وقصّه يدويًا واحفظه PDF';
-
-  @override
-  String get moreToolShareInboxTitle => 'صندوق الوارد';
-
-  @override
-  String get moreToolShareInboxSubtitle =>
-      'شارك نصًا أو رابطًا أو صورة من أي تطبيق ونظّمها هنا';
-
-  @override
-  String get scannerTitle => 'ماسح المستندات';
-
-  @override
-  String get scannerHonestNote =>
-      'قصّ يدوي بأركان تسحبها بنفسك وتحسين تباين — بلا استخراج نص (OCR) وبلا كشف حواف تلقائي. الكاميرا كاميرا نظامك، والملف يبقى على جهازك.';
-
-  @override
-  String get scannerNew => 'مستند جديد';
-
-  @override
-  String get scannerCamera => 'تصوير بالكاميرا';
-
-  @override
-  String get scannerPickImages => 'اختيار صور';
-
-  @override
-  String get scannerSearchHint => 'ابحث بالعنوان أو الوسم';
-
-  @override
-  String get scannerFavoritesOnly => 'المفضلة فقط';
-
-  @override
-  String get scannerEmptyTitle => 'لا مستندات بعد';
-
-  @override
-  String get scannerEmptySubtitle =>
-      'صوّر أول مستند أو اختر صوره، ثم قصّ أركانه واحفظه PDF.';
-
-  @override
-  String scannerPagesCount(int count) {
-    return '$count صفحة';
-  }
-
-  @override
-  String get scannerFileMissing =>
-      'ملف هذا المستند غير موجود على هذا الجهاز (العناوين والوسوم تنتقل في النسخة الاحتياطية، الملفات لا).';
-
-  @override
-  String get scannerSharePdf => 'مشاركة PDF';
-
-  @override
-  String get scannerSaveDownloads => 'حفظ نسخة في التنزيلات';
-
-  @override
-  String get scannerSaveVault => 'حفظ في الخزنة';
-
-  @override
-  String get scannerVaultLocked =>
-      'الخزنة مقفلة — افتحها أولًا ثم عد للحفظ فيها.';
-
-  @override
-  String get scannerVaultSaved => 'حُفظ المستند في الخزنة مشفّرًا.';
-
-  @override
-  String get scannerDownloadsSaved => 'حُفظت نسخة في مجلد التنزيلات.';
-
-  @override
-  String get scannerDownloadsSavedApp =>
-      'حُفظت نسخة في مجلد التطبيق (التنزيلات غير متاحة).';
-
-  @override
-  String scannerDeleteConfirm(String title) {
-    return 'حذف «$title» وملفه من هذا الجهاز؟';
-  }
-
-  @override
-  String get scannerEditTitleTags => 'العنوان والوسوم';
-
-  @override
-  String get scannerTitleHint => 'عنوان المستند';
-
-  @override
-  String get scannerTagsHint => 'وسوم مفصولة بفواصل';
-
-  @override
-  String get scannerFavorite => 'إضافة للمفضلة';
-
-  @override
-  String get scannerUnfavorite => 'إزالة من المفضلة';
-
-  @override
-  String get scannerEditorTitle => 'تجهيز الصفحات';
-
-  @override
-  String get scannerCornersHint =>
-      'اسحب الأركان الأربعة على حدود المستند. لا كشف تلقائي — أنت من يحدّد القص.';
-
-  @override
-  String get scannerCornerInvalid =>
-      'الأركان متقاطعة أو ضيقة جدًا — حرّكها حتى تحيط بالمستند.';
-
-  @override
-  String scannerCornerLabel(int n) {
-    return 'ركن $n';
-  }
-
-  @override
-  String get scannerRotate => 'تدوير الصفحة';
-
-  @override
-  String get scannerEnhanceOriginal => 'أصلية';
-
-  @override
-  String get scannerEnhanceGrayscale => 'رمادية';
-
-  @override
-  String get scannerEnhanceDocument => 'مستند';
-
-  @override
-  String get scannerEnhanceColor => 'ألوان';
-
-  @override
-  String get scannerAddPageCamera => 'إضافة صفحة بالكاميرا';
-
-  @override
-  String get scannerAddPagePick => 'إضافة صفحة من الصور';
-
-  @override
-  String get scannerRemovePage => 'حذف الصفحة';
-
-  @override
-  String get scannerMoveEarlier => 'تقديم الصفحة';
-
-  @override
-  String get scannerMoveLater => 'تأخير الصفحة';
-
-  @override
-  String scannerPageLabel(int n, int total) {
-    return 'صفحة $n من $total';
-  }
-
-  @override
-  String get scannerSaveDocument => 'حفظ المستند PDF';
-
-  @override
-  String get scannerProcessing => 'جارٍ تجهيز الصفحات…';
-
-  @override
-  String get scannerPickFailed => 'تعذّر اختيار الصور.';
-
-  @override
-  String get scannerCameraFailed => 'تعذّر فتح الكاميرا.';
-
-  @override
-  String get scannerNoCamera =>
-      'لا تطبيق كاميرا متاح على هذا الجهاز — اختر صورًا بدلًا من ذلك.';
-
-  @override
-  String get scannerPageUnreadable =>
-      'صفحة لم تُقرأ وتُخطّيت — تحقق من باقي الصفحات.';
-
-  @override
-  String get scannerSaved => 'حُفظ المستند.';
-
-  @override
-  String get scannerDefaultTitle => 'مستند ممسوح';
-
-  @override
-  String get scannerDiscardConfirm => 'تجاهل الصفحات غير المحفوظة؟';
-
-  @override
-  String get inboxTitle => 'صندوق الوارد';
-
-  @override
-  String get inboxHonestNote =>
-      'شارك نصًا أو رابطًا أو صورة من أي تطبيق إلى الثعلب فتصل هنا. لا نجلب محتوى الروابط ولا معايناتها — يُحفظ ما شاركته حرفيًا، والرابط لا يُفتح إلا بضغطتك.';
-
-  @override
-  String get inboxSearchHint => 'ابحث في العنوان أو النص أو الوسم';
-
-  @override
-  String get inboxFilterAll => 'الكل';
-
-  @override
-  String get inboxFilterFavorites => 'المفضلة';
-
-  @override
-  String get inboxFilterArchived => 'المؤرشفة';
-
-  @override
-  String get inboxEmptyTitle => 'الصندوق فارغ';
-
-  @override
-  String get inboxEmptySubtitle =>
-      'من أي تطبيق اضغط مشاركة واختر «حفظ في صندوق وارد الثعلب»، أو أضف نصًا يدويًا هنا.';
-
-  @override
-  String get inboxAddManual => 'إضافة يدوية';
-
-  @override
-  String get inboxAddHint => 'الصق نصًا أو رابطًا لحفظه لاحقًا';
-
-  @override
-  String get inboxOpen => 'فتح';
-
-  @override
-  String get inboxOpenFailed => 'تعذّر فتح هذا الرابط.';
-
-  @override
-  String get inboxArchive => 'أرشفة';
-
-  @override
-  String get inboxUnarchive => 'إلغاء الأرشفة';
-
-  @override
-  String get inboxDeleteConfirm => 'حذف هذا العنصر من الصندوق؟';
-
-  @override
-  String get inboxEditTitleTags => 'العنوان والوسوم';
-
-  @override
-  String get inboxTitleHint => 'عنوان العنصر';
-
-  @override
-  String get inboxTagsHint => 'وسوم مفصولة بفواصل';
-
-  @override
-  String get inboxRedactedNote =>
-      'حُجب محتوى حساس عند الحفظ (كلمة سر أو مخطط خطر) فلا يُخزَّن ولا يُفتح.';
-
-  @override
-  String get inboxImageMissing =>
-      'صورة هذا العنصر غير موجودة على هذا الجهاز (العناوين تنتقل في النسخة الاحتياطية، الصور لا).';
-
-  @override
-  String inboxReceived(int count) {
-    return 'وصل $count إلى صندوق الوارد';
-  }
-
-  @override
-  String get inboxOpenInbox => 'فتح الصندوق';
-
-  @override
-  String get inboxKindLink => 'رابط';
-
-  @override
-  String get inboxKindText => 'نص';
-
-  @override
-  String get inboxKindImage => 'صورة';
-
-  @override
-  String get inboxAlreadySaved => 'موجود في الصندوق أصلًا.';
 
   @override
   String get vaultUnlockReason => 'افتح خزنة الثعلب';
@@ -10128,9 +7846,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultWipeAll => 'مسح كل شيء';
 
   @override
-  String get vaultLegacyWiped => 'تم مسح الخزنة. أنشئ رقماً جديداً';
-
-  @override
   String get vaultBiometricOn => 'تم تفعيل الفتح بالبصمة ✓';
 
   @override
@@ -10141,9 +7856,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultEnterPin => 'أدخل الرقم السري';
-
-  @override
-  String get vaultLegacyTitle => 'خزنة الثعلب';
 
   @override
   String get vaultOpenBiometric => 'فتح بالبصمة';
@@ -10162,9 +7874,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultNewCapsule => 'كبسولة جديدة';
-
-  @override
-  String get vaultLegacySearchHint => 'ابحث في ملاحظاتك...';
 
   @override
   String get vaultEmptyTitle => 'الخزنة فارغة حالياً';
@@ -10293,20 +8002,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get moreToolCalendarTitle => 'التقويم';
-
-  @override
-  String get moreToolCalendarSubtitle =>
-      'المناسبات الهجرية وتقويمي الشخصي في مكان واحد';
-
-  @override
   String get musicLibraryTitle => 'مكتبة الموسيقى';
 
   @override
   String get moreToolRamadanTitle => 'رمضان';
-
-  @override
-  String get moreToolRamadanSubtitle => 'الإفطار والسحور والعدّاد';
 
   @override
   String get profileGoalTitle => 'هدفك اليومي';
@@ -12441,4 +10140,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqiTasbihPhrase8 => 'لا حول ولا قوة إلا بالله';
+
+  @override
+  String get pocketTitle => 'جيب الثعلب السري';
+
+  @override
+  String get morePocketTitle => 'جيب الثعلب السري';
+
+  @override
+  String get morePocketSubtitle =>
+      'حساباتك وملاحظاتك وملفاتك وكبسولاتك، مقفولة برقمك';
+
+  @override
+  String get moreSmallToolsTitle => 'أدوات صغيرة';
+
+  @override
+  String get smallToolsTitle => 'أدوات صغيرة';
+
+  @override
+  String get moreQrCornerTitle => 'ركن QR';
+
+  @override
+  String get qrCornerTitle => 'ركن QR';
+
+  @override
+  String get qrTabCreate => 'إنشاء';
+
+  @override
+  String get qrReaderUssdNote => 'أكواد USSD محظورة ولا تُفتح';
+
+  @override
+  String get ageDeleteBirthDate => 'حذف تاريخ الميلاد المحفوظ';
+
+  @override
+  String get passwordClipboardClears => 'ستُمسح من الحافظة بعد دقيقة';
+
+  @override
+  String get focusWorkDoneTitle => 'انتهت جلسة التركيز';
+
+  @override
+  String get focusWorkDoneBody => 'أحسنت، خذ استراحتك';
+
+  @override
+  String get focusBreakDoneTitle => 'انتهت الاستراحة';
+
+  @override
+  String get focusBreakDoneBody => 'جاهز لجلسة جديدة؟';
+
+  @override
+  String get focusNotifChannelName => 'مؤقت التركيز';
+
+  @override
+  String get pocketExport => 'تصدير مشفر للجيب';
+
+  @override
+  String get pocketImport => 'استيراد جيب مشفر';
+
+  @override
+  String get pocketCapsuleNotifTitle => 'حان موعد كبسولة';
+
+  @override
+  String get pocketCapsuleNotifBody => 'افتح جيب الثعلب السري لتراها';
+
+  @override
+  String get profilePhoto => 'صورة الملف الشخصي';
+
+  @override
+  String get profileBio => 'نبذة';
+
+  @override
+  String get profileColor => 'لون الملف';
+
+  @override
+  String get moreHubSubtitle => 'كل اللي يهمك، من غير زحمة ولا تكرار';
 }

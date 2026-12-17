@@ -25,10 +25,12 @@ void main() {
       expect(RafiqNotificationsService.payloadForId(700), 'calendar');
       expect(RafiqNotificationsService.payloadForId(800), 'ramadan');
       expect(RafiqNotificationsService.payloadForId(900), 'adhkar:salah');
-      expect(RafiqNotificationsService.payloadForId(2000), 'medications');
-      expect(RafiqNotificationsService.payloadForId(2599), 'medications');
-      expect(RafiqNotificationsService.payloadForId(2600), 'expenses');
-      expect(RafiqNotificationsService.payloadForId(2699), 'expenses');
+      // نطاقات الأدوية/المصروفات المحذوفة: إشعار قديم يقع في
+      // الافتراضي الآمن ولا يفتح شاشة محذوفة.
+      expect(RafiqNotificationsService.payloadForId(2000), 'rafiqi');
+      expect(RafiqNotificationsService.payloadForId(2599), 'rafiqi');
+      expect(RafiqNotificationsService.payloadForId(2600), 'rafiqi');
+      expect(RafiqNotificationsService.payloadForId(2699), 'rafiqi');
     });
   });
 
@@ -143,7 +145,9 @@ void main() {
     test('إحداثيات الصلاة القديمة تُقرَّب في التصدير كالمحفوظة', () async {
       SharedPreferences.setMockInitialValues({
         'saved_lat': 30.0444196,
+        'saved_lng': 31.2357,
         'prayer_lat': 30.0444196,
+        'prayer_lng': 31.2357,
         'prayer_lng': 31.2357116,
         'mushaf_offline_downloaded': true,
       });

@@ -155,13 +155,8 @@ void main() {
   });
 
   group('اكتشاف وبحث ومفضلة', () {
-    test('في السجل ويُبحث بالعربية والإنجليزية', () {
-      final tool = MoreRegistry.byId('long_shelf');
-      expect(tool, isNotNull);
-      expect(tool!.matches('رف الصوتيات'), isTrue);
-      expect(tool.matches('كتاب صوتي'), isTrue);
-      expect(tool.matches('audiobook'), isTrue);
-      expect(tool.matches('Long Audio'), isTrue);
+    test('لا مدخل مكرر في سجل المزيد', () {
+      expect(MoreRegistry.byId('long_shelf'), isNull);
     });
   });
 

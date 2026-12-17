@@ -43,7 +43,6 @@ extension MusicControllerLibrary on MusicController {
     });
     player.positionStream.listen((p) {
       position.value = p;
-      _enforcePracticeLoop(p);
       if (_session.onPosition(p, playing: player.playing)) {
         final t = current;
         if (t != null && t.id == _session.trackId) _countPlay(t);
@@ -113,9 +112,6 @@ extension MusicControllerLibrary on MusicController {
     radioStations =
         decodeLibraryRadioStations(stringOrNull(libraryRadioStationsPrefsKey));
     longShelf = decodeLongShelf(stringOrNull(longShelfPrefsKey));
-    practiceSegments =
-        decodePracticeSegments(stringOrNull(practiceSegmentsPrefsKey));
-    transcripts = decodeTranscripts(stringOrNull(transcriptsPrefsKey));
     lyrics = decodeLyricsStore(stringOrNull(lyricsPrefsKey));
     eqSettings = decodeEqSettings(stringOrNull(eqPrefsKey));
     _hookEqRestore();

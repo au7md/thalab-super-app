@@ -112,29 +112,27 @@ void main() {
   });
 
   group('الموديلات', () {
-    test('عنصر يُحفظ ويُقرأ بنفس القيم', () {
+    test('حساب سري يُحفظ ويُقرأ بمستخدمه وكلمة سره وانتهائه', () {
       const item = Vault2Item(
-        id: 'i-1',
-        kind: Vault2Kind.note,
-        name: 'عنوان',
-        folderId: 'f-1',
+        id: 'a-1',
+        kind: Vault2Kind.account,
+        name: 'بنك',
         addedAtMs: 1700000000000,
-        text: 'محتوى',
-        tag: 'حسابات',
+        text: 'ملاحظة',
         pinned: true,
-        legacyId: '42',
+        secretUser: 'ahmed.bank',
+        secretPass: 's3cret',
+        expiresAtMs: 1893456000000,
       );
       final back = Vault2Item.fromJson(
         Map<String, dynamic>.from(jsonDecode(jsonEncode(item.toJson())) as Map),
       );
-      expect(back.id, item.id);
-      expect(back.kind, Vault2Kind.note);
-      expect(back.name, item.name);
-      expect(back.folderId, item.folderId);
-      expect(back.text, item.text);
-      expect(back.tag, item.tag);
-      expect(back.pinned, isTrue);
-      expect(back.legacyId, '42');
+      expect(back.kind, Vault2Kind.account);
+      expect(back.secretUser, 'ahmed.bank');
+      expect(back.secretPass, 's3cret');
+      expect(back.expiresAtMs, 1893456000000);
+      expect(back.isExpiredAt(1893456000000), isTrue);
+      expect(back.isExpiredAt(1000), isFalse);
     });
 
     test('نوع غير معروف يُعامَل كملف', () {
@@ -146,36 +144,23 @@ void main() {
       expect(item.kind, Vault2Kind.file);
     });
 
-    test('مجلد يُحفظ ويُقرأ', () {
-      const folder = Vault2Folder(id: 'f-1', name: 'صور', createdAtMs: 5);
-      final back = Vault2Folder.fromJson(
-        Map<String, dynamic>.from(
-          jsonDecode(jsonEncode(folder.toJson())) as Map,
-        ),
-      );
-      expect(back.id, 'f-1');
-      expect(back.name, 'صور');
-      expect(back.createdAtMs, 5);
-    });
-
-    test('الفهرس كامل يُحفظ ويُقرأ', () {
-      final index = Vault2Index(
-        folders: const [
-          Vault2Folder(id: 'f-1', name: 'ملفات', createdAtMs: 1),
+    test('الفهرس يُحفظ ويُقرأ، ومجلدات فهرس قديم تُتجاهل بلا فقد عناصر', () {
+      final parsed = Vault2Index.parse(jsonEncode(<String, dynamic>{
+        'version': 1,
+        'folders': [
+          {'id': 'f-1', 'name': 'ملفات', 'createdAtMs': 1},
         ],
-        items: const [
-          Vault2Item(
-            id: 'i-1',
-            kind: Vault2Kind.photo,
-            name: 'صورة.jpg',
-            folderId: 'f-1',
-            size: 1234,
-            addedAtMs: 2,
-          ),
+        'items': [
+          {
+            'id': 'i-1',
+            'kind': 'photo',
+            'name': 'صورة.jpg',
+            'folderId': 'f-1',
+            'size': 1234,
+            'addedAtMs': 2,
+          },
         ],
-      );
-      final parsed = Vault2Index.parse(jsonEncode(index.toJson()));
-      expect(parsed.folders.length, 1);
+      }));
       expect(parsed.items.length, 1);
       expect(parsed.items.first.kind, Vault2Kind.photo);
       expect(parsed.items.first.size, 1234);
@@ -186,59 +171,6 @@ void main() {
       expect(Vault2Index.parse('').items, isEmpty);
       expect(Vault2Index.parse('{ليس JSON').items, isEmpty);
       expect(Vault2Index.parse('[]').items, isEmpty);
-    });
-  });
-
-  group('ترحيل ملاحظات الخزنة القديمة', () {
-    final legacy = <Map<String, dynamic>>[
-      <String, dynamic>{
-        'id': '10',
-        'title': 'بنك',
-        'body': 'رقم الحساب 123',
-        'tag': 'حسابات',
-        'pinned': true,
-        'date': '2026/12/1',
-      },
-      <String, dynamic>{
-        'id': '11',
-        'title': '',
-        'body': 'ملاحظة بلا عنوان',
-        'tag': 'شخصي',
-      },
-    ];
-
-    test('يحوّل الملاحظة كما هي بلا فقد', () {
-      final item = itemFromLegacyNote(legacy[0])!;
-      expect(item.kind, Vault2Kind.note);
-      expect(item.name, 'بنك');
-      expect(item.text, 'رقم الحساب 123');
-      expect(item.tag, 'حسابات');
-      expect(item.pinned, isTrue);
-      expect(item.legacyId, '10');
-    });
-
-    test('ملاحظة بلا عنوان تأخذ عنواناً افتراضياً', () {
-      final item = itemFromLegacyNote(legacy[1])!;
-      expect(item.name, 'ملاحظة منقولة');
-      expect(item.text, 'ملاحظة بلا عنوان');
-    });
-
-    test('ملاحظة بلا معرّف أو فاضية تُتجاهل', () {
-      expect(itemFromLegacyNote(<String, dynamic>{'title': 'x'}), isNull);
-      expect(
-        itemFromLegacyNote(<String, dynamic>{'id': '1', 'title': ' '}),
-        isNull,
-      );
-    });
-
-    test('لا تُنقل نفس الملاحظة مرتين', () {
-      final first = pendingLegacyNotes(legacy, const []);
-      expect(first.length, 2);
-      final second = pendingLegacyNotes(legacy, first);
-      expect(second, isEmpty);
-      final third = pendingLegacyNotes(legacy, [first.first]);
-      expect(third.length, 1);
-      expect(third.first.legacyId, '11');
     });
   });
 
@@ -257,93 +189,80 @@ void main() {
       expect(back.openAtMs, 1893456000000);
       expect(back.text, 'نص');
     });
-
-    test('كبسولة قديمة تتحول بموعدها ومفتاح مستقل', () {
-      final item = itemFromLegacyCapsule(<String, dynamic>{
-        'id': '77',
-        'title': 'للمستقبل',
-        'message': 'افتكر اللحظة دي',
-        'unlockAtMs': 1893456000000,
-      });
-      expect(item, isNotNull);
-      expect(item!.kind, Vault2Kind.capsule);
-      expect(item.openAtMs, 1893456000000);
-      expect(item.legacyId, 'cap:77');
-      expect(itemFromLegacyCapsule(<String, dynamic>{}), isNull);
-    });
-
-    test('ملاحظة و7كبسولة بنفس الرقم ما يتلخبطوش', () {
-      final items = pendingLegacyItems(
-        notes: <Map<String, dynamic>>[
-          {'id': '55', 'title': 'ملاحظة', 'body': 'أ'},
-        ],
-        capsules: <Map<String, dynamic>>[
-          {'id': '55', 'title': 'كبسولة', 'message': 'ب', 'unlockAtMs': 9},
-        ],
-        current: const [],
-      );
-      expect(items.length, 2);
-      expect(items.map((i) => i.legacyId).toSet().length, 2);
-    });
   });
 
-  group('النقل الكامل إلى الخزنة الموحّدة', () {
-    setUp(() {
+  group('جيب الثعلب السري', () {
+    setUp(() async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
+      await Vault2Store.instance.wipe();
     });
 
-    test('ينقل ملاحظات وكبسولات ويتحقق من كل عنصر', () async {
+    test('حساب وملاحظة وكبسولة في أدراجها بعدّادات صادقة', () async {
       final store = Vault2Store.instance;
       expect(await store.setup('123456'), isTrue);
-      final report = await store.migrateLegacy(
-        notes: <Map<String, dynamic>>[
-          {
-            'id': '1',
-            'title': 'ملاحظة أولى',
-            'body': 'نص أول',
-            'tag': 'حسابات'
-          },
-          {
-            'id': '2',
-            'title': 'ملاحظة تانية',
-            'body': 'نص تاني',
-            'pinned': true
-          },
-        ],
-        capsules: <Map<String, dynamic>>[
-          {
-            'id': '3',
-            'title': 'كبسولة',
-            'message': 'رسالة للمستقبل',
-            'unlockAtMs': 1893456000000,
-          },
-        ],
+      await store.addAccount(
+        title: 'بنك',
+        user: 'ahmed.bank',
+        pass: 's3cret',
       );
-      expect(report.ok, isTrue, reason: report.error);
-      expect(report.verified, 3);
-      expect(report.failed, 0);
-      expect(report.notesFound, 2);
-      expect(report.capsulesFound, 1);
-      expect(store.noteCount, 2);
+      await store.addNote('ملاحظة', 'نص');
+      await store.addCapsule(
+        'للمستقبل',
+        'رسالة',
+        openAtMs: DateTime.now()
+            .add(const Duration(days: 30))
+            .millisecondsSinceEpoch,
+      );
+      expect(store.accountCount, 1);
+      expect(store.noteCount, 1);
       expect(store.capsuleCount, 1);
-      expect(await store.legacyMigrated(), isTrue);
+      expect(store.filesDrawerCount, 0);
+      store.lock();
+      expect(store.items, isEmpty);
+      expect(await store.unlock('123456'), isTrue);
+      expect(store.items.length, 3);
+      expect(
+        store.items.firstWhere((i) => i.kind == Vault2Kind.account).secretPass,
+        's3cret',
+      );
     });
 
-    test('تشغيل تاني ما يكررش أي عنصر', () async {
+    test('المنتهي ذاتيًا يُحذف عند أول فتح بعد موعده', () async {
       final store = Vault2Store.instance;
       await store.setup('123456');
-      final notes = <Map<String, dynamic>>[
-        {'id': '1', 'title': 'أ', 'body': 'ب'},
-      ];
-      final caps = <Map<String, dynamic>>[
-        {'id': '2', 'title': 'ج', 'message': 'د', 'unlockAtMs': 9},
-      ];
-      await store.migrateLegacy(notes: notes, capsules: caps);
-      final before = store.items.length;
-      final again = await store.migrateLegacy(notes: notes, capsules: caps);
-      expect(again.saved, isTrue);
-      expect(again.verified, 0);
-      expect(store.items.length, before);
+      await store.addNote(
+        'مؤقتة',
+        'تختفي',
+        expiresAtMs:
+            DateTime.now().subtract(const Duration(hours: 1)).millisecondsSinceEpoch,
+      );
+      await store.addNote('باقية', 'تبقى');
+      store.lock();
+      expect(await store.unlock('123456'), isTrue);
+      expect(store.noteCount, 1);
+      expect(store.items.single.name, 'باقية');
+    });
+
+    test('تصدير مشفر مستقل يُستورد في جيب جديد، وكلمة غلط تُرفض', () async {
+      final store = Vault2Store.instance;
+      await store.setup('123456');
+      await store.addAccount(title: 'بنك', user: 'u', pass: 'p');
+      await store.addNote('ملاحظة', 'نص');
+      final envelope = await store.exportPocketEncrypted('password-123');
+      expect(envelope.contains('s3cret'), isFalse);
+      expect(envelope.contains('ملاحظة'), isFalse);
+      await store.wipe();
+      expect(await store.hasPin(), isFalse);
+      await store.setup('654321');
+      await expectLater(
+        store.importPocketEncrypted(envelope, 'wrong-password'),
+        throwsA(anything),
+      );
+      expect(store.items, isEmpty);
+      final count = await store.importPocketEncrypted(envelope, 'password-123');
+      expect(count, 2);
+      expect(store.accountCount, 1);
+      expect(store.noteCount, 1);
     });
 
     test('رقم ضعيف مكرّر مرفوض في الإنشاء والتغيير', () async {
@@ -362,7 +281,6 @@ void main() {
 
     test('نتائج الإنشاء مكتوبة النوع لكل سبب', () async {
       final store = Vault2Store.instance;
-      store.lock();
       expect(await store.setupDetailed('12345'), Vault2SetupResult.invalidPin);
       expect(await store.setupDetailed('111111'), Vault2SetupResult.weakPin);
       expect(await store.setupDetailed('135790'), Vault2SetupResult.success);
@@ -390,7 +308,8 @@ void main() {
       expect(await store.setupDetailed('135790'), Vault2SetupResult.success);
     });
 
-    test('مفاتيح الخزنة القديمة ما اتغيّرتش بعد النقل', () async {
+    test('تطهير بقايا القديمة يحذف مفاتيحها بلا قراءة، والمسح يصفّر الكل',
+        () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'thalab_vault_notes_json': 'OLD_NOTES_BLOB',
         'thalab_time_capsules_json': 'OLD_CAPS_BLOB',
@@ -398,25 +317,25 @@ void main() {
         'vault_pin_hash_v2': 'OLD_PIN_HASH',
         'vault_notes_count': 2,
         'vault_capsules_count': 1,
+        'vault2_legacy_migrated': true,
       });
+      await Vault2Store.purgeOldVaultRemnants();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('thalab_vault_notes_json'), isNull);
+      expect(prefs.getString('thalab_time_capsules_json'), isNull);
+      expect(prefs.getString('vault_dek_wrapped_v1'), isNull);
+      expect(prefs.getString('vault_pin_hash_v2'), isNull);
+      expect(prefs.getInt('vault_notes_count'), isNull);
       final store = Vault2Store.instance;
       await store.setup('123456');
-      await store.migrateLegacy(
-        notes: <Map<String, dynamic>>[
-          {'id': '1', 'title': 'أ', 'body': 'ب'},
-          {'id': '2', 'title': 'ج', 'body': 'د'},
-        ],
-        capsules: <Map<String, dynamic>>[
-          {'id': '3', 'title': 'ه', 'message': 'و', 'unlockAtMs': 9},
-        ],
-      );
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('thalab_vault_notes_json'), 'OLD_NOTES_BLOB');
-      expect(prefs.getString('thalab_time_capsules_json'), 'OLD_CAPS_BLOB');
-      expect(prefs.getString('vault_dek_wrapped_v1'), 'OLD_WRAPPED');
-      expect(prefs.getString('vault_pin_hash_v2'), 'OLD_PIN_HASH');
-      expect(prefs.getInt('vault_notes_count'), 2);
-      expect(prefs.getInt('vault_capsules_count'), 1);
+      await store.addNote('ملاحظة', 'نص');
+      await store.wipe();
+      expect(await store.hasPin(), isFalse);
+      expect(prefs.getString(Vault2Store.kIndex), isNull);
+      expect(prefs.getString(Vault2Store.kKekBundle), isNull);
+      expect(prefs.getBool('vault2_legacy_migrated'), isNull);
+      expect(store.items, isEmpty);
+      expect(store.unlocked, isFalse);
     });
   });
 }

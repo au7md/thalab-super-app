@@ -29,12 +29,6 @@ void main() {
     expect(compareVersions('2.0', '1.9.9'), greaterThan(0));
   });
 
-  test('كشف النسخة الجديدة بعد التحديث', () {
-    expect(isNewVersion(null), isFalse);
-    expect(isNewVersion(''), isFalse);
-    expect(isNewVersion(AppInfo.version), isFalse);
-    expect(isNewVersion('1.0.9'), isTrue);
-  });
 
   test('رقم البناء في pubspec أعلى من أعلى رقم متثبت عند المستخدمين', () {
     final raw = File('pubspec.yaml').readAsStringSync();

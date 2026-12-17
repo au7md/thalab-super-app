@@ -22,11 +22,11 @@ import 'tool_kit.dart';
 /// ألوان رمز آمنة للمسح: كلها غامقة جدًا على الخلفية البيضاء الثابتة
 /// (تباين عالٍ)، فلا يستطيع المستخدم صنع رمز جميل لا يُقرأ.
 const List<Color> qrForegroundColors = [
-  MoreSunny.ink, // أسود
-  MoreSunny.clay, // كحلي
-  MoreSunny.sageDeep, // أخضر غامق
-  MoreSunny.emberDeep, // بني
-  MoreSunny.emberDeep, // بنفسجي غامق
+  Color(0xFF191714), // أسود
+  Color(0xFF1B2A4A), // كحلي
+  Color(0xFF1E4634), // أخضر غامق
+  Color(0xFF5C3317), // بني
+  Color(0xFF3B1F5E), // بنفسجي غامق
 ];
 
 /// منطقة الهدوء حول الرمز (بالوحدات) — المواصفة تطلب 4، وبدونها
@@ -127,18 +127,18 @@ Future<Uint8List?> renderQrPng({
   return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
 }
 
-/// أداة «منشئ رمز QR»: قوالب نص/رابط/واي فاي/جهة اتصال، معاينة حية،
-/// تخصيص آمن للمسح، مشاركة/حفظ PNG، وسجل ومفضلة على الجهاز فقط.
-/// الإنشاء محلي بالكامل — لا شبكة ولا قارئ كاميرا (لا إضافة كاميرا
-/// في المشروع، وإضافتها قرار منفصل بأذوناتها واختبار جهازها).
-class QrToolScreen extends StatefulWidget {
-  const QrToolScreen({super.key});
+/// تبويب «إنشاء» في ركن QR (انظر qr_corner_screen.dart): قوالب
+/// نص/رابط/واي فاي/جهة اتصال، ترميز QR حقيقي بحزمة qr، معاينة
+/// حية، تخصيص آمن للمسح، مشاركة/حفظ PNG، وسجل ومفضلة على
+/// الجهاز فقط. الإنشاء محلي بالكامل — لا شبكة.
+class QrCreateTab extends StatefulWidget {
+  const QrCreateTab({super.key});
 
   @override
-  State<QrToolScreen> createState() => _QrToolScreenState();
+  State<QrCreateTab> createState() => _QrCreateTabState();
 }
 
-class _QrToolScreenState extends State<QrToolScreen> {
+class _QrCreateTabState extends State<QrCreateTab> {
   final _text = TextEditingController();
   final _url = TextEditingController();
   final _ssid = TextEditingController();
@@ -455,9 +455,7 @@ class _QrToolScreenState extends State<QrToolScreen> {
     final tooDense = payload != null && image == null;
     final canAct = image != null && !_busy;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.qrTitle)),
-      body: ListView(
+    return ListView(
         padding: const EdgeInsets.all(ThalabSpacing.xxxl),
         children: [
           FadeSlideIn(child: _kindSelector(l10n)),
@@ -532,7 +530,6 @@ class _QrToolScreenState extends State<QrToolScreen> {
             ],
           ),
         ],
-      ),
     );
   }
 

@@ -9,24 +9,65 @@ import '../../../core/motion.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import 'qr_payload.dart' show QrWifiSecurity;
+import 'qr_screen.dart';
 import 'qr_reader_payload.dart';
 import 'tool_kit.dart';
 
-/// شاشة قارئ QR: لصق محتوى رمز وتحليله وتصنيفه بأمان.
+/// ركن QR المدمج: شاشة واحدة بتبويبين — «إنشاء» (ترميز حقيقي
+/// بحزمة qr) و«تحليل محتوى» (لصق محتوى رمز وتصنيفه بأمان).
 ///
-/// لا ماسح كاميرا داخل التطبيق (لا حزمة كاميرا/ماسح في المشروع —
-/// انظر qr_reader_payload.dart)، فالشاشة صريحة في ذلك وتطلب لصق
-/// المحتوى. قواعد الأمان: لا فتح تلقائي أبدًا (زر صريح + حوار تأكيد
-/// يعرض العنوان كاملًا)، كلمة سر الواي فاي مخفية افتراضيًا ولا تدخل
-/// أي مشاركة، والمخططات المحظورة بلا أزرار فتح/مشاركة/نسخ.
-class QrReaderScreen extends StatefulWidget {
-  const QrReaderScreen({super.key});
+/// حدّ الكاميرا صريح: لا حزمة كاميرا/ماسح باركود في المشروع
+/// (لا mobile_scanner ولا camera ولا image_picker، وحزمة qr
+/// ترميز فقط)، فتبويب التحليل لصقٌ بتسمية صادقة «تحليل محتوى»
+/// لا ادعاء مسح. إضافة ماسح قرار منفصل (أذونات + حجم + جهاز).
+class QrCornerScreen extends StatelessWidget {
+  /// 0 = إنشاء، 1 = تحليل محتوى (لروابط عميقة من السجل).
+  final int initialTab;
+  const QrCornerScreen({super.key, this.initialTab = 0});
 
   @override
-  State<QrReaderScreen> createState() => _QrReaderScreenState();
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DefaultTabController(
+      length: 2,
+      initialIndex: initialTab.clamp(0, 1),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).qrCornerTitle),
+          bottom: TabBar(
+            tabs: [
+              Tab(
+                icon: const Icon(Icons.qr_code_2_rounded),
+                text: l10n.qrTabCreate,
+              ),
+              Tab(
+                icon: const Icon(Icons.search_rounded),
+                text: l10n.qrReaderAnalyze,
+              ),
+            ],
+          ),
+        ),
+        body: const TabBarView(
+          children: [QrCreateTab(), QrAnalyzeTab()],
+        ),
+      ),
+    );
+  }
 }
 
-class _QrReaderScreenState extends State<QrReaderScreen> {
+/// تبويب «تحليل محتوى»: لصق محتوى رمز وتحليله وتصنيفه بأمان.
+/// قواعد الأمان: لا فتح تلقائي أبدًا (زر صريح + حوار تأكيد يعرض
+/// العنوان كاملًا)، كلمة سر الواي فاي مخفية افتراضيًا (حتى في
+/// عرض الخام) ولا تدخل أي مشاركة، والمخططات المحظورة وUSSD
+/// بلا أزرار فتح/مشاركة/نسخ.
+class QrAnalyzeTab extends StatefulWidget {
+  const QrAnalyzeTab({super.key});
+
+  @override
+  State<QrAnalyzeTab> createState() => _QrAnalyzeTabState();
+}
+
+class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
   final _input = TextEditingController();
   QrReadResult? _result;
   bool _showPassword = false;
@@ -198,9 +239,7 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.qrReaderTitle)),
-      body: ListView(
+    return ListView(
         padding: const EdgeInsets.all(ThalabSpacing.xxxl),
         children: [
           FadeSlideIn(child: _intro(l10n)),
@@ -246,7 +285,6 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
             ],
           ),
         ],
-      ),
     );
   }
 
@@ -434,10 +472,28 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
               ),
             ),
           ),
-          if (_showRaw) _fieldRow(l10n.qrReaderRawLabel, result.raw, ltr: true),
+          if (_showRaw)
+            _fieldRow(
+              l10n.qrReaderRawLabel,
+              _displayRaw(result),
+              ltr: true,
+            ),
         ],
       ),
     );
+  }
+
+  /// الخام للعرض: كلمة سر الواي فاي مقنّعة ما لم يُظهرها
+  /// المستخدم صراحة بزر العين.
+  String _displayRaw(QrReadResult r) {
+    final password = r.wifiPassword;
+    if (r.kind != QrReadKind.wifi ||
+        _showPassword ||
+        password == null ||
+        password.isEmpty) {
+      return r.raw;
+    }
+    return r.raw.replaceAll(password, '••••••');
   }
 
   List<Widget> _resultFields(AppLocalizations l10n, QrReadResult r) {

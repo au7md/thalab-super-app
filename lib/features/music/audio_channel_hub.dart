@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import 'recording_chapters.dart';
 
-/// نقطة واحدة للتعامل مع قناة الاستوديو الصوتي (Kotlin).
+/// نقطة واحدة للتعامل مع قناة الصوتيات (Kotlin).
 /// قناة Flutter لا تقبل إلا مستمعاً واحداً، فهذا الصنف يوزّع الأحداث القادمة
 /// من النظام (أزرار الإشعار، إيقاف التسجيل...) على من يهمّه الأمر.
 class AudioChannelHub {
@@ -58,7 +58,7 @@ class AudioChannelHub {
   }
 }
 
-/// أدوات صغيرة مشتركة بين شاشات الاستوديو الصوتي.
+/// أدوات صغيرة مشتركة بين شاشات الصوتيات والمسجل والقاصّ.
 class AudioStudioUtils {
   AudioStudioUtils._();
 

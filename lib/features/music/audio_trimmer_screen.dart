@@ -18,7 +18,6 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trim_logic.dart';
-import 'ringtone_maker_screen.dart';
 import '../../core/design/thalab_design.dart';
 
 /// لقطة من حالة التحرير للتراجع (Undo).
@@ -566,26 +565,6 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           ),
           title: Text(l10n.trimmerTitle),
           actions: [
-            // صانع النغمات (Mu3): التحديد الحالي ينتقل كما هو.
-            IconButton(
-              tooltip: l10n.ringtoneMakeFromTrimmer,
-              icon: Icon(
-                Icons.ring_volume_rounded,
-                color: _ready ? MusicSunny.orange : MusicSunny.muted(context),
-              ),
-              onPressed: (_busy || !_ready)
-                  ? null
-                  : () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => RingtoneMakerScreen(
-                            initialTrackPath: _working,
-                            initialTrackTitle: widget.initialTitle,
-                            initialStartSeconds: _start,
-                            initialEndSeconds: _end,
-                          ),
-                        ),
-                      ),
-            ),
             IconButton(
               tooltip: l10n.trimmerUndo,
               icon: Icon(

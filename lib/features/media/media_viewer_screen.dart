@@ -24,7 +24,6 @@ import 'video_studio_logic.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../music/music_controller.dart';
-import 'gallery_private_album.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
 import 'system_volume.dart';
@@ -147,7 +146,6 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   Set<String> _favoriteIds = {};
-  Set<String> _privateAssetIds = {};
 
   @override
   void initState() {
@@ -178,9 +176,6 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   Future<void> _loadFavorites() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getStringList('gallery_favorite_ids') ?? [];
-    _privateAssetIds =
-        (prefs.getStringList(PrivateAlbumStore.assetIdsKey) ?? const [])
-            .toSet();
     if (mounted) {
       setState(() => _favoriteIds = saved.toSet());
     }

@@ -22,8 +22,6 @@ import 'audio_channel_hub.dart';
 import 'audio_trimmer_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'music_controller.dart';
-import 'music_models.dart';
-import 'practice_transcript_screens.dart';
 import 'recording_chapters.dart';
 
 class _Rec {
@@ -605,18 +603,6 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     await _loadRecordings();
   }
 
-  ThalabAudioTrack _asTrack(_Rec r) => ThalabAudioTrack(
-        id: r.id,
-        title: _titleOf(r),
-        subtitle: l10n.musicRecordingsSubtitle,
-        folder: 'Thalab Recordings',
-        path: r.path,
-        durationSeconds: r.durationSec,
-        dateAdded: r.dateMs,
-        sourceType: 'recording',
-        sizeBytes: r.sizeBytes,
-      );
-
   List<int> _chaptersOf(_Rec r) =>
       _chapters[AudioStudioUtils.bookmarkKey(r.path)] ?? const <int>[];
 
@@ -1152,26 +1138,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 icon: Icon(Icons.more_vert_rounded,
                     color: MusicSunny.muted(context)),
                 onSelected: (v) {
-                  if (v == 'practice') {
-                    Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) =>
-                            PracticeStudioScreen(initialTrack: _asTrack(r))));
-                  }
-                  if (v == 'transcript') {
-                    Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) =>
-                            TranscriptDeskScreen(initialTrack: _asTrack(r))));
-                  }
                   if (v == 'share') Share.shareXFiles([XFile(r.path)]);
                   if (v == 'rename') _rename(r);
                   if (v == 'info') _showInfo(r);
                   if (v == 'delete') _delete(r);
                 },
                 itemBuilder: (_) => [
-                  PopupMenuItem(
-                      value: 'practice', child: Text(l10n.practiceTitle)),
-                  PopupMenuItem(
-                      value: 'transcript', child: Text(l10n.transcriptTitle)),
                   PopupMenuItem(value: 'share', child: Text(l10n.commonShare)),
                   PopupMenuItem(
                       value: 'rename', child: Text(l10n.musicTrackRename)),

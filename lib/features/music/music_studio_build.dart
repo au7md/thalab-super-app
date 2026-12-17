@@ -241,7 +241,7 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
                     ? (c.sleepAtTrackEnd
                         ? l10n.musicUntilTrackEnd
                         : '${c.sleepLabel.value} • ${fmtClockSeconds(c.sleepLeft.value)}')
-                    : l10n.musicSleepFocusTimer,
+                    : l10n.musicSleepTimer,
                 icon: Icons.spa_rounded,
                 accent: MusicSunny.sageDeep,
                 onTap: () => showRelaxSheet(context),

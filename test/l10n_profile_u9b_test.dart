@@ -17,7 +17,7 @@ void main() {
     expect(ar.licensesAdhanBody, contains('18 مؤذنًا مدمجًا'));
     expect(ar.licensesAdhanBody, contains('تنبيه النظام القياسي'));
     expect(ar.backupTitle, 'النسخ الاحتياطي');
-    expect(ar.backupIncludes, contains('لا يشمل الخزنة'));
+    expect(ar.backupIncludes, contains('لا يشمل جيب الثعلب السري'));
     expect(ar.backupRestoreBody('العادات: 3'),
         'ستُستبدل بياناتك الحالية بالنسخة:\nالعادات: 3\n\nلا يمكن التراجع.');
   });

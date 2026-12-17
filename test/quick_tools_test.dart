@@ -6,7 +6,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/features/more/utilities/quick_utilities.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
-import 'package:thalab_app/features/more/utilities/geo_math.dart';
 import 'package:thalab_app/features/more/utilities/quick_tools_math.dart';
 
 void main() {
@@ -25,48 +24,6 @@ void main() {
       expect(parseNum('Infinity'), isNull);
       expect(parseNum('abc'), isNull);
       expect(parseNum(''), isNull);
-    });
-  });
-
-  group('محول الوحدات', () {
-    test('فدان وقيراط وسهم', () {
-      expect(convertUnit('area', 'feddan', 'sqm', 1),
-          closeTo(4200.8333, 1e-6));
-      expect(convertUnit('area', 'feddan', 'qirat', 1), closeTo(24, 1e-9));
-      expect(convertUnit('area', 'qirat', 'sahm', 1), closeTo(24, 1e-9));
-    });
-    test('سرعة ووقت وبيانات (فئات جديدة)', () {
-      expect(convertUnit('speed', 'ms', 'kmh', 10),
-          closeTo(36, 1e-9));
-      expect(convertUnit('speed', 'knot', 'kmh', 1),
-          1.852);
-      expect(convertUnit('time', 'day', 'hour', 2), 48);
-      expect(
-          convertUnit('data', 'gb', 'mb', 1), 1000);
-      expect(convertUnit('data', 'gib', 'mib', 1),
-          1024);
-    });
-    test('حرارة ونقاط معروفة', () {
-      expect(convertUnit('temperature', 'celsius', 'fahrenheit', 100), 212);
-      expect(convertUnit('temperature', 'fahrenheit', 'celsius', 32), 0);
-      expect(convertUnit('temperature', 'kelvin', 'celsius', 0), -273.15);
-    });
-    test('قيم مستحيلة مرفوضة', () {
-      expect(convertUnit('area', 'feddan', 'sqm', -1), isNull);
-      expect(convertUnit('weight', 'kg', 'gram', -5), isNull);
-      expect(convertUnit('temperature', 'celsius', 'kelvin', -300), isNull);
-      expect(convertUnit('temperature', 'kelvin', 'celsius', -1), isNull);
-      // الزوايا السالبة مشروعة.
-      expect(convertUnit('angles', 'degree', 'radian', -180),
-          closeTo(-math.pi, 1e-12));
-    });
-    test('ذهاب وعودة يرجع للأصل', () {
-      for (final cat in unitFactors.keys) {
-        final units = unitFactors[cat]!.keys.toList();
-        final there = convertUnit(cat, units.first, units.last, 3.25)!;
-        final back = convertUnit(cat, units.last, units.first, there)!;
-        expect(back, closeTo(3.25, 1e-9), reason: cat);
-      }
     });
   });
 
@@ -172,52 +129,7 @@ void main() {
     });
   });
 
-  group('الزكاة والنسبة', () {
-    test('نصاب ومستحق', () {
-      // سعر 1000: النصاب 85000.
-      final below = computeZakat(
-        goldPrice24: 1000,
-        cash: 80000,
-        goldGrams: 0,
-        karat: 21,
-        trade: 0,
-        debt: 0,
-      );
-      expect(below.due, isFalse);
-      expect(below.zakat, 0);
-      final at = computeZakat(
-        goldPrice24: 1000,
-        cash: 85000,
-        goldGrams: 0,
-        karat: 21,
-        trade: 0,
-        debt: 0,
-      );
-      expect(at.due, isTrue);
-      expect(at.zakat, 2125);
-      // ذهب عيار 21: 96 جم = 84 جم خالصًا، دون النصاب وحده.
-      final gold = computeZakat(
-        goldPrice24: 1000,
-        cash: 0,
-        goldGrams: 96,
-        karat: 21,
-        trade: 0,
-        debt: 0,
-      );
-      expect(gold.goldValue, 84000);
-      expect(gold.due, isFalse);
-      // دين حالّ ينقص الصافي.
-      final debt = computeZakat(
-        goldPrice24: 1000,
-        cash: 90000,
-        goldGrams: 0,
-        karat: 21,
-        trade: 0,
-        debt: 10000,
-      );
-      expect(debt.net, 80000);
-      expect(debt.due, isFalse);
-    });
+  group('النسبة', () {
     test('نسبة مئوية وقسمة على صفر', () {
       expect(percentOf(15, 200), 30);
       expect(percentRatio(30, 200), 15);

@@ -3,29 +3,30 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
-import '../../core/motion.dart';
+import '../../core/design/thalab_design.dart';
+import '../../core/fox_mascot.dart';
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'more_registry.dart';
 
-/// عناصر واجهة «المزيد» القابلة للاختبار وحدها: ترويسة قسم، نجمة
-/// التثبيت، قسم المفضلة (بحالة فارغة صادقة)، قسم «استخدمتها مؤخرًا»،
-/// وبطاقة أداة/وحدة. الشاشة نفسها تملك الحالة والتخزين فقط.
+/// عناصر واجهة «المزيد» الجديد كما في المحاكاة المعتمدة: ترويسة
+/// قسم، بطاقة ركن، بطاقة «جيب الثعلب السري» الداكنة العريضة،
+/// بلاطة أداة صغيرة، صف قائمة، ورقة الأدوات الصغيرة، وبطاقة
+/// مشاركة التطبيق. لا مفضلة ولا أخيرة ولا نجمة تثبيت.
 
 class MoreSectionHeader extends StatelessWidget {
   final String title;
   final IconData icon;
 
-  /// إجراء اختياري في طرف الترويسة (مثل مسح الأخيرة).
-  final Widget? trailing;
-
   const MoreSectionHeader({
     super.key,
     required this.title,
     required this.icon,
-    this.trailing,
   });
 
   @override
@@ -59,106 +60,104 @@ class MoreSectionHeader extends StatelessWidget {
             ),
           ),
         ),
-        if (trailing != null) ...[const SizedBox(width: 6), trailing!],
       ],
     );
   }
 }
 
-/// نجمة التثبيت: زر مستقل واضح (لا ضغط مطوّل فقط) بتسمية قارئ شاشة
-/// تسمي الأداة والفعل، وحالة ممتلئة/فارغة لا لون فقط.
-class MoreFavoriteStarButton extends StatelessWidget {
-  final MoreTool tool;
-  final bool isFavorite;
-  final VoidCallback onPressed;
-
-  const MoreFavoriteStarButton({
-    super.key,
-    required this.tool,
-    required this.isFavorite,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final label = isFavorite
-        ? l10n.moreFavoriteRemove(tool.titleFor(l10n))
-        : l10n.moreFavoriteAdd(tool.titleFor(l10n));
-    // دلالة صريحة: تلميح IconButton وحده لا يضمن تسمية زر لقارئ الشاشة.
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      onTap: onPressed,
-      child: ExcludeSemantics(
-        child: IconButton(
-          tooltip: label,
-          icon: Icon(
-            isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-            color: thalabColorOnSurface(tool.color,
-                Theme.of(context).brightness == Brightness.dark, 3.2),
-            size: 20,
-          ),
-          constraints: const BoxConstraints(
-            minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
-          padding: EdgeInsets.zero,
-          onPressed: onPressed,
-        ),
-      ),
-    );
-  }
+Widget _iconBadge(BuildContext context, IconData icon, Color color,
+    {double size = 38, Color? background, Color? foreground}) {
+  return Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: background ?? color.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(13),
+    ),
+    child: Icon(
+      icon,
+      size: size * 0.52,
+      color: foreground ??
+          thalabColorOnSurface(
+              color, Theme.of(context).brightness == Brightness.dark, 3.2),
+    ),
+  );
 }
 
-/// رقاقة أداة في المفضلة/الأخيرة: نقر يفتح، ضغط مطوّل يثبّت/يلغي.
-class _MoreToolChip extends StatelessWidget {
-  final MoreTool tool;
-  final bool isFavorite;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
+IconData _chevron(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl
+        ? Icons.chevron_left_rounded
+        : Icons.chevron_right_rounded;
 
-  const _MoreToolChip({
+/// بطاقة ركن كبيرة (طلاب/تركيز): أيقونة وعنوان ووصف وشارة حالة
+/// حقيقية من مصدرها، بلا نجمة ولا ضغط مطوّل.
+class MoreCornerCard extends StatelessWidget {
+  final MoreTool tool;
+  final String badge;
+  final VoidCallback onTap;
+
+  const MoreCornerCard({
+    super.key,
     required this.tool,
-    required this.isFavorite,
+    required this.badge,
     required this.onTap,
-    required this.onLongPress,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return PressableScale(
       onTap: onTap,
-      onLongPress: onLongPress,
-      semanticLabel: isFavorite
-          ? '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${l10n.moreFavoriteState}'
-          : tool.titleFor(l10n),
+      semanticLabel:
+          '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
       child: Container(
-        constraints: const BoxConstraints(minHeight: ThalabTouch.min),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        constraints: const BoxConstraints(minHeight: 104),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: tool.color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: tool.color.withValues(alpha: 0.3)),
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: theme.dividerColor),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(tool.icon,
-                color: thalabColorOnSurface(tool.color,
-                    Theme.of(context).brightness == Brightness.dark, 3.2),
-                size: 16),
-            const SizedBox(width: 6),
+            _iconBadge(context, tool.icon, tool.color),
+            const SizedBox(height: 8),
             Text(
               tool.titleFor(l10n),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
             ),
-            if (isFavorite) ...[
-              const SizedBox(width: 4),
-              Icon(Icons.star_rounded,
-                  color: thalabColorOnSurface(tool.color,
-                      Theme.of(context).brightness == Brightness.dark, 3.2),
-                  size: 13),
+            const SizedBox(height: 2),
+            Text(
+              tool.subtitleFor(l10n),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: thalabMuted(context), fontSize: 11.5),
+            ),
+            if (badge.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: tool.color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  badge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: thalabColorOnSurface(tool.color,
+                        theme.brightness == Brightness.dark, 4.5),
+                  ),
+                ),
+              ),
             ],
           ],
         ),
@@ -167,409 +166,399 @@ class _MoreToolChip extends StatelessWidget {
   }
 }
 
-Widget _animatedChips(BuildContext context, List<Widget> chips, String key) {
-  // تبديل هادئ عند تغيّر القائمة (تثبيت/فتح أداة) يحترم تقليل الحركة.
-  final duration = ThalabMotion.effective(context, ThalabMotion.navItem);
-  return AnimatedSize(
-    duration: duration,
-    curve: ThalabMotion.enter,
-    alignment: AlignmentDirectional.topStart,
-    child: AnimatedSwitcher(
-      duration: duration,
-      switchInCurve: ThalabMotion.enter,
-      switchOutCurve: ThalabMotion.exit,
-      child: Wrap(
-        key: ValueKey<String>(key),
-        spacing: 8,
-        runSpacing: 8,
-        children: chips,
-      ),
-    ),
-  );
-}
-
-/// قسم المفضلة أعلى «المزيد»: يظهر دائمًا؛ فارغًا يقول ذلك صراحةً
-/// ويشرح التثبيت بدل اقتراحات مزيّفة أو اختفاء صامت.
-class MoreFavoritesSection extends StatelessWidget {
-  final List<MoreTool> tools;
-  final void Function(MoreTool tool) onOpen;
-  final void Function(MoreTool tool) onToggleFavorite;
-
-  const MoreFavoritesSection({
-    super.key,
-    required this.tools,
-    required this.onOpen,
-    required this.onToggleFavorite,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MoreSectionHeader(
-          title: l10n.moreFavoritesTitle,
-          icon: Icons.star_rounded,
-        ),
-        const SizedBox(height: 10),
-        if (tools.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: theme.cardColor,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: theme.dividerColor),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.star_border_rounded,
-                  color: thalabMuted(context),
-                  size: 22,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.moreFavoritesEmptyTitle,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.moreFavoritesEmptyHint,
-                        style: TextStyle(
-                          color: thalabMuted(context),
-                          fontSize: 11.5,
-                          height: 1.35,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          )
-        else
-          _animatedChips(
-              context,
-              [
-                for (final t in tools)
-                  _MoreToolChip(
-                    tool: t,
-                    isFavorite: true,
-                    onTap: () => onOpen(t),
-                    onLongPress: () => onToggleFavorite(t),
-                  ),
-              ],
-              'fav:${tools.map((t) => t.id).join(',')}'),
-      ],
-    );
-  }
-}
-
-/// قسم «استخدمتها مؤخرًا»: آخر أدوات فُتحت فعلًا (الأحدث أولًا)، مع
-/// مسح صريح. لا يظهر قبل أول استعمال — قسم فارغ ثانٍ ضجيج لا صدق.
-class MoreRecentsSection extends StatelessWidget {
-  final List<MoreTool> tools;
-  final Set<String> favoriteIds;
-  final void Function(MoreTool tool) onOpen;
-  final void Function(MoreTool tool) onToggleFavorite;
-  final VoidCallback onClear;
-
-  const MoreRecentsSection({
-    super.key,
-    required this.tools,
-    required this.favoriteIds,
-    required this.onOpen,
-    required this.onToggleFavorite,
-    required this.onClear,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (tools.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MoreSectionHeader(
-          title: l10n.moreRecentsTitle,
-          icon: Icons.history_rounded,
-          trailing: TextButton.icon(
-            onPressed: onClear,
-            icon: const Icon(Icons.delete_sweep_rounded, size: 16),
-            label: Text(l10n.moreRecentsClear),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(0, ThalabTouch.min),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              textStyle: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        _animatedChips(
-            context,
-            [
-              for (final t in tools)
-                _MoreToolChip(
-                  tool: t,
-                  isFavorite: favoriteIds.contains(t.id),
-                  onTap: () => onOpen(t),
-                  onLongPress: () => onToggleFavorite(t),
-                ),
-            ],
-            'recent:${tools.map((t) => t.id).join(',')}'),
-      ],
-    );
-  }
-}
-
-/// بطاقة أداة في الشبكة: نقر يفتح، نجمة أو ضغط مطوّل يثبّت.
-///
-/// النجمة أخت البطاقة في Stack لا ابنتها: PressableScale بتسمية صريحة
-/// يستبعد دلالات أبنائه، فنجمة داخله كانت ستختفي عن قارئ الشاشة.
-class MoreToolTile extends StatelessWidget {
+/// «جيب الثعلب السري»: بطاقة داكنة بعرض كامل تسكن «المزيد»،
+/// الثعلب شفاف بلا خلفية، ولا عدّاد محتوى وهي مقفولة — محتويات
+/// الجيب لا تظهر لأحد من هنا.
+class MorePocketCard extends StatelessWidget {
   final MoreTool tool;
-  final bool isFavorite;
   final VoidCallback onTap;
-  final VoidCallback onToggleFavorite;
 
-  const MoreToolTile({
+  const MorePocketCard({
     super.key,
     required this.tool,
-    required this.isFavorite,
     required this.onTap,
-    required this.onToggleFavorite,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned.fill(
-          child: PressableScale(
-            onTap: onTap,
-            onLongPress: onToggleFavorite,
-            semanticLabel: isFavorite
-                ? '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}${l10n.commonSemanticSeparator}${l10n.moreFavoriteState}'
-                : '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
-              decoration: BoxDecoration(
-                color: theme.cardColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: tool.color.withValues(alpha: 0.28)),
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: tool.color.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(tool.icon,
-                          color: thalabColorOnSurface(tool.color,
-                              theme.brightness == Brightness.dark, 3.2),
-                          size: 22),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      tool.titleFor(l10n),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                        height: 1.25,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel:
+          '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 88),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [MoreSunny.ink, MoreSunny.emberDeep],
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: MoreSunny.ink.withValues(alpha: 0.28),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
-          ),
+          ],
         ),
-        // النجمة زر مستقل فوق البطاقة: نقرها يثبّت فقط ولا يفتح.
-        PositionedDirectional(
-          top: -10,
-          end: -10,
-          child: MoreFavoriteStarButton(
-            tool: tool,
-            isFavorite: isFavorite,
-            onPressed: onToggleFavorite,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// بطاقة وحدة كبيرة (Bento): نقر يفتح، نجمة أو ضغط مطوّل يثبّت —
-/// الوحدات الكبيرة كانت خارج المفضلة قبل هذه الوحدة. النجمة أخت
-/// البطاقة لنفس سبب دلالات الوصول في [MoreToolTile].
-class MoreModuleCard extends StatelessWidget {
-  final MoreTool tool;
-  final String badge;
-  final bool isFavorite;
-  final VoidCallback onTap;
-  final VoidCallback onToggleFavorite;
-
-  const MoreModuleCard({
-    super.key,
-    required this.tool,
-    required this.badge,
-    required this.isFavorite,
-    required this.onTap,
-    required this.onToggleFavorite,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = tool.color;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: PressableScale(
-            onTap: onTap,
-            onLongPress: onToggleFavorite,
-            semanticLabel: isFavorite
-                ? '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}${l10n.commonSemanticSeparator}${l10n.moreFavoriteState}'
-                : '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    accent.withValues(alpha: isDark ? 0.22 : 0.11),
-                    theme.cardColor,
-                  ],
-                  begin: AlignmentDirectional.topEnd,
-                  end: AlignmentDirectional.bottomStart,
-                ),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: accent.withValues(alpha: isDark ? 0.35 : 0.26),
-                ),
-              ),
-              child: Stack(
+        child: Row(
+          children: [
+            const FoxMascot(size: 52, mood: FoxMood.idle, showBadge: false),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  PositionedDirectional(
-                    start: -10,
-                    bottom: -14,
-                    child: Icon(
-                      tool.icon,
-                      size: 74,
-                      color: accent.withValues(alpha: 0.09),
+                  Text(
+                    tool.titleFor(l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: MoreSunny.ivory,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: accent.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: Icon(tool.icon,
-                                  color: thalabColorOnSurface(
-                                      accent, isDark, 3.2),
-                                  size: 21),
-                            ),
-                            const SizedBox(width: 6),
-                            if (badge.isNotEmpty)
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: accent.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    badge,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      // لون الأداة الخام فوق صبغته يهبط
-                                      // تحت AA نصًا صغيرًا؛ onSurface آمن.
-                                      color: theme.colorScheme.onSurface,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            // مكان النجمة الأخت حتى لا يغطي الشارة.
-                            const SizedBox(width: ThalabTouch.min),
-                          ],
-                        ),
-                        const Spacer(),
-                        Text(
-                          tool.titleFor(l10n),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 14.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          tool.subtitleFor(l10n),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: thalabMuted(context),
-                            fontSize: 11.5,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 3),
+                  Text(
+                    tool.subtitleFor(l10n),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: MoreSunny.mutedDark,
+                      fontSize: 12,
+                      height: 1.5,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(width: 8),
+            const Icon(Icons.lock_rounded,
+                color: MoreSunny.peach, size: 20),
+            Icon(_chevron(context),
+                color: MoreSunny.mutedDark, textDirection: TextDirection.ltr),
+          ],
         ),
-        PositionedDirectional(
-          top: 4,
-          end: 4,
-          child: MoreFavoriteStarButton(
-            tool: tool,
-            isFavorite: isFavorite,
-            onPressed: onToggleFavorite,
-          ),
+      ),
+    );
+  }
+}
+
+/// بلاطة أداة في صف الأدوات (QR/أدوات صغيرة/نسخ/مشاركة).
+class MoreToolTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  const MoreToolTile({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: label,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 76),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: theme.dividerColor),
         ),
-      ],
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _iconBadge(context, icon, color, size: 38),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// صف قائمة أخير (إعدادات/ملف شخصي) داخل بطاقة واحدة.
+class MoreListRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool showDivider;
+
+  const MoreListRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.showDivider = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: label,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          border: showDivider
+              ? Border(bottom: BorderSide(color: theme.dividerColor))
+              : null,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: theme.colorScheme.primary, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+              ),
+            ),
+            Icon(_chevron(context),
+                color: thalabMuted(context), textDirection: TextDirection.ltr),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ورقة الأدوات الصغيرة الخمس: كل أداة بحسابها الفعلي كما هي،
+/// والاختيار يغلق الورقة ثم يفتح الأداة من سياق الشاشة الأم.
+Future<void> showSmallToolsSheet(
+  BuildContext context, {
+  required Future<void> Function(MoreTool tool) onOpen,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  Haptics.selectionClick();
+  final picked = await showModalBottomSheet<MoreTool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (ctx) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Theme.of(ctx).dividerColor,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            l10n.moreHubToolbox,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 10),
+          for (final tool in MoreRegistry.smallTools)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: PressableScale(
+                onTap: () => Navigator.pop(ctx, tool),
+                semanticLabel:
+                    '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Theme.of(ctx).cardColor,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Theme.of(ctx).dividerColor),
+                  ),
+                  child: Row(
+                    children: [
+                      _iconBadge(ctx, tool.icon, tool.color),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tool.titleFor(l10n),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.w800),
+                            ),
+                            Text(
+                              tool.subtitleFor(l10n),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  color: thalabMuted(ctx), fontSize: 11.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(_chevron(ctx),
+                          color: thalabMuted(ctx),
+                          textDirection: TextDirection.ltr),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (picked != null && context.mounted) await onOpen(picked);
+}
+
+/// مشاركة محسّنة: بطاقة بالثعلب ونص المشاركة ورابط التحميل،
+/// بمشاركة نظام أو نسخ الرابط — لا إرسال تلقائي لأي مكان.
+Future<void> showShareAppSheet(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  Haptics.selectionClick();
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (ctx) {
+      final theme = Theme.of(ctx);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: theme.dividerColor,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: MoreSunny.heroTextGradient,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                children: [
+                  const FoxMascot(
+                      size: 76, mood: FoxMood.idle, showBadge: false),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.moreHubShareSubject,
+                    style: const TextStyle(
+                      color: MoreSunny.ink,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              l10n.moreHubShareText,
+              style: TextStyle(
+                  color: thalabMuted(ctx), fontSize: 12.5, height: 1.7),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      Share.share(
+                        l10n.moreHubShareText,
+                        subject: l10n.moreHubShareSubject,
+                      );
+                    },
+                    icon: const Icon(Icons.share_rounded, size: 18),
+                    label: Text(l10n.commonShare),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(
+                        const ClipboardData(
+                          text:
+                              'https://github.com/au7md/thalab/releases/latest',
+                        ),
+                      );
+                      if (!ctx.mounted) return;
+                      Navigator.pop(ctx);
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(content: Text(l10n.commonCopied)),
+                        );
+                    },
+                    icon: const Icon(Icons.link_rounded, size: 18),
+                    label: Text(l10n.commonCopy),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// دخول متتابع خفيف لعناصر «المزيد» (حركة مميزة لا صامتة،
+/// وتتوقف مع تقليل حركة النظام عبر [FadeSlideIn]).
+class MoreEntrance extends StatelessWidget {
+  final int index;
+  final Widget child;
+
+  const MoreEntrance({super.key, required this.index, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeSlideIn(
+      delay: Duration(milliseconds: index * 55),
+      child: child,
     );
   }
 }

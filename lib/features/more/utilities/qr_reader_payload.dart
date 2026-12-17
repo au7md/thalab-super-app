@@ -190,10 +190,12 @@ QrReadResult? classifyQrContent(String input) {
         kind: QrReadKind.contact,
         raw: raw,
         name: contact.name,
-        phone: contact.phone.isEmpty ? null : contact.phone,
-        email: contact.email.isEmpty ? null : contact.email,
+        // أزرار الاتصال/البريد تستخدم هذه الحقول مباشرة، فلا تمر
+        // إلا منظّفة ومتحققًا منها (USSD وبريد/رابط فاسد يسقط).
+        phone: _cleanPhone(contact.phone),
+        email: _cleanEmail(contact.email),
         org: contact.org.isEmpty ? null : contact.org,
-        url: contact.url.isEmpty ? null : contact.url,
+        url: _cleanContactUrl(contact.url),
       );
     }
     return QrReadResult(kind: QrReadKind.text, raw: raw);
@@ -207,10 +209,10 @@ QrReadResult? classifyQrContent(String input) {
         kind: QrReadKind.contact,
         raw: raw,
         name: name,
-        phone: _emptyToNull(fields['TEL']),
-        email: _emptyToNull(fields['EMAIL']),
+        phone: _cleanPhone(fields['TEL'] ?? ''),
+        email: _cleanEmail(fields['EMAIL'] ?? ''),
         org: _emptyToNull(fields['ORG']),
-        url: _emptyToNull(fields['URL']),
+        url: _cleanContactUrl(fields['URL'] ?? ''),
       );
     }
     return QrReadResult(kind: QrReadKind.text, raw: raw);
@@ -220,13 +222,16 @@ QrReadResult? classifyQrContent(String input) {
     final uri = Uri.tryParse(raw);
     final address = uri == null ? '' : Uri.decodeComponent(uri.path).trim();
     if (_emailPattern.hasMatch(address)) {
+      final subject = _emptyToNull(uri?.queryParameters['subject']);
+      final body = _emptyToNull(uri?.queryParameters['body']);
       return QrReadResult(
         kind: QrReadKind.email,
         raw: raw,
         email: address,
-        subject: _emptyToNull(uri?.queryParameters['subject']),
-        body: _emptyToNull(uri?.queryParameters['body']),
-        openUri: 'mailto:$address',
+        subject: subject,
+        body: body,
+        // الموضوع والجسم جزء من الرسالة: لا يسقطان عند الفتح.
+        openUri: _mailtoUri(address, subject: subject, body: body),
       );
     }
     return QrReadResult(kind: QrReadKind.text, raw: raw);
@@ -236,19 +241,22 @@ QrReadResult? classifyQrContent(String input) {
     final fields = _semicolonFields(raw.substring(7));
     final to = fields['TO']?.trim() ?? '';
     if (_emailPattern.hasMatch(to)) {
+      final subject = _emptyToNull(fields['SUB']);
+      final body = _emptyToNull(fields['BODY']);
       return QrReadResult(
         kind: QrReadKind.email,
         raw: raw,
         email: to,
-        subject: _emptyToNull(fields['SUB']),
-        body: _emptyToNull(fields['BODY']),
-        openUri: 'mailto:$to',
+        subject: subject,
+        body: body,
+        openUri: _mailtoUri(to, subject: subject, body: body),
       );
     }
     return QrReadResult(kind: QrReadKind.text, raw: raw);
   }
 
   if (lower.startsWith('tel:')) {
+    if (_isUssd(raw.substring(4))) return _ussdBlocked(raw);
     final number = _cleanPhone(raw.substring(4));
     if (number != null) {
       return QrReadResult(
@@ -266,6 +274,7 @@ QrReadResult? classifyQrContent(String input) {
     final rest = raw.substring(lower.startsWith('smsto:') ? 6 : 4);
     final sep = rest.indexOf(RegExp(r'[:?]'));
     final numberPart = sep < 0 ? rest : rest.substring(0, sep);
+    if (_isUssd(numberPart)) return _ussdBlocked(raw);
     final number = _cleanPhone(numberPart);
     if (number != null) {
       String? body;
@@ -275,12 +284,16 @@ QrReadResult? classifyQrContent(String input) {
             ? Uri.tryParse('sms:$number?$tail')?.queryParameters['body']
             : tail;
       }
+      final cleanBody = _emptyToNull(body?.trim());
       return QrReadResult(
         kind: QrReadKind.sms,
         raw: raw,
         phone: number,
-        body: _emptyToNull(body?.trim()),
-        openUri: 'sms:$number',
+        body: cleanBody,
+        // نص الرسالة يرافق الفتح كما هو، لا يسقط.
+        openUri: cleanBody == null
+            ? 'sms:$number'
+            : 'sms:$number?body=${Uri.encodeComponent(cleanBody)}',
       );
     }
     return QrReadResult(kind: QrReadKind.text, raw: raw);
@@ -389,13 +402,53 @@ String? _emptyToNull(String? value) =>
     (value == null || value.trim().isEmpty) ? null : value.trim();
 
 /// رقم هاتف نظيف للعرض والفتح، أو null إن لم يكن رقمًا معقولًا.
-/// نبقي + والأرقام و* و# فقط — أي شيء آخر (أكواد USSD خطرة بصيغ
-/// غريبة أو فواصل) يُرفض بدل تمريره للوحة الاتصال كما هو.
+/// نبقي + والأرقام فقط: أكواد USSD ‏(*123#) لا تمر للوحة الاتصال
+/// أبدًا — تنفيذها قد يخصم رصيدًا أو يغيّر إعدادات الشبكة.
 String? _cleanPhone(String value) {
+  if (value.trim().isEmpty) return null;
   final decoded = Uri.decodeComponent(value.trim());
   final cleaned = decoded.replaceAll(RegExp(r'[\s\-().]'), '');
-  if (!RegExp(r'^\+?[0-9*#]{3,20}$').hasMatch(cleaned)) return null;
+  if (!RegExp(r'^\+?[0-9]{3,20}$').hasMatch(cleaned)) return null;
   return cleaned;
+}
+
+/// هل الرقم كود USSD/خدمة ‏(* أو #)؟ يُحظر صراحة لا يُعامل كنص.
+bool _isUssd(String value) {
+  final decoded = Uri.decodeComponent(value.trim());
+  final cleaned = decoded.replaceAll(RegExp(r'[\s\-().]'), '');
+  return cleaned.contains('*') || cleaned.contains('#');
+}
+
+QrReadResult _ussdBlocked(String raw) => QrReadResult(
+      kind: QrReadKind.blocked,
+      raw: raw,
+      blockedScheme: 'ussd',
+    );
+
+String? _cleanEmail(String value) {
+  final v = value.trim();
+  return _emailPattern.hasMatch(v) ? v : null;
+}
+
+/// رابط جهة اتصال: http/https بمضيف حقيقي فقط، وإلا يسقط.
+String? _cleanContactUrl(String value) {
+  final v = value.trim();
+  if (v.isEmpty) return null;
+  final lower = v.toLowerCase();
+  final candidate =
+      (lower.startsWith('http://') || lower.startsWith('https://'))
+          ? v
+          : 'https://$v';
+  return _classifyUrl(v, candidate)?.url;
+}
+
+/// mailto مبني من حقول متحقق منها مع الموضوع والجسم مرمّزين.
+String _mailtoUri(String address, {String? subject, String? body}) {
+  final params = <String>[
+    if (subject != null) 'subject=${Uri.encodeComponent(subject)}',
+    if (body != null) 'body=${Uri.encodeComponent(body)}',
+  ];
+  return params.isEmpty ? 'mailto:$address' : 'mailto:$address?${params.join('&')}';
 }
 
 /// حقول `KEY:value;` بصيغة MECARD/MATMSG مع فكّ هروب \; و\\ و\:.

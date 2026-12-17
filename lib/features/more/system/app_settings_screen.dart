@@ -25,9 +25,10 @@ import '../developer_sheet.dart';
 import '../licenses_screen.dart';
 import 'report_problem.dart';
 import 'update_banner.dart';
-import '../../onboarding/onboarding_screen.dart';
 
-/// شاشة الإعدادات الموحدة: خريطة واحدة لكل إعدادات التطبيق مع بحث
+/// شاشة الإعدادات الشاملة المرتبة (مجموعات المحاكاة: ملف، مظهر،
+/// لغة، أذان وتنبيهات، مواقيت، بيانات وخصوصية، تجربة، حول التطبيق)
+/// ببحث يصفّي فعليًا وبلا مداخل مكررة: خريطة واحدة لكل إعدادات التطبيق مع بحث
 /// فيها (core/settings_map.dart). الإعدادات التي تعيش هنا تُضبط هنا،
 /// والتي تعيش في شاشات أخرى (الملف الشخصي، مركز الإشعارات، الموقع،
 /// فرق الهلال، النسخ الاحتياطي، التراخيص...) توصّل الخريطة إليها
@@ -173,9 +174,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   String _accentLabel(AppLocalizations l10n, ThalabAccentPreset preset) =>
       preset.labelFor(l10n);
 
-  /// اختيار اللغة (تجريبي): الإنجليزية تغطي الترحيب والإعدادات فقط حاليًا،
-  /// والتنبيه تحت الاختيار يقول ذلك صراحة حتى لا يفاجأ المستخدم بباقي
-  /// التطبيق عربيًا. الافتراضي عربي، والاختيار محفوظ في LocaleController.
+  /// اختيار اللغة: الترجمة مكتملة، فلا تنبيه «تجريبي» مضلّل.
+  /// الافتراضي عربي، والاختيار محفوظ في LocaleController.
   Widget _languageTiles(AppLocalizations l10n) {
     return ValueListenableBuilder<Locale>(
       valueListenable: LocaleController.instance.locale,
@@ -214,11 +214,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.settingsLanguagePilotNote,
-            style: TextStyle(fontSize: 12, color: thalabMuted(context)),
           ),
         ],
       ),
@@ -677,11 +672,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             l10n.settingsNotificationsCenter,
             l10n.settingsNotificationsCenterSub,
           ),
-        'muezzin_sound' => (l10n.settingsMuezzinTitle, l10n.settingsMuezzinSub),
-        'reminder_times' => (
-            l10n.settingsReminderTimesTitle,
-            l10n.settingsReminderTimesSub,
-          ),
         'calculation_method' => (
             l10n.settingsCalculationMethod,
             l10n.settingsPrayerTimesGroup,
@@ -722,8 +712,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         'all_notifications' => Icons.notifications_rounded,
         'follow_ringer' => Icons.volume_off_rounded,
         'notifications_center' => Icons.notifications_active_rounded,
-        'muezzin_sound' => Icons.record_voice_over_rounded,
-        'reminder_times' => Icons.schedule_rounded,
         'calculation_method' => Icons.calculate_rounded,
         'manual_offset' => Icons.more_time_rounded,
         'hijri_offset' => Icons.nightlight_round,
@@ -760,10 +748,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       case SettingsDestination.profile:
         AppRoutes.push(context, AppRoute.profile);
       case SettingsDestination.notificationsHub:
-        // مركز الإشعارات والمؤذن في تبويب الصلوات (0)؛ أوقات
-        // التذكير وحدها في تبويب الأذكار (1).
-        AppRoutes.pushNotifications(context,
-            tab: e.id == 'reminder_times' ? 1 : 0);
+        // مدخل واحد لمركز الإشعارات (المؤذن وأوقات التذكير داخله)؛
+        // لا مداخل مكررة لنفس الشاشة.
+        AppRoutes.push(context, AppRoute.notificationsHub);
       case SettingsDestination.hijriEvents:
         AppRoutes.push(context, AppRoute.hijriEvents);
       case SettingsDestination.backup:
@@ -1046,24 +1033,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               AppRoutes.push(context, AppRoute.notificationsHub);
             },
           ),
-          const Divider(height: 1),
-          _navTile(
-            Icons.record_voice_over_rounded,
-            l10n.settingsMuezzinTitle,
-            l10n.settingsMuezzinSub,
-            () {
-              AppRoutes.push(context, AppRoute.notificationsHub);
-            },
-          ),
-          const Divider(height: 1),
-          _navTile(
-            Icons.schedule_rounded,
-            l10n.settingsReminderTimesTitle,
-            l10n.settingsReminderTimesSub,
-            () {
-              AppRoutes.pushNotifications(context, tab: 1);
-            },
-          ),
         ],
         3,
         anchor: SettingsAnchor.notifications,
@@ -1159,28 +1128,21 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               () => showDeveloperSheet(context),
             ),
             const Divider(height: 1),
-            _navTile(
-              Icons.restart_alt_rounded,
-              l10n.settingsReplayOnboarding,
-              l10n.settingsReplayOnboardingSub,
-              () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => OnboardingScreen(
-                      replay: true,
-                      homeBuilder: (_) => const AppSettingsScreen(),
-                    ),
-                  ),
-                );
-              },
-            ),
-            const Divider(height: 1),
-            _navTile(
-              Icons.info_outline_rounded,
-              l10n.settingsVersionTitle,
-              AppInfo.display,
-              () => showDeveloperSheet(context),
+            // الإصدار عرض فقط: فتح ورقة المطوّر له مدخله الواحد أعلاه.
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.info_outline_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: Text(
+                l10n.settingsVersionTitle,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              subtitle: Text(AppInfo.display),
             ),
           ],
           7),

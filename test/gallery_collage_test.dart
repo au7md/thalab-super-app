@@ -100,11 +100,7 @@ void main() {
     });
   });
 
-  test('السجل: بحث عربي وإنجليزي', () {
-    final tool = MoreRegistry.byId('collage');
-    expect(tool, isNotNull);
-    expect(tool!.matches('لوحاتي'), isTrue);
-    expect(tool.matches('كولاج'), isTrue);
-    expect(tool.matches('collage'), isTrue);
+  test('لا مدخل مكرر في سجل المزيد', () {
+    expect(MoreRegistry.byId('collage'), isNull);
   });
 }

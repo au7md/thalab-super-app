@@ -34,16 +34,14 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
                 () => _refresh(() => _selectedTag = null)),
             for (final entry in tags) ...[
               const SizedBox(width: ThalabSpacing.md),
-              // عدّاد الشريحة بلا المخفي: عدّ يشمله كان سيسرّب
-              // وجود عناصر مخفية موسومة بهذا الوسم.
               chip(
-                '${entry.tag} (${_tags.assetIdsForTag(entry.tag).where((id) => !_isHidden(id)).length})',
+                '${entry.tag} (${entry.count})',
                 _selectedTag != null &&
                     galleryTagKey(_selectedTag!) == galleryTagKey(entry.tag),
                 () => _refresh(() => _selectedTag = entry.tag),
                 semantics: l10n.galleryTagChipSemantics(
                   entry.tag,
-                  '${_tags.assetIdsForTag(entry.tag).where((id) => !_isHidden(id)).length}',
+                  '${entry.count}',
                 ),
               ),
             ],

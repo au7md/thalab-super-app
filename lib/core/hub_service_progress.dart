@@ -1,11 +1,10 @@
 part of 'thalab_hub_service.dart';
 
-/// التقدم والعادات والمواد — اتقصّت من thalab_hub_service.dart زي ما هي.
+/// التقدم والمواد — اتقصّت من thalab_hub_service.dart زي ما هي.
 extension ThalabHubProgress on ThalabHubService {
   Future<void> completeFocusSession({
     required int minutes,
     String? linkedSubjectName,
-    bool countsForHabit = true,
     DateTime? at,
   }) async {
     await init(force: true);
@@ -36,21 +35,6 @@ extension ThalabHubProgress on ThalabHubService {
       encodeFocusHistory(focusHistory),
     );
 
-    var habitsChanged = false;
-    if (countsForHabit && isToday) {
-      for (final h in habits) {
-        if (h['route'] == 'pomodoro' && h['done'] != true) {
-          h['done'] = true;
-          lifetimeHabitsDone++;
-          habitsChanged = true;
-        }
-      }
-    }
-    if (habitsChanged) {
-      await _saveHabits(prefs);
-      await prefs.setInt('thalab_lifetime_habits', lifetimeHabitsDone);
-    }
-
     if (linkedSubjectName != null && linkedSubjectName.isNotEmpty) {
       final idx = subjects.indexWhere((s) => s['name'] == linkedSubjectName);
       if (idx != -1) {
@@ -65,6 +49,38 @@ extension ThalabHubProgress on ThalabHubService {
     _notify();
   }
 
+  /// الملف الشخصي الجديد: صورة/لون واسم ونبذة وهدف تركيز فقط —
+  /// بلا جنس ولا شخصية ولا كلية مخفية. الاسم وهدف التركيز
+  /// بمفتاحيهما القائمين (user_name ينعكس على تحية الرئيسية
+  /// وdaily_focus_goal_min على واحة التركيز)، والجديد موثق:
+  /// profile_bio وprofile_photo_b64 وprofile_color.
+  Future<void> updateProfileBasic({
+    required String name,
+    required String bio,
+    required String photoB64,
+    required int colorValue,
+    required int focusGoalMin,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    userName = name.trim();
+    profileBio = bio.trim();
+    profilePhotoB64 = photoB64;
+    profileColorValue = colorValue;
+    dailyFocusGoalMinutes = focusGoalMin.clamp(15, 480);
+    await prefs.setString('user_name', userName);
+    await prefs.setString('profile_bio', profileBio);
+    if (profilePhotoB64.isEmpty) {
+      await prefs.remove('profile_photo_b64');
+    } else {
+      await prefs.setString('profile_photo_b64', profilePhotoB64);
+    }
+    await prefs.setInt('profile_color', profileColorValue);
+    await prefs.setInt('daily_focus_goal_min', dailyFocusGoalMinutes);
+    _notify();
+  }
+
+  /// مسار قديم (جنس/شخصية/كلية) لم يعد له واجهة في الملف الجديد؛
+  /// يبقى لتوافق الاستدعاءات والنسخ القديمة فقط.
   Future<void> updateProfileExtended({
     required String name,
     required UserGender gender,
@@ -102,50 +118,6 @@ extension ThalabHubProgress on ThalabHubService {
     sadaqahDuaCount++;
     await prefs.setInt('sadaqah_dua_count', sadaqahDuaCount);
     _notify();
-  }
-
-  Future<void> addHabit(String title, {String? route}) async {
-    if (title.trim().isEmpty) return;
-    final prefs = await SharedPreferences.getInstance();
-    habits.add({
-      'title': title.trim(),
-      'done': false,
-      'route': knownHabitRoutes.contains(route) ? route : null,
-    });
-    await _saveHabits(prefs);
-    _notify();
-  }
-
-  Future<void> toggleHabit(int index, bool value) async {
-    if (index < 0 || index >= habits.length) {
-      return;
-    }
-    final prefs = await SharedPreferences.getInstance();
-    final was = habits[index]['done'] == true;
-    habits[index]['done'] = value;
-    if (value && !was) {
-      lifetimeHabitsDone++;
-    }
-    if (!value && was && lifetimeHabitsDone > 0) {
-      lifetimeHabitsDone--;
-    }
-    await _saveHabits(prefs);
-    await prefs.setInt('thalab_lifetime_habits', lifetimeHabitsDone);
-    _notify();
-  }
-
-  Future<void> removeHabit(int index) async {
-    if (index < 0 || index >= habits.length) {
-      return;
-    }
-    final prefs = await SharedPreferences.getInstance();
-    habits.removeAt(index);
-    await _saveHabits(prefs);
-    _notify();
-  }
-
-  Future<void> _saveHabits(SharedPreferences prefs) async {
-    await prefs.setString('thalab_habits_v2_json', jsonEncode(habits));
   }
 
   Future<void> addSubject(String name, int targetHours) async {

@@ -1,8 +1,17 @@
 part of 'thalab_hub_service.dart';
 
-/// النسخ الاحتياطي والاستيراد — اتقصّت من thalab_hub_service.dart زي ما هي.
+/// النسخ الاحتياطي والاستيراد.
+///
+/// التصدير: ملف/حالة باقية فقط — لا عادات ولا مفضلة أدوات ولا
+/// أي محذوف، ولقطة التفضيلات قائمة سماح (backup_prefs.dart).
+/// الاستيراد: فك كامل ثم خطة كتابة واحدة محصورة القيم تُطبَّق
+/// دفعة واحدة مع تراجع كامل عند الفشل. حقول النسخ العتيقة
+/// للمحذوفات (عادات/مفضلة) وللخزنة القديمة بنص صريح
+/// (notes/timeCapsules) تُتجاهل كليًا ولا تُزرع أبدًا بصمت،
+/// سواء كانت الخزنة مفتوحة أو مقفولة — لا نجاح معلن فوق زرع
+/// أو تجاهل خفي لبيانات سرية.
 extension ThalabHubBackup on ThalabHubService {
-  Future<String> exportBackupJson({bool includeSensitiveOptIn = false}) async {
+  Future<String> exportBackupJson() async {
     await init(force: true);
     final qPrefs = await SharedPreferences.getInstance();
     final payload = {
@@ -14,12 +23,13 @@ extension ThalabHubBackup on ThalabHubService {
         'userGender': userGender.storageValue,
         'userAvatarId': userAvatarId,
         'userFaculty': userFaculty,
+        'profileBio': profileBio,
+        'profileColorValue': profileColorValue,
         'dailyFocusGoalMinutes': dailyFocusGoalMinutes,
       },
       'stats': {
         'pomodoroCount': pomodoroCount,
         'totalFocusMinutes': totalFocusMinutes,
-        'lifetimeHabitsDone': lifetimeHabitsDone,
         'sadaqahDuaCount': sadaqahDuaCount,
       },
       'quran': {
@@ -27,24 +37,18 @@ extension ThalabHubBackup on ThalabHubService {
         'favSurahs': qPrefs.getStringList('quran_fav_surahs') ?? <String>[],
         'lastPage': qPrefs.getInt('quran_last_page') ?? 1,
       },
-      'habits': habits,
-      'habitHistory': habitHistory,
       'subjects': subjects,
       'schedule': schedule,
-      // الخزنة (ملاحظات، حسابات، كبسولات) لا تدخل النسخة الاحتياطية العادية أبداً:
-      // الملف نصي غير مشفّر ويمكن مشاركته، والخزنة مشفّرة برقمك فقط.
+      // جيب الثعلب السري لا يدخل أي نسخة عادية أو مشفّرة هنا:
+      // تصديره المشفر المستقل (إن وُجد) من إعدادات الجيب وحده.
       'vaultExcluded': true,
-      'favoriteTools': favoriteTools,
-      // البند 10: كل إعدادات التطبيق (مواقيت، مؤذن، أذكار، ورد، مظهر، موقع...)
-      // ما عدا أي مفتاح سرّي أو خاص بالخزنة.
-      'prefs': backupSnapshotPrefs(qPrefs,
-          includeSensitiveOptIn: includeSensitiveOptIn),
+      'prefs': backupSnapshotPrefs(qPrefs),
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
 
   Future<String> exportEncryptedBackupJson(String password) async {
-    final plain = await exportBackupJson(includeSensitiveOptIn: true);
+    final plain = await exportBackupJson();
     return BackupCrypto.encryptBackupJsonAsync(plain, password);
   }
 
@@ -57,8 +61,7 @@ extension ThalabHubBackup on ThalabHubService {
     String? password,
   }) async {
     var plain = jsonStr;
-    final wasEncrypted = BackupCrypto.isEncryptedBackupJson(jsonStr);
-    if (wasEncrypted) {
+    if (BackupCrypto.isEncryptedBackupJson(jsonStr)) {
       if (password == null || password.isEmpty) {
         return BackupImportResult.passwordRequired;
       }
@@ -74,132 +77,101 @@ extension ThalabHubBackup on ThalabHubService {
         };
       }
     }
+
+    final Object? decodedRaw;
     try {
-      final decodedRaw = jsonDecode(plain);
-      if (decodedRaw is! Map<String, dynamic> ||
-          !ThalabHubService._isValidBackupPayload(decodedRaw)) {
-        return BackupImportResult.invalidFile;
-      }
-      final decoded = decodedRaw;
-
-      final prefs = await SharedPreferences.getInstance();
-      if (decoded['profile'] is Map) {
-        final p = decoded['profile'] as Map;
-        if (p['userName'] != null) {
-          await prefs.setString('user_name', '${p['userName']}');
-        }
-        if (p['userGender'] != null) {
-          // نسخة قديمة قد تحمل «ذكر»/«أنثى»؛ تُطبَّع للرمز الثابت.
-          await prefs.setString(
-            'user_gender',
-            UserGender.fromStorage(p['userGender']).storageValue,
-          );
-        }
-        if (p['userAvatarId'] != null) {
-          await prefs.setString('user_avatar_id', '${p['userAvatarId']}');
-        }
-        if (p['userFaculty'] != null) {
-          await prefs.setString('user_faculty', '${p['userFaculty']}');
-        }
-        if (p['dailyFocusGoalMinutes'] is num) {
-          await prefs.setInt(
-            'daily_focus_goal_min',
-            (p['dailyFocusGoalMinutes'] as num).toInt(),
-          );
-        }
-      }
-      if (decoded['stats'] is Map) {
-        final s = decoded['stats'] as Map;
-        Future<void> putInt(String k, String statKey) async {
-          final v = s[statKey];
-          if (v is num) {
-            await prefs.setInt(k, v.toInt());
-          }
-        }
-
-        await putInt('pomodoro_count', 'pomodoroCount');
-        await putInt('total_focus_minutes', 'totalFocusMinutes');
-        await putInt('thalab_lifetime_habits', 'lifetimeHabitsDone');
-        await putInt('sadaqah_dua_count', 'sadaqahDuaCount');
-      }
-      if (decoded['quran'] is Map) {
-        final q = decoded['quran'] as Map;
-        Future<void> putList(String k, String key) async {
-          final v = q[key];
-          if (v is List) {
-            await prefs.setStringList(k, v.map((e) => '$e').toList());
-          }
-        }
-
-        await putList('quran_bookmarks', 'bookmarks');
-        await putList('quran_fav_surahs', 'favSurahs');
-        final lp = q['lastPage'];
-        if (lp is num) {
-          await prefs.setInt('quran_last_page', lp.toInt().clamp(1, 604));
-        }
-      }
-      if (decoded['habits'] is List) {
-        await prefs.setString(
-          'thalab_habits_v2_json',
-          jsonEncode(decoded['habits']),
-        );
-      }
-      if (decoded['habitHistory'] is Map) {
-        await prefs.setString(
-          'thalab_habit_history_json',
-          jsonEncode(decoded['habitHistory']),
-        );
-      }
-      if (decoded['subjects'] is List) {
-        await prefs.setString(
-          'student_subjects_json',
-          jsonEncode(decoded['subjects']),
-        );
-      }
-      if (decoded['schedule'] is Map) {
-        await prefs.setString(
-          'student_schedule_json',
-          jsonEncode(decoded['schedule']),
-        );
-      }
-      if (decoded['notes'] is List && vaultUnlocked) {
-        notes = List<Map<String, dynamic>>.from(decoded['notes']);
-        await _saveNotes(prefs);
-      }
-      if (decoded['timeCapsules'] is List && vaultUnlocked) {
-        timeCapsules = List<Map<String, dynamic>>.from(decoded['timeCapsules']);
-        await _saveCapsules(prefs);
-      }
-      if (decoded['favoriteTools'] is List) {
-        await prefs.setStringList(
-          ToolOrganization.favoritesKey,
-          ToolOrganization.normalizeFavorites(
-            (decoded['favoriteTools'] as List).map((e) => '$e'),
-          ),
-        );
-      }
-      // الإعدادات الكاملة (نسخة v3 وما بعدها). بتتطبّق بعد الحقول القديمة
-      // عشان أحدث نسخة تكسب لو الملف فيه الاتنين.
-      if (decoded['prefs'] is Map) {
-        await restoreBackupPrefs(prefs, decoded['prefs'] as Map,
-            allowSensitive: wasEncrypted);
-        // لقطة الإعدادات قد تحمل قيمة الجنس العربية القديمة؛ تُطبَّع بعدها.
-        final restoredGender = prefs.getString('user_gender');
-        if (restoredGender != null) {
-          await prefs.setString(
-            'user_gender',
-            UserGender.fromStorage(restoredGender).storageValue,
-          );
-        }
-      }
-      await init(force: true);
-      // المستعاد يغيّر الموقع/الطريقة/المؤذن/الهدوء: أعد تحميل إعدادات
-      // الصلاة في الذاكرة وأعد جدولة التنبيهات فورًا بلا انتظار إعادة تشغيل.
-      await PrayerSettings.load();
-      await RafiqNotificationsService.instance.resyncFromSavedLocation();
-      return BackupImportResult.success;
+      decodedRaw = jsonDecode(plain);
     } catch (_) {
       return BackupImportResult.invalidFile;
     }
+    if (decodedRaw is! Map<String, dynamic> ||
+        !ThalabHubService._isValidBackupPayload(decodedRaw)) {
+      return BackupImportResult.invalidFile;
+    }
+    final decoded = decodedRaw;
+
+    // خطة كتابة كاملة قبل لمس أي قيمة: حقول علوية قديمة أولًا
+    // ثم لقطة التفضيلات فوقها (الأحدث يكسب)، وكل قيمة محصورة
+    // أو مُسقَطة. المحذوفات والخزنة القديمة ليست في الخطة أصلًا.
+    final plan = <String, Object>{};
+
+    void putString(String key, Object? value, {int maxLength = 1000}) {
+      if (value is String && value.length <= maxLength) plan[key] = value;
+    }
+
+    void putClampedInt(String key, Object? value, int lo, int hi) {
+      if (value is num && value.isFinite) {
+        plan[key] = value.toInt().clamp(lo, hi);
+      }
+    }
+
+    void putStringList(String key, Object? value) {
+      if (value is List && value.length <= 20000) {
+        plan[key] = value.map((e) => '$e').toList();
+      }
+    }
+
+    if (decoded['profile'] is Map) {
+      final p = decoded['profile'] as Map;
+      putString('user_name', p['userName'], maxLength: 200);
+      if (p['userGender'] != null) {
+        // نسخة قديمة قد تحمل «ذكر»/«أنثى»؛ تُطبَّع للرمز الثابت.
+        plan['user_gender'] =
+            UserGender.fromStorage(p['userGender']).storageValue;
+      }
+      putString('user_avatar_id', p['userAvatarId'], maxLength: 100);
+      putString('user_faculty', p['userFaculty'], maxLength: 200);
+      putString('profile_bio', p['profileBio'], maxLength: 1000);
+      putClampedInt(
+          'profile_color', p['profileColorValue'], -2147483648, 2147483647);
+      putClampedInt('daily_focus_goal_min', p['dailyFocusGoalMinutes'], 15, 480);
+    }
+    if (decoded['stats'] is Map) {
+      final s = decoded['stats'] as Map;
+      putClampedInt('pomodoro_count', s['pomodoroCount'], 0, 10000000);
+      putClampedInt('total_focus_minutes', s['totalFocusMinutes'], 0, 10000000);
+      putClampedInt('sadaqah_dua_count', s['sadaqahDuaCount'], 0, 10000000);
+    }
+    if (decoded['quran'] is Map) {
+      final q = decoded['quran'] as Map;
+      putStringList('quran_bookmarks', q['bookmarks']);
+      putStringList('quran_fav_surahs', q['favSurahs']);
+      putClampedInt('quran_last_page', q['lastPage'], 1, 604);
+    }
+    if (decoded['subjects'] is List) {
+      // تطبيع بمنطق الطلاب نفسه: أسماء فارغة تُسقَط والأهداف
+      // والدقائق محصورة، بدل زرع JSON خام كما جاء.
+      plan['student_subjects_json'] =
+          jsonEncode(parseSubjects(jsonEncode(decoded['subjects'])));
+    }
+    if (decoded['schedule'] is Map) {
+      plan['student_schedule_json'] =
+          jsonEncode(parseSchedule(jsonEncode(decoded['schedule'])));
+    }
+    if (decoded['prefs'] is Map) {
+      plan.addAll(planRestoreBackupPrefs(decoded['prefs'] as Map));
+      final restoredGender = plan['user_gender'];
+      if (restoredGender is String) {
+        plan['user_gender'] =
+            UserGender.fromStorage(restoredGender).storageValue;
+      }
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      await applyPlannedPrefs(prefs, plan);
+    } catch (_) {
+      // applyPlannedPrefs تراجع عن كل ما كتبه؛ لا شيء تغيّر.
+      return BackupImportResult.invalidFile;
+    }
+
+    await init(force: true);
+    // المستعاد يغيّر الموقع/الطريقة/المؤذن/الهدوء: إعادة جدولة
+    // فورية بأفضل جهد — فشلها لا يحوّل استعادة ناجحة لفشل معلن.
+    try {
+      await PrayerSettings.load();
+      await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    } catch (_) {}
+    return BackupImportResult.success;
   }
 }

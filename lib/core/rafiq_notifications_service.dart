@@ -15,8 +15,6 @@ import 'adhan_sounds.dart';
 import 'muezzin_catalog.dart';
 import 'locale_controller.dart';
 import 'adhkar_progress.dart';
-import 'expenses.dart';
-import 'medications.dart';
 import 'prayer_calc.dart';
 
 /// نصوص الإشعارات بلغة الواجهة المحفوظة (الخدمة بلا BuildContext)؛
@@ -391,10 +389,6 @@ class RafiqNotificationsService {
         >= 800 && < 900 => 'ramadan',
         >= 900 && < 1000 => 'adhkar:salah',
         >= 100 && < 500 => 'prayer',
-        // أدويتي (2000+) ومصروفاتي (2600+): وجهتاهما شاشتاهما في
-        // «المزيد»، لا رفيقي الافتراضية.
-        >= 2000 && < 2600 => 'medications',
-        >= 2600 && < 2700 => 'expenses',
         _ => 'rafiqi',
       };
 
@@ -1223,59 +1217,6 @@ class RafiqNotificationsService {
       }
     }
 
-    // تذكير «مصروفاتي» (Mo1) نهاية الشهر: اختياري، نص عام لا
-    // يحمل أي مبلغ أو قيد، على قناة المناسبات نفسها.
-    var expensesId = 2600; // بعد نطاق الأدوية (2000+240)
-    for (final at in expensesMonthEndReminderPlan(
-      enabled: prefs.getBool(ExpensesStore.remindMonthEndKey) ?? false,
-      now: now,
-    )) {
-      if (inQuiet(at)) continue;
-      await _schedule(
-        id: expensesId++,
-        title: _l10n.notifExpensesTitle,
-        body: _l10n.notifExpensesBody,
-        when: _toTz(at),
-        channelId: 'rafiq_events_$_cv',
-        channelName: _l10n.notifChannelEventsName,
-      );
-    }
-
-    // تذكيرات «أدويتي» (Mo4): جرعة في وقتها وتنبيه فوات بعد ساعة
-    // بلا تأكيد، على قناة خاصة بها حتى يتحكم المستخدم بصوتها من
-    // إعدادات النظام. الاسم يظهر إلا إن فعّل إخفاءه (شاشة القفل).
-    // التأكيد من الشاشة يعيد المزامنة فيلغي تنبيه الفوات فعليًا.
-    final meds =
-        MedicationsStore.decode(prefs.getString(MedicationsStore.prefsKey));
-    if (meds.isNotEmpty) {
-      final medLog =
-          MedicationLog.decode(prefs.getString(MedicationsStore.logPrefsKey));
-      final hideName = prefs.getBool(MedicationsStore.hideNameKey) ?? false;
-      var medId = 2000;
-      for (final reminder in medicationReminderPlan(
-        meds,
-        medLog,
-        now: now,
-        daysAhead: _daysAhead,
-      )) {
-        final name = reminder.dose.medication.name;
-        await _schedule(
-          id: medId++,
-          title: reminder.missed
-              ? (hideName
-                  ? _l10n.notifMedMissedGenericTitle
-                  : _l10n.notifMedMissedTitle(name))
-              : (hideName
-                  ? _l10n.notifMedGenericTitle
-                  : _l10n.notifMedTitle(name)),
-          body: reminder.missed ? _l10n.notifMedMissedBody : _l10n.notifMedBody,
-          when: _toTz(reminder.notifyAt),
-          channelId: 'thalab_care_$_cv',
-          channelName: _l10n.notifChannelCareName,
-          channelDescription: _l10n.notifChannelCareDesc,
-        );
-      }
-    }
     await _clearStaleError(prefs);
   }
 
@@ -1351,6 +1292,148 @@ class RafiqNotificationsService {
       ),
       payload: 'tasbih',
     );
+  }
+
+
+  // ---------------------------------------------------------------------------
+  // كبسولات «جيب الثعلب السري» (إضافة فقط — شريحة الجيب 2026-12-17)
+  // ---------------------------------------------------------------------------
+
+  /// نطاق معرّفات إشعارات الكبسولات: 2700–2899 (بعد المصروفات
+  /// 2600–2699، وقبل أي نطاق آخر). المعرّف ثابت لكل كبسولة ما
+  /// دامت موجودة، ويُحفظ مع موعده فقط في vault2_capsule_notif_v1
+  /// (بلا عنوان ولا محتوى، وخارج النسخة الاحتياطية ببادئته).
+  static const int pocketCapsuleIdBase = 2700;
+  static const int pocketCapsuleIdCount = 200;
+  static const String _pocketCapsuleKey = 'vault2_capsule_notif_v1';
+
+  /// مزامنة إشعارات الكبسولات القادمة: [reminders] خريطة
+  /// معرّف كبسولة ← موعد فتحها. تُلغى المجدولة التي لم تعد في
+  /// القائمة، وتُجدوَل القادمة (الماضي لا يُجدوَل). النص عام
+  /// مقصودًا: لا عنوان كبسولة ولا محتواها في الإشعار أبدًا.
+  ///
+  /// حدّ معروف: مزامنة الإشعارات الكاملة (_doSyncBody) تبدأ بـ
+  /// cancelAll فتمسح هذه أيضًا؛ تُعاد جدولتها عند كل فتح للجيب
+  /// وإضافة/حذف كبسولة. ربطها بنهاية المزامنة الكاملة يحتاج
+  /// سطرًا واحدًا هناك — خارج صلاحية «إضافة دالة فقط» في هذه
+  /// الشريحة، ومُبلَّغ لشريحة التكامل.
+  Future<void> syncPocketCapsuleReminders(
+    Map<String, DateTime> reminders, {
+    required String title,
+    required String body,
+  }) async {
+    await init();
+    if (!_initialized) return;
+    await _configureLocalTimeZone();
+    final prefs = await SharedPreferences.getInstance();
+    // قراءة المجدول سابقًا (معرّف كبسولة ← [notifId, openAtMs]).
+    final previous = <String, (int, int)>{};
+    final raw = prefs.getString(_pocketCapsuleKey);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = _decodePocketCapsuleMap(raw);
+        previous.addAll(decoded);
+      } catch (_) {
+        // خريطة تالفة: نبدأ من صفر بدل التعطل.
+      }
+    }
+    final masterOn = prefs.getBool('notif_master_enabled') ?? true;
+    final now = DateTime.now();
+    final next = <String, (int, int)>{};
+    final usedIds = <int>{};
+    if (masterOn) {
+      for (final e in reminders.entries) {
+        if (!e.value.isAfter(now)) continue;
+        var id = previous[e.key]?.$1 ?? -1;
+        if (id < 0 || usedIds.contains(id)) {
+          // معرّف مستقر من بصمة معرّف الكبسولة، مع تفادي التصادم.
+          id = pocketCapsuleIdBase +
+              (e.key.hashCode.abs() % pocketCapsuleIdCount);
+          var guard = 0;
+          while (usedIds.contains(id) && guard < pocketCapsuleIdCount) {
+            id = pocketCapsuleIdBase +
+                ((id - pocketCapsuleIdBase + 1) % pocketCapsuleIdCount);
+            guard++;
+          }
+          if (usedIds.contains(id)) continue; // النطاق ممتلئ: بلا إشعار
+        }
+        usedIds.add(id);
+        next[e.key] = (id, e.value.millisecondsSinceEpoch);
+      }
+    }
+    // إلغاء ما لم يعد مطلوبًا أو تغيّر موعده/معرّفه.
+    for (final e in previous.entries) {
+      final n = next[e.key];
+      if (n == null || n.$1 != e.value.$1 || n.$2 != e.value.$2) {
+        await _plugin.cancel(e.value.$1);
+      }
+    }
+    // جدولة الجديد/المتغير فقط؛ الثابت كما هو يبقى مجدولًا.
+    for (final e in next.entries) {
+      final prev = previous[e.key];
+      if (prev != null && prev.$1 == e.value.$1 && prev.$2 == e.value.$2) {
+        continue;
+      }
+      await _ensureChannel(
+        id: 'thalab_pocket_$_cv',
+        name: title,
+        importance: Importance.high,
+      );
+      final exact = await canScheduleExactAlarms();
+      try {
+        await _plugin.zonedSchedule(
+          e.value.$1,
+          title,
+          body,
+          tz.TZDateTime.from(
+            DateTime.fromMillisecondsSinceEpoch(e.value.$2),
+            tz.local,
+          ),
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              'thalab_pocket_$_cv',
+              title,
+              importance: Importance.high,
+              priority: Priority.high,
+            ),
+            iOS: const DarwinNotificationDetails(
+                presentAlert: true, presentSound: true),
+          ),
+          androidScheduleMode: exact
+              ? AndroidScheduleMode.exactAllowWhileIdle
+              : AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          // وجهة الضغطة: الجيب (تحتاج ربطًا في main — مُبلَّغ).
+          payload: 'pocket_capsule',
+        );
+      } catch (err) {
+        await _logError('pocket capsule id=${e.value.$1}', err);
+      }
+    }
+    if (next.isEmpty) {
+      await prefs.remove(_pocketCapsuleKey);
+    } else {
+      await prefs.setString(
+        _pocketCapsuleKey,
+        next.entries
+            .map((e) => '${e.key}|${e.value.$1}|${e.value.$2}')
+            .join('\n'),
+      );
+    }
+  }
+
+  static Map<String, (int, int)> _decodePocketCapsuleMap(String raw) {
+    final out = <String, (int, int)>{};
+    for (final line in raw.split('\n')) {
+      final parts = line.split('|');
+      if (parts.length != 3) continue;
+      final id = int.tryParse(parts[1]);
+      final at = int.tryParse(parts[2]);
+      if (id == null || at == null) continue;
+      out[parts[0]] = (id, at);
+    }
+    return out;
   }
 
   Future<int> pendingCount() async {

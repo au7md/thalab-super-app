@@ -97,17 +97,13 @@
   "settingsNoResultsSub": "جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.",
   "settingsProfileGroup": "الملف الشخصي",
   "settingsProfileTitle": "الملف الشخصي والهوية",
-  "settingsProfileSub": "الاسم، شخصية الثعلب، الجنس، الشعار وهدف التركيز اليومي",
+  "settingsProfileSub": "الصورة والاسم والنبذة وهدف التركيز اليومي",
   "settingsThemeModeTitle": "وضع المظهر",
   "settingsThemeModeSub": "فاتح أو ليلي أو حسب نظام الجهاز",
   "settingsAccentTitle": "لون الثيم",
   "settingsAccentSub": "لون التمييز المستخدم في التطبيق كله",
   "settingsLanguageTitle": "لغة التطبيق",
   "settingsLanguageSub": "العربية أو الإنجليزية (تجريبي)",
-  "settingsMuezzinTitle": "المؤذن وصوت الأذان",
-  "settingsMuezzinSub": "اختيار المؤذن ومستوى الصوت واستيراد صوتك — في مركز الإشعارات",
-  "settingsReminderTimesTitle": "أوقات تذكير الأذكار والورد",
-  "settingsReminderTimesSub": "أذكار الصباح والمساء والنوم والورد اليومي — في مركز الإشعارات",
   "settingsHijriOffsetTitle": "فرق الهلال (التقويم الهجري)",
   "settingsHijriOffsetSub": "تقديم أو تأخير التاريخ الهجري حتى يومين — في شاشة المناسبات",
   "settingsDataPrivacyGroup": "البيانات والخصوصية",
@@ -603,46 +599,6 @@
       }
     }
   },
-  "moreFavoritesTitle": "المفضلة",
-  "moreFavoritesEmptyTitle": "لا أدوات مفضلة بعد",
-  "moreFavoritesEmptyHint": "اضغط نجمة أي أداة أو اضغطها مطولًا لتثبيتها هنا في الأعلى.",
-  "moreRecentsTitle": "استخدمتها مؤخرًا",
-  "moreRecentsClear": "مسح",
-  "moreRecentsCleared": "مُسحت الأدوات الأخيرة",
-  "moreFavoriteState": "مفضلة",
-  "morePinHint": "اضغط النجمة أو اضغط مطولًا على أي أداة لتثبيتها في المفضلة",
-  "moreFavoriteAdd": "إضافة «{tool}» إلى المفضلة",
-  "@moreFavoriteAdd": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "moreFavoriteRemove": "إزالة «{tool}» من المفضلة",
-  "@moreFavoriteRemove": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "moreFavoriteAdded": "أُضيفت «{tool}» إلى المفضلة",
-  "@moreFavoriteAdded": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "moreFavoriteRemoved": "أُزيلت «{tool}» من المفضلة",
-  "@moreFavoriteRemoved": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqHomeGreeting": "السلام عليكم ورحمة الله وبركاته",
   "rafiqHomeGreetingNamed": "السلام عليكم يا {name}",
   "@rafiqHomeGreetingNamed": {
@@ -1033,12 +989,6 @@
       }
     }
   },
-  "focusAmbientTitle": "أصوات التركيز الخلفية",
-  "focusSoundNone": "بدون صوت",
-  "focusSoundRain": "مطر هادئ",
-  "focusSoundForest": "غابة",
-  "focusSoundFire": "موقد دافئ",
-  "focusSoundError": "تعذر تشغيل الصوت المحيطي (تأكد من الإنترنت)",
   "focusWorkSession": "جلسة العمل (دقيقة)",
   "focusBreak": "الاستراحة (دقيقة)",
   "focusMinutesShort": "{minutes} د",
@@ -1074,7 +1024,7 @@
   "focusReset": "إعادة",
   "focusFinishEarly": "إنهاء الجلسة الآن",
   "focusSkipBreak": "تخطي الاستراحة",
-  "focusTimerNote": "المؤقت يعمل بموعد نهائي ثابت: يبقى صحيحًا في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.",
+  "focusTimerNote": "المؤقت يعمل بموعد نهائي ثابت ويصلك إشعار واهتزاز عند الانتهاء حتى في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.",
   "focusTimerSemantics": "{phase}، المتبقي {time}",
   "@focusTimerSemantics": {
     "placeholders": {
@@ -1107,12 +1057,6 @@
   },
   "focusNoHistory": "لا جلسات مسجلة في السجل اليومي بعد — أكمل أول جلسة وستظهر هنا إحصاءاتك وسلسلتك.",
   "focusHistoryNote": "السجل اليومي يبدأ من أول جلسة بعد هذا التحديث؛ الإجمالي العام يشمل جلساتك الأقدم.",
-  "focusHabitTitle": "عادة التركيز اليومية",
-  "focusHabitDone": "مكتملة اليوم — أحسنت",
-  "focusHabitPending": "إكمال جلسة تركيز اليوم سيعلّم هذه العادة تلقائيًا.",
-  "focusHabitMissing": "لا توجد عادة تركيز في عاداتك اليومية بعد.",
-  "focusHabitAdd": "أضف عادة تركيز",
-  "focusHabitDefaultTitle": "جلسة تركيز بومودورو",
   "focusWeekdayMon": "الاثنين",
   "focusWeekdayTue": "الثلاثاء",
   "focusWeekdayWed": "الأربعاء",
@@ -1845,289 +1789,6 @@
   "studentsCardsDelete": "حذف البطاقة",
   "studentsCardsKnownBadge": "محفوظة",
   "studentsCardsResetKnown": "إعادة تعيين «أعرفها»",
-  "habitsTitle": "متتبع العادات والمهام",
-  "habitsTodayProgress": "إنجاز اليوم",
-  "habitsDoneOfTotal": "{done} من {total}",
-  "@habitsDoneOfTotal": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsAddHint": "أضف عادة جديدة...",
-  "habitsAdd": "إضافة العادة",
-  "habitsDelete": "حذف العادة",
-  "habitsGo": "انتقل",
-  "habitsGoAdhkar": "انتقل إلى الأذكار",
-  "habitsGoQuran": "انتقل إلى المصحف",
-  "habitsGoPomodoro": "انتقل إلى مؤقت التركيز",
-  "habitsEmptyTitle": "لا عادات بعد",
-  "habitsEmptySubtitle": "أضف عادة صغيرة وكررها كل يوم؛ تُصفَّر القائمة مع بداية يوم جديد ويبقى سجلّك.",
-  "habitsStreak": "سلسلة {days} يوم",
-  "@habitsStreak": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "habitsStreakNone": "لا سلسلة بعد — أنجز عادة اليوم لتبدأ",
-  "habitsLast7": "آخر 7 أيام",
-  "habitsAutoNote": "عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.",
-  "gisUtmTitle": "UTM ⇄ إحداثيات جغرافية",
-  "gisBearingTitle": "المسافة والاتجاه (Azimuth)",
-  "gisPolygonTitle": "مساحة ومحيط قطعة أرض",
-  "gisScaleTitle": "حاسبة مقياس الرسم",
-  "gisLevelingTitle": "جدول الميزانية (Leveling)",
-  "gisLat": "خط العرض (Lat)",
-  "gisLon": "خط الطول (Lon)",
-  "gisExampleBeniSuef": "مثال: بني سويف",
-  "gisZone": "النطاق",
-  "gisEasting": "Easting (م)",
-  "gisNorthing": "Northing (م)",
-  "gisNorthHemisphere": "نصف الكرة الشمالي N",
-  "gisSouthHemisphere": "الجنوبي S",
-  "gisUtmRangeWarning": "UTM يغطي من 80°S إلى 84°N وخط الطول بين -180 و 180",
-  "gisZoneRangeWarning": "رقم النطاق يجب أن يكون عددًا صحيحًا بين 1 و 60",
-  "gisEastingWarning": "قيمة Easting غير منطقية (المعتاد بين 100000 و 900000)",
-  "gisNorthingWarning": "قيمة Northing غير منطقية (بين 0 و 10000000)",
-  "gisUtmResult": "إحداثيات UTM (WGS84)",
-  "gisGeoResult": "الإحداثيات الجغرافية (WGS84)",
-  "gisZoneCentralMeridian": "النطاق {zone}  •  خط الطول المركزي {meridian}°",
-  "@gisZoneCentralMeridian": {
-    "placeholders": {
-      "zone": {
-        "type": "String"
-      },
-      "meridian": {
-        "type": "String"
-      }
-    }
-  },
-  "gisUtmHint": "مصر في النطاقين 35 و36 شمالًا غالبًا. التحويل نفسه بدقة مليمترية لنفس المرجع WGS84، لكن دقة النتيجة الفعلية محدودة بدقة الإحداثيات المدخلة ومرجعها الأصلي.",
-  "gisModeGeographic": "جغرافي",
-  "gisModePlanar": "مستوي E,N",
-  "gisModeForward": "نقطة من سمت",
-  "gisP1Lat": "النقطة 1: Lat",
-  "gisP1Lon": "النقطة 1: Lon",
-  "gisP2Lat": "النقطة 2: Lat",
-  "gisP2Lon": "النقطة 2: Lon",
-  "gisP1E": "النقطة 1: E",
-  "gisP1N": "النقطة 1: N",
-  "gisP2E": "النقطة 2: E",
-  "gisP2N": "النقطة 2: N",
-  "gisStartE": "نقطة البداية: E",
-  "gisStartN": "نقطة البداية: N",
-  "gisAzimuthDecimal": "السمت (درجات عشرية)",
-  "gisDistanceM": "المسافة (م)",
-  "gisGeodesicDistance": "المسافة الجيوديسية (WGS84)",
-  "gisSphericalDistance": "المسافة تقريبية (كروية)",
-  "gisHorizontalDistance": "المسافة الأفقية",
-  "gisNewPoint": "إحداثيات النقطة الجديدة",
-  "gisAzimuthLine": "السمت: {dms}  ({deg}°)",
-  "@gisAzimuthLine": {
-    "placeholders": {
-      "dms": {
-        "type": "String"
-      },
-      "deg": {
-        "type": "String"
-      }
-    }
-  },
-  "gisBackAzimuthLine": "السمت العكسي: {dms}",
-  "@gisBackAzimuthLine": {
-    "placeholders": {
-      "dms": {
-        "type": "String"
-      }
-    }
-  },
-  "gisKm": "{value} كم",
-  "@gisKm": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisM": "{value} م",
-  "@gisM": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisLatRangeWarning": "خط العرض يجب أن يكون بين -90 و 90",
-  "gisLonRangeWarning": "خط الطول يجب أن يكون بين -180 و 180",
-  "gisSamePointWarning": "النقطتان متطابقتان: المسافة صفر ولا سمت معرف",
-  "gisNegativeDistanceWarning": "المسافة لا تكون سالبة",
-  "gisBearingHint": "السمت من الشمال مع عقارب الساعة (0–360°). الجغرافي بصيغة Vincenty على إهليجي WGS84؛ قرب النقطتين المتقابلتين يتحول لتقريب كروي ويُسمّى كذلك.",
-  "gisModePlanarEN": "مستوي (E N بالمتر)",
-  "gisModeGeoLatLon": "جغرافي (Lat Lon)",
-  "gisBoundaryPoints": "نقاط الحدود بالترتيب (نقطة في كل سطر)",
-  "gisLineInvalid": "السطر {line} غير صالح: اكتب رقمين في كل سطر",
-  "@gisLineInvalid": {
-    "placeholders": {
-      "line": {
-        "type": "String"
-      }
-    }
-  },
-  "gisGeoPointsWarning": "في الوضع الجغرافي اكتب: Lat Lon لكل سطر (Lat بين -80 و84 لـUTM)",
-  "gisNeedPoints": "أدخل {remaining} نقاط على الأقل لحساب المساحة (الآن: {current}).",
-  "@gisNeedPoints": {
-    "placeholders": {
-      "remaining": {
-        "type": "String"
-      },
-      "current": {
-        "type": "String"
-      }
-    }
-  },
-  "gisArea": "المساحة",
-  "gisAreaValue": "{value} م²",
-  "@gisAreaValue": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisFeddanParts": "{feddan} فدان  {qirat} قيراط  {sahm} سهم",
-  "@gisFeddanParts": {
-    "placeholders": {
-      "feddan": {
-        "type": "String"
-      },
-      "qirat": {
-        "type": "String"
-      },
-      "sahm": {
-        "type": "String"
-      }
-    }
-  },
-  "gisAreaSub": "هكتار: {hectare}  •  المحيط: {perimeter} م  •  {points} نقطة",
-  "@gisAreaSub": {
-    "placeholders": {
-      "hectare": {
-        "type": "String"
-      },
-      "perimeter": {
-        "type": "String"
-      },
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "gisPolygonHintGeo": "تُحسب المساحة بعد الإسقاط إلى UTM (نطاق أول نقطة): مساحة إسقاطية بتشوه مقياس حتى ~0.04٪ عند حواف النطاق، ودقتها من دقة نقاطك.",
-  "gisPolygonHintPlanar": "لا تكرّر النقطة الأولى في النهاية؛ المضلع يُغلق تلقائيًا. رتّب النقاط حول الحدود لا عبرها.",
-  "gisSelfIntersectWarning": "تنبيه: حد المضلع يتقاطع مع نفسه — الرقم المعروض مساحة صافية مضللة. راجع ترتيب النقاط حول الحدود.",
-  "gisProjectName": "اسم المشروع (لحفظ النقاط)",
-  "gisSaveProject": "حفظ كمشروع",
-  "gisSavedProjects": "مشاريع محفوظة",
-  "gisNoProjects": "لا مشاريع محفوظة بعد",
-  "gisLoadProject": "تحميل {name}",
-  "@gisLoadProject": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gisDeleteProject": "حذف {name}",
-  "@gisDeleteProject": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gisProjectSaved": "حُفظ المشروع ✓",
-  "gisProjectDeleted": "حُذف المشروع",
-  "gisProjectNeedsNamePoints": "اكتب اسمًا وأدخل 3 نقاط صحيحة على الأقل للحفظ",
-  "gisExportCsv": "تصدير CSV",
-  "gisExportGpx": "تصدير GPX",
-  "gisGpxGeoOnly": "GPX للإحداثيات الجغرافية فقط؛ المستوي يُصدَّر CSV",
-  "gisExportFailed": "تعذّر التصدير",
-  "gisGpsAddPoint": "إضافة نقطتي GPS",
-  "gisGpsBusy": "جارٍ تحديد الموقع…",
-  "gisGpsAccuracy": "أُضيفت نقطة GPS بدقة معلنة ±{accuracy} م — دقة هاتف لا جهاز مساحة",
-  "@gisGpsAccuracy": {
-    "placeholders": {
-      "accuracy": {
-        "type": "String"
-      }
-    }
-  },
-  "gisGpsLowAccuracy": "أُضيفت النقطة لكن الدقة المعلنة ضعيفة (±{accuracy} م): لا تعتمد عليها لحدود أرض",
-  "@gisGpsLowAccuracy": {
-    "placeholders": {
-      "accuracy": {
-        "type": "String"
-      }
-    }
-  },
-  "gisGpsServiceOff": "خدمة الموقع مغلقة في الجهاز",
-  "gisGpsDenied": "إذن الموقع مرفوض",
-  "gisGpsDeniedForever": "إذن الموقع مرفوض نهائيًا — فعّله من إعدادات التطبيق",
-  "gisOpenSettings": "فتح الإعدادات",
-  "gisGpsFailed": "تعذّر الحصول على الموقع",
-  "gisProjectsBackupHint": "المشاريع المحفوظة لا تدخل النسخة الاحتياطية غير المشفرة (إحداثيات حدود حساسة)؛ صدّر CSV/GPX لحفظها أو نقلها.",
-  "gisScaleDenominator": "مقام المقياس (1 : ؟)",
-  "gisMapLength": "الطول على الخريطة",
-  "gisGroundLength": "الطول على الطبيعة",
-  "gisMapArea": "مساحة على الخريطة",
-  "gisGroundArea": "المساحة على الطبيعة",
-  "gisCm": "سم",
-  "gisCm2": "سم²",
-  "gisMetreSuffix": "م",
-  "gisScaleHint": "الطول: سم الخريطة × المقام ÷ 100 = متر. المساحة تتضاعف بمربع المقام.",
-  "gisNegativeWarning": "القيم السالبة لا معنى لها هنا",
-  "gisBmRl": "منسوب النقطة المعلومة BM (RL)",
-  "gisClosingRl": "منسوب الإغلاق المعلوم (اختياري)",
-  "gisPointName": "النقطة",
-  "gisRemoveRow": "إزالة الصف",
-  "gisAddPoint": "إضافة نقطة",
-  "gisLastLevel": "منسوب آخر نقطة",
-  "gisLevelValue": "{value} م",
-  "@gisLevelValue": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisArithmeticCheckOk": "تحقق حسابي ✓ ΣBS − ΣFS = آخر منسوب − أول منسوب (ليس إغلاقًا ميدانيًا)",
-  "gisArithmeticCheckBad": "فرق حسابي {diff}: راجع الأرصاد والصفوف الناقصة",
-  "@gisArithmeticCheckBad": {
-    "placeholders": {
-      "diff": {
-        "type": "String"
-      }
-    }
-  },
-  "gisMisclosure": "خطأ الإغلاق: {value} م (المحسوب − المعلوم)",
-  "@gisMisclosure": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "gisIncompleteRows": "صفوف ناقصة كسرت السلسلة (FS أو BS تحويل مفقودة) — النتائج بعدها غير موثوقة",
-  "gisLevelingStartHint": "أدخل منسوب BM وقراءة BS ثم قراءات FS للنقاط",
-  "gisLevelingHint": "BS قراءة خلفية وFS أمامية؛ اكتب BS في صف نقطة التحويل لتغيير موضع الجهاز. إدخال منسوب إغلاق معلوم يعطي خطأ الإغلاق الحقيقي.",
-  "gisProjectsFull": "وصلت لحد المشاريع المحفوظة؛ احذف مشروعًا أو صدّره أولًا",
-  "gisExportNeedsPoints": "أدخل 3 نقاط صحيحة على الأقل للتصدير",
   "vaultSearchHint": "ابحث في الخزنة: ملاحظة، ملف، صورة، كبسولة…",
   "vaultSearchClear": "مسح البحث",
   "vaultSearchResultsCount": "{count} نتيجة في الخزنة",
@@ -2177,64 +1838,6 @@
   "backupWrongPassword": "كلمة المرور خاطئة أو الملف مُعدَّل — لم تُستعد أي بيانات",
   "backupUnsupportedEncrypted": "هذه النسخة المشفّرة من إصدار أحدث — حدّث التطبيق ثم حاول مجددًا",
   "backupEncryptedNote": "النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك.",
-  "zakatTitle": "حاسبة الزكاة",
-  "zakatGoldPrice": "سعر جرام الذهب عيار 24 اليوم",
-  "zakatSilverPrice": "سعر جرام الفضة اليوم",
-  "zakatCurrency": "جنيه",
-  "zakatCash": "المدخرات النقدية",
-  "zakatGoldGrams": "ذهب بالجرام",
-  "zakatKarat": "العيار",
-  "zakatKaratValue": "عيار {karat}",
-  "@zakatKaratValue": {
-    "placeholders": {
-      "karat": {
-        "type": "String"
-      }
-    }
-  },
-  "zakatSilverGrams": "فضة بالجرام",
-  "zakatTradeGoods": "عروض التجارة (قيمتها الحالية)",
-  "zakatOtherAssets": "أموال أخرى تضيفها بنفسك (اختياري)",
-  "zakatDebts": "ديون عليك",
-  "zakatDeductDebts": "خصم الديون من المال",
-  "zakatDeductDebtsSub": "خصم الديون محل اختلاف بين أهل العلم؛ اختر ما تطمئن إليه أو اسأل عالمًا مؤهلًا",
-  "zakatNisabBasis": "تقدير النصاب بـ",
-  "zakatBasisGold": "الذهب (85 جم)",
-  "zakatBasisSilver": "الفضة (595 جم)",
-  "zakatBasisNote": "تقدير نصاب النقود بالذهب أو الفضة محل اختلاف معاصر؛ الافتراضي هنا الذهب كما كان",
-  "zakatDueTitle": "الزكاة المستحقة (2.5%)",
-  "zakatNeedGoldPrice": "أدخل سعر جرام الذهب عيار 24 لتحديد النصاب",
-  "zakatNeedSilverPrice": "أدخل سعر جرام الفضة لتحديد النصاب",
-  "zakatReached": "بلغ المال النصاب: تجب الزكاة إذا مرّ عليه حول هجري كامل وهو بالغ النصاب",
-  "zakatBelow": "لم يبلغ المال النصاب (ينقصه {amount})",
-  "@zakatBelow": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "zakatBreakdown": "تفصيل الحساب",
-  "zakatRowCash": "النقود",
-  "zakatRowGold": "قيمة الذهب",
-  "zakatRowSilver": "قيمة الفضة",
-  "zakatRowTrade": "عروض التجارة",
-  "zakatRowOther": "أموال أخرى أضفتها",
-  "zakatRowGross": "المجموع قبل الديون",
-  "zakatRowDebt": "الديون المخصومة",
-  "zakatRowNet": "صافي المال",
-  "zakatRowNisab": "النصاب",
-  "zakatHawlNote": "تنبيه الحول: الزكاة على المال الذي مرّ عليه عام هجري كامل (حول) وهو بالغ النصاب؛ الحاسبة لا تعرف تاريخ بلوغ مالك النصاب، فتذكّر موعد حولك بنفسك.",
-  "zakatSources": "المصادر: نصاب الذهب 85 جرامًا (20 دينارًا) والفضة 595 جرامًا (200 درهم) تقدير معاصر شائع لأوزان النصاب الشرعية، وحديث «ليس فيما دون خمس أواق صدقة» متفق عليه (البخاري 1405، مسلم 979)، والنسبة ربع العشر 2.5% كما في كتاب أبي بكر (البخاري 1454)، ومصارف الزكاة في سورة التوبة، الآية 60.",
-  "zakatDisclaimer": "هذه حاسبة مساعدة وليست فتوى. مسائل كزكاة الحلي والرواتب والأسهم وخصم الديون مختلف فيها بين أهل العلم ولا تحسمها الحاسبة؛ أدخل ما تراه داخلًا في مالك، وراجع عالمًا مؤهلًا لحالتك الخاصة.",
-  "zakatSaveHistory": "حفظ في السجل",
-  "zakatSaved": "حُفظ الحساب في السجل على هذا الجهاز",
-  "zakatHistory": "سجل الحسابات",
-  "zakatHistoryNote": "محفوظ على هذا الجهاز فقط، ولا يدخل النسخة الاحتياطية",
-  "zakatHistoryEmpty": "لا حسابات محفوظة بعد",
-  "zakatClearHistory": "مسح السجل",
-  "zakatCopyResult": "نسخ النتيجة",
-  "zakatCopied": "تم نسخ النتيجة ✓",
   "commonCopy": "نسخ النتيجة",
   "commonShare": "مشاركة",
   "commonCopied": "تم النسخ ✓",
@@ -2654,7 +2257,6 @@
   "updateRetry": "حاول تاني",
   "updateDisabled": "فحص التحديثات التلقائي مقفول من الإعدادات.",
   "updateCheckNow": "افحص دلوقتي",
-  "developerAbout": "عن المطور",
   "developerName": "أحمد محمد أحمد",
   "developerNickname": "أحمد تعلب  •  {handle}",
   "@developerNickname": {
@@ -2725,8 +2327,6 @@
   "onboardingPermGranted": "مفعّل",
   "onboardingPermActionLabel": "{action}: {title}",
   "onboardingReplayDone": "عودة للإعدادات",
-  "settingsReplayOnboarding": "إعادة جولة الترحيب",
-  "settingsReplayOnboardingSub": "مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات",
   "@splashWelcomeBack": {
     "placeholders": {
       "name": {
@@ -3242,31 +2842,9 @@
   "moreToolStudentHubTitle": "ركن الطلاب",
   "moreToolStudentHubSubtitle": "أهداف، جدول، وحاسبة GPA",
   "moreToolFocusTitle": "واحة التركيز",
-  "moreToolFocusSubtitle": "بومودورو وأصوات محيطية",
-  "moreToolHabitsTitle": "متتبع العادات",
-  "moreToolHabitsSubtitle": "مربوط بالقرآن والأذكار والتركيز",
-  "moreToolVaultTitle": "الخزنة",
+  "moreToolFocusSubtitle": "بومودورو بمؤقت وإشعار انتهاء",
+  "moreToolVaultTitle": "جيب الثعلب السري",
   "moreToolVaultSubtitle": "ملاحظات وصور وملفات وكبسولات — رقم سري واحد",
-  "moreToolUnitsTitle": "المساحة والوحدات",
-  "moreToolUnitsSubtitle": "فدان، قيراط، سهم، هكتار وأكثر",
-  "moreToolCoordsTitle": "إحداثيات GIS",
-  "moreToolCoordsSubtitle": "درجات عشرية ⇄ درجة/دقيقة/ثانية",
-  "moreToolUtmTitle": "UTM ⇄ إحداثيات",
-  "moreToolUtmSubtitle": "Lat/Lon وUTM على مرجع WGS84",
-  "moreToolBearingTitle": "المسافة والاتجاه",
-  "moreToolBearingSubtitle": "سمت، مسافة، واتجاه ربعي",
-  "moreToolPolygonAreaTitle": "مساحة قطعة أرض",
-  "moreToolPolygonAreaSubtitle": "من الإحداثيات: م² وفدان، مشاريع وتصدير CSV/GPX",
-  "moreToolLevelingTitle": "جدول الميزانية",
-  "moreToolLevelingSubtitle": "مناسيب BS/FS بطريقة HI",
-  "moreToolScaleTitle": "مقياس الرسم",
-  "moreToolScaleSubtitle": "طول ومساحة الخريطة ⇄ الطبيعة",
-  "moreToolReportProblemTitle": "بلّغ عن مشكلة",
-  "moreToolReportProblemSubtitle": "اكتب اللي حصل وابعت السجل معاه",
-  "moreToolErrorLogTitle": "سجل الأخطاء",
-  "moreToolErrorLogSubtitle": "آخر الأخطاء على الجهاز ومشاركتها",
-  "moreToolVoiceStudioTitle": "استوديو الصوت",
-  "moreToolVoiceStudioSubtitle": "تسجيل وقص وتصدير",
   "moreToolAgeTitle": "حاسبة العمر",
   "moreToolAgeSubtitle": "عمرك بالسنة والشهر واليوم",
   "moreToolPasswordTitle": "كلمات المرور",
@@ -3279,20 +2857,8 @@
   "moreToolDateDiffSubtitle": "الأيام بين تاريخين وإضافة أيام لتاريخ",
   "moreToolQrTitle": "منشئ رمز QR",
   "moreToolQrSubtitle": "نص ورابط وواي فاي وجهة اتصال — على جهازك",
-  "moreToolQrReaderTitle": "قارئ رمز QR",
-  "moreToolQrReaderSubtitle": "الصق محتوى رمز وحلّله بأمان قبل فتحه",
   "moreToolBackupTitle": "النسخ الاحتياطي",
   "moreToolBackupSubtitle": "تصدير واستعادة بياناتك (من غير الخزنة)",
-  "moreToolZakatTitle": "حاسبة الزكاة",
-  "moreToolZakatSubtitle": "النصاب والمبلغ المستحق",
-  "moreToolAdhkarTitle": "الأذكار",
-  "moreToolAdhkarSubtitle": "الصباح والمساء ومختارات من حصن المسلم والمفضلة",
-  "moreToolTasbihTitle": "السبحة",
-  "moreToolTasbihSubtitle": "عدّاد تسبيح بالاهتزاز",
-  "moreToolQiblaTitle": "القبلة",
-  "moreToolQiblaSubtitle": "بوصلة اتجاه القبلة",
-  "moreToolQuranTitle": "ورد القرآن",
-  "moreToolQuranSubtitle": "المصحف والختمة",
   "moreHubSettingsTooltip": "الإعدادات والتخصيص والنسخ الاحتياطي",
   "moreHubThemeLightTooltip": "الوضع الفاتح",
   "moreHubThemeDarkTooltip": "الوضع الليلي",
@@ -3301,7 +2867,7 @@
   "moreHubToolbox": "صندوق الأدوات",
   "moreHubNoTool": "لا توجد أداة بهذا الاسم",
   "moreHubShareApp": "مشاركة التطبيق",
-  "moreHubShareText": "الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، الخزنة المشفّرة، المعرض والصوتيات، وأدوات الدراسة والمساحة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest",
+  "moreHubShareText": "الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest",
   "moreHubShareSubject": "تطبيق الثعلب",
   "moreHubGreetingWithName": "{greeting}، {name}",
   "@moreHubGreetingWithName": {
@@ -3378,7 +2944,7 @@
     }
   },
   "commonSemanticSeparator": "، ",
-  "vaultTitle": "الخزنة",
+  "vaultTitle": "جيب الثعلب السري",
   "vaultBiometricReason": "افتح الخزنة",
   "vaultEnterPinToOpen": "اكتب الرقم السري لفتح الخزنة",
   "vaultPinReenter": "أعد إدخال الرقم للتأكيد",
@@ -4740,8 +4306,6 @@
     }
   },
   "musicRadioReasonUnplayed": "لم تُحسب له استماعة بعد",
-  "moreToolLibraryRadioTitle": "محطة مكتبتي",
-  "moreToolLibraryRadioSubtitle": "طابور مولّد بقواعد من صوتياتك",
   "musicRadioModeArtist": "فنان واحد",
   "musicRadioRuleArtist": "مقاطع «{artist}» فقط، الأكثر استماعًا أولًا.",
   "@musicRadioRuleArtist": {
@@ -4967,8 +4531,6 @@
   "musicStopSleepTimer": "إيقاف المؤقّت الحالي",
   "musicRelaxTitle": "وضع التركيز والاسترخاء",
   "musicRelaxNote": "يبدأ تشغيل صوتياتك مع مؤقّت يوقفها بهدوء:",
-  "musicPresetFocusLabel": "جلسة تركيز (25 د)",
-  "musicPresetFocus": "جلسة تركيز",
   "musicPresetSleepLabel": "استماع قبل النوم (30 د)",
   "musicPresetSleep": "استماع قبل النوم",
   "musicPresetReadingLabel": "قراءة هادئة (45 د)",
@@ -5039,7 +4601,6 @@
   "musicRecorderTitle": "مسجل الصوت",
   "musicRecorderSub": "تسجيل وقص وتحرير",
   "musicRelaxMode": "وضع الاسترخاء",
-  "musicSleepFocusTimer": "مؤقّت النوم والتركيز",
   "musicSearchInFolder": "ابحث داخل {folder}...",
   "@musicSearchInFolder": {
     "placeholders": {
@@ -5106,8 +4667,6 @@
   "musicPlayPauseTooltip": "تشغيل أو إيقاف مؤقت",
   "musicClosePlayer": "إغلاق المشغّل",
   "musicMoreOptions": "خيارات إضافية",
-  "moreToolCollageTitle": "لوحاتي",
-  "moreToolCollageSubtitle": "حدّد 2 إلى 9 صور في المعرض واجمعها في لوحة واحدة",
   "collageTitle": "لوحاتي",
   "collageAction": "اجمع في لوحة",
   "collageCount": "{count} صور",
@@ -5248,110 +4807,6 @@
     }
   },
   "musicSleepWillStopAtEnd": "سيتوقف التشغيل عند نهاية المقطع الحالي",
-  "unitCategoryArea": "المساحة",
-  "unitCategoryLength": "الطول",
-  "unitCategoryWeight": "الوزن",
-  "unitCategoryVolume": "الحجم",
-  "unitCategorySpeed": "السرعة",
-  "unitCategoryTime": "الوقت",
-  "unitCategoryData": "البيانات",
-  "unitCategoryAngles": "الزوايا",
-  "unitCategoryTemperature": "الحرارة",
-  "unitNameSqm": "متر مربع",
-  "unitNameFeddan": "فدان",
-  "unitNameQirat": "قيراط",
-  "unitNameSahm": "سهم",
-  "unitNameSqQasaba": "قصبة مربعة",
-  "unitNameHectare": "هكتار",
-  "unitNameSqKm": "كيلومتر مربع",
-  "unitNameSqFt": "قدم مربع",
-  "unitNameSqYd": "ياردة مربعة",
-  "unitNameAcre": "أكر (Acre)",
-  "unitNameMeter": "متر",
-  "unitNameKm": "كيلومتر",
-  "unitNameCm": "سنتيمتر",
-  "unitNameMm": "مليمتر",
-  "unitNameQasaba": "قصبة",
-  "unitNameMile": "ميل",
-  "unitNameNauticalMile": "ميل بحري",
-  "unitNameYard": "ياردة",
-  "unitNameFoot": "قدم",
-  "unitNameInch": "بوصة",
-  "unitNameKg": "كيلوجرام",
-  "unitNameGram": "جرام",
-  "unitNameTonne": "طن",
-  "unitNamePound": "رطل (باوند)",
-  "unitNameOunce": "أوقية",
-  "unitNameLiter": "لتر",
-  "unitNameMl": "مليلتر",
-  "unitNameCubicMeter": "متر مكعب",
-  "unitNameGallonUs": "جالون (US)",
-  "unitNameDegree": "درجة",
-  "unitNameGon": "جراد (Gon)",
-  "unitNameRadian": "راديان",
-  "unitNameArcMinute": "دقيقة قوسية",
-  "unitNameArcSecond": "ثانية قوسية",
-  "unitNameKmh": "كيلومتر/ساعة",
-  "unitNameMs": "متر/ثانية",
-  "unitNameMph": "ميل/ساعة",
-  "unitNameKnot": "عقدة (ميل بحري/ساعة)",
-  "unitNameSecond": "ثانية",
-  "unitNameMinute": "دقيقة",
-  "unitNameHour": "ساعة",
-  "unitNameDay": "يوم",
-  "unitNameWeek": "أسبوع",
-  "unitNameByte": "بايت",
-  "unitNameKb": "كيلوبايت (KB)",
-  "unitNameMb": "ميجابايت (MB)",
-  "unitNameGb": "جيجابايت (GB)",
-  "unitNameTb": "تيرابايت (TB)",
-  "unitNameKib": "كيبي بايت (KiB)",
-  "unitNameMib": "ميبي بايت (MiB)",
-  "unitNameGib": "جيبي بايت (GiB)",
-  "unitNameCelsius": "سيلزيوس",
-  "unitNameFahrenheit": "فهرنهايت",
-  "unitNameKelvin": "كلفن",
-  "unitBelowAbsoluteZero": "تحت الصفر المطلق (-273.15° سيلزيوس) لا توجد حرارة",
-  "unitNegativeImpossible": "هذه الكمية لا تكون سالبة",
-  "unitEgyptianSystem": "بالنظام المصري: {breakdown}",
-  "@unitEgyptianSystem": {
-    "placeholders": {
-      "breakdown": {
-        "type": "String"
-      }
-    }
-  },
-  "unitValueLabel": "القيمة",
-  "unitFromLabel": "من",
-  "unitToLabel": "إلى",
-  "unitSwapTooltip": "تبديل الوحدتين",
-  "coordLatRange": "خط العرض يجب أن يكون بين -90 و 90",
-  "coordLonRange": "خط الطول يجب أن يكون بين -180 و 180",
-  "coordMinSecNumeric": "الدقائق والثواني أرقام فقط",
-  "coordMinSecRange": "الدقائق والثواني يجب أن تكون من 0 إلى أقل من 60",
-  "coordDegreeRange": "الدرجات يجب أن تكون بين -180 و 180",
-  "coordFractionalDegree": "درجة كسرية مع دقائق/ثوانٍ تُحسب مرتين؛ اجعل الدرجة صحيحة",
-  "coordSignConflict": "تعارض: إشارة سالبة مع شمال/شرق — اختر واحدًا",
-  "coordHigherPrecision": "بدقة أعلى: {value}°",
-  "@coordHigherPrecision": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "coordDecimalDegrees": "الدرجات العشرية (Decimal Degrees)",
-  "coordKindGeneral": "عام",
-  "coordKindLat": "خط عرض (N/S)",
-  "coordKindLon": "خط طول (E/W)",
-  "coordDegreeField": "درجة °",
-  "coordMinuteField": "دقيقة ′",
-  "coordSecondField": "ثانية ″",
-  "coordNoDirection": "بدون اتجاه",
-  "coordNorthEast": "شمال / شرق",
-  "coordSouthWest": "جنوب / غرب",
-  "coordConvertedTitle": "الإحداثي المحوّل",
-  "coordHint": "الجنوب والغرب سالبان في الصيغة العشرية. التقريب لأقرب 0.01 ثانية.",
   "agePickHint": "اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.",
   "ageSummary": "عمري {years} سنة و{months} شهر و{days} يوم (إجمالي {totalDays} يوم)",
   "@ageSummary": {
@@ -5578,8 +5033,6 @@
   "adhanMigrationNoticeOk": "تمام",
   "licensesAdhanTitle": "تسجيلات الأذان",
   "licensesAdhanBody": "18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.",
-  "licensesAmbienceTitle": "أصوات الأجواء",
-  "licensesAmbienceBody": "أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.",
   "licensesAdhkarTitle": "الأذكار والأدعية",
   "licensesAdhkarBody": "مرجع كل ذكر مذكور معه داخل التطبيق.",
   "licensesLegalese": "جميع الحقوق محفوظة للمطوّر، عدا ما تخصّه تراخيص الطرف الثالث أدناه.",
@@ -5604,7 +5057,6 @@
       }
     }
   },
-  "backupSummaryHabits": "العادات",
   "backupSummarySubjects": "المواد",
   "backupRestoreAction": "استعادة",
   "backupPasteFirst": "الصق محتوى ملف النسخة الاحتياطية أولاً",
@@ -5623,7 +5075,7 @@
   "backupTitle": "النسخ الاحتياطي",
   "backupDataSafe": "بياناتك في أمان",
   "backupNoneThisSession": "لم تُنشأ نسخة في هذه الجلسة بعد",
-  "backupIncludes": "يشمل: الملف الشخصي، الإحصائيات، العادات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.",
+  "backupIncludes": "يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة ملف نصي عادي. للجيب تصديره المشفر المستقل.",
   "backupUnencryptedWarning": "\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.",
   "backupShareFile": "مشاركة ملف",
   "backupCopyToClipboard": "نسخ للحافظة",
@@ -5638,8 +5090,6 @@
   "releaseNote110First": "أول إصدار رسمي: مواقيت الصلاة والأذان، المصحف، الأذكار، القبلة، التقويم الهجري.",
   "releaseNote110Gallery": "المعرض والصوتيات وأدوات يومية.",
   "releaseNote110Vault": "الخزنة الموحّدة برقم سري واحد وبصمة.",
-  "moreToolLongShelfTitle": "رفّ الصوتيات الطويلة",
-  "moreToolLongShelfSubtitle": "دروس وكتب صوتية تستكملها من حيث وقفت",
   "musicShelfTitle": "رفّ الصوتيات الطويلة",
   "musicShelfEntrySub": "استئناف وعلامات وسرعة لكل درس أو كتاب صوتي",
   "musicShelfEmptyTitle": "رفّك فارغ بعد",
@@ -5713,174 +5163,6 @@
   },
   "musicShelfBookmarkNeedsPlaying": "شغّل هذا العنصر أولًا ثم ضع علامتك عند موضعك الحالي",
   "musicShelfHonestyNote": "ملفاتك المحلية فقط: لا كتالوج بودكاست ولا جلب من الشبكة. المواضع والعلامات تُحفظ بمفتاح الاسم والمدة لا بمسار الجهاز.",
-  "moreToolCompareCullTitle": "قارن وصفِّ",
-  "moreToolCompareCullSubtitle": "قارن صورًا جنبًا لجنب وفرز جلسة تصوير بسرعة",
-  "galleryCompareTitle": "قارن وصفِّ",
-  "galleryCompareAction": "قارن وصفِّ المحدد",
-  "galleryCompareModeCompare": "مقارنة",
-  "galleryCompareModeCull": "فرز سريع",
-  "galleryCompareSyncZoom": "تكبير متزامن",
-  "galleryCompareSyncZoomSub": "حرّك أو كبّر صورة فتتحرك البقية معها بنفس القدر",
-  "galleryCompareKeep": "احتفظ",
-  "galleryCompareTrash": "للسلة",
-  "galleryCompareSkip": "تخطَّ",
-  "galleryCompareUndo": "تراجع",
-  "galleryCompareProgress": "{current} من {total}",
-  "@galleryCompareProgress": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareSummary": "احتفظت بـ{keep}، وللسلة {trash}",
-  "@galleryCompareSummary": {
-    "placeholders": {
-      "keep": {
-        "type": "int"
-      },
-      "trash": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareApplyTrash": "انقل {count} للسلة",
-  "@galleryCompareApplyTrash": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareApplyConfirm": "ستُنقل {count} صورة لسلة النظام القابلة للاستعادة. لا حذف نهائي هنا.",
-  "@galleryCompareApplyConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareDoneTitle": "انتهت الجلسة",
-  "galleryCompareDoneSub": "راجع قراراتك ثم نفّذ النقل للسلة، أو ارجع وغيّر أي قرار.",
-  "galleryCompareKeptBadge": "محفوظة",
-  "galleryCompareTrashBadge": "للسلة",
-  "galleryComparePhotoSemantics": "صورة {index} من {total}",
-  "@galleryComparePhotoSemantics": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareKeepSemantics": "احتفظ بالصورة {index}",
-  "@galleryCompareKeepSemantics": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareTrashSemantics": "انقل الصورة {index} للسلة",
-  "@galleryCompareTrashSemantics": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "galleryCompareHonestyNote": "لا حذف تلقائي ولا «أفضل صورة» يقترحها التطبيق: كل قرار قرارك، والنقل لسلة النظام القابلة للاستعادة فقط.",
-  "galleryCompareTooMany": "جلسة الفرز حتى {count} صورة في المرة",
-  "@galleryCompareTooMany": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreToolMedicationsTitle": "أدويتي",
-  "moreToolMedicationsSubtitle": "مواعيد أدوية وقياسات وتذكير بالجرعات",
-  "medTitle": "أدويتي",
-  "medSubtitle": "مواعيد تكتبها بنفسك، وتأكيد بضغطة عند كل جرعة.",
-  "medDisclaimer": "التطبيق يذكّرك فقط بما كتبته: لا يقترح جرعات، ولا يعرف تفاعلات الأدوية، ولا يشخّص — لأي سؤال طبي اسأل طبيبك أو الصيدلي.",
-  "medAdd": "دواء أو قياس جديد",
-  "medEdit": "تعديل",
-  "medEmptyTitle": "لا مواعيد بعد",
-  "medEmptySubtitle": "أضف أول دواء أو قياس بمواعيده، وسيذكّرك التطبيق في وقتها.",
-  "medNameLabel": "الاسم كما تكتبه",
-  "medNameHint": "مثال: دواء الضغط",
-  "medDoseNoteLabel": "ملاحظتك (اختيارية)",
-  "medDoseNoteHint": "مثال: بعد الأكل — تُعرض كما كتبتها",
-  "medKindMedication": "دواء",
-  "medKindMeasurement": "قياس",
-  "medTimesLabel": "مواعيد اليوم",
-  "medAddTime": "أضف وقتًا",
-  "medRemoveTime": "احذف وقت {time}",
-  "@medRemoveTime": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "medRepeatLabel": "التكرار",
-  "medRepeatDaily": "كل يوم",
-  "medRepeatWeekdays": "أيام محددة",
-  "medRepeatInterval": "كل عدة أيام",
-  "medIntervalLabel": "كل كم يوم؟ (من اليوم)",
-  "medInvalid": "اكتب الاسم وأضف وقتًا واحدًا على الأقل، وراجع التكرار.",
-  "medSaved": "حُفظ الموعد ✓",
-  "medDeleted": "حُذف الموعد وسجل تأكيداته",
-  "medDelete": "حذف الموعد",
-  "medDeleteConfirm": "حذف هذا الموعد وسجل تأكيداته نهائيًا؟",
-  "medTodayTitle": "جرعات اليوم",
-  "medNoDosesToday": "لا جرعات مجدولة اليوم.",
-  "medTaken": "أخذته ✓",
-  "medSkipped": "تخطيته",
-  "medMarkTaken": "أخذته",
-  "medMarkSkipped": "تخطيت",
-  "medUndoMark": "تراجع عن التأكيد",
-  "medDueAt": "في {time}",
-  "@medDueAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "medOverdue": "فات وقتها بلا تأكيد",
-  "medUpcoming": "قادمة",
-  "medPaused": "موقوف مؤقتًا",
-  "medPause": "إيقاف مؤقت",
-  "medResume": "استئناف",
-  "medAdherenceTitle": "آخر ٧ أيام",
-  "medAdherenceBody": "مجدولة {scheduled} — أُخذت {taken}، تُخطيت {skipped}، بلا تأكيد {unconfirmed}. أرقام لمراجعتك أنت، لا تقييم من التطبيق.",
-  "@medAdherenceBody": {
-    "placeholders": {
-      "scheduled": {
-        "type": "int"
-      },
-      "taken": {
-        "type": "int"
-      },
-      "skipped": {
-        "type": "int"
-      },
-      "unconfirmed": {
-        "type": "int"
-      }
-    }
-  },
-  "medBackupTitle": "إدخال الأدوية في النسخة المشفّرة",
-  "medBackupSubtitle": "بيانات صحية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.",
-  "medHideNameTitle": "إخفاء الاسم من الإشعار",
-  "medHideNameSubtitle": "إشعار عام بلا اسم دواء، لمن لا يريد ظهوره على شاشة القفل.",
-  "medPrivacyNote": "أدويتك وسجل تأكيداتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. التذكيرات تخضع لمفتاح الإشعارات العام وإذن المنبهات الدقيقة في جهازك.",
   "notifMedTitle": "موعد {name}",
   "@notifMedTitle": {
     "placeholders": {
@@ -5903,546 +5185,13 @@
   "notifMedMissedGenericTitle": "فات موعد جرعة؟",
   "notifChannelCareName": "أدويتي",
   "notifChannelCareDesc": "تذكيرات جرعات الأدوية والقياسات وتنبيه فواتها",
-  "moreToolRingtoneMakerTitle": "صانع النغمات",
-  "moreToolRingtoneMakerSubtitle": "قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار",
-  "ringtoneTitle": "صانع النغمات",
-  "ringtoneEntrySub": "قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار",
-  "ringtoneIntro": "اختر مقطعًا وحدّد الجزء (من ثانية إلى 40 ثانية)، ثم عيّنه نغمة. التعيين يحتاج إذن تعديل إعدادات النظام؛ إن لم تمنحه يُحفظ الملف في مجلد النغمات كبديل صريح.",
-  "ringtonePickTrack": "اختر مقطعًا",
-  "ringtoneSearchHint": "ابحث في مكتبتك",
-  "ringtoneNoTracks": "لا مقاطع في مكتبة الموسيقى بعد",
-  "ringtoneKindRingtone": "نغمة رنين",
-  "ringtoneKindAlarm": "منبّه",
-  "ringtoneKindNotification": "إشعار",
-  "ringtoneNameLabel": "اسم النغمة",
-  "ringtoneStart": "البداية",
-  "ringtoneEnd": "النهاية",
-  "ringtoneSelectionLength": "طول التحديد {seconds} ثانية",
-  "@ringtoneSelectionLength": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "ringtonePreview": "سماع التحديد",
-  "ringtonePreviewStop": "إيقاف السماع",
-  "ringtoneMake": "اجعله نغمة",
-  "ringtoneBusy": "جارٍ القصّ والتعيين…",
-  "ringtoneSetDone": "تم — عُيّنت «{name}» افتراضية",
-  "@ringtoneSetDone": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "ringtoneSavedOnly": "حُفظت «{name}» في مجلد النغمات، ولم تُعيَّن افتراضية",
-  "@ringtoneSavedOnly": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "ringtoneFailed": "تعذّر صنع النغمة — لم يُحفظ شيء",
-  "ringtonePermissionTitle": "إذن تعديل إعدادات النظام",
-  "ringtonePermissionBody": "لتعيين النغمة افتراضية يحتاج الثعلب إذن «تعديل إعدادات النظام» من شاشة نظام خاصة. إن لم تمنحه، تُحفظ النغمة في مجلدها وتختارها بنفسك من إعدادات الصوت.",
-  "ringtoneOpenSettings": "فتح شاشة الإذن",
-  "ringtoneSaveOnlyInstead": "حفظ في المجلد فقط",
-  "ringtoneShareFile": "مشاركة ملف النغمة",
-  "ringtoneTooShort": "التحديد أقصر من ثانية — وسّعه قليلًا",
-  "ringtoneTooLong": "التحديد أطول من 40 ثانية — أنظمة الرنين لا تقبل أطول من ذلك عادةً",
-  "ringtoneInvalidRange": "تحديد غير صالح داخل هذا المقطع",
-  "ringtoneUnknownDuration": "مدة هذا المقطع غير معروفة، فلا يمكن قصّه بصدق",
-  "ringtoneHistoryTitle": "نغمات صنعتها",
-  "ringtoneHistoryEmpty": "لا نغمات مصنوعة بعد",
-  "ringtoneHistorySet": "عُيّنت افتراضية",
-  "ringtoneHistorySaved": "حُفظت في المجلد فقط",
-  "ringtoneFromSource": "من: {name}",
-  "@ringtoneFromSource": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "ringtoneMakeFromTrimmer": "اجعله نغمة",
-  "moreToolPracticeStudioTitle": "استوديو التدريب",
-  "moreToolPracticeStudioSubtitle": "كرّر مقطع A–B بسرعة أبطأ ومترونوم",
-  "moreToolTranscriptDeskTitle": "مكتب التفريغ اليدوي",
-  "moreToolTranscriptDeskSubtitle": "فرّغ بيدك بأختام زمنية وصدّر نصًا أو SRT",
-  "practiceTitle": "استوديو التدريب",
-  "practiceEntrySub": "تكرار A–B وإبطاء ومترونوم للتعلم والحفظ",
-  "practiceHonest": "السرعة من مشغّل التطبيق نفسه، والمترونوم نبضة مولّدة على جهازك — بلا ملفات صوت وبلا شبكة.",
-  "practicePickTrack": "اختر مقطعًا للتدريب",
-  "practiceChangeTrack": "تغيير المقطع",
-  "practiceSetA": "تعيين A هنا",
-  "practiceSetB": "تعيين B هنا",
-  "practiceLoop": "تكرار A–B",
-  "practiceSpeed": "السرعة",
-  "practiceMetronome": "المترونوم",
-  "practiceBpm": "{bpm} نبضة/دقيقة",
-  "@practiceBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "int"
-      }
-    }
-  },
-  "practiceSaveSegment": "حفظ مقطع التدريب",
-  "practiceSegmentName": "اسم مقطع التدريب",
-  "practiceSegmentNameHint": "مثال: المقطع الصعب، آية الحفظ…",
-  "practiceSaved": "حُفظ مقطع التدريب",
-  "practiceInvalidRange": "عيّن A قبل B داخل المقطع أولًا",
-  "practiceSegmentsTitle": "مقاطع تدريبي",
-  "practiceSegmentsEmpty": "لا مقاطع محفوظة بعد — عيّن A وB واحفظ أول مقطع",
-  "practicePlaySegment": "تشغيل مقطع التدريب {name}",
-  "@practicePlaySegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceDeleteSegment": "حذف مقطع التدريب {name}",
-  "@practiceDeleteSegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceTrackMissing": "ملف هذا المقطع غير موجود على هذا الجهاز",
-  "practiceRange": "{start} ← {end}",
-  "@practiceRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceChaptersTitle": "من فصول التسجيل",
-  "practiceChapterHint": "نقر فصل يجعله A والفصل التالي B",
-  "practicePosition": "الموضع {position} من {duration}",
-  "@practicePosition": {
-    "placeholders": {
-      "position": {
-        "type": "String"
-      },
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptTitle": "مكتب التفريغ اليدوي",
-  "transcriptEntrySub": "تفريغ بيدك: أختام زمنية وتصدير وبطاقات مراجعة",
-  "transcriptHonest": "تفريغ بيدك صراحة — لا تفريغ تلقائي في التطبيق. شغّل ببطء، واكتب، واختم بضغطة.",
-  "transcriptPickTrack": "اختر تسجيلًا أو درسًا لتفريغه",
-  "transcriptChangeTrack": "تغيير المقطع",
-  "transcriptAddLine": "إضافة سطر عند الموضع الحالي",
-  "transcriptLineHint": "اكتب ما تسمعه الآن…",
-  "transcriptLinesEmpty": "لا أسطر بعد — شغّل المقطع واكتب أول سطر بختمه الزمني",
-  "transcriptExportSrt": "مشاركة SRT",
-  "transcriptExportText": "مشاركة نص",
-  "transcriptCopy": "نسخ التفريغ",
-  "transcriptCopied": "نُسخ التفريغ",
-  "transcriptToFlashcards": "تحويل الأسطر لبطاقات مراجعة",
-  "transcriptFlashcardsAdded": "{count, plural, =0{لا بطاقات جديدة — موجودة أصلًا} =1{أُضيفت بطاقة مراجعة واحدة} =2{أُضيفت بطاقتا مراجعة} few{أُضيفت {count} بطاقات مراجعة} many{أُضيفت {count} بطاقة مراجعة} other{أُضيفت {count} بطاقة مراجعة}}",
-  "@transcriptFlashcardsAdded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "transcriptEditLine": "تعديل سطر {time}",
-  "@transcriptEditLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptDeleteLine": "حذف سطر {time}",
-  "@transcriptDeleteLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSeekLine": "القفز إلى {time} وتشغيله",
-  "@transcriptSeekLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptCardFront": "{title} عند {time} — ماذا قيل؟",
-  "@transcriptCardFront": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSaved": "حُفظ السطر",
   "recorderStartRecording": "بدء التسجيل",
   "recorderStopAndSave": "إيقاف التسجيل وحفظه",
   "recorderChapterDeleteHint": "ضغط مطوّل لحذف الفصل",
   "musicLoadingLibrary": "جارٍ تحميل مكتبتك…",
   "recorderLoading": "جارٍ تحميل تسجيلاتك…",
-  "moreToolDashboardTitle": "لوحتي",
-  "moreToolDashboardSubtitle": "بلاطات حية من أقسامك الأربعة بترتيبك",
-  "dashboardTitle": "لوحتي",
-  "dashboardHint": "اسحب مقبض أي بلاطة لترتيبها، ونقرها يفتح ركنها الأصلي. الأرقام من مصادرها مباشرة، والبلاطة بلا بيانات تقول ذلك.",
-  "dashboardHabitsTitle": "عاداتي اليوم",
-  "dashboardHabitsEmpty": "لا عادات بعد — أنشئ أول عادة",
-  "dashboardFocusTitle": "تركيز اليوم",
-  "dashboardFocusValue": "{minutes} من {goal} دقيقة",
-  "@dashboardFocusValue": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "goal": {
-        "type": "int"
-      }
-    }
-  },
-  "dashboardFocusEmpty": "لا جلسات تركيز اليوم بعد",
-  "dashboardMedicationTitle": "الدواء القادم",
-  "dashboardMedicationValue": "{name} • {time}",
-  "@dashboardMedicationValue": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardMedicationTomorrow": "{name} • غدًا {time}",
-  "@dashboardMedicationTomorrow": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardMedicationEmpty": "لا أدوية مجدولة",
-  "dashboardListeningTitle": "استماعي",
-  "dashboardListeningValue": "{hours} ساعة و{minutes} دقيقة إجمالًا",
-  "@dashboardListeningValue": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "dashboardListeningMinutes": "{minutes} دقيقة إجمالًا",
-  "@dashboardListeningMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "dashboardListeningEmpty": "لا استماع محسوب بعد",
-  "dashboardDragHandle": "اسحب لترتيب بلاطة {title}",
-  "@dashboardDragHandle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardTileSemantics": "{title}: {value}",
-  "@dashboardTileSemantics": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "privateAlbumTitle": "ألبومي الخاص",
-  "privateAlbumLockedTitle": "ألبومك الخاص مقفل",
-  "privateAlbumLockedBody": "ما أخفيته لا يظهر في شبكة المعرض ولا بحثه ولا المفضلة داخل الثعلب. افتحه ببصمة جهازك أو رمزه. تنبيه صادق: هذا إخفاء داخل الثعلب فقط وليس تشفيرًا — الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى.",
-  "privateAlbumUnlock": "فتح ببصمة الجهاز أو رمزه",
-  "privateAlbumUnlockFailed": "لم تتم المصادقة، وبقي الألبوم مقفلًا.",
-  "privateAlbumGateUnavailable": "لا توجد بصمة ولا رمز قفل على هذا الجهاز، فلا يمكن حماية الألبوم الخاص. فعّل قفل شاشة من إعدادات الجهاز أولًا.",
-  "privateAlbumAuthReason": "افتح ألبومك الخاص",
-  "privateAlbumHideAction": "إخفاء في ألبومي الخاص",
-  "privateAlbumUnhideAction": "إظهار من ألبومي الخاص",
-  "privateAlbumHideConfirmTitle": "إخفاء في ألبومك الخاص؟",
-  "privateAlbumHideConfirmBody": "ستختفي العناصر المحددة من شبكة المعرض وبحثه والمفضلة داخل الثعلب، وتجدها في «ألبومي الخاص» بعد بصمة جهازك أو رمزه. هذا إخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى على الجهاز وتظهر في تطبيقات أخرى.",
-  "privateAlbumHiddenCount": "أُخفي {count} عنصر في ألبومك الخاص",
-  "@privateAlbumHiddenCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "privateAlbumUnhiddenCount": "أُظهر {count} عنصر من ألبومك الخاص",
-  "@privateAlbumUnhiddenCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "privateAlbumHideAlbum": "إخفاء هذا الألبوم كاملًا",
-  "privateAlbumAlbumHidden": "أُخفي ألبوم «{name}» كاملًا",
-  "@privateAlbumAlbumHidden": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "privateAlbumHiddenAlbumsTitle": "ألبومات مخفية كاملة",
-  "privateAlbumUnhideAlbum": "إظهار الألبوم",
-  "privateAlbumAlbumUnhidden": "أُظهر ألبوم «{name}»",
-  "@privateAlbumAlbumUnhidden": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "privateAlbumStillHiddenByAlbum": "بعض العناصر ما تزال مخفية لأن ألبومها مخفي كاملًا؛ أظهر الألبوم من قسم الألبومات المخفية.",
-  "privateAlbumEmptyTitle": "لا شيء مخفي بعد",
-  "privateAlbumEmptyBody": "حدّد صورًا أو فيديوهات في المعرض واختر «إخفاء في ألبومي الخاص»، أو أخفِ ألبومًا كاملًا بالضغط المطوّل عليه.",
-  "privateAlbumHonestNote": "الإخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى. قائمة الإخفاء لا تدخل أي نسخة احتياطية.",
-  "privateAlbumLockNow": "قفل الآن",
-  "moreToolPrivateAlbumTitle": "ألبومي الخاص",
-  "moreToolPrivateAlbumSubtitle": "صور مخفية من المعرض خلف بصمة جهازك",
-  "moreToolExpensesTitle": "مصروفاتي",
-  "moreToolExpensesSubtitle": "مصروفات ودخل وميزانية شهرية على جهازك",
-  "expensesTitle": "مصروفاتي",
-  "expensesAdd": "قيد جديد",
-  "expensesEdit": "تعديل القيد",
-  "expensesDeleteConfirmTitle": "حذف هذا القيد؟",
-  "expensesDeleteConfirmBody": "سيُحذف القيد نهائيًا من جهازك.",
-  "expensesKindExpense": "مصروف",
-  "expensesKindIncome": "دخل",
-  "expensesAmountLabel": "المبلغ",
-  "expensesAmountHint": "مثال: 150.50",
-  "expensesAmountInvalid": "أدخل مبلغًا موجبًا بخانتين عشريتين على الأكثر.",
-  "expensesCategoryLabel": "الفئة",
-  "expensesCatFood": "طعام وشراب",
-  "expensesCatTransport": "مواصلات",
-  "expensesCatHome": "البيت",
-  "expensesCatBills": "فواتير وخدمات",
-  "expensesCatHealth": "صحة",
-  "expensesCatEducation": "تعليم",
-  "expensesCatFamily": "العائلة",
-  "expensesCatCharity": "صدقة وزكاة",
-  "expensesCatShopping": "تسوّق",
-  "expensesCatSalary": "راتب",
-  "expensesCatBusiness": "عمل وتجارة",
-  "expensesCatGift": "هدية",
-  "expensesCatOther": "أخرى",
-  "expensesNoteLabel": "ملاحظة (اختيارية)",
-  "expensesNoteHint": "مثال: سوبر ماركت",
-  "expensesDateLabel": "التاريخ",
-  "expensesIncomeTotal": "دخل الشهر",
-  "expensesExpenseTotal": "مصروف الشهر",
-  "expensesNetTotal": "الصافي",
-  "expensesBudgetLabel": "الميزانية الشهرية",
-  "expensesBudgetSet": "تعيين الميزانية",
-  "expensesBudgetNone": "بلا ميزانية شهرية بعد",
-  "expensesBudgetRemaining": "تبقّى {amount} من الميزانية",
-  "@expensesBudgetRemaining": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "expensesBudgetOver": "تجاوزت الميزانية بمقدار {amount}",
-  "@expensesBudgetOver": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "expensesBudgetSemantic": "مصروف الشهر {spent} من ميزانية {budget}",
-  "@expensesBudgetSemantic": {
-    "placeholders": {
-      "spent": {
-        "type": "String"
-      },
-      "budget": {
-        "type": "String"
-      }
-    }
-  },
-  "expensesByCategoryTitle": "المصروف حسب الفئة",
-  "expensesEmptyTitle": "لا قيود هذا الشهر",
-  "expensesEmptyBody": "أضف أول مصروف أو دخل بزر «قيد جديد»، وستظهر ملخصات الشهر هنا.",
-  "expensesSearchHint": "ابحث في الملاحظات والفئات",
-  "expensesSearchEmpty": "لا قيود تطابق بحثك.",
-  "expensesPrevMonth": "الشهر السابق",
-  "expensesNextMonth": "الشهر التالي",
-  "expensesCurrencyLabel": "رمز العملة",
-  "expensesCurrencyHint": "مثال: ج.م أو EGP",
-  "expensesCurrencyNote": "عملة واحدة لكل القيود. تغيير الرمز لا يحوّل المبالغ ولا يعيد تقييمها.",
-  "expensesBackupTitle": "إدخال المصروفات في النسخة المشفّرة",
-  "expensesBackupSubtitle": "بيانات مالية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.",
-  "expensesRemindTitle": "تذكير نهاية الشهر",
-  "expensesRemindSubtitle": "تنبيه عام آخر يوم من الشهر لمراجعة مصروفاتك، بلا أي مبلغ في نصه.",
-  "expensesZakatButton": "اقتراح رصيد نقدي للزكاة",
-  "expensesZakatConfirmTitle": "فتح حاسبة الزكاة بهذا الرصيد؟",
-  "expensesZakatConfirmBody": "صافي كل قيودك المسجّلة {amount}. سيُكتب في خانة النقد بالحاسبة لتعدّله أو تؤكّده بنفسك؛ لا يُحفظ ولا يُرسل لأي مكان.",
-  "@expensesZakatConfirmBody": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "expensesZakatConfirmAction": "فتح الحاسبة",
-  "expensesZakatNoBalance": "صافي قيودك ليس موجبًا، فلا رصيد يُقترح للزكاة.",
-  "expensesHonestNote": "لا ربط بنكي ولا أسعار صرف: قيود تكتبها بنفسك وتبقى على جهازك.",
   "notifExpensesTitle": "مراجعة مصروفات الشهر",
   "notifExpensesBody": "آخر يوم من الشهر: راجع مصروفاتك وميزانيتك في «مصروفاتي».",
-  "moreToolScannerTitle": "ماسح المستندات",
-  "moreToolScannerSubtitle": "صوّر مستندًا وقصّه يدويًا واحفظه PDF",
-  "moreToolShareInboxTitle": "صندوق الوارد",
-  "moreToolShareInboxSubtitle": "شارك نصًا أو رابطًا أو صورة من أي تطبيق ونظّمها هنا",
-  "scannerTitle": "ماسح المستندات",
-  "scannerHonestNote": "قصّ يدوي بأركان تسحبها بنفسك وتحسين تباين — بلا استخراج نص (OCR) وبلا كشف حواف تلقائي. الكاميرا كاميرا نظامك، والملف يبقى على جهازك.",
-  "scannerNew": "مستند جديد",
-  "scannerCamera": "تصوير بالكاميرا",
-  "scannerPickImages": "اختيار صور",
-  "scannerSearchHint": "ابحث بالعنوان أو الوسم",
-  "scannerFavoritesOnly": "المفضلة فقط",
-  "scannerEmptyTitle": "لا مستندات بعد",
-  "scannerEmptySubtitle": "صوّر أول مستند أو اختر صوره، ثم قصّ أركانه واحفظه PDF.",
-  "scannerPagesCount": "{count} صفحة",
-  "@scannerPagesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scannerFileMissing": "ملف هذا المستند غير موجود على هذا الجهاز (العناوين والوسوم تنتقل في النسخة الاحتياطية، الملفات لا).",
-  "scannerSharePdf": "مشاركة PDF",
-  "scannerSaveDownloads": "حفظ نسخة في التنزيلات",
-  "scannerSaveVault": "حفظ في الخزنة",
-  "scannerVaultLocked": "الخزنة مقفلة — افتحها أولًا ثم عد للحفظ فيها.",
-  "scannerVaultSaved": "حُفظ المستند في الخزنة مشفّرًا.",
-  "scannerDownloadsSaved": "حُفظت نسخة في مجلد التنزيلات.",
-  "scannerDownloadsSavedApp": "حُفظت نسخة في مجلد التطبيق (التنزيلات غير متاحة).",
-  "scannerDeleteConfirm": "حذف «{title}» وملفه من هذا الجهاز؟",
-  "@scannerDeleteConfirm": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "scannerEditTitleTags": "العنوان والوسوم",
-  "scannerTitleHint": "عنوان المستند",
-  "scannerTagsHint": "وسوم مفصولة بفواصل",
-  "scannerFavorite": "إضافة للمفضلة",
-  "scannerUnfavorite": "إزالة من المفضلة",
-  "scannerEditorTitle": "تجهيز الصفحات",
-  "scannerCornersHint": "اسحب الأركان الأربعة على حدود المستند. لا كشف تلقائي — أنت من يحدّد القص.",
-  "scannerCornerInvalid": "الأركان متقاطعة أو ضيقة جدًا — حرّكها حتى تحيط بالمستند.",
-  "scannerCornerLabel": "ركن {n}",
-  "@scannerCornerLabel": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "scannerRotate": "تدوير الصفحة",
-  "scannerEnhanceOriginal": "أصلية",
-  "scannerEnhanceGrayscale": "رمادية",
-  "scannerEnhanceDocument": "مستند",
-  "scannerEnhanceColor": "ألوان",
-  "scannerAddPageCamera": "إضافة صفحة بالكاميرا",
-  "scannerAddPagePick": "إضافة صفحة من الصور",
-  "scannerRemovePage": "حذف الصفحة",
-  "scannerMoveEarlier": "تقديم الصفحة",
-  "scannerMoveLater": "تأخير الصفحة",
-  "scannerPageLabel": "صفحة {n} من {total}",
-  "@scannerPageLabel": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "scannerSaveDocument": "حفظ المستند PDF",
-  "scannerProcessing": "جارٍ تجهيز الصفحات…",
-  "scannerPickFailed": "تعذّر اختيار الصور.",
-  "scannerCameraFailed": "تعذّر فتح الكاميرا.",
-  "scannerNoCamera": "لا تطبيق كاميرا متاح على هذا الجهاز — اختر صورًا بدلًا من ذلك.",
-  "scannerPageUnreadable": "صفحة لم تُقرأ وتُخطّيت — تحقق من باقي الصفحات.",
-  "scannerSaved": "حُفظ المستند.",
-  "scannerDefaultTitle": "مستند ممسوح",
-  "scannerDiscardConfirm": "تجاهل الصفحات غير المحفوظة؟",
-  "inboxTitle": "صندوق الوارد",
-  "inboxHonestNote": "شارك نصًا أو رابطًا أو صورة من أي تطبيق إلى الثعلب فتصل هنا. لا نجلب محتوى الروابط ولا معايناتها — يُحفظ ما شاركته حرفيًا، والرابط لا يُفتح إلا بضغطتك.",
-  "inboxSearchHint": "ابحث في العنوان أو النص أو الوسم",
-  "inboxFilterAll": "الكل",
-  "inboxFilterFavorites": "المفضلة",
-  "inboxFilterArchived": "المؤرشفة",
-  "inboxEmptyTitle": "الصندوق فارغ",
-  "inboxEmptySubtitle": "من أي تطبيق اضغط مشاركة واختر «حفظ في صندوق وارد الثعلب»، أو أضف نصًا يدويًا هنا.",
-  "inboxAddManual": "إضافة يدوية",
-  "inboxAddHint": "الصق نصًا أو رابطًا لحفظه لاحقًا",
-  "inboxOpen": "فتح",
-  "inboxOpenFailed": "تعذّر فتح هذا الرابط.",
-  "inboxArchive": "أرشفة",
-  "inboxUnarchive": "إلغاء الأرشفة",
-  "inboxDeleteConfirm": "حذف هذا العنصر من الصندوق؟",
-  "inboxEditTitleTags": "العنوان والوسوم",
-  "inboxTitleHint": "عنوان العنصر",
-  "inboxTagsHint": "وسوم مفصولة بفواصل",
-  "inboxRedactedNote": "حُجب محتوى حساس عند الحفظ (كلمة سر أو مخطط خطر) فلا يُخزَّن ولا يُفتح.",
-  "inboxImageMissing": "صورة هذا العنصر غير موجودة على هذا الجهاز (العناوين تنتقل في النسخة الاحتياطية، الصور لا).",
-  "inboxReceived": "وصل {count} إلى صندوق الوارد",
-  "@inboxReceived": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "inboxOpenInbox": "فتح الصندوق",
-  "inboxKindLink": "رابط",
-  "inboxKindText": "نص",
-  "inboxKindImage": "صورة",
-  "inboxAlreadySaved": "موجود في الصندوق أصلًا.",
   "vaultUnlockReason": "افتح خزنة الثعلب",
   "vaultEnterPinHint": "اكتب الرقم السري لفتح الملاحظات المشفّرة",
   "vaultWeakPin": "رقم مكرّر بالكامل سهل التخمين، اختر رقمًا آخر",
@@ -6457,19 +5206,16 @@
   "vaultForgotPin": "نسيت الرقم السري؟",
   "vaultForgotPinBody": "لا يمكن استرجاع الرقم، وملاحظاتك مشفّرة به. الخيار الوحيد هو مسح الخزنة بالكامل (كل الملاحظات والكبسولات) ثم البدء برقم جديد. لا يمكن التراجع.",
   "vaultWipeAll": "مسح كل شيء",
-  "vaultLegacyWiped": "تم مسح الخزنة. أنشئ رقماً جديداً",
   "vaultBiometricOn": "تم تفعيل الفتح بالبصمة ✓",
   "vaultBiometricOff": "تم إيقاف الفتح بالبصمة",
   "vaultCreatePin": "أنشئ رقماً سرياً (4 أرقام)",
   "vaultEnterPin": "أدخل الرقم السري",
-  "vaultLegacyTitle": "خزنة الثعلب",
   "vaultOpenBiometric": "فتح بالبصمة",
   "vaultDeletePin": "حذف رقم",
   "vaultForgotPinShort": "نسيت الرقم؟",
   "vaultLockNow": "قفل الخزنة",
   "vaultNewVaultEntry": "الخزنة الجديدة (صور وملفات)",
   "vaultNewCapsule": "كبسولة جديدة",
-  "vaultLegacySearchHint": "ابحث في ملاحظاتك...",
   "vaultEmptyTitle": "الخزنة فارغة حالياً",
   "vaultEmptySubtitle": "احفظ ملاحظاتك أو بيانات الحسابات المهمة هنا.",
   "vaultPinAction": "تثبيت",
@@ -6562,11 +5308,8 @@
       }
     }
   },
-  "moreToolCalendarTitle": "التقويم",
-  "moreToolCalendarSubtitle": "المناسبات الهجرية وتقويمي الشخصي في مكان واحد",
   "musicLibraryTitle": "مكتبة الموسيقى",
   "moreToolRamadanTitle": "رمضان",
-  "moreToolRamadanSubtitle": "الإفطار والسحور والعدّاد",
   "profileGoalTitle": "هدفك اليومي",
   "rafiqHomeGreetingSub": "صباحك عطر بذكر الله 🌿",
   "rafiqHomeGreetingFajr": "فجرك نور وبركة 🌅",
@@ -8087,5 +6830,29 @@
   "rafiqiTasbihPhrase5": "لا إله إلا الله وحده لا شريك له",
   "rafiqiTasbihPhrase6": "اللهم صلِّ وسلِّم على نبينا محمد",
   "rafiqiTasbihPhrase7": "سبحان الله وبحمده، سبحان الله العظيم",
-  "rafiqiTasbihPhrase8": "لا حول ولا قوة إلا بالله"
+  "rafiqiTasbihPhrase8": "لا حول ولا قوة إلا بالله",
+  "pocketTitle": "جيب الثعلب السري",
+  "morePocketTitle": "جيب الثعلب السري",
+  "morePocketSubtitle": "حساباتك وملاحظاتك وملفاتك وكبسولاتك، مقفولة برقمك",
+  "moreSmallToolsTitle": "أدوات صغيرة",
+  "smallToolsTitle": "أدوات صغيرة",
+  "moreQrCornerTitle": "ركن QR",
+  "qrCornerTitle": "ركن QR",
+  "qrTabCreate": "إنشاء",
+  "qrReaderUssdNote": "أكواد USSD محظورة ولا تُفتح",
+  "ageDeleteBirthDate": "حذف تاريخ الميلاد المحفوظ",
+  "passwordClipboardClears": "ستُمسح من الحافظة بعد دقيقة",
+  "focusWorkDoneTitle": "انتهت جلسة التركيز",
+  "focusWorkDoneBody": "أحسنت، خذ استراحتك",
+  "focusBreakDoneTitle": "انتهت الاستراحة",
+  "focusBreakDoneBody": "جاهز لجلسة جديدة؟",
+  "focusNotifChannelName": "مؤقت التركيز",
+  "pocketExport": "تصدير مشفر للجيب",
+  "pocketImport": "استيراد جيب مشفر",
+  "pocketCapsuleNotifTitle": "حان موعد كبسولة",
+  "pocketCapsuleNotifBody": "افتح جيب الثعلب السري لتراها",
+  "profilePhoto": "صورة الملف الشخصي",
+  "profileBio": "نبذة",
+  "profileColor": "لون الملف",
+  "moreHubSubtitle": "كل اللي يهمك، من غير زحمة ولا تكرار"
 }

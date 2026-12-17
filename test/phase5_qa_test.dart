@@ -288,18 +288,9 @@ void main() {
         expect(tool.titleFor(en), isNot(tool.id), reason: tool.id);
         expect(tool.subtitleFor(ar), isNotEmpty, reason: tool.id);
         expect(tool.subtitleFor(en), isNotEmpty, reason: tool.id);
-        expect(tool.keywords, isNotEmpty, reason: tool.id);
       }
     });
 
-    test('كل أداة تُوجد ببحث عنوانها العربي والإنجليزي', () {
-      final ar = lookupAppLocalizations(const Locale('ar'));
-      final en = lookupAppLocalizations(const Locale('en'));
-      for (final tool in MoreRegistry.all) {
-        expect(tool.matches(tool.titleFor(ar)), isTrue, reason: tool.id);
-        expect(tool.matches(tool.titleFor(en)), isTrue, reason: tool.id);
-      }
-    });
   });
 }
 

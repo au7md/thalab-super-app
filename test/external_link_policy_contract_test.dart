@@ -79,16 +79,16 @@ void main() {
       expect(policy, isNot(contains('"$scheme"')));
     }
     final qr = File(
-      'lib/features/more/utilities/qr_reader_screen.dart',
+      'lib/features/more/utilities/qr_corner_screen.dart',
     ).readAsStringSync();
     expect(qr, contains('openUserConfirmedUrl'));
     expect(qr, isNot(contains('openExternalUrl')));
   });
 
-  test('NOTICE يوثّق الأذان المدمج وPixabay غير الموثقة بصدق', () {
+  test('NOTICE يوثّق الأذان المدمج ولا أجواء محذوفة', () {
     final notice = File('NOTICE.md').readAsStringSync();
     expect(notice, contains('18 تسجيلات أذان مدمجة'));
-    expect(notice, contains('أصوات الأجواء (Pixabay) — الحقوق غير موثّقة'));
+    expect(notice.toLowerCase(), isNot(contains('pixabay')));
     expect(notice, contains('تنبيه النظام القياسي'));
     final pomodoro =
         File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();

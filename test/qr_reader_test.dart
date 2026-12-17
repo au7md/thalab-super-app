@@ -13,7 +13,7 @@ import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_registry.dart';
 import 'package:thalab_app/features/more/utilities/qr_payload.dart';
 import 'package:thalab_app/features/more/utilities/qr_reader_payload.dart';
-import 'package:thalab_app/features/more/utilities/qr_reader_screen.dart';
+import 'package:thalab_app/features/more/utilities/qr_corner_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
@@ -148,11 +148,12 @@ void main() {
       final a = classifyQrContent('mailto:a@example.com?subject=Hi')!;
       expect(a.kind, QrReadKind.email);
       expect(a.subject, 'Hi');
-      expect(a.openUri, 'mailto:a@example.com');
+      expect(a.openUri, 'mailto:a@example.com?subject=Hi');
       final b =
           classifyQrContent('MATMSG:TO:b@example.com;SUB:Hello;BODY:Text;;')!;
       expect(b.kind, QrReadKind.email);
       expect(b.body, 'Text');
+      expect(b.openUri, 'mailto:b@example.com?subject=Hello&body=Text');
       expect(classifyQrContent('c@example.com')!.kind, QrReadKind.email);
     });
 
@@ -164,11 +165,30 @@ void main() {
       expect(classifyQrContent('tel:abc')!.kind, QrReadKind.text);
     });
 
+    test('USSD محظور صراحة ولا يصل للوحة الاتصال', () {
+      for (final raw in ['tel:*123#', 'tel:%2A100%23', 'smsto:*123#:hi']) {
+        final r = classifyQrContent(raw)!;
+        expect(r.kind, QrReadKind.blocked, reason: raw);
+        expect(r.openUri, isNull, reason: raw);
+      }
+    });
+
+    test('vCard: هاتف USSD وبريد/رابط فاسد يسقطون من الأزرار', () {
+      final r = classifyQrContent(
+        'BEGIN:VCARD\nVERSION:3.0\nFN:Test\nTEL:*123#\n'
+        'EMAIL:not-an-email\nURL:javascript:alert(1)\nEND:VCARD',
+      )!;
+      expect(r.kind, QrReadKind.contact);
+      expect(r.phone, isNull);
+      expect(r.email, isNull);
+      expect(r.url, isNull);
+    });
+
     test('sms وsmsto مع نص الرسالة', () {
       final a = classifyQrContent('smsto:+201012345678:مرحبًا')!;
       expect(a.kind, QrReadKind.sms);
       expect(a.body, 'مرحبًا');
-      expect(a.openUri, 'sms:+201012345678');
+      expect(a.openUri, 'sms:+201012345678?body=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7');
       final b = classifyQrContent('sms:+201012345678?body=Hello%20there')!;
       expect(b.body, 'Hello there');
     });
@@ -230,14 +250,11 @@ void main() {
     });
   });
 
-  test('مسجل في المزيد وقابل للبحث', () {
-    final tool = MoreRegistry.byId('qr-reader');
+  test('مسجل في المزيد كركن QR واحد', () {
+    final tool = MoreRegistry.byId('qr');
     expect(tool, isNotNull);
-    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))),
-        contains('QR'));
-    expect(tool.category, MoreCategory.tools);
-    expect(tool.matches('qr'), isTrue);
-    expect(tool.matches('قارئ'), isTrue);
+    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))), contains('QR'));
+    expect(MoreRegistry.byId('qr-reader'), isNull);
   });
 
   group('الشاشة', () {
@@ -264,7 +281,7 @@ void main() {
             // ignore: deprecated_member_use
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: const QrReaderScreen(),
+          home: const QrCornerScreen(initialTab: 1),
         ),
       );
       for (var i = 0; i < 5; i++) {
@@ -274,12 +291,12 @@ void main() {
 
     testWidgets('عربي: واي فاي تُحلَّل وكلمة السر مخفية افتراضيًا', (t) async {
       await pump(t);
-      expect(find.text('قارئ رمز QR'), findsOneWidget);
+      expect(find.textContaining('QR'), findsWidgets);
       await t.enterText(
-        find.byType(TextField).first,
+        find.descendant(of: find.byType(QrAnalyzeTab), matching: find.byType(TextField)).first,
         'WIFI:T:WPA;S:Home;P:secret123;;',
       );
-      await t.tap(find.text('تحليل المحتوى'));
+      await t.tap(find.descendant(of: find.byType(QrAnalyzeTab), matching: find.text('تحليل المحتوى')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
       expect(find.text('شبكة واي فاي'), findsWidgets);
@@ -295,9 +312,9 @@ void main() {
 
     testWidgets('إنجليزي: محظور بلا زر فتح ولا يدخل السجل', (t) async {
       await pump(t, locale: const Locale('en'));
-      expect(find.text('QR code reader'), findsOneWidget);
-      await t.enterText(find.byType(TextField).first, 'javascript:alert(1)');
-      await t.tap(find.text('Analyze content'));
+      expect(find.textContaining('QR'), findsWidgets);
+      await t.enterText(find.descendant(of: find.byType(QrAnalyzeTab), matching: find.byType(TextField)).first, 'javascript:alert(1)');
+      await t.tap(find.descendant(of: find.byType(QrAnalyzeTab), matching: find.text('Analyze content')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
       expect(find.text('Blocked content'), findsWidgets);
@@ -311,10 +328,10 @@ void main() {
     testWidgets('رابط: الفتح يطلب تأكيدًا يعرض العنوان كاملًا', (t) async {
       await pump(t);
       await t.enterText(
-        find.byType(TextField).first,
+        find.descendant(of: find.byType(QrAnalyzeTab), matching: find.byType(TextField)).first,
         'https://example.com/very/long/path',
       );
-      await t.tap(find.text('تحليل المحتوى'));
+      await t.tap(find.descendant(of: find.byType(QrAnalyzeTab), matching: find.text('تحليل المحتوى')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
       expect(find.text('النطاق: example.com'), findsOneWidget);

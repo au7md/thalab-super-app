@@ -157,24 +157,6 @@ class UpdateChecker {
     );
   }
 
-  /// فحص محفوظ: مابيضربش الشبكة أكتر من مرة كل 24 ساعة إلا لو [force].
-  static Future<String?> latest({bool force = false}) async {
-    if (!force && !await isEnabled()) return null;
-    final prefs = await SharedPreferences.getInstance();
-    final last = int.tryParse(prefs.getString(_kLastCheck) ?? '') ?? 0;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final cached = prefs.getString(_kLatest);
-
-    if (!force && cached != null && now - last < _every.inMilliseconds) {
-      return cached.isEmpty ? null : cached;
-    }
-
-    final fetched = await _fetchLatest();
-    await prefs.setString(_kLastCheck, '$now');
-    await prefs.setString(_kLatest, fetched ?? '');
-    return fetched;
-  }
-
   /// نسخة أحدث من اللي عندنا، أو null (مخفية أو لا جديد أو فشل/إيقاف).
   static Future<String?> newerVersion({bool force = false}) async {
     final result = await check(force: force);
