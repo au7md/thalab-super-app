@@ -54,84 +54,74 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeDark => '🌙 ليلي';
 
   @override
-  String get onboardingStartNow => 'ابدأ الآن 🚀';
+  String get onboardingStartNow => 'افتح الباب';
 
   @override
-  String get onboardingWelcomeTitle => 'أهلاً بك في الثعلب 🦊';
+  String get onboardingWelcomeTitle => 'أهلًا بك في بيتك الجديد';
 
   @override
   String get onboardingWelcomeSubtitle =>
-      'مساحتك اليومية الهادئة: صلاتك وأذكارك، صورك وصوتياتك، وأدواتك الذكية في مكان واحد.';
+      'أنا الثعلب. هسلّمك مفاتيح بيتك خطوة خطوة: صلاتك وصورك وصوتياتك وأدواتك، بلا إزعاج وبلا حساب.';
 
   @override
-  String get onboardingWelcomeFox => 'هيا نجهّز التطبيق في دقيقة واحدة';
-
-  @override
-  String get onboardingFeaturesTitle => 'أربعة أقسام، رفيق واحد';
+  String get onboardingFeaturesTitle => 'دي أبواب بيتك الأربعة';
 
   @override
   String get onboardingFeatureRafiqTitle => 'رفيق';
 
   @override
-  String get onboardingFeatureRafiqDesc =>
-      'مواقيت وأذان، مصحف، أذكار، سبحة، قبلة، وتقويم هجري.';
+  String get onboardingFeatureRafiqDesc => 'ستة أركان ورفيقي';
 
   @override
   String get onboardingFeatureGalleryTitle => 'المعرض';
 
   @override
-  String get onboardingFeatureGalleryDesc =>
-      'صورك وفيديوهاتك مع قص وتحرير ومشاركة.';
+  String get onboardingFeatureGalleryDesc => 'صور وفيديو وتحرير';
 
   @override
   String get onboardingFeatureAudioTitle => 'الصوتيات';
 
   @override
-  String get onboardingFeatureAudioDesc =>
-      'مشغل بالخلفية، مسجّل صوت، واستوديو قص.';
+  String get onboardingFeatureAudioDesc => 'مشغل ومسجّل';
 
   @override
   String get onboardingFeatureMoreTitle => 'المزيد';
 
   @override
-  String get onboardingFeatureMoreDesc =>
-      'خزنة سرية، بومودورو، عادات، وركن الطلاب.';
+  String get onboardingFeatureMoreDesc => 'أدواتك وجيبك السري';
 
   @override
-  String get onboardingAboutTitle => 'دعنا نتعرف عليك';
+  String get onboardingAboutTitle => 'نناديك بإيه؟';
 
   @override
-  String get onboardingNameQuestion => 'بماذا تحب أن نناديك؟ (اختياري)';
+  String get onboardingNameQuestion => 'اسمك (اختياري)';
 
   @override
   String get onboardingNameHint => 'مثال: أحمد';
 
   @override
-  String get onboardingGenderQuestion => 'لضبط صيغة الخطاب';
-
-  @override
   String get onboardingAppearance => 'مظهر التطبيق';
 
   @override
-  String get onboardingPermissionsTitle => 'لنضمن وصول الأذان في وقته';
+  String get onboardingPermissionsTitle => 'أذونات بسبب واضح';
 
   @override
   String get onboardingPermissionsSubtitle =>
-      'كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».';
+      'فعّلها كلها مرة واحدة، أو اختار كل إذن لوحده. الرفض آمن وتكمل عادي.';
 
   @override
   String get onboardingPermNotificationsTitle => 'الإشعارات';
 
   @override
   String get onboardingPermNotificationsWhy =>
-      'ليصلك الأذان والأذكار والتذكيرات.';
+      'عشان يوصلك الأذان والأذكار وتنبيهاتك في وقتها.';
 
   @override
   String get onboardingPermBatteryTitle => 'استثناء البطارية';
 
   @override
   String get onboardingPermBatteryWhy =>
-      'حتى لا يوقف النظام التطبيق ويفوتك الأذان.';
+      'عشان النظام ما يوقفش التطبيق ويفوتك الأذان.';
 
   @override
   String get onboardingPermBatteryButton => 'استثناء';
@@ -147,14 +137,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingPermAutoStartButton => 'فتح';
 
   @override
-  String get onboardingPermLocationTitle => 'الموقع (اختياري)';
+  String get onboardingPermLocationTitle => 'الموقع لمواقيت الصلاة والقبلة';
 
   @override
   String get onboardingPermLocationWhy =>
-      'لدقة المواقيت والقبلة، ويمكنك اختيار مدينتك يدوياً.';
+      'اختار الطريقة الظاهرة قدامك، ومفيش إجبار على أي واحدة.';
 
   @override
-  String get onboardingMicNote => 'المايكروفون يُطلب فقط عند أول تسجيل صوت.';
+  String get onboardingMicNote =>
+      'المايكروفون يُطلب فقط عند أول تسجيل، والصور عند فتح المعرض. تقدر تكمل أذوناتك لاحقًا من تشخيص الأذان والإشعارات في رفيق.';
 
   @override
   String get onboardingLocationDeniedForever =>
@@ -168,15 +159,120 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingReadyDefaultName => 'صديقي';
 
   @override
-  String get onboardingReadyDone =>
-      'ضبطنا الأساسيات، وسيصلك الأذان في وقته بإذن الله.';
-
-  @override
-  String get onboardingReadyPending =>
-      'يمكنك إكمال الأذونات لاحقاً من «تشخيص الأذان والإشعارات» في قسم رفيق.';
-
-  @override
   String get onboardingReadyDua => 'تقبّل الله طاعتكم 🌙';
+
+  @override
+  String get onboardingAboutSubtitle =>
+      'اسمك يظهر في تحيتك وملفك بس، ومش بيطلع بره جهازك.';
+
+  @override
+  String get onboardingReadySummary =>
+      'دي مفاتيحك اللي اخترتها، وكلها قابلة للتغيير بعدين.';
+
+  @override
+  String get onboardingPromiseNoAccount => 'بدون حساب';
+
+  @override
+  String get onboardingPromiseOffline => 'يعمل دون اتصال';
+
+  @override
+  String get onboardingPromiseDataOnDevice => 'بياناتك على جهازك';
+
+  @override
+  String get onboardingKeyDoors => 'المفتاح الأول · جولة البيت';
+
+  @override
+  String get onboardingDoorsSubtitle => 'المس أي باب تعرف جواه إيه بالظبط.';
+
+  @override
+  String get onboardingDoorRafiqDetail =>
+      'المصحف المصوّر، الأذكار، السبحة، القبلة، التقويم، رمضان — وبطاقة رفيقي ترتّب يومك حول صلاتك.';
+
+  @override
+  String get onboardingDoorGalleryDetail =>
+      'صورك وفيديوهاتك بتعديل وتنظيم ومشاركة، وصوت الجهاز في الفيديو بإيماءة.';
+
+  @override
+  String get onboardingDoorAudioDetail =>
+      'مشغل جهاز حقيقي من الإشعارات، ومسجّل صوت بقص وتحرير وموجات واضحة.';
+
+  @override
+  String get onboardingDoorMoreDetail =>
+      'ركن الطلاب، واحة التركيز، جيب الثعلب السري، QR، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.';
+
+  @override
+  String get onboardingKeyName => 'المفتاح الثاني · اسمك على الباب';
+
+  @override
+  String get onboardingKeyPerms => 'المفتاح الثالث · بلا إزعاج';
+
+  @override
+  String get onboardingKeyReady => 'بيتك جاهز';
+
+  @override
+  String get onboardingEnableAll => 'تفعيل كل الأذونات دفعة واحدة';
+
+  @override
+  String get onboardingEnableAllSub =>
+      'الإشعارات واستثناء البطارية والموقع بطريقته المختارة تحت';
+
+  @override
+  String get onboardingEnableAllDone => 'كل الأذونات مفعّلة ✓';
+
+  @override
+  String get onboardingOrIndividual => 'أو فعّل كل إذن لوحده';
+
+  @override
+  String get onboardingLocationManual => 'تحديد يدوي';
+
+  @override
+  String get onboardingLocationManualSub => 'أختار مدينتي بنفسي';
+
+  @override
+  String get onboardingLocationGps => 'تحديد فعلي';
+
+  @override
+  String get onboardingLocationGpsSub => 'GPS من الجهاز';
+
+  @override
+  String get onboardingLocationApply => 'اعتمد طريقة الموقع';
+
+  @override
+  String get onboardingCitySearchHint => 'ابحث عن مدينتك';
+
+  @override
+  String get onboardingSummaryName => 'اسمك';
+
+  @override
+  String get onboardingSummaryLanguageAppearance => 'اللغة والمظهر';
+
+  @override
+  String get onboardingSummaryPerms => 'الأذونات المفعّلة';
+
+  @override
+  String get onboardingSummaryLocation => 'طريقة الموقع';
+
+  @override
+  String get onboardingSummaryNotSet => 'غير محدد';
+
+  @override
+  String get onboardingGreetingSub =>
+      'رفيقك اليومي — صلاتك الجاية وذكر وقتك في انتظارك';
+
+  @override
+  String onboardingLocationApplied(Object city) {
+    return 'الموقع معتمد: $city';
+  }
+
+  @override
+  String onboardingPermsCount(Object done, Object total) {
+    return '$done من $total';
+  }
+
+  @override
+  String onboardingGreetingPreview(Object name) {
+    return 'السلام عليكم يا $name';
+  }
 
   @override
   String get settingsTitle => 'الإعدادات والتخصيص';
@@ -189,10 +285,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLanguageGroup => 'اللغة / Language';
-
-  @override
-  String get settingsLanguagePilotNote =>
-      'تجريبي: الترجمة الإنجليزية تتوسع شاشةً شاشة؛ الشاشات غير المترجمة بعد تبقى بالعربية.';
 
   @override
   String get settingsLanguageArabic => 'العربية';
@@ -3012,7 +3104,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get videoStudioAudioSaved =>
-      'تم استخراج الصوت وحفظه في قسم الموسيقى ✓';
+      'تم استخراج الصوت وحفظه في قسم الصوتيات ✓';
 
   @override
   String get videoStudioAudioFailed => 'تعذّر استخراج الصوت';
@@ -3758,6 +3850,162 @@ class AppLocalizationsAr extends AppLocalizations {
   String get splashLoading => 'جارٍ تجهيز الثعلب';
 
   @override
+  String splashGreetFajr1(Object name) {
+    return 'فجرك نور يا $name';
+  }
+
+  @override
+  String splashGreetFajr2(Object name) {
+    return 'أهلًا بك في سكون الفجر يا $name';
+  }
+
+  @override
+  String splashGreetFajr3(Object name) {
+    return 'تقبل الله فجرك يا $name';
+  }
+
+  @override
+  String get splashSubFajr => 'يوم جديد يبدأ بذكر وصلاة';
+
+  @override
+  String splashGreetMorning1(Object name) {
+    return 'صباحك عطر بذكر الله يا $name';
+  }
+
+  @override
+  String splashGreetMorning2(Object name) {
+    return 'صباح النور يا $name';
+  }
+
+  @override
+  String splashGreetMorning3(Object name) {
+    return 'يومك مبارك بإذن الله يا $name';
+  }
+
+  @override
+  String get splashSubMorning => 'رفيقك جاهز يرتب يومك بهدوء';
+
+  @override
+  String splashGreetDhuhr1(Object name) {
+    return 'ظهرك سكينة يا $name';
+  }
+
+  @override
+  String splashGreetDhuhr2(Object name) {
+    return 'أهلًا بعودتك يا $name';
+  }
+
+  @override
+  String splashGreetDhuhr3(Object name) {
+    return 'تقبل الله ظهرك يا $name';
+  }
+
+  @override
+  String get splashSubDhuhr => 'استراحة قصيرة تعيد ترتيب يومك';
+
+  @override
+  String splashGreetAsr1(Object name) {
+    return 'عصرك بركة يا $name';
+  }
+
+  @override
+  String splashGreetAsr2(Object name) {
+    return 'أهلًا بك يا $name، بقي من اليوم أجمله';
+  }
+
+  @override
+  String splashGreetAsr3(Object name) {
+    return 'ثبتك الله على ذكرك يا $name';
+  }
+
+  @override
+  String get splashSubAsr => 'أذكار المساء تقترب، ووردك على وشك التمام';
+
+  @override
+  String splashGreetMaghrib1(Object name) {
+    return 'مغربك قبول يا $name';
+  }
+
+  @override
+  String splashGreetMaghrib2(Object name) {
+    return 'أهلًا بك عند الغروب يا $name';
+  }
+
+  @override
+  String splashGreetMaghrib3(Object name) {
+    return 'تقبل الله يومك يا $name';
+  }
+
+  @override
+  String get splashSubMaghrib => 'وقت أذكار المساء وهدوء آخر النهار';
+
+  @override
+  String splashGreetNight1(Object name) {
+    return 'ليلك سكينة يا $name';
+  }
+
+  @override
+  String splashGreetNight2(Object name) {
+    return 'أهلًا بك في هدوء الليل يا $name';
+  }
+
+  @override
+  String splashGreetNight3(Object name) {
+    return 'تصبح على ذكر يا $name';
+  }
+
+  @override
+  String get splashSubNight => 'خاتمة يومك بورد وذكر وطمأنينة';
+
+  @override
+  String get splashNextPrayer => 'الصلاة القادمة';
+
+  @override
+  String splashCountdownHours(Object hours, Object minutes) {
+    return 'بعد $hours س و$minutes دقيقة';
+  }
+
+  @override
+  String splashCountdownMinutes(Object minutes) {
+    return 'بعد $minutes دقيقة';
+  }
+
+  @override
+  String get splashWirdTitle => 'ورد اليوم';
+
+  @override
+  String splashWirdProgress(Object done, Object total) {
+    return 'أنجزت $done من $total صفحة';
+  }
+
+  @override
+  String get splashWirdDone => 'أتممت ورد اليوم ✓';
+
+  @override
+  String get splashDhikrDhuhr => 'لا حول ولا قوة إلا بالله';
+
+  @override
+  String get splashDhikrDhuhrSource => 'متفق عليه';
+
+  @override
+  String get splashContinueTitle => 'أكمل من حيث توقفت';
+
+  @override
+  String splashContinueMushaf(Object page) {
+    return 'المصحف — صفحة $page';
+  }
+
+  @override
+  String splashContinueAdhkar(Object done, Object total) {
+    return 'الأذكار — $done من $total';
+  }
+
+  @override
+  String splashContinueTasbih(Object current, Object target) {
+    return 'السبحة — $current من $target';
+  }
+
+  @override
   String onboardingStepProgress(int current, int total) {
     return 'الخطوة $current من $total';
   }
@@ -3767,11 +4015,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingChoicesNote =>
-      'يمكنك تغيير اللغة والمظهر في أي وقت من الإعدادات.';
-
-  @override
-  String get onboardingPermissionsOptionalNote =>
-      'كلها اختيارية هنا: يمكنك المتابعة دون أيٍّ منها، ولن يُطلب أي إذن إلا عند ضغط زرّه. يمكنك تفعيلها لاحقًا من «تشخيص الأذان والإشعارات» في رفيق.';
+      'تقدر تغيّر الاسم واللغة والمظهر أي وقت من الإعدادات وملفك الشخصي.';
 
   @override
   String get onboardingPermGranted => 'مفعّل';
@@ -3780,9 +4024,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String onboardingPermActionLabel(String action, String title) {
     return '$action: $title';
   }
-
-  @override
-  String get onboardingReplayDone => 'عودة للإعدادات';
 
   @override
   String get galleryTagsCategory => 'الوسوم';
@@ -3953,7 +4194,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navGallery => 'المعرض';
 
   @override
-  String get navMusic => 'الموسيقى';
+  String get navMusic => 'الصوتيات';
 
   @override
   String get navMore => 'المزيد';
@@ -4254,7 +4495,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicEqNote =>
-      'النطاقات ومدى الكسب من جهازك نفسه، ويُطبَّق على مشغّل الموسيقى فقط. إعداداتك محفوظة على الجهاز وتدخل نسختك الاحتياطية.';
+      'النطاقات ومدى الكسب من جهازك نفسه، ويُطبَّق على مشغّل الصوتيات فقط. إعداداتك محفوظة على الجهاز وتدخل نسختك الاحتياطية.';
 
   @override
   String get musicEqUnavailable => 'المعادل غير متاح على هذا الجهاز أو النظام.';
@@ -8002,7 +8243,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get musicLibraryTitle => 'مكتبة الموسيقى';
+  String get musicLibraryTitle => 'مكتبة الصوتيات';
 
   @override
   String get moreToolRamadanTitle => 'رمضان';

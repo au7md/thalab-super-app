@@ -61,7 +61,7 @@ void main() {
       t,
       OnboardingScreen(homeBuilder: (_) => const SizedBox()),
     );
-    expect(find.text('أهلاً بك في الثعلب 🦊'), findsOneWidget);
+    expect(find.text('أهلًا بك في بيتك الجديد'), findsOneWidget);
     expect(find.text('التالي'), findsOneWidget);
     expect(find.text('تخطي'), findsOneWidget);
     final ctx = t.element(find.byType(OnboardingScreen));
@@ -76,7 +76,7 @@ void main() {
       OnboardingScreen(homeBuilder: (_) => const SizedBox()),
       locale: LocaleController.english,
     );
-    expect(find.text('Welcome to Thalab 🦊'), findsOneWidget);
+    expect(find.text('Welcome to your new home'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
     final ctx = t.element(find.byType(OnboardingScreen));
