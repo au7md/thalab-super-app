@@ -41,14 +41,13 @@ void main() {
     }
   });
 
-  test('تدرّج التنقل: غير النشط AA فوق قاعدة التدرّج الصلبة', () {
+  test('درج التنقل: غير النشط AA فوق ورقة الدرج', () {
     for (final isDark in [false, true]) {
-      for (final stop in ThalabFloatingNavBar.barGradient(isDark)) {
-        final fg =
-            Color.alphaBlend(ThalabFloatingNavBar.inactiveColor(isDark), stop);
-        expect(ratio(fg, stop), greaterThanOrEqualTo(4.5),
-            reason: 'isDark=$isDark');
-      }
+      expect(
+          ratio(ThalabFloatingNavBar.inactiveColor(isDark),
+              ThalabFloatingNavBar.drawerColor(isDark)),
+          greaterThanOrEqualTo(4.5),
+          reason: 'isDark=$isDark');
     }
   });
 
@@ -58,7 +57,7 @@ void main() {
     expect(ThalabGlass.blurSigma, greaterThan(0));
   });
 
-  testWidgets('الشريط بلا حاوية ولا ضبابية، وحلقة النشط 44', (tester) async {
+  testWidgets('الشريط درج بورقة مستديرة ومقبض، بلا ضبابية', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: SizedBox.expand(),
@@ -68,8 +67,10 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(BackdropFilter), findsNothing);
-    expect(tester.getSize(find.byKey(const ValueKey('navRing'))),
-        const Size(44, 44));
+    expect(tester.getSize(find.byKey(const ValueKey('navHandle'))),
+        const Size(46, 5));
+    expect(find.byKey(const ValueKey('navPatch')), findsOneWidget);
+    expect(ThalabFloatingNavBar.drawerRadius, 30);
     expect(tester.takeException(), isNull);
   });
 }

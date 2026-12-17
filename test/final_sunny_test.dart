@@ -26,9 +26,9 @@ void main() {
         greaterThanOrEqualTo(4.5));
     expect(ratio(ThalabTheme.darkTextMuted, ThalabTheme.darkCardSurface),
         greaterThanOrEqualTo(4.5));
-    for (final end in ThalabFloatingNavBar.barGradient(true)) {
-      expect(ratio(ThalabFloatingNavBar.inactiveColor(true), end),
-          greaterThanOrEqualTo(4.5));
-    }
+    expect(
+        ratio(ThalabFloatingNavBar.inactiveColor(true),
+            ThalabFloatingNavBar.drawerColor(true)),
+        greaterThanOrEqualTo(4.5));
   });
 }
