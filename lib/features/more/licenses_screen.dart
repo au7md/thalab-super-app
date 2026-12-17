@@ -57,10 +57,6 @@ void registerThalabLicenses() {
       l10n.licensesAdhanBody,
     );
     yield LicenseEntryWithLineBreaks(
-      [l10n.licensesAmbienceTitle],
-      l10n.licensesAmbienceBody,
-    );
-    yield LicenseEntryWithLineBreaks(
       [l10n.licensesAdhkarTitle],
       l10n.licensesAdhkarBody,
     );

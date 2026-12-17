@@ -4,12 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/adhan_sounds.dart';
 
 /// عقد جرد الأصوات في NOTICE.md: 18 مؤذنًا مدمجًا رفعهم المالك
-/// واعتمدهم، بلا ترخيص موثّق في المستودع — وأصوات
-/// الأجواء غير الموثقة مذكورة بصدق لكل أصل.
+/// واعتمدهم، بلا ترخيص موثّق في المستودع. أصوات التركيز
+/// والأجواء حُذفت نهائيًا فلا روابط بث ولا ذكر لها.
 void main() {
-  const unverified = 'المصدر غير موثّق في المستودع — يحتاج تأكيد أحمد '
-      '(source not documented in repo — needs Ahmed confirmation)';
-
   final notice = File('NOTICE.md').readAsStringSync();
   final pomodoro =
       File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
@@ -44,17 +41,15 @@ void main() {
     }
   });
 
-  test('كل رابط بث أجواء في الكود مذكور في NOTICE', () {
+  test('أصوات التركيز محذوفة: لا روابط بث ولا ذكر أجواء', () {
     final urls = RegExp(r'''["'](https?://[^"'\s]+)["']''')
         .allMatches(pomodoro)
         .map((m) => m.group(1)!)
         .toSet();
-    expect(urls, hasLength(3), reason: 'روابط أصوات الأجواء في الكود');
-    for (final url in urls) {
-      expect(notice, contains(url), reason: url);
-    }
-    // أجواء Pixabay ما زالت غير موثقة لكل أصل على حدة.
-    expect(unverified.allMatches(notice).length, greaterThanOrEqualTo(3));
+    expect(urls, isEmpty, reason: 'روابط بث باقية في مؤقّت التركيز');
+    expect(notice.toLowerCase(), isNot(contains('pixabay')));
+    final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
+    expect(arb, isNot(contains('licensesAmbience')));
   });
 
   test('أصوات المستخدم المستوردة مسؤوليته ولا تدخل النسخة الاحتياطية', () {

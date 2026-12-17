@@ -6714,18 +6714,6 @@ abstract class AppLocalizations {
   /// **'عودة للإعدادات'**
   String get onboardingReplayDone;
 
-  /// No description provided for @settingsReplayOnboarding.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة جولة الترحيب'**
-  String get settingsReplayOnboarding;
-
-  /// No description provided for @settingsReplayOnboardingSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات'**
-  String get settingsReplayOnboardingSub;
-
   /// No description provided for @galleryTagsCategory.
   ///
   /// In ar, this message translates to:
@@ -12986,18 +12974,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.'**
   String get licensesAdhanBody;
-
-  /// No description provided for @licensesAmbienceTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أصوات الأجواء'**
-  String get licensesAmbienceTitle;
-
-  /// No description provided for @licensesAmbienceBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.'**
-  String get licensesAmbienceBody;
 
   /// No description provided for @licensesAdhkarTitle.
   ///

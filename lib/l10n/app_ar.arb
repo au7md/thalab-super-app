@@ -2327,8 +2327,6 @@
   "onboardingPermGranted": "مفعّل",
   "onboardingPermActionLabel": "{action}: {title}",
   "onboardingReplayDone": "عودة للإعدادات",
-  "settingsReplayOnboarding": "إعادة جولة الترحيب",
-  "settingsReplayOnboardingSub": "مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات",
   "@splashWelcomeBack": {
     "placeholders": {
       "name": {
@@ -5035,8 +5033,6 @@
   "adhanMigrationNoticeOk": "تمام",
   "licensesAdhanTitle": "تسجيلات الأذان",
   "licensesAdhanBody": "18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.",
-  "licensesAmbienceTitle": "أصوات الأجواء",
-  "licensesAmbienceBody": "أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.",
   "licensesAdhkarTitle": "الأذكار والأدعية",
   "licensesAdhkarBody": "مرجع كل ذكر مذكور معه داخل التطبيق.",
   "licensesLegalese": "جميع الحقوق محفوظة للمطوّر، عدا ما تخصّه تراخيص الطرف الثالث أدناه.",

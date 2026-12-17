@@ -3813,13 +3813,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingReplayDone => 'Back to Settings';
 
   @override
-  String get settingsReplayOnboarding => 'Replay the welcome tour';
-
-  @override
-  String get settingsReplayOnboardingSub =>
-      'Review language, appearance, and permissions without deleting any data';
-
-  @override
   String get galleryTagsCategory => 'Tags';
 
   @override
@@ -7670,13 +7663,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get licensesAdhanBody =>
       '18 bundled muezzins by name work offline (13 for any prayer, 5 Fajr-only), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.';
-
-  @override
-  String get licensesAmbienceTitle => 'Ambience sounds';
-
-  @override
-  String get licensesAmbienceBody =>
-      'Ambience sounds in the focus timer (gentle rain, forest, warm fireplace) are streamed from the Pixabay CDN (cdn.pixabay.com).\nRights for these sounds are undocumented in the project repository: no author or license text recorded; they are streamed at playback and not bundled in the app, and details are in NOTICE.md in the repository.';
 
   @override
   String get licensesAdhkarTitle => 'Adhkar and supplications';

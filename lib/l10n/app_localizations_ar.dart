@@ -3785,13 +3785,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingReplayDone => 'عودة للإعدادات';
 
   @override
-  String get settingsReplayOnboarding => 'إعادة جولة الترحيب';
-
-  @override
-  String get settingsReplayOnboardingSub =>
-      'مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات';
-
-  @override
   String get galleryTagsCategory => 'الوسوم';
 
   @override
@@ -7549,13 +7542,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get licensesAdhanBody =>
       '18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.';
-
-  @override
-  String get licensesAmbienceTitle => 'أصوات الأجواء';
-
-  @override
-  String get licensesAmbienceBody =>
-      'أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.';
 
   @override
   String get licensesAdhkarTitle => 'الأذكار والأدعية';

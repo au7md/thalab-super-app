@@ -353,27 +353,19 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('مدخل إعادة الجولة موجود في الإعدادات ويفتح الترحيب', (t) async {
+  testWidgets('لا مدخل إعادة جولة في الإعدادات', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'first_launch_v1.7': false,
       'perm_flow_done_v2': true,
     });
     await _pump(t, const AppSettingsScreen());
-    for (var i = 0;
-        i < 12 && find.text('إعادة جولة الترحيب').evaluate().isEmpty;
-        i++) {
+    // المدخل المكرر حُذف مع إعادة بناء «المزيد»؛ شاشات البداية مؤجلة
+    // لنهاية الأقسام الأربعة بقرار أحمد.
+    for (var i = 0; i < 12; i++) {
       await t.drag(find.byType(ListView), const Offset(0, -500));
       await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('إعادة جولة الترحيب'), findsNothing);
     }
-    await t.ensureVisible(find.text('إعادة جولة الترحيب'));
-    await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات'),
-        findsOneWidget);
-    await t.tap(find.text('إعادة جولة الترحيب'));
-    for (var i = 0; i < 5; i++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    expect(find.text('أهلاً بك في الثعلب 🦊'), findsOneWidget);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });

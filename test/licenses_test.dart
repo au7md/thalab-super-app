@@ -1,5 +1,5 @@
 // شاشة التراخيص والإسناد: الإدخالات اليدوية (خطوط OFL، صور المصحف،
-// تسجيلات الأذان، أصوات الأجواء، الأذكار) مسجّلة مرة واحدة وتظهر
+// تسجيلات الأذان، الأذكار) مسجّلة مرة واحدة وتظهر
 // في LicensePage جنب تراخيص الحزم التلقائية.
 
 import 'package:flutter/foundation.dart';
@@ -26,7 +26,6 @@ void main() {
       'نص القرآن الكريم',
       'صور صفحات المصحف',
       'تسجيلات الأذان',
-      'أصوات الأجواء',
       'الأذكار والأدعية',
     ]) {
       expect(packages.where((p) => p == name), hasLength(1), reason: name);
@@ -45,7 +44,8 @@ void main() {
     expect(textOf('نص القرآن الكريم'), contains('لا توثّق مصدر'));
     expect(textOf('صور صفحات المصحف'), contains('CC BY 4.0'));
     expect(textOf('صور صفحات المصحف'), contains('quran.ws'));
-    expect(textOf('أصوات الأجواء'), contains('Pixabay'));
+    // أصوات التركيز والأجواء حُذفت نهائيًا فلا إدخال ترخيص لها.
+    expect(packages, isNot(contains('أصوات الأجواء')));
     // 18 مؤذنًا مدمجًا باعتماد المالك، والمستورد
     // مسؤولية المستخدم ولا يدخل النسخة الاحتياطية.
     expect(textOf('تسجيلات الأذان'), contains('18 مؤذنًا مدمجًا'));
@@ -53,9 +53,6 @@ void main() {
     expect(textOf('تسجيلات الأذان'), contains('NOTICE'));
     expect(textOf('تسجيلات الأذان'), contains('مسؤوليتك وحدك'));
     expect(textOf('تسجيلات الأذان'), contains('لا يدخل النسخة الاحتياطية'));
-    // أصوات الأجواء ما زالت غير موثقة بصدق ومرجعها NOTICE.
-    expect(textOf('أصوات الأجواء'), contains('غير موثّقة'));
-    expect(textOf('أصوات الأجواء'), contains('NOTICE'));
   });
 
   testWidgets('الزر يفتح LicensePage باسم التطبيق', (t) async {

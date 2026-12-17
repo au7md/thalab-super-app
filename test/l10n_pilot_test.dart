@@ -85,8 +85,7 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('الإعدادات بالعربية افتراضيًا مع اختيار اللغة التجريبي',
-      (t) async {
+  testWidgets('الإعدادات بالعربية افتراضيًا مع اختيار اللغة', (t) async {
     await _pump(t, const AppSettingsScreen());
     expect(find.text('الإعدادات والتخصيص'), findsOneWidget);
     expect(find.text('المظهر والهوية اللونية'), findsOneWidget);
@@ -98,14 +97,14 @@ void main() {
   });
 
   testWidgets('الإعدادات بالإنجليزية عند اختيارها', (t) async {
-    await _pump(t, const AppSettingsScreen(),
-        locale: LocaleController.english);
+    await _pump(t, const AppSettingsScreen(), locale: LocaleController.english);
     expect(find.text('Settings & customization'), findsOneWidget);
     expect(find.text('Appearance & accent color'), findsOneWidget);
     expect(find.text('اللغة / Language'), findsOneWidget);
+    // ملاحظة «اللغة التجريبية» المضللة حُذفت مع إعادة بناء الإعدادات.
     expect(
       find.textContaining('Experimental: English is expanding'),
-      findsOneWidget,
+      findsNothing,
     );
     expect(t.takeException(), isNull);
     await unmountScreen(t);
