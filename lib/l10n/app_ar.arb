@@ -4880,6 +4880,30 @@
       }
     }
   },
+  "musicPlayFailedMissingTitle": "تعذر تشغيل \"{title}\" — الملف غير موجود أو لم يعد متاحًا على الجهاز",
+  "@musicPlayFailedMissingTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlayFailedUnsupportedTitle": "تعذر تشغيل \"{title}\" — صيغة الملف غير مدعومة أو الملف تالف",
+  "@musicPlayFailedUnsupportedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlaySkippedToNext": "تعذر تشغيل \"{title}\" — شغّلنا المقطع التالي",
+  "@musicPlaySkippedToNext": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "musicSleepTrackEndStopped": "انتهى المقطع — تم إيقاف التشغيل بحسب المؤقّت",
   "musicWillPlayNext": "سيُشغَّل بعد المقطع الحالي",
   "musicAddedToQueueEnd": "أُضيف إلى نهاية الطابور",

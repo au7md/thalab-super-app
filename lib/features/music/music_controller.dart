@@ -123,6 +123,11 @@ class MusicController extends ChangeNotifier {
   RepeatMode repeat = RepeatMode.off;
   double speed = 1.0;
   bool _completionHandled = false;
+
+  /// هل في المشغّل مصدر محمّل فعلًا للمقطع الحالي؟ بعد فشل تحميل
+  /// نهائي يُفرَّغ المصدر حتى لا يستأنف زر التشغيل مقطعًا سابقًا
+  /// بينما الواجهة والإشعار على مقطع آخر.
+  bool _sourceLoaded = false;
   int _lastPersistSec = -1;
 
   // ---------------- المؤقّت ----------------

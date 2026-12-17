@@ -7498,6 +7498,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String musicPlayFailedMissingTitle(String title) {
+    return 'تعذر تشغيل \"$title\" — الملف غير موجود أو لم يعد متاحًا على الجهاز';
+  }
+
+  @override
+  String musicPlayFailedUnsupportedTitle(String title) {
+    return 'تعذر تشغيل \"$title\" — صيغة الملف غير مدعومة أو الملف تالف';
+  }
+
+  @override
+  String musicPlaySkippedToNext(String title) {
+    return 'تعذر تشغيل \"$title\" — شغّلنا المقطع التالي';
+  }
+
+  @override
   String get musicSleepTrackEndStopped =>
       'انتهى المقطع — تم إيقاف التشغيل بحسب المؤقّت';
 

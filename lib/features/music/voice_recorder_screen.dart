@@ -28,6 +28,10 @@ class _Rec {
   final String id;
   final String title;
   final String path;
+
+  /// رابط محتوى MediaStore للتسجيلات العامة؛ المعاينة تفضّله
+  /// على المسار الخام كما في مكتبة الصوتيات.
+  final String uri;
   final int durationSec;
   final int dateMs;
   final int sizeBytes;
@@ -36,6 +40,7 @@ class _Rec {
     required this.id,
     required this.title,
     required this.path,
+    this.uri = '',
     required this.durationSec,
     required this.dateMs,
     required this.sizeBytes,
@@ -169,13 +174,17 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           if (item is! Map) continue;
           if (item['folder']?.toString() != 'Thalab Recordings') continue;
           final path = item['path']?.toString() ?? '';
-          if (path.isEmpty) continue;
-          seenNames.add(AudioStudioUtils.bookmarkKey(path));
+          final uri = item['uri']?.toString() ?? '';
+          if (path.isEmpty && uri.isEmpty) continue;
+          if (path.isNotEmpty) {
+            seenNames.add(AudioStudioUtils.bookmarkKey(path));
+          }
           list.add(_Rec(
             id: item['id']?.toString() ?? path,
-            title:
-                item['title']?.toString() ?? AudioStudioUtils.bookmarkKey(path),
+            title: item['title']?.toString() ??
+                AudioStudioUtils.bookmarkKey(path),
             path: path,
+            uri: uri,
             durationSec: (item['durationSec'] as num?)?.toInt() ?? 0,
             dateMs: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
             sizeBytes: (item['size'] as num?)?.toInt() ?? 0,
@@ -474,6 +483,26 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   // ------------------------------------------------------------------
   // عمليات على التسجيلات
   // ------------------------------------------------------------------
+  /// تحميل معاينة تسجيل: رابط المحتوى أولًا ثم المسار، كما في
+  /// مكتبة الصوتيات — تسجيل عام بعد إعادة تثبيت قد لا يُفتح بمساره.
+  Future<void> _loadPreview(_Rec r) async {
+    Object? lastError;
+    final uris = <Uri>[
+      if (r.uri.trim().isNotEmpty && Uri.tryParse(r.uri)?.scheme == 'content')
+        Uri.parse(r.uri),
+      if (r.path.trim().isNotEmpty) Uri.file(r.path),
+    ];
+    for (final uri in uris) {
+      try {
+        await _preview.setAudioSource(AudioSource.uri(uri));
+        return;
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    throw lastError ?? StateError('recording has no playable source');
+  }
+
   Future<void> _togglePreview(_Rec r) async {
     if (_isRecording) return;
     try {
@@ -486,7 +515,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         return;
       }
       setState(() => _playingId = r.id);
-      await _preview.setFilePath(r.path);
+      await _loadPreview(r);
       _preview.play();
     } catch (_) {
       _toast(l10n.recorderPlayFailed);
@@ -616,7 +645,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     try {
       if (_playingId != r.id) {
         setState(() => _playingId = r.id);
-        await _preview.setFilePath(r.path);
+        await _loadPreview(r);
       }
       await _preview.seek(Duration(seconds: sec));
       _preview.play();

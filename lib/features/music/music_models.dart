@@ -118,6 +118,12 @@ class ThalabAudioTrack {
   final String subtitle;
   final String folder;
   final String path;
+
+  /// رابط محتوى MediaStore (`content://…`) لمقاطع مكتبة الجهاز؛
+  /// فارغ للملفات الداخلية. التشغيل يفضّله على المسار الخام لأن
+  /// إدراج MediaStore لا يضمن فتح المسار مباشرة في التخزين
+  /// المقيّد (ملفات تطبيقات أخرى/بطاقة ذاكرة/تنزيلات).
+  final String uri;
   final int durationSeconds;
 
   /// بالمللي ثانية (موحّد لكل المصادر)
@@ -136,6 +142,7 @@ class ThalabAudioTrack {
     required this.subtitle,
     required this.folder,
     required this.path,
+    this.uri = '',
     required this.durationSeconds,
     required this.dateAdded,
     required this.sourceType,
@@ -170,4 +177,36 @@ class ThalabAudioTrack {
 
   /// الملفات الداخلية للتطبيق id = المسار؛ ملفات مكتبة الجهاز id رقم MediaStore.
   bool get isFileOnly => !RegExp(r'^\d+$').hasMatch(id);
+}
+
+/// ترتيب محاولات تحميل مقطع: رابط محتوى MediaStore أولًا (المسار
+/// المضمون بإذن القراءة)، ثم المسار الخام احتياطيًا لما يملكه
+/// التطبيق أو يفتحه النظام مباشرة. بلا تكرار وبلا روابط مشوّهة.
+List<Uri> trackLoadUris(ThalabAudioTrack t) {
+  final uris = <Uri>[];
+  final raw = t.uri.trim();
+  if (raw.isNotEmpty) {
+    final parsed = Uri.tryParse(raw);
+    if (parsed != null && parsed.scheme == 'content') uris.add(parsed);
+  }
+  if (t.path.trim().isNotEmpty) {
+    final fileUri = Uri.file(t.path);
+    if (!uris.contains(fileUri)) uris.add(fileUri);
+  }
+  return uris;
+}
+
+enum TrackLoadFailureKind { missing, unsupported }
+
+/// تصنيف فشل التحميل بعد استنفاد المحاولات بصدق: مسار لا يُرى
+/// أصلًا (حُذف/بطاقة غير مركّبة/إذن سُحب) ورابط المحتوى فشل
+/// معه = غير متاح؛ ومسار موجود رفضه المشغّل = صيغة غير مدعومة
+/// أو تالف.
+TrackLoadFailureKind classifyTrackLoadFailure(
+  ThalabAudioTrack t, {
+  required bool pathExists,
+}) {
+  return pathExists
+      ? TrackLoadFailureKind.unsupported
+      : TrackLoadFailureKind.missing;
 }

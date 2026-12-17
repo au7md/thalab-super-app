@@ -13,6 +13,7 @@ extension MusicControllerMedia on MusicController {
           : t.artist,
       'album': t.album,
       'path': t.path,
+      'uri': t.uri,
       'isPlaying': player.playing,
       'durationMs': duration.value.inMilliseconds,
       'positionMs': position.value.inMilliseconds,
