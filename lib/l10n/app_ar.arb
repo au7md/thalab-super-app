@@ -5990,8 +5990,6 @@
       }
     }
   },
-  "practiceMetronomeStart": "تشغيل المترونوم",
-  "practiceMetronomeStop": "إيقاف المترونوم",
   "practiceSaveSegment": "حفظ مقطع التدريب",
   "practiceSegmentName": "اسم مقطع التدريب",
   "practiceSegmentNameHint": "مثال: المقطع الصعب، آية الحفظ…",

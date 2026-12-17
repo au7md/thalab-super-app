@@ -4831,8 +4831,6 @@
       }
     }
   },
-  "practiceMetronomeStart": "Start metronome",
-  "practiceMetronomeStop": "Stop metronome",
   "practiceSaveSegment": "Save practice segment",
   "practiceSegmentName": "Practice segment name",
   "practiceSegmentNameHint": "e.g. The hard part, verse to memorise…",

@@ -9459,12 +9459,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get practiceMetronomeStart => 'Start metronome';
-
-  @override
-  String get practiceMetronomeStop => 'Stop metronome';
-
-  @override
   String get practiceSaveSegment => 'Save practice segment';
 
   @override

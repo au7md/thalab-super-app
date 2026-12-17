@@ -235,24 +235,25 @@ class _PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       onTap: () {
         Haptics.selectionClick();
         onTap();
       },
       child: Container(
-        constraints: const BoxConstraints(minHeight: ThalabTouch.min),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        // أنحف قليلًا كما في التصميم المعتمد (44 بدل 48).
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
         decoration: BoxDecoration(
           color: MusicSunny.orange.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: MusicSunny.orange.withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon,
-                size: 18,
+                size: 17,
                 color: MusicSunny.readable(context, MusicSunny.orange)),
             const SizedBox(width: 4),
             Text(label,

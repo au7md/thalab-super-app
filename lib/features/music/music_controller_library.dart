@@ -4,14 +4,26 @@ part of 'music_controller.dart';
 extension MusicControllerLibrary on MusicController {
   String titleOf(ThalabAudioTrack t) => customTitles[t.id] ?? t.title;
 
-  Future<void> init() async {
-    if (_inited) return;
-    _inited = true;
-    _hub.init();
-    _hub.mediaActions.listen(_onMediaAction);
-    _bindPlayer();
+  Future<void> init() {
+    if (_inited) return Future<void>.value();
+    return _initFuture ??= () async {
+      try {
+        _hub.init();
+        _hub.mediaActions.listen(_onMediaAction);
+        _bindPlayer();
+        await _loadPrefs();
+        await loadLibrary(restoreLast: true);
+        _inited = true;
+      } catch (_) {
+        _initFuture = null;
+        rethrow;
+      }
+    }();
+  }
+
+  Future<void> reloadPrefs() async {
     await _loadPrefs();
-    await loadLibrary(restoreLast: true);
+    _notify();
   }
 
   void _bindPlayer() {
@@ -61,23 +73,6 @@ extension MusicControllerLibrary on MusicController {
       }
     }
 
-    favorites = stringList('audio_favorite_ids').toSet();
-    recentIds = stringList('audio_recent_ids');
-    shuffle = prefs.getBool('audio_shuffle') ?? false;
-    repeat =
-        RepeatMode.values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
-    speed = prefs.getDouble('audio_speed') ?? 1.0;
-
-    // فكّ متسامح: قيمة مشوّهة (نسخة معدّلة/قديمة) تُتخطى بدل ما
-    // توقّع تهيئة القسم كله بـcast فاشل.
-    playlists = decodePlaylists(prefs.getString('audio_custom_playlists'));
-    customTitles = decodeIdTitles(prefs.getString('audio_custom_titles'));
-    playCounts = decodeIdCounts(prefs.getString('audio_play_counts'));
-    _resume
-      ..clear()
-      ..addAll(decodeIdCounts(prefs.getString('audio_resume_positions')));
-    listeningStats =
-        decodeListeningStats(prefs.getString(listeningStatsPrefsKey));
     String? stringOrNull(String key) {
       try {
         return prefs.getString(key);
@@ -86,6 +81,35 @@ extension MusicControllerLibrary on MusicController {
       }
     }
 
+    favorites = stringList('audio_favorite_ids').toSet();
+    recentIds = stringList('audio_recent_ids');
+    try {
+      shuffle = prefs.getBool('audio_shuffle') ?? false;
+    } catch (_) {
+      shuffle = false;
+    }
+    try {
+      repeat = RepeatMode
+          .values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
+    } catch (_) {
+      repeat = RepeatMode.off;
+    }
+    try {
+      final rawSpeed = prefs.getDouble('audio_speed') ?? 1.0;
+      speed = rawSpeed.isFinite ? rawSpeed.clamp(0.5, 2.5).toDouble() : 1.0;
+    } catch (_) {
+      speed = 1.0;
+    }
+
+    // فكّ متسامح: قيمة مشوّهة (نسخة معدّلة/قديمة) تُتخطى بدل ما
+    // توقّع تهيئة القسم كله بـcast فاشل.
+    playlists = decodePlaylists(stringOrNull('audio_custom_playlists'));
+    customTitles = decodeIdTitles(stringOrNull('audio_custom_titles'));
+    playCounts = decodeIdCounts(stringOrNull('audio_play_counts'));
+    _resume
+      ..clear()
+      ..addAll(decodeIdCounts(stringOrNull('audio_resume_positions')));
+    listeningStats = decodeListeningStats(stringOrNull(listeningStatsPrefsKey));
     radioStations =
         decodeLibraryRadioStations(stringOrNull(libraryRadioStationsPrefsKey));
     longShelf = decodeLongShelf(stringOrNull(longShelfPrefsKey));
@@ -262,8 +286,11 @@ extension MusicControllerLibrary on MusicController {
       _beginSession(_queue[idx]);
       _notify();
       await player.setFilePath(_queue[idx].path);
-      await player.setSpeed(speed);
-      if (lastPos > 0) await player.seek(Duration(milliseconds: lastPos));
+      await player.setSpeed(speed.clamp(0.5, 2.5).toDouble());
+      final durMs = _queue[idx].durationSeconds * 1000;
+      if (lastPos > 0 && (durMs <= 0 || lastPos < durMs - 10000)) {
+        await player.seek(Duration(milliseconds: lastPos));
+      }
     } catch (e) {
       debugPrint('music_controller.dart: restore playback state failed: $e');
     }

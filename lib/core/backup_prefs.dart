@@ -109,6 +109,7 @@ const Set<String> _deviceLocalKeys = <String>{
   'error_log_v1',
   'notif_last_error',
   'last_audio_path',
+  'last_audio_pos_ms',
   // سجل رموز QR قد يحمل كلمات سر واي فاي وبيانات اتصال بنص عادي:
   // يبقى على الجهاز ولا يدخل ملف نسخة غير مشفّر أبدًا.
   'qr_history_v1',

@@ -73,6 +73,7 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
         _stopPreview();
       }
     });
+    MusicController.instance.pause();
     _load();
   }
 

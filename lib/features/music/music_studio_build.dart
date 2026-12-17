@@ -3,7 +3,48 @@ part of 'music_studio_screen.dart';
 /// بناء الشاشة والشرائط — اتقصّت من music_studio_screen.dart زي ما هي.
 extension _MusicStudioBuild on _MusicStudioScreenState {
   PreferredSizeWidget _buildAppBar() {
+    if (_searching) {
+      return AppBar(
+        leading: IconButton(
+          tooltip: l10n.commonBack,
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: _stopSearch,
+        ),
+        title: TextField(
+          controller: _search,
+          autofocus: true,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: _folder != null
+                ? l10n.musicSearchInFolder(_folder!)
+                : l10n.musicSearchHint,
+            hintStyle:
+                TextStyle(fontSize: 12.5, color: MusicSunny.muted(context)),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            filled: false,
+          ),
+          onChanged: (v) => _refresh(() => _query = v),
+        ),
+        actions: [
+          if (_query.isNotEmpty)
+            IconButton(
+              tooltip: l10n.musicClearSearch,
+              icon: const Icon(Icons.clear_rounded),
+              onPressed: () {
+                _search.clear();
+                _refresh(() => _query = '');
+              },
+            ),
+        ],
+      );
+    }
     return AppBar(
+      // العنوان عند حافة البداية يمينًا مثل «المعرض»، لا منتصف الشريط
+      // فلا ينزاح نحو الاختصارات.
+      centerTitle: false,
+      titleSpacing: _inSubView ? 0 : 16,
       leading: _inSubView
           ? IconButton(
               tooltip: l10n.commonBack,
@@ -53,6 +94,20 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
               ];
             },
           ),
+        // ثلاثة اختصارات فقط فوق يسارًا بصريًا: الفرز أقصى اليسار
+        // مكان القمر المحذوف، ثم التحديث، ثم البحث أقرب للعنوان.
+        // (ترتيب القائمة معكوس بصريًا في RTL.)
+        if (_smart != 'stats')
+          IconButton(
+            tooltip: l10n.commonSearch,
+            icon: Icon(Icons.search_rounded, color: MusicSunny.orange),
+            onPressed: _startSearch,
+          ),
+        IconButton(
+          tooltip: l10n.musicRefreshLibrary,
+          icon: Icon(Icons.refresh_rounded, color: MusicSunny.orange),
+          onPressed: () => c.loadLibrary(),
+        ),
         PopupMenuButton<String>(
           tooltip: l10n.musicSortTooltip,
           icon: Icon(Icons.sort_rounded, color: MusicSunny.orange),
@@ -76,22 +131,6 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             PopupMenuItem(
                 value: 'plays', child: Text(l10n.musicSortMostPlayed)),
           ],
-        ),
-        IconButton(
-          tooltip: l10n.musicRefreshLibrary,
-          icon: Icon(Icons.refresh_rounded, color: MusicSunny.orange),
-          onPressed: () => c.loadLibrary(),
-        ),
-        AnimatedBuilder(
-          animation: Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
-          builder: (context, _) => IconButton(
-            tooltip: l10n.musicSleepTimer,
-            icon: Icon(Icons.bedtime_rounded,
-                color: c.sleepActive
-                    ? MusicSunny.orange
-                    : MusicSunny.muted(context)),
-            onPressed: () => showSleepSheet(context),
-          ),
         ),
       ],
     );
@@ -215,44 +254,6 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
     );
   }
 
-  Widget _buildSearchField() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: TextField(
-        controller: _search,
-        onChanged: (v) => _refresh(() => _query = v),
-        decoration: InputDecoration(
-          hintText: _folder != null
-              ? l10n.musicSearchInFolder(_folder!)
-              : l10n.musicSearchHint,
-          hintStyle: TextStyle(fontSize: 12.5, color: MusicSunny.muted(context)),
-          prefixIcon: Icon(Icons.search_rounded, color: MusicSunny.orange),
-          suffixIcon: _query.isNotEmpty
-              ? IconButton(
-                  tooltip: l10n.musicClearSearch,
-                  constraints: const BoxConstraints(
-                      minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
-                  icon: const Icon(Icons.clear_rounded, size: 20),
-                  onPressed: () {
-                    _search.clear();
-                    _refresh(() => _query = '');
-                  },
-                )
-              : null,
-          filled: true,
-          fillColor: _cardBg,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-          border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide(color: _border)),
-          enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide(color: _border)),
-        ),
-      ),
-    );
-  }
-
   Widget _buildTabsRow() {
     final preset = ThemeController.instance.accent.value;
     return SizedBox(
@@ -267,7 +268,9 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
           return ChoiceChip(
             avatar: Icon(_MusicStudioScreenState._tabIcons[idx],
                 size: 18,
-                color: active ? preset.onAccent : MusicSunny.readable(context, MusicSunny.orange)),
+                color: active
+                    ? preset.onAccent
+                    : MusicSunny.readable(context, MusicSunny.orange)),
             label: Text(
               _tabLabels(AppLocalizations.of(context))[idx],
               style: TextStyle(
@@ -389,8 +392,8 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
         subtitle: l10n.musicPermissionSub,
         action: FilledButton.icon(
           style: FilledButton.styleFrom(
-                    backgroundColor: MusicSunny.orange,
-                    foregroundColor: MusicSunny.ink),
+              backgroundColor: MusicSunny.orange,
+              foregroundColor: MusicSunny.ink),
           onPressed: () => c.loadLibrary(),
           icon: const Icon(Icons.lock_open_rounded),
           label: Text(l10n.musicGrantPermission),

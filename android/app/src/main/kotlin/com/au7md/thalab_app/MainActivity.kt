@@ -15,7 +15,10 @@ import android.media.AudioManager
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaMetadata
+import android.media.MediaMetadataRetriever
 import android.media.MediaMuxer
 import android.media.MediaRecorder
 import android.media.session.MediaSession
@@ -53,6 +56,8 @@ class MainActivity : FlutterFragmentActivity() {
     // معالجه مباشرة): قبلها تُحفظ الحمولة ولا تُدفع لقناة بلا مستمع.
     private var openPayloadDartReady = false
     private var mediaSession: MediaSession? = null
+    private var mediaArtPath: String? = null
+    private var mediaArtBitmap: Bitmap? = null
 
     // نتائج الأذونات المعلّقة: الـ Dart ينتظر ردّ المستخدم على نافذة الإذن
     private var pendingRecPermResult: MethodChannel.Result? = null
@@ -97,6 +102,8 @@ class MainActivity : FlutterFragmentActivity() {
                     "THALAB_MEDIA_PREV" -> studioChannel?.invokeMethod("onMediaAction", "prev")
                     "THALAB_MEDIA_PLAY_PAUSE" -> studioChannel?.invokeMethod("onMediaAction", "play_pause")
                     "THALAB_MEDIA_NEXT" -> studioChannel?.invokeMethod("onMediaAction", "next")
+                    "THALAB_MEDIA_REWIND" -> studioChannel?.invokeMethod("onMediaAction", "rewind")
+                    "THALAB_MEDIA_FAST_FORWARD" -> studioChannel?.invokeMethod("onMediaAction", "fastForward")
                 }
             }
         }
@@ -170,6 +177,8 @@ class MainActivity : FlutterFragmentActivity() {
             addAction("THALAB_MEDIA_PREV")
             addAction("THALAB_MEDIA_PLAY_PAUSE")
             addAction("THALAB_MEDIA_NEXT")
+            addAction("THALAB_MEDIA_REWIND")
+            addAction("THALAB_MEDIA_FAST_FORWARD")
         }
         // NOT_EXPORTED على كل الإصدارات (ContextCompat يغطي ما قبل API 33):
         // بدونها أي تطبيق يقدر يبعت THALAB_REC_CANCEL ويلغي التسجيل.
@@ -232,7 +241,11 @@ class MainActivity : FlutterFragmentActivity() {
                     val isPlaying = call.argument<Boolean>("isPlaying") ?: false
                     val durationMs = (call.argument<Int>("durationMs") ?: 0).toLong()
                     val positionMs = (call.argument<Int>("positionMs") ?: 0).toLong()
-                    showMediaNotification(title, subtitle, isPlaying, durationMs, positionMs)
+                    val artist = call.argument<String>("artist") ?: subtitle
+                    val album = call.argument<String>("album") ?: ""
+                    val path = call.argument<String>("path") ?: ""
+                    val speed = (call.argument<Double>("speed") ?: 1.0).toFloat()
+                    showMediaNotification(title, subtitle, artist, album, path, isPlaying, durationMs, positionMs, speed)
                     result.success(true)
                 }
                 "hideMediaNotification" -> {
@@ -360,24 +373,12 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     result.success(list)
                 }
-                "hasRecordPermission" -> {
-                    val perms = mutableListOf(Manifest.permission.RECORD_AUDIO)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        perms.add(Manifest.permission.POST_NOTIFICATIONS)
-                    }
-                    val recGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-                    if (!recGranted) {
-                        ActivityCompat.requestPermissions(this, perms.toTypedArray(), 401)
-                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 403)
-                    }
-                    result.success(recGranted)
-                }
                 "startRecord" -> {
                     val path = call.argument<String>("path") ?: ""
                     val title = call.argument<String>("title") ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording")
-                    try {
+                    if (mediaRecorder != null) {
+                        result.success(false)
+                    } else try {
                         mediaRecorder?.release()
                         val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                             MediaRecorder(this)
@@ -413,14 +414,8 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(0.15)
                     }
                 }
-                "pauseRecord" -> {
-                    pauseRecordingInternal()
-                    result.success(true)
-                }
-                "resumeRecord" -> {
-                    resumeRecordingInternal()
-                    result.success(true)
-                }
+                "pauseRecord" -> result.success(pauseRecordingInternal())
+                "resumeRecord" -> result.success(resumeRecordingInternal())
                 "stopRecord" -> {
                     val saved = stopAndExportRecordingInternal()
                     result.success(saved)
@@ -632,32 +627,95 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun initMediaSession() {
         mediaSession = MediaSession(this, "ThalabMediaSession").apply {
+            // جلسة وسائط جهاز حقيقية: أزرار السماعة/البلوتوث وشاشة
+            // القفل وسحب شريط التقدم و±10 كلها تصل للمشغل نفسه،
+            // لا أزرار إشعار شكلية فقط.
+            @Suppress("DEPRECATION")
+            setFlags(
+                MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or
+                    MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS
+            )
             setCallback(object : MediaSession.Callback() {
-                override fun onPlay() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "play_pause") } }
-                override fun onPause() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "play_pause") } }
+                override fun onPlay() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "play") } }
+                override fun onPause() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "pause") } }
+                override fun onStop() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "stop") } }
                 override fun onSkipToNext() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "next") } }
                 override fun onSkipToPrevious() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "prev") } }
+                override fun onSeekTo(pos: Long) {
+                    runOnUiThread {
+                        studioChannel?.invokeMethod(
+                            "onMediaAction",
+                            mapOf("action" to "seekTo", "positionMs" to pos.toInt())
+                        )
+                    }
+                }
+                override fun onRewind() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "rewind") } }
+                override fun onFastForward() { runOnUiThread { studioChannel?.invokeMethod("onMediaAction", "fastForward") } }
             })
             isActive = false
         }
     }
 
+    /** غلاف المقطع المضمّن فعلًا، مخزّنًا بمساره حتى لا يُفكّ مع كل تحديث موضع. */
+    private fun mediaArtwork(path: String): Bitmap? {
+        if (path.isEmpty()) return null
+        if (path == mediaArtPath) return mediaArtBitmap
+        mediaArtPath = path
+        mediaArtBitmap = null
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(path)
+            val bytes = retriever.embeddedPicture
+            if (bytes != null && bytes.isNotEmpty()) {
+                val raw = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (raw != null) {
+                    val maxSide = 512
+                    val scale = minOf(1f, maxSide.toFloat() / maxOf(raw.width, raw.height).coerceAtLeast(1))
+                    mediaArtBitmap = if (scale < 1f) {
+                        Bitmap.createScaledBitmap(
+                            raw,
+                            (raw.width * scale).toInt().coerceAtLeast(1),
+                            (raw.height * scale).toInt().coerceAtLeast(1),
+                            true
+                        )
+                    } else raw
+                }
+            }
+        } catch (_: Exception) {
+            mediaArtBitmap = null
+        } finally {
+            try { retriever.release() } catch (_: Exception) {}
+        }
+        return mediaArtBitmap
+    }
+
     private fun showMediaNotification(
         title: String,
         subtitle: String,
+        artist: String,
+        album: String,
+        path: String,
         isPlaying: Boolean,
         durationMs: Long,
-        positionMs: Long
+        positionMs: Long,
+        speed: Float
     ) {
         val session = mediaSession ?: return
         session.isActive = true
-        session.setMetadata(
-            MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, subtitle)
-                .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
-                .build()
-        )
+        val artwork = mediaArtwork(path)
+        val metadata = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+            .putString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST, artist)
+            .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, title)
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, subtitle)
+            .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
+        if (artwork != null) {
+            metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, artwork)
+            metadata.putBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON, artwork)
+        }
+        session.setMetadata(metadata.build())
         session.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(
@@ -665,12 +723,16 @@ class MainActivity : FlutterFragmentActivity() {
                     PlaybackState.ACTION_PAUSE or
                     PlaybackState.ACTION_PLAY_PAUSE or
                     PlaybackState.ACTION_SKIP_TO_NEXT or
-                    PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                    PlaybackState.ACTION_SKIP_TO_PREVIOUS or
+                    PlaybackState.ACTION_SEEK_TO or
+                    PlaybackState.ACTION_REWIND or
+                    PlaybackState.ACTION_FAST_FORWARD or
+                    PlaybackState.ACTION_STOP
                 )
                 .setState(
                     if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
-                    positionMs,
-                    if (isPlaying) 1.0f else 0.0f
+                    positionMs.coerceIn(0L, if (durationMs > 0) durationMs else positionMs),
+                    if (isPlaying) speed.coerceIn(0.25f, 3.0f) else 0.0f
                 )
                 .build()
         )
@@ -691,6 +753,14 @@ class MainActivity : FlutterFragmentActivity() {
             this, 23, Intent("THALAB_MEDIA_NEXT").setPackage(packageName),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val rewindPending = PendingIntent.getBroadcast(
+            this, 24, Intent("THALAB_MEDIA_REWIND").setPackage(packageName),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val fastForwardPending = PendingIntent.getBroadcast(
+            this, 25, Intent("THALAB_MEDIA_FAST_FORWARD").setPackage(packageName),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, "thalab_media_channel")
@@ -700,19 +770,26 @@ class MainActivity : FlutterFragmentActivity() {
         }
 
         builder.setSmallIcon(android.R.drawable.ic_media_play)
+            .setLargeIcon(
+                artwork ?: BitmapFactory.decodeResource(
+                    resources, R.drawable.ic_launcher_foreground
+                )
+            )
             .setContentTitle(title)
             .setContentText(subtitle)
             .setContentIntent(openPending)
             .setOngoing(isPlaying)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .addAction(Notification.Action.Builder(android.R.drawable.ic_media_rew, ThalabLocale.pick(this, "رجوع 10 ثوانٍ", "Back 10 seconds"), rewindPending).build())
             .addAction(Notification.Action.Builder(android.R.drawable.ic_media_previous, ThalabLocale.pick(this, "السابق", "Previous"), prevPending).build())
             .addAction(Notification.Action.Builder(
                 if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
                 if (isPlaying) ThalabLocale.pick(this, "إيقاف", "Pause") else ThalabLocale.pick(this, "تشغيل", "Play"), playPausePending).build())
             .addAction(Notification.Action.Builder(android.R.drawable.ic_media_next, ThalabLocale.pick(this, "التالي", "Next"), nextPending).build())
+            .addAction(Notification.Action.Builder(android.R.drawable.ic_media_ff, ThalabLocale.pick(this, "تقديم 10 ثوانٍ", "Forward 10 seconds"), fastForwardPending).build())
             .setStyle(Notification.MediaStyle()
                 .setMediaSession(session.sessionToken)
-                .setShowActionsInCompactView(0, 1, 2))
+                .setShowActionsInCompactView(1, 2, 3))
 
         val notification = builder.build()
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -727,26 +804,30 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    private fun pauseRecordingInternal() {
+    private fun pauseRecordingInternal(): Boolean {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mediaRecorder?.pause()
                 isRecPaused = true
                 showRecordingNotification(currentRecordTitle ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording"), true)
                 AudioForegroundService.detach(this, AudioForegroundService.MODE_REC)
+                return true
             }
-        } catch (_: Exception) {}
+            return false
+        } catch (_: Exception) { return false }
     }
 
-    private fun resumeRecordingInternal() {
+    private fun resumeRecordingInternal(): Boolean {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mediaRecorder?.resume()
                 isRecPaused = false
                 showRecordingNotification(currentRecordTitle ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording"), false)
                 AudioForegroundService.start(this, AudioForegroundService.MODE_REC)
+                return true
             }
-        } catch (_: Exception) {}
+            return false
+        } catch (_: Exception) { return false }
     }
 
     private fun stopAndExportRecordingInternal(): String {
@@ -760,7 +841,13 @@ class MainActivity : FlutterFragmentActivity() {
         dismissRecordingNotification()
         val src = currentRecordPath ?: return ""
         val title = currentRecordTitle ?: File(src).nameWithoutExtension
+        currentRecordPath = null
+        currentRecordTitle = null
         val exported = saveAudioToPublicMusic(src, title, "Thalab Recordings")
+        if (exported.isNotEmpty() && exported != src) {
+            try { File(src).delete() } catch (_: Exception) {}
+            return exported
+        }
         return exported.ifEmpty { src }
     }
 
@@ -775,6 +862,7 @@ class MainActivity : FlutterFragmentActivity() {
         dismissRecordingNotification()
         currentRecordPath?.let { File(it).delete() }
         currentRecordPath = null
+        currentRecordTitle = null
     }
 
     private fun saveAudioToPublicMusic(srcPath: String, title: String, subFolder: String): String {

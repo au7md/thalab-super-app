@@ -16138,18 +16138,6 @@ abstract class AppLocalizations {
   /// **'{bpm} نبضة/دقيقة'**
   String practiceBpm(int bpm);
 
-  /// No description provided for @practiceMetronomeStart.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل المترونوم'**
-  String get practiceMetronomeStart;
-
-  /// No description provided for @practiceMetronomeStop.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف المترونوم'**
-  String get practiceMetronomeStop;
-
   /// No description provided for @practiceSaveSegment.
   ///
   /// In ar, this message translates to:

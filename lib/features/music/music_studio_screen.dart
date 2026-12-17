@@ -29,7 +29,6 @@ import 'ringtone_maker_screen.dart';
 import 'voice_recorder_screen.dart';
 
 // نصدّر هذه الأنواع لأن ملفات أخرى (المزيد/المعرض) كانت تستوردها من هنا.
-export 'audio_trimmer_screen.dart' show AudioTrimmerStudioScreen;
 export 'music_models.dart' show ThalabAudioTrack, cleanAudioTitle;
 
 part 'music_studio_widgets.dart';
@@ -70,6 +69,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   ];
 
   int _tab = 0;
+  bool _searching = false;
   String _query = '';
   String _sort = 'newest';
   String? _folder;
@@ -101,7 +101,17 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     });
     SharedPreferences.getInstance().then((p) {
       final s = p.getString('audio_sort');
-      if (s != null && mounted) setState(() => _sort = s);
+      const known = {
+        'newest',
+        'oldest',
+        'name',
+        'duration',
+        'shortest',
+        'artist',
+        'album',
+        'plays'
+      };
+      if (s != null && known.contains(s) && mounted) setState(() => _sort = s);
     });
   }
 
@@ -144,6 +154,14 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     return l.musicAudioTitleCount(c.tracks.length);
   }
 
+  void _startSearch() => _refresh(() => _searching = true);
+
+  void _stopSearch() => _refresh(() {
+        _searching = false;
+        _query = '';
+        _search.clear();
+      });
+
   // ------------------------------------------------------------------
   // الاختيار المتعدد
   // ------------------------------------------------------------------
@@ -161,15 +179,20 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         final hasMini = c.current != null;
         TabBackGuard.mark(
           2,
-          _selecting || (_inSubView && Navigator.canPop(context) == false),
+          _selecting ||
+              _searching ||
+              (_inSubView && Navigator.canPop(context) == false),
         );
         return PopScope(
           canPop: !_selecting &&
+              !_searching &&
               !(_inSubView && Navigator.canPop(context) == false),
           onPopInvokedWithResult: (didPop, result) {
             if (didPop) return;
             if (_selecting) {
               setState(_selected.clear);
+            } else if (_searching) {
+              _stopSearch();
             } else if (_inSubView) {
               _backOut();
             }
@@ -182,7 +205,6 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                 : Column(
                     children: [
                       if (!_inSubView) _buildQuickCards(),
-                      if (_smart != 'stats') _buildSearchField(),
                       _buildTabsRow(),
                       const SizedBox(height: 6),
                       if (_showsTrackList && tracks.isNotEmpty)

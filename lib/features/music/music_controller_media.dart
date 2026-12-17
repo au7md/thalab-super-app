@@ -8,9 +8,15 @@ extension MusicControllerMedia on MusicController {
     _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
       'title': titleOf(t),
       'subtitle': t.subtitle.trim().isEmpty ? _l10n.appTitle : t.subtitle,
+      'artist': t.artist.trim().isEmpty
+          ? (t.subtitle.trim().isEmpty ? _l10n.appTitle : t.subtitle)
+          : t.artist,
+      'album': t.album,
+      'path': t.path,
       'isPlaying': player.playing,
       'durationMs': duration.value.inMilliseconds,
       'positionMs': position.value.inMilliseconds,
+      'speed': speed,
     });
   }
 
@@ -19,6 +25,21 @@ extension MusicControllerMedia on MusicController {
     switch (action) {
       case 'play_pause':
         togglePlay();
+        break;
+      case 'play':
+        if (!player.playing) togglePlay();
+        break;
+      case 'pause':
+        pause();
+        break;
+      case 'stop':
+        stopAndClear();
+        break;
+      case 'rewind':
+        seekRelative(-10);
+        break;
+      case 'fastForward':
+        seekRelative(10);
         break;
       case 'next':
         next();

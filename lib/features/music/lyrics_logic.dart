@@ -283,7 +283,8 @@ Map<String, TrackLyrics> decodeLyricsStore(String? raw) {
       out[id] = TrackLyrics(
         text: text,
         sourceName: v['source']?.toString() ?? '',
-        updatedMs: (v['updatedMs'] as num?)?.toInt() ?? 0,
+        updatedMs:
+            (v['updatedMs'] is num ? (v['updatedMs'] as num).toInt() : 0),
       );
     }
   }

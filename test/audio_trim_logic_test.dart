@@ -63,33 +63,6 @@ void main() {
       expect(v(60, 10, 61, TrimMode.keep), TrimProblem.invalidRange);
       expect(v(60, double.nan, 20, TrimMode.cut), TrimProblem.invalidRange);
     });
-
-    test('التحديد الجزئي بهامش التقريب', () {
-      expect(isPartialSelection(total: 60, start: 0, end: 60), isFalse);
-      expect(isPartialSelection(total: 60, start: 0.04, end: 59.97), isFalse);
-      expect(isPartialSelection(total: 60, start: 1, end: 60), isTrue);
-      expect(isPartialSelection(total: 60, start: 0, end: 59), isTrue);
-    });
-  });
-
-  group('مقاطع دمج ما بعد الحذف', () {
-    test('ترتيب الدمج: قبل التحديد ثم بعده بلا تداخل', () {
-      final seg = cutMergeSegments(total: 60, start: 10, end: 25);
-      expect(seg, [(0.0, 10.0), (25.0, 60.0)]);
-      // مجموع البقية = الكل ناقص المحذوف
-      final kept = seg.fold<double>(0, (a, s) => a + (s.$2 - s.$1));
-      expect(kept, 45);
-    });
-
-    test('حذف من البداية أو النهاية يترك مقطعًا واحدًا', () {
-      expect(cutMergeSegments(total: 60, start: 0, end: 20), [(20.0, 60.0)]);
-      expect(cutMergeSegments(total: 60, start: 40, end: 60), [(0.0, 40.0)]);
-    });
-
-    test('حذف غير صالح لا ينتج مقاطع', () {
-      expect(cutMergeSegments(total: 60, start: 0, end: 60), isEmpty);
-      expect(cutMergeSegments(total: 60, start: 30, end: 20), isEmpty);
-    });
   });
 
   group('اختيار مقبض السحب', () {
@@ -138,5 +111,14 @@ void main() {
       expect(exportTitle(base: '  ', suffix: 'نسخة', extension: 'm4a'),
           'تسجيل - نسخة.m4a');
     });
+  });
+
+  test('wave handles fully inside card at full selection', () {
+    expect(trimWaveX(0, total: 60, width: 320), trimWaveInset);
+    expect(trimWaveX(60, total: 60, width: 320), 320 - trimWaveInset);
+    expect(trimWaveSeconds(trimWaveInset, total: 60, width: 320), 0);
+    expect(trimWaveSeconds(320 - trimWaveInset, total: 60, width: 320), 60);
+    expect(trimWaveSeconds(0, total: 60, width: 320), 0);
+    expect(trimWaveSeconds(320, total: 60, width: 320), 60);
   });
 }

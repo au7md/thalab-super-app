@@ -268,6 +268,7 @@ Future<void> showRenameDialog(
       ],
     ),
   );
+  ctrl.dispose();
   if (res == null || res.isEmpty) return;
   if (res == '\u0000reset') {
     await c.resetTitle(track);
@@ -515,9 +516,9 @@ Future<void> showAddToPlaylistSheet(
 }
 
 Future<String?> _askName(
-    BuildContext context, String title, String initial, String hint) {
+    BuildContext context, String title, String initial, String hint) async {
   final ctrl = TextEditingController(text: initial);
-  return showDialog<String>(
+  final result = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
@@ -539,6 +540,8 @@ Future<String?> _askName(
       ],
     ),
   );
+  ctrl.dispose();
+  return result;
 }
 
 Future<String?> askPlaylistName(BuildContext context, {String initial = ''}) {
