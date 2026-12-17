@@ -979,26 +979,18 @@ class _RafiqTabState extends State<RafiqTab> {
         const SizedBox(height: 10),
         summary,
         const SizedBox(height: 18),
+        // نهاية نظيفة: الرسالة وحدها، بلا سطر شرح تحتها.
         FadeSlideIn(
           delay: const Duration(milliseconds: 440),
-          child: Column(
-            children: [
-              Text(
-                l10n.rafiqHomeEndTitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.5,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF41652F),
-                ),
-              ),
-              Text(
-                l10n.rafiqHomeEndSub,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, height: 1.7, color: muted),
-              ),
-            ],
+          child: Text(
+            l10n.rafiqHomeEndTitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 1.5,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF41652F),
+            ),
           ),
         ),
       ],

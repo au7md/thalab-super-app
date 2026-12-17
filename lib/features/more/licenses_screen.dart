@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/app_info.dart';
+import '../../core/fox_mascot.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -74,7 +75,7 @@ void showThalabLicenses(BuildContext context) {
     applicationName: AppLocalizations.of(context).appTitle,
     applicationVersion: AppInfo.display,
     applicationIcon: Image.asset(
-      'assets/images/fox_icon.png',
+      foxTransparentAsset,
       width: 48,
       height: 48,
     ),

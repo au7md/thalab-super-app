@@ -22,6 +22,8 @@ import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../core/screen_awake.dart';
 import '../../l10n/app_localizations.dart';
+import 'mushaf_page_fill.dart';
+import 'quran_search.dart';
 
 part 'quran_mushaf_data.dart';
 part 'quran_khatma.dart';
@@ -333,8 +335,14 @@ class _QuranScreenState extends State<QuranScreen>
       context: context,
       delegate: _QuranSmartSearchDelegate(
         l10n: AppLocalizations.of(context),
-        onSelectMatch: (match) =>
-            _openPage(match.page, surah: match.surahNum, verse: 1),
+        // نتيجة آية تفتح صفحتها المصوّرة مع بطاقة الآية؛ نتيجة
+        // سورة/صفحة كما كانت تمامًا بلا بطاقة.
+        onSelectMatch: (match) => _openPage(
+          match.page,
+          surah: match.surahNum,
+          verse: match.verseNum ?? 1,
+          focusVerse: match.verseNum != null,
+        ),
       ),
     );
   }

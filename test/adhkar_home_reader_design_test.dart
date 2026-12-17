@@ -50,7 +50,7 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('شاشة الذكر أ: مشهد وثلاث دوائر فقط وزر تسبيح بلا فيض',
+  testWidgets('شاشة الذكر: مشهد وثلاث أدوات وعدّاد دائري كبير بلا فيض',
       (t) async {
     seedPreferences();
     await _render360(
@@ -64,7 +64,7 @@ void main() {
     );
     expect(t.takeException(), isNull);
     expect(find.byType(AdhkarScene), findsOneWidget);
-    expect(find.textContaining('صباحك عطر بذكر الله'), findsOneWidget);
+    expect(find.textContaining('أتممت 0 من'), findsOneWidget);
     // الاختصارات ثلاثة فقط في سطر المصدر.
     expect(find.byTooltip('تصغير الخط'), findsOneWidget);
     expect(find.byTooltip('تكبير الخط'), findsOneWidget);
@@ -72,8 +72,8 @@ void main() {
     expect(find.byTooltip('الوضع الليلي'), findsNothing);
     expect(find.byTooltip('مشاركة الذكر'), findsNothing);
     expect(find.byTooltip('إعادة من البداية'), findsNothing);
-    expect(find.text('اضغط للتسبيح'), findsOneWidget);
-    expect(find.textContaining('التالي:'), findsOneWidget);
+    expect(find.textContaining('اضغط للعدّ'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_counter')), findsOneWidget);
     expect(find.byTooltip('الذكر السابق'), findsOneWidget);
     expect(find.byTooltip('الذكر التالي'), findsOneWidget);
     expect(find.text('أذكار الصباح'), findsOneWidget);
@@ -82,7 +82,7 @@ void main() {
     await t.tap(find.byTooltip('تكبير الخط'));
     await t.pump(const Duration(milliseconds: 200));
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getDouble('adhkar_font_size'), 22);
+    expect(prefs.getDouble('adhkar_font_size'), 26);
     await unmountScreen(t);
   });
 }

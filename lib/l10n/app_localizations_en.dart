@@ -10898,6 +10898,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerSaveApply => 'Save & apply';
 
   @override
+  String get prayerSettingsLocation => 'Location';
+
+  @override
+  String get prayerSettingsMethod => 'Calculation method';
+
+  @override
+  String get prayerSettingsMadhab => 'Madhab — Asr calculation';
+
+  @override
+  String get prayerSettingsCrescent => 'Crescent sighting — Hijri date';
+
+  @override
+  String get prayerMadhabMajorityShort => 'Shafi\'i, Maliki & Hanbali';
+
+  @override
+  String get prayerMadhabHanafiShort => 'Hanafi';
+
+  @override
+  String get prayerMadhabEffect =>
+      'Affects Asr only: shadow ×1 for the majority, shadow ×2 for Hanafis.';
+
+  @override
+  String get prayerManualAdjustHint =>
+      'Fine-tune to match your mosque or city calendar — from −30 to +30 minutes per prayer.';
+
+  @override
+  String get prayerCrescentHint =>
+      'If crescent sighting in your country differs from the calculation, shift the Hijri date forward or back.';
+
+  @override
+  String get prayerQuickCities => 'Quick cities';
+
+  @override
+  String get prayerChangeCity => 'Change city manually';
+
+  @override
+  String prayerMethodAutoCurrent(String method) {
+    return 'Current: $method';
+  }
+
+  @override
+  String prayerSettingsSummary(String location, String method, String madhab) {
+    return '$location • $method • $madhab';
+  }
+
+  @override
+  String prayerOffsetMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String prayerRestOfDay(String name) {
     return 'The rest of your day after $name';
   }
@@ -11685,6 +11736,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarBackToHub => 'Back to adhkar';
 
   @override
+  String adhkarPositionPill(int index, int total) {
+    return '$index of $total';
+  }
+
+  @override
+  String adhkarStatusDone(int done, int total) {
+    return 'Completed $done of $total adhkar';
+  }
+
+  @override
+  String adhkarRepeatLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Said $count times',
+      one: 'Said once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adhkarCounterOfLine(int count) {
+    return 'of $count • tap to count';
+  }
+
+  @override
+  String get adhkarCounterDoneLine =>
+      'Done, praise be to Allah • tap to recount';
+
+  @override
+  String adhkarReturnToCurrentAt(int index, int total) {
+    return 'Back to current dhikr ($index of $total)';
+  }
+
+  @override
+  String get adhkarRestartAll => 'Restart adhkar from the beginning';
+
+  @override
+  String get adhkarFinish => 'Finish adhkar';
+
+  @override
+  String adhkarCompletedAll(String title) {
+    return 'May Allah accept it — you completed $title';
+  }
+
+  @override
+  String get adhkarStillIncomplete =>
+      'One dhikr is still incomplete — back to it';
+
+  @override
+  String get adhkarRecountStarted => 'Counting restarted';
+
+  @override
+  String get adhkarCopyFailed => 'Copy isn\'t available here — try again';
+
+  @override
   String get rafiqHomeScrollDown => 'Scroll down ↓';
 
   @override
@@ -11722,10 +11829,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rafiqHomeEndTitle => 'May Allah accept it from you, Ahmed';
-
-  @override
-  String get rafiqHomeEndSub =>
-      'That\'s the end — scroll back up whenever you like ↑';
 
   @override
   String calendarGregorianMonthYear(String month, int year) {
@@ -11828,11 +11931,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafSearchScannedNote =>
-      'Search by surah and page number only — reading is from the scanned Mushaf, and a verse\'s text appears in its card when you tap its number.';
+      'Search by surah, page, or a word from a verse — reading is from the scanned Mushaf, and tapping a result opens its scanned page with the verse card.';
 
   @override
   String get mushafSearchFieldScanned =>
-      'Search by surah name or page number...';
+      'Search by surah, page, or a word from a verse...';
 
   @override
   String mushafSearchPageResult(int page) {
@@ -11842,6 +11945,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mushafSearchNoResultsScannedHint =>
       'Try a surah name or a page number from 1 to 604.';
+
+  @override
+  String get mushafSearchTabPage => 'Page';
+
+  @override
+  String get mushafSearchTabWord => 'Word or verse';
+
+  @override
+  String get mushafSearchWordEmpty =>
+      'Type a word from the verse and matches appear instantly — offline';
+
+  @override
+  String get mushafSearchExamplesLabel => 'Try:';
+
+  @override
+  String get mushafSearchExamples => 'الصبر|نور|الرحمن|تطمئن القلوب';
+
+  @override
+  String get mushafSearchWordNoResultsHint =>
+      'Try one word from the verse text without diacritics, or a short phrase from it.';
+
+  @override
+  String get mushafSearchOfflineNote =>
+      'Search works offline from the verse text already kept for the verse card and sharing; highlighting is on the result snippet only, and tapping a result opens its scanned page with the verse card.';
+
+  @override
+  String get mushafSearchQuickPages => 'Quick pages';
 
   @override
   String get mushafSettingsTitle => 'Mushaf settings';
@@ -11854,7 +11984,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafScannedOnlyBody =>
-      'Reading is from the scanned Mushaf pages only — there is no text Mushaf for reading and no searching inside verses. A verse\'s text appears in its card for copying and sharing when you tap its number in the verse strip.';
+      'Reading is from the scanned Mushaf pages only — there is no text Mushaf for reading. Word search takes you to the verse\'s scanned page with its card for copying and sharing.';
 
   @override
   String get mushafKeepAwake => 'Keep the screen on while reading';
@@ -11945,9 +12075,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafCardGoldFrame => 'Gold frame around the card';
 
   @override
-  String get mushafCardOrnament => 'Ornament at the top of the card';
-
-  @override
   String get mushafCardMedallion => 'Verse number medallion';
 
   @override
@@ -11955,6 +12082,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafCardShowApp => 'Show the app name “Thalab”';
+
+  @override
+  String get mushafCardTextGroup => 'Text';
+
+  @override
+  String get mushafCardElementsGroup => 'Elements';
 
   @override
   String get mushafCardShare => 'Share card';

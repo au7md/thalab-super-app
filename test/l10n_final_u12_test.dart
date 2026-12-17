@@ -37,6 +37,8 @@ const _knownArabicFiles = <String, String>{
   'lib/features/rafiq/prayer_times_ui.dart': 'canonical offline city names',
   'lib/features/rafiq/qibla_screen.dart': 'canonical quick-city labels',
   'lib/features/rafiq/quran_reader.dart': 'search normalization letters',
+  'lib/features/rafiq/quran_search.dart':
+      'verse search normalization letters and word cores',
   'lib/features/rafiq/quran_screen.dart':
       'Eastern Arabic digits and digit input range',
   'lib/features/rafiq/quran_mushaf_data.dart':
@@ -70,6 +72,7 @@ const _englishWithIntentionalArabic = {
   'settingsSearchHint',
   'developerDuaBody',
   'mushafSearchTip',
+  'mushafSearchExamples', // كلمات بحث قرآنية عربية في اللغتين
   'rafiqHomeTimelyWakingSubtitle',
   'rafiqHomeTimelyMorningSubtitle',
   'rafiqHomeTimelyEveningSubtitle',

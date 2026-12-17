@@ -18592,6 +18592,90 @@ abstract class AppLocalizations {
   /// **'حفظ وتطبيق'**
   String get prayerSaveApply;
 
+  /// No description provided for @prayerSettingsLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع'**
+  String get prayerSettingsLocation;
+
+  /// No description provided for @prayerSettingsMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الحساب'**
+  String get prayerSettingsMethod;
+
+  /// No description provided for @prayerSettingsMadhab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المذهب — حساب العصر'**
+  String get prayerSettingsMadhab;
+
+  /// No description provided for @prayerSettingsCrescent.
+  ///
+  /// In ar, this message translates to:
+  /// **'رؤية الهلال — التاريخ الهجري'**
+  String get prayerSettingsCrescent;
+
+  /// No description provided for @prayerMadhabMajorityShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'شافعي ومالكي وحنبلي'**
+  String get prayerMadhabMajorityShort;
+
+  /// No description provided for @prayerMadhabHanafiShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'حنفي'**
+  String get prayerMadhabHanafiShort;
+
+  /// No description provided for @prayerMadhabEffect.
+  ///
+  /// In ar, this message translates to:
+  /// **'يؤثر في وقت العصر فقط: ظل المثل عند الجمهور، وظل المثلين عند الحنفية.'**
+  String get prayerMadhabEffect;
+
+  /// No description provided for @prayerManualAdjustHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لضبط دقيق يطابق مسجدك أو تقويم مدينتك — من −٣٠ إلى +٣٠ دقيقة لكل صلاة.'**
+  String get prayerManualAdjustHint;
+
+  /// No description provided for @prayerCrescentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو اختلفت رؤية الهلال في بلدك عن الحساب، قدّم التاريخ الهجري أو أخّره.'**
+  String get prayerCrescentHint;
+
+  /// No description provided for @prayerQuickCities.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدن سريعة'**
+  String get prayerQuickCities;
+
+  /// No description provided for @prayerChangeCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير المدينة يدويًّا'**
+  String get prayerChangeCity;
+
+  /// No description provided for @prayerMethodAutoCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالية: {method}'**
+  String prayerMethodAutoCurrent(String method);
+
+  /// No description provided for @prayerSettingsSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{location} • {method} • {madhab}'**
+  String prayerSettingsSummary(String location, String method, String madhab);
+
+  /// No description provided for @prayerOffsetMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String prayerOffsetMinutes(String minutes);
+
   /// No description provided for @prayerRestOfDay.
   ///
   /// In ar, this message translates to:
@@ -19954,6 +20038,78 @@ abstract class AppLocalizations {
   /// **'رجوع لواجهة الأذكار'**
   String get adhkarBackToHub;
 
+  /// No description provided for @adhkarPositionPill.
+  ///
+  /// In ar, this message translates to:
+  /// **'{index} من {total}'**
+  String adhkarPositionPill(int index, int total);
+
+  /// No description provided for @adhkarStatusDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت {done} من {total} أذكار'**
+  String adhkarStatusDone(int done, int total);
+
+  /// No description provided for @adhkarRepeatLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يُقال مرة واحدة} =2{يُقال مرتين} few{يُقال {count} مرات} many{يُقال {count} مرة} other{يُقال {count} مرة}}'**
+  String adhkarRepeatLine(int count);
+
+  /// No description provided for @adhkarCounterOfLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {count} • اضغط للعدّ'**
+  String adhkarCounterOfLine(int count);
+
+  /// No description provided for @adhkarCounterDoneLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم بحمد الله • اضغط للإعادة'**
+  String get adhkarCounterDoneLine;
+
+  /// No description provided for @adhkarReturnToCurrentAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'عودة للذكر الحالي ({index} من {total})'**
+  String adhkarReturnToCurrentAt(int index, int total);
+
+  /// No description provided for @adhkarRestartAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الأذكار من البداية'**
+  String get adhkarRestartAll;
+
+  /// No description provided for @adhkarFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء الأذكار'**
+  String get adhkarFinish;
+
+  /// No description provided for @adhkarCompletedAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبل الله — أتممت {title}'**
+  String adhkarCompletedAll(String title);
+
+  /// No description provided for @adhkarStillIncomplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي ذكر لم يكتمل — عدنا بك إليه'**
+  String get adhkarStillIncomplete;
+
+  /// No description provided for @adhkarRecountStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأت العدّ من جديد'**
+  String get adhkarRecountStarted;
+
+  /// No description provided for @adhkarCopyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ غير متاح هنا — جرّب مرة أخرى'**
+  String get adhkarCopyFailed;
+
   /// No description provided for @rafiqHomeScrollDown.
   ///
   /// In ar, this message translates to:
@@ -20019,12 +20175,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقبل الله منك يا أحمد'**
   String get rafiqHomeEndTitle;
-
-  /// No description provided for @rafiqHomeEndSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑'**
-  String get rafiqHomeEndSub;
 
   /// No description provided for @calendarGregorianMonthYear.
   ///
@@ -20197,13 +20347,13 @@ abstract class AppLocalizations {
   /// No description provided for @mushafSearchScannedNote.
   ///
   /// In ar, this message translates to:
-  /// **'البحث بالسورة ورقم الصفحة فقط — القراءة من المصحف المصوّر، ونص الآية يظهر في كارتها عند الضغط على رقمها.'**
+  /// **'ابحث بالسورة أو الصفحة أو كلمة من الآية — القراءة من المصحف المصوّر، والضغط على نتيجة يفتح صفحتها المصوّرة مع بطاقة الآية.'**
   String get mushafSearchScannedNote;
 
   /// No description provided for @mushafSearchFieldScanned.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث باسم سورة أو رقم صفحة...'**
+  /// **'ابحث بسورة أو صفحة أو كلمة من آية...'**
   String get mushafSearchFieldScanned;
 
   /// No description provided for @mushafSearchPageResult.
@@ -20217,6 +20367,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جرّب اسم سورة أو رقم صفحة من ١ إلى ٦٠٤.'**
   String get mushafSearchNoResultsScannedHint;
+
+  /// No description provided for @mushafSearchTabPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة'**
+  String get mushafSearchTabPage;
+
+  /// No description provided for @mushafSearchTabWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة أو آية'**
+  String get mushafSearchTabWord;
+
+  /// No description provided for @mushafSearchWordEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة من الآية وستظهر الآيات فورًا — دون إنترنت'**
+  String get mushafSearchWordEmpty;
+
+  /// No description provided for @mushafSearchExamplesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب:'**
+  String get mushafSearchExamplesLabel;
+
+  /// No description provided for @mushafSearchExamples.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصبر|نور|الرحمن|تطمئن القلوب'**
+  String get mushafSearchExamples;
+
+  /// No description provided for @mushafSearchWordNoResultsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة واحدة من نص الآية بلا تشكيل، أو عبارة قصيرة منها.'**
+  String get mushafSearchWordNoResultsHint;
+
+  /// No description provided for @mushafSearchOfflineNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث دون إنترنت من نص الآيات المحفوظ لبطاقة الآية والمشاركة، والتظليل على مقتطف النتيجة فقط؛ والضغط عليها يفتح صفحتها المصوّرة مع بطاقة الآية.'**
+  String get mushafSearchOfflineNote;
+
+  /// No description provided for @mushafSearchQuickPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات سريعة'**
+  String get mushafSearchQuickPages;
 
   /// No description provided for @mushafSettingsTitle.
   ///
@@ -20239,7 +20437,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafScannedOnlyBody.
   ///
   /// In ar, this message translates to:
-  /// **'القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة ولا بحث داخل الآيات. نص الآية يظهر في كارتها للنسخ والمشاركة عند الضغط على رقمها في شريط الآيات.'**
+  /// **'القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة. البحث بالكلمة يوصلك لصفحة الآية المصوّرة مع بطاقتها للنسخ والمشاركة.'**
   String get mushafScannedOnlyBody;
 
   /// No description provided for @mushafKeepAwake.
@@ -20404,12 +20602,6 @@ abstract class AppLocalizations {
   /// **'إطار ذهبي حول الكارت'**
   String get mushafCardGoldFrame;
 
-  /// No description provided for @mushafCardOrnament.
-  ///
-  /// In ar, this message translates to:
-  /// **'زخرفة أعلى الكارت'**
-  String get mushafCardOrnament;
-
   /// No description provided for @mushafCardMedallion.
   ///
   /// In ar, this message translates to:
@@ -20427,6 +20619,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إظهار اسم التطبيق «الثعلب»'**
   String get mushafCardShowApp;
+
+  /// No description provided for @mushafCardTextGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص'**
+  String get mushafCardTextGroup;
+
+  /// No description provided for @mushafCardElementsGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناصر'**
+  String get mushafCardElementsGroup;
 
   /// No description provided for @mushafCardShare.
   ///

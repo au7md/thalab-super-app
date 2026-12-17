@@ -6899,6 +6899,47 @@
   "prayerManualAdjust": "تعديل يدوي بالدقائق — لو اختلف مسجدك",
   "prayerLocationPrivacy": "لو رفضت إذن الموقع، اختر مدينتك يدويًا وكل شيء هيشتغل عادي. موقعك لا يغادر جهازك.",
   "prayerSaveApply": "حفظ وتطبيق",
+  "prayerSettingsLocation": "الموقع",
+  "prayerSettingsMethod": "طريقة الحساب",
+  "prayerSettingsMadhab": "المذهب — حساب العصر",
+  "prayerSettingsCrescent": "رؤية الهلال — التاريخ الهجري",
+  "prayerMadhabMajorityShort": "شافعي ومالكي وحنبلي",
+  "prayerMadhabHanafiShort": "حنفي",
+  "prayerMadhabEffect": "يؤثر في وقت العصر فقط: ظل المثل عند الجمهور، وظل المثلين عند الحنفية.",
+  "prayerManualAdjustHint": "لضبط دقيق يطابق مسجدك أو تقويم مدينتك — من −٣٠ إلى +٣٠ دقيقة لكل صلاة.",
+  "prayerCrescentHint": "لو اختلفت رؤية الهلال في بلدك عن الحساب، قدّم التاريخ الهجري أو أخّره.",
+  "prayerQuickCities": "مدن سريعة",
+  "prayerChangeCity": "تغيير المدينة يدويًّا",
+  "prayerMethodAutoCurrent": "الحالية: {method}",
+  "@prayerMethodAutoCurrent": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerSettingsSummary": "{location} • {method} • {madhab}",
+  "@prayerSettingsSummary": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      },
+      "madhab": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerOffsetMinutes": "{minutes} د",
+  "@prayerOffsetMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "prayerRestOfDay": "باقي يومك بعد {name}",
   "@prayerRestOfDay": {
     "placeholders": {
@@ -7372,6 +7413,69 @@
   },
   "adhkarRestartWird": "إعادة الورد من البداية",
   "adhkarBackToHub": "رجوع لواجهة الأذكار",
+  "adhkarPositionPill": "{index} من {total}",
+  "@adhkarPositionPill": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarStatusDone": "أتممت {done} من {total} أذكار",
+  "@adhkarStatusDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarRepeatLine": "{count, plural, =1{يُقال مرة واحدة} =2{يُقال مرتين} few{يُقال {count} مرات} many{يُقال {count} مرة} other{يُقال {count} مرة}}",
+  "@adhkarRepeatLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarCounterOfLine": "من {count} • اضغط للعدّ",
+  "@adhkarCounterOfLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarCounterDoneLine": "تم بحمد الله • اضغط للإعادة",
+  "adhkarReturnToCurrentAt": "عودة للذكر الحالي ({index} من {total})",
+  "@adhkarReturnToCurrentAt": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarRestartAll": "إعادة الأذكار من البداية",
+  "adhkarFinish": "إنهاء الأذكار",
+  "adhkarCompletedAll": "تقبل الله — أتممت {title}",
+  "@adhkarCompletedAll": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarStillIncomplete": "بقي ذكر لم يكتمل — عدنا بك إليه",
+  "adhkarRecountStarted": "بدأت العدّ من جديد",
+  "adhkarCopyFailed": "النسخ غير متاح هنا — جرّب مرة أخرى",
   "rafiqHomeScrollDown": "مرّر لتحت ↓",
   "rafiqHomeAfter": "بعد",
   "rafiqHomeContinueReading": "أكمل القراءة",
@@ -7404,7 +7508,6 @@
   "rafiqHomeTodayWirdSub": "ملخص هادي ليومك",
   "rafiqHomeTasbihCountLabel": "تسبيحات",
   "rafiqHomeEndTitle": "تقبل الله منك يا أحمد",
-  "rafiqHomeEndSub": "ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑",
   "calendarGregorianMonthYear": "{month} {year} م",
   "@calendarGregorianMonthYear": {
     "placeholders": {
@@ -7494,8 +7597,8 @@
   "mushafBookmarksTab": "العلامات",
   "mushafBookmarksFavoritesTitle": "علاماتي والمفضلة",
   "mushafSearchTitle": "بحث في المصحف",
-  "mushafSearchScannedNote": "البحث بالسورة ورقم الصفحة فقط — القراءة من المصحف المصوّر، ونص الآية يظهر في كارتها عند الضغط على رقمها.",
-  "mushafSearchFieldScanned": "ابحث باسم سورة أو رقم صفحة...",
+  "mushafSearchScannedNote": "ابحث بالسورة أو الصفحة أو كلمة من الآية — القراءة من المصحف المصوّر، والضغط على نتيجة يفتح صفحتها المصوّرة مع بطاقة الآية.",
+  "mushafSearchFieldScanned": "ابحث بسورة أو صفحة أو كلمة من آية...",
   "mushafSearchPageResult": "صفحة {page}",
   "@mushafSearchPageResult": {
     "placeholders": {
@@ -7505,10 +7608,18 @@
     }
   },
   "mushafSearchNoResultsScannedHint": "جرّب اسم سورة أو رقم صفحة من ١ إلى ٦٠٤.",
+  "mushafSearchTabPage": "صفحة",
+  "mushafSearchTabWord": "كلمة أو آية",
+  "mushafSearchWordEmpty": "اكتب كلمة من الآية وستظهر الآيات فورًا — دون إنترنت",
+  "mushafSearchExamplesLabel": "جرّب:",
+  "mushafSearchExamples": "الصبر|نور|الرحمن|تطمئن القلوب",
+  "mushafSearchWordNoResultsHint": "جرّب كلمة واحدة من نص الآية بلا تشكيل، أو عبارة قصيرة منها.",
+  "mushafSearchOfflineNote": "البحث دون إنترنت من نص الآيات المحفوظ لبطاقة الآية والمشاركة، والتظليل على مقتطف النتيجة فقط؛ والضغط عليها يفتح صفحتها المصوّرة مع بطاقة الآية.",
+  "mushafSearchQuickPages": "صفحات سريعة",
   "mushafSettingsTitle": "إعدادات المصحف",
   "mushafApprovedTitle": "المصحف المعتمد",
   "mushafScannedOnlyTitle": "المصحف المصوّر فقط",
-  "mushafScannedOnlyBody": "القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة ولا بحث داخل الآيات. نص الآية يظهر في كارتها للنسخ والمشاركة عند الضغط على رقمها في شريط الآيات.",
+  "mushafScannedOnlyBody": "القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة. البحث بالكلمة يوصلك لصفحة الآية المصوّرة مع بطاقتها للنسخ والمشاركة.",
   "mushafKeepAwake": "إبقاء الشاشة مضيئة أثناء القراءة",
   "mushafShowPageNumber": "إظهار رقم الصفحة",
   "mushafPageVersesStrip": "آيات الصفحة",
@@ -7563,10 +7674,11 @@
   "mushafAlignStart": "يمين",
   "mushafAlignJustify": "مضبوطة",
   "mushafCardGoldFrame": "إطار ذهبي حول الكارت",
-  "mushafCardOrnament": "زخرفة أعلى الكارت",
   "mushafCardMedallion": "ميدالية رقم الآية",
   "mushafCardShowRef": "إظهار مرجع الآية",
   "mushafCardShowApp": "إظهار اسم التطبيق «الثعلب»",
+  "mushafCardTextGroup": "النص",
+  "mushafCardElementsGroup": "العناصر",
   "mushafCardShare": "مشاركة الكارت",
   "mushafCardSaveImage": "حفظ كصورة",
   "mushafCardReset": "إعادة ضبط التحرير",

@@ -693,6 +693,7 @@ class _MushafCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   const _MushafCard({
+    super.key,
     required this.child,
     this.onTap,
     this.onLongPress,
