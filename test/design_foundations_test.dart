@@ -41,20 +41,15 @@ void main() {
     }
   });
 
-  test('زجاج التنقل: غير النشط AA حتى فوق محتوى أسود/أبيض خالص', () {
+  test('تدرّج التنقل: غير النشط AA فوق قاعدة التدرّج الصلبة', () {
     for (final isDark in [false, true]) {
-      final alpha = ThalabFloatingNavBar.glassAlpha(isDark);
-      final under = isDark ? Colors.white : Colors.black;
       for (final stop in ThalabFloatingNavBar.barGradient(isDark)) {
-        final bg = Color.alphaBlend(stop.withValues(alpha: alpha), under);
         final fg =
-            Color.alphaBlend(ThalabFloatingNavBar.inactiveColor(isDark), bg);
-        expect(ratio(fg, bg), greaterThanOrEqualTo(4.5),
+            Color.alphaBlend(ThalabFloatingNavBar.inactiveColor(isDark), stop);
+        expect(ratio(fg, stop), greaterThanOrEqualTo(4.5),
             reason: 'isDark=$isDark');
       }
     }
-    expect(ThalabFloatingNavBar.glassAlpha(false, highContrast: true), 1.0);
-    expect(ThalabFloatingNavBar.glassAlpha(true, highContrast: true), 1.0);
   });
 
   test('رموز الأساسيات: لمس وارتفاع سطر عربي', () {
@@ -63,25 +58,18 @@ void main() {
     expect(ThalabGlass.blurSigma, greaterThan(0));
   });
 
-  testWidgets('الشريط زجاجي عادة ومعتم عند التباين العالي', (tester) async {
-    Widget app(bool highContrast) => MaterialApp(
-          home: MediaQuery(
-            data: MediaQueryData(highContrast: highContrast),
-            child: Scaffold(
-              body: const SizedBox.expand(),
-              bottomNavigationBar:
-                  ThalabFloatingNavBar(currentIndex: 0, onTap: (_) {}),
-            ),
-          ),
-        );
-    await tester.pumpWidget(app(false));
+  testWidgets('الشريط بلا حاوية ولا ضبابية، وحلقة النشط 44', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox.expand(),
+        bottomNavigationBar:
+            ThalabFloatingNavBar(currentIndex: 0, onTap: (_) {}),
+      ),
+    ));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.byType(BackdropFilter), findsOneWidget);
-    await tester.pumpWidget(app(true));
-    await tester.pump(const Duration(milliseconds: 600));
-    final filter = tester.widget<BackdropFilter>(find.byType(BackdropFilter));
-    // sigma صفر = لا ضبابية، والصبغة معتمة (glassAlpha أعلاه).
-    expect(filter.filter.toString(), contains('0.0'));
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(tester.getSize(find.byKey(const ValueKey('navRing'))),
+        const Size(44, 44));
     expect(tester.takeException(), isNull);
   });
 }
