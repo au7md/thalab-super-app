@@ -15,7 +15,8 @@ import 'support/screen_harness.dart';
 
 /// نص عرض عربي ثابت للاختبار النقي (الواجهة تأخذه من ARB فعليًا).
 String _arText(SettingsEntry e) => switch (e.id) {
-      'notifications_center' => 'مركز الإشعارات المؤذن وصوت الأذان وأوقات التذكير',
+      'notifications_center' =>
+        'مركز الإشعارات المؤذن وصوت الأذان وأوقات التذكير',
       'theme_mode' => 'وضع المظهر فاتح أو ليلي أو حسب نظام الجهاز',
       'backup' => 'النسخ الاحتياطي والاستعادة تصدير بياناتك',
       'licenses' => 'التراخيص والإسناد تراخيص الحزم',
@@ -54,8 +55,11 @@ void main() {
       final ids = kSettingsMap.map((e) => e.id).toList();
       expect(ids.toSet().length, ids.length);
       for (final section in SettingsSection.values) {
-        expect(kSettingsMap.any((e) => e.section == section), isTrue,
-            reason: 'قسم فارغ: $section');
+        expect(
+          kSettingsMap.any((e) => e.section == section),
+          isTrue,
+          reason: 'قسم فارغ: $section',
+        );
       }
       for (final e in kSettingsMap) {
         if (e.destination == SettingsDestination.inPlace) {
@@ -67,17 +71,28 @@ void main() {
     test('الإعدادات المبعثرة كلها في الخريطة بوجهاتها الأصلية', () {
       SettingsEntry byId(String id) =>
           kSettingsMap.firstWhere((e) => e.id == id);
-      expect(byId('profile').destination, SettingsDestination.profile);
-      expect(byId('notifications_center').destination,
-          SettingsDestination.notificationsHub);
-      // موقع المواقيت يُضبط من بطاقة العدّاد فقط، لا من الإعدادات.
-      expect(kSettingsMap.any((e) => e.id == 'prayer_location'), isFalse);
-      expect(byId('hijri_offset').destination, SettingsDestination.hijriEvents);
+      expect(
+        byId('notifications_center').destination,
+        SettingsDestination.notificationsHub,
+      );
+      // الملف الشخصي ومواقيت الصلاة وفرق الهلال محذوفة من الإعدادات
+      // نهائيًا: لكلٍّ مكانه الأصلي وحده بلا مدخل مكرر هنا.
+      for (final gone in [
+        'profile',
+        'prayer_location',
+        'calculation_method',
+        'manual_offset',
+        'hijri_offset',
+      ]) {
+        expect(kSettingsMap.any((e) => e.id == gone), isFalse, reason: gone);
+      }
       expect(byId('backup').destination, SettingsDestination.backup);
       expect(byId('licenses').destination, SettingsDestination.licenses);
       expect(byId('error_log').destination, SettingsDestination.errorLog);
-      expect(byId('report_problem').destination,
-          SettingsDestination.reportProblem);
+      expect(
+        byId('report_problem').destination,
+        SettingsDestination.reportProblem,
+      );
     });
   });
 
@@ -122,7 +137,8 @@ void main() {
       final groups = groupSettingsEntries(kSettingsMap);
       expect(groups.map((g) => g.$1), SettingsSection.values);
       final only = groupSettingsEntries(
-          kSettingsMap.where((e) => e.id == 'backup').toList());
+        kSettingsMap.where((e) => e.id == 'backup').toList(),
+      );
       expect(only.length, 1);
       expect(only.single.$1, SettingsSection.dataPrivacy);
       expect(groupSettingsEntries(const []), isEmpty);
@@ -136,8 +152,9 @@ void main() {
       LocaleController.instance.locale.value = LocaleController.arabic;
     });
 
-    testWidgets('بحث «المؤذن» يعرض نتيجته مجمّعة ويخفي باقي المجموعات',
-        (t) async {
+    testWidgets('بحث «المؤذن» يعرض نتيجته مجمّعة ويخفي باقي المجموعات', (
+      t,
+    ) async {
       await _pump(t);
       expect(find.byType(TextField), findsOneWidget);
       await t.enterText(find.byType(TextField), 'المؤذن');
@@ -151,8 +168,9 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('بحث إنجليزي في الواجهة العربية يجد الوضع الليلي ويمسح',
-        (t) async {
+    testWidgets('بحث إنجليزي في الواجهة العربية يجد الوضع الليلي ويمسح', (
+      t,
+    ) async {
       await _pump(t);
       await t.enterText(find.byType(TextField), 'dark');
       for (var i = 0; i < 5; i++) {
@@ -165,7 +183,9 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
-      expect(find.text('الملف الشخصي'), findsOneWidget);
+      // بلا ملف شخصي مكرر في الإعدادات: مدخله الواحد في «المزيد».
+      expect(find.text('الملف الشخصي'), findsNothing);
+      expect(find.text('المظهر والهوية اللونية'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });
@@ -182,6 +202,7 @@ void main() {
         await t.pump(const Duration(milliseconds: 200));
       }
       // البحث اتمسح والمجموعات رجعت، ومجموعة التجربة ظاهرة بعد التمرير.
+      expect(find.text('مواقيت الصلاة'), findsNothing);
       expect(find.text('التجربة'), findsOneWidget);
       expect(find.byTooltip('مسح البحث'), findsNothing);
       expect(t.takeException(), isNull);
@@ -207,6 +228,32 @@ void main() {
       }
       expect(find.text('Licenses & attribution'), findsOneWidget);
       expect(find.text('About & help'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('معاينة الثيم المصغّرة تعرض كل لون قبل التفعيل', (t) async {
+      await _pump(t);
+      // شاشات مصغّرة للوضع (فاتح/ليلي/نظام) ولكل لون من الخمسة.
+      expect(find.text('برتقالي الثعلب'), findsOneWidget);
+      expect(find.text('الأزرق الملكي'), findsOneWidget);
+      expect(find.text('الياقوتي الدافئ'), findsOneWidget);
+      expect(find.textContaining('فاتح'), findsWidgets);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('بحث المواقيت والهلال والملف لا يعرض شيئًا في الإعدادات', (
+      t,
+    ) async {
+      await _pump(t);
+      for (final q in ['فرق الهلال', 'طريقة حساب المواقيت', 'الملف الشخصي']) {
+        await t.enterText(find.byType(TextField), q);
+        for (var i = 0; i < 5; i++) {
+          await t.pump(const Duration(milliseconds: 200));
+        }
+        expect(find.text('لا إعداد بهذا الاسم'), findsOneWidget, reason: q);
+      }
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });

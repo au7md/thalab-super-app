@@ -11,7 +11,8 @@ import android.content.Context
  * مقفول، فلا BuildContext ولا ARB متاحان لها؛ النص العربي يبقى حرفيًا
  * كما كان والإنجليزي بجانبه في موضع الاستعمال عبر [pick]. أسماء القنوات
  * تُحدَّث عند إعادة إنشائها، واسم التطبيق/عناوين الودجات في المانيفست
- * تتبع لغة النظام عبر values/values-en لأن أندرويد لا يسمح بغير ذلك.
+ * تتبع لغة الجهاز عبر الموارد: values-ar عربي «الثعلب»، وvalues
+ * الافتراضية وvalues-en إنجليزي Althalab، لأن أندرويد لا يسمح بغير ذلك.
  */
 object ThalabLocale {
     fun isEnglish(context: Context): Boolean = try {

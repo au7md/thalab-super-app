@@ -79,11 +79,24 @@
   "onboardingSummaryNotSet": "Not set",
   "onboardingGreetingSub": "Your daily companion — your next prayer and your dhikr are waiting",
   "onboardingLocationApplied": "Location applied: {city}",
-  "@onboardingLocationApplied": {"placeholders": {"city": {}}},
+  "@onboardingLocationApplied": {
+    "placeholders": {
+      "city": {}
+    }
+  },
   "onboardingPermsCount": "{done} of {total}",
-  "@onboardingPermsCount": {"placeholders": {"done": {}, "total": {}}},
+  "@onboardingPermsCount": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
   "onboardingGreetingPreview": "Peace be upon you, {name}",
-  "@onboardingGreetingPreview": {"placeholders": {"name": {}}},
+  "@onboardingGreetingPreview": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "settingsTitle": "Settings & customization",
   "settingsAppearanceGroup": "Appearance & accent color",
   "settingsAccentLabel": "Your preferred accent color:",
@@ -1100,28 +1113,6 @@
   "quickAgeTitle": "Exact age calculator",
   "quickPasswordTitle": "Password generator",
   "quickTextTitle": "Text analyzer",
-  "quickPercentTitle": "Percentage calculator",
-  "quickDateDiffTitle": "Date difference & add days",
-  "percentModeOf": "% of a value",
-  "percentModeRatio": "Part of a whole",
-  "percentModeChange": "Percent change",
-  "percentLabel": "Percent %",
-  "percentValueLabel": "Value",
-  "percentPartLabel": "Part",
-  "percentWholeLabel": "Whole",
-  "percentFromLabel": "From (first value)",
-  "percentToLabel": "To (second value)",
-  "percentResult": "Result",
-  "percentDivZero": "Cannot divide by zero",
-  "percentHint": "Everything is calculated on your device, offline.",
-  "dateStartLabel": "First date",
-  "dateEndLabel": "Second date",
-  "dateDiffResult": "Difference between the dates",
-  "dateDays": "days",
-  "dateWeeks": "weeks",
-  "dateAddLabel": "Add days to the first date (negative to subtract)",
-  "dateAddResult": "Resulting date",
-  "dateDiffHint": "Whole calendar days, including leap years.",
   "passwordNotStored": "Generated on your device only; never stored, logged, or backed up.",
   "videoStudioTitle": "Video editor studio",
   "videoStudioOpenFailed": "This video could not be opened for editing",
@@ -1453,65 +1444,165 @@
   "splashWelcomeBack": "Welcome back, {name}",
   "splashLoading": "Preparing Thalab",
   "splashGreetFajr1": "Your dawn is light, {name}",
-  "@splashGreetFajr1": {"placeholders": {"name": {}}},
+  "@splashGreetFajr1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetFajr2": "Welcome to the stillness of dawn, {name}",
-  "@splashGreetFajr2": {"placeholders": {"name": {}}},
+  "@splashGreetFajr2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetFajr3": "May Allah accept your dawn, {name}",
-  "@splashGreetFajr3": {"placeholders": {"name": {}}},
+  "@splashGreetFajr3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubFajr": "A new day begins with remembrance and prayer",
   "splashGreetMorning1": "Your morning is fragrant with remembrance, {name}",
-  "@splashGreetMorning1": {"placeholders": {"name": {}}},
+  "@splashGreetMorning1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetMorning2": "Morning of light, {name}",
-  "@splashGreetMorning2": {"placeholders": {"name": {}}},
+  "@splashGreetMorning2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetMorning3": "May your day be blessed, {name}",
-  "@splashGreetMorning3": {"placeholders": {"name": {}}},
+  "@splashGreetMorning3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubMorning": "Your companion is ready to order your day calmly",
   "splashGreetDhuhr1": "Your noon is serenity, {name}",
-  "@splashGreetDhuhr1": {"placeholders": {"name": {}}},
+  "@splashGreetDhuhr1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetDhuhr2": "Welcome back, {name}",
-  "@splashGreetDhuhr2": {"placeholders": {"name": {}}},
+  "@splashGreetDhuhr2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetDhuhr3": "May Allah accept your noon, {name}",
-  "@splashGreetDhuhr3": {"placeholders": {"name": {}}},
+  "@splashGreetDhuhr3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubDhuhr": "A short pause to reorder your day",
   "splashGreetAsr1": "Your afternoon is blessed, {name}",
-  "@splashGreetAsr1": {"placeholders": {"name": {}}},
+  "@splashGreetAsr1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetAsr2": "Welcome, {name} — the best of the day remains",
-  "@splashGreetAsr2": {"placeholders": {"name": {}}},
+  "@splashGreetAsr2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetAsr3": "May Allah keep you firm in remembrance, {name}",
-  "@splashGreetAsr3": {"placeholders": {"name": {}}},
+  "@splashGreetAsr3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubAsr": "Evening adhkar are near, and your wird is almost complete",
   "splashGreetMaghrib1": "Your sunset is accepted, {name}",
-  "@splashGreetMaghrib1": {"placeholders": {"name": {}}},
+  "@splashGreetMaghrib1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetMaghrib2": "Welcome at sunset, {name}",
-  "@splashGreetMaghrib2": {"placeholders": {"name": {}}},
+  "@splashGreetMaghrib2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetMaghrib3": "May Allah accept your day, {name}",
-  "@splashGreetMaghrib3": {"placeholders": {"name": {}}},
+  "@splashGreetMaghrib3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubMaghrib": "Time for evening adhkar and end-of-day calm",
   "splashGreetNight1": "Your night is serenity, {name}",
-  "@splashGreetNight1": {"placeholders": {"name": {}}},
+  "@splashGreetNight1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetNight2": "Welcome to the quiet of night, {name}",
-  "@splashGreetNight2": {"placeholders": {"name": {}}},
+  "@splashGreetNight2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetNight3": "Sleep upon remembrance, {name}",
-  "@splashGreetNight3": {"placeholders": {"name": {}}},
+  "@splashGreetNight3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubNight": "End your day with wird, remembrance, and tranquility",
   "splashNextPrayer": "Next prayer",
   "splashCountdownHours": "In {hours}h {minutes}m",
-  "@splashCountdownHours": {"placeholders": {"hours": {}, "minutes": {}}},
+  "@splashCountdownHours": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
   "splashCountdownMinutes": "In {minutes} minutes",
-  "@splashCountdownMinutes": {"placeholders": {"minutes": {}}},
+  "@splashCountdownMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "splashWirdTitle": "Today's wird",
   "splashWirdProgress": "You completed {done} of {total} pages",
-  "@splashWirdProgress": {"placeholders": {"done": {}, "total": {}}},
+  "@splashWirdProgress": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
   "splashWirdDone": "Today's wird is complete ✓",
   "splashDhikrDhuhr": "La hawla wa la quwwata illa billah",
   "splashDhikrDhuhrSource": "Agreed upon",
   "splashContinueTitle": "Continue where you left off",
   "splashContinueMushaf": "Mushaf — page {page}",
-  "@splashContinueMushaf": {"placeholders": {"page": {}}},
+  "@splashContinueMushaf": {
+    "placeholders": {
+      "page": {}
+    }
+  },
   "splashContinueAdhkar": "Adhkar — {done} of {total}",
-  "@splashContinueAdhkar": {"placeholders": {"done": {}, "total": {}}},
+  "@splashContinueAdhkar": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
   "splashContinueTasbih": "Tasbih — {current} of {target}",
-  "@splashContinueTasbih": {"placeholders": {"current": {}, "target": {}}},
+  "@splashContinueTasbih": {
+    "placeholders": {
+      "current": {},
+      "target": {}
+    }
+  },
   "onboardingStepProgress": "Step {current} of {total}",
   "onboardingLanguageQuestion": "App language",
   "onboardingChoicesNote": "You can change your name, language, and appearance anytime in Settings and your profile.",
@@ -1798,10 +1889,6 @@
   "moreToolPasswordSubtitle": "Strong password generator",
   "moreToolTextTitle": "Text analyzer",
   "moreToolTextSubtitle": "Words, characters, and reading time",
-  "moreToolPercentTitle": "Percentage calculator",
-  "moreToolPercentSubtitle": "% of a value, part of a whole, and percent change",
-  "moreToolDateDiffTitle": "Date difference",
-  "moreToolDateDiffSubtitle": "Days between two dates, and adding days to a date",
   "moreToolQrTitle": "QR code maker",
   "moreToolQrSubtitle": "Text, link, Wi-Fi, and contact — on your device",
   "moreToolBackupTitle": "Backup",
@@ -5727,7 +5814,6 @@
   "morePocketTitle": "The Fox Secret Pocket",
   "morePocketSubtitle": "Your accounts, notes, files and capsules, locked with your PIN",
   "moreSmallToolsTitle": "Small tools",
-  "smallToolsTitle": "Small tools",
   "moreQrCornerTitle": "QR corner",
   "qrCornerTitle": "QR corner",
   "qrTabCreate": "Create",
@@ -5745,8 +5831,396 @@
   "pocketCapsuleNotifBody": "Open the Fox Secret Pocket to see it",
   "profilePhoto": "Profile photo",
   "profileBio": "Bio",
+  "profileMoodTitle": "Fox expression",
+  "profileMoodLaughing": "Laughing",
+  "profileMoodSad": "Sad",
+  "profileMoodTender": "Tender",
+  "profileMoodAngry": "Angry",
+  "profileMoodSleepy": "Sleepy",
+  "profileMoodSurprised": "Surprised",
+  "profileMoodConfident": "Confident",
+  "profileMoodShy": "Shy",
+  "profileMoodToday": "{mood} today",
+  "@profileMoodToday": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAddPhotoOptional": "Add a profile photo (optional)",
+  "profileKeepFox": "Or stay with your expressive fox",
+  "profileDetailsTitle": "Your details",
+  "profileBirthdate": "Birthday (optional)",
+  "profileBirthdateAdd": "Add your birthday",
+  "profileBirthdateClear": "Remove birthday",
+  "profileIdCard": "ID card",
+  "profileIdCardBrand": "Althalab — ID card",
+  "profileIdCardShare": "Share ID card",
+  "profileIdCardShareFailed": "Could not share the ID card",
   "profileColor": "Profile color",
   "moreHubSubtitle": "Everything that matters, no clutter or duplication",
   "studentsMarkTaskDone": "Mark task done today",
-  "studentsMarkTaskUndone": "Mark task not done today"
+  "studentsMarkTaskUndone": "Mark task not done today",
+  "profileChooseFox": "Choose your fox",
+  "profileChooseFoxSub": "Shows on your profile and the More card",
+  "profileBioHint": "A line that introduces you",
+  "profileBirthday": "Birthday",
+  "profileBirthdayOptional": "Optional — also shows in the age calculator",
+  "profileBirthdayAdd": "Add your birthday",
+  "profileBirthdayClear": "Remove birthday",
+  "settingsAccentPreviewSub": "Preview the app in each color before applying",
+  "settingsAccentApply": "Apply color",
+  "settingsAccentActive": "Current color",
+  "sadaqahLocalNote": "The Ameen counter is local to this device only; the app collects no donations.",
+  "studentsUndo": "Undo",
+  "studentsSummarySubjects": "Subjects: {count}",
+  "@studentsSummarySubjects": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsSummaryProgress": "Done {done} of {target}",
+  "@studentsSummaryProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsNearestExam": "Nearest exam: {name} ({when})",
+  "@studentsNearestExam": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsEditSubject": "Edit subject",
+  "studentsSubjectExists": "A subject with this name already exists",
+  "studentsEditExam": "Edit exam",
+  "studentsExamDeleted": "Exam deleted",
+  "studentsSearchSubjects": "Search your subjects…",
+  "studentsNoSearchResults": "No matches for your search",
+  "studentsSortLabel": "Sort",
+  "studentsSortOriginal": "As added",
+  "studentsSortProgress": "Least progress first",
+  "studentsSortName": "By name",
+  "studentsAdjustStep": "Adjust step",
+  "studentsAdjustMinus": "Subtract {minutes} minutes",
+  "@studentsAdjustMinus": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsAdjustPlus": "Add {minutes} minutes",
+  "@studentsAdjustPlus": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsRemainingOfTarget": "{remaining} left",
+  "@studentsRemainingOfTarget": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsSubjectDoneBadge": "Goal complete ✓",
+  "studentsToday": "Today",
+  "studentsWeekOverview": "Your week: {tasks} tasks across {days} days",
+  "@studentsWeekOverview": {
+    "placeholders": {
+      "tasks": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsTodayProgress": "Today: {done} of {total} done",
+  "@studentsTodayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsTaskTime": "Time (optional)",
+  "studentsTaskNoTime": "No time",
+  "studentsCopyDay": "Copy this day's tasks to…",
+  "studentsCopiedTasks": "Copied {count} tasks to {day}",
+  "@studentsCopiedTasks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsEditTask": "Edit task",
+  "studentsTaskDeleted": "Task deleted",
+  "studentsGpaPoints": "Semester points: {points}",
+  "@studentsGpaPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGpaTargetTitle": "Cumulative GPA target",
+  "studentsGpaTargetHint": "GPA you want",
+  "studentsGpaNeeded": "You need a semester GPA of at least {gpa} to reach {target}",
+  "@studentsGpaNeeded": {
+    "placeholders": {
+      "gpa": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGpaTargetReached": "Your target is already met by the expected GPA",
+  "studentsGpaTargetImpossible": "Not possible this semester: it would need a GPA above 4.00",
+  "studentsGpaTargetInvalid": "Enter a target between 0 and 4 and valid previous credits to compute what's needed",
+  "studentsGpaNoCourses": "No courses yet — add one to start",
+  "studentsGpaClearAll": "Clear all courses",
+  "studentsGpaCleared": "Semester courses cleared",
+  "studentsGpaDuplicateCourse": "Duplicate course",
+  "studentsCardsEdit": "Edit card",
+  "studentsCardsBulkAdd": "Bulk add",
+  "studentsCardsBulkHint": "One card per line: question | answer",
+  "studentsCardsBulkAdded": "Added {count} cards",
+  "@studentsCardsBulkAdded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsCardsBulkNone": "No valid lines: write “question | answer” on each line",
+  "studentsCardsStudyUnknown": "Review not-known only",
+  "studentsCardsReverse": "Reverse (answer first)",
+  "studentsCardsSearch": "Search your cards…",
+  "studentsCardsFilterKnown": "Known",
+  "studentsCardsFilterUnknown": "Not known yet",
+  "studentsCardsDeleted": "Card deleted",
+  "studentsCardsAllKnown": "All your cards are known ✓",
+  "studentsCardsSessionResult": "This round: knew {known}, didn't know {unknown}",
+  "@studentsCardsSessionResult": {
+    "placeholders": {
+      "known": {
+        "type": "String"
+      },
+      "unknown": {
+        "type": "String"
+      }
+    }
+  },
+  "focusCustomMinutes": "Custom",
+  "focusCustomWorkTitle": "Custom session length (minutes)",
+  "focusCustomBreakTitle": "Custom break length (minutes)",
+  "focusCustomizeTitle": "Customize the oasis",
+  "focusLongBreak": "Long break (minutes)",
+  "focusSessionsPerCycle": "Sessions before the long break",
+  "focusSessionGoal": "Session goal for this run",
+  "focusSessionGoalNone": "No goal",
+  "focusSessionGoalProgress": "Run goal: {done} of {goal} sessions",
+  "@focusSessionGoalProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "focusSessionGoalReached": "Run session goal reached ✓",
+  "focusCycleProgress": "Cycle: {done} of {total} sessions",
+  "@focusCycleProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "focusElapsedOfTotal": "{elapsed} of {total} elapsed",
+  "@focusElapsedOfTotal": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "focusEndsAt": "Ends at {time}",
+  "@focusEndsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusDailyGoalEdit": "Daily goal (minutes)",
+  "focusAutoStartBreak": "Start break automatically",
+  "focusAutoStartWork": "Start next session automatically",
+  "focusFinishSound": "Sound when finished",
+  "focusFinishVibration": "Vibration when finished",
+  "focusKeepAwake": "Keep screen on during the session",
+  "focusDndTitle": "Silence notifications while focusing",
+  "focusDndNote": "Turns on Android's real Do Not Disturb during work sessions only and restores it on pause, break, or finish. Alarms and whatever your system settings allow may still come through, and the session-end alert itself may arrive silently.",
+  "focusDndNeedsAccess": "Needs Do Not Disturb access from system settings",
+  "focusDndOpenSettings": "Open permission settings",
+  "focusDndActiveNow": "Do Not Disturb is on for this session",
+  "focusDndUnavailable": "Not available on this device/system",
+  "focusStatMonth": "Minutes, last 30 days",
+  "focusStatAvgSession": "Average session (minutes)",
+  "focusStatAvgActiveDay": "Average active day (minutes)",
+  "focusStatGoalDays": "Goal days (last 7)",
+  "focusStatWeekDeltaUp": "This week is {minutes} min above last week",
+  "@focusStatWeekDeltaUp": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStatWeekDeltaDown": "This week is {minutes} min below last week",
+  "@focusStatWeekDeltaDown": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStatWeekDeltaSame": "This week matches last week",
+  "moreHubIdentityTag": "Your day at a glance",
+  "moreHubShareSubtitle": "Share Thalab with someone you love",
+  "moreSadaqahTitle": "Ongoing charity 🌿",
+  "moreSadaqahSubtitle": "A good deed whose effect lasts",
+  "moreSadaqahTodayIdea": "Today's good-deed idea",
+  "moreSadaqahIdea1": "Smile at someone you meet and greet them warmly",
+  "moreSadaqahIdea2": "Water a plant or a tree near you",
+  "moreSadaqahIdea3": "Call a relative or friend you have not checked on in a while",
+  "moreSadaqahIdea4": "Help a neighbour carry something heavy",
+  "moreSadaqahIdea5": "Clear something harmful from the path",
+  "moreSadaqahIdea6": "Teach someone something useful that you know",
+  "moreSadaqahIdea7": "Write a kind word to someone who deserves it",
+  "moreSadaqahIdea8": "Give clothes you no longer need to someone who does",
+  "moreSadaqahIdea9": "Feed a cat or a bird near you",
+  "moreSadaqahIdea10": "Clean a shared place everyone uses",
+  "moreSadaqahIdea11": "Share a useful piece of knowledge with people around you",
+  "moreSadaqahIdea12": "Listen to someone who needs to be heard",
+  "moreSadaqahIdea13": "Plant a seed or care for a small seedling",
+  "moreSadaqahIdea14": "Forgive someone who wronged you",
+  "moreSadaqahDoneButton": "I did a good deed today",
+  "moreSadaqahReminderTime": "Reminder time",
+  "moreSadaqahNotifBody": "A small good-deed idea for today is waiting 🌿",
+  "moreSadaqahChannelName": "Ongoing charity reminder",
+  "moreSadaqahNote": "No donation collection here — just a small daily good-deed habit, with its data on your device.",
+  "moreNotesTitle": "Quick notes",
+  "moreNotesSubtitle": "A note in one tap, pin what matters",
+  "moreNotesEmpty": "No notes yet",
+  "moreNotesEmptyHint": "Write your first note and it will stay here on your device",
+  "moreNotesAdd": "New note",
+  "moreNotesHint": "Write your note...",
+  "moreNotesSearchHint": "Search your notes",
+  "moreNotesPin": "Pin",
+  "moreNotesUnpin": "Unpin",
+  "moreNotesEdit": "Edit",
+  "moreNotesNoResults": "No notes match your search",
+  "moreSadaqahStreakTitle": "Your streak",
+  "moreSadaqahStreakDays": "{count} days in a row",
+  "@moreSadaqahStreakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreSadaqahTotalDays": "Total days completed: {count}",
+  "@moreSadaqahTotalDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreSadaqahDoneUndo": "Done today ✓ — tap to undo",
+  "moreSadaqahDoneSnack": "Done for today — {count}-day streak",
+  "@moreSadaqahDoneSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreSadaqahIntentionTitle": "Your intention",
+  "moreSadaqahIntentionSubtitle": "Write the good deed you want to keep up",
+  "moreSadaqahIntentionHint": "e.g. Give what I can every day",
+  "moreSadaqahIntentionSaved": "Your intention is saved ✓",
+  "moreSadaqahSuggestion1": "Help someone in need",
+  "moreSadaqahSuggestion2": "A kind word to someone",
+  "moreSadaqahSuggestion3": "Clear harm from a path",
+  "moreSadaqahSuggestion4": "Teach something useful",
+  "moreSadaqahSuggestion5": "Feed or give water",
+  "moreSadaqahSuggestion6": "Check on a relative",
+  "moreSadaqahReminderSection": "Daily reminder",
+  "moreSadaqahReminderDaily": "Remind me daily",
+  "moreSadaqahReminderAt": "Reminder arrives at {time}",
+  "@moreSadaqahReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moreSadaqahReminderOptional": "Optional — off by default",
+  "moreSadaqahReminderMasterOff": "App notifications are off in Rafiq settings — enable them first",
+  "moreSadaqahReminderNoPermission": "Reminder not enabled: notification permission not granted",
+  "moreNotesComposerHint": "Write what you do not want to forget…",
+  "moreNotesCount": "Your notes ({count})",
+  "@moreNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreNotesDeleted": "Note deleted",
+  "moreNotesUndo": "Undo",
+  "moreNotesLimit": "You reached {count} notes — delete old ones first",
+  "@moreNotesLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

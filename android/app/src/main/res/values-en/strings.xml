@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">الثعلب</string>
+    <string name="app_name">Althalab</string>
     <string name="widget_prayer_label">Next prayer</string>
     <string name="widget_prayer_day_label">Today\'s prayer times</string>
     <string name="widget_remaining">Remaining</string>
@@ -20,4 +20,8 @@
     <string name="widget_verse_label">Verse of the day</string>
     <string name="widget_backup_label">Backup</string>
     <string name="widget_rafiqi_label">My companion today</string>
+    <string name="widget_prayer_night_label">Night prayer times wide</string>
+    <string name="widget_ramadan_night_label">Night Ramadan countdown</string>
+    <string name="widget_dhikr_night_label">Night dhikr wide</string>
+    <string name="widget_sadaqah_label">Ongoing charity</string>
 </resources>

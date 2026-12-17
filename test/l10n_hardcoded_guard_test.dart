@@ -71,6 +71,8 @@ const _extractedFiles = [
   'lib/features/more/more_registry.dart',
   'lib/features/more/more_hub_screen.dart',
   'lib/features/more/more_hub_widgets.dart',
+  'lib/features/more/sadaqah_screen.dart',
+  'lib/features/more/quick_notes_screen.dart',
   // G4: لوحاتي موطّنة من اليوم الأول.
   'lib/features/media/gallery_collage.dart',
   'lib/features/media/gallery_collage_screen.dart',
@@ -180,7 +182,6 @@ const _extractedFiles = [
   'lib/features/music/audio_channel_hub.dart',
   // U9أ: الأدوات السريعة (رموز وحدات ثابتة والعرض من ARB).
   'lib/features/more/utilities/quick_tool_bodies.dart',
-  'lib/features/more/utilities/quick_tool_bodies_math.dart',
   'lib/features/more/utilities/quick_tool_bodies_text.dart',
   'lib/features/more/utilities/quick_tools_math.dart',
   'lib/features/more/utilities/quick_utilities.dart',
@@ -473,7 +474,6 @@ void main() {
       expect(MoreRegistry.byId('vault')!.titleFor(ar), 'جيب الثعلب السري');
       expect(MoreRegistry.byId('vault')!.titleFor(en), 'The Fox Secret Pocket');
     });
-
   });
 
   group('مساعدات التاريخ المشتركة', () {

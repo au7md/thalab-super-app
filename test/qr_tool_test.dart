@@ -247,7 +247,8 @@ void main() {
   test('مسجل في المزيد كركن QR واحد', () {
     final tool = MoreRegistry.byId('qr');
     expect(tool, isNotNull);
-    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))), contains('QR'));
+    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))),
+        contains('QR'));
     expect(MoreRegistry.byId('qr-reader'), isNull);
   });
 
@@ -290,10 +291,10 @@ void main() {
       await t.enterText(find.byType(TextField).first, 'مرحبًا بالعالم');
       await t.pump();
       expect(find.byType(CustomPaint), findsWidgets);
-      final share = t.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'مشاركة الصورة'),
+      final share = t.widget<QrCornerActionCard>(
+        find.widgetWithText(QrCornerActionCard, 'مشاركة الصورة'),
       );
-      expect(share.onPressed, isNotNull);
+      expect(share.onTap, isNotNull);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });

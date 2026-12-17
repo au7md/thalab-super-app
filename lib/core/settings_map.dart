@@ -1,8 +1,10 @@
 import 'arabic_text.dart';
 
-/// خريطة الإعدادات الموحدة: سجل واحد لكل إعداد في التطبيق، أينما كان
-/// يعيش فعليًا (هذه الشاشة، الملف الشخصي، مركز الإشعارات، مواقيت
-/// الصلاة، التقويم الهجري، النسخ الاحتياطي، التراخيص...).
+/// خريطة إعدادات شاشة الإعدادات: سجل ما تعرضه الشاشة فعلًا، أينما
+/// كان يعيش (هذه الشاشة، مركز الإشعارات، النسخ الاحتياطي،
+/// التراخيص...). الملف الشخصي ومواقيت الصلاة وفرق الهلال ليست هنا
+/// نهائيًا بأمر أحمد — لكلٍّ مكانه الأصلي وحده (بطاقة المزيد،
+/// شاشة المواقيت، التقويم) ولا مدخل مكرر لها في الإعدادات.
 ///
 /// الخريطة لا تملك أي حالة ولا تكتب أي تفضيل: هي فهرس بحث وتنقّل فقط،
 /// فلا تتكرر الحالة ولا تتناقض نسختان من نفس المفتاح. كل إدخال إما
@@ -16,11 +18,9 @@ import 'arabic_text.dart';
 
 /// أقسام خريطة الإعدادات بترتيب عرضها.
 enum SettingsSection {
-  profile,
   appearance,
   language,
   notifications,
-  prayer,
   dataPrivacy,
   experience,
   aboutHelp,
@@ -31,14 +31,8 @@ enum SettingsDestination {
   /// داخل شاشة الإعدادات نفسها — التمرير إلى مجموعته.
   inPlace,
 
-  /// شاشة الملف الشخصي والهوية.
-  profile,
-
   /// مركز الإشعارات (المؤذن/الصوت/أوقات التذكير).
   notificationsHub,
-
-  /// شاشة المناسبات الهجرية (فرق الهلال).
-  hijriEvents,
 
   /// شاشة النسخ الاحتياطي والاستعادة.
   backup,
@@ -61,7 +55,6 @@ enum SettingsAnchor {
   appearance,
   language,
   notifications,
-  prayer,
   dataPrivacy,
   experience,
 }
@@ -93,26 +86,6 @@ class SettingsEntry {
 
 /// السجل الكامل بترتيب العرض داخل كل قسم.
 const List<SettingsEntry> kSettingsMap = [
-  // الملف الشخصي — يعيش في شاشته، والخريطة توصّل إليه.
-  SettingsEntry(
-    id: 'profile',
-    section: SettingsSection.profile,
-    destination: SettingsDestination.profile,
-    keywords: [
-      'الاسم',
-      'الصورة',
-      'النبذة',
-      'اللون',
-      'هدف التركيز',
-      'name',
-      'photo',
-      'picture',
-      'bio',
-      'color',
-      'focus goal',
-      'identity',
-    ],
-  ),
   // المظهر واللغة — داخل هذه الشاشة.
   SettingsEntry(
     id: 'theme_mode',
@@ -177,50 +150,6 @@ const List<SettingsEntry> kSettingsMap = [
       'muezzin',
       'adhan sound',
       'reminder times',
-    ],
-  ),
-  // مواقيت الصلاة والتقويم.
-  SettingsEntry(
-    id: 'calculation_method',
-    section: SettingsSection.prayer,
-    destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.prayer,
-    keywords: [
-      'طريقة الحساب',
-      'أم القرى',
-      'الهيئة المصرية',
-      'المذهب',
-      'calculation method',
-      'umm al-qura',
-      'egyptian',
-    ],
-  ),
-  SettingsEntry(
-    id: 'manual_offset',
-    section: SettingsSection.prayer,
-    destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.prayer,
-    keywords: [
-      'تعديل يدوي',
-      'تقديم',
-      'تأخير',
-      'دقائق',
-      'manual adjustment',
-      'offset',
-      'minutes',
-    ],
-  ),
-  SettingsEntry(
-    id: 'hijri_offset',
-    section: SettingsSection.prayer,
-    destination: SettingsDestination.hijriEvents,
-    keywords: [
-      'فرق الهلال',
-      'التقويم الهجري',
-      'رؤية الهلال',
-      'hijri offset',
-      'moon sighting',
-      'calendar',
     ],
   ),
   // البيانات والخصوصية.

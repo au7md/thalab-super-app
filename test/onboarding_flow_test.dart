@@ -333,6 +333,34 @@ void main() {
     await unmountScreen(t);
   });
 
+  testWidgets('الافتتاحية مضبوطة على مقاسات مختلفة بلا قص أو فيض', (t) async {
+    // صغير ضيق، طويل، وعريض قصير: النافذة تتناسب والمحتوى
+    // يتمركز أو يتمرر، بلا overflow في أي منها.
+    for (final size in const [
+      Size(320, 568),
+      Size(360, 640),
+      Size(412, 915),
+      Size(800, 360),
+    ]) {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'first_launch_v1.7': false,
+        'user_name': 'أحمد',
+      });
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1.0;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(_app(SplashScreen(
+        homeBuilder: (_) => const Scaffold(body: Text('الرئيسية')),
+        onboardingBuilder: (_) => const Scaffold(body: Text('البداية')),
+      )));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('الثعلب'), findsOneWidget, reason: '$size');
+      expect(find.textContaining('أحمد'), findsWidgets, reason: '$size');
+      expect(t.takeException(), isNull, reason: '$size');
+      await unmountScreen(t);
+    }
+  });
+
   testWidgets('قصاصات الاحتفال تختفي مع تقليل الحركة', (t) async {
     await t.pumpWidget(const MaterialApp(
       home: MediaQuery(

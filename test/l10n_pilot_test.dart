@@ -115,11 +115,29 @@ void main() {
     await _pump(t, const AppSettingsScreen());
     expect(find.text('الإعدادات والتخصيص'), findsOneWidget);
 
+    // بطاقة اللغة تحت المظهر في الإعدادات المتكاملة: مرّر إليها أولًا.
+    await t.scrollUntilVisible(
+      find.text('English'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // scrollUntilVisible يقف عند بناء العنصر في ذاكرة القائمة قبل
+    // ظهوره فعليًا؛ ensureVisible يجلبه داخل الشاشة قبل النقر.
+    await t.ensureVisible(find.text('English'));
+    await t.pumpAndSettle();
     await t.tap(find.text('English'));
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(LocaleController.instance.locale.value, LocaleController.english);
+    // العنوان أعلى القائمة وقد خرج من الشاشة بعد التمرير للغة.
+    await t.scrollUntilVisible(
+      find.text('Settings & customization'),
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.ensureVisible(find.text('Settings & customization'));
+    await t.pumpAndSettle();
     expect(find.text('Settings & customization'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_locale'), 'en');

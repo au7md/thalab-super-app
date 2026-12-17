@@ -3027,73 +3027,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickTextTitle => 'Text analyzer';
 
   @override
-  String get quickPercentTitle => 'Percentage calculator';
-
-  @override
-  String get quickDateDiffTitle => 'Date difference & add days';
-
-  @override
-  String get percentModeOf => '% of a value';
-
-  @override
-  String get percentModeRatio => 'Part of a whole';
-
-  @override
-  String get percentModeChange => 'Percent change';
-
-  @override
-  String get percentLabel => 'Percent %';
-
-  @override
-  String get percentValueLabel => 'Value';
-
-  @override
-  String get percentPartLabel => 'Part';
-
-  @override
-  String get percentWholeLabel => 'Whole';
-
-  @override
-  String get percentFromLabel => 'From (first value)';
-
-  @override
-  String get percentToLabel => 'To (second value)';
-
-  @override
-  String get percentResult => 'Result';
-
-  @override
-  String get percentDivZero => 'Cannot divide by zero';
-
-  @override
-  String get percentHint => 'Everything is calculated on your device, offline.';
-
-  @override
-  String get dateStartLabel => 'First date';
-
-  @override
-  String get dateEndLabel => 'Second date';
-
-  @override
-  String get dateDiffResult => 'Difference between the dates';
-
-  @override
-  String get dateDays => 'days';
-
-  @override
-  String get dateWeeks => 'weeks';
-
-  @override
-  String get dateAddLabel =>
-      'Add days to the first date (negative to subtract)';
-
-  @override
-  String get dateAddResult => 'Resulting date';
-
-  @override
-  String get dateDiffHint => 'Whole calendar days, including leap years.';
-
-  @override
   String get passwordNotStored =>
       'Generated on your device only; never stored, logged, or backed up.';
 
@@ -4782,20 +4715,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreToolTextSubtitle => 'Words, characters, and reading time';
-
-  @override
-  String get moreToolPercentTitle => 'Percentage calculator';
-
-  @override
-  String get moreToolPercentSubtitle =>
-      '% of a value, part of a whole, and percent change';
-
-  @override
-  String get moreToolDateDiffTitle => 'Date difference';
-
-  @override
-  String get moreToolDateDiffSubtitle =>
-      'Days between two dates, and adding days to a date';
 
   @override
   String get moreToolQrTitle => 'QR code maker';
@@ -10584,9 +10503,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreSmallToolsTitle => 'Small tools';
 
   @override
-  String get smallToolsTitle => 'Small tools';
-
-  @override
   String get moreQrCornerTitle => 'QR corner';
 
   @override
@@ -10639,6 +10555,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileBio => 'Bio';
 
   @override
+  String get profileMoodTitle => 'Fox expression';
+
+  @override
+  String get profileMoodLaughing => 'Laughing';
+
+  @override
+  String get profileMoodSad => 'Sad';
+
+  @override
+  String get profileMoodTender => 'Tender';
+
+  @override
+  String get profileMoodAngry => 'Angry';
+
+  @override
+  String get profileMoodSleepy => 'Sleepy';
+
+  @override
+  String get profileMoodSurprised => 'Surprised';
+
+  @override
+  String get profileMoodConfident => 'Confident';
+
+  @override
+  String get profileMoodShy => 'Shy';
+
+  @override
+  String profileMoodToday(String mood) {
+    return '$mood today';
+  }
+
+  @override
+  String get profileAddPhotoOptional => 'Add a profile photo (optional)';
+
+  @override
+  String get profileKeepFox => 'Or stay with your expressive fox';
+
+  @override
+  String get profileDetailsTitle => 'Your details';
+
+  @override
+  String get profileBirthdate => 'Birthday (optional)';
+
+  @override
+  String get profileBirthdateAdd => 'Add your birthday';
+
+  @override
+  String get profileBirthdateClear => 'Remove birthday';
+
+  @override
+  String get profileIdCard => 'ID card';
+
+  @override
+  String get profileIdCardBrand => 'Althalab — ID card';
+
+  @override
+  String get profileIdCardShare => 'Share ID card';
+
+  @override
+  String get profileIdCardShareFailed => 'Could not share the ID card';
+
+  @override
   String get profileColor => 'Profile color';
 
   @override
@@ -10650,4 +10628,541 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentsMarkTaskUndone => 'Mark task not done today';
+
+  @override
+  String get profileChooseFox => 'Choose your fox';
+
+  @override
+  String get profileChooseFoxSub => 'Shows on your profile and the More card';
+
+  @override
+  String get profileBioHint => 'A line that introduces you';
+
+  @override
+  String get profileBirthday => 'Birthday';
+
+  @override
+  String get profileBirthdayOptional =>
+      'Optional — also shows in the age calculator';
+
+  @override
+  String get profileBirthdayAdd => 'Add your birthday';
+
+  @override
+  String get profileBirthdayClear => 'Remove birthday';
+
+  @override
+  String get settingsAccentPreviewSub =>
+      'Preview the app in each color before applying';
+
+  @override
+  String get settingsAccentApply => 'Apply color';
+
+  @override
+  String get settingsAccentActive => 'Current color';
+
+  @override
+  String get sadaqahLocalNote =>
+      'The Ameen counter is local to this device only; the app collects no donations.';
+
+  @override
+  String get studentsUndo => 'Undo';
+
+  @override
+  String studentsSummarySubjects(String count) {
+    return 'Subjects: $count';
+  }
+
+  @override
+  String studentsSummaryProgress(String done, String target) {
+    return 'Done $done of $target';
+  }
+
+  @override
+  String studentsNearestExam(String name, String when) {
+    return 'Nearest exam: $name ($when)';
+  }
+
+  @override
+  String get studentsEditSubject => 'Edit subject';
+
+  @override
+  String get studentsSubjectExists => 'A subject with this name already exists';
+
+  @override
+  String get studentsEditExam => 'Edit exam';
+
+  @override
+  String get studentsExamDeleted => 'Exam deleted';
+
+  @override
+  String get studentsSearchSubjects => 'Search your subjects…';
+
+  @override
+  String get studentsNoSearchResults => 'No matches for your search';
+
+  @override
+  String get studentsSortLabel => 'Sort';
+
+  @override
+  String get studentsSortOriginal => 'As added';
+
+  @override
+  String get studentsSortProgress => 'Least progress first';
+
+  @override
+  String get studentsSortName => 'By name';
+
+  @override
+  String get studentsAdjustStep => 'Adjust step';
+
+  @override
+  String studentsAdjustMinus(String minutes) {
+    return 'Subtract $minutes minutes';
+  }
+
+  @override
+  String studentsAdjustPlus(String minutes) {
+    return 'Add $minutes minutes';
+  }
+
+  @override
+  String studentsRemainingOfTarget(String remaining) {
+    return '$remaining left';
+  }
+
+  @override
+  String get studentsSubjectDoneBadge => 'Goal complete ✓';
+
+  @override
+  String get studentsToday => 'Today';
+
+  @override
+  String studentsWeekOverview(String tasks, String days) {
+    return 'Your week: $tasks tasks across $days days';
+  }
+
+  @override
+  String studentsTodayProgress(String done, String total) {
+    return 'Today: $done of $total done';
+  }
+
+  @override
+  String get studentsTaskTime => 'Time (optional)';
+
+  @override
+  String get studentsTaskNoTime => 'No time';
+
+  @override
+  String get studentsCopyDay => 'Copy this day\'s tasks to…';
+
+  @override
+  String studentsCopiedTasks(String count, String day) {
+    return 'Copied $count tasks to $day';
+  }
+
+  @override
+  String get studentsEditTask => 'Edit task';
+
+  @override
+  String get studentsTaskDeleted => 'Task deleted';
+
+  @override
+  String studentsGpaPoints(String points) {
+    return 'Semester points: $points';
+  }
+
+  @override
+  String get studentsGpaTargetTitle => 'Cumulative GPA target';
+
+  @override
+  String get studentsGpaTargetHint => 'GPA you want';
+
+  @override
+  String studentsGpaNeeded(String gpa, String target) {
+    return 'You need a semester GPA of at least $gpa to reach $target';
+  }
+
+  @override
+  String get studentsGpaTargetReached =>
+      'Your target is already met by the expected GPA';
+
+  @override
+  String get studentsGpaTargetImpossible =>
+      'Not possible this semester: it would need a GPA above 4.00';
+
+  @override
+  String get studentsGpaTargetInvalid =>
+      'Enter a target between 0 and 4 and valid previous credits to compute what\'s needed';
+
+  @override
+  String get studentsGpaNoCourses => 'No courses yet — add one to start';
+
+  @override
+  String get studentsGpaClearAll => 'Clear all courses';
+
+  @override
+  String get studentsGpaCleared => 'Semester courses cleared';
+
+  @override
+  String get studentsGpaDuplicateCourse => 'Duplicate course';
+
+  @override
+  String get studentsCardsEdit => 'Edit card';
+
+  @override
+  String get studentsCardsBulkAdd => 'Bulk add';
+
+  @override
+  String get studentsCardsBulkHint => 'One card per line: question | answer';
+
+  @override
+  String studentsCardsBulkAdded(String count) {
+    return 'Added $count cards';
+  }
+
+  @override
+  String get studentsCardsBulkNone =>
+      'No valid lines: write “question | answer” on each line';
+
+  @override
+  String get studentsCardsStudyUnknown => 'Review not-known only';
+
+  @override
+  String get studentsCardsReverse => 'Reverse (answer first)';
+
+  @override
+  String get studentsCardsSearch => 'Search your cards…';
+
+  @override
+  String get studentsCardsFilterKnown => 'Known';
+
+  @override
+  String get studentsCardsFilterUnknown => 'Not known yet';
+
+  @override
+  String get studentsCardsDeleted => 'Card deleted';
+
+  @override
+  String get studentsCardsAllKnown => 'All your cards are known ✓';
+
+  @override
+  String studentsCardsSessionResult(String known, String unknown) {
+    return 'This round: knew $known, didn\'t know $unknown';
+  }
+
+  @override
+  String get focusCustomMinutes => 'Custom';
+
+  @override
+  String get focusCustomWorkTitle => 'Custom session length (minutes)';
+
+  @override
+  String get focusCustomBreakTitle => 'Custom break length (minutes)';
+
+  @override
+  String get focusCustomizeTitle => 'Customize the oasis';
+
+  @override
+  String get focusLongBreak => 'Long break (minutes)';
+
+  @override
+  String get focusSessionsPerCycle => 'Sessions before the long break';
+
+  @override
+  String get focusSessionGoal => 'Session goal for this run';
+
+  @override
+  String get focusSessionGoalNone => 'No goal';
+
+  @override
+  String focusSessionGoalProgress(String done, String goal) {
+    return 'Run goal: $done of $goal sessions';
+  }
+
+  @override
+  String get focusSessionGoalReached => 'Run session goal reached ✓';
+
+  @override
+  String focusCycleProgress(String done, String total) {
+    return 'Cycle: $done of $total sessions';
+  }
+
+  @override
+  String focusElapsedOfTotal(String elapsed, String total) {
+    return '$elapsed of $total elapsed';
+  }
+
+  @override
+  String focusEndsAt(String time) {
+    return 'Ends at $time';
+  }
+
+  @override
+  String get focusDailyGoalEdit => 'Daily goal (minutes)';
+
+  @override
+  String get focusAutoStartBreak => 'Start break automatically';
+
+  @override
+  String get focusAutoStartWork => 'Start next session automatically';
+
+  @override
+  String get focusFinishSound => 'Sound when finished';
+
+  @override
+  String get focusFinishVibration => 'Vibration when finished';
+
+  @override
+  String get focusKeepAwake => 'Keep screen on during the session';
+
+  @override
+  String get focusDndTitle => 'Silence notifications while focusing';
+
+  @override
+  String get focusDndNote =>
+      'Turns on Android\'s real Do Not Disturb during work sessions only and restores it on pause, break, or finish. Alarms and whatever your system settings allow may still come through, and the session-end alert itself may arrive silently.';
+
+  @override
+  String get focusDndNeedsAccess =>
+      'Needs Do Not Disturb access from system settings';
+
+  @override
+  String get focusDndOpenSettings => 'Open permission settings';
+
+  @override
+  String get focusDndActiveNow => 'Do Not Disturb is on for this session';
+
+  @override
+  String get focusDndUnavailable => 'Not available on this device/system';
+
+  @override
+  String get focusStatMonth => 'Minutes, last 30 days';
+
+  @override
+  String get focusStatAvgSession => 'Average session (minutes)';
+
+  @override
+  String get focusStatAvgActiveDay => 'Average active day (minutes)';
+
+  @override
+  String get focusStatGoalDays => 'Goal days (last 7)';
+
+  @override
+  String focusStatWeekDeltaUp(String minutes) {
+    return 'This week is $minutes min above last week';
+  }
+
+  @override
+  String focusStatWeekDeltaDown(String minutes) {
+    return 'This week is $minutes min below last week';
+  }
+
+  @override
+  String get focusStatWeekDeltaSame => 'This week matches last week';
+
+  @override
+  String get moreHubIdentityTag => 'Your day at a glance';
+
+  @override
+  String get moreHubShareSubtitle => 'Share Thalab with someone you love';
+
+  @override
+  String get moreSadaqahTitle => 'Ongoing charity 🌿';
+
+  @override
+  String get moreSadaqahSubtitle => 'A good deed whose effect lasts';
+
+  @override
+  String get moreSadaqahTodayIdea => 'Today\'s good-deed idea';
+
+  @override
+  String get moreSadaqahIdea1 =>
+      'Smile at someone you meet and greet them warmly';
+
+  @override
+  String get moreSadaqahIdea2 => 'Water a plant or a tree near you';
+
+  @override
+  String get moreSadaqahIdea3 =>
+      'Call a relative or friend you have not checked on in a while';
+
+  @override
+  String get moreSadaqahIdea4 => 'Help a neighbour carry something heavy';
+
+  @override
+  String get moreSadaqahIdea5 => 'Clear something harmful from the path';
+
+  @override
+  String get moreSadaqahIdea6 => 'Teach someone something useful that you know';
+
+  @override
+  String get moreSadaqahIdea7 => 'Write a kind word to someone who deserves it';
+
+  @override
+  String get moreSadaqahIdea8 =>
+      'Give clothes you no longer need to someone who does';
+
+  @override
+  String get moreSadaqahIdea9 => 'Feed a cat or a bird near you';
+
+  @override
+  String get moreSadaqahIdea10 => 'Clean a shared place everyone uses';
+
+  @override
+  String get moreSadaqahIdea11 =>
+      'Share a useful piece of knowledge with people around you';
+
+  @override
+  String get moreSadaqahIdea12 => 'Listen to someone who needs to be heard';
+
+  @override
+  String get moreSadaqahIdea13 => 'Plant a seed or care for a small seedling';
+
+  @override
+  String get moreSadaqahIdea14 => 'Forgive someone who wronged you';
+
+  @override
+  String get moreSadaqahDoneButton => 'I did a good deed today';
+
+  @override
+  String get moreSadaqahReminderTime => 'Reminder time';
+
+  @override
+  String get moreSadaqahNotifBody =>
+      'A small good-deed idea for today is waiting 🌿';
+
+  @override
+  String get moreSadaqahChannelName => 'Ongoing charity reminder';
+
+  @override
+  String get moreSadaqahNote =>
+      'No donation collection here — just a small daily good-deed habit, with its data on your device.';
+
+  @override
+  String get moreNotesTitle => 'Quick notes';
+
+  @override
+  String get moreNotesSubtitle => 'A note in one tap, pin what matters';
+
+  @override
+  String get moreNotesEmpty => 'No notes yet';
+
+  @override
+  String get moreNotesEmptyHint =>
+      'Write your first note and it will stay here on your device';
+
+  @override
+  String get moreNotesAdd => 'New note';
+
+  @override
+  String get moreNotesHint => 'Write your note...';
+
+  @override
+  String get moreNotesSearchHint => 'Search your notes';
+
+  @override
+  String get moreNotesPin => 'Pin';
+
+  @override
+  String get moreNotesUnpin => 'Unpin';
+
+  @override
+  String get moreNotesEdit => 'Edit';
+
+  @override
+  String get moreNotesNoResults => 'No notes match your search';
+
+  @override
+  String get moreSadaqahStreakTitle => 'Your streak';
+
+  @override
+  String moreSadaqahStreakDays(int count) {
+    return '$count days in a row';
+  }
+
+  @override
+  String moreSadaqahTotalDays(int count) {
+    return 'Total days completed: $count';
+  }
+
+  @override
+  String get moreSadaqahDoneUndo => 'Done today ✓ — tap to undo';
+
+  @override
+  String moreSadaqahDoneSnack(int count) {
+    return 'Done for today — $count-day streak';
+  }
+
+  @override
+  String get moreSadaqahIntentionTitle => 'Your intention';
+
+  @override
+  String get moreSadaqahIntentionSubtitle =>
+      'Write the good deed you want to keep up';
+
+  @override
+  String get moreSadaqahIntentionHint => 'e.g. Give what I can every day';
+
+  @override
+  String get moreSadaqahIntentionSaved => 'Your intention is saved ✓';
+
+  @override
+  String get moreSadaqahSuggestion1 => 'Help someone in need';
+
+  @override
+  String get moreSadaqahSuggestion2 => 'A kind word to someone';
+
+  @override
+  String get moreSadaqahSuggestion3 => 'Clear harm from a path';
+
+  @override
+  String get moreSadaqahSuggestion4 => 'Teach something useful';
+
+  @override
+  String get moreSadaqahSuggestion5 => 'Feed or give water';
+
+  @override
+  String get moreSadaqahSuggestion6 => 'Check on a relative';
+
+  @override
+  String get moreSadaqahReminderSection => 'Daily reminder';
+
+  @override
+  String get moreSadaqahReminderDaily => 'Remind me daily';
+
+  @override
+  String moreSadaqahReminderAt(String time) {
+    return 'Reminder arrives at $time';
+  }
+
+  @override
+  String get moreSadaqahReminderOptional => 'Optional — off by default';
+
+  @override
+  String get moreSadaqahReminderMasterOff =>
+      'App notifications are off in Rafiq settings — enable them first';
+
+  @override
+  String get moreSadaqahReminderNoPermission =>
+      'Reminder not enabled: notification permission not granted';
+
+  @override
+  String get moreNotesComposerHint => 'Write what you do not want to forget…';
+
+  @override
+  String moreNotesCount(int count) {
+    return 'Your notes ($count)';
+  }
+
+  @override
+  String get moreNotesDeleted => 'Note deleted';
+
+  @override
+  String get moreNotesUndo => 'Undo';
+
+  @override
+  String moreNotesLimit(int count) {
+    return 'You reached $count notes — delete old ones first';
+  }
 }

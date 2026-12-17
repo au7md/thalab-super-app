@@ -3007,73 +3007,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickTextTitle => 'محلل النصوص';
 
   @override
-  String get quickPercentTitle => 'حاسبة النسبة المئوية';
-
-  @override
-  String get quickDateDiffTitle => 'فرق التواريخ وإضافة أيام';
-
-  @override
-  String get percentModeOf => '٪ من قيمة';
-
-  @override
-  String get percentModeRatio => 'نسبة جزء من كل';
-
-  @override
-  String get percentModeChange => 'نسبة التغيّر';
-
-  @override
-  String get percentLabel => 'النسبة ٪';
-
-  @override
-  String get percentValueLabel => 'القيمة';
-
-  @override
-  String get percentPartLabel => 'الجزء';
-
-  @override
-  String get percentWholeLabel => 'الكل';
-
-  @override
-  String get percentFromLabel => 'من (القيمة الأولى)';
-
-  @override
-  String get percentToLabel => 'إلى (القيمة الثانية)';
-
-  @override
-  String get percentResult => 'النتيجة';
-
-  @override
-  String get percentDivZero => 'لا يمكن القسمة على صفر';
-
-  @override
-  String get percentHint => 'كل الحساب على جهازك، بدون أي اتصال.';
-
-  @override
-  String get dateStartLabel => 'التاريخ الأول';
-
-  @override
-  String get dateEndLabel => 'التاريخ الثاني';
-
-  @override
-  String get dateDiffResult => 'الفرق بين التاريخين';
-
-  @override
-  String get dateDays => 'يوم';
-
-  @override
-  String get dateWeeks => 'أسبوع';
-
-  @override
-  String get dateAddLabel => 'أضف أيامًا للتاريخ الأول (سالب للطرح)';
-
-  @override
-  String get dateAddResult => 'التاريخ الناتج';
-
-  @override
-  String get dateDiffHint =>
-      'الفرق أيام تقويمية كاملة، ويشمل أثر السنوات الكبيسة.';
-
-  @override
   String get passwordNotStored =>
       'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.';
 
@@ -4744,19 +4677,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreToolTextSubtitle => 'كلمات وأحرف وزمن القراءة';
-
-  @override
-  String get moreToolPercentTitle => 'حاسبة النسبة المئوية';
-
-  @override
-  String get moreToolPercentSubtitle => '٪ من قيمة، جزء من كل، ونسبة التغيّر';
-
-  @override
-  String get moreToolDateDiffTitle => 'فرق التواريخ';
-
-  @override
-  String get moreToolDateDiffSubtitle =>
-      'الأيام بين تاريخين وإضافة أيام لتاريخ';
 
   @override
   String get moreToolQrTitle => 'منشئ رمز QR';
@@ -10411,9 +10331,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreSmallToolsTitle => 'أدوات صغيرة';
 
   @override
-  String get smallToolsTitle => 'أدوات صغيرة';
-
-  @override
   String get moreQrCornerTitle => 'ركن QR';
 
   @override
@@ -10465,6 +10382,68 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileBio => 'نبذة';
 
   @override
+  String get profileMoodTitle => 'تعبير الثعلب';
+
+  @override
+  String get profileMoodLaughing => 'ضاحك';
+
+  @override
+  String get profileMoodSad => 'حزين';
+
+  @override
+  String get profileMoodTender => 'حنون';
+
+  @override
+  String get profileMoodAngry => 'غضبان';
+
+  @override
+  String get profileMoodSleepy => 'نعسان';
+
+  @override
+  String get profileMoodSurprised => 'مندهش';
+
+  @override
+  String get profileMoodConfident => 'واثق';
+
+  @override
+  String get profileMoodShy => 'خجول';
+
+  @override
+  String profileMoodToday(String mood) {
+    return '$mood اليوم';
+  }
+
+  @override
+  String get profileAddPhotoOptional => 'إضافة صورة شخصية (اختياري)';
+
+  @override
+  String get profileKeepFox => 'أو ابقَ بثعلبك التعبيري';
+
+  @override
+  String get profileDetailsTitle => 'تفاصيلك';
+
+  @override
+  String get profileBirthdate => 'يوم الميلاد (اختياري)';
+
+  @override
+  String get profileBirthdateAdd => 'أضف يوم ميلادك';
+
+  @override
+  String get profileBirthdateClear => 'حذف يوم الميلاد';
+
+  @override
+  String get profileIdCard => 'كارت التعريف';
+
+  @override
+  String get profileIdCardBrand => 'الثعلب ـ كارت تعريف';
+
+  @override
+  String get profileIdCardShare => 'مشاركة كارت التعريف';
+
+  @override
+  String get profileIdCardShareFailed => 'تعذّرت مشاركة كارت التعريف';
+
+  @override
   String get profileColor => 'لون الملف';
 
   @override
@@ -10475,4 +10454,534 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studentsMarkTaskUndone => 'إلغاء إنجاز المهمة اليوم';
+
+  @override
+  String get profileChooseFox => 'اختر ثعلبك';
+
+  @override
+  String get profileChooseFoxSub => 'يظهر في ملفك وبطاقة المزيد';
+
+  @override
+  String get profileBioHint => 'سطر واحد يعرّف بك';
+
+  @override
+  String get profileBirthday => 'يوم الميلاد';
+
+  @override
+  String get profileBirthdayOptional =>
+      'اختياري — يظهر أيضًا في أداة حساب العمر';
+
+  @override
+  String get profileBirthdayAdd => 'أضف يوم ميلادك';
+
+  @override
+  String get profileBirthdayClear => 'حذف يوم الميلاد';
+
+  @override
+  String get settingsAccentPreviewSub => 'عاين شكل التطبيق بكل لون قبل تفعيله';
+
+  @override
+  String get settingsAccentApply => 'تفعيل اللون';
+
+  @override
+  String get settingsAccentActive => 'اللون الحالي';
+
+  @override
+  String get sadaqahLocalNote =>
+      'عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.';
+
+  @override
+  String get studentsUndo => 'تراجع';
+
+  @override
+  String studentsSummarySubjects(String count) {
+    return 'المواد: $count';
+  }
+
+  @override
+  String studentsSummaryProgress(String done, String target) {
+    return 'أنجزت $done من $target';
+  }
+
+  @override
+  String studentsNearestExam(String name, String when) {
+    return 'أقرب امتحان: $name ($when)';
+  }
+
+  @override
+  String get studentsEditSubject => 'تعديل المادة';
+
+  @override
+  String get studentsSubjectExists => 'يوجد مادة بهذا الاسم أصلًا';
+
+  @override
+  String get studentsEditExam => 'تعديل الامتحان';
+
+  @override
+  String get studentsExamDeleted => 'حُذف الامتحان';
+
+  @override
+  String get studentsSearchSubjects => 'ابحث في موادك…';
+
+  @override
+  String get studentsNoSearchResults => 'لا نتائج مطابقة لبحثك';
+
+  @override
+  String get studentsSortLabel => 'الترتيب';
+
+  @override
+  String get studentsSortOriginal => 'كما أضفتها';
+
+  @override
+  String get studentsSortProgress => 'الأقل تقدمًا أولًا';
+
+  @override
+  String get studentsSortName => 'بالاسم';
+
+  @override
+  String get studentsAdjustStep => 'خطوة التعديل';
+
+  @override
+  String studentsAdjustMinus(String minutes) {
+    return 'إنقاص $minutes دقيقة';
+  }
+
+  @override
+  String studentsAdjustPlus(String minutes) {
+    return 'إضافة $minutes دقيقة';
+  }
+
+  @override
+  String studentsRemainingOfTarget(String remaining) {
+    return 'المتبقي $remaining';
+  }
+
+  @override
+  String get studentsSubjectDoneBadge => 'اكتمل الهدف ✓';
+
+  @override
+  String get studentsToday => 'اليوم';
+
+  @override
+  String studentsWeekOverview(String tasks, String days) {
+    return 'أسبوعك: $tasks مهمة في $days أيام';
+  }
+
+  @override
+  String studentsTodayProgress(String done, String total) {
+    return 'اليوم: أنجزت $done من $total';
+  }
+
+  @override
+  String get studentsTaskTime => 'وقت (اختياري)';
+
+  @override
+  String get studentsTaskNoTime => 'بلا وقت';
+
+  @override
+  String get studentsCopyDay => 'نسخ مهام هذا اليوم إلى…';
+
+  @override
+  String studentsCopiedTasks(String count, String day) {
+    return 'نُسخت $count مهمة إلى $day';
+  }
+
+  @override
+  String get studentsEditTask => 'تعديل المهمة';
+
+  @override
+  String get studentsTaskDeleted => 'حُذفت المهمة';
+
+  @override
+  String studentsGpaPoints(String points) {
+    return 'نقاط الفصل: $points';
+  }
+
+  @override
+  String get studentsGpaTargetTitle => 'هدف المعدل التراكمي';
+
+  @override
+  String get studentsGpaTargetHint => 'المعدل الذي تريده';
+
+  @override
+  String studentsGpaNeeded(String gpa, String target) {
+    return 'تحتاج معدل فصل $gpa على الأقل للوصول إلى $target';
+  }
+
+  @override
+  String get studentsGpaTargetReached =>
+      'هدفك محقق أصلًا بالمعدل الحالي المتوقع';
+
+  @override
+  String get studentsGpaTargetImpossible =>
+      'غير ممكن هذا الفصل: يحتاج معدلًا فوق 4.00';
+
+  @override
+  String get studentsGpaTargetInvalid =>
+      'أدخل هدفًا بين 0 و4 وساعات سابقة صالحة لحساب المطلوب';
+
+  @override
+  String get studentsGpaNoCourses => 'لا مواد بعد — أضف مادة للبدء';
+
+  @override
+  String get studentsGpaClearAll => 'مسح كل المواد';
+
+  @override
+  String get studentsGpaCleared => 'مُسحت مواد الفصل';
+
+  @override
+  String get studentsGpaDuplicateCourse => 'تكرار المادة';
+
+  @override
+  String get studentsCardsEdit => 'تعديل البطاقة';
+
+  @override
+  String get studentsCardsBulkAdd => 'إضافة جماعية';
+
+  @override
+  String get studentsCardsBulkHint => 'سطر لكل بطاقة: السؤال | الجواب';
+
+  @override
+  String studentsCardsBulkAdded(String count) {
+    return 'أُضيفت $count بطاقة';
+  }
+
+  @override
+  String get studentsCardsBulkNone =>
+      'لا أسطر صالحة: اكتب «السؤال | الجواب» في كل سطر';
+
+  @override
+  String get studentsCardsStudyUnknown => 'مراجعة غير المحفوظة فقط';
+
+  @override
+  String get studentsCardsReverse => 'عكس الاتجاه (الجواب أولًا)';
+
+  @override
+  String get studentsCardsSearch => 'ابحث في بطاقاتك…';
+
+  @override
+  String get studentsCardsFilterKnown => 'المحفوظة';
+
+  @override
+  String get studentsCardsFilterUnknown => 'غير المحفوظة';
+
+  @override
+  String get studentsCardsDeleted => 'حُذفت البطاقة';
+
+  @override
+  String get studentsCardsAllKnown => 'كل بطاقاتك محفوظة ✓';
+
+  @override
+  String studentsCardsSessionResult(String known, String unknown) {
+    return 'في هذه الجولة: عرفت $known ولم تعرف $unknown';
+  }
+
+  @override
+  String get focusCustomMinutes => 'مخصصة';
+
+  @override
+  String get focusCustomWorkTitle => 'مدة جلسة مخصصة (دقائق)';
+
+  @override
+  String get focusCustomBreakTitle => 'مدة استراحة مخصصة (دقائق)';
+
+  @override
+  String get focusCustomizeTitle => 'تخصيص الواحة';
+
+  @override
+  String get focusLongBreak => 'الاستراحة الطويلة (دقائق)';
+
+  @override
+  String get focusSessionsPerCycle => 'جلسات قبل الاستراحة الطويلة';
+
+  @override
+  String get focusSessionGoal => 'هدف جلسات هذه الجولة';
+
+  @override
+  String get focusSessionGoalNone => 'بلا هدف';
+
+  @override
+  String focusSessionGoalProgress(String done, String goal) {
+    return 'هدف الجولة: $done من $goal جلسة';
+  }
+
+  @override
+  String get focusSessionGoalReached => 'حققت هدف جلسات الجولة ✓';
+
+  @override
+  String focusCycleProgress(String done, String total) {
+    return 'الدورة: $done من $total جلسة';
+  }
+
+  @override
+  String focusElapsedOfTotal(String elapsed, String total) {
+    return 'مرّ $elapsed من $total';
+  }
+
+  @override
+  String focusEndsAt(String time) {
+    return 'تنتهي $time';
+  }
+
+  @override
+  String get focusDailyGoalEdit => 'هدف اليوم (دقائق)';
+
+  @override
+  String get focusAutoStartBreak => 'بدء الاستراحة تلقائيًا';
+
+  @override
+  String get focusAutoStartWork => 'بدء الجلسة التالية تلقائيًا';
+
+  @override
+  String get focusFinishSound => 'صوت عند الانتهاء';
+
+  @override
+  String get focusFinishVibration => 'اهتزاز عند الانتهاء';
+
+  @override
+  String get focusKeepAwake => 'إبقاء الشاشة مضيئة أثناء الجلسة';
+
+  @override
+  String get focusDndTitle => 'كتم الإشعارات أثناء التركيز';
+
+  @override
+  String get focusDndNote =>
+      'يُفعّل «عدم الإزعاج» الحقيقي في أندرويد أثناء جلسة العمل فقط ويُعاد كما كان عند الإيقاف أو الاستراحة أو الانتهاء. المنبّهات وما سمحت به إعدادات النظام قد يصل رغم ذلك، وتنبيه انتهاء الجلسة نفسه قد يصل صامتًا.';
+
+  @override
+  String get focusDndNeedsAccess =>
+      'يحتاج إذن «الوصول إلى عدم الإزعاج» من إعدادات النظام';
+
+  @override
+  String get focusDndOpenSettings => 'فتح إعدادات الإذن';
+
+  @override
+  String get focusDndActiveNow => 'عدم الإزعاج مفعّل الآن لهذه الجلسة';
+
+  @override
+  String get focusDndUnavailable => 'غير متاح على هذا الجهاز/النظام';
+
+  @override
+  String get focusStatMonth => 'دقائق آخر 30 يومًا';
+
+  @override
+  String get focusStatAvgSession => 'متوسط الجلسة (دقائق)';
+
+  @override
+  String get focusStatAvgActiveDay => 'متوسط اليوم النشط (دقائق)';
+
+  @override
+  String get focusStatGoalDays => 'أيام حققت الهدف (7 أيام)';
+
+  @override
+  String focusStatWeekDeltaUp(String minutes) {
+    return 'أسبوعك أعلى من السابق بـ$minutes دقيقة';
+  }
+
+  @override
+  String focusStatWeekDeltaDown(String minutes) {
+    return 'أسبوعك أقل من السابق بـ$minutes دقيقة';
+  }
+
+  @override
+  String get focusStatWeekDeltaSame => 'أسبوعك مساوٍ للأسبوع السابق';
+
+  @override
+  String get moreHubIdentityTag => 'لوحتك الحية ليومك';
+
+  @override
+  String get moreHubShareSubtitle => 'شارك الثعلب مع من تحب';
+
+  @override
+  String get moreSadaqahTitle => 'صدقة جارية 🌿';
+
+  @override
+  String get moreSadaqahSubtitle => 'عمل خير يستمر أثره';
+
+  @override
+  String get moreSadaqahTodayIdea => 'فكرة خير اليوم';
+
+  @override
+  String get moreSadaqahIdea1 => 'ابتسم في وجه من تقابله وسلّم عليه بحرارة';
+
+  @override
+  String get moreSadaqahIdea2 => 'اسقِ نبتة أو شجرة قريبة منك';
+
+  @override
+  String get moreSadaqahIdea3 => 'اتصل بقريب أو صديق لم تسأل عنه منذ زمن';
+
+  @override
+  String get moreSadaqahIdea4 => 'ساعد جارًا في حمل شيء ثقيل';
+
+  @override
+  String get moreSadaqahIdea5 => 'أزل ما يؤذي المارة من الطريق';
+
+  @override
+  String get moreSadaqahIdea6 => 'علّم شخصًا شيئًا تعرفه وينفعه';
+
+  @override
+  String get moreSadaqahIdea7 => 'اكتب كلمة طيبة لشخص يستحقها';
+
+  @override
+  String get moreSadaqahIdea8 => 'تبرّع بملابس لا تحتاجها لمن يحتاجها';
+
+  @override
+  String get moreSadaqahIdea9 => 'أطعم قطة أو طائرًا قريبًا منك';
+
+  @override
+  String get moreSadaqahIdea10 => 'نظّف مكانًا مشتركًا يستخدمه الجميع';
+
+  @override
+  String get moreSadaqahIdea11 => 'شارك معلومة نافعة مع من حولك';
+
+  @override
+  String get moreSadaqahIdea12 => 'استمع لشخص يحتاج من يسمعه';
+
+  @override
+  String get moreSadaqahIdea13 => 'ازرع بذرة أو اعتنِ بشتلة صغيرة';
+
+  @override
+  String get moreSadaqahIdea14 => 'سامح شخصًا أخطأ في حقك';
+
+  @override
+  String get moreSadaqahDoneButton => 'فعلت خيرًا اليوم';
+
+  @override
+  String get moreSadaqahReminderTime => 'وقت التذكير';
+
+  @override
+  String get moreSadaqahNotifBody => 'فكرة خير صغيرة لليوم بانتظارك 🌿';
+
+  @override
+  String get moreSadaqahChannelName => 'تذكير الصدقة الجارية';
+
+  @override
+  String get moreSadaqahNote =>
+      'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.';
+
+  @override
+  String get moreNotesTitle => 'ملاحظات سريعة';
+
+  @override
+  String get moreNotesSubtitle => 'ملاحظة بضغطة وتثبيت الأهم';
+
+  @override
+  String get moreNotesEmpty => 'لا ملاحظات بعد';
+
+  @override
+  String get moreNotesEmptyHint => 'اكتب أول ملاحظة وستبقى هنا على جهازك';
+
+  @override
+  String get moreNotesAdd => 'ملاحظة جديدة';
+
+  @override
+  String get moreNotesHint => 'اكتب ملاحظتك...';
+
+  @override
+  String get moreNotesSearchHint => 'ابحث في ملاحظاتك';
+
+  @override
+  String get moreNotesPin => 'تثبيت';
+
+  @override
+  String get moreNotesUnpin => 'إلغاء التثبيت';
+
+  @override
+  String get moreNotesEdit => 'تحرير';
+
+  @override
+  String get moreNotesNoResults => 'لا نتائج مطابقة لبحثك';
+
+  @override
+  String get moreSadaqahStreakTitle => 'استمراريتك';
+
+  @override
+  String moreSadaqahStreakDays(int count) {
+    return '$count يوم متتالٍ';
+  }
+
+  @override
+  String moreSadaqahTotalDays(int count) {
+    return 'إجمالي أيام الإتمام: $count';
+  }
+
+  @override
+  String get moreSadaqahDoneUndo => 'أتممت عمل اليوم ✓ — اضغط للتراجع';
+
+  @override
+  String moreSadaqahDoneSnack(int count) {
+    return 'أتممت عمل اليوم — استمرارية $count يوم';
+  }
+
+  @override
+  String get moreSadaqahIntentionTitle => 'نيّتك وعملك';
+
+  @override
+  String get moreSadaqahIntentionSubtitle =>
+      'اكتب عمل الخير الذي تريد المداومة عليه';
+
+  @override
+  String get moreSadaqahIntentionHint => 'مثال: أتصدق بما أستطيع كل يوم';
+
+  @override
+  String get moreSadaqahIntentionSaved => 'حُفظت نيتك على جهازك ✓';
+
+  @override
+  String get moreSadaqahSuggestion1 => 'مساعدة شخص محتاج';
+
+  @override
+  String get moreSadaqahSuggestion2 => 'كلمة طيبة لشخص';
+
+  @override
+  String get moreSadaqahSuggestion3 => 'إزالة أذى عن الطريق';
+
+  @override
+  String get moreSadaqahSuggestion4 => 'تعليم معلومة نافعة';
+
+  @override
+  String get moreSadaqahSuggestion5 => 'إطعام أو سقي';
+
+  @override
+  String get moreSadaqahSuggestion6 => 'صلة رحم أو سؤال عن غائب';
+
+  @override
+  String get moreSadaqahReminderSection => 'التذكير اليومي';
+
+  @override
+  String get moreSadaqahReminderDaily => 'ذكّرني كل يوم';
+
+  @override
+  String moreSadaqahReminderAt(String time) {
+    return 'يصل التذكير الساعة $time';
+  }
+
+  @override
+  String get moreSadaqahReminderOptional => 'اختياري — بلا تذكير افتراضيًا';
+
+  @override
+  String get moreSadaqahReminderMasterOff =>
+      'إشعارات التطبيق موقوفة من إعدادات رفيق — فعّلها أولًا';
+
+  @override
+  String get moreSadaqahReminderNoPermission =>
+      'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح';
+
+  @override
+  String get moreNotesComposerHint => 'اكتب ما لا تريد نسيانه…';
+
+  @override
+  String moreNotesCount(int count) {
+    return 'ملاحظاتك ($count)';
+  }
+
+  @override
+  String get moreNotesDeleted => 'حُذفت الملاحظة';
+
+  @override
+  String get moreNotesUndo => 'تراجع';
+
+  @override
+  String moreNotesLimit(int count) {
+    return 'وصلت لحد $count ملاحظة — احذف القديم أولًا';
+  }
 }

@@ -22,7 +22,7 @@ import '../features/rafiq/prayer_times_ui.dart'
 import '../l10n/app_localizations.dart';
 import 'widget_data.dart';
 
-/// دفع لقطة بيانات حقيقية لويدجت الشاشة الرئيسية الـ17 عبر نفس
+/// دفع لقطة بيانات حقيقية لويدجت الشاشة الرئيسية الـ21 عبر نفس
 /// قناة الويدجت القائمة، ومزامنة أفعال الويدجت الراجعة (عدّ سبحة،
 /// «التالي» في الأذكار، إنجاز مهمة طالب) إلى تخزين التطبيق نفسه
 /// عند فتحه، فلا تعيش نسختان من الحقيقة.
@@ -595,6 +595,16 @@ abstract final class WidgetSnapshotService {
       'backup': {
         'atMs': prefs.getInt('last_backup_at_ms') ?? 0,
         'encrypted': prefs.getBool('last_backup_encrypted') ?? false,
+      },
+      // صدقة جارية: دعوة بظهر الغيب وعدّات «آمين» المحلية على
+      // هذا الجهاز فقط، بلا تبرعات ولا ادعاءات.
+      'sadaqah': {
+        'title': l10n.developerDuaTitle,
+        'body': l10n.developerDuaBody,
+        'count': (prefs.getInt('sadaqah_dua_count') ?? 0).clamp(
+          0,
+          10000000,
+        ),
       },
       'rafiqi': {
         'nextStepTitle': nextStep < 0 ? '' : stepTitles[nextStep],

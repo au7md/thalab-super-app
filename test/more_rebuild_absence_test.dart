@@ -7,6 +7,7 @@ import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/rafiq_notifications_service.dart';
 import 'package:thalab_app/core/thalab_hub_service.dart';
 import 'package:thalab_app/features/more/more_registry.dart';
+import 'package:thalab_app/features/more/utilities/quick_utilities.dart';
 
 /// غياب المحذوفات من إعادة بناء «المزيد»: لا مدخل في السجل، ولا
 /// مفتاح يسافر في النسخة الاحتياطية بأي اتجاه، ولا زرع من نسخة
@@ -40,6 +41,9 @@ void main() {
     'share_inbox',
     'dashboard',
     'qr-reader',
+    // نسبة مئوية وفرق تواريخ (حُذفتا من اللوحة الحية)
+    'percent',
+    'date_diff',
     // مداخل مكررة لأركان باقية في أقسامها (الميزة نفسها باقية)
     'collage',
     'library_radio',
@@ -50,25 +54,34 @@ void main() {
     'report_problem',
   ];
 
-  test('السجل للباقي فقط: طلاب/تركيز/جيب/QR/أدوات صغيرة/نسخ', () {
+  test('السجل للباقي فقط: طلاب/تركيز/جيب/صدقة/أدوات/نسخ/ملاحظات', () {
     expect(
       MoreRegistry.all.map((t) => t.id),
       [
         'student_hub',
         'focus',
         'vault',
-        'qr',
+        'sadaqah',
         'age',
         'password',
         'text',
-        'percent',
-        'date_diff',
+        'qr',
         'backup',
+        'notes',
       ],
     );
+    expect(
+        MoreRegistry.smallTools.map((t) => t.id), ['age', 'password', 'text']);
     for (final id in removedIds) {
       expect(MoreRegistry.byId(id), isNull, reason: id);
     }
+    // الأدوات الصغيرة ثلاث فقط بأيقونات موحّدة الأسلوب؛ صدقة
+    // والملاحظات كارتان عاديان في السجل لا داخل ورقة الأدوات.
+    expect(MoreRegistry.smallTools.map((t) => t.icon).toSet(), {
+      QuickUtilitiesSheet.ageIcon,
+      QuickUtilitiesSheet.passwordIcon,
+      QuickUtilitiesSheet.textIcon,
+    });
   });
 
   const blockedKeys = [
@@ -116,6 +129,10 @@ void main() {
     'focus_ambient_sound',
     'ambient_sound_v1',
     'music_focus_mode',
+    // حاسبة النسبة المحذوفة: لم تحفظ مفاتيح، وأي اسم لها محجوب
+    'percent_history_v1',
+    'quick_percent_last',
+    'percent_mode',
     // تحديث محلي لا يسافر
     'update_last_check_v1',
     'update_latest_v1',
@@ -188,8 +205,7 @@ void main() {
     expect(prefs.containsKey('saved_lat'), isFalse);
   });
 
-  test('استيراد نسخة عتيقة لا يزرع خزنة صريحة ولا عادات ولا مفضلة',
-      () async {
+  test('استيراد نسخة عتيقة لا يزرع خزنة صريحة ولا عادات ولا مفضلة', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
     final old = jsonEncode({
@@ -243,8 +259,8 @@ void main() {
     expect(decoded.containsKey('habits'), isFalse);
     expect(decoded.containsKey('habitHistory'), isFalse);
     expect(decoded.containsKey('favoriteTools'), isFalse);
-    expect((decoded['stats'] as Map).containsKey('lifetimeHabitsDone'),
-        isFalse);
+    expect(
+        (decoded['stats'] as Map).containsKey('lifetimeHabitsDone'), isFalse);
     expect(json.contains('expenses_v1'), isFalse);
     expect(json.contains('vault2_index_v1'), isFalse);
     expect(json.contains('thalab_habits_v2_json'), isFalse);
@@ -258,6 +274,7 @@ void main() {
     // الصلاة والأذكار كما هي.
     expect(RafiqNotificationsService.payloadForId(100), 'prayer');
     expect(RafiqNotificationsService.payloadForId(501), 'adhkar:sabah');
+    expect(RafiqNotificationsService.payloadForId(508), 'sadaqah');
     expect(AppRoute.values.map((r) => r.name), isNot(contains('habits')));
   });
 }

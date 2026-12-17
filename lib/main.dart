@@ -42,6 +42,7 @@ import 'features/rafiq/adhkar_hub_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/rafiqi_screen.dart';
 import 'features/more/more_hub_screen.dart';
+import 'features/more/sadaqah_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/focus/pomodoro_screen.dart';
 import 'features/more/vault2/vault2_screen.dart';
@@ -234,7 +235,9 @@ class _MainShellScreenState extends State<MainShellScreen>
     if (!mounted) return;
     // حمولات الويدجت قائمة مغلقة؛ حمولات الإشعارات القديمة
     // (pocket_capsule وغيرها) تبقى كما هي.
-    if (payload != 'pocket_capsule' && !isWidgetPayload(payload)) {
+    if (payload != 'pocket_capsule' &&
+        payload != 'sadaqah' &&
+        !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -242,7 +245,9 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _select(
-      payload == 'pocket_capsule' ? 3 : widgetPayloadTab(payload),
+      payload == 'pocket_capsule' || payload == 'sadaqah'
+          ? 3
+          : widgetPayloadTab(payload),
     );
     final screen = switch (payload) {
       'prayer' => const PrayerTimesScreen(),
@@ -265,6 +270,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'qr' => const QrCornerScreen(),
       'students' => const StudentHubScreen(),
       'backup' => const BackupScreen(),
+      'sadaqah' => const SadaqahScreen(),
       _ when payload.startsWith('adhkar:') =>
         AdhkarHubScreen(initialCategoryKey: payload.substring(7)),
       _ when payload.startsWith('verse:') => _verseScreen(payload),

@@ -1,56 +1,76 @@
 part of 'vault2_screen.dart';
 
-/// واجهة قفل الجيب: لوحة الرقم السري ومفاتيحها وتحذير النسيان.
+/// واجهة قفل الجيب بلغة «لوحة حية»: ترويسة موحدة، كارت حالة
+/// مستقل (ثعلب شفاف + قفل + تحذير النسيان)، نقاط الرقم، ولوحة
+/// مفاتيح كبطاقات هادئة. لا بحث ولا عدّاد ولا أي أثر للمحتوى هنا.
 extension _Vault2LockViewPart on _Vault2ScreenState {
   Widget _buildLock(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (_orphanIndex && !_hasPin) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(title: Text(l10n.vaultTitle)),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
+      return MoreCornerScaffold(
+        title: l10n.pocketTitle,
+        children: [
+          Container(
+            decoration: moreCornerCardDecoration(
+              context,
+              accent: MoreCornerColors.vault,
+              emphasized: true,
+            ),
+            padding: const EdgeInsets.all(20),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.lock_reset_rounded, size: 56),
-                const SizedBox(height: 16),
+                const MoreCornerIcon(
+                  icon: Icons.lock_reset_rounded,
+                  accent: MoreCornerColors.vault,
+                  size: 60,
+                ),
+                const SizedBox(height: 14),
                 Text(
                   l10n.vaultOrphanTitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                  style: TextStyle(
+                    fontSize: ThalabType.title,
+                    fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.text(context),
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(l10n.vaultOrphanBody, textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Text(l10n.vaultOrphanKeep),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: MoreSunny.ember,
+                const SizedBox(height: 8),
+                Text(
+                  l10n.vaultOrphanBody,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: ThalabType.bodySm,
+                    color: ThalabPalette.muted(context),
+                    height: 1.6,
                   ),
-                  onPressed: _deleteOrphanFlow,
-                  child: Text(l10n.vaultOrphanDelete),
                 ),
               ],
             ),
           ),
-        ),
+          moreCornerGap,
+          MoreCornerCard(
+            icon: Icons.shield_rounded,
+            accent: MoreCornerColors.vault,
+            title: l10n.vaultOrphanKeep,
+            onTap: () => Navigator.of(context).maybePop(),
+          ),
+          moreCornerGap,
+          MoreCornerCard(
+            icon: Icons.delete_outline_rounded,
+            accent: MoreCornerColors.vault,
+            title: l10n.vaultOrphanDelete,
+            emphasized: true,
+            onTap: _deleteOrphanFlow,
+          ),
+        ],
       );
     }
-    final primary = Theme.of(context).colorScheme.primary;
     final creating = !_hasPin || _changing;
     final locked = _lockUntil != null;
     final remain =
         locked ? _lockUntil!.difference(DateTime.now()).inSeconds + 1 : 0;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     final title = locked
         ? l10n.vaultLockedRetryIn(remain)
@@ -61,52 +81,116 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
             : l10n.vaultEnterPinTitle;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l10n.vaultTitle)),
+      backgroundColor: ThalabPalette.background(context),
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 10),
-            FoxMascot(size: 78, mood: locked ? FoxMood.sleepy : FoxMood.idle),
-            const SizedBox(height: 12),
-            Icon(
-              locked ? Icons.lock_clock_rounded : Icons.lock_rounded,
-              color: primary,
-              size: 28,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              Vault2Pin.ruleHint(),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            MoreCornerHeader(title: l10n.pocketTitle),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 0),
+              child: Container(
+                decoration: moreCornerCardDecoration(
+                  context,
+                  accent: MoreCornerColors.vault,
+                  emphasized: true,
+                ),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+                child: Row(
+                  children: [
+                    FoxMascot(
+                      size: 58,
+                      mood: locked ? FoxMood.sleepy : FoxMood.idle,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                locked
+                                    ? Icons.lock_clock_rounded
+                                    : Icons.lock_rounded,
+                                size: 19,
+                                color: moreCornerReadable(
+                                    context, MoreCornerColors.vault),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  style: TextStyle(
+                                    fontSize: ThalabType.bodyLg,
+                                    fontWeight: ThalabType.heavy,
+                                    color: ThalabPalette.text(context),
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            Vault2Pin.ruleHint(),
+                            style: TextStyle(
+                              fontSize: ThalabType.captionLg,
+                              color: ThalabPalette.muted(context),
+                              height: 1.5,
+                            ),
+                          ),
+                          if (_fails > 0 && !locked)
+                            Text(
+                              l10n.vaultFailedAttempts(
+                                _fails,
+                                Vault2Store.maxFails,
+                              ),
+                              style: TextStyle(
+                                fontSize: ThalabType.captionLg,
+                                fontWeight: ThalabType.bold,
+                                color: ThalabPalette.readable(
+                                  context,
+                                  ThalabPalette.goldDeep,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             if (creating && !_changing)
               Padding(
-                padding: const EdgeInsets.fromLTRB(28, 6, 28, 0),
-                child: Text(
-                  l10n.vaultForgotPinBody,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1.5,
-                    color: MoreSunny.goldDeep,
-                  ),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 18,
+                      color: ThalabPalette.readable(
+                        context,
+                        ThalabPalette.goldDeep,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.vaultForgotPinBody,
+                        style: TextStyle(
+                          fontSize: ThalabType.captionLg,
+                          height: 1.55,
+                          color: ThalabPalette.muted(context),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            if (_fails > 0 && !locked)
-              Text(
-                l10n.vaultFailedAttempts(_fails, Vault2Store.maxFails),
-                style: const TextStyle(fontSize: 11, color: MoreSunny.goldDeep),
-              ),
-            const SizedBox(height: 8),
             SizedBox(
-              height: 18,
+              height: 30,
               child: _busy
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -116,47 +200,63 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                           height: 14,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: primary,
+                            color: moreCornerReadable(
+                                context, MoreCornerColors.vault),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Text(
                           l10n.vaultVerifying,
                           style: TextStyle(
-                            fontSize: 12,
-                            color: thalabMuted(context),
+                            fontSize: ThalabType.bodySm,
+                            color: ThalabPalette.muted(context),
                           ),
                         ),
                       ],
                     )
                   : null,
             ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                Vault2Pin.length,
-                (i) => Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 6),
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i < _entered.length ? primary : Colors.transparent,
-                    border: Border.all(color: primary, width: 2),
+            Semantics(
+              liveRegion: true,
+              label: title,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  Vault2Pin.length,
+                  (i) => AnimatedContainer(
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 160),
+                    curve: Curves.easeOut,
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    width: i < _entered.length ? 16 : 14,
+                    height: i < _entered.length ? 16 : 14,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i < _entered.length
+                          ? moreCornerReadable(context, MoreCornerColors.vault)
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: i < _entered.length
+                            ? moreCornerReadable(
+                                context, MoreCornerColors.vault)
+                            : ThalabPalette.border(context),
+                        width: 2,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+                padding: const EdgeInsets.symmetric(horizontal: 36),
                 child: GridView.count(
                   crossAxisCount: 3,
                   mainAxisSpacing: 10,
-                  crossAxisSpacing: 16,
-                  childAspectRatio: 1.6,
+                  crossAxisSpacing: 14,
+                  childAspectRatio: 1.55,
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
                     for (final d in const [
@@ -216,23 +316,40 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
               )
             else
               const SizedBox(height: 8),
+            const SizedBox(height: 6),
           ],
         ),
       ),
     );
   }
 
+  /// مفتاح رقم كبطاقة مستقلة من لغة اللوحة، بضغطة هادئة.
   Widget _pinKey(BuildContext context, String label, VoidCallback onTap) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Theme.of(context).cardColor,
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-      onPressed: onTap,
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            decoration: moreCornerCardDecoration(
+              context,
+              accent: MoreCornerColors.vault,
+              radius: 20,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 21,
+                fontWeight: ThalabType.heavy,
+                color: ThalabPalette.text(context),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -243,15 +360,32 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
     VoidCallback? onTap,
     String? tooltip,
   ) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onTap,
-      icon: Icon(
-        icon,
-        size: 28,
-        color: onTap == null
-            ? Colors.transparent
-            : Theme.of(context).colorScheme.primary,
+    if (onTap == null) {
+      // خانة فارغة بنفس مقاس المفاتيح، بلا أثر بصري أو دلالي.
+      return const ExcludeSemantics(child: SizedBox.expand());
+    }
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            decoration: moreCornerCardDecoration(
+              context,
+              accent: MoreCornerColors.vault,
+              radius: 20,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              size: 27,
+              color: moreCornerReadable(context, MoreCornerColors.vault),
+            ),
+          ),
+        ),
       ),
     );
   }

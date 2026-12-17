@@ -378,6 +378,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       body: Container(
         width: double.infinity,
+        height: double.infinity,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -388,111 +389,141 @@ class _SplashScreenState extends State<SplashScreen> {
           ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
-            child: Column(
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.appTitle,
-                    style: const TextStyle(
-                        fontSize: 30, fontWeight: ThalabType.heavy),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                // مشهد النافذة المقوسة: سماء الوقت وشمس/قمر وكثبان
-                // وثعلب شفاف بلا صندوق (الأسود لأيقونة التطبيق فقط).
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: reduced ? 1 : 0, end: 1),
-                  duration: reduced
-                      ? Duration.zero
-                      : const Duration(milliseconds: 800),
-                  curve: ThalabMotion.enter,
-                  builder: (context, t, _) => SizedBox(
-                    width: 300,
-                    height: 300,
-                    child: Stack(
-                      alignment: Alignment.bottomCenter,
-                      children: [
-                        ClipRRect(
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(150)),
-                          child: CustomPaint(
-                            size: const Size(300, 300),
-                            painter: _SkyPainter(period, t),
-                          ),
-                        ),
-                        Container(
-                          width: 300,
-                          height: 300,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(150)),
-                            border: Border.all(
-                              color:
-                                  ThalabTheme.foxOrange.withValues(alpha: 0.45),
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                        Opacity(
-                          opacity: t,
-                          child: Transform.translate(
-                            offset: Offset(0, 16 * (1 - t)),
-                            child: const Padding(
-                              padding: EdgeInsets.only(bottom: 26),
-                              child: FoxMascot(size: 150, mood: FoxMood.happy),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                if (data != null) ...[
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 120),
-                    child: Text(
-                      _greeting(l10n, data).$1,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 23,
-                          fontWeight: ThalabType.heavy,
-                          height: 1.45),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 220),
-                    child: Text(
-                      _greeting(l10n, data).$2,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: muted, height: 1.6),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 320),
-                    child: _detailCards(l10n, data, muted),
-                  ),
-                ] else
-                  Semantics(
-                    label: l10n.splashLoading,
+          // ضبط على مقاس الجهاز الفعلي: عرض المحتوى محصور حتى
+          // لا يتمدد على الواسع، والنافذة المقوسة تتناسب مع
+          // العرض والطول معًا (لا قصّ على الضيق ولا فراغ ميت
+          // أسفل الطويل)، والمحتوى متمركز رأسيًا ما دام يسع،
+          // ويتمرر بهدوء على القصير/المكبَّر النص.
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final contentWidth = math.min(constraints.maxWidth, 460.0);
+              final archSize = math.min(
+                contentWidth - 48,
+                math.max(210.0, math.min(330.0, constraints.maxHeight * 0.40)),
+              );
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Center(
                     child: SizedBox(
-                      width: 120,
-                      child: LinearProgressIndicator(
-                        value: reduced ? 1 : null,
-                        minHeight: 4,
-                        color: ThalabTheme.foxOrange.withValues(alpha: 0.5),
-                        backgroundColor:
-                            ThalabTheme.foxOrange.withValues(alpha: 0.13),
+                      width: contentWidth,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                l10n.appTitle,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    fontSize: 30, fontWeight: ThalabType.heavy),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            // مشهد النافذة المقوسة: سماء الوقت وشمس/قمر وكثبان
+                            // وثعلب شفاف بلا صندوق (الأسود لأيقونة التطبيق فقط).
+                            TweenAnimationBuilder<double>(
+                              tween: Tween(begin: reduced ? 1 : 0, end: 1),
+                              duration: reduced
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 800),
+                              curve: ThalabMotion.enter,
+                              builder: (context, t, _) => SizedBox(
+                                width: archSize,
+                                height: archSize,
+                                child: Stack(
+                                  alignment: Alignment.bottomCenter,
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(archSize / 2)),
+                                      child: CustomPaint(
+                                        size: Size(archSize, archSize),
+                                        painter: _SkyPainter(period, t),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: archSize,
+                                      height: archSize,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.vertical(
+                                            top: Radius.circular(archSize / 2)),
+                                        border: Border.all(
+                                          color: ThalabTheme.foxOrange
+                                              .withValues(alpha: 0.45),
+                                          width: 2,
+                                        ),
+                                      ),
+                                    ),
+                                    Opacity(
+                                      opacity: t,
+                                      child: Transform.translate(
+                                        offset: Offset(0, 16 * (1 - t)),
+                                        child: Padding(
+                                          padding: EdgeInsets.only(
+                                              bottom: archSize * 0.087),
+                                          child: FoxMascot(
+                                              size: archSize * 0.5,
+                                              mood: FoxMood.happy),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            if (data != null) ...[
+                              FadeSlideIn(
+                                delay: const Duration(milliseconds: 120),
+                                child: Text(
+                                  _greeting(l10n, data).$1,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                      fontSize: 23,
+                                      fontWeight: ThalabType.heavy,
+                                      height: 1.45),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              FadeSlideIn(
+                                delay: const Duration(milliseconds: 220),
+                                child: Text(
+                                  _greeting(l10n, data).$2,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: muted, height: 1.6),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              FadeSlideIn(
+                                delay: const Duration(milliseconds: 320),
+                                child: _detailCards(l10n, data, muted),
+                              ),
+                            ] else
+                              Semantics(
+                                label: l10n.splashLoading,
+                                child: SizedBox(
+                                  width: 120,
+                                  child: LinearProgressIndicator(
+                                    value: reduced ? 1 : null,
+                                    minHeight: 4,
+                                    color: ThalabTheme.foxOrange
+                                        .withValues(alpha: 0.5),
+                                    backgroundColor: ThalabTheme.foxOrange
+                                        .withValues(alpha: 0.13),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-              ],
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -590,6 +621,8 @@ class _SkyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // كل العناصر تتناسب مع مقاس النافذة الفعلي (المرجع 300).
+    final k = size.width / 300;
     final colors = switch (period) {
       SplashPeriod.fajr => const [Color(0xFF2E3A5C), Color(0xFFF2A65A)],
       SplashPeriod.morning => const [Color(0xFFBFE3F2), Color(0xFFFFE9C9)],
@@ -624,7 +657,7 @@ class _SkyPainter extends CustomPainter {
       ];
       for (final s in stars) {
         canvas.drawCircle(
-            Offset(size.width * s.$1, size.height * s.$2), 1.8, star);
+            Offset(size.width * s.$1, size.height * s.$2), 1.8 * k, star);
       }
     }
 
@@ -642,19 +675,21 @@ class _SkyPainter extends CustomPainter {
       size.height * (sunPos.dy + 0.05 * (1 - t)),
     );
     if (period == SplashPeriod.night) {
-      canvas.drawCircle(center, 26, Paint()..color = const Color(0xFFF7E8B0));
       canvas.drawCircle(
-        center + const Offset(12, -7),
-        22,
+          center, 26 * k, Paint()..color = const Color(0xFFF7E8B0));
+      canvas.drawCircle(
+        center + Offset(12 * k, -7 * k),
+        22 * k,
         Paint()..color = colors.first,
       );
     } else {
       canvas.drawCircle(
         center,
-        34,
+        34 * k,
         Paint()..color = const Color(0xFFFFD98A).withValues(alpha: 0.45),
       );
-      canvas.drawCircle(center, 24, Paint()..color = const Color(0xFFFFC94D));
+      canvas.drawCircle(
+          center, 24 * k, Paint()..color = const Color(0xFFFFC94D));
     }
 
     // كثبان هادئة أسفل النافذة.

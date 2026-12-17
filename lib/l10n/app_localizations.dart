@@ -5340,138 +5340,6 @@ abstract class AppLocalizations {
   /// **'محلل النصوص'**
   String get quickTextTitle;
 
-  /// No description provided for @quickPercentTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حاسبة النسبة المئوية'**
-  String get quickPercentTitle;
-
-  /// No description provided for @quickDateDiffTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'فرق التواريخ وإضافة أيام'**
-  String get quickDateDiffTitle;
-
-  /// No description provided for @percentModeOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'٪ من قيمة'**
-  String get percentModeOf;
-
-  /// No description provided for @percentModeRatio.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسبة جزء من كل'**
-  String get percentModeRatio;
-
-  /// No description provided for @percentModeChange.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسبة التغيّر'**
-  String get percentModeChange;
-
-  /// No description provided for @percentLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'النسبة ٪'**
-  String get percentLabel;
-
-  /// No description provided for @percentValueLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'القيمة'**
-  String get percentValueLabel;
-
-  /// No description provided for @percentPartLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجزء'**
-  String get percentPartLabel;
-
-  /// No description provided for @percentWholeLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get percentWholeLabel;
-
-  /// No description provided for @percentFromLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'من (القيمة الأولى)'**
-  String get percentFromLabel;
-
-  /// No description provided for @percentToLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'إلى (القيمة الثانية)'**
-  String get percentToLabel;
-
-  /// No description provided for @percentResult.
-  ///
-  /// In ar, this message translates to:
-  /// **'النتيجة'**
-  String get percentResult;
-
-  /// No description provided for @percentDivZero.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يمكن القسمة على صفر'**
-  String get percentDivZero;
-
-  /// No description provided for @percentHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل الحساب على جهازك، بدون أي اتصال.'**
-  String get percentHint;
-
-  /// No description provided for @dateStartLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'التاريخ الأول'**
-  String get dateStartLabel;
-
-  /// No description provided for @dateEndLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'التاريخ الثاني'**
-  String get dateEndLabel;
-
-  /// No description provided for @dateDiffResult.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفرق بين التاريخين'**
-  String get dateDiffResult;
-
-  /// No description provided for @dateDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'يوم'**
-  String get dateDays;
-
-  /// No description provided for @dateWeeks.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسبوع'**
-  String get dateWeeks;
-
-  /// No description provided for @dateAddLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف أيامًا للتاريخ الأول (سالب للطرح)'**
-  String get dateAddLabel;
-
-  /// No description provided for @dateAddResult.
-  ///
-  /// In ar, this message translates to:
-  /// **'التاريخ الناتج'**
-  String get dateAddResult;
-
-  /// No description provided for @dateDiffHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفرق أيام تقويمية كاملة، ويشمل أثر السنوات الكبيسة.'**
-  String get dateDiffHint;
-
   /// No description provided for @passwordNotStored.
   ///
   /// In ar, this message translates to:
@@ -8340,30 +8208,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كلمات وأحرف وزمن القراءة'**
   String get moreToolTextSubtitle;
-
-  /// No description provided for @moreToolPercentTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حاسبة النسبة المئوية'**
-  String get moreToolPercentTitle;
-
-  /// No description provided for @moreToolPercentSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'٪ من قيمة، جزء من كل، ونسبة التغيّر'**
-  String get moreToolPercentSubtitle;
-
-  /// No description provided for @moreToolDateDiffTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'فرق التواريخ'**
-  String get moreToolDateDiffTitle;
-
-  /// No description provided for @moreToolDateDiffSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأيام بين تاريخين وإضافة أيام لتاريخ'**
-  String get moreToolDateDiffSubtitle;
 
   /// No description provided for @moreToolQrTitle.
   ///
@@ -17883,12 +17727,6 @@ abstract class AppLocalizations {
   /// **'أدوات صغيرة'**
   String get moreSmallToolsTitle;
 
-  /// No description provided for @smallToolsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدوات صغيرة'**
-  String get smallToolsTitle;
-
   /// No description provided for @moreQrCornerTitle.
   ///
   /// In ar, this message translates to:
@@ -17991,6 +17829,126 @@ abstract class AppLocalizations {
   /// **'نبذة'**
   String get profileBio;
 
+  /// No description provided for @profileMoodTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعبير الثعلب'**
+  String get profileMoodTitle;
+
+  /// No description provided for @profileMoodLaughing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضاحك'**
+  String get profileMoodLaughing;
+
+  /// No description provided for @profileMoodSad.
+  ///
+  /// In ar, this message translates to:
+  /// **'حزين'**
+  String get profileMoodSad;
+
+  /// No description provided for @profileMoodTender.
+  ///
+  /// In ar, this message translates to:
+  /// **'حنون'**
+  String get profileMoodTender;
+
+  /// No description provided for @profileMoodAngry.
+  ///
+  /// In ar, this message translates to:
+  /// **'غضبان'**
+  String get profileMoodAngry;
+
+  /// No description provided for @profileMoodSleepy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعسان'**
+  String get profileMoodSleepy;
+
+  /// No description provided for @profileMoodSurprised.
+  ///
+  /// In ar, this message translates to:
+  /// **'مندهش'**
+  String get profileMoodSurprised;
+
+  /// No description provided for @profileMoodConfident.
+  ///
+  /// In ar, this message translates to:
+  /// **'واثق'**
+  String get profileMoodConfident;
+
+  /// No description provided for @profileMoodShy.
+  ///
+  /// In ar, this message translates to:
+  /// **'خجول'**
+  String get profileMoodShy;
+
+  /// No description provided for @profileMoodToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{mood} اليوم'**
+  String profileMoodToday(String mood);
+
+  /// No description provided for @profileAddPhotoOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صورة شخصية (اختياري)'**
+  String get profileAddPhotoOptional;
+
+  /// No description provided for @profileKeepFox.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو ابقَ بثعلبك التعبيري'**
+  String get profileKeepFox;
+
+  /// No description provided for @profileDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيلك'**
+  String get profileDetailsTitle;
+
+  /// No description provided for @profileBirthdate.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الميلاد (اختياري)'**
+  String get profileBirthdate;
+
+  /// No description provided for @profileBirthdateAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف يوم ميلادك'**
+  String get profileBirthdateAdd;
+
+  /// No description provided for @profileBirthdateClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف يوم الميلاد'**
+  String get profileBirthdateClear;
+
+  /// No description provided for @profileIdCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت التعريف'**
+  String get profileIdCard;
+
+  /// No description provided for @profileIdCardBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب ـ كارت تعريف'**
+  String get profileIdCardBrand;
+
+  /// No description provided for @profileIdCardShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة كارت التعريف'**
+  String get profileIdCardShare;
+
+  /// No description provided for @profileIdCardShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة كارت التعريف'**
+  String get profileIdCardShareFailed;
+
   /// No description provided for @profileColor.
   ///
   /// In ar, this message translates to:
@@ -18014,6 +17972,942 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء إنجاز المهمة اليوم'**
   String get studentsMarkTaskUndone;
+
+  /// No description provided for @profileChooseFox.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ثعلبك'**
+  String get profileChooseFox;
+
+  /// No description provided for @profileChooseFoxSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر في ملفك وبطاقة المزيد'**
+  String get profileChooseFoxSub;
+
+  /// No description provided for @profileBioHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سطر واحد يعرّف بك'**
+  String get profileBioHint;
+
+  /// No description provided for @profileBirthday.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الميلاد'**
+  String get profileBirthday;
+
+  /// No description provided for @profileBirthdayOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري — يظهر أيضًا في أداة حساب العمر'**
+  String get profileBirthdayOptional;
+
+  /// No description provided for @profileBirthdayAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف يوم ميلادك'**
+  String get profileBirthdayAdd;
+
+  /// No description provided for @profileBirthdayClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف يوم الميلاد'**
+  String get profileBirthdayClear;
+
+  /// No description provided for @settingsAccentPreviewSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاين شكل التطبيق بكل لون قبل تفعيله'**
+  String get settingsAccentPreviewSub;
+
+  /// No description provided for @settingsAccentApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل اللون'**
+  String get settingsAccentApply;
+
+  /// No description provided for @settingsAccentActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللون الحالي'**
+  String get settingsAccentActive;
+
+  /// No description provided for @sadaqahLocalNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.'**
+  String get sadaqahLocalNote;
+
+  /// No description provided for @studentsUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get studentsUndo;
+
+  /// No description provided for @studentsSummarySubjects.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواد: {count}'**
+  String studentsSummarySubjects(String count);
+
+  /// No description provided for @studentsSummaryProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنجزت {done} من {target}'**
+  String studentsSummaryProgress(String done, String target);
+
+  /// No description provided for @studentsNearestExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب امتحان: {name} ({when})'**
+  String studentsNearestExam(String name, String when);
+
+  /// No description provided for @studentsEditSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المادة'**
+  String get studentsEditSubject;
+
+  /// No description provided for @studentsSubjectExists.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد مادة بهذا الاسم أصلًا'**
+  String get studentsSubjectExists;
+
+  /// No description provided for @studentsEditExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الامتحان'**
+  String get studentsEditExam;
+
+  /// No description provided for @studentsExamDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف الامتحان'**
+  String get studentsExamDeleted;
+
+  /// No description provided for @studentsSearchSubjects.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في موادك…'**
+  String get studentsSearchSubjects;
+
+  /// No description provided for @studentsNoSearchResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج مطابقة لبحثك'**
+  String get studentsNoSearchResults;
+
+  /// No description provided for @studentsSortLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب'**
+  String get studentsSortLabel;
+
+  /// No description provided for @studentsSortOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'كما أضفتها'**
+  String get studentsSortOriginal;
+
+  /// No description provided for @studentsSortProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقل تقدمًا أولًا'**
+  String get studentsSortProgress;
+
+  /// No description provided for @studentsSortName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالاسم'**
+  String get studentsSortName;
+
+  /// No description provided for @studentsAdjustStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة التعديل'**
+  String get studentsAdjustStep;
+
+  /// No description provided for @studentsAdjustMinus.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص {minutes} دقيقة'**
+  String studentsAdjustMinus(String minutes);
+
+  /// No description provided for @studentsAdjustPlus.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة {minutes} دقيقة'**
+  String studentsAdjustPlus(String minutes);
+
+  /// No description provided for @studentsRemainingOfTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي {remaining}'**
+  String studentsRemainingOfTarget(String remaining);
+
+  /// No description provided for @studentsSubjectDoneBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل الهدف ✓'**
+  String get studentsSubjectDoneBadge;
+
+  /// No description provided for @studentsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get studentsToday;
+
+  /// No description provided for @studentsWeekOverview.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعك: {tasks} مهمة في {days} أيام'**
+  String studentsWeekOverview(String tasks, String days);
+
+  /// No description provided for @studentsTodayProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم: أنجزت {done} من {total}'**
+  String studentsTodayProgress(String done, String total);
+
+  /// No description provided for @studentsTaskTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت (اختياري)'**
+  String get studentsTaskTime;
+
+  /// No description provided for @studentsTaskNoTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا وقت'**
+  String get studentsTaskNoTime;
+
+  /// No description provided for @studentsCopyDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ مهام هذا اليوم إلى…'**
+  String get studentsCopyDay;
+
+  /// No description provided for @studentsCopiedTasks.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُسخت {count} مهمة إلى {day}'**
+  String studentsCopiedTasks(String count, String day);
+
+  /// No description provided for @studentsEditTask.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المهمة'**
+  String get studentsEditTask;
+
+  /// No description provided for @studentsTaskDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت المهمة'**
+  String get studentsTaskDeleted;
+
+  /// No description provided for @studentsGpaPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط الفصل: {points}'**
+  String studentsGpaPoints(String points);
+
+  /// No description provided for @studentsGpaTargetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف المعدل التراكمي'**
+  String get studentsGpaTargetTitle;
+
+  /// No description provided for @studentsGpaTargetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل الذي تريده'**
+  String get studentsGpaTargetHint;
+
+  /// No description provided for @studentsGpaNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج معدل فصل {gpa} على الأقل للوصول إلى {target}'**
+  String studentsGpaNeeded(String gpa, String target);
+
+  /// No description provided for @studentsGpaTargetReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدفك محقق أصلًا بالمعدل الحالي المتوقع'**
+  String get studentsGpaTargetReached;
+
+  /// No description provided for @studentsGpaTargetImpossible.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير ممكن هذا الفصل: يحتاج معدلًا فوق 4.00'**
+  String get studentsGpaTargetImpossible;
+
+  /// No description provided for @studentsGpaTargetInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل هدفًا بين 0 و4 وساعات سابقة صالحة لحساب المطلوب'**
+  String get studentsGpaTargetInvalid;
+
+  /// No description provided for @studentsGpaNoCourses.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مواد بعد — أضف مادة للبدء'**
+  String get studentsGpaNoCourses;
+
+  /// No description provided for @studentsGpaClearAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح كل المواد'**
+  String get studentsGpaClearAll;
+
+  /// No description provided for @studentsGpaCleared.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُسحت مواد الفصل'**
+  String get studentsGpaCleared;
+
+  /// No description provided for @studentsGpaDuplicateCourse.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار المادة'**
+  String get studentsGpaDuplicateCourse;
+
+  /// No description provided for @studentsCardsEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل البطاقة'**
+  String get studentsCardsEdit;
+
+  /// No description provided for @studentsCardsBulkAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة جماعية'**
+  String get studentsCardsBulkAdd;
+
+  /// No description provided for @studentsCardsBulkHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'سطر لكل بطاقة: السؤال | الجواب'**
+  String get studentsCardsBulkHint;
+
+  /// No description provided for @studentsCardsBulkAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت {count} بطاقة'**
+  String studentsCardsBulkAdded(String count);
+
+  /// No description provided for @studentsCardsBulkNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أسطر صالحة: اكتب «السؤال | الجواب» في كل سطر'**
+  String get studentsCardsBulkNone;
+
+  /// No description provided for @studentsCardsStudyUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة غير المحفوظة فقط'**
+  String get studentsCardsStudyUnknown;
+
+  /// No description provided for @studentsCardsReverse.
+  ///
+  /// In ar, this message translates to:
+  /// **'عكس الاتجاه (الجواب أولًا)'**
+  String get studentsCardsReverse;
+
+  /// No description provided for @studentsCardsSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في بطاقاتك…'**
+  String get studentsCardsSearch;
+
+  /// No description provided for @studentsCardsFilterKnown.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظة'**
+  String get studentsCardsFilterKnown;
+
+  /// No description provided for @studentsCardsFilterUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير المحفوظة'**
+  String get studentsCardsFilterUnknown;
+
+  /// No description provided for @studentsCardsDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت البطاقة'**
+  String get studentsCardsDeleted;
+
+  /// No description provided for @studentsCardsAllKnown.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل بطاقاتك محفوظة ✓'**
+  String get studentsCardsAllKnown;
+
+  /// No description provided for @studentsCardsSessionResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'في هذه الجولة: عرفت {known} ولم تعرف {unknown}'**
+  String studentsCardsSessionResult(String known, String unknown);
+
+  /// No description provided for @focusCustomMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصصة'**
+  String get focusCustomMinutes;
+
+  /// No description provided for @focusCustomWorkTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة جلسة مخصصة (دقائق)'**
+  String get focusCustomWorkTitle;
+
+  /// No description provided for @focusCustomBreakTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة استراحة مخصصة (دقائق)'**
+  String get focusCustomBreakTitle;
+
+  /// No description provided for @focusCustomizeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخصيص الواحة'**
+  String get focusCustomizeTitle;
+
+  /// No description provided for @focusLongBreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستراحة الطويلة (دقائق)'**
+  String get focusLongBreak;
+
+  /// No description provided for @focusSessionsPerCycle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسات قبل الاستراحة الطويلة'**
+  String get focusSessionsPerCycle;
+
+  /// No description provided for @focusSessionGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف جلسات هذه الجولة'**
+  String get focusSessionGoal;
+
+  /// No description provided for @focusSessionGoalNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا هدف'**
+  String get focusSessionGoalNone;
+
+  /// No description provided for @focusSessionGoalProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف الجولة: {done} من {goal} جلسة'**
+  String focusSessionGoalProgress(String done, String goal);
+
+  /// No description provided for @focusSessionGoalReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'حققت هدف جلسات الجولة ✓'**
+  String get focusSessionGoalReached;
+
+  /// No description provided for @focusCycleProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورة: {done} من {total} جلسة'**
+  String focusCycleProgress(String done, String total);
+
+  /// No description provided for @focusElapsedOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرّ {elapsed} من {total}'**
+  String focusElapsedOfTotal(String elapsed, String total);
+
+  /// No description provided for @focusEndsAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي {time}'**
+  String focusEndsAt(String time);
+
+  /// No description provided for @focusDailyGoalEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف اليوم (دقائق)'**
+  String get focusDailyGoalEdit;
+
+  /// No description provided for @focusAutoStartBreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدء الاستراحة تلقائيًا'**
+  String get focusAutoStartBreak;
+
+  /// No description provided for @focusAutoStartWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدء الجلسة التالية تلقائيًا'**
+  String get focusAutoStartWork;
+
+  /// No description provided for @focusFinishSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت عند الانتهاء'**
+  String get focusFinishSound;
+
+  /// No description provided for @focusFinishVibration.
+  ///
+  /// In ar, this message translates to:
+  /// **'اهتزاز عند الانتهاء'**
+  String get focusFinishVibration;
+
+  /// No description provided for @focusKeepAwake.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاء الشاشة مضيئة أثناء الجلسة'**
+  String get focusKeepAwake;
+
+  /// No description provided for @focusDndTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتم الإشعارات أثناء التركيز'**
+  String get focusDndTitle;
+
+  /// No description provided for @focusDndNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُفعّل «عدم الإزعاج» الحقيقي في أندرويد أثناء جلسة العمل فقط ويُعاد كما كان عند الإيقاف أو الاستراحة أو الانتهاء. المنبّهات وما سمحت به إعدادات النظام قد يصل رغم ذلك، وتنبيه انتهاء الجلسة نفسه قد يصل صامتًا.'**
+  String get focusDndNote;
+
+  /// No description provided for @focusDndNeedsAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج إذن «الوصول إلى عدم الإزعاج» من إعدادات النظام'**
+  String get focusDndNeedsAccess;
+
+  /// No description provided for @focusDndOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح إعدادات الإذن'**
+  String get focusDndOpenSettings;
+
+  /// No description provided for @focusDndActiveNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدم الإزعاج مفعّل الآن لهذه الجلسة'**
+  String get focusDndActiveNow;
+
+  /// No description provided for @focusDndUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح على هذا الجهاز/النظام'**
+  String get focusDndUnavailable;
+
+  /// No description provided for @focusStatMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقائق آخر 30 يومًا'**
+  String get focusStatMonth;
+
+  /// No description provided for @focusStatAvgSession.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط الجلسة (دقائق)'**
+  String get focusStatAvgSession;
+
+  /// No description provided for @focusStatAvgActiveDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط اليوم النشط (دقائق)'**
+  String get focusStatAvgActiveDay;
+
+  /// No description provided for @focusStatGoalDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام حققت الهدف (7 أيام)'**
+  String get focusStatGoalDays;
+
+  /// No description provided for @focusStatWeekDeltaUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعك أعلى من السابق بـ{minutes} دقيقة'**
+  String focusStatWeekDeltaUp(String minutes);
+
+  /// No description provided for @focusStatWeekDeltaDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعك أقل من السابق بـ{minutes} دقيقة'**
+  String focusStatWeekDeltaDown(String minutes);
+
+  /// No description provided for @focusStatWeekDeltaSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعك مساوٍ للأسبوع السابق'**
+  String get focusStatWeekDeltaSame;
+
+  /// No description provided for @moreHubIdentityTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحتك الحية ليومك'**
+  String get moreHubIdentityTag;
+
+  /// No description provided for @moreHubShareSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الثعلب مع من تحب'**
+  String get moreHubShareSubtitle;
+
+  /// No description provided for @moreSadaqahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقة جارية 🌿'**
+  String get moreSadaqahTitle;
+
+  /// No description provided for @moreSadaqahSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمل خير يستمر أثره'**
+  String get moreSadaqahSubtitle;
+
+  /// No description provided for @moreSadaqahTodayIdea.
+  ///
+  /// In ar, this message translates to:
+  /// **'فكرة خير اليوم'**
+  String get moreSadaqahTodayIdea;
+
+  /// No description provided for @moreSadaqahIdea1.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابتسم في وجه من تقابله وسلّم عليه بحرارة'**
+  String get moreSadaqahIdea1;
+
+  /// No description provided for @moreSadaqahIdea2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسقِ نبتة أو شجرة قريبة منك'**
+  String get moreSadaqahIdea2;
+
+  /// No description provided for @moreSadaqahIdea3.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بقريب أو صديق لم تسأل عنه منذ زمن'**
+  String get moreSadaqahIdea3;
+
+  /// No description provided for @moreSadaqahIdea4.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعد جارًا في حمل شيء ثقيل'**
+  String get moreSadaqahIdea4;
+
+  /// No description provided for @moreSadaqahIdea5.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزل ما يؤذي المارة من الطريق'**
+  String get moreSadaqahIdea5;
+
+  /// No description provided for @moreSadaqahIdea6.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم شخصًا شيئًا تعرفه وينفعه'**
+  String get moreSadaqahIdea6;
+
+  /// No description provided for @moreSadaqahIdea7.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة طيبة لشخص يستحقها'**
+  String get moreSadaqahIdea7;
+
+  /// No description provided for @moreSadaqahIdea8.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبرّع بملابس لا تحتاجها لمن يحتاجها'**
+  String get moreSadaqahIdea8;
+
+  /// No description provided for @moreSadaqahIdea9.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطعم قطة أو طائرًا قريبًا منك'**
+  String get moreSadaqahIdea9;
+
+  /// No description provided for @moreSadaqahIdea10.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظّف مكانًا مشتركًا يستخدمه الجميع'**
+  String get moreSadaqahIdea10;
+
+  /// No description provided for @moreSadaqahIdea11.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك معلومة نافعة مع من حولك'**
+  String get moreSadaqahIdea11;
+
+  /// No description provided for @moreSadaqahIdea12.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع لشخص يحتاج من يسمعه'**
+  String get moreSadaqahIdea12;
+
+  /// No description provided for @moreSadaqahIdea13.
+  ///
+  /// In ar, this message translates to:
+  /// **'ازرع بذرة أو اعتنِ بشتلة صغيرة'**
+  String get moreSadaqahIdea13;
+
+  /// No description provided for @moreSadaqahIdea14.
+  ///
+  /// In ar, this message translates to:
+  /// **'سامح شخصًا أخطأ في حقك'**
+  String get moreSadaqahIdea14;
+
+  /// No description provided for @moreSadaqahDoneButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعلت خيرًا اليوم'**
+  String get moreSadaqahDoneButton;
+
+  /// No description provided for @moreSadaqahReminderTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التذكير'**
+  String get moreSadaqahReminderTime;
+
+  /// No description provided for @moreSadaqahNotifBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فكرة خير صغيرة لليوم بانتظارك 🌿'**
+  String get moreSadaqahNotifBody;
+
+  /// No description provided for @moreSadaqahChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير الصدقة الجارية'**
+  String get moreSadaqahChannelName;
+
+  /// No description provided for @moreSadaqahNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.'**
+  String get moreSadaqahNote;
+
+  /// No description provided for @moreNotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات سريعة'**
+  String get moreNotesTitle;
+
+  /// No description provided for @moreNotesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة بضغطة وتثبيت الأهم'**
+  String get moreNotesSubtitle;
+
+  /// No description provided for @moreNotesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ملاحظات بعد'**
+  String get moreNotesEmpty;
+
+  /// No description provided for @moreNotesEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أول ملاحظة وستبقى هنا على جهازك'**
+  String get moreNotesEmptyHint;
+
+  /// No description provided for @moreNotesAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة جديدة'**
+  String get moreNotesAdd;
+
+  /// No description provided for @moreNotesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظتك...'**
+  String get moreNotesHint;
+
+  /// No description provided for @moreNotesSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في ملاحظاتك'**
+  String get moreNotesSearchHint;
+
+  /// No description provided for @moreNotesPin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت'**
+  String get moreNotesPin;
+
+  /// No description provided for @moreNotesUnpin.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التثبيت'**
+  String get moreNotesUnpin;
+
+  /// No description provided for @moreNotesEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحرير'**
+  String get moreNotesEdit;
+
+  /// No description provided for @moreNotesNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج مطابقة لبحثك'**
+  String get moreNotesNoResults;
+
+  /// No description provided for @moreSadaqahStreakTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمراريتك'**
+  String get moreSadaqahStreakTitle;
+
+  /// No description provided for @moreSadaqahStreakDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} يوم متتالٍ'**
+  String moreSadaqahStreakDays(int count);
+
+  /// No description provided for @moreSadaqahTotalDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي أيام الإتمام: {count}'**
+  String moreSadaqahTotalDays(int count);
+
+  /// No description provided for @moreSadaqahDoneUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت عمل اليوم ✓ — اضغط للتراجع'**
+  String get moreSadaqahDoneUndo;
+
+  /// No description provided for @moreSadaqahDoneSnack.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت عمل اليوم — استمرارية {count} يوم'**
+  String moreSadaqahDoneSnack(int count);
+
+  /// No description provided for @moreSadaqahIntentionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نيّتك وعملك'**
+  String get moreSadaqahIntentionTitle;
+
+  /// No description provided for @moreSadaqahIntentionSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عمل الخير الذي تريد المداومة عليه'**
+  String get moreSadaqahIntentionSubtitle;
+
+  /// No description provided for @moreSadaqahIntentionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: أتصدق بما أستطيع كل يوم'**
+  String get moreSadaqahIntentionHint;
+
+  /// No description provided for @moreSadaqahIntentionSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت نيتك على جهازك ✓'**
+  String get moreSadaqahIntentionSaved;
+
+  /// No description provided for @moreSadaqahSuggestion1.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساعدة شخص محتاج'**
+  String get moreSadaqahSuggestion1;
+
+  /// No description provided for @moreSadaqahSuggestion2.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة طيبة لشخص'**
+  String get moreSadaqahSuggestion2;
+
+  /// No description provided for @moreSadaqahSuggestion3.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة أذى عن الطريق'**
+  String get moreSadaqahSuggestion3;
+
+  /// No description provided for @moreSadaqahSuggestion4.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم معلومة نافعة'**
+  String get moreSadaqahSuggestion4;
+
+  /// No description provided for @moreSadaqahSuggestion5.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطعام أو سقي'**
+  String get moreSadaqahSuggestion5;
+
+  /// No description provided for @moreSadaqahSuggestion6.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلة رحم أو سؤال عن غائب'**
+  String get moreSadaqahSuggestion6;
+
+  /// No description provided for @moreSadaqahReminderSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير اليومي'**
+  String get moreSadaqahReminderSection;
+
+  /// No description provided for @moreSadaqahReminderDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني كل يوم'**
+  String get moreSadaqahReminderDaily;
+
+  /// No description provided for @moreSadaqahReminderAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل التذكير الساعة {time}'**
+  String moreSadaqahReminderAt(String time);
+
+  /// No description provided for @moreSadaqahReminderOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري — بلا تذكير افتراضيًا'**
+  String get moreSadaqahReminderOptional;
+
+  /// No description provided for @moreSadaqahReminderMasterOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات التطبيق موقوفة من إعدادات رفيق — فعّلها أولًا'**
+  String get moreSadaqahReminderMasterOff;
+
+  /// No description provided for @moreSadaqahReminderNoPermission.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح'**
+  String get moreSadaqahReminderNoPermission;
+
+  /// No description provided for @moreNotesComposerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ما لا تريد نسيانه…'**
+  String get moreNotesComposerHint;
+
+  /// No description provided for @moreNotesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظاتك ({count})'**
+  String moreNotesCount(int count);
+
+  /// No description provided for @moreNotesDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت الملاحظة'**
+  String get moreNotesDeleted;
+
+  /// No description provided for @moreNotesUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get moreNotesUndo;
+
+  /// No description provided for @moreNotesLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لحد {count} ملاحظة — احذف القديم أولًا'**
+  String moreNotesLimit(int count);
 }
 
 class _AppLocalizationsDelegate

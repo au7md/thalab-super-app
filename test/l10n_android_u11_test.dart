@@ -1,8 +1,10 @@
 // حارس توطين أندرويد الأصلي (U11): الأسطح التي تعمل والتطبيق
 // مقفول (الأذان/التشغيل/التسجيل/الودجات) تقرأ لغة التطبيق نفسها
-// من تفضيل Flutter، وموارد المانيفست/الودجات لها مقابل إنجليزي
-// كامل. أي نص عربي أصلي جديد لازم يمر بـ ThalabLocale.pick أو
-// مورد values + values-en، لا يرجع صلبًا في Kotlin/XML.
+// من تفضيل Flutter، وموارد المانيفست/الودجات تتبع لغة الجهاز:
+// values-ar عربي كامل، وvalues الافتراضية وvalues-en إنجليزي
+// كامل (اسم التطبيق «الثعلب» عربيًا وAlthalab إنجليزيًا). أي نص
+// عربي أصلي جديد لازم يمر بـ ThalabLocale.pick أو مورد
+// values-ar + values-en، لا يرجع صلبًا في Kotlin/XML.
 
 import 'dart:io';
 
@@ -27,23 +29,25 @@ Map<String, String> _resources(String dir) {
 void main() {
   group('U11 native Android localization', () {
     test('Arabic and English Android resources have identical keys', () {
-      final arabic = _resources('android/app/src/main/res/values');
+      final arabic = _resources('android/app/src/main/res/values-ar');
       final english = _resources('android/app/src/main/res/values-en');
+      final fallback = _resources('android/app/src/main/res/values');
 
       expect(english.keys.toSet(), arabic.keys.toSet());
+      expect(fallback.keys.toSet(), arabic.keys.toSet());
       expect(arabic.values.every((v) => v.trim().isNotEmpty), isTrue);
       expect(english.values.every((v) => v.trim().isNotEmpty), isTrue);
-      // English resources carry no Arabic except the app name itself.
-      expect(
-        english.entries
-            .where((e) => e.key != 'app_name')
-            .any((e) => _arabic.hasMatch(e.value)),
-        isFalse,
-      );
+      // English/default resources carry no Arabic at all.
+      expect(english.values.any((v) => _arabic.hasMatch(v)), isFalse);
+      expect(fallback.values.any((v) => _arabic.hasMatch(v)), isFalse);
+      // The default fallback is the English set verbatim, so a
+      // non-Arabic device never falls back to Arabic labels.
+      expect(fallback, english);
 
-      // App name is الثعلب in both locales, matching appTitle.
+      // App name follows the device language: الثعلب / Althalab.
       expect(arabic['app_name'], 'الثعلب');
-      expect(english['app_name'], 'الثعلب');
+      expect(english['app_name'], 'Althalab');
+      expect(fallback['app_name'], 'Althalab');
       expect(arabic['widget_prayer_label'], 'الصلاة القادمة');
       expect(arabic['widget_prayer_day_label'], 'مواقيت اليوم');
       expect(arabic['widget_verse_label'], 'آية اليوم');

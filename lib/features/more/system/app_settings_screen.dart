@@ -7,32 +7,32 @@ import '../../../core/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/haptics.dart';
-import '../../../core/locale_controller.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../core/rafiq_notifications_service.dart';
-import '../../../core/theme.dart';
-import '../../../core/screen_secure.dart';
-import '../../../core/ui_kit.dart';
 import '../../../core/app_info.dart';
 import '../../../core/design/thalab_design.dart';
-import '../../../core/fox_mascot.dart';
+import '../../../core/haptics.dart';
+import '../../../core/locale_controller.dart';
 import '../../../core/motion.dart';
-import '../../../core/prayer_settings.dart';
+import '../../../core/rafiq_notifications_service.dart';
+import '../../../core/screen_secure.dart';
 import '../../../core/settings_map.dart';
+import '../../../core/theme.dart';
+import '../../../core/ui_kit.dart';
 import '../../../core/update_checker.dart';
+import '../../../l10n/app_localizations.dart';
 import '../developer_sheet.dart';
 import '../licenses_screen.dart';
+import '../more_corner_design.dart';
 import 'report_problem.dart';
 import 'update_banner.dart';
 
-/// شاشة الإعدادات الشاملة المرتبة (مجموعات المحاكاة: ملف، مظهر،
-/// لغة، أذان وتنبيهات، مواقيت، بيانات وخصوصية، تجربة، حول التطبيق)
-/// ببحث يصفّي فعليًا وبلا مداخل مكررة: خريطة واحدة لكل إعدادات التطبيق مع بحث
-/// فيها (core/settings_map.dart). الإعدادات التي تعيش هنا تُضبط هنا،
-/// والتي تعيش في شاشات أخرى (الملف الشخصي، مركز الإشعارات، الموقع،
-/// فرق الهلال، النسخ الاحتياطي، التراخيص...) توصّل الخريطة إليها
-/// برابط عميق بدل نسخ حالتها هنا — فلكل إعداد مصدر حقيقة واحد.
+/// إعدادات متكاملة بلغة «لوحة حية»: كارت مستقل لكل إعداد
+/// بأيقونة موحدة وسهم فتح، ومعاينة ثيم مصغّرة تعرض شاشة
+/// تطبيق بكل لون قبل تفعيله.
+///
+/// بلا مواقيت صلاة وبلا فرق هلال (مكانهما رفيق/التقويم)
+/// وبلا ملف شخصي مكرر (مدخله الواحد في «المزيد») — حتى بحث
+/// الإعدادات لا يعرضها. لكل إعداد مصدر حقيقة واحد: ما يعيش
+/// هنا يُضبط هنا، وما يعيش في شاشة أخرى يوصَل إليه برابط.
 class AppSettingsScreen extends StatefulWidget {
   const AppSettingsScreen({super.key});
 
@@ -41,19 +41,19 @@ class AppSettingsScreen extends StatefulWidget {
 }
 
 class _AppSettingsScreenState extends State<AppSettingsScreen> {
-  /// لون التمييز كنص فوق سطح الثيم (الخام يهبط تحت 4.5:1).
-  Color get _primaryText => ThemeController.instance.accent.value
-      .primaryOnSurface(Theme.of(context).brightness == Brightness.dark);
-
   bool _notifMaster = true;
   bool _followRinger = true;
   bool _haptic = true;
   bool _vaultSecure = true;
   bool _updateCheck = true;
+
+  /// لون التمييز المعروض في المعاينة ولم يُفعَّل بعد: النقر على
+  /// مصغّرة يعاين فقط، وزر التفعيل وحده يطبّق — فلا يتغير التطبيق
+  /// قبل أن يرى المستخدم شكله باللون الجديد.
+  ThalabAccentPreset? _pendingAccent;
   UpdateCheckResult? _updateResult;
 
   final _searchCtrl = TextEditingController();
-  final _scrollCtrl = ScrollController();
   String _query = '';
 
   /// مراسي مجموعات هذه الشاشة: نتيجة بحث لإعداد يعيش هنا تمرّر إليه.
@@ -64,7 +64,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   @override
   void dispose() {
     _searchCtrl.dispose();
-    _scrollCtrl.dispose();
     super.dispose();
   }
 
@@ -114,45 +113,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   /// فحص يدوي صريح بطلب المستخدم: يشتغل حتى لو الفحص التلقائي مقفول،
   /// ويعرض حالته بصدق (بيفحص/أحدث نسخة/فيه تحديث/فشل) بدل الصمت.
   Future<void> _checkUpdateNow() async {
-    setState(() =>
-        _updateResult = const UpdateCheckResult(UpdateCheckState.checking));
+    setState(
+      () => _updateResult = const UpdateCheckResult(UpdateCheckState.checking),
+    );
     final result = await UpdateChecker.check(force: true);
     if (mounted) setState(() => _updateResult = result);
-  }
-
-  Widget _updateCheckRow(AppLocalizations l10n) {
-    final result = _updateResult;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: result?.state == UpdateCheckState.checking
-                  ? null
-                  : _checkUpdateNow,
-              icon: const Icon(Icons.system_update_rounded, size: 18),
-              label: Text(l10n.updateCheckNow),
-            ),
-          ),
-          if (result != null)
-            UpdateBanner.status(
-              state: result.state,
-              version: result.version,
-              onRetry: _checkUpdateNow,
-              onDismiss: result.state == UpdateCheckState.available &&
-                      result.version != null
-                  ? () async {
-                      await UpdateChecker.dismiss(result.version!);
-                      if (mounted) setState(() => _updateResult = null);
-                    }
-                  : () => setState(() => _updateResult = null),
-            ),
-        ],
-      ),
-    );
   }
 
   Future<void> _setHaptic(bool v) async {
@@ -162,58 +127,447 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     setState(() => _haptic = v);
   }
 
-  /// تسميات موضعية لما يظهر داخل الإعدادات من بيانات النواة (أسماء الصلوات
-  /// وطرق الحساب وألوان الثيم): القيم المخزنة مفاتيح ثابتة، والعرض من ARB،
-  /// وأي مفتاح مستقبلي غير معروف يرجع لتسميته العربية الأصلية.
-  String _prayerLabel(AppLocalizations l10n, String key) =>
-      PrayerSettings.labelFor(l10n, key);
-
-  String _methodLabel(AppLocalizations l10n, String value) =>
-      PrayerSettings.methodLabelFor(l10n, value);
-
   String _accentLabel(AppLocalizations l10n, ThalabAccentPreset preset) =>
       preset.labelFor(l10n);
 
-  /// اختيار اللغة: الترجمة مكتملة، فلا تنبيه «تجريبي» مضلّل.
-  /// الافتراضي عربي، والاختيار محفوظ في LocaleController.
-  Widget _languageTiles(AppLocalizations l10n) {
-    return ValueListenableBuilder<Locale>(
-      valueListenable: LocaleController.instance.locale,
-      builder: (_, current, __) => Column(
+  /// تسميات الوضع في ARB تحمل إيموجي؛ التصميم بلا شكليات
+  /// فتُعرض الكلمة وحدها مع أيقونة موحدة.
+  String _plainLabel(String label) =>
+      label.replaceAll(RegExp(r'[^\p{L}\p{N} ]', unicode: true), '').trim();
+
+  // ---------------------------------------------------------- المظهر
+  /// معاينة مصغّرة لشاشة تطبيق: ترويسة وكروت وشريط تنقل،
+  /// مرسومة بلون الثيم ووضع الإضاءة قبل التفعيل فعليًا.
+  Widget _miniAppPreview({
+    required Color accent,
+    required bool dark,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final bg = dark ? ThalabPalette.night : ThalabPalette.ivory;
+    final card = dark ? ThalabPalette.nightCard : ThalabPalette.cardLight;
+    final line = dark ? ThalabPalette.borderDark : ThalabPalette.borderLight;
+    final text = dark ? ThalabPalette.ivory : ThalabPalette.ink;
+    final muted = dark ? ThalabPalette.mutedDark : ThalabPalette.mutedLight;
+    // خطوط نسبية العرض حتى لا تفيض المعاينة في أضيق كارت.
+    Widget bar(double factor, Color c, {double h = 5}) => FractionallySizedBox(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: factor,
+          child: Container(
+            height: h,
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+        );
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: label,
+      selected: selected,
+      child: AnimatedContainer(
+        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+        curve: ThalabMotion.enter,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(ThalabRadius.xl),
+          border: Border.all(
+            color: selected ? accent : ThalabPalette.border(context),
+            width: selected ? 2.2 : 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: accent.withValues(alpha: selected ? 0.22 : 0.07),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            // ترويسة الشاشة المصغّرة: نقطة الثعلب بلون الثيم واسم التطبيق.
+            Row(
+              children: [
+                Container(
+                  width: 18,
+                  height: 18,
+                  decoration:
+                      BoxDecoration(color: accent, shape: BoxShape.circle),
+                  child: const Icon(
+                    Icons.pets_rounded,
+                    size: 11,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(child: bar(0.55, text, h: 6)),
+                const SizedBox(width: 6),
+                Icon(Icons.notifications_none_rounded, size: 13, color: muted),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // كارت مميز بلون الثيم.
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topEnd,
+                  end: AlignmentDirectional.bottomStart,
+                  colors: [
+                    Color.alphaBlend(accent.withValues(alpha: 0.30), card),
+                    card,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: accent.withValues(alpha: 0.45)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(Icons.mosque_rounded, size: 13, color: accent),
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        bar(0.85, text, h: 6),
+                        const SizedBox(height: 4),
+                        bar(0.6, muted),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: card,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: line),
+                    ),
+                    child: Icon(
+                      Icons.chevron_left_rounded,
+                      size: 12,
+                      color: accent,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 7),
+            // كارت عادي.
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: line),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(Icons.photo_library_rounded,
+                        size: 13, color: accent),
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        bar(0.65, text, h: 6),
+                        const SizedBox(height: 4),
+                        bar(0.9, muted),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            // شريط تنقل سفلي: النقطة المفعّلة بلون الثيم.
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              decoration: BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: line),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    Container(
+                      width: i == 0 ? 18 : 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: i == 0 ? accent : line,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (selected) ...[
+                  Icon(Icons.check_circle_rounded, size: 15, color: accent),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: ThalabType.bodySm,
+                      fontWeight: ThalabType.heavy,
+                      color: text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _appearanceCard(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.settings,
+      ),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _languageChoice(
-                  l10n.settingsLanguageArabic,
-                  current.languageCode != 'en',
-                  () async {
-                    await LocaleController.instance
-                        .setLocale(LocaleController.arabic);
-                    // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
-                    // حتى تصل باللغة الجديدة لا القديمة.
-                    RafiqNotificationsService.instance
-                        .requestResyncFromSavedLocation();
-                  },
-                ),
+          Text(
+            l10n.settingsThemeModeTitle,
+            style: TextStyle(
+              fontSize: ThalabType.bodyLg,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.text(context),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: ThemeController.instance.mode,
+            builder: (_, mode, __) =>
+                ValueListenableBuilder<ThalabAccentPreset>(
+              valueListenable: ThemeController.instance.accent,
+              // بطاقات الوضع تعاين بلون التمييز المعلّق نفسه، فتُرى
+              // التركيبة كاملة (وضع + لون) قبل تفعيل أيٍّ منهما.
+              builder: (_, accent, __) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _miniAppPreview(
+                      accent: (_pendingAccent ?? accent).primary,
+                      dark: false,
+                      label: _plainLabel(l10n.themeLight),
+                      selected: mode == ThemeMode.light,
+                      onTap: () =>
+                          ThemeController.instance.setTheme(ThemeMode.light),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _miniAppPreview(
+                      accent: (_pendingAccent ?? accent).primary,
+                      dark: true,
+                      label: _plainLabel(l10n.themeDark),
+                      selected: mode == ThemeMode.dark,
+                      onTap: () =>
+                          ThemeController.instance.setTheme(ThemeMode.dark),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _miniAppPreview(
+                      accent: (_pendingAccent ?? accent).primary,
+                      dark: ThemeController.instance.isDark,
+                      label: _plainLabel(l10n.themeSystem),
+                      selected: mode == ThemeMode.system,
+                      onTap: () =>
+                          ThemeController.instance.setTheme(ThemeMode.system),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _languageChoice(
-                  l10n.settingsLanguageEnglish,
-                  current.languageCode == 'en',
-                  () async {
-                    await LocaleController.instance
-                        .setLocale(LocaleController.english);
-                    // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
-                    // حتى تصل باللغة الجديدة لا القديمة.
-                    RafiqNotificationsService.instance
-                        .requestResyncFromSavedLocation();
-                  },
-                ),
-              ),
-            ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            l10n.settingsAccentTitle,
+            style: TextStyle(
+              fontSize: ThalabType.bodyLg,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.text(context),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            l10n.settingsAccentSub,
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              color: ThalabPalette.muted(context),
+            ),
+          ),
+          const SizedBox(height: 10),
+          // كل لون يعرض شاشة التطبيق المصغّرة به قبل التفعيل:
+          // النقر يعاين فقط (لون معلّق)، وزر التفعيل وحده يطبّق.
+          ValueListenableBuilder<ThalabAccentPreset>(
+            valueListenable: ThemeController.instance.accent,
+            builder: (_, currentAccent, __) {
+              final pending = _pendingAccent ?? currentAccent;
+              final dark = ThalabPalette.isDark(context);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final w = (constraints.maxWidth - 20) / 3;
+                      return Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          for (final preset in ThalabAccentPreset.values)
+                            SizedBox(
+                              width: w,
+                              child: _miniAppPreview(
+                                accent: preset.primary,
+                                dark: dark,
+                                label: _accentLabel(l10n, preset),
+                                selected: pending == preset,
+                                onTap: () {
+                                  Haptics.selectionClick();
+                                  setState(() => _pendingAccent = preset);
+                                },
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  if (pending == currentAccent)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: pending.primary.withValues(alpha: 0.14),
+                          borderRadius: ThalabRadius.pillAll,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.check_circle_rounded,
+                              size: 17,
+                              color: pending.primaryOnSurface(dark),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              l10n.settingsAccentActive,
+                              style: TextStyle(
+                                fontWeight: ThalabType.heavy,
+                                fontSize: ThalabType.bodySm,
+                                color: pending.primaryOnSurface(dark),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: pending.primary,
+                        foregroundColor: pending.onAccent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 13,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(ThalabRadius.lg),
+                        ),
+                      ),
+                      onPressed: () {
+                        Haptics.mediumImpact();
+                        ThemeController.instance.setAccent(pending);
+                        setState(() => _pendingAccent = null);
+                      },
+                      icon: const Icon(Icons.check_rounded, size: 18),
+                      label: Text(
+                        '${l10n.settingsAccentApply} — '
+                        '${_accentLabel(l10n, pending)}',
+                        style: const TextStyle(fontWeight: ThalabType.heavy),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------- اللغة
+  Widget _languageCard(AppLocalizations l10n) {
+    return ValueListenableBuilder<Locale>(
+      valueListenable: LocaleController.instance.locale,
+      builder: (_, current, __) => Row(
+        children: [
+          Expanded(
+            child: _languageChoice(
+              l10n.settingsLanguageArabic,
+              current.languageCode != 'en',
+              () async {
+                await LocaleController.instance
+                    .setLocale(LocaleController.arabic);
+                // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
+                // حتى تصل باللغة الجديدة لا القديمة.
+                RafiqNotificationsService.instance
+                    .requestResyncFromSavedLocation();
+              },
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _languageChoice(
+              l10n.settingsLanguageEnglish,
+              current.languageCode == 'en',
+              () async {
+                await LocaleController.instance
+                    .setLocale(LocaleController.english);
+                RafiqNotificationsService.instance
+                    .requestResyncFromSavedLocation();
+              },
+            ),
           ),
         ],
       ),
@@ -221,439 +575,160 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   Widget _languageChoice(String label, bool selected, VoidCallback onTap) {
-    final primary = Theme.of(context).colorScheme.primary;
+    const accent = MoreCornerColors.settings;
     return PressableScale(
       onTap: onTap,
       semanticLabel: label,
       selected: selected,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        constraints: const BoxConstraints(minHeight: ThalabTouch.min),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected
-              ? primary.withValues(alpha: 0.16)
-              : Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? primary : Theme.of(context).dividerColor,
-            width: selected ? 2 : 1,
-          ),
+        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+        curve: ThalabMotion.enter,
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+        decoration: moreCornerCardDecoration(
+          context,
+          accent: accent,
+          emphasized: selected,
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: selected
-                ? _primaryText
-                : Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// صف تعديل بالدقايق لصلاة واحدة.
-  Widget _offsetRow(String key) {
-    final l10n = AppLocalizations.of(context);
-    final minutes = PrayerSettings.offsetFor(key);
-    final muted = thalabMuted(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              _prayerLabel(l10n, key),
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Text(
-            minutes == 0
-                ? l10n.settingsOffsetNone
-                : l10n.settingsOffsetMinutes(
-                    '${minutes > 0 ? '+' : ''}$minutes',
-                  ),
-            style: TextStyle(fontSize: 12, color: muted),
-          ),
-          IconButton(
-            tooltip: l10n.settingsOffsetLess,
-            constraints: const BoxConstraints(
-                minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
-            onPressed: () => _changeOffset(key, -1),
-            icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
-          ),
-          IconButton(
-            tooltip: l10n.settingsOffsetMore,
-            constraints: const BoxConstraints(
-                minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
-            onPressed: () => _changeOffset(key, 1),
-            icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _changeOffset(String key, int delta) async {
-    Haptics.selectionClick();
-    await PrayerSettings.setOffset(key, PrayerSettings.offsetFor(key) + delta);
-    if (!mounted) return;
-    setState(() {});
-    // المواقيت المجدولة لازم تتحدّث فورًا بعد أي تعديل.
-    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
-  }
-
-  Future<void> _changeMethod(String method) async {
-    await PrayerSettings.setMethod(method);
-    if (!mounted) return;
-    setState(() {});
-    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
-  }
-
-  Future<void> _changeAsrMadhab(String value) async {
-    await PrayerSettings.setAsrMadhab(value);
-    if (!mounted) return;
-    setState(() {});
-    // وقت العصر المجدول (أذان/ويدجت) لازم يتحدّث فورًا.
-    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
-  }
-
-  String _asrMadhabLabel(AppLocalizations l10n, String value) =>
-      PrayerSettings.madhabLabelFor(l10n, value);
-
-  List<Widget> _prayerSettingsTiles() {
-    final l10n = AppLocalizations.of(context);
-    return [
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: DropdownButtonFormField<String>(
-          initialValue: PrayerSettings.methodOverride,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: l10n.settingsCalculationMethod,
-            filled: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-          ),
-          items: [
-            for (final m in PrayerSettings.methods)
-              DropdownMenuItem(
-                value: m,
-                child: Text(
-                  _methodLabel(l10n, m),
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
-          ],
-          onChanged: (v) {
-            if (v != null) _changeMethod(v);
-          },
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: DropdownButtonFormField<String>(
-          initialValue: PrayerSettings.asrMadhab,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: l10n.settingsAsrMadhab,
-            filled: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-          ),
-          items: [
-            for (final m in PrayerSettings.asrMadhabs)
-              DropdownMenuItem(
-                  value: m,
-                  child: Text(_asrMadhabLabel(l10n, m),
-                      style: const TextStyle(fontSize: 13))),
-          ],
-          onChanged: (v) {
-            if (v != null) _changeAsrMadhab(v);
-          },
-        ),
-      ),
-      const Divider(height: 18),
-      Text(
-        l10n.settingsManualOffset,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w700,
-          color: thalabMuted(context),
-        ),
-      ),
-      const SizedBox(height: 4),
-      for (final k in PrayerSettings.offsetKeys) _offsetRow(k),
-      const SizedBox(height: 4),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton.icon(
-          onPressed: PrayerSettings.hasCustomisation
-              ? () async {
-                  await PrayerSettings.resetAll();
-                  if (!mounted) return;
-                  setState(() {});
-                  RafiqNotificationsService.instance
-                      .requestResyncFromSavedLocation();
-                }
-              : null,
-          icon: const Icon(Icons.restart_alt_rounded, size: 18),
-          label: Text(l10n.settingsResetDefaults),
-        ),
-      ),
-    ];
-  }
-
-  Widget _group(
-    String emoji,
-    String title,
-    List<Widget> kids,
-    int index, {
-    SettingsAnchor? anchor,
-  }) {
-    final theme = Theme.of(context);
-    return FadeSlideIn(
-      key: anchor == null ? null : _anchorKeys[anchor],
-      delay: Duration(milliseconds: 60 + index * 90),
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Material(
-          color: theme.cardColor,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: ThalabRadius.xxlAll,
-            side: BorderSide(color: theme.dividerColor),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(emoji, style: const TextStyle(fontSize: 18)),
-                    const SizedBox(width: 8),
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: _primaryText,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ...kids,
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _navTile(
-    IconData icon,
-    String title,
-    String subtitle,
-    VoidCallback onTap, {
-    String? badge,
-  }) {
-    final primary = Theme.of(context).colorScheme.primary;
-    return PressableScale(
-      onTap: onTap,
-      semanticLabel:
-          badge == null ? '$title. $subtitle' : '$title. $subtitle. $badge',
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: primary.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: primary, size: 20),
+            MoreCornerIcon(
+              icon: Icons.language_rounded,
+              accent: accent,
+              size: 36,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-                  ),
-                ],
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: ThalabType.bodyLg,
+                  fontWeight: ThalabType.heavy,
+                  color: ThalabPalette.text(context),
+                ),
               ),
             ),
-            if (badge != null) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ThalabSpacing.md,
-                  vertical: ThalabSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: primary.withValues(alpha: 0.12),
-                  borderRadius: ThalabRadius.pillAll,
-                ),
-                child: Text(
-                  badge,
-                  style: TextStyle(
-                    fontSize: ThalabType.caption,
-                    fontWeight: ThalabType.bold,
-                    color: _primaryText,
-                  ),
-                ),
+            if (selected) ...[
+              const SizedBox(width: 6),
+              Icon(
+                Icons.check_circle_rounded,
+                size: 18,
+                color: ThalabPalette.readable(context, accent),
               ),
-              const SizedBox(width: ThalabSpacing.sm),
             ],
-            Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
-              color: thalabMuted(context),
-              textDirection: TextDirection.ltr,
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _switchTile(
+  // ---------------------------------------------------------- صفوف موحدة
+  Widget _switchRow(
+    IconData icon,
+    Color accent,
     String title,
     String subtitle,
     bool value,
     ValueChanged<bool> onChanged,
   ) {
-    final primary = Theme.of(context).colorScheme.primary;
-    return SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      activeThumbColor: primary,
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+    return MoreCornerSettingRow(
+      icon: icon,
+      accent: accent,
+      title: title,
+      subtitle: subtitle,
+      trailing: Switch(
+        value: value,
+        activeThumbColor: accent,
+        onChanged: onChanged,
       ),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
-      value: value,
-      onChanged: onChanged,
     );
   }
 
-  Widget _themeCard(
-    String label,
-    bool dark,
-    bool selected,
+  Widget _navRow(
+    IconData icon,
+    Color accent,
+    String title,
+    String subtitle,
     VoidCallback onTap,
   ) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final bg = dark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
-    final card = dark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
-    final line = dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-    return PressableScale(
+    return MoreCornerCard(
+      icon: icon,
+      accent: accent,
+      title: title,
+      subtitle: subtitle,
       onTap: onTap,
-      semanticLabel: label,
-      selected: selected,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? primary : line,
-            width: selected ? 2.2 : 1,
-          ),
-        ),
-        child: Column(
-          children: [
-            Container(
-              height: 46,
-              decoration: BoxDecoration(
-                color: card,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: line),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 36,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: line,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-                color:
-                    dark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
-  // ---------------------------------------------------------- خريطة الإعدادات
-  String _sectionTitle(AppLocalizations l10n, SettingsSection section) =>
+  Widget _sectionTitle(
+    String title,
+    IconData icon, {
+    SettingsAnchor? anchor,
+  }) {
+    final titleWidget = MoreCornerSectionTitle(title: title, icon: icon);
+    if (anchor == null) return titleWidget;
+    return KeyedSubtree(key: _anchorKeys[anchor], child: titleWidget);
+  }
+
+  Widget _updateCheckRow(AppLocalizations l10n) {
+    final result = _updateResult;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: result?.state == UpdateCheckState.checking
+                ? null
+                : _checkUpdateNow,
+            icon: const Icon(Icons.system_update_rounded, size: 18),
+            label: Text(l10n.updateCheckNow),
+          ),
+        ),
+        if (result != null)
+          UpdateBanner.status(
+            state: result.state,
+            version: result.version,
+            onRetry: _checkUpdateNow,
+            onDismiss: result.state == UpdateCheckState.available &&
+                    result.version != null
+                ? () async {
+                    await UpdateChecker.dismiss(result.version!);
+                    if (mounted) setState(() => _updateResult = null);
+                  }
+                : () => setState(() => _updateResult = null),
+          ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------- خريطة البحث
+  String _sectionTitleText(AppLocalizations l10n, SettingsSection section) =>
       switch (section) {
-        SettingsSection.profile => l10n.settingsProfileGroup,
         SettingsSection.appearance => l10n.settingsAppearanceGroup,
         SettingsSection.language => l10n.settingsLanguageGroup,
         SettingsSection.notifications => l10n.settingsNotificationsGroup,
-        SettingsSection.prayer => l10n.settingsPrayerTimesGroup,
         SettingsSection.dataPrivacy => l10n.settingsDataPrivacyGroup,
         SettingsSection.experience => l10n.settingsExperienceGroup,
         SettingsSection.aboutHelp => l10n.settingsAboutGroup,
       };
 
+  IconData _sectionIcon(SettingsSection section) => switch (section) {
+        SettingsSection.appearance => Icons.palette_rounded,
+        SettingsSection.language => Icons.language_rounded,
+        SettingsSection.notifications => Icons.notifications_rounded,
+        SettingsSection.dataPrivacy => Icons.shield_rounded,
+        SettingsSection.experience => Icons.tune_rounded,
+        SettingsSection.aboutHelp => Icons.info_outline_rounded,
+      };
+
   /// عنوان الإدخال ووصفه من ARB — السجل في settings_map يحمل المعرّف
   /// وكلمات البحث فقط، فلا نص معروض مكرر خارج التوطين.
-  (String, String) _entryText(
-    AppLocalizations l10n,
-    SettingsEntry e,
-  ) =>
+  (String, String) _entryText(AppLocalizations l10n, SettingsEntry e) =>
       switch (e.id) {
-        'profile' => (l10n.settingsProfileTitle, l10n.settingsProfileSub),
         'theme_mode' => (
             l10n.settingsThemeModeTitle,
             l10n.settingsThemeModeSub
@@ -671,18 +746,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         'notifications_center' => (
             l10n.settingsNotificationsCenter,
             l10n.settingsNotificationsCenterSub,
-          ),
-        'calculation_method' => (
-            l10n.settingsCalculationMethod,
-            l10n.settingsPrayerTimesGroup,
-          ),
-        'manual_offset' => (
-            l10n.settingsManualOffset,
-            l10n.settingsPrayerTimesGroup,
-          ),
-        'hijri_offset' => (
-            l10n.settingsHijriOffsetTitle,
-            l10n.settingsHijriOffsetSub,
           ),
         'backup' => (l10n.settingsBackupTitle, l10n.settingsBackupSub),
         'vault_secure' => (
@@ -705,16 +768,12 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       };
 
   IconData _entryIcon(SettingsEntry e) => switch (e.id) {
-        'profile' => Icons.person_rounded,
         'theme_mode' => Icons.brightness_6_rounded,
         'accent_color' => Icons.palette_rounded,
         'language' => Icons.language_rounded,
         'all_notifications' => Icons.notifications_rounded,
         'follow_ringer' => Icons.volume_off_rounded,
         'notifications_center' => Icons.notifications_active_rounded,
-        'calculation_method' => Icons.calculate_rounded,
-        'manual_offset' => Icons.more_time_rounded,
-        'hijri_offset' => Icons.nightlight_round,
         'backup' => Icons.cloud_sync_rounded,
         'vault_secure' => Icons.lock_rounded,
         'haptics' => Icons.vibration_rounded,
@@ -724,6 +783,13 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         'report_problem' => Icons.support_agent_rounded,
         'about_developer' => Icons.code_rounded,
         _ => Icons.settings_rounded,
+      };
+
+  Color _entryAccent(SettingsEntry e) => switch (e.section) {
+        SettingsSection.notifications => ThalabPalette.goldDeep,
+        SettingsSection.dataPrivacy => MoreCornerColors.backup,
+        SettingsSection.experience => ThalabPalette.sage,
+        _ => MoreCornerColors.settings,
       };
 
   /// فتح إدخال من نتيجة بحث: تمرير لموضعه هنا، أو رابط عميق لشاشته
@@ -745,14 +811,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             alignment: 0.02,
           );
         });
-      case SettingsDestination.profile:
-        AppRoutes.push(context, AppRoute.profile);
       case SettingsDestination.notificationsHub:
-        // مدخل واحد لمركز الإشعارات (المؤذن وأوقات التذكير داخله)؛
-        // لا مداخل مكررة لنفس الشاشة.
         AppRoutes.push(context, AppRoute.notificationsHub);
-      case SettingsDestination.hijriEvents:
-        AppRoutes.push(context, AppRoute.hijriEvents);
       case SettingsDestination.backup:
         AppRoutes.push(context, AppRoute.backup);
       case SettingsDestination.errorLog:
@@ -767,29 +827,42 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   Widget _searchField(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: ThalabSpacing.xxl),
-      child: TextField(
-        controller: _searchCtrl,
-        textInputAction: TextInputAction.search,
-        onChanged: (v) => setState(() => _query = v),
-        decoration: InputDecoration(
-          hintText: l10n.settingsSearchHint,
-          prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: _query.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: l10n.settingsSearchClear,
-                  icon: const Icon(Icons.clear_rounded),
-                  onPressed: () => setState(() {
-                    _query = '';
-                    _searchCtrl.clear();
-                  }),
-                ),
-          filled: true,
-          border: OutlineInputBorder(
-            borderRadius: ThalabRadius.lgAll,
-            borderSide: BorderSide.none,
+    return TextField(
+      controller: _searchCtrl,
+      textInputAction: TextInputAction.search,
+      onChanged: (v) => setState(() => _query = v),
+      decoration: InputDecoration(
+        hintText: l10n.settingsSearchHint,
+        hintStyle: TextStyle(color: ThalabPalette.muted(context)),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: ThalabPalette.readable(context, MoreCornerColors.settings),
+        ),
+        suffixIcon: _query.isEmpty
+            ? null
+            : IconButton(
+                tooltip: l10n.settingsSearchClear,
+                icon: const Icon(Icons.clear_rounded),
+                onPressed: () => setState(() {
+                  _query = '';
+                  _searchCtrl.clear();
+                }),
+              ),
+        filled: true,
+        fillColor: ThalabPalette.card(context),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.lg),
+          borderSide: BorderSide(color: ThalabPalette.border(context)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.lg),
+          borderSide: BorderSide(color: ThalabPalette.border(context)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.lg),
+          borderSide: BorderSide(
+            color: ThalabPalette.readable(context, MoreCornerColors.settings),
+            width: 1.6,
           ),
         ),
       ),
@@ -797,47 +870,231 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   /// نتائج البحث مجمّعة على أقسام الخريطة، والأقسام الفارغة لا تظهر.
+  /// خريطة الإعدادات لا تحمل إدخالات ملف/مواقيت/هلال أصلًا، فلا
+  /// قائمة حجب هنا.
   List<Widget> _searchResults(AppLocalizations l10n) {
     final results = searchSettingsMap(
       _query,
+      entries: kSettingsMap,
       displayTextOf: (e) {
         final (title, sub) = _entryText(l10n, e);
         return '$title $sub';
       },
-      sectionTextOf: (s) => _sectionTitle(l10n, s),
+      sectionTextOf: (s) => _sectionTitleText(l10n, s),
     );
     if (results.isEmpty) {
       return [
-        Padding(
-          padding: const EdgeInsets.only(top: ThalabSpacing.hero),
-          child: FoxEmptyState(
-            mood: FoxMood.sleepy,
-            title: l10n.settingsNoResultsTitle,
-            subtitle: l10n.settingsNoResultsSub,
+        const SizedBox(height: 36),
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: MoreCornerColors.settings,
+          ),
+          child: Column(
+            children: [
+              const MoreCornerIcon(
+                icon: Icons.search_off_rounded,
+                accent: MoreCornerColors.settings,
+                size: 56,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.settingsNoResultsTitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: ThalabType.title,
+                  fontWeight: ThalabType.heavy,
+                  color: ThalabPalette.text(context),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.settingsNoResultsSub,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: ThalabType.bodySm,
+                  color: ThalabPalette.muted(context),
+                  height: ThalabType.captionLineHeight,
+                ),
+              ),
+            ],
           ),
         ),
       ];
     }
     return [
-      for (final (section, entries) in groupSettingsEntries(results))
-        _group(
-            '🔎',
-            _sectionTitle(l10n, section),
-            [
-              for (final e in entries) ...[
-                _navTile(
-                  _entryIcon(e),
-                  _entryText(l10n, e).$1,
-                  _entryText(l10n, e).$2,
-                  () => _openEntry(e),
-                  badge: e.destination == SettingsDestination.inPlace
-                      ? l10n.settingsHereBadge
-                      : null,
-                ),
-                if (e != entries.last) const Divider(height: 1),
-              ],
-            ],
-            0),
+      for (final (section, entries) in groupSettingsEntries(results)) ...[
+        MoreCornerSectionTitle(
+          title: _sectionTitleText(l10n, section),
+          icon: _sectionIcon(section),
+        ),
+        for (final e in entries) ...[
+          MoreCornerCard(
+            icon: _entryIcon(e),
+            accent: _entryAccent(e),
+            title: _entryText(l10n, e).$1,
+            subtitle: _entryText(l10n, e).$2,
+            onTap: () => _openEntry(e),
+            trailing: e.destination == SettingsDestination.inPlace
+                ? Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: MoreCornerColors.settings.withValues(alpha: 0.14),
+                      borderRadius: ThalabRadius.pillAll,
+                    ),
+                    child: Text(
+                      l10n.settingsHereBadge,
+                      style: TextStyle(
+                        fontSize: ThalabType.caption,
+                        fontWeight: ThalabType.bold,
+                        color: ThalabPalette.readable(
+                          context,
+                          MoreCornerColors.settings,
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
+          ),
+          if (e != entries.last) moreCornerGap,
+        ],
+      ],
+    ];
+  }
+
+  List<Widget> _allGroups(AppLocalizations l10n) {
+    return [
+      _sectionTitle(
+        l10n.settingsAppearanceGroup,
+        Icons.palette_rounded,
+        anchor: SettingsAnchor.appearance,
+      ),
+      _appearanceCard(l10n),
+      _sectionTitle(
+        l10n.settingsLanguageGroup,
+        Icons.language_rounded,
+        anchor: SettingsAnchor.language,
+      ),
+      _languageCard(l10n),
+      _sectionTitle(
+        l10n.settingsNotificationsGroup,
+        Icons.notifications_rounded,
+        anchor: SettingsAnchor.notifications,
+      ),
+      _switchRow(
+        Icons.notifications_rounded,
+        ThalabPalette.goldDeep,
+        l10n.settingsAllNotifications,
+        l10n.settingsAllNotificationsSub,
+        _notifMaster,
+        _setMaster,
+      ),
+      moreCornerGap,
+      _switchRow(
+        Icons.volume_off_rounded,
+        ThalabPalette.goldDeep,
+        l10n.settingsFollowRinger,
+        l10n.settingsFollowRingerSub,
+        _followRinger,
+        _setFollowRinger,
+      ),
+      moreCornerGap,
+      _navRow(
+        Icons.notifications_active_rounded,
+        ThalabPalette.goldDeep,
+        l10n.settingsNotificationsCenter,
+        l10n.settingsNotificationsCenterSub,
+        () => AppRoutes.push(context, AppRoute.notificationsHub),
+      ),
+      _sectionTitle(
+        l10n.settingsDataPrivacyGroup,
+        Icons.shield_rounded,
+        anchor: SettingsAnchor.dataPrivacy,
+      ),
+      _navRow(
+        Icons.cloud_sync_rounded,
+        MoreCornerColors.backup,
+        l10n.settingsBackupTitle,
+        l10n.settingsBackupSub,
+        () => AppRoutes.push(context, AppRoute.backup),
+      ),
+      moreCornerGap,
+      _switchRow(
+        Icons.lock_rounded,
+        MoreCornerColors.vault,
+        l10n.settingsVaultSecure,
+        l10n.settingsVaultSecureSub,
+        _vaultSecure,
+        _setVaultSecure,
+      ),
+      _sectionTitle(
+        l10n.settingsExperienceGroup,
+        Icons.tune_rounded,
+        anchor: SettingsAnchor.experience,
+      ),
+      _switchRow(
+        Icons.vibration_rounded,
+        ThalabPalette.sage,
+        l10n.settingsHaptics,
+        l10n.settingsHapticsSub,
+        _haptic,
+        _setHaptic,
+      ),
+      moreCornerGap,
+      _switchRow(
+        Icons.system_update_rounded,
+        ThalabPalette.sage,
+        l10n.settingsUpdateCheck,
+        l10n.settingsUpdateCheckSub,
+        _updateCheck,
+        _setUpdateCheck,
+      ),
+      _updateCheckRow(l10n),
+      _sectionTitle(l10n.settingsAboutGroup, Icons.info_outline_rounded),
+      _navRow(
+        Icons.description_rounded,
+        MoreCornerColors.settings,
+        l10n.settingsLicensesTitle,
+        l10n.settingsLicensesSub,
+        () => showThalabLicenses(context),
+      ),
+      moreCornerGap,
+      _navRow(
+        Icons.bug_report_rounded,
+        MoreCornerColors.settings,
+        l10n.settingsErrorLogTitle,
+        l10n.settingsErrorLogSub,
+        () => AppRoutes.push(context, AppRoute.errorLog),
+      ),
+      moreCornerGap,
+      _navRow(
+        Icons.support_agent_rounded,
+        MoreCornerColors.settings,
+        l10n.settingsReportTitle,
+        l10n.settingsReportSub,
+        () => showReportProblemSheet(context),
+      ),
+      moreCornerGap,
+      _navRow(
+        Icons.code_rounded,
+        MoreCornerColors.settings,
+        l10n.settingsAboutDeveloperTitle,
+        l10n.settingsAboutDeveloperSub,
+        () => showDeveloperSheet(context),
+      ),
+      moreCornerGap,
+      // الإصدار عرض فقط: فتح ورقة المطوّر له مدخله الواحد أعلاه.
+      MoreCornerSettingRow(
+        icon: Icons.info_outline_rounded,
+        accent: MoreCornerColors.settings,
+        title: l10n.settingsVersionTitle,
+        subtitle: AppInfo.display,
+        trailing: const SizedBox.shrink(),
+      ),
     ];
   }
 
@@ -845,307 +1102,21 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final searching = _query.trim().isNotEmpty;
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
-        controller: _scrollCtrl,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-        children: [
-          _searchField(l10n),
-          AnimatedSwitcher(
-            duration: ThalabMotion.effective(
-              context,
-              ThalabMotion.navIndicator,
-            ),
-            switchInCurve: ThalabMotion.enter,
-            switchOutCurve: ThalabMotion.exit,
-            child: Column(
-              key: ValueKey(searching),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: searching ? _searchResults(l10n) : _allGroups(l10n),
-            ),
+    return MoreCornerScaffold(
+      title: l10n.settingsTitle,
+      children: [
+        _searchField(l10n),
+        AnimatedSwitcher(
+          duration: ThalabMotion.effective(context, ThalabMotion.navIndicator),
+          switchInCurve: ThalabMotion.enter,
+          switchOutCurve: ThalabMotion.exit,
+          child: Column(
+            key: ValueKey(searching),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: searching ? _searchResults(l10n) : _allGroups(l10n),
           ),
-        ],
-      ),
+        ),
+      ],
     );
-  }
-
-  List<Widget> _allGroups(AppLocalizations l10n) {
-    return [
-      _group(
-          '👤',
-          l10n.settingsProfileGroup,
-          [
-            _navTile(
-              Icons.person_rounded,
-              l10n.settingsProfileTitle,
-              l10n.settingsProfileSub,
-              () => AppRoutes.push(context, AppRoute.profile),
-            ),
-          ],
-          0),
-      _group(
-        '🎨',
-        l10n.settingsAppearanceGroup,
-        [
-          ValueListenableBuilder<ThemeMode>(
-            valueListenable: ThemeController.instance.mode,
-            builder: (_, mode, __) => Row(
-              children: [
-                Expanded(
-                  child: _themeCard(
-                    l10n.themeLight,
-                    false,
-                    mode == ThemeMode.light,
-                    () => ThemeController.instance.setTheme(ThemeMode.light),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _themeCard(
-                    l10n.themeDark,
-                    true,
-                    mode == ThemeMode.dark,
-                    () => ThemeController.instance.setTheme(ThemeMode.dark),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _themeCard(
-                    l10n.themeSystem,
-                    ThemeController.instance.isDark,
-                    mode == ThemeMode.system,
-                    () => ThemeController.instance.setTheme(ThemeMode.system),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            l10n.settingsAccentLabel,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-          ),
-          const SizedBox(height: 10),
-          ValueListenableBuilder<ThalabAccentPreset>(
-            valueListenable: ThemeController.instance.accent,
-            builder: (_, currentAccent, __) => Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: ThalabAccentPreset.values.map((preset) {
-                final active = currentAccent == preset;
-                return PressableScale(
-                  onTap: () {
-                    Haptics.selectionClick();
-                    ThemeController.instance.setAccent(preset);
-                  },
-                  semanticLabel: _accentLabel(l10n, preset),
-                  selected: active,
-                  child: AnimatedContainer(
-                    duration: ThalabMotion.effective(
-                      context,
-                      ThalabMotion.navItem,
-                    ),
-                    constraints:
-                        const BoxConstraints(minHeight: ThalabTouch.min),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: active
-                          ? preset.primary.withValues(alpha: 0.16)
-                          : Theme.of(context).scaffoldBackgroundColor,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: active
-                            ? preset.primary
-                            : Theme.of(context).dividerColor,
-                        width: active ? 2 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 16,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: preset.primary,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _accentLabel(l10n, preset),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: active
-                                ? preset.primaryOnSurface(
-                                    Theme.of(context).brightness ==
-                                        Brightness.dark)
-                                : Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ],
-        1,
-        anchor: SettingsAnchor.appearance,
-      ),
-      _group(
-        '🌐',
-        l10n.settingsLanguageGroup,
-        [_languageTiles(l10n)],
-        2,
-        anchor: SettingsAnchor.language,
-      ),
-      _group(
-        '🔔',
-        l10n.settingsNotificationsGroup,
-        [
-          _switchTile(
-            l10n.settingsAllNotifications,
-            l10n.settingsAllNotificationsSub,
-            _notifMaster,
-            _setMaster,
-          ),
-          const Divider(height: 1),
-          _switchTile(
-            l10n.settingsFollowRinger,
-            l10n.settingsFollowRingerSub,
-            _followRinger,
-            _setFollowRinger,
-          ),
-          const Divider(height: 1),
-          _navTile(
-            Icons.notifications_active_rounded,
-            l10n.settingsNotificationsCenter,
-            l10n.settingsNotificationsCenterSub,
-            () {
-              AppRoutes.push(context, AppRoute.notificationsHub);
-            },
-          ),
-        ],
-        3,
-        anchor: SettingsAnchor.notifications,
-      ),
-      _group(
-        '🕌',
-        l10n.settingsPrayerTimesGroup,
-        [
-          ..._prayerSettingsTiles(),
-          const Divider(height: 1),
-          _navTile(
-            Icons.nightlight_round,
-            l10n.settingsHijriOffsetTitle,
-            l10n.settingsHijriOffsetSub,
-            () => AppRoutes.push(context, AppRoute.hijriEvents),
-          ),
-        ],
-        4,
-        anchor: SettingsAnchor.prayer,
-      ),
-      _group(
-        '💾',
-        l10n.settingsDataPrivacyGroup,
-        [
-          _navTile(
-            Icons.cloud_sync_rounded,
-            l10n.settingsBackupTitle,
-            l10n.settingsBackupSub,
-            () => AppRoutes.push(context, AppRoute.backup),
-          ),
-          const Divider(height: 1),
-          _switchTile(
-            l10n.settingsVaultSecure,
-            l10n.settingsVaultSecureSub,
-            _vaultSecure,
-            _setVaultSecure,
-          ),
-        ],
-        5,
-        anchor: SettingsAnchor.dataPrivacy,
-      ),
-      _group(
-        '🎯',
-        l10n.settingsExperienceGroup,
-        [
-          _switchTile(
-            l10n.settingsHaptics,
-            l10n.settingsHapticsSub,
-            _haptic,
-            _setHaptic,
-          ),
-          const Divider(height: 1),
-          _switchTile(
-            l10n.settingsUpdateCheck,
-            l10n.settingsUpdateCheckSub,
-            _updateCheck,
-            _setUpdateCheck,
-          ),
-          _updateCheckRow(l10n),
-        ],
-        6,
-        anchor: SettingsAnchor.experience,
-      ),
-      _group(
-          'ℹ️',
-          l10n.settingsAboutGroup,
-          [
-            _navTile(
-              Icons.description_rounded,
-              l10n.settingsLicensesTitle,
-              l10n.settingsLicensesSub,
-              () => showThalabLicenses(context),
-            ),
-            const Divider(height: 1),
-            _navTile(
-              Icons.bug_report_rounded,
-              l10n.settingsErrorLogTitle,
-              l10n.settingsErrorLogSub,
-              () => AppRoutes.push(context, AppRoute.errorLog),
-            ),
-            const Divider(height: 1),
-            _navTile(
-              Icons.support_agent_rounded,
-              l10n.settingsReportTitle,
-              l10n.settingsReportSub,
-              () => showReportProblemSheet(context),
-            ),
-            const Divider(height: 1),
-            _navTile(
-              Icons.code_rounded,
-              l10n.settingsAboutDeveloperTitle,
-              l10n.settingsAboutDeveloperSub,
-              () => showDeveloperSheet(context),
-            ),
-            const Divider(height: 1),
-            // الإصدار عرض فقط: فتح ورقة المطوّر له مدخله الواحد أعلاه.
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                Icons.info_outline_rounded,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              title: Text(
-                l10n.settingsVersionTitle,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                ),
-              ),
-              subtitle: Text(AppInfo.display),
-            ),
-          ],
-          7),
-    ];
   }
 }

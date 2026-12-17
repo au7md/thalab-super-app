@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../features/more/focus/focus_stats.dart';
 import 'backup_crypto.dart';
 import 'backup_prefs.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -75,6 +76,7 @@ class ThalabHubService extends ChangeNotifier {
   // --- البيانات الموحدة ---
   List<Map<String, dynamic>> subjects = [];
   Map<String, List<String>> schedule = {};
+
   /// بقايا واجهة توافق فقط: الخزنة القديمة حُذفت نهائيًا بأمر أحمد
   /// وبلا ترحيل، و«جيب الثعلب السري» (Vault2Store) هو الوحيد.
   /// هذه الحقول تبقى فارغة دائمًا حتى لا تنكسر ملفات خارج شريحة
@@ -95,6 +97,11 @@ class ThalabHubService extends ChangeNotifier {
   String profileBio = '';
   String profilePhotoB64 = '';
   int profileColorValue = 0;
+
+  /// تعبير الثعلب المختار للملف (profile_mood) مشتق من ثعلب
+  /// اللوجو نفسه، ويوم الميلاد الاختياري بصيغة ISO (profile_birthdate).
+  String profileMoodId = 'laughing';
+  String profileBirthdate = '';
 
   /// مفتاح يوم مرتّب (2026-12-04).
   static String dayKey(DateTime d) =>
@@ -127,7 +134,9 @@ class ThalabHubService extends ChangeNotifier {
       focusLastDays(focusHistory, DateTime.now(), 7);
 
   int get totalStudyTargetMinutes => subjects.fold<int>(
-      0, (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60));
+        0,
+        (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60),
+      );
 
   int get totalStudyDoneMinutes => subjects.fold<int>(
         0,

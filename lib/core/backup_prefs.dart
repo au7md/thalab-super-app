@@ -12,7 +12,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// السري»)، ومفاتيح كل المحذوفات (إسلاميات مكررة بلا مفاتيح
 /// أصلًا، GIS والمساحة وجدول الميزانية، مصروفات، أدوية، عادات،
 /// زكاة، استوديو صوت، صانع نغمات، ألبوم خاص، ماسح، قارن وصفِّ،
-/// صندوق وارد، وضع تركيز الموسيقى وأصوات التركيز، مفضلة/أخيرة/
+/// صندوق وارد، حاسبة النسبة المئوية (لم تحفظ مفاتيح أصلًا،
+/// وأي مفتاح باسمها في نسخة قديمة/معدّلة محجوب كغيره)، وضع
+/// تركيز الموسيقى وأصوات التركيز، مفضلة/أخيرة/
 /// لوحتي)، ومفاتيح الجهاز المحلية (سجل أخطاء، مسارات ملفات،
 /// سجلات QR، وسوم معرض، سلة، حالة مؤقت جارٍ، أعلام أذونات)،
 /// ومفاتيح التحديث المحلية و«شوهد» (update_* وlast_seen_version:
@@ -35,6 +37,8 @@ const Set<String> _allowedStringKeys = <String>{
   'user_faculty',
   'profile_bio',
   'profile_photo_b64',
+  'profile_mood',
+  'profile_birthdate',
   // المظهر واللغة
   'app_theme_mode',
   'app_accent_preset',
@@ -62,6 +66,8 @@ const Set<String> _allowedStringKeys = <String>{
   'thalab_gpa_courses_v2',
   'thalab_gpa_prev_v1',
   'focus_history_v1_json',
+  // ملاحظات سريعة (محتوى مستخدم، لا أسرار)
+  'more_quick_notes_v1',
   'thalab_focus_today_date',
   // موسيقى باقية (قوائم/عناوين/إحصاء/رف طويل/محطة/تدريب/تفريغ/فصول)
   'audio_custom_playlists',
@@ -77,6 +83,10 @@ const Set<String> _allowedStringKeys = <String>{
   'audio_transcripts_v1',
   'audio_bookmarks',
   'audio_sort',
+  // صدقة جارية الموحّدة: مفاتيح more_sadaqah_* فقط
+  // (عادة شخصية وتقدم، لا سر ولا بيانات جهاز)
+  'more_sadaqah_intention',
+  'more_sadaqah_last_done_date',
 };
 
 const Set<String> _allowedBoolKeys = <String>{
@@ -116,6 +126,7 @@ const Set<String> _allowedBoolKeys = <String>{
   'audio_shuffle',
   'video_player_loop',
   'video_player_fill',
+  'more_sadaqah_reminder_enabled',
 };
 
 const Set<String> _allowedIntKeys = <String>{
@@ -151,6 +162,8 @@ const Set<String> _allowedIntKeys = <String>{
   'tasbih_phrase_idx',
   'tasbih_rounds',
   'pomodoro_count',
+  'students_subject_sort',
+  'students_adjust_step_min',
   'total_focus_minutes',
   'thalab_focus_today_min',
   'sadaqah_dua_count',
@@ -160,6 +173,10 @@ const Set<String> _allowedIntKeys = <String>{
   'gallery_sort_type',
   'audio_repeat_mode',
   'rec_quality_idx',
+  'more_sadaqah_streak_days',
+  'more_sadaqah_total_days',
+  'more_sadaqah_reminder_hour',
+  'more_sadaqah_reminder_minute',
 };
 
 const Set<String> _allowedDoubleKeys = <String>{
@@ -187,8 +204,7 @@ const Set<String> _allowedListKeys = <String>{
 
 const String _prayers = '(fajr|sunrise|dhuhr|asr|maghrib|isha)';
 final RegExp _muezzinKey = RegExp('^prayer_muezzin_$_prayers\$');
-final RegExp _prayerNotifBoolKey =
-    RegExp('^prayer_notif_${_prayers}_adhan\$');
+final RegExp _prayerNotifBoolKey = RegExp('^prayer_notif_${_prayers}_adhan\$');
 final RegExp _prayerNotifIntKey =
     RegExp('^prayer_notif_${_prayers}_(before|after)\$');
 final RegExp _prayerOffsetKey = RegExp('^prayer_offset_$_prayers\$');
@@ -317,6 +333,8 @@ int _clampRestoredInt(String key, int value) {
   if (key == 'notif_after_prayer_mins') return clamp(0, 120);
   if (key.startsWith('notif_') && key.endsWith('_hour')) return clamp(0, 23);
   if (key.startsWith('notif_') && key.endsWith('_min')) return clamp(0, 59);
+  if (key == 'more_sadaqah_reminder_hour') return clamp(0, 23);
+  if (key == 'more_sadaqah_reminder_minute') return clamp(0, 59);
   if (key == 'daily_focus_goal_min') return clamp(15, 480);
   if (key == 'quran_last_page') return clamp(1, 604);
   if (key == 'khatmah_goal_days') return clamp(1, 3650);
@@ -461,8 +479,7 @@ Future<int> applyPlannedPrefs(
 Object? _copyValue(Object? value) =>
     value is List<String> ? List<String>.of(value) : value;
 
-Future<bool> _writeValue(
-    SharedPreferences prefs, String key, Object value) {
+Future<bool> _writeValue(SharedPreferences prefs, String key, Object value) {
   if (value is String) return prefs.setString(key, value);
   if (value is bool) return prefs.setBool(key, value);
   if (value is int) return prefs.setInt(key, value);

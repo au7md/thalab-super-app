@@ -14,13 +14,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/backup_crypto.dart';
 import '../../../core/haptics.dart';
-import '../../../core/theme.dart';
 import '../../../core/thalab_hub_service.dart';
-import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_corner_design.dart';
+import '../vault2/vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
 
-/// النسخ الاحتياطي: تصدير كملف JSON ومشاركته، واستعادة بلصق محتوى الملف.
+/// النسخ الاحتياطي بلغة «لوحة حية»: كارت حالة صادق (آخر نسخة
+/// ووقتها وتشفيرها)، تصدير فعلي مشاركةً ملفًا أو نسخًا للحافظة
+/// مع تشفير اختياري، واستيراد فعلي من ملف الجهاز أو بلصق
+/// المحتوى — وكل خطوة في كارت مستقل بسهم فتح.
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key});
 
@@ -38,6 +41,52 @@ class _BackupScreenState extends State<BackupScreen> {
   bool _busy = false;
   String? _lastInfo;
   Timer? _clipTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLastBackup();
+  }
+
+  /// حالة آخر نسخة من التفضيلات (وقت وتشفير فقط، بلا محتوى):
+  /// تظهر في كارت الحالة حتى يعرف المستخدم أين يقف فعلًا.
+  Future<void> _loadLastBackup() async {
+    final prefs = await SharedPreferences.getInstance();
+    final atMs = prefs.getInt('last_backup_at_ms');
+    if (atMs == null || !mounted) return;
+    final at = DateTime.fromMillisecondsSinceEpoch(atMs);
+    String p(int v) => v.toString().padLeft(2, '0');
+    final encrypted = prefs.getBool('last_backup_encrypted') ?? false;
+    final l10n = AppLocalizations.of(context);
+    setState(
+      () => _lastInfo =
+          '${at.year}/${p(at.month)}/${p(at.day)} ${p(at.hour)}:${p(at.minute)}'
+              '${encrypted ? ' • ${l10n.backupEncryptTitle}' : ''}',
+    );
+  }
+
+  /// استيراد فعلي من ملف الجهاز: اختيار JSON ثم نفس مسار
+  /// الاستعادة الآمن (كلمة مرور إن مشفرة + تأكيد قبل أي تغيير).
+  Future<void> _importFromFile() async {
+    if (_busy) return;
+    var picked = const <Vault2PickedFile>[];
+    try {
+      picked = await Vault2Picker.pick(
+        imagesOnly: false,
+        multiple: false,
+        maxBytes: 50 * 1024 * 1024,
+      );
+      if (picked.isEmpty || !mounted) return;
+      final raw = await File(picked.first.path).readAsString();
+      if (!mounted) return;
+      _pasteCtrl.text = raw.trim();
+      await _restore();
+    } catch (e) {
+      if (mounted) _toast('$e');
+    } finally {
+      await Vault2Picker.cleanup(picked);
+    }
+  }
 
   @override
   void dispose() {
@@ -154,6 +203,10 @@ class _BackupScreenState extends State<BackupScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
+          backgroundColor: ThalabPalette.card(ctx),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Text(l10n.backupRestorePasswordTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -163,7 +216,7 @@ class _BackupScreenState extends State<BackupScreen> {
               const SizedBox(height: 8),
               Text(
                 l10n.backupRestorePasswordBody,
-                style: TextStyle(color: thalabMuted(ctx), fontSize: 12),
+                style: TextStyle(color: ThalabPalette.muted(ctx), fontSize: 12),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -253,6 +306,10 @@ class _BackupScreenState extends State<BackupScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: ThalabPalette.card(ctx),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
         title: Text(l10n.backupRestoreTitle),
         content: Text(
           l10n.backupRestoreBody(
@@ -265,7 +322,9 @@ class _BackupScreenState extends State<BackupScreen> {
             child: Text(l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
+            style: TextButton.styleFrom(
+              foregroundColor: moreCornerReadable(ctx, MoreCornerColors.backup),
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.backupRestoreAction),
           ),
@@ -286,241 +345,303 @@ class _BackupScreenState extends State<BackupScreen> {
     }
   }
 
+  InputDecoration _passwordDecoration(
+    String label, {
+    String? hint,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      filled: true,
+      fillColor: ThalabPalette.card(context),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: ThalabPalette.border(context)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: ThalabPalette.border(context)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(
+          color: moreCornerReadable(context, MoreCornerColors.backup),
+          width: 1.6,
+        ),
+      ),
+      suffixIcon: suffixIcon,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final primary = Theme.of(context).colorScheme.primary;
-    final card = Theme.of(context).cardColor;
-    final border = Theme.of(context).dividerColor;
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l10n.backupTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Theme.of(context).colorScheme.primary,
-                  Theme.of(context).colorScheme.secondary,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              children: [
-                const Icon(
-                  Icons.cloud_done_rounded,
-                  color: Colors.white,
-                  size: 36,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.backupDataSafe,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _lastInfo ?? l10n.backupNoneThisSession,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-              ],
-            ),
+    return MoreCornerScaffold(
+      title: l10n.backupTitle,
+      children: [
+        // كارت الحالة: آخر نسخة فعلية ووقتها، لا شعارًا عامًا.
+        Container(
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: MoreCornerColors.backup,
+            emphasized: true,
           ),
-          const SizedBox(height: 14),
-          Text(
-            l10n.backupIncludes +
-                (_encrypt ? '' : l10n.backupUnencryptedWarning),
-            style: TextStyle(color: thalabMuted(context), fontSize: 12),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            decoration: BoxDecoration(
-              color: card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: border),
-            ),
-            child: Column(
-              children: [
-                Material(
-                  color: Colors.transparent,
-                  child: SwitchListTile(
-                    secondary: Icon(
-                      _encrypt ? Icons.lock_rounded : Icons.lock_open_rounded,
-                      color: primary,
-                    ),
-                    title: Text(
-                      l10n.backupEncryptTitle,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    subtitle: Text(
-                      l10n.backupEncryptSubtitle,
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    value: _encrypt,
-                    onChanged: _busy
-                        ? null
-                        : (v) => setState(() {
-                              _encrypt = v;
-                              if (!v) {
-                                _passwordCtrl.clear();
-                                _passwordConfirmCtrl.clear();
-                              }
-                            }),
-                  ),
-                ),
-                if (_encrypt)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.backupEncryptedNote,
-                          style: TextStyle(
-                            color: thalabMuted(context),
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _passwordCtrl,
-                          obscureText: !_showPassword,
-                          autofillHints: const [AutofillHints.newPassword],
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l10n.backupPasswordLabel,
-                            hintText: l10n.backupPasswordHint,
-                            border: const OutlineInputBorder(),
-                            suffixIcon: IconButton(
-                              tooltip: _showPassword
-                                  ? l10n.backupHidePassword
-                                  : l10n.backupShowPassword,
-                              icon: Icon(
-                                _showPassword
-                                    ? Icons.visibility_off_rounded
-                                    : Icons.visibility_rounded,
-                              ),
-                              onPressed: () => setState(
-                                () => _showPassword = !_showPassword,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: _passwordConfirmCtrl,
-                          obscureText: !_showPassword,
-                          autofillHints: const [AutofillHints.newPassword],
-                          textInputAction: TextInputAction.done,
-                          decoration: InputDecoration(
-                            labelText: l10n.backupPasswordConfirmLabel,
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Semantics(
-                          liveRegion: true,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(
-                                Icons.warning_amber_rounded,
-                                size: 18,
-                                color: MoreSunny.ember,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  l10n.backupPasswordWarning,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 14),
+          child: Row(
             children: [
+              MoreCornerIcon(
+                icon: _encrypt ? Icons.lock_rounded : Icons.cloud_done_rounded,
+                accent: MoreCornerColors.backup,
+                size: 54,
+              ),
+              const SizedBox(width: 12),
               Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primary,
-                    foregroundColor: ThalabTheme.onAccent,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.backupDataSafe,
+                      style: TextStyle(
+                        fontSize: ThalabType.bodyLg,
+                        fontWeight: ThalabType.heavy,
+                        color: ThalabPalette.text(context),
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _lastInfo ?? l10n.backupNoneThisSession,
+                      style: TextStyle(
+                        fontSize: ThalabType.bodySm,
+                        color: ThalabPalette.muted(context),
+                        height: ThalabType.captionLineHeight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_busy)
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    color: moreCornerReadable(context, MoreCornerColors.backup),
                   ),
-                  onPressed: _busy ? null : () => _export(share: true),
-                  icon: const Icon(Icons.share_rounded, size: 18),
-                  label: Text(l10n.backupShareFile),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _export(share: false),
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: Text(l10n.backupCopyToClipboard),
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 22),
-          Text(
-            l10n.backupRestoreSection,
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+        ),
+        moreCornerGap,
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+          child: Text(
+            l10n.backupIncludes +
+                (_encrypt ? '' : l10n.backupUnencryptedWarning),
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: ThalabType.bodySm,
+              height: 1.6,
+            ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.backupRestoreHint,
-            style: TextStyle(color: thalabMuted(context), fontSize: 12),
+        ),
+        moreCornerGap,
+        MoreCornerSettingRow(
+          icon: _encrypt ? Icons.lock_rounded : Icons.lock_open_rounded,
+          accent: MoreCornerColors.backup,
+          title: l10n.backupEncryptTitle,
+          subtitle: l10n.backupEncryptSubtitle,
+          onTap: _busy
+              ? null
+              : () => setState(() {
+                    _encrypt = !_encrypt;
+                    if (!_encrypt) {
+                      _passwordCtrl.clear();
+                      _passwordConfirmCtrl.clear();
+                    }
+                  }),
+          trailing: Switch(
+            value: _encrypt,
+            activeThumbColor:
+                moreCornerReadable(context, MoreCornerColors.backup),
+            onChanged: _busy
+                ? null
+                : (v) => setState(() {
+                      _encrypt = v;
+                      if (!v) {
+                        _passwordCtrl.clear();
+                        _passwordConfirmCtrl.clear();
+                      }
+                    }),
           ),
-          const SizedBox(height: 10),
+        ),
+        if (_encrypt) ...[
+          moreCornerGap,
           Container(
-            decoration: BoxDecoration(
-              color: card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: border),
+            decoration: moreCornerCardDecoration(
+              context,
+              accent: MoreCornerColors.backup,
             ),
-            child: TextField(
-              controller: _pasteCtrl,
-              maxLines: 6,
-              minLines: 4,
-              style: const TextStyle(fontSize: 12, fontFamily: 'monospace'),
-              decoration: const InputDecoration(
-                hintText: '{ "app": "Thalab Super App", ... }',
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.all(14),
-              ),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.backupEncryptedNote,
+                  style: TextStyle(
+                    color: ThalabPalette.muted(context),
+                    fontSize: ThalabType.bodySm,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _passwordCtrl,
+                  obscureText: !_showPassword,
+                  autofillHints: const [AutofillHints.newPassword],
+                  textInputAction: TextInputAction.next,
+                  decoration: _passwordDecoration(
+                    l10n.backupPasswordLabel,
+                    hint: l10n.backupPasswordHint,
+                    suffixIcon: IconButton(
+                      tooltip: _showPassword
+                          ? l10n.backupHidePassword
+                          : l10n.backupShowPassword,
+                      icon: Icon(
+                        _showPassword
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
+                      ),
+                      color: ThalabPalette.muted(context),
+                      onPressed: () =>
+                          setState(() => _showPassword = !_showPassword),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _passwordConfirmCtrl,
+                  obscureText: !_showPassword,
+                  autofillHints: const [AutofillHints.newPassword],
+                  textInputAction: TextInputAction.done,
+                  decoration:
+                      _passwordDecoration(l10n.backupPasswordConfirmLabel),
+                ),
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 18,
+                        color: ThalabPalette.readable(
+                          context,
+                          ThalabPalette.goldDeep,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.backupPasswordWarning,
+                          style: TextStyle(
+                            fontSize: ThalabType.bodySm,
+                            fontWeight: ThalabType.bold,
+                            color: ThalabPalette.text(context),
+                            height: 1.55,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _restore,
-            icon: const Icon(Icons.restore_rounded, size: 18),
-            label: Text(l10n.backupRestoreData),
-          ),
-          if (_busy)
-            const Padding(
-              padding: EdgeInsets.only(top: 16),
-              child: Center(child: CircularProgressIndicator()),
-            ),
         ],
-      ),
+        moreCornerGap,
+        Opacity(
+          opacity: _busy ? 0.55 : 1,
+          child: MoreCornerCard(
+            icon: Icons.share_rounded,
+            accent: MoreCornerColors.backup,
+            title: l10n.backupShareFile,
+            emphasized: true,
+            onTap: _busy ? null : () => _export(share: true),
+          ),
+        ),
+        moreCornerGap,
+        Opacity(
+          opacity: _busy ? 0.55 : 1,
+          child: MoreCornerCard(
+            icon: Icons.copy_rounded,
+            accent: MoreCornerColors.backup,
+            title: l10n.backupCopyToClipboard,
+            onTap: _busy ? null : () => _export(share: false),
+          ),
+        ),
+        MoreCornerSectionTitle(
+          title: l10n.backupRestoreSection,
+          icon: Icons.restore_rounded,
+        ),
+        Opacity(
+          opacity: _busy ? 0.55 : 1,
+          child: MoreCornerCard(
+            icon: Icons.upload_file_rounded,
+            accent: MoreCornerColors.backup,
+            title: l10n.vaultAddFile,
+            emphasized: true,
+            onTap: _busy ? null : _importFromFile,
+          ),
+        ),
+        moreCornerGap,
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+          child: Text(
+            l10n.backupRestoreHint,
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: ThalabType.bodySm,
+              height: 1.6,
+            ),
+          ),
+        ),
+        moreCornerGap,
+        Container(
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: MoreCornerColors.backup,
+          ),
+          child: TextField(
+            controller: _pasteCtrl,
+            maxLines: 6,
+            minLines: 4,
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              fontFamily: 'monospace',
+              color: ThalabPalette.text(context),
+            ),
+            decoration: InputDecoration(
+              hintText: '{ "app": "Thalab Super App", ... }',
+              hintStyle: TextStyle(color: ThalabPalette.muted(context)),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.all(14),
+            ),
+          ),
+        ),
+        moreCornerGap,
+        Opacity(
+          opacity: _busy ? 0.55 : 1,
+          child: MoreCornerCard(
+            icon: Icons.restore_rounded,
+            accent: MoreCornerColors.backup,
+            title: l10n.backupRestoreData,
+            onTap: _busy ? null : _restore,
+          ),
+        ),
+      ],
     );
   }
 }

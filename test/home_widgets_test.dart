@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/home_widgets/widget_data.dart';
 
-/// ويدجت الشاشة الرئيسية الـ17: منطق نقي + عقد أصلي (مانيفست،
+/// ويدجت الشاشة الرئيسية الـ21: منطق نقي + عقد أصلي (مانيفست،
 /// مقاسات، وجهات مغلقة، خصوصية الجيب والذكرى، كتم مرة واحدة).
 void main() {
   group('منطق الويدجت النقي', () {
@@ -69,6 +69,7 @@ void main() {
         'students',
         'backup',
         'rafiqi',
+        'sadaqah',
       ]) {
         expect(isWidgetPayload(payload), isTrue, reason: payload);
       }
@@ -85,6 +86,7 @@ void main() {
       expect(widgetPayloadTab('gallery:memories'), 1);
       expect(widgetPayloadTab('music'), 2);
       expect(widgetPayloadTab('pocket'), 3);
+      expect(widgetPayloadTab('sadaqah'), 3);
       expect(widgetPayloadTab('prayer'), 0);
     });
   });
@@ -92,18 +94,18 @@ void main() {
   group('عقد الويدجت الأصلي', () {
     String read(String path) => File(path).readAsStringSync();
 
-    test('17 ويدجت مسجلة في المانيفست بملفات تعريف ومقاسات', () {
+    test('21 ويدجت مسجلة في المانيفست بملفات تعريف ومقاسات', () {
       final manifest = read('android/app/src/main/AndroidManifest.xml');
       final receivers = RegExp(
         r'android:name="com\.au7md\.thalab_app\.(Thalab\w+WidgetReceiver)"',
       ).allMatches(manifest).map((m) => m.group(1)).toSet();
-      expect(receivers.length, 17, reason: '$receivers');
+      expect(receivers.length, 21, reason: '$receivers');
       final infos = Directory('android/app/src/main/res/xml')
           .listSync()
           .whereType<File>()
           .where((f) => f.path.contains('widget_') && f.path.contains('_info'))
           .toList();
-      expect(infos.length, 17);
+      expect(infos.length, 21);
       for (final info in infos) {
         final xml = info.readAsStringSync();
         expect(xml, contains('android:resizeMode="horizontal|vertical"'),
@@ -115,9 +117,10 @@ void main() {
     });
 
     test('أسماء الويدجت عربية وإنجليزية كاملة', () {
-      final ar = read('android/app/src/main/res/values/strings.xml');
+      final ar = read('android/app/src/main/res/values-ar/strings.xml');
       final en = read('android/app/src/main/res/values-en/strings.xml');
-      final arDesc = read('android/app/src/main/res/values/widget_strings.xml');
+      final arDesc =
+          read('android/app/src/main/res/values-ar/widget_strings.xml');
       final enDesc =
           read('android/app/src/main/res/values-en/widget_strings.xml');
       for (final name in [
@@ -136,6 +139,10 @@ void main() {
         'verse',
         'backup',
         'rafiqi',
+        'prayer_night',
+        'ramadan_night',
+        'dhikr_night',
+        'sadaqah',
       ]) {
         expect(ar, contains('widget_${name}_label'), reason: name);
         expect(en, contains('widget_${name}_label'), reason: name);
@@ -185,6 +192,55 @@ void main() {
       expect(mainActivity, contains('"gallery:memories"'));
       expect(mainActivity, contains('"pomodoro:start"'));
       expect(mainActivity, contains('verseOk'));
+    });
+
+    test('حزمة ليلية عريضة: عدّاد كبير وستة مواقيت وصدقة صادقة', () {
+      final night = read(
+        'android/app/src/main/kotlin/com/au7md/thalab_app/'
+        'ThalabNightWidgets.kt',
+      );
+      for (final cls in [
+        'ThalabPrayerNightWidgetReceiver',
+        'ThalabRamadanNightWidgetReceiver',
+        'ThalabDhikrNightWidgetReceiver',
+        'ThalabSadaqahWidgetReceiver',
+      ]) {
+        expect(night, contains('class $cls'), reason: cls);
+      }
+      // العدّاد الكبير Chronometer نظامي، والنشطة مميزة، والمدينة
+      // والهجري من اللقطة الحقيقية لا من نص ثابت.
+      expect(night, contains('bindCountdown'));
+      expect(night, contains('widget_night_chip_bg'));
+      expect(night, contains('locationLabel'));
+      expect(night, contains('hijriDays'));
+      expect(night, contains('widget_prayer_night_compact'));
+      final layout = read(
+        'android/app/src/main/res/layout/widget_prayer_night.xml',
+      );
+      expect(layout, contains('<Chronometer'));
+      expect(layout, contains('widget_night_bg'));
+      for (var i = 1; i <= 6; i++) {
+        expect(layout, contains('w_c${i}_icon'), reason: 'col $i');
+        expect(layout, contains('w_c${i}_time'), reason: 'col $i');
+      }
+      final updater = read(
+        'android/app/src/main/kotlin/com/au7md/thalab_app/'
+        'ThalabWidgetUpdater.kt',
+      );
+      expect(updater, contains('ThalabPrayerNightWidgetReceiver::class.java'));
+      expect(updater, contains('ThalabSadaqahWidgetReceiver::class.java'));
+      // صدقة جارية: دعوة وعدّاد محلي فقط، بلا تبرعات وهمية.
+      final service = read('lib/home_widgets/widget_snapshot_service.dart');
+      expect(service, contains("'sadaqah': {"));
+      expect(service, contains('sadaqah_dua_count'));
+      final screen = read('lib/features/more/sadaqah_screen.dart');
+      expect(screen, contains('developerDuaTitle'));
+      expect(screen, contains('incrementDua'));
+      expect(screen, isNot(contains('http')));
+      final mainActivity = read(
+        'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt',
+      );
+      expect(mainActivity, contains('"sadaqah"'));
     });
   });
 }
