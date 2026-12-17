@@ -106,7 +106,10 @@ data class AdhanEntry(
     val followRinger: Boolean,
     // قوة التنبيه 0 هادئ/1 عادي/2 أقوى + اهتزاز (إعدادات رفيق).
     val strength: Int = 1,
-    val vibrate: Boolean = false
+    val vibrate: Boolean = false,
+    // مفتاح الصلاة (fajr..isha) لكتم مرة واحدة من ويدجت الصلاة
+    // القادمة؛ فارغ لتجربة الأذان فلا تُكتم أبدًا.
+    val prayerKey: String = ""
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -117,6 +120,7 @@ data class AdhanEntry(
         put("followRinger", followRinger)
         put("strength", strength)
         put("vibrate", vibrate)
+        put("prayerKey", prayerKey)
     }
 
     companion object {
@@ -128,7 +132,8 @@ data class AdhanEntry(
             o.optString("muezzin"),
             o.optBoolean("followRinger", true),
             o.optInt("strength", 1),
-            o.optBoolean("vibrate", false)
+            o.optBoolean("vibrate", false),
+            o.optString("prayerKey")
         )
     }
 }
@@ -174,6 +179,7 @@ object AdhanScheduler {
             putExtra("followRinger", e.followRinger)
             putExtra("strength", e.strength)
             putExtra("vibrate", e.vibrate)
+            putExtra("prayerKey", e.prayerKey)
         }
         val flags = if (create) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -237,6 +243,14 @@ object AdhanScheduler {
 
 class AdhanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // كتم مرة واحدة من ويدجت الصلاة القادمة: الأذان نفسه لا
+        // يُشغَّل لهذه الصلاة اليوم، والإعداد الدائم لا يُمسّ.
+        val prayerKey = intent.getStringExtra("prayerKey") ?: ""
+        if (prayerKey.isNotEmpty() &&
+            ThalabWidgetStore.isPrayerMutedOnce(context, prayerKey)
+        ) {
+            return
+        }
         val title = intent.getStringExtra("title") ?: ThalabLocale.pick(context, "الأذان", "Adhan")
         val body = intent.getStringExtra("body") ?: ""
         val svc = Intent(context, AdhanService::class.java).apply {
@@ -664,7 +678,8 @@ object AdhanChannel {
                                 muezzin = m["muezzin"] as? String ?: "",
                                 followRinger = m["followRinger"] as? Boolean ?: true,
                                 strength = (m["strength"] as? Number)?.toInt() ?: 1,
-                                vibrate = m["vibrate"] as? Boolean ?: false
+                                vibrate = m["vibrate"] as? Boolean ?: false,
+                                prayerKey = m["prayerKey"] as? String ?: ""
                             )
                         }
                         result.success(AdhanScheduler.schedule(ctx, entries))

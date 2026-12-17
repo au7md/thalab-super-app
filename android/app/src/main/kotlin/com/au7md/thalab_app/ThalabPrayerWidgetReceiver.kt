@@ -54,6 +54,67 @@ class ThalabPrayerWidgetReceiver : ThalabWidgetBase() {
         }
         views.setTextViewText(R.id.w_day_line, line)
 
+        // كتم أذان الصلاة القادمة مرة واحدة من الويدجت نفسها،
+        // بلا مساس بإعداد التنبيه الدائم. الشروق بلا أذان فلا زر.
+        if (next == null || next.key == "sunrise") {
+            views.setViewVisibility(R.id.w_mute, View.GONE)
+        } else {
+            views.setViewVisibility(R.id.w_mute, View.VISIBLE)
+            val flutterPrefs = context.getSharedPreferences(
+                "FlutterSharedPreferences", Context.MODE_PRIVATE
+            )
+            val adhanEnabled = try {
+                flutterPrefs.getBoolean("flutter.prayer_notif_${next.key}_adhan", true)
+            } catch (e: Exception) {
+                true
+            }
+            val beforeMins = try {
+                flutterPrefs.getLong(
+                    "flutter.prayer_notif_${next.key}_before",
+                    if (next.key == "fajr") 15L else 10L
+                ).toInt()
+            } catch (e: Exception) {
+                if (next.key == "fajr") 15 else 10
+            }
+            val muted = ThalabWidgetStore.mutedOnce(context)
+                .contains(next.key + "|" + next.day)
+            views.setTextViewText(
+                R.id.w_mute,
+                when {
+                    !adhanEnabled -> ThalabLocale.pick(
+                        context,
+                        "التنبيه مطفأ من الإعدادات",
+                        "Alert off in settings"
+                    )
+                    muted -> ThalabLocale.pick(
+                        context,
+                        "مكتوم مرة واحدة — إلغاء الكتم",
+                        "Muted once — unmute"
+                    )
+                    beforeMins > 0 -> ThalabLocale.pick(
+                        context,
+                        "التنبيه مفعّل · قبلها بـ${ThalabWidgetStore.arabic(beforeMins.toString())} د · كتم مرة",
+                        "Alert on · $beforeMins min before · mute once"
+                    )
+                    else -> ThalabLocale.pick(
+                        context,
+                        "التنبيه مفعّل · كتم مرة",
+                        "Alert on · mute once"
+                    )
+                }
+            )
+            views.setOnClickPendingIntent(
+                R.id.w_mute,
+                if (adhanEnabled) {
+                    ThalabWidgetUpdater.action(
+                        context, "prayer_mute", next.key + "|" + next.day
+                    )
+                } else {
+                    ThalabWidgetUpdater.openApp(context, "prayer")
+                }
+            )
+        }
+
         return views
     }
 }

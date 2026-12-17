@@ -17984,6 +17984,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل اللي يهمك، من غير زحمة ولا تكرار'**
   String get moreHubSubtitle;
+
+  /// No description provided for @studentsMarkTaskDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم المهمة كمُنجزة اليوم'**
+  String get studentsMarkTaskDone;
+
+  /// No description provided for @studentsMarkTaskUndone.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء إنجاز المهمة اليوم'**
+  String get studentsMarkTaskUndone;
 }
 
 class _AppLocalizationsDelegate

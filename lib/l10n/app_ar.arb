@@ -6943,5 +6943,7 @@
   "profilePhoto": "صورة الملف الشخصي",
   "profileBio": "نبذة",
   "profileColor": "لون الملف",
-  "moreHubSubtitle": "كل اللي يهمك، من غير زحمة ولا تكرار"
+  "moreHubSubtitle": "كل اللي يهمك، من غير زحمة ولا تكرار",
+  "studentsMarkTaskDone": "تعليم المهمة كمُنجزة اليوم",
+  "studentsMarkTaskUndone": "إلغاء إنجاز المهمة اليوم"
 }

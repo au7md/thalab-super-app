@@ -5722,5 +5722,7 @@
   "profilePhoto": "Profile photo",
   "profileBio": "Bio",
   "profileColor": "Profile color",
-  "moreHubSubtitle": "Everything that matters, no clutter or duplication"
+  "moreHubSubtitle": "Everything that matters, no clutter or duplication",
+  "studentsMarkTaskDone": "Mark task done today",
+  "studentsMarkTaskUndone": "Mark task not done today"
 }

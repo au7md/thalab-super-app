@@ -977,6 +977,7 @@ class RafiqNotificationsService {
             final effVibrate = key == 'fajr' && fajrSpecial;
             nativeEntries.add({
               'id': nativeId++,
+              'prayerKey': key,
               'whenMs': adhanAt.millisecondsSinceEpoch,
               'title': _l10n.notifAdhanTitle(name, fajrNote),
               'body': _l10n.notifAdhanBody(userName, muezzinName),
@@ -989,6 +990,7 @@ class RafiqNotificationsService {
             if (key == 'fajr' && fajrSpecial) {
               nativeEntries.add({
                 'id': nativeId++,
+                'prayerKey': key,
                 'whenMs': adhanAt
                     .add(const Duration(minutes: 5))
                     .millisecondsSinceEpoch,
@@ -1293,7 +1295,6 @@ class RafiqNotificationsService {
       payload: 'tasbih',
     );
   }
-
 
   // ---------------------------------------------------------------------------
   // كبسولات «جيب الثعلب السري» (إضافة فقط — شريحة الجيب 2026-12-17)

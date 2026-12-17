@@ -10629,4 +10629,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moreHubSubtitle =>
       'Everything that matters, no clutter or duplication';
+
+  @override
+  String get studentsMarkTaskDone => 'Mark task done today';
+
+  @override
+  String get studentsMarkTaskUndone => 'Mark task not done today';
 }

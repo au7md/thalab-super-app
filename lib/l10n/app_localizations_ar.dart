@@ -10454,4 +10454,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreHubSubtitle => 'كل اللي يهمك، من غير زحمة ولا تكرار';
+
+  @override
+  String get studentsMarkTaskDone => 'تعليم المهمة كمُنجزة اليوم';
+
+  @override
+  String get studentsMarkTaskUndone => 'إلغاء إنجاز المهمة اليوم';
 }

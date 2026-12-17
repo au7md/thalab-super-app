@@ -2,4 +2,19 @@
 <resources>
     <string name="widget_prayer_desc">Next prayer with a countdown</string>
     <string name="widget_prayer_day_desc">Full prayer times for today</string>
+    <string name="widget_adhkar_desc">Your current dhikr with next and progress</string>
+    <string name="widget_wird_desc">Today\'s wird and khatma progress</string>
+    <string name="widget_tasbih_desc">Tap to count, open the full tasbih</string>
+    <string name="widget_qibla_desc">Qibla direction from your saved location</string>
+    <string name="widget_hijri_desc">Hijri date and the nearest occasion</string>
+    <string name="widget_ramadan_desc">Days until Ramadan; iftar and suhoor in the month</string>
+    <string name="widget_memory_desc">A photo from this day in past years</string>
+    <string name="widget_music_desc">Play, pause and skip 10 seconds</string>
+    <string name="widget_focus_desc">Today\'s focus and start a session</string>
+    <string name="widget_pocket_desc">Locked entry to the secret pocket, revealing nothing</string>
+    <string name="widget_shortcuts_desc">Mushaf, adhkar, qibla and QR</string>
+    <string name="widget_students_desc">Nearest exam and today\'s tasks</string>
+    <string name="widget_verse_desc">A daily verse with its source</string>
+    <string name="widget_backup_desc">Last backup status</string>
+    <string name="widget_rafiqi_desc">Your next step today</string>
 </resources>

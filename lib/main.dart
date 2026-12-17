@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
@@ -47,7 +48,12 @@ import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
 import 'features/more/system/whats_new.dart';
 import 'features/media/gallery_screen.dart';
+import 'features/music/music_controller.dart';
 import 'features/music/music_studio_screen.dart';
+import 'features/more/backup/backup_screen.dart';
+import 'features/more/utilities/qr_corner_screen.dart';
+import 'home_widgets/widget_data.dart';
+import 'home_widgets/widget_snapshot_service.dart';
 
 part 'main_rafiq_tab.dart';
 
@@ -145,7 +151,8 @@ class MainShellScreen extends StatefulWidget {
   State<MainShellScreen> createState() => _MainShellScreenState();
 }
 
-class _MainShellScreenState extends State<MainShellScreen> {
+class _MainShellScreenState extends State<MainShellScreen>
+    with WidgetsBindingObserver {
   /// قناة حمولة الفتح الأصلية: ضغطة إشعار الأذان الأصلي أو ودجت
   /// المواقيت تصل من MainActivity بحمولة «prayer» فتفتح المواقيت
   /// بدل مجرد فتح التطبيق على آخر شاشة.
@@ -167,7 +174,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     MainShellScreen.tabIndex.value = 0;
+    // لقطة ويدجت الشاشة الرئيسية ببيانات حقيقية، ومزامنة أفعالها
+    // الراجعة (سبحة/أذكار/مهام) عند كل فتح وعودة للتطبيق.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetSnapshotService.push();
+    });
     // «الجديد في النسخة» مرة واحدة بعد كل تحديث.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) maybeShowWhatsNew(context);
@@ -197,7 +210,16 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 
   @override
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      WidgetSnapshotService.push();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     // لا معالج معلّق يشير لحالة ميتة: ضغطة إشعار بعد التخلص كانت
     // تستدعي _openNotificationPayload على State منتهية.
     if (RafiqNotificationsService.onNotificationTap ==
@@ -210,27 +232,57 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   void _openNotificationPayload(String payload) {
     if (!mounted) return;
-    // وجهتا التركيز والجيب من تبويب المزيد، وباقي الإشعارات من رفيق.
-    _select(payload == 'pomodoro' || payload == 'pocket_capsule' ? 3 : 0);
+    // حمولات الويدجت قائمة مغلقة؛ حمولات الإشعارات القديمة
+    // (pocket_capsule وغيرها) تبقى كما هي.
+    if (payload != 'pocket_capsule' && !isWidgetPayload(payload)) {
+      // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
+      _select(0);
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      _openScreen(const RafiqiScreen());
+      return;
+    }
+    _select(
+      payload == 'pocket_capsule' ? 3 : widgetPayloadTab(payload),
+    );
     final screen = switch (payload) {
       'prayer' => const PrayerTimesScreen(),
       'mushaf' => const QuranScreen(),
-      // الورد اليومي يفتح الختمة نفسها لا رئيسية المصحف.
+      // الورد يفتح صفحة الختمة الحالية (أو آخر صفحة بلا ختمة)
+      // داخل القارئ مباشرة، لا رئيسية المصحف.
+      'wird' => const _WidgetWirdScreen(),
       'khatma' => const QuranScreen(openKhatma: true),
       'ramadan' => const RamadanModeScreen(),
-      // إشعار مناسبة هجرية يفتح تبويب المناسبات (0) لا التقويم.
       'calendar' => const HijriEventsScreen(initialTab: 0),
       'tasbih' => const TasbihScreen(),
+      'qibla' => const QiblaScreen(),
+      'gallery:memories' => const GalleryScreen(initialCategoryIndex: 8),
+      'music' => const MusicStudioScreen(),
+      'music:play' => const _WidgetMusicScreen(autoPlay: true),
+      'music:ff' => const _WidgetMusicScreen(fastForward: true),
       'pomodoro' => const PomodoroProScreen(),
-      'pocket_capsule' => const Vault2Screen(),
+      'pomodoro:start' => const PomodoroProScreen(autoStart: true),
+      'pocket' || 'pocket_capsule' => const Vault2Screen(),
+      'qr' => const QrCornerScreen(),
+      'students' => const StudentHubScreen(),
+      'backup' => const BackupScreen(),
       _ when payload.startsWith('adhkar:') =>
         AdhkarHubScreen(initialCategoryKey: payload.substring(7)),
+      _ when payload.startsWith('verse:') => _verseScreen(payload),
       _ => const RafiqiScreen(),
     };
-    // وجهة الإشعار تُفتح فوق الجذر دائمًا: تكديسها فوق شاشات
-    // مفتوحة كان يجعل الرجوع يهبط في شاشة قديمة لا علاقة لها.
     Navigator.of(context).popUntil((route) => route.isFirst);
     _openScreen(screen);
+  }
+
+  Widget _verseScreen(String payload) {
+    final parts = payload.split(':');
+    final surah = int.tryParse(parts[1]) ?? 1;
+    final verse = int.tryParse(parts[2]) ?? 1;
+    return QuranScreen(
+      initialPage: quran.getPageNumber(surah, verse),
+      initialSurah: surah,
+      initialVerse: verse,
+    );
   }
 
   void _select(int index) {
@@ -483,4 +535,102 @@ class _MainShellScreenState extends State<MainShellScreen> {
       ),
     );
   }
+}
+
+/// وجهة ورد الويدجت: صفحة الختمة الحالية من خطتها، أو آخر صفحة
+/// قراءة بلا ختمة، داخل القارئ مباشرة.
+class _WidgetWirdScreen extends StatefulWidget {
+  const _WidgetWirdScreen();
+
+  @override
+  State<_WidgetWirdScreen> createState() => _WidgetWirdScreenState();
+}
+
+class _WidgetWirdScreenState extends State<_WidgetWirdScreen> {
+  int? _page;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((prefs) {
+      if (!mounted) return;
+      var page = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
+      try {
+        final raw = prefs.getString('khatma_plan_v1');
+        if (raw != null && raw.isNotEmpty) {
+          final decoded = jsonDecode(raw);
+          final list = decoded is List
+              ? decoded
+              : decoded is Map && decoded['plans'] is List
+                  ? decoded['plans'] as List
+                  : const [];
+          for (final plan in list.whereType<Map>()) {
+            final completedRaw = plan['completedPages'];
+            final completed = <int>{
+              if (completedRaw is List)
+                for (final v in completedRaw)
+                  if (v is num && v >= 1 && v <= 604) v.toInt(),
+            };
+            if (completed.length >= 604) continue;
+            final startPage =
+                ((plan['startPage'] as num?)?.toInt() ?? 1).clamp(1, 604);
+            for (var i = 0; i < 604; i++) {
+              final candidate = ((startPage - 1 + i) % 604) + 1;
+              if (!completed.contains(candidate)) {
+                page = candidate;
+                break;
+              }
+            }
+            break;
+          }
+        }
+      } catch (_) {
+        // خطة تالفة: آخر صفحة قراءة هي الوجهة الصادقة.
+      }
+      setState(() => _page = page);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final page = _page;
+    if (page == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return QuranScreen(initialPage: page);
+  }
+}
+
+/// وجهة صوتيات الويدجت عندما كان التطبيق مقتولًا: تفتح
+/// الصوتيات وتشغّل/تقدّم بعد استرجاع آخر مقطع، بدل زر ويدجت
+/// يرسل بثًا لا يسمعه أحد.
+class _WidgetMusicScreen extends StatefulWidget {
+  final bool autoPlay;
+  final bool fastForward;
+  const _WidgetMusicScreen({this.autoPlay = false, this.fastForward = false});
+
+  @override
+  State<_WidgetMusicScreen> createState() => _WidgetMusicScreenState();
+}
+
+class _WidgetMusicScreenState extends State<_WidgetMusicScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // MusicStudioScreen تهيئ المتحكم وتسترجع آخر مقطع؛ ننتظر
+      // لحظة ثم ننفذ قصد الويدجت مرة واحدة.
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (!mounted) return;
+      final music = MusicController.instance;
+      if (widget.fastForward) {
+        music.seekRelative(10);
+      } else if (widget.autoPlay && !music.playing.value) {
+        music.togglePlay();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const MusicStudioScreen();
 }

@@ -249,6 +249,7 @@ extension MusicControllerPlayback on MusicController {
     position.value = Duration.zero;
     duration.value = Duration.zero;
     await _hub.invoke<bool>('hideMediaNotification');
+    WidgetSnapshotService.pushMusicState();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('last_audio_path');
     await prefs.remove('last_audio_pos_ms');

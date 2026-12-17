@@ -23,6 +23,12 @@ data class ThalabPrayerSlot(
 object ThalabWidgetStore {
     private const val PREFS = "thalab_widgets"
     private const val KEY_SLOTS = "slots_json"
+    private const val KEY_SNAPSHOT = "snapshot_json"
+    private const val KEY_MUTED = "muted_once"
+    private const val KEY_TASBIH_DELTA = "pending_tasbih_delta"
+    private const val KEY_ADHKAR_PENDING = "pending_adhkar"
+    private const val KEY_STUDENT_PENDING = "pending_student_toggles"
+    private const val KEY_MEDIA_ALIVE = "media_alive"
 
     private val AR_DIGITS = charArrayOf(
         '\u0660', '\u0661', '\u0662', '\u0663', '\u0664',
@@ -139,5 +145,129 @@ object ThalabWidgetStore {
         }
         val day = SimpleDateFormat("EEEE d MMMM", Locale("ar")).format(now)
         return arabic(day)
+    }
+
+    // ---------------------------------------------------------------------
+    // لقطة الويدجت الـ17 وأفعالها الراجعة
+    // ---------------------------------------------------------------------
+
+    fun saveSnapshot(context: Context, json: String?) {
+        if (json.isNullOrEmpty()) return
+        prefs(context).edit().putString(KEY_SNAPSHOT, json).apply()
+    }
+
+    fun snapshot(context: Context): JSONObject? {
+        val raw = prefs(context).getString(KEY_SNAPSHOT, null) ?: return null
+        return try {
+            JSONObject(raw)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** تحديث حالة الصوتيات وحدها داخل اللقطة عند تغير المقطع. */
+    fun saveMusic(context: Context, title: String, subtitle: String,
+                  playing: Boolean, hasTrack: Boolean) {
+        val root = snapshot(context) ?: JSONObject()
+        val music = JSONObject()
+            .put("title", title)
+            .put("subtitle", subtitle)
+            .put("playing", playing)
+            .put("hasTrack", hasTrack)
+        root.put("music", music)
+        prefs(context).edit()
+            .putString(KEY_SNAPSHOT, root.toString())
+            .putBoolean(KEY_MEDIA_ALIVE, hasTrack)
+            .apply()
+    }
+
+    fun mediaAlive(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_MEDIA_ALIVE, false)
+
+    fun setMediaAlive(context: Context, alive: Boolean) {
+        prefs(context).edit().putBoolean(KEY_MEDIA_ALIVE, alive).apply()
+    }
+
+    // كتم أذان مرة واحدة: "fajr|2026-12-18" — يفحصه مستقبل الأذان
+    // نفسه، ولا يمس إعداد التنبيه الدائم في التطبيق.
+    fun mutedOnce(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_MUTED, emptySet()) ?: emptySet()
+
+    fun isPrayerMutedOnce(context: Context, prayerKey: String): Boolean =
+        mutedOnce(context).contains(prayerKey + "|" + dayKey(0))
+
+    fun togglePrayerMutedOnce(context: Context, prayerKey: String, day: String) {
+        val entry = prayerKey + "|" + day
+        val next = mutedOnce(context).toMutableSet()
+        if (!next.remove(entry)) next.add(entry)
+        // تنظيف أيام مضت حتى لا تتراكم المجموعة.
+        val today = dayKey(0)
+        next.removeAll { it.substringAfter('|', "") < today }
+        prefs(context).edit().putStringSet(KEY_MUTED, next).apply()
+    }
+
+    // أفعال راجعة تُسلَّم لـDart عند فتح التطبيق فيطبقها على
+    // تخزينه نفسه، ثم تُمسح هنا مرة واحدة.
+    fun addTasbihDelta(context: Context, delta: Int) {
+        val p = prefs(context)
+        p.edit().putInt(KEY_TASBIH_DELTA, p.getInt(KEY_TASBIH_DELTA, 0) + delta)
+            .apply()
+    }
+
+    fun tasbihDelta(context: Context): Int =
+        prefs(context).getInt(KEY_TASBIH_DELTA, 0)
+
+    fun setAdhkarPending(context: Context, key: String, done: Int, day: String) {
+        prefs(context).edit()
+            .putString(KEY_ADHKAR_PENDING, key + "|" + done + "|" + day)
+            .apply()
+    }
+
+    fun adhkarPending(context: Context): Triple<String, Int, String>? {
+        val raw = prefs(context).getString(KEY_ADHKAR_PENDING, null) ?: return null
+        val parts = raw.split("|")
+        if (parts.size != 3) return null
+        val done = parts[1].toIntOrNull() ?: return null
+        return Triple(parts[0], done, parts[2])
+    }
+
+    fun addStudentToggle(context: Context, task: String) {
+        val p = prefs(context)
+        val current = p.getStringSet(KEY_STUDENT_PENDING, emptySet())
+            ?: emptySet()
+        // تبديلان لنفس المهمة قبل فتح التطبيق يلغي أحدهما الآخر.
+        val next = current.toMutableSet()
+        if (!next.remove(task)) next.add(task)
+        p.edit().putStringSet(KEY_STUDENT_PENDING, next).apply()
+    }
+
+    fun studentPending(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_STUDENT_PENDING, emptySet())
+            ?: emptySet()
+
+    /** يسحب كل الأفعال الراجعة ويمسحها (تسليم مرة واحدة لـDart). */
+    fun takeActions(context: Context): Map<String, Any> {
+        val out = HashMap<String, Any>()
+        val delta = tasbihDelta(context)
+        if (delta > 0) out["tasbihDelta"] = delta
+        adhkarPending(context)?.let {
+            out["adhkarKey"] = it.first
+            out["adhkarDone"] = it.second
+            out["adhkarDay"] = it.third
+        }
+        val students = studentPending(context)
+        if (students.isNotEmpty()) out["studentToggles"] = ArrayList(students)
+        prefs(context).edit()
+            .remove(KEY_TASBIH_DELTA)
+            .remove(KEY_ADHKAR_PENDING)
+            .remove(KEY_STUDENT_PENDING)
+            .apply()
+        return out
+    }
+
+    /** أرقام بلغة الواجهة: مشرقية بالعربية، غربية بالإنجليزية. */
+    fun digits(context: Context, value: Any): String {
+        val raw = value.toString()
+        return if (ThalabLocale.isEnglish(context)) raw else arabic(raw)
     }
 }

@@ -18,6 +18,7 @@ import 'listening_stats.dart';
 import 'lyrics_logic.dart';
 import 'm3u_playlist.dart';
 import 'music_models.dart';
+import '../../home_widgets/widget_snapshot_service.dart';
 import 'playlist_logic.dart';
 
 part 'music_controller_eq.dart';

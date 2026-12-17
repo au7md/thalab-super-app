@@ -38,6 +38,27 @@ object ThalabWidgetChannel {
                         ThalabWidgetUpdater.updateAll(context)
                         result.success(true)
                     }
+                    "saveSnapshot" -> {
+                        ThalabWidgetStore.saveSnapshot(
+                            context, call.argument<String>("json")
+                        )
+                        ThalabWidgetUpdater.updateAll(context)
+                        result.success(true)
+                    }
+                    "saveMusic" -> {
+                        ThalabWidgetStore.saveMusic(
+                            context,
+                            call.argument<String>("title") ?: "",
+                            call.argument<String>("subtitle") ?: "",
+                            call.argument<Boolean>("playing") ?: false,
+                            call.argument<Boolean>("hasTrack") ?: false
+                        )
+                        ThalabWidgetUpdater.updateAll(context)
+                        result.success(true)
+                    }
+                    "takeActions" -> {
+                        result.success(ThalabWidgetStore.takeActions(context))
+                    }
                     "refresh" -> {
                         ThalabWidgetUpdater.updateAll(context)
                         result.success(true)

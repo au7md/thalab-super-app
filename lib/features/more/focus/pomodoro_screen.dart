@@ -37,7 +37,6 @@ class FocusTimerController extends ChangeNotifier {
 
   static const String stateKey = 'focus_timer_state_v1';
 
-
   int workMin = 25;
   int breakMin = 5;
 
@@ -436,13 +435,20 @@ class FocusTimerController extends ChangeNotifier {
     _persist();
     unawaited(_cancelEndNotification());
   }
-
 }
 
 /// واحة التركيز (بومودورو): مؤقت بموعد نهائي + إحصاء وسلسلة وربط عادة.
 class PomodoroProScreen extends StatefulWidget {
   final String? initialSubject;
-  const PomodoroProScreen({super.key, this.initialSubject});
+
+  /// بدء جلسة العمل فور الفتح (ويدجت واحة التركيز): لا يبدأ
+  /// فوق جلسة جارية، ويحترم المدة المحفوظة.
+  final bool autoStart;
+  const PomodoroProScreen({
+    super.key,
+    this.initialSubject,
+    this.autoStart = false,
+  });
 
   @override
   State<PomodoroProScreen> createState() => _PomodoroProScreenState();
@@ -477,8 +483,12 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
     if (_wired) return;
     _wired = true;
     _c.ensureRestored().then((_) {
-      if (widget.initialSubject != null && !_c.running && mounted) {
+      if (!mounted) return;
+      if (widget.initialSubject != null && !_c.running) {
         _c.setSubject(widget.initialSubject);
+      }
+      if (widget.autoStart && !_c.running) {
+        _c.toggle();
       }
     });
   }
@@ -605,7 +615,9 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
                         ),
                       ),
                     ],
-                    onChanged: (_c.isWork && _c.phaseStarted) ? null : (v) => _c.setSubject(v),
+                    onChanged: (_c.isWork && _c.phaseStarted)
+                        ? null
+                        : (v) => _c.setSubject(v),
                   ),
                 ),
               ),

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/backup_crypto.dart';
 import '../../../core/haptics.dart';
@@ -85,6 +86,14 @@ class _BackupScreenState extends State<BackupScreen> {
         _passwordCtrl.clear();
         _passwordConfirmCtrl.clear();
       }
+      // وقت آخر نسخة وحالة تشفيرها فقط لويدجت النسخ الاحتياطي؛
+      // لا محتوى ولا كلمة مرور تُحفظ.
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(
+        'last_backup_at_ms',
+        DateTime.now().millisecondsSinceEpoch,
+      );
+      await prefs.setBool('last_backup_encrypted', _encrypt);
       Haptics.mediumImpact();
       setState(
         () => _lastInfo = l10n.backupLastInfo(
