@@ -199,13 +199,80 @@ bool focusEarlyFinishCountsForHabit(int totalSeconds, int remainingSeconds) =>
     totalSeconds > 0 && (totalSeconds - remainingSeconds) * 2 >= totalSeconds;
 
 /// استراحة طويلة بعد كل 4 جلسات عمل في الجولة (بومودورو الكلاسيكي).
+/// القيمتان افتراضيتان فقط: المستخدم يقدر يخصّص طول الاستراحة
+/// الطويلة وعدد جلسات الدورة من داخل الواحة، والحساب يمرّرهما.
 const int focusSessionsPerCycle = 4;
 const int focusLongBreakMinutes = 15;
 
-int focusBreakMinutes({required int sessionsThisRun, required int breakMin}) =>
-    (sessionsThisRun > 0 && sessionsThisRun % focusSessionsPerCycle == 0)
-        ? focusLongBreakMinutes
-        : breakMin;
+int focusBreakMinutes({
+  required int sessionsThisRun,
+  required int breakMin,
+  int longBreakMin = focusLongBreakMinutes,
+  int sessionsPerCycle = focusSessionsPerCycle,
+}) {
+  final cycle = sessionsPerCycle.clamp(1, 12);
+  return (sessionsThisRun > 0 && sessionsThisRun % cycle == 0)
+      ? longBreakMin.clamp(1, 240)
+      : breakMin;
+}
+
+/// هل الجلسة القادمة بعد هذا العدد تستحق الاستراحة الطويلة؟
+bool focusIsLongBreakAfter(int sessionsThisRun, int sessionsPerCycle) {
+  final cycle = sessionsPerCycle.clamp(1, 12);
+  return sessionsThisRun > 0 && sessionsThisRun % cycle == 0;
+}
+
+// --- إحصاءات إضافية من السجل اليومي الفعلي (لا اختراع ماضٍ) ---
+
+/// أيام فيها تركيز فعلي ضمن آخر [days] يوم.
+int focusActiveDaysLastDays(
+  Map<String, FocusDay> history,
+  DateTime today,
+  int days,
+) =>
+    focusLastDays(history, today, days)
+        .where((e) => e.value.minutes > 0)
+        .length;
+
+/// متوسط دقائق اليوم النشط ضمن آخر [days] يوم، أو null إن لا
+/// يوم نشط (لا «0» مضللة).
+double? focusAveragePerActiveDayLastDays(
+  Map<String, FocusDay> history,
+  DateTime today,
+  int days,
+) {
+  final active = focusActiveDaysLastDays(history, today, days);
+  if (active == 0) return null;
+  return focusMinutesLastDays(history, today, days) / active;
+}
+
+/// أيام حققت هدف اليوم ضمن آخر [days] يوم.
+int focusGoalHitDaysLastDays(
+  Map<String, FocusDay> history,
+  DateTime today,
+  int days,
+  int goalMinutes,
+) {
+  if (goalMinutes <= 0) return 0;
+  return focusLastDays(history, today, days)
+      .where((e) => e.value.minutes >= goalMinutes)
+      .length;
+}
+
+/// فرق دقائق آخر 7 أيام عن الـ7 التي قبلها (موجب = تحسّن).
+/// الأيام قبل بدء السجل صفر صادق، والواجهة تسمّي المقارنة كما هي.
+int focusWeekDeltaMinutes(Map<String, FocusDay> history, DateTime today) {
+  final thisWeek = focusMinutesLastDays(history, today, 7);
+  final prevEnd = DateTime(today.year, today.month, today.day - 7);
+  final prevWeek = focusMinutesLastDays(history, prevEnd, 7);
+  return thisWeek - prevWeek;
+}
+
+/// متوسط طول الجلسة من الإجماليين المحفوظين، أو null بلا جلسات.
+double? focusAverageSessionMinutes(int totalMinutes, int totalSessions) {
+  if (totalSessions <= 0 || totalMinutes < 0) return null;
+  return totalMinutes / totalSessions;
+}
 
 /// قرار استعادة مؤقت محفوظ بعد إغلاق التطبيق.
 enum FocusRestoreAction {

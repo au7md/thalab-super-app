@@ -36,8 +36,9 @@ class Vault2PickerException implements Exception {
 class Vault2Picker {
   Vault2Picker._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.au7md.thalab_app/vault2_picker');
+  static const MethodChannel _channel = MethodChannel(
+    'com.au7md.thalab_app/vault2_picker',
+  );
 
   static Future<List<Vault2PickedFile>> pick({
     required bool imagesOnly,
@@ -61,20 +62,23 @@ class Vault2Picker {
         final m = Map<String, dynamic>.from(e);
         final path = '${m['path'] ?? ''}';
         if (path.isEmpty) continue;
-        out.add(Vault2PickedFile(
-          path: path,
-          name: '${m['name'] ?? vaultL10n().vaultKindFile}',
-          mime: '${m['mime'] ?? ''}',
-          size: (m['size'] as num?)?.toInt() ?? 0,
-        ));
+        out.add(
+          Vault2PickedFile(
+            path: path,
+            name: '${m['name'] ?? vaultL10n().vaultKindFile}',
+            mime: '${m['mime'] ?? ''}',
+            size: (m['size'] as num?)?.toInt() ?? 0,
+          ),
+        );
       }
       return out;
     } on MissingPluginException {
       throw Vault2PickerException(vaultL10n().vaultPickerUnavailable);
     } on PlatformException catch (e) {
       throw Vault2PickerException(
-          e.message ?? vaultL10n().vaultPickerOpenFailed,
-          code: e.code);
+        e.message ?? vaultL10n().vaultPickerOpenFailed,
+        code: e.code,
+      );
     }
   }
 

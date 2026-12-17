@@ -8,10 +8,10 @@ import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_corner_design.dart';
 import 'qr_payload.dart' show QrWifiSecurity;
 import 'qr_screen.dart';
 import 'qr_reader_payload.dart';
-import 'tool_kit.dart';
 
 /// ركن QR المدمج: شاشة واحدة بتبويبين — «إنشاء» (ترميز حقيقي
 /// بحزمة qr) و«تحليل محتوى» (لصق محتوى رمز وتصنيفه بأمان).
@@ -20,35 +20,72 @@ import 'tool_kit.dart';
 /// (لا mobile_scanner ولا camera ولا image_picker، وحزمة qr
 /// ترميز فقط)، فتبويب التحليل لصقٌ بتسمية صادقة «تحليل محتوى»
 /// لا ادعاء مسح. إضافة ماسح قرار منفصل (أذونات + حجم + جهاز).
-class QrCornerScreen extends StatelessWidget {
+class QrCornerScreen extends StatefulWidget {
   /// 0 = إنشاء، 1 = تحليل محتوى (لروابط عميقة من السجل).
   final int initialTab;
   const QrCornerScreen({super.key, this.initialTab = 0});
 
   @override
+  State<QrCornerScreen> createState() => _QrCornerScreenState();
+}
+
+class _QrCornerScreenState extends State<QrCornerScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(
+    length: 2,
+    vsync: this,
+    initialIndex: widget.initialTab.clamp(0, 1),
+  );
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DefaultTabController(
-      length: 2,
-      initialIndex: initialTab.clamp(0, 1),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(AppLocalizations.of(context).qrCornerTitle),
-          bottom: TabBar(
-            tabs: [
-              Tab(
-                icon: const Icon(Icons.qr_code_2_rounded),
-                text: l10n.qrTabCreate,
+    return Scaffold(
+      backgroundColor: ThalabPalette.background(context),
+      body: SafeArea(
+        child: Column(
+          children: [
+            MoreCornerHeader(title: l10n.qrCornerTitle),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 4),
+              child: AnimatedBuilder(
+                animation: _tabs,
+                builder: (context, _) => Row(
+                  children: [
+                    Expanded(
+                      child: QrCornerSelectCard(
+                        icon: Icons.qr_code_2_rounded,
+                        label: l10n.qrTabCreate,
+                        selected: _tabs.index == 0,
+                        onTap: () => _tabs.animateTo(0),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: QrCornerSelectCard(
+                        icon: Icons.search_rounded,
+                        label: l10n.qrReaderAnalyze,
+                        selected: _tabs.index == 1,
+                        onTap: () => _tabs.animateTo(1),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              Tab(
-                icon: const Icon(Icons.search_rounded),
-                text: l10n.qrReaderAnalyze,
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabs,
+                children: const [QrCreateTab(), QrAnalyzeTab()],
               ),
-            ],
-          ),
-        ),
-        body: const TabBarView(
-          children: [QrCreateTab(), QrAnalyzeTab()],
+            ),
+          ],
         ),
       ),
     );
@@ -240,71 +277,83 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListView(
-        padding: const EdgeInsets.all(ThalabSpacing.xxxl),
-        children: [
-          FadeSlideIn(child: _intro(l10n)),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          FadeSlideIn(
-            delay: ThalabMotion.stagger,
-            child: _inputSection(l10n),
-          ),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          AnimatedSwitcher(
-            duration: ThalabMotion.effective(context, ThalabMotion.entrance),
-            switchInCurve: ThalabMotion.enter,
-            switchOutCurve: ThalabMotion.exit,
-            child: _result == null
-                ? const SizedBox.shrink(key: ValueKey('qr-reader-empty'))
-                : _resultCard(l10n, _result!),
-          ),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          FadeSlideIn(
-            delay: ThalabMotion.stagger * 2,
-            child: _historySection(l10n),
-          ),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.lock_outline_rounded,
-                size: ThalabIconSize.sm,
-                color: thalabMuted(context),
-              ),
-              const SizedBox(width: ThalabSpacing.md),
-              Expanded(
-                child: Text(
-                  l10n.qrReaderHistoryPrivacy,
-                  style: TextStyle(
-                    color: thalabMuted(context),
-                    fontSize: ThalabType.captionLg,
-                    height: 1.6,
-                  ),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 28),
+      children: [
+        FadeSlideIn(child: _intro(l10n)),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        FadeSlideIn(
+          delay: ThalabMotion.stagger,
+          child: _inputSection(l10n),
+        ),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        AnimatedSwitcher(
+          duration: ThalabMotion.effective(context, ThalabMotion.entrance),
+          switchInCurve: ThalabMotion.enter,
+          switchOutCurve: ThalabMotion.exit,
+          child: _result == null
+              ? const SizedBox.shrink(key: ValueKey('qr-reader-empty'))
+              : _resultCard(l10n, _result!),
+        ),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        FadeSlideIn(
+          delay: ThalabMotion.stagger * 2,
+          child: _historySection(l10n),
+        ),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.lock_outline_rounded,
+              size: ThalabIconSize.sm,
+              color: ThalabPalette.muted(context),
+            ),
+            const SizedBox(width: ThalabSpacing.md),
+            Expanded(
+              child: Text(
+                l10n.qrReaderHistoryPrivacy,
+                style: TextStyle(
+                  color: ThalabPalette.muted(context),
+                  fontSize: ThalabType.captionLg,
+                  height: 1.6,
                 ),
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   Widget _intro(AppLocalizations l10n) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.qr_code_scanner_rounded,
-          size: ThalabIconSize.lg,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-        const SizedBox(width: ThalabSpacing.xl),
-        Expanded(
-          child: Text(
-            l10n.qrReaderIntro,
-            style: const TextStyle(fontSize: ThalabType.body, height: 1.6),
+    return Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.qr,
+        emphasized: true,
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const MoreCornerIcon(
+            icon: Icons.qr_code_scanner_rounded,
+            accent: MoreCornerColors.qr,
+            size: 48,
           ),
-        ),
-      ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.qrReaderIntro,
+              style: TextStyle(
+                fontSize: ThalabType.body,
+                height: 1.6,
+                color: ThalabPalette.text(context),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -312,41 +361,55 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _input,
-          minLines: 3,
-          maxLines: 6,
-          decoration: toolInput(
+        Container(
+          decoration: moreCornerCardDecoration(
             context,
-            l10n.qrReaderInputLabel,
-            hint: l10n.qrReaderInputHint,
-          ).copyWith(
-            suffixIcon: IconButton(
-              tooltip: l10n.qrReaderClearInput,
-              onPressed: () => setState(() {
-                _input.clear();
-                _result = null;
-              }),
-              icon: const Icon(Icons.clear_rounded),
+            accent: MoreCornerColors.qr,
+          ),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+          child: TextField(
+            controller: _input,
+            minLines: 3,
+            maxLines: 6,
+            style: TextStyle(
+              fontSize: ThalabType.body,
+              color: ThalabPalette.text(context),
+            ),
+            decoration: InputDecoration(
+              labelText: l10n.qrReaderInputLabel,
+              hintText: l10n.qrReaderInputHint,
+              labelStyle: TextStyle(color: ThalabPalette.muted(context)),
+              hintStyle: TextStyle(color: ThalabPalette.muted(context)),
+              border: InputBorder.none,
+              suffixIcon: IconButton(
+                tooltip: l10n.qrReaderClearInput,
+                onPressed: () => setState(() {
+                  _input.clear();
+                  _result = null;
+                }),
+                icon: const Icon(Icons.clear_rounded),
+                color: ThalabPalette.muted(context),
+              ),
             ),
           ),
         ),
-        const SizedBox(height: ThalabSpacing.xl),
+        moreCornerGap,
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                onPressed: () => _analyze(l10n),
-                icon: const Icon(Icons.search_rounded),
-                label: Text(l10n.qrReaderAnalyze),
+              child: QrCornerActionCard(
+                icon: Icons.search_rounded,
+                label: l10n.qrReaderAnalyze,
+                emphasized: true,
+                onTap: () => _analyze(l10n),
               ),
             ),
-            const SizedBox(width: ThalabSpacing.xl),
+            const SizedBox(width: 12),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _paste(l10n),
-                icon: const Icon(Icons.content_paste_rounded),
-                label: Text(l10n.qrReaderPaste),
+              child: QrCornerActionCard(
+                icon: Icons.content_paste_rounded,
+                label: l10n.qrReaderPaste,
+                onTap: () => _paste(l10n),
               ),
             ),
           ],
@@ -364,7 +427,7 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
           Text(
             label,
             style: TextStyle(
-              color: thalabMuted(context),
+              color: ThalabPalette.muted(context),
               fontSize: ThalabType.caption,
             ),
           ),
@@ -387,13 +450,11 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
     return Container(
       key: ValueKey('qr-reader-${result.raw.hashCode}'),
       padding: const EdgeInsets.all(ThalabSpacing.xxxl),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: ThalabRadius.cardAll,
-        boxShadow: ThalabElevation.card(Colors.black),
-        border: blocked
-            ? Border.all(color: Theme.of(context).colorScheme.error)
-            : null,
+      decoration: moreCornerCardDecoration(
+        context,
+        accent:
+            blocked ? Theme.of(context).colorScheme.error : MoreCornerColors.qr,
+        emphasized: true,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,13 +467,14 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
             ),
             child: Row(
               children: [
-                Icon(
-                  _kindIcon(result.kind),
-                  color: blocked
+                MoreCornerIcon(
+                  icon: _kindIcon(result.kind),
+                  accent: blocked
                       ? Theme.of(context).colorScheme.error
-                      : Theme.of(context).colorScheme.primary,
+                      : MoreCornerColors.qr,
+                  size: 42,
                 ),
-                const SizedBox(width: ThalabSpacing.md),
+                const SizedBox(width: 10),
                 Text(
                   _kindLabel(l10n, result.kind),
                   style: const TextStyle(
@@ -506,7 +568,7 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
               child: Text(
                 l10n.qrReaderHost(r.host!),
                 style: TextStyle(
-                  color: thalabMuted(context),
+                  color: ThalabPalette.muted(context),
                   fontSize: ThalabType.body,
                   fontWeight: ThalabType.semibold,
                 ),
@@ -536,7 +598,7 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
                         Text(
                           l10n.qrWifiPassword,
                           style: TextStyle(
-                            color: thalabMuted(context),
+                            color: ThalabPalette.muted(context),
                             fontSize: ThalabType.caption,
                           ),
                         ),
@@ -574,7 +636,7 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
             child: Text(
               l10n.qrReaderWifiNoAutoJoin,
               style: TextStyle(
-                color: thalabMuted(context),
+                color: ThalabPalette.muted(context),
                 fontSize: ThalabType.captionLg,
                 height: 1.6,
               ),
@@ -738,12 +800,9 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
         Row(
           children: [
             Expanded(
-              child: Text(
-                l10n.qrReaderHistoryTitle,
-                style: const TextStyle(
-                  fontSize: ThalabType.title,
-                  fontWeight: ThalabType.bold,
-                ),
+              child: MoreCornerSectionTitle(
+                title: l10n.qrReaderHistoryTitle,
+                icon: Icons.history_rounded,
               ),
             ),
             if (_history.isNotEmpty)
@@ -751,44 +810,91 @@ class _QrAnalyzeTabState extends State<QrAnalyzeTab> {
                 tooltip: l10n.qrReaderClearHistory,
                 onPressed: () => _clearHistory(l10n),
                 icon: const Icon(Icons.delete_sweep_rounded),
+                color: ThalabPalette.muted(context),
               ),
           ],
         ),
-        const SizedBox(height: ThalabSpacing.xl),
         if (_history.isEmpty)
           Text(
             l10n.qrReaderHistoryEmpty,
             style: TextStyle(
-              color: thalabMuted(context),
+              color: ThalabPalette.muted(context),
               fontSize: ThalabType.body,
               height: 1.6,
             ),
           )
         else
           for (final entry in _history)
-            Card(
-              child: ListTile(
-                leading: Icon(_kindIcon(entry.kind)),
-                title: Text(
-                  entry.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Semantics(
+                button: true,
+                label: entry.title,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(ThalabRadius.card),
+                    onTap: () {
+                      _input.text = entry.raw;
+                      _analyze(l10n);
+                    },
+                    child: Container(
+                      decoration: moreCornerCardDecoration(
+                        context,
+                        accent: MoreCornerColors.qr,
+                      ),
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
+                      child: Row(
+                        children: [
+                          MoreCornerIcon(
+                            icon: _kindIcon(entry.kind),
+                            accent: MoreCornerColors.qr,
+                            size: 42,
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  entry.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: ThalabType.bodyLg,
+                                    fontWeight: ThalabType.heavy,
+                                    color: ThalabPalette.text(context),
+                                  ),
+                                ),
+                                Text(
+                                  _kindLabel(l10n, entry.kind),
+                                  style: TextStyle(
+                                    fontSize: ThalabType.bodySm,
+                                    color: ThalabPalette.muted(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.qrReaderDeleteEntry,
+                            onPressed: () async {
+                              final next = _history
+                                  .where((e) => e.id != entry.id)
+                                  .toList();
+                              await QrReaderHistoryStore.save(next);
+                              if (mounted) setState(() => _history = next);
+                            },
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            color: ThalabPalette.muted(context),
+                          ),
+                          const MoreCornerArrow(accent: MoreCornerColors.qr),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-                subtitle: Text(_kindLabel(l10n, entry.kind)),
-                trailing: IconButton(
-                  tooltip: l10n.qrReaderDeleteEntry,
-                  onPressed: () async {
-                    final next =
-                        _history.where((e) => e.id != entry.id).toList();
-                    await QrReaderHistoryStore.save(next);
-                    if (mounted) setState(() => _history = next);
-                  },
-                  icon: const Icon(Icons.delete_outline_rounded),
-                ),
-                onTap: () {
-                  _input.text = entry.raw;
-                  _analyze(l10n);
-                },
               ),
             ),
       ],

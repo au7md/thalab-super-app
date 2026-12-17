@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- كتم إشعارات واحة التركيز: يحتاج أيضًا منح المستخدم
+         «الوصول إلى عدم الإزعاج» من إعدادات النظام -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <!-- الصوتيات والتسجيل والوسائط -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -178,6 +181,22 @@
         <receiver android:name="com.au7md.thalab_app.ThalabRafiqiWidgetReceiver" android:exported="true" android:label="@string/widget_rafiqi_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rafiqi_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabPrayerNightWidgetReceiver" android:exported="true" android:label="@string/widget_prayer_night_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_night_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabRamadanNightWidgetReceiver" android:exported="true" android:label="@string/widget_ramadan_night_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ramadan_night_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabDhikrNightWidgetReceiver" android:exported="true" android:label="@string/widget_dhikr_night_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dhikr_night_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabSadaqahWidgetReceiver" android:exported="true" android:label="@string/widget_sadaqah_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sadaqah_info" />
         </receiver>
         <!-- أفعال داخل الويدجت: عدّ سبحة، التالي، كتم مرة، تشغيل، مهام -->
         <receiver android:name="com.au7md.thalab_app.ThalabWidgetActionReceiver" android:exported="false">

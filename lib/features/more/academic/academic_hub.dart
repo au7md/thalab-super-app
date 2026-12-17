@@ -15,10 +15,11 @@ import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/study_habits_logic.dart';
 import '../../../core/thalab_hub_service.dart';
-import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../focus/pomodoro_screen.dart';
+import 'academic_logic.dart';
+import '../more_corner_design.dart';
 import '../../../core/design/thalab_design.dart';
 
 part 'academic_goals_tab.dart';
@@ -26,7 +27,10 @@ part 'academic_schedule_tab.dart';
 part 'academic_gpa_tab.dart';
 part 'academic_flashcards_tab.dart';
 
-/// ركن الطلاب: أهداف (مواد + امتحانات بعدّ تقويمي)، جدول أسبوعي،
+/// ركن الطلاب بلغة «لوحة حية» المعتمدة: ترويسة موحدة وتبويبات
+/// أربعة كاملة في صف واحد بلا قص ولا تمرير أفقي، وكل تبويب
+/// كروت مستقلة مخصصة بلونها الخافت وسهم/أيقونة موحدة.
+/// الأهداف (مواد + امتحانات بعدّ تقويمي)، جدول أسبوعي،
 /// حاسبة GPA محفوظة، وبطاقات مراجعة. كل قراءة تخزين محصّنة في
 /// study_habits_logic، والنصوص كلها من ARB (عربي/إنجليزي).
 class StudentHubScreen extends StatefulWidget {
@@ -39,16 +43,25 @@ class StudentHubScreen extends StatefulWidget {
 class _StudentHubScreenState extends State<StudentHubScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  int _tab = 0;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+    _tabController.addListener(_onTabChanged);
     ThalabHubService.instance.init();
+  }
+
+  void _onTabChanged() {
+    if (_tabController.index != _tab && mounted) {
+      setState(() => _tab = _tabController.index);
+    }
   }
 
   @override
   void dispose() {
+    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
   }
@@ -56,54 +69,312 @@ class _StudentHubScreenState extends State<StudentHubScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final tabs = <(IconData, String, Color)>[
+      (
+        Icons.track_changes_rounded,
+        l10n.studentsTabGoals,
+        MoreCornerColors.students,
+      ),
+      (
+        Icons.calendar_view_week_rounded,
+        l10n.studentsTabSchedule,
+        ThalabPalette.gold,
+      ),
+      (Icons.calculate_rounded, l10n.studentsTabGpa, ThalabPalette.clay),
+      (Icons.style_rounded, l10n.studentsTabCards, ThalabPalette.peach),
+    ];
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(l10n.studentsTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.studentsPomodoroTooltip,
-            icon: Icon(Icons.timer_rounded, color: ThalabTheme.foxOrange),
-            onPressed: () => AppRoutes.push(context, AppRoute.pomodoro),
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          labelColor: ThalabTheme.foxOrange,
-          unselectedLabelColor: ThalabTheme.mutedSlate,
-          indicatorColor: ThalabTheme.foxOrange,
-          tabs: [
-            Tab(
-              icon: const Icon(Icons.track_changes_rounded),
-              text: l10n.studentsTabGoals,
+      backgroundColor: ThalabPalette.background(context),
+      body: SafeArea(
+        child: Column(
+          children: [
+            MoreCornerHeader(
+              title: l10n.studentsTitle,
+              action: Material(
+                color: ThalabPalette.card(context),
+                shape: CircleBorder(
+                  side: BorderSide(color: ThalabPalette.border(context)),
+                ),
+                child: IconButton(
+                  tooltip: l10n.studentsPomodoroTooltip,
+                  icon: Icon(
+                    Icons.timer_rounded,
+                    color: ThalabPalette.readable(
+                      context,
+                      MoreCornerColors.focus,
+                    ),
+                  ),
+                  onPressed: () => AppRoutes.push(context, AppRoute.pomodoro),
+                ),
+              ),
             ),
-            Tab(
-              icon: const Icon(Icons.calendar_view_week_rounded),
-              text: l10n.studentsTabSchedule,
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 6, 20, 4),
+              child: Container(
+                decoration: moreCornerCardDecoration(
+                  context,
+                  accent: MoreCornerColors.students,
+                  radius: ThalabRadius.xxl,
+                ),
+                padding: const EdgeInsets.all(6),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < tabs.length; i++)
+                        Expanded(child: _tabButton(context, i, tabs[i])),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            Tab(
-              icon: const Icon(Icons.calculate_rounded),
-              text: l10n.studentsTabGpa,
-            ),
-            Tab(
-              icon: const Icon(Icons.style_rounded),
-              text: l10n.studentsTabCards,
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: const [
+                  _StudyGoalsTab(),
+                  _StudyScheduleTab(),
+                  _GpaCalculatorTab(),
+                  _FlashcardsTab(),
+                ],
+              ),
             ),
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: const [
-          _StudyGoalsTab(),
-          _StudyScheduleTab(),
-          _GpaCalculatorTab(),
-          _FlashcardsTab(),
-        ],
+    );
+  }
+
+  /// زر تبويب كامل العرض المتاح: أيقونة فوق اسم يلتف على سطرين
+  /// عند الحاجة بدل أن يُقص، فتظهر التبويبات الأربعة كلها دائمًا.
+  Widget _tabButton(
+    BuildContext context,
+    int index,
+    (IconData, String, Color) tab,
+  ) {
+    final (icon, label, accent) = tab;
+    final selected = index == _tab;
+    final dark = ThalabPalette.isDark(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(ThalabRadius.lg),
+          onTap: () {
+            Haptics.selectionClick();
+            _tabController.animateTo(index);
+          },
+          child: AnimatedContainer(
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+            decoration: BoxDecoration(
+              color: selected
+                  ? accent.withValues(alpha: dark ? 0.26 : 0.16)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(ThalabRadius.lg),
+              border: Border.all(
+                color: selected
+                    ? accent.withValues(alpha: dark ? 0.6 : 0.45)
+                    : Colors.transparent,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 22,
+                  color: selected
+                      ? ThalabPalette.readable(context, accent)
+                      : ThalabPalette.muted(context),
+                ),
+                const SizedBox(height: 4),
+                ExcludeSemantics(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    softWrap: true,
+                    style: TextStyle(
+                      fontSize: ThalabType.bodySm,
+                      fontWeight:
+                          selected ? ThalabType.heavy : ThalabType.semibold,
+                      color: selected
+                          ? ThalabPalette.text(context)
+                          : ThalabPalette.muted(context),
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
+}
+
+/// كارت مستقل داخل تبويب بلغة اللوحة الحية: تدرج خافت من لون
+/// التبويب/العنصر فوق سطح الكارت، فاتحًا وليليًا.
+Widget _cornerPanel(
+  BuildContext context, {
+  required Color accent,
+  required Widget child,
+  EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+  bool emphasized = false,
+  double radius = ThalabRadius.card,
+}) {
+  return Container(
+    decoration: moreCornerCardDecoration(
+      context,
+      accent: accent,
+      radius: radius,
+      emphasized: emphasized,
+    ),
+    padding: padding,
+    child: child,
+  );
+}
+
+/// زر الإضافة العائم الموحد للركن: لون العنصر وحبر فوقه
+/// (تباين محسوب في اللوحة) واستدارة الكروت نفسها.
+Widget _cornerAddFab({
+  required Color accent,
+  required String label,
+  required VoidCallback onPressed,
+}) {
+  return FloatingActionButton.extended(
+    backgroundColor: accent,
+    foregroundColor: ThalabPalette.ink,
+    elevation: 2,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(ThalabRadius.lg),
+    ),
+    onPressed: onPressed,
+    icon: const Icon(Icons.add_rounded),
+    label: Text(
+      label,
+      style: const TextStyle(fontWeight: ThalabType.heavy),
+    ),
+  );
+}
+
+/// حقل إدخال بلغة الركن: سطح كارت وحد خافت وتركيز بلون العنصر.
+InputDecoration _cornerFieldDecoration(
+  BuildContext context, {
+  required Color accent,
+  String? labelText,
+  String? hintText,
+}) {
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(ThalabRadius.md),
+        borderSide: BorderSide(color: color, width: width),
+      );
+  return InputDecoration(
+    labelText: labelText,
+    hintText: hintText,
+    filled: true,
+    fillColor: ThalabPalette.card(context),
+    border: border(ThalabPalette.border(context)),
+    enabledBorder: border(ThalabPalette.border(context)),
+    focusedBorder: border(
+      ThalabPalette.readable(context, accent),
+      1.6,
+    ),
+  );
+}
+
+/// هيكل حوار إضافة موحد: سطح كارت واستدارة اللوحة وعنوان ثقيل.
+AlertDialog _cornerDialog(
+  BuildContext context, {
+  required String title,
+  required Widget content,
+  required List<Widget> actions,
+}) {
+  return AlertDialog(
+    backgroundColor: ThalabPalette.card(context),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(ThalabRadius.card),
+      side: BorderSide(color: ThalabPalette.border(context)),
+    ),
+    title: Text(
+      title,
+      style: TextStyle(
+        fontSize: ThalabType.title,
+        fontWeight: ThalabType.heavy,
+        color: ThalabPalette.text(context),
+      ),
+    ),
+    content: content,
+    actions: actions,
+  );
+}
+
+Widget _cornerCancelButton(
+  BuildContext context, {
+  required String label,
+  required VoidCallback onPressed,
+}) {
+  return TextButton(
+    style: TextButton.styleFrom(
+      foregroundColor: ThalabPalette.muted(context),
+    ),
+    onPressed: onPressed,
+    child: Text(label),
+  );
+}
+
+Widget _cornerConfirmButton({
+  required Color accent,
+  required String label,
+  required VoidCallback onPressed,
+}) {
+  return ElevatedButton(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: accent,
+      foregroundColor: ThalabPalette.ink,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ThalabRadius.md),
+      ),
+      textStyle: const TextStyle(fontWeight: ThalabType.heavy),
+    ),
+    onPressed: onPressed,
+    child: Text(label),
+  );
+}
+
+/// زر أيقونة دائري مظلل بلون خافت (حذف/خلط/تنقل) بدل أيقونة عارية.
+Widget _cornerIconButton(
+  BuildContext context, {
+  required IconData icon,
+  required Color accent,
+  required String tooltip,
+  required VoidCallback onPressed,
+}) {
+  final dark = ThalabPalette.isDark(context);
+  return IconButton(
+    tooltip: tooltip,
+    style: IconButton.styleFrom(
+      backgroundColor: accent.withValues(alpha: dark ? 0.22 : 0.12),
+      shape: const CircleBorder(),
+    ),
+    icon: Icon(
+      icon,
+      size: 20,
+      color: ThalabPalette.readable(context, accent),
+    ),
+    onPressed: onPressed,
+  );
 }
 
 String formatStudyMinutes(AppLocalizations l10n, int totalMin) {

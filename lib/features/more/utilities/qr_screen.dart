@@ -15,6 +15,7 @@ import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_corner_design.dart';
 import '../../media/media_events.dart';
 import 'qr_payload.dart';
 import 'tool_kit.dart';
@@ -125,6 +126,151 @@ Future<Uint8List?> renderQrPng({
   rendered.dispose();
   if (data == null) return null;
   return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+}
+
+/// كارت إجراء مستقل في ركن QR (مشاركة/حفظ/تحليل/لصق): أيقونة
+/// موحدة وعنوان، بلغة اللوحة الحية، ويخفت وهو معطّل.
+class QrCornerActionCard extends StatelessWidget {
+  const QrCornerActionCard({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.emphasized = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: onTap == null ? 0.5 : 1,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(ThalabRadius.card),
+            onTap: onTap == null
+                ? null
+                : () {
+                    Haptics.selectionClick();
+                    onTap!();
+                  },
+            child: Container(
+              decoration: moreCornerCardDecoration(
+                context,
+                accent: MoreCornerColors.qr,
+                emphasized: emphasized,
+              ),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  MoreCornerIcon(
+                    icon: icon,
+                    accent: MoreCornerColors.qr,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 9),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: ThalabType.body,
+                        fontWeight: ThalabType.heavy,
+                        color: ThalabPalette.text(context),
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت اختيار مستقل (نوع الرمز/تبويب الركن): المختار مميز
+/// بإطار لون الركن، بلا شرائح مزدحمة.
+class QrCornerSelectCard extends StatelessWidget {
+  const QrCornerSelectCard({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(ThalabRadius.card),
+          onTap: () {
+            Haptics.selectionClick();
+            onTap();
+          },
+          child: Container(
+            decoration: moreCornerCardDecoration(
+              context,
+              accent: MoreCornerColors.qr,
+              emphasized: selected,
+            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 11, 12, 11),
+            child: Row(
+              children: [
+                MoreCornerIcon(
+                  icon: icon,
+                  accent: MoreCornerColors.qr,
+                  size: 40,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: ThalabType.body,
+                      fontWeight:
+                          selected ? ThalabType.heavy : ThalabType.semibold,
+                      color: ThalabPalette.text(context),
+                    ),
+                  ),
+                ),
+                if (selected)
+                  Icon(
+                    Icons.check_circle_rounded,
+                    size: 19,
+                    color: moreCornerReadable(context, MoreCornerColors.qr),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// تبويب «إنشاء» في ركن QR (انظر qr_corner_screen.dart): قوالب
@@ -456,113 +602,112 @@ class _QrCreateTabState extends State<QrCreateTab> {
     final canAct = image != null && !_busy;
 
     return ListView(
-        padding: const EdgeInsets.all(ThalabSpacing.xxxl),
-        children: [
-          FadeSlideIn(child: _kindSelector(l10n)),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          FadeSlideIn(
-            delay: ThalabMotion.stagger,
-            child: _fields(l10n),
-          ),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          FadeSlideIn(
-            delay: ThalabMotion.stagger * 2,
-            child: _preview(l10n, image, payload),
-          ),
-          if (_hasInput && (result.error != null || tooDense)) ...[
-            const SizedBox(height: ThalabSpacing.xl),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                _errorText(
-                  l10n,
-                  tooDense ? QrPayloadError.tooLong : result.error!,
-                ),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                  fontSize: ThalabType.body,
-                  fontWeight: ThalabType.medium,
-                ),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 28),
+      children: [
+        FadeSlideIn(child: _kindSelector(l10n)),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        FadeSlideIn(
+          delay: ThalabMotion.stagger,
+          child: _fields(l10n),
+        ),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        FadeSlideIn(
+          delay: ThalabMotion.stagger * 2,
+          child: _preview(l10n, image, payload),
+        ),
+        if (_hasInput && (result.error != null || tooDense)) ...[
+          const SizedBox(height: ThalabSpacing.xl),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _errorText(
+                l10n,
+                tooDense ? QrPayloadError.tooLong : result.error!,
               ),
-            ),
-          ],
-          if (payload != null) ...[
-            const SizedBox(height: ThalabSpacing.md),
-            Text(
-              l10n.qrCharsCount('${payload.length}'),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: thalabMuted(context),
-                fontSize: ThalabType.caption,
+                color: Theme.of(context).colorScheme.error,
+                fontSize: ThalabType.body,
+                fontWeight: ThalabType.medium,
+              ),
+            ),
+          ),
+        ],
+        if (payload != null) ...[
+          const SizedBox(height: ThalabSpacing.md),
+          Text(
+            l10n.qrCharsCount('${payload.length}'),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: ThalabType.caption,
+            ),
+          ),
+        ],
+        const SizedBox(height: ThalabSpacing.xxxl),
+        FadeSlideIn(
+          delay: ThalabMotion.stagger * 3,
+          child: _actions(l10n, canAct),
+        ),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        _styleSection(l10n),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        _historySection(l10n),
+        const SizedBox(height: ThalabSpacing.xxxl),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.lock_outline_rounded,
+              size: ThalabIconSize.sm,
+              color: ThalabPalette.muted(context),
+            ),
+            const SizedBox(width: ThalabSpacing.md),
+            Expanded(
+              child: Text(
+                '${l10n.qrLocalNote}\n${l10n.qrHistoryPrivacy}',
+                style: TextStyle(
+                  color: ThalabPalette.muted(context),
+                  fontSize: ThalabType.captionLg,
+                  height: 1.6,
+                ),
               ),
             ),
           ],
-          const SizedBox(height: ThalabSpacing.xxxl),
-          FadeSlideIn(
-            delay: ThalabMotion.stagger * 3,
-            child: _actions(l10n, canAct),
-          ),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          _styleSection(l10n),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          _historySection(l10n),
-          const SizedBox(height: ThalabSpacing.xxxl),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.lock_outline_rounded,
-                size: ThalabIconSize.sm,
-                color: thalabMuted(context),
-              ),
-              const SizedBox(width: ThalabSpacing.md),
-              Expanded(
-                child: Text(
-                  '${l10n.qrLocalNote}\n${l10n.qrHistoryPrivacy}',
-                  style: TextStyle(
-                    color: thalabMuted(context),
-                    fontSize: ThalabType.captionLg,
-                    height: 1.6,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
+      ],
     );
   }
 
   Widget _kindSelector(AppLocalizations l10n) {
-    return SegmentedButton<QrKind>(
-      showSelectedIcon: false,
-      segments: [
-        ButtonSegment(
-          value: QrKind.text,
-          icon: const Icon(Icons.text_fields_rounded),
-          label: Text(l10n.qrKindText),
-        ),
-        ButtonSegment(
-          value: QrKind.url,
-          icon: const Icon(Icons.link_rounded),
-          label: Text(l10n.qrKindUrl),
-        ),
-        ButtonSegment(
-          value: QrKind.wifi,
-          icon: const Icon(Icons.wifi_rounded),
-          label: Text(l10n.qrKindWifi),
-        ),
-        ButtonSegment(
-          value: QrKind.contact,
-          icon: const Icon(Icons.contact_page_rounded),
-          label: Text(l10n.qrKindContact),
-        ),
+    final kinds = <(QrKind, IconData)>[
+      (QrKind.text, Icons.text_fields_rounded),
+      (QrKind.url, Icons.link_rounded),
+      (QrKind.wifi, Icons.wifi_rounded),
+      (QrKind.contact, Icons.contact_page_rounded),
+    ];
+    return Column(
+      children: [
+        for (var row = 0; row < 2; row++) ...[
+          if (row > 0) moreCornerGap,
+          Row(
+            children: [
+              for (var col = 0; col < 2; col++) ...[
+                if (col > 0) const SizedBox(width: 12),
+                Expanded(
+                  child: QrCornerSelectCard(
+                    icon: kinds[row * 2 + col].$2,
+                    label: _kindLabel(l10n, kinds[row * 2 + col].$1),
+                    selected: _kind == kinds[row * 2 + col].$1,
+                    onTap: () =>
+                        setState(() => _kind = kinds[row * 2 + col].$1),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ],
-      selected: {_kind},
-      onSelectionChanged: (selection) {
-        Haptics.selectionClick();
-        setState(() => _kind = selection.first);
-      },
     );
   }
 
@@ -586,117 +731,169 @@ class _QrCreateTabState extends State<QrCreateTab> {
         textDirection: textDirection,
         decoration: toolInput(context, label, hint: hint).copyWith(
           suffixIcon: suffixIcon,
+          filled: true,
+          fillColor: ThalabPalette.card(context),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: ThalabPalette.border(context)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(color: ThalabPalette.border(context)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(
+              color: moreCornerReadable(context, MoreCornerColors.qr),
+              width: 1.6,
+            ),
+          ),
         ),
       ),
     );
   }
 
   Widget _fields(AppLocalizations l10n) {
-    return switch (_kind) {
-      QrKind.text => _field(
-          _text,
-          l10n.qrTextLabel,
-          hint: l10n.qrTextHint,
-          maxLines: 4,
-          keyboardType: TextInputType.multiline,
-        ),
-      QrKind.url => _field(
-          _url,
-          l10n.qrUrlLabel,
-          hint: l10n.qrUrlHint,
-          keyboardType: TextInputType.url,
-          textDirection: TextDirection.ltr,
-        ),
-      QrKind.wifi => Column(
-          children: [
-            _field(_ssid, l10n.qrWifiSsid),
-            if (_security != QrWifiSecurity.none)
-              _field(
-                _wifiPassword,
-                l10n.qrWifiPassword,
-                obscure: !_showWifiPassword,
-                suffixIcon: IconButton(
-                  tooltip: _showWifiPassword
-                      ? l10n.commonClose
-                      : l10n.qrWifiPassword,
-                  icon: Icon(
-                    _showWifiPassword
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
+    return Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.qr,
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4),
+      child: switch (_kind) {
+        QrKind.text => _field(
+            _text,
+            l10n.qrTextLabel,
+            hint: l10n.qrTextHint,
+            maxLines: 4,
+            keyboardType: TextInputType.multiline,
+          ),
+        QrKind.url => _field(
+            _url,
+            l10n.qrUrlLabel,
+            hint: l10n.qrUrlHint,
+            keyboardType: TextInputType.url,
+            textDirection: TextDirection.ltr,
+          ),
+        QrKind.wifi => Column(
+            children: [
+              _field(_ssid, l10n.qrWifiSsid),
+              if (_security != QrWifiSecurity.none)
+                _field(
+                  _wifiPassword,
+                  l10n.qrWifiPassword,
+                  obscure: !_showWifiPassword,
+                  suffixIcon: IconButton(
+                    tooltip: _showWifiPassword
+                        ? l10n.commonClose
+                        : l10n.qrWifiPassword,
+                    icon: Icon(
+                      _showWifiPassword
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                    ),
+                    onPressed: () =>
+                        setState(() => _showWifiPassword = !_showWifiPassword),
                   ),
-                  onPressed: () =>
-                      setState(() => _showWifiPassword = !_showWifiPassword),
+                ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  l10n.qrWifiSecurity,
+                  style: const TextStyle(
+                    fontSize: ThalabType.body,
+                    fontWeight: ThalabType.semibold,
+                  ),
                 ),
               ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                l10n.qrWifiSecurity,
-                style: const TextStyle(
-                  fontSize: ThalabType.body,
-                  fontWeight: ThalabType.semibold,
+              const SizedBox(height: ThalabSpacing.md),
+              Wrap(
+                spacing: ThalabSpacing.md,
+                children: [
+                  ChoiceChip(
+                    label: Text(l10n.qrWifiWpa),
+                    selected: _security == QrWifiSecurity.wpa,
+                    onSelected: (_) =>
+                        setState(() => _security = QrWifiSecurity.wpa),
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.qrWifiWep),
+                    selected: _security == QrWifiSecurity.wep,
+                    onSelected: (_) =>
+                        setState(() => _security = QrWifiSecurity.wep),
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.qrWifiNone),
+                    selected: _security == QrWifiSecurity.none,
+                    onSelected: (_) =>
+                        setState(() => _security = QrWifiSecurity.none),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: ThalabSpacing.xl),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.qrWifiHidden,
+                            style: TextStyle(
+                              fontSize: ThalabType.body,
+                              fontWeight: ThalabType.semibold,
+                              color: ThalabPalette.text(context),
+                            ),
+                          ),
+                          Text(
+                            l10n.qrWifiHiddenSub,
+                            style: TextStyle(
+                              fontSize: ThalabType.bodySm,
+                              color: ThalabPalette.muted(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      value: _hidden,
+                      activeThumbColor:
+                          moreCornerReadable(context, MoreCornerColors.qr),
+                      onChanged: (v) => setState(() => _hidden = v),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: ThalabSpacing.md),
-            Wrap(
-              spacing: ThalabSpacing.md,
-              children: [
-                ChoiceChip(
-                  label: Text(l10n.qrWifiWpa),
-                  selected: _security == QrWifiSecurity.wpa,
-                  onSelected: (_) =>
-                      setState(() => _security = QrWifiSecurity.wpa),
-                ),
-                ChoiceChip(
-                  label: Text(l10n.qrWifiWep),
-                  selected: _security == QrWifiSecurity.wep,
-                  onSelected: (_) =>
-                      setState(() => _security = QrWifiSecurity.wep),
-                ),
-                ChoiceChip(
-                  label: Text(l10n.qrWifiNone),
-                  selected: _security == QrWifiSecurity.none,
-                  onSelected: (_) =>
-                      setState(() => _security = QrWifiSecurity.none),
-                ),
-              ],
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.qrWifiHidden),
-              subtitle: Text(l10n.qrWifiHiddenSub),
-              value: _hidden,
-              onChanged: (v) => setState(() => _hidden = v),
-            ),
-          ],
-        ),
-      QrKind.contact => Column(
-          children: [
-            _field(_name, l10n.qrContactName),
-            _field(
-              _phone,
-              l10n.qrContactPhone,
-              keyboardType: TextInputType.phone,
-              textDirection: TextDirection.ltr,
-            ),
-            _field(
-              _email,
-              l10n.qrContactEmail,
-              keyboardType: TextInputType.emailAddress,
-              textDirection: TextDirection.ltr,
-            ),
-            _field(_org, l10n.qrContactOrg),
-            _field(
-              _contactUrl,
-              l10n.qrContactUrl,
-              hint: l10n.qrUrlHint,
-              keyboardType: TextInputType.url,
-              textDirection: TextDirection.ltr,
-            ),
-          ],
-        ),
-    };
+            ],
+          ),
+        QrKind.contact => Column(
+            children: [
+              _field(_name, l10n.qrContactName),
+              _field(
+                _phone,
+                l10n.qrContactPhone,
+                keyboardType: TextInputType.phone,
+                textDirection: TextDirection.ltr,
+              ),
+              _field(
+                _email,
+                l10n.qrContactEmail,
+                keyboardType: TextInputType.emailAddress,
+                textDirection: TextDirection.ltr,
+              ),
+              _field(_org, l10n.qrContactOrg),
+              _field(
+                _contactUrl,
+                l10n.qrContactUrl,
+                hint: l10n.qrUrlHint,
+                keyboardType: TextInputType.url,
+                textDirection: TextDirection.ltr,
+              ),
+            ],
+          ),
+      },
+    );
   }
 
   Widget _preview(AppLocalizations l10n, QrImage? image, String? payload) {
@@ -706,10 +903,10 @@ class _QrCreateTabState extends State<QrCreateTab> {
         width: 264,
         height: 264,
         padding: const EdgeInsets.all(ThalabSpacing.xl),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: ThalabRadius.cardAll,
-          boxShadow: ThalabElevation.card(Colors.black),
+        decoration: moreCornerCardDecoration(
+          context,
+          accent: MoreCornerColors.qr,
+          emphasized: image != null,
         ),
         child: AnimatedSwitcher(
           duration: duration,
@@ -723,14 +920,14 @@ class _QrCreateTabState extends State<QrCreateTab> {
                     Icon(
                       Icons.qr_code_2_rounded,
                       size: 72,
-                      color: thalabMuted(context),
+                      color: ThalabPalette.muted(context),
                     ),
                     const SizedBox(height: ThalabSpacing.xl),
                     Text(
                       l10n.qrPreviewEmpty,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: thalabMuted(context),
+                        color: ThalabPalette.muted(context),
                         fontSize: ThalabType.body,
                         height: 1.6,
                       ),
@@ -767,52 +964,64 @@ class _QrCreateTabState extends State<QrCreateTab> {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                onPressed: canAct ? () => _shareImage(l10n) : null,
-                icon: const Icon(Icons.share_rounded),
-                label: Text(l10n.qrShareImage),
+              child: QrCornerActionCard(
+                icon: Icons.share_rounded,
+                label: l10n.qrShareImage,
+                emphasized: true,
+                onTap: canAct ? () => _shareImage(l10n) : null,
               ),
             ),
-            const SizedBox(width: ThalabSpacing.xl),
+            const SizedBox(width: 12),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: canAct ? () => _saveImage(l10n) : null,
-                icon: const Icon(Icons.photo_library_rounded),
-                label: Text(l10n.qrSaveImage),
+              child: QrCornerActionCard(
+                icon: Icons.photo_library_rounded,
+                label: l10n.qrSaveImage,
+                onTap: canAct ? () => _saveImage(l10n) : null,
               ),
             ),
           ],
         ),
-        const SizedBox(height: ThalabSpacing.xl),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              tooltip: l10n.qrCopyPayload,
-              onPressed: canAct ? () => _copyPayload(l10n) : null,
-              icon: const Icon(Icons.copy_rounded),
-            ),
-            IconButton(
-              tooltip: l10n.qrSaveToHistory,
-              onPressed: canAct
-                  ? () async {
-                      Haptics.selectionClick();
-                      await _record();
-                      _snack(l10n.qrSavedToHistory);
-                    }
-                  : null,
-              icon: const Icon(Icons.bookmark_add_rounded),
-            ),
-            IconButton(
-              tooltip: _currentIsFavorite ? l10n.qrUnfavorite : l10n.qrFavorite,
-              onPressed: canAct ? _toggleFavorite : null,
-              icon: Icon(
-                _currentIsFavorite
-                    ? Icons.star_rounded
-                    : Icons.star_border_rounded,
+        moreCornerGap,
+        Container(
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: MoreCornerColors.qr,
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              IconButton(
+                tooltip: l10n.qrCopyPayload,
+                onPressed: canAct ? () => _copyPayload(l10n) : null,
+                icon: const Icon(Icons.copy_rounded),
+                color: moreCornerReadable(context, MoreCornerColors.qr),
               ),
-            ),
-          ],
+              IconButton(
+                tooltip: l10n.qrSaveToHistory,
+                onPressed: canAct
+                    ? () async {
+                        Haptics.selectionClick();
+                        await _record();
+                        _snack(l10n.qrSavedToHistory);
+                      }
+                    : null,
+                icon: const Icon(Icons.bookmark_add_rounded),
+                color: moreCornerReadable(context, MoreCornerColors.qr),
+              ),
+              IconButton(
+                tooltip:
+                    _currentIsFavorite ? l10n.qrUnfavorite : l10n.qrFavorite,
+                onPressed: canAct ? _toggleFavorite : null,
+                icon: Icon(
+                  _currentIsFavorite
+                      ? Icons.star_rounded
+                      : Icons.star_border_rounded,
+                ),
+                color: moreCornerReadable(context, MoreCornerColors.qr),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -822,13 +1031,7 @@ class _QrCreateTabState extends State<QrCreateTab> {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: ThalabType.title,
-              fontWeight: ThalabType.bold,
-            ),
-          ),
+          child: MoreCornerSectionTitle(title: title),
         ),
         if (trailing != null) trailing,
       ],
@@ -853,116 +1056,128 @@ class _QrCreateTabState extends State<QrCreateTab> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionTitle(l10n.qrStyleTitle),
-        const SizedBox(height: ThalabSpacing.xl),
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: false, label: Text(l10n.qrModuleSquare)),
-            ButtonSegment(value: true, label: Text(l10n.qrModuleRounded)),
-          ],
-          selected: {_rounded},
-          onSelectionChanged: (s) => setState(() => _rounded = s.first),
-        ),
-        const SizedBox(height: ThalabSpacing.xxxl),
-        Text(
-          l10n.qrColorLabel,
-          style: const TextStyle(
-            fontSize: ThalabType.body,
-            fontWeight: ThalabType.semibold,
+        Container(
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: MoreCornerColors.qr,
           ),
-        ),
-        const SizedBox(height: ThalabSpacing.md),
-        Wrap(
-          spacing: ThalabSpacing.xl,
-          children: [
-            for (var i = 0; i < qrForegroundColors.length; i++)
-              PressableScale(
-                semanticLabel: colorNames[i],
-                onTap: () {
-                  Haptics.selectionClick();
-                  setState(() => _colorIndex = i);
-                },
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: qrForegroundColors[i],
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: _colorIndex == i
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.transparent,
-                      width: 3,
-                    ),
-                  ),
-                  child: _colorIndex == i
-                      ? const Icon(
-                          Icons.check_rounded,
-                          color: Colors.white,
-                          size: ThalabIconSize.sm,
-                        )
-                      : null,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SegmentedButton<bool>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: false, label: Text(l10n.qrModuleSquare)),
+                  ButtonSegment(value: true, label: Text(l10n.qrModuleRounded)),
+                ],
+                selected: {_rounded},
+                onSelectionChanged: (s) => setState(() => _rounded = s.first),
+              ),
+              const SizedBox(height: ThalabSpacing.xxxl),
+              Text(
+                l10n.qrColorLabel,
+                style: const TextStyle(
+                  fontSize: ThalabType.body,
+                  fontWeight: ThalabType.semibold,
                 ),
               ),
-          ],
-        ),
-        const SizedBox(height: ThalabSpacing.md),
-        Text(
-          l10n.qrStyleHint,
-          style: TextStyle(
-            color: thalabMuted(context),
-            fontSize: ThalabType.captionLg,
-            height: 1.6,
-          ),
-        ),
-        const SizedBox(height: ThalabSpacing.xxxl),
-        Text(
-          l10n.qrErrorLevelLabel,
-          style: const TextStyle(
-            fontSize: ThalabType.body,
-            fontWeight: ThalabType.semibold,
-          ),
-        ),
-        const SizedBox(height: ThalabSpacing.md),
-        Wrap(
-          spacing: ThalabSpacing.md,
-          children: [
-            for (final level in QrErrorLevel.values)
-              ChoiceChip(
-                label: Text(levelLabels[level]!),
-                selected: _level == level,
-                onSelected: (_) => setState(() => _level = level),
+              const SizedBox(height: ThalabSpacing.md),
+              Wrap(
+                spacing: ThalabSpacing.xl,
+                children: [
+                  for (var i = 0; i < qrForegroundColors.length; i++)
+                    PressableScale(
+                      semanticLabel: colorNames[i],
+                      onTap: () {
+                        Haptics.selectionClick();
+                        setState(() => _colorIndex = i);
+                      },
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: qrForegroundColors[i],
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _colorIndex == i
+                                ? moreCornerReadable(
+                                    context, MoreCornerColors.qr)
+                                : Colors.transparent,
+                            width: 3,
+                          ),
+                        ),
+                        child: _colorIndex == i
+                            ? const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: ThalabIconSize.sm,
+                              )
+                            : null,
+                      ),
+                    ),
+                ],
               ),
-          ],
-        ),
-        const SizedBox(height: ThalabSpacing.md),
-        Text(
-          l10n.qrLevelHint,
-          style: TextStyle(
-            color: thalabMuted(context),
-            fontSize: ThalabType.captionLg,
-            height: 1.6,
-          ),
-        ),
-        const SizedBox(height: ThalabSpacing.xxxl),
-        Text(
-          l10n.qrExportSize,
-          style: const TextStyle(
-            fontSize: ThalabType.body,
-            fontWeight: ThalabType.semibold,
-          ),
-        ),
-        const SizedBox(height: ThalabSpacing.md),
-        Wrap(
-          spacing: ThalabSpacing.md,
-          children: [
-            for (final size in const [1024, 2048])
-              ChoiceChip(
-                label: Text('$size×$size'),
-                selected: _exportSize == size,
-                onSelected: (_) => setState(() => _exportSize = size),
+              const SizedBox(height: ThalabSpacing.md),
+              Text(
+                l10n.qrStyleHint,
+                style: TextStyle(
+                  color: ThalabPalette.muted(context),
+                  fontSize: ThalabType.captionLg,
+                  height: 1.6,
+                ),
               ),
-          ],
+              const SizedBox(height: ThalabSpacing.xxxl),
+              Text(
+                l10n.qrErrorLevelLabel,
+                style: const TextStyle(
+                  fontSize: ThalabType.body,
+                  fontWeight: ThalabType.semibold,
+                ),
+              ),
+              const SizedBox(height: ThalabSpacing.md),
+              Wrap(
+                spacing: ThalabSpacing.md,
+                children: [
+                  for (final level in QrErrorLevel.values)
+                    ChoiceChip(
+                      label: Text(levelLabels[level]!),
+                      selected: _level == level,
+                      onSelected: (_) => setState(() => _level = level),
+                    ),
+                ],
+              ),
+              const SizedBox(height: ThalabSpacing.md),
+              Text(
+                l10n.qrLevelHint,
+                style: TextStyle(
+                  color: ThalabPalette.muted(context),
+                  fontSize: ThalabType.captionLg,
+                  height: 1.6,
+                ),
+              ),
+              const SizedBox(height: ThalabSpacing.xxxl),
+              Text(
+                l10n.qrExportSize,
+                style: const TextStyle(
+                  fontSize: ThalabType.body,
+                  fontWeight: ThalabType.semibold,
+                ),
+              ),
+              const SizedBox(height: ThalabSpacing.md),
+              Wrap(
+                spacing: ThalabSpacing.md,
+                children: [
+                  for (final size in const [1024, 2048])
+                    ChoiceChip(
+                      label: Text('$size×$size'),
+                      selected: _exportSize == size,
+                      onSelected: (_) => setState(() => _exportSize = size),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -989,7 +1204,7 @@ class _QrCreateTabState extends State<QrCreateTab> {
           Text(
             l10n.qrHistoryEmpty,
             style: TextStyle(
-              color: thalabMuted(context),
+              color: ThalabPalette.muted(context),
               fontSize: ThalabType.body,
               height: 1.6,
             ),
@@ -1013,45 +1228,95 @@ class _QrCreateTabState extends State<QrCreateTab> {
 
   Widget _historyTile(AppLocalizations l10n, QrHistoryEntry entry) {
     final image = tryBuildQrImage(entry.payload, QrErrorLevel.medium);
-    return Card(
-      margin: const EdgeInsets.only(bottom: ThalabSpacing.md),
-      child: ListTile(
-        onTap: () => _reuse(entry),
-        leading: Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: ThalabRadius.smAll,
-          ),
-          child: image == null
-              ? const Icon(Icons.qr_code_2_rounded, color: Colors.black54)
-              : CustomPaint(
-                  painter: QrCodePainter(
-                    image: image,
-                    foreground: qrForegroundColors.first,
-                    rounded: false,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        button: true,
+        label: entry.title,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(ThalabRadius.card),
+            onTap: () => _reuse(entry),
+            child: Container(
+              decoration: moreCornerCardDecoration(
+                context,
+                accent: MoreCornerColors.qr,
+                emphasized: entry.favorite,
+              ),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: ThalabPalette.border(context),
+                      ),
+                    ),
+                    child: image == null
+                        ? const Icon(
+                            Icons.qr_code_2_rounded,
+                            color: Colors.black54,
+                          )
+                        : CustomPaint(
+                            painter: QrCodePainter(
+                              image: image,
+                              foreground: qrForegroundColors.first,
+                              rounded: false,
+                            ),
+                          ),
                   ),
-                ),
-        ),
-        title: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(_kindLabel(l10n, entry.kind)),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: entry.favorite ? l10n.qrUnfavorite : l10n.qrFavorite,
-              onPressed: () => _toggleEntryFavorite(entry),
-              icon: Icon(
-                entry.favorite ? Icons.star_rounded : Icons.star_border_rounded,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: ThalabType.bodyLg,
+                            fontWeight: ThalabType.heavy,
+                            color: ThalabPalette.text(context),
+                          ),
+                        ),
+                        Text(
+                          _kindLabel(l10n, entry.kind),
+                          style: TextStyle(
+                            fontSize: ThalabType.bodySm,
+                            color: ThalabPalette.muted(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip:
+                        entry.favorite ? l10n.qrUnfavorite : l10n.qrFavorite,
+                    onPressed: () => _toggleEntryFavorite(entry),
+                    icon: Icon(
+                      entry.favorite
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
+                    ),
+                    color: moreCornerReadable(context, MoreCornerColors.qr),
+                  ),
+                  IconButton(
+                    tooltip: l10n.qrDeleteEntry,
+                    onPressed: () => _deleteEntry(entry),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    color: ThalabPalette.muted(context),
+                  ),
+                  const MoreCornerArrow(accent: MoreCornerColors.qr),
+                ],
               ),
             ),
-            IconButton(
-              tooltip: l10n.qrDeleteEntry,
-              onPressed: () => _deleteEntry(entry),
-              icon: const Icon(Icons.delete_outline_rounded),
-            ),
-          ],
+          ),
         ),
       ),
     );

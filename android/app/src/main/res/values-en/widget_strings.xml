@@ -17,4 +17,8 @@
     <string name="widget_verse_desc">A daily verse with its source</string>
     <string name="widget_backup_desc">Last backup status</string>
     <string name="widget_rafiqi_desc">Your next step today</string>
+    <string name="widget_prayer_night_desc">Wide dark prayer times with a big countdown and six times</string>
+    <string name="widget_ramadan_night_desc">Wide dark Ramadan countdown; iftar and suhoor in the month</string>
+    <string name="widget_dhikr_night_desc">Wide dark dhikr of your time with next and progress</string>
+    <string name="widget_sadaqah_desc">A prayer in absence with an Ameen button</string>
 </resources>

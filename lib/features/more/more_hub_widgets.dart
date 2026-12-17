@@ -14,10 +14,11 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'more_registry.dart';
 
-/// عناصر واجهة «المزيد» الجديد كما في المحاكاة المعتمدة: ترويسة
-/// قسم، بطاقة ركن، بطاقة «جيب الثعلب السري» الداكنة العريضة،
-/// بلاطة أداة صغيرة، صف قائمة، ورقة الأدوات الصغيرة، وبطاقة
-/// مشاركة التطبيق. لا مفضلة ولا أخيرة ولا نجمة تثبيت.
+/// عناصر واجهة «المزيد» — «لوحة حية»: ترويسة قسم، بطاقة ركن
+/// بسهم في ركنها، بطاقة «صدقة جارية» الخضراء العريضة، بطاقة
+/// «جيب الثعلب السري» الداكنة العريضة، كارت أداة مستقل مفرود
+/// بسهم فتح دائري، وبطاقة مشاركة التطبيق. لا مفضلة ولا أخيرة
+/// ولا نجمة تثبيت ولا بلاطات ملتصقة.
 
 class MoreSectionHeader extends StatelessWidget {
   final String title;
@@ -115,50 +116,241 @@ class MoreCornerCard extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 104),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: theme.cardColor,
+          color: tool.color.withValues(
+            alpha: theme.brightness == Brightness.dark ? 0.14 : 0.07,
+          ),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: theme.dividerColor),
+          border: Border.all(color: tool.color.withValues(alpha: 0.22)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
           children: [
-            _iconBadge(context, tool.icon, tool.color),
-            const SizedBox(height: 8),
-            Text(
-              tool.titleFor(l10n),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+            PositionedDirectional(
+              top: 0,
+              end: 0,
+              child: MoreOpenArrow(color: tool.color),
             ),
-            const SizedBox(height: 2),
-            Text(
-              tool.subtitleFor(l10n),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: thalabMuted(context), fontSize: 11.5),
-            ),
-            if (badge.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: tool.color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  badge,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _iconBadge(context, tool.icon, tool.color),
+                const SizedBox(height: 8),
+                Text(
+                  tool.titleFor(l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: thalabColorOnSurface(tool.color,
-                        theme.brightness == Brightness.dark, 4.5),
-                  ),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w900),
                 ),
+                const SizedBox(height: 2),
+                Text(
+                  tool.subtitleFor(l10n),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: thalabMuted(context), fontSize: 11.5),
+                ),
+                if (badge.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: tool.color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      badge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: thalabColorOnSurface(tool.color,
+                            theme.brightness == Brightness.dark, 4.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// سهم فتح دائري في الجنب الفاضي من الكارت.
+class MoreOpenArrow extends StatelessWidget {
+  final Color color;
+
+  const MoreOpenArrow({super.key, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 31,
+      height: 31,
+      decoration: BoxDecoration(
+        color: theme.cardColor.withValues(alpha: 0.85),
+        shape: BoxShape.circle,
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Icon(
+        _chevron(context),
+        size: 18,
+        color: thalabColorOnSurface(
+            color, theme.brightness == Brightness.dark, 3.2),
+        textDirection: TextDirection.ltr,
+      ),
+    );
+  }
+}
+
+/// كارت أداة مستقل مفرود في «صندوق الأدوات»: لون خافت مخصص
+/// وأيقونة وسهم فتح دائري في الجنب الفاضي، بلا التصاق بغيره.
+class MoreToolCard extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const MoreToolCard({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: '$title${l10n.commonSemanticSeparator}$subtitle',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 70),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: dark ? 0.15 : 0.08),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          children: [
+            _iconBadge(
+              context,
+              icon,
+              color,
+              size: 44,
+              background: theme.cardColor.withValues(alpha: 0.8),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: thalabMuted(context),
+                        fontSize: 12.5,
+                        height: 1.45),
+                  ),
+                ],
               ),
+            ),
+            const SizedBox(width: 8),
+            MoreOpenArrow(color: color),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «صدقة جارية 🌿»: كارت عريض أخضر هادئ بسهم فتح.
+class MoreSadaqahCard extends StatelessWidget {
+  final MoreTool tool;
+  final VoidCallback onTap;
+
+  const MoreSadaqahCard({super.key, required this.tool, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel:
+          '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 84),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              MoreSunny.sage.withValues(alpha: dark ? 0.34 : 0.24),
+              MoreSunny.sage.withValues(alpha: dark ? 0.18 : 0.12),
             ],
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: MoreSunny.sage.withValues(alpha: 0.38)),
+        ),
+        child: Row(
+          children: [
+            _iconBadge(
+              context,
+              tool.icon,
+              tool.color,
+              size: 46,
+              background: theme.cardColor.withValues(alpha: 0.8),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    tool.titleFor(l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    tool.subtitleFor(l10n),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: thalabMuted(context), fontSize: 13, height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            MoreOpenArrow(color: tool.color),
           ],
         ),
       ),
@@ -237,208 +429,14 @@ class MorePocketCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.lock_rounded,
-                color: MoreSunny.peach, size: 20),
-            Icon(_chevron(context),
-                color: MoreSunny.mutedDark, textDirection: TextDirection.ltr),
+            const Icon(Icons.lock_rounded, color: MoreSunny.peach, size: 20),
+            const SizedBox(width: 8),
+            const MoreOpenArrow(color: MoreSunny.peach),
           ],
         ),
       ),
     );
   }
-}
-
-/// بلاطة أداة في صف الأدوات (QR/أدوات صغيرة/نسخ/مشاركة).
-class MoreToolTile extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final VoidCallback onTap;
-
-  const MoreToolTile({
-    super.key,
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return PressableScale(
-      onTap: onTap,
-      semanticLabel: label,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 76),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: theme.dividerColor),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _iconBadge(context, icon, color, size: 38),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// صف قائمة أخير (إعدادات/ملف شخصي) داخل بطاقة واحدة.
-class MoreListRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool showDivider;
-
-  const MoreListRow({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.showDivider = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return PressableScale(
-      onTap: onTap,
-      semanticLabel: label,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 52),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          border: showDivider
-              ? Border(bottom: BorderSide(color: theme.dividerColor))
-              : null,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: theme.colorScheme.primary, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style:
-                    const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-              ),
-            ),
-            Icon(_chevron(context),
-                color: thalabMuted(context), textDirection: TextDirection.ltr),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// ورقة الأدوات الصغيرة الخمس: كل أداة بحسابها الفعلي كما هي،
-/// والاختيار يغلق الورقة ثم يفتح الأداة من سياق الشاشة الأم.
-Future<void> showSmallToolsSheet(
-  BuildContext context, {
-  required Future<void> Function(MoreTool tool) onOpen,
-}) async {
-  final l10n = AppLocalizations.of(context);
-  Haptics.selectionClick();
-  final picked = await showModalBottomSheet<MoreTool>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (ctx) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 42,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Theme.of(ctx).dividerColor,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            l10n.moreHubToolbox,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 10),
-          for (final tool in MoreRegistry.smallTools)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: PressableScale(
-                onTap: () => Navigator.pop(ctx, tool),
-                semanticLabel:
-                    '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 56),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: Theme.of(ctx).cardColor,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Theme.of(ctx).dividerColor),
-                  ),
-                  child: Row(
-                    children: [
-                      _iconBadge(ctx, tool.icon, tool.color),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tool.titleFor(l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w800),
-                            ),
-                            Text(
-                              tool.subtitleFor(l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  color: thalabMuted(ctx), fontSize: 11.5),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(_chevron(ctx),
-                          color: thalabMuted(ctx),
-                          textDirection: TextDirection.ltr),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-  if (picked != null && context.mounted) await onOpen(picked);
 }
 
 /// مشاركة محسّنة: بطاقة بالثعلب ونص المشاركة ورابط التحميل،

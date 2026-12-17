@@ -3,13 +3,19 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../../core/fox_expression.dart';
 import '../../../core/fox_mascot.dart';
+import '../../../core/user_gender.dart';
 import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/thalab_hub_service.dart';
@@ -108,9 +114,7 @@ const List<int> kProfileColors = [
 Uint8List? profileThumbJob(Uint8List bytes) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
-  final side = decoded.width < decoded.height
-      ? decoded.width
-      : decoded.height;
+  final side = decoded.width < decoded.height ? decoded.width : decoded.height;
   if (side <= 0) return null;
   final square = img.copyCrop(
     decoded,
@@ -119,19 +123,17 @@ Uint8List? profileThumbJob(Uint8List bytes) {
     width: side,
     height: side,
   );
-  final small = side > 256
-      ? img.copyResize(square, width: 256, height: 256)
-      : square;
+  final small =
+      side > 256 ? img.copyResize(square, width: 256, height: 256) : square;
   return Uint8List.fromList(img.encodeJpg(small, quality: 82));
 }
 
 // =========================================================================
-// الملف الشخصي الجديد: صورة/لون واسم ونبذة وهدف تركيز فقط.
-// بلا جنس ولا شخصية ولا كلية مخفية. الاسم بمفتاحه القائم user_name
-// فينعكس على تحية الرئيسية، وهدف التركيز daily_focus_goal_min،
-// والجديد موثق في hub: profile_bio وprofile_photo_b64 وprofile_color.
-// تسميات الصورة/النبذة/اللون تحتاج مفاتيح ARB جديدة (profilePhoto,
-// profileBio, profileColor) — مؤقتًا أقرب مفاتيح قائمة بلا نص صلب.
+// الملف الشخصي «أ · بطاقة هوية حية» المعتمد: هوية عريضة بتدرج
+// دافئ فوق، تعبيرات ثعلب اللوجو نفسه تحتها، اسم ونبذة وصورة
+// اختيارية، تفاصيل (ذكر/أنثى فقط، يوم ميلاد اختياري)، هدف
+// تركيز، وكارت تعريف قابل للمشاركة. بلا دوائر ألوان وبلا
+// خيار ثالث نهائيًا.
 // =========================================================================
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -145,30 +147,36 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   final _hub = ThalabHubService.instance;
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _bioCtrl = TextEditingController();
-  final FocusNode _nameFocus = FocusNode();
+  final GlobalKey _idCardKey = GlobalKey();
 
   String _photoB64 = '';
   int _colorValue = kProfileColors.first;
   int _focusGoalMin = 60;
+  UserGender _gender = UserGender.male;
+  FoxExpression _expression = FoxExpression.laughing;
+  DateTime? _birthdate;
   bool _hasChanges = false;
   bool _picking = false;
+  bool _sharing = false;
 
   @override
   void initState() {
     super.initState();
     _hub.init().then((_) {
-      if (mounted) {
-        setState(() {
-          _nameCtrl.text = _hub.userName;
-          _bioCtrl.text = _hub.profileBio;
-          _photoB64 = _hub.profilePhotoB64;
-          _colorValue = _hub.profileColorValue == 0
-              ? kProfileColors.first
-              : _hub.profileColorValue;
-          _focusGoalMin = _hub.dailyFocusGoalMinutes.clamp(15, 240);
-          _hasChanges = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _nameCtrl.text = _hub.userName;
+        _bioCtrl.text = _hub.profileBio;
+        _photoB64 = _hub.profilePhotoB64;
+        _colorValue = _hub.profileColorValue == 0
+            ? kProfileColors.first
+            : _hub.profileColorValue;
+        _focusGoalMin = _hub.dailyFocusGoalMinutes.clamp(15, 240);
+        _gender = _hub.userGender;
+        _expression = FoxExpression.fromId(_hub.profileMoodId);
+        _birthdate = DateTime.tryParse(_hub.profileBirthdate);
+        _hasChanges = false;
+      });
     });
   }
 
@@ -176,7 +184,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void dispose() {
     _nameCtrl.dispose();
     _bioCtrl.dispose();
-    _nameFocus.dispose();
     super.dispose();
   }
 
@@ -193,9 +200,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
   }
 
-  String get _initial {
+  String get _displayName {
     final name = _nameCtrl.text.trim();
-    return name.isEmpty ? '🦊' : String.fromCharCode(name.runes.first);
+    return name.isEmpty ? l10n.profileAddName : name;
   }
 
   Future<void> _pickPhoto() async {
@@ -209,23 +216,35 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       final thumb = await compute(profileThumbJob, bytes);
       if (!mounted) return;
       if (thumb == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.vaultPhotoDecryptFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.vaultPhotoDecryptFailed)));
         return;
       }
       setState(() => _photoB64 = base64Encode(thumb));
       _markDirty();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('$e')));
       }
     } finally {
       await Vault2Picker.cleanup(picked);
       if (mounted) setState(() => _picking = false);
     }
+  }
+
+  Future<void> _pickBirthdate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthdate ?? DateTime(now.year - 20, now.month, now.day),
+      firstDate: DateTime(1920),
+      lastDate: now,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _birthdate = picked);
+    _markDirty();
   }
 
   Future<void> _save() async {
@@ -236,27 +255,62 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       photoB64: _photoB64,
       colorValue: _colorValue,
       focusGoalMin: _focusGoalMin,
+      gender: _gender,
+      moodId: _expression.id,
+      birthdate: _birthdate == null ? '' : ThalabHubService.dayKey(_birthdate!),
     );
-    if (mounted) {
-      setState(() => _hasChanges = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Theme.of(context).colorScheme.primary,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          content: Row(
-            children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white),
-              const SizedBox(width: 10),
-              Text(
+    if (!mounted) return;
+    setState(() => _hasChanges = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle_rounded, color: Colors.white),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
                 l10n.profileSaved,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  /// مشاركة كارت التعريف صورة PNG ملتقطة من بطاقته المعروضة.
+  Future<void> _shareIdCard() async {
+    if (_sharing) return;
+    Haptics.lightImpact();
+    setState(() => _sharing = true);
+    try {
+      final boundary = _idCardKey.currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
+      if (boundary == null) throw StateError('id card not laid out');
+      final image = await boundary.toImage(pixelRatio: 3);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) throw StateError('id card encode failed');
+      final dir = await getTemporaryDirectory();
+      final file = File(
+        '${dir.path}/thalab_id_card_${DateTime.now().millisecondsSinceEpoch}.png',
       );
+      await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
+      await Share.shareXFiles([
+        XFile(file.path, mimeType: 'image/png'),
+      ], text: l10n.profileIdCardBrand);
+    } catch (e) {
+      debugPrint('id card share failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.profileIdCardShareFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _sharing = false);
     }
   }
 
@@ -282,11 +336,524 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return discard == true;
   }
 
+  Widget _card({required Widget child, EdgeInsets? padding}) {
+    return Container(
+      padding: padding ?? const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _sectionTitle(String text) => Text(
+        text,
+        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+      );
+
+  /// صورة المستخدم إن وُجدت، وإلا ثعلب اللوجو بتعبيره المختار.
+  Widget _avatar(double size) {
+    final photo = _photoBytes;
+    if (photo != null) {
+      return Stack(
+        alignment: AlignmentDirectional.bottomEnd,
+        children: [
+          CircleAvatar(
+            radius: size / 2,
+            backgroundColor: Color(_colorValue),
+            backgroundImage: MemoryImage(photo),
+          ),
+          Container(
+            width: size * 0.34,
+            height: size * 0.34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: _expression.badgeColor.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Icon(
+              _expression.badgeIcon,
+              size: size * 0.20,
+              color: _expression.badgeColor,
+            ),
+          ),
+        ],
+      );
+    }
+    return FoxExpressionAvatar(expression: _expression, size: size);
+  }
+
+  Widget _identityCard() {
+    final primary = Theme.of(context).colorScheme.primary;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: dark
+              ? [const Color(0xFF3A2418), const Color(0xFF241A14)]
+              : [const Color(0xFFFFE3C7), const Color(0xFFFFF3E4)],
+        ),
+        border: Border.all(color: primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        children: [
+          _avatar(104),
+          const SizedBox(height: 10),
+          Text(
+            _displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19),
+          ),
+          if (_bioCtrl.text.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              _bioCtrl.text.trim(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: thalabMuted(context)),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: _expression.badgeColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _expression.badgeIcon,
+                  size: 16,
+                  color: _expression.badgeColor,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  l10n.profileMoodToday(_expression.labelFor(l10n)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: _expression.badgeColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _expressionsCard() {
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _sectionTitle(l10n.profileMoodTitle),
+          const SizedBox(height: 12),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: FoxExpression.values.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 0.82,
+            ),
+            itemBuilder: (context, i) {
+              final e = FoxExpression.values[i];
+              final selected = e == _expression;
+              return PressableScale(
+                onTap: () {
+                  Haptics.selectionClick();
+                  setState(() => _expression = e);
+                  _markDirty();
+                },
+                semanticLabel: e.labelFor(l10n),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? e.badgeColor.withValues(alpha: 0.13)
+                        : Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: selected
+                          ? e.badgeColor
+                          : Theme.of(context).dividerColor,
+                      width: selected ? 2 : 1,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      FoxExpressionAvatar(
+                        expression: e,
+                        size: 46,
+                        showBadge: false,
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        e.labelFor(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight:
+                              selected ? FontWeight.w900 : FontWeight.w600,
+                          color: selected ? e.badgeColor : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fieldsCard() {
+    final inputFill = Theme.of(context).scaffoldBackgroundColor;
+    OutlineInputBorder border() =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(16));
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _nameCtrl,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) {
+              _markDirty();
+              setState(() {});
+            },
+            decoration: InputDecoration(
+              labelText: l10n.profilePersonalName,
+              hintText: l10n.profileNameHint,
+              prefixIcon: const Icon(Icons.person_rounded),
+              filled: true,
+              fillColor: inputFill,
+              border: border(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _bioCtrl,
+            maxLines: 2,
+            maxLength: 120,
+            onChanged: (_) {
+              _markDirty();
+              setState(() {});
+            },
+            decoration: InputDecoration(
+              labelText: l10n.profileBio,
+              prefixIcon: const Icon(Icons.short_text_rounded),
+              filled: true,
+              fillColor: inputFill,
+              border: border(),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _picking ? null : _pickPhoto,
+                  icon: _picking
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.photo_camera_rounded, size: 18),
+                  label: Text(l10n.profileAddPhotoOptional),
+                ),
+              ),
+              if (_photoBytes != null) ...[
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: l10n.commonDelete,
+                  onPressed: () {
+                    setState(() => _photoB64 = '');
+                    _markDirty();
+                  },
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.profileKeepFox,
+            style: TextStyle(color: thalabMuted(context), fontSize: 12.5),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailsCard() {
+    final primary = Theme.of(context).colorScheme.primary;
+    Widget genderChip(UserGender g, String label, IconData icon) {
+      final selected = _gender == g;
+      return Expanded(
+        child: PressableScale(
+          onTap: () {
+            Haptics.selectionClick();
+            setState(() => _gender = g);
+            _markDirty();
+          },
+          semanticLabel: label,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: selected
+                  ? primary.withValues(alpha: 0.14)
+                  : Theme.of(context).scaffoldBackgroundColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: selected ? primary : Theme.of(context).dividerColor,
+                width: selected ? 2 : 1,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: selected ? primary : null),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                    color: selected ? primary : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final birth = _birthdate;
+    return _card(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _sectionTitle(l10n.profileDetailsTitle),
+          const SizedBox(height: 14),
+          Text(
+            l10n.profileGender,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          // ذكر/أنثى فقط بأمر أحمد — بلا خيار ثالث نهائيًا.
+          Row(
+            children: [
+              genderChip(UserGender.male, l10n.profileMale, Icons.man_rounded),
+              const SizedBox(width: 10),
+              genderChip(
+                UserGender.female,
+                l10n.profileFemale,
+                Icons.woman_rounded,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.profileBirthdate,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      birth == null
+                          ? l10n.profileBirthdateAdd
+                          : ThalabHubService.dayKey(birth),
+                      style: TextStyle(color: thalabMuted(context)),
+                    ),
+                  ],
+                ),
+              ),
+              if (birth != null)
+                IconButton(
+                  tooltip: l10n.profileBirthdateClear,
+                  onPressed: () {
+                    setState(() => _birthdate = null);
+                    _markDirty();
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              IconButton.filledTonal(
+                tooltip: l10n.profileBirthdate,
+                onPressed: _pickBirthdate,
+                icon: const Icon(Icons.cake_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.profileFocusGoal,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+              Text(
+                l10n.profileFocusGoalMinutes(_focusGoalMin),
+                style: TextStyle(color: primary, fontWeight: FontWeight.w900),
+              ),
+            ],
+          ),
+          Slider(
+            value: _focusGoalMin.toDouble(),
+            min: 15,
+            max: 240,
+            divisions: 15,
+            activeColor: primary,
+            onChanged: (v) {
+              setState(() => _focusGoalMin = v.round());
+              _markDirty();
+            },
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final m in const [15, 30, 60, 90, 120])
+                ChoiceChip(
+                  label: Text(l10n.profileFocusGoalMinutes(m)),
+                  selected: _focusGoalMin == m,
+                  onSelected: (_) {
+                    Haptics.selectionClick();
+                    setState(() => _focusGoalMin = m);
+                    _markDirty();
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _idCard() {
+    final primary = Theme.of(context).colorScheme.primary;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: _sectionTitle(l10n.profileIdCard)),
+            IconButton.filledTonal(
+              tooltip: l10n.profileIdCardShare,
+              onPressed: _sharing ? null : _shareIdCard,
+              icon: _sharing
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.share_rounded, size: 18),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        RepaintBoundary(
+          key: _idCardKey,
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: dark
+                    ? [const Color(0xFF3A2418), const Color(0xFF1E150F)]
+                    : [const Color(0xFFFFE3C7), const Color(0xFFFFF8EF)],
+              ),
+              border: Border.all(color: primary.withValues(alpha: 0.30)),
+            ),
+            child: Row(
+              children: [
+                _avatar(72),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17,
+                        ),
+                      ),
+                      if (_bioCtrl.text.trim().isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          _bioCtrl.text.trim(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: thalabMuted(context)),
+                        ),
+                      ],
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.profileMoodToday(_expression.labelFor(l10n)),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12.5,
+                          color: _expression.badgeColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text(
+            l10n.profileIdCardBrand,
+            style: TextStyle(color: thalabMuted(context), fontSize: 12),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final photo = _photoBytes;
-
     return PopScope(
       canPop: !_hasChanges,
       onPopInvokedWithResult: (didPop, _) async {
@@ -302,226 +869,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ListView(
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
               children: [
-                // بطاقة الهوية: صورة أو لون/حرف، اسم، نبذة.
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                  ),
-                  child: Column(
-                    children: [
-                      Stack(
-                        alignment: AlignmentDirectional.bottomEnd,
-                        children: [
-                          CircleAvatar(
-                            radius: 44,
-                            backgroundColor: Color(_colorValue),
-                            backgroundImage:
-                                photo == null ? null : MemoryImage(photo),
-                            child: photo == null
-                                ? Text(
-                                    _initial,
-                                    style: const TextStyle(
-                                      fontSize: 34,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                          IconButton.filled(
-                            tooltip: l10n.vaultAddPhoto,
-                            onPressed: _picking ? null : _pickPhoto,
-                            icon: _picking
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.photo_camera_rounded,
-                                    size: 18,
-                                  ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        _nameCtrl.text.trim().isEmpty
-                            ? l10n.profileAddName
-                            : _nameCtrl.text.trim(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 18.5,
-                        ),
-                      ),
-                      if (_bioCtrl.text.trim().isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          _bioCtrl.text.trim(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: thalabMuted(context)),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final c in kProfileColors)
-                            PressableScale(
-                              onTap: () {
-                                Haptics.selectionClick();
-                                setState(() => _colorValue = c);
-                                _markDirty();
-                              },
-                              child: Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: Color(c),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: _colorValue == c
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                        : Colors.transparent,
-                                    width: 2.5,
-                                  ),
-                                ),
-                                child: _colorValue == c
-                                    ? const Icon(
-                                        Icons.check_rounded,
-                                        color: Colors.white,
-                                        size: 18,
-                                      )
-                                    : null,
-                              ),
-                            ),
-                        ],
-                      ),
-                      if (photo != null)
-                        TextButton.icon(
-                          onPressed: () {
-                            setState(() => _photoB64 = '');
-                            _markDirty();
-                          },
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          label: Text(l10n.commonDelete),
-                        ),
-                    ],
-                  ),
-                ),
+                _identityCard(),
                 const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TextField(
-                        controller: _nameCtrl,
-                        focusNode: _nameFocus,
-                        textInputAction: TextInputAction.next,
-                        onChanged: (_) {
-                          _markDirty();
-                          setState(() {});
-                        },
-                        decoration: InputDecoration(
-                          labelText: l10n.profilePersonalName,
-                          hintText: l10n.profileNameHint,
-                          prefixIcon: const Icon(Icons.person_rounded),
-                          filled: true,
-                          fillColor: Theme.of(context).scaffoldBackgroundColor,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _bioCtrl,
-                        maxLines: 2,
-                        maxLength: 120,
-                        onChanged: (_) {
-                          _markDirty();
-                          setState(() {});
-                        },
-                        decoration: InputDecoration(
-                          // نبذة: مفتاح ARB جديد مطلوب (profileBio).
-                          labelText: l10n.vaultContentLabel,
-                          prefixIcon: const Icon(Icons.short_text_rounded),
-                          filled: true,
-                          fillColor: Theme.of(context).scaffoldBackgroundColor,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                _expressionsCard(),
                 const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.profileGoalTitle,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.profileFocusGoal,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            l10n.profileFocusGoalMinutes(_focusGoalMin),
-                            style: TextStyle(
-                              color: primary,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Slider(
-                        value: _focusGoalMin.toDouble(),
-                        min: 15,
-                        max: 240,
-                        divisions: 15,
-                        activeColor: primary,
-                        onChanged: (v) {
-                          setState(() => _focusGoalMin = v.round());
-                          _markDirty();
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+                _fieldsCard(),
+                const SizedBox(height: 14),
+                _detailsCard(),
+                const SizedBox(height: 14),
+                _card(child: _idCard()),
               ],
             ),
             AnimatedPositioned(

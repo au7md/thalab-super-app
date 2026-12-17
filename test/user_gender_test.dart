@@ -8,6 +8,8 @@ void main() {
     test('يقرأ الرمز الثابت', () {
       expect(UserGender.fromStorage('male'), UserGender.male);
       expect(UserGender.fromStorage('female'), UserGender.female);
+      // ذكر/أنثى فقط: أي قيمة ثالثة قديمة تعود للافتراضي.
+      expect(UserGender.fromStorage('unspecified'), UserGender.male);
     });
 
     test('يقرأ القيم العربية القديمة', () {
@@ -52,6 +54,13 @@ void main() {
       expect(hub.userGender, UserGender.female);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('user_gender'), 'female');
+    });
+
+    test('غياب القيمة يعود للافتراضي ذكر/أنثى فقط', () async {
+      SharedPreferences.setMockInitialValues({});
+      final hub = ThalabHubService.instance;
+      await hub.init(force: true);
+      expect(hub.userGender, UserGender.male);
     });
 
     test('تصدير النسخة يكتب الرمز الثابت لا التسمية العربية', () async {

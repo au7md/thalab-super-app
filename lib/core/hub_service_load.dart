@@ -16,6 +16,7 @@ extension ThalabHubLoad on ThalabHubService {
 
     userName = (prefs.getString('user_name') ?? '').trim();
     final storedGender = prefs.getString('user_gender');
+    // ذكر/أنثى فقط؛ غياب القيمة أو قيمة قديمة مجهولة = الافتراضي.
     userGender = UserGender.fromStorage(storedGender);
     if (UserGender.needsMigration(storedGender)) {
       // ترحيل القيمة العربية القديمة للرمز الثابت مرة واحدة.
@@ -29,6 +30,17 @@ extension ThalabHubLoad on ThalabHubService {
     profileBio = prefs.getString('profile_bio') ?? '';
     profilePhotoB64 = prefs.getString('profile_photo_b64') ?? '';
     profileColorValue = prefs.getInt('profile_color') ?? 0;
+    profileMoodId = prefs.getString('profile_mood') ?? 'laughing';
+    profileBirthdate = prefs.getString('profile_birthdate') ?? '';
+    if (profileBirthdate.isEmpty) {
+      // مزامنة مع مفتاح حاسبة العمر القائم: يوم ميلاد واحد في المكانين.
+      final ageMs = prefs.getInt('age_birth_date_ms');
+      if (ageMs != null) {
+        final d = DateTime.fromMillisecondsSinceEpoch(ageMs);
+        profileBirthdate =
+            '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      }
+    }
     dailyFocusGoalMinutes =
         (prefs.getInt('daily_focus_goal_min') ?? 60).clamp(15, 480);
 
@@ -51,13 +63,9 @@ extension ThalabHubLoad on ThalabHubService {
 
     // سجل التركيز اليومي + بذر دقائق اليوم المعروفة عند أول تشغيل
     // (عدد جلسات اليوم قبل السجل غير معروف فلا يُخترع: جلسات=0).
-    focusHistory = decodeFocusHistory(
-      prefs.getString('focus_history_v1_json'),
-    );
+    focusHistory = decodeFocusHistory(prefs.getString('focus_history_v1_json'));
     if (focusHistory.isEmpty && focusTodayMinutes > 0) {
-      focusHistory = {
-        today: FocusDay(minutes: focusTodayMinutes),
-      };
+      focusHistory = {today: FocusDay(minutes: focusTodayMinutes)};
       await prefs.setString(
         'focus_history_v1_json',
         encodeFocusHistory(focusHistory),
@@ -87,5 +95,4 @@ extension ThalabHubLoad on ThalabHubService {
     _loaded = true;
     _notify();
   }
-
 }

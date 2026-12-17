@@ -26,9 +26,15 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final ms = prefs.getInt('age_birth_date_ms');
-    if (ms != null && mounted) {
-      setState(() => _birth = DateTime.fromMillisecondsSinceEpoch(ms));
+    if (ms == null) return;
+    final birth = DateTime.fromMillisecondsSinceEpoch(ms);
+    // قيمة تالفة/مستقبلية (ساعة تغيّرت أو نسخة معدّلة): لا تُعرض
+    // ولا تبقى محفوظة لتعيد إنتاج عمر سالب كل مرة.
+    if (birth.isAfter(DateTime.now()) || birth.year < 1900) {
+      await prefs.remove('age_birth_date_ms');
+      return;
     }
+    if (mounted) setState(() => _birth = birth);
   }
 
   /// حذف تاريخ الميلاد المحفوظ نهائيًا من الجهاز.
@@ -64,10 +70,14 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
     } else {
       final age = ageParts(b, today);
       final birthDay = DateTime(b.year, b.month, b.day);
-      final totalDays = calendarDaysBetween(birthDay, today);
+      final totalDays = math.max(0, calendarDaysBetween(birthDay, today));
       final left = calendarDaysBetween(today, nextBirthday(b, today));
-      final summary =
-          l10n.ageSummary(age.years, age.months, age.days, totalDays);
+      final summary = l10n.ageSummary(
+        age.years,
+        age.months,
+        age.days,
+        totalDays,
+      );
 
       card = Column(
         children: [
@@ -76,23 +86,26 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
             value: l10n.ageValue(age.years, age.months, age.days),
             sub: l10n.ageSub(totalDays, totalDays ~/ 7, totalDays * 24),
             copyText: summary,
+            accent: MoreCornerColors.age,
           ),
-          const SizedBox(height: 10),
+          moreCornerGap,
           Row(
             children: [
               Expanded(
                 child: _miniInfo(
                   context,
+                  Icons.celebration_rounded,
                   l10n.ageNextBirthday,
                   left == 0
                       ? l10n.ageBirthdayToday
                       : l10n.ageBirthdayInDays(left),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
                 child: _miniInfo(
                   context,
+                  Icons.calendar_month_rounded,
                   l10n.ageBornOn,
                   LocaleFormat.weekdayName(l10n, birthDay.weekday),
                 ),
@@ -104,25 +117,19 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
     }
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: ThalabTheme.foxOrange),
-          ),
-          title: Text(l10n.ageBirthDate, style: const TextStyle(fontSize: 12)),
-          subtitle: Text(
-            b == null ? l10n.ageTapToPick : '${b.year}/${b.month}/${b.day}',
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-          ),
-          trailing: Icon(
-            Icons.calendar_month_rounded,
-            color: ThalabTheme.foxOrange,
-          ),
+        MoreCornerCard(
+          icon: QuickUtilitiesSheet.ageIcon,
+          accent: MoreCornerColors.age,
+          title: l10n.ageBirthDate,
+          subtitle: b == null
+              ? l10n.ageTapToPick
+              : '${b.year}/${b.month.toString().padLeft(2, '0')}/${b.day.toString().padLeft(2, '0')}',
           onTap: _pick,
         ),
         if (b != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
@@ -132,38 +139,48 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
             ),
           ),
         ],
-        const SizedBox(height: 14),
+        moreCornerGap,
         card,
       ],
     );
   }
 
-  Widget _miniInfo(BuildContext context, String label, String value) {
+  Widget _miniInfo(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+  ) {
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Theme.of(context).dividerColor),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.age,
       ),
       child: Column(
         children: [
+          MoreCornerIcon(icon: icon, accent: MoreCornerColors.age, size: 38),
+          const SizedBox(height: 8),
           Text(
             value,
+            textAlign: TextAlign.center,
             style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 14,
-              color: ThalabTheme.foxOrange,
+              fontWeight: ThalabType.heavy,
+              fontSize: ThalabType.bodyLg,
+              color: ThalabPalette.readable(context, MoreCornerColors.age),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: ThalabType.captionLg,
+              color: ThalabPalette.muted(context),
+            ),
           ),
         ],
       ),
     );
   }
 }
-

@@ -385,6 +385,7 @@ class RafiqNotificationsService {
         505 => 'rafiqi',
         506 => 'rafiqi',
         507 => 'tasbih',
+        508 => 'sadaqah',
         >= 700 && < 800 => 'calendar',
         >= 800 && < 900 => 'ramadan',
         >= 900 && < 1000 => 'adhkar:salah',
@@ -1219,6 +1220,11 @@ class RafiqNotificationsService {
       }
     }
 
+    // تذكير «صدقة جارية» اليومي (اختياري، بوقت المستخدم) في نهاية
+    // المزامنة الكاملة: بدأت بـ cancelAll فلا يمسحه مسح الكل،
+    // وهو التذكير الوحيد للركن (معرّف 508، مفاتيح more_sadaqah_*).
+    await _scheduleSadaqahReminder(prefs);
+
     await _clearStaleError(prefs);
   }
 
@@ -1249,6 +1255,45 @@ class RafiqNotificationsService {
       channelName: _l10n.notifChannelAzkarName,
       channelDescription: _l10n.notifChannelAzkarDesc,
       repeat: DateTimeComponents.time,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // تذكير «صدقة جارية» اليومي (معرّف ثابت 508)
+  // ---------------------------------------------------------------------------
+
+  static const int sadaqahReminderId = 508;
+
+  /// مزامنة فورية لتذكير الصدقة بعد تبديله أو تغيير وقته من
+  /// شاشته، بلا انتظار المزامنة الكاملة. يحترم مفتاح الإشعارات
+  /// الرئيسي كما باقي التذكيرات اليومية؛ ساعات الهدوء لا تُلغيه
+  /// لأنه وقت اختاره المستخدم صراحة لهذا التذكير وحده.
+  Future<void> syncSadaqahReminder() async {
+    await init();
+    if (!_initialized) return;
+    await _configureLocalTimeZone();
+    final prefs = await SharedPreferences.getInstance();
+    await _plugin.cancel(sadaqahReminderId);
+    if (!(prefs.getBool('notif_master_enabled') ?? true)) return;
+    await _scheduleSadaqahReminder(prefs);
+  }
+
+  Future<void> _scheduleSadaqahReminder(SharedPreferences prefs) async {
+    if (!(prefs.getBool('more_sadaqah_reminder_enabled') ?? false)) return;
+    final hour = (prefs.getInt('more_sadaqah_reminder_hour') ?? 9).clamp(0, 23);
+    final minute =
+        (prefs.getInt('more_sadaqah_reminder_minute') ?? 0).clamp(0, 59);
+    final first = nextDailyOccurrence(
+        tz.local, tz.TZDateTime.now(tz.local), hour, minute);
+    await _schedule(
+      id: sadaqahReminderId,
+      title: _l10n.moreSadaqahTitle,
+      body: _l10n.moreSadaqahNotifBody,
+      when: first,
+      channelId: 'thalab_sadaqah_$_cv',
+      channelName: _l10n.moreSadaqahChannelName,
+      repeat: DateTimeComponents.time,
+      importance: Importance.high,
     );
   }
 

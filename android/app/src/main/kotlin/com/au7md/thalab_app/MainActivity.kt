@@ -120,6 +120,7 @@ class MainActivity : FlutterFragmentActivity() {
         MediaToolsChannel.register(flutterEngine, this)
         Vault2Picker.register(flutterEngine, this)
         ThalabWidgetChannel.register(flutterEngine, applicationContext)
+        FocusDndChannel.register(flutterEngine, this)
         val openPayload = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "com.au7md.thalab_app/open_payload"
@@ -1133,7 +1134,7 @@ class MainActivity : FlutterFragmentActivity() {
             "prayer", "mushaf", "wird", "khatma", "tasbih", "qibla",
             "calendar", "ramadan", "gallery:memories", "music",
             "music:play", "music:ff", "pomodoro", "pomodoro:start",
-            "pocket", "qr", "students", "backup", "rafiqi"
+            "pocket", "qr", "students", "backup", "rafiqi", "sadaqah"
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")

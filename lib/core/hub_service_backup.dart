@@ -25,6 +25,8 @@ extension ThalabHubBackup on ThalabHubService {
         'userFaculty': userFaculty,
         'profileBio': profileBio,
         'profileColorValue': profileColorValue,
+        'profileMoodId': profileMoodId,
+        'profileBirthdate': profileBirthdate,
         'dailyFocusGoalMinutes': dailyFocusGoalMinutes,
       },
       'stats': {
@@ -122,9 +124,27 @@ extension ThalabHubBackup on ThalabHubService {
       putString('user_avatar_id', p['userAvatarId'], maxLength: 100);
       putString('user_faculty', p['userFaculty'], maxLength: 200);
       putString('profile_bio', p['profileBio'], maxLength: 1000);
+      putString('profile_mood', p['profileMoodId'], maxLength: 40);
+      putString('profile_birthdate', p['profileBirthdate'], maxLength: 20);
       putClampedInt(
-          'profile_color', p['profileColorValue'], -2147483648, 2147483647);
-      putClampedInt('daily_focus_goal_min', p['dailyFocusGoalMinutes'], 15, 480);
+        'profile_color',
+        p['profileColorValue'],
+        -2147483648,
+        2147483647,
+      );
+      putClampedInt(
+        'daily_focus_goal_min',
+        p['dailyFocusGoalMinutes'],
+        15,
+        480,
+      );
+      // يوم الميلاد الاختياري: نطاق عاقل (1900..2100) لا قيمة خام.
+      putClampedInt(
+        'age_birth_date_ms',
+        p['profileBirthDateMs'],
+        -2208988800000,
+        4102444800000,
+      );
     }
     if (decoded['stats'] is Map) {
       final s = decoded['stats'] as Map;
@@ -141,12 +161,14 @@ extension ThalabHubBackup on ThalabHubService {
     if (decoded['subjects'] is List) {
       // تطبيع بمنطق الطلاب نفسه: أسماء فارغة تُسقَط والأهداف
       // والدقائق محصورة، بدل زرع JSON خام كما جاء.
-      plan['student_subjects_json'] =
-          jsonEncode(parseSubjects(jsonEncode(decoded['subjects'])));
+      plan['student_subjects_json'] = jsonEncode(
+        parseSubjects(jsonEncode(decoded['subjects'])),
+      );
     }
     if (decoded['schedule'] is Map) {
-      plan['student_schedule_json'] =
-          jsonEncode(parseSchedule(jsonEncode(decoded['schedule'])));
+      plan['student_schedule_json'] = jsonEncode(
+        parseSchedule(jsonEncode(decoded['schedule'])),
+      );
     }
     if (decoded['prefs'] is Map) {
       plan.addAll(planRestoreBackupPrefs(decoded['prefs'] as Map));

@@ -9,24 +9,6 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/features/more/utilities/quick_tools_math.dart';
 
 void main() {
-  group('parseNum', () {
-    test('أرقام عربية وفاصلة عشرية عربية', () {
-      expect(parseNum('١٢٫٥'), 12.5);
-      expect(parseNum('1,5'), 1.5);
-    });
-    test('فاصل آلاف لا يُقرأ فاصلة عشرية', () {
-      expect(parseNum('1,000'), 1000);
-      expect(parseNum('1,234,567.5'), 1234567.5);
-      expect(parseNum('1٬000'), 1000);
-    });
-    test('NaN وInfinity مرفوضة', () {
-      expect(parseNum('NaN'), isNull);
-      expect(parseNum('Infinity'), isNull);
-      expect(parseNum('abc'), isNull);
-      expect(parseNum(''), isNull);
-    });
-  });
-
   group('العمر', () {
     test('مولود 31 يناير في 1 مارس: لا أيام سالبة', () {
       final age = ageParts(DateTime(2000, 1, 31), DateTime(2023, 3, 1));
@@ -41,15 +23,18 @@ void main() {
     test('29 فبراير في سنة غير كبيسة', () {
       final age = ageParts(DateTime(2000, 2, 29), DateTime(2023, 3, 1));
       expect((age.years, age.months, age.days), (23, 0, 0));
-      expect(nextBirthday(DateTime(2000, 2, 29), DateTime(2023, 2, 1)),
-          DateTime(2023, 3, 1));
+      expect(
+        nextBirthday(DateTime(2000, 2, 29), DateTime(2023, 2, 1)),
+        DateTime(2023, 3, 1),
+      );
     });
     test('لا مكوّن سالب عبر مدى واسع', () {
       for (var m = 1; m <= 12; m++) {
         for (final d in [28, 29, 30, 31]) {
           final birth = DateTime(1999, m, math.min(d, 28));
           for (var add = 0; add < 800; add += 37) {
-            final age = ageParts(birth, addCalendarDays(birth, add));
+            final age = ageParts(
+                birth, DateTime(birth.year, birth.month, birth.day + add));
             expect(age.years, greaterThanOrEqualTo(0));
             expect(age.months, inInclusiveRange(0, 11));
             expect(age.days, inInclusiveRange(0, 31));
@@ -57,13 +42,19 @@ void main() {
         }
       }
     });
+    test('ميلاد في المستقبل عمر صفري لا سالب', () {
+      final age = ageParts(DateTime(2030, 5, 1), DateTime(2026, 5, 1));
+      expect((age.years, age.months, age.days), (0, 0, 0));
+    });
     test('فرق الأيام التقويمية يعبر الكبيسة', () {
       expect(
-          calendarDaysBetween(DateTime(2024, 2, 28), DateTime(2024, 3, 1)), 2);
+        calendarDaysBetween(DateTime(2024, 2, 28), DateTime(2024, 3, 1)),
+        2,
+      );
       expect(
-          calendarDaysBetween(DateTime(2023, 2, 28), DateTime(2023, 3, 1)), 1);
-      expect(addCalendarDays(DateTime(2024, 12, 31), 1), DateTime(2025, 1, 1));
-      expect(addCalendarDays(DateTime(2025, 1, 1), -1), DateTime(2024, 12, 31));
+        calendarDaysBetween(DateTime(2023, 2, 28), DateTime(2023, 3, 1)),
+        1,
+      );
     });
   });
 
@@ -97,6 +88,16 @@ void main() {
         expect(RegExp(r'[IOlo01]').hasMatch(pw), isFalse, reason: pw);
       }
     });
+    test('طول لا يغطي المجموعات خطأ صريح لا كلمة ناقصة', () {
+      expect(
+        () => generatePassword(length: 2, sets: ['ab', '12', 'AB']),
+        throwsArgumentError,
+      );
+      expect(
+        () => generatePassword(length: 16, sets: const []),
+        throwsArgumentError,
+      );
+    });
     test('إنتروبيا صادقة: أقل من الساذجة وأكبر مع الطول', () {
       final sizes = [26, 26, 10, 19];
       final pool = sizes.fold<int>(0, (a, b) => a + b);
@@ -106,8 +107,10 @@ void main() {
       expect(honest, greaterThan(naive - 2));
       expect(passwordEntropyBits(24, sizes), greaterThan(honest));
       // مجموعة واحدة: لا قيد فعليًا، الإنتروبيا = الطول × log2(الحجم).
-      expect(passwordEntropyBits(10, [26]),
-          closeTo(10 * (math.log(26) / math.ln2), 1e-9));
+      expect(
+        passwordEntropyBits(10, [26]),
+        closeTo(10 * (math.log(26) / math.ln2), 1e-9),
+      );
     });
   });
 
@@ -129,18 +132,49 @@ void main() {
     });
   });
 
-  group('النسبة', () {
-    test('نسبة مئوية وقسمة على صفر', () {
-      expect(percentOf(15, 200), 30);
-      expect(percentRatio(30, 200), 15);
-      expect(percentChange(200, 250), 25);
-      expect(percentChange(200, 150), -25);
-      expect(percentRatio(1, 0), isNull);
-      expect(percentChange(0, 5), isNull);
-    });
+  testWidgets('الأدوات الثلاث كروت مستقلة وبلا نسبة أو فرق تواريخ', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const SmallToolsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('حاسبة العمر'), findsOneWidget);
+    expect(find.text('كلمات المرور'), findsOneWidget);
+    expect(find.text('محلل النصوص'), findsOneWidget);
+    expect(find.textContaining('النسبة المئوية'), findsNothing);
+    expect(find.textContaining('فرق التواريخ'), findsNothing);
+    // سهم فتح لكل كارت، وأيقونة موحّدة الأسلوب لكل أداة.
+    expect(find.byIcon(Icons.chevron_left_rounded), findsNWidgets(3));
+    expect(find.byIcon(QuickUtilitiesSheet.ageIcon), findsOneWidget);
+    expect(find.byIcon(QuickUtilitiesSheet.passwordIcon), findsOneWidget);
+    expect(find.byIcon(QuickUtilitiesSheet.textIcon), findsOneWidget);
+
+    // كل أداة تفتح شاشتها المستقلة.
+    await tester.tap(find.text('حاسبة العمر'));
+    await tester.pumpAndSettle();
+    expect(find.text('حاسبة العمر الدقيق'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('محلل النصوص'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+    await tester.pumpAndSettle();
   });
 
-  testWidgets('أداة النسبة تعمل وكلمة المرور بلا زر مشاركة', (tester) async {
+  testWidgets('كلمة المرور شاشة مستقلة وبلا زر مشاركة', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('ar'),
@@ -153,35 +187,15 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
-            body: Column(
-              children: [
-                ElevatedButton(
-                  onPressed: () =>
-                      QuickUtilitiesSheet.showPercentCalculator(context),
-                  child: const Text('percent'),
-                ),
-                ElevatedButton(
-                  onPressed: () =>
-                      QuickUtilitiesSheet.showPasswordGenerator(context),
-                  child: const Text('password'),
-                ),
-              ],
+            body: ElevatedButton(
+              onPressed: () =>
+                  QuickUtilitiesSheet.showPasswordGenerator(context),
+              child: const Text('password'),
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('percent'));
-    await tester.pumpAndSettle();
-    expect(find.text('حاسبة النسبة المئوية'), findsOneWidget);
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.first, '15');
-    await tester.enterText(fields.last, '200');
-    await tester.pumpAndSettle();
-    expect(find.text('30'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close_rounded));
-    await tester.pumpAndSettle();
-
     await tester.tap(find.text('password'));
     await tester.pumpAndSettle();
     expect(find.text('مولد كلمات المرور'), findsOneWidget);

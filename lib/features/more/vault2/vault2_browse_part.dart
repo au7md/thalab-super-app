@@ -1,117 +1,194 @@
 part of 'vault2_screen.dart';
 
-/// تصفح الجيب المفتوح: الترويسة والبحث والأدراج الأربعة.
-/// العدّادات صادقة: من عناصر الجيب نفسه وهو مفتوح فقط، ولا عدّاد
-/// لأي محتوى قديم (القديمة محذوفة).
+/// تصفح الجيب المفتوح بلغة «لوحة حية»: ترويسة موحدة، بحث داخل
+/// كارت، والأدراج الأربعة كبطاقات مستقلة بعدّادات صادقة من عناصر
+/// الجيب نفسه وهو مفتوح فقط — لا عدّاد ولا بحث وهو مقفل أبدًا.
 extension _Vault2BrowsePart on _Vault2ScreenState {
   Widget _buildVault(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final primary = Theme.of(context).colorScheme.primary;
     return AnimatedBuilder(
       animation: _store,
       builder: (context, _) {
         return Scaffold(
-          backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            title: Text(l10n.vaultTitle),
-            actions: [
-              IconButton(
-                tooltip: l10n.vaultLockTooltip,
-                icon: Icon(Icons.lock_outline_rounded, color: primary),
-                onPressed: _lockNow,
-              ),
-              PopupMenuButton<String>(
-                onSelected: (v) {
-                  if (v == 'bio') _toggleBio();
-                  if (v == 'pin') _changePinFlow();
-                  if (v == 'export') _exportFlow();
-                  if (v == 'import') _importFlow();
-                  if (v == 'wipe') _wipeFlow();
-                },
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'bio',
-                    child: Text(
-                      _bioEnabled
-                          ? l10n.vaultDisableBiometric
-                          : l10n.vaultEnableBiometric,
-                    ),
-                  ),
-                  PopupMenuItem(value: 'pin', child: Text(l10n.vaultChangePin)),
-                  // تصدير/استيراد مشفر مستقل: تسميتاهما تحتاجان
-                  // مفتاحي ARB جديدين (pocketExport/pocketImport)؛
-                  // مؤقتًا أقرب مفاتيح قائمة بلا نص صلب.
-                  PopupMenuItem(
-                    value: 'export',
-                    child: Text(l10n.vaultShareCopy),
-                  ),
-                  PopupMenuItem(
-                    value: 'import',
-                    child: Text(l10n.vaultAddFile),
-                  ),
-                  PopupMenuItem(value: 'wipe', child: Text(l10n.vaultWipeMenu)),
-                ],
-              ),
-            ],
-          ),
+          backgroundColor: ThalabPalette.background(context),
           floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: primary,
-            foregroundColor: ThalabTheme.onAccent,
+            backgroundColor: MoreCornerColors.vault,
+            foregroundColor: ThalabPalette.ivory,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             onPressed: _busy ? null : _showAddSheet,
             icon: const Icon(Icons.add_rounded),
             label: Text(l10n.commonAdd),
           ),
-          body: Column(
-            children: [
-              _searchField(context),
-              if (_query.trim().isEmpty) _tabsRow(),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: ThalabMotion.effective(context, ThalabMotion.press),
-                  switchInCurve: ThalabMotion.enter,
-                  switchOutCurve: ThalabMotion.exit,
-                  child: KeyedSubtree(
-                    key: ValueKey<bool>(_query.trim().isNotEmpty),
-                    child: _query.trim().isEmpty
-                        ? _body()
-                        : _searchResults(context),
+          body: SafeArea(
+            child: Column(
+              children: [
+                MoreCornerHeader(
+                  title: l10n.pocketTitle,
+                  action: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _headerCircleButton(
+                        context,
+                        tooltip: l10n.vaultLockTooltip,
+                        icon: Icons.lock_outline_rounded,
+                        onPressed: _lockNow,
+                      ),
+                      const SizedBox(width: 8),
+                      _vaultMenu(context, l10n),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                _searchField(context),
+                if (_query.trim().isEmpty) _drawersRow(),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: ThalabMotion.effective(
+                      context,
+                      ThalabMotion.press,
+                    ),
+                    switchInCurve: ThalabMotion.enter,
+                    switchOutCurve: ThalabMotion.exit,
+                    child: KeyedSubtree(
+                      key: ValueKey<bool>(_query.trim().isNotEmpty),
+                      child: _query.trim().isEmpty
+                          ? _body()
+                          : _searchResults(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  /// حقل البحث: يظهر داخل الجيب المفتوح فقط (لا وجود له في شاشة
-  /// القفل)، والبحث نفسه في الذاكرة على الفهرس المفكوك أصلاً.
+  /// زر دائري في الترويسة بنفس لغة زر الرجوع الموحد.
+  Widget _headerCircleButton(
+    BuildContext context, {
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    return Material(
+      color: ThalabPalette.card(context),
+      shape: CircleBorder(
+        side: BorderSide(color: ThalabPalette.border(context)),
+      ),
+      child: IconButton(
+        tooltip: tooltip,
+        icon: Icon(icon),
+        color: moreCornerReadable(context, MoreCornerColors.vault),
+        onPressed: onPressed,
+      ),
+    );
+  }
+
+  /// قائمة الجيب: بصمة، تغيير الرقم، تصدير/استيراد مشفر مستقل، مسح.
+  Widget _vaultMenu(BuildContext context, AppLocalizations l10n) {
+    Widget item(IconData icon, String label) => Row(
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: moreCornerReadable(context, MoreCornerColors.vault),
+            ),
+            const SizedBox(width: 10),
+            Text(label),
+          ],
+        );
+    return Material(
+      color: ThalabPalette.card(context),
+      shape: CircleBorder(
+        side: BorderSide(color: ThalabPalette.border(context)),
+      ),
+      child: PopupMenuButton<String>(
+        icon: Icon(Icons.more_vert_rounded, color: ThalabPalette.text(context)),
+        color: ThalabPalette.card(context),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        onSelected: (v) {
+          if (v == 'bio') _toggleBio();
+          if (v == 'pin') _changePinFlow();
+          if (v == 'export') _exportFlow();
+          if (v == 'import') _importFlow();
+          if (v == 'wipe') _wipeFlow();
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: 'bio',
+            child: item(
+              Icons.fingerprint_rounded,
+              _bioEnabled
+                  ? l10n.vaultDisableBiometric
+                  : l10n.vaultEnableBiometric,
+            ),
+          ),
+          PopupMenuItem(
+            value: 'pin',
+            child: item(Icons.pin_rounded, l10n.vaultChangePin),
+          ),
+          PopupMenuItem(
+            value: 'export',
+            child: item(Icons.ios_share_rounded, l10n.pocketExport),
+          ),
+          PopupMenuItem(
+            value: 'import',
+            child: item(Icons.download_rounded, l10n.pocketImport),
+          ),
+          PopupMenuItem(
+            value: 'wipe',
+            child: item(Icons.delete_forever_rounded, l10n.vaultWipeMenu),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// حقل البحث داخل كارت مستقل: يظهر داخل الجيب المفتوح فقط
+  /// (لا وجود له في شاشة القفل)، والبحث في الذاكرة على الفهرس
+  /// المفكوك أصلاً، ويُمسح مع أي قفل.
   Widget _searchField(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
-      child: TextField(
-        controller: _searchController,
-        textInputAction: TextInputAction.search,
-        onChanged: (v) => _setState(() => _query = v),
-        decoration: InputDecoration(
-          hintText: l10n.vaultSearchHint,
-          prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: _query.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: l10n.vaultSearchClear,
-                  icon: const Icon(Icons.clear_rounded),
-                  onPressed: () => _setState(_clearSearch),
-                ),
-          filled: true,
-          fillColor: Theme.of(context).cardColor,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 6, 20, 2),
+      child: Container(
+        decoration: moreCornerCardDecoration(
+          context,
+          accent: MoreCornerColors.vault,
+          radius: 20,
+        ),
+        child: TextField(
+          controller: _searchController,
+          textInputAction: TextInputAction.search,
+          style: TextStyle(
+            fontSize: ThalabType.body,
+            color: ThalabPalette.text(context),
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          onChanged: (v) => _setState(() => _query = v),
+          decoration: InputDecoration(
+            hintText: l10n.vaultSearchHint,
+            hintStyle: TextStyle(
+              fontSize: ThalabType.bodySm,
+              color: ThalabPalette.muted(context),
+            ),
+            prefixIcon: Icon(
+              Icons.search_rounded,
+              color: moreCornerReadable(context, MoreCornerColors.vault),
+            ),
+            suffixIcon: _query.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: l10n.vaultSearchClear,
+                    icon: const Icon(Icons.clear_rounded),
+                    color: ThalabPalette.muted(context),
+                    onPressed: () => _setState(_clearSearch),
+                  ),
+            border: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          ),
         ),
       ),
     );
@@ -152,8 +229,9 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
     }
   }
 
-  /// نتائج موحّدة من الأدراج الأربعة. الكبسولة المقفولة لا يظهر
-  /// منها إلا عنوانها وموعدها، والحساب لا تظهر كلمة سره أبدًا.
+  /// نتائج موحّدة من الأدراج الأربعة كبروت مستقلة بسهم فتح.
+  /// الكبسولة المقفولة لا يظهر منها إلا عنوانها وموعدها،
+  /// والحساب لا تظهر كلمة سره أبدًا.
   Widget _searchResults(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -165,20 +243,24 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 4),
           child: Semantics(
             liveRegion: true,
             child: Text(
               l10n.vaultSearchResultsCount(results.length),
-              style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+              style: TextStyle(
+                fontSize: ThalabType.bodySm,
+                fontWeight: ThalabType.semibold,
+                color: ThalabPalette.muted(context),
+              ),
             ),
           ),
         ),
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 100),
             itemCount: results.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, __) => moreCornerGap,
             itemBuilder: (c, i) {
               final item = results[i];
               final open = vaultCapsuleIsOpen(item, now);
@@ -190,34 +272,23 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
                     : l10n.vaultCapsuleLockedUntil(
                         vault2DayLabel(item.openAtMs),
                       ),
-                Vault2Kind.photo || Vault2Kind.file =>
+                Vault2Kind.photo ||
+                Vault2Kind.file =>
                   '${vault2SizeLabel(item.size)} • '
                       '${vault2DateLabel(item.addedAtMs)}',
               };
-              return Card(
-                margin: EdgeInsets.zero,
-                child: ListTile(
-                  leading: Icon(
-                    _kindIcon(item),
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  title: Text(
-                    item.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    detail.isEmpty
-                        ? _kindLabel(l10n, item.kind)
-                        : '${_kindLabel(l10n, item.kind)} • $detail',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-                  ),
-                  onTap: () => _openSearchResult(item),
-                  onLongPress: () => _itemActions(item),
+              return _vaultItemCard(
+                context,
+                leading: MoreCornerIcon(
+                  icon: _kindIcon(item),
+                  accent: MoreCornerColors.vault,
                 ),
+                title: item.name,
+                subtitle: detail.isEmpty
+                    ? _kindLabel(l10n, item.kind)
+                    : '${_kindLabel(l10n, item.kind)} • $detail',
+                onTap: () => _openSearchResult(item),
+                onLongPress: () => _itemActions(item),
               );
             },
           ),
@@ -226,10 +297,11 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
     );
   }
 
-  /// الأدراج الأربعة فقط: حسابات، ملاحظات، ملفات، كبسولات.
-  Widget _tabsRow() {
+  /// الأدراج الأربعة فقط كبطاقات مستقلة: حسابات، ملاحظات،
+  /// ملفات، كبسولات. المختار مميز بإطار لون الجيب، والعدّاد
+  /// تحت الاسم — بلا زحمة شرائح ولا ألوان غريبة.
+  Widget _drawersRow() {
     final l10n = AppLocalizations.of(context);
-    final primary = Theme.of(context).colorScheme.primary;
     final labels = [
       l10n.vaultTagAccounts,
       l10n.vaultTabNotes,
@@ -249,28 +321,78 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
       _store.capsuleCount,
     ];
     return SizedBox(
-      height: 52,
+      height: 84,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 8),
         itemCount: labels.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (c, i) => ChoiceChip(
-          avatar: Icon(
-            icons[i],
-            size: 16,
-            color: _tab == i ? Colors.white : primary,
-          ),
-          label: Text('${labels[i]} (${counts[i]})'),
-          selected: _tab == i,
-          showCheckmark: false,
-          selectedColor: primary,
-          labelStyle: TextStyle(
-            color: _tab == i ? Colors.white : null,
-            fontWeight: FontWeight.w700,
-          ),
-          onSelected: (_) => _setState(() => _tab = i),
-        ),
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (c, i) {
+          final selected = _tab == i;
+          return Semantics(
+            button: true,
+            selected: selected,
+            label: '${labels[i]} · ${counts[i]}',
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(ThalabRadius.card),
+                onTap: () {
+                  Haptics.selectionClick();
+                  _setState(() => _tab = i);
+                },
+                child: Container(
+                  width: 138,
+                  decoration: moreCornerCardDecoration(
+                    context,
+                    accent: MoreCornerColors.vault,
+                    emphasized: selected,
+                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
+                  child: Row(
+                    children: [
+                      MoreCornerIcon(
+                        icon: icons[i],
+                        accent: MoreCornerColors.vault,
+                        size: 40,
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              labels[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: ThalabType.body,
+                                fontWeight: selected
+                                    ? ThalabType.heavy
+                                    : ThalabType.semibold,
+                                color: ThalabPalette.text(context),
+                              ),
+                            ),
+                            Text(
+                              '${counts[i]}',
+                              style: TextStyle(
+                                fontSize: ThalabType.captionLg,
+                                fontWeight: ThalabType.bold,
+                                color: moreCornerReadable(
+                                    context, MoreCornerColors.vault),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

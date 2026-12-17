@@ -44,7 +44,11 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text("${l10n.commonCopied} — ${l10n.passwordClipboardClears}")),
+          SnackBar(
+            content: Text(
+              "${l10n.commonCopied} — ${l10n.passwordClipboardClears}",
+            ),
+          ),
         );
     }
     _clipboardClearTimer?.cancel();
@@ -85,16 +89,17 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   }
 
   Color get _strengthColor {
-    if (_bits < 40) return MoreSunny.ember;
-    if (_bits < 60) return MoreSunny.goldDeep;
-    if (_bits < 80) return MoreSunny.sageDeep;
-    return MoreSunny.sageDeep;
+    if (_bits < 40) return ThalabPalette.ember;
+    if (_bits < 60) return ThalabPalette.goldDeep;
+    return ThalabPalette.sageDeep;
   }
 
   int get _activeSets =>
       [_upper, _lower, _numbers, _symbols].where((b) => b).length;
 
+  /// كل خيار في كارت ركن مستقل بأيقونته ومفتاحه، بلا التصاق.
   Widget _switch(
+    IconData icon,
     String title,
     bool value,
     ValueChanged<bool> onChanged, {
@@ -102,32 +107,36 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   }) {
     // آخر مجموعة مفعّلة لا تُطفأ، وإلا ادّعت الواجهة شيئًا وولّدت غيره.
     final locked = isSetSwitch && value && _activeSets == 1;
-    return SwitchListTile(
-      dense: true,
-      contentPadding: EdgeInsets.zero,
-      activeThumbColor: ThalabTheme.foxOrange,
-      title: Text(title, style: const TextStyle(fontSize: 13.5)),
-      value: value,
-      onChanged: locked
-          ? null
-          : (v) {
-              onChanged(v);
-              _generate();
-            },
+    return MoreCornerSettingRow(
+      icon: icon,
+      accent: MoreCornerColors.password,
+      title: title,
+      trailing: Switch(
+        value: value,
+        activeThumbColor: MoreCornerColors.password,
+        onChanged: locked
+            ? null
+            : (v) {
+                onChanged(v);
+                _generate();
+              },
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ToolResultCard(
           title: l10n.passwordStrengthTitle(_strength, _bits.round()),
           value: _password,
           valueSize: 20,
           sub: null,
+          accent: MoreCornerColors.password,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Semantics(
           label: l10n.passwordStrengthSemantics(_strength, _bits.round()),
           child: ClipRRect(
@@ -139,66 +148,136 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
               builder: (context, v, _) => LinearProgressIndicator(
                 value: v,
                 minHeight: 6,
-                backgroundColor: Theme.of(context).dividerColor,
-                valueColor: AlwaysStoppedAnimation<Color>(_strengthColor),
+                backgroundColor: ThalabPalette.border(context),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  ThalabPalette.readable(context, _strengthColor),
+                ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        moreCornerGap,
         Row(
           children: [
             Expanded(
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ThalabTheme.foxOrange,
-                  foregroundColor: ThalabTheme.onAccent,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: MoreCornerColors.password,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(ThalabRadius.lg),
+                  ),
                 ),
                 onPressed: _copyPassword,
-                icon: const Icon(Icons.copy_rounded, size: 16),
+                icon: const Icon(Icons.copy_rounded, size: 17),
                 label: Text(l10n.commonCopy),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: ThalabPalette.readable(
+                    context,
+                    MoreCornerColors.password,
+                  ),
+                  side: BorderSide(color: ThalabPalette.border(context)),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(ThalabRadius.lg),
+                  ),
+                ),
                 onPressed: () {
                   Haptics.selectionClick();
                   _generate();
                 },
-                icon: const Icon(Icons.refresh_rounded, size: 16),
+                icon: const Icon(Icons.refresh_rounded, size: 17),
                 label: Text(l10n.passwordGenerateNew),
               ),
             ),
           ],
         ),
-        Slider(
-          value: _length,
-          min: 8,
-          max: 40,
-          divisions: 32,
-          activeColor: ThalabTheme.foxOrange,
-          label: l10n.passwordLengthChars(_length.toInt()),
-          semanticFormatterCallback: (v) =>
-              l10n.passwordLengthSemantics(v.toInt()),
-          onChanged: (v) {
-            setState(() => _length = v);
-            _generate();
-          },
+        moreCornerGap,
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: MoreCornerColors.password,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const MoreCornerIcon(
+                    icon: Icons.straighten_rounded,
+                    accent: MoreCornerColors.password,
+                    size: 38,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    l10n.passwordLengthLabel(_length.toInt()),
+                    style: TextStyle(
+                      fontSize: ThalabType.bodyLg,
+                      fontWeight: ThalabType.heavy,
+                      color: ThalabPalette.text(context),
+                    ),
+                  ),
+                ],
+              ),
+              Slider(
+                value: _length,
+                min: 8,
+                max: 40,
+                divisions: 32,
+                activeColor: MoreCornerColors.password,
+                label: l10n.passwordLengthChars(_length.toInt()),
+                semanticFormatterCallback: (v) =>
+                    l10n.passwordLengthSemantics(v.toInt()),
+                onChanged: (v) {
+                  setState(() => _length = v);
+                  _generate();
+                },
+              ),
+            ],
+          ),
         ),
-        Text(
-          l10n.passwordLengthLabel(_length.toInt()),
-          style: TextStyle(color: thalabMuted(context), fontSize: 12),
-        ),
-        _switch(l10n.passwordUpper, _upper, (v) => _upper = v,
-            isSetSwitch: true),
-        _switch(l10n.passwordLower, _lower, (v) => _lower = v,
-            isSetSwitch: true),
-        _switch(l10n.passwordNumbers, _numbers, (v) => _numbers = v,
-            isSetSwitch: true),
-        _switch(l10n.passwordSymbols, _symbols, (v) => _symbols = v,
-            isSetSwitch: true),
+        moreCornerGap,
         _switch(
+          Icons.format_size_rounded,
+          l10n.passwordUpper,
+          _upper,
+          (v) => _upper = v,
+          isSetSwitch: true,
+        ),
+        moreCornerGap,
+        _switch(
+          Icons.text_fields_rounded,
+          l10n.passwordLower,
+          _lower,
+          (v) => _lower = v,
+          isSetSwitch: true,
+        ),
+        moreCornerGap,
+        _switch(
+          Icons.pin_rounded,
+          l10n.passwordNumbers,
+          _numbers,
+          (v) => _numbers = v,
+          isSetSwitch: true,
+        ),
+        moreCornerGap,
+        _switch(
+          Icons.tag_rounded,
+          l10n.passwordSymbols,
+          _symbols,
+          (v) => _symbols = v,
+          isSetSwitch: true,
+        ),
+        moreCornerGap,
+        _switch(
+          Icons.visibility_off_rounded,
           l10n.passwordExcludeAmbiguous,
           _noAmbiguous,
           (v) => _noAmbiguous = v,
@@ -244,26 +323,42 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
     final speakSec = (words / 130.0 * 60).ceil();
     final summary = words == 0
         ? null
-        : l10n.textSummary(words, st.chars, st.charsNoSpace, st.sentences,
-            st.paragraphs, _fmtTime(readSec));
+        : l10n.textSummary(
+            words,
+            st.chars,
+            st.charsNoSpace,
+            st.sentences,
+            st.paragraphs,
+            _fmtTime(readSec),
+          );
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _ctrl,
-          maxLines: 5,
-          onChanged: (_) => setState(() {}),
-          decoration: toolInput(
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: moreCornerCardDecoration(
             context,
-            l10n.textInputLabel,
-            hint: l10n.textInputHint,
+            accent: MoreCornerColors.text,
+          ),
+          child: TextField(
+            controller: _ctrl,
+            maxLines: 5,
+            onChanged: (_) => setState(() {}),
+            decoration: toolInput(
+              context,
+              l10n.textInputLabel,
+              hint: l10n.textInputHint,
+              accent: MoreCornerColors.text,
+            ),
           ),
         ),
-        const SizedBox(height: 8),
+        moreCornerGap,
         Row(
           children: [
             Expanded(
               child: OutlinedButton.icon(
+                style: _outlineStyle(context),
                 onPressed: () async {
                   final data = await Clipboard.getData(Clipboard.kTextPlain);
                   if (!mounted) return;
@@ -272,56 +367,101 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
                     setState(() {});
                   }
                 },
-                icon: const Icon(Icons.paste_rounded, size: 16),
+                icon: const Icon(Icons.paste_rounded, size: 17),
                 label: Text(l10n.textPaste),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               child: OutlinedButton.icon(
+                style: _outlineStyle(context),
                 onPressed: raw.isEmpty
                     ? null
                     : () {
                         _ctrl.clear();
                         setState(() {});
                       },
-                icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                icon: const Icon(Icons.delete_outline_rounded, size: 17),
                 label: Text(l10n.textClear),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _stat(l10n.textStatWords, '$words'),
-            _stat(l10n.textStatChars, '${st.chars}'),
-            _stat(l10n.textStatNoSpaces, '${st.charsNoSpace}'),
-            _stat(l10n.textStatSentences, '${st.sentences}'),
-            _stat(l10n.textStatParagraphs, '${st.paragraphs}'),
-            _stat(l10n.textStatLines, '${st.lines}'),
-            _stat(l10n.textStatReadingTime, _fmtTime(readSec)),
-            _stat(l10n.textStatSpeakingTime, _fmtTime(speakSec)),
-          ],
+        moreCornerGap,
+        // عرض البطاقة من عرض المحتوى الفعلي لا من الشاشة، حتى
+        // لا تفيض على مقاس ضيق أو تتسع بلا داعٍ على واسع.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final w = (constraints.maxWidth - 24) / 3;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                _stat(
+                  w,
+                  Icons.text_fields_rounded,
+                  l10n.textStatWords,
+                  '$words',
+                ),
+                _stat(w, Icons.abc_rounded, l10n.textStatChars, '${st.chars}'),
+                _stat(
+                  w,
+                  Icons.space_bar_rounded,
+                  l10n.textStatNoSpaces,
+                  '${st.charsNoSpace}',
+                ),
+                _stat(
+                  w,
+                  Icons.short_text_rounded,
+                  l10n.textStatSentences,
+                  '${st.sentences}',
+                ),
+                _stat(
+                  w,
+                  Icons.view_agenda_rounded,
+                  l10n.textStatParagraphs,
+                  '${st.paragraphs}',
+                ),
+                _stat(
+                  w,
+                  Icons.format_list_bulleted_rounded,
+                  l10n.textStatLines,
+                  '${st.lines}',
+                ),
+                _stat(
+                  w,
+                  Icons.menu_book_rounded,
+                  l10n.textStatReadingTime,
+                  _fmtTime(readSec),
+                ),
+                _stat(
+                  w,
+                  Icons.record_voice_over_rounded,
+                  l10n.textStatSpeakingTime,
+                  _fmtTime(speakSec),
+                ),
+              ],
+            );
+          },
         ),
         if (summary != null) ...[
-          const SizedBox(height: 10),
+          moreCornerGap,
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
+                  style: _outlineStyle(context),
                   onPressed: () => copyWithToast(context, summary),
-                  icon: const Icon(Icons.copy_rounded, size: 16),
+                  icon: const Icon(Icons.copy_rounded, size: 17),
                   label: Text(AppLocalizations.of(context).commonCopy),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
                 child: OutlinedButton.icon(
+                  style: _outlineStyle(context),
                   onPressed: () => shareToolText(summary),
-                  icon: const Icon(Icons.share_rounded, size: 16),
+                  icon: const Icon(Icons.share_rounded, size: 17),
                   label: Text(AppLocalizations.of(context).commonShare),
                 ),
               ),
@@ -333,25 +473,38 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
     );
   }
 
-  Widget _stat(String label, String val) {
-    final w = (MediaQuery.of(context).size.width - 40 - 16) / 3;
+  ButtonStyle _outlineStyle(BuildContext context) {
+    return OutlinedButton.styleFrom(
+      foregroundColor: ThalabPalette.readable(context, MoreCornerColors.text),
+      side: BorderSide(color: ThalabPalette.border(context)),
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ThalabRadius.lg),
+      ),
+    );
+  }
+
+  Widget _stat(double width, IconData icon, String label, String val) {
     return SizedBox(
-      width: w,
+      width: width,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Theme.of(context).dividerColor),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+        decoration: moreCornerCardDecoration(
+          context,
+          accent: MoreCornerColors.text,
         ),
         child: Column(
           children: [
+            MoreCornerIcon(icon: icon, accent: MoreCornerColors.text, size: 36),
+            const SizedBox(height: 8),
             Text(
               val,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontWeight: FontWeight.w900,
+                fontWeight: ThalabType.heavy,
                 fontSize: 16,
-                color: ThalabTheme.foxOrange,
+                color: ThalabPalette.readable(context, MoreCornerColors.text),
               ),
             ),
             const SizedBox(height: 2),
@@ -359,7 +512,10 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 10.5, color: thalabMuted(context)),
+              style: TextStyle(
+                fontSize: ThalabType.captionLg,
+                color: ThalabPalette.muted(context),
+              ),
             ),
           ],
         ),

@@ -88,11 +88,24 @@
   "onboardingSummaryNotSet": "غير محدد",
   "onboardingGreetingSub": "رفيقك اليومي — صلاتك الجاية وذكر وقتك في انتظارك",
   "onboardingLocationApplied": "الموقع معتمد: {city}",
-  "@onboardingLocationApplied": {"placeholders": {"city": {}}},
+  "@onboardingLocationApplied": {
+    "placeholders": {
+      "city": {}
+    }
+  },
   "onboardingPermsCount": "{done} من {total}",
-  "@onboardingPermsCount": {"placeholders": {"done": {}, "total": {}}},
+  "@onboardingPermsCount": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
   "onboardingGreetingPreview": "السلام عليكم يا {name}",
-  "@onboardingGreetingPreview": {"placeholders": {"name": {}}},
+  "@onboardingGreetingPreview": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "settingsTitle": "الإعدادات والتخصيص",
   "settingsAppearanceGroup": "المظهر والهوية اللونية",
   "settingsAccentLabel": "لون الثيم المفضل للتطبيق:",
@@ -1877,28 +1890,6 @@
   "quickAgeTitle": "حاسبة العمر الدقيق",
   "quickPasswordTitle": "مولد كلمات المرور",
   "quickTextTitle": "محلل النصوص",
-  "quickPercentTitle": "حاسبة النسبة المئوية",
-  "quickDateDiffTitle": "فرق التواريخ وإضافة أيام",
-  "percentModeOf": "٪ من قيمة",
-  "percentModeRatio": "نسبة جزء من كل",
-  "percentModeChange": "نسبة التغيّر",
-  "percentLabel": "النسبة ٪",
-  "percentValueLabel": "القيمة",
-  "percentPartLabel": "الجزء",
-  "percentWholeLabel": "الكل",
-  "percentFromLabel": "من (القيمة الأولى)",
-  "percentToLabel": "إلى (القيمة الثانية)",
-  "percentResult": "النتيجة",
-  "percentDivZero": "لا يمكن القسمة على صفر",
-  "percentHint": "كل الحساب على جهازك، بدون أي اتصال.",
-  "dateStartLabel": "التاريخ الأول",
-  "dateEndLabel": "التاريخ الثاني",
-  "dateDiffResult": "الفرق بين التاريخين",
-  "dateDays": "يوم",
-  "dateWeeks": "أسبوع",
-  "dateAddLabel": "أضف أيامًا للتاريخ الأول (سالب للطرح)",
-  "dateAddResult": "التاريخ الناتج",
-  "dateDiffHint": "الفرق أيام تقويمية كاملة، ويشمل أثر السنوات الكبيسة.",
   "passwordNotStored": "تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.",
   "videoStudioTitle": "استوديو تحرير الفيديو",
   "videoStudioOpenFailed": "تعذّر فتح هذا الفيديو للتحرير",
@@ -2352,65 +2343,165 @@
   "splashWelcomeBack": "أهلاً بعودتك يا {name}",
   "splashLoading": "جارٍ تجهيز الثعلب",
   "splashGreetFajr1": "فجرك نور يا {name}",
-  "@splashGreetFajr1": {"placeholders": {"name": {}}},
+  "@splashGreetFajr1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetFajr2": "أهلًا بك في سكون الفجر يا {name}",
-  "@splashGreetFajr2": {"placeholders": {"name": {}}},
+  "@splashGreetFajr2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetFajr3": "تقبل الله فجرك يا {name}",
-  "@splashGreetFajr3": {"placeholders": {"name": {}}},
+  "@splashGreetFajr3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubFajr": "يوم جديد يبدأ بذكر وصلاة",
   "splashGreetMorning1": "صباحك عطر بذكر الله يا {name}",
-  "@splashGreetMorning1": {"placeholders": {"name": {}}},
+  "@splashGreetMorning1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetMorning2": "صباح النور يا {name}",
-  "@splashGreetMorning2": {"placeholders": {"name": {}}},
+  "@splashGreetMorning2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetMorning3": "يومك مبارك بإذن الله يا {name}",
-  "@splashGreetMorning3": {"placeholders": {"name": {}}},
+  "@splashGreetMorning3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubMorning": "رفيقك جاهز يرتب يومك بهدوء",
   "splashGreetDhuhr1": "ظهرك سكينة يا {name}",
-  "@splashGreetDhuhr1": {"placeholders": {"name": {}}},
+  "@splashGreetDhuhr1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetDhuhr2": "أهلًا بعودتك يا {name}",
-  "@splashGreetDhuhr2": {"placeholders": {"name": {}}},
+  "@splashGreetDhuhr2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetDhuhr3": "تقبل الله ظهرك يا {name}",
-  "@splashGreetDhuhr3": {"placeholders": {"name": {}}},
+  "@splashGreetDhuhr3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubDhuhr": "استراحة قصيرة تعيد ترتيب يومك",
   "splashGreetAsr1": "عصرك بركة يا {name}",
-  "@splashGreetAsr1": {"placeholders": {"name": {}}},
+  "@splashGreetAsr1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetAsr2": "أهلًا بك يا {name}، بقي من اليوم أجمله",
-  "@splashGreetAsr2": {"placeholders": {"name": {}}},
+  "@splashGreetAsr2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetAsr3": "ثبتك الله على ذكرك يا {name}",
-  "@splashGreetAsr3": {"placeholders": {"name": {}}},
+  "@splashGreetAsr3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubAsr": "أذكار المساء تقترب، ووردك على وشك التمام",
   "splashGreetMaghrib1": "مغربك قبول يا {name}",
-  "@splashGreetMaghrib1": {"placeholders": {"name": {}}},
+  "@splashGreetMaghrib1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetMaghrib2": "أهلًا بك عند الغروب يا {name}",
-  "@splashGreetMaghrib2": {"placeholders": {"name": {}}},
+  "@splashGreetMaghrib2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetMaghrib3": "تقبل الله يومك يا {name}",
-  "@splashGreetMaghrib3": {"placeholders": {"name": {}}},
+  "@splashGreetMaghrib3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubMaghrib": "وقت أذكار المساء وهدوء آخر النهار",
   "splashGreetNight1": "ليلك سكينة يا {name}",
-  "@splashGreetNight1": {"placeholders": {"name": {}}},
+  "@splashGreetNight1": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetNight2": "أهلًا بك في هدوء الليل يا {name}",
-  "@splashGreetNight2": {"placeholders": {"name": {}}},
+  "@splashGreetNight2": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashGreetNight3": "تصبح على ذكر يا {name}",
-  "@splashGreetNight3": {"placeholders": {"name": {}}},
+  "@splashGreetNight3": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "splashSubNight": "خاتمة يومك بورد وذكر وطمأنينة",
   "splashNextPrayer": "الصلاة القادمة",
   "splashCountdownHours": "بعد {hours} س و{minutes} دقيقة",
-  "@splashCountdownHours": {"placeholders": {"hours": {}, "minutes": {}}},
+  "@splashCountdownHours": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
   "splashCountdownMinutes": "بعد {minutes} دقيقة",
-  "@splashCountdownMinutes": {"placeholders": {"minutes": {}}},
+  "@splashCountdownMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "splashWirdTitle": "ورد اليوم",
   "splashWirdProgress": "أنجزت {done} من {total} صفحة",
-  "@splashWirdProgress": {"placeholders": {"done": {}, "total": {}}},
+  "@splashWirdProgress": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
   "splashWirdDone": "أتممت ورد اليوم ✓",
   "splashDhikrDhuhr": "لا حول ولا قوة إلا بالله",
   "splashDhikrDhuhrSource": "متفق عليه",
   "splashContinueTitle": "أكمل من حيث توقفت",
   "splashContinueMushaf": "المصحف — صفحة {page}",
-  "@splashContinueMushaf": {"placeholders": {"page": {}}},
+  "@splashContinueMushaf": {
+    "placeholders": {
+      "page": {}
+    }
+  },
   "splashContinueAdhkar": "الأذكار — {done} من {total}",
-  "@splashContinueAdhkar": {"placeholders": {"done": {}, "total": {}}},
+  "@splashContinueAdhkar": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
   "splashContinueTasbih": "السبحة — {current} من {target}",
-  "@splashContinueTasbih": {"placeholders": {"current": {}, "target": {}}},
+  "@splashContinueTasbih": {
+    "placeholders": {
+      "current": {},
+      "target": {}
+    }
+  },
   "onboardingStepProgress": "الخطوة {current} من {total}",
   "onboardingLanguageQuestion": "لغة التطبيق",
   "onboardingChoicesNote": "تقدر تغيّر الاسم واللغة والمظهر أي وقت من الإعدادات وملفك الشخصي.",
@@ -2940,10 +3031,6 @@
   "moreToolPasswordSubtitle": "مولّد كلمات قوية",
   "moreToolTextTitle": "محلل النصوص",
   "moreToolTextSubtitle": "كلمات وأحرف وزمن القراءة",
-  "moreToolPercentTitle": "حاسبة النسبة المئوية",
-  "moreToolPercentSubtitle": "٪ من قيمة، جزء من كل، ونسبة التغيّر",
-  "moreToolDateDiffTitle": "فرق التواريخ",
-  "moreToolDateDiffSubtitle": "الأيام بين تاريخين وإضافة أيام لتاريخ",
   "moreToolQrTitle": "منشئ رمز QR",
   "moreToolQrSubtitle": "نص ورابط وواي فاي وجهة اتصال — على جهازك",
   "moreToolBackupTitle": "النسخ الاحتياطي",
@@ -6948,7 +7035,6 @@
   "morePocketTitle": "جيب الثعلب السري",
   "morePocketSubtitle": "حساباتك وملاحظاتك وملفاتك وكبسولاتك، مقفولة برقمك",
   "moreSmallToolsTitle": "أدوات صغيرة",
-  "smallToolsTitle": "أدوات صغيرة",
   "moreQrCornerTitle": "ركن QR",
   "qrCornerTitle": "ركن QR",
   "qrTabCreate": "إنشاء",
@@ -6966,8 +7052,396 @@
   "pocketCapsuleNotifBody": "افتح جيب الثعلب السري لتراها",
   "profilePhoto": "صورة الملف الشخصي",
   "profileBio": "نبذة",
+  "profileMoodTitle": "تعبير الثعلب",
+  "profileMoodLaughing": "ضاحك",
+  "profileMoodSad": "حزين",
+  "profileMoodTender": "حنون",
+  "profileMoodAngry": "غضبان",
+  "profileMoodSleepy": "نعسان",
+  "profileMoodSurprised": "مندهش",
+  "profileMoodConfident": "واثق",
+  "profileMoodShy": "خجول",
+  "profileMoodToday": "{mood} اليوم",
+  "@profileMoodToday": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAddPhotoOptional": "إضافة صورة شخصية (اختياري)",
+  "profileKeepFox": "أو ابقَ بثعلبك التعبيري",
+  "profileDetailsTitle": "تفاصيلك",
+  "profileBirthdate": "يوم الميلاد (اختياري)",
+  "profileBirthdateAdd": "أضف يوم ميلادك",
+  "profileBirthdateClear": "حذف يوم الميلاد",
+  "profileIdCard": "كارت التعريف",
+  "profileIdCardBrand": "الثعلب ـ كارت تعريف",
+  "profileIdCardShare": "مشاركة كارت التعريف",
+  "profileIdCardShareFailed": "تعذّرت مشاركة كارت التعريف",
   "profileColor": "لون الملف",
   "moreHubSubtitle": "كل اللي يهمك، من غير زحمة ولا تكرار",
   "studentsMarkTaskDone": "تعليم المهمة كمُنجزة اليوم",
-  "studentsMarkTaskUndone": "إلغاء إنجاز المهمة اليوم"
+  "studentsMarkTaskUndone": "إلغاء إنجاز المهمة اليوم",
+  "profileChooseFox": "اختر ثعلبك",
+  "profileChooseFoxSub": "يظهر في ملفك وبطاقة المزيد",
+  "profileBioHint": "سطر واحد يعرّف بك",
+  "profileBirthday": "يوم الميلاد",
+  "profileBirthdayOptional": "اختياري — يظهر أيضًا في أداة حساب العمر",
+  "profileBirthdayAdd": "أضف يوم ميلادك",
+  "profileBirthdayClear": "حذف يوم الميلاد",
+  "settingsAccentPreviewSub": "عاين شكل التطبيق بكل لون قبل تفعيله",
+  "settingsAccentApply": "تفعيل اللون",
+  "settingsAccentActive": "اللون الحالي",
+  "sadaqahLocalNote": "عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.",
+  "studentsUndo": "تراجع",
+  "studentsSummarySubjects": "المواد: {count}",
+  "@studentsSummarySubjects": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsSummaryProgress": "أنجزت {done} من {target}",
+  "@studentsSummaryProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsNearestExam": "أقرب امتحان: {name} ({when})",
+  "@studentsNearestExam": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsEditSubject": "تعديل المادة",
+  "studentsSubjectExists": "يوجد مادة بهذا الاسم أصلًا",
+  "studentsEditExam": "تعديل الامتحان",
+  "studentsExamDeleted": "حُذف الامتحان",
+  "studentsSearchSubjects": "ابحث في موادك…",
+  "studentsNoSearchResults": "لا نتائج مطابقة لبحثك",
+  "studentsSortLabel": "الترتيب",
+  "studentsSortOriginal": "كما أضفتها",
+  "studentsSortProgress": "الأقل تقدمًا أولًا",
+  "studentsSortName": "بالاسم",
+  "studentsAdjustStep": "خطوة التعديل",
+  "studentsAdjustMinus": "إنقاص {minutes} دقيقة",
+  "@studentsAdjustMinus": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsAdjustPlus": "إضافة {minutes} دقيقة",
+  "@studentsAdjustPlus": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsRemainingOfTarget": "المتبقي {remaining}",
+  "@studentsRemainingOfTarget": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsSubjectDoneBadge": "اكتمل الهدف ✓",
+  "studentsToday": "اليوم",
+  "studentsWeekOverview": "أسبوعك: {tasks} مهمة في {days} أيام",
+  "@studentsWeekOverview": {
+    "placeholders": {
+      "tasks": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsTodayProgress": "اليوم: أنجزت {done} من {total}",
+  "@studentsTodayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsTaskTime": "وقت (اختياري)",
+  "studentsTaskNoTime": "بلا وقت",
+  "studentsCopyDay": "نسخ مهام هذا اليوم إلى…",
+  "studentsCopiedTasks": "نُسخت {count} مهمة إلى {day}",
+  "@studentsCopiedTasks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsEditTask": "تعديل المهمة",
+  "studentsTaskDeleted": "حُذفت المهمة",
+  "studentsGpaPoints": "نقاط الفصل: {points}",
+  "@studentsGpaPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGpaTargetTitle": "هدف المعدل التراكمي",
+  "studentsGpaTargetHint": "المعدل الذي تريده",
+  "studentsGpaNeeded": "تحتاج معدل فصل {gpa} على الأقل للوصول إلى {target}",
+  "@studentsGpaNeeded": {
+    "placeholders": {
+      "gpa": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGpaTargetReached": "هدفك محقق أصلًا بالمعدل الحالي المتوقع",
+  "studentsGpaTargetImpossible": "غير ممكن هذا الفصل: يحتاج معدلًا فوق 4.00",
+  "studentsGpaTargetInvalid": "أدخل هدفًا بين 0 و4 وساعات سابقة صالحة لحساب المطلوب",
+  "studentsGpaNoCourses": "لا مواد بعد — أضف مادة للبدء",
+  "studentsGpaClearAll": "مسح كل المواد",
+  "studentsGpaCleared": "مُسحت مواد الفصل",
+  "studentsGpaDuplicateCourse": "تكرار المادة",
+  "studentsCardsEdit": "تعديل البطاقة",
+  "studentsCardsBulkAdd": "إضافة جماعية",
+  "studentsCardsBulkHint": "سطر لكل بطاقة: السؤال | الجواب",
+  "studentsCardsBulkAdded": "أُضيفت {count} بطاقة",
+  "@studentsCardsBulkAdded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsCardsBulkNone": "لا أسطر صالحة: اكتب «السؤال | الجواب» في كل سطر",
+  "studentsCardsStudyUnknown": "مراجعة غير المحفوظة فقط",
+  "studentsCardsReverse": "عكس الاتجاه (الجواب أولًا)",
+  "studentsCardsSearch": "ابحث في بطاقاتك…",
+  "studentsCardsFilterKnown": "المحفوظة",
+  "studentsCardsFilterUnknown": "غير المحفوظة",
+  "studentsCardsDeleted": "حُذفت البطاقة",
+  "studentsCardsAllKnown": "كل بطاقاتك محفوظة ✓",
+  "studentsCardsSessionResult": "في هذه الجولة: عرفت {known} ولم تعرف {unknown}",
+  "@studentsCardsSessionResult": {
+    "placeholders": {
+      "known": {
+        "type": "String"
+      },
+      "unknown": {
+        "type": "String"
+      }
+    }
+  },
+  "focusCustomMinutes": "مخصصة",
+  "focusCustomWorkTitle": "مدة جلسة مخصصة (دقائق)",
+  "focusCustomBreakTitle": "مدة استراحة مخصصة (دقائق)",
+  "focusCustomizeTitle": "تخصيص الواحة",
+  "focusLongBreak": "الاستراحة الطويلة (دقائق)",
+  "focusSessionsPerCycle": "جلسات قبل الاستراحة الطويلة",
+  "focusSessionGoal": "هدف جلسات هذه الجولة",
+  "focusSessionGoalNone": "بلا هدف",
+  "focusSessionGoalProgress": "هدف الجولة: {done} من {goal} جلسة",
+  "@focusSessionGoalProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "focusSessionGoalReached": "حققت هدف جلسات الجولة ✓",
+  "focusCycleProgress": "الدورة: {done} من {total} جلسة",
+  "@focusCycleProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "focusElapsedOfTotal": "مرّ {elapsed} من {total}",
+  "@focusElapsedOfTotal": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "focusEndsAt": "تنتهي {time}",
+  "@focusEndsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusDailyGoalEdit": "هدف اليوم (دقائق)",
+  "focusAutoStartBreak": "بدء الاستراحة تلقائيًا",
+  "focusAutoStartWork": "بدء الجلسة التالية تلقائيًا",
+  "focusFinishSound": "صوت عند الانتهاء",
+  "focusFinishVibration": "اهتزاز عند الانتهاء",
+  "focusKeepAwake": "إبقاء الشاشة مضيئة أثناء الجلسة",
+  "focusDndTitle": "كتم الإشعارات أثناء التركيز",
+  "focusDndNote": "يُفعّل «عدم الإزعاج» الحقيقي في أندرويد أثناء جلسة العمل فقط ويُعاد كما كان عند الإيقاف أو الاستراحة أو الانتهاء. المنبّهات وما سمحت به إعدادات النظام قد يصل رغم ذلك، وتنبيه انتهاء الجلسة نفسه قد يصل صامتًا.",
+  "focusDndNeedsAccess": "يحتاج إذن «الوصول إلى عدم الإزعاج» من إعدادات النظام",
+  "focusDndOpenSettings": "فتح إعدادات الإذن",
+  "focusDndActiveNow": "عدم الإزعاج مفعّل الآن لهذه الجلسة",
+  "focusDndUnavailable": "غير متاح على هذا الجهاز/النظام",
+  "focusStatMonth": "دقائق آخر 30 يومًا",
+  "focusStatAvgSession": "متوسط الجلسة (دقائق)",
+  "focusStatAvgActiveDay": "متوسط اليوم النشط (دقائق)",
+  "focusStatGoalDays": "أيام حققت الهدف (7 أيام)",
+  "focusStatWeekDeltaUp": "أسبوعك أعلى من السابق بـ{minutes} دقيقة",
+  "@focusStatWeekDeltaUp": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStatWeekDeltaDown": "أسبوعك أقل من السابق بـ{minutes} دقيقة",
+  "@focusStatWeekDeltaDown": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStatWeekDeltaSame": "أسبوعك مساوٍ للأسبوع السابق",
+  "moreHubIdentityTag": "لوحتك الحية ليومك",
+  "moreHubShareSubtitle": "شارك الثعلب مع من تحب",
+  "moreSadaqahTitle": "صدقة جارية 🌿",
+  "moreSadaqahSubtitle": "عمل خير يستمر أثره",
+  "moreSadaqahTodayIdea": "فكرة خير اليوم",
+  "moreSadaqahIdea1": "ابتسم في وجه من تقابله وسلّم عليه بحرارة",
+  "moreSadaqahIdea2": "اسقِ نبتة أو شجرة قريبة منك",
+  "moreSadaqahIdea3": "اتصل بقريب أو صديق لم تسأل عنه منذ زمن",
+  "moreSadaqahIdea4": "ساعد جارًا في حمل شيء ثقيل",
+  "moreSadaqahIdea5": "أزل ما يؤذي المارة من الطريق",
+  "moreSadaqahIdea6": "علّم شخصًا شيئًا تعرفه وينفعه",
+  "moreSadaqahIdea7": "اكتب كلمة طيبة لشخص يستحقها",
+  "moreSadaqahIdea8": "تبرّع بملابس لا تحتاجها لمن يحتاجها",
+  "moreSadaqahIdea9": "أطعم قطة أو طائرًا قريبًا منك",
+  "moreSadaqahIdea10": "نظّف مكانًا مشتركًا يستخدمه الجميع",
+  "moreSadaqahIdea11": "شارك معلومة نافعة مع من حولك",
+  "moreSadaqahIdea12": "استمع لشخص يحتاج من يسمعه",
+  "moreSadaqahIdea13": "ازرع بذرة أو اعتنِ بشتلة صغيرة",
+  "moreSadaqahIdea14": "سامح شخصًا أخطأ في حقك",
+  "moreSadaqahDoneButton": "فعلت خيرًا اليوم",
+  "moreSadaqahReminderTime": "وقت التذكير",
+  "moreSadaqahNotifBody": "فكرة خير صغيرة لليوم بانتظارك 🌿",
+  "moreSadaqahChannelName": "تذكير الصدقة الجارية",
+  "moreSadaqahNote": "لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.",
+  "moreNotesTitle": "ملاحظات سريعة",
+  "moreNotesSubtitle": "ملاحظة بضغطة وتثبيت الأهم",
+  "moreNotesEmpty": "لا ملاحظات بعد",
+  "moreNotesEmptyHint": "اكتب أول ملاحظة وستبقى هنا على جهازك",
+  "moreNotesAdd": "ملاحظة جديدة",
+  "moreNotesHint": "اكتب ملاحظتك...",
+  "moreNotesSearchHint": "ابحث في ملاحظاتك",
+  "moreNotesPin": "تثبيت",
+  "moreNotesUnpin": "إلغاء التثبيت",
+  "moreNotesEdit": "تحرير",
+  "moreNotesNoResults": "لا نتائج مطابقة لبحثك",
+  "moreSadaqahStreakTitle": "استمراريتك",
+  "moreSadaqahStreakDays": "{count} يوم متتالٍ",
+  "@moreSadaqahStreakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreSadaqahTotalDays": "إجمالي أيام الإتمام: {count}",
+  "@moreSadaqahTotalDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreSadaqahDoneUndo": "أتممت عمل اليوم ✓ — اضغط للتراجع",
+  "moreSadaqahDoneSnack": "أتممت عمل اليوم — استمرارية {count} يوم",
+  "@moreSadaqahDoneSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreSadaqahIntentionTitle": "نيّتك وعملك",
+  "moreSadaqahIntentionSubtitle": "اكتب عمل الخير الذي تريد المداومة عليه",
+  "moreSadaqahIntentionHint": "مثال: أتصدق بما أستطيع كل يوم",
+  "moreSadaqahIntentionSaved": "حُفظت نيتك على جهازك ✓",
+  "moreSadaqahSuggestion1": "مساعدة شخص محتاج",
+  "moreSadaqahSuggestion2": "كلمة طيبة لشخص",
+  "moreSadaqahSuggestion3": "إزالة أذى عن الطريق",
+  "moreSadaqahSuggestion4": "تعليم معلومة نافعة",
+  "moreSadaqahSuggestion5": "إطعام أو سقي",
+  "moreSadaqahSuggestion6": "صلة رحم أو سؤال عن غائب",
+  "moreSadaqahReminderSection": "التذكير اليومي",
+  "moreSadaqahReminderDaily": "ذكّرني كل يوم",
+  "moreSadaqahReminderAt": "يصل التذكير الساعة {time}",
+  "@moreSadaqahReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "moreSadaqahReminderOptional": "اختياري — بلا تذكير افتراضيًا",
+  "moreSadaqahReminderMasterOff": "إشعارات التطبيق موقوفة من إعدادات رفيق — فعّلها أولًا",
+  "moreSadaqahReminderNoPermission": "لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح",
+  "moreNotesComposerHint": "اكتب ما لا تريد نسيانه…",
+  "moreNotesCount": "ملاحظاتك ({count})",
+  "@moreNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreNotesDeleted": "حُذفت الملاحظة",
+  "moreNotesUndo": "تراجع",
+  "moreNotesLimit": "وصلت لحد {count} ملاحظة — احذف القديم أولًا",
+  "@moreNotesLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

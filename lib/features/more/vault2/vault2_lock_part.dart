@@ -218,6 +218,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
     final wipe = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: ThalabPalette.card(ctx),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
         title: Text(l10n.vaultForgotPin),
         content: Text(l10n.vaultForgotPinBody),
         actions: [
@@ -241,6 +245,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: ThalabPalette.card(ctx),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
         title: Text(l10n.vaultWipeTitle),
         content: Text(l10n.vaultWipeBody),
         actions: [
@@ -296,6 +304,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: ThalabPalette.card(ctx),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
         title: Text(l10n.vaultOrphanDeleteTitle),
         content: Text(l10n.vaultOrphanDeleteBody),
         actions: [
@@ -333,6 +345,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
+          backgroundColor: ThalabPalette.card(ctx),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: Text(l10n.backupPasswordLabel),
           content: Column(
             mainAxisSize: MainAxisSize.min,

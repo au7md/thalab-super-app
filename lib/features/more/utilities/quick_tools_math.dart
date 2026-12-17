@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-/// منطق الأدوات الصغيرة الخمس النقي (بدون Flutter) حتى يُختبر
-/// مباشرة: عمر، كلمات مرور، محلل نصوص، نسبة مئوية، فرق تواريخ.
+/// منطق الأدوات الصغيرة الثلاث النقي (بدون Flutter) حتى يُختبر
+/// مباشرة: عمر، كلمات مرور، محلل نصوص.
+/// (النسبة المئوية وفرق التواريخ محذوفتان نهائيًا بدوالهما.)
 
 // ------------------------------------------------------------------- العمر
 class AgeParts {
@@ -30,6 +31,9 @@ DateTime addMonthsClamped(DateTime d, int months) {
 AgeParts ageParts(DateTime birth, DateTime today) {
   final b = DateTime(birth.year, birth.month, birth.day);
   final t = DateTime(today.year, today.month, today.day);
+  // ميلاد في المستقبل (ساعة جهاز تغيّرت/بيانات مستعادة): عمر
+  // صفري، لا أيام سالبة تتسرب للعرض.
+  if (b.isAfter(t)) return const AgeParts(0, 0, 0);
   // ذكرى الميلاد في سنة ما؛ 29 فبراير يتدحرج لـ1 مارس في غير الكبيسة،
   // وهو نفس اصطلاح nextBirthday حتى يتسق العمر مع «عيد ميلادك اليوم».
   DateTime anniversary(int year) => DateTime(year, b.month, b.day);
@@ -61,10 +65,6 @@ DateTime nextBirthday(DateTime birth, DateTime today) {
   return next;
 }
 
-/// إضافة أيام تقويمية لتاريخ (تعبر الشهور والسنوات الكبيسة صح).
-DateTime addCalendarDays(DateTime d, int days) =>
-    DateTime(d.year, d.month, d.day + days);
-
 // ---------------------------------------------------------- كلمات المرور
 /// مجموعات الأحرف المتاحة. استبعاد المتشابهة يزيل O/0 وl/1/I فعلًا.
 List<String> passwordSets({
@@ -83,12 +83,7 @@ List<String> passwordSets({
     l = l.replaceAll(RegExp('[lo]'), '');
     d = d.replaceAll(RegExp('[01]'), '');
   }
-  return [
-    if (upper) u,
-    if (lower) l,
-    if (numbers) d,
-    if (symbols) s,
-  ];
+  return [if (upper) u, if (lower) l, if (numbers) d, if (symbols) s];
 }
 
 /// توليد كلمة مرور بـ [math.Random.secure] افتراضيًا، موزعة
@@ -103,7 +98,9 @@ String generatePassword({
   required List<String> sets,
   math.Random? rng,
 }) {
-  assert(sets.isNotEmpty && length >= sets.length);
+  if (sets.isEmpty || length < sets.length) {
+    throw ArgumentError('password length must cover every character set');
+  }
   final random = rng ?? math.Random.secure();
   final pool = sets.join();
   while (true) {
@@ -190,46 +187,4 @@ TextStats analyzeText(String raw) {
     paragraphs: paragraphs,
     lines: lines,
   );
-}
-
-// ------------------------------------------------------------ نسبة مئوية
-/// كم تساوي [percent]% من [value].
-double percentOf(double percent, double value) => value * percent / 100.0;
-
-/// [part] تمثل كم بالمئة من [whole]؟ null عند القسمة على صفر.
-double? percentRatio(double part, double whole) =>
-    whole == 0 ? null : part / whole * 100.0;
-
-/// نسبة التغيّر من [from] إلى [to]. null إذا كانت البداية صفرًا.
-double? percentChange(double from, double to) =>
-    from == 0 ? null : (to - from) / from.abs() * 100.0;
-
-/// تحليل رقم من إدخال المستخدم: أرقام عربية/إنجليزية، فاصلة
-/// عشرية عربية/إنجليزية، وفاصل آلاف لا يُقرأ فاصلة عشرية.
-double? parseNum(String raw) {
-  var t = raw.trim().replaceAll(' ', '').replaceAll('٬', ',');
-  const arabic = '٠١٢٣٤٥٦٧٨٩';
-  for (var i = 0; i < 10; i++) {
-    t = t.replaceAll(arabic[i], '$i');
-  }
-  t = t.replaceAll('٫', '.');
-  if (t.isEmpty) return null;
-  if (t.contains(',')) {
-    final parts = t.split(',');
-    final thousands = parts.length > 1 &&
-        parts.skip(1).every((p) => p.split('.').first.length == 3);
-    t = thousands ? t.replaceAll(',', '') : t.replaceAll(',', '.');
-  }
-  final v = double.tryParse(t);
-  return (v == null || !v.isFinite) ? null : v;
-}
-
-/// تنسيق رقم بلا أصفار زائدة.
-String fmtNum(double v, {int decimals = 2}) {
-  if (!v.isFinite) return '—';
-  var s = v.toStringAsFixed(decimals);
-  if (s.contains('.')) {
-    s = s.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
-  }
-  return s.isEmpty || s == '-0' ? '0' : s;
 }

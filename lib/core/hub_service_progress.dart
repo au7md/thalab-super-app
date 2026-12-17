@@ -27,7 +27,9 @@ extension ThalabHubProgress on ThalabHubService {
     await prefs.setInt('total_focus_minutes', totalFocusMinutes);
     if (isToday) {
       await prefs.setString(
-          'thalab_focus_today_date', ThalabHubService.dayKey(when));
+        'thalab_focus_today_date',
+        ThalabHubService.dayKey(when),
+      );
       await prefs.setInt('thalab_focus_today_min', focusTodayMinutes);
     }
     await prefs.setString(
@@ -49,23 +51,31 @@ extension ThalabHubProgress on ThalabHubService {
     _notify();
   }
 
-  /// الملف الشخصي الجديد: صورة/لون واسم ونبذة وهدف تركيز فقط —
-  /// بلا جنس ولا شخصية ولا كلية مخفية. الاسم وهدف التركيز
-  /// بمفتاحيهما القائمين (user_name ينعكس على تحية الرئيسية
-  /// وdaily_focus_goal_min على واحة التركيز)، والجديد موثق:
-  /// profile_bio وprofile_photo_b64 وprofile_color.
+  /// الملف الشخصي: اسم ونبذة وصورة أو ثعلب تعبيري وجنس ويوم ميلاد
+  /// اختياري وهدف تركيز. كلها بمفاتيح قائمة تنعكس حيث تظهر:
+  /// user_name على تحية الرئيسية، user_avatar_id على بطاقة المزيد،
+  /// age_birth_date_ms على أداة حساب العمر، daily_focus_goal_min
+  /// على واحة التركيز؛ والجديد الموثق profile_bio وprofile_photo_b64.
+  /// profile_color يبقى محفوظًا كما هو لتوافق النسخ القديمة فقط —
+  /// دوائر الألوان لم تعد خيارًا في الواجهة.
   Future<void> updateProfileBasic({
     required String name,
     required String bio,
     required String photoB64,
     required int colorValue,
     required int focusGoalMin,
+    UserGender? gender,
+    String? moodId,
+    String? birthdate,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     userName = name.trim();
     profileBio = bio.trim();
     profilePhotoB64 = photoB64;
     profileColorValue = colorValue;
+    if (gender != null) userGender = gender;
+    if (moodId != null && moodId.isNotEmpty) profileMoodId = moodId;
+    if (birthdate != null) profileBirthdate = birthdate.trim();
     dailyFocusGoalMinutes = focusGoalMin.clamp(15, 480);
     await prefs.setString('user_name', userName);
     await prefs.setString('profile_bio', profileBio);
@@ -75,6 +85,22 @@ extension ThalabHubProgress on ThalabHubService {
       await prefs.setString('profile_photo_b64', profilePhotoB64);
     }
     await prefs.setInt('profile_color', profileColorValue);
+    await prefs.setString('user_gender', userGender.storageValue);
+    await prefs.setString('profile_mood', profileMoodId);
+    if (profileBirthdate.isEmpty) {
+      await prefs.remove('profile_birthdate');
+      await prefs.remove('age_birth_date_ms');
+    } else {
+      await prefs.setString('profile_birthdate', profileBirthdate);
+      final parsed = DateTime.tryParse(profileBirthdate);
+      if (parsed != null) {
+        await prefs.setInt(
+          'age_birth_date_ms',
+          DateTime(parsed.year, parsed.month, parsed.day)
+              .millisecondsSinceEpoch,
+        );
+      }
+    }
     await prefs.setInt('daily_focus_goal_min', dailyFocusGoalMinutes);
     _notify();
   }

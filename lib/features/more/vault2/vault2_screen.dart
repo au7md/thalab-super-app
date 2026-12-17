@@ -18,12 +18,12 @@ import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/screen_secure.dart';
-import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/vault2_models.dart';
 import '../../../core/vault2_search.dart';
 import '../../../core/vault2_store.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_corner_design.dart';
 import 'vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
 
@@ -41,9 +41,9 @@ part 'vault2_lists_part.dart';
 /// (خلفية + خمول)، منع لقطات، تصدير مشفر مستقل اختياري، ونسيان
 /// الرقم قفل نهائي لا يفتحه إلا مسح كل شيء.
 ///
-/// العنوان الحالي من مفتاح vaultTitle القائم؛ اسم «جيب الثعلب
-/// السري» يحتاج مفتاح ARB جديدًا (pocketTitle) — هذه الشريحة لا
-/// تلمس ARB/المولّدة.
+/// التصميم بلغة «لوحة حية» المعتمدة (more_corner_design.dart):
+/// كروت مستقلة بأيقونات موحدة وسهم فتح، أدراج أربعة كبطاقات،
+/// وبحث داخل الجيب المفتوح فقط — بلا أي أثر للمحتوى وهو مقفل.
 class Vault2Screen extends StatefulWidget {
   const Vault2Screen({super.key});
 
@@ -181,9 +181,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return const Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: ThalabPalette.background(context),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
     if (!_unlocked) return _buildLock(context);

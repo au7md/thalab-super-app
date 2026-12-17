@@ -6,28 +6,46 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/design/thalab_design.dart';
 import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/theme.dart';
-import '../../../core/ui_kit.dart';
-import '../../../core/design/thalab_design.dart';
+import '../more_corner_design.dart';
 
-/// حقل إدخال موحّد لكل الأدوات.
+/// حقل إدخال موحّد لكل الأدوات بلغة «لوحة حية»: سطح كارت
+/// وحدّ خافت يتلوّن بلون الركن عند التركيز.
 InputDecoration toolInput(
   BuildContext context,
   String label, {
   String? hint,
   String? suffix,
+  Color accent = MoreCornerColors.settings,
 }) {
+  final radius = BorderRadius.circular(ThalabRadius.lg);
   return InputDecoration(
     labelText: label,
     hintText: hint,
     suffixText: suffix,
     filled: true,
-    fillColor: Theme.of(context).cardColor,
+    fillColor: ThalabPalette.card(context),
+    labelStyle: TextStyle(color: ThalabPalette.muted(context)),
+    hintStyle: TextStyle(color: ThalabPalette.muted(context)),
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    border: OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(color: ThalabPalette.border(context)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(color: ThalabPalette.border(context)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(
+        color: ThalabPalette.readable(context, accent),
+        width: 1.6,
+      ),
+    ),
   );
 }
 
@@ -52,7 +70,43 @@ void shareToolText(String text) {
   Share.share(text);
 }
 
-/// بطاقة النتيجة الداكنة المشتركة.
+/// أزرار نسخ/مشاركة النتيجة بشكل واحد في كل الأدوات.
+class _ResultActions extends StatelessWidget {
+  const _ResultActions({
+    required this.accent,
+    required this.copyText,
+    required this.shareable,
+  });
+
+  final Color accent;
+  final String copyText;
+  final bool shareable;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final color = ThalabPalette.readable(context, accent);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        TextButton.icon(
+          onPressed: () => copyWithToast(context, copyText),
+          icon: Icon(Icons.copy_rounded, size: 16, color: color),
+          label: Text(l10n.commonCopy, style: TextStyle(color: color)),
+        ),
+        if (shareable)
+          TextButton.icon(
+            onPressed: () => shareToolText(copyText),
+            icon: Icon(Icons.share_rounded, size: 16, color: color),
+            label: Text(l10n.commonShare, style: TextStyle(color: color)),
+          ),
+      ],
+    );
+  }
+}
+
+/// بطاقة نتيجة الأداة: كارت ركن مؤكّد بلون الأداة نفسه،
+/// فاتح عاجي وليلي دافئ، بلا كتلة داكنة غريبة عن اللوحة.
 class ToolResultCard extends StatelessWidget {
   final String title;
   final String value;
@@ -62,6 +116,7 @@ class ToolResultCard extends StatelessWidget {
   /// إظهار زر مشاركة بجانب النسخ (يُعطَّل صراحةً لما لا يصح مشاركته).
   final bool shareable;
   final double valueSize;
+  final Color accent;
 
   const ToolResultCard({
     super.key,
@@ -71,22 +126,29 @@ class ToolResultCard extends StatelessWidget {
     this.copyText,
     this.shareable = true,
     this.valueSize = 24,
+    this.accent = MoreCornerColors.settings,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: ThalabTheme.darkSlate,
-        borderRadius: BorderRadius.circular(20),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: accent,
+        emphasized: true,
       ),
       child: Column(
         children: [
           Text(
             title,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: ThalabType.bodySm,
+              fontWeight: ThalabType.medium,
+            ),
           ),
           const SizedBox(height: 6),
           Semantics(
@@ -100,9 +162,9 @@ class ToolResultCard extends StatelessWidget {
                 key: ValueKey(value),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: ThalabTheme.foxOrange,
+                  color: ThalabPalette.readable(context, accent),
                   fontSize: valueSize,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: ThalabType.heavy,
                   height: 1.3,
                 ),
               ),
@@ -113,197 +175,53 @@ class ToolResultCard extends StatelessWidget {
             Text(
               sub!,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 12.5,
-                height: 1.4,
+              style: TextStyle(
+                color: ThalabPalette.muted(context),
+                fontSize: ThalabType.bodySm,
+                height: ThalabType.captionLineHeight,
               ),
             ),
           ],
-          if (copyText != null) ...[
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TextButton.icon(
-                  onPressed: () => copyWithToast(context, copyText!),
-                  icon: const Icon(
-                    Icons.copy_rounded,
-                    size: 16,
-                    color: Colors.white,
-                  ),
-                  label: Text(
-                    AppLocalizations.of(context).commonCopy,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                ),
-                if (shareable)
-                  TextButton.icon(
-                    onPressed: () => shareToolText(copyText!),
-                    icon: const Icon(
-                      Icons.share_rounded,
-                      size: 16,
-                      color: Colors.white,
-                    ),
-                    label: Text(
-                      AppLocalizations.of(context).commonShare,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ),
-              ],
-            ),
-          ],
+          if (copyText != null)
+            _ResultActions(
+              accent: accent,
+              copyText: copyText!,
+              shareable: shareable,
+            )
+          else
+            const SizedBox(height: 6),
         ],
       ),
     );
   }
 }
 
-/// بطاقة برتقالية متدرجة للنتائج الإيجابية.
+/// بطاقة نتيجة مميزة (عمرك الآن): نفس كارت النتيجة بتأكيد
+/// لوني أقوى، بلا تدرّج منفصل عن لغة الأركان.
 class ToolGradientCard extends StatelessWidget {
   final String title;
   final String value;
   final String? sub;
   final String? copyText;
+  final Color accent;
   const ToolGradientCard({
     super.key,
     required this.title,
     required this.value,
     this.sub,
     this.copyText,
+    this.accent = MoreCornerColors.age,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: MoreSunny.heroTextGradient,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          Text(
-            title,
-            style: const TextStyle(color: MoreSunny.ink, fontSize: 12.5),
-          ),
-          const SizedBox(height: 6),
-          Semantics(
-            liveRegion: true,
-            label: '$title: $value',
-            child: AnimatedSwitcher(
-              duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-              switchInCurve: ThalabMotion.enter,
-              child: Text(
-                value,
-                key: ValueKey(value),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: MoreSunny.ink,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  height: 1.3,
-                ),
-              ),
-            ),
-          ),
-          if (sub != null && sub!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              sub!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: MoreSunny.ink,
-                fontSize: 12.5,
-                height: 1.4,
-              ),
-            ),
-          ],
-          if (copyText != null) ...[
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TextButton.icon(
-                  onPressed: () => copyWithToast(context, copyText!),
-                  icon: const Icon(
-                    Icons.copy_rounded,
-                    size: 16,
-                    color: MoreSunny.ink,
-                  ),
-                  label: Text(
-                    AppLocalizations.of(context).commonCopy,
-                    style: const TextStyle(color: MoreSunny.ink),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => shareToolText(copyText!),
-                  icon: const Icon(
-                    Icons.share_rounded,
-                    size: 16,
-                    color: MoreSunny.ink,
-                  ),
-                  label: Text(
-                    AppLocalizations.of(context).commonShare,
-                    style: const TextStyle(color: MoreSunny.ink),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// شريط اختيار أوضاع (Chips) بعرض كامل.
-class ToolModeSwitch extends StatelessWidget {
-  final List<String> labels;
-  final int selected;
-  final ValueChanged<int> onChanged;
-  const ToolModeSwitch({
-    super.key,
-    required this.labels,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    return Row(
-      children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: ChoiceChip(
-              label: SizedBox(
-                width: double.infinity,
-                child: Text(
-                  labels[i],
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              selected: selected == i,
-              showCheckmark: false,
-              selectedColor: ThalabTheme.foxOrange,
-              labelStyle: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: selected == i ? ThalabTheme.onAccent : onSurface,
-              ),
-              onSelected: (_) {
-                Haptics.selectionClick();
-                onChanged(i);
-              },
-            ),
-          ),
-        ],
-      ],
+    return ToolResultCard(
+      title: title,
+      value: value,
+      sub: sub,
+      copyText: copyText,
+      valueSize: 26,
+      accent: accent,
     );
   }
 }
@@ -321,8 +239,8 @@ class ToolHint extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: TextStyle(
-          color: thalabMuted(context),
-          fontSize: 11.5,
+          color: ThalabPalette.muted(context),
+          fontSize: ThalabType.caption,
           height: 1.5,
         ),
       ),
