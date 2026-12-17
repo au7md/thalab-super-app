@@ -1305,7 +1305,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                   child: FilledButton.icon(
                                     style: FilledButton.styleFrom(
                                       backgroundColor: const Color(0xFFB83A18),
-                                      minimumSize: const Size(0, 46),
+                                      minimumSize: const Size(0, 48),
                                     ),
                                     onPressed: () async {
                                       await _updateLocationOnline();
@@ -1320,7 +1320,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     style: OutlinedButton.styleFrom(
-                                      minimumSize: const Size(0, 46),
+                                      minimumSize: const Size(0, 48),
                                     ),
                                     onPressed: () {
                                       Navigator.pop(ctx);
