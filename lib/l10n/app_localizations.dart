@@ -12854,6 +12854,24 @@ abstract class AppLocalizations {
   /// **'تعذر تشغيل \"{title}\"'**
   String musicPlayFailedTitle(String title);
 
+  /// No description provided for @musicPlayFailedMissingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل \"{title}\" — الملف غير موجود أو لم يعد متاحًا على الجهاز'**
+  String musicPlayFailedMissingTitle(String title);
+
+  /// No description provided for @musicPlayFailedUnsupportedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل \"{title}\" — صيغة الملف غير مدعومة أو الملف تالف'**
+  String musicPlayFailedUnsupportedTitle(String title);
+
+  /// No description provided for @musicPlaySkippedToNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل \"{title}\" — شغّلنا المقطع التالي'**
+  String musicPlaySkippedToNext(String title);
+
   /// No description provided for @musicSleepTrackEndStopped.
   ///
   /// In ar, this message translates to:

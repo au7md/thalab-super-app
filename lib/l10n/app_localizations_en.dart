@@ -7620,6 +7620,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String musicPlayFailedMissingTitle(String title) {
+    return 'Could not play \"$title\" — the file is missing or no longer available on this device';
+  }
+
+  @override
+  String musicPlayFailedUnsupportedTitle(String title) {
+    return 'Could not play \"$title\" — unsupported format or the file is damaged';
+  }
+
+  @override
+  String musicPlaySkippedToNext(String title) {
+    return 'Could not play \"$title\" — playing the next track';
+  }
+
+  @override
   String get musicSleepTrackEndStopped =>
       'Track ended — playback stopped by the timer';
 

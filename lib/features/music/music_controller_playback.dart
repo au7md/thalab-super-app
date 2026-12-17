@@ -42,8 +42,26 @@ extension MusicControllerPlayback on MusicController {
     _orderPos = 0;
   }
 
+  /// تحميل مصدر مقطع بمحاولات مرتبة: رابط محتوى MediaStore ثم
+  /// المسار الخام (انظر trackLoadUris). الاعتماد على المسار وحده
+  /// كان يفشل لمقاطع مدرجة في المكتبة بمدة وعنوان لكن نظام
+  /// التخزين المقيّد يمنع فتح مسارها مباشرة، بينما مقاطع يملكها
+  /// التطبيق تعمل وتظهر في الإشعارات.
+  Future<void> _loadTrackSource(ThalabAudioTrack t) async {
+    Object? lastError;
+    for (final uri in trackLoadUris(t)) {
+      try {
+        await player.setAudioSource(AudioSource.uri(uri));
+        return;
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    throw lastError ?? StateError('track has no playable source');
+  }
+
   Future<void> _playOrderPos(int pos,
-      {bool autoplay = true, Duration? startAt}) async {
+      {bool autoplay = true, Duration? startAt, int skipBudget = 5}) async {
     if (pos < 0 || pos >= _order.length) return;
     _orderPos = pos;
     final gen = ++_playGen;
@@ -53,8 +71,9 @@ extension MusicControllerPlayback on MusicController {
     duration.value = Duration(seconds: t.durationSeconds);
     _notify();
     try {
-      await player.setFilePath(t.path);
+      await _loadTrackSource(t);
       if (gen != _playGen) return;
+      _sourceLoaded = true;
       await player.setSpeed(speed.clamp(0.5, 2.5).toDouble());
       if (gen != _playGen) return;
       await player.setVolume(_fadeVol);
@@ -67,8 +86,38 @@ extension MusicControllerPlayback on MusicController {
       if (autoplay) player.play();
       _beginSession(t);
       _persistSession(t);
-    } catch (_) {
-      _say(_l10n.musicPlayFailedTitle(titleOf(t)));
+      _pushNotification();
+    } catch (e) {
+      if (gen != _playGen) return;
+      debugPrint('music_controller: load failed for ${t.id}: $e');
+      // مقطع تالف/مفقود لا يوقف الصوتيات كلها: نتخطاه للتالي في
+      // الطابور بحدّ محاولات، مع إعلان صريح باسم المتخطّى.
+      final nextPos = pos + 1 < _order.length
+          ? pos + 1
+          : (repeat == RepeatMode.all ? 0 : -1);
+      if (autoplay && skipBudget > 0 && nextPos >= 0 && nextPos != pos) {
+        _say(_l10n.musicPlaySkippedToNext(titleOf(t)));
+        await _playOrderPos(nextPos, skipBudget: skipBudget - 1);
+        return;
+      }
+      // فشل نهائي: نفرّغ المصدر السابق حتى لا يكمل مقطع قديم
+      // العزف بينما الواجهة على المقطع الفاشل، ونحدّث الإشعار
+      // لحالة موقوفة على المقطع نفسه بدل بقاء السابق فيه.
+      _sourceLoaded = false;
+      try {
+        await player.stop();
+      } catch (_) {}
+      position.value = Duration.zero;
+      playing.value = false;
+      _pushNotification();
+      _notify();
+      final pathExists = t.path.isNotEmpty && await File(t.path).exists();
+      _say(switch (classifyTrackLoadFailure(t, pathExists: pathExists)) {
+        TrackLoadFailureKind.missing =>
+          _l10n.musicPlayFailedMissingTitle(titleOf(t)),
+        TrackLoadFailureKind.unsupported =>
+          _l10n.musicPlayFailedUnsupportedTitle(titleOf(t)),
+      });
     }
   }
 
@@ -86,6 +135,11 @@ extension MusicControllerPlayback on MusicController {
     }
     if (player.playing) {
       await player.pause();
+    } else if (!_sourceLoaded) {
+      // لا مصدر محمّل (فشل سابق/استعادة فاشلة): إعادة تحميل
+      // المقطع الحالي بمحاولاته كاملة بدل play على مصدر فارغ
+      // أو سابق لا يطابق المعروض.
+      await _playOrderPos(_orderPos);
     } else {
       if (player.processingState == ProcessingState.completed) {
         _completionHandled = false;
@@ -240,6 +294,7 @@ extension MusicControllerPlayback on MusicController {
 
   Future<void> stopAndClear() async {
     _playGen++;
+    _sourceLoaded = false;
     _endSession();
     cancelSleep();
     await player.stop();

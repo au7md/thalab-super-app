@@ -242,8 +242,9 @@ class MainActivity : FlutterFragmentActivity() {
                     val artist = call.argument<String>("artist") ?: subtitle
                     val album = call.argument<String>("album") ?: ""
                     val path = call.argument<String>("path") ?: ""
+                    val uri = call.argument<String>("uri") ?: ""
                     val speed = (call.argument<Double>("speed") ?: 1.0).toFloat()
-                    showMediaNotification(title, subtitle, artist, album, path, isPlaying, durationMs, positionMs, speed)
+                    showMediaNotification(title, subtitle, artist, album, path, uri, isPlaying, durationMs, positionMs, speed)
                     result.success(true)
                 }
                 "hideMediaNotification" -> {
@@ -321,19 +322,23 @@ class MainActivity : FlutterFragmentActivity() {
                         return@setMethodCallHandler
                     }
                     val list = ArrayList<HashMap<String, Any>>()
-                    val projection = arrayOf(
+                    val projection = mutableListOf(
                         MediaStore.Audio.Media._ID,
                         MediaStore.Audio.Media.TITLE,
                         MediaStore.Audio.Media.ARTIST,
                         MediaStore.Audio.Media.ALBUM,
                         MediaStore.Audio.Media.DATA,
+                        MediaStore.Audio.Media.DISPLAY_NAME,
                         MediaStore.Audio.Media.DURATION,
                         MediaStore.Audio.Media.DATE_ADDED,
                         MediaStore.Audio.Media.SIZE
                     )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        projection.add(MediaStore.Audio.Media.RELATIVE_PATH)
+                    }
                     val cursor = contentResolver.query(
                         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                        projection,
+                        projection.toTypedArray(),
                         "${MediaStore.Audio.Media.IS_MUSIC} != 0 OR ${MediaStore.Audio.Media.DURATION} > 1000",
                         null,
                         "${MediaStore.Audio.Media.DATE_ADDED} DESC"
@@ -345,19 +350,40 @@ class MainActivity : FlutterFragmentActivity() {
                         val albumCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
                         val sizeCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
                         val dataCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+                        val nameCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
+                        val relCol = c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
                         val durCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
                         val dateCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
                         while (c.moveToNext()) {
-                            val path = c.getString(dataCol) ?: continue
-                            val fileObj = File(path)
-                            if (!fileObj.exists()) continue
-                            val title = c.getString(titleCol) ?: fileObj.nameWithoutExtension
+                            // لا نرشّح بـFile.exists على المسار الخام:
+                            // في التخزين المقيّد قد يكون المسار غير
+                            // قابل للفتح/الفحص مباشرة بينما رابط
+                            // المحتوى يعمل بإذن القراءة، فكان المقطع
+                            // يختفي أو يظهر ويفشل تشغيله بالمسار.
+                            val path = c.getString(dataCol) ?: ""
+                            val fileObj = if (path.isEmpty()) null else File(path)
+                            val displayName = c.getString(nameCol) ?: ""
+                            val title = c.getString(titleCol)
+                                ?: displayName.substringBeforeLast('.').ifEmpty {
+                                    fileObj?.nameWithoutExtension ?: ""
+                                }
+                            if (title.isEmpty()) continue
                             val artist = c.getString(artistCol) ?: ""
                             val album = c.getString(albumCol) ?: ""
                             val durMs = c.getLong(durCol)
-                            val folderName = fileObj.parentFile?.name ?: ThalabLocale.pick(this, "ملفات صوتية", "Audio files")
+                            val relFolder = if (relCol >= 0) {
+                                c.getString(relCol)?.trim('/')?.substringAfterLast('/')
+                            } else null
+                            val folderName = relFolder?.ifEmpty { null }
+                                ?: fileObj?.parentFile?.name
+                                ?: ThalabLocale.pick(this, "ملفات صوتية", "Audio files")
                             val item = HashMap<String, Any>()
-                            item["id"] = c.getLong(idCol).toString()
+                            val mediaId = c.getLong(idCol)
+                            item["id"] = mediaId.toString()
+                            item["uri"] = Uri.withAppendedPath(
+                                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                                mediaId.toString()
+                            ).toString()
                             item["title"] = title
                             // "<unknown>" تعني بلا وسم: نرسلها فارغة بصدق، والواجهة تقرر البديل.
                             item["artist"] = if (artist == "<unknown>") "" else artist
@@ -637,14 +663,21 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     /** غلاف المقطع المضمّن فعلًا، مخزّنًا بمساره حتى لا يُفكّ مع كل تحديث موضع. */
-    private fun mediaArtwork(path: String): Bitmap? {
-        if (path.isEmpty()) return null
-        if (path == mediaArtPath) return mediaArtBitmap
-        mediaArtPath = path
+    private fun mediaArtwork(path: String, uri: String): Bitmap? {
+        val key = uri.ifEmpty { path }
+        if (key.isEmpty()) return null
+        if (key == mediaArtPath) return mediaArtBitmap
+        mediaArtPath = key
         mediaArtBitmap = null
         val retriever = MediaMetadataRetriever()
         try {
-            retriever.setDataSource(path)
+            // رابط المحتوى أولًا: المسار الخام قد لا يُفتح في
+            // التخزين المقيّد فتضيع صورة الغلاف المضمّنة.
+            if (uri.isNotEmpty()) {
+                retriever.setDataSource(this, Uri.parse(uri))
+            } else {
+                retriever.setDataSource(path)
+            }
             val bytes = retriever.embeddedPicture
             if (bytes != null && bytes.isNotEmpty()) {
                 val raw = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
@@ -675,6 +708,7 @@ class MainActivity : FlutterFragmentActivity() {
         artist: String,
         album: String,
         path: String,
+        uri: String,
         isPlaying: Boolean,
         durationMs: Long,
         positionMs: Long,
@@ -682,7 +716,7 @@ class MainActivity : FlutterFragmentActivity() {
     ) {
         val session = mediaSession ?: return
         session.isActive = true
-        val artwork = mediaArtwork(path)
+        val artwork = mediaArtwork(path, uri)
         val metadata = MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)

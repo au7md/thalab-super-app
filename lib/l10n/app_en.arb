@@ -3738,6 +3738,30 @@
       }
     }
   },
+  "musicPlayFailedMissingTitle": "Could not play \"{title}\" — the file is missing or no longer available on this device",
+  "@musicPlayFailedMissingTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlayFailedUnsupportedTitle": "Could not play \"{title}\" — unsupported format or the file is damaged",
+  "@musicPlayFailedUnsupportedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlaySkippedToNext": "Could not play \"{title}\" — playing the next track",
+  "@musicPlaySkippedToNext": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "musicSleepTrackEndStopped": "Track ended — playback stopped by the timer",
   "musicWillPlayNext": "Will play after the current track",
   "musicAddedToQueueEnd": "Added to the end of the queue",

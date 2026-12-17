@@ -181,7 +181,11 @@ extension MusicControllerLibrary on MusicController {
         for (final item in raw ?? <dynamic>[]) {
           if (item is! Map) continue;
           final path = item['path']?.toString() ?? '';
-          if (path.isEmpty || !seenPaths.add(path)) continue;
+          final uri = item['uri']?.toString() ?? '';
+          // مقطع بلا مسار خام لكن برابط محتوى صالح يُشغَّل بالرابط؛
+          // إسقاطه كان يخفي صوتيات موجودة فعلًا في مكتبة الجهاز.
+          final dedupeKey = uri.isNotEmpty ? uri : path;
+          if (dedupeKey.isEmpty || !seenPaths.add(dedupeKey)) continue;
           final folder =
               item['folder']?.toString() ?? _l10n.musicFolderAudioFiles;
           final isRec = folder == 'Thalab Recordings';
@@ -198,6 +202,7 @@ extension MusicControllerLibrary on MusicController {
                 : (artist.isEmpty ? folder : artist),
             folder: folder,
             path: path,
+            uri: uri,
             durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
             dateAdded: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
             sourceType: isRec ? 'recording' : 'device',
@@ -281,7 +286,8 @@ extension MusicControllerLibrary on MusicController {
       _completionHandled = false;
       _beginSession(_queue[idx]);
       _notify();
-      await player.setFilePath(_queue[idx].path);
+      await _loadTrackSource(_queue[idx]);
+      _sourceLoaded = true;
       await player.setSpeed(speed.clamp(0.5, 2.5).toDouble());
       final durMs = _queue[idx].durationSeconds * 1000;
       if (lastPos > 0 && (durMs <= 0 || lastPos < durMs - 10000)) {
