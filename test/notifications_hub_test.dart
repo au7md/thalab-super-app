@@ -272,7 +272,7 @@ void main() {
       }
       await tester.tap(find.text('الصلوات'));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.scrollUntilVisible(find.textContaining('الظهر'), 200);
+      await tester.scrollUntilVisible(find.textContaining('الظهر').first, 200);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.textContaining('أذان مسجدنا'), findsWidgets);
 
@@ -303,12 +303,12 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
       }
-      await tester.scrollUntilVisible(find.textContaining('الظهر'), 200);
+      await tester.scrollUntilVisible(find.textContaining('الظهر •').last, 200);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       // اسم الصلاة وسطر ملخصه في بطاقة لا تتجاوز 84 بكسل ارتفاعًا.
       final card = find.ancestor(
-        of: find.textContaining('الظهر'),
+        of: find.textContaining('الظهر •').last,
         matching: find.byType(Container),
       );
       expect(tester.getSize(card.first).height, lessThanOrEqualTo(84));
