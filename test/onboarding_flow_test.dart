@@ -1,5 +1,5 @@
-// الترحيب والافتتاحية: منطق الخطوات والحفظ، الأذونات الفردية
-// الاختيارية، اختيار اللغة/المظهر، التخطي بلا مسح، إعادة الجولة،
+// شاشات البداية «مفاتيح بيت الثعلب» والافتتاحية: منطق الخطوات
+// والحفظ، الأذونات دفعة واحدة ومنفردة، اللغة/المظهر، التخطي بلا مسح،
 // تقليل الحركة، وتكبير النص.
 
 import 'dart:ui' show Tristate;
@@ -12,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/fox_mascot.dart';
 import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
-import 'package:thalab_app/core/user_gender.dart';
 import 'package:thalab_app/features/more/system/app_settings_screen.dart';
 import 'package:thalab_app/features/onboarding/onboarding_screen.dart';
 import 'package:thalab_app/features/onboarding/onboarding_state.dart';
@@ -64,8 +63,7 @@ Future<void> _next(WidgetTester t, [String label = 'التالي']) async {
   }
 }
 
-Widget _onboarding({bool replay = false}) => OnboardingScreen(
-      replay: replay,
+Widget _onboarding() => OnboardingScreen(
       homeBuilder: (_) => const Scaffold(body: Text('الرئيسية')),
     );
 
@@ -97,22 +95,53 @@ void main() {
       expect(
         OnboardingState.splashMinShow(
             isFirstLaunch: true, reducedMotion: false),
-        const Duration(milliseconds: 1700),
+        const Duration(milliseconds: 1100),
       );
       expect(
         OnboardingState.splashMinShow(
             isFirstLaunch: false, reducedMotion: false),
-        const Duration(milliseconds: 1000),
+        const Duration(milliseconds: 900),
       );
       expect(
         OnboardingState.splashMinShow(isFirstLaunch: true, reducedMotion: true),
-        lessThan(const Duration(milliseconds: 1700)),
+        const Duration(milliseconds: 350),
       );
       expect(
         OnboardingState.splashMinShow(
             isFirstLaunch: false, reducedMotion: true),
-        lessThan(const Duration(milliseconds: 1000)),
+        const Duration(milliseconds: 350),
       );
+    });
+
+    test('وقت شاشة الفتح من المواقيت وصيغة التحية بلا تكرار', () async {
+      DateTime at(int h) => DateTime(2026, 12, 17, h);
+      SplashPeriod periodAt(int h) => SplashLogic.periodFor(
+            now: at(h),
+            fajr: at(5),
+            sunrise: at(6),
+            dhuhr: at(12),
+            asr: at(15),
+            maghrib: at(17),
+            isha: at(19),
+          );
+      expect(periodAt(5), SplashPeriod.fajr);
+      expect(periodAt(9), SplashPeriod.morning);
+      expect(periodAt(13), SplashPeriod.dhuhr);
+      expect(periodAt(16), SplashPeriod.asr);
+      expect(periodAt(18), SplashPeriod.maghrib);
+      expect(periodAt(21), SplashPeriod.night);
+      expect(periodAt(3), SplashPeriod.night);
+
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final prefs = await SharedPreferences.getInstance();
+      final variants = <int>[
+        for (var i = 0; i < 6; i++)
+          await SplashLogic.nextGreetingVariant(prefs),
+      ];
+      for (var i = 1; i < variants.length; i++) {
+        expect(variants[i], isNot(variants[i - 1]));
+      }
+      expect(variants.toSet(), {0, 1, 2});
     });
 
     test('الإتمام يحفظ العلَمين، والملف فقط عند طلبه', () async {
@@ -124,8 +153,7 @@ void main() {
       expect(OnboardingState.isFirstLaunch(prefs), isTrue);
 
       // تخطٍّ مبكر بلا لمس الملف: لا مسح للاسم ولا صيغة الخطاب.
-      await OnboardingState.markComplete(prefs,
-          saveProfile: false, name: '', gender: UserGender.male);
+      await OnboardingState.markComplete(prefs, saveProfile: false, name: '');
       expect(prefs.getString('user_name'), 'سارة');
       expect(prefs.getString('user_gender'), 'female');
       expect(prefs.getBool('first_launch_v1.7'), isFalse);
@@ -134,12 +162,12 @@ void main() {
 
       // إنهاء: يُحفظ ما في الحقول (مقصوصًا من المسافات).
       await OnboardingState.markComplete(prefs,
-          saveProfile: true, name: '  ليلى ', gender: UserGender.female);
+          saveProfile: true, name: '  ليلى ');
       expect(prefs.getString('user_name'), 'ليلى');
     });
   });
 
-  testWidgets('الأذونات فردية اختيارية: لا تفعيل جماعي والمتابعة دونها',
+  testWidgets('الأذونات دفعة واحدة أو منفردة وموقع يدوي ينعكس في المواقيت',
       (t) async {
     final handle = t.ensureSemantics();
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -149,16 +177,28 @@ void main() {
     await _next(t);
     await _next(t);
     // خطوة الأذونات
-    expect(find.textContaining('كلها اختيارية هنا'), findsOneWidget);
-    expect(find.textContaining('دفعة واحدة'), findsNothing);
+    expect(find.text('تفعيل كل الأذونات دفعة واحدة'), findsOneWidget);
+    expect(find.text('أو فعّل كل إذن لوحده'), findsOneWidget);
     expect(find.bySemanticsLabel('تفعيل: الإشعارات'), findsOneWidget);
-    expect(find.bySemanticsLabel('تفعيل: الموقع (اختياري)'), findsOneWidget);
+    expect(find.text('تحديد يدوي'), findsOneWidget);
+    expect(find.text('تحديد فعلي'), findsOneWidget);
     expect(find.textContaining('المايكروفون يُطلب فقط'), findsOneWidget);
+    // اعتماد مدينة يدويًا يحفظ في مفاتيح المواقيت نفسها.
+    await t.ensureVisible(find.text('اعتمد طريقة الموقع'));
+    await t.tap(find.text('اعتمد طريقة الموقع'));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    final locPrefs = await SharedPreferences.getInstance();
+    expect(locPrefs.getDouble('saved_lat'), closeTo(30.0444, 0.001));
+    expect(locPrefs.getString('saved_loc_mode'), 'أوفلاين');
+    expect(find.textContaining('الموقع معتمد'), findsOneWidget);
     // المتابعة دون منح أي إذن تصل للجاهزية، ولا تخطي في الأخيرة.
     await _next(t);
     expect(find.bySemanticsLabel('الخطوة 5 من 5'), findsOneWidget);
     expect(find.text('تخطي'), findsNothing);
-    await t.tap(find.text('ابدأ الآن 🚀'));
+    expect(find.text('طريقة الموقع'), findsOneWidget);
+    await t.tap(find.text('افتح الباب'));
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
@@ -178,8 +218,8 @@ void main() {
     await _next(t);
     await _next(t);
     expect(find.text('لغة التطبيق'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('بماذا تحب أن نناديك')), findsWidgets);
-    expect(find.textContaining('تجريبي: الترجمة الإنجليزية'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('اسمك')), findsWidgets);
+    expect(find.textContaining('تجريبي'), findsNothing);
     expect(find.text('📱 حسب النظام'), findsOneWidget);
 
     await t.ensureVisible(find.text('English'));
@@ -188,8 +228,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(find.text('App language'), findsOneWidget);
-    expect(find.textContaining('Experimental: English is expanding'),
-        findsOneWidget);
+    expect(find.textContaining('Experimental'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_locale'), 'en');
     final englishNode = t.getSemantics(find.bySemanticsLabel('English'));
@@ -224,7 +263,7 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('التخطي بعد اختيار صيغة الخطاب يحفظ الاختيار', (t) async {
+  testWidgets('التخطي بعد كتابة الاسم يحفظه ولا يمس صيغة الخطاب', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'user_name': 'سارة',
       'user_gender': 'female',
@@ -232,8 +271,7 @@ void main() {
     await _pump(t, _onboarding());
     await _next(t);
     await _next(t);
-    await t.ensureVisible(find.text('ذكر'));
-    await t.tap(find.text('ذكر'));
+    await t.enterText(find.byType(TextField), 'ليلى');
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.text('تخطي'));
     for (var i = 0; i < 5; i++) {
@@ -241,53 +279,8 @@ void main() {
     }
     expect(find.text('الرئيسية'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('user_gender'), 'male');
-    expect(prefs.getString('user_name'), 'سارة');
-    await unmountScreen(t);
-  });
-
-  testWidgets('إعادة الجولة تعود للإعدادات ولا تمسح البيانات', (t) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      'user_name': 'سارة',
-      'user_gender': 'female',
-      'first_launch_v1.7': false,
-      'perm_flow_done_v2': true,
-    });
-    await _pump(
-      t,
-      Builder(
-        builder: (context) => Scaffold(
-          body: TextButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                  builder: (_) => _onboarding(replay: true)),
-            ),
-            child: const Text('الإعدادات'),
-          ),
-        ),
-      ),
-    );
-    await t.tap(find.text('الإعدادات'));
-    for (var i = 0; i < 5; i++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    await _next(t);
-    await _next(t);
-    // الاسم مُعبَّأ مسبقًا في إعادة الجولة.
-    expect(find.text('سارة'), findsOneWidget);
-    await _next(t);
-    await _next(t);
-    expect(find.text('عودة للإعدادات'), findsOneWidget);
-    await t.tap(find.text('عودة للإعدادات'));
-    for (var i = 0; i < 5; i++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    expect(find.text('الإعدادات'), findsOneWidget);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('user_name'), 'سارة');
-    expect(prefs.getBool('first_launch_v1.7'), isFalse);
-    expect(t.takeException(), isNull);
+    expect(prefs.getString('user_name'), 'ليلى');
+    expect(prefs.getString('user_gender'), 'female');
     await unmountScreen(t);
   });
 
@@ -307,7 +300,7 @@ void main() {
       homeBuilder: (_) => const Scaffold(body: Text('Home')),
       onboardingBuilder: (_) => const Scaffold(body: Text('Welcome')),
     )));
-    // مدة العودة مع تقليل الحركة 400ms (بدل 1000): عند 600ms وصلنا.
+    // تقليل الحركة يقصّر الحد الأدنى إلى 350ms: عند 600ms وصلنا.
     await t.pump(const Duration(milliseconds: 600));
     await t.pump(const Duration(milliseconds: 100));
     expect(find.text('Home'), findsOneWidget);
@@ -330,7 +323,8 @@ void main() {
     )));
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('الثعلب'), findsOneWidget);
-    expect(find.text('Welcome back, Ahmed'), findsOneWidget);
+    expect(find.textContaining('Ahmed'), findsWidgets);
+    expect(find.textContaining('Next prayer'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
@@ -373,7 +367,7 @@ void main() {
   testWidgets('تكبير النص ×2 بلا فيض في الترحيب', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, _onboarding(), textScale: 2.0);
-    expect(find.text('أهلاً بك في الثعلب 🦊'), findsOneWidget);
+    expect(find.text('أهلًا بك في بيتك الجديد'), findsOneWidget);
     expect(t.takeException(), isNull);
     await _next(t);
     await _next(t);
