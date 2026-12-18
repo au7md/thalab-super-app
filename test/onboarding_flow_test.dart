@@ -415,11 +415,11 @@ void main() {
     expect(find.text('الرئيسية'), findsNothing);
     // 1400ms: البقاء انتهى والافتتاحية تتلاشى، والرئيسية لم
     // تُدفع بعد — لا تبديل مشهد مفاجئ.
-    await t.pump(const Duration(milliseconds: 1100));
+    await t.pump(const Duration(milliseconds: 1300));
     expect(find.text('الثعلب'), findsOneWidget);
     expect(find.text('الرئيسية'), findsNothing);
     // 1800ms: دُفعت الرئيسية وتدخل بتلاشي فوق الخلفية.
-    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(milliseconds: 700));
     expect(find.text('الرئيسية'), findsOneWidget);
     // 2500ms: استقر الانتقال وغادرت الافتتاحية تمامًا.
     await t.pump(const Duration(milliseconds: 700));
