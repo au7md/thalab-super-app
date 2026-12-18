@@ -32,6 +32,11 @@ class BackupScreen extends StatefulWidget {
 }
 
 class _BackupScreenState extends State<BackupScreen> {
+  /// سقف استيراد ملف النسخة: النسخة JSON تفضيلات بلا وسائط،
+  /// فـ10 ميجابايت أضعاف أي نسخة حقيقية، و50 كانت تسمح بملف
+  /// يخنق الذاكرة وحقل النص معًا.
+  static const int _maxImportBytes = 10 * 1024 * 1024;
+
   final _hub = ThalabHubService.instance;
   final _pasteCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
@@ -74,13 +79,14 @@ class _BackupScreenState extends State<BackupScreen> {
       picked = await Vault2Picker.pick(
         imagesOnly: false,
         multiple: false,
-        maxBytes: 50 * 1024 * 1024,
+        maxBytes: _maxImportBytes,
       );
       if (picked.isEmpty || !mounted) return;
       final raw = await File(picked.first.path).readAsString();
       if (!mounted) return;
-      _pasteCtrl.text = raw.trim();
-      await _restore();
+      // النص الخام يمر مباشرة للاستعادة، لا عبر حقل اللصق:
+      // وضع ملف كامل في TextField كان يعيد تخطيطه ورسمه كله.
+      await _restore(raw);
     } catch (e) {
       if (mounted) _toast('$e');
     } finally {
@@ -262,9 +268,9 @@ class _BackupScreenState extends State<BackupScreen> {
     return result;
   }
 
-  Future<void> _restore() async {
+  Future<void> _restore([String? rawOverride]) async {
     final l10n = AppLocalizations.of(context);
-    var raw = _pasteCtrl.text.trim();
+    var raw = (rawOverride ?? _pasteCtrl.text).trim();
     if (raw.isEmpty) {
       _toast(l10n.backupPasteFirst);
       return;

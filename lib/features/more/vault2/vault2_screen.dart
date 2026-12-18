@@ -110,7 +110,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     _autoLockTimer?.cancel();
-    _clipTimer?.cancel();
+    // مؤقّت مسح الحافظة لا يُلغى هنا قصدًا (كنمط النسخ
+    // الاحتياطي): السر المنسوخ لازم يتمسح بعد 30 ثانية حتى لو
+    // المستخدم ساب الجيب قبلها، وإغلاق الشاشة لا يلغي الوعد.
     _searchController.dispose();
     ScreenSecure.apply(false);
     final store = _store;

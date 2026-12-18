@@ -9,7 +9,9 @@ publish_to: 'none'
 version: 1.2.0+13400
 
 environment:
-  sdk: '>=3.2.0 <4.0.0'
+  # الأرضية الفعلية من الاعتماديات المقفلة (pubspec.lock: dart >=3.14.0)؛
+  # 3.2.0 القديمة كانت توهم بتوافق لا يتحقق عند pub get.
+  sdk: '>=3.14.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -50,9 +52,10 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/images/fox_icon.webp
+    - assets/images/fox_icon.png
     - assets/images/fox_moods/
     - assets/google_fonts/
     # نقرة سبحة مولّدة داخل المشروع (لا مصدر خارجي).
     - assets/audio/tasbih_click.wav
-    # لا تسجيلات أذان مدمجة: الافتراضي تنبيه النظام، أو صوت يستورده المستخدم.
+    # تسجيلات الأذان المدمجة (14 + 3 قبل الفجر) في android/app/src/main/res/raw
+    # لا في assets؛ هنا نقرة السبحة فقط.

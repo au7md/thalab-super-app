@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data' show Int64List;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart' hide Priority;
@@ -923,6 +925,11 @@ class RafiqNotificationsService {
 
     await _plugin.cancelAll();
     await _nativeCancelAll();
+    // cancelAll مسح أيضًا إشعارات ليست من هذه المزامنة: كبسولات
+    // الجيب وتنبيه انتهاء التركيز. تُعاد جدولتهما فورًا من
+    // حالتهما المحفوظة، قبل أي خروج مبكر (إشعارات مقفولة مثلًا)
+    // حتى لا يضيعا بصمت حتى فتح الجيب/شاشة التركيز.
+    await _restoreForeignNotificationsAfterCancelAll();
 
     // هجرة اختيارات التسجيلات المزالة لتنبيه النظام الافتراضي قبل
     // قراءة أي اختيار، حتى لا تُجدوَل صلاة بصوت لم يعد موجودًا.
@@ -1467,15 +1474,15 @@ class RafiqNotificationsService {
   /// القائمة، وتُجدوَل القادمة (الماضي لا يُجدوَل). النص عام
   /// مقصودًا: لا عنوان كبسولة ولا محتواها في الإشعار أبدًا.
   ///
-  /// حدّ معروف: مزامنة الإشعارات الكاملة (_doSyncBody) تبدأ بـ
-  /// cancelAll فتمسح هذه أيضًا؛ تُعاد جدولتها عند كل فتح للجيب
-  /// وإضافة/حذف كبسولة. ربطها بنهاية المزامنة الكاملة يحتاج
-  /// سطرًا واحدًا هناك — خارج صلاحية «إضافة دالة فقط» في هذه
-  /// الشريحة، ومُبلَّغ لشريحة التكامل.
+  /// مزامنة الإشعارات الكاملة (_doSyncBody) تبدأ بـ cancelAll
+  /// فتمسح هذه أيضًا؛ لذلك تعيدها المزامنة نفسها فورًا بعد
+  /// المسح بـ [forceReschedule] (الخريطة المحفوظة تقول «مجدولة»
+  /// وهي لم تعد كذلك، فبدون الفرض يتخطاها منطق «الثابت يبقى»).
   Future<void> syncPocketCapsuleReminders(
     Map<String, DateTime> reminders, {
     required String title,
     required String body,
+    bool forceReschedule = false,
   }) async {
     await init();
     if (!_initialized) return;
@@ -1523,10 +1530,14 @@ class RafiqNotificationsService {
         await _plugin.cancel(e.value.$1);
       }
     }
-    // جدولة الجديد/المتغير فقط؛ الثابت كما هو يبقى مجدولًا.
+    // جدولة الجديد/المتغير فقط؛ الثابت كما هو يبقى مجدولًا —
+    // إلا بعد cancelAll فالثابت نفسه لم يعد مجدولًا فعليًا.
     for (final e in next.entries) {
       final prev = previous[e.key];
-      if (prev != null && prev.$1 == e.value.$1 && prev.$2 == e.value.$2) {
+      if (!forceReschedule &&
+          prev != null &&
+          prev.$1 == e.value.$1 &&
+          prev.$2 == e.value.$2) {
         continue;
       }
       await _ensureChannel(
@@ -1589,6 +1600,100 @@ class RafiqNotificationsService {
       out[parts[0]] = (id, at);
     }
     return out;
+  }
+
+  /// إعادة جدولة ما مسحه cancelAll وليس من جدولات هذه الخدمة:
+  /// كبسولات الجيب (من خريطتها المحفوظة، بلا فتح الجيب وبلا أي
+  /// محتوى) وتنبيه انتهاء مرحلة التركيز الجارية (من حالة
+  /// المؤقت المحفوظة). فشل أيٍّ منهما لا يكسر المزامنة.
+  Future<void> _restoreForeignNotificationsAfterCancelAll() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      // الكبسولات تحترم المفتاح الرئيسي كما في جدولتها الأصلية؛
+      // عند إقفاله تبقى الخريطة محفوظة لتعود عند إعادة فتحه
+      // (استدعاء المزامنة وهو مقفول كان سيمسح الخريطة نفسها).
+      if (prefs.getBool('notif_master_enabled') ?? true) {
+        final raw = prefs.getString(_pocketCapsuleKey);
+        if (raw != null && raw.isNotEmpty) {
+          final stored = _decodePocketCapsuleMap(raw);
+          if (stored.isNotEmpty) {
+            await syncPocketCapsuleReminders(
+              {
+                for (final e in stored.entries)
+                  e.key: DateTime.fromMillisecondsSinceEpoch(e.value.$2),
+              },
+              title: _l10n.vaultKindCapsule,
+              body: _l10n.vaultCapsuleOpen,
+              forceReschedule: true,
+            );
+          }
+        }
+      }
+      await _restoreFocusEndNotification(prefs);
+    } catch (e) {
+      await _logError('restore foreign notifications', e);
+    }
+  }
+
+  /// تنبيه التركيز (معرّف 3900، حمولة 'pomodoro' — نفس عقد
+  /// FocusTimerController): يُعاد فقط إن كانت مرحلة تعمل فعلًا
+  /// وموعدها لم يمر. لا يخضع للمفتاح الرئيسي لأن جدولته
+  /// الأصلية لا تخضع له (جلسة بدأها المستخدم صراحة).
+  Future<void> _restoreFocusEndNotification(SharedPreferences prefs) async {
+    final raw = prefs.getString('focus_timer_state_v1');
+    if (raw == null || raw.isEmpty) return;
+    Map<String, dynamic> state;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      state = Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      return;
+    }
+    final deadlineMs = (state['deadlineMs'] as num?)?.toInt() ?? 0;
+    if (state['running'] != true ||
+        deadlineMs <= DateTime.now().millisecondsSinceEpoch) {
+      return;
+    }
+    final isWork = state['isWork'] != false;
+    final finishSound = state['finishSound'] != false;
+    final finishVibration = state['finishVibration'] != false;
+    final exact = _exactAlarmsThisSync ?? await canScheduleExactAlarms();
+    try {
+      await _plugin.zonedSchedule(
+        3900,
+        isWork ? _l10n.focusWorkDoneTitle : _l10n.focusBreakDoneTitle,
+        isWork ? _l10n.focusWorkDoneBody : _l10n.focusBreakDoneBody,
+        tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, deadlineMs),
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'focus_timer',
+            _l10n.focusNotifChannelName,
+            importance: Importance.max,
+            priority: Priority.max,
+            category: AndroidNotificationCategory.reminder,
+            enableVibration: finishVibration,
+            vibrationPattern: finishVibration
+                ? Int64List.fromList([0, 400, 200, 400])
+                : null,
+            playSound: finishSound,
+            autoCancel: true,
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentSound: finishSound,
+          ),
+        ),
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        payload: 'pomodoro',
+      );
+    } catch (e) {
+      await _logError('restore focus end notification', e);
+    }
   }
 
   Future<int> pendingCount() async {

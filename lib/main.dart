@@ -243,12 +243,18 @@ class _MainShellScreenState extends State<MainShellScreen>
 
   void _openNotificationPayload(String payload) {
     if (!mounted) return;
-    // حمولات الويدجت قائمة مغلقة؛ حمولات الإشعارات القديمة
-    // (pocket_capsule وغيرها) تبقى كما هي.
-    if (payload != 'pocket_capsule' &&
-        payload != 'sadaqah' &&
-        payload != 'age' &&
-        !isWidgetPayload(payload)) {
+    // حمولات الويدجت قائمة مغلقة؛ وحمولات الإشعارات التي ليست
+    // وجهات ويدجت (كبسولة الجيب، صدقة، ميلاد، انتهاء التركيز،
+    // أذكار بعد الصلاة) لها وجهاتها هنا — بدونها كانت ضغطة
+    // إشعار التركيز/أذكار الصلاة تهبط في رفيقي بدل وجهتها.
+    const notificationOnly = {
+      'pocket_capsule',
+      'sadaqah',
+      'age',
+      'pomodoro',
+      'adhkar:salah',
+    };
+    if (!notificationOnly.contains(payload) && !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -256,7 +262,10 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _select(
-      payload == 'pocket_capsule' || payload == 'sadaqah' || payload == 'age'
+      payload == 'pocket_capsule' ||
+              payload == 'sadaqah' ||
+              payload == 'age' ||
+              payload == 'pomodoro'
           ? 3
           : widgetPayloadTab(payload),
     );
@@ -276,6 +285,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'music:play' => const _WidgetMusicScreen(autoPlay: true),
       'music:ff' => const _WidgetMusicScreen(fastForward: true),
       'pocket_capsule' => const Vault2Screen(),
+      'pomodoro' => const PomodoroProScreen(),
       'qr' => const QrCornerScreen(),
       'sadaqah' => const SadaqahScreen(),
       'age' => const AgeCalculatorScreen(),
@@ -329,8 +339,20 @@ class _MainShellScreenState extends State<MainShellScreen>
     });
   }
 
+  DateTime? _lastOpenScreenAt;
+
   Future<void> _openScreen(Widget screen) async {
     if (!mounted) return;
+    // حارس دفع مزدوج: ضغطة مزدوجة سريعة كانت تدفع الشاشة
+    // مرتين فوق بعضها. نافذة قصيرة لا حارس حتى الإغلاق، حتى
+    // لا تمنع ضغطة إشعار (popUntil ثم دفع) من الوصول.
+    final now = DateTime.now();
+    final last = _lastOpenScreenAt;
+    if (last != null &&
+        now.difference(last) < const Duration(milliseconds: 600)) {
+      return;
+    }
+    _lastOpenScreenAt = now;
     await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 
