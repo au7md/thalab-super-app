@@ -131,3 +131,8 @@ jobs:
         run: flutter pub get
       - name: Build debug APK (Kotlin + resources compile gate)
         run: flutter build apk --debug
+      # بوابة R8 وتقليص الموارد: كسرهما كان لا يظهر إلا عند بناء
+      # الإصدار. بلا keystore يوقّع debug تلقائيًا (build.gradle.kts)
+      # فهذا بناء فحص فقط، لا يُرفع ولا يُنشر.
+      - name: Build release APK arm64 (R8 + shrink gate)
+        run: flutter build apk --release --target-platform android-arm64
