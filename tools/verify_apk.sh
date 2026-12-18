@@ -88,13 +88,13 @@ else
 fi
 
 say ""
-# 21 ملف mp3 مدمجًا في res/raw (18 أذان + 3 قبل الفجر).
+# 17 ملف mp3 مدمجًا في res/raw (14 أذان + 3 قبل الفجر).
 MP3FILES=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '\.mp3$')
 say "mp3 files in apk  ${MP3FILES:-0}"
-if [ "${MP3FILES:-0}" -eq 21 ]; then
-  pass "21 ملف mp3 مدمجًا كما هو معتمد"
+if [ "${MP3FILES:-0}" -eq 17 ]; then
+  pass "17 ملف mp3 مدمجًا كما هو معتمد"
 else
-  fail "الـAPK فيه ${MP3FILES} ملفات mp3 — المفروض 21"
+  fail "الـAPK فيه ${MP3FILES} ملفات mp3 — المفروض 17"
 fi
 
 say ""
