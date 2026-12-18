@@ -50,7 +50,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/images/fox_icon.png
+    - assets/images/fox_icon.webp
     - assets/images/fox_moods/
     - assets/google_fonts/
     # نقرة سبحة مولّدة داخل المشروع (لا مصدر خارجي).
