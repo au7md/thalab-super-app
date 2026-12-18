@@ -144,6 +144,24 @@ void main() {
       expect(MushafPageIntegrity.parseManifest(''), isNull);
     });
 
+    test('BOM وCRLF وحروف كبيرة وعلامة ثنائي تُقبل، وسطر زائد يُرفض',
+        () {
+      final lines = [
+        for (var p = 1; p <= 604; p++)
+          '${MushafPageIntegrity.sha256Hex([p]).toUpperCase()} *'
+              'page_${p.toString().padLeft(3, '0')}.webp',
+      ];
+      final manifest =
+          MushafPageIntegrity.parseManifest('\uFEFF${lines.join('\r\n')}\r\n');
+      expect(manifest, isNotNull);
+      expect(MushafPageIntegrity.matchesManifest(manifest!, 7, [7]), isTrue);
+      expect(
+          MushafPageIntegrity.parseManifest(
+              '${manifestText()}\n${MushafPageIntegrity.sha256Hex([1])}  '
+              'extra.txt'),
+          isNull);
+    });
+
     test('sha256Hex قيمة مرجعية معروفة', () {
       // SHA-256("") المعروفة.
       expect(

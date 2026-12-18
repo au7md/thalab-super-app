@@ -402,6 +402,10 @@ class Vault2Store extends ChangeNotifier {
       return Vault2SetupResult.indexSaveFailed;
     }
     await _dropLegacyPinHash(prefs);
+    // بقايا DEK صريح من جيب سابق (مسح ناقص/استعادة غريبة) لا
+    // علاقة لها بهذا الجيب الجديد وتُحذف، فلا يبقى سرّ صريح
+    // ولا يحاول المسار الانتقالي فتح الفهرس الجديد بمفتاح قديم.
+    await _dropLegacySecureDek();
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
     notifyListeners();
@@ -480,6 +484,12 @@ class Vault2Store extends ChangeNotifier {
     await prefs.remove(kLockUntil);
     if (prefs.getBool(kBio) == true) {
       await storeKeyForBiometrics();
+    } else {
+      // بصمة غير مفعّلة: لا مسار شرعي يحتاج DEK الصريح القديم،
+      // وبقاؤه يلغي حماية v3 (من يقرأ التخزين الآمن يفتح بلا PIN).
+      // يُحذف عند أول فتح ناجح. أما والبصمة مفعّلة وفشل اللف
+      // فيبقى مؤقتًا كمسار انتقالي حتى ينجح اللف.
+      await _dropLegacySecureDek();
     }
     notifyListeners();
   }
@@ -489,6 +499,17 @@ class Vault2Store extends ChangeNotifier {
   Future<void> _dropLegacyPinHash(SharedPreferences prefs) async {
     await prefs.remove(kPinHash);
     await prefs.remove(kPinSalt);
+  }
+
+  /// حذف DEK الصريح السابق من التخزين الآمن وحده، بلا مساس
+  /// بملفوف البصمة الحالي.
+  Future<void> _dropLegacySecureDek() async {
+    try {
+      const storage = FlutterSecureStorage();
+      await storage.delete(key: kSecureDek);
+    } catch (e) {
+      debugPrint('pocket secure drop legacy dek: $e');
+    }
   }
 
   /// فتح انتقالي بعد نجاح بصمة الواجهة القديمة: يقرأ DEK الصريح
