@@ -33,23 +33,51 @@ class Vault2Crypto {
   static String newSalt() => base64Encode(randomBytes(16));
 
   /// مفتاح 32 بايت من الرقم السري + الملح.
-  static Uint8List deriveKey(String pin, String saltB64) {
+  /// [iterationCount] لظرف v3 (310k)؛ الافتراضي يبقي v1 كما هو.
+  static Uint8List deriveKey(String pin, String saltB64,
+      {int iterationCount = iterations}) {
     final salt = base64Decode(saltB64);
     final d = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
-      ..init(Pbkdf2Parameters(salt, iterations, keyLen));
+      ..init(Pbkdf2Parameters(salt, iterationCount, keyLen));
     return d.process(Uint8List.fromList(utf8.encode(pin)));
   }
 
   /// نفس deriveKey لكن في isolate منفصل حتى لا تتجمّد الواجهة.
-  static Future<Uint8List> deriveKeyAsync(String pin, String saltB64) =>
-      compute(_deriveKeyJob, <String>[pin, saltB64]);
+  static Future<Uint8List> deriveKeyAsync(String pin, String saltB64,
+          {int iterationCount = iterations}) =>
+      compute(_deriveKeyJob, <Object>[pin, saltB64, iterationCount]);
 
-  static Uint8List _deriveKeyJob(List<String> args) =>
-      deriveKey(args[0], args[1]);
+  static Uint8List _deriveKeyJob(List<Object> args) => deriveKey(
+        args[0] as String,
+        args[1] as String,
+        iterationCount: args[2] as int,
+      );
 
   /// يشفّر نصاً ويُعيد ``v2:<base64(nonce|مشفّر|tag)>``.
   static String encryptText(String plain, Uint8List key) =>
       '$prefix${base64Encode(encryptBytes(utf8.encode(plain), key))}';
+
+  /// تشفير نص مع بيانات مصادقة إضافية AAD مربوطة بالوسم:
+  /// تعديل الترويسة (تكرارات/ملح/pepperWrapped) يفشل الفك.
+  static String encryptTextAad(String plain, Uint8List key, String aad) =>
+      '$prefix${base64Encode(encryptBytes(utf8.encode(plain), key, aad: Uint8List.fromList(utf8.encode(aad))))}';
+
+  static String? decryptTextAad(String blob, Uint8List key, String aad) {
+    if (!blob.startsWith(prefix)) return null;
+    final raw = b64ToBytes(blob.substring(prefix.length));
+    if (raw == null) return null;
+    final plain = decryptBytes(
+      raw,
+      key,
+      aad: Uint8List.fromList(utf8.encode(aad)),
+    );
+    if (plain == null) return null;
+    try {
+      return utf8.decode(plain);
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// يفك التشفير، ويُعيد null لو المفتاح غلط أو المحتوى تالف.
   static String? decryptText(String blob, Uint8List key) {
@@ -66,12 +94,13 @@ class Vault2Crypto {
   }
 
   /// يشفّر بايتات (ملف/صورة) ويُعيد nonce|مشفّر|tag.
-  static Uint8List encryptBytes(List<int> plain, Uint8List key) {
+  static Uint8List encryptBytes(List<int> plain, Uint8List key,
+      {Uint8List? aad}) {
     final nonce = randomBytes(nonceLen);
     final cipher = GCMBlockCipher(AESEngine())
       ..init(
         true,
-        AEADParameters(KeyParameter(key), _tagBits, nonce, Uint8List(0)),
+        AEADParameters(KeyParameter(key), _tagBits, nonce, aad ?? Uint8List(0)),
       );
     final ct = cipher.process(Uint8List.fromList(plain));
     final out = Uint8List(nonce.length + ct.length)
@@ -81,7 +110,8 @@ class Vault2Crypto {
   }
 
   /// يفك تشفير بايتات، ويُعيد null لو المفتاح غلط أو الملف تالف.
-  static Uint8List? decryptBytes(Uint8List blob, Uint8List key) {
+  static Uint8List? decryptBytes(Uint8List blob, Uint8List key,
+      {Uint8List? aad}) {
     if (blob.length <= nonceLen + 16) return null;
     try {
       final nonce = blob.sublist(0, nonceLen);
@@ -89,13 +119,45 @@ class Vault2Crypto {
       final cipher = GCMBlockCipher(AESEngine())
         ..init(
           false,
-          AEADParameters(KeyParameter(key), _tagBits, nonce, Uint8List(0)),
+          AEADParameters(KeyParameter(key), _tagBits, nonce, aad ?? Uint8List(0)),
         );
       return cipher.process(ct);
     } catch (_) {
       return null;
     }
   }
+
+  /// عتبة النقل إلى isolate: تحتها كلفة النسخ/الجدولة أكبر من
+  /// فائدة التحرير، وفوقها (ملفات حتى 40MB) التشفير المتزامن
+  /// على خيط الواجهة يجمّدها ثوانيَ. الصيغة على القرص لا تتغير
+  /// إطلاقًا (nonce|مشفّر|tag)، فالملفات القديمة تُفك كما هي.
+  static const int isolateThresholdBytes = 256 * 1024;
+
+  /// تشفير بايتات كبيرة خارج خيط الواجهة عبر [compute].
+  /// المفتاح والنص ينتقلان نسخًا داخل العملية نفسها فقط،
+  /// ولا يخرجان من الجهاز ولا يُحفظان في أي مكان.
+  static Future<Uint8List> encryptBytesAsync(
+      Uint8List plain, Uint8List key) async {
+    if (plain.length < isolateThresholdBytes) {
+      return encryptBytes(plain, key);
+    }
+    return compute(_encryptJob, <Uint8List>[plain, key]);
+  }
+
+  static Uint8List _encryptJob(List<Uint8List> args) =>
+      encryptBytes(args[0], args[1]);
+
+  /// فك تشفير بايتات كبيرة خارج خيط الواجهة عبر [compute].
+  static Future<Uint8List?> decryptBytesAsync(
+      Uint8List blob, Uint8List key) async {
+    if (blob.length < isolateThresholdBytes) {
+      return decryptBytes(blob, key);
+    }
+    return compute(_decryptJob, <Uint8List>[blob, key]);
+  }
+
+  static Uint8List? _decryptJob(List<Uint8List> args) =>
+      decryptBytes(args[0], args[1]);
 
   /// هل هذا النص مشفّراً بهذه الصيغة؟
   static bool isEncrypted(String? value) =>

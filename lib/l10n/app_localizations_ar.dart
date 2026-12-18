@@ -7016,6 +7016,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupPasteFirst => 'الصق محتوى ملف النسخة الاحتياطية أولاً';
 
   @override
+  String get backupImportTooLarge =>
+      'محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات';
+
+  @override
   String get backupNotThalab => 'هذا الملف ليس نسخة احتياطية من تطبيق الثعلب';
 
   @override

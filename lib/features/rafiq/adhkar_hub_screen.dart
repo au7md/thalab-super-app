@@ -63,8 +63,9 @@ class AdhkarCategory {
 }
 
 /// أذكار المفضلة المحفوظة، بترتيب الشاشة القديمة نفسه (صباح، مساء،
-/// بعد الصلاة، نوم، استيقاظ، رقية) وبمفتاحها نفسه
-/// `adhkar_favorites` (hashCode النص) — فلا تضيع مفضلة عند التوحيد.
+/// بعد الصلاة، نوم، استيقاظ، رقية) وفي مفتاح التفضيلات نفسه
+/// `adhkar_favorites`، بمفاتيح ثابتة حتمية مع قبول صيغة
+/// hashCode القديمة عند القراءة — فلا تضيع مفضلة عند الهجرة.
 /// الأقسام تتداخل (ذكر واحد في الصباح والمساء وبعد الصلاة) فتُزال
 /// التكرارات بالنص، وأسماء الله الحسنى تدخل بصيغة قارئها نفسها
 /// حتى تظهر مفضلة الاسم التي حُفظت من قسمه.
@@ -91,7 +92,8 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
   final seen = <String>{};
   return [
     for (final d in combined)
-      if (favoriteKeys.contains(d.text.hashCode.toString()) && seen.add(d.text))
+      if (AdhkarProgress.isFavoriteKey(favoriteKeys, d.text) &&
+          seen.add(d.text))
         d,
   ];
 }
@@ -277,9 +279,17 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
-    final favorites = favoriteAdhkarItems(
-        (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const [])
-            .toSet());
+    // هجرة شاملة مرة عند فتح المركز: كل نصوص الأقسام معروفة
+    // هنا (بما فيها صيغة أسماء الله الحسنى في المفضلة)، فتُرحَّل
+    // مفاتيح hashCode القديمة كلها إلى الثابتة دفعة واحدة.
+    // نصوص الأسماء الحسنى بصيغة قارئها داخل أقسام adhkarCategories
+    // نفسها، فتشملها الهجرة كما تشمل بقية الأقسام.
+    final allTexts = <String>{
+      for (final c in adhkarCategories()) ...c.items.map((i) => i.text),
+    };
+    final migrated = await AdhkarProgress.migrateFavoriteKeys(p,
+        knownTexts: allTexts);
+    final favorites = favoriteAdhkarItems(migrated.toSet());
     final cats = adhkarCategories(favoriteItems: favorites);
     // تقدّم الشاشة القديمة لليوم نفسه يُرحَّل قبل عرض الأرقام.
     await AdhkarProgress.migrateLegacyDailyProgress(p,

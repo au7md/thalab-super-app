@@ -19,6 +19,7 @@ import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
+import '../../core/mushaf_page_integrity.dart';
 import '../../core/screen_awake.dart';
 import '../../l10n/app_localizations.dart';
 import 'mushaf_page_fill.dart';
@@ -55,13 +56,49 @@ bool isMushafWebpHeader(List<int> head) =>
     head[10] == 0x42 && // B
     head[11] == 0x50; // P
 
+/// يجلب بيان بصمات الصفحات من نفس أصل الاستضافة. يعيد null
+/// عند أي غياب/فشل/بيان ناقص، فيبقى فحص الترويسة والحجم
+/// وحده ولا يُدّعى تحقق بصمة لم يحدث (انظر MushafPageIntegrity).
+Future<Map<int, String>?> fetchMushafManifest(HttpClient client) async {
+  try {
+    final url = Uri.parse(
+        '$kMushafPagesBaseUrl/${MushafPageIntegrity.manifestName}');
+    final req = await client.getUrl(url).timeout(const Duration(seconds: 15));
+    final res = await req.close().timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) {
+      await res.drain<void>().timeout(const Duration(seconds: 15));
+      return null;
+    }
+    // البيان 604 أسطر قصيرة؛ سقف صارم حتى لا يُبتلع رد غريب.
+    final bytes = <int>[];
+    await for (final chunk in res.timeout(const Duration(seconds: 30))) {
+      bytes.addAll(chunk);
+      if (bytes.length > 256 * 1024) return null;
+    }
+    return MushafPageIntegrity.parseManifest(utf8.decode(bytes));
+  } catch (e) {
+    debugPrint('quran manifest: $e');
+    return null;
+  }
+}
+
 /// صفحة محفوظة صالحة: حجم معقول وترويسة WebP، لا مجرد وجود ملف.
-Future<bool> isValidMushafPageFile(File file) async {
+/// عند توفر [manifest] و[page] تُشترط مطابقة بصمة SHA-256 أيضًا.
+Future<bool> isValidMushafPageFile(
+  File file, {
+  Map<int, String>? manifest,
+  int? page,
+}) async {
   try {
     final len = await file.length();
     if (len <= 1024 || len > kMushafPageMaxBytes) return false;
     final head = await file.openRead(0, 12).first;
-    return isMushafWebpHeader(head);
+    if (!isMushafWebpHeader(head)) return false;
+    if (manifest != null && page != null) {
+      return MushafPageIntegrity.matchesManifest(
+          manifest, page, await file.readAsBytes());
+    }
+    return true;
   } catch (_) {
     return false;
   }
@@ -282,6 +319,9 @@ class _QuranScreenState extends State<QuranScreen>
 
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10);
+    // بيان البصمات مرة واحدة قبل الحلقة؛ غيابه يبقي الفحص
+    // الحالي (ترويسة+حجم) بلا ادعاء تحقق بصمة.
+    final manifest = await fetchMushafManifest(client);
     try {
       final dir = await getApplicationDocumentsDirectory();
       final quranDir = Directory('${dir.path}/$kMushafPagesDirName');
@@ -294,7 +334,8 @@ class _QuranScreenState extends State<QuranScreen>
         // يكمل التنزيل حتى لو المستخدم خرج من الشاشة (الإشعار بيقول "في الخلفية")،
         // والتحديث على الواجهة بيحصل بس لو الشاشة لسه موجودة.
         final file = File('${quranDir.path}/page_$p.webp');
-        if (await isValidMushafPageFile(file)) {
+        if (await isValidMushafPageFile(file,
+            manifest: manifest, page: p)) {
           if (mounted) setState(() => _downloadedOfflineCount = p);
           continue;
         }
@@ -327,7 +368,9 @@ class _QuranScreenState extends State<QuranScreen>
               } finally {
                 await sink.close();
               }
-              if (!tooBig && await isValidMushafPageFile(tmp)) {
+              if (!tooBig &&
+                  await isValidMushafPageFile(tmp,
+                      manifest: manifest, page: p)) {
                 await tmp.rename(file.path);
                 ok = true;
               } else if (await tmp.exists()) {
@@ -356,7 +399,9 @@ class _QuranScreenState extends State<QuranScreen>
       var missing = 0;
       for (int p = 1; p <= 604; p++) {
         final f = File('${quranDir.path}/page_$p.webp');
-        if (!await isValidMushafPageFile(f)) missing++;
+        if (!await isValidMushafPageFile(f, manifest: manifest, page: p)) {
+          missing++;
+        }
       }
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('mushaf_offline_downloaded', missing == 0);

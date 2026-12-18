@@ -4700,6 +4700,7 @@
   "backupSummarySubjects": "المواد",
   "backupRestoreAction": "استعادة",
   "backupPasteFirst": "الصق محتوى ملف النسخة الاحتياطية أولاً",
+  "backupImportTooLarge": "محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات",
   "backupNotThalab": "هذا الملف ليس نسخة احتياطية من تطبيق الثعلب",
   "backupRestoreTitle": "استعادة النسخة؟",
   "backupRestoreBody": "ستُستبدل بياناتك الحالية بالنسخة:\n{summary}\n\nلا يمكن التراجع.",

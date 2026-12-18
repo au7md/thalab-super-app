@@ -54,6 +54,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   bool _isLoadingLocation = false;
   int _hijriOffset = 0;
   Timer? _countdownTimer;
+
+  /// نبضة العدّاد معزولة: كل ثانية تُبنى بطاقات الصلوات فقط،
+  /// لا الشاشة كلها (موقع/تواريخ/رواتب/نوافل).
+  final ValueNotifier<DateTime> _tick = ValueNotifier<DateTime>(
+    DateTime.now(),
+  );
   final Map<String, String> _notifMuezzin = {};
   final Map<String, int> _notifBefore = {};
   final Map<String, int> _notifAfter = {};
@@ -76,7 +82,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               day.day != now.day)) {
         _calculatePrayerTimes();
       } else {
-        setState(() {});
+        _tick.value = now;
       }
     });
   }
@@ -84,6 +90,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _tick.dispose();
     super.dispose();
   }
 
@@ -371,13 +378,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final pt = _prayerTimes;
-    final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
-    DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
-    if (nextPrayer == Prayer.none && pt != null) {
-      nextTime = tomorrowFajr(pt, DateTime.now());
-    }
-    final remaining =
-        nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
     final now = DateTime.now();
     final todayH = HijriCalendar.fromDate(
       now.add(Duration(days: _hijriOffset)),
@@ -462,8 +462,27 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           ),
           const SizedBox(height: 14),
           // خط زمني عمودي بست بطاقات سماء (بلا ويدجت صلاة قادمة).
-          for (var i = 0; i < rows.length; i++)
-            _buildPrayerCard(rows[i], i, nextPrayer, pt, remaining),
+          // العدّاد وحالة القادمة/الحالية/المنتهية داخل هذا
+          // البناء وحده؛ نبضة كل ثانية لا تعيد باقي الشاشة.
+          ValueListenableBuilder<DateTime>(
+            valueListenable: _tick,
+            builder: (context, tickNow, _) {
+              final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
+              DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
+              if (nextPrayer == Prayer.none && pt != null) {
+                nextTime = tomorrowFajr(pt, tickNow);
+              }
+              final remaining = nextTime != null
+                  ? nextTime.difference(tickNow)
+                  : Duration.zero;
+              return Column(
+                children: [
+                  for (var i = 0; i < rows.length; i++)
+                    _buildPrayerCard(rows[i], i, nextPrayer, pt, remaining),
+                ],
+              );
+            },
+          ),
           _rawatibCard(l10n),
           _sectionHeader(
             l10n.prayerNawafilSection,

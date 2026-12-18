@@ -7048,6 +7048,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupPasteFirst => 'Paste the backup file content first';
 
   @override
+  String get backupImportTooLarge =>
+      'The backup content is larger than the allowed limit (10 MB) — nothing was restored';
+
+  @override
   String get backupNotThalab => 'This file is not a Thalab backup';
 
   @override

@@ -1,0 +1,276 @@
+package com.au7md.thalab_app
+
+import android.os.Build
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyInfo
+import android.security.keystore.KeyPermanentlyInvalidatedException
+import android.security.keystore.KeyProperties
+import android.security.keystore.StrongBoxUnavailableException
+import android.util.Base64
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.security.KeyStore
+import java.security.ProviderException
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.GCMParameterSpec
+
+/**
+ * مفاتيح Android Keystore للجيب السري: AES-256-GCM غير قابلة
+ * للتصدير، StrongBox حيث توفر وإلا TEE/برمجي بحسب الجهاز.
+ *
+ * - مفتاح الجهاز (device): يلفّ pepper ظرف v3. بلا شرط بصمة لأن
+ *   PIN عامل المصادقة في مساره، لكنه مربوط بجهاز مفتوح القفل
+ *   (API 28+) فلا يعمل أوراكل فك والهاتف مقفل.
+ * - مفتاح البصمة (bio): يلفّ DEK، وفكّه مشروط بمصادقة بصمة قوية
+ *   لكل عملية عبر CryptoObject، ويُبطَل عند تسجيل بصمة جديدة
+ *   فيرجع الفتح لـPIN ثم يُعاد اللف بمفتاح جديد.
+ *
+ * صيغة الملفوف: base64(iv ‏12 بايت | ciphertext | tag ‏16 بايت).
+ * لا مفتاح ولا سرّ صريح يغادر Keystore إلا pepper/DEK بعد فك
+ * مشروع داخل عملية التطبيق نفسها، ولا يُسجَّل أي منهما.
+ */
+object VaultKeystoreChannel {
+    private const val CHANNEL = "com.au7md.thalab_app/vault_keystore"
+    private const val DEVICE_ALIAS = "thalab_vault_device_v1"
+    private const val BIO_ALIAS = "thalab_vault_bio_v1"
+    private const val TRANSFORMATION = "AES/GCM/NoPadding"
+    private const val IV_LEN = 12
+    private const val TAG_BITS = 128
+
+    fun register(flutterEngine: FlutterEngine, activity: FragmentActivity) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "wrapPepper" -> result.success(
+                            encrypt(getOrCreateKey(DEVICE_ALIAS, authRequired = false),
+                                decodeArg(call.argument<String>("data")))
+                        )
+                        "unwrapPepper" -> result.success(
+                            Base64.encodeToString(
+                                decrypt(getOrCreateKey(DEVICE_ALIAS, authRequired = false),
+                                    decodeArg(call.argument<String>("data"))),
+                                Base64.NO_WRAP
+                            )
+                        )
+                        "wrapDek" -> result.success(wrapDek(decodeArg(call.argument<String>("data"))))
+                        "unwrapDekBiometric" -> unwrapDekBiometric(
+                            activity,
+                            decodeArg(call.argument<String>("data")),
+                            call.argument<String>("title") ?: "",
+                            call.argument<String>("subtitle") ?: "",
+                            call.argument<String>("negative") ?: "",
+                            result
+                        )
+                        "deleteKeys" -> {
+                            val ks = keyStore()
+                            for (alias in listOf(DEVICE_ALIAS, BIO_ALIAS)) {
+                                if (ks.containsAlias(alias)) ks.deleteEntry(alias)
+                            }
+                            result.success(true)
+                        }
+                        "deviceKeySecurityLevel" -> result.success(
+                            securityLevel(getOrCreateKey(DEVICE_ALIAS, authRequired = false))
+                        )
+                        else -> result.notImplemented()
+                    }
+                } catch (e: KeyPermanentlyInvalidatedException) {
+                    result.error("key_invalidated", e.message, null)
+                } catch (e: Exception) {
+                    result.error("keystore_failed", e.message, null)
+                }
+            }
+    }
+
+    private fun keyStore(): KeyStore =
+        KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+
+    private fun getOrCreateKey(alias: String, authRequired: Boolean): SecretKey {
+        val ks = keyStore()
+        (ks.getKey(alias, null) as? SecretKey)?.let { return it }
+        return generateKey(alias, authRequired, strongBox = true)
+            ?: generateKey(alias, authRequired, strongBox = false)
+            ?: throw IllegalStateException("Keystore key generation failed: $alias")
+    }
+
+    /** يعيد null عند تعذر StrongBox فقط، فيُعاد التوليد بدونه. */
+    private fun generateKey(alias: String, authRequired: Boolean, strongBox: Boolean): SecretKey? {
+        if (strongBox && Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        val builder = KeyGenParameterSpec.Builder(
+            alias,
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .setRandomizedEncryptionRequired(true)
+        if (strongBox && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            builder.setIsStrongBoxBacked(true)
+        }
+        if (authRequired) {
+            builder.setUserAuthenticationRequired(true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // صفر = مصادقة لكل عملية، بصمة قوية فقط.
+                builder.setUserAuthenticationParameters(
+                    0, KeyProperties.AUTH_BIOMETRIC_STRONG
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                builder.setUserAuthenticationValidityDurationSeconds(-1)
+            }
+            // تسجيل بصمة جديدة يُبطل المفتاح: فتح PIN ثم إعادة لف.
+            builder.setInvalidatedByBiometricEnrollment(true)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            builder.setUnlockedDeviceRequired(true)
+        }
+        return try {
+            val generator = KeyGenerator.getInstance(
+                KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore"
+            )
+            generator.init(builder.build())
+            generator.generateKey()
+        } catch (e: StrongBoxUnavailableException) {
+            null
+        } catch (e: ProviderException) {
+            if (strongBox) null else throw e
+        }
+    }
+
+    private fun encrypt(key: SecretKey, plain: ByteArray): String {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, key)
+        val iv = cipher.iv
+        require(iv.size == IV_LEN) { "Unexpected GCM IV length" }
+        return Base64.encodeToString(iv + cipher.doFinal(plain), Base64.NO_WRAP)
+    }
+
+    private fun decrypt(key: SecretKey, wrapped: ByteArray): ByteArray {
+        val cipher = decryptCipher(key, wrapped)
+        return cipher.doFinal(wrapped.copyOfRange(IV_LEN, wrapped.size))
+    }
+
+    private fun decryptCipher(key: SecretKey, wrapped: ByteArray): Cipher {
+        require(wrapped.size > IV_LEN + TAG_BITS / 8) { "Wrapped blob too short" }
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(
+            Cipher.DECRYPT_MODE, key,
+            GCMParameterSpec(TAG_BITS, wrapped.copyOfRange(0, IV_LEN))
+        )
+        return cipher
+    }
+
+    /**
+     * لفّ DEK للبصمة. مفتاح مُبطَل بتسجيل بصمة جديدة يُحذف ويُعاد
+     * توليده هنا بأمان: DEK حاضر صريحًا في العملية بعد فتح PIN،
+     * والملفوف القديم قابل للاستبدال. مفتاح الجهاز لا يُعامل هكذا
+     * أبدًا لأن ظرف v3 القائم يعتمد عليه.
+     */
+    private fun wrapDek(dek: ByteArray): String {
+        return try {
+            encrypt(getOrCreateKey(BIO_ALIAS, authRequired = true), dek)
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            val ks = keyStore()
+            if (ks.containsAlias(BIO_ALIAS)) ks.deleteEntry(BIO_ALIAS)
+            encrypt(getOrCreateKey(BIO_ALIAS, authRequired = true), dek)
+        }
+    }
+
+    private fun unwrapDekBiometric(
+        activity: FragmentActivity,
+        wrapped: ByteArray,
+        title: String,
+        subtitle: String,
+        negative: String,
+        result: MethodChannel.Result
+    ) {
+        val cipher = try {
+            decryptCipher(getOrCreateKey(BIO_ALIAS, authRequired = true), wrapped)
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            result.error("key_invalidated", e.message, null)
+            return
+        }
+        val answered = AtomicBoolean(false)
+        fun answerOnce(block: () -> Unit) {
+            if (answered.compareAndSet(false, true)) block()
+        }
+        val prompt = BiometricPrompt(
+            activity,
+            ContextCompat.getMainExecutor(activity),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(
+                    authResult: BiometricPrompt.AuthenticationResult
+                ) {
+                    answerOnce {
+                        try {
+                            val authedCipher = authResult.cryptoObject?.cipher
+                                ?: throw IllegalStateException("Missing CryptoObject cipher")
+                            val dek = authedCipher.doFinal(
+                                wrapped.copyOfRange(IV_LEN, wrapped.size)
+                            )
+                            result.success(Base64.encodeToString(dek, Base64.NO_WRAP))
+                        } catch (e: Exception) {
+                            result.error("keystore_failed", e.message, null)
+                        }
+                    }
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    answerOnce {
+                        // إلغاء المستخدم/الزر السلبي ليس خطأ: Dart يعرض PIN.
+                        if (errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                            errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                            errorCode == BiometricPrompt.ERROR_CANCELED
+                        ) {
+                            result.success(null)
+                        } else {
+                            result.error("biometric_error_$errorCode", errString.toString(), null)
+                        }
+                    }
+                }
+                // onAuthenticationFailed: محاولة بصمة خاطئة، الموجّه يبقى مفتوحًا.
+            }
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(title)
+            .setSubtitle(subtitle)
+            .setNegativeButtonText(negative)
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .build()
+        activity.runOnUiThread {
+            prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
+        }
+    }
+
+    private fun securityLevel(key: SecretKey): String {
+        return try {
+            val factory = SecretKeyFactory.getInstance(key.algorithm, "AndroidKeyStore")
+            val info = factory.getKeySpec(key, KeyInfo::class.java) as KeyInfo
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                when (info.securityLevel) {
+                    KeyProperties.SECURITY_LEVEL_STRONGBOX -> "strongbox"
+                    KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT -> "trustedEnvironment"
+                    KeyProperties.SECURITY_LEVEL_SOFTWARE -> "software"
+                    else -> "unknown"
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                if (info.isInsideSecureHardware) "trustedEnvironment" else "software"
+            }
+        } catch (e: Exception) {
+            "unknown"
+        }
+    }
+
+    private fun decodeArg(value: String?): ByteArray {
+        require(!value.isNullOrEmpty()) { "Missing data argument" }
+        return Base64.decode(value, Base64.NO_WRAP)
+    }
+}

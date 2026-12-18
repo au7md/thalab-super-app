@@ -47,6 +47,26 @@ extension _Vault2LockPart on _Vault2ScreenState {
     if (_authBusy) return;
     _authBusy = true;
     try {
+      // المسار الطبيعي: بصمة مربوطة تشفيريًا بفك DEK نفسه
+      // (CryptoObject داخل Keystore)، بلا DEK صريح في أي تخزين.
+      if (await _store.hasBiometricWrapped()) {
+        final opened = await _store.unlockWithBiometric(
+          title: l10n.vaultTitle,
+          subtitle: l10n.vaultBiometricReason,
+          negativeButton: l10n.commonCancel,
+        );
+        if (opened && mounted) {
+          Haptics.mediumImpact();
+          _setState(() => _unlocked = true);
+          _armAutoLock();
+          await _syncCapsuleReminders();
+        } else if (mounted) {
+          _toast(l10n.vaultEnterPinToOpen);
+        }
+        return;
+      }
+      // انتقالي فقط: DEK صريح قديم قبل الهجرة، يُهاجر ويُحذف
+      // عند أول نجاح داخل unlockWithStoredKey.
       final can = await _localAuth.canCheckBiometrics ||
           await _localAuth.isDeviceSupported();
       if (!can) return;
@@ -294,8 +314,14 @@ extension _Vault2LockPart on _Vault2ScreenState {
   Future<void> _toggleBio() async {
     final l10n = AppLocalizations.of(context);
     final v = !_bioEnabled;
+    final ok = await _store.setBiometricEnabled(v);
+    if (!mounted) return;
+    if (!ok) {
+      // لفّ Keystore فشل: لا علم مفعّل بلا مفتاح فعلي.
+      _toast(l10n.vaultSetupFailed);
+      return;
+    }
     _setState(() => _bioEnabled = v);
-    await _store.setBiometricEnabled(v);
     _toast(v ? l10n.vaultBiometricEnabled : l10n.vaultBiometricDisabled);
   }
 

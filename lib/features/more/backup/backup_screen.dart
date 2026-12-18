@@ -169,10 +169,13 @@ class _BackupScreenState extends State<BackupScreen> {
         _toast(l10n.backupCopied);
         _clipTimer?.cancel();
         _clipTimer = Timer(const Duration(minutes: 2), () async {
-          final cur = await Clipboard.getData(Clipboard.kTextPlain);
-          if (cur?.text == json) {
-            await Clipboard.setData(const ClipboardData(text: ''));
-          }
+          // فشل الحافظة هنا لا يرمي خطأ غير مُمسك في مؤقّت.
+          try {
+            final cur = await Clipboard.getData(Clipboard.kTextPlain);
+            if (cur?.text == json) {
+              await Clipboard.setData(const ClipboardData(text: ''));
+            }
+          } catch (_) {}
         });
       }
     } catch (e) {
@@ -273,6 +276,13 @@ class _BackupScreenState extends State<BackupScreen> {
     var raw = (rawOverride ?? _pasteCtrl.text).trim();
     if (raw.isEmpty) {
       _toast(l10n.backupPasteFirst);
+      return;
+    }
+    // سقف اللصق نفس سقف الملف: لصق ضخم كان يمر بلا حد إلى
+    // فك التشفير وjsonDecode فيخنق الذاكرة. طول النص وحدات
+    // UTF-16، فهو سقف متحفظ لا يرفض أي نسخة حقيقية.
+    if (raw.length > _maxImportBytes) {
+      _toast(l10n.backupImportTooLarge);
       return;
     }
     // الظرف الأصلي وكلمة مروره يُمرَّران للاستيراد كما هما:

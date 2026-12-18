@@ -3582,6 +3582,7 @@
   "backupSummarySubjects": "Subjects",
   "backupRestoreAction": "Restore",
   "backupPasteFirst": "Paste the backup file content first",
+  "backupImportTooLarge": "The backup content is larger than the allowed limit (10 MB) — nothing was restored",
   "backupNotThalab": "This file is not a Thalab backup",
   "backupRestoreTitle": "Restore backup?",
   "backupRestoreBody": "Your current data will be replaced by the backup:\n{summary}\n\nThis cannot be undone.",

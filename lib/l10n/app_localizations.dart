@@ -12014,6 +12014,12 @@ abstract class AppLocalizations {
   /// **'الصق محتوى ملف النسخة الاحتياطية أولاً'**
   String get backupPasteFirst;
 
+  /// No description provided for @backupImportTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات'**
+  String get backupImportTooLarge;
+
   /// No description provided for @backupNotThalab.
   ///
   /// In ar, this message translates to:

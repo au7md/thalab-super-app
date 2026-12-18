@@ -302,14 +302,21 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
   Future<void> _copySecret(String label, String value) async {
     final l10n = AppLocalizations.of(context);
     if (value.isEmpty) return;
-    await Clipboard.setData(ClipboardData(text: value));
+    // فشل الحافظة لا يرمي خطأ غير مُمسك ولا يدّعي نجاح النسخ.
+    try {
+      await Clipboard.setData(ClipboardData(text: value));
+    } catch (_) {
+      return;
+    }
     _toast(l10n.vaultCopied(label));
     _clipTimer?.cancel();
     _clipTimer = Timer(const Duration(seconds: 30), () async {
-      final cur = await Clipboard.getData(Clipboard.kTextPlain);
-      if (cur?.text == value) {
-        await Clipboard.setData(const ClipboardData(text: ''));
-      }
+      try {
+        final cur = await Clipboard.getData(Clipboard.kTextPlain);
+        if (cur?.text == value) {
+          await Clipboard.setData(const ClipboardData(text: ''));
+        }
+      } catch (_) {}
     });
   }
 

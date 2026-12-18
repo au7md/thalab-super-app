@@ -124,8 +124,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     // دخول مباشر (بحث شامل مثلًا) يرحّل تقدّم الشاشة القديمة أيضًا.
     await AdhkarProgress.migrateLegacyDailyProgress(p,
         itemsByCategory: {widget.categoryKey: widget.items});
-    final favs =
-        (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const []).toSet();
+    // هجرة مفضلة hashCode القديمة إلى مفاتيح ثابتة قبل القراءة؛
+    // العناصر غير المعروفة تبقى كما هي (انظر migrateFavoriteKeys).
+    final favs = (await AdhkarProgress.migrateFavoriteKeys(p,
+            knownTexts: widget.items.map((i) => i.text)))
+        .toSet();
     final counts = List<int>.filled(_total, 0);
     final saved = p.getString(_countsKey) ?? '';
     final sep = saved.indexOf('|');
@@ -139,7 +142,12 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         }
       }
       for (var i = 0; i < _total; i++) {
-        final v = byHash[widget.items[i].text.hashCode.toString()] ?? 0;
+        // عدّات اليوم المحفوظة بالمفتاح القديم تُقرأ أيضًا؛
+        // الحفظ التالي يكتب المفتاح الثابت وحده.
+        final v = byHash[AdhkarProgress.stableDhikrKey(
+                widget.items[i].text)] ??
+            byHash[AdhkarProgress.legacyDhikrKey(widget.items[i].text)] ??
+            0;
         counts[i] = v.clamp(0, widget.items[i].count);
       }
     } else {
@@ -169,7 +177,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final p = await SharedPreferences.getInstance();
     final encoded = [
       for (var i = 0; i < _total; i++)
-        if (_counts[i] > 0) '${widget.items[i].text.hashCode}:${_counts[i]}',
+        if (_counts[i] > 0)
+          '${AdhkarProgress.stableDhikrKey(widget.items[i].text)}:${_counts[i]}',
     ].join(',');
     await p.setString(_countsKey, '$_dateKey|$encoded');
     await AdhkarProgress.recordCategoryDone(
@@ -179,13 +188,17 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     );
   }
 
-  /// المفضلة بمفتاح الشاشة القديمة نفسه (`adhkar_favorites`).
+  /// المفضلة في مفتاح التفضيلات نفسه (`adhkar_favorites`)
+  /// وبمفتاح ثابت حتمي؛ إلغاء المفضلة يزيل الصيغتين معًا حتى
+  /// لا «تعود» من بقية قديمة لم تُرحَّل بعد.
   Future<void> _toggleFavorite(DhikrItem item) async {
     Haptics.selectionClick();
-    final id = item.text.hashCode.toString();
+    final id = AdhkarProgress.stableDhikrKey(item.text);
+    final legacyId = AdhkarProgress.legacyDhikrKey(item.text);
     setState(() {
-      if (_favoriteKeys.contains(id)) {
+      if (_favoriteKeys.contains(id) || _favoriteKeys.contains(legacyId)) {
         _favoriteKeys.remove(id);
+        _favoriteKeys.remove(legacyId);
       } else {
         _favoriteKeys.add(id);
       }
@@ -646,7 +659,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget _dhikrCard(AppLocalizations l10n) {
     final item = widget.items[_viewIndex];
     final paras = _paragraphs(item.text);
-    final isFav = _favoriteKeys.contains(item.text.hashCode.toString());
+    final isFav = AdhkarProgress.isFavoriteKey(_favoriteKeys, item.text);
     return Container(
       key: const ValueKey('adhkar_card'),
       padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),

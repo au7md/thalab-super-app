@@ -60,6 +60,12 @@ part 'main_rafiq_tab.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // سقف ذاكرة الصور: الافتراضي (100MB/1000 صورة) يزاحم المعرض
+  // وصفحات المصحف على أجهزة ضعيفة؛ 64MB/300 تكفي المصغرات
+  // والصفحات المعروضة وتعيد فك الباقي عند الحاجة.
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 300
+    ..maximumSizeBytes = 64 << 20;
   // يسجّل آخر الأخطاء على الجهاز (بدون أي إرسال) عشان شاشة سجل الأخطاء.
   ErrorLog.instance.install();
   // الخطوط محزومة داخل التطبيق (assets/google_fonts) فلا تنزيل من الشبكة وقت التشغيل.
@@ -258,7 +264,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
-      _openScreen(const RafiqiScreen());
+      _openScreen(const RafiqiScreen(), fromPayload: true);
       return;
     }
     _select(
@@ -295,7 +301,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       _ => const RafiqiScreen(),
     };
     Navigator.of(context).popUntil((route) => route.isFirst);
-    _openScreen(screen);
+    _openScreen(screen, fromPayload: true);
   }
 
   Widget _verseScreen(String payload) {
@@ -341,14 +347,16 @@ class _MainShellScreenState extends State<MainShellScreen>
 
   DateTime? _lastOpenScreenAt;
 
-  Future<void> _openScreen(Widget screen) async {
+  Future<void> _openScreen(Widget screen, {bool fromPayload = false}) async {
     if (!mounted) return;
     // حارس دفع مزدوج: ضغطة مزدوجة سريعة كانت تدفع الشاشة
-    // مرتين فوق بعضها. نافذة قصيرة لا حارس حتى الإغلاق، حتى
-    // لا تمنع ضغطة إشعار (popUntil ثم دفع) من الوصول.
+    // مرتين فوق بعضها. حمولات الإشعار/الويدجت مستثناة: قصد
+    // صريح من خارج التطبيق، وابتلاعها لأن المستخدم فتح شاشة
+    // قبلها بأقل من 600ms كان يهبط به في مكان غير وجهته.
     final now = DateTime.now();
     final last = _lastOpenScreenAt;
-    if (last != null &&
+    if (!fromPayload &&
+        last != null &&
         now.difference(last) < const Duration(milliseconds: 600)) {
       return;
     }

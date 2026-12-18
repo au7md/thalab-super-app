@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'backup_crypto.dart';
 import 'image_guard.dart';
 import 'vault2_crypto.dart';
+import 'vault2_envelope.dart';
+import 'vault2_keystore.dart';
 import 'vault2_models.dart';
 
 /// خطأ مفهوم للمستخدم من داخل الجيب.
@@ -61,6 +63,20 @@ class Vault2Store extends ChangeNotifier {
   static const String kLockUntil = 'vault2_lock_until_ms';
   static const String kBio = 'vault2_biometric';
   static const String kSecureDek = 'vault2_dek_secure';
+
+  /// ظرف v3 المقاوم لتخمين PIN دون اتصال (pepper داخل Keystore).
+  /// بعد هجرة ناجحة تُحذف حزمة v1 نهائيًا: بقاؤها يبقي باب
+  /// التخمين مفتوحًا ويلغي الحماية. الرجوع لإصدار أقدم بعد
+  /// الهجرة لا يفتح الجيب (البيانات سليمة، والترقية تعيد الفتح).
+  static const String kKekBundleV3 = 'vault2_kek_bundle_v3';
+
+  /// ظرف v3 مرحلي أثناء الكتابة/التحقق قبل الترقية للرئيسي:
+  /// انقطاع في المنتصف يبقي الرئيسي القديم صالحًا.
+  static const String kKekBundleV3Pending = 'vault2_kek_bundle_v3_pending';
+
+  /// DEK ملفوف بمفتاح بصمة Keystore (نص مشفر فقط في prefs).
+  /// يحل محل DEK الصريح السابق في التخزين الآمن.
+  static const String kBioWrapped = 'vault2_dek_bio_wrapped_v1';
 
   /// مواعيد إشعارات الكبسولات المجدولة (معرّفات ومواعيد فقط، بلا أي
   /// عنوان أو محتوى). البادئة vault2_ تُبقيها خارج النسخة الاحتياطية.
@@ -190,6 +206,85 @@ class Vault2Store extends ChangeNotifier {
     return saltOk && wrappedOk;
   }
 
+  /// أي ظرف مفاتيح موجود (v3 رئيسي/مرحلي أو v1)؟ وجود خام حتى
+  /// لو تالف يعني جيبًا قائمًا لا يُبنى فوقه جيب جديد.
+  static bool _hasAnyBundle(SharedPreferences prefs) =>
+      (prefs.getString(kKekBundleV3)?.isNotEmpty ?? false) ||
+      (prefs.getString(kKekBundleV3Pending)?.isNotEmpty ?? false) ||
+      _readKekBundle(prefs) != null;
+
+  static bool _bytesEqual(Uint8List a, Uint8List b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a[i] ^ b[i];
+    }
+    return diff == 0;
+  }
+
+  /// يكتب ظرف v3 لنفس DEK بمرحلة آمنة: مرحلي، تحقق كامل بقراءة
+  /// راجعة وفك pepper وDEK ومطابقته، ثم ترقية للرئيسي وحذف
+  /// المرحلي وحزمة v1. أي فشل قبل الترقية يبقي القديم كما هو
+  /// ويعيد false، فلا فقد ولا قفل نهائي من كتابة نصف ناجحة.
+  /// يعيد false أيضًا حيث لا Keystore (غير أندرويد) فيرجع
+  /// المستدعي لمسار v1 بدل كسر الإنشاء/الفتح.
+  static Future<bool> _writeV3Bundle(
+    SharedPreferences prefs,
+    String pin,
+    Uint8List dek,
+  ) async {
+    try {
+      final pepper = Vault2Crypto.randomBytes(Vault2Envelope.pepperLen);
+      final pepperWrapped = await Vault2Keystore.wrapPepper(pepper);
+      if (pepperWrapped == null) return false;
+      final bundle = await Vault2Envelope.create(
+        pin: pin,
+        dek: dek,
+        pepper: pepper,
+        pepperWrappedB64: pepperWrapped,
+      );
+      final encoded = bundle.encode();
+      if (!await prefs.setString(kKekBundleV3Pending, encoded)) {
+        return false;
+      }
+      final readBack = Vault2Envelope.parse(
+        prefs.getString(kKekBundleV3Pending),
+      );
+      final pepperBack = readBack == null
+          ? null
+          : await Vault2Keystore.unwrapPepper(readBack.pepperWrappedB64);
+      final dekBack = (readBack == null || pepperBack == null)
+          ? null
+          : await Vault2Envelope.open(
+              pin: pin,
+              bundle: readBack,
+              pepper: pepperBack,
+            );
+      if (dekBack == null || !_bytesEqual(dekBack, dek)) {
+        await prefs.remove(kKekBundleV3Pending);
+        return false;
+      }
+      if (!await prefs.setString(kKekBundleV3, encoded)) {
+        await prefs.remove(kKekBundleV3Pending);
+        return false;
+      }
+      await prefs.remove(kKekBundleV3Pending);
+      await _deleteLegacyBundle(prefs);
+      return true;
+    } catch (e) {
+      debugPrint('pocket v3 write: $e');
+      return false;
+    }
+  }
+
+  /// حذف حزمة v1 القابلة للتخمين بعد ثبوت v3. لا يمس الفهرس
+  /// ولا الملفات ولا أي محتوى.
+  static Future<void> _deleteLegacyBundle(SharedPreferences prefs) async {
+    await prefs.remove(kKekBundle);
+    await prefs.remove(kKekSalt);
+    await prefs.remove(kWrapped);
+  }
+
   // ------------------------------------------------------------ مسارات
   Future<Directory> _rootDir() async {
     final base = await getApplicationSupportDirectory();
@@ -218,13 +313,13 @@ class Vault2Store extends ChangeNotifier {
   // ------------------------------------------------------------ الحالة
   Future<bool> hasPin() async {
     final prefs = await _prefs;
-    return _readKekBundle(prefs) != null;
+    return _hasAnyBundle(prefs);
   }
 
   /// فهرس محتوى موجود بلا حزمة مفاتيح: محتوى حقيقي فقد مفتاحه.
   Future<bool> hasOrphanIndex() async {
     final prefs = await _prefs;
-    if (_readKekBundle(prefs) != null) return false;
+    if (_hasAnyBundle(prefs)) return false;
     final idx = prefs.getString(kIndex);
     return idx != null && idx.isNotEmpty;
   }
@@ -255,14 +350,18 @@ class Vault2Store extends ChangeNotifier {
     return prefs.getBool(kBio) ?? false;
   }
 
-  Future<void> setBiometricEnabled(bool on) async {
+  /// تفعيل البصمة ينجح فقط لو لُفّ DEK فعليًا بمفتاح Keystore؛
+  /// فشل اللف يعيد false ولا يُحفظ علم مفعّل بلا مفتاح.
+  Future<bool> setBiometricEnabled(bool on) async {
     final prefs = await _prefs;
-    await prefs.setBool(kBio, on);
     if (on) {
-      await storeKeyForBiometrics();
-    } else {
-      await clearKeyForBiometrics();
+      final ok = await storeKeyForBiometrics();
+      if (ok) await prefs.setBool(kBio, true);
+      return ok;
     }
+    await prefs.setBool(kBio, false);
+    await clearKeyForBiometrics();
+    return true;
   }
 
   // ------------------------------------------------------------ الإنشاء والفتح
@@ -274,7 +373,7 @@ class Vault2Store extends ChangeNotifier {
     if (!Vault2Pin.isValid(pin)) return Vault2SetupResult.invalidPin;
     if (Vault2Pin.isWeak(pin)) return Vault2SetupResult.weakPin;
     final prefs = await _prefs;
-    if (_readKekBundle(prefs) != null) {
+    if (_hasAnyBundle(prefs)) {
       return Vault2SetupResult.alreadyExists;
     }
     // فهرس موجود بلا مفتاح مغلّف = محتوى حقيقي فقد مفتاحه؛ إنشاء
@@ -285,21 +384,16 @@ class Vault2Store extends ChangeNotifier {
     }
 
     final dek = Vault2Crypto.randomBytes(Vault2Crypto.keyLen);
-    final kekSalt = Vault2Crypto.newSalt();
-    final kek = await Vault2Crypto.deriveKeyAsync(pin, kekSalt);
-    final dekB64 = Vault2Crypto.bytesToB64(dek);
-    final wrapped = Vault2Crypto.encryptText(dekB64, kek);
-    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) {
-      return Vault2SetupResult.cryptoVerifyFailed;
-    }
-
     _key = dek;
     items = [];
     if (!await _saveIndex(prefs, dek)) {
       _key = null;
       return Vault2SetupResult.indexSaveFailed;
     }
-    if (!await _writeKekBundle(prefs, kekSalt, wrapped)) {
+    // v3 أولًا حيث توفر Keystore، وv1 احتياطًا فقط حيث لا يتوفر
+    // حتى لا ينكسر الإنشاء على غير أندرويد.
+    final v3Ok = await _writeV3Bundle(prefs, pin, dek);
+    if (!v3Ok && !await _writeLegacyBundle(prefs, pin, dek)) {
       // لا جيب نصف منشأ: الفهرس الفارغ الذي كتبناه يُمسح حتى لا
       // يبقى يتيمًا يحجب الإنشاء التالي.
       _key = null;
@@ -314,9 +408,50 @@ class Vault2Store extends ChangeNotifier {
     return Vault2SetupResult.success;
   }
 
+  /// حزمة v1 القديمة: احتياط إنشاء/تغيير حيث لا Keystore فقط.
+  static Future<bool> _writeLegacyBundle(
+    SharedPreferences prefs,
+    String pin,
+    Uint8List dek,
+  ) async {
+    final kekSalt = Vault2Crypto.newSalt();
+    final kek = await Vault2Crypto.deriveKeyAsync(pin, kekSalt);
+    final dekB64 = Vault2Crypto.bytesToB64(dek);
+    final wrapped = Vault2Crypto.encryptText(dekB64, kek);
+    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) return false;
+    return _writeKekBundle(prefs, kekSalt, wrapped);
+  }
+
   /// فتح بالرقم السري. يفشل بهدوء لو الرقم غلط (لا حذف ولا تعديل).
+  /// ترتيب المحاولة: v3 رئيسي ثم مرحلي ثم v1. نجاح v1 يهاجر
+  /// فورًا لـv3 (نفس DEK والمحتوى) ويحذف v1 بعد التحقق الكامل؛
+  /// فشل الهجرة لا يمنع الفتح ويُعاد في الفتح الناجح التالي.
   Future<bool> unlock(String pin) async {
     final prefs = await _prefs;
+    for (final bundleKey in const [kKekBundleV3, kKekBundleV3Pending]) {
+      final bundle = Vault2Envelope.parse(prefs.getString(bundleKey));
+      if (bundle == null) continue;
+      final pepper = await Vault2Keystore.unwrapPepper(
+        bundle.pepperWrappedB64,
+      );
+      if (pepper == null) continue;
+      final dek = await Vault2Envelope.open(
+        pin: pin,
+        bundle: bundle,
+        pepper: pepper,
+      );
+      if (dek == null) continue;
+      if (!await _loadIndex(dek, prefs)) return false;
+      _key = dek;
+      if (bundleKey == kKekBundleV3Pending) {
+        // مرحلي صالح والرئيسي تالف/غائب: رقِّ المرحلي مكانه.
+        await prefs.setString(kKekBundleV3, bundle.encode());
+        await prefs.remove(kKekBundleV3Pending);
+      }
+      await _deleteLegacyBundle(prefs);
+      await _afterSuccessfulUnlock(prefs);
+      return true;
+    }
     final bundle = _readKekBundle(prefs);
     if (bundle == null) return false;
     final (salt, wrapped) = bundle;
@@ -329,11 +464,24 @@ class Vault2Store extends ChangeNotifier {
     if (prefs.getString(kKekBundle) == null) {
       await _writeKekBundle(prefs, salt, wrapped);
     }
+    // هجرة عند أول فتح ناجح: نفس الرقم ونفس DEK، بلا إعادة
+    // تشفير أي محتوى. فشلها يبقي v1 والفتح ناجحًا كما كان.
+    await _writeV3Bundle(prefs, pin, dek);
+    await _afterSuccessfulUnlock(prefs);
+    return true;
+  }
+
+  /// ما بعد أي فتح ناجح: تطهير هاش قديم، تصفير قفل المحاولات،
+  /// وإعادة لف DEK للبصمة بالمفتاح المشروط بها إن كانت مفعلة
+  /// (يهاجر DEK الصريح القديم ويحذفه عند نجاح اللف).
+  Future<void> _afterSuccessfulUnlock(SharedPreferences prefs) async {
     await _dropLegacyPinHash(prefs);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
+    if (prefs.getBool(kBio) == true) {
+      await storeKeyForBiometrics();
+    }
     notifyListeners();
-    return true;
   }
 
   /// يمسح هاش PIN القديم (SHA بسيط) من التثبيتات اللي اتعملت قبل
@@ -343,7 +491,9 @@ class Vault2Store extends ChangeNotifier {
     await prefs.remove(kPinSalt);
   }
 
-  /// فتح بعد نجاح البصمة (المفتاح محفوظ في Keystore).
+  /// فتح انتقالي بعد نجاح بصمة الواجهة القديمة: يقرأ DEK الصريح
+  /// السابق مرة أخيرة ثم يهاجره فورًا للف المشروط بالبصمة
+  /// ويحذف الصريح. المسار الطبيعي بعد الهجرة unlockWithBiometric.
   Future<bool> unlockWithStoredKey() async {
     try {
       const storage = FlutterSecureStorage();
@@ -354,12 +504,41 @@ class Vault2Store extends ChangeNotifier {
       final prefs = await _prefs;
       if (!await _loadIndex(dek, prefs)) return false;
       _key = dek;
-      notifyListeners();
+      await _afterSuccessfulUnlock(prefs);
       return true;
     } catch (e) {
       debugPrint('pocket secure read: $e');
       return false;
     }
+  }
+
+  /// هل يوجد DEK ملفوف بمفتاح البصمة المشروط؟
+  Future<bool> hasBiometricWrapped() async {
+    final prefs = await _prefs;
+    return (prefs.getString(kBioWrapped)?.isNotEmpty ?? false);
+  }
+
+  /// فتح بالبصمة مربوطًا تشفيريًا بفك DEK نفسه (CryptoObject):
+  /// لا DEK صريح في أي تخزين، ونجاح موجّه النظام وحده يفكّه.
+  Future<bool> unlockWithBiometric({
+    required String title,
+    required String subtitle,
+    required String negativeButton,
+  }) async {
+    final prefs = await _prefs;
+    final wrapped = prefs.getString(kBioWrapped);
+    if (wrapped == null || wrapped.isEmpty) return false;
+    final dek = await Vault2Keystore.unwrapDekWithBiometric(
+      wrapped,
+      title: title,
+      subtitle: subtitle,
+      negativeButton: negativeButton,
+    );
+    if (dek == null) return false;
+    if (!await _loadIndex(dek, prefs)) return false;
+    _key = dek;
+    await _afterSuccessfulUnlock(prefs);
+    return true;
   }
 
   void lock() {
@@ -382,14 +561,16 @@ class Vault2Store extends ChangeNotifier {
     if (!Vault2Pin.isValid(newPin)) return Vault2SetupResult.invalidPin;
     if (Vault2Pin.isWeak(newPin)) return Vault2SetupResult.weakPin;
     final prefs = await _prefs;
-    final salt = Vault2Crypto.newSalt();
-    final kek = await Vault2Crypto.deriveKeyAsync(newPin, salt);
-    final dekB64 = Vault2Crypto.bytesToB64(key);
-    final wrapped = Vault2Crypto.encryptText(dekB64, kek);
-    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) {
-      return Vault2SetupResult.cryptoVerifyFailed;
-    }
-    if (!await _writeKekBundle(prefs, salt, wrapped)) {
+    final hasV3 =
+        (prefs.getString(kKekBundleV3)?.isNotEmpty ?? false) ||
+            (prefs.getString(kKekBundleV3Pending)?.isNotEmpty ?? false);
+    // جيب v3 لا يرجع لـv1 أبدًا عند تغيير الرقم: فشل v3 يبقي
+    // الرقم القديم عاملًا بدل تخفيض الحماية بصمت.
+    final ok = hasV3
+        ? await _writeV3Bundle(prefs, newPin, key)
+        : await _writeV3Bundle(prefs, newPin, key) ||
+            await _writeLegacyBundle(prefs, newPin, key);
+    if (!ok) {
       return Vault2SetupResult.indexSaveFailed;
     }
     await _dropLegacyPinHash(prefs);
@@ -411,21 +592,28 @@ class Vault2Store extends ChangeNotifier {
     return fails;
   }
 
-  Future<void> storeKeyForBiometrics() async {
+  /// لفّ DEK بمفتاح بصمة Keystore وحفظ الملفوف فقط، ثم حذف
+  /// DEK الصريح القديم من التخزين الآمن. فشل اللف يبقي القديم
+  /// كما هو (لا كسر فتح قائم) ويعيد false.
+  Future<bool> storeKeyForBiometrics() async {
     final key = _key;
-    if (key == null) return;
+    if (key == null) return false;
+    final wrapped = await Vault2Keystore.wrapDekForBiometric(key);
+    if (wrapped == null) return false;
+    final prefs = await _prefs;
+    if (!await prefs.setString(kBioWrapped, wrapped)) return false;
     try {
       const storage = FlutterSecureStorage();
-      await storage.write(
-        key: kSecureDek,
-        value: Vault2Crypto.bytesToB64(key),
-      );
+      await storage.delete(key: kSecureDek);
     } catch (e) {
-      debugPrint('pocket secure store: $e');
+      debugPrint('pocket secure clear legacy: $e');
     }
+    return true;
   }
 
   Future<void> clearKeyForBiometrics() async {
+    final prefs = await _prefs;
+    await prefs.remove(kBioWrapped);
     try {
       const storage = FlutterSecureStorage();
       await storage.delete(key: kSecureDek);
@@ -491,7 +679,7 @@ class Vault2Store extends ChangeNotifier {
     final id = _newId('i');
     final file = await _blobFile(id);
     await file.writeAsBytes(
-      Vault2Crypto.encryptBytes(bytes, key),
+      await Vault2Crypto.encryptBytesAsync(bytes, key),
       flush: true,
     );
     // تحقق فعلي بعد الكتابة. للملفات الصغيرة نفكّ ونقارن الحجم فعلياً،
@@ -500,7 +688,8 @@ class Vault2Store extends ChangeNotifier {
     if (bytes.length <= 8 * 1024 * 1024) {
       Uint8List? check;
       try {
-        check = Vault2Crypto.decryptBytes(await file.readAsBytes(), key);
+        check = await Vault2Crypto.decryptBytesAsync(
+            await file.readAsBytes(), key);
       } catch (_) {
         check = null;
       }
@@ -758,7 +947,8 @@ class Vault2Store extends ChangeNotifier {
       if (await f.length() > maxFileBytes + Vault2Crypto.nonceLen + 16) {
         return null;
       }
-      return Vault2Crypto.decryptBytes(await f.readAsBytes(), key);
+      return await Vault2Crypto.decryptBytesAsync(
+          await f.readAsBytes(), key);
     } catch (e) {
       debugPrint('pocket read blob: $e');
       return null;
@@ -916,7 +1106,7 @@ class Vault2Store extends ChangeNotifier {
           }
           final f = await _blobFile(item.id);
           await f.writeAsBytes(
-            Vault2Crypto.encryptBytes(bytes, key),
+            await Vault2Crypto.encryptBytesAsync(bytes, key),
             flush: true,
           );
           writtenIds.add(item.id);
@@ -961,6 +1151,9 @@ class Vault2Store extends ChangeNotifier {
       kKekSalt,
       kWrapped,
       kKekBundle,
+      kKekBundleV3,
+      kKekBundleV3Pending,
+      kBioWrapped,
       kIndex,
       kFails,
       kLockUntil,
@@ -972,6 +1165,7 @@ class Vault2Store extends ChangeNotifier {
     }
     await purgeOldVaultRemnants();
     await clearKeyForBiometrics();
+    await Vault2Keystore.deleteKeys();
     await clearExportTemp();
     try {
       final root = await _rootDir();
