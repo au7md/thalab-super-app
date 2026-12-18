@@ -12,7 +12,7 @@ void main() {
       File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
 
   test('18 مؤذنًا مدمجًا باعتماد المالك، والهجرة موثقة', () {
-    expect(notice, contains('18 تسجيلات أذان مدمجة'));
+    expect(notice, contains('21 ملف صوت مدمجًا (18 أذان + 3 منبّه قبل الفجر)'));
     expect(notice, contains('13 لأي صلاة و5 أذان فجر'));
     expect(notice, contains('لا ترخيص موثّق في المستودع'));
     expect(notice, contains('تنبيه النظام القياسي'));
@@ -62,6 +62,6 @@ void main() {
     final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
     expect(arb, contains('NOTICE.md'));
     expect(arb, contains('مسؤوليتك وحدك'));
-    expect(arb, contains('18 مؤذنًا مدمجًا'));
+    expect(arb, contains('21 صوتًا مدمجًا'));
   });
 }

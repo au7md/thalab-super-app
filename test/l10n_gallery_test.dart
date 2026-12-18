@@ -103,7 +103,6 @@ void main() {
         ar.galleryViewerPdfSavedAppFolder,
         'تم حفظ الـ PDF في مجلد التطبيق — اضغط "مشاركة" لحفظه في مكان تاني',
       );
-      expect(ar.galleryViewerPdfCreateFailed('e'), 'تعذّر إنشاء الـ PDF: e');
       expect(ar.galleryViewerPickAlbum, 'اختر الألبوم');
       expect(ar.galleryViewerNewAlbum, 'ألبوم جديد');
       expect(ar.galleryViewerNewAlbumName, 'اسم الألبوم الجديد');

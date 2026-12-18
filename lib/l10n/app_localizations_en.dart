@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -31,9 +32,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSettings => 'Settings';
-
-  @override
-  String get genderFemale => 'Female';
 
   @override
   String get commonNext => 'Next';
@@ -155,9 +153,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingReadyDefaultName => 'friend';
-
-  @override
-  String get onboardingReadyDua => 'تقبّل الله طاعتكم 🌙';
 
   @override
   String get onboardingAboutSubtitle =>
@@ -313,24 +308,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adhan, muezzin, sound, adhkar, and occasions';
 
   @override
-  String get settingsPrayerTimesGroup => 'Prayer times';
-
-  @override
-  String get settingsCalculationMethod => 'Calculation method';
-
-  @override
-  String get settingsManualOffset => 'Manual adjustment ±30 minutes';
-
-  @override
-  String get settingsOffsetNone => 'No adjustment';
-
-  @override
-  String get settingsOffsetLess => 'One minute less';
-
-  @override
-  String get settingsOffsetMore => 'One minute more';
-
-  @override
   String get settingsBackupTitle => 'Backup & restore';
 
   @override
@@ -392,14 +369,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageSub => 'Arabic or English (experimental)';
-
-  @override
-  String get settingsHijriOffsetTitle =>
-      'Moon-sighting offset (Hijri calendar)';
-
-  @override
-  String get settingsHijriOffsetSub =>
-      'Shift the Hijri date by up to two days — on the occasions screen';
 
   @override
   String get settingsDataPrivacyGroup => 'Data & privacy';
@@ -507,11 +476,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String onboardingReadyTitle(String name) {
     return 'You\'re all set, $name!';
-  }
-
-  @override
-  String settingsOffsetMinutes(String value) {
-    return '$value min';
   }
 
   @override
@@ -990,9 +954,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recorderChaptersHint =>
       'Tap a chapter to jump to it, long-press to delete it';
-
-  @override
-  String get settingsAsrMadhab => 'Asr calculation school';
 
   @override
   String get asrMadhabShafi =>
@@ -2314,7 +2275,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -2363,10 +2328,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorDiscard => 'Discard';
-
-  @override
-  String get editorSaveNote =>
-      'Saving creates a new copy in the Thalab album and never touches the original. Location and metadata (EXIF/GPS) are not carried into the copy.';
 
   @override
   String get editorNoChangeTitle => 'No edits yet';
@@ -2525,12 +2486,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorColorPurple => 'Purple';
-
-  @override
-  String get editorAddText => 'Add text';
-
-  @override
-  String get editorEditText => 'Edit text';
 
   @override
   String get editorDeleteText => 'Delete text';
@@ -3563,14 +3518,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get developerLinkFailed => 'Couldn\'t open the link';
 
   @override
-  String get splashTagline => 'Your all-in-one daily companion';
-
-  @override
-  String splashWelcomeBack(String name) {
-    return 'Welcome back, $name';
-  }
-
-  @override
   String get splashLoading => 'Preparing Thalab';
 
   @override
@@ -4364,27 +4311,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonHijriMonthDhuAlHijjah => 'Dhu al-Hijjah';
 
   @override
-  String get commonDayLetterMon => 'M';
-
-  @override
-  String get commonDayLetterTue => 'T';
-
-  @override
-  String get commonDayLetterWed => 'W';
-
-  @override
-  String get commonDayLetterThu => 'T';
-
-  @override
-  String get commonDayLetterFri => 'F';
-
-  @override
-  String get commonDayLetterSat => 'S';
-
-  @override
-  String get commonDayLetterSun => 'S';
-
-  @override
   String get commonGreetingNight => 'Good night';
 
   @override
@@ -4397,8 +4323,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -4678,81 +4610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultWipeMenu => 'Erase the vault';
 
   @override
-  String vaultLegacyOfferBody(int notes, int capsules) {
-    String _temp0 = intl.Intl.pluralLogic(
-      notes,
-      locale: localeName,
-      other: '$notes notes',
-      one: '$notes note',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      capsules,
-      locale: localeName,
-      other: '$capsules capsules',
-      one: '$capsules capsule',
-    );
-    return 'The old vault has $_temp0 and $_temp1.\n\nMove them to this vault once? I will ask for the old vault PIN (4 digits).\n\nThe original will stay on the device as a backup, and if anything goes wrong during the move, nothing will change.';
-  }
-
-  @override
-  String vaultMigrationSuccessBody(int verified, int notes, int capsules) {
-    String _temp0 = intl.Intl.pluralLogic(
-      verified,
-      locale: localeName,
-      other: '$verified items were',
-      one: '$verified item was',
-    );
-    return '$_temp0 moved and each one was verified after encryption.\n\nNotes: $notes • Capsules: $capsules\n\nThe old vault and its data remain on the device as a backup.';
-  }
-
-  @override
-  String vaultMigrationFailureBodyWithFailures(
-      String error, int verified, int failed) {
-    String _temp0 = intl.Intl.pluralLogic(
-      verified,
-      locale: localeName,
-      other: '$verified items were',
-      one: '$verified item was',
-    );
-    return '$error\n\n$_temp0 verified, and $failed failed.\n\nNothing changed: the old vault is as it was, and this vault is back to its state before the move.';
-  }
-
-  @override
   String get vaultOk => 'OK';
-
-  @override
-  String vaultLegacyBanner(int notes, int capsules) {
-    String _temp0 = intl.Intl.pluralLogic(
-      notes,
-      locale: localeName,
-      other: '$notes notes',
-      one: '$notes note',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      capsules,
-      locale: localeName,
-      other: '$capsules capsules',
-      one: '$capsules capsule',
-    );
-    return 'The old vault still has $_temp0 and $_temp1 that have not been moved yet';
-  }
-
-  @override
-  String vaultDeleteLegacyBody(int notes, int capsules) {
-    String _temp0 = intl.Intl.pluralLogic(
-      notes,
-      locale: localeName,
-      other: '$notes notes',
-      one: '$notes note',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      capsules,
-      locale: localeName,
-      other: '$capsules capsules',
-      one: '$capsules capsule',
-    );
-    return 'This will delete from the device: $_temp0 and $_temp1 in the old vault, along with its old PIN.\n\nEverything has already been moved and verified in this vault.\n\nThis cannot be undone.';
-  }
 
   @override
   String get vaultLockedError => 'The vault is locked';
@@ -4893,17 +4751,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vaultEmptyCapsulesSub =>
       'Write a message to your future self; it opens on the date you choose';
-
-  @override
-  String vaultFolderItemCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '$count item',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get vaultCapsuleOpen => 'Open';
@@ -5140,11 +4987,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String mushafJuzPage(int juz, int page) {
-    return 'Juz $juz  •  Page ⁦$page / 604⁩';
-  }
-
-  @override
   String get mushafBookmarkTooltip => 'Save bookmark';
 
   @override
@@ -5169,16 +5011,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafMadani => 'Madani';
-
-  @override
-  String mushafSurahVerseCount(int count) {
-    return '$count verses';
-  }
-
-  @override
-  String mushafVerseChip(String verse) {
-    return 'Verse $verse';
-  }
 
   @override
   String mushafSurahMeta(String place, int count) {
@@ -5223,13 +5055,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafSearchSuggestedSurahs => 'Suggested surahs';
 
   @override
-  String get mushafSearchTip =>
-      'To search for a verse, type one word from its text, such as «الصلاة» or «النور». Long-press any verse to copy it.';
-
-  @override
-  String get mushafTitle => 'Mushaf';
-
-  @override
   String get mushafDownloadComplete =>
       'The full mushaf (604 pages) has downloaded and will now work without internet.';
 
@@ -5239,18 +5064,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String mushafBookmarkChip(int page, String name) {
-    return 'p. $page ($name)';
-  }
-
-  @override
   String mushafDownloadingOffline(int count) {
     return 'Downloading for offline reading: $count / 604';
-  }
-
-  @override
-  String mushafContinueMeta(int page, int juz) {
-    return 'p. $page • Juz $juz';
   }
 
   @override
@@ -5258,10 +5073,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafFilterFavorites => 'Favorites';
-
-  @override
-  String get mushafFavEmptyHint =>
-      'Tap the star beside any surah to add it here';
 
   @override
   String mushafJuzTitle(int juz) {
@@ -5362,25 +5173,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mushafJuzOrdinal(String juz) {
     return 'Juz $juz';
-  }
-
-  @override
-  String get hijriTitle => 'Hijri calendar & occasions';
-
-  @override
-  String hijriRamadanBannerIn(int day) {
-    return 'Day $day of Ramadan • timetable, wird & worship';
-  }
-
-  @override
-  String hijriRamadanBannerBefore(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days until Ramadan • timetable & worship',
-      one: '1 day until Ramadan • timetable & worship',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -5711,11 +5503,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String adhkarNowProgress(int done, int total) {
-    return 'Now · $done of $total';
-  }
-
-  @override
   String adhkarOpenCategorySemantic(String title) {
     return 'Open the $title section';
   }
@@ -5738,69 +5525,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarFontIncrease => 'Increase font size';
 
   @override
-  String adhkarShowDone(int count) {
-    return 'Show read adhkar, $count read';
-  }
-
-  @override
-  String adhkarReadCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count adhkar read',
-      one: '$count dhikr read',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String adhkarProgressDone(int done, int total) {
-    return '$done of $total done';
-  }
-
-  @override
   String adhkarItemDone(int index) {
     return 'Dhikr $index · done';
-  }
-
-  @override
-  String adhkarItemOf(int index, int total) {
-    return 'Dhikr $index of $total';
-  }
-
-  @override
-  String adhkarRepeatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count times',
-      one: '$count time',
-    );
-    return '$_temp0';
   }
 
   @override
   String get adhkarCopyTooltip => 'Copy dhikr';
 
   @override
-  String adhkarShareText(String text, String reference, String source) {
-    return '$text\n\n($reference)$source — Thalab app';
-  }
-
-  @override
-  String get adhkarFinishedTitle => 'You have completed these adhkar';
-
-  @override
-  String get adhkarTapToCount => 'Tap to count';
-
-  @override
   String adhkarCounterSemantic(int index, int remaining, int count) {
     return 'Tap to count, dhikr $index, $remaining of $count left';
-  }
-
-  @override
-  String adhkarCounterLine(int index, int remaining, int count) {
-    return 'Dhikr $index · $remaining of $count left';
   }
 
   @override
@@ -5853,9 +5587,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rafiqHomeTimelySleepBadge => 'Before sleep';
-
-  @override
-  String get rafiqHomeTimelyMiddayTitle => 'Midday adhkar & tasbih';
 
   @override
   String get rafiqHomeTimelyMiddaySubtitle =>
@@ -6038,11 +5769,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get galleryViewerPdfSavedAppFolder =>
       'PDF saved in the app folder — tap \"Share\" to save it somewhere else';
-
-  @override
-  String galleryViewerPdfCreateFailed(String error) {
-    return 'Couldn\'t create the PDF: $error';
-  }
 
   @override
   String get galleryViewerPickAlbum => 'Choose album';
@@ -6346,9 +6072,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifHijriWhiteDaysFull => 'White days (13–15 of the Hijri month)';
-
-  @override
-  String get notifChannelRafiqName => 'Rafiq faith notifications';
 
   @override
   String get notifTestAdhanTitle => 'Scheduled adhan test';
@@ -6844,9 +6567,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The collage is saved fully re-encoded with no location or EXIF data, and originals are untouched.';
 
   @override
-  String get collagePickHint => 'Select between 2 and 9 photos first.';
-
-  @override
   String get recorderQualitySaver => 'Saver';
 
   @override
@@ -7153,8 +6873,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime) {
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  ) {
     return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
   }
 
@@ -7276,7 +7002,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      '18 bundled muezzins by name work offline (13 for any prayer, 5 Fajr-only), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.';
+      '21 bundled sounds work offline (18 adhan: 13 for any prayer and 5 Fajr-only, plus 3 pre-Fajr alarm sounds), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.';
 
   @override
   String get licensesAdhkarTitle => 'Adhkar and supplications';
@@ -7367,6 +7093,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupCryptoOutOfRange => 'Out of range';
+
+  @override
+  String get releaseNote120Sky =>
+      'A calm sky-gradient background and a consistent dark mode across all sections.';
+
+  @override
+  String get releaseNote120Fajr =>
+      'A pre-Fajr alarm with three sounds, and adhan that respects silent mode and the volume button.';
+
+  @override
+  String get releaseNote120Widgets =>
+      'Nine home-screen widgets that follow the app mode and color.';
+
+  @override
+  String get releaseNote120Hardening =>
+      'Security and stability hardening and a smaller size, with no sound removed.';
 
   @override
   String get releaseNote111Split =>
@@ -7487,37 +7229,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your local files only: no podcast catalogue, nothing fetched. Places and bookmarks are keyed by name and duration, never by device path.';
 
   @override
-  String notifMedTitle(String name) {
-    return 'Time for $name';
-  }
-
-  @override
-  String get notifMedBody =>
-      'Your dose as you wrote it in My Medications — confirm it in the app.';
-
-  @override
-  String get notifMedGenericTitle => 'Time for your dose';
-
-  @override
-  String notifMedMissedTitle(String name) {
-    return 'Missed $name?';
-  }
-
-  @override
-  String get notifMedMissedBody =>
-      'An hour has passed with no confirmation — check My Medications.';
-
-  @override
-  String get notifMedMissedGenericTitle => 'Missed a dose?';
-
-  @override
-  String get notifChannelCareName => 'My Medications';
-
-  @override
-  String get notifChannelCareDesc =>
-      'Medication and measurement dose reminders and missed-dose alerts';
-
-  @override
   String get recorderStartRecording => 'Start recording';
 
   @override
@@ -7531,13 +7242,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recorderLoading => 'Loading your recordings…';
-
-  @override
-  String get notifExpensesTitle => 'Review this month\'s expenses';
-
-  @override
-  String get notifExpensesBody =>
-      'Last day of the month: review your expenses and budget in “My Expenses”.';
 
   @override
   String get vaultWrongPin => 'Wrong PIN';
@@ -7689,9 +7393,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerNawafilSub => 'Charity for every joint';
-
-  @override
-  String get prayerMethodMadhab => 'Calculation method & madhab';
 
   @override
   String get prayerSourcesNote =>
@@ -8529,94 +8230,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String adhkarRemainingLine(int remaining, int count) {
-    return '$remaining of $count left';
-  }
-
-  @override
-  String get adhkarBackToCurrent => 'Back to current dhikr';
-
-  @override
   String get adhkarPrevDhikr => 'Previous dhikr';
 
   @override
   String get adhkarNextDhikr => 'Next dhikr';
-
-  @override
-  String get adhkarSceneSabah =>
-      'May your morning be fragrant with remembrance 🌿';
-
-  @override
-  String get adhkarSceneMasaa =>
-      'May your evening be serene with remembrance 🌙';
-
-  @override
-  String get adhkarSceneSalah => 'May Allah accept your prayer and remembrance';
-
-  @override
-  String get adhkarSceneNawm => 'Sleep upon the remembrance of Allah';
-
-  @override
-  String get adhkarSceneIstiqaz => 'Your day begins with remembrance';
-
-  @override
-  String get adhkarSceneRuqyah => 'Protect yourself with the words of Allah';
-
-  @override
-  String get adhkarSceneAsma => 'Know Him by His beautiful names';
-
-  @override
-  String get adhkarSceneFavorites => 'Your saved adhkar, close to your heart';
-
-  @override
-  String get adhkarSceneSafar => 'In Allah’s care, at home and on the road';
-
-  @override
-  String get adhkarSceneManzil => 'May your home be alive with remembrance';
-
-  @override
-  String get adhkarSceneTaam => 'May Allah bless what He provided you';
-
-  @override
-  String get adhkarSceneHamm =>
-      'May Allah relieve your distress and open your chest';
-
-  @override
-  String get adhkarSceneIstighfar =>
-      'The door of repentance is open, so seek forgiveness';
-
-  @override
-  String get adhkarSceneQurani =>
-      'Call upon Allah with His words, as His prophets did';
-
-  @override
-  String get adhkarReaderSubtitle =>
-      'Your wird, calmly • finishing a dhikr moves you to the next';
-
-  @override
-  String get adhkarCountOnce => 'Once, and the dhikr is complete';
-
-  @override
-  String adhkarNextPeek(String text) {
-    return 'Next: $text';
-  }
-
-  @override
-  String get adhkarLastInWird => 'This is the last dhikr in the wird';
-
-  @override
-  String get adhkarFinishedWirdTitle => 'Your wird is complete 🌿';
-
-  @override
-  String adhkarFinishedBody(String title) {
-    return 'You completed $title. May Allah accept it from you.';
-  }
-
-  @override
-  String get adhkarRestartWird => 'Restart the wird';
-
-  @override
-  String get adhkarBackToHub => 'Back to adhkar';
 
   @override
   String adhkarPositionPill(int index, int total) {
@@ -8874,11 +8491,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mushafVerseNumberTitle(int verse) {
     return 'Verse $verse';
-  }
-
-  @override
-  String mushafVerseMeta(String name, int page, String juz) {
-    return 'Surah $name • Page $page • $juz';
   }
 
   @override
@@ -9269,9 +8881,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifAfterPrayerMinsTitle => 'After-prayer adhkar timing';
-
-  @override
-  String get notifRamadanTiming => 'Suhoor • Iftar • Taraweeh';
 
   @override
   String get notifSummaryMuezzinBeforeAfter => 'Muezzin • Before • After';
@@ -9862,12 +9471,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pocketImport => 'Import encrypted pocket';
-
-  @override
-  String get pocketCapsuleNotifTitle => 'A capsule is due';
-
-  @override
-  String get pocketCapsuleNotifBody => 'Open the Fox Secret Pocket to see it';
 
   @override
   String get profileBio => 'Bio';

@@ -7,9 +7,6 @@
 /// أذكارًا مروية أصلًا (كالأسماء الحسنى المعروضة بنفس القارئ).
 enum DhikrSourceStatus { verified, unverified, notApplicable }
 
-/// النص الصريح المعروض لأي ذكر لم يُراجع تخريجه بعد.
-const String unverifiedDhikrSourceLabelAr = 'لم يُوثق مصدره بعد';
-
 class DhikrItem {
   final String text;
   final String reference;

@@ -413,6 +413,8 @@ class MainActivity : FlutterFragmentActivity() {
                     // مسح MediaStore خارج الخيط الرئيسي: كان يجمّد
                     // الواجهة ويؤخر ردود المشغّل عند أول دخول.
                     Thread {
+                    // أي استثناء هنا كان يترك Dart بلا رد للأبد.
+                    try {
                     val list = ArrayList<HashMap<String, Any>>()
                     val projection = mutableListOf(
                         MediaStore.Audio.Media._ID,
@@ -489,16 +491,20 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }
                     runOnUiThread { result.success(list) }
+                    } catch (_: Exception) {
+                        runOnUiThread { result.success(ArrayList<Any>()) }
+                    }
                     }.start()
                 }
                 "startRecord" -> {
                     val path = call.argument<String>("path") ?: ""
                     val title = call.argument<String>("title") ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording")
-                    if (mediaRecorder != null) {
+                    if (mediaRecorder != null || path.isEmpty()) {
                         result.success(false)
-                    } else try {
-                        mediaRecorder?.release()
-                        val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    } else {
+                        var recorder: MediaRecorder? = null
+                        try {
+                        recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                             MediaRecorder(this)
                         } else {
                             @Suppress("DEPRECATION")
@@ -507,8 +513,14 @@ class MainActivity : FlutterFragmentActivity() {
                         recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
                         recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
                         recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                        recorder.setAudioEncodingBitRate(call.argument<Int>("bitrate") ?: 128000)
-                        recorder.setAudioSamplingRate(call.argument<Int>("sampleRate") ?: 44100)
+                        recorder.setAudioEncodingBitRate(
+                            (call.argument<Int>("bitrate") ?: 128000)
+                                .coerceIn(16000, 320000)
+                        )
+                        recorder.setAudioSamplingRate(
+                            (call.argument<Int>("sampleRate") ?: 44100)
+                                .coerceIn(8000, 48000)
+                        )
                         recorder.setOutputFile(path)
                         recorder.prepare()
                         recorder.start()
@@ -520,8 +532,11 @@ class MainActivity : FlutterFragmentActivity() {
                         // خدمة أمامية بنوع الميكروفون: التسجيل يكمل وإحنا في الخلفية أو الشاشة مقفولة
                         AudioForegroundService.start(this, AudioForegroundService.MODE_REC)
                         result.success(true)
-                    } catch (e: Exception) {
-                        result.error("REC_ERR", e.message, null)
+                        } catch (e: Exception) {
+                            // فشل prepare/start لا يترك مسجلًا حيًا.
+                            try { recorder?.release() } catch (_: Exception) {}
+                            result.error("REC_ERR", e.message, null)
+                        }
                     }
                 }
                 "getAmplitude" -> {
@@ -1015,8 +1030,19 @@ class MainActivity : FlutterFragmentActivity() {
         // الامتداد يطابق المحتوى: حفظ أصل MP3 كما هو لا يُسمّى .m4a.
         val knownExts = setOf("m4a", "aac", "mp3", "wav", "ogg", "oga", "opus", "flac", "amr", "3gp")
         val rawName = title.replace('/', ' ').replace('\\', ' ').trim()
+            .ifEmpty { "Thalab_Audio" }
         val ext = rawName.substringAfterLast('.', "").lowercase()
-        val cleanName = if (ext in knownExts) rawName else "$rawName.m4a"
+        val named = if (ext in knownExts) rawName else "$rawName.m4a"
+        val cleanName = if (named.length <= 100) named else {
+            named.substringBeforeLast('.').take(96) + "." +
+                named.substringAfterLast('.')
+        }
+        // مجلد فرعي آمن: مقاطع ".." كانت تخرج بالحفظ خارج Music.
+        val safeSubFolder = subFolder.split('/', '\\')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it != "." && it != ".." }
+            .joinToString("/")
+            .ifEmpty { "Thalab Recordings" }
         val mime = when (cleanName.substringAfterLast('.').lowercase()) {
             "mp3" -> "audio/mpeg"
             "wav" -> "audio/x-wav"
@@ -1035,7 +1061,7 @@ class MainActivity : FlutterFragmentActivity() {
                     put(MediaStore.Audio.Media.DISPLAY_NAME, cleanName)
                     put(MediaStore.Audio.Media.TITLE, cleanName.substringBeforeLast('.'))
                     put(MediaStore.Audio.Media.MIME_TYPE, mime)
-                    put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/$subFolder")
+                    put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/$safeSubFolder")
                     put(MediaStore.Audio.Media.IS_MUSIC, 1)
                 }
                 val uri = contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
@@ -1055,9 +1081,9 @@ class MainActivity : FlutterFragmentActivity() {
                         c.getString(0)?.takeIf { it.isNotEmpty() }?.let { actualName = it }
                     }
                 }
-                "${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)}/$subFolder/$actualName"
+                "${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)}/$safeSubFolder/$actualName"
             } else {
-                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), subFolder)
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), safeSubFolder)
                 if (!dir.exists()) dir.mkdirs()
                 // بلا كتابة فوق ملف موجود: قصّة جديدة لا تمسح قصّة قديمة.
                 var dst = File(dir, cleanName)
@@ -1300,6 +1326,15 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onDestroy() {
         try { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } catch (_: Exception) {}
         try { unregisterReceiver(actionReceiver) } catch (_: Exception) {}
+        // مسجل/نقرة سبحة لا يعيشان بعد النشاط؛ ملف التسجيل يبقى
+        // كما هو على القرص، لا يُحذف هنا.
+        try {
+            mediaRecorder?.stop()
+        } catch (_: Exception) {}
+        try { mediaRecorder?.release() } catch (_: Exception) {}
+        mediaRecorder = null
+        try { tasbihSoundPool?.release() } catch (_: Exception) {}
+        tasbihSoundPool = null
         mediaSession?.release()
         super.onDestroy()
     }

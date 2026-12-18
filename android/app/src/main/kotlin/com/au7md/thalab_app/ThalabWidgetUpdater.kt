@@ -77,6 +77,12 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
     override fun onEnabled(context: Context) {
         ThalabWidgetUpdater.scheduleNextRefresh(context)
     }
+
+    override fun onDisabled(context: Context) {
+        // آخر ويدجت من هذا النوع حُذفت: إن لم يبقَ أي ويدجت أصلًا
+        // تُلغى المنبهات بدل نبضة دقيقة تعيش بلا شاشة.
+        ThalabWidgetUpdater.scheduleNextRefresh(context)
+    }
 }
 
 object ThalabWidgetUpdater {
@@ -182,6 +188,18 @@ object ThalabWidgetUpdater {
     fun scheduleNextRefresh(context: Context) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
             ?: return
+        val manager = AppWidgetManager.getInstance(context)
+        val anyWidget = providers.any {
+            manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty()
+        }
+        if (!anyWidget) {
+            try {
+                am.cancel(refreshPending(context, REQ_MINUTE))
+                am.cancel(refreshPending(context, REQ_REFRESH))
+            } catch (_: Exception) {
+            }
+            return
+        }
         // نبضة الدقيقة: أقرب بداية دقيقة قادمة، غير دقيقة وغير
         // موقظة من النوم العميق (الشاشة الرئيسية ظاهرة أصلًا).
         try {

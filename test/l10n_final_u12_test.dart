@@ -60,12 +60,10 @@ const _knownArabicFiles = <String, String>{
 /// أسماء اللغات، وأمثلة بحث عربية داخل الشرح.
 const _englishWithIntentionalArabic = {
   'appTitle', // اسم التطبيق «الثعلب» بالعربية في اللغتين
-  'onboardingReadyDua',
   'settingsLanguageGroup',
   'settingsLanguageArabic',
   'settingsSearchHint',
   'developerDuaBody',
-  'mushafSearchTip',
   'mushafSearchExamples', // كلمات بحث قرآنية عربية في اللغتين
   'rafiqHomeTimelyWakingSubtitle',
   'rafiqHomeTimelyMorningSubtitle',

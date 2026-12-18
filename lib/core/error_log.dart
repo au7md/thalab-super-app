@@ -27,6 +27,10 @@ class ErrorLog {
 
   bool _installed = false;
 
+  /// سلسلة تسجيل متسلسلة: أخطاء متزامنة كانت تقرأ القائمة نفسها
+  /// وتكتب فوق بعضها فيضيع بعضها.
+  Future<void> _queue = Future<void>.value();
+
   /// يبدأ الاعتراض. بيتنادى مرة واحدة من main().
   void install() {
     if (_installed) return;
@@ -46,6 +50,13 @@ class ErrorLog {
   }
 
   Future<void> record(String message, StackTrace? stack,
+      {String kind = 'error'}) {
+    final task = _queue.then((_) => _recordNow(message, stack, kind: kind));
+    _queue = task.catchError((_) {});
+    return task;
+  }
+
+  Future<void> _recordNow(String message, StackTrace? stack,
       {String kind = 'error'}) async {
     try {
       final clean = redactSensitive(message);

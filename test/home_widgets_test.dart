@@ -313,10 +313,19 @@ void main() {
         );
         expect(night, contains('widget_prayer_bg_$family'), reason: family);
       }
-      final onCell = read(
-        'android/app/src/main/res/drawable/widget_prayer_cell_on_bg.xml',
-      );
-      expect(onCell, contains('#FFF26D21'));
+      // خلية نشطة لكل أكسنت، مربوطة في الكود لا مورد يتيم.
+      final widgetTheme = read('$kt/ThalabWidgetTheme.kt');
+      for (final accent in ['fox', 'blue', 'emerald', 'amethyst', 'crimson']) {
+        expect(
+          File('android/app/src/main/res/drawable/'
+                  'widget_cell_on_bg_$accent.xml')
+              .existsSync(),
+          isTrue,
+          reason: accent,
+        );
+        expect(widgetTheme, contains('widget_cell_on_bg_$accent'),
+            reason: accent);
+      }
       final widgets = read('$kt/ThalabWidgets.kt');
       expect(widgets, contains('"widget_refresh"'));
     });

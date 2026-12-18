@@ -1,7 +1,7 @@
 name: Build signed release APK
 
 # يبني APK إصدار موقّع بمفتاح 1.1.0 نفسه من أسرار المستودع، ويتحقق منه
-# (الإصدار، التوقيع، وجود 21 ملف mp3 مدمجًا كما هو معتمد (18 أذان + 3 قبل الفجر)) ويكتب تقاريره في release-notes/ ويرفعها كـartifact.
+# (الإصدار، التوقيع، وجود 21 ملف mp3 مدمجًا: 18 أذان + 3 قبل الفجر) ويكتب تقاريره في release-notes/ ويرفعها كـartifact.
 # لا ينشر أي إصدار عام ولا يرفع أي release — النشر خطوة منفصلة بموافقة صريحة.
 # الإصدار ورقم البناء يُقرآن من pubspec.yaml، ومش مكتوبين في الملف ده.
 
@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           flutter pub get
           flutter analyze
-          flutter test test/vault2_test.dart
+          flutter test
 
 
       - name: Build universal + split release APKs
@@ -206,9 +206,16 @@ jobs:
           set -euo pipefail
           TAG="v$VERSION_NAME"
           NAME="Thalab $VERSION_NAME"
-          # لو فيه draft قديم بنفس الوسم، نمسحه الأول عشان مايتكررش
+          # لو فيه draft قديم بنفس الوسم، نمسحه الأول عشان مايتكررش.
+          # أما المنشور فلا يُمس أبدًا: إعادة تشغيل لنفس الإصدار بعد
+          # نشره كانت ستحذف الإصدار المنشور ووسمه.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release delete "$TAG" --yes --cleanup-tag || true
+            IS_DRAFT=$(gh release view "$TAG" --json isDraft --jq .isDraft)
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "::error::فيه release منشور بالوسم $TAG — مش هنمسه. غيّر رقم الإصدار الأول."
+              exit 1
+            fi
+            gh release delete "$TAG" --yes --cleanup-tag
           fi
           FILES=""
           for a in arm64-v8a armeabi-v7a x86_64 universal; do

@@ -95,16 +95,6 @@ object ThalabWidgetStore {
     fun nextSlot(context: Context, nowMs: Long = System.currentTimeMillis()): ThalabPrayerSlot? =
         slots(context).firstOrNull { it.atMs > nowMs }
 
-    /** لون كل صلاة: الفجر قبل الشروق أزرق داكن، وبعد كده كل صلاة لونها. */
-    fun colorFor(key: String): Int = when (key) {
-        "fajr" -> 0xFF2A3F6B.toInt()
-        "sunrise" -> 0xFFB4671F.toInt()
-        "dhuhr" -> 0xFFC2710A.toInt()
-        "asr" -> 0xFF0E7490.toInt()
-        "maghrib" -> 0xFF7C3AED.toInt()
-        "isha" -> 0xFF232F45.toInt()
-        else -> 0xFF2A3F6B.toInt()
-    }
 
     fun bgFor(key: String): Int = when (key) {
         "fajr" -> R.drawable.widget_bg_fajr

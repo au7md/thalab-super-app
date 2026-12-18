@@ -120,9 +120,6 @@ class ThalabHubService extends ChangeNotifier {
   int get focusWeekMinutes =>
       focusMinutesLastDays(focusHistory, DateTime.now(), 7);
 
-  int get focusWeekSessions =>
-      focusSessionsLastDays(focusHistory, DateTime.now(), 7);
-
   /// سلسلة أيام التركيز المتتالية (غير سلسلة نشاط التطبيق العامة).
   int get focusStreakDays => focusCurrentStreak(focusHistory, DateTime.now());
 

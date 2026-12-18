@@ -114,8 +114,18 @@ class UpdateChecker {
       final req = await client.getUrl(Uri.parse(_api));
       req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
       final res = await req.close().timeout(const Duration(seconds: 8));
-      if (res.statusCode != 200) return null;
-      final body = await res.transform(utf8.decoder).join();
+      if (res.statusCode != 200) {
+        await res.drain<void>().timeout(const Duration(seconds: 8));
+        return null;
+      }
+      // سقف ومهلة لجسم الرد: رد ضخم/متعثر لا يعلّق الفحص ولا
+      // يبتلع الذاكرة؛ رقم الإصدار لا يحتاج أكثر من كيلوبايتات.
+      final chunks = <int>[];
+      await for (final chunk in res.timeout(const Duration(seconds: 8))) {
+        chunks.addAll(chunk);
+        if (chunks.length > 256 * 1024) return null;
+      }
+      final body = utf8.decode(chunks);
       final json = jsonDecode(body);
       if (json is! Map) return null;
       final tag = '${json['tag_name'] ?? ''}'.trim();

@@ -285,7 +285,7 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text("What's new in ${AppInfo.version}"), findsOneWidget);
-      expect(find.textContaining('Split builds'), findsOneWidget);
+      expect(find.textContaining('sky-gradient'), findsOneWidget);
       await t.tap(find.text('Got it'));
       await t.pumpAndSettle();
       await shown;

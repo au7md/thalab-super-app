@@ -8,7 +8,6 @@
   "commonBack": "Back",
   "commonSearch": "Search",
   "commonSettings": "Settings",
-  "genderFemale": "Female",
   "commonNext": "Next",
   "commonSkip": "Skip",
   "commonEnable": "Enable",
@@ -46,7 +45,6 @@
   "onboardingLocationDeniedForever": "Location is permanently denied — you can pick your city manually inside the app",
   "onboardingAutoStartFallback": "Open: Settings ← Apps ← Thalab ← Battery usage ← Allow background activity",
   "onboardingReadyDefaultName": "friend",
-  "onboardingReadyDua": "تقبّل الله طاعتكم 🌙",
   "onboardingAboutSubtitle": "Your name appears only in your greeting and profile, and never leaves your device.",
   "onboardingReadySummary": "These are the keys you chose, and all of them can be changed later.",
   "onboardingPromiseNoAccount": "No account",
@@ -108,12 +106,6 @@
   "settingsFollowRingerSub": "When silent or on vibrate: a notification with no sound; back to normal during the adhan resumes it at its estimated position",
   "settingsNotificationsCenter": "Notifications center",
   "settingsNotificationsCenterSub": "Adhan, muezzin, sound, adhkar, and occasions",
-  "settingsPrayerTimesGroup": "Prayer times",
-  "settingsCalculationMethod": "Calculation method",
-  "settingsManualOffset": "Manual adjustment ±30 minutes",
-  "settingsOffsetNone": "No adjustment",
-  "settingsOffsetLess": "One minute less",
-  "settingsOffsetMore": "One minute more",
   "settingsBackupTitle": "Backup & restore",
   "settingsBackupSub": "Export or restore your data from the backup screen",
   "settingsExperienceGroup": "Experience",
@@ -133,8 +125,6 @@
   "settingsAccentSub": "The accent color used across the app",
   "settingsLanguageTitle": "App language",
   "settingsLanguageSub": "Arabic or English (experimental)",
-  "settingsHijriOffsetTitle": "Moon-sighting offset (Hijri calendar)",
-  "settingsHijriOffsetSub": "Shift the Hijri date by up to two days — on the occasions screen",
   "settingsDataPrivacyGroup": "Data & privacy",
   "settingsAboutGroup": "About & help",
   "settingsLicensesTitle": "Licenses & attribution",
@@ -169,7 +159,6 @@
   "accentAmethyst": "Luxury amethyst",
   "accentCrimson": "Warm crimson",
   "onboardingReadyTitle": "You're all set, {name}!",
-  "settingsOffsetMinutes": "{value} min",
   "themeSystem": "📱 System",
   "gallerySearchHint": "Search by name, folder, month, or type…",
   "gallerySearchEnd": "End search",
@@ -349,7 +338,6 @@
     }
   },
   "recorderChaptersHint": "Tap a chapter to jump to it, long-press to delete it",
-  "settingsAsrMadhab": "Asr calculation school",
   "asrMadhabShafi": "Majority — shadow ×1 (Shafi'i, Maliki, Hanbali)",
   "asrMadhabHanafi": "Hanafi — shadow ×2",
   "prayerCalcDisclosure": "Calculation: {method} • Asr: {madhab}",
@@ -929,7 +917,6 @@
   "editorDiscardBody": "You have unsaved edits and they will be lost if you leave now.",
   "editorKeepEditing": "Keep editing",
   "editorDiscard": "Discard",
-  "editorSaveNote": "Saving creates a new copy in the Thalab album and never touches the original. Location and metadata (EXIF/GPS) are not carried into the copy.",
   "editorNoChangeTitle": "No edits yet",
   "editorNoChangeBody": "Saving an unchanged copy re-encodes the photo, strips its location and metadata (EXIF/GPS), and may slightly reduce quality. The original won't be touched.",
   "editorNoChangeDownscaled": "This photo is larger than the editing limit, so the copy will be saved at smaller dimensions than the original.",
@@ -1212,8 +1199,6 @@
   "editorColorGreen": "Green",
   "editorColorBlue": "Blue",
   "editorColorPurple": "Purple",
-  "editorAddText": "Add text",
-  "editorEditText": "Edit text",
   "editorDeleteText": "Delete text",
   "editorTextDialogTitle": "Text on photo",
   "editorTextHint": "Type your text here",
@@ -1331,8 +1316,6 @@
   "developerAppVersion": "App version {version}",
   "developerLinkCopied": "Couldn't open the link, so it was copied",
   "developerLinkFailed": "Couldn't open the link",
-  "splashTagline": "Your all-in-one daily companion",
-  "splashWelcomeBack": "Welcome back, {name}",
   "splashLoading": "Preparing Thalab",
   "splashGreetFajr1": "Your dawn is light, {name}",
   "@splashGreetFajr1": {
@@ -1721,13 +1704,6 @@
   "commonHijriMonthShawwal": "Shawwal",
   "commonHijriMonthDhuAlQadah": "Dhu al-Qa'dah",
   "commonHijriMonthDhuAlHijjah": "Dhu al-Hijjah",
-  "commonDayLetterMon": "M",
-  "commonDayLetterTue": "T",
-  "commonDayLetterWed": "W",
-  "commonDayLetterThu": "T",
-  "commonDayLetterFri": "F",
-  "commonDayLetterSat": "S",
-  "commonDayLetterSun": "S",
   "commonGreetingNight": "Good night",
   "commonGreetingMorning": "Good morning",
   "commonGreetingDay": "Have a great day",
@@ -1887,68 +1863,7 @@
   "vaultWipeConfirm": "Erase only the new one",
   "vaultWiped": "Vault erased. The old copy is untouched",
   "vaultWipeMenu": "Erase the vault",
-  "vaultLegacyOfferBody": "The old vault has {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}}.\n\nMove them to this vault once? I will ask for the old vault PIN (4 digits).\n\nThe original will stay on the device as a backup, and if anything goes wrong during the move, nothing will change.",
-  "@vaultLegacyOfferBody": {
-    "placeholders": {
-      "notes": {
-        "type": "int"
-      },
-      "capsules": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultMigrationSuccessBody": "{verified, plural, =1{{verified} item was} other{{verified} items were}} moved and each one was verified after encryption.\n\nNotes: {notes} • Capsules: {capsules}\n\nThe old vault and its data remain on the device as a backup.",
-  "@vaultMigrationSuccessBody": {
-    "placeholders": {
-      "verified": {
-        "type": "int"
-      },
-      "notes": {
-        "type": "int"
-      },
-      "capsules": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultMigrationFailureBodyWithFailures": "{error}\n\n{verified, plural, =1{{verified} item was} other{{verified} items were}} verified, and {failed} failed.\n\nNothing changed: the old vault is as it was, and this vault is back to its state before the move.",
-  "@vaultMigrationFailureBodyWithFailures": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      },
-      "verified": {
-        "type": "int"
-      },
-      "failed": {
-        "type": "int"
-      }
-    }
-  },
   "vaultOk": "OK",
-  "vaultLegacyBanner": "The old vault still has {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}} that have not been moved yet",
-  "@vaultLegacyBanner": {
-    "placeholders": {
-      "notes": {
-        "type": "int"
-      },
-      "capsules": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultDeleteLegacyBody": "This will delete from the device: {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}} in the old vault, along with its old PIN.\n\nEverything has already been moved and verified in this vault.\n\nThis cannot be undone.",
-  "@vaultDeleteLegacyBody": {
-    "placeholders": {
-      "notes": {
-        "type": "int"
-      },
-      "capsules": {
-        "type": "int"
-      }
-    }
-  },
   "vaultLockedError": "The vault is locked",
   "vaultAddPhoto": "Photo from device",
   "vaultAddPhotoSub": "Encrypted and stored inside the vault",
@@ -2011,14 +1926,6 @@
   "vaultEmptyNotesSub": "You can add a new note, or import old-vault notes from the menu",
   "vaultEmptyCapsulesTitle": "No capsules yet",
   "vaultEmptyCapsulesSub": "Write a message to your future self; it opens on the date you choose",
-  "vaultFolderItemCount": "{count, plural, =1{{count} item} other{{count} items}}",
-  "@vaultFolderItemCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "vaultCapsuleOpen": "Open",
   "vaultCapsuleOpensOn": "Opens on {date} • {when}",
   "@vaultCapsuleOpensOn": {
@@ -2166,17 +2073,6 @@
       }
     }
   },
-  "mushafJuzPage": "Juz {juz}  •  Page ⁦{page} / 604⁩",
-  "@mushafJuzPage": {
-    "placeholders": {
-      "juz": {
-        "type": "int"
-      },
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafBookmarkTooltip": "Save bookmark",
   "mushafSharePageTooltip": "Share page",
   "mushafSharePageText": "I'm reading Surah {name} - page {page} in the Thalab app.",
@@ -2201,22 +2097,6 @@
   "mushafPageImageError": "Could not load the page image because there is no internet connection.\nRetry, or download the scanned Mushaf pages when a network is available to read offline.",
   "mushafMakki": "Makki",
   "mushafMadani": "Madani",
-  "mushafSurahVerseCount": "{count} verses",
-  "@mushafSurahVerseCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafVerseChip": "Verse {verse}",
-  "@mushafVerseChip": {
-    "placeholders": {
-      "verse": {
-        "type": "String"
-      }
-    }
-  },
   "mushafSurahMeta": "{place} • {count} verses",
   "@mushafSurahMeta": {
     "placeholders": {
@@ -2276,25 +2156,12 @@
   },
   "mushafSearchClear": "Clear",
   "mushafSearchSuggestedSurahs": "Suggested surahs",
-  "mushafSearchTip": "To search for a verse, type one word from its text, such as «الصلاة» or «النور». Long-press any verse to copy it.",
-  "mushafTitle": "Mushaf",
   "mushafDownloadComplete": "The full mushaf (604 pages) has downloaded and will now work without internet.",
   "mushafDownloadPartial": "{count} pages couldn't be downloaded. Check your internet connection and try again; what has downloaded stays saved.",
   "@mushafDownloadPartial": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "mushafBookmarkChip": "p. {page} ({name})",
-  "@mushafBookmarkChip": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
       }
     }
   },
@@ -2306,20 +2173,8 @@
       }
     }
   },
-  "mushafContinueMeta": "p. {page} • Juz {juz}",
-  "@mushafContinueMeta": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "juz": {
-        "type": "int"
-      }
-    }
-  },
   "mushafJuzTab": "Juz",
   "mushafFilterFavorites": "Favorites",
-  "mushafFavEmptyHint": "Tap the star beside any surah to add it here",
   "mushafJuzTitle": "Juz {juz}",
   "@mushafJuzTitle": {
     "placeholders": {
@@ -2373,23 +2228,6 @@
     "placeholders": {
       "juz": {
         "type": "String"
-      }
-    }
-  },
-  "hijriTitle": "Hijri calendar & occasions",
-  "hijriRamadanBannerIn": "Day {day} of Ramadan • timetable, wird & worship",
-  "@hijriRamadanBannerIn": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
-  "hijriRamadanBannerBefore": "{days, plural, =1{1 day until Ramadan • timetable & worship} other{{days} days until Ramadan • timetable & worship}}",
-  "@hijriRamadanBannerBefore": {
-    "placeholders": {
-      "days": {
-        "type": "int"
       }
     }
   },
@@ -2618,17 +2456,6 @@
       }
     }
   },
-  "adhkarNowProgress": "Now · {done} of {total}",
-  "@adhkarNowProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "adhkarOpenCategorySemantic": "Open the {title} section",
   "@adhkarOpenCategorySemantic": {
     "placeholders": {
@@ -2652,33 +2479,6 @@
   "adhkarCopied": "Dhikr copied",
   "adhkarFontDecrease": "Decrease font size",
   "adhkarFontIncrease": "Increase font size",
-  "adhkarShowDone": "Show read adhkar, {count} read",
-  "@adhkarShowDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "adhkarReadCount": "{count, plural, =1{{count} dhikr read} other{{count} adhkar read}}",
-  "@adhkarReadCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "adhkarProgressDone": "{done} of {total} done",
-  "@adhkarProgressDone": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "adhkarItemDone": "Dhikr {index} · done",
   "@adhkarItemDone": {
     "placeholders": {
@@ -2687,58 +2487,9 @@
       }
     }
   },
-  "adhkarItemOf": "Dhikr {index} of {total}",
-  "@adhkarItemOf": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "adhkarRepeatCount": "{count, plural, =1{{count} time} other{{count} times}}",
-  "@adhkarRepeatCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "adhkarCopyTooltip": "Copy dhikr",
-  "adhkarShareText": "{text}\n\n({reference}){source} — Thalab app",
-  "@adhkarShareText": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      },
-      "reference": {
-        "type": "String"
-      },
-      "source": {
-        "type": "String"
-      }
-    }
-  },
-  "adhkarFinishedTitle": "You have completed these adhkar",
-  "adhkarTapToCount": "Tap to count",
   "adhkarCounterSemantic": "Tap to count, dhikr {index}, {remaining} of {count} left",
   "@adhkarCounterSemantic": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "remaining": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "adhkarCounterLine": "Dhikr {index} · {remaining} of {count} left",
-  "@adhkarCounterLine": {
     "placeholders": {
       "index": {
         "type": "int"
@@ -2773,7 +2524,6 @@
   "rafiqHomeTimelyEveningBadge": "Evening wird",
   "rafiqHomeTimelySleepSubtitle": "باسمك ربي وضعت جنبي وبك أرفعه — the day's closing",
   "rafiqHomeTimelySleepBadge": "Before sleep",
-  "rafiqHomeTimelyMiddayTitle": "Midday adhkar & tasbih",
   "rafiqHomeTimelyMiddaySubtitle": "ألا بذكر الله تطمئن القلوب — open the adhkar collection",
   "rafiqHomeTimelyMiddayBadge": "Continuous dhikr",
   "galleryCategoryPhotos": "Photos",
@@ -2886,14 +2636,6 @@
     }
   },
   "galleryViewerPdfSavedAppFolder": "PDF saved in the app folder — tap \"Share\" to save it somewhere else",
-  "galleryViewerPdfCreateFailed": "Couldn't create the PDF: {error}",
-  "@galleryViewerPdfCreateFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "galleryViewerPickAlbum": "Choose album",
   "galleryViewerNewAlbum": "New album",
   "galleryViewerNewAlbumName": "New album name",
@@ -3103,7 +2845,6 @@
   "notifHijriTarwiyah": "Day of Tarwiyah",
   "notifHijriArafahFull": "The blessed Day of Arafah (fasting it expiates two years)",
   "notifHijriWhiteDaysFull": "White days (13–15 of the Hijri month)",
-  "notifChannelRafiqName": "Rafiq faith notifications",
   "notifTestAdhanTitle": "Scheduled adhan test",
   "notifTestAdhanBody": "Hello {name}, the adhan works with Thalab's new system.",
   "@notifTestAdhanBody": {
@@ -3460,7 +3201,6 @@
   },
   "collageSaveFailed": "Could not save the collage. Try again.",
   "collageHonestyNote": "The collage is saved fully re-encoded with no location or EXIF data, and originals are untouched.",
-  "collagePickHint": "Select between 2 and 9 photos first.",
   "recorderQualitySaver": "Saver",
   "recorderQualityHigh": "High",
   "recorderQualityExcellent": "Excellent",
@@ -3806,7 +3546,7 @@
   "adhanMigrationNoticeBody": "We removed old adhan recordings from the app and moved your selection to the default muezzin for that prayer. You can choose another muezzin or import your own sound from the notifications center. A sound you imported yourself was not touched.",
   "adhanMigrationNoticeOk": "OK",
   "licensesAdhanTitle": "Adhan recordings",
-  "licensesAdhanBody": "18 bundled muezzins by name work offline (13 for any prayer, 5 Fajr-only), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.",
+  "licensesAdhanBody": "21 bundled sounds work offline (18 adhan: 13 for any prayer and 5 Fajr-only, plus 3 pre-Fajr alarm sounds), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.",
   "licensesAdhkarTitle": "Adhkar and supplications",
   "licensesAdhkarBody": "The source of each dhikr is stated with it inside the app.",
   "licensesLegalese": "All rights reserved to the developer, except as covered by the third-party licenses below.",
@@ -3857,6 +3597,10 @@
   "backupRestoreHint": "Open the backup file (JSON) in any text editor, copy its content, and paste it here.",
   "backupRestoreData": "Restore data",
   "backupCryptoOutOfRange": "Out of range",
+  "releaseNote120Sky": "A calm sky-gradient background and a consistent dark mode across all sections.",
+  "releaseNote120Fajr": "A pre-Fajr alarm with three sounds, and adhan that respects silent mode and the volume button.",
+  "releaseNote120Widgets": "Nine home-screen widgets that follow the app mode and color.",
+  "releaseNote120Hardening": "Security and stability hardening and a smaller size, with no sound removed.",
   "releaseNote111Split": "Split builds per processor type, so each device downloads less.",
   "releaseNote111Size": "Smaller app size with R8 and resource shrinking.",
   "releaseNote111ErrorLog": "A local error log you can view and send yourself.",
@@ -3937,35 +3681,11 @@
   },
   "musicShelfBookmarkNeedsPlaying": "Play this item first, then bookmark your current position",
   "musicShelfHonestyNote": "Your local files only: no podcast catalogue, nothing fetched. Places and bookmarks are keyed by name and duration, never by device path.",
-  "notifMedTitle": "Time for {name}",
-  "@notifMedTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifMedBody": "Your dose as you wrote it in My Medications — confirm it in the app.",
-  "notifMedGenericTitle": "Time for your dose",
-  "notifMedMissedTitle": "Missed {name}?",
-  "@notifMedMissedTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifMedMissedBody": "An hour has passed with no confirmation — check My Medications.",
-  "notifMedMissedGenericTitle": "Missed a dose?",
-  "notifChannelCareName": "My Medications",
-  "notifChannelCareDesc": "Medication and measurement dose reminders and missed-dose alerts",
   "recorderStartRecording": "Start recording",
   "recorderStopAndSave": "Stop recording and save",
   "recorderChapterDeleteHint": "Long-press to delete the chapter",
   "musicLoadingLibrary": "Loading your library…",
   "recorderLoading": "Loading your recordings…",
-  "notifExpensesTitle": "Review this month's expenses",
-  "notifExpensesBody": "Last day of the month: review your expenses and budget in “My Expenses”.",
   "vaultWrongPin": "Wrong PIN",
   "vaultForgotPin": "Forgot the PIN?",
   "vaultForgotPinBody": "The PIN can't be recovered, and your notes are encrypted with it. The only option is to wipe the vault completely (all notes and capsules), then start with a new PIN. This can't be undone.",
@@ -4055,7 +3775,6 @@
   "prayerRawatibCount": "12 rak'ahs",
   "prayerRawatibHadith": "Whoever prays twelve rak'ahs in a day and night, a house will be built for him in Paradise",
   "prayerNawafilSub": "Charity for every joint",
-  "prayerMethodMadhab": "Calculation method & madhab",
   "prayerSourcesNote": "Sources, honestly: the twelve regular sunnahs are in Sahih Muslim (728), the two Fajr rak'ahs in Sahih Muslim (725), and the four before Asr are unconfirmed and marked as such. Times are calculated from your location and method; if your mosque differs, adjust by minutes in settings.",
   "prayerSunriseSub": "End of Fajr time • Duha begins about fifteen minutes after",
   "prayerCurrentWindow": "Current time",
@@ -4554,56 +4273,8 @@
       }
     }
   },
-  "adhkarRemainingLine": "{remaining} of {count} left",
-  "@adhkarRemainingLine": {
-    "placeholders": {
-      "remaining": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "adhkarBackToCurrent": "Back to current dhikr",
   "adhkarPrevDhikr": "Previous dhikr",
   "adhkarNextDhikr": "Next dhikr",
-  "adhkarSceneSabah": "May your morning be fragrant with remembrance 🌿",
-  "adhkarSceneMasaa": "May your evening be serene with remembrance 🌙",
-  "adhkarSceneSalah": "May Allah accept your prayer and remembrance",
-  "adhkarSceneNawm": "Sleep upon the remembrance of Allah",
-  "adhkarSceneIstiqaz": "Your day begins with remembrance",
-  "adhkarSceneRuqyah": "Protect yourself with the words of Allah",
-  "adhkarSceneAsma": "Know Him by His beautiful names",
-  "adhkarSceneFavorites": "Your saved adhkar, close to your heart",
-  "adhkarSceneSafar": "In Allah’s care, at home and on the road",
-  "adhkarSceneManzil": "May your home be alive with remembrance",
-  "adhkarSceneTaam": "May Allah bless what He provided you",
-  "adhkarSceneHamm": "May Allah relieve your distress and open your chest",
-  "adhkarSceneIstighfar": "The door of repentance is open, so seek forgiveness",
-  "adhkarSceneQurani": "Call upon Allah with His words, as His prophets did",
-  "adhkarReaderSubtitle": "Your wird, calmly • finishing a dhikr moves you to the next",
-  "adhkarCountOnce": "Once, and the dhikr is complete",
-  "adhkarNextPeek": "Next: {text}",
-  "@adhkarNextPeek": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      }
-    }
-  },
-  "adhkarLastInWird": "This is the last dhikr in the wird",
-  "adhkarFinishedWirdTitle": "Your wird is complete 🌿",
-  "adhkarFinishedBody": "You completed {title}. May Allah accept it from you.",
-  "@adhkarFinishedBody": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "adhkarRestartWird": "Restart the wird",
-  "adhkarBackToHub": "Back to adhkar",
   "adhkarPositionPill": "{index} of {total}",
   "@adhkarPositionPill": {
     "placeholders": {
@@ -4817,20 +4488,6 @@
     "placeholders": {
       "verse": {
         "type": "int"
-      }
-    }
-  },
-  "mushafVerseMeta": "Surah {name} • Page {page} • {juz}",
-  "@mushafVerseMeta": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "page": {
-        "type": "int"
-      },
-      "juz": {
-        "type": "String"
       }
     }
   },
@@ -5136,7 +4793,6 @@
   "notifQuietSection": "Adhan & status",
   "notifOtherSection": "Other notifications",
   "notifAfterPrayerMinsTitle": "After-prayer adhkar timing",
-  "notifRamadanTiming": "Suhoor • Iftar • Taraweeh",
   "notifSummaryMuezzinBeforeAfter": "Muezzin • Before • After",
   "notifTapTimeChange": "Tap the time to change it",
   "ramadanGateTitle": "Ramadan",
@@ -5476,8 +5132,6 @@
   "focusNotifChannelName": "Focus timer",
   "pocketExport": "Encrypted pocket export",
   "pocketImport": "Import encrypted pocket",
-  "pocketCapsuleNotifTitle": "A capsule is due",
-  "pocketCapsuleNotifBody": "Open the Fox Secret Pocket to see it",
   "profileBio": "Bio",
   "profileMoodTitle": "Fox expression",
   "profileMoodLaughing": "Laughing",

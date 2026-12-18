@@ -21,7 +21,11 @@ String safePdfFileName(String fileName) {
   if (cleaned.isEmpty || cleaned == '.' || cleaned == '..') {
     return 'Thalab.pdf';
   }
-  return cleaned.toLowerCase().endsWith('.pdf') ? cleaned : '$cleaned.pdf';
+  final withExt =
+      cleaned.toLowerCase().endsWith('.pdf') ? cleaned : '$cleaned.pdf';
+  // حد اسم الملف الشائع 255 بايت؛ الاسم العربي أطول بايتات من حروفه.
+  if (withExt.length <= 100) return withExt;
+  return '${withExt.substring(0, 96)}.pdf';
 }
 
 /// لا كتابة فوق ملف قائم: عند التصادم يُضاف _2، _3...

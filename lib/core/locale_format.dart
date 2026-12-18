@@ -22,18 +22,6 @@ class LocaleFormat {
         _ => l10n.commonWeekdaySun,
       };
 
-  /// حرف يوم الأسبوع المختصر لرسوم الالتزام الأسبوعية.
-  static String weekdayLetter(AppLocalizations l10n, int weekday) =>
-      switch (weekday) {
-        DateTime.monday => l10n.commonDayLetterMon,
-        DateTime.tuesday => l10n.commonDayLetterTue,
-        DateTime.wednesday => l10n.commonDayLetterWed,
-        DateTime.thursday => l10n.commonDayLetterThu,
-        DateTime.friday => l10n.commonDayLetterFri,
-        DateTime.saturday => l10n.commonDayLetterSat,
-        _ => l10n.commonDayLetterSun,
-      };
-
   /// اسم الشهر الميلادي (1..12).
   static String monthName(AppLocalizations l10n, int month) => switch (month) {
         1 => l10n.commonMonthJan,

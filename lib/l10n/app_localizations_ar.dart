@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -31,9 +32,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonSettings => 'الإعدادات';
-
-  @override
-  String get genderFemale => 'أنثى';
 
   @override
   String get commonNext => 'التالي';
@@ -154,9 +152,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingReadyDefaultName => 'صديقي';
-
-  @override
-  String get onboardingReadyDua => 'تقبّل الله طاعتكم 🌙';
 
   @override
   String get onboardingAboutSubtitle =>
@@ -310,24 +305,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأذان، المؤذن، الصوت، الأذكار والمناسبات';
 
   @override
-  String get settingsPrayerTimesGroup => 'مواقيت الصلاة';
-
-  @override
-  String get settingsCalculationMethod => 'طريقة حساب المواقيت';
-
-  @override
-  String get settingsManualOffset => 'تعديل يدوي ±30 دقيقة';
-
-  @override
-  String get settingsOffsetNone => 'بدون تعديل';
-
-  @override
-  String get settingsOffsetLess => 'دقيقة أقل';
-
-  @override
-  String get settingsOffsetMore => 'دقيقة أكثر';
-
-  @override
   String get settingsBackupTitle => 'النسخ الاحتياطي والاستعادة';
 
   @override
@@ -389,13 +366,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLanguageSub => 'العربية أو الإنجليزية (تجريبي)';
-
-  @override
-  String get settingsHijriOffsetTitle => 'فرق الهلال (التقويم الهجري)';
-
-  @override
-  String get settingsHijriOffsetSub =>
-      'تقديم أو تأخير التاريخ الهجري حتى يومين — في شاشة المناسبات';
 
   @override
   String get settingsDataPrivacyGroup => 'البيانات والخصوصية';
@@ -500,11 +470,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String onboardingReadyTitle(String name) {
     return 'جاهز يا $name!';
-  }
-
-  @override
-  String settingsOffsetMinutes(String value) {
-    return '$value د';
   }
 
   @override
@@ -981,9 +946,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recorderChaptersHint =>
       'اضغط فصلًا للانتقال إليه، واضغطه مطولًا لحذفه';
-
-  @override
-  String get settingsAsrMadhab => 'مذهب حساب العصر';
 
   @override
   String get asrMadhabShafi => 'الجمهور — مثل الظل (شافعي، مالكي، حنبلي)';
@@ -2301,7 +2263,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -2349,10 +2315,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editorDiscard => 'تجاهل';
-
-  @override
-  String get editorSaveNote =>
-      'الحفظ ينشئ نسخة جديدة في ألبوم Thalab ولا يمسّ الأصل، ولا ينقل بيانات الموقع والبيانات الوصفية (EXIF/GPS) إلى النسخة.';
 
   @override
   String get editorNoChangeTitle => 'لا تعديلات بعد';
@@ -2511,12 +2473,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editorColorPurple => 'بنفسجي';
-
-  @override
-  String get editorAddText => 'إضافة نص';
-
-  @override
-  String get editorEditText => 'تعديل النص';
 
   @override
   String get editorDeleteText => 'حذف النص';
@@ -3537,14 +3493,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get developerLinkFailed => 'تعذر فتح الرابط';
 
   @override
-  String get splashTagline => 'رفيقك اليومي المتكامل';
-
-  @override
-  String splashWelcomeBack(String name) {
-    return 'أهلاً بعودتك يا $name';
-  }
-
-  @override
   String get splashLoading => 'جارٍ تجهيز الثعلب';
 
   @override
@@ -4329,27 +4277,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonHijriMonthDhuAlHijjah => 'ذو الحجة';
 
   @override
-  String get commonDayLetterMon => 'ن';
-
-  @override
-  String get commonDayLetterTue => 'ث';
-
-  @override
-  String get commonDayLetterWed => 'ر';
-
-  @override
-  String get commonDayLetterThu => 'خ';
-
-  @override
-  String get commonDayLetterFri => 'ج';
-
-  @override
-  String get commonDayLetterSat => 'س';
-
-  @override
-  String get commonDayLetterSun => 'ح';
-
-  @override
   String get commonGreetingNight => 'ليلة سعيدة';
 
   @override
@@ -4362,8 +4289,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -4634,33 +4567,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultWipeMenu => 'مسح الخزنة';
 
   @override
-  String vaultLegacyOfferBody(int notes, int capsules) {
-    return 'في الخزنة القديمة $notes ملاحظة و$capsules كبسولة.\n\nأنقلهم للخزنة دي مرة واحدة؟ هطلب رقم الخزنة القديمة (4 أرقام).\n\nالأصل هيفضل زي ما هو على الجهاز كنسخة احتياطية، ولو حصل أي خطأ في النقل مفيش حاجة هتتغيّر.';
-  }
-
-  @override
-  String vaultMigrationSuccessBody(int verified, int notes, int capsules) {
-    return 'اتنقل $verified عنصر واتحقق من كل واحد بعد التشفير.\n\nالملاحظات: $notes • الكبسولات: $capsules\n\nالخزنة القديمة وبياناتها زي ما هي على الجهاز كنسخة احتياطية.';
-  }
-
-  @override
-  String vaultMigrationFailureBodyWithFailures(
-      String error, int verified, int failed) {
-    return '$error\n\nاتحقق من $verified عنصر، وفشل $failed.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
-  }
-
-  @override
   String get vaultOk => 'تمام';
-
-  @override
-  String vaultLegacyBanner(int notes, int capsules) {
-    return 'في الخزنة القديمة $notes ملاحظة و$capsules كبسولة لسه ما اتنقلوش';
-  }
-
-  @override
-  String vaultDeleteLegacyBody(int notes, int capsules) {
-    return 'هيتحذف من الجهاز: $notes ملاحظة و$capsules كبسولة في الخزنة القديمة، مع رقمها السري القديم.\n\nكل حاجة اتنقلت واتحقق منها في الخزنة دي بالفعل.\n\nده مش قابل للتراجع.';
-  }
 
   @override
   String get vaultLockedError => 'الخزنة مقفولة';
@@ -4793,11 +4700,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get vaultEmptyCapsulesSub =>
       'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده';
-
-  @override
-  String vaultFolderItemCount(int count) {
-    return '$count عنصر';
-  }
 
   @override
   String get vaultCapsuleOpen => 'مفتوحة';
@@ -5031,11 +4933,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String mushafJuzPage(int juz, int page) {
-    return 'الجزء $juz  •  صفحة ⁦$page / 604⁩';
-  }
-
-  @override
   String get mushafBookmarkTooltip => 'حفظ علامة مرجعية';
 
   @override
@@ -5060,16 +4957,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafMadani => 'مدنية';
-
-  @override
-  String mushafSurahVerseCount(int count) {
-    return 'آياتها $count';
-  }
-
-  @override
-  String mushafVerseChip(String verse) {
-    return 'آية $verse';
-  }
 
   @override
   String mushafSurahMeta(String place, int count) {
@@ -5113,13 +5000,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafSearchSuggestedSurahs => 'سور مقترحة';
 
   @override
-  String get mushafSearchTip =>
-      'للبحث عن آية، اكتب كلمة واحدة من نصها، مثل «الصلاة» أو «النور». اضغط مطولاً على أي آية لنسخها.';
-
-  @override
-  String get mushafTitle => 'المصحف';
-
-  @override
   String get mushafDownloadComplete =>
       'تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.';
 
@@ -5129,18 +5009,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String mushafBookmarkChip(int page, String name) {
-    return 'ص $page ($name)';
-  }
-
-  @override
   String mushafDownloadingOffline(int count) {
     return 'جاري التنزيل للقراءة بدون إنترنت: $count / 604';
-  }
-
-  @override
-  String mushafContinueMeta(int page, int juz) {
-    return 'ص $page • الجزء $juz';
   }
 
   @override
@@ -5148,9 +5018,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafFilterFavorites => 'المفضلة';
-
-  @override
-  String get mushafFavEmptyHint => 'اضغط النجمة بجانب أي سورة لإضافتها هنا';
 
   @override
   String mushafJuzTitle(int juz) {
@@ -5252,60 +5119,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mushafJuzOrdinal(String juz) {
-    String _temp0 = intl.Intl.selectLogic(
-      juz,
-      {
-        '1': 'الجزء الأول',
-        '2': 'الجزء الثاني',
-        '3': 'الجزء الثالث',
-        '4': 'الجزء الرابع',
-        '5': 'الجزء الخامس',
-        '6': 'الجزء السادس',
-        '7': 'الجزء السابع',
-        '8': 'الجزء الثامن',
-        '9': 'الجزء التاسع',
-        '10': 'الجزء العاشر',
-        '11': 'الجزء الحادي عشر',
-        '12': 'الجزء الثاني عشر',
-        '13': 'الجزء الثالث عشر',
-        '14': 'الجزء الرابع عشر',
-        '15': 'الجزء الخامس عشر',
-        '16': 'الجزء السادس عشر',
-        '17': 'الجزء السابع عشر',
-        '18': 'الجزء الثامن عشر',
-        '19': 'الجزء التاسع عشر',
-        '20': 'الجزء العشرون',
-        '21': 'الجزء الحادي والعشرون',
-        '22': 'الجزء الثاني والعشرون',
-        '23': 'الجزء الثالث والعشرون',
-        '24': 'الجزء الرابع والعشرون',
-        '25': 'الجزء الخامس والعشرون',
-        '26': 'الجزء السادس والعشرون',
-        '27': 'الجزء السابع والعشرون',
-        '28': 'الجزء الثامن والعشرون',
-        '29': 'الجزء التاسع والعشرون',
-        '30': 'الجزء الثلاثون',
-        'other': 'الجزء $juz',
-      },
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get hijriTitle => 'التقويم الهجري والمناسبات';
-
-  @override
-  String hijriRamadanBannerIn(int day) {
-    return 'اليوم $day من رمضان • الإمساكية والورد والعبادات';
-  }
-
-  @override
-  String hijriRamadanBannerBefore(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'متبقي $days يوم على رمضان • الإمساكية والعبادات',
-    );
+    String _temp0 = intl.Intl.selectLogic(juz, {
+      '1': 'الجزء الأول',
+      '2': 'الجزء الثاني',
+      '3': 'الجزء الثالث',
+      '4': 'الجزء الرابع',
+      '5': 'الجزء الخامس',
+      '6': 'الجزء السادس',
+      '7': 'الجزء السابع',
+      '8': 'الجزء الثامن',
+      '9': 'الجزء التاسع',
+      '10': 'الجزء العاشر',
+      '11': 'الجزء الحادي عشر',
+      '12': 'الجزء الثاني عشر',
+      '13': 'الجزء الثالث عشر',
+      '14': 'الجزء الرابع عشر',
+      '15': 'الجزء الخامس عشر',
+      '16': 'الجزء السادس عشر',
+      '17': 'الجزء السابع عشر',
+      '18': 'الجزء الثامن عشر',
+      '19': 'الجزء التاسع عشر',
+      '20': 'الجزء العشرون',
+      '21': 'الجزء الحادي والعشرون',
+      '22': 'الجزء الثاني والعشرون',
+      '23': 'الجزء الثالث والعشرون',
+      '24': 'الجزء الرابع والعشرون',
+      '25': 'الجزء الخامس والعشرون',
+      '26': 'الجزء السادس والعشرون',
+      '27': 'الجزء السابع والعشرون',
+      '28': 'الجزء الثامن والعشرون',
+      '29': 'الجزء التاسع والعشرون',
+      '30': 'الجزء الثلاثون',
+      'other': 'الجزء $juz',
+    });
     return '$_temp0';
   }
 
@@ -5633,11 +5479,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String adhkarNowProgress(int done, int total) {
-    return 'الآن · $done من $total';
-  }
-
-  @override
   String adhkarOpenCategorySemantic(String title) {
     return 'فتح قسم $title';
   }
@@ -5660,69 +5501,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarFontIncrease => 'تكبير الخط';
 
   @override
-  String adhkarShowDone(int count) {
-    return 'عرض الأذكار المقروءة، تم قراءة $count';
-  }
-
-  @override
-  String adhkarReadCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'تم قراءة $count أذكار',
-      one: 'تم قراءة $count ذكر',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String adhkarProgressDone(int done, int total) {
-    return 'تم $done من $total';
-  }
-
-  @override
   String adhkarItemDone(int index) {
     return 'الذكر $index · تمّ';
-  }
-
-  @override
-  String adhkarItemOf(int index, int total) {
-    return 'الذكر $index من $total';
-  }
-
-  @override
-  String adhkarRepeatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count مرات',
-      one: '$count مرة',
-    );
-    return '$_temp0';
   }
 
   @override
   String get adhkarCopyTooltip => 'نسخ الذكر';
 
   @override
-  String adhkarShareText(String text, String reference, String source) {
-    return '$text\n\n($reference)$source — تطبيق الثعلب';
-  }
-
-  @override
-  String get adhkarFinishedTitle => 'أتممت هذه الأذكار';
-
-  @override
-  String get adhkarTapToCount => 'اضغط للتسبيح';
-
-  @override
   String adhkarCounterSemantic(int index, int remaining, int count) {
     return 'اضغط للتسبيح، الذكر $index، المتبقي $remaining من $count';
-  }
-
-  @override
-  String adhkarCounterLine(int index, int remaining, int count) {
-    return 'الذكر $index · المتبقي $remaining من $count';
   }
 
   @override
@@ -5775,9 +5563,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqHomeTimelySleepBadge => 'قبل المنام';
-
-  @override
-  String get rafiqHomeTimelyMiddayTitle => 'أذكار وتسابيح الظهيرة';
 
   @override
   String get rafiqHomeTimelyMiddaySubtitle =>
@@ -5964,11 +5749,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get galleryViewerPdfSavedAppFolder =>
       'تم حفظ الـ PDF في مجلد التطبيق — اضغط \"مشاركة\" لحفظه في مكان تاني';
-
-  @override
-  String galleryViewerPdfCreateFailed(String error) {
-    return 'تعذّر إنشاء الـ PDF: $error';
-  }
 
   @override
   String get galleryViewerPickAlbum => 'اختر الألبوم';
@@ -6264,9 +6044,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifHijriWhiteDaysFull => 'الأيام البيض (13–15 من الشهر الهجري)';
-
-  @override
-  String get notifChannelRafiqName => 'تنبيهات رفيق الإيمانية';
 
   @override
   String get notifTestAdhanTitle => 'تجربة الأذان المجدول';
@@ -6756,9 +6533,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تُحفظ اللوحة بإعادة ترميز كاملة بلا بيانات موقع أو EXIF، والأصول لا تُمسّ.';
 
   @override
-  String get collagePickHint => 'حدّد من صورتين إلى 9 صور أولًا.';
-
-  @override
   String get recorderQualitySaver => 'موفّرة';
 
   @override
@@ -7065,8 +6839,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime) {
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  ) {
     return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
@@ -7188,7 +6968,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      '18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.';
+      '21 صوتًا مدمجًا يعمل أوفلاين (18 أذانًا: 13 لأي صلاة و5 للفجر فقط، و3 أصوات منبّه قبل الفجر)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.';
 
   @override
   String get licensesAdhkarTitle => 'الأذكار والأدعية';
@@ -7278,6 +7058,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupCryptoOutOfRange => 'خارج الحدود';
+
+  @override
+  String get releaseNote120Sky =>
+      'خلفية «تدرّج سماوي» هادئة ووضع داكن متناسق في كل الأقسام.';
+
+  @override
+  String get releaseNote120Fajr =>
+      'منبّه قبل الفجر بثلاثة أصوات، وأذان يحترم الصامت وزر الصوت.';
+
+  @override
+  String get releaseNote120Widgets =>
+      'تسع ويدجت للشاشة الرئيسية تتبع وضع التطبيق ولونه.';
+
+  @override
+  String get releaseNote120Hardening =>
+      'تقوية أمن واستقرار وتخفيف حجم دون حذف أي صوت.';
 
   @override
   String get releaseNote111Split =>
@@ -7394,37 +7190,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'ملفاتك المحلية فقط: لا كتالوج بودكاست ولا جلب من الشبكة. المواضع والعلامات تُحفظ بمفتاح الاسم والمدة لا بمسار الجهاز.';
 
   @override
-  String notifMedTitle(String name) {
-    return 'موعد $name';
-  }
-
-  @override
-  String get notifMedBody =>
-      'جرعتك كما كتبتها في «أدويتي» — أكّدها من التطبيق.';
-
-  @override
-  String get notifMedGenericTitle => 'موعد جرعتك';
-
-  @override
-  String notifMedMissedTitle(String name) {
-    return 'فات موعد $name؟';
-  }
-
-  @override
-  String get notifMedMissedBody =>
-      'مرّت ساعة على موعدها بلا تأكيد — راجع «أدويتي».';
-
-  @override
-  String get notifMedMissedGenericTitle => 'فات موعد جرعة؟';
-
-  @override
-  String get notifChannelCareName => 'أدويتي';
-
-  @override
-  String get notifChannelCareDesc =>
-      'تذكيرات جرعات الأدوية والقياسات وتنبيه فواتها';
-
-  @override
   String get recorderStartRecording => 'بدء التسجيل';
 
   @override
@@ -7438,13 +7203,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recorderLoading => 'جارٍ تحميل تسجيلاتك…';
-
-  @override
-  String get notifExpensesTitle => 'مراجعة مصروفات الشهر';
-
-  @override
-  String get notifExpensesBody =>
-      'آخر يوم من الشهر: راجع مصروفاتك وميزانيتك في «مصروفاتي».';
 
   @override
   String get vaultWrongPin => 'الرقم غير صحيح';
@@ -7592,9 +7350,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerNawafilSub => 'صدقة عن كل مفصل';
-
-  @override
-  String get prayerMethodMadhab => 'طريقة الحساب والمذهب';
 
   @override
   String get prayerSourcesNote =>
@@ -8418,89 +8173,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String adhkarRemainingLine(int remaining, int count) {
-    return 'المتبقي $remaining من $count';
-  }
-
-  @override
-  String get adhkarBackToCurrent => 'العودة إلى الذكر الحالي';
-
-  @override
   String get adhkarPrevDhikr => 'الذكر السابق';
 
   @override
   String get adhkarNextDhikr => 'الذكر التالي';
-
-  @override
-  String get adhkarSceneSabah => 'صباحك عطر بذكر الله 🌿';
-
-  @override
-  String get adhkarSceneMasaa => 'مساؤك سكينة بذكر الله 🌙';
-
-  @override
-  String get adhkarSceneSalah => 'تقبّل الله صلاتك وذكرك';
-
-  @override
-  String get adhkarSceneNawm => 'نم على ذكر الله وطمأنينته';
-
-  @override
-  String get adhkarSceneIstiqaz => 'يومك يبدأ بذكر الله';
-
-  @override
-  String get adhkarSceneRuqyah => 'حصّن نفسك بكلام الله';
-
-  @override
-  String get adhkarSceneAsma => 'تعرّف على أسمائه الحسنى';
-
-  @override
-  String get adhkarSceneFavorites => 'أذكارك المحفوظة قريبة من قلبك';
-
-  @override
-  String get adhkarSceneSafar => 'في حفظ الله في حلك وترحالك';
-
-  @override
-  String get adhkarSceneManzil => 'بيتك عامر بذكر الله';
-
-  @override
-  String get adhkarSceneTaam => 'بارك الله لك فيما رزقك';
-
-  @override
-  String get adhkarSceneHamm => 'فرّج الله همك وشرح صدرك';
-
-  @override
-  String get adhkarSceneIstighfar => 'باب التوبة مفتوح فاستغفر';
-
-  @override
-  String get adhkarSceneQurani => 'ادعُ بكلام الله كما دعا أنبياؤه';
-
-  @override
-  String get adhkarReaderSubtitle =>
-      'وردك بهدوء • إتمام الذكر ينقلك للتالي على طول';
-
-  @override
-  String get adhkarCountOnce => 'مرة واحدة ويكتمل الذكر';
-
-  @override
-  String adhkarNextPeek(String text) {
-    return 'التالي: $text';
-  }
-
-  @override
-  String get adhkarLastInWird => 'هذا آخر ذكر في الورد';
-
-  @override
-  String get adhkarFinishedWirdTitle => 'اكتمل وردك 🌿';
-
-  @override
-  String adhkarFinishedBody(String title) {
-    return 'أتممت $title. تقبّل الله منك وجعل يومك عطرًا بذكره.';
-  }
-
-  @override
-  String get adhkarRestartWird => 'إعادة الورد من البداية';
-
-  @override
-  String get adhkarBackToHub => 'رجوع لواجهة الأذكار';
 
   @override
   String adhkarPositionPill(int index, int total) {
@@ -8758,11 +8434,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String mushafVerseNumberTitle(int verse) {
     return 'الآية $verse';
-  }
-
-  @override
-  String mushafVerseMeta(String name, int page, String juz) {
-    return 'سورة $name • صفحة $page • $juz';
   }
 
   @override
@@ -9151,9 +8822,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifAfterPrayerMinsTitle => 'وقت أذكار بعد الصلاة';
-
-  @override
-  String get notifRamadanTiming => 'سحور • إفطار • تراويح';
 
   @override
   String get notifSummaryMuezzinBeforeAfter => 'المؤذن • قبل • بعد';
@@ -9726,12 +9394,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pocketImport => 'استيراد جيب مشفر';
-
-  @override
-  String get pocketCapsuleNotifTitle => 'حان موعد كبسولة';
-
-  @override
-  String get pocketCapsuleNotifBody => 'افتح جيب الثعلب السري لتراها';
 
   @override
   String get profileBio => 'نبذة';

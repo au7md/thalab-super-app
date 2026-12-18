@@ -156,7 +156,6 @@ class MusicController extends ChangeNotifier {
   List<ThalabAudioTrack> get queueInPlayOrder =>
       _order.map((i) => _queue[i]).toList();
   int get currentOrderPos => _orderPos;
-  bool get hasQueue => _queue.isNotEmpty;
 
   // ===================================================================
   // التهيئة

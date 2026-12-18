@@ -88,72 +88,107 @@ object Vault2Picker {
             val single = data.data
             if (single != null) uris.add(single)
         }
+        // سقف عدد سخي: اختيار آلاف الملفات دفعة يملأ الكاش ويعلّق
+        // الاستيراد؛ ما فوقه يُترك بلا نسخ.
+        val picked = uris.take(100)
 
-        val out = ArrayList<Map<String, Any>>()
-        val cacheDir = File(activity.cacheDir, "vault2_import")
-        cacheDir.mkdirs()
-        for (uri in uris) {
-            var dest: File? = null
+        // النسخ قد يبلغ عشرات الميجا؛ على الخيط الرئيسي كان يجمّد
+        // الواجهة (وخطر ANR). ننسخ في الخلفية ونسلّم النتيجة على
+        // خيط الواجهة كما تشترط MethodChannel.
+        Thread {
+            val out = ArrayList<Map<String, Any>>()
+            var tooLarge = false
             try {
-                var declaredSize = -1L
-                var name = ThalabLocale.pick(activity, "ملف", "File")
-                activity.contentResolver.query(uri, null, null, null, null)?.use { c ->
-                    if (c.moveToFirst()) {
-                        val nameIdx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                        if (nameIdx >= 0 && !c.isNull(nameIdx)) {
-                            val v = c.getString(nameIdx)
-                            if (v != null && v.isNotEmpty()) name = v
-                        }
-                        val sizeIdx = c.getColumnIndex(OpenableColumns.SIZE)
-                        if (sizeIdx >= 0 && !c.isNull(sizeIdx)) {
-                            declaredSize = c.getLong(sizeIdx)
-                        }
-                    }
-                }
-                if (maxBytes > 0 && declaredSize > maxBytes) {
-                    res.error("too_large", ThalabLocale.pick(activity, "الملف أكبر من الحد المسموح", "File is larger than the allowed limit"), null)
-                    return true
-                }
-                val safeName = name.replace('/', '_').replace('\\', '_')
-                dest = File(cacheDir, UUID.randomUUID().toString() + "_" + safeName)
-                val input = activity.contentResolver.openInputStream(uri)
-                if (input == null) continue
-                var copied = 0L
-                var tooLarge = false
-                input.use { inp ->
-                    dest.outputStream().use { outp ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            val read = inp.read(buffer)
-                            if (read < 0) break
-                            copied += read
-                            if (maxBytes > 0 && copied > maxBytes) {
-                                tooLarge = true
-                                break
+                val cacheDir = File(activity.cacheDir, "vault2_import")
+                cacheDir.mkdirs()
+                for (uri in picked) {
+                    var dest: File? = null
+                    try {
+                        var declaredSize = -1L
+                        var name = ThalabLocale.pick(activity, "ملف", "File")
+                        activity.contentResolver.query(uri, null, null, null, null)?.use { c ->
+                            if (c.moveToFirst()) {
+                                val nameIdx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                                if (nameIdx >= 0 && !c.isNull(nameIdx)) {
+                                    val v = c.getString(nameIdx)
+                                    if (v != null && v.isNotEmpty()) name = v
+                                }
+                                val sizeIdx = c.getColumnIndex(OpenableColumns.SIZE)
+                                if (sizeIdx >= 0 && !c.isNull(sizeIdx)) {
+                                    declaredSize = c.getLong(sizeIdx)
+                                }
                             }
-                            outp.write(buffer, 0, read)
                         }
+                        if (maxBytes > 0 && declaredSize > maxBytes) {
+                            tooLarge = true
+                            break
+                        }
+                        // اسم وجهة محدود: اسم عرض طويل كان يتجاوز حد
+                        // 255 بايت فيفشل إنشاء الملف ويُتخطى صامتًا.
+                        val safeName = name.replace('/', '_').replace('\\', '_')
+                        val dot = safeName.lastIndexOf('.')
+                        val ext = if (dot > 0 && safeName.length - dot <= 10) {
+                            safeName.substring(dot)
+                        } else {
+                            ""
+                        }
+                        val stem = safeName.removeSuffix(ext).take(80)
+                        dest = File(
+                            cacheDir,
+                            UUID.randomUUID().toString() + "_" + stem + ext
+                        )
+                        val input = activity.contentResolver.openInputStream(uri)
+                        if (input == null) continue
+                        var copied = 0L
+                        input.use { inp ->
+                            dest.outputStream().use { outp ->
+                                val buffer = ByteArray(64 * 1024)
+                                while (true) {
+                                    val read = inp.read(buffer)
+                                    if (read < 0) break
+                                    copied += read
+                                    if (maxBytes > 0 && copied > maxBytes) {
+                                        tooLarge = true
+                                        break
+                                    }
+                                    outp.write(buffer, 0, read)
+                                }
+                            }
+                        }
+                        if (tooLarge) {
+                            try { dest.delete() } catch (_: Exception) {}
+                            break
+                        }
+                        val mime = activity.contentResolver.getType(uri) ?: ""
+                        val entry = HashMap<String, Any>()
+                        entry["path"] = dest!!.absolutePath
+                        entry["name"] = name
+                        entry["size"] = dest!!.length()
+                        entry["mime"] = mime
+                        out.add(entry)
+                    } catch (e: Exception) {
+                        // ملف تعذّرت قراءته: نتخطاه، ونحذف النسخة الجزئية
+                        // الصريحة بدل تركها في الكاش.
+                        try { dest?.delete() } catch (_: Exception) {}
                     }
                 }
-                if (tooLarge) {
-                    try { dest.delete() } catch (_: Exception) {}
-                    res.error("too_large", ThalabLocale.pick(activity, "الملف أكبر من الحد المسموح", "File is larger than the allowed limit"), null)
-                    return true
-                }
-                val mime = activity.contentResolver.getType(uri) ?: ""
-                val entry = HashMap<String, Any>()
-                entry["path"] = dest!!.absolutePath
-                entry["name"] = name
-                entry["size"] = dest!!.length()
-                entry["mime"] = mime
-                out.add(entry)
-            } catch (e: Exception) {
-                // ملف تعذّرت قراءته: نتخطاه، ونحذف النسخة الجزئية
-                // الصريحة بدل تركها في الكاش.
-                try { dest?.delete() } catch (_: Exception) {}
+            } catch (_: Exception) {
+                // أي فشل عام يعيد ما نُسخ بدل تعليق Dart بلا رد.
             }
-        }
-        res.success(out)
+            if (tooLarge) {
+                // لا نترك منسوخات اختيار فاشل في الكاش.
+                for (entry in out) {
+                    try {
+                        File(entry["path"] as String).delete()
+                    } catch (_: Exception) {}
+                }
+                activity.runOnUiThread {
+                    res.error("too_large", ThalabLocale.pick(activity, "الملف أكبر من الحد المسموح", "File is larger than the allowed limit"), null)
+                }
+            } else {
+                activity.runOnUiThread { res.success(out) }
+            }
+        }.start()
         return true
     }
 }

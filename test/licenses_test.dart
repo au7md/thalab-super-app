@@ -50,7 +50,7 @@ void main() {
     expect(packages, isNot(contains('أصوات الأجواء')));
     // 18 مؤذنًا مدمجًا باعتماد المالك، والمستورد
     // مسؤولية المستخدم ولا يدخل النسخة الاحتياطية.
-    expect(textOf('تسجيلات الأذان'), contains('18 مؤذنًا مدمجًا'));
+    expect(textOf('تسجيلات الأذان'), contains('21 صوتًا مدمجًا'));
     expect(textOf('تسجيلات الأذان'), contains('تنبيه النظام القياسي'));
     expect(textOf('تسجيلات الأذان'), contains('NOTICE'));
     expect(textOf('تسجيلات الأذان'), contains('مسؤوليتك وحدك'));

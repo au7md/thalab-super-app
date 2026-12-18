@@ -160,9 +160,6 @@ class QuranSearchIndex {
 
   int get verseCount => _entries.length;
 
-  /// عدد جواهر الكلمات المميزة في الفهرس المعكوس — قياس فعلي.
-  int get distinctCores => _corePostings.length;
-
   static QuranSearchIndex? _cached;
 
   /// هل بُني الفهرس فعلًا؟ للاختبار وإثبات الكسل.
