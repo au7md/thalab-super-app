@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,19 @@ import 'package:flutter/services.dart';
 
 import 'vault2_crypto.dart';
 import 'vault2_envelope.dart';
+
+/// قناة Keystore لم تردّ في المهلة: ليست «رقمًا غلطًا» ولا
+/// «لا Keystore»، فلا تُحسب محاولة خاطئة ولا تُخفّض الحماية
+/// لحزمة v1 بصمت. المخزن/الواجهة يعرضانها فشلًا قابلًا
+/// للمحاولة، والعملية الأصلية قد تكمل في الخلفية (توليد مفتاح
+/// StrongBox بطيء مثلًا) فتنجح المحاولة التالية فورًا.
+class Vault2KeystoreTimeoutException implements Exception {
+  final String method;
+  const Vault2KeystoreTimeoutException(this.method);
+
+  @override
+  String toString() => 'Vault2KeystoreTimeoutException($method)';
+}
 
 /// عميل قناة Android Keystore للجيب السري.
 ///
@@ -22,11 +36,27 @@ import 'vault2_envelope.dart';
 /// أو فشل Keystore، فيرجع المخزن لمسار v1 القديم بدل كسر الفتح.
 /// الاستثناء الوحيد: ظرف v3 موجود أصلًا وفشل فك pepperه لا يوجد
 /// له بديل صامت — الفتح يفشل والبيانات تبقى كما هي.
+///
+/// وكل انتظار على القناة له مهلة صريحة: قناة لا تردّ (Keystore
+/// عالق، موجّه بصمة لم يُعرض/لم يُجب) كانت تعلّق «جارٍ التحقق»
+/// بلا نهاية وبلا مخرج إلا قتل التطبيق. المهلة ترمي
+/// [Vault2KeystoreTimeoutException] فيعود المستخدم لحالة قابلة
+/// للمحاولة، عدا الحذف/التشخيص فهما أفضل جهد ويعيدان false/null.
 class Vault2Keystore {
   Vault2Keystore._();
 
-  static const MethodChannel channel =
-      MethodChannel('com.au7md.thalab_app/vault_keystore');
+  static const MethodChannel channel = MethodChannel(
+    'com.au7md.thalab_app/vault_keystore',
+  );
+
+  /// مهلة عمليات اللف/الفك: توليد مفتاح StrongBox أول مرة على
+  /// جهاز بطيء قد يأخذ ثوانيَ، لكنه لا يأخذ عشرين. غير ثابتة
+  /// حتى تقصّرها الاختبارات فقط؛ كود الإنتاج لا يغيّرها.
+  static Duration operationTimeout = const Duration(seconds: 20);
+
+  /// مهلة موجّه البصمة: تشمل انتظار لمسة المستخدم نفسه، فهي
+  /// أطول بكثير، لكنها ليست بلا نهاية لو لم يصل أي ردّ من النظام.
+  static Duration biometricTimeout = const Duration(seconds: 90);
 
   /// يلفّ pepper جديدًا بمفتاح الجهاز. يعيد base64(iv|ct|tag).
   static Future<String?> wrapPepper(Uint8List pepper) async {
@@ -70,17 +100,21 @@ class Vault2Keystore {
       'title': title,
       'subtitle': subtitle,
       'negative': negativeButton,
-    });
+    }, timeout: biometricTimeout);
     if (b64 == null) return null;
     final dek = Vault2Crypto.b64ToBytes(b64);
     if (dek == null || dek.length != Vault2Crypto.keyLen) return null;
     return dek;
   }
 
-  /// حذف مفتاحي Keystore (مسح الجيب الكامل فقط).
+  /// حذف مفتاحي Keystore (مسح الجيب الكامل فقط). أفضل جهد:
+  /// مهلته تعيد false ولا توقف بقية المسح ولا تعلّقه.
   static Future<bool> deleteKeys() async {
     try {
-      return await channel.invokeMethod<bool>('deleteKeys') ?? false;
+      return await channel
+              .invokeMethod<bool>('deleteKeys')
+              .timeout(operationTimeout) ??
+          false;
     } catch (e) {
       debugPrint('pocket keystore deleteKeys: $e');
       return false;
@@ -90,15 +124,28 @@ class Vault2Keystore {
   /// مستوى حماية مفتاح الجهاز كما يبلّغه النظام:
   /// strongbox / trustedEnvironment / software / unknown.
   /// للتشخيص والتقرير فقط، لا يغيّر أي قرار فتح.
-  static Future<String?> deviceKeySecurityLevel() =>
-      _invokeString('deviceKeySecurityLevel', null);
+  static Future<String?> deviceKeySecurityLevel() async {
+    try {
+      return await _invokeString('deviceKeySecurityLevel', null);
+    } on Vault2KeystoreTimeoutException {
+      return null;
+    }
+  }
 
   static Future<String?> _invokeString(
     String method,
-    Map<String, dynamic>? args,
-  ) async {
+    Map<String, dynamic>? args, {
+    Duration? timeout,
+  }) async {
     try {
-      return await channel.invokeMethod<String>(method, args);
+      return await channel
+          .invokeMethod<String>(method, args)
+          .timeout(timeout ?? operationTimeout);
+    } on TimeoutException {
+      // لا ردّ في المهلة: حالة مميزة عن الفشل/الغياب حتى لا
+      // تُحسب رقمًا غلطًا ولا تُخفّض الحماية بصمت (انظر الأعلى).
+      debugPrint('pocket keystore $method: timeout');
+      throw Vault2KeystoreTimeoutException(method);
     } catch (e) {
       // MissingPluginException على غير أندرويد، وPlatformException
       // عند إبطال مفتاح أو فشل Keystore: كلاهما «غير متاح» هنا،

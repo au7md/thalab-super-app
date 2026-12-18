@@ -1,20 +1,22 @@
 package com.au7md.thalab_app
 
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyInfo
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
-import android.security.keystore.StrongBoxUnavailableException
 import android.util.Base64
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.security.KeyStore
-import java.security.ProviderException
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -36,6 +38,19 @@ import javax.crypto.spec.GCMParameterSpec
  * صيغة الملفوف: base64(iv ‏12 بايت | ciphertext | tag ‏16 بايت).
  * لا مفتاح ولا سرّ صريح يغادر Keystore إلا pepper/DEK بعد فك
  * مشروع داخل عملية التطبيق نفسها، ولا يُسجَّل أي منهما.
+ *
+ * الخيوط (سبب تعليق «جارٍ التحقق»): معالج MethodChannel يعمل
+ * على خيط أندرويد الرئيسي، وعمليات Keystore — خصوصًا توليد
+ * مفتاح StrongBox أول مرة وفكّه — بطيئة وقد تأخذ ثوانيَ. كانت
+ * تُنفَّذ متزامنة على الرئيسي فتتجمد الواجهة كلها (مؤشر التحقق
+ * نفسه) وتبدو معلّقة. الآن كل عملية Keystore على منفّذ خلفي
+ * واحد متسلسل (يمنع أيضًا سباق توليد مفتاحين لنفس الاسم يطمس
+ * أحدهما الآخر فيضيع pepper ملفوف بالأول)، والردّ دائمًا مرة
+ * واحدة على الخيط الرئيسي كما تشترط MethodChannel. موجّه
+ * البصمة وحده يُعرض على الرئيسي، وتهيئة Cipher وفكّها خلفيًا.
+ * أي مسار — نجاح/خطأ/إلغاء/نشاط منتهٍ/استثناء عرض الموجّه —
+ * يردّ مرة واحدة، فلا قناة صامتة تعلّق Dart بلا نهاية؛ وDart
+ * فوق ذلك له مهلاته الخاصة إن عالق Keystore نفسه نيتفًا.
  */
 object VaultKeystoreChannel {
     private const val CHANNEL = "com.au7md.thalab_app/vault_keystore"
@@ -45,49 +60,79 @@ object VaultKeystoreChannel {
     private const val IV_LEN = 12
     private const val TAG_BITS = 128
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** منفّذ واحد: تسلسل كامل لعمليات المفتاحين بلا سباق توليد. */
+    private val executor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "thalab-vault-keystore").apply { isDaemon = true }
+    }
+
+    /** موجّه بصمة واحد في المرة: ثانٍ متزامن يُرفض فورًا بدل
+     *  أن يطمس الأول ويترك Dart منتظرًا ردًّا لا يأتي. */
+    private val promptInFlight = AtomicBoolean(false)
+
     fun register(flutterEngine: FlutterEngine, activity: FragmentActivity) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
-                try {
-                    when (call.method) {
-                        "wrapPepper" -> result.success(
-                            encrypt(getOrCreateKey(DEVICE_ALIAS, authRequired = false),
-                                decodeArg(call.argument<String>("data")))
-                        )
-                        "unwrapPepper" -> result.success(
-                            Base64.encodeToString(
-                                decrypt(getOrCreateKey(DEVICE_ALIAS, authRequired = false),
-                                    decodeArg(call.argument<String>("data"))),
-                                Base64.NO_WRAP
-                            )
-                        )
-                        "wrapDek" -> result.success(wrapDek(decodeArg(call.argument<String>("data"))))
-                        "unwrapDekBiometric" -> unwrapDekBiometric(
-                            activity,
-                            decodeArg(call.argument<String>("data")),
-                            call.argument<String>("title") ?: "",
-                            call.argument<String>("subtitle") ?: "",
-                            call.argument<String>("negative") ?: "",
-                            result
-                        )
-                        "deleteKeys" -> {
-                            val ks = keyStore()
-                            for (alias in listOf(DEVICE_ALIAS, BIO_ALIAS)) {
-                                if (ks.containsAlias(alias)) ks.deleteEntry(alias)
-                            }
-                            result.success(true)
-                        }
-                        "deviceKeySecurityLevel" -> result.success(
-                            securityLevel(getOrCreateKey(DEVICE_ALIAS, authRequired = false))
-                        )
-                        else -> result.notImplemented()
-                    }
-                } catch (e: KeyPermanentlyInvalidatedException) {
-                    result.error("key_invalidated", e.message, null)
-                } catch (e: Exception) {
-                    result.error("keystore_failed", e.message, null)
+                when (call.method) {
+                    "wrapPepper", "unwrapPepper", "wrapDek",
+                    "deleteKeys", "deviceKeySecurityLevel" ->
+                        runKeystore(call, result)
+                    "unwrapDekBiometric" -> unwrapDekBiometric(
+                        activity,
+                        call.argument<String>("data"),
+                        call.argument<String>("title") ?: "",
+                        call.argument<String>("subtitle") ?: "",
+                        call.argument<String>("negative") ?: "",
+                        result
+                    )
+                    else -> result.notImplemented()
                 }
             }
+    }
+
+    /** ينفّذ عملية Keystore خلفيًا ويردّ مرة واحدة على الرئيسي. */
+    private fun runKeystore(call: MethodCall, result: MethodChannel.Result) {
+        val answered = AtomicBoolean(false)
+        fun reply(action: (MethodChannel.Result) -> Unit) {
+            if (answered.compareAndSet(false, true)) {
+                mainHandler.post { action(result) }
+            }
+        }
+        executor.execute {
+            try {
+                val value: Any? = when (call.method) {
+                    "wrapPepper" -> encrypt(
+                        getOrCreateKey(DEVICE_ALIAS, authRequired = false),
+                        decodeArg(call.argument<String>("data"))
+                    )
+                    "unwrapPepper" -> Base64.encodeToString(
+                        decrypt(
+                            getOrCreateKey(DEVICE_ALIAS, authRequired = false),
+                            decodeArg(call.argument<String>("data"))
+                        ),
+                        Base64.NO_WRAP
+                    )
+                    "wrapDek" -> wrapDek(decodeArg(call.argument<String>("data")))
+                    "deleteKeys" -> {
+                        val ks = keyStore()
+                        for (alias in listOf(DEVICE_ALIAS, BIO_ALIAS)) {
+                            if (ks.containsAlias(alias)) ks.deleteEntry(alias)
+                        }
+                        true
+                    }
+                    "deviceKeySecurityLevel" -> securityLevel(
+                        getOrCreateKey(DEVICE_ALIAS, authRequired = false)
+                    )
+                    else -> null
+                }
+                reply { it.success(value) }
+            } catch (e: KeyPermanentlyInvalidatedException) {
+                reply { it.error("key_invalidated", e.message, null) }
+            } catch (e: Exception) {
+                reply { it.error("keystore_failed", e.message, null) }
+            }
+        }
     }
 
     private fun keyStore(): KeyStore =
@@ -101,7 +146,15 @@ object VaultKeystoreChannel {
             ?: throw IllegalStateException("Keystore key generation failed: $alias")
     }
 
-    /** يعيد null عند تعذر StrongBox فقط، فيُعاد التوليد بدونه. */
+    /**
+     * يعيد null عند تعذر StrongBox بأي صورة، فيُعاد التوليد
+     * بدونه (TEE/برمجي بنفس شروط المصادقة): بعض الأجهزة ترمي
+     * استثناءات غير ProviderException عند تركيبة StrongBox مع
+     * unlockedDeviceRequired/مصادقة لكل عملية، وكان ذلك يُسقط
+     * الإنشاء كله لحزمة v1 الأضعف أو يكسر لفّ البصمة. مفتاح
+     * Keystore بلا StrongBox أقوى بكثير من الرجوع لـv1.
+     * لم يُلفّ أي سرّ بعد عند هذه النقطة، فاستبدال الاسم آمن.
+     */
     private fun generateKey(alias: String, authRequired: Boolean, strongBox: Boolean): SecretKey? {
         if (strongBox && Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
         val builder = KeyGenParameterSpec.Builder(
@@ -137,9 +190,7 @@ object VaultKeystoreChannel {
             )
             generator.init(builder.build())
             generator.generateKey()
-        } catch (e: StrongBoxUnavailableException) {
-            null
-        } catch (e: ProviderException) {
+        } catch (e: Exception) {
             if (strongBox) null else throw e
         }
     }
@@ -185,67 +236,130 @@ object VaultKeystoreChannel {
 
     private fun unwrapDekBiometric(
         activity: FragmentActivity,
-        wrapped: ByteArray,
+        dataB64: String?,
         title: String,
         subtitle: String,
         negative: String,
         result: MethodChannel.Result
     ) {
-        val cipher = try {
-            decryptCipher(getOrCreateKey(BIO_ALIAS, authRequired = true), wrapped)
-        } catch (e: KeyPermanentlyInvalidatedException) {
-            result.error("key_invalidated", e.message, null)
+        // عنوان/زر سلبي فارغ يجعل BiometricPrompt يرمي عند البناء:
+        // ردّ خطأ فوري بدل استثناء على خيط الواجهة أو انتظار صامت.
+        if (title.isBlank() || negative.isBlank()) {
+            mainHandler.post {
+                result.error("biometric_invalid_prompt", "Blank prompt text", null)
+            }
+            return
+        }
+        if (!promptInFlight.compareAndSet(false, true)) {
+            mainHandler.post {
+                result.error("biometric_busy", "Biometric prompt already showing", null)
+            }
             return
         }
         val answered = AtomicBoolean(false)
-        fun answerOnce(block: () -> Unit) {
-            if (answered.compareAndSet(false, true)) block()
-        }
-        val prompt = BiometricPrompt(
-            activity,
-            ContextCompat.getMainExecutor(activity),
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(
-                    authResult: BiometricPrompt.AuthenticationResult
-                ) {
-                    answerOnce {
-                        try {
-                            val authedCipher = authResult.cryptoObject?.cipher
-                                ?: throw IllegalStateException("Missing CryptoObject cipher")
-                            val dek = authedCipher.doFinal(
-                                wrapped.copyOfRange(IV_LEN, wrapped.size)
-                            )
-                            result.success(Base64.encodeToString(dek, Base64.NO_WRAP))
-                        } catch (e: Exception) {
-                            result.error("keystore_failed", e.message, null)
-                        }
-                    }
-                }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    answerOnce {
-                        // إلغاء المستخدم/الزر السلبي ليس خطأ: Dart يعرض PIN.
-                        if (errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
-                            errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
-                            errorCode == BiometricPrompt.ERROR_CANCELED
-                        ) {
-                            result.success(null)
-                        } else {
-                            result.error("biometric_error_$errorCode", errString.toString(), null)
-                        }
-                    }
-                }
-                // onAuthenticationFailed: محاولة بصمة خاطئة، الموجّه يبقى مفتوحًا.
+        fun answerOnce(action: (MethodChannel.Result) -> Unit) {
+            if (answered.compareAndSet(false, true)) {
+                promptInFlight.set(false)
+                mainHandler.post { action(result) }
             }
-        )
-        val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(title)
-            .setSubtitle(subtitle)
-            .setNegativeButtonText(negative)
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-            .build()
-        activity.runOnUiThread {
-            prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
+        }
+        // تهيئة Cipher بمفتاح مشروط بالبصمة عملية Keystore بطيئة
+        // (StrongBox): خلفيًا، لا على خيط الواجهة.
+        executor.execute {
+            val wrapped: ByteArray
+            val cipher: Cipher
+            try {
+                wrapped = decodeArg(dataB64)
+                cipher = decryptCipher(
+                    getOrCreateKey(BIO_ALIAS, authRequired = true), wrapped
+                )
+            } catch (e: KeyPermanentlyInvalidatedException) {
+                answerOnce { it.error("key_invalidated", e.message, null) }
+                return@execute
+            } catch (e: Exception) {
+                answerOnce { it.error("keystore_failed", e.message, null) }
+                return@execute
+            }
+            mainHandler.post {
+                if (activity.isFinishing || activity.isDestroyed) {
+                    // لا موجّه على نشاط منتهٍ: إلغاء صريح يرجع بـPIN.
+                    answerOnce { it.success(null) }
+                    return@post
+                }
+                try {
+                    val prompt = BiometricPrompt(
+                        activity,
+                        ContextCompat.getMainExecutor(activity),
+                        object : BiometricPrompt.AuthenticationCallback() {
+                            override fun onAuthenticationSucceeded(
+                                authResult: BiometricPrompt.AuthenticationResult
+                            ) {
+                                // فكّ StrongBox نفسه خلفيًا أيضًا،
+                                // والردّ على الرئيسي مرة واحدة.
+                                executor.execute {
+                                    try {
+                                        val authedCipher =
+                                            authResult.cryptoObject?.cipher
+                                                ?: throw IllegalStateException(
+                                                    "Missing CryptoObject cipher"
+                                                )
+                                        val dek = authedCipher.doFinal(
+                                            wrapped.copyOfRange(IV_LEN, wrapped.size)
+                                        )
+                                        answerOnce {
+                                            it.success(
+                                                Base64.encodeToString(
+                                                    dek, Base64.NO_WRAP
+                                                )
+                                            )
+                                        }
+                                    } catch (e: Exception) {
+                                        answerOnce {
+                                            it.error(
+                                                "keystore_failed", e.message, null
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            override fun onAuthenticationError(
+                                errorCode: Int, errString: CharSequence
+                            ) {
+                                answerOnce {
+                                    // إلغاء المستخدم/الزر السلبي ليس خطأ:
+                                    // Dart يعرض PIN.
+                                    if (errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                                        errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                                        errorCode == BiometricPrompt.ERROR_CANCELED
+                                    ) {
+                                        it.success(null)
+                                    } else {
+                                        it.error(
+                                            "biometric_error_$errorCode",
+                                            errString.toString(), null
+                                        )
+                                    }
+                                }
+                            }
+                            // onAuthenticationFailed: محاولة بصمة خاطئة،
+                            // الموجّه يبقى مفتوحًا ولا ردّ بعد.
+                        }
+                    )
+                    val info = BiometricPrompt.PromptInfo.Builder()
+                        .setTitle(title)
+                        .setSubtitle(subtitle)
+                        .setNegativeButtonText(negative)
+                        .setAllowedAuthenticators(
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG
+                        )
+                        .build()
+                    prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
+                } catch (e: Exception) {
+                    // عرض الموجّه نفسه فشل: ردّ فوري بدل قناة صامتة.
+                    answerOnce { it.error("biometric_failed", e.message, null) }
+                }
+            }
         }
     }
 

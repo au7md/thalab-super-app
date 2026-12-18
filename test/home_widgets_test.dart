@@ -6,8 +6,9 @@ import 'package:thalab_app/home_widgets/widget_data.dart';
 /// ويدجت الشاشة الرئيسية الخمس فقط كما في التصميم المعتمد:
 /// الصلاة المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات
 /// (المصحف/الأذكار/القبلة/QR). شكل ديناميكي فاتح/ليلي هادئ، حجم
-/// مربع أولي مختصر وواسع، بلا قص نص. المحذوفة نهائيًا بلا بقايا
-/// إلا tombstones ترسم أقرب باقية لنسخ قديمة على اللانشر.
+/// افتراضي واسع ٤×٢ ومربع عند تصغيرها، ومعاينة منتقٍ بمحتوى ظاهر
+/// (تخطيط نص عينة + صورة جاهزة)، بلا قص. المحذوفة نهائيًا بلا
+/// بقايا إلا tombstones ترسم أقرب باقية لنسخ قديمة على اللانشر.
 void main() {
   group('منطق الويدجت النقي', () {
     test('آية اليوم ثابتة لليوم وتدور بين الأيام بمرجع موثّق', () {
@@ -132,7 +133,7 @@ void main() {
       'ThalabBackupWidgetReceiver',
     ];
 
-    test('خمس ويدجت فقط في المنتقي بمربع أولي وواسع', () {
+    test('خمس ويدجت فقط في المنتقي بافتراضي ٤×٢ ومعاينة ظاهرة', () {
       final manifest = read('android/app/src/main/AndroidManifest.xml');
       final receivers = RegExp(
         r'android:name="com\.au7md\.thalab_app\.(Thalab\w+WidgetReceiver)"',
@@ -168,20 +169,47 @@ void main() {
             f.readAsStringSync(), contains('android:widgetCategory="keyguard"'),
             reason: f.path);
       }
+      // التخطيط الأولي هو الواسع نفسه (الافتراضي ٤×٢)، والصلاة
+      // بنسختها الواسعة القصيرة لأن ارتفاع ٤×٢ هو الأقصر.
+      const initial = {
+        'prayer': 'widget_prayer_wide_short',
+        'ramadan': 'widget_ramadan_wide',
+        'music': 'widget_music_wide',
+        'rafiqi': 'widget_rafiqi_wide',
+        'shortcuts': 'widget_shortcuts_wide',
+      };
       for (final name in ['prayer', 'ramadan', 'music', 'rafiqi', 'shortcuts']) {
         final xml = read('android/app/src/main/res/xml/widget_${name}_info.xml');
         expect(xml, contains('android:widgetCategory="home_screen"'),
             reason: name);
-        // مربع أولي ٢×٢ بصياغة مختصرة، وأدنى مقاس يحفظ النص كاملًا.
-        expect(xml, contains('android:targetCellWidth="2"'), reason: name);
+        // افتراضي ٤×٢ لا ٢×٢: خلايا مستهدفة ومقاس أدنى بصيغة
+        // النظام (٧٠×الخلايا−٣٠)، وأدنى تصغير ١٥٠×١٥٠ حتى يبقى
+        // المربع بلا قص.
+        expect(xml, contains('android:targetCellWidth="4"'), reason: name);
         expect(xml, contains('android:targetCellHeight="2"'), reason: name);
-        expect(xml, contains('android:minWidth="160dp"'), reason: name);
-        expect(xml, contains('android:minHeight="160dp"'), reason: name);
+        expect(xml, contains('android:minWidth="250dp"'), reason: name);
+        expect(xml, contains('android:minHeight="110dp"'), reason: name);
         expect(xml, contains('android:minResizeWidth="150dp"'), reason: name);
         expect(xml, contains('android:minResizeHeight="150dp"'), reason: name);
         expect(xml, contains('android:resizeMode="horizontal|vertical"'),
             reason: name);
-        expect(xml, contains('@layout/widget_${name}_square'), reason: name);
+        expect(xml,
+            contains('android:initialLayout="@layout/${initial[name]}"'),
+            reason: name);
+        // معاينة المنتقي مزدوجة: تخطيط نص عينة للانشرات الحديثة،
+        // وصورة جاهزة لمن يتجاهله، فلا أيقونة ثعلب على أبيض.
+        expect(xml,
+            contains('android:previewLayout="@layout/widget_${name}_preview"'),
+            reason: name);
+        expect(xml,
+            contains('android:previewImage="@drawable/widget_${name}_preview"'),
+            reason: name);
+        expect(
+            File('android/app/src/main/res/drawable-nodpi/'
+                    'widget_${name}_preview.png')
+                .existsSync(),
+            isTrue,
+            reason: name);
         expect(xml, contains('android:description="@string/widget_${name}_desc"'),
             reason: name);
       }
@@ -245,6 +273,11 @@ void main() {
           'widget_rafiqi_wide.xml',
           'widget_shortcuts_square.xml',
           'widget_shortcuts_wide.xml',
+          'widget_prayer_preview.xml',
+          'widget_ramadan_preview.xml',
+          'widget_music_preview.xml',
+          'widget_rafiqi_preview.xml',
+          'widget_shortcuts_preview.xml',
         },
       );
       for (final f in layouts) {
@@ -279,6 +312,87 @@ void main() {
       }
       expect(widgets, contains('OPTION_APPWIDGET_MIN_WIDTH'));
       expect(prayer, contains('OPTION_APPWIDGET_MIN_WIDTH'));
+    });
+
+    test('معاينة المنتقي نص عينة وألوان صريحة وميزانيات بلا قص', () {
+      // كل معاينة تحمل نص عينة عربيًا ظاهرًا وألوانًا صريحة
+      // وخلفيات معاينة، لا نصوصًا فارغة تُملأ برمجيًا ولا ألوان
+      // موارد قد لا يقرأها اللانشر في المنتقي.
+      const sample = {
+        'prayer': 'القادمة',
+        'ramadan': 'باقي على رمضان',
+        'music': 'الصوتيات',
+        'rafiqi': 'رفيقي اليوم',
+        'shortcuts': 'المصحف',
+      };
+      for (final name in sample.keys) {
+        final xml =
+            read('android/app/src/main/res/layout/widget_${name}_preview.xml');
+        expect(xml, contains('android:text="'), reason: name);
+        expect(xml, contains(sample[name]), reason: name);
+        expect(xml, contains('android:textColor="#'), reason: name);
+        expect(xml, contains('@drawable/widget_preview_card_bg'),
+            reason: name);
+        expect(xml, isNot(contains('@color/widget_')), reason: name);
+        expect(xml, isNot(contains('ellipsize')), reason: name);
+        expect(xml, isNot(contains('<View')), reason: name);
+      }
+      for (final bg in [
+        'widget_preview_card_bg',
+        'widget_preview_chip_bg',
+        'widget_preview_cell_bg',
+        'widget_preview_cell_on_bg',
+        'widget_preview_action_bg',
+      ]) {
+        final xml = read('android/app/src/main/res/drawable/$bg.xml');
+        expect(xml, contains('android:color="#'), reason: bg);
+      }
+      // ميزانيات الارتفاع الثابتة (سطر = ١٫٣×حجم الخط): الواسعة
+      // عند ٢٥٠×١١٠، والصلاة الطويلة عند ١٤٠، والمربعة عند
+      // ١٥٠×١٥٠. الحشوات وأحجام الخطوط المثبتة هنا هي أرقام
+      // الميزانية نفسها حتى لا يرجع القص بتعديل صامت.
+      const budgets = {
+        // ١٦ حشو + ٢٤ صف + ٣ + ٢٨ عدّاد + ٤ + ٣٣ خلايا = ١٠٨
+        'widget_prayer_wide_short': ['android:padding="8dp"', '21sp'],
+        // ٢٢ حشو + ٧٤ أعلى + ٣٧ خلايا = ١٣٣ من ١٤٠
+        'widget_prayer_wide': ['android:padding="10dp"', '29sp'],
+        // ٢٠ حشو + ٢٤ صف + ٢ + ٢٩ عدّاد + ٧٠ خلايا = ١٤٥
+        'widget_prayer_square': ['android:padding="9dp"', '20sp'],
+        // ٢٢ حشو + ٢٥ رأس + ٥ + ٢١ جملة + ٣ + ١٥ فرعي = ٩١
+        'widget_ramadan_wide': ['android:padding="10dp"', '16sp'],
+        // ٢٠ حشو + ٢٥ رأس + ٤١ رقم + ٣٦ جملة + ٣ + ١٥ فرعي = ١٤٠
+        'widget_ramadan_square': ['android:padding="9dp"', '29sp'],
+        // ١٨ حشو + ٩٢ عمود نص = ١١٠
+        'widget_music_wide': ['android:padding="9dp"', '14.5sp'],
+        // ١٨ حشو + ٢٤ رأس + ٤ + ٣٧ مقطع + ٢ + ٢٨ فرعي + ٦ + ٢٨ أزرار
+        'widget_music_square': ['android:padding="8dp"', '14sp'],
+        // ١٦ حشو + ٩٣ عمود خطوة = ١٠٩ بفرعي سطرين
+        'widget_rafiqi_wide': ['android:padding="8dp"', '14sp'],
+        // ١٨ حشو + ١٨ رأس + ٤ + ٣٧ خطوة + ٢ + ٢٨ فرعي + ٥ + ٥ + ٦ + ٢٤ شارات
+        'widget_rafiqi_square': ['android:padding="8dp"', '13.5sp'],
+        'widget_shortcuts_wide': ['android:padding="10dp"', '11.5sp'],
+        // ٢٠ حشو + ١٧ عنوان + ٥ + ١٠٤ بلاطات = ١٤٦
+        'widget_shortcuts_square': ['android:padding="10dp"', '12.5sp'],
+      };
+      for (final entry in budgets.entries) {
+        final xml =
+            read('android/app/src/main/res/layout/${entry.key}.xml');
+        for (final needle in entry.value) {
+          expect(xml, contains(needle), reason: '${entry.key} $needle');
+        }
+        // نصوص طويلة قابلة للتصغير التلقائي بدل القص أينما وُجدت.
+        if (entry.key.contains('music') || entry.key.contains('rafiqi')) {
+          expect(xml, contains('android:autoSizeTextType="uniform"'),
+              reason: entry.key);
+        }
+      }
+      // اختيار التخطيط بالمقاس: واسعة من ٢٥٠ عرضًا، والصلاة
+      // قصيرة دون ١٤٠ ارتفاعًا وطويلة فوقها.
+      final widgets = read('$kt/ThalabWidgets.kt');
+      final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
+      expect(widgets, contains('OPTION_APPWIDGET_MIN_WIDTH) >= 250'));
+      expect(prayer, contains('val wide = minWidth >= 250'));
+      expect(prayer, contains('minHeight in 1 until 140'));
     });
 
     test('الصلاة المجمعة: ثعلب شفاف وتحديث وقادمة وعدّاد وستة أوقات', () {

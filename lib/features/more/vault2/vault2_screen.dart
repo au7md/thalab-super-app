@@ -22,6 +22,7 @@ import '../../../core/ui_kit.dart';
 import '../../../core/vault2_models.dart';
 import '../../../core/vault2_search.dart';
 import '../../../core/vault2_store.dart';
+import '../../../core/vault2_keystore.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 import 'vault2_picker.dart';

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- معاينة منتقي الويدجت: نص عينة صريح وألوان صريحة، لا بيانات حقيقية ولا وجهات. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_card_bg" android:orientation="horizontal"
+    android:padding="9dp" android:layoutDirection="rtl">
+
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/widget_ic_sparkle" android:tint="#9A5F2E" android:contentDescription="@null" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="رفيقي اليوم" android:textColor="#7A6753" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:gravity="start" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●●●○○" android:textColor="#9A5F2E" android:textSize="12sp" android:maxLines="1" android:gravity="end" />
+        </LinearLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="صلاة العصر في وقتها" android:textColor="#342114" android:textSize="15sp" android:textStyle="bold" android:maxLines="2" android:gravity="start" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="٣ من ٥ خطوات" android:textColor="#7A6753" android:textSize="11sp" android:maxLines="1" android:gravity="start" />
+        <ProgressBar style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp"
+            android:max="100" android:progress="60"
+            android:progressTint="#9A5F2E" android:progressBackgroundTint="#E8D9C4" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="104dp" android:layout_height="match_parent"
+        android:layout_marginStart="8dp" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_preview_chip_bg" android:text="الورد ١٢/٢٠ · ص ٢٤٠" android:textColor="#9A5F2E" android:textSize="11sp" android:textStyle="bold" android:maxLines="2" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="5dp" android:paddingBottom="5dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/widget_preview_chip_bg" android:text="آية اليوم · الشرح ٦" android:textColor="#9A5F2E" android:textSize="11sp" android:textStyle="bold" android:maxLines="2" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="5dp" android:paddingBottom="5dp" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -9,6 +10,7 @@ import 'package:thalab_app/core/backup_crypto.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/vault2_crypto.dart';
 import 'package:thalab_app/core/vault2_envelope.dart';
+import 'package:thalab_app/core/vault2_keystore.dart';
 import 'package:thalab_app/core/vault2_models.dart';
 import 'package:thalab_app/core/vault2_store.dart';
 
@@ -24,14 +26,16 @@ import 'package:thalab_app/core/vault2_store.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const keystoreChannel =
-      MethodChannel('com.au7md.thalab_app/vault_keystore');
-  const secureChannel =
-      MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+  const keystoreChannel = MethodChannel('com.au7md.thalab_app/vault_keystore');
+  const secureChannel = MethodChannel(
+    'plugins.it_nomads.com/flutter_secure_storage',
+  );
 
   var deviceGen = 1;
   var bioGen = 1;
   var failWrapPepper = false;
+  var hangWrapPepper = false;
+  var hangBioUnwrap = false;
   var corruptNextUnwrapPepper = false;
   var bioCancel = false;
   final secure = <String, String>{};
@@ -55,69 +59,71 @@ void main() {
   void mockKeystore() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(keystoreChannel, (call) async {
-      switch (call.method) {
-        case 'wrapPepper':
-          if (failWrapPepper) {
-            throw PlatformException(code: 'keystore_failed');
+          switch (call.method) {
+            case 'wrapPepper':
+              if (hangWrapPepper) return Completer<Object?>().future;
+              if (failWrapPepper) {
+                throw PlatformException(code: 'keystore_failed');
+              }
+              return base64Encode(
+                fakeWrap(deviceGen, base64Decode(call.arguments['data'])),
+              );
+            case 'unwrapPepper':
+              final plain = fakeUnwrap(
+                deviceGen,
+                base64Decode(call.arguments['data']),
+              );
+              if (corruptNextUnwrapPepper) {
+                corruptNextUnwrapPepper = false;
+                plain[0] ^= 0xFF;
+              }
+              return base64Encode(plain);
+            case 'wrapDek':
+              return base64Encode(
+                fakeWrap(bioGen, base64Decode(call.arguments['data'])),
+              );
+            case 'unwrapDekBiometric':
+              if (hangBioUnwrap) return Completer<Object?>().future;
+              if (bioCancel) return null;
+              return base64Encode(
+                fakeUnwrap(bioGen, base64Decode(call.arguments['data'])),
+              );
+            case 'deleteKeys':
+              deviceGen++;
+              bioGen++;
+              return true;
+            case 'deviceKeySecurityLevel':
+              return 'trustedEnvironment';
+            default:
+              return null;
           }
-          return base64Encode(
-            fakeWrap(deviceGen, base64Decode(call.arguments['data'])),
-          );
-        case 'unwrapPepper':
-          final plain = fakeUnwrap(
-            deviceGen,
-            base64Decode(call.arguments['data']),
-          );
-          if (corruptNextUnwrapPepper) {
-            corruptNextUnwrapPepper = false;
-            plain[0] ^= 0xFF;
-          }
-          return base64Encode(plain);
-        case 'wrapDek':
-          return base64Encode(
-            fakeWrap(bioGen, base64Decode(call.arguments['data'])),
-          );
-        case 'unwrapDekBiometric':
-          if (bioCancel) return null;
-          return base64Encode(
-            fakeUnwrap(bioGen, base64Decode(call.arguments['data'])),
-          );
-        case 'deleteKeys':
-          deviceGen++;
-          bioGen++;
-          return true;
-        case 'deviceKeySecurityLevel':
-          return 'trustedEnvironment';
-        default:
-          return null;
-      }
-    });
+        });
   }
 
   void mockSecureStorage() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(secureChannel, (call) async {
-      final key = call.arguments?['key'] as String?;
-      switch (call.method) {
-        case 'read':
-          return secure[key];
-        case 'write':
-          secure[key!] = call.arguments['value'] as String;
-          return null;
-        case 'delete':
-          secure.remove(key);
-          return null;
-        case 'deleteAll':
-          secure.clear();
-          return null;
-        case 'containsKey':
-          return secure.containsKey(key);
-        case 'readAll':
-          return Map<String, String>.from(secure);
-        default:
-          return null;
-      }
-    });
+          final key = call.arguments?['key'] as String?;
+          switch (call.method) {
+            case 'read':
+              return secure[key];
+            case 'write':
+              secure[key!] = call.arguments['value'] as String;
+              return null;
+            case 'delete':
+              secure.remove(key);
+              return null;
+            case 'deleteAll':
+              secure.clear();
+              return null;
+            case 'containsKey':
+              return secure.containsKey(key);
+            case 'readAll':
+              return Map<String, String>.from(secure);
+            default:
+              return null;
+          }
+        });
   }
 
   void clearKeystoreMock() {
@@ -126,10 +132,10 @@ void main() {
   }
 
   Future<bool> bioUnlock(Vault2Store store) => store.unlockWithBiometric(
-        title: 'الجيب',
-        subtitle: 'بصمة',
-        negativeButton: 'إلغاء',
-      );
+    title: 'الجيب',
+    subtitle: 'بصمة',
+    negativeButton: 'إلغاء',
+  );
 
   /// جيب v1 كما كان قبل v3، بمحتوى حساب وكبسولة وملاحظة.
   Future<Uint8List> buildV1Vault({
@@ -142,34 +148,37 @@ void main() {
     final dek = Vault2Crypto.randomBytes(Vault2Crypto.keyLen);
     final salt = Vault2Crypto.newSalt();
     final kek = Vault2Crypto.deriveKey(pin, salt);
-    final wrapped =
-        Vault2Crypto.encryptText(Vault2Crypto.bytesToB64(dek), kek);
+    final wrapped = Vault2Crypto.encryptText(Vault2Crypto.bytesToB64(dek), kek);
     final index = Vault2Crypto.encryptText(
-      jsonEncode(Vault2Index(items: [
-        Vault2Item(
-          id: 'a-1',
-          kind: Vault2Kind.account,
-          name: 'حساب قديم',
-          addedAtMs: 1,
-          secretUser: 'user@example.com',
-          secretPass: 'سرّ-قديم',
-        ),
-        Vault2Item(
-          id: 'n-1',
-          kind: Vault2Kind.note,
-          name: 'ملاحظة قديمة',
-          addedAtMs: 2,
-          text: 'محتوى باقٍ',
-        ),
-        Vault2Item(
-          id: 'c-1',
-          kind: Vault2Kind.capsule,
-          name: 'كبسولة',
-          addedAtMs: 3,
-          text: 'رسالة مستقبل',
-          openAtMs: 4102444800000,
-        ),
-      ]).toJson()),
+      jsonEncode(
+        Vault2Index(
+          items: [
+            Vault2Item(
+              id: 'a-1',
+              kind: Vault2Kind.account,
+              name: 'حساب قديم',
+              addedAtMs: 1,
+              secretUser: 'user@example.com',
+              secretPass: 'سرّ-قديم',
+            ),
+            Vault2Item(
+              id: 'n-1',
+              kind: Vault2Kind.note,
+              name: 'ملاحظة قديمة',
+              addedAtMs: 2,
+              text: 'محتوى باقٍ',
+            ),
+            Vault2Item(
+              id: 'c-1',
+              kind: Vault2Kind.capsule,
+              name: 'كبسولة',
+              addedAtMs: 3,
+              text: 'رسالة مستقبل',
+              openAtMs: 4102444800000,
+            ),
+          ],
+        ).toJson(),
+      ),
       dek,
     );
     SharedPreferences.setMockInitialValues(<String, Object>{
@@ -193,6 +202,8 @@ void main() {
     deviceGen = 1;
     bioGen = 1;
     failWrapPepper = false;
+    hangWrapPepper = false;
+    hangBioUnwrap = false;
     corruptNextUnwrapPepper = false;
     bioCancel = false;
     secure.clear();
@@ -202,11 +213,14 @@ void main() {
     await Vault2Store.instance.wipe();
   });
 
-  tearDown(clearKeystoreMock);
+  tearDown(() {
+    Vault2Keystore.operationTimeout = const Duration(seconds: 20);
+    Vault2Keystore.biometricTimeout = const Duration(seconds: 90);
+    clearKeystoreMock();
+  });
 
   group('حفظ البيانات القديمة عند الهجرة', () {
-    test('مفاتيح منفصلة فقط (ما قبل الحزمة) تهاجر بكل الأدراج',
-        () async {
+    test('مفاتيح منفصلة فقط (ما قبل الحزمة) تهاجر بكل الأدراج', () async {
       await buildV1Vault(separatedOnly: true);
       final store = Vault2Store.instance;
       final prefs = await SharedPreferences.getInstance();
@@ -219,8 +233,11 @@ void main() {
       expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
       expect(prefs.getString(Vault2Store.kKekSalt), isNull);
       expect(prefs.getString(Vault2Store.kWrapped), isNull);
-      expect(prefs.getString(Vault2Store.kIndex), indexBefore,
-          reason: 'الهجرة لا تعيد تشفير الفهرس');
+      expect(
+        prefs.getString(Vault2Store.kIndex),
+        indexBefore,
+        reason: 'الهجرة لا تعيد تشفير الفهرس',
+      );
     });
 
     test('حزمة v1 تالفة ترجع للمفاتيح المنفصلة وتهاجر', () async {
@@ -233,23 +250,28 @@ void main() {
       expect(prefs.getString(Vault2Store.kKekBundle), isNull);
     });
 
-    test('فشل لفّ pepper أثناء الهجرة يبقي v1 والفتح، والنجاح التالي يهاجر',
-        () async {
-      await buildV1Vault();
-      final store = Vault2Store.instance;
-      failWrapPepper = true;
-      expect(await store.unlock('246801'), isTrue,
-          reason: 'فشل الهجرة لا يمنع الفتح');
-      var prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(Vault2Store.kKekBundleV3), isNull);
-      expect(prefs.getString(Vault2Store.kKekBundle), isNotNull);
-      failWrapPepper = false;
-      store.lock();
-      expect(await store.unlock('246801'), isTrue);
-      prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
-      expect(prefs.getString(Vault2Store.kKekBundle), isNull);
-    });
+    test(
+      'فشل لفّ pepper أثناء الهجرة يبقي v1 والفتح، والنجاح التالي يهاجر',
+      () async {
+        await buildV1Vault();
+        final store = Vault2Store.instance;
+        failWrapPepper = true;
+        expect(
+          await store.unlock('246801'),
+          isTrue,
+          reason: 'فشل الهجرة لا يمنع الفتح',
+        );
+        var prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString(Vault2Store.kKekBundleV3), isNull);
+        expect(prefs.getString(Vault2Store.kKekBundle), isNotNull);
+        failWrapPepper = false;
+        store.lock();
+        expect(await store.unlock('246801'), isTrue);
+        prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
+        expect(prefs.getString(Vault2Store.kKekBundle), isNull);
+      },
+    );
 
     test('تحقق راجع فاسد يلغي المرحلي ويبقي v1 سليمًا', () async {
       await buildV1Vault();
@@ -265,8 +287,7 @@ void main() {
       expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
     });
 
-    test('Keystore يظهر لاحقًا لجيب v1 احتياطي فيهاجر عند الفتح',
-        () async {
+    test('Keystore يظهر لاحقًا لجيب v1 احتياطي فيهاجر عند الفتح', () async {
       clearKeystoreMock();
       final store = Vault2Store.instance;
       expect(await store.setup('135790'), isTrue);
@@ -298,27 +319,29 @@ void main() {
       expect(prefs.getString(Vault2Store.kKekBundleV3Pending), isNull);
     });
 
-    test('انقطاع تغيير الرقم بعد المرحلي: الرقمان يفتحان حتى يُستعمل أحدهما',
-        () async {
-      // سلوك موثّق لا مرغوب بالضرورة: المرحلي يُكتب ويُتحقق منه
-      // قبل الترقية، فانقطاع بينهما يبقي القديم (رئيسي) والجديد
-      // (مرحلي) صالحين، وأول استعمال للجديد يرقّيه ويقتل القديم.
-      final store = Vault2Store.instance;
-      await store.setup('135790');
-      final prefs = await SharedPreferences.getInstance();
-      final oldBundle = prefs.getString(Vault2Store.kKekBundleV3)!;
-      expect(await store.changePin('975310'), isTrue);
-      final newBundle = prefs.getString(Vault2Store.kKekBundleV3)!;
-      // محاكاة الانقطاع: رئيسي قديم + مرحلي جديد.
-      await prefs.setString(Vault2Store.kKekBundleV3, oldBundle);
-      await prefs.setString(Vault2Store.kKekBundleV3Pending, newBundle);
-      store.lock();
-      expect(await store.unlock('975310'), isTrue);
-      expect(prefs.getString(Vault2Store.kKekBundleV3), newBundle);
-      store.lock();
-      expect(await store.unlock('135790'), isFalse);
-      expect(await store.unlock('975310'), isTrue);
-    });
+    test(
+      'انقطاع تغيير الرقم بعد المرحلي: الرقمان يفتحان حتى يُستعمل أحدهما',
+      () async {
+        // سلوك موثّق لا مرغوب بالضرورة: المرحلي يُكتب ويُتحقق منه
+        // قبل الترقية، فانقطاع بينهما يبقي القديم (رئيسي) والجديد
+        // (مرحلي) صالحين، وأول استعمال للجديد يرقّيه ويقتل القديم.
+        final store = Vault2Store.instance;
+        await store.setup('135790');
+        final prefs = await SharedPreferences.getInstance();
+        final oldBundle = prefs.getString(Vault2Store.kKekBundleV3)!;
+        expect(await store.changePin('975310'), isTrue);
+        final newBundle = prefs.getString(Vault2Store.kKekBundleV3)!;
+        // محاكاة الانقطاع: رئيسي قديم + مرحلي جديد.
+        await prefs.setString(Vault2Store.kKekBundleV3, oldBundle);
+        await prefs.setString(Vault2Store.kKekBundleV3Pending, newBundle);
+        store.lock();
+        expect(await store.unlock('975310'), isTrue);
+        expect(prefs.getString(Vault2Store.kKekBundleV3), newBundle);
+        store.lock();
+        expect(await store.unlock('135790'), isFalse);
+        expect(await store.unlock('975310'), isTrue);
+      },
+    );
   });
 
   group('بقايا DEK الصريح القديم', () {
@@ -333,13 +356,15 @@ void main() {
       expect(store.noteCount, 1);
     });
 
-    test('بصمة غير مفعّلة وفتح PIN: يُحذف الصريح ولا يبقى باب خلفي',
-        () async {
+    test('بصمة غير مفعّلة وفتح PIN: يُحذف الصريح ولا يبقى باب خلفي', () async {
       await buildV1Vault(bio: false, plaintextDek: true);
       final store = Vault2Store.instance;
       expect(await store.unlock('246801'), isTrue);
-      expect(secure.containsKey(Vault2Store.kSecureDek), isFalse,
-          reason: 'بقاء DEK صريح يلغي حماية v3');
+      expect(
+        secure.containsKey(Vault2Store.kSecureDek),
+        isFalse,
+        reason: 'بقاء DEK صريح يلغي حماية v3',
+      );
     });
 
     test('فتح انتقالي بالصريح القديم يهاجره للملفوف ويحذفه', () async {
@@ -354,8 +379,9 @@ void main() {
     });
 
     test('إنشاء جديد فوق بقايا صريح قديم يحذفه', () async {
-      secure[Vault2Store.kSecureDek] =
-          Vault2Crypto.bytesToB64(Vault2Crypto.randomBytes(32));
+      secure[Vault2Store.kSecureDek] = Vault2Crypto.bytesToB64(
+        Vault2Crypto.randomBytes(32),
+      );
       final store = Vault2Store.instance;
       expect(await store.setup('135790'), isTrue);
       expect(secure.containsKey(Vault2Store.kSecureDek), isFalse);
@@ -363,38 +389,44 @@ void main() {
   });
 
   group('فقدان Keystore', () {
-    test('فقدان مفتاح الجهاز: PIN يفشل بلا مساس، والبصمة+تغيير الرقم يسترد',
-        () async {
-      final store = Vault2Store.instance;
-      await store.setup('135790');
-      await store.addNote('ملاحظة', 'نص باقٍ');
-      expect(await store.setBiometricEnabled(true), isTrue);
-      final prefs = await SharedPreferences.getInstance();
-      final v3Before = prefs.getString(Vault2Store.kKekBundleV3);
-      final indexBefore = prefs.getString(Vault2Store.kIndex);
+    test(
+      'فقدان مفتاح الجهاز: PIN يفشل بلا مساس، والبصمة+تغيير الرقم يسترد',
+      () async {
+        final store = Vault2Store.instance;
+        await store.setup('135790');
+        await store.addNote('ملاحظة', 'نص باقٍ');
+        expect(await store.setBiometricEnabled(true), isTrue);
+        final prefs = await SharedPreferences.getInstance();
+        final v3Before = prefs.getString(Vault2Store.kKekBundleV3);
+        final indexBefore = prefs.getString(Vault2Store.kIndex);
 
-      deviceGen++; // مفتاح الجهاز ضاع/أُبطل
-      store.lock();
-      expect(await store.unlock('135790'), isFalse);
-      expect(prefs.getString(Vault2Store.kKekBundleV3), v3Before,
-          reason: 'الفشل لا يعدّل الظرف');
-      expect(prefs.getString(Vault2Store.kIndex), indexBefore);
-      expect(await store.hasPin(), isTrue);
-      expect(await store.setupDetailed('975310'),
+        deviceGen++; // مفتاح الجهاز ضاع/أُبطل
+        store.lock();
+        expect(await store.unlock('135790'), isFalse);
+        expect(
+          prefs.getString(Vault2Store.kKekBundleV3),
+          v3Before,
+          reason: 'الفشل لا يعدّل الظرف',
+        );
+        expect(prefs.getString(Vault2Store.kIndex), indexBefore);
+        expect(await store.hasPin(), isTrue);
+        expect(
+          await store.setupDetailed('975310'),
           Vault2SetupResult.alreadyExists,
-          reason: 'لا بناء فوق جيب قائم ولو تعذّر فتحه');
+          reason: 'لا بناء فوق جيب قائم ولو تعذّر فتحه',
+        );
 
-      // مفتاح البصمة مستقل: يفتح، وتغيير الرقم يكتب ظرف v3
-      // جديدًا بمفتاح جهاز جديد فيعود مسار PIN.
-      expect(await bioUnlock(store), isTrue);
-      expect(await store.changePin('975310'), isTrue);
-      store.lock();
-      expect(await store.unlock('975310'), isTrue);
-      expect(store.items.single.text, 'نص باقٍ');
-    });
+        // مفتاح البصمة مستقل: يفتح، وتغيير الرقم يكتب ظرف v3
+        // جديدًا بمفتاح جهاز جديد فيعود مسار PIN.
+        expect(await bioUnlock(store), isTrue);
+        expect(await store.changePin('975310'), isTrue);
+        store.lock();
+        expect(await store.unlock('975310'), isTrue);
+        expect(store.items.single.text, 'نص باقٍ');
+      },
+    );
 
-    test('فقدان المفتاحين: لا فتح ولا بناء فوق، والبيانات كما هي',
-        () async {
+    test('فقدان المفتاحين: لا فتح ولا بناء فوق، والبيانات كما هي', () async {
       final store = Vault2Store.instance;
       await store.setup('135790');
       await store.addNote('ملاحظة', 'نص');
@@ -409,8 +441,10 @@ void main() {
       expect(await bioUnlock(store), isFalse);
       expect(prefs.getString(Vault2Store.kKekBundleV3), v3Before);
       expect(prefs.getString(Vault2Store.kIndex), indexBefore);
-      expect(await store.setupDetailed('975310'),
-          Vault2SetupResult.alreadyExists);
+      expect(
+        await store.setupDetailed('975310'),
+        Vault2SetupResult.alreadyExists,
+      );
       // الاسترداد الوحيد هنا: تصدير مشفر مستقل سابق، أو مسح
       // صريح من المستخدم. لا مسار صامت في الكود.
     });
@@ -422,39 +456,45 @@ void main() {
       clearKeystoreMock();
       expect(await store.changePin('975310'), isFalse);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(Vault2Store.kKekBundle), isNull,
-          reason: 'لا رجوع لحزمة قابلة للتخمين');
+      expect(
+        prefs.getString(Vault2Store.kKekBundle),
+        isNull,
+        reason: 'لا رجوع لحزمة قابلة للتخمين',
+      );
       mockKeystore();
       store.lock();
       expect(await store.unlock('975310'), isFalse);
-      expect(await store.unlock('135790'), isTrue,
-          reason: 'الرقم القديم يبقى عاملًا');
+      expect(
+        await store.unlock('135790'),
+        isTrue,
+        reason: 'الرقم القديم يبقى عاملًا',
+      );
       expect(store.noteCount, 1);
     });
 
-    test('ظرف v3 معدّل (تكرارات مخفّضة) يرفض الفتح والبناء فوقه',
-        () async {
+    test('ظرف v3 معدّل (تكرارات مخفّضة) يرفض الفتح والبناء فوقه', () async {
       final store = Vault2Store.instance;
       await store.setup('135790');
       await store.addNote('ملاحظة', 'نص');
       final prefs = await SharedPreferences.getInstance();
-      final tampered = jsonDecode(prefs.getString(Vault2Store.kKekBundleV3)!)
-          as Map<String, dynamic>;
+      final tampered = jsonDecode(
+        prefs.getString(Vault2Store.kKekBundleV3)!,
+      ) as Map<String, dynamic>;
       tampered['iterations'] = 1000;
-      await prefs.setString(
-          Vault2Store.kKekBundleV3, jsonEncode(tampered));
+      await prefs.setString(Vault2Store.kKekBundleV3, jsonEncode(tampered));
       final indexBefore = prefs.getString(Vault2Store.kIndex);
       store.lock();
       expect(await store.unlock('135790'), isFalse);
       expect(prefs.getString(Vault2Store.kIndex), indexBefore);
-      expect(await store.setupDetailed('975310'),
-          Vault2SetupResult.alreadyExists);
+      expect(
+        await store.setupDetailed('975310'),
+        Vault2SetupResult.alreadyExists,
+      );
     });
   });
 
   group('تغيير البصمة', () {
-    test('إبطال مفتاح البصمة: PIN يفتح ويعيد اللف، وv3 لا يتغير',
-        () async {
+    test('إبطال مفتاح البصمة: PIN يفتح ويعيد اللف، وv3 لا يتغير', () async {
       final store = Vault2Store.instance;
       await store.setup('135790');
       await store.addNote('ملاحظة', 'نص');
@@ -467,11 +507,16 @@ void main() {
       store.lock();
       expect(await bioUnlock(store), isFalse);
       expect(await store.unlock('135790'), isTrue);
-      expect(prefs.getString(Vault2Store.kKekBundleV3), v3Before,
-          reason: 'مسار PIN وpepper لا علاقة له بالبصمة');
-      expect(prefs.getString(Vault2Store.kBioWrapped),
-          isNot(wrappedBefore),
-          reason: 'أُعيد اللف بمفتاح البصمة الجديد');
+      expect(
+        prefs.getString(Vault2Store.kKekBundleV3),
+        v3Before,
+        reason: 'مسار PIN وpepper لا علاقة له بالبصمة',
+      );
+      expect(
+        prefs.getString(Vault2Store.kBioWrapped),
+        isNot(wrappedBefore),
+        reason: 'أُعيد اللف بمفتاح البصمة الجديد',
+      );
       store.lock();
       expect(await bioUnlock(store), isTrue);
       expect(store.noteCount, 1);
@@ -493,8 +538,7 @@ void main() {
   });
 
   group('إعادة التثبيت والمسح', () {
-    test('مسح كامل ثم إنشاء جديد: القديم لا يفتح ولا يبقى محتوى',
-        () async {
+    test('مسح كامل ثم إنشاء جديد: القديم لا يفتح ولا يبقى محتوى', () async {
       final store = Vault2Store.instance;
       await store.setup('135790');
       await store.addNote('قديمة', 'تختفي');
@@ -516,14 +560,13 @@ void main() {
     });
 
     test('لا نسخ سحابي ولا نقل جهاز لبيانات الجيب (عقد المنصة)', () {
-      final manifest =
-          File('android/app/src/main/AndroidManifest.xml')
-              .readAsStringSync();
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
       expect(manifest, contains('android:allowBackup="false"'));
       expect(manifest, contains('android:dataExtractionRules'));
       final rules = File(
-              'android/app/src/main/res/xml/data_extraction_rules.xml')
-          .readAsStringSync();
+        'android/app/src/main/res/xml/data_extraction_rules.xml',
+      ).readAsStringSync();
       final transfer = rules.substring(rules.indexOf('<device-transfer>'));
       expect(transfer, contains('domain="sharedpref"'));
       expect(transfer, contains('domain="file"'));
@@ -531,40 +574,44 @@ void main() {
   });
 
   group('الرجوع لإصدار أقدم بعد الهجرة', () {
-    test('الإصدار القديم لا يرى مفتاحًا ولا يبني فوق الفهرس، والترقية تعيد الفتح',
-        () async {
-      final store = Vault2Store.instance;
-      await store.setup('135790');
-      await store.addNote('ملاحظة', 'نص باقٍ');
-      await store.setBiometricEnabled(true);
-      final prefs = await SharedPreferences.getInstance();
-      final v3 = prefs.getString(Vault2Store.kKekBundleV3)!;
-      final indexBefore = prefs.getString(Vault2Store.kIndex);
+    test(
+      'الإصدار القديم لا يرى مفتاحًا ولا يبني فوق الفهرس، والترقية تعيد الفتح',
+      () async {
+        final store = Vault2Store.instance;
+        await store.setup('135790');
+        await store.addNote('ملاحظة', 'نص باقٍ');
+        await store.setBiometricEnabled(true);
+        final prefs = await SharedPreferences.getInstance();
+        final v3 = prefs.getString(Vault2Store.kKekBundleV3)!;
+        final indexBefore = prefs.getString(Vault2Store.kIndex);
 
-      // ما يراه إصدار ما قبل v3: لا حزمة v1 ولا DEK صريح،
-      // وفهرس موجود. مفاتيح v3/الملفوف مجهولة له فتُحذف من
-      // المشهد هنا محاكاةً، ثم تُعاد كما كانت عند الترقية.
-      expect(prefs.getString(Vault2Store.kKekBundle), isNull);
-      expect(prefs.getString(Vault2Store.kKekSalt), isNull);
-      expect(prefs.getString(Vault2Store.kWrapped), isNull);
-      expect(secure.containsKey(Vault2Store.kSecureDek), isFalse);
-      final bioWrapped = prefs.getString(Vault2Store.kBioWrapped);
-      await prefs.remove(Vault2Store.kKekBundleV3);
-      await prefs.remove(Vault2Store.kBioWrapped);
-      store.lock();
-      expect(await store.hasPin(), isFalse);
-      expect(await store.hasOrphanIndex(), isTrue);
-      expect(await store.setupDetailed('975310'),
+        // ما يراه إصدار ما قبل v3: لا حزمة v1 ولا DEK صريح،
+        // وفهرس موجود. مفاتيح v3/الملفوف مجهولة له فتُحذف من
+        // المشهد هنا محاكاةً، ثم تُعاد كما كانت عند الترقية.
+        expect(prefs.getString(Vault2Store.kKekBundle), isNull);
+        expect(prefs.getString(Vault2Store.kKekSalt), isNull);
+        expect(prefs.getString(Vault2Store.kWrapped), isNull);
+        expect(secure.containsKey(Vault2Store.kSecureDek), isFalse);
+        final bioWrapped = prefs.getString(Vault2Store.kBioWrapped);
+        await prefs.remove(Vault2Store.kKekBundleV3);
+        await prefs.remove(Vault2Store.kBioWrapped);
+        store.lock();
+        expect(await store.hasPin(), isFalse);
+        expect(await store.hasOrphanIndex(), isTrue);
+        expect(
+          await store.setupDetailed('975310'),
           Vault2SetupResult.orphanIndex,
-          reason: 'حارس الفهرس اليتيم يمنع المسح الصامت');
-      expect(prefs.getString(Vault2Store.kIndex), indexBefore);
+          reason: 'حارس الفهرس اليتيم يمنع المسح الصامت',
+        );
+        expect(prefs.getString(Vault2Store.kIndex), indexBefore);
 
-      // الترقية من جديد: الظرف كما كان، والرقم نفسه يفتح.
-      await prefs.setString(Vault2Store.kKekBundleV3, v3);
-      await prefs.setString(Vault2Store.kBioWrapped, bioWrapped!);
-      expect(await store.unlock('135790'), isTrue);
-      expect(store.items.single.text, 'نص باقٍ');
-    });
+        // الترقية من جديد: الظرف كما كان، والرقم نفسه يفتح.
+        await prefs.setString(Vault2Store.kKekBundleV3, v3);
+        await prefs.setString(Vault2Store.kBioWrapped, bioWrapped!);
+        expect(await store.unlock('135790'), isTrue);
+        expect(store.items.single.text, 'نص باقٍ');
+      },
+    );
   });
 
   group('النسخ الاحتياطية', () {
@@ -582,8 +629,7 @@ void main() {
       Vault2Store.kCapsuleNotif,
     ];
 
-    test('النسخة العامة لا تخرج أي مفتاح جيب ولا تستورده فوق القائم',
-        () async {
+    test('النسخة العامة لا تخرج أي مفتاح جيب ولا تستورده فوق القائم', () async {
       final store = Vault2Store.instance;
       await store.setup('135790');
       await store.addNote('ملاحظة', 'سرّ لا يسافر');
@@ -596,8 +642,7 @@ void main() {
       }
       final snapshot = backupSnapshotPrefs(prefs);
       expect(snapshot['user_name'], 'أحمد');
-      expect(snapshot.keys.where((k) => k.startsWith('vault2_')),
-          isEmpty);
+      expect(snapshot.keys.where((k) => k.startsWith('vault2_')), isEmpty);
 
       // نسخة قديمة/معدّلة تحمل مفاتيح جيب: الاستيراد يتجاهلها
       // ولا يمس الظرف ولا الفهرس القائمين.
@@ -617,41 +662,54 @@ void main() {
       expect(store.noteCount, 1);
     });
 
-    test('تصدير الجيب المستقل: دورة كاملة بلا أسرار ظرف، وغلط كلمة المرور آمن',
-        () async {
-      final store = Vault2Store.instance;
-      await store.setup('135790');
-      await store.addNote('ملاحظة', 'محتوى التصدير');
-      await store.addAccount(
-          title: 'حساب', user: 'u@example.com', pass: 'كلمة-سرّ');
-      final prefs = await SharedPreferences.getInstance();
-      final v3 = prefs.getString(Vault2Store.kKekBundleV3)!;
+    test(
+      'تصدير الجيب المستقل: دورة كاملة بلا أسرار ظرف، وغلط كلمة المرور آمن',
+      () async {
+        final store = Vault2Store.instance;
+        await store.setup('135790');
+        await store.addNote('ملاحظة', 'محتوى التصدير');
+        await store.addAccount(
+          title: 'حساب',
+          user: 'u@example.com',
+          pass: 'كلمة-سرّ',
+        );
+        final prefs = await SharedPreferences.getInstance();
+        final v3 = prefs.getString(Vault2Store.kKekBundleV3)!;
 
-      final exported = await store.exportPocketEncrypted('password-123');
-      expect(exported, isNot(contains('محتوى التصدير')));
-      expect(exported, isNot(contains('كلمة-سرّ')));
-      expect(exported, isNot(contains(v3)));
-      expect(exported, isNot(contains('vault2_kek')));
-      expect(exported, isNot(contains('135790')));
+        final exported = await store.exportPocketEncrypted('password-123');
+        expect(exported, isNot(contains('محتوى التصدير')));
+        expect(exported, isNot(contains('كلمة-سرّ')));
+        expect(exported, isNot(contains(v3)));
+        expect(exported, isNot(contains('vault2_kek')));
+        expect(exported, isNot(contains('135790')));
 
-      final before = store.items.length;
-      await expectLater(
-        store.importPocketEncrypted(exported, 'password-999'),
-        throwsA(anything),
-      );
-      expect(store.items.length, before,
-          reason: 'استيراد فاشل لا يغيّر الفهرس');
+        final before = store.items.length;
+        await expectLater(
+          store.importPocketEncrypted(exported, 'password-999'),
+          throwsA(anything),
+        );
+        expect(
+          store.items.length,
+          before,
+          reason: 'استيراد فاشل لا يغيّر الفهرس',
+        );
 
-      final imported =
-          await store.importPocketEncrypted(exported, 'password-123');
-      expect(imported, 2);
-      expect(store.items.length, before + 2);
-      final names = store.items.map((i) => i.name).toSet();
-      expect(names, containsAll(<String>['ملاحظة', 'حساب']));
-      final ids = store.items.map((i) => i.id).toSet();
-      expect(ids.length, store.items.length,
-          reason: 'معرّفات جديدة بلا تصادم');
-    });
+        final imported = await store.importPocketEncrypted(
+          exported,
+          'password-123',
+        );
+        expect(imported, 2);
+        expect(store.items.length, before + 2);
+        final names = store.items.map((i) => i.name).toSet();
+        expect(names, containsAll(<String>['ملاحظة', 'حساب']));
+        final ids = store.items.map((i) => i.id).toSet();
+        expect(
+          ids.length,
+          store.items.length,
+          reason: 'معرّفات جديدة بلا تصادم',
+        );
+      },
+    );
 
     test('ظرف نسخة عامة لا يُقبل كتصدير جيب ولا العكس صيغةً', () async {
       final store = Vault2Store.instance;
@@ -673,14 +731,14 @@ void main() {
 
   group('قراءة ظرف v3 الصارمة', () {
     Map<String, dynamic> validMap() => <String, dynamic>{
-          'format': Vault2Envelope.format,
-          'version': Vault2Envelope.version,
-          'kdf': Vault2Envelope.kdfName,
-          'iterations': Vault2Envelope.defaultIterations,
-          'salt': base64Encode(Uint8List(32)),
-          'pepperWrapped': base64Encode(Uint8List(12 + 32 + 16)),
-          'wrapped': 'v2:${base64Encode(Uint8List(12 + 44 + 16))}',
-        };
+      'format': Vault2Envelope.format,
+      'version': Vault2Envelope.version,
+      'kdf': Vault2Envelope.kdfName,
+      'iterations': Vault2Envelope.defaultIterations,
+      'salt': base64Encode(Uint8List(32)),
+      'pepperWrapped': base64Encode(Uint8List(12 + 32 + 16)),
+      'wrapped': 'v2:${base64Encode(Uint8List(12 + 44 + 16))}',
+    };
 
     test('نسخة أخرى أو تكرارات خارج الحدود أو حقول ناقصة تُرفض', () {
       expect(Vault2Envelope.parse(jsonEncode(validMap())), isNotNull);
@@ -689,8 +747,7 @@ void main() {
         (m) => m['version'] = 4,
         (m) => m['format'] = 'other',
         (m) => m['kdf'] = 'PBKDF2-HMAC-SHA1',
-        (m) => m['iterations'] =
-            Vault2Envelope.maxAcceptedIterations + 1,
+        (m) => m['iterations'] = Vault2Envelope.maxAcceptedIterations + 1,
         (m) => m['iterations'] = '310000',
         (m) => m['salt'] = base64Encode(Uint8List(8)),
         (m) => m['pepperWrapped'] = base64Encode(Uint8List(20)),
@@ -716,14 +773,124 @@ void main() {
       );
       expect(
         await Vault2Envelope.open(
-            pin: '135790', bundle: bundle, pepper: Uint8List(16)),
+          pin: '135790',
+          bundle: bundle,
+          pepper: Uint8List(16),
+        ),
         isNull,
       );
       expect(
         await Vault2Envelope.open(
-            pin: '135790', bundle: bundle, pepper: pepper),
+          pin: '135790',
+          bundle: bundle,
+          pepper: pepper,
+        ),
         equals(dek),
       );
+    });
+  });
+
+  group('تعليق Keystore لا يحبس الفتح ولا يفقد بيانات', () {
+    test('هجرة v1 عالقة: الفتح يتم بمحتواه والهجرة للفتح التالي', () async {
+      await buildV1Vault();
+      final store = Vault2Store.instance;
+      Vault2Keystore.operationTimeout = const Duration(milliseconds: 150);
+      hangWrapPepper = true;
+      expect(
+        await store.unlock('246801'),
+        isTrue,
+        reason: 'رقم صحيح لا يُحبس خلف هجرة عالقة',
+      );
+      expect(store.noteCount, 1);
+      expect(store.itemById('a-1')!.secretPass, 'سرّ-قديم');
+      var prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(Vault2Store.kKekBundleV3), isNull);
+      expect(
+        prefs.getString(Vault2Store.kKekBundle),
+        isNotNull,
+        reason: 'v1 يبقى عاملًا حتى تنجح الهجرة',
+      );
+
+      hangWrapPepper = false;
+      store.lock();
+      expect(await store.unlock('246801'), isTrue);
+      prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
+      expect(prefs.getString(Vault2Store.kKekBundle), isNull);
+      expect(store.noteCount, 1);
+    });
+
+    test('موجّه بصمة عالق: مهلة مميزة والرقم يفتح بعده', () async {
+      final store = Vault2Store.instance;
+      await store.setup('135790');
+      await store.addNote('ملاحظة', 'نص');
+      await store.setBiometricEnabled(true);
+      store.lock();
+      Vault2Keystore.biometricTimeout = const Duration(milliseconds: 150);
+      hangBioUnwrap = true;
+      await expectLater(
+        bioUnlock(store),
+        throwsA(isA<Vault2KeystoreTimeoutException>()),
+      );
+      expect(store.unlocked, isFalse);
+      hangBioUnwrap = false;
+      expect(
+        await store.unlock('135790'),
+        isTrue,
+        reason: 'مسار الرقم لا يتأثر بتعليق البصمة',
+      );
+      expect(store.noteCount, 1);
+      store.lock();
+      expect(await bioUnlock(store), isTrue);
+    });
+
+    test('موجّه بصمة عالق لا يحبس فتح الرقم خلفه', () async {
+      final store = Vault2Store.instance;
+      await store.setup('135790');
+      await store.addNote('ملاحظة', 'نص');
+      await store.setBiometricEnabled(true);
+      store.lock();
+      Vault2Keystore.biometricTimeout = const Duration(milliseconds: 800);
+      hangBioUnwrap = true;
+      final bioFuture = bioUnlock(store);
+      // مستمع المهلة يُربط فورًا حتى لا يصل الخطأ بلا مستمع
+      // أثناء انتظار فتح الرقم (اشتقاقه أطول من مهلة البصمة).
+      final bioTimeout = expectLater(
+        bioFuture,
+        throwsA(isA<Vault2KeystoreTimeoutException>()),
+      );
+      // الرقم يفتح أثناء تعليق الموجّه، لا بعد مهلته.
+      expect(await store.unlock('135790'), isTrue);
+      expect(store.noteCount, 1);
+      await bioTimeout;
+      hangBioUnwrap = false;
+    });
+
+    test('تغيير رقم عالق: نتيجة مهلة والقديم يبقى عاملًا', () async {
+      final store = Vault2Store.instance;
+      await store.setup('135790');
+      await store.addNote('ملاحظة', 'نص');
+      Vault2Keystore.operationTimeout = const Duration(milliseconds: 150);
+      hangWrapPepper = true;
+      expect(
+        await store.changePinDetailed('975310'),
+        Vault2SetupResult.timeout,
+      );
+      hangWrapPepper = false;
+      store.lock();
+      expect(
+        await store.unlock('135790'),
+        isTrue,
+        reason: 'الرقم القديم لم يمت بمهلة تغيير',
+      );
+      expect(store.noteCount, 1);
+      expect(
+        await store.changePin('975310'),
+        isTrue,
+        reason: 'إعادة المحاولة تنجح',
+      );
+      store.lock();
+      expect(await store.unlock('975310'), isTrue);
     });
   });
 }

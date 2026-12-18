@@ -13,7 +13,7 @@ import java.util.Calendar
 // ويدجت الثعلب الخمس فقط كما في التصميم المعتمد: الصلاة المجمعة
 // (في ThalabPrayerCombinedWidget)، عدّاد رمضان، الصوتيات، رفيقي
 // اليوم، اختصارات (المصحف/الأذكار/القبلة/QR). كلها بشكل ديناميكي
-// فاتح/ليلي هادئ، وحجم مربع أولي بصياغة مختصرة وواسع عند التمديد،
+// فاتح/ليلي هادئ، وحجم افتراضي واسع ٤×٢ ومربع عند تصغيرها،
 // بلا قص نص ولا نقاط حذف. بياناتها لقطة حقيقية يدفعها التطبيق
 // (WidgetSnapshotService) ومواقيت الصلاة المحفوظة، وتتحدث كل دقيقة
 // وعند الصلاة القادمة. لا صور معرض ولا محتوى جيب في أي ويدجت.
@@ -58,7 +58,7 @@ private object W {
     fun openAppText(context: Context): String =
         ThalabLocale.pick(context, "افتح الثعلب لتحديث البيانات", "Open Thalab to refresh")
 
-    /** واسعة عند التمديد أفقيًا؛ المربعة هي الحجم الأولي. */
+    /** الواسعة هي الافتراضية ٤×٢ (٢٥٠dp فأكثر)؛ دونها المربعة. */
     fun wide(manager: AppWidgetManager, appWidgetId: Int): Boolean =
         manager.getAppWidgetOptions(appWidgetId)
             .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= 250
@@ -276,8 +276,8 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
                 R.id.w_sub,
                 ThalabLocale.pick(
                     context,
-                    "وصول سريع من الشاشة الرئيسية",
-                    "Quick access from your home screen"
+                    "وصول سريع",
+                    "Quick access"
                 )
             )
             views.setTextColor(R.id.w_sub, pal.muted)

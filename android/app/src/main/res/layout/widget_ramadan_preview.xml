@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- معاينة منتقي الويدجت: نص عينة صريح وألوان صريحة، لا بيانات حقيقية ولا وجهات. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_card_bg" android:orientation="vertical"
+    android:padding="11dp" android:layoutDirection="rtl">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/widget_ic_moon" android:tint="#9A5F2E" android:contentDescription="@null" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="7dp" android:text="عدّاد رمضان" android:textColor="#7A6753" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:gravity="start" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_preview_chip_bg" android:text="ركن رمضان" android:textColor="#9A5F2E" android:textSize="11sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="5dp" android:paddingBottom="5dp" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="باقي على رمضان ٤٥ يومًا" android:textColor="#342114" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:gravity="start" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="اللهم بلّغنا رمضان" android:textColor="#7A6753" android:textSize="11.5sp" android:maxLines="1" android:gravity="start" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+</LinearLayout>

@@ -91,7 +91,21 @@ Future<void> main() async {
     guarded(ThemeController.instance.load(), 'Theme'),
     guarded(LocaleController.instance.load(), 'Locale'),
   ]);
-  runApp(ThalabApp(boot: _bootServices()));
+  // تهيئة الخدمات لا تبدأ قبل أول إطار: فكّ قاعدة المناطق
+  // الزمنية وتهيئة الإشعارات عمل متزامن ثقيل كان يزاحم حركة
+  // الافتتاحية الأولى فيهتزّ الفتح. تبدأ بعد أول إطار ولحظة
+  // دخول القوس، وتكمل أثناء بقاء الافتتاحية التي تنتظرها
+  // بمهلة قصيرة فوق البقاء ثم تدخل والتهيئة تكمل في الخلفية.
+  final boot = Completer<void>();
+  runApp(ThalabApp(boot: boot.future));
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    try {
+      await _bootServices();
+    } finally {
+      if (!boot.isCompleted) boot.complete();
+    }
+  });
 }
 
 /// تهيئة الخدمات الثقيلة بالتوازي مع شاشة الافتتاح. لا تُرمي أخطاء أبداً.
@@ -121,12 +135,22 @@ class ThalabApp extends StatelessWidget {
             return ValueListenableBuilder<Locale>(
               valueListenable: LocaleController.instance.locale,
               builder: (_, currentLocale, __) {
+                // الوضع الصريح (فاتح/داكن) يبني ثيمه وحده عند
+                // الفتح بدل بناء الثيمين معًا في أول إطار؛ وحسب
+                // النظام يبنيهما لأنه قد يتبدل. عند تبديل الوضع
+                // لاحقًا يُبنى الثيم الآخر في تلك اللحظة فقط.
+                final lightTheme = currentMode == ThemeMode.dark
+                    ? null
+                    : ThalabTheme.buildLightTheme(currentAccent);
+                final darkTheme = currentMode == ThemeMode.light
+                    ? null
+                    : ThalabTheme.buildDarkTheme(currentAccent);
                 return MaterialApp(
                   onGenerateTitle: (context) =>
                       AppLocalizations.of(context).appTitle,
                   debugShowCheckedModeBanner: false,
-                  theme: ThalabTheme.buildLightTheme(currentAccent),
-                  darkTheme: ThalabTheme.buildDarkTheme(currentAccent),
+                  theme: lightTheme ?? darkTheme,
+                  darkTheme: darkTheme ?? lightTheme,
                   themeMode: currentMode,
                   builder: (context, child) =>
                       ThalabBackground(child: child ?? const SizedBox.shrink()),
@@ -194,13 +218,16 @@ class _MainShellScreenState extends State<MainShellScreen>
     WidgetsBinding.instance.addObserver(this);
     MainShellScreen.tabIndex.value = 0;
     // لقطة ويدجت الشاشة الرئيسية ببيانات حقيقية، ومزامنة أفعالها
-    // الراجعة (سبحة/أذكار/مهام) عند كل فتح وعودة للتطبيق.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // الراجعة (سبحة/أذكار/مهام) عند كل فتح وعودة للتطبيق،
+    // و«الجديد في النسخة» مرة واحدة بعد كل تحديث. كلاهما بعد
+    // استقرار انتقال الافتتاحية للرئيسية لا في أول إطار منها:
+    // حساب اللقطة وإرسالها كانا يزاحمان إطارات التلاشي، وحوار
+    // «الجديد» قد يقفز في منتصف الدخول خضةً.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 750));
+      if (!mounted) return;
       WidgetSnapshotService.push();
-    });
-    // «الجديد في النسخة» مرة واحدة بعد كل تحديث.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) maybeShowWhatsNew(context);
+      maybeShowWhatsNew(context);
     });
     // ضغطة إشعار رفيق تفتح وجهتها (صلاة/أذكار/مصحف/رمضان...).
     RafiqNotificationsService.onNotificationTap = _openNotificationPayload;

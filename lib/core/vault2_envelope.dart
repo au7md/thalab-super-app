@@ -66,14 +66,14 @@ class Vault2Envelope {
       '$format|$version|$kdfName|$iterations|$saltB64|$pepperWrappedB64';
 
   String encode() => jsonEncode(<String, dynamic>{
-        'format': format,
-        'version': version,
-        'kdf': kdfName,
-        'iterations': iterations,
-        'salt': saltB64,
-        'pepperWrapped': pepperWrappedB64,
-        'wrapped': wrapped,
-      });
+    'format': format,
+    'version': version,
+    'kdf': kdfName,
+    'iterations': iterations,
+    'salt': saltB64,
+    'pepperWrapped': pepperWrappedB64,
+    'wrapped': wrapped,
+  });
 
   /// قراءة صارمة: أي حقل ناقص أو قيمة خارج الحدود = null،
   /// فلا يتحول ظرف معدّل إلى مسار فتح أضعف.
@@ -129,10 +129,30 @@ class Vault2Envelope {
     required Uint8List pepper,
     required String pepperWrappedB64,
     int iterations = defaultIterations,
+  }) async => (await createWithWrapKey(
+    pin: pin,
+    dek: dek,
+    pepper: pepper,
+    pepperWrappedB64: pepperWrappedB64,
+    iterations: iterations,
+  )).$1;
+
+  /// نفس [create] مع مفتاح اللف المحسوب أصلًا، للتحقق الراجع
+  /// بعد الكتابة دون إعادة PBKDF2 ‏310k مرة ثانية: الاشتقاق
+  /// حتمي، فمطابقة pepper المفكوك من Keystore للأصلي وفكّ
+  /// الظرف المقروء راجعًا بهذا المفتاح (وAADه من القراءة نفسها)
+  /// يثبتان أن [open] بنفس الرقم سيصل لنفس المفتاح ونفس DEK.
+  /// كان التحقق يعيد الاشتقاق كاملًا فيضاعف زمن الإنشاء/الهجرة/
+  /// تغيير الرقم (ثوانٍ إضافية تبدو تعليقًا) بلا أي قوة إضافية.
+  /// المفتاح يبقى في ذاكرة العملية فقط ولا يُحفظ في أي مكان.
+  static Future<(Vault2Envelope, Uint8List)> createWithWrapKey({
+    required String pin,
+    required Uint8List dek,
+    required Uint8List pepper,
+    required String pepperWrappedB64,
+    int iterations = defaultIterations,
   }) async {
-    final saltB64 = Vault2Crypto.bytesToB64(
-      Vault2Crypto.randomBytes(saltLen),
-    );
+    final saltB64 = Vault2Crypto.bytesToB64(Vault2Crypto.randomBytes(saltLen));
     final wrapKey = await _wrapKey(pin, saltB64, iterations, pepper);
     final draft = Vault2Envelope(
       iterations: iterations,
@@ -145,11 +165,14 @@ class Vault2Envelope {
       wrapKey,
       draft._aad,
     );
-    return Vault2Envelope(
-      iterations: iterations,
-      saltB64: saltB64,
-      pepperWrappedB64: pepperWrappedB64,
-      wrapped: wrapped,
+    return (
+      Vault2Envelope(
+        iterations: iterations,
+        saltB64: saltB64,
+        pepperWrappedB64: pepperWrappedB64,
+        wrapped: wrapped,
+      ),
+      wrapKey,
     );
   }
 
@@ -166,6 +189,16 @@ class Vault2Envelope {
       bundle.iterations,
       pepper,
     );
+    return openWithWrapKey(bundle: bundle, wrapKey: wrapKey);
+  }
+
+  /// فكّ DEK بمفتاح لفّ محسوب سلفًا (تحقق راجع بعد كتابة ظرف
+  /// جديد فقط، انظر [createWithWrapKey]). AAD من الظرف المعطى
+  /// نفسه، فأي تعديل على الترويسة المقروءة راجعًا يفشل الفك.
+  static Uint8List? openWithWrapKey({
+    required Vault2Envelope bundle,
+    required Uint8List wrapKey,
+  }) {
     final dekText = Vault2Crypto.decryptTextAad(
       bundle.wrapped,
       wrapKey,
