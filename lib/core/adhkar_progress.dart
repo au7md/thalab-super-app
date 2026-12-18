@@ -54,7 +54,28 @@ abstract final class AdhkarProgress {
       hash ^= byte;
       hash = (hash * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF;
     }
-    return '$stableKeyPrefix${hash.toRadixString(16).padLeft(16, '0')}';
+    // int في Dart موقّع 64-بت: النصف الأعلى من قيم FNV يظهر سالبًا،
+    // وtoRadixString يطبع إشارة ومقدارًا لا بتات القيمة. نطبع النصفين
+    // كلًّا 32-بت بلا إشارة فيخرج دائمًا 16 رقمًا سداسيًا.
+    final high = (hash >> 32) & 0xFFFFFFFF;
+    final low = hash & 0xFFFFFFFF;
+    return '$stableKeyPrefix'
+        '${high.toRadixString(16).padLeft(8, '0')}'
+        '${low.toRadixString(16).padLeft(8, '0')}';
+  }
+
+  /// يصلح مفتاحًا ثابتًا كُتب بصيغة السالب الخاطئة (`d1--…`، مقدار
+  /// القيمة الموقّعة سداسيًا) إلى صيغته الصحيحة بلا إشارة، حتى لا
+  /// تضيع مفضلة حُفظت أثناء تجربة تلك الصيغة. أي صيغة أخرى تعود
+  /// كما هي حرفيًا.
+  static String normalizeStableKey(String key) {
+    final match = RegExp(r'^d1--([0-9a-f]{1,16})$').firstMatch(key);
+    if (match == null) return key;
+    final magnitude = BigInt.parse(match.group(1)!, radix: 16);
+    if (magnitude == BigInt.zero) return key;
+    final unsigned = (BigInt.one << 64) - magnitude;
+    return '$stableKeyPrefix'
+        '${unsigned.toRadixString(16).padLeft(16, '0')}';
   }
 
   /// المفتاح القديم كما كتبته الشاشات السابقة (للقراءة/الهجرة فقط).
@@ -63,6 +84,7 @@ abstract final class AdhkarProgress {
   /// هل النص مفضّل في مجموعة قد تحوي الصيغتين؟
   static bool isFavoriteKey(Set<String> keys, String text) =>
       keys.contains(stableDhikrKey(text)) ||
+      keys.map(normalizeStableKey).contains(stableDhikrKey(text)) ||
       keys.contains(legacyDhikrKey(text));
 
   /// يرحّل قائمة مفضلة محفوظة إلى المفاتيح الثابتة: كل عنصر
@@ -84,7 +106,7 @@ abstract final class AdhkarProgress {
     final migrated = <String>[];
     final seen = <String>{};
     for (final key in saved) {
-      final next = legacyToStable[key] ?? key;
+      final next = legacyToStable[key] ?? normalizeStableKey(key);
       if (seen.add(next)) migrated.add(next);
     }
     if (migrated.length != saved.length ||

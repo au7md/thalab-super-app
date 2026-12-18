@@ -79,6 +79,23 @@ void main() {
       expect(AdhkarProgress.isFavoriteKey(migrated.toSet(), known), isTrue);
     });
 
+    test('صيغة السالب الخاطئة d1-- تُصلح ولا تضيع المفضلة', () async {
+      // ما كتبته الصيغة الخاطئة لنص فارغ: مقدار القيمة الموقّعة.
+      expect(AdhkarProgress.normalizeStableKey('d1--340d631b7bdddcdb'),
+          'd1-cbf29ce484222325');
+      expect(AdhkarProgress.normalizeStableKey('d1-cbf29ce484222325'),
+          'd1-cbf29ce484222325');
+      expect(AdhkarProgress.normalizeStableKey('999999999'), '999999999');
+      SharedPreferences.setMockInitialValues({
+        AdhkarProgress.favoritesPrefsKey: ['d1--340d631b7bdddcdb'],
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final migrated = await AdhkarProgress.migrateFavoriteKeys(prefs,
+          knownTexts: const ['']);
+      expect(migrated, ['d1-cbf29ce484222325']);
+      expect(AdhkarProgress.isFavoriteKey(migrated.toSet(), ''), isTrue);
+    });
+
     test('هجرة بلا تغيير لا تكتب ولا تفقد شيئًا', () async {
       const key = 'd1-aaaaaaaaaaaaaaaa';
       SharedPreferences.setMockInitialValues({
