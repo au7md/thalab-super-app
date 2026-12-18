@@ -69,9 +69,11 @@ class ThalabFloatingNavBar extends StatelessWidget {
   static Color drawerColor(bool isDark, [ThalabAccentPreset? preset]) =>
       (preset ?? ThemeController.instance.accent.value).surfaces(isDark).card;
 
-  /// رقعة النشط الدافئة من لون التمييز فوق ورقة الدرج.
-  static Color patchColor(ThalabAccentPreset preset, bool isDark) =>
-      preset.primary.withValues(alpha: isDark ? 0.20 : 0.12);
+  /// رقعة النشط الدافئة فوق ورقة الدرج: ليلًا لمسة مشمشية
+  /// هادئة 11% كما المعاينة، وفاتحًا كما كانت.
+  static Color patchColor(ThalabAccentPreset preset, bool isDark) => isDark
+      ? preset.darkSecondary.withValues(alpha: 0.11)
+      : preset.primary.withValues(alpha: 0.12);
 
   /// لون مقبض السحب أعلى الدرج: حد الثيم المفعّل.
   static Color handleColor(bool isDark, [ThalabAccentPreset? preset]) =>
@@ -104,7 +106,7 @@ class ThalabFloatingNavBar extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: isDark
-                ? Colors.black.withValues(alpha: 0.45)
+                ? Colors.black.withValues(alpha: 0.36)
                 : const Color(0xFF5A3C14).withValues(alpha: 0.14),
             offset: const Offset(0, -10),
             blurRadius: 28,

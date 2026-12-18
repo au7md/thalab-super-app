@@ -1897,9 +1897,18 @@ class _QuranSearchMatch {
   });
 }
 
+final RegExp _arabicQueryDiacritics = RegExp(r'[\u064B-\u065F\u0670\u0640]');
+
+/// أسماء السور مطبّعة مرة واحدة للجلسة: مطابقة السورة كانت
+/// تطبّع ١١٤ اسمًا (وتبني RegExp لكلٍّ) في كل إعادة بناء أثناء الكتابة.
+final List<String> _normalizedSurahNames = [
+  for (var s = 1; s <= 114; s++)
+    _normalizeArabicQuery(quran.getSurahNameArabic(s)),
+];
+
 String _normalizeArabicQuery(String input) {
   var text = input.trim().toLowerCase();
-  text = text.replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '');
+  text = text.replaceAll(_arabicQueryDiacritics, '');
   text = text
       .replaceAll('إ', 'ا')
       .replaceAll('أ', 'ا')
@@ -1981,14 +1990,11 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
   }
 
   List<int> _surahMatches(String trimmed) {
+    if (trimmed.isEmpty) return const [];
     final norm = _normalizeArabicQuery(trimmed);
     return <int>[
-      if (trimmed.isNotEmpty)
-        for (var s = 1; s <= 114; s++)
-          if (_normalizeArabicQuery(quran.getSurahNameArabic(s))
-                  .contains(norm) ||
-              '$s' == trimmed)
-            s,
+      for (var s = 1; s <= 114; s++)
+        if (_normalizedSurahNames[s - 1].contains(norm) || '$s' == trimmed) s,
     ];
   }
 
@@ -2136,26 +2142,34 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
   }
 
   /// تبويب السورة: نفس فلترة الاسم/الرقم والسور المقترحة كما كانت.
+  /// قائمة كسولة: مطابقة حرف واحد قد ترجع عشرات السور، وبناؤها
+  /// كلها دفعة واحدة كان يهزّ أول إطار للنتائج.
   Widget _surahTab(AppLocalizations l10n) {
     final trimmed = widget.query.trim();
     final surahs = _surahMatches(trimmed);
-    return ListView(
+    if (trimmed.isNotEmpty && surahs.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+        children: [
+          _noResults(l10n, trimmed, l10n.mushafSearchNoResultsScannedHint),
+        ],
+      );
+    }
+    final suggested = trimmed.isEmpty;
+    final rows = suggested ? const [1, 18, 36, 56, 67, 112] : surahs;
+    return ListView.builder(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
-      children: [
-        if (trimmed.isEmpty) ...[
-          _mushafSectionTitle(context, l10n.mushafSearchSuggestedSurahs),
-          for (final surah in [1, 18, 36, 56, 67, 112]) ...[
-            _surahRow(context, surah),
-            const SizedBox(height: 8),
-          ],
-        ] else if (surahs.isEmpty)
-          _noResults(l10n, trimmed, l10n.mushafSearchNoResultsScannedHint)
-        else
-          for (final surah in surahs) ...[
-            _surahRow(context, surah),
-            const SizedBox(height: 8),
-          ],
-      ],
+      itemCount: rows.length + (suggested ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (suggested && index == 0) {
+          return _mushafSectionTitle(context, l10n.mushafSearchSuggestedSurahs);
+        }
+        final surah = rows[suggested ? index - 1 : index];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _surahRow(context, surah),
+        );
+      },
     );
   }
 
@@ -2226,109 +2240,119 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
     final results = _verseResults;
     final searching =
         trimmed.isNotEmpty && (_index == null || _verseQuery.trim() != trimmed);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
-      children: [
-        Row(
-          children: [
-            Text(
-              l10n.mushafSearchExamplesLabel,
-              style: TextStyle(
-                color: _mushafMuted(context),
-                fontSize: 12.5,
-                fontWeight: FontWeight.w800,
-              ),
+    // الرأس (أمثلة/اختصارات/عدد النتائج) صغير ويُبنى دفعة واحدة،
+    // وبطاقات الآيات حتى ٦٠ نتيجة تُبنى كسولًا عند التمرير إليها
+    // بدل تخطيط نصوصها المظللة كلها في أول إطار.
+    final header = <Widget>[
+      Row(
+        children: [
+          Text(
+            l10n.mushafSearchExamplesLabel,
+            style: TextStyle(
+              color: _mushafMuted(context),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final example in examples)
-                    ActionChip(
-                      label: Text(example),
-                      onPressed: () => widget.onExampleTap(example),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        if (trimmed.isEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: Column(
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Icon(Icons.search_rounded,
-                    size: 44, color: _mushafMuted(context)),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.mushafSearchWordEmpty,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _mushafInk(context),
-                    fontWeight: FontWeight.w900,
+                for (final example in examples)
+                  ActionChip(
+                    label: Text(example),
+                    onPressed: () => widget.onExampleTap(example),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.mushafSearchOfflineNote,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _mushafMuted(context),
-                    fontSize: 12.5,
-                    height: 1.6,
-                  ),
-                ),
               ],
             ),
           ),
-        ] else if (searching)
-          const Padding(
-            padding: EdgeInsets.only(top: 40),
-            child: Center(
-              child: CircularProgressIndicator(color: ThalabPalette.orange),
-            ),
-          )
-        else ...[
-          if (page != null) ...[
-            _pageRow(l10n, page),
-            const SizedBox(height: 8),
-          ],
-          for (final surah in surahs.take(3)) ...[
-            _surahRow(context, surah),
-            const SizedBox(height: 8),
-          ],
-          if (results == null || results.total == 0)
-            if (page == null && surahs.isEmpty)
-              _noResults(l10n, trimmed, l10n.mushafSearchWordNoResultsHint)
-            else
-              const SizedBox.shrink()
-          else ...[
-            Text(
-              _uiDigits(
-                context,
-                results.total > results.hits.length
-                    ? l10n.mushafSearchResultsCapped(
-                        results.total, results.hits.length)
-                    : l10n.mushafSearchResultsCount(results.total),
+        ],
+      ),
+      const SizedBox(height: 14),
+      if (trimmed.isEmpty) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: Column(
+            children: [
+              Icon(Icons.search_rounded,
+                  size: 44, color: _mushafMuted(context)),
+              const SizedBox(height: 12),
+              Text(
+                l10n.mushafSearchWordEmpty,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _mushafInk(context),
+                  fontWeight: FontWeight.w900,
+                ),
               ),
-              style: TextStyle(
-                color: _mushafMuted(context),
-                fontSize: 12.5,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 10),
-            for (final hit in results.hits) ...[
-              _verseHitCard(l10n, hit),
               const SizedBox(height: 8),
+              Text(
+                l10n.mushafSearchOfflineNote,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _mushafMuted(context),
+                  fontSize: 12.5,
+                  height: 1.6,
+                ),
+              ),
             ],
-          ],
+          ),
+        ),
+      ] else if (searching)
+        const Padding(
+          padding: EdgeInsets.only(top: 40),
+          child: Center(
+            child: CircularProgressIndicator(color: ThalabPalette.orange),
+          ),
+        )
+      else ...[
+        if (page != null) ...[
+          _pageRow(l10n, page),
+          const SizedBox(height: 8),
+        ],
+        for (final surah in surahs.take(3)) ...[
+          _surahRow(context, surah),
+          const SizedBox(height: 8),
+        ],
+        if (results == null || results.total == 0)
+          if (page == null && surahs.isEmpty)
+            _noResults(l10n, trimmed, l10n.mushafSearchWordNoResultsHint)
+          else
+            const SizedBox.shrink()
+        else ...[
+          Text(
+            _uiDigits(
+              context,
+              results.total > results.hits.length
+                  ? l10n.mushafSearchResultsCapped(
+                      results.total, results.hits.length)
+                  : l10n.mushafSearchResultsCount(results.total),
+            ),
+            style: TextStyle(
+              color: _mushafMuted(context),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 10),
         ],
       ],
+    ];
+    final hits = (trimmed.isNotEmpty && !searching && results != null)
+        ? results.hits
+        : const <QuranVerseHit>[];
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+      itemCount: header.length + hits.length,
+      itemBuilder: (context, index) {
+        if (index < header.length) return header[index];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _verseHitCard(l10n, hits[index - header.length]),
+        );
+      },
     );
   }
 

@@ -214,12 +214,29 @@ extension _GalleryScreenSections on _GalleryScreenState {
     );
   }
 
-  Widget _gridSliver(List<AssetEntity> list, List<int> indices) {
+  Widget _gridSliver(List<AssetEntity> list, List<int> indices,
+      {Object? positionCacheKey}) {
     // مفتاح بالمعرّف: حالة البلاطة (مصغّرة/فشل) تتبع الأصل عند
-    // إعادة الترتيب أو الحذف، لا موضعها في الشبكة.
-    final positionById = {
-      for (var j = 0; j < indices.length; j++) list[indices[j]].id: j,
-    };
+    // إعادة الترتيب أو الحذف، لا موضعها في الشبكة. الخريطة
+    // مخزَّنة بهوية مفتاحها وقائمتها وطول مؤشراتها: بناؤها من
+    // جديد (مفاتيح نصية بحجم المكتبة) في كل إعادة بناء كان
+    // كلفة صامتة مع كل تحديد عنصر.
+    final cacheKey = positionCacheKey ?? indices;
+    final slot = identityHashCode(cacheKey);
+    final hit = _posCache[slot];
+    final Map<String, int> positionById;
+    if (hit != null &&
+        identical(hit.$1, cacheKey) &&
+        identical(hit.$2, list) &&
+        hit.$3 == indices.length) {
+      positionById = hit.$4;
+    } else {
+      positionById = {
+        for (var j = 0; j < indices.length; j++) list[indices[j]].id: j,
+      };
+      if (_posCache.length >= 128) _posCache.clear();
+      _posCache[slot] = (cacheKey, list, indices.length, positionById);
+    }
     return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: _gridColumns,

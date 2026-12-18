@@ -4,12 +4,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-/// خلفية «تدرّج سماوي» المعتمدة (خلفية 2 المطوّرة): فاتح أبيض
-/// مصفرّ معتمد بلمسة لون الثيم خفيفة جدًا أعلى الشاشة تذوب قبل
-/// البطاقات، وداكن غامق ملوّن بلون الثيم بخفوت بلا نقط ولا
-/// نجوم ولا نقش. البطاقات ثابتة واضحة فوقها في الحالين فلا
-/// تنافسها الخلفية أبدًا. توضع خلف كل الشاشات من
-/// MaterialApp.builder، والسقالات شفافة فتظهر في كل الأقسام.
+/// خلفية التطبيق المعتمدة: فاتح «تدرّج سماوي» أبيض مصفرّ
+/// بلمسة لون الثيم خفيفة جدًا أعلى الشاشة تذوب قبل البطاقات
+/// (كما هو)، وداكن هادئ ناعم #171412–#12100E بلمسة مشمشية
+/// 6% فقط بلا توهّج ولا نقط ولا نجوم. البطاقات ثابتة واضحة
+/// فوقها في الحالين فلا تنافسها الخلفية أبدًا. توضع خلف كل
+/// الشاشات من MaterialApp.builder، والسقالات شفافة فتظهر في
+/// كل الأقسام.
 class ThalabBackground extends StatelessWidget {
   final Widget child;
   const ThalabBackground({super.key, required this.child});
@@ -46,9 +47,6 @@ class _SkyBackdropPainter extends CustomPainter {
     required this.accent,
     required this.secondary,
   });
-
-  Color _blend(Color c, double a, Color base) =>
-      Color.alphaBlend(c.withValues(alpha: a), base);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -94,26 +92,26 @@ class _SkyBackdropPainter extends CustomPainter {
       return;
     }
 
-    // الداكن: غامق ملوّن بلون الثيم بخفوت، أفتح قليلًا أعلى
-    // الشاشة ويستقر غامقًا أسفلها، بلا أي زخرفة.
-    const base = Color(0xFF100E12);
+    // الداكن الهادئ المعتمد: أسطح ناعمة #171412 ← #12100E
+    // ← #151210 ولمسة مشمشية (ثانوي الثيم الهادئ) 6% فقط في
+    // الركن العلوي تذوب بهدوء — بلا توهّج برتقالي ولا زخرفة.
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            _blend(accent, 0.20, base),
-            _blend(accent, 0.15, base),
-            _blend(accent, 0.11, base),
+            Color(0xFF171412),
+            Color(0xFF12100E),
+            Color(0xFF151210),
           ],
-          stops: const [0, 0.42, 1],
+          stops: [0, 0.55, 1],
         ).createShader(rect),
     );
     final glowRect = Rect.fromCenter(
-      center: Offset(size.width / 2, -size.height * 0.08),
-      width: size.width * 1.2,
+      center: Offset(size.width * 0.92, -size.height * 0.04),
+      width: size.width * 1.1,
       height: size.height * 0.72,
     );
     canvas.drawRect(
@@ -121,7 +119,7 @@ class _SkyBackdropPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            secondary.withValues(alpha: 0.16),
+            secondary.withValues(alpha: 0.06),
             secondary.withValues(alpha: 0),
           ],
           stops: const [0, 0.72],

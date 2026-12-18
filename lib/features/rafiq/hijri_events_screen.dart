@@ -2024,7 +2024,7 @@ class _CalendarChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF2B2721) : const Color(0xFFFDF3E2),
+        color: dark ? ThalabPalette.nightCard : const Color(0xFFFDF3E2),
         border: Border.all(
             color: dark ? ThalabTheme.darkBorder : const Color(0xFFF0DFC2)),
         borderRadius: BorderRadius.circular(999),

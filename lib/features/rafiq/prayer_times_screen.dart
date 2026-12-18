@@ -833,7 +833,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     var dark = base.dark;
     if (_isDark && !dark) {
       bg = [
-        for (final c in bg) Color.lerp(c, const Color(0xFF211E1A), 0.72)!,
+        for (final c in bg) Color.lerp(c, const Color(0xFF171310), 0.72)!,
       ];
       dark = true;
     }

@@ -56,7 +56,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   static const double _fontDefault = 24;
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
-  Color get _ink => _isDark ? const Color(0xFFFFF3E6) : const Color(0xFF33261A);
+  Color get _ink => _isDark ? ThalabPalette.nightText : const Color(0xFF33261A);
 
   bool _loaded = false;
   String _loadedDateKey = '';
@@ -452,7 +452,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-              color: const Color(0xFFD96A1E).withValues(alpha: 0.28),
+              // ليلًا ظل أسود هادئ لا توهّج برتقالي.
+              color: _isDark
+                  ? Colors.black.withValues(alpha: 0.36)
+                  : const Color(0xFFD96A1E).withValues(alpha: 0.28),
               blurRadius: 22,
               offset: const Offset(0, 10)),
         ],
@@ -467,9 +470,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    widget.accent.withValues(alpha: _isDark ? 0.45 : 0.30),
-                    const Color(0xFFD96A1E)
-                        .withValues(alpha: _isDark ? 0.82 : 0.72),
+                    widget.accent.withValues(alpha: _isDark ? 0.22 : 0.30),
+                    (_isDark
+                            ? ThalabPalette.warmBrown
+                            : const Color(0xFFD96A1E))
+                        .withValues(alpha: _isDark ? 0.55 : 0.72),
                   ],
                 ),
               ),
@@ -646,11 +651,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       key: const ValueKey('adhkar_card'),
       padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
       decoration: BoxDecoration(
-        color: _isDark ? const Color(0xFF2A211B) : Colors.white,
+        color: _isDark ? ThalabPalette.nightSoft : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
             color:
-                const Color(0xFFEEE2CB).withValues(alpha: _isDark ? 0.22 : 1)),
+                const Color(0xFFEEE2CB).withValues(alpha: _isDark ? 0.10 : 1)),
         boxShadow: [
           BoxShadow(
               color: const Color(0xFF785014).withValues(alpha: 0.08),
@@ -798,7 +803,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 height: 36,
                 decoration: BoxDecoration(
                   color: _isDark
-                      ? const Color(0xFF33261A)
+                      ? ThalabPalette.nightCard
                       : const Color(0xFFFFF7EC),
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -846,7 +851,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(
                 color:
-                    _isDark ? const Color(0xFF33261A) : const Color(0xFFFFFDF7),
+                    _isDark ? ThalabPalette.nightCard : const Color(0xFFFFFDF7),
                 borderRadius: BorderRadius.circular(11),
                 border: Border.all(
                     color: const Color(0xFFE7D9BE)
@@ -1196,7 +1201,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }) {
     final bg = primary
         ? const Color(0xFF2B2118)
-        : (_isDark ? const Color(0xFF2A211B) : Colors.white);
+        : (_isDark ? ThalabPalette.nightSoft : Colors.white);
     final fg = primary
         ? const Color(0xFFFBF6EC)
         : (_isDark ? _peach : const Color(0xFF5C4B36));

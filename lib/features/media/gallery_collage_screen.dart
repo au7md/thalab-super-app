@@ -152,7 +152,17 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
                               builder: (context, snap) => snap.data == null
                                   ? ColoredBox(
                                       color: GallerySunny.border(context))
-                                  : Image.memory(snap.data!, fit: BoxFit.cover),
+                                  : Image.memory(
+                                      snap.data!,
+                                      fit: BoxFit.cover,
+                                      // مصغّرة ٤٠٠px في خلية أصغر غالبًا:
+                                      // فكّ بعرض الخلية الفعلي (بلا تجاوز ٤٠٠).
+                                      cacheWidth: ((cells[i].w * size) *
+                                              MediaQuery.devicePixelRatioOf(
+                                                  context))
+                                          .ceil()
+                                          .clamp(1, 400),
+                                    ),
                             ),
                           ),
                         ),

@@ -47,6 +47,25 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   /// نسخة أحدث وجدها فحص الـ١٠ أيام التلقائي ولم تُخفَ بعد.
   String? _updateVersion;
 
+  /// بايتات صورة الملف مفكوكة مرة واحدة لكل قيمة محفوظة:
+  /// فكّ base64 من جديد في كل بناء كان يعطي MemoryImage بهوية
+  /// جديدة فتُعاد إعادة فكّ الصورة نفسها مع كل تحديث للوحة.
+  String _photoB64Seen = '';
+  Uint8List? _photoBytesSeen;
+
+  Uint8List? get _profilePhotoBytes {
+    final b64 = _hub.profilePhotoB64;
+    if (b64 != _photoB64Seen) {
+      _photoB64Seen = b64;
+      try {
+        _photoBytesSeen = b64.isEmpty ? null : base64Decode(b64);
+      } catch (_) {
+        _photoBytesSeen = null;
+      }
+    }
+    return _photoBytesSeen;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -342,14 +361,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   Widget _buildIdentity(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final expression = FoxExpression.fromId(_hub.profileMoodId);
-    Uint8List? photoBytes;
-    if (_hub.profilePhotoB64.isNotEmpty) {
-      try {
-        photoBytes = base64Decode(_hub.profilePhotoB64);
-      } catch (_) {
-        photoBytes = null;
-      }
-    }
+    final photoBytes = _profilePhotoBytes;
     final greeting = LocaleFormat.greeting(l10n, DateTime.now().hour);
     final bio = _hub.profileBio.trim();
     return PressableScale(
@@ -363,8 +375,13 @@ class _MoreHubScreenState extends State<MoreHubScreen>
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.30),
+              // ليلًا ظل أسود هادئ لا توهّج بلون التمييز.
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.black.withValues(alpha: 0.36)
+                  : Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.30),
               blurRadius: 18,
               offset: const Offset(0, 7),
             ),

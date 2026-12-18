@@ -48,10 +48,9 @@ void main() {
       expect(arabic['app_name'], 'الثعلب');
       expect(english['app_name'], 'Althalab');
       expect(fallback['app_name'], 'Althalab');
-      expect(arabic['widget_prayer_label'], 'الصلاة القادمة');
-      expect(arabic['widget_prayer_night_label'], 'مواقيت اليوم الليلية');
+      expect(arabic['widget_prayer_label'], 'الصلاة المجمعة');
+      expect(arabic['widget_shortcuts_label'], 'اختصارات الثعلب');
       expect(arabic['widget_rafiqi_label'], 'رفيقي اليوم');
-      expect(arabic['widget_remaining'], 'يتبقى');
     });
 
     test('manifest and widget layouts reference string resources', () {
@@ -64,17 +63,22 @@ void main() {
       );
       expect(
         manifest,
-        contains('android:label="@string/widget_prayer_night_label"'),
+        contains('android:label="@string/widget_shortcuts_label"'),
       );
       expect(manifest, contains('ThalabRafiqiWidgetReceiver'));
 
+      // تخطيطات الويدجت الخمس بلا نص عربي صلب؛ النصوص من Kotlin
+      // عبر ThalabLocale.pick أو موارد values-ar/values-en.
       for (final layout in [
-        'widget_prayer_small.xml',
+        'widget_prayer_square.xml',
         'widget_prayer_wide.xml',
+        'widget_ramadan_square.xml',
+        'widget_music_square.xml',
+        'widget_rafiqi_square.xml',
+        'widget_shortcuts_square.xml',
       ]) {
         final xml =
             File('android/app/src/main/res/layout/$layout').readAsStringSync();
-        expect(xml, contains('android:text="@string/widget_remaining"'));
         expect(_arabic.hasMatch(xml), isFalse, reason: layout);
       }
     });

@@ -43,13 +43,27 @@ abstract final class ThalabPalette {
   static const sageDeep = Color(0xFF3E4636);
   static const gold = Color(0xFFD59A2A);
   static const goldDeep = Color(0xFF8A5A12);
-  static const night = Color(0xFF211E1A);
-  static const nightCard = Color(0xFF2B2721);
-  static const nightSoft = Color(0xFF3D362C);
+
+  // الوضع الداكن الهادئ المعتمد (معاينة thalab-dark-widgets-splash):
+  // أسطح داكنة ناعمة بين #12100E و#211C18، لمسة مشمشي خفيفة
+  // بشفافية 6–11% فقط، نشط بني دافئ، حدود فاتحة شفافة، وظلال
+  // سوداء هادئة — بلا برتقالي صارخ ولا توهّج يوجع العين ليلًا.
+  // الفاتح كما هو (تدرّج سماوي) لم يتغير.
+  static const night = Color(0xFF12100E);
+  static const nightCard = Color(0xFF1E1915);
+  static const nightSoft = Color(0xFF211C18);
+  static const nightText = Color(0xFFF2EBE2);
+  static const apricot = Color(0xFFD9A06B);
+  static const apricotLight = Color(0xFFE0AA74);
+  static const warmBrown = Color(0xFF8A5A33);
+  static const warmBrownLight = Color(0xFFA06A3C);
   static const mutedLight = Color(0xFF65594D);
-  static const mutedDark = Color(0xFFCBB9A4);
+  static const mutedDark = Color(0xFFB8AA99);
   static const borderLight = Color(0xFFF0E4D8);
-  static const borderDark = Color(0xFF3D362C);
+
+  /// حد داكن فاتح شفاف (عاجي 10%) يذوب فوق أي سطح ليلي بدل
+  /// خط بني صلب؛ مركّبًا فوق البطاقة يعطي نحو #342E29.
+  static const borderDark = Color(0x1AFFEEDC);
 
   // أسماء رفيق التاريخية (كانت لوحة RafiqV6): القيم مشمسة،
   // والأسماء باقية حتى لا تتغير مواقع استعمالها.
@@ -87,7 +101,7 @@ abstract final class ThalabPalette {
       (isDark(context) ? borderDark : borderLight);
 
   static Color text(BuildContext context) =>
-      surfacesOf(context)?.text ?? (isDark(context) ? ivory : ink);
+      surfacesOf(context)?.text ?? (isDark(context) ? nightText : ink);
 
   static Color muted(BuildContext context) =>
       surfacesOf(context)?.muted ?? (isDark(context) ? mutedDark : mutedLight);
@@ -118,9 +132,13 @@ abstract final class ThalabPalette {
   /// 4.5:1 فوق خلفية الثيم، فلا يفشل البرتقالي/الزمردي الخام.
   static Color readable(BuildContext context, Color sunny) {
     final known = switch (sunny) {
-      orange => isDark(context) ? peach : ember,
-      peach => isDark(context) ? peach : ember,
-      ember => isDark(context) ? const Color(0xFFF5A36D) : ember,
+      // ليلًا المشمشي الهادئ بدل الخوخي/الجمر الصارخين:
+      // apricotLight فوق البطاقة 8.4:1 وapricot فوقها 7.6:1.
+      orange => isDark(context) ? apricotLight : ember,
+      peach => isDark(context) ? apricotLight : ember,
+      ember => isDark(context) ? apricot : ember,
+      emberDeep => isDark(context) ? apricot : emberDeep,
+      clay => isDark(context) ? apricot : clay,
       sage => isDark(context) ? const Color(0xFFA9B79A) : sageDeep,
       sageDeep => isDark(context) ? const Color(0xFFA9B79A) : sageDeep,
       gold => isDark(context) ? const Color(0xFFE9C37A) : goldDeep,
@@ -266,7 +284,7 @@ class FoxSectionPalette {
   final Color inkNight;
 
   Color backgroundFor(Brightness brightness) =>
-      brightness == Brightness.dark ? const Color(0xFF151311) : tint;
+      brightness == Brightness.dark ? ThalabPalette.night : tint;
   Color cardFor(Brightness brightness) =>
       brightness == Brightness.dark ? surfaceNight : surface;
 }
@@ -279,15 +297,15 @@ abstract final class FoxBrand {
   static const Color ink = Color(0xFF2B211B);
   static const Color muted = Color(0xFF76685D);
 
-  static const Color nightBackground = Color(0xFF151311);
-  static const Color nightInk = Color(0xFFF7EEE5);
+  static const Color nightBackground = ThalabPalette.night;
+  static const Color nightInk = ThalabPalette.nightText;
 
   static const Map<FoxSection, FoxSectionPalette> sections = {
     FoxSection.rafiq: FoxSectionPalette(
       accent: Color(0xFFE96A25),
       tint: Color(0xFFFFF2E7),
       surface: Color(0xFFFFFCF8),
-      surfaceNight: Color(0xFF292019),
+      surfaceNight: Color(0xFF211C18),
       ink: Color(0xFF39251A),
       inkNight: Color(0xFFFFE9D8),
     ),
@@ -295,7 +313,7 @@ abstract final class FoxBrand {
       accent: Color(0xFFC65B3C),
       tint: Color(0xFFFFF0EB),
       surface: Color(0xFFFFFCFA),
-      surfaceNight: Color(0xFF2A1F1C),
+      surfaceNight: Color(0xFF1F1A17),
       ink: Color(0xFF3B241F),
       inkNight: Color(0xFFFFE8E1),
     ),
@@ -303,7 +321,7 @@ abstract final class FoxBrand {
       accent: Color(0xFFD59A2A),
       tint: Color(0xFFFFF7E5),
       surface: Color(0xFFFFFDF7),
-      surfaceNight: Color(0xFF292416),
+      surfaceNight: Color(0xFF201B15),
       ink: Color(0xFF382B13),
       inkNight: Color(0xFFFFEFC8),
     ),
@@ -311,7 +329,7 @@ abstract final class FoxBrand {
       accent: Color(0xFF78865A),
       tint: Color(0xFFF2F4EA),
       surface: Color(0xFFFCFDF9),
-      surfaceNight: Color(0xFF22271C),
+      surfaceNight: Color(0xFF1B1E17),
       ink: Color(0xFF29321F),
       inkNight: Color(0xFFEDF3DF),
     ),
@@ -397,37 +415,61 @@ abstract final class ThalabIconSize {
 
 /// الظلال الجاهزة الأكثر تكرارًا في التطبيق.
 abstract final class ThalabElevation {
-  /// ظل بطاقة ناعم.
-  static List<BoxShadow> card(Color color) => [
+  /// ظل بطاقة ناعم؛ ليلًا أسود هادئ بدل صبغة اللون.
+  static List<BoxShadow> card(Color color, {bool dark = false}) => [
         BoxShadow(
-          color: color.withValues(alpha: 0.10),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
+          color: dark
+              ? Colors.black.withValues(alpha: 0.34)
+              : color.withValues(alpha: 0.10),
+          blurRadius: dark ? 20 : 16,
+          offset: Offset(0, dark ? 7 : 4),
         ),
       ];
 
-  /// توهّج بلون التمييز (مؤشر التنقل والأزرار البارزة).
-  static List<BoxShadow> accentGlow(Color color) => [
-        BoxShadow(
-          color: color.withValues(alpha: 0.35),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ];
+  /// توهّج بلون التمييز (مؤشر التنقل والأزرار البارزة) فاتحًا؛
+  /// ليلًا ظل أسود هادئ فقط — لا توهّج ملوّن في الداكن المعتمد.
+  static List<BoxShadow> accentGlow(Color color, {bool dark = false}) => dark
+      ? [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ]
+      : [
+          BoxShadow(
+            color: color.withValues(alpha: 0.35),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ];
 
-  /// ظل الشريط العائم المزدوج.
-  static List<BoxShadow> floatingBar(Color accent) => [
-        BoxShadow(
-          color: accent.withValues(alpha: 0.14),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.06),
-          blurRadius: 12,
-          offset: const Offset(0, 3),
-        ),
-      ];
+  /// ظل الشريط العائم المزدوج؛ ليلًا أسود هادئ بلا صبغة تمييز.
+  static List<BoxShadow> floatingBar(Color accent, {bool dark = false}) => dark
+      ? [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.36),
+            blurRadius: 26,
+            offset: const Offset(0, 9),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ]
+      : [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.14),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ];
 }
 
 /// أصغر هدف لمس مقبول (Material 48، وأعلى من حد Apple 44).
@@ -453,5 +495,7 @@ abstract final class ThalabGlass {
 
   /// عتامة حافة اللمعة العلوية (rim) فاتح/داكن.
   static const double rimAlphaLight = 0.55;
-  static const double rimAlphaDark = 0.16;
+
+  /// ليلًا حافة فاتحة شفافة خفيفة كحدود الداكن الهادئ (نحو 10%).
+  static const double rimAlphaDark = 0.10;
 }

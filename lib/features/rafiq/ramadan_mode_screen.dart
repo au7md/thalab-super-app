@@ -309,7 +309,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg =>
-      _isDark ? const Color(0xFF2B2721) : const Color(0xFFFFFDF7);
+      _isDark ? ThalabPalette.nightCard : const Color(0xFFFFFDF7);
   Color get _borderColor =>
       _isDark ? ThalabTheme.darkBorder : const Color(0xFFF0DCB8);
 
@@ -784,7 +784,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color:
-                    _isDark ? const Color(0xFF2B2721) : const Color(0xFFF3E4C8),
+                    _isDark ? ThalabPalette.nightCard : const Color(0xFFF3E4C8),
                 borderRadius: BorderRadius.circular(99),
                 border: Border.all(color: _borderColor),
               ),

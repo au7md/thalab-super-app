@@ -37,6 +37,12 @@ enum _RafiqiPeriod { fajr, morning, asr, maghrib, night }
 
 class _RafiqiScreenState extends State<RafiqiScreen> {
   Timer? _liveTimer;
+
+  /// آخر دقيقة/صلاة قادمة رُسمت: الشاشة تعرض عدّادًا بالساعة
+  /// والدقيقة فقط (لا ثوانٍ)، فإعادة بنائها كل ثانية كانت عملًا
+  /// كاملًا بلا أي تغيير مرئي ٥٩ مرة من كل ٦٠.
+  int _lastTickMinute = -1;
+  Prayer? _lastNextPrayer;
   String _loadedDateKey = '';
   PrayerTimes? _prayerTimes;
   _RafiqiPeriod? _selectedPeriod;
@@ -88,7 +94,17 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
         _refresh();
         return;
       }
-      setState(() {});
+      // إعادة بناء عند تغيّر الدقيقة (العدّاد والتحية) أو عبور
+      // حدّ صلاة داخل الدقيقة نفسها (الفترة والصلاة القادمة)،
+      // لا كل ثانية.
+      final now = DateTime.now();
+      final minute = now.hour * 60 + now.minute;
+      final nextPrayer = _prayerTimes?.nextPrayer();
+      if (minute != _lastTickMinute || nextPrayer != _lastNextPrayer) {
+        _lastTickMinute = minute;
+        _lastNextPrayer = nextPrayer;
+        setState(() {});
+      }
     });
   }
 

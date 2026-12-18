@@ -407,7 +407,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: theme.brightness == Brightness.dark
-                  ? const [Color(0xFF211E1A), Color(0xFF2E211A)]
+                  ? const [Color(0xFF171412), Color(0xFF12100E)]
                   : const [Color(0xFFFFF7ED), Color(0xFFFFE9D3)],
             ),
           ),

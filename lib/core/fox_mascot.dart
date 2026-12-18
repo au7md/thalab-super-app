@@ -115,12 +115,74 @@ class _FoxMascotState extends State<FoxMascot>
     final s = widget.size;
     // زخرفي لقارئ الشاشة: العناوين حوله تحمل المعنى، وشارة الحالة
     // رمز تعبيري كان سيُقرأ بصوت عالٍ بلا فائدة.
+    final sleepy = widget.mood == FoxMood.sleepy;
     return ExcludeSemantics(
       child: AnimatedBuilder(
         animation: _c,
-        builder: (context, _) {
+        // الشجرة الثابتة (الصورة والشارة) تُبنى مرة واحدة وتُمرَّر
+        // كـchild؛ كل إطار تنفّس يعيد بناء التحويلات الثلاثة فقط،
+        // لا الصورة وشارتها من جديد ٦٠ مرة في الثانية.
+        child: SizedBox(
+          width: s,
+          height: s,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Opacity(
+                opacity: sleepy ? 0.86 : 1.0,
+                child: Image.asset(
+                  foxTransparentAsset,
+                  width: s,
+                  height: s,
+                  fit: BoxFit.contain,
+                  // فكّ الترميز بحجم العرض الفعلي لا ٥١٢×٥١٢
+                  // كاملة (الأصل ٥١٢، فلا تجاوز له أبدًا).
+                  cacheWidth: (s * MediaQuery.devicePixelRatioOf(context))
+                      .ceil()
+                      .clamp(1, 512),
+                  errorBuilder: (_, __, ___) => Icon(
+                    Icons.pets_rounded,
+                    size: s * 0.5,
+                    color: ThalabTheme.foxOrange,
+                  ),
+                ),
+              ),
+              if (widget.showBadge && foxBadgeFor(widget.mood).isNotEmpty)
+                PositionedDirectional(
+                  end: -s * 0.02,
+                  bottom: -s * 0.02,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    transitionBuilder: (child, anim) =>
+                        ScaleTransition(scale: anim, child: child),
+                    child: Container(
+                      key: ValueKey(widget.mood),
+                      width: s * 0.30,
+                      height: s * 0.30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.12),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        foxBadgeFor(widget.mood),
+                        style: TextStyle(fontSize: s * 0.17),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        builder: (context, child) {
           final t = Curves.easeInOut.transform(_c.value);
-          final sleepy = widget.mood == FoxMood.sleepy;
           final bob = (sleepy ? 2.0 : 6.0) * (t - 0.5);
           final tilt = widget.mood == FoxMood.happy ? (t - 0.5) * 0.16 : 0.0;
           final scale = 1.0 + (sleepy ? 0.02 : 0.035) * t;
@@ -128,64 +190,7 @@ class _FoxMascotState extends State<FoxMascot>
             offset: Offset(0, bob),
             child: Transform.rotate(
               angle: tilt,
-              child: Transform.scale(
-                scale: scale,
-                child: SizedBox(
-                  width: s,
-                  height: s,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Opacity(
-                        opacity: sleepy ? 0.86 : 1.0,
-                        child: Image.asset(
-                          foxTransparentAsset,
-                          width: s,
-                          height: s,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => Icon(
-                            Icons.pets_rounded,
-                            size: s * 0.5,
-                            color: ThalabTheme.foxOrange,
-                          ),
-                        ),
-                      ),
-                      if (widget.showBadge &&
-                          foxBadgeFor(widget.mood).isNotEmpty)
-                        PositionedDirectional(
-                          end: -s * 0.02,
-                          bottom: -s * 0.02,
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 350),
-                            transitionBuilder: (child, anim) =>
-                                ScaleTransition(scale: anim, child: child),
-                            child: Container(
-                              key: ValueKey(widget.mood),
-                              width: s * 0.30,
-                              height: s * 0.30,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.12),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Text(
-                                foxBadgeFor(widget.mood),
-                                style: TextStyle(fontSize: s * 0.17),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+              child: Transform.scale(scale: scale, child: child),
             ),
           );
         },

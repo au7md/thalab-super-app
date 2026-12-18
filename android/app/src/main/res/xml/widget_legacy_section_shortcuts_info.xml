@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- مزوّد انتقالي لنسخة ويدجت قديمة على الشاشة: فئة keyguard فلا
-     يظهر في المنتقي، ويرسم أقرب ويدجت باقية بدل شاشة خطأ النظام. -->
-<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="110dp" android:minHeight="110dp"
-    android:minResizeWidth="110dp" android:minResizeHeight="110dp"
-    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_section_shortcuts" android:previewLayout="@layout/widget_section_shortcuts"
-    android:widgetCategory="keyguard" android:description="@string/widget_section_shortcuts_desc" />

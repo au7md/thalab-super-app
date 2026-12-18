@@ -262,11 +262,14 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
         label: l10n.studentsCardsAdd,
         onPressed: () => _cardDialog(),
       ),
-      body: ListView(
+      // رأس صغير + بطاقات كسولة: مجموعة كبيرة كانت تُبنى كلها
+      // دفعة واحدة في أول إطار مهما كان عدد البطاقات.
+      body: ListView.builder(
         padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 96),
-        children: [
-          if (_cards.isEmpty)
-            _cornerPanel(
+        itemCount: _cards.isEmpty ? 1 : 4 + visible.length,
+        itemBuilder: (context, index) {
+          if (_cards.isEmpty) {
+            return _cornerPanel(
               context,
               accent: ThalabPalette.peach,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -275,30 +278,41 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
                 title: l10n.studentsCardsEmptyTitle,
                 subtitle: l10n.studentsCardsEmptySubtitle,
               ),
-            )
-          else ...[
-            _summaryCard(context, l10n, known),
-            const SizedBox(height: 14),
-            _controlsSection(context, l10n),
-            MoreCornerSectionTitle(
-              title: l10n.studentsTabCards,
-              icon: Icons.style_rounded,
-            ),
-            if (visible.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  l10n.studentsNoSearchResults,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: ThalabPalette.muted(context)),
-                ),
-              ),
-            for (final i in visible) ...[
-              _cardRow(context, i),
-              moreCornerGap,
-            ],
-          ],
-        ],
+            );
+          }
+          switch (index) {
+            case 0:
+              return _summaryCard(context, l10n, known);
+            case 1:
+              return const SizedBox(height: 14);
+            case 2:
+              return _controlsSection(context, l10n);
+            case 3:
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MoreCornerSectionTitle(
+                    title: l10n.studentsTabCards,
+                    icon: Icons.style_rounded,
+                  ),
+                  if (visible.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Text(
+                        l10n.studentsNoSearchResults,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: ThalabPalette.muted(context)),
+                      ),
+                    ),
+                ],
+              );
+            default:
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _cardRow(context, visible[index - 4]),
+              );
+          }
+        },
       ),
     );
   }

@@ -291,7 +291,7 @@ class _RafiqTabState extends State<RafiqTab> {
         badge: l10n.rafiqHomeTimelySleepBadge,
         icon: Icons.bedtime_rounded,
         categoryKey: 'nawm',
-        gradient: const [Color(0xFF211E1A), Color(0xFF493629)],
+        gradient: const [Color(0xFF171310), Color(0xFF33261B)],
       );
     } else {
       return (
@@ -1579,7 +1579,7 @@ class _BeadsPainter extends CustomPainter {
     canvas.drawCircle(
       center,
       size.shortestSide / 2 - 3,
-      Paint()..color = isDark ? const Color(0xFF2B211B) : Colors.white,
+      Paint()..color = isDark ? ThalabPalette.nightSoft : Colors.white,
     );
     final bead = Paint()..color = const Color(0xFF7A5FD0);
     for (var i = 0; i < 18; i++) {

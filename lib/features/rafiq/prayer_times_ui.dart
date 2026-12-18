@@ -308,9 +308,9 @@ PrayerVisual prayerTheme(AppLocalizations l10n, Prayer p) {
     case Prayer.isha:
       return (
         gradient: const [
-          Color(0xFF211E1A),
-          Color(0xFF2B211B),
-          Color(0xFF4A3F36),
+          Color(0xFF171310),
+          Color(0xFF211C18),
+          Color(0xFF33291F),
         ],
         skyIcon: Icons.bedtime_rounded,
         periodBadge: l10n.rafiqHomePeriodIsha,

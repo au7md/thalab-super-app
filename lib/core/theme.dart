@@ -30,8 +30,8 @@ Color thalabColorOnSurface(
       (isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground);
   final card = surfaces?.card ??
       (isDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface);
-  // صبغة الرقعة الأقوى فعلًا (رقعة الدرج السفلي 0.20 ليلًا)
-  // هي حد الفحص، لا صبغة أخف قد تنجح هنا وتفشل على الشاشة.
+  // حد فحص أشد من رقع الداكن الهادئ الفعلية (0.11): صبغة
+  // 0.22 فوق البطاقة، فما يجتاز هنا يجتاز على الشاشة بهامش.
   final tint = Color.alphaBlend(color.withValues(alpha: 0.22), card);
   double ratio(Color a, Color b) {
     final l1 = a.computeLuminance();
@@ -134,6 +134,47 @@ enum ThalabAccentPreset {
       ? Color.lerp(primary, Colors.black, 0.30)!
       : secondary;
 
+  // --- الوضع الداكن الهادئ المعتمد ---
+  // البرتقالي الخام فوق أسطح ليلية صارخ ويوجع العين، فالنشط
+  // ليلًا بني دافئ (#96653A داخل نطاق #8A5A33–#A06A3C، وعاجيه
+  // فوقه 4.65:1) ولمسته مشمشي خفيف. باقي ألوان التمييز تُهدَّأ
+  // بنفس الروح: الأساسي يغمق نحو قاعدة دافئة والثانوي يميل
+  // للمشمشي، فيبقى لون الثيم معروفًا بلا صراخ. الفاتح لا يتغير.
+
+  /// لون النشط/الأساسي في الداكن (أزرار/محدَّد/مؤشرات صلبة).
+  Color get darkPrimary => this == ThalabAccentPreset.foxOrange
+      ? const Color(0xFF96653A)
+      : Color.lerp(primary, const Color(0xFF2A211B), 0.38)!;
+
+  /// الطرف الأغمق لتدرّج النشط الداكن (عاجي فوقه 5.46:1).
+  Color get darkGradientEnd => this == ThalabAccentPreset.foxOrange
+      ? ThalabPalette.warmBrown
+      : Color.lerp(darkPrimary, Colors.black, 0.18)!;
+
+  /// لمسة الداكن الخفيفة: أيقونات/نص تمييز/رقع بشفافية 6–11%.
+  Color get darkSecondary => this == ThalabAccentPreset.foxOrange
+      ? ThalabPalette.apricot
+      : Color.lerp(secondary, ThalabPalette.apricotLight, 0.30)!;
+
+  /// مقدمة فوق [darkPrimary]: عاجي هادئ يجتاز 4.5:1 لكل الألوان.
+  Color get onDarkPrimary => const Color(0xFFFFF6EA);
+
+  /// مقدمة فوق [darkSecondary]: حبر دافئ يجتاز 4.5:1 لكل الألوان.
+  Color get onDarkSecondary => const Color(0xFF241A12);
+
+  /// الأساسي الفعلي لوضعٍ ما: خام فاتحًا وهادئ داكنًا.
+  Color primaryFor(bool isDark) => isDark ? darkPrimary : primary;
+
+  /// الثانوي الفعلي لوضعٍ ما.
+  Color secondaryFor(bool isDark) => isDark ? darkSecondary : secondary;
+
+  /// مقدمة الأساسي الفعلية لوضعٍ ما.
+  Color onPrimaryFor(bool isDark) => isDark ? onDarkPrimary : onAccent;
+
+  /// مقدمة الثانوي الفعلية لوضعٍ ما.
+  Color onSecondaryFor(bool isDark) =>
+      isDark ? onDarkSecondary : onAccentSecondary;
+
   /// لون التمييز كنص/رابط فوق سطح التطبيق (كريمي فاتح/فحمي داكن).
   ///
   /// [primary] الخام فوق الكريمي يهبط إلى 3.06:1 (برتقالي) و
@@ -141,7 +182,9 @@ enum ThalabAccentPreset {
   /// يُغمَّق (فاتح) أو يُفتَّح (داكن) بخطوات ثابتة حتى يجتاز
   /// 4.5:1 فوق سطحي الثيم، مع بقاء الهوية اللونية نفسها.
   Color primaryOnSurface(bool isDark) => thalabColorOnSurface(
-        primary,
+        // ليلًا المشمشي الهادئ نفسه نصًا (فوق البطاقة 7.6:1
+        // للبرتقالي) بدل الخام الصارخ؛ الفاحص يبقيه إن اجتاز.
+        isDark ? darkSecondary : primary,
         isDark,
         4.5,
         surfaces: surfaces(isDark),
@@ -170,24 +213,24 @@ enum ThalabAccentPreset {
         onHero: onAccent,
       );
     }
-    // ليلي هادئ لا يوجع العين: صبغة الثيم أخف بكثير، وتدرّج
-    // البطل مشبع أقل وأغمق (يمزج لون الثيم بقاعدة داكنة دافئة)
-    // بدل البرتقالي الخام الصارخ فوق خلفية داكنة، مع مقدمة
-    // عاجية مريحة تجتاز التباين فوق طرفيه.
-    final heroA = Color.lerp(primary, const Color(0xFF241A12), 0.52)!;
-    final heroB = Color.lerp(gradientEnd, const Color(0xFF2E2015), 0.52)!;
+    // الداكن الهادئ المعتمد: أسطح ناعمة محايدة دافئة
+    // (#12100E خلفية و#1E1915 بطاقة) بلا غمس صارخ بلون الثيم،
+    // حد فاتح شفاف، نص #F2EBE2 وخافت #B8AA99 (فوق البطاقة
+    // 14.7:1 و7.7:1)، وبطل سطح ليلي هادئ بلمسة تمييز 8% في
+    // طرفه العلوي فقط كما المعاينة (#251E19 ← #171310).
+    final heroA = blend(darkSecondary, 0.08, const Color(0xFF251E19));
     return ThalabSurfaces(
-      background: blend(primary, 0.07, const Color(0xFF141114)),
-      card: blend(primary, 0.11, const Color(0xFF211C20)),
-      border: blend(primary, 0.18, const Color(0xFF3A3338)),
-      text: const Color(0xFFEDE4D3),
-      muted: blend(primary, 0.10, const Color(0xFFB3A48F)),
+      background: ThalabPalette.night,
+      card: ThalabPalette.nightCard,
+      border: ThalabPalette.borderDark,
+      text: ThalabPalette.nightText,
+      muted: ThalabPalette.mutedDark,
       heroGradient: LinearGradient(
-        colors: [heroA, heroB],
+        colors: [heroA, const Color(0xFF171310)],
         begin: AlignmentDirectional.topEnd,
         end: AlignmentDirectional.bottomStart,
       ),
-      onHero: const Color(0xFFFFF3E0),
+      onHero: ThalabPalette.nightText,
     );
   }
 
@@ -195,7 +238,7 @@ enum ThalabAccentPreset {
   /// هامش فوق حد 3:1): الخام يهبط بالبنفسجي الداكن إلى 2.91:1
   /// فوق البطاقة، فيفشل مؤشر تقدم/مفتاح/أيقونة قائمة.
   Color primaryIconOnSurface(bool isDark) => thalabColorOnSurface(
-        primary,
+        isDark ? darkSecondary : primary,
         isDark,
         3.2,
         surfaces: surfaces(isDark),
@@ -291,17 +334,21 @@ class ThalabTheme {
   static const Color creamBackground = ThalabPalette.ivory;
   static const Color cardSurface = ThalabPalette.cardLight;
 
-  /// لون التمييز الحالي (يتبع الأكسنت الذي اختاره المستخدم في الإعدادات).
-  static Color get foxOrange => ThemeController.instance.accent.value.primary;
+  /// لون التمييز الحالي الفعلي (يتبع الأكسنت الذي اختاره
+  /// المستخدم، وهادئًا بنيًا/مشمشيًا في الداكن المعتمد بدل
+  /// الخام الصارخ — فكل مستعمليه القدامى يهدأون ليلًا تلقائيًا).
+  static Color get foxOrange => ThemeController.instance.accent.value
+      .primaryFor(ThemeController.instance.isDark);
 
   /// لون النص/الأيقونة فوق سطح بلون التمييز الحالي [foxOrange].
   /// استخدمه بدل `Colors.white` فوق الأكسنت: الأبيض يفشل في تباين
   /// AA فوق البرتقالي والزمردي (انظر [ThalabAccentPreset]).
-  static Color get onAccent => ThemeController.instance.accent.value.onAccent;
+  static Color get onAccent => ThemeController.instance.accent.value
+      .onPrimaryFor(ThemeController.instance.isDark);
 
   /// لون النص/الأيقونة فوق سطح بلون التمييز الثانوي الحالي.
-  static Color get onAccentSecondary =>
-      ThemeController.instance.accent.value.onAccentSecondary;
+  static Color get onAccentSecondary => ThemeController.instance.accent.value
+      .onSecondaryFor(ThemeController.instance.isDark);
   static const Color darkSlate = ThalabPalette.ink;
   static const Color mutedSlate = ThalabPalette.mutedLight;
   static const Color softBorder = ThalabPalette.borderLight;
@@ -312,7 +359,7 @@ class ThalabTheme {
   static const Color darkBackground = ThalabPalette.night;
   static const Color darkCardSurface = ThalabPalette.nightCard;
   static const Color darkBorder = ThalabPalette.borderDark;
-  static const Color darkTextPrimary = ThalabPalette.ivory;
+  static const Color darkTextPrimary = ThalabPalette.nightText;
   static const Color darkTextMuted = ThalabPalette.mutedDark;
 
   static ThemeData get lightTheme =>
@@ -410,18 +457,23 @@ class ThalabTheme {
           },
         ),
         brightness: Brightness.dark,
-        // شفاف: تدرّج «سماوي» خلف كل الشاشات من MaterialApp.builder.
+        // شفاف: خلفية الداكن الهادئ خلف كل الشاشات من
+        // MaterialApp.builder (ThalabBackground).
         scaffoldBackgroundColor: Colors.transparent,
         cardColor: surfaces.card,
         dividerColor: surfaces.border,
         extensions: [surfaces],
-        primaryColor: preset.primary,
+        // الأساسي/الثانوي الهادئان ليلًا (بني دافئ/مشمشي
+        // للبرتقالي) وبذرة منهما حتى لا تولّد الحاويات صراخًا.
+        primaryColor: preset.darkPrimary,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: preset.primary,
-          primary: preset.primary,
-          onPrimary: preset.onAccent,
-          secondary: preset.secondary,
-          onSecondary: preset.onAccentSecondary,
+          seedColor: preset.darkPrimary,
+          primary: preset.darkPrimary,
+          onPrimary: preset.onDarkPrimary,
+          secondary: preset.darkSecondary,
+          onSecondary: preset.onDarkSecondary,
+          tertiary: preset.darkSecondary,
+          onTertiary: preset.onDarkSecondary,
           brightness: Brightness.dark,
           surface: surfaces.background,
           onSurface: surfaces.text,
@@ -484,6 +536,11 @@ class ThalabTheme {
     final border = surfaces.border;
     final text = surfaces.text;
     final muted = surfaces.muted;
+    // النشط الفعلي: خام فاتحًا وبني دافئ هادئ داكنًا، ولمسته
+    // مشمشية خفيفة ليلًا — كل مكونات Material من هنا.
+    final active = preset.primaryFor(isDark);
+    final onActive = preset.onPrimaryFor(isDark);
+    final touch = isDark ? preset.darkSecondary : preset.primary;
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(ThalabRadius.md),
     );
@@ -499,8 +556,8 @@ class ThalabTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: preset.primary,
-          foregroundColor: preset.onAccent,
+          backgroundColor: active,
+          foregroundColor: onActive,
           minimumSize: const Size(0, 48),
           shape: buttonShape,
           textStyle: const TextStyle(
@@ -511,8 +568,8 @@ class ThalabTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: preset.primary,
-          foregroundColor: preset.onAccent,
+          backgroundColor: active,
+          foregroundColor: onActive,
           minimumSize: const Size(0, 48),
           shape: buttonShape,
           textStyle: const TextStyle(
@@ -527,7 +584,7 @@ class ThalabTheme {
           minimumSize: const Size(0, ThalabTouch.min),
           side: BorderSide(
             color: Color.alphaBlend(
-              preset.primary.withValues(alpha: 0.38),
+              touch.withValues(alpha: isDark ? 0.32 : 0.38),
               border,
             ),
           ),
@@ -601,7 +658,7 @@ class ThalabTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: cardBg,
-        selectedColor: preset.primary.withValues(alpha: isDark ? 0.30 : 0.20),
+        selectedColor: touch.withValues(alpha: isDark ? 0.11 : 0.20),
         side: BorderSide(color: border),
         shape: RoundedRectangleBorder(borderRadius: ThalabRadius.pillAll),
         labelStyle: TextStyle(
@@ -613,16 +670,17 @@ class ThalabTheme {
       sliderTheme: base.sliderTheme.copyWith(
         activeTrackColor: preset.primaryIconOnSurface(isDark),
         thumbColor: preset.primaryIconOnSurface(isDark),
-        inactiveTrackColor: preset.primary.withValues(alpha: 0.2),
+        inactiveTrackColor: touch.withValues(alpha: isDark ? 0.18 : 0.2),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.onAccent : muted,
+          (states) => states.contains(WidgetState.selected) ? onActive : muted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? preset.primaryIconOnSurface(isDark)
+              // ليلًا مسار بني دافئ بمقبض عاجي، لا مشمشي فاتح
+              // يبتلع المقبض؛ فاتحًا كما كان.
+              ? (isDark ? active : preset.primaryIconOnSurface(isDark))
               : border,
         ),
       ),
@@ -653,8 +711,8 @@ class ThalabTheme {
         style: SegmentedButton.styleFrom(
           backgroundColor: cardBg,
           foregroundColor: text,
-          selectedBackgroundColor: preset.primary,
-          selectedForegroundColor: preset.onAccent,
+          selectedBackgroundColor: active,
+          selectedForegroundColor: onActive,
           side: BorderSide(color: border),
           textStyle: const TextStyle(
             fontSize: ThalabType.bodySm,
@@ -665,55 +723,48 @@ class ThalabTheme {
       datePickerTheme: DatePickerThemeData(
         backgroundColor: cardBg,
         surfaceTintColor: Colors.transparent,
-        headerBackgroundColor: preset.primary,
-        headerForegroundColor: preset.onAccent,
+        headerBackgroundColor: active,
+        headerForegroundColor: onActive,
         dayForegroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.onAccent : text,
+          (states) => states.contains(WidgetState.selected) ? onActive : text,
         ),
         dayBackgroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.primary : null,
+          (states) => states.contains(WidgetState.selected) ? active : null,
         ),
         todayForegroundColor: WidgetStatePropertyAll(
           preset.primaryOnSurface(isDark),
         ),
         todayBorder: BorderSide(color: preset.primaryIconOnSurface(isDark)),
         yearForegroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.onAccent : text,
+          (states) => states.contains(WidgetState.selected) ? onActive : text,
         ),
         yearBackgroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.primary : null,
+          (states) => states.contains(WidgetState.selected) ? active : null,
         ),
         shape: RoundedRectangleBorder(borderRadius: ThalabRadius.cardAll),
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: cardBg,
         hourMinuteTextColor: WidgetStateColor.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.onAccent : text,
+          (states) => states.contains(WidgetState.selected) ? onActive : text,
         ),
         hourMinuteColor: WidgetStateColor.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? preset.primary
+              ? active
               : surfaces.background,
         ),
         dayPeriodTextColor: WidgetStateColor.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.onAccent : text,
+          (states) => states.contains(WidgetState.selected) ? onActive : text,
         ),
         dayPeriodColor: WidgetStateColor.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? preset.primary
+              ? active
               : surfaces.background,
         ),
         dialHandColor: preset.primaryIconOnSurface(isDark),
         dialBackgroundColor: surfaces.background,
         dialTextColor: WidgetStateColor.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.onAccent : text,
+          (states) => states.contains(WidgetState.selected) ? onActive : text,
         ),
         entryModeIconColor: preset.primaryIconOnSurface(isDark),
         shape: RoundedRectangleBorder(borderRadius: ThalabRadius.cardAll),
@@ -731,10 +782,9 @@ class ThalabTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.primary : null,
+          (states) => states.contains(WidgetState.selected) ? active : null,
         ),
-        checkColor: WidgetStatePropertyAll(preset.onAccent),
+        checkColor: WidgetStatePropertyAll(onActive),
         side: BorderSide(color: muted),
       ),
       radioTheme: RadioThemeData(

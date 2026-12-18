@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">الثعلب</string>
-    <string name="widget_prayer_night_label">مواقيت اليوم الليلية</string>
-    <string name="widget_rafiqi_label">رفيقي اليوم</string>
-    <string name="widget_dhikr_tasbih_label">ذكر وقتك وسبحة</string>
-    <string name="widget_qibla_hijri_label">قبلة وتقويم</string>
-    <string name="widget_music_label">الصوتيات</string>
-    <string name="widget_sadaqah_label">صدقة جارية</string>
-    <string name="widget_section_shortcuts_label">اختصارات صوتيات ومعرض ومصحف</string>
-    <string name="widget_prayer_label">الصلاة القادمة</string>
+    <string name="widget_prayer_label">الصلاة المجمعة</string>
     <string name="widget_ramadan_label">عدّاد رمضان</string>
-    <string name="widget_shortcuts_label">اختصارات سريعة</string>
-    <string name="widget_remaining">يتبقى</string>
+    <string name="widget_music_label">الصوتيات</string>
+    <string name="widget_rafiqi_label">رفيقي اليوم</string>
+    <string name="widget_shortcuts_label">اختصارات الثعلب</string>
 </resources>

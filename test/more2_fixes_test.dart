@@ -72,7 +72,7 @@ void main() {
     await unmountScreen(tester);
   });
 
-  test('الثيم: أسطح كل لون مشتقة منه ومختلفة فاتحًا وليليًا', () {
+  test('الثيم: أسطح سماوي فاتحًا وداكن هادئ موحّد ليلًا بلمسة لون', () {
     for (final preset in ThalabAccentPreset.values) {
       for (final dark in [false, true]) {
         final s = preset.surfaces(dark);
@@ -87,7 +87,7 @@ void main() {
         if (dark) {
           // بطل ليلي هادئ: أغمق من الخام ومقدمة عاجية مريحة.
           expect(s.heroGradient.colors.first, isNot(preset.primary));
-          expect(s.onHero, const Color(0xFFFFF3E0));
+          expect(s.onHero, const Color(0xFFF2EBE2));
         } else {
           expect(s.heroGradient.colors.first, preset.primary);
           expect(s.onHero, preset.onAccent);
@@ -99,10 +99,16 @@ void main() {
       for (final p in ThalabAccentPreset.values) p.surfaces(false).background,
     };
     expect(backgrounds, hasLength(5));
+    // الداكن الهادئ: خلفية ليلية ناعمة واحدة لكل الألوان،
+    // والتمييز يظهر في النشط/اللمسة لا في غمس الأسطح.
     final darkBackgrounds = {
       for (final p in ThalabAccentPreset.values) p.surfaces(true).background,
     };
-    expect(darkBackgrounds, hasLength(5));
+    expect(darkBackgrounds, {const Color(0xFF12100E)});
+    final darkTouches = {
+      for (final p in ThalabAccentPreset.values) p.darkSecondary,
+    };
+    expect(darkTouches, hasLength(5));
   });
 
   test('فحص التحديث: الاستحقاق كل ١٠ أيام وكاش ناجح لا شبكة', () async {

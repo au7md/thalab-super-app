@@ -5,14 +5,56 @@ import android.content.Context
 import android.widget.RemoteViews
 
 // =============================================================================
-// مستقبلات انتقالية للويدجت المحذوفة في إعادة التعيين (21 ← 10):
-// أي نسخة قديمة ما تزال على الشاشة الرئيسية لمستخدم حدّث التطبيق
-// كان مزوّدها قد حُذف، فعرض النظام «An error occurred when loading
-// widget». هذه المستقبلات بنفس أسماء الأصناف القديمة حرفيًا ترسم
-// أقرب ويدجت باقية بدل شاشة الخطأ، ومعلومات مزوّدها بفئة keyguard
-// فلا تظهر في منتقي الويدجت ولا تزيد العشر المعتمدة.
+// مستقبلات انتقالية (tombstones) للويدجت المحذوفة نهائيًا بعد
+// اعتماد الخمس فقط: أي نسخة قديمة ما تزال على الشاشة الرئيسية
+// لمستخدم حدّث التطبيق كان مزوّدها قد حُذف، فعرض النظام «An error
+// occurred when loading widget». هذه المستقبلات بنفس أسماء
+// الأصناف القديمة حرفيًا ترسم أقرب ويدجت باقية من الخمس بدل شاشة
+// الخطأ، ومعلومات مزوّدها بفئة keyguard فلا تظهر في منتقي
+// الويدجت ولا تزيد الخمس المعتمدة. لا محتوى ولا أفعال خاصة بها.
 // =============================================================================
 
+// الصلاة المصغرة ← المجمعة
+class ThalabPrayerWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabPrayerNightWidgetReceiver().build(context, appWidgetId, manager)
+}
+
+// ذكر وسبحة ← اختصارات (الأذكار فيها)
+class ThalabDhikrTasbihWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}
+
+// قبلة وتقويم ← اختصارات (القبلة فيها)
+class ThalabQiblaHijriWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}
+
+// صدقة جارية ← رفيقي اليوم
+class ThalabSadaqahWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabRafiqiWidgetReceiver().build(context, appWidgetId, manager)
+}
+
+// اختصارات الأقسام ← اختصارات الثعلب
+class ThalabSectionShortcutsWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}
+
+// مواقيت نهارية قديمة ← المجمعة
 class ThalabPrayerDayWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
@@ -20,48 +62,55 @@ class ThalabPrayerDayWidgetReceiver : ThalabWidgetBase() {
         ThalabPrayerNightWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// أذكار قديمة ← اختصارات
 class ThalabAdhkarWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabDhikrTasbihWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// ورد قديمة ← رفيقي اليوم (شارة الورد فيها)
 class ThalabWirdWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabDhikrTasbihWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabRafiqiWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// سبحة قديمة ← اختصارات
 class ThalabTasbihWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabDhikrTasbihWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// ذكر ليلي قديمة ← اختصارات
 class ThalabDhikrNightWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabDhikrTasbihWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// قبلة قديمة ← اختصارات
 class ThalabQiblaWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabQiblaHijriWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// هجرية قديمة ← المجمعة (الهجري فيها)
 class ThalabHijriWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabQiblaHijriWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabPrayerNightWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// رمضان ليلية قديمة ← عدّاد رمضان
 class ThalabRamadanNightWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
@@ -69,14 +118,15 @@ class ThalabRamadanNightWidgetReceiver : ThalabWidgetBase() {
         ThalabRamadanWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// آية قديمة ← رفيقي اليوم (آية اليوم فيها)
 class ThalabVerseWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabSectionShortcutsWidgetReceiver()
-            .build(context, appWidgetId, manager)
+        ThalabRafiqiWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// ذكرى محذوفة ← اختصارات
 class ThalabMemoryWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
@@ -84,6 +134,7 @@ class ThalabMemoryWidgetReceiver : ThalabWidgetBase() {
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// تركيز محذوفة ← اختصارات
 class ThalabFocusWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
@@ -91,6 +142,7 @@ class ThalabFocusWidgetReceiver : ThalabWidgetBase() {
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// جيب محذوفة ← اختصارات
 class ThalabPocketWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
@@ -98,6 +150,7 @@ class ThalabPocketWidgetReceiver : ThalabWidgetBase() {
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// طلاب محذوفة ← اختصارات
 class ThalabStudentsWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
@@ -105,9 +158,11 @@ class ThalabStudentsWidgetReceiver : ThalabWidgetBase() {
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// نسخ محذوفة ← اختصارات
 class ThalabBackupWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
+

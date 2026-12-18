@@ -14,7 +14,7 @@ import android.widget.RemoteViews
 import java.util.Calendar
 
 // =============================================================================
-// معمارية واحدة لكل الويدجت العشر: قاعدة مشتركة + مُحدِّث مركزي.
+// معمارية واحدة للويدجت الخمس المعتمدة: قاعدة مشتركة + مُحدِّث مركزي.
 // التحديث: عند وقت الصلاة القادمة بالضبط (منبّه دقيق كما كان)،
 // وكل دقيقة بمنبّه غير دقيق لنصوص «بعد كذا دقيقة» وذكر الوقت —
 // لا تحديث كل ثانية مكلف للبطارية، والعدّادات الحية Chronometer
@@ -39,6 +39,9 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
             setOnClickPendingIntent(
                 R.id.w_root, ThalabWidgetUpdater.openApp(context, "prayer")
             )
+            val pal = ThalabWidgetTheme.palette(context)
+            setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
+            setTextColor(R.id.w_fallback_text, pal.ink)
             setTextViewText(
                 R.id.w_fallback_text,
                 ThalabLocale.pick(
@@ -91,20 +94,20 @@ object ThalabWidgetUpdater {
     private const val REQ_REFRESH = 4242
     private const val REQ_MINUTE = 4243
 
-    /** كل مستقبلات الويدجت العشر بعد إعادة التعيين. */
+    /** الويدجت الخمس المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
     val providers: List<Class<out ThalabWidgetBase>> = listOf(
         ThalabPrayerNightWidgetReceiver::class.java,
+        ThalabRamadanWidgetReceiver::class.java,
+        ThalabMusicWidgetReceiver::class.java,
         ThalabRafiqiWidgetReceiver::class.java,
+        ThalabShortcutsWidgetReceiver::class.java,
+        // tombstones: مزوّدات محذوفة نهائيًا، تُحدَّث مع النبضة
+        // وترسم أقرب ويدجت باقية، ولا تظهر في المنتقي (keyguard).
+        ThalabPrayerWidgetReceiver::class.java,
         ThalabDhikrTasbihWidgetReceiver::class.java,
         ThalabQiblaHijriWidgetReceiver::class.java,
-        ThalabMusicWidgetReceiver::class.java,
         ThalabSadaqahWidgetReceiver::class.java,
         ThalabSectionShortcutsWidgetReceiver::class.java,
-        ThalabPrayerWidgetReceiver::class.java,
-        ThalabRamadanWidgetReceiver::class.java,
-        ThalabShortcutsWidgetReceiver::class.java,
-        // انتقالية: نسخ قديمة على الشاشة لمزوّدات حُذفت في إعادة
-        // التعيين، تُحدَّث مع النبضة ولا تظهر في المنتقي.
         ThalabPrayerDayWidgetReceiver::class.java,
         ThalabAdhkarWidgetReceiver::class.java,
         ThalabWirdWidgetReceiver::class.java,
@@ -138,7 +141,7 @@ object ThalabWidgetUpdater {
         )
     }
 
-    /** فعل داخل الويدجت (عدّ، التالي، كتم، تشغيل...) لمستقبل الأفعال. */
+    /** فعل داخل الويدجت (تحديث، تشغيل...) لمستقبل الأفعال. */
     fun action(context: Context, name: String, extra: String = ""): PendingIntent {
         val intent = Intent(context, ThalabWidgetActionReceiver::class.java).apply {
             action = ACTION_WIDGET

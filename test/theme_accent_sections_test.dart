@@ -25,10 +25,10 @@ void main() {
   for (final preset in ThalabAccentPreset.values) {
     for (final dark in [false, true]) {
       test('readable(accent) AA: ${preset.name} dark=$dark', () {
-        // readable(accent): البرتقالي له بديل مدروس (جمر/خوخي)
-        // وباقي الألوان تُضبط بنفس خوارزمية primaryOnSurface.
+        // readable(accent): البرتقالي له بديل مدروس (جمر فاتحًا
+        // ومشمشي هادئ داكنًا) وباقي الألوان بنفس primaryOnSurface.
         final readable = preset == ThalabAccentPreset.foxOrange
-            ? (dark ? ThalabPalette.peach : ThalabPalette.ember)
+            ? (dark ? ThalabPalette.apricotLight : ThalabPalette.ember)
             : preset.primaryOnSurface(dark);
         final bg = preset.surfaces(dark).background;
         expect(_ratio(readable, bg), greaterThanOrEqualTo(4.5));
@@ -67,20 +67,29 @@ void main() {
     );
   });
 
-  test('أسطح سماوي: بطاقة فاتحة ثابتة وداكنة بلون الثيم، ونص AA', () {
+  test('أسطح سماوي فاتحًا وداكن هادئ ليلًا، ونص AA', () {
     for (final preset in ThalabAccentPreset.values) {
       final light = preset.surfaces(false);
       final dark = preset.surfaces(true);
       expect(light.card, const Color(0xFFFFFDF7), reason: preset.name);
       expect(_ratio(light.text, light.card), greaterThanOrEqualTo(4.5));
+      // الداكن الهادئ المعتمد: أسطح ناعمة محايدة دافئة ثابتة،
+      // حد فاتح شفاف، ونص وخافت AA فوق البطاقة والخلفية.
+      expect(dark.background, const Color(0xFF12100E), reason: preset.name);
+      expect(dark.card, const Color(0xFF1E1915), reason: preset.name);
+      expect(dark.border.a, lessThan(0.2), reason: preset.name);
       expect(_ratio(dark.text, dark.card), greaterThanOrEqualTo(4.5));
-      expect(_ratio(dark.muted, dark.card), greaterThanOrEqualTo(3.0));
-      // الداكن مغموس بلون الثيم فعلًا: يختلف باختلاف اللون.
-      expect(dark.card, isNot(const Color(0xFF1E1B24)));
+      expect(_ratio(dark.muted, dark.card), greaterThanOrEqualTo(4.5));
+      expect(_ratio(dark.muted, dark.background), greaterThanOrEqualTo(4.5));
+      expect(_ratio(dark.onHero, dark.heroGradient.colors.first),
+          greaterThanOrEqualTo(4.5));
+      expect(_ratio(dark.onHero, dark.heroGradient.colors.last),
+          greaterThanOrEqualTo(4.5));
     }
+    // لمسة الثيم ليلًا في النشط/اللمسة لا في غمس الأسطح.
     expect(
-      ThalabAccentPreset.amethyst.surfaces(true).card,
-      isNot(ThalabAccentPreset.emerald.surfaces(true).card),
+      ThalabAccentPreset.amethyst.darkSecondary,
+      isNot(ThalabAccentPreset.emerald.darkSecondary),
     );
     // خلفية الشاشة شفافة ليظهر تدرج سماوي، والبطاقات صلبة.
     for (final preset in ThalabAccentPreset.values) {
@@ -95,7 +104,7 @@ void main() {
     }
   });
 
-  test('ثيمات المكونات كاملة والويدجت تتبع وضع التطبيق ولونه', () {
+  test('ثيمات المكونات كاملة والويدجت تتبع وضع التطبيق بهدوء', () {
     String read(String path) => File(path).readAsStringSync();
     final theme = read('lib/core/theme.dart');
     for (final name in [
@@ -114,28 +123,32 @@ void main() {
       'android/app/src/main/kotlin/com/au7md/thalab_app/'
       'ThalabWidgetTheme.kt',
     );
+    // الويدجت الخمس تتبع وضع التطبيق فاتح/ليلي بهوية هادئة واحدة:
+    // أسطح ليلية #12100e–#211c18 ولمسة مشمشي ونشط بني، بلا
+    // برتقالي صارخ ولا أسطح أكسنت ملونة.
     expect(widgetTheme, contains('flutter.app_theme_mode'));
-    expect(widgetTheme, contains('flutter.app_accent_preset'));
-    for (final suffix in ['fox', 'blue', 'emerald', 'amethyst', 'crimson']) {
-      for (final kind in [
-        'widget_card_bg_dark_',
-        'widget_action_bg_',
-        'widget_chip_bg_light_',
-        'widget_chip_bg_dark_',
-        'widget_cell_on_bg_',
-      ]) {
+    expect(widgetTheme, isNot(contains('flutter.app_accent_preset')));
+    expect(widgetTheme, contains('0xFFE0AA74'));
+    for (final kind in ['card', 'chip', 'tile', 'cell', 'refresh']) {
+      for (final mode in ['light', 'dark']) {
         expect(
-          File('android/app/src/main/res/drawable/$kind$suffix.xml')
+          File('android/app/src/main/res/drawable/'
+                  'widget_${kind}_bg_$mode.xml')
               .existsSync(),
           isTrue,
-          reason: '$kind$suffix',
+          reason: '$kind $mode',
         );
       }
     }
-    expect(
-      File('android/app/src/main/res/drawable/widget_card_bg_sky_light.xml')
-          .existsSync(),
-      isTrue,
+    final darkCard = read(
+      'android/app/src/main/res/drawable/widget_card_bg_dark.xml',
     );
+    expect(darkCard, contains('#FF211C18'));
+    expect(darkCard, contains('#FF171412'));
+    final cellOn = read(
+      'android/app/src/main/res/drawable/widget_cell_on_bg.xml',
+    );
+    expect(cellOn, contains('#FFA06A3C'));
+    expect(cellOn, contains('#FF8A5A33'));
   });
 }

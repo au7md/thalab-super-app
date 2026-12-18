@@ -128,7 +128,14 @@ class _ThalabLicensesScreenState extends State<ThalabLicensesScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ExcludeSemantics(
-                child: Image.asset(foxTransparentAsset, width: 44, height: 44),
+                child: Image.asset(
+                  foxTransparentAsset,
+                  width: 44,
+                  height: 44,
+                  cacheWidth: (44 * MediaQuery.devicePixelRatioOf(context))
+                      .ceil()
+                      .clamp(1, 512),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -158,6 +165,10 @@ class _ThalabLicensesScreenState extends State<ThalabLicensesScreen> {
               ),
             ],
           ),
+        ),
+        MoreCornerSectionTitle(
+          title: l10n.licensesManualSection,
+          icon: Icons.inventory_2_rounded,
         ),
         FutureBuilder<List<LicenseEntry>>(
           future: _entries,
@@ -196,10 +207,6 @@ class _ThalabLicensesScreenState extends State<ThalabLicensesScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MoreCornerSectionTitle(
-                  title: l10n.licensesManualSection,
-                  icon: Icons.inventory_2_rounded,
-                ),
                 for (final (name, entry) in manual) ...[
                   _LicenseTile(name: name, entries: [entry]),
                   moreCornerGap,

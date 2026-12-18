@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_prayer_night_desc">مواقيت اليوم ليلية ٤×٢ بعدّاد كبير وستة مواقيت وزر تحديث فوري</string>
-    <string name="widget_rafiqi_desc">خطوتك الجاية ووردك وآية اليوم في شريط واحد</string>
-    <string name="widget_dhikr_tasbih_desc">ذكر وقتك مع التالي وسبحة سريعة تعدّ باللمس</string>
-    <string name="widget_qibla_hijri_desc">اتجاه القبلة والتاريخ الهجري وأقرب مناسبة</string>
-    <string name="widget_music_desc">شريط صوتيات: تشغيل وإيقاف وتقديم ١٠ ثوانٍ</string>
-    <string name="widget_sadaqah_desc">استمراريتك يومًا بيوم ودعوة بظهر الغيب وزر آمين</string>
-    <string name="widget_section_shortcuts_desc">اختصارات مباشرة للصوتيات والمعرض والمصحف</string>
-    <string name="widget_prayer_desc">الصلاة القادمة مع عدّاد تنازلي</string>
+    <string name="widget_prayer_desc">الصلاة القادمة وعدّادها والمواقيت الستة مع الثعلب والتحديث</string>
     <string name="widget_ramadan_desc">الأيام الباقية على رمضان، وإفطار وسحور في الشهر</string>
+    <string name="widget_music_desc">الصوتيات: تشغيل وإيقاف وتقديم ١٠ ثوانٍ</string>
+    <string name="widget_rafiqi_desc">خطوتك الجاية ووردك وآية اليوم</string>
     <string name="widget_shortcuts_desc">المصحف والأذكار والقبلة وQR</string>
 </resources>
