@@ -105,22 +105,22 @@ Future<Map<int, String>?> fetchMushafManifest(HttpClient client) async {
     final res = await req.close().timeout(const Duration(seconds: 30));
     if (res.statusCode != 200) {
       await res.drain<void>().timeout(const Duration(seconds: 15));
-      return _readCachedMushafManifest();
+      return await _readCachedMushafManifest();
     }
     // البيان 604 أسطر قصيرة؛ سقف صارم حتى لا يُبتلع رد غريب.
     final bytes = <int>[];
     await for (final chunk in res.timeout(const Duration(seconds: 30))) {
       bytes.addAll(chunk);
-      if (bytes.length > 256 * 1024) return _readCachedMushafManifest();
+      if (bytes.length > 256 * 1024) return await _readCachedMushafManifest();
     }
     final text = utf8.decode(bytes);
     final manifest = MushafPageIntegrity.parseManifest(text);
-    if (manifest == null) return _readCachedMushafManifest();
+    if (manifest == null) return await _readCachedMushafManifest();
     await _cacheMushafManifest(text);
     return manifest;
   } catch (e) {
     debugPrint('quran manifest: $e');
-    return _readCachedMushafManifest();
+    return await _readCachedMushafManifest();
   }
 }
 
