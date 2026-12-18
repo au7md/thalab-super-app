@@ -217,8 +217,10 @@ const Set<String> _allowedListKeys = <String>{
 const String _prayers = '(fajr|sunrise|dhuhr|asr|maghrib|isha)';
 final RegExp _muezzinKey = RegExp('^prayer_muezzin_$_prayers\$');
 final RegExp _prayerNotifBoolKey = RegExp('^prayer_notif_${_prayers}_adhan\$');
-final RegExp _prayerNotifIntKey =
-    RegExp('^prayer_notif_${_prayers}_(before|after)\$');
+// قبل لغير الفجر فقط (الفجر بلا تنبيه قبل بقرار أحمد فلا تعيده
+// نسخة قديمة)، وبعد للكل.
+final RegExp _prayerNotifIntKey = RegExp(
+    '^prayer_notif_((dhuhr|asr|maghrib|isha)_before|${_prayers}_after)\$');
 final RegExp _prayerOffsetKey = RegExp('^prayer_offset_$_prayers\$');
 final RegExp _adhkarDayKey =
     RegExp(r'^adhkar_v2_[a-z]+_\d{4}-\d{1,2}-\d{1,2}$');

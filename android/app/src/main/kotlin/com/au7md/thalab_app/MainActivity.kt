@@ -67,6 +67,10 @@ class MainActivity : FlutterFragmentActivity() {
     private var mediaSession: MediaSession? = null
     private var mediaArtPath: String? = null
     private var mediaArtBitmap: Bitmap? = null
+    private var mediaArtLoadingKey: String? = null
+    // أحدث وسائط معروضة: إعادة عرض الإشعار بعد فك الغلاف في
+    // الخلفية تتم بها لا بالملتقطة وقت بدء الفك.
+    private var lastMediaArgs: Array<Any>? = null
 
     // نتائج الأذونات المعلّقة: الـ Dart ينتظر ردّ المستخدم على نافذة الإذن
     private var pendingRecPermResult: MethodChannel.Result? = null
@@ -406,6 +410,9 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(ArrayList<Any>())
                         return@setMethodCallHandler
                     }
+                    // مسح MediaStore خارج الخيط الرئيسي: كان يجمّد
+                    // الواجهة ويؤخر ردود المشغّل عند أول دخول.
+                    Thread {
                     val list = ArrayList<HashMap<String, Any>>()
                     val projection = mutableListOf(
                         MediaStore.Audio.Media._ID,
@@ -481,7 +488,8 @@ class MainActivity : FlutterFragmentActivity() {
                             list.add(item)
                         }
                     }
-                    result.success(list)
+                    runOnUiThread { result.success(list) }
+                    }.start()
                 }
                 "startRecord" -> {
                     val path = call.argument<String>("path") ?: ""
@@ -755,44 +763,69 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    /** غلاف المقطع المضمّن فعلًا، مخزّنًا بمساره حتى لا يُفكّ مع كل تحديث موضع. */
+    /**
+     * غلاف المقطع المضمّن فعلًا، مخزّنًا بمساره. الفك خارج
+     * الخيط الرئيسي (هو خيط المشغّل نفسه، وفك غلاف كبير لحظة
+     * أول تشغيل كان يؤخر الصوت): الإشعار يظهر فورًا بلا غلاف
+     * أو بالمخزّن، وبعد الفك يُعاد عرضه بأحدث وسائط إن بقي
+     * المقطع نفسه هو الحالي.
+     */
     private fun mediaArtwork(path: String, uri: String): Bitmap? {
         val key = uri.ifEmpty { path }
         if (key.isEmpty()) return null
         if (key == mediaArtPath) return mediaArtBitmap
-        mediaArtPath = key
-        mediaArtBitmap = null
-        val retriever = MediaMetadataRetriever()
-        try {
-            // رابط المحتوى أولًا: المسار الخام قد لا يُفتح في
-            // التخزين المقيّد فتضيع صورة الغلاف المضمّنة.
-            if (uri.isNotEmpty()) {
-                retriever.setDataSource(this, Uri.parse(uri))
-            } else {
-                retriever.setDataSource(path)
+        if (key == mediaArtLoadingKey) return null
+        mediaArtLoadingKey = key
+        Thread {
+            var decoded: Bitmap? = null
+            val retriever = MediaMetadataRetriever()
+            try {
+                // رابط المحتوى أولًا: المسار الخام قد لا يُفتح في
+                // التخزين المقيّد فتضيع صورة الغلاف المضمّنة.
+                if (uri.isNotEmpty()) {
+                    retriever.setDataSource(this, Uri.parse(uri))
+                } else {
+                    retriever.setDataSource(path)
+                }
+                val bytes = retriever.embeddedPicture
+                if (bytes != null && bytes.isNotEmpty()) {
+                    // فك بمقاس مخفّض مباشرة بدل فك كامل ثم تصغير.
+                    val bounds = BitmapFactory.Options().apply {
+                        inJustDecodeBounds = true
+                    }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                    var sample = 1
+                    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 512) {
+                        sample *= 2
+                    }
+                    val opts = BitmapFactory.Options().apply {
+                        inSampleSize = sample
+                    }
+                    decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                }
+            } catch (_: Exception) {
+                decoded = null
+            } finally {
+                try { retriever.release() } catch (_: Exception) {}
             }
-            val bytes = retriever.embeddedPicture
-            if (bytes != null && bytes.isNotEmpty()) {
-                val raw = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                if (raw != null) {
-                    val maxSide = 512
-                    val scale = minOf(1f, maxSide.toFloat() / maxOf(raw.width, raw.height).coerceAtLeast(1))
-                    mediaArtBitmap = if (scale < 1f) {
-                        Bitmap.createScaledBitmap(
-                            raw,
-                            (raw.width * scale).toInt().coerceAtLeast(1),
-                            (raw.height * scale).toInt().coerceAtLeast(1),
-                            true
-                        )
-                    } else raw
+            runOnUiThread {
+                if (mediaArtLoadingKey == key) mediaArtLoadingKey = null
+                mediaArtPath = key
+                mediaArtBitmap = decoded
+                val args = lastMediaArgs ?: return@runOnUiThread
+                val currentKey = (args[5] as String).ifEmpty { args[4] as String }
+                if (currentKey == key && decoded != null) {
+                    showMediaNotification(
+                        args[0] as String, args[1] as String,
+                        args[2] as String, args[3] as String,
+                        args[4] as String, args[5] as String,
+                        args[6] as Boolean, args[7] as Long,
+                        args[8] as Long, args[9] as Float
+                    )
                 }
             }
-        } catch (_: Exception) {
-            mediaArtBitmap = null
-        } finally {
-            try { retriever.release() } catch (_: Exception) {}
-        }
-        return mediaArtBitmap
+        }.start()
+        return null
     }
 
     private fun showMediaNotification(
@@ -809,6 +842,10 @@ class MainActivity : FlutterFragmentActivity() {
     ) {
         val session = mediaSession ?: return
         session.isActive = true
+        lastMediaArgs = arrayOf(
+            title, subtitle, artist, album, path, uri,
+            isPlaying, durationMs, positionMs, speed
+        )
         val artwork = mediaArtwork(path, uri)
         val metadata = MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)

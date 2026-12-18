@@ -372,7 +372,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
         appBar: _buildAppBar(list),
         body: _isLoading
             ? Center(
-                child: CircularProgressIndicator(color: GallerySunny.orange))
+                child: CircularProgressIndicator(
+                    color: ThalabPalette.accent(context)))
             : !_hasPermission
                 ? _buildPermissionPlaceholder()
                 : _buildBody(list, dupGroups),
@@ -510,9 +511,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
             labelStyle: TextStyle(
               fontSize: ThalabType.bodySm,
               fontWeight: ThalabType.bold,
-              color: selected ? GallerySunny.ink : _textColor,
+              color: selected ? ThalabPalette.onAccent(context) : _textColor,
             ),
-            selectedColor: GallerySunny.orange,
+            selectedColor: ThalabPalette.accent(context),
             backgroundColor: _cardBg,
             side:
                 BorderSide(color: selected ? Colors.transparent : _borderColor),

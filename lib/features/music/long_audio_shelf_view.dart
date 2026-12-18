@@ -93,8 +93,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: MusicSunny.orange,
-              foregroundColor: MusicSunny.ink,
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context),
             ),
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
             child: Text(l10n.commonSave),
@@ -151,14 +151,15 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
           for (final track in candidates)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.headphones_rounded, color: MusicSunny.orange),
+              leading: Icon(Icons.headphones_rounded,
+                  color: ThalabPalette.accent(context)),
               title: Text(widget.titleOf(track),
                   maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(fmtClockSeconds(track.durationSeconds)),
               trailing: IconButton(
                 tooltip: l10n.musicShelfAdd,
                 icon: Icon(Icons.add_circle_outline_rounded,
-                    color: MusicSunny.orange),
+                    color: ThalabPalette.accent(context)),
                 onPressed: () async {
                   final ok = await widget.onAddTrack(track);
                   if (ok) {
@@ -192,7 +193,7 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: playing
-              ? MusicSunny.orange.withValues(alpha: 0.6)
+              ? ThalabPalette.accent(context).withValues(alpha: 0.6)
               : (isDark ? MusicSunny.borderDark : MusicSunny.borderLight),
         ),
       ),
@@ -229,8 +230,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
               ),
               IconButton(
                 tooltip: l10n.musicShelfRemove,
-                icon: const Icon(Icons.bookmark_remove_outlined,
-                    color: MusicSunny.ember),
+                icon: Icon(Icons.bookmark_remove_outlined,
+                    color: ThalabPalette.readable(context, MusicSunny.ember)),
                 onPressed: () async {
                   await widget.onRemoveItem(item.key);
                   _snack(l10n.musicShelfRemoved(item.title));
@@ -245,8 +246,9 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                   l10n.musicShelfResume(fmtClockSeconds(item.positionSeconds)),
               child: LinearProgressIndicator(
                 value: item.progress,
-                color: MusicSunny.orange,
-                backgroundColor: MusicSunny.orange.withValues(alpha: 0.15),
+                color: ThalabPalette.accent(context),
+                backgroundColor:
+                    ThalabPalette.accent(context).withValues(alpha: 0.15),
               ),
             ),
           ],
@@ -274,8 +276,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
             children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: MusicSunny.orange,
-                  foregroundColor: MusicSunny.ink,
+                  backgroundColor: ThalabPalette.accent(context),
+                  foregroundColor: ThalabPalette.onAccent(context),
                 ),
                 onPressed: resolved == null
                     ? null
@@ -334,8 +336,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
               for (final bookmark in item.bookmarks)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading:
-                      Icon(Icons.bookmark_rounded, color: MusicSunny.orange),
+                  leading: Icon(Icons.bookmark_rounded,
+                      color: ThalabPalette.accent(context)),
                   title: Text(bookmark.note.isEmpty
                       ? l10n.musicShelfBookmarkAt(
                           fmtClockSeconds(bookmark.positionSeconds))
@@ -344,8 +346,9 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                   trailing: IconButton(
                     tooltip: l10n.musicShelfBookmarkDelete(
                         fmtClockSeconds(bookmark.positionSeconds)),
-                    icon: const Icon(Icons.delete_outline_rounded,
-                        color: MusicSunny.ember),
+                    icon: Icon(Icons.delete_outline_rounded,
+                        color:
+                            ThalabPalette.readable(context, MusicSunny.ember)),
                     onPressed: () =>
                         widget.onDeleteBookmark(item, bookmark.positionSeconds),
                   ),

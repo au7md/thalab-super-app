@@ -15,7 +15,6 @@ import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import '../../core/design/thalab_design.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';

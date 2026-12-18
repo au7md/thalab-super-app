@@ -25,6 +25,24 @@ void main() {
       expect(library, contains('current != null'));
       expect(library, contains('gen != _playGen'));
     });
+
+    test('تحميل متجاوَز لا يجرّب رابطًا بديلًا فيجهض الأحدث', () {
+      // أول ضغطة أثناء استعادة الجلسة كانت تتبادل الإجهاض معها
+      // بتحميلات زائدة قبل أول صوت (حكم التجريبي 61).
+      expect(playback, contains('PlayerInterruptedException'));
+      expect(playback, contains('gen != _playGen) rethrow'));
+      expect(playback, contains('gen: gen'));
+      expect(library, contains('gen: gen'));
+    });
+
+    test('نية التشغيل تُرسل مع التحميل لا بعده', () {
+      final early = playback.indexOf('unawaited(player.play()');
+      final awaited = playback.indexOf('await loadFuture');
+      expect(early, greaterThan(-1));
+      expect(early, lessThan(awaited));
+      // بشرط مطابقة السرعة/الحجم حتى لا يُسمَع بسرعة غير مطلوبة.
+      expect(playback, contains('canEarlyPlay'));
+    });
   });
 
   group('محرر التسجيل', () {

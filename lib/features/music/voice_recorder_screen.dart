@@ -181,8 +181,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           }
           list.add(_Rec(
             id: item['id']?.toString() ?? path,
-            title: item['title']?.toString() ??
-                AudioStudioUtils.bookmarkKey(path),
+            title:
+                item['title']?.toString() ?? AudioStudioUtils.bookmarkKey(path),
             path: path,
             uri: uri,
             durationSec: (item['durationSec'] as num?)?.toInt() ?? 0,
@@ -406,8 +406,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               child: Text(l10n.recorderKeepRecording)),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: MusicSunny.ember,
-                foregroundColor: MusicSunny.ivory),
+                backgroundColor: ThalabPalette.accent(context),
+                foregroundColor: ThalabPalette.onAccent(context)),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.commonDelete),
           ),
@@ -555,8 +555,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               child: Text(l10n.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: MusicSunny.orange,
-                foregroundColor: MusicSunny.ink),
+                backgroundColor: ThalabPalette.accent(context),
+                foregroundColor: ThalabPalette.onAccent(context)),
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
             child: Text(l10n.commonSave),
           ),
@@ -583,8 +583,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               child: Text(l10n.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: MusicSunny.ember,
-                foregroundColor: MusicSunny.ivory),
+                backgroundColor: ThalabPalette.accent(context),
+                foregroundColor: ThalabPalette.onAccent(context)),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.commonDelete),
           ),
@@ -691,8 +691,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: MusicSunny.ember,
-                foregroundColor: MusicSunny.ivory),
+                backgroundColor: ThalabPalette.accent(context),
+                foregroundColor: ThalabPalette.onAccent(context)),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.commonDelete),
           ),
@@ -790,12 +790,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'discard'),
                 child: Text(l10n.commonDelete,
-                    style: const TextStyle(color: MusicSunny.ember)),
+                    style: TextStyle(
+                        color:
+                            ThalabPalette.readable(context, MusicSunny.ember))),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
-                    backgroundColor: MusicSunny.orange,
-                    foregroundColor: MusicSunny.ink),
+                    backgroundColor: ThalabPalette.accent(context),
+                    foregroundColor: ThalabPalette.onAccent(context)),
                 onPressed: () => Navigator.pop(ctx, 'save'),
                 child: Text(l10n.recorderSaveAndExit),
               ),
@@ -867,7 +869,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               Row(
                 children: [
                   Icon(Icons.folder_special_rounded,
-                      size: 19, color: MusicSunny.orange),
+                      size: 19, color: ThalabPalette.accent(context)),
                   const SizedBox(width: 7),
                   Text(l10n.recorderMyRecordings(_recs.length),
                       style: const TextStyle(
@@ -924,7 +926,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   }
 
   Widget _buildRecorderCard() {
-    final accent = _isRecording ? MusicSunny.ember : MusicSunny.orange;
+    final accent =
+        _isRecording ? MusicSunny.ember : ThalabPalette.accent(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
@@ -1012,7 +1015,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   .map((s) => Chip(
                         visualDensity: VisualDensity.compact,
                         avatar: Icon(Icons.flag_rounded,
-                            size: 14, color: MusicSunny.orange),
+                            size: 14, color: ThalabPalette.accent(context)),
                         label: Text(
                           AudioStudioUtils.clock(s.toDouble(),
                               hundredths: false),
@@ -1031,8 +1034,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 IconButton(
                   tooltip: l10n.recorderCancelDeleteTooltip,
                   iconSize: 28,
-                  icon: const Icon(Icons.delete_outline_rounded,
-                      color: MusicSunny.ember),
+                  icon: Icon(Icons.delete_outline_rounded,
+                      color: ThalabPalette.readable(context, MusicSunny.ember)),
                   onPressed: _discard,
                 ),
               if (_isRecording)
@@ -1075,7 +1078,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 IconButton(
                   tooltip: l10n.recorderBookmarkTooltip,
                   iconSize: 28,
-                  icon: Icon(Icons.flag_rounded, color: MusicSunny.orange),
+                  icon: Icon(Icons.flag_rounded,
+                      color: ThalabPalette.accent(context)),
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     final sec = _stopwatch.elapsed.inSeconds;
@@ -1121,9 +1125,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
       decoration: BoxDecoration(
-        color: isThis ? MusicSunny.orange.withValues(alpha: 0.08) : _cardBg,
+        color: isThis
+            ? ThalabPalette.accent(context).withValues(alpha: 0.08)
+            : _cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isThis ? MusicSunny.orange : _border),
+        border:
+            Border.all(color: isThis ? ThalabPalette.accent(context) : _border),
       ),
       child: Column(
         children: [
@@ -1136,7 +1143,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   playing
                       ? Icons.pause_circle_filled_rounded
                       : Icons.play_circle_filled_rounded,
-                  color: MusicSunny.orange,
+                  color: ThalabPalette.accent(context),
                 ),
                 onPressed: () => _togglePreview(r),
               ),
@@ -1160,7 +1167,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               IconButton(
                 tooltip: l10n.trimmerTitle,
                 icon: Icon(Icons.content_cut_rounded,
-                    color: MusicSunny.orange, size: 21),
+                    color: ThalabPalette.accentIcon(context), size: 21),
                 onPressed: () => _openTrimmer(r),
               ),
               PopupMenuButton<String>(
@@ -1181,7 +1188,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   PopupMenuItem(
                       value: 'delete',
                       child: Text(l10n.commonDelete,
-                          style: const TextStyle(color: MusicSunny.ember))),
+                          style: TextStyle(
+                              color: ThalabPalette.readable(
+                                  context, MusicSunny.ember)))),
                 ],
               ),
             ],
@@ -1215,7 +1224,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                             value: cur,
                             min: 0,
                             max: maxMs,
-                            activeColor: MusicSunny.orange,
+                            activeColor: ThalabPalette.accent(context),
                             onChanged: (v) => _preview
                                 .seek(Duration(milliseconds: v.round())),
                           ),
@@ -1282,8 +1291,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                                       color: i == activeIdx
                                           ? ThemeController
                                               .instance.accent.value.onAccent
-                                          : MusicSunny.readable(
-                                              context, MusicSunny.orange),
+                                          : MusicSunny.readable(context,
+                                              ThalabPalette.accent(context)),
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
@@ -1342,14 +1351,15 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                     onPressed: () => _addChapterHere(r),
                     icon: Icon(Icons.flag_rounded,
                         size: 18,
-                        color: MusicSunny.readable(context, MusicSunny.orange)),
+                        color: MusicSunny.readable(
+                            context, ThalabPalette.accent(context))),
                     label: Text(
                       AppLocalizations.of(context).recorderAddChapterHere,
                       style: TextStyle(
                           fontSize: ThalabType.body,
                           fontWeight: FontWeight.w800,
-                          color:
-                              MusicSunny.readable(context, MusicSunny.orange)),
+                          color: MusicSunny.readable(
+                              context, ThalabPalette.accent(context))),
                     ),
                   ),
                   if (_chaptersOf(r).isNotEmpty)

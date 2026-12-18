@@ -118,11 +118,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
-  Color get _borderColor =>
-      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  Color get _textColor =>
-      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+  Color get _innerBg => ThalabPalette.background(context);
+  Color get _borderColor => ThalabPalette.border(context);
+  Color get _textColor => ThalabPalette.text(context);
 
   static const List<HijriEvent> _events = [
     HijriEvent(
@@ -291,9 +289,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       ..sort((a, b) => _daysUntil(a).compareTo(_daysUntil(b)));
 
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF211E1A)
-          : const Color(0xFFFFF8EC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -323,7 +319,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               height: 4,
               margin: const EdgeInsets.only(top: 3),
               decoration: BoxDecoration(
-                  color: const Color(0xFFF36B21),
+                  color: ThalabPalette.readable(
+                      context, ThalabPalette.accent(context)),
                   borderRadius: BorderRadius.circular(4))),
         ]),
         actions: [
@@ -476,7 +473,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   title: Text(l10n.calendarShowWhiteDays),
                   subtitle: Text(l10n.calendarShowWhiteDaysSub),
                   value: _showWhite,
-                  activeThumbColor: const Color(0xFFB83A18),
                   onChanged: (v) {
                     setState(() => _showWhite = v);
                     setSheet(() {});
@@ -488,7 +484,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   title: Text(l10n.calendarShowEvents),
                   subtitle: Text(l10n.calendarShowEventsSub),
                   value: _showEvents,
-                  activeThumbColor: const Color(0xFFB83A18),
                   onChanged: (v) {
                     setState(() => _showEvents = v);
                     setSheet(() {});
@@ -558,10 +553,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     label: Text(LocaleFormat.hijriMonthName(l10n, m),
                         maxLines: 1, overflow: TextOverflow.ellipsis),
                     selected: year == _viewHijriYear && m == _viewHijriMonth,
-                    selectedColor: const Color(0xFFB83A18),
+                    selectedColor: ThalabPalette.accent(context),
                     labelStyle: TextStyle(
                         color: year == _viewHijriYear && m == _viewHijriMonth
-                            ? Colors.white
+                            ? ThalabPalette.onAccent(context)
                             : _textColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 12),
@@ -789,7 +784,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(event.icon, color: const Color(0xFFB83A18), size: 34),
+              Icon(event.icon,
+                  color: ThalabPalette.readable(
+                      context, ThalabPalette.accent(context)),
+                  size: 34),
               const SizedBox(height: 10),
               Text(event.titleFor(l10n),
                   style: const TextStyle(
@@ -1038,7 +1036,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             color: _cardBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: const Color(0xFFB83A18).withValues(alpha: 0.35),
+              color: ThalabPalette.accent(context).withValues(alpha: 0.35),
               width: 1.3,
             ),
           ),
@@ -1047,12 +1045,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB83A18).withValues(alpha: 0.12),
+                  color: ThalabPalette.accent(context).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.brightness_3_rounded,
-                  color: const Color(0xFFB83A18),
+                  color: ThalabPalette.readable(
+                      context, ThalabPalette.accent(context)),
                   size: 22,
                 ),
               ),
@@ -1092,7 +1091,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB83A18).withValues(alpha: 0.12),
+                  color: ThalabPalette.accent(context).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -1100,7 +1099,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       ? l10n.hijriNow
                       : l10n.hijriAfterDays(daysToWhiteDays),
                   style: TextStyle(
-                    color: const Color(0xFFB83A18),
+                    color: ThalabPalette.readable(
+                        context, ThalabPalette.accent(context)),
                     fontWeight: FontWeight.bold,
                     fontSize: 11.5,
                   ),
@@ -1137,11 +1137,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: isToday
-                    ? const Color(0xFFB83A18).withValues(alpha: 0.08)
+                    ? ThalabPalette.accent(context).withValues(alpha: 0.08)
                     : _cardBg,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isToday ? const Color(0xFFB83A18) : _borderColor,
+                  color: isToday
+                      ? ThalabPalette.readable(
+                          context, ThalabPalette.accent(context))
+                      : _borderColor,
                   width: isToday ? 1.8 : 1.3,
                 ),
               ),
@@ -1153,13 +1156,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       Container(
                         padding: const EdgeInsets.all(9),
                         decoration: BoxDecoration(
-                          color:
-                              const Color(0xFFB83A18).withValues(alpha: 0.12),
+                          color: ThalabPalette.accent(context)
+                              .withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
                           event.icon,
-                          color: const Color(0xFFB83A18),
+                          color: ThalabPalette.readable(
+                              context, ThalabPalette.accent(context)),
                           size: 20,
                         ),
                       ),
@@ -1196,7 +1200,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         ),
                         decoration: BoxDecoration(
                           color: isToday
-                              ? const Color(0xFFB83A18)
+                              ? ThalabPalette.readable(
+                                  context, ThalabPalette.accent(context))
                               : (_isDark
                                   ? const Color(0xFF5F6B52)
                                       .withValues(alpha: 0.35)
@@ -1333,7 +1338,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             constraints: const BoxConstraints(minHeight: 40),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFFF36B21) : Colors.transparent,
+              color:
+                  selected ? ThalabPalette.accent(context) : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Center(
@@ -1342,7 +1348,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : thalabMuted(context))),
+                      color: selected
+                          ? ThalabPalette.onAccent(context)
+                          : thalabMuted(context))),
             ),
           ),
         ),
@@ -1571,9 +1579,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       curve: Curves.easeOut,
                       decoration: BoxDecoration(
                         color: isToday
-                            ? const Color(0xFFF36B21)
+                            ? ThalabPalette.accent(context)
                             : isFriday
-                                ? const Color(0xFFEEF3E4)
+                                ? ThalabPalette.sage
+                                    .withValues(alpha: _isDark ? 0.30 : 0.16)
                                 : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
@@ -1591,12 +1600,15 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                                   fontSize: 16,
                                   height: 1.1,
                                   fontWeight: FontWeight.w800,
-                                  color: isToday ? Colors.white : _textColor)),
+                                  color: isToday
+                                      ? ThalabPalette.onAccent(context)
+                                      : _textColor)),
                           Text(_gregorianMode ? '$hDay' : '${gDate.day}',
                               style: TextStyle(
                                   fontSize: 10.5,
                                   color: isToday
-                                      ? const Color(0xFFFFE2CF)
+                                      ? ThalabPalette.onAccent(context)
+                                          .withValues(alpha: 0.85)
                                       : thalabMuted(context))),
                           SizedBox(
                             height: 7,
@@ -1643,7 +1655,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 alignment: WrapAlignment.spaceBetween,
                 children: [
                   _LegendDot(
-                      color: const Color(0xFFF36B21), label: l10n.ramadanToday),
+                      color: ThalabPalette.readable(
+                          context, ThalabPalette.accent(context)),
+                      label: l10n.ramadanToday),
                   _LegendDot(
                       color: const Color(0xFFC9A24B),
                       label: l10n.hijriLegendWhiteDays),
@@ -1651,7 +1665,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       color: const Color(0xFF4C7A57),
                       label: l10n.hijriLegendEvent),
                   _LegendDot(
-                      color: const Color(0xFFDFE8CF),
+                      color: ThalabPalette.sage
+                          .withValues(alpha: _isDark ? 0.55 : 0.35),
                       label: l10n.calendarFriday),
                 ],
               ),
@@ -1801,7 +1816,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             constraints: const BoxConstraints(minHeight: 40),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFFF36B21) : Colors.transparent,
+              color:
+                  selected ? ThalabPalette.accent(context) : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Center(
@@ -1810,7 +1826,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : thalabMuted(context))),
+                      color: selected
+                          ? ThalabPalette.onAccent(context)
+                          : thalabMuted(context))),
             ),
           ),
         ),
@@ -1892,8 +1910,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         const SizedBox(height: 15),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFFF36B21),
-            foregroundColor: Colors.white,
+            backgroundColor: ThalabPalette.accent(context),
+            foregroundColor: ThalabPalette.onAccent(context),
             padding: const EdgeInsets.symmetric(vertical: 15),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

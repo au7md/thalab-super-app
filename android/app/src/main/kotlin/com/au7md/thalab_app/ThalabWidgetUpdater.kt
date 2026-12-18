@@ -25,13 +25,40 @@ import java.util.Calendar
 abstract class ThalabWidgetBase : AppWidgetProvider() {
     abstract fun build(context: Context, appWidgetId: Int, manager: AppWidgetManager): RemoteViews
 
+    /**
+     * بناء محمي: أي استثناء أثناء الرسم لا يصل للنظام فيعرض
+     * «An error occurred when loading widget»، بل بطاقة سقوط
+     * هادئة تفتح التطبيق، والنبضة التالية تعيد المحاولة.
+     */
+    fun safeBuild(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews = try {
+        build(context, appWidgetId, manager)
+    } catch (e: Exception) {
+        RemoteViews(context.packageName, R.layout.widget_fallback).apply {
+            setOnClickPendingIntent(
+                R.id.w_root, ThalabWidgetUpdater.openApp(context, "prayer")
+            )
+            setTextViewText(
+                R.id.w_fallback_text,
+                ThalabLocale.pick(
+                    context,
+                    "افتح الثعلب لتحديث البيانات",
+                    "Open Thalab to refresh"
+                )
+            )
+        }
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
         for (id in appWidgetIds) {
-            appWidgetManager.updateAppWidget(id, build(context, id, appWidgetManager))
+            appWidgetManager.updateAppWidget(
+                id, safeBuild(context, id, appWidgetManager)
+            )
         }
         ThalabWidgetUpdater.scheduleNextRefresh(context)
     }
@@ -42,7 +69,9 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle
     ) {
-        appWidgetManager.updateAppWidget(appWidgetId, build(context, appWidgetId, appWidgetManager))
+        appWidgetManager.updateAppWidget(
+            appWidgetId, safeBuild(context, appWidgetId, appWidgetManager)
+        )
     }
 
     override fun onEnabled(context: Context) {
@@ -67,7 +96,23 @@ object ThalabWidgetUpdater {
         ThalabSectionShortcutsWidgetReceiver::class.java,
         ThalabPrayerWidgetReceiver::class.java,
         ThalabRamadanWidgetReceiver::class.java,
-        ThalabShortcutsWidgetReceiver::class.java
+        ThalabShortcutsWidgetReceiver::class.java,
+        // انتقالية: نسخ قديمة على الشاشة لمزوّدات حُذفت في إعادة
+        // التعيين، تُحدَّث مع النبضة ولا تظهر في المنتقي.
+        ThalabPrayerDayWidgetReceiver::class.java,
+        ThalabAdhkarWidgetReceiver::class.java,
+        ThalabWirdWidgetReceiver::class.java,
+        ThalabTasbihWidgetReceiver::class.java,
+        ThalabDhikrNightWidgetReceiver::class.java,
+        ThalabQiblaWidgetReceiver::class.java,
+        ThalabHijriWidgetReceiver::class.java,
+        ThalabRamadanNightWidgetReceiver::class.java,
+        ThalabVerseWidgetReceiver::class.java,
+        ThalabMemoryWidgetReceiver::class.java,
+        ThalabFocusWidgetReceiver::class.java,
+        ThalabPocketWidgetReceiver::class.java,
+        ThalabStudentsWidgetReceiver::class.java,
+        ThalabBackupWidgetReceiver::class.java
     )
 
     /**
@@ -114,7 +159,9 @@ object ThalabWidgetUpdater {
             } ?: continue
             for (id in ids) {
                 try {
-                    manager.updateAppWidget(id, provider.build(context, id, manager))
+                    manager.updateAppWidget(
+                        id, provider.safeBuild(context, id, manager)
+                    )
                 } catch (e: Exception) {
                     // ويدجت واحدة بايظة ما توقفش الباقي
                 }

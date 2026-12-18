@@ -108,6 +108,13 @@ private object W {
         } else {
             views.setViewVisibility(R.id.w_action, View.GONE)
         }
+        ThalabWidgetTheme.apply(
+            views, context,
+            inkIds = intArrayOf(R.id.w_title, R.id.w_body),
+            mutedIds = intArrayOf(R.id.w_sub),
+            chipIds = intArrayOf(R.id.w_action),
+            iconIds = intArrayOf(R.id.w_icon)
+        )
         return views
     }
 
@@ -141,6 +148,30 @@ private object W {
             done = maxOf(done, pending.second)
         }
         return done
+    }
+
+    fun dhikrTheme(context: Context, views: RemoteViews) {
+        ThalabWidgetTheme.apply(
+            views, context,
+            inkIds = intArrayOf(R.id.w_body, R.id.w_tasbih_phrase),
+            mutedIds = intArrayOf(
+                R.id.w_title, R.id.w_sub, R.id.w_tasbih_sub
+            ),
+            accentIds = intArrayOf(R.id.w_big),
+            chipIds = intArrayOf(R.id.w_action, R.id.w_action2),
+            iconIds = intArrayOf(R.id.w_icon)
+        )
+    }
+
+    fun rafiqiTheme(context: Context, views: RemoteViews) {
+        ThalabWidgetTheme.apply(
+            views, context,
+            inkIds = intArrayOf(R.id.w_body),
+            mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
+            accentIds = intArrayOf(R.id.w_dots),
+            chipIds = intArrayOf(R.id.w_chip_wird, R.id.w_chip_verse),
+            iconIds = intArrayOf(R.id.w_icon)
+        )
     }
 
     fun adhkarDayKey(): String {
@@ -258,6 +289,7 @@ class ThalabDhikrTasbihWidgetReceiver : ThalabWidgetBase() {
             )
             views.setTextViewText(R.id.w_tasbih_sub, W.openAppText(context))
             views.setTextViewText(R.id.w_big, W.digits(context, 0))
+            W.dhikrTheme(context, views)
             return views
         }
         val target = tasbih.optInt("target", 33).coerceAtLeast(1)
@@ -277,6 +309,7 @@ class ThalabDhikrTasbihWidgetReceiver : ThalabWidgetBase() {
             )
         )
         views.setTextViewText(R.id.w_big, W.digits(context, count))
+        W.dhikrTheme(context, views)
         return views
     }
 }
@@ -368,7 +401,7 @@ class ThalabQiblaHijriWidgetReceiver : ThalabWidgetBase() {
         } else {
             val bearing = qibla.optDouble("bearing", 0.0)
             val rounded = Math.round(bearing).toInt() % 360
-            views.setImageViewBitmap(R.id.w_image, needleBitmap(bearing))
+            views.setImageViewBitmap(R.id.w_image, needleBitmap(context, bearing))
             val direction = directionName(context, bearing)
             val place = qibla.optString("locationLabel")
             val distance = qibla.optInt("distanceKm")
@@ -384,6 +417,13 @@ class ThalabQiblaHijriWidgetReceiver : ThalabWidgetBase() {
         }
         views.setOnClickPendingIntent(
             R.id.w_action, ThalabWidgetUpdater.openApp(context, "qibla")
+        )
+        ThalabWidgetTheme.apply(
+            views, context,
+            inkIds = intArrayOf(R.id.w_body),
+            mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
+            chipIds = intArrayOf(R.id.w_action, R.id.w_action2),
+            iconIds = intArrayOf(R.id.w_icon)
         )
         return views
     }
@@ -404,7 +444,8 @@ class ThalabQiblaHijriWidgetReceiver : ThalabWidgetBase() {
     }
 
     /** إبرة مرسومة بزاوية القبلة: حلقة هادئة، شمال معلّم، سهم برتقالي. */
-    private fun needleBitmap(bearingDeg: Double): Bitmap {
+    private fun needleBitmap(context: Context, bearingDeg: Double): Bitmap {
+        val pal = ThalabWidgetTheme.palette(context)
         val size = 260
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -413,12 +454,12 @@ class ThalabQiblaHijriWidgetReceiver : ThalabWidgetBase() {
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 5f
-            color = 0xFFB8A88F.toInt()
+            color = pal.muted
         }
         canvas.drawCircle(center, center, radius, ring)
         val north = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
-            color = 0xFF7A6A58.toInt()
+            color = pal.muted
         }
         canvas.drawCircle(center, center - radius, 8f, north)
         val rad = Math.toRadians(bearingDeg - 90.0)
@@ -428,12 +469,12 @@ class ThalabQiblaHijriWidgetReceiver : ThalabWidgetBase() {
             style = Paint.Style.STROKE
             strokeWidth = 11f
             strokeCap = Paint.Cap.ROUND
-            color = 0xFFC65B3C.toInt()
+            color = pal.accentText
         }
         canvas.drawLine(center, center, tipX, tipY, arrow)
         val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
-            color = 0xFFC65B3C.toInt()
+            color = pal.accentText
         }
         canvas.drawCircle(tipX, tipY, 13f, dot)
         canvas.drawCircle(center, center, 9f, north)
@@ -558,6 +599,17 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
                 "QR" to "qr"
             )
         )
+        ThalabWidgetTheme.apply(
+            views, context,
+            inkIds = intArrayOf(
+                R.id.w_s1_label, R.id.w_s2_label,
+                R.id.w_s3_label, R.id.w_s4_label
+            ),
+            iconIds = intArrayOf(
+                R.id.w_s1_icon, R.id.w_s2_icon,
+                R.id.w_s3_icon, R.id.w_s4_icon
+            )
+        )
         for ((rootId, labelId, labelPayload) in items) {
             views.setTextViewText(labelId, labelPayload.first)
             views.setOnClickPendingIntent(
@@ -596,6 +648,7 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
             views.setViewVisibility(R.id.w_chip_wird, View.GONE)
             views.setViewVisibility(R.id.w_chip_verse, View.GONE)
             views.setViewVisibility(R.id.w_progress, View.GONE)
+            W.rafiqiTheme(context, views)
             return views
         }
         val nextTitle = rafiqi.optString("nextStepTitle")
@@ -691,6 +744,7 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
                 )
             )
         }
+        W.rafiqiTheme(context, views)
         return views
     }
 }
@@ -740,15 +794,23 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
             if (playing) ThalabLocale.pick(context, "❚❚ إيقاف", "❚❚ Pause")
             else ThalabLocale.pick(context, "▶ تشغيل", "▶ Play")
         )
-        // زر التشغيل ممتلئ وهو متوقف، وهادئ وهو يعمل.
+        // زر التشغيل ممتلئ بلون الثيم وهو متوقف، وهادئ وهو يعمل.
+        val pal = ThalabWidgetTheme.apply(
+            views, context,
+            inkIds = intArrayOf(R.id.w_body),
+            mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
+            chipIds = intArrayOf(R.id.w_action2),
+            iconIds = intArrayOf(R.id.w_icon)
+        )
         views.setInt(
             R.id.w_action, "setBackgroundResource",
-            if (playing) R.drawable.widget_chip_bg else R.drawable.widget_action_bg
+            if (playing) pal.chipBg else pal.actionBg
         )
         views.setTextColor(
             R.id.w_action,
-            if (playing) 0xFFC65B3C.toInt() else 0xFFFFF7ED.toInt()
+            if (playing) pal.accentText else pal.onAccent
         )
+        views.setInt(R.id.w_icon, "setBackgroundResource", pal.chipBg)
         views.setOnClickPendingIntent(
             R.id.w_action, ThalabWidgetUpdater.action(context, "music_toggle")
         )
@@ -796,6 +858,19 @@ class ThalabSectionShortcutsWidgetReceiver : ThalabWidgetBase() {
                 "mushaf"
             )
         )
+        val pal = ThalabWidgetTheme.apply(
+            views, context,
+            chipIds = intArrayOf(R.id.w_s1, R.id.w_s2, R.id.w_s3),
+            iconIds = intArrayOf(
+                R.id.w_s1_icon, R.id.w_s2_icon, R.id.w_s3_icon
+            )
+        )
+        for (id in intArrayOf(R.id.w_s1_label, R.id.w_s2_label, R.id.w_s3_label)) {
+            views.setTextColor(id, pal.ink)
+        }
+        for (id in intArrayOf(R.id.w_s1_sub, R.id.w_s2_sub, R.id.w_s3_sub)) {
+            views.setTextColor(id, pal.muted)
+        }
         for (item in items) {
             views.setTextViewText(item[1] as Int, item[3] as String)
             views.setTextViewText(item[2] as Int, item[4] as String)

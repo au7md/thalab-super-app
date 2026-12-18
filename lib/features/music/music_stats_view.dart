@@ -145,8 +145,9 @@ class ListeningStatsView extends StatelessWidget {
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
-            foregroundColor: MusicSunny.ember,
-            side: const BorderSide(color: MusicSunny.ember),
+            foregroundColor: ThalabPalette.readable(context, MusicSunny.ember),
+            side: BorderSide(
+                color: ThalabPalette.readable(context, MusicSunny.ember)),
             shape: RoundedRectangleBorder(borderRadius: ThalabRadius.mdAll),
           ),
           onPressed: () => _confirmClear(context, l10n),
@@ -172,8 +173,8 @@ class ListeningStatsView extends StatelessWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: MusicSunny.ember,
-                foregroundColor: MusicSunny.ivory),
+                backgroundColor: ThalabPalette.accent(context),
+                foregroundColor: ThalabPalette.onAccent(context)),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.musicStatsClear),
           ),
@@ -263,21 +264,24 @@ class _SummaryCard extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                MusicSunny.orange.withValues(alpha: isDark ? 0.20 : 0.10),
+                ThalabPalette.accent(context)
+                    .withValues(alpha: isDark ? 0.20 : 0.10),
                 Theme.of(context).cardColor,
               ],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
             borderRadius: ThalabRadius.lgAll,
-            border:
-                Border.all(color: MusicSunny.orange.withValues(alpha: 0.25)),
+            border: Border.all(
+                color: ThalabPalette.accent(context).withValues(alpha: 0.25)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: MusicSunny.orange, size: ThalabIconSize.md),
+              Icon(icon,
+                  color: ThalabPalette.accent(context),
+                  size: ThalabIconSize.md),
               const SizedBox(height: ThalabSpacing.md),
               Text(value,
                   style: const TextStyle(
@@ -311,7 +315,9 @@ class _SectionTitle extends StatelessWidget {
       header: true,
       child: Row(
         children: [
-          Icon(icon, color: MusicSunny.orange, size: ThalabIconSize.md),
+          Icon(icon,
+              color: ThalabPalette.accentIcon(context),
+              size: ThalabIconSize.md),
           const SizedBox(width: ThalabSpacing.md),
           Expanded(
             child: Text(text,
@@ -377,7 +383,7 @@ class _StatRowTile extends StatelessWidget {
                             style: TextStyle(
                                 fontSize: ThalabType.bodyLg,
                                 fontWeight: ThalabType.heavy,
-                                color: MusicSunny.orange)),
+                                color: ThalabPalette.accent(context))),
                         const SizedBox(width: ThalabSpacing.lg),
                       ],
                       Container(
@@ -416,7 +422,7 @@ class _StatRowTile extends StatelessWidget {
                         ),
                       ),
                       Icon(Icons.play_circle_fill_rounded,
-                          color: MusicSunny.orange,
+                          color: ThalabPalette.accent(context),
                           size: ThalabIconSize.lg + 6),
                     ],
                   ),
@@ -433,10 +439,10 @@ class _StatRowTile extends StatelessWidget {
                         builder: (context, value, _) => LinearProgressIndicator(
                           value: value,
                           minHeight: 5,
-                          backgroundColor:
-                              MusicSunny.orange.withValues(alpha: 0.15),
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(MusicSunny.orange),
+                          backgroundColor: ThalabPalette.accent(context)
+                              .withValues(alpha: 0.15),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                              ThalabPalette.accent(context)),
                         ),
                       ),
                     ),
@@ -460,15 +466,17 @@ class _HowCounted extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(ThalabSpacing.xxl),
       decoration: BoxDecoration(
-        color: MusicSunny.orange.withValues(alpha: 0.08),
+        color: ThalabPalette.accent(context).withValues(alpha: 0.08),
         borderRadius: ThalabRadius.lgAll,
-        border: Border.all(color: MusicSunny.orange.withValues(alpha: 0.25)),
+        border: Border.all(
+            color: ThalabPalette.accent(context).withValues(alpha: 0.25)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded,
-              color: MusicSunny.orange, size: ThalabIconSize.sm),
+              color: ThalabPalette.accentIcon(context),
+              size: ThalabIconSize.sm),
           const SizedBox(width: ThalabSpacing.md),
           Expanded(
             child: Text(text,

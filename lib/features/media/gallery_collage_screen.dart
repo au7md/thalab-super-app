@@ -224,7 +224,7 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: _background == bg
-                              ? GallerySunny.orange
+                              ? ThalabPalette.accent(context)
                               : thalabMuted(context),
                           width: _background == bg ? 3 : 1,
                         ),
@@ -237,8 +237,8 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
           const SizedBox(height: 20),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: GallerySunny.orange,
-              foregroundColor: GallerySunny.ink,
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context),
               minimumSize: const Size(0, 52),
             ),
             onPressed: _saving ? null : _save,

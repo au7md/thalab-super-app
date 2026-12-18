@@ -1402,7 +1402,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         decoration: BoxDecoration(
           color: selected
               ? ThalabTheme.foxOrange.withValues(alpha: 0.14)
-              : theme.scaffoldBackgroundColor,
+              : ThalabPalette.background(context),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: selected

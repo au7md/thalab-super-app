@@ -59,7 +59,7 @@ Future<void> showTrackMenu(
         return ListTile(
           dense: true,
           minTileHeight: 48,
-          leading: Icon(icon, color: color ?? MusicSunny.orange),
+          leading: Icon(icon, color: color ?? ThalabPalette.accent(context)),
           title: Text(label,
               style: TextStyle(fontWeight: FontWeight.w700, color: color)),
           onTap: () {
@@ -150,7 +150,9 @@ Future<void> showTrackMenu(
                       ? l10n.musicRemoveFromFavorites
                       : l10n.musicAddToFavorites,
                   () => c.toggleFavorite(track.id),
-                  color: isFav ? MusicSunny.ember : null),
+                  color: isFav
+                      ? ThalabPalette.readable(context, MusicSunny.ember)
+                      : null),
               item(Icons.content_cut_rounded, l10n.trimmerTitle,
                   () => openTrimmerFor(context, track)),
               item(Icons.edit_rounded, l10n.musicTrackRename,
@@ -185,7 +187,7 @@ Future<void> showTrackMenu(
                   () => showTrackInfo(context, track)),
               item(Icons.delete_outline_rounded, l10n.musicDeleteFromDevice,
                   () => confirmDeleteTracks(context, <ThalabAudioTrack>[track]),
-                  color: MusicSunny.ember),
+                  color: ThalabPalette.readable(context, MusicSunny.ember)),
             ],
           ),
         ),
@@ -239,8 +241,8 @@ Future<void> showRenameDialog(
             child: Text(AppLocalizations.of(ctx).commonCancel)),
         FilledButton(
           style: FilledButton.styleFrom(
-              backgroundColor: MusicSunny.orange,
-              foregroundColor: MusicSunny.ink),
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context)),
           onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
           child: Text(AppLocalizations.of(ctx).commonSave),
         ),
@@ -276,8 +278,8 @@ Future<bool> confirmDeleteTracks(
             child: Text(l10n.commonCancel)),
         FilledButton(
           style: FilledButton.styleFrom(
-              backgroundColor: MusicSunny.ember,
-              foregroundColor: MusicSunny.ivory),
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context)),
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(l10n.commonDelete),
         ),
@@ -433,9 +435,11 @@ Future<void> showAddToPlaylistSheet(
                               content: Text(l.musicAddedToPlaylist(name))));
                           if (ctx.mounted) Navigator.pop(ctx);
                         },
-                        icon: Icon(Icons.add_rounded, color: MusicSunny.orange),
+                        icon: Icon(Icons.add_rounded,
+                            color: ThalabPalette.accent(context)),
                         label: Text(l.musicPlaylistNewShort,
-                            style: TextStyle(color: MusicSunny.orange)),
+                            style: TextStyle(
+                                color: ThalabPalette.accent(context))),
                       ),
                     ],
                   ),
@@ -460,7 +464,7 @@ Future<void> showAddToPlaylistSheet(
                               all
                                   ? Icons.check_circle_rounded
                                   : Icons.queue_music_rounded,
-                              color: MusicSunny.orange,
+                              color: ThalabPalette.accent(context),
                             ),
                             title: Text(n,
                                 style: const TextStyle(
@@ -511,8 +515,8 @@ Future<String?> _askName(
             child: Text(AppLocalizations.of(ctx).commonCancel)),
         FilledButton(
           style: FilledButton.styleFrom(
-              backgroundColor: MusicSunny.orange,
-              foregroundColor: MusicSunny.ink),
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context)),
           onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
           child: Text(AppLocalizations.of(ctx).commonSave),
         ),
@@ -592,10 +596,13 @@ Future<void> showSleepSheet(BuildContext context) {
                       c.cancelSleep();
                       Navigator.pop(ctx);
                     },
-                    icon: const Icon(Icons.timer_off_rounded,
-                        color: MusicSunny.ember),
+                    icon: Icon(Icons.timer_off_rounded,
+                        color:
+                            ThalabPalette.readable(context, MusicSunny.ember)),
                     label: Text(AppLocalizations.of(ctx).musicStopSleepTimer,
-                        style: const TextStyle(color: MusicSunny.ember)),
+                        style: TextStyle(
+                            color: ThalabPalette.readable(
+                                context, MusicSunny.ember))),
                   ),
                 );
               },
@@ -622,13 +629,14 @@ Future<void> showRelaxSheet(BuildContext context) {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: MusicSunny.orange.withValues(alpha: 0.08),
+          color: ThalabPalette.accent(context).withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: MusicSunny.orange.withValues(alpha: 0.35)),
+          border: Border.all(
+              color: ThalabPalette.accent(context).withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
-            Icon(icon, color: MusicSunny.orange, size: 22),
+            Icon(icon, color: ThalabPalette.accentIcon(context), size: 22),
             const SizedBox(width: 8),
             Expanded(
               child: Text(title,
@@ -656,7 +664,8 @@ Future<void> showRelaxSheet(BuildContext context) {
             _handle(ctx),
             Row(
               children: [
-                Icon(Icons.spa_rounded, color: MusicSunny.orange),
+                Icon(Icons.spa_rounded,
+                    color: ThalabPalette.accentIcon(context)),
                 SizedBox(width: 8),
                 Text(AppLocalizations.of(ctx).musicRelaxTitle,
                     style: const TextStyle(
@@ -700,7 +709,8 @@ Future<void> showRelaxSheet(BuildContext context) {
             SizedBox(
               height: 64,
               child: preset(
-                  ctx, AppLocalizations.of(ctx).musicShuffleContinuous,
+                  ctx,
+                  AppLocalizations.of(ctx).musicShuffleContinuous,
                   Icons.shuffle_rounded, () {
                 c.cancelSleep(silent: true);
                 c.repeat = RepeatMode.all;
@@ -718,10 +728,12 @@ Future<void> showRelaxSheet(BuildContext context) {
                     c.cancelSleep();
                     Navigator.pop(ctx);
                   },
-                  icon: const Icon(Icons.timer_off_rounded,
-                      color: MusicSunny.ember),
+                  icon: Icon(Icons.timer_off_rounded,
+                      color: ThalabPalette.readable(context, MusicSunny.ember)),
                   label: Text(AppLocalizations.of(ctx).musicStopSleepTimer,
-                      style: const TextStyle(color: MusicSunny.ember)),
+                      style: TextStyle(
+                          color: ThalabPalette.readable(
+                              context, MusicSunny.ember))),
                 );
               },
             ),
@@ -770,7 +782,9 @@ Future<void> showQueueSheet(BuildContext context) {
                         TextButton(
                           onPressed: c.clearQueueExceptCurrent,
                           child: Text(AppLocalizations.of(ctx).musicClearRest,
-                              style: const TextStyle(color: MusicSunny.ember)),
+                              style: TextStyle(
+                                  color: ThalabPalette.readable(
+                                      context, MusicSunny.ember))),
                         ),
                     ],
                   ),
@@ -825,8 +839,8 @@ Future<void> showQueueSheet(BuildContext context) {
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                       color: isCur
-                                          ? MusicSunny.readable(
-                                              context, MusicSunny.orange)
+                                          ? MusicSunny.readable(context,
+                                              ThalabPalette.accent(context))
                                           : null,
                                     )),
                                 subtitle: Text(
@@ -933,7 +947,7 @@ class _FullPlayerState extends State<_FullPlayer>
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: ThalabPalette.background(context),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: AnimatedBuilder(
@@ -969,14 +983,15 @@ class _FullPlayerState extends State<_FullPlayer>
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  color: MusicSunny.orange, fontSize: 11.5)),
+                                  color: ThalabPalette.accent(context),
+                                  fontSize: 11.5)),
                         ],
                       ),
                     ),
                     IconButton(
                       tooltip: l10n.trimmerTitle,
                       icon: Icon(Icons.content_cut_rounded,
-                          color: MusicSunny.orange),
+                          color: ThalabPalette.accent(context)),
                       onPressed: () {
                         final nav = Navigator.of(context);
                         nav.pop();
@@ -1013,14 +1028,15 @@ class _FullPlayerState extends State<_FullPlayer>
                               ? Icons.favorite_rounded
                               : Icons.favorite_border_rounded,
                           color: isFav
-                              ? MusicSunny.ember
+                              ? ThalabPalette.readable(
+                                  context, MusicSunny.ember)
                               : MusicSunny.muted(context)),
                       onPressed: () => c.toggleFavorite(t.id),
                     ),
                     IconButton(
                       tooltip: l10n.musicAddToPlaylist,
                       icon: Icon(Icons.playlist_add_rounded,
-                          color: MusicSunny.orange),
+                          color: ThalabPalette.accent(context)),
                       onPressed: () => showAddToPlaylistSheet(
                           context, <ThalabAudioTrack>[t]),
                     ),
@@ -1043,7 +1059,7 @@ class _FullPlayerState extends State<_FullPlayer>
                               ? Icons.lyrics_rounded
                               : Icons.lyrics_outlined,
                           color: c.hasLyrics(t.id)
-                              ? MusicSunny.orange
+                              ? ThalabPalette.accent(context)
                               : MusicSunny.muted(context)),
                       onPressed: () => showLyricsSheet(context, t),
                     ),
@@ -1073,9 +1089,10 @@ class _FullPlayerState extends State<_FullPlayer>
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: MusicSunny.orange.withValues(alpha: 0.12),
+        color: ThalabPalette.accent(context).withValues(alpha: 0.12),
         border: Border.all(
-            color: MusicSunny.orange.withValues(alpha: 0.35), width: 2),
+            color: ThalabPalette.accent(context).withValues(alpha: 0.35),
+            width: 2),
       ),
       child: RotationTransition(
         turns: _disc,
@@ -1099,7 +1116,7 @@ class _FullPlayerState extends State<_FullPlayer>
               width: 74,
               height: 74,
               decoration: BoxDecoration(
-                color: Theme.of(context).scaffoldBackgroundColor,
+                color: ThalabPalette.background(context),
                 shape: BoxShape.circle,
               ),
               child: AnimatedBuilder(
@@ -1138,8 +1155,9 @@ class _FullPlayerState extends State<_FullPlayer>
                   value: cur,
                   min: 0,
                   max: maxMs,
-                  activeColor: MusicSunny.orange,
-                  inactiveColor: MusicSunny.orange.withValues(alpha: 0.18),
+                  activeColor: ThalabPalette.accent(context),
+                  inactiveColor:
+                      ThalabPalette.accent(context).withValues(alpha: 0.18),
                   onChanged: (v) => setState(() => _dragMs = v),
                   onChangeEnd: (v) {
                     c.seek(Duration(milliseconds: v.round()));
@@ -1183,7 +1201,7 @@ class _FullPlayerState extends State<_FullPlayer>
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: MusicSunny.orange.withValues(alpha: 0.14),
+              color: ThalabPalette.accent(context).withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -1191,12 +1209,14 @@ class _FullPlayerState extends State<_FullPlayer>
               children: [
                 Icon(Icons.bedtime_rounded,
                     size: 18,
-                    color: MusicSunny.readable(context, MusicSunny.orange)),
+                    color: MusicSunny.readable(
+                        context, ThalabPalette.accent(context))),
                 const SizedBox(width: 6),
                 Text(txt,
                     textDirection: TextDirection.ltr,
                     style: TextStyle(
-                        color: MusicSunny.readable(context, MusicSunny.orange),
+                        color: MusicSunny.readable(
+                            context, ThalabPalette.accent(context)),
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800)),
               ],
@@ -1217,7 +1237,9 @@ class _FullPlayerState extends State<_FullPlayer>
         IconButton(
           tooltip: l10n.musicShuffleTooltip,
           icon: Icon(Icons.shuffle_rounded,
-              color: c.shuffle ? MusicSunny.orange : MusicSunny.muted(context)),
+              color: c.shuffle
+                  ? ThalabPalette.accent(context)
+                  : MusicSunny.muted(context)),
           onPressed: c.toggleShuffle,
         ),
         IconButton(
@@ -1278,7 +1300,7 @@ class _FullPlayerState extends State<_FullPlayer>
           tooltip: l10n.musicRepeatTooltip,
           icon: Icon(repeatIcon,
               color: c.repeat != RepeatMode.off
-                  ? MusicSunny.orange
+                  ? ThalabPalette.accent(context)
                   : MusicSunny.muted(context)),
           onPressed: c.cycleRepeat,
         ),
@@ -1312,20 +1334,24 @@ class _FullPlayerState extends State<_FullPlayer>
               border: Border.all(
                   color: c.speed == 1.0
                       ? MusicSunny.borderLight
-                      : MusicSunny.orange),
+                      : ThalabPalette.accent(context)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.speed_rounded,
-                    size: 18, color: c.speed == 1.0 ? null : MusicSunny.orange),
+                    size: 18,
+                    color:
+                        c.speed == 1.0 ? null : ThalabPalette.accent(context)),
                 const SizedBox(width: 4),
                 Text('${c.speed}x',
                     textDirection: TextDirection.ltr,
                     style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 12.5,
-                        color: c.speed == 1.0 ? null : MusicSunny.orange)),
+                        color: c.speed == 1.0
+                            ? null
+                            : ThalabPalette.accent(context))),
               ],
             ),
           ),
@@ -1334,7 +1360,7 @@ class _FullPlayerState extends State<_FullPlayer>
           tooltip: l10n.musicSleepTimer,
           icon: Icon(Icons.bedtime_rounded,
               color: c.sleepActive
-                  ? MusicSunny.orange
+                  ? ThalabPalette.accent(context)
                   : MusicSunny.muted(context)),
           onPressed: () => showSleepSheet(context),
         ),
@@ -1342,13 +1368,14 @@ class _FullPlayerState extends State<_FullPlayer>
           tooltip: AppLocalizations.of(context).musicEq,
           icon: Icon(Icons.equalizer_rounded,
               color: c.eqSettings.enabled
-                  ? MusicSunny.orange
+                  ? ThalabPalette.accent(context)
                   : MusicSunny.muted(context)),
           onPressed: () => showEqualizerSheet(context),
         ),
         IconButton(
           tooltip: l10n.musicQueueTooltip,
-          icon: Icon(Icons.queue_music_rounded, color: MusicSunny.orange),
+          icon: Icon(Icons.queue_music_rounded,
+              color: ThalabPalette.accent(context)),
           onPressed: () => showQueueSheet(context),
         ),
         IconButton(

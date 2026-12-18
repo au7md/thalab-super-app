@@ -34,7 +34,7 @@ class _TrackTile extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final border = dark ? MusicSunny.borderDark : MusicSunny.borderLight;
     final colors = track.sourceType == 'recording'
-        ? <Color>[MusicSunny.orange, MusicSunny.peach]
+        ? <Color>[ThalabPalette.accent(context), MusicSunny.peach]
         : audioCoverColors(track.coverSeed);
     final dur =
         track.durationSeconds > 0 ? fmtClockSeconds(track.durationSeconds) : '';
@@ -46,13 +46,15 @@ class _TrackTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
         decoration: BoxDecoration(
           color: selected
-              ? MusicSunny.orange.withValues(alpha: 0.18)
+              ? ThalabPalette.accent(context).withValues(alpha: 0.18)
               : isCurrent
-                  ? MusicSunny.orange.withValues(alpha: 0.1)
+                  ? ThalabPalette.accent(context).withValues(alpha: 0.1)
                   : Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-              color: (selected || isCurrent) ? MusicSunny.orange : border),
+              color: (selected || isCurrent)
+                  ? ThalabPalette.accent(context)
+                  : border),
         ),
         child: Row(
           children: [
@@ -111,7 +113,8 @@ class _TrackTile extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                         fontSize: 13.5,
                         color: isCurrent
-                            ? MusicSunny.readable(context, MusicSunny.orange)
+                            ? MusicSunny.readable(
+                                context, ThalabPalette.accent(context))
                             : null,
                       )),
                   const SizedBox(height: 2),
@@ -134,8 +137,9 @@ class _TrackTile extends StatelessWidget {
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
                     size: 20,
-                    color:
-                        isFav ? MusicSunny.ember : MusicSunny.muted(context)),
+                    color: isFav
+                        ? ThalabPalette.readable(context, MusicSunny.ember)
+                        : MusicSunny.muted(context)),
                 onPressed: onFav,
               ),
               IconButton(
@@ -254,20 +258,23 @@ class _PillButton extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
-          color: MusicSunny.orange.withValues(alpha: 0.12),
+          color: ThalabPalette.accent(context).withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: MusicSunny.orange.withValues(alpha: 0.5)),
+          border: Border.all(
+              color: ThalabPalette.accent(context).withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon,
                 size: 15,
-                color: MusicSunny.readable(context, MusicSunny.orange)),
+                color: MusicSunny.readable(
+                    context, ThalabPalette.accent(context))),
             const SizedBox(width: 3),
             Text(label,
                 style: TextStyle(
-                    color: MusicSunny.readable(context, MusicSunny.orange),
+                    color: MusicSunny.readable(
+                        context, ThalabPalette.accent(context)),
                     fontWeight: FontWeight.w800,
                     fontSize: ThalabType.bodySm)),
           ],
@@ -359,7 +366,8 @@ class _FolderMosaic extends StatelessWidget {
           color: MusicSunny.ivory.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(12)),
       child: picks.isEmpty
-          ? Icon(Icons.folder_rounded, color: MusicSunny.orange, size: 22)
+          ? Icon(Icons.folder_rounded,
+              color: ThalabPalette.accentIcon(context), size: 22)
           : picks.length == 1
               ? Container(
                   decoration: BoxDecoration(
@@ -429,7 +437,8 @@ class _EqualizerBarsState extends State<_EqualizerBars>
             height: 8.0 + i * 3,
             margin: const EdgeInsets.symmetric(horizontal: 1.5),
             decoration: BoxDecoration(
-                color: MusicSunny.ivory, borderRadius: BorderRadius.circular(2)),
+                color: MusicSunny.ivory,
+                borderRadius: BorderRadius.circular(2)),
           ),
         ),
       );
@@ -449,7 +458,8 @@ class _EqualizerBarsState extends State<_EqualizerBars>
               height: h,
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               decoration: BoxDecoration(
-                  color: MusicSunny.ivory, borderRadius: BorderRadius.circular(2)),
+                  color: MusicSunny.ivory,
+                  borderRadius: BorderRadius.circular(2)),
             );
           }),
         );

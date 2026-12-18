@@ -463,8 +463,6 @@ class _BackupScreenState extends State<BackupScreen> {
                   }),
           trailing: Switch(
             value: _encrypt,
-            activeThumbColor:
-                moreCornerReadable(context, MoreCornerColors.backup),
             onChanged: _busy
                 ? null
                 : (v) => setState(() {

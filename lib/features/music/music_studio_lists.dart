@@ -118,8 +118,8 @@ extension _MusicStudioLists on _MusicStudioScreenState {
               child: Text(l.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: MusicSunny.ember,
-                foregroundColor: MusicSunny.ivory),
+                backgroundColor: ThalabPalette.accent(context),
+                foregroundColor: ThalabPalette.onAccent(context)),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l.commonDelete),
           ),
@@ -154,7 +154,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                 icon: Icons.trending_up_rounded,
                 title: l.musicSmartTop,
                 count: c.topTracks.length,
-                color: MusicSunny.ember,
+                color: ThalabPalette.readable(context, MusicSunny.ember),
                 onTap: () => _refresh(() => _smart = 'top'),
               ),
             ),
@@ -183,7 +183,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 48),
-                  side: BorderSide(color: MusicSunny.orange),
+                  side: BorderSide(color: ThalabPalette.accent(context)),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                 ),
@@ -197,10 +197,12 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                   }
                 },
                 icon: Icon(Icons.add_rounded,
-                    color: MusicSunny.readable(context, MusicSunny.orange)),
+                    color: MusicSunny.readable(
+                        context, ThalabPalette.accent(context))),
                 label: Text(l.musicPlaylistCreate,
                     style: TextStyle(
-                        color: MusicSunny.readable(context, MusicSunny.orange),
+                        color: MusicSunny.readable(
+                            context, ThalabPalette.accent(context)),
                         fontWeight: FontWeight.w800)),
               ),
             ),
@@ -209,7 +211,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 48),
-                  side: BorderSide(color: MusicSunny.orange),
+                  side: BorderSide(color: ThalabPalette.accent(context)),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                 ),
@@ -220,10 +222,12 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                   }
                 },
                 icon: Icon(Icons.playlist_add_rounded,
-                    color: MusicSunny.readable(context, MusicSunny.orange)),
+                    color: MusicSunny.readable(
+                        context, ThalabPalette.accent(context))),
                 label: Text(l.musicM3uImport,
                     style: TextStyle(
-                        color: MusicSunny.readable(context, MusicSunny.orange),
+                        color: MusicSunny.readable(
+                            context, ThalabPalette.accent(context)),
                         fontWeight: FontWeight.w800)),
               ),
             ),
@@ -258,7 +262,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        MusicSunny.orange
+                        ThalabPalette.accent(context)
                             .withValues(alpha: _isDark ? 0.18 : 0.09),
                         _cardBg
                       ],
@@ -267,7 +271,8 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                     ),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                        color: MusicSunny.orange.withValues(alpha: 0.25)),
+                        color: ThalabPalette.accent(context)
+                            .withValues(alpha: 0.25)),
                   ),
                   child: Row(
                     children: [
@@ -296,7 +301,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                       IconButton(
                         tooltip: l.musicPlaylistPlay,
                         icon: Icon(Icons.play_circle_fill_rounded,
-                            color: MusicSunny.orange, size: 32),
+                            color: ThalabPalette.accentIcon(context), size: 32),
                         onPressed: () {
                           if (list.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -308,8 +313,9 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                       ),
                       IconButton(
                         tooltip: l.musicPlaylistDelete,
-                        icon: const Icon(Icons.delete_outline_rounded,
-                            color: MusicSunny.ember),
+                        icon: Icon(Icons.delete_outline_rounded,
+                            color: ThalabPalette.readable(
+                                context, MusicSunny.ember)),
                         onPressed: () => _confirmDeletePlaylist(name),
                       ),
                     ],

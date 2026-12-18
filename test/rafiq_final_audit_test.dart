@@ -107,7 +107,8 @@ void main() {
         'hijri_day_offset': 9,
         'calendar_week_start': 3,
         'prayer_offset_fajr': -90,
-        'prayer_notif_fajr_before': 999,
+        'prayer_notif_dhuhr_before': 999,
+        'prayer_notif_fajr_before': 15,
         'notif_morning_hour': 25,
         'notif_morning_min': -4,
         'mushaf_offline_downloaded': true,
@@ -119,7 +120,9 @@ void main() {
       expect(prefs.getInt('hijri_day_offset'), 2);
       expect(prefs.getInt('calendar_week_start'), DateTime.saturday);
       expect(prefs.getInt('prayer_offset_fajr'), -30);
-      expect(prefs.getInt('prayer_notif_fajr_before'), 120);
+      expect(prefs.getInt('prayer_notif_dhuhr_before'), 120);
+      // قبل الفجر محجوب عن الاسترجاع أصلًا (بلا تنبيه قبل للفجر).
+      expect(prefs.getInt('prayer_notif_fajr_before'), isNull);
       expect(prefs.getInt('notif_morning_hour'), 23);
       expect(prefs.getInt('notif_morning_min'), 0);
       expect(prefs.getBool('mushaf_offline_downloaded'), isNull);

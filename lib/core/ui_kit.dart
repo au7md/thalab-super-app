@@ -7,6 +7,8 @@ import 'dart:ui' as ui;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'design/thalab_design.dart';
+
+export 'design/thalab_design.dart' show ThalabPalette;
 import 'fox_mascot.dart';
 import 'haptics.dart';
 import 'motion.dart';
@@ -24,10 +26,7 @@ IconData thalabForwardChevron(BuildContext context) =>
 IconData thalabBackChevron(BuildContext context) => Icons.chevron_left_rounded;
 
 /// لون النص الفرعي المتوافق مع الوضعين.
-Color thalabMuted(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-        ? ThalabTheme.darkTextMuted
-        : ThalabTheme.mutedSlate;
+Color thalabMuted(BuildContext context) => ThalabPalette.muted(context);
 
 /// أي لون هوية/فئة كنص أو أيقونة فوق سطح التطبيق: يُغمَّق في
 /// الفاتح ويُفتَّح في الداكن بخطوات ثابتة حتى يجتاز 4.5:1 فوق
@@ -89,9 +88,8 @@ class ThalabGlassBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeDark = Theme.of(context).brightness == Brightness.dark;
     final highContrast = MediaQuery.of(context).highContrast;
-    final base = dark
-        ? ThalabTheme.darkCardSurface
-        : (themeDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface);
+    final base =
+        dark ? ThalabTheme.darkCardSurface : ThalabPalette.card(context);
     final alpha = glassAlpha(dark || themeDark, highContrast: highContrast);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -355,12 +353,16 @@ class FoxEmptyState extends StatelessWidget {
                   padding: const EdgeInsets.all(ThalabSpacing.xl),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFFE3CC), Color(0xFFFFF7ED)],
+                    // قرص من أسطح الثيم: لا بقعة كريمية في الداكن.
+                    gradient: LinearGradient(
+                      colors: [
+                        ThalabPalette.accent(context).withValues(alpha: 0.16),
+                        ThalabPalette.card(context),
+                      ],
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                     ),
-                    border: Border.all(color: const Color(0xFFF0E4D8)),
+                    border: Border.all(color: ThalabPalette.border(context)),
                   ),
                   child: FoxMascot(size: 96, mood: mood),
                 ),

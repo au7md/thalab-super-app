@@ -109,6 +109,10 @@ void main() {
       final receivers = RegExp(
         r'android:name="com\.au7md\.thalab_app\.(Thalab\w+WidgetReceiver)"',
       ).allMatches(manifest).map((m) => m.group(1)).toSet();
+      // العشر المعتمدة في المنتقي، زائد مستقبلات انتقالية بأسماء
+      // المزوّدات المحذوفة حرفيًا حتى لا تنكسر نسخة قديمة على
+      // الشاشة الرئيسية بخطأ تحميل النظام؛ معلوماتها keyguard
+      // فلا تظهر في المنتقي ولا تزيد العشر.
       expect(receivers, {
         'ThalabPrayerNightWidgetReceiver',
         'ThalabRafiqiWidgetReceiver',
@@ -120,7 +124,26 @@ void main() {
         'ThalabPrayerWidgetReceiver',
         'ThalabRamadanWidgetReceiver',
         'ThalabShortcutsWidgetReceiver',
+        'ThalabPrayerDayWidgetReceiver',
+        'ThalabAdhkarWidgetReceiver',
+        'ThalabWirdWidgetReceiver',
+        'ThalabTasbihWidgetReceiver',
+        'ThalabDhikrNightWidgetReceiver',
+        'ThalabQiblaWidgetReceiver',
+        'ThalabHijriWidgetReceiver',
+        'ThalabRamadanNightWidgetReceiver',
+        'ThalabVerseWidgetReceiver',
+        'ThalabMemoryWidgetReceiver',
+        'ThalabFocusWidgetReceiver',
+        'ThalabPocketWidgetReceiver',
+        'ThalabStudentsWidgetReceiver',
+        'ThalabBackupWidgetReceiver',
       });
+      final tombstones = read('$kt/ThalabWidgetTombstones.kt');
+      expect(tombstones, contains('ThalabPrayerNightWidgetReceiver()'));
+      final updater = read('$kt/ThalabWidgetUpdater.kt');
+      expect(updater, contains('fun safeBuild'));
+      expect(updater, contains('R.layout.widget_fallback'));
       // ويدجت الصلاة الأول في القائمة هي الليلية 4×2.
       expect(
         manifest.indexOf('ThalabPrayerNightWidgetReceiver'),
@@ -131,7 +154,18 @@ void main() {
           .whereType<File>()
           .where((f) => f.path.contains('widget_') && f.path.contains('_info'))
           .toList();
-      expect(infos.length, 10);
+      // عشر معلومات للمنتقي + ست انتقالية keyguard مشتركة.
+      expect(infos.length, 16);
+      for (final f in infos.where((f) => f.path.contains('legacy'))) {
+        expect(
+            f.readAsStringSync(), contains('android:widgetCategory="keyguard"'),
+            reason: f.path);
+      }
+      for (final f in infos.where((f) => !f.path.contains('legacy'))) {
+        expect(f.readAsStringSync(),
+            contains('android:widgetCategory="home_screen"'),
+            reason: f.path);
+      }
       String info(String name) =>
           read('android/app/src/main/res/xml/widget_${name}_info.xml');
       void cells(String name, int w, int h) {

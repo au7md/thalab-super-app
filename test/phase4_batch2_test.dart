@@ -102,8 +102,9 @@ void main() {
     final grid =
         File('lib/features/media/gallery_grid.dart').readAsStringSync();
     expect(grid.contains('semanticLabel:'), isTrue);
-    // الهوية المشمسة: حبر فوق البرتقالي بدل onAccent القديم.
-    expect(grid.contains('GallerySunny.ink'), isTrue);
+    // علامة التحديد فوق لون الثيم بمقدمته الآمنة لكل لون
+    // (الحبر الثابت ينهار فوق الأزرق/البنفسجي/القرمزي).
+    expect(grid.contains('ThalabPalette.onAccent(context)'), isTrue);
 
     final viewer = _library('lib/features/media', 'media_viewer');
     expect(viewer.contains('effectiveSize'), isTrue);

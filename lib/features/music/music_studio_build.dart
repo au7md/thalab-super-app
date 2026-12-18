@@ -55,7 +55,8 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
       actions: [
         if (_tab == 3 && _playlist != null)
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded, color: MusicSunny.orange),
+            icon: Icon(Icons.more_vert_rounded,
+                color: ThalabPalette.accent(context)),
             onSelected: (v) async {
               final name = _playlist!;
               final l = AppLocalizations.of(context);
@@ -100,17 +101,20 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
         if (_smart != 'stats')
           IconButton(
             tooltip: l10n.commonSearch,
-            icon: Icon(Icons.search_rounded, color: MusicSunny.orange),
+            icon: Icon(Icons.search_rounded,
+                color: ThalabPalette.accent(context)),
             onPressed: _startSearch,
           ),
         IconButton(
           tooltip: l10n.musicRefreshLibrary,
-          icon: Icon(Icons.refresh_rounded, color: MusicSunny.orange),
+          icon: Icon(Icons.refresh_rounded,
+              color: ThalabPalette.accentIcon(context)),
           onPressed: () => c.loadLibrary(),
         ),
         PopupMenuButton<String>(
           tooltip: l10n.musicSortTooltip,
-          icon: Icon(Icons.sort_rounded, color: MusicSunny.orange),
+          icon: Icon(Icons.sort_rounded,
+              color: ThalabPalette.accentIcon(context)),
           color: _cardBg,
           initialValue: _sort,
           onSelected: _setSort,
@@ -147,13 +151,15 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
       actions: [
         IconButton(
           tooltip: l10n.musicSelectAll,
-          icon: Icon(Icons.select_all_rounded, color: MusicSunny.orange),
+          icon: Icon(Icons.select_all_rounded,
+              color: ThalabPalette.accent(context)),
           onPressed: () => _refresh(
               () => _selected.addAll(_visibleTracks().map((t) => t.id))),
         ),
         IconButton(
           tooltip: l10n.musicPlaySelected,
-          icon: Icon(Icons.play_arrow_rounded, color: MusicSunny.orange),
+          icon: Icon(Icons.play_arrow_rounded,
+              color: ThalabPalette.accent(context)),
           onPressed: () {
             c.playList(sel, 0);
             _refresh(_selected.clear);
@@ -161,14 +167,16 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
         ),
         IconButton(
           tooltip: l10n.musicAddToPlaylistShort,
-          icon: Icon(Icons.playlist_add_rounded, color: MusicSunny.orange),
+          icon: Icon(Icons.playlist_add_rounded,
+              color: ThalabPalette.accent(context)),
           onPressed: () async {
             await showAddToPlaylistSheet(context, sel);
             if (mounted) _refresh(_selected.clear);
           },
         ),
         PopupMenuButton<String>(
-          icon: Icon(Icons.more_vert_rounded, color: MusicSunny.orange),
+          icon: Icon(Icons.more_vert_rounded,
+              color: ThalabPalette.accent(context)),
           onSelected: (v) async {
             if (v == 'queue') {
               for (final t in sel) {
@@ -204,7 +212,9 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             PopupMenuItem(
                 value: 'delete',
                 child: Text(l10n.commonDelete,
-                    style: const TextStyle(color: MusicSunny.ember))),
+                    style: TextStyle(
+                        color: ThalabPalette.readable(
+                            context, MusicSunny.ember)))),
           ],
         ),
       ],
@@ -220,11 +230,11 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             child: MusicSunnyEntrance(
               index: 0,
               child: _TopActionCard(
-              title: l10n.musicRecorderTitle,
-              subtitle: l10n.musicRecorderSub,
-              icon: Icons.mic_rounded,
-              accent: MusicSunny.ember,
-              onTap: _openRecorder,
+                title: l10n.musicRecorderTitle,
+                subtitle: l10n.musicRecorderSub,
+                icon: Icons.mic_rounded,
+                accent: ThalabPalette.readable(context, MusicSunny.ember),
+                onTap: _openRecorder,
               ),
             ),
           ),
@@ -233,19 +243,19 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             child: MusicSunnyEntrance(
               index: 1,
               child: AnimatedBuilder(
-              animation:
-                  Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
-              builder: (context, _) => _TopActionCard(
-                title: l10n.musicRelaxMode,
-                subtitle: c.sleepActive
-                    ? (c.sleepAtTrackEnd
-                        ? l10n.musicUntilTrackEnd
-                        : '${c.sleepLabel.value} • ${fmtClockSeconds(c.sleepLeft.value)}')
-                    : l10n.musicSleepTimer,
-                icon: Icons.spa_rounded,
-                accent: MusicSunny.sageDeep,
-                onTap: () => showRelaxSheet(context),
-              ),
+                animation:
+                    Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
+                builder: (context, _) => _TopActionCard(
+                  title: l10n.musicRelaxMode,
+                  subtitle: c.sleepActive
+                      ? (c.sleepAtTrackEnd
+                          ? l10n.musicUntilTrackEnd
+                          : '${c.sleepLabel.value} • ${fmtClockSeconds(c.sleepLeft.value)}')
+                      : l10n.musicSleepTimer,
+                  icon: Icons.spa_rounded,
+                  accent: MusicSunny.sageDeep,
+                  onTap: () => showRelaxSheet(context),
+                ),
               ),
             ),
           ),
@@ -270,7 +280,8 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
                 size: 18,
                 color: active
                     ? preset.onAccent
-                    : MusicSunny.readable(context, MusicSunny.orange)),
+                    : MusicSunny.readable(
+                        context, ThalabPalette.accent(context))),
             label: Text(
               _tabLabels(AppLocalizations.of(context))[idx],
               style: TextStyle(
@@ -286,7 +297,8 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             backgroundColor: _cardBg,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
-              side: BorderSide(color: active ? MusicSunny.orange : _border),
+              side: BorderSide(
+                  color: active ? ThalabPalette.accent(context) : _border),
             ),
             onSelected: (_) => _refresh(() {
               _tab = idx;
@@ -345,7 +357,7 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
     }
     if (tracks.isEmpty) return _buildEmpty();
     return RefreshIndicator(
-      color: MusicSunny.orange,
+      color: ThalabPalette.accent(context),
       onRefresh: () => c.loadLibrary(silent: true),
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -394,8 +406,8 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
         subtitle: l10n.musicPermissionSub,
         action: FilledButton.icon(
           style: FilledButton.styleFrom(
-              backgroundColor: MusicSunny.orange,
-              foregroundColor: MusicSunny.ink),
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context)),
           onPressed: () => c.loadLibrary(),
           icon: const Icon(Icons.lock_open_rounded),
           label: Text(l10n.musicGrantPermission),
@@ -420,9 +432,10 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
       subtitle: sub,
       action: OutlinedButton.icon(
         onPressed: () => c.loadLibrary(),
-        icon: Icon(Icons.refresh_rounded, color: MusicSunny.orange),
+        icon: Icon(Icons.refresh_rounded,
+            color: ThalabPalette.accentIcon(context)),
         label: Text(l10n.musicRescanDevice,
-            style: TextStyle(color: MusicSunny.orange)),
+            style: TextStyle(color: ThalabPalette.accent(context))),
       ),
     );
   }

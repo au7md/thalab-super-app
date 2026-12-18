@@ -518,17 +518,11 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: isDark
-                ? const [
-                    Color(0xFF211912),
-                    Color(0xFF1D1712),
-                    Color(0xFF17120E),
-                  ]
-                : const [
-                    Color(0xFFFFF8EC),
-                    Color(0xFFFDF3E3),
-                    Color(0xFFF7ECD9),
-                  ],
+            colors: [
+              Colors.transparent,
+              Colors.transparent,
+              Colors.transparent,
+            ],
             stops: const [0, 0.55, 1],
           ),
         ),
@@ -1257,7 +1251,7 @@ class _HeroCard extends StatelessWidget {
                       onPressed: onGo,
                       style: FilledButton.styleFrom(
                         backgroundColor: ThalabPalette.orange,
-                        foregroundColor: Colors.white,
+                        foregroundColor: ThalabPalette.onAccent(context),
                         minimumSize: const Size(0, ThalabTouch.min),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -1462,13 +1456,15 @@ class _PathStep extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1DE),
+                    color:
+                        ThalabPalette.accent(context).withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     nowLabel,
-                    style: const TextStyle(
-                      color: Color(0xFFD95D14),
+                    style: TextStyle(
+                      color: ThalabPalette.readable(
+                          context, ThalabPalette.accent(context)),
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
                     ),
@@ -1544,9 +1540,9 @@ class _ProgressCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress.clamp(0.0, 1.0),
               minHeight: 7,
-              backgroundColor: const Color(0xFFF3E7CF),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                ThalabPalette.orange,
+              backgroundColor: ThalabPalette.border(context),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                ThalabPalette.accent(context),
               ),
             ),
           ),
@@ -1555,8 +1551,10 @@ class _ProgressCard extends StatelessWidget {
           FilledButton(
             onPressed: onTap,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFDF0DC),
-              foregroundColor: const Color(0xFFB45309),
+              backgroundColor:
+                  ThalabPalette.accent(context).withValues(alpha: 0.16),
+              foregroundColor: ThalabPalette.readable(
+                  context, ThalabPalette.accent(context)),
               minimumSize: const Size(0, ThalabTouch.min),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               shape: RoundedRectangleBorder(

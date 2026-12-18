@@ -21,7 +21,11 @@ void main() {
     // كان سيكتم طلب الإذن هناك.
     expect(isBackupSecretKey('exact_alarm_asked_v1'), isTrue);
     // إعدادات الأذان نفسها تفضيلات مستخدم وتدخل النسخة عمدًا.
-    expect(isBackupSecretKey('prayer_notif_fajr_before'), isFalse);
+    // الفجر بلا تنبيه قبل (قرار أحمد): مفتاحه محجوب عن النسخة
+    // حتى لا تعيده نسخة قديمة، وقبل باقي الصلوات يسافر عاديًا.
+    expect(isBackupSecretKey('prayer_notif_fajr_before'), isTrue);
+    expect(isBackupSecretKey('prayer_notif_dhuhr_before'), isFalse);
+    expect(isBackupSecretKey('prayer_notif_fajr_after'), isFalse);
     expect(isBackupSecretKey('adhan_follow_ringer'), isFalse);
     // قناة صوت الأذان وقفل الصوت بزرار الصوت يسافران في النسخة.
     expect(isBackupSecretKey('adhan_media_channel'), isFalse);

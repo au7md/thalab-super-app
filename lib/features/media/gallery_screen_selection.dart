@@ -334,7 +334,7 @@ extension _GalleryScreenSelection on _GalleryScreenState {
               (added < selected.length ? ' ($added/${selected.length})' : ''),
           action: SnackBarAction(
             label: l10n.commonShare,
-            textColor: GallerySunny.orange,
+            textColor: ThalabPalette.accent(context),
             onPressed: () => Share.shareXFiles([XFile(file.path)]),
           ),
         );

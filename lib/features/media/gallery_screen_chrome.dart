@@ -161,19 +161,21 @@ extension _GalleryScreenChrome on _GalleryScreenState {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            // بطل مشمس موحّد: برتقالي ← خوخي، والنص فوقه حبر
-            // (5.91:1 و7.19:1) لا أبيض.
-            gradient: const LinearGradient(
-              colors: [GallerySunny.orange, GallerySunny.peach],
-              begin: AlignmentDirectional.topEnd,
-              end: AlignmentDirectional.bottomStart,
-            ),
+            // بطل بلون الثيم المختار، والمقدمة فوقه onHero
+            // الآمنة تباينًا لكل لون.
+            gradient: ThalabPalette.heroGradient(context),
             borderRadius: BorderRadius.circular(25),
-            border:
-                Border.all(color: GallerySunny.ember.withValues(alpha: 0.35)),
+            border: Border.all(
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.35)),
             boxShadow: [
               BoxShadow(
-                color: GallerySunny.orange.withValues(alpha: 0.30),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.30),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
@@ -192,7 +194,7 @@ extension _GalleryScreenChrome on _GalleryScreenState {
               Container(
                   width: 1,
                   height: 22,
-                  color: GallerySunny.ink.withValues(alpha: 0.35)),
+                  color: ThalabPalette.onHero(context).withValues(alpha: 0.35)),
               _MiniStatChip(
                 icon: Icons.videocam_rounded,
                 label: l10n.galleryStatVideo,
@@ -202,7 +204,7 @@ extension _GalleryScreenChrome on _GalleryScreenState {
               Container(
                   width: 1,
                   height: 22,
-                  color: GallerySunny.ink.withValues(alpha: 0.35)),
+                  color: ThalabPalette.onHero(context).withValues(alpha: 0.35)),
               _MiniStatChip(
                 icon: Icons.favorite_rounded,
                 label: l10n.galleryCategoryFavorites,

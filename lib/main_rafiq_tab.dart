@@ -425,8 +425,12 @@ class _RafiqTabState extends State<RafiqTab> {
           gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
-            colors:
-                isDark ? const [Color(0xFF2B211B), Color(0xFF33261C)] : colors,
+            colors: isDark
+                ? [
+                    ThalabPalette.card(context),
+                    ThalabPalette.accent(context).withValues(alpha: 0.10),
+                  ]
+                : colors,
           ),
           borderRadius: BorderRadius.circular(25),
           boxShadow: isDark
@@ -470,7 +474,9 @@ class _RafiqTabState extends State<RafiqTab> {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF3A2C20) : bg,
+            color: isDark
+                ? ThalabPalette.accent(context).withValues(alpha: 0.14)
+                : bg,
             borderRadius: BorderRadius.circular(size * 0.32),
           ),
           alignment: Alignment.center,
@@ -525,8 +531,10 @@ class _RafiqTabState extends State<RafiqTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               scene(
-                const Icon(Icons.menu_book_rounded,
-                    size: 36, color: Color(0xFF41652F)),
+                Icon(Icons.menu_book_rounded,
+                    size: 36,
+                    color: ThalabPalette.readable(
+                        context, const Color(0xFF41652F))),
                 const Color(0xFFDCEBC9),
               ),
               const SizedBox(height: 6),
@@ -540,7 +548,7 @@ class _RafiqTabState extends State<RafiqTab> {
               Container(
                 height: 8,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE7DEC9),
+                  color: ThalabPalette.border(context),
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Align(
@@ -565,7 +573,8 @@ class _RafiqTabState extends State<RafiqTab> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF41652F),
+                  color:
+                      ThalabPalette.readable(context, const Color(0xFF41652F)),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -609,9 +618,9 @@ class _RafiqTabState extends State<RafiqTab> {
                       child: CircularProgressIndicator(
                         value: adhkarProgress,
                         strokeWidth: 5,
-                        backgroundColor: const Color(0xFFF3D8C2),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFFF36B21),
+                        backgroundColor: ThalabPalette.border(context),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          ThalabPalette.accent(context),
                         ),
                       ),
                     ),
@@ -619,7 +628,8 @@ class _RafiqTabState extends State<RafiqTab> {
                       width: 31,
                       height: 31,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF2B211B) : Colors.white,
+                        color:
+                            isDark ? ThalabPalette.card(context) : Colors.white,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
@@ -627,10 +637,11 @@ class _RafiqTabState extends State<RafiqTab> {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           '$_adhkarDoneCount/$_adhkarTotal',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFFB83A18),
+                            color: ThalabPalette.readable(
+                                context, const Color(0xFFB83A18)),
                           ),
                         ),
                       ),
@@ -670,10 +681,11 @@ class _RafiqTabState extends State<RafiqTab> {
                     child: Center(
                       child: Text(
                         '$_tasbihCurrent',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF5B43B8),
+                          color: ThalabPalette.readable(
+                              context, const Color(0xFF5B43B8)),
                         ),
                       ),
                     ),
@@ -708,7 +720,10 @@ class _RafiqTabState extends State<RafiqTab> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF2E7D6B), width: 2),
+                border: Border.all(
+                    color: ThalabPalette.readable(
+                        context, const Color(0xFF2E7D6B)),
+                    width: 2),
               ),
               child: CustomPaint(painter: _QiblaCompassPainter(bearing)),
             ),
@@ -737,8 +752,10 @@ class _RafiqTabState extends State<RafiqTab> {
             Stack(
               alignment: Alignment.center,
               children: [
-                const Icon(Icons.calendar_month_rounded,
-                    size: 32, color: Color(0xFF4A63A8)),
+                Icon(Icons.calendar_month_rounded,
+                    size: 32,
+                    color: ThalabPalette.readable(
+                        context, const Color(0xFF4A63A8))),
                 Positioned(
                   bottom: 4,
                   child: Container(
@@ -778,11 +795,13 @@ class _RafiqTabState extends State<RafiqTab> {
       child: Row(
         children: [
           scene(
-            const _AlivePulse(
+            _AlivePulse(
               phase: 0.15,
               float: 2,
               child: Icon(Icons.nightlight_round,
-                  size: 36, color: Color(0xFFB9821E)),
+                  size: 36,
+                  color:
+                      ThalabPalette.readable(context, const Color(0xFFB9821E))),
             ),
             const Color(0xFFFFE3A3),
             size: 62,
@@ -830,7 +849,8 @@ class _RafiqTabState extends State<RafiqTab> {
                             Container(
                               width: 5,
                               height: 3,
-                              color: const Color(0xFFB7A888),
+                              color: ThalabPalette.readable(
+                                  context, const Color(0xFFB7A888)),
                             ),
                         ],
                       ),
@@ -841,8 +861,8 @@ class _RafiqTabState extends State<RafiqTab> {
                   height: i == 2 ? 21 : 15,
                   decoration: BoxDecoration(
                     color: i == 2
-                        ? const Color(0xFFFFE1CF)
-                        : (isDark ? const Color(0xFF2B211B) : Colors.white),
+                        ? ThalabPalette.accent(context).withValues(alpha: 0.25)
+                        : (isDark ? ThalabPalette.card(context) : Colors.white),
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: i == 2
@@ -985,11 +1005,11 @@ class _RafiqTabState extends State<RafiqTab> {
           child: Text(
             l10n.rafiqHomeEndTitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 1.5,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF41652F),
+              color: ThalabPalette.readable(context, const Color(0xFF41652F)),
             ),
           ),
         ),
@@ -1017,7 +1037,7 @@ class _RafiqTabState extends State<RafiqTab> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2B211B) : Colors.white,
+        color: isDark ? ThalabPalette.card(context) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: isDark
             ? const []
@@ -1104,7 +1124,6 @@ class _RafiqTabState extends State<RafiqTab> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = FoxBrand.forSection(FoxSection.rafiq);
     final now = DateTime.now();
     final todayH = HijriCalendar.fromDate(
       now.add(Duration(days: _hijriOffset)),
@@ -1125,15 +1144,15 @@ class _RafiqTabState extends State<RafiqTab> {
     final (nextPrayer, nextTime, countdownText) = _nextPrayerInfo(pt);
 
     return ColoredBox(
-      color: palette.backgroundFor(isDark ? Brightness.dark : Brightness.light),
+      color: Colors.transparent, // تدرّج سماوي من خلفية التطبيق
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: isDark
-                ? const [Color(0xFF17130F), Color(0xFF211912)]
-                : const [Color(0xFFFFFAF0), Color(0xFFFFF5E6)],
+            // خلفية تتبع لون الثيم المختار ووضع الفاتح/الداكن.
+            // شفاف: تدرّج «سماوي» المعتمد خلف الشاشة كلها.
+            colors: [Colors.transparent, Colors.transparent],
           ),
         ),
         child: Stack(
@@ -1212,7 +1231,7 @@ class _RafiqTabState extends State<RafiqTab> {
                                 height: 40,
                                 decoration: BoxDecoration(
                                   color: isDark
-                                      ? const Color(0xFF2B211B)
+                                      ? ThalabPalette.card(context)
                                       : Colors.white,
                                   borderRadius: BorderRadius.circular(13),
                                   boxShadow: isDark

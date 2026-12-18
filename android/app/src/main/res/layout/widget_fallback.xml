@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- سقوط آمن: إن فشل بناء أي ويدجت لأي سبب تظهر هذه البطاقة الهادئة
+     بدل «An error occurred when loading widget»، ولمسها يفتح الثعلب. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_prayer_bg_night" android:orientation="vertical"
+    android:gravity="center" android:padding="16dp" android:layoutDirection="rtl">
+    <ImageView android:id="@+id/w_fox" android:layout_width="44dp" android:layout_height="44dp"
+        android:src="@drawable/widget_fox" android:scaleType="fitCenter"
+        android:contentDescription="@null" />
+    <TextView android:id="@+id/w_fallback_text" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:textColor="#FFFFFFFF" android:textSize="13sp" android:gravity="center"
+        android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>

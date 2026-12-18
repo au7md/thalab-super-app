@@ -824,7 +824,6 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
                     subtitle:
                         Text(_uiDigits(context, _reminderTime.format(context))),
                     value: _reminder,
-                    activeThumbColor: ThalabPalette.orange,
                     onChanged: (v) => setState(() => _reminder = v),
                   ),
                   ListTile(

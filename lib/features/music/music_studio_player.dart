@@ -131,9 +131,10 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                                 .clamp(0.0, 1.0)
                                 .toDouble(),
                         minHeight: 3,
-                        backgroundColor: MusicSunny.ivory.withValues(alpha: 0.18),
+                        backgroundColor:
+                            MusicSunny.ivory.withValues(alpha: 0.18),
                         valueColor: AlwaysStoppedAnimation<Color>(
-                            MusicSunny.orange),
+                            ThalabPalette.accent(context)),
                       ),
                     ),
                   ),
