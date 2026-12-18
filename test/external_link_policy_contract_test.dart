@@ -93,7 +93,7 @@ void main() {
 
   test('NOTICE يوثّق الأذان المدمج ولا أجواء محذوفة', () {
     final notice = File('NOTICE.md').readAsStringSync();
-    expect(notice, contains('21 ملف صوت مدمجًا (18 أذان + 3 منبّه قبل الفجر)'));
+    expect(notice, contains('17 ملف صوت مدمجًا (14 أذان + 3 منبّه قبل الفجر)'));
     expect(notice.toLowerCase(), isNot(contains('pixabay')));
     expect(notice, contains('تنبيه النظام القياسي'));
     final pomodoro =

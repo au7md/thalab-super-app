@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2275,11 +2274,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -4323,14 +4318,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -6802,6 +6791,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ageTapToPick => 'Tap to pick';
 
   @override
+  String get ageBirthdayReminder => 'Birthday reminder';
+
+  @override
+  String get ageBirthdayReminderSub =>
+      'A cheerful yearly notification on your birthday, on your device only';
+
+  @override
+  String get ageBirthdayReminderTime => 'Reminder time';
+
+  @override
+  String notifBirthdayTitle(String name) {
+    return '🎂 Happy birthday, $name!';
+  }
+
+  @override
+  String notifBirthdayBody(int age) {
+    return 'Today is your birthday, you turned $age. Thalab celebrates with you, have a wonderful year 🎉';
+  }
+
+  @override
+  String get notifChannelBirthdayName => 'Birthday - Thalab';
+
+  @override
   String get passwordStrengthWeak => 'Weak';
 
   @override
@@ -6873,14 +6885,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
     return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
   }
 
@@ -7002,7 +7008,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      '21 bundled sounds work offline (18 adhan: 13 for any prayer and 5 Fajr-only, plus 3 pre-Fajr alarm sounds), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.';
+      '17 bundled sounds work offline (14 adhan: 12 for any prayer and 2 Fajr-only, plus 3 pre-Fajr alarm sounds), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.';
 
   @override
   String get licensesAdhkarTitle => 'Adhkar and supplications';

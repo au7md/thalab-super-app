@@ -170,18 +170,24 @@ enum ThalabAccentPreset {
         onHero: onAccent,
       );
     }
+    // ليلي هادئ لا يوجع العين: صبغة الثيم أخف بكثير، وتدرّج
+    // البطل مشبع أقل وأغمق (يمزج لون الثيم بقاعدة داكنة دافئة)
+    // بدل البرتقالي الخام الصارخ فوق خلفية داكنة، مع مقدمة
+    // عاجية مريحة تجتاز التباين فوق طرفيه.
+    final heroA = Color.lerp(primary, const Color(0xFF241A12), 0.52)!;
+    final heroB = Color.lerp(gradientEnd, const Color(0xFF2E2015), 0.52)!;
     return ThalabSurfaces(
-      background: blend(primary, 0.14, const Color(0xFF100E12)),
-      card: blend(primary, 0.22, const Color(0xFF1E1B24)),
-      border: blend(primary, 0.30, const Color(0xFF3A3542)),
-      text: const Color(0xFFF2ECDF),
-      muted: blend(primary, 0.18, const Color(0xFFB8AC9C)),
+      background: blend(primary, 0.07, const Color(0xFF141114)),
+      card: blend(primary, 0.11, const Color(0xFF211C20)),
+      border: blend(primary, 0.18, const Color(0xFF3A3338)),
+      text: const Color(0xFFEDE4D3),
+      muted: blend(primary, 0.10, const Color(0xFFB3A48F)),
       heroGradient: LinearGradient(
-        colors: [primary, gradientEnd],
+        colors: [heroA, heroB],
         begin: AlignmentDirectional.topEnd,
         end: AlignmentDirectional.bottomStart,
       ),
-      onHero: onAccent,
+      onHero: const Color(0xFFFFF3E0),
     );
   }
 

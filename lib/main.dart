@@ -52,6 +52,7 @@ import 'features/media/gallery_screen.dart';
 import 'features/music/music_controller.dart';
 import 'features/music/music_studio_screen.dart';
 import 'features/more/utilities/qr_corner_screen.dart';
+import 'features/more/utilities/quick_utilities.dart';
 import 'home_widgets/widget_data.dart';
 import 'home_widgets/widget_snapshot_service.dart';
 
@@ -236,6 +237,7 @@ class _MainShellScreenState extends State<MainShellScreen>
     // (pocket_capsule وغيرها) تبقى كما هي.
     if (payload != 'pocket_capsule' &&
         payload != 'sadaqah' &&
+        payload != 'age' &&
         !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
@@ -244,7 +246,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _select(
-      payload == 'pocket_capsule' || payload == 'sadaqah'
+      payload == 'pocket_capsule' || payload == 'sadaqah' || payload == 'age'
           ? 3
           : widgetPayloadTab(payload),
     );
@@ -266,6 +268,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'pocket_capsule' => const Vault2Screen(),
       'qr' => const QrCornerScreen(),
       'sadaqah' => const SadaqahScreen(),
+      'age' => const AgeCalculatorScreen(),
       _ when payload.startsWith('adhkar:') =>
         AdhkarHubScreen(initialCategoryKey: payload.substring(7)),
       _ when payload.startsWith('verse:') => _verseScreen(payload),

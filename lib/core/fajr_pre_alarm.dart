@@ -29,11 +29,12 @@ class FajrPreAlarmSettings {
   final bool respectSilent;
 
   const FajrPreAlarmSettings({
-    this.enabled = false,
+    this.enabled = true,
     // الافتراضي للمستخدم «أجيبوا داعي الله» مختارًا مسبقًا؛
-    // التفعيل نفسه يبقى قراره فلا منبّه يرن بلا طلب.
+    // مفعّل افتراضيًا قبل الفجر بـ15 دقيقة (قرار أحمد)؛
+    // أي اختيار محفوظ سابق يُحترم كما هو.
     this.sound = defaultSound,
-    this.minutesBefore = 30,
+    this.minutesBefore = 15,
     this.repeatCount = 1,
     this.volumePct = 100,
     this.vibrate = true,
@@ -126,7 +127,7 @@ class FajrPreAlarmSettings {
 
   static FajrPreAlarmSettings load(SharedPreferences prefs) =>
       FajrPreAlarmSettings(
-        enabled: prefs.getBool(enabledKey) ?? false,
+        enabled: prefs.getBool(enabledKey) ?? true,
         sound: () {
           final s = prefs.getString(soundKey) ?? '';
           // غياب اختيار (أو قيمة تالفة من نسخة معدّلة) يرجع
@@ -134,7 +135,7 @@ class FajrPreAlarmSettings {
           return isValidSoundName(s) ? s : defaultSound;
         }(),
         minutesBefore:
-            (prefs.getInt(minutesKey) ?? 30).clamp(minMinutes, maxMinutes),
+            (prefs.getInt(minutesKey) ?? 15).clamp(minMinutes, maxMinutes),
         repeatCount: (prefs.getInt(repeatKey) ?? 1).clamp(minRepeat, maxRepeat),
         volumePct: (prefs.getInt(volumeKey) ?? 100).clamp(0, 100),
         vibrate: prefs.getBool(vibrateKey) ?? true,

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2263,11 +2262,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -4289,14 +4284,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -5119,39 +5108,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mushafJuzOrdinal(String juz) {
-    String _temp0 = intl.Intl.selectLogic(juz, {
-      '1': 'الجزء الأول',
-      '2': 'الجزء الثاني',
-      '3': 'الجزء الثالث',
-      '4': 'الجزء الرابع',
-      '5': 'الجزء الخامس',
-      '6': 'الجزء السادس',
-      '7': 'الجزء السابع',
-      '8': 'الجزء الثامن',
-      '9': 'الجزء التاسع',
-      '10': 'الجزء العاشر',
-      '11': 'الجزء الحادي عشر',
-      '12': 'الجزء الثاني عشر',
-      '13': 'الجزء الثالث عشر',
-      '14': 'الجزء الرابع عشر',
-      '15': 'الجزء الخامس عشر',
-      '16': 'الجزء السادس عشر',
-      '17': 'الجزء السابع عشر',
-      '18': 'الجزء الثامن عشر',
-      '19': 'الجزء التاسع عشر',
-      '20': 'الجزء العشرون',
-      '21': 'الجزء الحادي والعشرون',
-      '22': 'الجزء الثاني والعشرون',
-      '23': 'الجزء الثالث والعشرون',
-      '24': 'الجزء الرابع والعشرون',
-      '25': 'الجزء الخامس والعشرون',
-      '26': 'الجزء السادس والعشرون',
-      '27': 'الجزء السابع والعشرون',
-      '28': 'الجزء الثامن والعشرون',
-      '29': 'الجزء التاسع والعشرون',
-      '30': 'الجزء الثلاثون',
-      'other': 'الجزء $juz',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      juz,
+      {
+        '1': 'الجزء الأول',
+        '2': 'الجزء الثاني',
+        '3': 'الجزء الثالث',
+        '4': 'الجزء الرابع',
+        '5': 'الجزء الخامس',
+        '6': 'الجزء السادس',
+        '7': 'الجزء السابع',
+        '8': 'الجزء الثامن',
+        '9': 'الجزء التاسع',
+        '10': 'الجزء العاشر',
+        '11': 'الجزء الحادي عشر',
+        '12': 'الجزء الثاني عشر',
+        '13': 'الجزء الثالث عشر',
+        '14': 'الجزء الرابع عشر',
+        '15': 'الجزء الخامس عشر',
+        '16': 'الجزء السادس عشر',
+        '17': 'الجزء السابع عشر',
+        '18': 'الجزء الثامن عشر',
+        '19': 'الجزء التاسع عشر',
+        '20': 'الجزء العشرون',
+        '21': 'الجزء الحادي والعشرون',
+        '22': 'الجزء الثاني والعشرون',
+        '23': 'الجزء الثالث والعشرون',
+        '24': 'الجزء الرابع والعشرون',
+        '25': 'الجزء الخامس والعشرون',
+        '26': 'الجزء السادس والعشرون',
+        '27': 'الجزء السابع والعشرون',
+        '28': 'الجزء الثامن والعشرون',
+        '29': 'الجزء التاسع والعشرون',
+        '30': 'الجزء الثلاثون',
+        'other': 'الجزء $juz',
+      },
+    );
     return '$_temp0';
   }
 
@@ -6769,6 +6761,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ageTapToPick => 'اضغط للاختيار';
 
   @override
+  String get ageBirthdayReminder => 'تذكير بيوم ميلادك';
+
+  @override
+  String get ageBirthdayReminderSub =>
+      'إشعار احتفالي جميل في يوم ميلادك كل سنة، على جهازك فقط';
+
+  @override
+  String get ageBirthdayReminderTime => 'وقت التذكير';
+
+  @override
+  String notifBirthdayTitle(String name) {
+    return '🎂 كل سنة وانت طيب يا $name!';
+  }
+
+  @override
+  String notifBirthdayBody(int age) {
+    return 'اليوم عيد ميلادك، بقيت $age سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉';
+  }
+
+  @override
+  String get notifChannelBirthdayName => 'عيد الميلاد - الثعلب';
+
+  @override
   String get passwordStrengthWeak => 'ضعيفة';
 
   @override
@@ -6839,14 +6854,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
     return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
@@ -6968,7 +6977,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      '21 صوتًا مدمجًا يعمل أوفلاين (18 أذانًا: 13 لأي صلاة و5 للفجر فقط، و3 أصوات منبّه قبل الفجر)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.';
+      '17 صوتًا مدمجًا يعمل أوفلاين (14 أذانًا: 12 لأي صلاة و2 للفجر فقط، و3 أصوات منبّه قبل الفجر)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.';
 
   @override
   String get licensesAdhkarTitle => 'الأذكار والأدعية';

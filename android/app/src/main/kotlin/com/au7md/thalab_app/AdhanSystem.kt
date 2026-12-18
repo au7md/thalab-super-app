@@ -49,17 +49,13 @@ private const val DEFAULT_SOUND = "__default__"
 private val BUNDLED_ADHAN = mapOf(
     "catalog_abdul_basit" to "abdul_basit_abdul_samad",
     "catalog_mustafa_ismail" to "mustafa_ismail",
-    "catalog_minshawi" to "muhammad_siddiq_alminshawi",
     "catalog_ali_mulla" to "ali_bin_ahmed_almulla",
     "catalog_essam_bukhari" to "essam_bukhari",
     "catalog_afasy" to "mishary_alafasy",
     "catalog_hamza_majali" to "hamza_almajali",
     "catalog_ahmed_haddad" to "ahmed_alhaddad",
-    "catalog_ibrahim_jabr" to "ibrahim_jabr",
-    "catalog_naji_qazzaz" to "naji_qazzaz",
     "catalog_nasser_qatami" to "nasser_alqatami",
     "catalog_nour_eldin_maghribi" to "nour_eldin_hamza_almaghribi",
-    "catalog_yasser_dosari" to "yasser_aldosari",
     "catalog_fajr_refaat" to "mohamed_refaat",
     "catalog_fajr_daghreeri" to "hamad_aldaghreeri",
     "catalog_fajr_afasy" to "fajr_mishary_alafasy",
@@ -184,9 +180,6 @@ object AdhanScheduler {
     private const val PREFS = "thalab_adhan"
     private const val KEY_ENTRIES = "entries"
     const val ACTION_FIRE = "com.au7md.thalab_app.ADHAN_FIRE"
-    // يطابق kAdhanRescueGrace في Dart: أذان فات بثوانٍ أثناء
-    // إعادة الجدولة يُسلَّح فيطلق فورًا بدل أن يضيع.
-    private const val RESCUE_GRACE_MS = 90_000L
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -204,7 +197,7 @@ object AdhanScheduler {
     private fun save(ctx: Context, list: List<AdhanEntry>) {
         val arr = JSONArray()
         list.forEach { arr.put(it.toJson()) }
-        prefs(ctx).edit().putString(KEY_ENTRIES, arr.toString()).commit()
+        prefs(ctx).edit().putString(KEY_ENTRIES, arr.toString()).apply()
     }
 
     private fun pending(ctx: Context, e: AdhanEntry, create: Boolean): PendingIntent? {
@@ -242,58 +235,21 @@ object AdhanScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         // setAlarmClock: دقيق، يتجاوز Doze، ولا يحتاج إذن المنبهات الدقيقة.
-        // فشل تسليح منبّه واحد (قيود OEM مثلًا) لا يجب أن يمنع
-        // تسليح بقية الصلوات: بدائل متدرجة وكل منبّه مستقل.
-        try {
-            am.setAlarmClock(AlarmManager.AlarmClockInfo(e.whenMs, showPi), pi)
-        } catch (ex: Exception) {
-            Log.e(TAG, "setAlarmClock failed id=" + e.id, ex)
-            try {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.whenMs, pi)
-            } catch (ex2: Exception) {
-                Log.e(TAG, "setExact failed id=" + e.id, ex2)
-                try {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.whenMs, pi)
-                } catch (ex3: Exception) {
-                    Log.e(TAG, "setAndAllowWhileIdle failed id=" + e.id, ex3)
-                }
-            }
-        }
+        am.setAlarmClock(AlarmManager.AlarmClockInfo(e.whenMs, showPi), pi)
     }
 
-    /**
-     * تسليح بلا فجوة: القائمة الجديدة تُحفظ وتُسلَّح أولًا
-     * (الأقرب فالأقرب، والمعرّفات ثابتة لكل صلاة في يومها
-     * فيستبدل النظام منبّه الصلاة نفسها ذرّيًا)، ثم تُلغى
-     * القديمة غير الموجودة في الجديدة فقط. قتل العملية في أي
-     * لحظة يترك منبهات قائمة لا فراغًا بين صلاة وصلاة،
-     * والقائمة المحفوظة تكفي إعادة التسليح عند الإقلاع.
-     */
     fun schedule(ctx: Context, entries: List<AdhanEntry>): Int {
+        cancelAll(ctx)
         val now = System.currentTimeMillis()
-        val future = entries
-            .filter { it.whenMs > now - RESCUE_GRACE_MS }
-            .distinctBy { it.id }
-            .sortedBy { it.whenMs }
-        val old = load(ctx)
+        val future = entries.filter { it.whenMs > now }
         save(ctx, future)
         future.forEach { arm(ctx, it) }
-        val newIds = future.map { it.id }.toSet()
-        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        old.filter { it.id !in newIds }.forEach { e ->
-            pending(ctx, e, false)?.let {
-                am.cancel(it)
-                it.cancel()
-            }
-        }
         return future.size
     }
 
-    fun rearm(ctx: Context, exceptId: Int = -1) {
+    fun rearm(ctx: Context) {
         val now = System.currentTimeMillis()
-        val future = load(ctx)
-            .filter { it.id != exceptId && it.whenMs > now - RESCUE_GRACE_MS }
-            .sortedBy { it.whenMs }
+        val future = load(ctx).filter { it.whenMs > now }
         save(ctx, future)
         future.forEach { arm(ctx, it) }
     }
@@ -325,15 +281,6 @@ object AdhanScheduler {
 
 class AdhanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        // سلسلة بلا انقطاع: كل إطلاق يعيد تسليح الباقي من
-        // القائمة المحفوظة (عدا المنطلق نفسه حتى لا يعيد نفسه
-        // داخل مهلة الإنقاذ)، فلا تعتمد الصلاة التالية على
-        // فتح التطبيق أو مزامنة قادمة.
-        try {
-            AdhanScheduler.rearm(context, exceptId = intent.getIntExtra("id", -1))
-        } catch (e: Exception) {
-            Log.e(TAG, "chain rearm failed", e)
-        }
         // كتم مرة واحدة من ويدجت الصلاة القادمة: الأذان نفسه لا
         // يُشغَّل لهذه الصلاة اليوم، والإعداد الدائم لا يُمسّ.
         val prayerKey = intent.getStringExtra("prayerKey") ?: ""
@@ -372,7 +319,7 @@ class AdhanService : Service() {
         const val ACTION_PLAY = "com.au7md.thalab_app.ADHAN_PLAY"
         const val ACTION_STOP = "com.au7md.thalab_app.ADHAN_STOP"
         const val CHANNEL_ID = "thalab_adhan_native_v1"
-        const val FALLBACK_CHANNEL_ID = "thalab_adhan_fallback_v2"
+        const val FALLBACK_CHANNEL_ID = "thalab_adhan_fallback_v1"
         const val NOTIF_ID = 7001
 
         fun ensureChannels(ctx: Context) {
@@ -386,16 +333,6 @@ class AdhanService : Service() {
             nm.createNotificationChannel(main)
             val fb = NotificationChannel(FALLBACK_CHANNEL_ID, ThalabLocale.pick(ctx, "الأذان (احتياطي)", "Adhan (fallback)"), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = ThalabLocale.pick(ctx, "يُستعمل فقط إذا منع النظام تشغيل خدمة الأذان", "Used only if the system blocks the adhan service")
-                // احتياطي مسموع لا صامت: منع الخدمة لا يعني غياب
-                // التنبيه؛ نغمة منبّه النظام بصوتها الكامل.
-                setSound(
-                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                enableVibration(true)
             }
             nm.createNotificationChannel(fb)
         }

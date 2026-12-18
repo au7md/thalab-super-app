@@ -16,6 +16,9 @@ class _AgeCalculatorBody extends StatefulWidget {
 class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
   AppLocalizations get l10n => AppLocalizations.of(context);
   DateTime? _birth;
+  bool _reminder = false;
+  TimeOfDay _reminderTime =
+      const TimeOfDay(hour: BirthdayReminder.defaultHour, minute: 0);
 
   @override
   void initState() {
@@ -34,13 +37,23 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
       await prefs.remove('age_birth_date_ms');
       return;
     }
-    if (mounted) setState(() => _birth = birth);
+    if (mounted) {
+      setState(() {
+        _birth = birth;
+        _reminder = BirthdayReminder.enabled(prefs);
+        _reminderTime = TimeOfDay(
+          hour: BirthdayReminder.hour(prefs),
+          minute: BirthdayReminder.minute(prefs),
+        );
+      });
+    }
   }
 
   /// حذف تاريخ الميلاد المحفوظ نهائيًا من الجهاز.
   Future<void> _deleteBirth() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('age_birth_date_ms');
+    await RafiqNotificationsService.instance.syncBirthdayReminder();
     if (mounted) setState(() => _birth = null);
   }
 
@@ -55,7 +68,32 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
     if (picked == null) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('age_birth_date_ms', picked.millisecondsSinceEpoch);
+    await RafiqNotificationsService.instance.syncBirthdayReminder();
     if (mounted) setState(() => _birth = picked);
+  }
+
+  Future<void> _toggleReminder(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(BirthdayReminder.enabledKey, value);
+    if (mounted) setState(() => _reminder = value);
+    if (value) {
+      // إذن الإشعارات عند التفعيل فقط، لا عند فتح الشاشة.
+      await RafiqNotificationsService.instance.requestPermissionsFromUi();
+    }
+    await RafiqNotificationsService.instance.syncBirthdayReminder();
+  }
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _reminderTime,
+    );
+    if (picked == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(BirthdayReminder.hourKey, picked.hour);
+    await prefs.setInt(BirthdayReminder.minuteKey, picked.minute);
+    if (mounted) setState(() => _reminderTime = picked);
+    await RafiqNotificationsService.instance.syncBirthdayReminder();
   }
 
   @override
@@ -136,6 +174,36 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
               onPressed: _deleteBirth,
               icon: const Icon(Icons.delete_outline_rounded, size: 18),
               label: Text(l10n.ageDeleteBirthDate),
+            ),
+          ),
+        ],
+        if (b != null) ...[
+          moreCornerGap,
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
+            decoration: moreCornerCardDecoration(
+              context,
+              accent: MoreCornerColors.age,
+            ),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.cake_rounded),
+                  title: Text(l10n.ageBirthdayReminder),
+                  subtitle: Text(l10n.ageBirthdayReminderSub),
+                  value: _reminder,
+                  onChanged: _toggleReminder,
+                ),
+                if (_reminder)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.schedule_rounded),
+                    title: Text(l10n.ageBirthdayReminderTime),
+                    trailing: Text(_reminderTime.format(context)),
+                    onTap: _pickReminderTime,
+                  ),
+              ],
             ),
           ),
         ],

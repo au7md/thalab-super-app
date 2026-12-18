@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/adhan_sounds.dart';
 
-/// عقد جرد الأصوات في NOTICE.md: 18 مؤذنًا مدمجًا رفعهم المالك
+/// عقد جرد الأصوات في NOTICE.md: 14 مؤذنًا مدمجًا رفعهم المالك
 /// واعتمدهم، بلا ترخيص موثّق في المستودع. أصوات التركيز
 /// والأجواء حُذفت نهائيًا فلا روابط بث ولا ذكر لها.
 void main() {
@@ -11,9 +11,9 @@ void main() {
   final pomodoro =
       File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
 
-  test('18 مؤذنًا مدمجًا باعتماد المالك، والهجرة موثقة', () {
-    expect(notice, contains('21 ملف صوت مدمجًا (18 أذان + 3 منبّه قبل الفجر)'));
-    expect(notice, contains('13 لأي صلاة و5 أذان فجر'));
+  test('14 مؤذنًا مدمجًا باعتماد المالك، والهجرة موثقة', () {
+    expect(notice, contains('17 ملف صوت مدمجًا (14 أذان + 3 منبّه قبل الفجر)'));
+    expect(notice, contains('12 لأي صلاة و2 أذان فجر'));
     expect(notice, contains('لا ترخيص موثّق في المستودع'));
     expect(notice, contains('تنبيه النظام القياسي'));
     expect(notice, contains('يُهاجَر'));
@@ -62,6 +62,6 @@ void main() {
     final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
     expect(arb, contains('NOTICE.md'));
     expect(arb, contains('مسؤوليتك وحدك'));
-    expect(arb, contains('21 صوتًا مدمجًا'));
+    expect(arb, contains('17 صوتًا مدمجًا'));
   });
 }
