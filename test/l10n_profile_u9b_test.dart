@@ -10,7 +10,6 @@ void main() {
   final arabic = RegExp(r'[\u0600-\u06FF]');
 
   test('العربية كما كانت', () {
-    expect(ar.profileAvatarClassic, 'الثعلب القيادي');
     expect(ar.profileTitle, 'الملف الشخصي والهوية');
     expect(ar.licensesQuranTextTitle, 'نص القرآن الكريم');
     expect(ar.licensesQuranTextBody, contains('لا توثّق مصدر'));

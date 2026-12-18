@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
@@ -16,19 +15,19 @@ import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 import java.util.Calendar
 import kotlin.math.cos
 import kotlin.math.sin
 
 // =============================================================================
-// ويدجت الثعلب الـ15 الجديدة (مع ويدجتي الصلاة القائمتين = 17).
-// كلها RemoteViews هادئة عاجية/ليلية، بياناتها لقطة حقيقية يدفعها
-// التطبيق (WidgetSnapshotService) ومواقيت الصلاة المحفوظة،
-// وتتحدث كل دقيقة وعند الصلاة القادمة. حدود بصدق: لا حركة معقدة،
-// لا بوصلة حية (إبرة القبلة اتجاه من الشمال لا حساس)، صورة الذكرى
-// مصغّرة اختارها التطبيق بإذن قائم وبلا صور مخفية/جيب أبدًا،
-// والجيب مدخل مقفل لا يكشف أي محتوى أو عدّاد.
+// ويدجت الثعلب بعد إعادة التعيين (10 فقط): المعلّمة — مواقيت ليلية
+// (في ThalabNightWidgets)، رفيقي اليوم، ذكر وقتك وسبحة مدمجة،
+// قبلة وتقويم مدمجة، صوتيات، صدقة جارية، اختصارات صوتيات/معرض/مصحف —
+// والباقية كما هي بلا توسع: صلاة قادمة مصغرة، رمضان، اختصارات عامة.
+// كلها RemoteViews، بياناتها لقطة حقيقية يدفعها التطبيق
+// (WidgetSnapshotService) ومواقيت الصلاة المحفوظة، وتتحدث كل دقيقة
+// وعند الصلاة القادمة. حدود بصدق: لا بوصلة حية (إبرة القبلة اتجاه
+// من الشمال لا حساس)، ولا صور معرض ولا محتوى جيب في أي ويدجت.
 // =============================================================================
 
 private object W {
@@ -152,148 +151,112 @@ private object W {
 }
 
 // -----------------------------------------------------------------------------
-// ذكر وقتك 2×2
+// ذكر وقتك وسبحة 2×2 مدمجة: ذكر الوقت بـ«التالي» فوق، وسبحة سريعة
+// تعدّ باللمس تحت — ويدجت واحدة تعمل بالكامل بلا فتح التطبيق.
 // -----------------------------------------------------------------------------
-class ThalabAdhkarWidgetReceiver : ThalabWidgetBase() {
+class ThalabDhikrTasbihWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context,
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews {
         val key = W.adhkarKeyNow()
-        val section = W.section(context, "adhkar")?.optJSONObject(key)
-            ?: return W.empty(
-                context, R.layout.widget_card_tall, R.drawable.widget_ic_leaf,
-                ThalabLocale.pick(context, "ذكر وقتك", "Dhikr of your time"), "adhkar:$key"
-            )
-        val title = section.optString("title")
-        val items: JSONArray = section.optJSONArray("items") ?: JSONArray()
-        val total = section.optInt("total", items.length())
-        val done = W.adhkarDone(context, key, section.optInt("done"))
-            .coerceIn(0, total)
-        val finished = total == 0 || done >= total
-        val item = if (finished) null else items.optJSONObject(done)
-        val body = item?.optString("text")
-            ?: ThalabLocale.pick(
-                context,
-                "أتممت أذكار هذا الوقت، تقبل الله منك",
-                "You finished this time's adhkar"
-            )
-        val repeat = item?.optInt("count", 1) ?: 1
-        val source = item?.optString("source") ?: ""
-        val sub = buildString {
-            append(
-                ThalabLocale.pick(
-                    context,
-                    "${W.digits(context, done)} من ${W.digits(context, total)}",
-                    "$done of $total"
-                )
-            )
-            if (repeat > 1) {
-                append(
-                    ThalabLocale.pick(
-                        context,
-                        " · يُكرر ${W.digits(context, repeat)}",
-                        " · repeat $repeat"
-                    )
-                )
-            }
-            if (source.isNotEmpty()) append(" · ").append(source)
-        }
-        val views = W.card(
-            context, R.layout.widget_card_tall, R.drawable.widget_ic_leaf,
-            title, body, sub, "adhkar:$key",
-            actionText = if (finished) {
-                ThalabLocale.pick(context, "افتح الأذكار", "Open adhkar")
-            } else {
-                ThalabLocale.pick(context, "التالي ←", "Next →")
-            },
-            progress = if (total > 0) done * 100 / total else 0
+        val views = RemoteViews(context.packageName, R.layout.widget_dhikr_tasbih)
+        views.setOnClickPendingIntent(
+            R.id.w_root, ThalabWidgetUpdater.openApp(context, "adhkar:$key")
         )
-        if (!finished) {
+        // --- ذكر الوقت ---
+        val section = W.section(context, "adhkar")?.optJSONObject(key)
+        if (section == null) {
+            views.setTextViewText(
+                R.id.w_title,
+                ThalabLocale.pick(context, "ذكر وقتك", "Dhikr of your time")
+            )
+            views.setTextViewText(R.id.w_body, W.openAppText(context))
+            views.setTextViewText(R.id.w_sub, "")
+            views.setViewVisibility(R.id.w_action, View.GONE)
+            views.setViewVisibility(R.id.w_progress, View.GONE)
+        } else {
+            val items: JSONArray = section.optJSONArray("items") ?: JSONArray()
+            val total = section.optInt("total", items.length())
+            val done = W.adhkarDone(context, key, section.optInt("done"))
+                .coerceIn(0, total)
+            val finished = total == 0 || done >= total
+            val item = if (finished) null else items.optJSONObject(done)
+            views.setTextViewText(R.id.w_title, section.optString("title"))
+            views.setTextViewText(
+                R.id.w_body,
+                item?.optString("text") ?: ThalabLocale.pick(
+                    context,
+                    "أتممت أذكار هذا الوقت، تقبل الله منك",
+                    "You finished this time's adhkar"
+                )
+            )
+            val repeat = item?.optInt("count", 1) ?: 1
+            val source = item?.optString("source") ?: ""
+            views.setTextViewText(
+                R.id.w_sub,
+                buildString {
+                    append(
+                        ThalabLocale.pick(
+                            context,
+                            "${W.digits(context, done)} من ${W.digits(context, total)}",
+                            "$done of $total"
+                        )
+                    )
+                    if (repeat > 1) {
+                        append(
+                            ThalabLocale.pick(
+                                context,
+                                " · يُكرر ${W.digits(context, repeat)}",
+                                " · repeat $repeat"
+                            )
+                        )
+                    }
+                    if (source.isNotEmpty()) append(" · ").append(source)
+                }
+            )
+            views.setViewVisibility(R.id.w_progress, View.VISIBLE)
+            views.setProgressBar(
+                R.id.w_progress, 100,
+                if (total > 0) done * 100 / total else 0, false
+            )
+            views.setViewVisibility(R.id.w_action, View.VISIBLE)
+            views.setTextViewText(
+                R.id.w_action,
+                if (finished) {
+                    ThalabLocale.pick(context, "افتح الأذكار", "Open adhkar")
+                } else {
+                    ThalabLocale.pick(context, "التالي ←", "Next →")
+                }
+            )
             views.setOnClickPendingIntent(
                 R.id.w_action,
-                ThalabWidgetUpdater.action(context, "adhkar_next", key)
+                if (finished) {
+                    ThalabWidgetUpdater.openApp(context, "adhkar:$key")
+                } else {
+                    ThalabWidgetUpdater.action(context, "adhkar_next", key)
+                }
             )
         }
-        return views
-    }
-}
-
-// -----------------------------------------------------------------------------
-// ورد اليوم والختمة 2×1
-// -----------------------------------------------------------------------------
-class ThalabWirdWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val wird = W.section(context, "wird")
-            ?: return W.empty(
-                context, R.layout.widget_card_wide, R.drawable.widget_ic_book,
-                ThalabLocale.pick(context, "ورد اليوم", "Daily wird"), "wird"
-            )
-        val hasKhatma = wird.optBoolean("hasKhatma")
-        val done = if (W.stale(context)) 0 else wird.optInt("done")
-        val total = wird.optInt("total", 20).coerceAtLeast(1)
-        val page = wird.optInt("currentPage", 1)
-        val percent = wird.optInt("percent")
-        val juz = wird.optInt("juz", 1)
-        val body = if (hasKhatma) {
-            ThalabLocale.pick(
-                context,
-                "${W.digits(context, done)} من ${W.digits(context, total)} صفحة · " +
-                    "باقي ${W.digits(context, (total - done).coerceAtLeast(0))}",
-                "$done of $total pages · ${(total - done).coerceAtLeast(0)} left"
-            )
-        } else {
-            ThalabLocale.pick(
-                context,
-                "آخر صفحة ${W.digits(context, page)} — ابدأ ختمة",
-                "Last page $page — start a khatma"
-            )
-        }
-        val sub = ThalabLocale.pick(
-            context,
-            "الختمة ${W.digits(context, percent)}٪ · الجزء ${W.digits(context, juz)} · " +
-                "صفحة ${W.digits(context, page)}",
-            "Khatma $percent% · Juz $juz · Page $page"
-        )
-        return W.card(
-            context, R.layout.widget_card_wide, R.drawable.widget_ic_book,
-            ThalabLocale.pick(context, "ورد اليوم", "Daily wird"), body, sub, "wird",
-            actionText = ThalabLocale.pick(context, "أكمل", "Continue"),
-            progress = if (hasKhatma) done * 100 / total else percent
-        )
-    }
-}
-
-// -----------------------------------------------------------------------------
-// سبحة سريعة 2×1: لمس البطاقة يعدّ، وزر الفتح للسبحة الكاملة
-// -----------------------------------------------------------------------------
-class ThalabTasbihWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val tasbih = W.section(context, "tasbih")
-        val views = RemoteViews(context.packageName, R.layout.widget_tasbih)
+        // --- سبحة سريعة: لمس الشريط يعدّ، والزر يفتح السبحة الكاملة ---
         views.setOnClickPendingIntent(
-            R.id.w_root, ThalabWidgetUpdater.action(context, "tasbih_count")
+            R.id.w_tasbih_tap,
+            ThalabWidgetUpdater.action(context, "tasbih_count")
         )
         views.setTextViewText(
-            R.id.w_action, ThalabLocale.pick(context, "افتح السبحة", "Open tasbih")
+            R.id.w_action2, ThalabLocale.pick(context, "السبحة", "Tasbih")
         )
         views.setOnClickPendingIntent(
-            R.id.w_action, ThalabWidgetUpdater.openApp(context, "tasbih")
+            R.id.w_action2, ThalabWidgetUpdater.openApp(context, "tasbih")
         )
+        val tasbih = W.section(context, "tasbih")
         if (tasbih == null) {
             views.setTextViewText(
-                R.id.w_title, ThalabLocale.pick(context, "سبحة سريعة", "Quick tasbih")
+                R.id.w_tasbih_phrase,
+                ThalabLocale.pick(context, "سبحة سريعة", "Quick tasbih")
             )
-            views.setTextViewText(R.id.w_sub, W.openAppText(context))
+            views.setTextViewText(R.id.w_tasbih_sub, W.openAppText(context))
             views.setTextViewText(R.id.w_big, W.digits(context, 0))
             return views
         }
@@ -303,9 +266,9 @@ class ThalabTasbihWidgetReceiver : ThalabWidgetBase() {
         val rawCount = tasbih.optInt("count") + delta
         val count = if (open) rawCount else rawCount % target
         val today = (if (W.stale(context)) 0 else tasbih.optInt("today")) + delta
-        views.setTextViewText(R.id.w_title, tasbih.optString("phrase"))
+        views.setTextViewText(R.id.w_tasbih_phrase, tasbih.optString("phrase"))
         views.setTextViewText(
-            R.id.w_sub,
+            R.id.w_tasbih_sub,
             ThalabLocale.pick(
                 context,
                 "المس للعدّ · الهدف ${W.digits(context, target)} · " +
@@ -319,55 +282,108 @@ class ThalabTasbihWidgetReceiver : ThalabWidgetBase() {
 }
 
 // -----------------------------------------------------------------------------
-// القبلة 2×2: إبرة اتجاه من الشمال (لا حساس حي في RemoteViews)
+// قبلة وتقويم 2×2 مدمجة: إبرة اتجاه من الشمال (لا حساس حي في
+// RemoteViews) بجانب التاريخ الهجري وأقرب مناسبة، وزرا فتح للركنين.
 // -----------------------------------------------------------------------------
-class ThalabQiblaWidgetReceiver : ThalabWidgetBase() {
+class ThalabQiblaHijriWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context,
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews {
-        val qibla = W.section(context, "qibla")
-        val views = RemoteViews(context.packageName, R.layout.widget_qibla)
+        val views = RemoteViews(context.packageName, R.layout.widget_qibla_hijri)
         views.setOnClickPendingIntent(
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "qibla")
         )
-        if (qibla == null || !qibla.optBoolean("hasLocation")) {
+        views.setTextViewText(
+            R.id.w_title, ThalabLocale.pick(context, "قبلة وتقويم", "Qibla & calendar")
+        )
+        views.setTextViewText(
+            R.id.w_action2, ThalabLocale.pick(context, "افتح التقويم", "Open calendar")
+        )
+        views.setOnClickPendingIntent(
+            R.id.w_action2, ThalabWidgetUpdater.openApp(context, "calendar")
+        )
+
+        // --- التقويم الهجري: مدخل اليوم من أيام اللقطة الـ14 ---
+        val days = W.snapshot(context)?.optJSONArray("hijriDays")
+        val todayKey = ThalabWidgetStore.dayKey(0)
+        var entry: JSONObject? = null
+        if (days != null) {
+            for (i in 0 until days.length()) {
+                val candidate = days.optJSONObject(i) ?: continue
+                if (candidate.optString("day") == todayKey) {
+                    entry = candidate
+                    break
+                }
+            }
+        }
+        entry = entry ?: W.section(context, "hijri")
+        if (entry == null) {
+            views.setTextViewText(R.id.w_body, W.openAppText(context))
+            views.setTextViewText(R.id.w_sub, "")
+        } else {
+            val day = entry.optInt("hijriDay", entry.optInt("day"))
+            val monthName = entry.optString("monthName")
+            val year = entry.optInt("year")
+            val eventTitle = entry.optString("nextEventTitle")
+            val eventDays = entry.optInt("nextEventDays")
+            val eventLine = when {
+                eventTitle.isEmpty() -> ""
+                eventDays <= 0 -> ThalabLocale.pick(
+                    context, "اليوم: $eventTitle", "Today: $eventTitle"
+                )
+                eventDays == 1 -> ThalabLocale.pick(
+                    context, "غدًا: $eventTitle", "Tomorrow: $eventTitle"
+                )
+                else -> ThalabLocale.pick(
+                    context,
+                    "الأقرب: $eventTitle بعد ${W.digits(context, eventDays)} يومًا",
+                    "Next: $eventTitle in $eventDays days"
+                )
+            }
             views.setTextViewText(
-                R.id.w_title, ThalabLocale.pick(context, "القبلة", "Qibla")
-            )
-            views.setImageViewResource(R.id.w_image, R.drawable.widget_ic_compass)
-            views.setTextViewText(
-                R.id.w_sub,
+                R.id.w_body,
                 ThalabLocale.pick(
                     context,
-                    "افتح القبلة لتحديد موقعك أولًا",
-                    "Open Qibla to set your location first"
+                    "${W.digits(context, day)} $monthName ${W.digits(context, year)}هـ",
+                    "$day $monthName $year AH"
                 )
             )
-            return views
+            views.setTextViewText(
+                R.id.w_sub,
+                listOf(entry.optString("gregorianLine"), eventLine)
+                    .filter { it.isNotEmpty() }.joinToString("\n")
+            )
         }
-        val bearing = qibla.optDouble("bearing", 0.0)
-        val rounded = Math.round(bearing).toInt() % 360
-        views.setTextViewText(
-            R.id.w_title,
-            ThalabLocale.pick(
-                context,
-                "القبلة ${W.digits(context, rounded)}°",
-                "Qibla $rounded°"
+
+        // --- القبلة من موقع الصلاة المحفوظ؛ بلا موقع لا نخترع اتجاهًا ---
+        val qibla = W.section(context, "qibla")
+        if (qibla == null || !qibla.optBoolean("hasLocation")) {
+            views.setImageViewResource(R.id.w_image, R.drawable.widget_ic_compass)
+            views.setTextViewText(
+                R.id.w_action,
+                ThalabLocale.pick(context, "حدّد موقعك للقبلة", "Set location for Qibla")
             )
-        )
-        views.setImageViewBitmap(R.id.w_image, needleBitmap(bearing))
-        val direction = directionName(context, bearing)
-        val place = qibla.optString("locationLabel")
-        val distance = qibla.optInt("distanceKm")
-        views.setTextViewText(
-            R.id.w_sub,
-            ThalabLocale.pick(
-                context,
-                "$direction من الشمال · $place · ${W.digits(context, distance)} كم للكعبة",
-                "$direction from north · $place · $distance km to the Kaaba"
+        } else {
+            val bearing = qibla.optDouble("bearing", 0.0)
+            val rounded = Math.round(bearing).toInt() % 360
+            views.setImageViewBitmap(R.id.w_image, needleBitmap(bearing))
+            val direction = directionName(context, bearing)
+            val place = qibla.optString("locationLabel")
+            val distance = qibla.optInt("distanceKm")
+            views.setTextViewText(
+                R.id.w_action,
+                ThalabLocale.pick(
+                    context,
+                    "القبلة ${W.digits(context, rounded)}° $direction · " +
+                        "${W.digits(context, distance)} كم",
+                    "Qibla $rounded° $direction · $distance km"
+                ) + if (place.isEmpty()) "" else " · $place"
             )
+        }
+        views.setOnClickPendingIntent(
+            R.id.w_action, ThalabWidgetUpdater.openApp(context, "qibla")
         )
         return views
     }
@@ -400,13 +416,11 @@ class ThalabQiblaWidgetReceiver : ThalabWidgetBase() {
             color = 0xFFB8A88F.toInt()
         }
         canvas.drawCircle(center, center, radius, ring)
-        // علامة الشمال أعلى الحلقة
         val north = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
             color = 0xFF7A6A58.toInt()
         }
         canvas.drawCircle(center, center - radius, 8f, north)
-        // سهم القبلة
         val rad = Math.toRadians(bearingDeg - 90.0)
         val tipX = center + (radius - 16f) * cos(rad).toFloat()
         val tipY = center + (radius - 16f) * sin(rad).toFloat()
@@ -424,69 +438,6 @@ class ThalabQiblaWidgetReceiver : ThalabWidgetBase() {
         canvas.drawCircle(tipX, tipY, 13f, dot)
         canvas.drawCircle(center, center, 9f, north)
         return bitmap
-    }
-}
-
-// -----------------------------------------------------------------------------
-// التقويم الهجري 2×2
-// -----------------------------------------------------------------------------
-class ThalabHijriWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val days = W.snapshot(context)?.optJSONArray("hijriDays")
-        val today = ThalabWidgetStore.dayKey(0)
-        var entry: JSONObject? = null
-        if (days != null) {
-            for (i in 0 until days.length()) {
-                val candidate = days.optJSONObject(i) ?: continue
-                if (candidate.optString("day") == today) {
-                    entry = candidate
-                    break
-                }
-            }
-        }
-        entry = entry ?: W.section(context, "hijri")
-        if (entry == null) {
-            return W.empty(
-                context, R.layout.widget_card_tall, R.drawable.widget_ic_calendar,
-                ThalabLocale.pick(context, "التقويم الهجري", "Hijri calendar"), "calendar"
-            )
-        }
-        val day = entry.optInt("hijriDay", entry.optInt("day"))
-        val monthName = entry.optString("monthName")
-        val year = entry.optInt("year")
-        val eventTitle = entry.optString("nextEventTitle")
-        val eventDays = entry.optInt("nextEventDays")
-        val eventLine = when {
-            eventTitle.isEmpty() -> ""
-            eventDays <= 0 -> ThalabLocale.pick(
-                context, "اليوم: $eventTitle", "Today: $eventTitle"
-            )
-            eventDays == 1 -> ThalabLocale.pick(
-                context, "غدًا: $eventTitle", "Tomorrow: $eventTitle"
-            )
-            else -> ThalabLocale.pick(
-                context,
-                "الأقرب: $eventTitle بعد ${W.digits(context, eventDays)} يومًا",
-                "Next: $eventTitle in $eventDays days"
-            )
-        }
-        return W.card(
-            context, R.layout.widget_card_tall, R.drawable.widget_ic_calendar,
-            ThalabLocale.pick(context, "التقويم الهجري", "Hijri calendar"),
-            ThalabLocale.pick(
-                context,
-                "${W.digits(context, day)} $monthName ${W.digits(context, year)}هـ",
-                "$day $monthName $year AH"
-            ),
-            listOf(entry.optString("gregorianLine"), eventLine)
-                .filter { it.isNotEmpty() }.joinToString("\n"),
-            "calendar",
-            actionText = ThalabLocale.pick(context, "افتح التقويم", "Open calendar")
-        )
     }
 }
 
@@ -580,236 +531,6 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
 }
 
 // -----------------------------------------------------------------------------
-// ذكرى من المعرض 2×2: صورة مصغّرة اختارها التطبيق، بلا مخفية/جيب
-// -----------------------------------------------------------------------------
-class ThalabMemoryWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_memory)
-        views.setOnClickPendingIntent(
-            R.id.w_root,
-            ThalabWidgetUpdater.openApp(context, "gallery:memories")
-        )
-        views.setTextViewText(
-            R.id.w_title, ThalabLocale.pick(context, "ذكرى اليوم", "Memory of the day")
-        )
-        val memory = W.section(context, "memory")
-        val imagePath = memory?.optString("imagePath") ?: ""
-        val count = memory?.optInt("count") ?: 0
-        val yearsAgo = memory?.optInt("yearsAgo") ?: 0
-        val bitmap = if (!W.stale(context) && imagePath.isNotEmpty()) {
-            decodeScaled(File(imagePath), 600)
-        } else {
-            null
-        }
-        if (bitmap != null && count > 0) {
-            views.setImageViewBitmap(R.id.w_image, bitmap)
-            val years = when (yearsAgo) {
-                1 -> ThalabLocale.pick(context, "منذ سنة", "1 year ago")
-                2 -> ThalabLocale.pick(context, "منذ سنتين", "2 years ago")
-                else -> ThalabLocale.pick(
-                    context,
-                    "منذ ${W.digits(context, yearsAgo)} سنوات",
-                    "$yearsAgo years ago"
-                )
-            }
-            views.setTextViewText(
-                R.id.w_sub,
-                ThalabLocale.pick(
-                    context,
-                    "$years · ${W.digits(context, count)} صورة في مثل هذا اليوم",
-                    "$years · $count photos on this day"
-                )
-            )
-        } else {
-            views.setImageViewResource(R.id.w_image, R.drawable.widget_ic_image)
-            views.setTextViewText(
-                R.id.w_sub,
-                when {
-                    memory == null || W.stale(context) -> W.openAppText(context)
-                    !memory.optBoolean("hasPermission") -> ThalabLocale.pick(
-                        context,
-                        "افتح المعرض واسمح بالصور لتظهر ذكرياتك",
-                        "Open Gallery and allow photos to see memories"
-                    )
-                    else -> ThalabLocale.pick(
-                        context,
-                        "لا ذكريات في مثل هذا اليوم من سنوات سابقة",
-                        "No memories on this day in past years"
-                    )
-                }
-            )
-        }
-        return views
-    }
-
-    private fun decodeScaled(file: File, maxSide: Int): Bitmap? {
-        if (!file.exists()) return null
-        return try {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.absolutePath, bounds)
-            var sample = 1
-            while (bounds.outWidth / (sample * 2) >= maxSide ||
-                bounds.outHeight / (sample * 2) >= maxSide
-            ) {
-                sample *= 2
-            }
-            BitmapFactory.decodeFile(
-                file.absolutePath,
-                BitmapFactory.Options().apply { inSampleSize = sample }
-            )
-        } catch (e: Exception) {
-            null
-        }
-    }
-}
-
-// -----------------------------------------------------------------------------
-// الصوتيات 2×2: تشغيل/إيقاف وتقديم ١٠ ثوانٍ
-// -----------------------------------------------------------------------------
-class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val music = W.section(context, "music")
-        val views = RemoteViews(context.packageName, R.layout.widget_music)
-        views.setOnClickPendingIntent(
-            R.id.w_root, ThalabWidgetUpdater.openApp(context, "music")
-        )
-        views.setTextViewText(
-            R.id.w_title, ThalabLocale.pick(context, "الصوتيات", "Audio")
-        )
-        val title = music?.optString("title") ?: ""
-        val playing = music?.optBoolean("playing") ?: false
-        views.setTextViewText(
-            R.id.w_body,
-            title.ifEmpty {
-                ThalabLocale.pick(context, "لا مقطع بعد", "No track yet")
-            }
-        )
-        val subtitle = music?.optString("subtitle") ?: ""
-        views.setTextViewText(
-            R.id.w_sub,
-            listOf(
-                subtitle,
-                if (playing) ThalabLocale.pick(context, "يُشغَّل الآن", "Playing now")
-                else ThalabLocale.pick(context, "متوقف", "Paused")
-            ).filter { it.isNotEmpty() }.joinToString(" · ")
-        )
-        views.setTextViewText(
-            R.id.w_action,
-            if (playing) ThalabLocale.pick(context, "❚❚ إيقاف", "❚❚ Pause")
-            else ThalabLocale.pick(context, "▶ تشغيل", "▶ Play")
-        )
-        views.setOnClickPendingIntent(
-            R.id.w_action, ThalabWidgetUpdater.action(context, "music_toggle")
-        )
-        views.setTextViewText(
-            R.id.w_action2,
-            ThalabLocale.pick(context, "+${W.digits(context, 10)}ث", "+10s")
-        )
-        views.setOnClickPendingIntent(
-            R.id.w_action2, ThalabWidgetUpdater.action(context, "music_ff")
-        )
-        return views
-    }
-}
-
-// -----------------------------------------------------------------------------
-// واحة التركيز 2×1
-// -----------------------------------------------------------------------------
-class ThalabFocusWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val focus = W.section(context, "focus")
-            ?: return W.empty(
-                context, R.layout.widget_card_wide, R.drawable.widget_ic_target,
-                ThalabLocale.pick(context, "واحة التركيز", "Focus oasis"), "pomodoro"
-            )
-        val deadline = focus.optLong("deadlineMs")
-        val running = focus.optBoolean("running") &&
-            deadline > System.currentTimeMillis()
-        val minutes = if (W.stale(context)) 0 else focus.optInt("todayMinutes")
-        val sessions = if (W.stale(context)) 0 else focus.optInt("todaySessions")
-        val goal = focus.optInt("goalMinutes", 60).coerceAtLeast(1)
-        val workMin = focus.optInt("workMin", 25)
-        val body: String
-        val sub: String
-        if (running) {
-            val remainMin =
-                ((deadline - System.currentTimeMillis()) / 60000L).coerceAtLeast(0)
-            body = ThalabLocale.pick(
-                context,
-                "جلسة جارية · باقي ${W.digits(context, remainMin)} دقيقة",
-                "Session running · $remainMin min left"
-            )
-            sub = ThalabLocale.pick(
-                context,
-                "اليوم ${W.digits(context, minutes)} دقيقة تركيز",
-                "$minutes focus minutes today"
-            )
-        } else {
-            body = ThalabLocale.pick(
-                context,
-                "${W.digits(context, sessions)} جلسة · ${W.digits(context, minutes)} دقيقة اليوم",
-                "$sessions sessions · $minutes minutes today"
-            )
-            sub = ThalabLocale.pick(
-                context,
-                "هدف اليوم ${W.digits(context, goal)} دقيقة",
-                "Today's goal $goal minutes"
-            )
-        }
-        return W.card(
-            context, R.layout.widget_card_wide, R.drawable.widget_ic_target,
-            ThalabLocale.pick(context, "واحة التركيز", "Focus oasis"), body, sub,
-            "pomodoro",
-            actionText = if (running) {
-                ThalabLocale.pick(context, "افتح الواحة", "Open oasis")
-            } else {
-                ThalabLocale.pick(
-                    context,
-                    "ابدأ ${W.digits(context, workMin)} دقيقة",
-                    "Start $workMin min"
-                )
-            },
-            actionPayload = if (running) "pomodoro" else "pomodoro:start",
-            progress = minutes * 100 / goal
-        )
-    }
-}
-
-// -----------------------------------------------------------------------------
-// جيب الثعلب السري 2×1: مدخل مقفل فقط، لا محتوى ولا عدّادات
-// -----------------------------------------------------------------------------
-class ThalabPocketWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews = W.card(
-        context, R.layout.widget_card_wide, R.drawable.widget_ic_lock,
-        ThalabLocale.pick(context, "جيب الثعلب السري", "Fox secret pocket"),
-        ThalabLocale.pick(context, "مقفل", "Locked"),
-        ThalabLocale.pick(
-            context,
-            "المس للفتح بالبصمة أو الرقم السري",
-            "Tap to open with fingerprint or PIN"
-        ),
-        "pocket",
-        actionText = ThalabLocale.pick(context, "افتح الجيب", "Open pocket")
-    )
-}
-
-// -----------------------------------------------------------------------------
 // اختصارات سريعة 4×1
 // -----------------------------------------------------------------------------
 class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
@@ -849,195 +570,8 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
 }
 
 // -----------------------------------------------------------------------------
-// ركن الطلاب 2×2: أقرب امتحان ومهام اليوم بإنجاز من الويدجت
-// -----------------------------------------------------------------------------
-class ThalabStudentsWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val students = W.section(context, "students")
-        val views = RemoteViews(context.packageName, R.layout.widget_students)
-        views.setOnClickPendingIntent(
-            R.id.w_root, ThalabWidgetUpdater.openApp(context, "students")
-        )
-        views.setTextViewText(
-            R.id.w_title, ThalabLocale.pick(context, "ركن الطلاب", "Student hub")
-        )
-        if (students == null) {
-            views.setTextViewText(R.id.w_body, W.openAppText(context))
-            views.setViewVisibility(R.id.w_task1_row, View.GONE)
-            views.setViewVisibility(R.id.w_task2_row, View.GONE)
-            views.setTextViewText(R.id.w_sub, "")
-            return views
-        }
-        val examName = students.optString("examName")
-        val examDays = students.optInt("examDays", -1)
-        views.setTextViewText(
-            R.id.w_body,
-            when {
-                examName.isEmpty() -> ThalabLocale.pick(
-                    context, "لا امتحان قادم", "No upcoming exam"
-                )
-                examDays <= 0 -> ThalabLocale.pick(
-                    context, "$examName · اليوم", "$examName · today"
-                )
-                examDays == 1 -> ThalabLocale.pick(
-                    context, "$examName · غدًا", "$examName · tomorrow"
-                )
-                else -> ThalabLocale.pick(
-                    context,
-                    "$examName · بعد ${W.digits(context, examDays)} أيام",
-                    "$examName · in $examDays days"
-                )
-            }
-        )
-        val tasks = if (W.stale(context)) JSONArray()
-        else students.optJSONArray("tasks") ?: JSONArray()
-        val pending = ThalabWidgetStore.studentPending(context)
-        var doneCount = 0
-        val rows = listOf(
-            Triple(R.id.w_task1_row, R.id.w_task1, R.id.w_task1_check),
-            Triple(R.id.w_task2_row, R.id.w_task2, R.id.w_task2_check)
-        )
-        for ((index, row) in rows.withIndex()) {
-            val task = tasks.optJSONObject(index)
-            if (task == null) {
-                views.setViewVisibility(row.first, View.GONE)
-                continue
-            }
-            val text = task.optString("text")
-            val done = task.optBoolean("done") xor pending.contains(text)
-            if (done) doneCount++
-            views.setViewVisibility(row.first, View.VISIBLE)
-            views.setTextViewText(row.second, text)
-            views.setTextViewText(row.third, if (done) "✓" else "○")
-            views.setOnClickPendingIntent(
-                row.third,
-                ThalabWidgetUpdater.action(context, "student_toggle", text)
-            )
-        }
-        // إنجاز باقي المهام بعد أول مهمتين يدخل العدد أيضًا.
-        for (i in 2 until tasks.length()) {
-            val task = tasks.optJSONObject(i) ?: continue
-            val done = task.optBoolean("done") xor
-                pending.contains(task.optString("text"))
-            if (done) doneCount++
-        }
-        views.setTextViewText(
-            R.id.w_sub,
-            if (tasks.length() == 0) {
-                ThalabLocale.pick(context, "لا مهام اليوم", "No tasks today")
-            } else {
-                ThalabLocale.pick(
-                    context,
-                    "أنجزت ${W.digits(context, doneCount)} من " +
-                        "${W.digits(context, tasks.length())} مهام اليوم",
-                    "$doneCount of ${tasks.length()} tasks done today"
-                )
-            }
-        )
-        return views
-    }
-}
-
-// -----------------------------------------------------------------------------
-// آية اليوم 2×2 بمصدرها
-// -----------------------------------------------------------------------------
-class ThalabVerseWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val verses = W.snapshot(context)?.optJSONArray("verses")
-        val today = ThalabWidgetStore.dayKey(0)
-        var entry: JSONObject? = null
-        if (verses != null) {
-            for (i in 0 until verses.length()) {
-                val candidate = verses.optJSONObject(i) ?: continue
-                if (candidate.optString("day") == today) {
-                    entry = candidate
-                    break
-                }
-            }
-            entry = entry ?: verses.optJSONObject(0)
-        }
-        if (entry == null) {
-            return W.empty(
-                context, R.layout.widget_card_tall, R.drawable.widget_ic_sparkle,
-                ThalabLocale.pick(context, "آية اليوم", "Verse of the day"), "mushaf"
-            )
-        }
-        val payload = "verse:${entry.optInt("surah")}:${entry.optInt("verse")}"
-        return W.card(
-            context, R.layout.widget_card_tall, R.drawable.widget_ic_sparkle,
-            ThalabLocale.pick(context, "آية اليوم", "Verse of the day"),
-            "﴿" + entry.optString("text") + "﴾",
-            entry.optString("source"),
-            payload,
-            actionText = ThalabLocale.pick(context, "افتح في المصحف", "Open in Mushaf")
-        )
-    }
-}
-
-// -----------------------------------------------------------------------------
-// النسخ الاحتياطي 2×1
-// -----------------------------------------------------------------------------
-class ThalabBackupWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val backup = W.section(context, "backup")
-        val atMs = backup?.optLong("atMs") ?: 0L
-        val encrypted = backup?.optBoolean("encrypted") ?: false
-        val body: String
-        val sub: String
-        if (atMs <= 0L) {
-            body = ThalabLocale.pick(context, "لا نسخة بعد", "No backup yet")
-            sub = ThalabLocale.pick(
-                context,
-                "اصنع أول نسخة احتياطية من هنا",
-                "Make your first backup"
-            )
-        } else {
-            val days = ((System.currentTimeMillis() - atMs) / 86400000L)
-                .coerceAtLeast(0)
-            body = when {
-                days == 0L -> ThalabLocale.pick(
-                    context, "آخر نسخة اليوم", "Last backup today"
-                )
-                days == 1L -> ThalabLocale.pick(
-                    context, "آخر نسخة منذ يوم", "Last backup 1 day ago"
-                )
-                days == 2L -> ThalabLocale.pick(
-                    context, "آخر نسخة منذ يومين", "Last backup 2 days ago"
-                )
-                else -> ThalabLocale.pick(
-                    context,
-                    "آخر نسخة منذ ${W.digits(context, days)} أيام",
-                    "Last backup $days days ago"
-                )
-            }
-            sub = if (encrypted) {
-                ThalabLocale.pick(context, "مشفرة ✓", "Encrypted ✓")
-            } else {
-                ThalabLocale.pick(context, "غير مشفرة", "Not encrypted")
-            }
-        }
-        return W.card(
-            context, R.layout.widget_card_wide, R.drawable.widget_ic_backup,
-            ThalabLocale.pick(context, "النسخ الاحتياطي", "Backup"), body, sub, "backup",
-            actionText = ThalabLocale.pick(context, "افتح", "Open")
-        )
-    }
-}
-
-// -----------------------------------------------------------------------------
-// رفيقي اليوم 2×1: خطوتك الجاية
+// رفيقي اليوم 4×1: خطوتك الجاية ونقاط خطوات اليوم، وبجانبها شارتا
+// الورد/الختمة وآية اليوم مدمجتين هنا بدل ويدجتين منفصلتين.
 // -----------------------------------------------------------------------------
 class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
     override fun build(
@@ -1045,38 +579,232 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_rafiqi)
+        views.setOnClickPendingIntent(
+            R.id.w_root, ThalabWidgetUpdater.openApp(context, "rafiqi")
+        )
+        views.setTextViewText(
+            R.id.w_title, ThalabLocale.pick(context, "رفيقي اليوم", "My companion today")
+        )
         val rafiqi = W.section(context, "rafiqi")
         if (rafiqi == null || W.stale(context)) {
-            return W.empty(
-                context, R.layout.widget_card_wide, R.drawable.widget_ic_mosque,
-                ThalabLocale.pick(context, "خطوتك الجاية", "Your next step"), "rafiqi"
+            views.setTextViewText(R.id.w_dots, "")
+            views.setTextViewText(
+                R.id.w_body, ThalabLocale.pick(context, "خطوتك الجاية", "Your next step")
             )
+            views.setTextViewText(R.id.w_sub, W.openAppText(context))
+            views.setViewVisibility(R.id.w_chip_wird, View.GONE)
+            views.setViewVisibility(R.id.w_chip_verse, View.GONE)
+            views.setViewVisibility(R.id.w_progress, View.GONE)
+            return views
         }
         val nextTitle = rafiqi.optString("nextStepTitle")
         val done = rafiqi.optInt("doneSteps")
-        val total = rafiqi.optInt("totalSteps", 5)
-        val body = nextTitle.ifEmpty {
-            ThalabLocale.pick(
-                context,
-                "أتممت خطوات يومك، تقبل الله منك",
-                "You finished today's steps"
+        val total = rafiqi.optInt("totalSteps", 5).coerceAtLeast(1)
+        views.setTextViewText(
+            R.id.w_dots,
+            "●".repeat(done.coerceIn(0, total)) +
+                "○".repeat((total - done).coerceIn(0, total))
+        )
+        views.setTextViewText(
+            R.id.w_body,
+            nextTitle.ifEmpty {
+                ThalabLocale.pick(
+                    context,
+                    "أتممت خطوات يومك، تقبل الله منك",
+                    "You finished today's steps"
+                )
+            }
+        )
+        views.setTextViewText(
+            R.id.w_sub,
+            listOf(
+                rafiqi.optString("nextStepSub"),
+                ThalabLocale.pick(
+                    context,
+                    "${W.digits(context, done)} من ${W.digits(context, total)} خطوات",
+                    "$done of $total steps"
+                )
+            ).filter { it.isNotEmpty() }.joinToString(" · ")
+        )
+        views.setViewVisibility(R.id.w_progress, View.VISIBLE)
+        views.setProgressBar(R.id.w_progress, 100, done * 100 / total, false)
+
+        // شارة الورد/الختمة: تقدّم ورد اليوم وصفحة الإكمال.
+        val wird = W.section(context, "wird")
+        if (wird == null) {
+            views.setViewVisibility(R.id.w_chip_wird, View.GONE)
+        } else {
+            val wirdDone = wird.optInt("done")
+            val wirdTotal = wird.optInt("total", 20).coerceAtLeast(1)
+            val page = wird.optInt("currentPage", 1)
+            views.setViewVisibility(R.id.w_chip_wird, View.VISIBLE)
+            views.setTextViewText(
+                R.id.w_chip_wird,
+                if (wird.optBoolean("hasKhatma")) {
+                    ThalabLocale.pick(
+                        context,
+                        "الورد ${W.digits(context, wirdDone)}/${W.digits(context, wirdTotal)}" +
+                            " · ص ${W.digits(context, page)}",
+                        "Wird $wirdDone/$wirdTotal · p. $page"
+                    )
+                } else {
+                    ThalabLocale.pick(
+                        context,
+                        "ابدأ ختمة · ص ${W.digits(context, page)}",
+                        "Start khatma · p. $page"
+                    )
+                }
+            )
+            views.setOnClickPendingIntent(
+                R.id.w_chip_wird, ThalabWidgetUpdater.openApp(context, "wird")
             )
         }
-        val sub = listOf(
-            rafiqi.optString("nextStepSub"),
-            ThalabLocale.pick(
-                context,
-                "${W.digits(context, done)} من ${W.digits(context, total)} خطوات",
-                "$done of $total steps"
+
+        // شارة آية اليوم بمصدرها؛ لمسها يفتح الآية في المصحف.
+        val verses = W.snapshot(context)?.optJSONArray("verses")
+        val todayKey = ThalabWidgetStore.dayKey(0)
+        var verse: JSONObject? = null
+        if (verses != null) {
+            for (i in 0 until verses.length()) {
+                val candidate = verses.optJSONObject(i) ?: continue
+                if (candidate.optString("day") == todayKey) {
+                    verse = candidate
+                    break
+                }
+            }
+        }
+        if (verse == null) {
+            views.setViewVisibility(R.id.w_chip_verse, View.GONE)
+        } else {
+            views.setViewVisibility(R.id.w_chip_verse, View.VISIBLE)
+            views.setTextViewText(
+                R.id.w_chip_verse,
+                ThalabLocale.pick(context, "آية اليوم", "Verse") +
+                    " · " + verse.optString("source")
             )
-        ).filter { it.isNotEmpty() }.joinToString(" · ")
-        return W.card(
-            context, R.layout.widget_card_wide, R.drawable.widget_ic_mosque,
-            ThalabLocale.pick(context, "خطوتك الجاية", "Your next step"), body, sub,
-            "rafiqi",
-            actionText = ThalabLocale.pick(context, "افتح رفيقي", "Open companion"),
-            progress = if (total > 0) done * 100 / total else 0
+            views.setOnClickPendingIntent(
+                R.id.w_chip_verse,
+                ThalabWidgetUpdater.openApp(
+                    context,
+                    "verse:${verse.optInt("surah")}:${verse.optInt("verse")}"
+                )
+            )
+        }
+        return views
+    }
+}
+
+// -----------------------------------------------------------------------------
+// الصوتيات 4×1: شريط عريض بمقطعك الحالي وتشغيل/إيقاف وتقديم ١٠ ثوانٍ
+// -----------------------------------------------------------------------------
+class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context,
+        appWidgetId: Int,
+        manager: AppWidgetManager
+    ): RemoteViews {
+        val music = W.section(context, "music")
+        val views = RemoteViews(context.packageName, R.layout.widget_music)
+        views.setOnClickPendingIntent(
+            R.id.w_root, ThalabWidgetUpdater.openApp(context, "music")
         )
+        val playing = music?.optBoolean("playing") ?: false
+        views.setTextViewText(
+            R.id.w_title,
+            ThalabLocale.pick(context, "الصوتيات", "Audio") +
+                if (playing) {
+                    " · " + ThalabLocale.pick(context, "يُشغَّل الآن", "Playing now")
+                } else {
+                    ""
+                }
+        )
+        val title = music?.optString("title") ?: ""
+        views.setTextViewText(
+            R.id.w_body,
+            title.ifEmpty {
+                ThalabLocale.pick(context, "لا مقطع بعد", "No track yet")
+            }
+        )
+        val subtitle = music?.optString("subtitle") ?: ""
+        views.setTextViewText(
+            R.id.w_sub,
+            listOf(
+                subtitle,
+                if (playing) ThalabLocale.pick(context, "المس للإيقاف", "Tap to pause")
+                else ThalabLocale.pick(context, "متوقف · المس للتشغيل", "Paused · tap to play")
+            ).filter { it.isNotEmpty() }.joinToString(" · ")
+        )
+        views.setTextViewText(
+            R.id.w_action,
+            if (playing) ThalabLocale.pick(context, "❚❚ إيقاف", "❚❚ Pause")
+            else ThalabLocale.pick(context, "▶ تشغيل", "▶ Play")
+        )
+        // زر التشغيل ممتلئ وهو متوقف، وهادئ وهو يعمل.
+        views.setInt(
+            R.id.w_action, "setBackgroundResource",
+            if (playing) R.drawable.widget_chip_bg else R.drawable.widget_action_bg
+        )
+        views.setTextColor(
+            R.id.w_action,
+            if (playing) 0xFFC65B3C.toInt() else 0xFFFFF7ED.toInt()
+        )
+        views.setOnClickPendingIntent(
+            R.id.w_action, ThalabWidgetUpdater.action(context, "music_toggle")
+        )
+        views.setTextViewText(
+            R.id.w_action2,
+            ThalabLocale.pick(context, "+${W.digits(context, 10)}ث", "+10s")
+        )
+        views.setOnClickPendingIntent(
+            R.id.w_action2, ThalabWidgetUpdater.action(context, "music_ff")
+        )
+        return views
+    }
+}
+
+// -----------------------------------------------------------------------------
+// اختصارات صوتيات/معرض/مصحف 4×1: ثلاث بلاطات كبيرة لهذه الأقسام
+// تحديدًا، بلا أي صورة معرض أو محتوى — مداخل فقط.
+// -----------------------------------------------------------------------------
+class ThalabSectionShortcutsWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context,
+        appWidgetId: Int,
+        manager: AppWidgetManager
+    ): RemoteViews {
+        val views = RemoteViews(
+            context.packageName, R.layout.widget_section_shortcuts
+        )
+        val items = listOf(
+            listOf(
+                R.id.w_s1, R.id.w_s1_label, R.id.w_s1_sub,
+                ThalabLocale.pick(context, "الصوتيات", "Audio"),
+                ThalabLocale.pick(context, "مقطعك وتشغيلك", "Your audio"),
+                "music"
+            ),
+            listOf(
+                R.id.w_s2, R.id.w_s2_label, R.id.w_s2_sub,
+                ThalabLocale.pick(context, "المعرض", "Gallery"),
+                ThalabLocale.pick(context, "صورك وفيديو", "Photos & video"),
+                "gallery"
+            ),
+            listOf(
+                R.id.w_s3, R.id.w_s3_label, R.id.w_s3_sub,
+                ThalabLocale.pick(context, "المصحف", "Mushaf"),
+                ThalabLocale.pick(context, "أكمل وردك", "Continue wird"),
+                "mushaf"
+            )
+        )
+        for (item in items) {
+            views.setTextViewText(item[1] as Int, item[3] as String)
+            views.setTextViewText(item[2] as Int, item[4] as String)
+            views.setOnClickPendingIntent(
+                item[0] as Int,
+                ThalabWidgetUpdater.openApp(context, item[5] as String)
+            )
+        }
+        return views
     }
 }
 
@@ -1088,6 +816,9 @@ class ThalabWidgetActionReceiver : BroadcastReceiver() {
         val name = intent.getStringExtra("widget_action") ?: return
         val extra = intent.getStringExtra("widget_extra") ?: ""
         when (name) {
+            // تحديث يدوي فوري: إعادة رسم كل الويدجت من أحدث بيانات
+            // محفوظة وإعادة ربط العدّادات الآن، بلا انتظار نبضة الدقيقة.
+            "widget_refresh" -> Unit
             "tasbih_count" -> {
                 ThalabWidgetStore.addTasbihDelta(context, 1)
                 vibrateUnlessSilent(context)
@@ -1120,11 +851,7 @@ class ThalabWidgetActionReceiver : BroadcastReceiver() {
             "music_ff" -> musicAction(
                 context, "THALAB_MEDIA_FAST_FORWARD", "music:ff"
             )
-            "student_toggle" -> {
-                if (extra.isNotEmpty()) {
-                    ThalabWidgetStore.addStudentToggle(context, extra)
-                }
-            }
+            "sadaqah_ameen" -> ThalabWidgetStore.addAmeenDelta(context, 1)
         }
         ThalabWidgetUpdater.updateAll(context)
     }

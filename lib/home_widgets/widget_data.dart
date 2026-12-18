@@ -1,6 +1,6 @@
 import 'package:hijri/hijri_calendar.dart';
 
-/// منطق نقي لويدجت الشاشة الرئيسية الـ21: اختيار آية اليوم، ذكر
+/// منطق نقي لويدجت الشاشة الرئيسية العشر: اختيار آية اليوم، ذكر
 /// الوقت، أقرب مناسبة هجرية، خطوة رفيقي الجاية، ووجهات اللمس.
 /// بلا واجهة وبلا تخزين حتى يُختبر وحده؛ الخدمة في
 /// widget_snapshot_service.dart تجمع البيانات الحقيقية وتدفعها
@@ -136,16 +136,11 @@ bool isWidgetPayload(String payload) {
     'qibla',
     'calendar',
     'ramadan',
-    'gallery:memories',
+    'gallery',
     'music',
     'music:play',
     'music:ff',
-    'pomodoro',
-    'pomodoro:start',
-    'pocket',
     'qr',
-    'students',
-    'backup',
     'sadaqah',
     'rafiqi',
   };
@@ -174,13 +169,7 @@ bool isWidgetPayload(String payload) {
 int widgetPayloadTab(String payload) {
   if (payload.startsWith('gallery')) return 1;
   if (payload.startsWith('music')) return 2;
-  if (payload == 'pomodoro' ||
-      payload == 'pomodoro:start' ||
-      payload == 'pocket' ||
-      payload == 'qr' ||
-      payload == 'students' ||
-      payload == 'backup' ||
-      payload == 'sadaqah') {
+  if (payload == 'qr' || payload == 'sadaqah') {
     return 3;
   }
   return 0;

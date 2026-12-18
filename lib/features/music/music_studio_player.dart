@@ -68,17 +68,32 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                     onPressed: c.previous,
                   ),
                   ValueListenableBuilder<bool>(
-                    valueListenable: c.playing,
-                    builder: (context, p, _) => IconButton(
-                      tooltip: l10n.musicPlayPauseTooltip,
-                      constraints: const BoxConstraints(
-                          minWidth: ThalabTouch.min,
-                          minHeight: ThalabTouch.min),
-                      icon: Icon(
-                          p ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                          color: MusicSunny.ivory,
-                          size: 30),
-                      onPressed: c.togglePlay,
+                    valueListenable: c.loadingSource,
+                    builder: (context, loading, _) =>
+                        ValueListenableBuilder<bool>(
+                      valueListenable: c.playing,
+                      builder: (context, p, _) => IconButton(
+                        tooltip: l10n.musicPlayPauseTooltip,
+                        constraints: const BoxConstraints(
+                            minWidth: ThalabTouch.min,
+                            minHeight: ThalabTouch.min),
+                        // أثناء تحميل أول ضغطة: مؤشر بدل أيقونة صامتة
+                        // توحي أن الضغطة لم تصل.
+                        icon: loading
+                            ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2.6, color: MusicSunny.ivory),
+                              )
+                            : Icon(
+                                p
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: MusicSunny.ivory,
+                                size: 30),
+                        onPressed: c.togglePlay,
+                      ),
                     ),
                   ),
                   IconButton(

@@ -121,18 +121,28 @@ void main() {
     final video = File('lib/features/media/media_viewer_video_page.dart')
         .readAsStringSync();
 
-    test('خيارا الصور داخل شرط الصورة فقط، بلا معاملات تعطيل', () {
-      final imageBlock = chrome.indexOf('if (isImage) ...[');
-      final pdf = chrome.indexOf("'pdf'", imageBlock);
-      final useAs = chrome.indexOf("'useAs'", imageBlock);
-      expect(imageBlock, greaterThan(-1));
-      expect(pdf, greaterThan(imageBlock));
-      expect(useAs, greaterThan(imageBlock));
+    test('قائمة متصلة بلا تقسيمات: PDF وشرائح للصور فقط', () {
+      // «تحويل إلى PDF» و«عرض الشرائح» داخل شرط الصورة وحدهما،
+      // فلا يظهران للفيديو؛ ولا «استخدام كخلفية» ولا «خيارات
+      // التشغيل» في القائمة (اختصارها داخل المشغل)، ولا عناوين
+      // تقسيم ولا فواصل بين الخيارات.
+      final pdfGuard = chrome.indexOf('if (isImage)');
+      final pdf = chrome.indexOf("'pdf'", pdfGuard);
+      final slideshow = chrome.indexOf("'slideshow'", pdf);
+      expect(pdfGuard, greaterThan(-1));
+      expect(pdf, greaterThan(pdfGuard));
+      expect(slideshow, greaterThan(pdf));
+      expect(chrome, isNot(contains("'useAs'")));
+      expect(chrome, isNot(contains("'playbackOptions'")));
+      expect(chrome, isNot(contains('_menuGroup')));
+      expect(chrome, isNot(contains('PopupMenuDivider')));
+      expect(chrome, isNot(contains('galleryViewerMenu')));
       expect(chrome, isNot(contains('enabled: isImage')));
       expect(chrome, isNot(contains('reason:')));
-      expect(chrome, contains('galleryViewerMenuImageOnly'));
-      expect(chrome, contains('galleryViewerMenuOrganize'));
-      expect(chrome, contains('galleryViewerMenuPlaybackView'));
+      // خيارات التشغيل باقية باختصارها داخل المشغل نفسه.
+      expect(video, contains('_showPlayerOptions'));
+      expect(video, contains('galleryViewerPlaybackOptions'));
+      expect(video, isNot(contains('playbackOptionsRequest')));
     });
 
     test('الصف السفلي ثابت خارج إخفاء الكروم', () {

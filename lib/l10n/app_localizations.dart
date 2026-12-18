@@ -143,12 +143,6 @@ abstract class AppLocalizations {
   /// **'الإعدادات'**
   String get commonSettings;
 
-  /// تسمية عرض فقط؛ القيمة المخزنة هي UserGender.male
-  ///
-  /// In ar, this message translates to:
-  /// **'ذكر'**
-  String get genderMale;
-
   /// تسمية عرض فقط؛ القيمة المخزنة هي UserGender.female
   ///
   /// In ar, this message translates to:
@@ -593,12 +587,6 @@ abstract class AppLocalizations {
   /// **'المظهر والهوية اللونية'**
   String get settingsAppearanceGroup;
 
-  /// No description provided for @settingsAccentLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'لون الثيم المفضل للتطبيق:'**
-  String get settingsAccentLabel;
-
   /// No description provided for @settingsLanguageGroup.
   ///
   /// In ar, this message translates to:
@@ -644,7 +632,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsFollowRingerSub.
   ///
   /// In ar, this message translates to:
-  /// **'عند الصامت أو الاهتزاز: إشعار بدون صوت أذان'**
+  /// **'عند الصامت أو الاهتزاز: إشعار بدون صوت، ولو رجع عادي أثناء الأذان يكمل من موضعه التقديري'**
   String get settingsFollowRingerSub;
 
   /// No description provided for @settingsNotificationsCenter.
@@ -676,12 +664,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعديل يدوي ±30 دقيقة'**
   String get settingsManualOffset;
-
-  /// No description provided for @settingsResetDefaults.
-  ///
-  /// In ar, this message translates to:
-  /// **'رجّع الإعدادات الافتراضية'**
-  String get settingsResetDefaults;
 
   /// No description provided for @settingsOffsetNone.
   ///
@@ -728,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHapticsSub.
   ///
   /// In ar, this message translates to:
-  /// **'اهتزاز خفيف عند التسبيح والضغط والتنقل'**
+  /// **'اهتزاز خفيف عند الضغط والتنقل والتبديل داخل التطبيق'**
   String get settingsHapticsSub;
 
   /// No description provided for @settingsUpdateCheck.
@@ -740,7 +722,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdateCheckSub.
   ///
   /// In ar, this message translates to:
-  /// **'فحص هادئ لأحدث إصدار مرة كل 24 ساعة كحد أقصى عند فتح «المزيد»'**
+  /// **'فحص هادئ لأحدث إصدار مرة كل 10 أيام عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد'**
   String get settingsUpdateCheckSub;
 
   /// No description provided for @settingsVaultSecure.
@@ -778,24 +760,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.'**
   String get settingsNoResultsSub;
-
-  /// No description provided for @settingsProfileGroup.
-  ///
-  /// In ar, this message translates to:
-  /// **'الملف الشخصي'**
-  String get settingsProfileGroup;
-
-  /// No description provided for @settingsProfileTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الملف الشخصي والهوية'**
-  String get settingsProfileTitle;
-
-  /// No description provided for @settingsProfileSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصورة والاسم والنبذة وهدف التركيز اليومي'**
-  String get settingsProfileSub;
 
   /// No description provided for @settingsThemeModeTitle.
   ///
@@ -902,7 +866,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutDeveloperSub.
   ///
   /// In ar, this message translates to:
-  /// **'التواصل مع المطوّر ورقم إصدار التطبيق'**
+  /// **'بطاقة تعريف المطوّر ووسائل التواصل وإصدار التطبيق'**
   String get settingsAboutDeveloperSub;
 
   /// No description provided for @settingsVersionTitle.
@@ -1318,12 +1282,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حسب الألبوم'**
   String get musicSortByAlbum;
-
-  /// No description provided for @qrTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'منشئ رمز QR'**
-  String get qrTitle;
 
   /// No description provided for @qrKindText.
   ///
@@ -1972,12 +1930,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختيار مدينة المواقيت، الحالية: {label}'**
   String prayerPickLocationSemantics(String label);
-
-  /// No description provided for @prayerUseGpsSemantics.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحديد الموقع بـ GPS'**
-  String get prayerUseGpsSemantics;
 
   /// No description provided for @hijriTabEvents.
   ///
@@ -3221,12 +3173,6 @@ abstract class AppLocalizations {
   /// **'جلسات هذه الجولة: {count}'**
   String focusSessionsThisRun(String count);
 
-  /// No description provided for @focusCycle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الدورة: {done} من 4 جلسات'**
-  String focusCycle(String done);
-
   /// No description provided for @focusStart.
   ///
   /// In ar, this message translates to:
@@ -3428,7 +3374,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifFollowRingerOn.
   ///
   /// In ar, this message translates to:
-  /// **'احترام الصامت مفعّل: لو الموبايل صامت أو اهتزاز، الأذان يظهر إشعاراً بدون صوت، ويبدأ الصوت لو حوّلته لعادي خلال 10 دقائق.'**
+  /// **'احترام الصامت مفعّل: لو الموبايل صامت أو اهتزاز مفيش صوت، ولو حوّلته لعادي أثناء مدة الأذان يكمل الصوت من الثانية اللي وصلها الأذان تقديريًا لا من البداية.'**
   String get notifFollowRingerOn;
 
   /// No description provided for @notifFollowRingerOff.
@@ -3610,6 +3556,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.'**
   String get notifVolumeZero;
+
+  /// No description provided for @notifMediaChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قناة صوت الأذان: الوسائط'**
+  String get notifMediaChannel;
+
+  /// No description provided for @notifMediaChannelSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان على قناة الوسائط، فزرار الصوت يوطّيه ويرفعه زي أي صوت شغال. مقفول: قناة الإشعارات كالمعتاد.'**
+  String get notifMediaChannelSub;
+
+  /// No description provided for @notifVolumeKeyStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل الصوت بمجرد الضغط على زرار الصوت'**
+  String get notifVolumeKeyStop;
+
+  /// No description provided for @notifVolumeKeyStopSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي ضغطة زرار صوت أثناء الأذان توقّفه فورًا. يشتغل بس مع قناة الوسائط.'**
+  String get notifVolumeKeyStopSub;
 
   /// No description provided for @notifSoundDeleteTooltip.
   ///
@@ -4398,12 +4368,6 @@ abstract class AppLocalizations {
   /// **'إطار القص: اسحب لتحريكه'**
   String get editorCropMove;
 
-  /// No description provided for @editorTabDraw.
-  ///
-  /// In ar, this message translates to:
-  /// **'رسم ونص'**
-  String get editorTabDraw;
-
   /// No description provided for @editorToolBrush.
   ///
   /// In ar, this message translates to:
@@ -4577,12 +4541,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شدة الفلتر'**
   String get editorFilterStrength;
-
-  /// No description provided for @editorCompareShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'قارن'**
-  String get editorCompareShort;
 
   /// No description provided for @editorSaveNoteShort.
   ///
@@ -4811,18 +4769,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم {done} من {target} ساعة'**
   String studentsDoneOfTarget(String done, String target);
-
-  /// No description provided for @studentsMinus30.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنقاص 30 دقيقة'**
-  String get studentsMinus30;
-
-  /// No description provided for @studentsPlus30.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة 30 دقيقة'**
-  String get studentsPlus30;
 
   /// No description provided for @studentsStartFocus.
   ///
@@ -5309,18 +5255,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم النسخ ✓'**
   String get commonCopied;
-
-  /// No description provided for @quickUnitTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'محول الوحدات والمساحة'**
-  String get quickUnitTitle;
-
-  /// No description provided for @quickCoordTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'محول الإحداثيات (DD ⇄ DMS)'**
-  String get quickCoordTitle;
 
   /// No description provided for @quickAgeTitle.
   ///
@@ -5897,366 +5831,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نسخة'**
   String get trimmerCopySuffix;
-
-  /// No description provided for @qrReaderTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'قارئ رمز QR'**
-  String get qrReaderTitle;
-
-  /// No description provided for @qrReaderIntro.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصق محتوى أي رمز QR (من كاميرا هاتفك أو أي تطبيق ماسح) وسنصنّفه ونعرضه بأمان قبل أن تفتح أو تشارك أي شيء. لا يوجد ماسح كاميرا داخل التطبيق بعد.'**
-  String get qrReaderIntro;
-
-  /// No description provided for @qrReaderInputLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'محتوى الرمز'**
-  String get qrReaderInputLabel;
-
-  /// No description provided for @qrReaderInputHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصق المحتوى هنا…'**
-  String get qrReaderInputHint;
-
-  /// No description provided for @qrReaderPaste.
-  ///
-  /// In ar, this message translates to:
-  /// **'لصق من الحافظة'**
-  String get qrReaderPaste;
-
-  /// No description provided for @qrReaderAnalyze.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحليل المحتوى'**
-  String get qrReaderAnalyze;
-
-  /// No description provided for @qrReaderClearInput.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح الإدخال'**
-  String get qrReaderClearInput;
-
-  /// No description provided for @qrReaderEmptyClipboard.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحافظة فارغة — انسخ محتوى الرمز أولًا'**
-  String get qrReaderEmptyClipboard;
-
-  /// No description provided for @qrReaderTooLong.
-  ///
-  /// In ar, this message translates to:
-  /// **'المحتوى أطول من أن يكون رمز QR — قصّره وحاول مجددًا'**
-  String get qrReaderTooLong;
-
-  /// No description provided for @qrReaderKindUrl.
-  ///
-  /// In ar, this message translates to:
-  /// **'رابط'**
-  String get qrReaderKindUrl;
-
-  /// No description provided for @qrReaderKindWifi.
-  ///
-  /// In ar, this message translates to:
-  /// **'شبكة واي فاي'**
-  String get qrReaderKindWifi;
-
-  /// No description provided for @qrReaderKindContact.
-  ///
-  /// In ar, this message translates to:
-  /// **'جهة اتصال'**
-  String get qrReaderKindContact;
-
-  /// No description provided for @qrReaderKindEmail.
-  ///
-  /// In ar, this message translates to:
-  /// **'بريد إلكتروني'**
-  String get qrReaderKindEmail;
-
-  /// No description provided for @qrReaderKindPhone.
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم هاتف'**
-  String get qrReaderKindPhone;
-
-  /// No description provided for @qrReaderKindSms.
-  ///
-  /// In ar, this message translates to:
-  /// **'رسالة نصية'**
-  String get qrReaderKindSms;
-
-  /// No description provided for @qrReaderKindGeo.
-  ///
-  /// In ar, this message translates to:
-  /// **'موقع جغرافي'**
-  String get qrReaderKindGeo;
-
-  /// No description provided for @qrReaderKindText.
-  ///
-  /// In ar, this message translates to:
-  /// **'نص'**
-  String get qrReaderKindText;
-
-  /// No description provided for @qrReaderKindBlocked.
-  ///
-  /// In ar, this message translates to:
-  /// **'محتوى محظور الفتح'**
-  String get qrReaderKindBlocked;
-
-  /// No description provided for @qrReaderHost.
-  ///
-  /// In ar, this message translates to:
-  /// **'النطاق: {host}'**
-  String qrReaderHost(String host);
-
-  /// No description provided for @qrReaderOpen.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح…'**
-  String get qrReaderOpen;
-
-  /// No description provided for @qrReaderOpenConfirmTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح هذا المحتوى؟'**
-  String get qrReaderOpenConfirmTitle;
-
-  /// No description provided for @qrReaderOpenConfirmBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيُفتح العنوان التالي خارج التطبيق. تأكد أنه كما تتوقع تمامًا:'**
-  String get qrReaderOpenConfirmBody;
-
-  /// No description provided for @qrReaderOpenConfirmAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح'**
-  String get qrReaderOpenConfirmAction;
-
-  /// No description provided for @qrReaderCopy.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ'**
-  String get qrReaderCopy;
-
-  /// No description provided for @qrReaderCopied.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم النسخ ✓'**
-  String get qrReaderCopied;
-
-  /// No description provided for @qrReaderShare.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاركة'**
-  String get qrReaderShare;
-
-  /// No description provided for @qrReaderRawLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'المحتوى الخام'**
-  String get qrReaderRawLabel;
-
-  /// No description provided for @qrReaderShowRaw.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار المحتوى الخام'**
-  String get qrReaderShowRaw;
-
-  /// No description provided for @qrReaderHideRaw.
-  ///
-  /// In ar, this message translates to:
-  /// **'إخفاء المحتوى الخام'**
-  String get qrReaderHideRaw;
-
-  /// No description provided for @qrReaderBlockedNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'هذا المحتوى يستخدم مخطط «{scheme}:» الذي لا نفتحه ولا نشاركه من هنا حفاظًا على أمانك. يمكنك الاطّلاع عليه كنص فقط.'**
-  String qrReaderBlockedNote(String scheme);
-
-  /// No description provided for @qrReaderWarnInsecureHttp.
-  ///
-  /// In ar, this message translates to:
-  /// **'رابط غير مشفّر (http) — لا تُدخل فيه كلمات سر أو بيانات دفع.'**
-  String get qrReaderWarnInsecureHttp;
-
-  /// No description provided for @qrReaderWarnIpHost.
-  ///
-  /// In ar, this message translates to:
-  /// **'المضيف عنوان IP مباشر بدل اسم نطاق معروف — تحقق من مصدره.'**
-  String get qrReaderWarnIpHost;
-
-  /// No description provided for @qrReaderWarnPunycode.
-  ///
-  /// In ar, this message translates to:
-  /// **'النطاق بصيغة punycode ‏(xn--) وقد ينتحل اسمًا معروفًا بحروف مشابهة.'**
-  String get qrReaderWarnPunycode;
-
-  /// No description provided for @qrReaderWarnCredentials.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرابط يحمل بيانات دخول مضمّنة قبل اسم النطاق — أسلوب شائع للتصيّد.'**
-  String get qrReaderWarnCredentials;
-
-  /// No description provided for @qrReaderWarnShortener.
-  ///
-  /// In ar, this message translates to:
-  /// **'مختصر روابط: الوجهة الحقيقية مخفية حتى تفتحه.'**
-  String get qrReaderWarnShortener;
-
-  /// No description provided for @qrReaderWarnWifiOpen.
-  ///
-  /// In ar, this message translates to:
-  /// **'شبكة مفتوحة بلا كلمة سر — حركة المرور عليها غير محمية.'**
-  String get qrReaderWarnWifiOpen;
-
-  /// No description provided for @qrReaderWarnWifiWep.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشفير WEP قديم ومكسور عمليًا — عامل الشبكة كأنها مفتوحة.'**
-  String get qrReaderWarnWifiWep;
-
-  /// No description provided for @qrReaderWarnAssumedHttps.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضفنا https:// لأن المحتوى كان نطاقًا بلا مخطط.'**
-  String get qrReaderWarnAssumedHttps;
-
-  /// No description provided for @qrReaderWifiPasswordHidden.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلمة السر مخفية'**
-  String get qrReaderWifiPasswordHidden;
-
-  /// No description provided for @qrReaderShowPassword.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار كلمة السر'**
-  String get qrReaderShowPassword;
-
-  /// No description provided for @qrReaderHidePassword.
-  ///
-  /// In ar, this message translates to:
-  /// **'إخفاء كلمة السر'**
-  String get qrReaderHidePassword;
-
-  /// No description provided for @qrReaderCopyPassword.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ كلمة السر'**
-  String get qrReaderCopyPassword;
-
-  /// No description provided for @qrReaderCopySsid.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ اسم الشبكة'**
-  String get qrReaderCopySsid;
-
-  /// No description provided for @qrReaderWifiShareNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'شبكة واي فاي: {ssid} (كلمة السر لا تُشارك من هنا)'**
-  String qrReaderWifiShareNote(String ssid);
-
-  /// No description provided for @qrReaderWifiNoAutoJoin.
-  ///
-  /// In ar, this message translates to:
-  /// **'لن نصل هاتفك بالشبكة تلقائيًا؛ انسخ كلمة السر والصقها في إعدادات الواي فاي بنفسك إن وثقت بالمصدر.'**
-  String get qrReaderWifiNoAutoJoin;
-
-  /// No description provided for @qrReaderCall.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتصال…'**
-  String get qrReaderCall;
-
-  /// No description provided for @qrReaderMail.
-  ///
-  /// In ar, this message translates to:
-  /// **'كتابة بريد…'**
-  String get qrReaderMail;
-
-  /// No description provided for @qrReaderMessage.
-  ///
-  /// In ar, this message translates to:
-  /// **'رسالة…'**
-  String get qrReaderMessage;
-
-  /// No description provided for @qrReaderOpenMap.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح في الخرائط…'**
-  String get qrReaderOpenMap;
-
-  /// No description provided for @qrReaderSubject.
-  ///
-  /// In ar, this message translates to:
-  /// **'الموضوع'**
-  String get qrReaderSubject;
-
-  /// No description provided for @qrReaderBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'النص'**
-  String get qrReaderBody;
-
-  /// No description provided for @qrReaderCoordinates.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإحداثيات'**
-  String get qrReaderCoordinates;
-
-  /// No description provided for @qrReaderHistoryTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجل القراءة'**
-  String get qrReaderHistoryTitle;
-
-  /// No description provided for @qrReaderHistoryEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا قراءات محفوظة بعد — حلّل محتوى وسيظهر هنا.'**
-  String get qrReaderHistoryEmpty;
-
-  /// No description provided for @qrReaderHistoryPrivacy.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجل القراءة يبقى على جهازك فقط ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).'**
-  String get qrReaderHistoryPrivacy;
-
-  /// No description provided for @qrReaderClearHistory.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح سجل القراءة'**
-  String get qrReaderClearHistory;
-
-  /// No description provided for @qrReaderClearHistoryTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح سجل القراءة؟'**
-  String get qrReaderClearHistoryTitle;
-
-  /// No description provided for @qrReaderClearHistoryBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستُحذف كل القراءات المحفوظة من هذا الجهاز.'**
-  String get qrReaderClearHistoryBody;
-
-  /// No description provided for @qrReaderDeleteEntry.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف من السجل'**
-  String get qrReaderDeleteEntry;
-
-  /// No description provided for @qrReaderResultSemantics.
-  ///
-  /// In ar, this message translates to:
-  /// **'نتيجة التحليل: {kind} — {title}'**
-  String qrReaderResultSemantics(String kind, String title);
 
   /// No description provided for @errorLogTitle.
   ///
@@ -7308,12 +6882,6 @@ abstract class AppLocalizations {
   /// **'واحة التركيز'**
   String get quickFocus;
 
-  /// No description provided for @quickHabits.
-  ///
-  /// In ar, this message translates to:
-  /// **'العادات'**
-  String get quickHabits;
-
   /// No description provided for @quickVault.
   ///
   /// In ar, this message translates to:
@@ -8089,24 +7657,6 @@ abstract class AppLocalizations {
   /// **'طالب ومجتهد في الثعلب'**
   String get hubDefaultFaculty;
 
-  /// No description provided for @hubDefaultHabitAdhkar.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذكار الصباح والمساء'**
-  String get hubDefaultHabitAdhkar;
-
-  /// No description provided for @hubDefaultHabitQuran.
-  ///
-  /// In ar, this message translates to:
-  /// **'قراءة ورد القرآن اليومي'**
-  String get hubDefaultHabitQuran;
-
-  /// No description provided for @hubDefaultHabitFocus.
-  ///
-  /// In ar, this message translates to:
-  /// **'جلسة تركيز بومودورو'**
-  String get hubDefaultHabitFocus;
-
   /// No description provided for @hubTagPersonal.
   ///
   /// In ar, this message translates to:
@@ -8124,18 +7674,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رسالة إلى المستقبل'**
   String get hubFutureMessageTitle;
-
-  /// No description provided for @moreCategoryTools.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدوات'**
-  String get moreCategoryTools;
-
-  /// No description provided for @moreCategoryFaith.
-  ///
-  /// In ar, this message translates to:
-  /// **'إسلاميات'**
-  String get moreCategoryFaith;
 
   /// No description provided for @moreToolStudentHubTitle.
   ///
@@ -8233,12 +7771,6 @@ abstract class AppLocalizations {
   /// **'تصدير واستعادة بياناتك (من غير الخزنة)'**
   String get moreToolBackupSubtitle;
 
-  /// No description provided for @moreHubSettingsTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإعدادات والتخصيص والنسخ الاحتياطي'**
-  String get moreHubSettingsTooltip;
-
   /// No description provided for @moreHubThemeLightTooltip.
   ///
   /// In ar, this message translates to:
@@ -8251,29 +7783,11 @@ abstract class AppLocalizations {
   /// **'الوضع الليلي'**
   String get moreHubThemeDarkTooltip;
 
-  /// No description provided for @moreHubModulesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'منظومة الإنتاجية والدراسة'**
-  String get moreHubModulesTitle;
-
-  /// No description provided for @moreHubSearchResults.
-  ///
-  /// In ar, this message translates to:
-  /// **'نتائج البحث'**
-  String get moreHubSearchResults;
-
   /// No description provided for @moreHubToolbox.
   ///
   /// In ar, this message translates to:
   /// **'صندوق الأدوات'**
   String get moreHubToolbox;
-
-  /// No description provided for @moreHubNoTool.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد أداة بهذا الاسم'**
-  String get moreHubNoTool;
 
   /// No description provided for @moreHubShareApp.
   ///
@@ -8299,48 +7813,6 @@ abstract class AppLocalizations {
   /// **'{greeting}، {name}'**
   String moreHubGreetingWithName(String greeting, String name);
 
-  /// No description provided for @moreHubMetricHabits.
-  ///
-  /// In ar, this message translates to:
-  /// **'العادات'**
-  String get moreHubMetricHabits;
-
-  /// No description provided for @moreHubMetricFocus.
-  ///
-  /// In ar, this message translates to:
-  /// **'التركيز'**
-  String get moreHubMetricFocus;
-
-  /// No description provided for @moreHubMetricStudy.
-  ///
-  /// In ar, this message translates to:
-  /// **'الدراسة'**
-  String get moreHubMetricStudy;
-
-  /// No description provided for @moreHubFocusMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'{done}/{goal}د'**
-  String moreHubFocusMinutes(int done, int goal);
-
-  /// No description provided for @moreHubWeekCommitment.
-  ///
-  /// In ar, this message translates to:
-  /// **'التزامك آخر 7 أيام'**
-  String get moreHubWeekCommitment;
-
-  /// No description provided for @moreHubSearchHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث عن أداة أو قسم...'**
-  String get moreHubSearchHint;
-
-  /// No description provided for @moreHubClearSearch.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح البحث'**
-  String get moreHubClearSearch;
-
   /// No description provided for @moreHubModuleSubjects.
   ///
   /// In ar, this message translates to:
@@ -8352,24 +7824,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{minutes} د اليوم'**
   String moreHubModuleFocusToday(int minutes);
-
-  /// No description provided for @moreHubModuleHabits.
-  ///
-  /// In ar, this message translates to:
-  /// **'{done} من {total}'**
-  String moreHubModuleHabits(int done, int total);
-
-  /// No description provided for @moreHubModuleVaultItems.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} عنصر'**
-  String moreHubModuleVaultItems(int count);
-
-  /// No description provided for @moreHubModuleVaultLegacy.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} عنصر في النسخة القديمة'**
-  String moreHubModuleVaultLegacy(int count);
 
   /// No description provided for @commonSemanticSeparator.
   ///
@@ -8665,71 +8119,17 @@ abstract class AppLocalizations {
   /// **'مسح الخزنة'**
   String get vaultWipeMenu;
 
-  /// No description provided for @vaultLegacyMigrateTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'نقل الخزنة القديمة'**
-  String get vaultLegacyMigrateTitle;
-
   /// No description provided for @vaultLegacyOfferBody.
   ///
   /// In ar, this message translates to:
   /// **'في الخزنة القديمة {notes} ملاحظة و{capsules} كبسولة.\n\nأنقلهم للخزنة دي مرة واحدة؟ هطلب رقم الخزنة القديمة (4 أرقام).\n\nالأصل هيفضل زي ما هو على الجهاز كنسخة احتياطية، ولو حصل أي خطأ في النقل مفيش حاجة هتتغيّر.'**
   String vaultLegacyOfferBody(int notes, int capsules);
 
-  /// No description provided for @vaultLater.
-  ///
-  /// In ar, this message translates to:
-  /// **'لاحقاً'**
-  String get vaultLater;
-
-  /// No description provided for @vaultMigrateNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'انقل الآن'**
-  String get vaultMigrateNow;
-
-  /// No description provided for @vaultNoLegacy.
-  ///
-  /// In ar, this message translates to:
-  /// **'مفيش خزنة قديمة على الجهاز'**
-  String get vaultNoLegacy;
-
-  /// No description provided for @vaultLegacyPinLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم الخزنة القديمة (4 أرقام)'**
-  String get vaultLegacyPinLabel;
-
-  /// No description provided for @vaultLegacyPinWrong.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرقم غير صحيح — لم يتغيّر شيء'**
-  String get vaultLegacyPinWrong;
-
-  /// No description provided for @vaultLegacyOpenFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر فتح الخزنة القديمة، لم يتغيّر شيء'**
-  String get vaultLegacyOpenFailed;
-
   /// No description provided for @vaultMigrationSuccessBody.
   ///
   /// In ar, this message translates to:
   /// **'اتنقل {verified} عنصر واتحقق من كل واحد بعد التشفير.\n\nالملاحظات: {notes} • الكبسولات: {capsules}\n\nالخزنة القديمة وبياناتها زي ما هي على الجهاز كنسخة احتياطية.'**
   String vaultMigrationSuccessBody(int verified, int notes, int capsules);
-
-  /// No description provided for @vaultMigrationFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'فشل النقل'**
-  String get vaultMigrationFailed;
-
-  /// No description provided for @vaultMigrationFailureBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'{error}\n\nاتحقق من {verified} عنصر.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.'**
-  String vaultMigrationFailureBody(String error, int verified);
 
   /// No description provided for @vaultMigrationFailureBodyWithFailures.
   ///
@@ -8738,41 +8138,11 @@ abstract class AppLocalizations {
   String vaultMigrationFailureBodyWithFailures(
       String error, int verified, int failed);
 
-  /// No description provided for @vaultMigrationSuccessTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم النقل والتحقق ✓'**
-  String get vaultMigrationSuccessTitle;
-
-  /// No description provided for @vaultMigrationFailureTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'النقل ما تمّش'**
-  String get vaultMigrationFailureTitle;
-
   /// No description provided for @vaultOk.
   ///
   /// In ar, this message translates to:
   /// **'تمام'**
   String get vaultOk;
-
-  /// No description provided for @vaultMigrateAllMenu.
-  ///
-  /// In ar, this message translates to:
-  /// **'نقل كل شيء من الخزنة القديمة'**
-  String get vaultMigrateAllMenu;
-
-  /// No description provided for @vaultOpenLegacyMenu.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح الخزنة القديمة (نسخة احتياطية)'**
-  String get vaultOpenLegacyMenu;
-
-  /// No description provided for @vaultDeleteLegacyMenu.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف نسخة الخزنة القديمة'**
-  String get vaultDeleteLegacyMenu;
 
   /// No description provided for @vaultLegacyBanner.
   ///
@@ -8780,95 +8150,17 @@ abstract class AppLocalizations {
   /// **'في الخزنة القديمة {notes} ملاحظة و{capsules} كبسولة لسه ما اتنقلوش'**
   String vaultLegacyBanner(int notes, int capsules);
 
-  /// No description provided for @vaultMigrateAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'انقل'**
-  String get vaultMigrateAction;
-
-  /// No description provided for @vaultNotYetTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مش هينفع دلوقتي'**
-  String get vaultNotYetTitle;
-
-  /// No description provided for @vaultDeleteLegacyBlockedBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'لسه فيه محتوى في الخزنة القديمة ما اتنقلش.\n\nانقل كل حاجة الأول، وبعدها تقدر تحذف النسخة القديمة من هنا.'**
-  String get vaultDeleteLegacyBlockedBody;
-
-  /// No description provided for @vaultDeleteLegacyTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف نسخة الخزنة القديمة؟'**
-  String get vaultDeleteLegacyTitle;
-
   /// No description provided for @vaultDeleteLegacyBody.
   ///
   /// In ar, this message translates to:
   /// **'هيتحذف من الجهاز: {notes} ملاحظة و{capsules} كبسولة في الخزنة القديمة، مع رقمها السري القديم.\n\nكل حاجة اتنقلت واتحقق منها في الخزنة دي بالفعل.\n\nده مش قابل للتراجع.'**
   String vaultDeleteLegacyBody(int notes, int capsules);
 
-  /// No description provided for @vaultKeepIt.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيبه'**
-  String get vaultKeepIt;
-
-  /// No description provided for @vaultDeleteLegacyConfirm.
-  ///
-  /// In ar, this message translates to:
-  /// **'احذف القديمة'**
-  String get vaultDeleteLegacyConfirm;
-
-  /// No description provided for @vaultLegacyDeleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتحذفت نسخة الخزنة القديمة'**
-  String get vaultLegacyDeleted;
-
   /// No description provided for @vaultLockedError.
   ///
   /// In ar, this message translates to:
   /// **'الخزنة مقفولة'**
   String get vaultLockedError;
-
-  /// No description provided for @vaultMigrationSaveIndexFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر حفظ الفهرس المشفّر'**
-  String get vaultMigrationSaveIndexFailed;
-
-  /// No description provided for @vaultMigrationIndexUnreadable.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفهرس المشفّر لم يُفك بعد الكتابة'**
-  String get vaultMigrationIndexUnreadable;
-
-  /// No description provided for @vaultMigrationItemMissing.
-  ///
-  /// In ar, this message translates to:
-  /// **'«{name}»: مش موجود بعد الحفظ'**
-  String vaultMigrationItemMissing(String name);
-
-  /// No description provided for @vaultMigrationItemChanged.
-  ///
-  /// In ar, this message translates to:
-  /// **'«{name}»: المحتوى اختلف بعد إعادة القراءة'**
-  String vaultMigrationItemChanged(String name);
-
-  /// No description provided for @vaultMigrationVerifyFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'فشل التحقق من {count} عنصر، رجعنا كل حاجة زي ما كانت'**
-  String vaultMigrationVerifyFailed(int count);
-
-  /// No description provided for @vaultMigratedNoteTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملاحظة منقولة'**
-  String get vaultMigratedNoteTitle;
 
   /// No description provided for @vaultAddPhoto.
   ///
@@ -8906,12 +8198,6 @@ abstract class AppLocalizations {
   /// **'رسالة لنفسك تُفتح في تاريخ تحدده'**
   String get vaultCapsuleSub;
 
-  /// No description provided for @vaultNewFolder.
-  ///
-  /// In ar, this message translates to:
-  /// **'مجلد جديد'**
-  String get vaultNewFolder;
-
   /// No description provided for @vaultImportTooBig.
   ///
   /// In ar, this message translates to:
@@ -8923,30 +8209,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم تشفير وحفظ {count} ملف ✓'**
   String vaultImportedCount(int count);
-
-  /// No description provided for @vaultFolderNameLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم المجلد'**
-  String get vaultFolderNameLabel;
-
-  /// No description provided for @vaultCreate.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنشاء'**
-  String get vaultCreate;
-
-  /// No description provided for @vaultFolderCreateFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر إنشاء المجلد'**
-  String get vaultFolderCreateFailed;
-
-  /// No description provided for @vaultFolderCreated.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم إنشاء المجلد ✓'**
-  String get vaultFolderCreated;
 
   /// No description provided for @vaultPickerUnavailable.
   ///
@@ -9074,12 +8336,6 @@ abstract class AppLocalizations {
   /// **'تُفكّ مؤقتاً للمشاركة فقط'**
   String get vaultShareCopySub;
 
-  /// No description provided for @vaultMoveToFolder.
-  ///
-  /// In ar, this message translates to:
-  /// **'نقل إلى مجلد'**
-  String get vaultMoveToFolder;
-
   /// No description provided for @vaultUnpin.
   ///
   /// In ar, this message translates to:
@@ -9091,30 +8347,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تثبيت في الأعلى'**
   String get vaultPinTop;
-
-  /// No description provided for @vaultNoFolder.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدون مجلد'**
-  String get vaultNoFolder;
-
-  /// No description provided for @vaultMoved.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم النقل ✓'**
-  String get vaultMoved;
-
-  /// No description provided for @vaultMoveFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر النقل'**
-  String get vaultMoveFailed;
-
-  /// No description provided for @vaultTabPhotos.
-  ///
-  /// In ar, this message translates to:
-  /// **'صور'**
-  String get vaultTabPhotos;
 
   /// No description provided for @vaultTabFiles.
   ///
@@ -9133,24 +8365,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كبسولات'**
   String get vaultTabCapsules;
-
-  /// No description provided for @vaultTabFolders.
-  ///
-  /// In ar, this message translates to:
-  /// **'مجلدات'**
-  String get vaultTabFolders;
-
-  /// No description provided for @vaultEmptyPhotosTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا صور بعد'**
-  String get vaultEmptyPhotosTitle;
-
-  /// No description provided for @vaultEmptyPhotosSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا'**
-  String get vaultEmptyPhotosSub;
 
   /// No description provided for @vaultEmptyFilesTitle.
   ///
@@ -9188,83 +8402,11 @@ abstract class AppLocalizations {
   /// **'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده'**
   String get vaultEmptyCapsulesSub;
 
-  /// No description provided for @vaultEmptyFoldersTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا مجلدات بعد'**
-  String get vaultEmptyFoldersTitle;
-
-  /// No description provided for @vaultEmptyFoldersSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك'**
-  String get vaultEmptyFoldersSub;
-
   /// No description provided for @vaultFolderItemCount.
   ///
   /// In ar, this message translates to:
   /// **'{count} عنصر'**
   String vaultFolderItemCount(int count);
-
-  /// No description provided for @vaultRename.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة تسمية'**
-  String get vaultRename;
-
-  /// No description provided for @vaultDeleteFolder.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف المجلد'**
-  String get vaultDeleteFolder;
-
-  /// No description provided for @vaultDeleteFolderTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف مجلد «{name}»'**
-  String vaultDeleteFolderTitle(String name);
-
-  /// No description provided for @vaultDeleteFolderEmptyBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'المجلد فاضي، حذفه مش هيأثر على أي شيء.'**
-  String get vaultDeleteFolderEmptyBody;
-
-  /// No description provided for @vaultDeleteFolderBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'فيه {count} عنصر داخل المجلد. تحب تعمل إيه؟'**
-  String vaultDeleteFolderBody(int count);
-
-  /// No description provided for @vaultMoveItemsToNoFolder.
-  ///
-  /// In ar, this message translates to:
-  /// **'انقل العناصر لبدون مجلد'**
-  String get vaultMoveItemsToNoFolder;
-
-  /// No description provided for @vaultDeleteEverything.
-  ///
-  /// In ar, this message translates to:
-  /// **'احذف كل حاجة'**
-  String get vaultDeleteEverything;
-
-  /// No description provided for @vaultFolderDeleteFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر حذف المجلد'**
-  String get vaultFolderDeleteFailed;
-
-  /// No description provided for @vaultFolderDeleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم حذف المجلد'**
-  String get vaultFolderDeleted;
-
-  /// No description provided for @vaultDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم'**
-  String get vaultDone;
 
   /// No description provided for @vaultCapsuleOpen.
   ///
@@ -9301,12 +8443,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تُفتح في'**
   String get vaultCapsuleOpensAtLabel;
-
-  /// No description provided for @vaultChoose.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختار'**
-  String get vaultChoose;
 
   /// No description provided for @vaultCapsuleSaveFailed.
   ///
@@ -11000,12 +10136,6 @@ abstract class AppLocalizations {
   /// **'عرض الشرائح يعمل — اضغط على الشاشة للإيقاف'**
   String get galleryViewerSlideshowRunning;
 
-  /// No description provided for @galleryViewerUseAsFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر فتح الخيار'**
-  String get galleryViewerUseAsFailed;
-
   /// No description provided for @galleryViewerOpenWithFailed.
   ///
   /// In ar, this message translates to:
@@ -11126,12 +10256,6 @@ abstract class AppLocalizations {
   /// **'نقل إلى ألبوم'**
   String get galleryViewerMoveToAlbum;
 
-  /// No description provided for @galleryViewerUseAs.
-  ///
-  /// In ar, this message translates to:
-  /// **'استخدام كخلفية / صورة جهة اتصال'**
-  String get galleryViewerUseAs;
-
   /// No description provided for @galleryViewerSlideshow.
   ///
   /// In ar, this message translates to:
@@ -11221,30 +10345,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قفل اللمس'**
   String get galleryViewerTouchLock;
-
-  /// No description provided for @galleryViewerMenuOrganize.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنظيم'**
-  String get galleryViewerMenuOrganize;
-
-  /// No description provided for @galleryViewerMenuPlaybackView.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل وعرض'**
-  String get galleryViewerMenuPlaybackView;
-
-  /// No description provided for @galleryViewerMenuImageOnly.
-  ///
-  /// In ar, this message translates to:
-  /// **'خاص بالصور'**
-  String get galleryViewerMenuImageOnly;
-
-  /// No description provided for @galleryViewerMenuOther.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخرى'**
-  String get galleryViewerMenuOther;
 
   /// No description provided for @galleryViewerDeviceVolume.
   ///
@@ -12692,12 +11792,6 @@ abstract class AppLocalizations {
   /// **'نكمل من {time}'**
   String musicResumeFrom(String time);
 
-  /// No description provided for @musicPlayFailedTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذر تشغيل \"{title}\"'**
-  String musicPlayFailedTitle(String title);
-
   /// No description provided for @musicPlayFailedMissingTitle.
   ///
   /// In ar, this message translates to:
@@ -13017,36 +12111,6 @@ abstract class AppLocalizations {
   /// **'{value}٪'**
   String percentValue(String value);
 
-  /// No description provided for @profileAvatarClassic.
-  ///
-  /// In ar, this message translates to:
-  /// **'الثعلب القيادي'**
-  String get profileAvatarClassic;
-
-  /// No description provided for @profileAvatarScholar.
-  ///
-  /// In ar, this message translates to:
-  /// **'ثعلب الدراسة'**
-  String get profileAvatarScholar;
-
-  /// No description provided for @profileAvatarSpiritual.
-  ///
-  /// In ar, this message translates to:
-  /// **'رفيق الطاعة'**
-  String get profileAvatarSpiritual;
-
-  /// No description provided for @profileAvatarCreative.
-  ///
-  /// In ar, this message translates to:
-  /// **'المبدع الرقمي'**
-  String get profileAvatarCreative;
-
-  /// No description provided for @profileAvatarExplorer.
-  ///
-  /// In ar, this message translates to:
-  /// **'المستكشف'**
-  String get profileAvatarExplorer;
-
   /// No description provided for @profileSaved.
   ///
   /// In ar, this message translates to:
@@ -13059,23 +12123,11 @@ abstract class AppLocalizations {
   /// **'الملف الشخصي والهوية'**
   String get profileTitle;
 
-  /// No description provided for @profileEditTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل الملف'**
-  String get profileEditTooltip;
-
   /// No description provided for @profileAddName.
   ///
   /// In ar, this message translates to:
   /// **'أضف اسمك'**
   String get profileAddName;
-
-  /// No description provided for @profileYourName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسمك'**
-  String get profileYourName;
 
   /// No description provided for @profilePersonalName.
   ///
@@ -13088,18 +12140,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتركه فارغًا لو لا تريد اسمًا'**
   String get profileNameHint;
-
-  /// No description provided for @profileShortcutCustomize.
-  ///
-  /// In ar, this message translates to:
-  /// **'التخصيص'**
-  String get profileShortcutCustomize;
-
-  /// No description provided for @profileChooseAvatar.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر شخصية الثعلب المعبرة عنك'**
-  String get profileChooseAvatar;
 
   /// No description provided for @profileGender.
   ///
@@ -13188,7 +12228,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanMigrationNoticeBody.
   ///
   /// In ar, this message translates to:
-  /// **'أزلنا تسجيلات الأذان المدمجة من التطبيق، وحوّلنا اختيارك لتنبيه النظام الافتراضي. تقدر تستورد صوتك الخاص من مركز الإشعارات وتختاره لأي صلاة. صوتك المستورد بنفسك ماتمسّش.'**
+  /// **'أزلنا تسجيلات أذان قديمة من التطبيق، وحوّلنا اختيارك للمؤذن الافتراضي لفرضك. تقدر تختار مؤذنًا آخر أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.'**
   String get adhanMigrationNoticeBody;
 
   /// No description provided for @adhanMigrationNoticeOk.
@@ -13641,66 +12681,6 @@ abstract class AppLocalizations {
   /// **'آخر يوم من الشهر: راجع مصروفاتك وميزانيتك في «مصروفاتي».'**
   String get notifExpensesBody;
 
-  /// No description provided for @vaultUnlockReason.
-  ///
-  /// In ar, this message translates to:
-  /// **'افتح خزنة الثعلب'**
-  String get vaultUnlockReason;
-
-  /// No description provided for @vaultEnterPinHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب الرقم السري لفتح الملاحظات المشفّرة'**
-  String get vaultEnterPinHint;
-
-  /// No description provided for @vaultWeakPin.
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم مكرّر بالكامل سهل التخمين، اختر رقمًا آخر'**
-  String get vaultWeakPin;
-
-  /// No description provided for @vaultReenterPin.
-  ///
-  /// In ar, this message translates to:
-  /// **'أعد إدخال الرقم للتأكيد'**
-  String get vaultReenterPin;
-
-  /// No description provided for @vaultCryptoSetupFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى'**
-  String get vaultCryptoSetupFailed;
-
-  /// No description provided for @vaultPinSet.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم تعيين الرقم السري للخزنة ✓'**
-  String get vaultPinSet;
-
-  /// No description provided for @vaultOpenFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر فتح المحتوى المشفّر. لم يُحذف شيء، حاول مرة أخرى.'**
-  String get vaultOpenFailed;
-
-  /// No description provided for @vaultConfirmIdentityReason.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكّد هويتك لتغيير رقم الخزنة'**
-  String get vaultConfirmIdentityReason;
-
-  /// No description provided for @vaultLockedChangePin.
-  ///
-  /// In ar, this message translates to:
-  /// **'انقفلت الخزنة، افتحها من جديد ثم غيّر الرقم'**
-  String get vaultLockedChangePin;
-
-  /// No description provided for @vaultCurrentPinTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرقم السري الحالي'**
-  String get vaultCurrentPinTitle;
-
   /// No description provided for @vaultWrongPin.
   ///
   /// In ar, this message translates to:
@@ -13725,65 +12705,11 @@ abstract class AppLocalizations {
   /// **'مسح كل شيء'**
   String get vaultWipeAll;
 
-  /// No description provided for @vaultBiometricOn.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم تفعيل الفتح بالبصمة ✓'**
-  String get vaultBiometricOn;
-
-  /// No description provided for @vaultBiometricOff.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم إيقاف الفتح بالبصمة'**
-  String get vaultBiometricOff;
-
-  /// No description provided for @vaultCreatePin.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنشئ رقماً سرياً (4 أرقام)'**
-  String get vaultCreatePin;
-
-  /// No description provided for @vaultEnterPin.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل الرقم السري'**
-  String get vaultEnterPin;
-
-  /// No description provided for @vaultOpenBiometric.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح بالبصمة'**
-  String get vaultOpenBiometric;
-
-  /// No description provided for @vaultDeletePin.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف رقم'**
-  String get vaultDeletePin;
-
   /// No description provided for @vaultForgotPinShort.
   ///
   /// In ar, this message translates to:
   /// **'نسيت الرقم؟'**
   String get vaultForgotPinShort;
-
-  /// No description provided for @vaultLockNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'قفل الخزنة'**
-  String get vaultLockNow;
-
-  /// No description provided for @vaultNewVaultEntry.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخزنة الجديدة (صور وملفات)'**
-  String get vaultNewVaultEntry;
-
-  /// No description provided for @vaultNewCapsule.
-  ///
-  /// In ar, this message translates to:
-  /// **'كبسولة جديدة'**
-  String get vaultNewCapsule;
 
   /// No description provided for @vaultEmptyTitle.
   ///
@@ -13796,12 +12722,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'احفظ ملاحظاتك أو بيانات الحسابات المهمة هنا.'**
   String get vaultEmptySubtitle;
-
-  /// No description provided for @vaultPinAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'تثبيت'**
-  String get vaultPinAction;
 
   /// No description provided for @vaultEditAction.
   ///
@@ -13839,24 +12759,6 @@ abstract class AppLocalizations {
   /// **'نسخ'**
   String get vaultCopy;
 
-  /// No description provided for @vaultDeleteNoteTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف الملاحظة؟'**
-  String get vaultDeleteNoteTitle;
-
-  /// No description provided for @vaultDeleteNoteBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يمكن التراجع عن الحذف.'**
-  String get vaultDeleteNoteBody;
-
-  /// No description provided for @vaultFieldTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'العنوان'**
-  String get vaultFieldTitle;
-
   /// No description provided for @vaultAccountDataTitle.
   ///
   /// In ar, this message translates to:
@@ -13881,102 +12783,6 @@ abstract class AppLocalizations {
   /// **'تدمير بعد أسبوع'**
   String get vaultDestroyWeek;
 
-  /// No description provided for @vaultSaveNew.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ في الخزنة'**
-  String get vaultSaveNew;
-
-  /// No description provided for @vaultSaveEdits.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ التعديلات'**
-  String get vaultSaveEdits;
-
-  /// No description provided for @vaultCapsuleTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كبسولة الزمن'**
-  String get vaultCapsuleTitle;
-
-  /// No description provided for @vaultCapsuleSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ الذي تحدده.'**
-  String get vaultCapsuleSubtitle;
-
-  /// No description provided for @vaultToggleMessage.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار / إخفاء الرسالة'**
-  String get vaultToggleMessage;
-
-  /// No description provided for @vaultCapsuleOpenTap.
-  ///
-  /// In ar, this message translates to:
-  /// **'مفتوحة. اضغط لإظهار الرسالة'**
-  String get vaultCapsuleOpenTap;
-
-  /// No description provided for @vaultDeleteCapsule.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف الكبسولة'**
-  String get vaultDeleteCapsule;
-
-  /// No description provided for @vaultCapsuleDeleteLocked.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يمكن حذف كبسولة قبل موعد فتحها'**
-  String get vaultCapsuleDeleteLocked;
-
-  /// No description provided for @vaultMessageToSelf.
-  ///
-  /// In ar, this message translates to:
-  /// **'رسالتك لنفسك'**
-  String get vaultMessageToSelf;
-
-  /// No description provided for @vaultPickUnlockDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر تاريخ الفتح'**
-  String get vaultPickUnlockDate;
-
-  /// No description provided for @vaultTagAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get vaultTagAll;
-
-  /// No description provided for @vaultTagPersonal.
-  ///
-  /// In ar, this message translates to:
-  /// **'شخصي'**
-  String get vaultTagPersonal;
-
-  /// No description provided for @vaultWrongPinRemaining.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرقم السري غير صحيح ({count} محاولات متبقية)'**
-  String vaultWrongPinRemaining(int count);
-
-  /// No description provided for @vaultLockedRetry.
-  ///
-  /// In ar, this message translates to:
-  /// **'مقفولة مؤقتاً، حاول بعد {seconds} ث'**
-  String vaultLockedRetry(int seconds);
-
-  /// No description provided for @vaultNotesTab.
-  ///
-  /// In ar, this message translates to:
-  /// **'🔐 الملاحظات ({count})'**
-  String vaultNotesTab(int count);
-
-  /// No description provided for @vaultCapsulesTab.
-  ///
-  /// In ar, this message translates to:
-  /// **'⏳ كبسولة ({count})'**
-  String vaultCapsulesTab(int count);
-
   /// No description provided for @vaultExpiresIn.
   ///
   /// In ar, this message translates to:
@@ -13995,12 +12801,6 @@ abstract class AppLocalizations {
   /// **'تدمير بعد {hours} س'**
   String vaultDestroyAfter(int hours);
 
-  /// No description provided for @vaultOpensAt.
-  ///
-  /// In ar, this message translates to:
-  /// **'تُفتح في {date}'**
-  String vaultOpensAt(String date);
-
   /// No description provided for @musicLibraryTitle.
   ///
   /// In ar, this message translates to:
@@ -14012,12 +12812,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رمضان'**
   String get moreToolRamadanTitle;
-
-  /// No description provided for @profileGoalTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدفك اليومي'**
-  String get profileGoalTitle;
 
   /// No description provided for @rafiqHomeGreetingSub.
   ///
@@ -14190,7 +12984,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerSettingsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'إعدادات المواقيت والموقع'**
+  /// **'إعدادات المواقيت'**
   String get prayerSettingsTitle;
 
   /// No description provided for @prayerHijriAdjust.
@@ -14205,23 +12999,11 @@ abstract class AppLocalizations {
   /// **'تعديل يدوي بالدقائق — لو اختلف مسجدك'**
   String get prayerManualAdjust;
 
-  /// No description provided for @prayerLocationPrivacy.
-  ///
-  /// In ar, this message translates to:
-  /// **'لو رفضت إذن الموقع، اختر مدينتك يدويًا وكل شيء هيشتغل عادي. موقعك لا يغادر جهازك.'**
-  String get prayerLocationPrivacy;
-
   /// No description provided for @prayerSaveApply.
   ///
   /// In ar, this message translates to:
   /// **'حفظ وتطبيق'**
   String get prayerSaveApply;
-
-  /// No description provided for @prayerSettingsLocation.
-  ///
-  /// In ar, this message translates to:
-  /// **'الموقع'**
-  String get prayerSettingsLocation;
 
   /// No description provided for @prayerSettingsMethod.
   ///
@@ -14270,18 +13052,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لو اختلفت رؤية الهلال في بلدك عن الحساب، قدّم التاريخ الهجري أو أخّره.'**
   String get prayerCrescentHint;
-
-  /// No description provided for @prayerQuickCities.
-  ///
-  /// In ar, this message translates to:
-  /// **'مدن سريعة'**
-  String get prayerQuickCities;
-
-  /// No description provided for @prayerChangeCity.
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير المدينة يدويًّا'**
-  String get prayerChangeCity;
 
   /// No description provided for @prayerMethodAutoCurrent.
   ///
@@ -14426,6 +13196,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تكرار التنبيه بعد ٥ دقائق مع اهتزاز'**
   String get notifFajrSpecialSub;
+
+  /// No description provided for @notifFajrPreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبه قبل الفجر'**
+  String get notifFajrPreTitle;
+
+  /// No description provided for @notifFajrPreSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت يوقظك قبل أذان الفجر بدقائق تختارها'**
+  String get notifFajrPreSub;
+
+  /// No description provided for @notifFajrPreSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت قبل الفجر'**
+  String get notifFajrPreSound;
+
+  /// No description provided for @notifFajrPreChooseSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صوت قبل الفجر'**
+  String get notifFajrPreChooseSound;
+
+  /// No description provided for @notifFajrPreNoSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا صوت مختار بعد'**
+  String get notifFajrPreNoSound;
+
+  /// No description provided for @notifFajrPreEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر الأصوات هنا فور إضافتها للتطبيق، ولن يرن المنبه قبل اختيار صوت.'**
+  String get notifFajrPreEmpty;
+
+  /// No description provided for @notifFajrPreMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الفجر بـ'**
+  String get notifFajrPreMinutes;
+
+  /// No description provided for @notifFajrPreMinutesValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} دقيقة'**
+  String notifFajrPreMinutesValue(String minutes);
+
+  /// No description provided for @notifFajrPreRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الصوت'**
+  String get notifFajrPreRepeat;
+
+  /// No description provided for @notifFajrPreVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى صوت المنبه'**
+  String get notifFajrPreVolume;
+
+  /// No description provided for @notifFajrPreVibrate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اهتزاز مع الصوت'**
+  String get notifFajrPreVibrate;
+
+  /// No description provided for @notifFajrPreRespectSilent.
+  ///
+  /// In ar, this message translates to:
+  /// **'احترام وضع الصامت'**
+  String get notifFajrPreRespectSilent;
+
+  /// No description provided for @notifFajrPreRespectSilentSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا صوت والموبايل صامت أو اهتزاز، حتى يرجع للوضع العادي'**
+  String get notifFajrPreRespectSilentSub;
+
+  /// No description provided for @notifFajrPreAlarmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبه قبل الفجر'**
+  String get notifFajrPreAlarmTitle;
+
+  /// No description provided for @notifFajrPreAlarmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، اقترب أذان الفجر (بعد {minutes} دقيقة)'**
+  String notifFajrPreAlarmBody(String name, String minutes);
+
+  /// No description provided for @notifFajrPreStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف المنبه'**
+  String get notifFajrPreStop;
+
+  /// No description provided for @notifFajrPreSummaryOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبه قبل الفجر: قبلها بـ{minutes} دقيقة • {sound}'**
+  String notifFajrPreSummaryOn(String minutes, String sound);
+
+  /// No description provided for @notifFajrPreSummaryNoSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبه قبل الفجر مفعّل • بانتظار اختيار صوت'**
+  String get notifFajrPreSummaryNoSound;
+
+  /// No description provided for @notifFajrPreSummaryOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبه قبل الفجر متوقف'**
+  String get notifFajrPreSummaryOff;
 
   /// No description provided for @notifSavePrayer.
   ///
@@ -15489,12 +14373,6 @@ abstract class AppLocalizations {
   /// **'لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.'**
   String get notifCatalogPreviewUnavailable;
 
-  /// No description provided for @notifBundledNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'مدمج — يعمل أوفلاين'**
-  String get notifBundledNote;
-
   /// No description provided for @adhkarChooseSection.
   ///
   /// In ar, this message translates to:
@@ -16046,24 +14924,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إعدادات المصحف'**
   String get mushafSettingsTitle;
-
-  /// No description provided for @mushafApprovedTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصحف المعتمد'**
-  String get mushafApprovedTitle;
-
-  /// No description provided for @mushafScannedOnlyTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصحف المصوّر فقط'**
-  String get mushafScannedOnlyTitle;
-
-  /// No description provided for @mushafScannedOnlyBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة. البحث بالكلمة يوصلك لصفحة الآية المصوّرة مع بطاقتها للنسخ والمشاركة.'**
-  String get mushafScannedOnlyBody;
 
   /// No description provided for @mushafKeepAwake.
   ///
@@ -16674,7 +15534,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifTabQuiet.
   ///
   /// In ar, this message translates to:
-  /// **'الهدوء'**
+  /// **'المزيد'**
   String get notifTabQuiet;
 
   /// No description provided for @notifHeroNext.
@@ -16710,7 +15570,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifChooseMuezzinSub.
   ///
   /// In ar, this message translates to:
-  /// **'بالاسم الحقيقي • مدمج يعمل أوفلاين'**
+  /// **'اختر المؤذن لهذه الصلاة'**
   String get notifChooseMuezzinSub;
 
   /// No description provided for @notifBundledSheikhs.
@@ -16752,7 +15612,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifQuietSection.
   ///
   /// In ar, this message translates to:
-  /// **'الهدوء والحالة'**
+  /// **'الأذان والحالة'**
   String get notifQuietSection;
 
   /// No description provided for @notifOtherSection.
@@ -17709,47 +16569,17 @@ abstract class AppLocalizations {
   /// **'جيب الثعلب السري'**
   String get pocketTitle;
 
-  /// No description provided for @morePocketTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'جيب الثعلب السري'**
-  String get morePocketTitle;
-
-  /// No description provided for @morePocketSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حساباتك وملاحظاتك وملفاتك وكبسولاتك، مقفولة برقمك'**
-  String get morePocketSubtitle;
-
   /// No description provided for @moreSmallToolsTitle.
   ///
   /// In ar, this message translates to:
   /// **'أدوات صغيرة'**
   String get moreSmallToolsTitle;
 
-  /// No description provided for @moreQrCornerTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ركن QR'**
-  String get moreQrCornerTitle;
-
   /// No description provided for @qrCornerTitle.
   ///
   /// In ar, this message translates to:
   /// **'ركن QR'**
   String get qrCornerTitle;
-
-  /// No description provided for @qrTabCreate.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنشاء'**
-  String get qrTabCreate;
-
-  /// No description provided for @qrReaderUssdNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكواد USSD محظورة ولا تُفتح'**
-  String get qrReaderUssdNote;
 
   /// No description provided for @ageDeleteBirthDate.
   ///
@@ -17816,12 +16646,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'افتح جيب الثعلب السري لتراها'**
   String get pocketCapsuleNotifBody;
-
-  /// No description provided for @profilePhoto.
-  ///
-  /// In ar, this message translates to:
-  /// **'صورة الملف الشخصي'**
-  String get profilePhoto;
 
   /// No description provided for @profileBio.
   ///
@@ -17949,18 +16773,6 @@ abstract class AppLocalizations {
   /// **'تعذّرت مشاركة كارت التعريف'**
   String get profileIdCardShareFailed;
 
-  /// No description provided for @profileColor.
-  ///
-  /// In ar, this message translates to:
-  /// **'لون الملف'**
-  String get profileColor;
-
-  /// No description provided for @moreHubSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل اللي يهمك، من غير زحمة ولا تكرار'**
-  String get moreHubSubtitle;
-
   /// No description provided for @studentsMarkTaskDone.
   ///
   /// In ar, this message translates to:
@@ -17972,54 +16784,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء إنجاز المهمة اليوم'**
   String get studentsMarkTaskUndone;
-
-  /// No description provided for @profileChooseFox.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر ثعلبك'**
-  String get profileChooseFox;
-
-  /// No description provided for @profileChooseFoxSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'يظهر في ملفك وبطاقة المزيد'**
-  String get profileChooseFoxSub;
-
-  /// No description provided for @profileBioHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'سطر واحد يعرّف بك'**
-  String get profileBioHint;
-
-  /// No description provided for @profileBirthday.
-  ///
-  /// In ar, this message translates to:
-  /// **'يوم الميلاد'**
-  String get profileBirthday;
-
-  /// No description provided for @profileBirthdayOptional.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختياري — يظهر أيضًا في أداة حساب العمر'**
-  String get profileBirthdayOptional;
-
-  /// No description provided for @profileBirthdayAdd.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف يوم ميلادك'**
-  String get profileBirthdayAdd;
-
-  /// No description provided for @profileBirthdayClear.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف يوم الميلاد'**
-  String get profileBirthdayClear;
-
-  /// No description provided for @settingsAccentPreviewSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'عاين شكل التطبيق بكل لون قبل تفعيله'**
-  String get settingsAccentPreviewSub;
 
   /// No description provided for @settingsAccentApply.
   ///
@@ -18864,7 +17628,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreSadaqahReminderOptional.
   ///
   /// In ar, this message translates to:
-  /// **'اختياري — بلا تذكير افتراضيًا'**
+  /// **'موقوف — فعّله ليصلك كل يوم'**
   String get moreSadaqahReminderOptional;
 
   /// No description provided for @moreSadaqahReminderMasterOff.
@@ -18908,6 +17672,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وصلت لحد {count} ملاحظة — احذف القديم أولًا'**
   String moreNotesLimit(int count);
+
+  /// No description provided for @developerAboutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صانع «الثعلب» 🌿'**
+  String get developerAboutTitle;
+
+  /// No description provided for @developerAboutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت عربي واحد يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.'**
+  String get developerAboutBody;
+
+  /// No description provided for @developerSectionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقسام الثعلب الأربعة'**
+  String get developerSectionsTitle;
+
+  /// No description provided for @developerEmailLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get developerEmailLabel;
+
+  /// No description provided for @developerEmailCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ البريد'**
+  String get developerEmailCopied;
+
+  /// No description provided for @licensesIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل مكتبة وأصل ومصدر فعلي في التطبيق، مرتبة في مجموعات. نص رخصة كل مكتبة كما نشرته الحزمة نفسها، بلا اختصار ولا ادعاء.'**
+  String get licensesIntro;
+
+  /// No description provided for @licensesManualSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتوى والأصول'**
+  String get licensesManualSection;
+
+  /// No description provided for @licensesPackagesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتبات مفتوحة المصدر'**
+  String get licensesPackagesSection;
+
+  /// No description provided for @licensesAppTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق «الثعلب» وكوده'**
+  String get licensesAppTitle;
+
+  /// No description provided for @licensesAppBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الحقوق محفوظة © 2026 أحمد محمد (au7md). كود التطبيق ملك خاص لصاحبه؛ لا يجوز نسخه أو تعديله أو توزيعه دون إذن. التفاصيل في ملف LICENSE بالمستودع. هذا لا يمس حقوق أصحاب المكتبات والمحتوى المرخّص أدناه.'**
+  String get licensesAppBody;
+
+  /// No description provided for @licensesFoxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم الثعلب وأيقونته'**
+  String get licensesFoxTitle;
+
+  /// No description provided for @licensesFoxBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها.'**
+  String get licensesFoxBody;
 }
 
 class _AppLocalizationsDelegate

@@ -2,19 +2,18 @@ package com.au7md.thalab_app
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.res.Configuration
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
 import java.util.Calendar
 
 // =============================================================================
-// حزمة «ليلي» العريضة الداكنة (كحلي وذهبي) فوق الـ17 القائمة = 21:
-// مواقيت عريضة بعدّاد كبير وستة مواقيت بأيقونات والنشطة مميزة،
-// عدّاد رمضان عريض، ذكر عريض، وصدقة جارية (دعوة بظهر الغيب فقط —
-// لا جمع تبرعات ولا ادعاءات، والعدّاد عدّات «آمين» على هذا الجهاز).
-// البيانات حقيقية من مواقيت الصلاة المحفوظة ولقطة الويدجت نفسها،
-// والتحديث نبضة الدقيقة القائمة + Chronometer من النظام، فلا
-// مؤقّت ثانية ولا استنزاف بطارية إضافي.
+// الويدجت الليلية الداكنة (كحلي وذهبي) بعد إعادة التعيين: مواقيت
+// اليوم الليلية 4×2 (ويدجت الصلاة الأول، بزر تحديث يدوي فوري) وصدقة
+// جارية باستمراريتها اليومية. البيانات حقيقية من مواقيت الصلاة
+// المحفوظة ولقطة الويدجت نفسها، والتحديث نبضة الدقيقة القائمة +
+// Chronometer من النظام، فلا مؤقّت ثانية ولا استنزاف بطارية إضافي.
 // =============================================================================
 
 private object N {
@@ -23,11 +22,6 @@ private object N {
 
     fun section(context: Context, name: String): JSONObject? =
         snapshot(context)?.optJSONObject(name)
-
-    fun stale(context: Context): Boolean {
-        val day = snapshot(context)?.optString("day") ?: return true
-        return day.isNotEmpty() && day != ThalabWidgetStore.dayKey(0)
-    }
 
     fun digits(context: Context, value: Any): String =
         ThalabWidgetStore.digits(context, value)
@@ -53,7 +47,9 @@ private object N {
             }
         }
         val hijri = section(context, "hijri")
-        if (hijri != null && !stale(context)) {
+        val stale = snapshot(context)?.optString("day")
+            ?.let { it.isNotEmpty() && it != today } ?: true
+        if (hijri != null && !stale) {
             return hijriText(
                 context,
                 hijri.optInt("day"),
@@ -80,42 +76,62 @@ private object N {
         )
     }
 
-    fun adhkarKeyNow(): String {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return when {
-            hour in 4..6 -> "istiqaz"
-            hour in 7..14 -> "sabah"
-            hour in 15..19 -> "masaa"
-            else -> "nawm"
+    /**
+     * وضع التطبيق الليلي/النهاري نفسه (app_theme_mode في تفضيلات
+     * Flutter)، لا وضع النظام وحده: النظام يُستشار فقط إن اختار
+     * المستخدم «حسب النظام» داخل التطبيق.
+     */
+    fun appDark(context: Context): Boolean {
+        val mode = try {
+            context.getSharedPreferences(
+                "FlutterSharedPreferences", Context.MODE_PRIVATE
+            ).getString("flutter.app_theme_mode", "light")
+        } catch (e: Exception) {
+            "light"
+        }
+        return when (mode) {
+            "dark" -> true
+            "system" -> (context.resources.configuration.uiMode and
+                Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+            else -> false
         }
     }
 
-    fun adhkarDayKey(): String {
-        val c = Calendar.getInstance()
-        return "${c.get(Calendar.YEAR)}-${c.get(Calendar.MONTH) + 1}-" +
-            "${c.get(Calendar.DAY_OF_MONTH)}"
-    }
-
-    /** تقدّم قسم أذكار: لقطة اليوم أو فعل «التالي» الراجع الأحدث. */
-    fun adhkarDone(context: Context, key: String, snapshotDone: Int): Int {
-        var done = if (stale(context)) 0 else snapshotDone
-        val pending = ThalabWidgetStore.adhkarPending(context)
-        if (pending != null && pending.first == key &&
-            pending.third == adhkarDayKey()
-        ) {
-            done = maxOf(done, pending.second)
+    /**
+     * عائلة ألوان ويدجت الصلاة المعتمدة حسب الفرض القادم ووضع
+     * التطبيق: فجر ليلي، شروق/مغرب غروب، ظهر/عصر نهاري (وليلي
+     * ثانٍ إن كان وضع التطبيق داكنًا)، عشاء ليلي ثانٍ.
+     * تعيد (الخلفية، هل هي النهارية الفاتحة؟).
+     */
+    fun prayerPalette(dark: Boolean, nextKey: String): Pair<Int, Boolean> =
+        when (nextKey) {
+            "fajr" -> R.drawable.widget_prayer_bg_night to false
+            "sunrise", "maghrib" ->
+                R.drawable.widget_prayer_bg_sunset to false
+            "dhuhr", "asr" -> if (dark) {
+                R.drawable.widget_prayer_bg_night2 to false
+            } else {
+                R.drawable.widget_prayer_bg_day to true
+            }
+            else -> R.drawable.widget_prayer_bg_night2 to false
         }
-        return done
-    }
 
-    /** إزاحة أيام من يوم حساب اللقطة، لعدّاد رمضان بعد منتصف الليل. */
-    fun dayDiffFromSnapshot(context: Context): Int {
-        val day = snapshot(context)?.optString("day") ?: return 0
-        val parts = day.split("-")
-        if (parts.size != 3) return 0
-        val y = parts[0].toIntOrNull() ?: return 0
-        val m = parts[1].toIntOrNull() ?: return 0
-        val d = parts[2].toIntOrNull() ?: return 0
+    /**
+     * استمرارية صدقة جارية الفعلية اليوم بنفس منطق الشاشة: تبقى إن
+     * كان آخر إتمام اليوم أو أمس، وتنقطع إن مرّ يوم كامل بلا إتمام —
+     * تُحسب هنا من تاريخ آخر إتمام فتبقى صحيحة بعد منتصف الليل.
+     * تعيد (الاستمرارية، أُتم اليوم؟).
+     */
+    fun sadaqahStreak(sadaqah: JSONObject?): Pair<Int, Boolean> {
+        if (sadaqah == null) return 0 to false
+        val stored = sadaqah.optInt("streak")
+        val last = sadaqah.optString("lastDoneDate")
+        val parts = last.split("-")
+        if (stored <= 0 || parts.size != 3) return 0 to false
+        val y = parts[0].toIntOrNull() ?: return 0 to false
+        val m = parts[1].toIntOrNull() ?: return 0 to false
+        val d = parts[2].toIntOrNull() ?: return 0 to false
         val then = Calendar.getInstance().apply {
             set(y, m - 1, d, 0, 0, 0)
             set(Calendar.MILLISECOND, 0)
@@ -126,21 +142,26 @@ private object N {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
-        return ((now.timeInMillis - then.timeInMillis) / 86400000L).toInt()
+        val gap = ((now.timeInMillis - then.timeInMillis) / 86400000L).toInt()
+        return when (gap) {
+            0 -> stored to true
+            1 -> stored to false
+            else -> 0 to false
+        }
     }
 }
 
 // -----------------------------------------------------------------------------
-// مواقيت ليلية عريضة 4×2: «الفجر خلال ٨:٥٨:٤٨» وستة مواقيت بأيقونات
+// ويدجت الصلاة المجمعة الأولى 4×2 بالمقاس المعتمد 340×170 حرفيًا:
+// عمود جانبي (ثعلب شفاف بلا أي خلفية فوق، تحديث دائري ↻ تحت)،
+// مدينة وهجري، «الصلاة القادمة · الفرض وقته» وعدّاد، وست خلايا
+// مواقيت والنشطة برتقالية. الألوان ديناميكية حسب الفرض القادم
+// ووضع التطبيق الليلي/النهاري، وبعد العشاء يتظلل فجر الغد.
 // -----------------------------------------------------------------------------
 class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
 
     private val colIds = intArrayOf(
         R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5, R.id.w_c6
-    )
-    private val iconIds = intArrayOf(
-        R.id.w_c1_icon, R.id.w_c2_icon, R.id.w_c3_icon,
-        R.id.w_c4_icon, R.id.w_c5_icon, R.id.w_c6_icon
     )
     private val nameIds = intArrayOf(
         R.id.w_c1_name, R.id.w_c2_name, R.id.w_c3_name,
@@ -151,22 +172,13 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         R.id.w_c4_time, R.id.w_c5_time, R.id.w_c6_time
     )
 
-    private fun iconFor(key: String): Int = when (key) {
-        "fajr" -> R.drawable.widget_ic_prayer_fajr
-        "sunrise" -> R.drawable.widget_ic_prayer_sunrise
-        "dhuhr" -> R.drawable.widget_ic_prayer_dhuhr
-        "asr" -> R.drawable.widget_ic_prayer_asr
-        "maghrib" -> R.drawable.widget_ic_prayer_maghrib
-        "isha" -> R.drawable.widget_ic_prayer_isha
-        else -> R.drawable.widget_ic_mosque
-    }
-
     override fun build(
         context: Context,
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews {
-        // تحجيم حقيقي: ارتفاع صغير = نسخة مضغوطة بنفس المعرفات.
+        // المقاس المعتمد كاملًا؛ ارتفاع أصغر = نسخة مضغوطة بنفس
+        // البنية والمسافات النسبية بلا تداخل ولا ضغط.
         val minHeight = manager.getAppWidgetOptions(appWidgetId)
             .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         val views = RemoteViews(
@@ -181,10 +193,19 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "prayer")
         )
 
+        // اختصار تحديث يدوي دائري: تحديث فوري للبيانات والعدّاد
+        // الآن بدل انتظار نبضة الدقيقة، فلا يظهر تأخير على الشاشة.
+        // الثعلب فوقه شفاف بلا أي خلفية، ولمسه يحدّث كالزر.
+        views.setTextViewText(R.id.w_refresh, "↻")
+        val refreshAction =
+            ThalabWidgetUpdater.action(context, "widget_refresh")
+        views.setOnClickPendingIntent(R.id.w_refresh, refreshAction)
+        views.setOnClickPendingIntent(R.id.w_fox, refreshAction)
+
         val city = N.snapshot(context)?.optString("locationLabel") ?: ""
         views.setTextViewText(
             R.id.w_city,
-            city.ifEmpty {
+            "📍 " + city.ifEmpty {
                 ThalabLocale.pick(context, "مواقيت الصلاة", "Prayer times")
             }
         )
@@ -192,6 +213,25 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
 
         val today = ThalabWidgetStore.todaySlots(context)
         val next = ThalabWidgetStore.nextSlot(context)
+
+        // ألوان ديناميكية معتمدة: العائلة من الفرض القادم ووضع
+        // التطبيق نفسه (لا النظام وحده إن اختلف عنه).
+        val dark = N.appDark(context)
+        val (bg, isDay) = N.prayerPalette(dark, next?.key ?: "isha")
+        val ink = if (isDay) 0xFF3A2A18.toInt() else 0xFFFFFFFF.toInt()
+        val soft = if (isDay) 0xE63A2A18.toInt() else 0xEBFFFFFF.toInt()
+        val cellInk = if (isDay) 0xD93A2A18.toInt() else 0xD9FFFFFF.toInt()
+        views.setInt(R.id.w_root, "setBackgroundResource", bg)
+        views.setTextColor(R.id.w_city, soft)
+        views.setTextColor(R.id.w_hijri, soft)
+        views.setTextColor(R.id.w_next_label, ink)
+        views.setTextColor(R.id.w_chrono, ink)
+        views.setTextColor(R.id.w_refresh, ink)
+        views.setInt(
+            R.id.w_refresh, "setBackgroundResource",
+            if (isDay) R.drawable.widget_prayer_refresh_day_bg
+            else R.drawable.widget_prayer_refresh_bg
+        )
 
         if (next == null || today.isEmpty()) {
             views.setTextViewText(
@@ -207,7 +247,13 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
 
         views.setTextViewText(
             R.id.w_next_label,
-            ThalabLocale.pick(context, "${next.name} خلال", "${next.name} in")
+            ThalabLocale.pick(
+                context,
+                "الصلاة القادمة · ${next.name} " +
+                    ThalabWidgetStore.timeText(context, next.atMs),
+                "Next prayer · ${next.name} " +
+                    ThalabWidgetStore.timeText(context, next.atMs)
+            )
         )
         views.setViewVisibility(R.id.w_chrono, View.VISIBLE)
         ThalabWidgetUpdater.bindCountdown(views, R.id.w_chrono, next.atMs)
@@ -220,25 +266,30 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             }
             views.setViewVisibility(colIds[i], View.VISIBLE)
             // النشطة هي القادمة؛ وبعد العشاء القادمة فجر الغد
-            // فيُميَّز عمود الفجر نفسه.
+            // فيتظلل عمود الفجر نفسه.
             val active = slot.key == next.key
             views.setInt(
                 colIds[i], "setBackgroundResource",
-                if (active) R.drawable.widget_night_chip_bg else 0
+                when {
+                    active -> R.drawable.widget_prayer_cell_on_bg
+                    isDay -> R.drawable.widget_prayer_cell_day_bg
+                    else -> R.drawable.widget_prayer_cell_bg
+                }
             )
-            views.setImageViewResource(iconIds[i], iconFor(slot.key))
-            views.setInt(iconIds[i], "setImageAlpha", if (active) 255 else 165)
             views.setTextViewText(nameIds[i], slot.name)
+            // وقت الخلية بلا ص/م كما في التصور المعتمد.
             views.setTextViewText(
-                timeIds[i], ThalabWidgetStore.timeText(context, slot.atMs)
+                timeIds[i],
+                ThalabWidgetStore.timeText(context, slot.atMs)
+                    .substringBeforeLast(' ')
             )
             views.setTextColor(
                 nameIds[i],
-                if (active) 0xFFFFD48A.toInt() else 0xD9FFFFFF.toInt()
+                if (active) 0xFFFFFFFF.toInt() else cellInk
             )
             views.setTextColor(
                 timeIds[i],
-                if (active) 0xFFFFD48A.toInt() else 0xFFFFFFFF.toInt()
+                if (active) 0xFFFFFFFF.toInt() else ink
             )
         }
         return views
@@ -246,210 +297,9 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
 }
 
 // -----------------------------------------------------------------------------
-// عدّاد رمضان ليلي عريض 4×1: أيام كبيرة، وفي الشهر عدّاد إفطار/سحور
-// -----------------------------------------------------------------------------
-class ThalabRamadanNightWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_ramadan_night)
-        views.setOnClickPendingIntent(
-            R.id.w_root, ThalabWidgetUpdater.openApp(context, "ramadan")
-        )
-        views.setTextViewText(
-            R.id.w_title,
-            ThalabLocale.pick(context, "عدّاد رمضان", "Ramadan countdown")
-        )
-        val ramadan = N.section(context, "ramadan")
-        if (ramadan == null) {
-            views.setTextViewText(R.id.w_body, N.openAppText(context))
-            views.setTextViewText(R.id.w_sub, "")
-            views.setTextViewText(R.id.w_big, "—")
-            views.setViewVisibility(R.id.w_big, View.VISIBLE)
-            views.setViewVisibility(R.id.w_chrono, View.GONE)
-            return views
-        }
-        val diff = N.dayDiffFromSnapshot(context)
-        var inRamadan = ramadan.optBoolean("inRamadan")
-        var hijriDay = ramadan.optInt("hijriDay") + diff
-        var daysUntil = ramadan.optInt("daysUntil") - diff
-        if (!inRamadan && daysUntil <= 0) {
-            inRamadan = true
-            hijriDay = 1 - daysUntil
-        }
-        if (inRamadan && hijriDay > 30) {
-            inRamadan = false
-            daysUntil = 0
-        }
-        if (!inRamadan) {
-            views.setTextViewText(
-                R.id.w_body,
-                ThalabLocale.pick(
-                    context, "يومًا على رمضان", "days until Ramadan"
-                )
-            )
-            views.setTextViewText(
-                R.id.w_sub,
-                ThalabLocale.pick(
-                    context,
-                    "اللهم بلّغنا رمضان · اضغط لفتح ركن رمضان",
-                    "Tap to open the Ramadan corner"
-                )
-            )
-            views.setTextViewText(
-                R.id.w_big, N.digits(context, daysUntil.coerceAtLeast(0))
-            )
-            views.setViewVisibility(R.id.w_big, View.VISIBLE)
-            views.setViewVisibility(R.id.w_chrono, View.GONE)
-            return views
-        }
-        // داخل الشهر: الإفطار مغرب اليوم والسحور فجر الغد من
-        // المواقيت المحفوظة، والعدّاد Chronometer من النظام.
-        val slots = ThalabWidgetStore.slots(context)
-        val now = System.currentTimeMillis()
-        val maghrib = slots.firstOrNull { it.key == "maghrib" && it.atMs > now }
-        val fajr = slots.firstOrNull { it.key == "fajr" && it.atMs > now }
-        val nextIsIftar = maghrib != null &&
-            (fajr == null || maghrib.atMs < fajr.atMs)
-        val target = if (nextIsIftar) maghrib else fajr
-        views.setTextViewText(
-            R.id.w_title,
-            ThalabLocale.pick(
-                context,
-                "رمضان ${N.digits(context, hijriDay)}",
-                "Ramadan $hijriDay"
-            )
-        )
-        if (target == null) {
-            views.setTextViewText(R.id.w_body, N.openAppText(context))
-            views.setTextViewText(R.id.w_sub, "")
-            views.setTextViewText(R.id.w_big, "—")
-            views.setViewVisibility(R.id.w_big, View.VISIBLE)
-            views.setViewVisibility(R.id.w_chrono, View.GONE)
-            return views
-        }
-        val label = if (nextIsIftar) {
-            ThalabLocale.pick(context, "الإفطار", "Iftar")
-        } else {
-            ThalabLocale.pick(context, "السحور", "Suhoor")
-        }
-        views.setTextViewText(
-            R.id.w_body,
-            ThalabLocale.pick(
-                context, "$label خلال", "$label in"
-            )
-        )
-        views.setTextViewText(
-            R.id.w_sub,
-            ThalabLocale.pick(
-                context,
-                "$label ${ThalabWidgetStore.timeText(context, target.atMs)} · " +
-                    "تقبل الله صيامك",
-                "$label ${ThalabWidgetStore.timeText(context, target.atMs)}"
-            )
-        )
-        views.setViewVisibility(R.id.w_big, View.GONE)
-        views.setViewVisibility(R.id.w_chrono, View.VISIBLE)
-        ThalabWidgetUpdater.bindCountdown(views, R.id.w_chrono, target.atMs)
-        return views
-    }
-}
-
-// -----------------------------------------------------------------------------
-// ذكر ليلي عريض 4×2: ذكر وقتك بخط كبير و«التالي» من الويدجت
-// -----------------------------------------------------------------------------
-class ThalabDhikrNightWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews {
-        val key = N.adhkarKeyNow()
-        val views = RemoteViews(context.packageName, R.layout.widget_dhikr_night)
-        views.setOnClickPendingIntent(
-            R.id.w_root, ThalabWidgetUpdater.openApp(context, "adhkar:$key")
-        )
-        val section = N.section(context, "adhkar")?.optJSONObject(key)
-        if (section == null) {
-            views.setTextViewText(
-                R.id.w_title,
-                ThalabLocale.pick(context, "ذكر وقتك", "Dhikr of your time")
-            )
-            views.setTextViewText(R.id.w_body, N.openAppText(context))
-            views.setTextViewText(R.id.w_sub, "")
-            views.setViewVisibility(R.id.w_action, View.GONE)
-            views.setViewVisibility(R.id.w_progress, View.GONE)
-            return views
-        }
-        val items = section.optJSONArray("items")
-        val total = section.optInt("total", items?.length() ?: 0)
-        val done = N.adhkarDone(context, key, section.optInt("done"))
-            .coerceIn(0, total)
-        val finished = total == 0 || done >= total
-        val item = if (finished) null else items?.optJSONObject(done)
-        views.setTextViewText(R.id.w_title, section.optString("title"))
-        views.setTextViewText(
-            R.id.w_body,
-            item?.optString("text") ?: ThalabLocale.pick(
-                context,
-                "أتممت أذكار هذا الوقت، تقبل الله منك",
-                "You finished this time's adhkar"
-            )
-        )
-        val repeat = item?.optInt("count", 1) ?: 1
-        val source = item?.optString("source") ?: ""
-        views.setTextViewText(
-            R.id.w_sub,
-            buildString {
-                append(
-                    ThalabLocale.pick(
-                        context,
-                        "${N.digits(context, done)} من ${N.digits(context, total)}",
-                        "$done of $total"
-                    )
-                )
-                if (repeat > 1) {
-                    append(
-                        ThalabLocale.pick(
-                            context,
-                            " · يُكرر ${N.digits(context, repeat)}",
-                            " · repeat $repeat"
-                        )
-                    )
-                }
-                if (source.isNotEmpty()) append(" · ").append(source)
-            }
-        )
-        views.setViewVisibility(R.id.w_progress, View.VISIBLE)
-        views.setProgressBar(
-            R.id.w_progress, 100,
-            if (total > 0) done * 100 / total else 0, false
-        )
-        views.setViewVisibility(R.id.w_action, View.VISIBLE)
-        views.setTextViewText(
-            R.id.w_action,
-            if (finished) {
-                ThalabLocale.pick(context, "افتح الأذكار", "Open adhkar")
-            } else {
-                ThalabLocale.pick(context, "التالي ←", "Next →")
-            }
-        )
-        views.setOnClickPendingIntent(
-            R.id.w_action,
-            if (finished) {
-                ThalabWidgetUpdater.openApp(context, "adhkar:$key")
-            } else {
-                ThalabWidgetUpdater.action(context, "adhkar_next", key)
-            }
-        )
-        return views
-    }
-}
-
-// -----------------------------------------------------------------------------
-// صدقة جارية 4×1: دعوة بظهر الغيب وعدّات «آمين» على هذا الجهاز فقط
+// صدقة جارية 4×1: استمرارية يوم متتالٍ حقيقية من شاشة الصدقة نفسها،
+// ودعوة بظهر الغيب، و«آمين» من الويدجت تُزامَن لعدّاد الجهاز المحلي
+// فقط — لا جمع تبرعات ولا ادعاءات.
 // -----------------------------------------------------------------------------
 class ThalabSadaqahWidgetReceiver : ThalabWidgetBase() {
     override fun build(
@@ -471,34 +321,70 @@ class ThalabSadaqahWidgetReceiver : ThalabWidgetBase() {
                     "Ongoing charity & a prayer in absence"
                 )
         )
+        // شارة الاستمرارية: يوم متتالٍ أو دعوة لبدئها اليوم.
+        val (streak, doneToday) = N.sadaqahStreak(sadaqah)
+        views.setTextViewText(
+            R.id.w_streak,
+            when {
+                streak > 0 && doneToday -> ThalabLocale.pick(
+                    context,
+                    "🌿 ${N.digits(context, streak)} يوم متتالٍ ✓",
+                    "🌿 $streak-day streak ✓"
+                )
+                streak > 0 -> ThalabLocale.pick(
+                    context,
+                    "🌿 ${N.digits(context, streak)} يوم متتالٍ · أكمل اليوم",
+                    "🌿 $streak-day streak · keep it today"
+                )
+                else -> ThalabLocale.pick(
+                    context,
+                    "🌿 ابدأ استمراريتك اليوم",
+                    "🌿 Start your streak today"
+                )
+            }
+        )
         views.setTextViewText(
             R.id.w_body,
             sadaqah?.optString("body")?.ifEmpty { null }
                 ?: N.openAppText(context)
         )
-        val count = sadaqah?.optInt("count") ?: 0
+        val count = (sadaqah?.optInt("count") ?: 0) +
+            ThalabWidgetStore.ameenDelta(context)
+        val total = sadaqah?.optInt("total") ?: 0
         views.setTextViewText(
             R.id.w_sub,
-            if (count > 0) {
-                ThalabLocale.pick(
-                    context,
-                    "قلت «آمين» ${N.digits(context, count)} مرة على هذا الجهاز",
-                    "You said Ameen $count times on this device"
-                )
-            } else {
-                ThalabLocale.pick(
-                    context,
-                    "اضغط وقل آمين",
-                    "Tap and say Ameen"
-                )
-            }
+            listOf(
+                if (total > 0) {
+                    ThalabLocale.pick(
+                        context,
+                        "إجمالي ${N.digits(context, total)} يوم خير",
+                        "$total days of good in total"
+                    )
+                } else {
+                    ""
+                },
+                if (count > 0) {
+                    ThalabLocale.pick(
+                        context,
+                        "قلت «آمين» ${N.digits(context, count)} مرة على هذا الجهاز",
+                        "You said Ameen $count times on this device"
+                    )
+                } else {
+                    ThalabLocale.pick(
+                        context,
+                        "اضغط آمين هنا أو افتح الصدقة",
+                        "Tap Ameen here or open charity"
+                    )
+                }
+            ).filter { it.isNotEmpty() }.joinToString(" · ")
         )
         views.setTextViewText(
             R.id.w_action,
             ThalabLocale.pick(context, "آمين", "Ameen")
         )
         views.setOnClickPendingIntent(
-            R.id.w_action, ThalabWidgetUpdater.openApp(context, "sadaqah")
+            R.id.w_action,
+            ThalabWidgetUpdater.action(context, "sadaqah_ameen")
         )
         return views
     }

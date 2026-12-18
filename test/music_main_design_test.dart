@@ -54,10 +54,10 @@ void main() {
     await unmountScreen(tester);
   });
 
-  test('زرا تشغيل وعشوائي أنحف: ارتفاع 44 كما في التصميم', () {
+  test('زرا تشغيل وعشوائي أصغر: ارتفاع 40 ومرفوعان لأعلى', () {
     final widgets =
         File('lib/features/music/music_studio_widgets.dart').readAsStringSync();
-    expect(widgets, contains('BoxConstraints(minHeight: 44)'));
+    expect(widgets, contains('BoxConstraints(minHeight: 40)'));
     final build =
         File('lib/features/music/music_studio_build.dart').readAsStringSync();
     expect(build, isNot(contains('_buildSearchField')));

@@ -486,7 +486,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab>
                 ? Duration.zero
                 : const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 9),
             decoration: BoxDecoration(
               color: active
                   ? ThalabPalette.gold.withValues(alpha: dark ? 0.26 : 0.18)
@@ -501,20 +501,26 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // الاسم كاملًا في سطر واحد بلا قص ولا كسر كلمة
+                // (الخميس/الأربعاء/Thursday): يُصغَّر ليلائم الخلية
+                // بدل أن يلتفّ أو يُقصّ، وكل الأيام بنفس القاعدة.
                 ExcludeSemantics(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    softWrap: true,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight:
-                          active ? ThalabType.heavy : ThalabType.semibold,
-                      color: active
-                          ? ThalabPalette.text(context)
-                          : ThalabPalette.muted(context),
-                      height: 1.3,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight:
+                            active ? ThalabType.heavy : ThalabType.semibold,
+                        color: active
+                            ? ThalabPalette.text(context)
+                            : ThalabPalette.muted(context),
+                        height: 1.35,
+                      ),
                     ),
                   ),
                 ),

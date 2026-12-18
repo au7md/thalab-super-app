@@ -1247,12 +1247,24 @@ class _FullPlayerState extends State<_FullPlayer>
               ],
             ),
             child: ValueListenableBuilder<bool>(
-              valueListenable: c.playing,
-              builder: (context, p, _) => Icon(
-                p ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: ThemeController.instance.accent.value.onAccent,
-                size: 42,
-              ),
+              valueListenable: c.loadingSource,
+              builder: (context, loading, _) => loading
+                  ? SizedBox(
+                      width: 34,
+                      height: 34,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        color: ThemeController.instance.accent.value.onAccent,
+                      ),
+                    )
+                  : ValueListenableBuilder<bool>(
+                      valueListenable: c.playing,
+                      builder: (context, p, _) => Icon(
+                        p ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        color: ThemeController.instance.accent.value.onAccent,
+                        size: 42,
+                      ),
+                    ),
             ),
           ),
         ),

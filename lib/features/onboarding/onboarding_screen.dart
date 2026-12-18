@@ -23,9 +23,10 @@ import 'onboarding_state.dart';
 /// الأذونات، ملخص المفاتيح والدخول. كل خطوة مفتاح يُضاف لحلقة
 /// المفاتيح أعلى الشاشة.
 ///
-/// الأذونات حقيقية: زر «تفعيل كل الأذونات دفعة واحدة» يطلبها من
-/// النظام بالترتيب الآمن (إشعارات، ثم موقع بطريقته المختارة، ثم
-/// استثناء البطارية أخيرًا لأنه يفتح إعدادات النظام)، وكل إذن
+/// الأذونات حقيقية: زر «تفعيل كل الأذونات دفعة واحدة» يطلب من
+/// النظام الإشعارات والموقع بطريقته المختارة واستثناء البطارية
+/// أخيرًا لأنه يفتح إعدادات النظام — والتشغيل التلقائي خارج
+/// الدفعة تمامًا، خيار فردي فقط بزره الخاص. وكل إذن
 /// منفرد قابل للتفعيل والرفض الآمن، والمتابعة ممكنة دون أيٍّ منها.
 /// الموقع اختيار ظاهر: تحديد يدوي بمدينة من القائمة الأوفلاين أو
 /// تحديد فعلي GPS، ويُحفظ في مفاتيح المواقيت نفسها
@@ -65,6 +66,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   _LocationMethod _locMethod = _LocationMethod.manual;
   OfflineCityPreset _city = offlineCityPresets.first;
   bool _locationApplied = false;
+
+  /// طريقة الاعتماد القائم فعلًا: تبديل البطاقة إلى GPS بعد اعتماد
+  /// يدوي (أو موقع مستعاد) لا يعني أن GPS اعتُمد — كانت الدفعة
+  /// تتخطى الموقع لمجرد وجود اعتماد قديم فلا يُطلب GPS أبدًا.
+  _LocationMethod? _appliedMethod;
+  bool _gpsBusy = false;
   String _appliedLocationLabel = '';
 
   @override
@@ -109,6 +116,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 LocationSource.gps
             ? _LocationMethod.gps
             : _LocationMethod.manual;
+        _appliedMethod = _locMethod;
       }
     });
   }
@@ -146,14 +154,18 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     return brands.any((b) => _device.contains(b));
   }
 
-  /// كل الأذونات المعروضة مفعّلة فعلًا (الموقع باعتماده لا بإذنه
-  /// وحده: اليدوي لا يحتاج إذن نظام).
+  /// الاعتماد القائم يطابق الطريقة المختارة حاليًا.
+  bool get _locationAppliedForChosen =>
+      _locationApplied && _appliedMethod == _locMethod;
+
+  /// أذونات الدفعة مفعّلة فعلًا: إشعارات وموقع بطريقته المختارة
+  /// واستثناء بطارية. التشغيل التلقائي خارج الدفعة فلا يحجب
+  /// اكتمالها ولا يدخل فيها.
   bool get _allPermsDone =>
       _notifOk &&
       _batteryOk &&
-      _locationApplied &&
-      (_locMethod == _LocationMethod.manual || _locationOk) &&
-      (!_needsAutoStart || _autoStartDone);
+      _locationAppliedForChosen &&
+      (_locMethod == _LocationMethod.manual || _locationOk);
 
   void _toast(String m) {
     if (!mounted) return;
@@ -252,6 +264,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     if (!mounted) return;
     setState(() {
       _locationApplied = true;
+      _appliedMethod = mode == savedLocModeGps
+          ? _LocationMethod.gps
+          : _LocationMethod.manual;
       _appliedLocationLabel = label;
     });
   }
@@ -268,8 +283,16 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   /// تحديد فعلي GPS: إذن النظام ثم موضع حقيقي يُحفظ كالمواقيت.
   /// الرفض آمن ويُشرح، ولا يُجبر المستخدم على الطريقة.
+  ///
+  /// أول تحديد بعد تثبيت/منح إذن يكون باردًا وقد يتجاوز ١٠ ثوانٍ
+  /// بدقة عالية — كانت المهلة القصيرة وحدها تُفشله في البداية ثم
+  /// ينجح داخل التطبيق بعد أن سخن GPS من المحاولة نفسها. الآن:
+  /// مهلة أطول، وعند انتهائها آخر موضع معروف للنظام، ثم محاولة
+  /// بدقة متوسطة أسرع، مع حالة انشغال ظاهرة على الزر.
   Future<bool> _applyGps() async {
+    if (_gpsBusy) return false;
     final l10n = AppLocalizations.of(context);
+    setState(() => _gpsBusy = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
         _toast(l10n.locGpsServiceOff);
@@ -289,12 +312,25 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         await _refreshPerms();
         return false;
       }
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 10),
-        ),
-      );
+      Position? pos;
+      try {
+        pos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            timeLimit: Duration(seconds: 25),
+          ),
+        );
+      } catch (_) {
+        // مهلة/تعذر الدقة العالية: آخر موضع معروف أولًا، فإن غاب
+        // محاولة بدقة متوسطة تلتقط أسرع في الأماكن المغلقة.
+        pos = await Geolocator.getLastKnownPosition();
+        pos ??= await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.medium,
+            timeLimit: Duration(seconds: 15),
+          ),
+        );
+      }
       var best = offlineCityPresets.first;
       var bestDist = double.infinity;
       for (final c in offlineCityPresets) {
@@ -315,9 +351,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       );
       await _refreshPerms();
       return true;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('onboarding gps: $e');
       _toast(l10n.locGpsFailed);
       return false;
+    } finally {
+      if (mounted) setState(() => _gpsBusy = false);
     }
   }
 
@@ -329,17 +368,18 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     }
   }
 
-  /// تفعيل كل الأذونات دفعة واحدة بطلبات نظام حقيقية بالترتيب
-  /// الآمن: إشعارات، ثم موقع بطريقته المختارة، ثم استثناء
-  /// البطارية أخيرًا لأنه يفتح إعدادات النظام فيخرج المستخدم من
-  /// الشاشة. رفض أيٍّ منها لا يوقف الباقي ولا يمنع المتابعة.
+  /// تفعيل أذونات الدفعة بطلبات نظام حقيقية بالترتيب الآمن:
+  /// إشعارات، ثم موقع بطريقته المختارة (ولو وُجد اعتماد قديم
+  /// بطريقة أخرى)، ثم استثناء البطارية أخيرًا لأنه يفتح إعدادات
+  /// النظام فيخرج المستخدم من الشاشة. التشغيل التلقائي خارج
+  /// الدفعة: يبقى خيارًا فرديًا بزره فقط. رفض أيٍّ منها لا يوقف
+  /// الباقي ولا يمنع المتابعة.
   Future<void> _enableAll() async {
     if (_enablingAll) return;
     setState(() => _enablingAll = true);
     try {
       if (!_notifOk) await _askNotif();
-      if (!_locationApplied) await _applyChosenLocation();
-      if (_needsAutoStart && !_autoStartDone) await _askAutoStart();
+      if (!_locationAppliedForChosen) await _applyChosenLocation();
       if (!_batteryOk) await _askBattery();
       await _refreshPerms();
     } finally {
@@ -1228,7 +1268,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         color: theme.cardColor,
         borderRadius: ThalabRadius.xlAll,
         border: Border.all(
-            color: _locationApplied
+            color: _locationAppliedForChosen
                 ? green.withValues(alpha: 0.6)
                 : theme.dividerColor.withValues(alpha: 0.5)),
       ),
@@ -1254,7 +1294,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   ],
                 ),
               ),
-              if (_locationApplied)
+              if (_locationAppliedForChosen)
                 const Icon(Icons.check_circle_rounded, color: green, size: 28),
             ],
           ),
@@ -1322,14 +1362,20 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           const SizedBox(height: 14),
           FilledButton.tonal(
             style: FilledButton.styleFrom(minimumSize: const Size(48, 50)),
-            onPressed: _applyChosenLocation,
-            child: Text(
-              _locationApplied
-                  ? l10n.onboardingLocationApplied(_appliedLocationLabel)
-                  : l10n.onboardingLocationApply,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: ThalabType.bold),
-            ),
+            onPressed: _gpsBusy ? null : _applyChosenLocation,
+            child: _gpsBusy
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.4),
+                  )
+                : Text(
+                    _locationAppliedForChosen
+                        ? l10n.onboardingLocationApplied(_appliedLocationLabel)
+                        : l10n.onboardingLocationApply,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontWeight: ThalabType.bold),
+                  ),
           ),
         ],
       ),
@@ -1402,99 +1448,93 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ThemeMode.dark => l10n.themeDark,
       ThemeMode.system => l10n.themeSystem,
     };
-    return Stack(
-      children: [
-        if (_page == _pages - 1) const Positioned.fill(child: FoxConfetti()),
-        _scrollPage(
-          Column(
-            children: [
-              const FoxMascot(size: 128, mood: FoxMood.happy),
-              const SizedBox(height: 16),
-              _keyLabel(l10n.onboardingKeyReady),
-              const SizedBox(height: 8),
-              _title(l10n.onboardingReadyTitle(name)),
-              const SizedBox(height: 8),
-              _sub(l10n.onboardingReadySummary, muted),
-              const SizedBox(height: 18),
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                decoration: BoxDecoration(
-                  color: theme.cardColor,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                      color: theme.dividerColor.withValues(alpha: 0.5)),
+    return _scrollPage(
+      Column(
+        children: [
+          const FoxMascot(size: 128, mood: FoxMood.happy),
+          const SizedBox(height: 16),
+          _keyLabel(l10n.onboardingKeyReady),
+          const SizedBox(height: 8),
+          _title(l10n.onboardingReadyTitle(name)),
+          const SizedBox(height: 8),
+          _sub(l10n.onboardingReadySummary, muted),
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              color: theme.cardColor,
+              borderRadius: BorderRadius.circular(22),
+              border:
+                  Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
+            ),
+            child: Column(
+              children: [
+                _summaryRow(
+                    Icons.key_rounded,
+                    l10n.onboardingSummaryName,
+                    _name.text.trim().isEmpty
+                        ? l10n.onboardingSummaryNotSet
+                        : _name.text.trim(),
+                    muted),
+                _summaryRow(
+                    Icons.key_rounded,
+                    l10n.onboardingSummaryLanguageAppearance,
+                    '${isEnglish ? l10n.settingsLanguageEnglish : l10n.settingsLanguageArabic} · $appearance',
+                    muted),
+                _summaryRow(Icons.key_rounded, l10n.onboardingSummaryPerms,
+                    l10n.onboardingPermsCount(done, perms.length), muted),
+                _summaryRow(
+                  Icons.key_rounded,
+                  l10n.onboardingSummaryLocation,
+                  _locationApplied
+                      ? '${_appliedMethod == _LocationMethod.gps ? l10n.onboardingLocationGps : l10n.onboardingLocationManual} · $_appliedLocationLabel'
+                      : l10n.onboardingSummaryNotSet,
+                  muted,
+                  last: true,
                 ),
-                child: Column(
-                  children: [
-                    _summaryRow(
-                        Icons.key_rounded,
-                        l10n.onboardingSummaryName,
-                        _name.text.trim().isEmpty
-                            ? l10n.onboardingSummaryNotSet
-                            : _name.text.trim(),
-                        muted),
-                    _summaryRow(
-                        Icons.key_rounded,
-                        l10n.onboardingSummaryLanguageAppearance,
-                        '${isEnglish ? l10n.settingsLanguageEnglish : l10n.settingsLanguageArabic} · $appearance',
-                        muted),
-                    _summaryRow(Icons.key_rounded, l10n.onboardingSummaryPerms,
-                        l10n.onboardingPermsCount(done, perms.length), muted),
-                    _summaryRow(
-                      Icons.key_rounded,
-                      l10n.onboardingSummaryLocation,
-                      _locationApplied
-                          ? '${_locMethod == _LocationMethod.gps ? l10n.onboardingLocationGps : l10n.onboardingLocationManual} · $_appliedLocationLabel'
-                          : l10n.onboardingSummaryNotSet,
-                      muted,
-                      last: true,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2E211A), Color(0xFF4A2E1B)],
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.onboardingGreetingPreview(name),
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: ThalabType.heavy,
-                                fontSize: 17),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.onboardingGreetingSub,
-                            style: const TextStyle(
-                                color: Colors.white70, fontSize: 12.5),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const FoxMascot(
-                        size: 56, mood: FoxMood.happy, showBadge: false),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF2E211A), Color(0xFF4A2E1B)],
+              ),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.onboardingGreetingPreview(name),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: ThalabType.heavy,
+                            fontSize: 17),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.onboardingGreetingSub,
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 12.5),
+                      ),
+                    ],
+                  ),
+                ),
+                const FoxMascot(
+                    size: 56, mood: FoxMood.happy, showBadge: false),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

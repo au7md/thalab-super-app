@@ -85,10 +85,12 @@ object AudioStudioTools {
                 var outputsSeen = 0
                 var inputDone = false
                 var guard = 0
-                while (outputsSeen < 3 && guard < 80) {
+                // إطارا فكّ ترميز لكل عمود يكفيان لذروة صادقة؛
+                // الثالث كان يطيل فتح المحرر بلا فرق بصري يذكر.
+                while (outputsSeen < 2 && guard < 48) {
                     guard++
                     if (!inputDone) {
-                        val inIdx = c.dequeueInputBuffer(4000)
+                        val inIdx = c.dequeueInputBuffer(2500)
                         if (inIdx >= 0) {
                             val buf = c.getInputBuffer(inIdx)
                             val size = if (buf != null) extractor.readSampleData(buf, 0) else -1
@@ -101,7 +103,7 @@ object AudioStudioTools {
                             }
                         }
                     }
-                    val outIdx = c.dequeueOutputBuffer(info, 4000)
+                    val outIdx = c.dequeueOutputBuffer(info, 2500)
                     if (outIdx >= 0) {
                         val ob = c.getOutputBuffer(outIdx)
                         if (ob != null && info.size > 0) {

@@ -157,4 +157,34 @@ void main() {
     expect(pickerKotlin, contains('"too_large"'));
     expect(hub, contains("'too_large'"));
   });
+
+  test('احترام الصامت تقديريًا وقناة الوسائط وقفل الصوت في الأصلي', () {
+    // الموضع التقديري: وقت الأذان يسافر مع المنبّه، والبدء بعد
+    // إلغاء الصامت يبحث لموضعه، وانتهاء المدة يمنع التشغيل.
+    expect(adhanKotlin, contains('putExtra("whenMs", e.whenMs)'));
+    expect(adhanKotlin, contains('AudioManager.RINGER_MODE_CHANGED_ACTION'));
+    // الاستئناف واعٍ بتكرار منبّه قبل الفجر: المدة الكلية هي
+    // المقطع × التكرارات الباقية، والبدء من باقي القسمة داخل
+    // المقطع الحالي بعد خصم التكرارات المنقضية صامتًا.
+    expect(adhanKotlin, contains('resumeAtElapsed()'));
+    expect(adhanKotlin, contains('startPlayback(offset)'));
+    expect(adhanKotlin, contains('mp.seekTo(offsetMs.toInt())'));
+    expect(adhanKotlin, contains('elapsed >= total'));
+    expect(adhanKotlin, contains('preparedDurationMs.toLong() * repeatRemaining'));
+    // قناة الوسائط USAGE_MEDIA (STREAM_MUSIC) خيارًا، والإشعارات
+    // افتراضيًا كما هي؛ والمفتاحان يقرأهما الأصلي من تفضيلات
+    // Flutter بنفس اسمي Dart ويسافران في النسخ الاحتياطي.
+    expect(adhanKotlin, contains('AudioAttributes.USAGE_MEDIA'));
+    expect(adhanKotlin, contains('AudioAttributes.USAGE_NOTIFICATION'));
+    expect(adhanKotlin, contains('"flutter.adhan_media_channel"'));
+    expect(adhanKotlin, contains('"flutter.adhan_volume_key_stop"'));
+    expect(adhanKotlin, contains('AudioManager.STREAM_MUSIC'));
+    final hub = File('lib/features/rafiq/notifications_hub_screen.dart')
+        .readAsStringSync();
+    expect(hub, contains("'adhan_media_channel'"));
+    expect(hub, contains("'adhan_volume_key_stop'"));
+    final backup = File('lib/core/backup_prefs.dart').readAsStringSync();
+    expect(backup, contains("'adhan_media_channel'"));
+    expect(backup, contains("'adhan_volume_key_stop'"));
+  });
 }

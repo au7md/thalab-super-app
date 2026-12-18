@@ -70,76 +70,127 @@ extension _PhotoEditorPreview on _ProPhotoEditorScreenState {
             ],
           ),
         );
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: Center(
-                // تكبير معاينة بالقرص في الإضاءة/الفلاتر؛ في القص
-                // والرسم تبقى الإيماءة للمقابض والإصبع بلا صراع.
-                child: (_tab == 1 || _tab == 2)
-                    ? InteractiveViewer(
-                        minScale: 1,
-                        maxScale: 4,
-                        panEnabled: true,
-                        boundaryMargin: const EdgeInsets.all(80),
-                        child: preview,
-                      )
-                    : preview,
-              ),
-            ),
-            Positioned(
-              left: 12,
-              top: 12,
-              child: Semantics(
-                button: true,
-                toggled: _compare,
-                label: AppLocalizations.of(context).editorCompare,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onLongPressStart: (_) {
-                    Haptics.selectionClick();
-                    _refresh(() => _compare = true);
-                  },
-                  onLongPressEnd: (_) => _refresh(() => _compare = false),
-                  onLongPressCancel: () => _refresh(() => _compare = false),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.62),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: _compare ? GallerySunny.orange : Colors.white38,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _compare
-                              ? Icons.visibility_rounded
-                              : Icons.visibility_outlined,
-                          color: _compare ? GallerySunny.orange : Colors.white,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          AppLocalizations.of(context).editorCompareShort,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        // «قارن» انتقلت عينًا فقط إلى الشريط العلوي؛ لا شيء يطفو
+        // فوق الصورة هنا.
+        return Center(
+          // تكبير معاينة بالقرص في الإضاءة/الفلاتر؛ في القص
+          // والرسم تبقى الإيماءة للمقابض والإصبع بلا صراع.
+          child: (_tab == 1 || _tab == 2)
+              ? InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 4,
+                  panEnabled: true,
+                  boundaryMargin: const EdgeInsets.all(80),
+                  child: preview,
+                )
+              : preview,
         );
       },
+    );
+  }
+
+  /// صف اختصارات مصغّر متمركز تحت العنوان وفوق الصورة (لا يتداخل
+  /// معها ولا أسماء تحته؛ الاسم في التلميح/قارئ الشاشة فقط):
+  /// تراجع، إعادة، إعادة ضبط، ثم فرشاة وتمويه. الفرشاة تفتح لوحة
+  /// الرسم والنص معًا (أدواتها المسمّاة: فرشاة/نص/تمويه/ممحاة)،
+  /// والتمويه يفتحها على أداة التمويه مباشرة؛ لذلك لا تبويب
+  /// «رسم ونص» بجانب فلاتر. الخروج من اللوحة بأي تبويب آخر.
+  Widget _shortcutBar() {
+    final l10n = AppLocalizations.of(context);
+    void openDraw(_DrawTool tool) {
+      Haptics.selectionClick();
+      if (_textEditing) _finishTextEditing();
+      _refresh(() {
+        _tab = 3;
+        _tool = tool;
+        _draft = null;
+        _dragStart = null;
+        _selectedText = null;
+      });
+    }
+
+    Widget btn({
+      required IconData icon,
+      required String label,
+      required VoidCallback? onPressed,
+      bool active = false,
+    }) {
+      return IconButton(
+        tooltip: label,
+        icon: Icon(icon),
+        iconSize: 20,
+        // أيقونة صغيرة بصريًا وهدف لمس كامل 48.
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        padding: EdgeInsets.zero,
+        color: active ? GallerySunny.orange : Colors.white70,
+        disabledColor: Colors.white24,
+        style: active
+            ? IconButton.styleFrom(
+                backgroundColor: GallerySunny.orange.withValues(alpha: 0.16),
+              )
+            : null,
+        onPressed: onPressed,
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: const Color(0xFF241B14),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: Colors.white10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              btn(
+                icon: Icons.undo_rounded,
+                label: l10n.editorUndo,
+                onPressed: _history.canUndo && !_saving ? _undo : null,
+              ),
+              btn(
+                icon: Icons.redo_rounded,
+                label: l10n.editorRedo,
+                onPressed: _history.canRedo && !_saving ? _redo : null,
+              ),
+              btn(
+                icon: Icons.restore_rounded,
+                label: l10n.editorReset,
+                onPressed: _dirty && !_saving
+                    ? () {
+                        Haptics.selectionClick();
+                        if (_textEditing) _finishTextEditing();
+                        _selectedText = null;
+                        _draft = null;
+                        _commit(PhotoEditState.initial);
+                      }
+                    : null,
+              ),
+              Container(
+                width: 1,
+                height: 22,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                color: Colors.white12,
+              ),
+              btn(
+                icon: Icons.brush_rounded,
+                label: l10n.editorToolBrush,
+                active: _tab == 3 && _tool != _DrawTool.blur,
+                onPressed: _saving ? null : () => openDraw(_DrawTool.brush),
+              ),
+              btn(
+                icon: Icons.blur_on_rounded,
+                label: l10n.editorToolBlur,
+                active: _tab == 3 && _tool == _DrawTool.blur,
+                onPressed: _saving ? null : () => openDraw(_DrawTool.blur),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -183,9 +234,8 @@ extension _PhotoEditorPreview on _ProPhotoEditorScreenState {
                   Expanded(
                       child: _tabBtn(2, Icons.filter_vintage_rounded,
                           l10n.editorTabFilters)),
-                  Expanded(
-                      child:
-                          _tabBtn(3, Icons.brush_rounded, l10n.editorTabDraw)),
+                  // لا تبويب «رسم ونص»: الفرشاة/التمويه اختصاران في
+                  // الصف المصغّر تحت العنوان يفتحان لوحة الرسم والنص.
                 ],
               ),
             ),

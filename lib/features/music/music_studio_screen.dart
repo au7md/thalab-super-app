@@ -204,7 +204,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                     children: [
                       if (!_inSubView) _buildQuickCards(),
                       _buildTabsRow(),
-                      const SizedBox(height: 6),
+                      // فراغ أصغر حتى يصعد شريط الملخص وزرّاه لأعلى.
+                      const SizedBox(height: 2),
                       if (_showsTrackList && tracks.isNotEmpty)
                         _buildSummaryStrip(tracks),
                       Expanded(child: _buildBody(tracks, hasMini)),

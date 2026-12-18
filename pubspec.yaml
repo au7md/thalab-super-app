@@ -56,4 +56,6 @@ flutter:
     - assets/images/fox_icon.png
     - assets/images/fox_moods/
     - assets/google_fonts/
+    # نقرة سبحة مولّدة داخل المشروع (لا مصدر خارجي).
+    - assets/audio/tasbih_click.wav
     # لا تسجيلات أذان مدمجة: الافتراضي تنبيه النظام، أو صوت يستورده المستخدم.

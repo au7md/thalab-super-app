@@ -121,10 +121,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   Future<void> _setHaptic(bool v) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('settings_haptic', v);
-    Haptics.setEnabled(v);
+    await Haptics.setEnabled(v);
     setState(() => _haptic = v);
+    // التفعيل يُسمَع فورًا: اهتزاز فعلي يؤكد أن المفتاح يعمل،
+    // والإطفاء صامت كما وعد.
+    if (v) await Haptics.mediumImpact();
   }
 
   String _accentLabel(AppLocalizations l10n, ThalabAccentPreset preset) =>
@@ -139,17 +140,21 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   /// معاينة مصغّرة لشاشة تطبيق: ترويسة وكروت وشريط تنقل،
   /// مرسومة بلون الثيم ووضع الإضاءة قبل التفعيل فعليًا.
   Widget _miniAppPreview({
-    required Color accent,
+    required ThalabAccentPreset preset,
     required bool dark,
     required String label,
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final bg = dark ? ThalabPalette.night : ThalabPalette.ivory;
-    final card = dark ? ThalabPalette.nightCard : ThalabPalette.cardLight;
-    final line = dark ? ThalabPalette.borderDark : ThalabPalette.borderLight;
-    final text = dark ? ThalabPalette.ivory : ThalabPalette.ink;
-    final muted = dark ? ThalabPalette.mutedDark : ThalabPalette.mutedLight;
+    // المعاينة بنفس أسطح الثيم الفعلية (خلفية/كارت/حد/نص مشتقة
+    // من اللون) فما يراه المستخدم هنا هو ما سيُطبق حرفيًا.
+    final accent = preset.primary;
+    final surfaces = preset.surfaces(dark);
+    final bg = surfaces.background;
+    final card = surfaces.card;
+    final line = surfaces.border;
+    final text = surfaces.text;
+    final muted = surfaces.muted;
     // خطوط نسبية العرض حتى لا تفيض المعاينة في أضيق كارت.
     Widget bar(double factor, Color c, {double h = 5}) => FractionallySizedBox(
           alignment: AlignmentDirectional.centerStart,
@@ -215,10 +220,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 gradient: LinearGradient(
                   begin: AlignmentDirectional.topEnd,
                   end: AlignmentDirectional.bottomStart,
-                  colors: [
-                    Color.alphaBlend(accent.withValues(alpha: 0.30), card),
-                    card,
-                  ],
+                  colors: [accent, preset.gradientEnd],
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: accent.withValues(alpha: 0.45)),
@@ -381,7 +383,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 children: [
                   Expanded(
                     child: _miniAppPreview(
-                      accent: (_pendingAccent ?? accent).primary,
+                      preset: _pendingAccent ?? accent,
                       dark: false,
                       label: _plainLabel(l10n.themeLight),
                       selected: mode == ThemeMode.light,
@@ -392,7 +394,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _miniAppPreview(
-                      accent: (_pendingAccent ?? accent).primary,
+                      preset: _pendingAccent ?? accent,
                       dark: true,
                       label: _plainLabel(l10n.themeDark),
                       selected: mode == ThemeMode.dark,
@@ -403,7 +405,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _miniAppPreview(
-                      accent: (_pendingAccent ?? accent).primary,
+                      preset: _pendingAccent ?? accent,
                       dark: ThemeController.instance.isDark,
                       label: _plainLabel(l10n.themeSystem),
                       selected: mode == ThemeMode.system,
@@ -454,7 +456,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                             SizedBox(
                               width: w,
                               child: _miniAppPreview(
-                                accent: preset.primary,
+                                preset: preset,
                                 dark: dark,
                                 label: _accentLabel(l10n, preset),
                                 selected: pending == preset,
@@ -516,7 +518,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         ),
                       ),
                       onPressed: () {
-                        Haptics.mediumImpact();
                         ThemeController.instance.setAccent(pending);
                         setState(() => _pendingAccent = null);
                       },
@@ -632,8 +633,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     String title,
     String subtitle,
     bool value,
-    ValueChanged<bool> onChanged,
-  ) {
+    ValueChanged<bool> onChanged, {
+    bool feedback = true,
+  }) {
     return MoreCornerSettingRow(
       icon: icon,
       accent: accent,
@@ -642,7 +644,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       trailing: Switch(
         value: value,
         activeThumbColor: accent,
-        onChanged: onChanged,
+        onChanged: (v) {
+          // اهتزاز تبديل فعلي يحترم مفتاح الاهتزاز نفسه.
+          if (feedback) Haptics.selectionClick();
+          onChanged(v);
+        },
       ),
     );
   }
@@ -1043,6 +1049,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         l10n.settingsHapticsSub,
         _haptic,
         _setHaptic,
+        feedback: false,
       ),
       moreCornerGap,
       _switchRow(

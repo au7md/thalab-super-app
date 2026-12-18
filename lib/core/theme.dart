@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import 'design/thalab_design.dart';
+import 'haptics.dart';
 
 export 'design/thalab_design.dart' show ThalabGlass, ThalabTouch;
 import 'page_transitions.dart';
@@ -19,10 +20,19 @@ import 'page_transitions.dart';
 /// فحص الخلفية وحدها كان يترك الزمردي الداكن عند 4.4:1 فوق
 /// البطاقة، و27 من 41 أيقونة أداة تحت 3:1 في أحد الوضعين.
 /// يُغمَّق فاتحًا ويُفتَّح داكنًا بخطوات ثابتة مع بقاء الهوية.
-Color thalabColorOnSurface(Color color, bool isDark, double minRatio) {
-  final bg = isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
-  final card = isDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
-  final tint = Color.alphaBlend(color.withValues(alpha: 0.14), card);
+Color thalabColorOnSurface(
+  Color color,
+  bool isDark,
+  double minRatio, {
+  ThalabSurfaces? surfaces,
+}) {
+  final bg = surfaces?.background ??
+      (isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground);
+  final card = surfaces?.card ??
+      (isDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface);
+  // صبغة الرقعة الأقوى فعلًا (رقعة الدرج السفلي 0.20 ليلًا)
+  // هي حد الفحص، لا صبغة أخف قد تنجح هنا وتفشل على الشاشة.
+  final tint = Color.alphaBlend(color.withValues(alpha: 0.22), card);
   double ratio(Color a, Color b) {
     final l1 = a.computeLuminance();
     final l2 = b.computeLuminance();
@@ -130,14 +140,58 @@ enum ThalabAccentPreset {
   /// 3.58:1 (زمردي) — يصلح أيقونة كبيرة لا نص جسم. هذا المتغير
   /// يُغمَّق (فاتح) أو يُفتَّح (داكن) بخطوات ثابتة حتى يجتاز
   /// 4.5:1 فوق سطحي الثيم، مع بقاء الهوية اللونية نفسها.
-  Color primaryOnSurface(bool isDark) =>
-      thalabColorOnSurface(primary, isDark, 4.5);
+  Color primaryOnSurface(bool isDark) => thalabColorOnSurface(
+        primary,
+        isDark,
+        4.5,
+        surfaces: surfaces(isDark),
+      );
+
+  /// أسطح كاملة مشتقة من هذا اللون: الخلفية والكارت والحد
+  /// والنص والخافت كلها تحمل صبغة اللون بتناسق، فاتحًا وليليًا،
+  /// بلا كسر تباين النص (صبغات خفيفة فوق قاعدة مقروءة أصلًا).
+  ThalabSurfaces surfaces(bool isDark) {
+    Color blend(Color c, double a, Color base) =>
+        Color.alphaBlend(c.withValues(alpha: a), base);
+    if (!isDark) {
+      return ThalabSurfaces(
+        background: blend(primary, 0.08, ThalabPalette.ivory),
+        card: blend(primary, 0.035, ThalabPalette.cardLight),
+        border: blend(primary, 0.20, ThalabPalette.borderLight),
+        text: blend(primary, 0.10, ThalabPalette.ink),
+        muted: blend(primary, 0.22, ThalabPalette.mutedLight),
+        heroGradient: LinearGradient(
+          colors: [primary, gradientEnd],
+          begin: AlignmentDirectional.topEnd,
+          end: AlignmentDirectional.bottomStart,
+        ),
+        onHero: onAccent,
+      );
+    }
+    return ThalabSurfaces(
+      background: blend(primary, 0.11, ThalabPalette.night),
+      card: blend(primary, 0.15, ThalabPalette.nightCard),
+      border: blend(primary, 0.30, ThalabPalette.borderDark),
+      text: blend(primary, 0.07, ThalabPalette.ivory),
+      muted: blend(primary, 0.20, ThalabPalette.mutedDark),
+      heroGradient: LinearGradient(
+        colors: [primary, gradientEnd],
+        begin: AlignmentDirectional.topEnd,
+        end: AlignmentDirectional.bottomStart,
+      ),
+      onHero: onAccent,
+    );
+  }
 
   /// لون التمييز كأيقونة/مؤشر غير نصي فوق أسطح الثيم (≥ 3.2:1،
   /// هامش فوق حد 3:1): الخام يهبط بالبنفسجي الداكن إلى 2.91:1
   /// فوق البطاقة، فيفشل مؤشر تقدم/مفتاح/أيقونة قائمة.
-  Color primaryIconOnSurface(bool isDark) =>
-      thalabColorOnSurface(primary, isDark, 3.2);
+  Color primaryIconOnSurface(bool isDark) => thalabColorOnSurface(
+        primary,
+        isDark,
+        3.2,
+        surfaces: surfaces(isDark),
+      );
 }
 
 class ThemeController {
@@ -166,6 +220,7 @@ class ThemeController {
   }
 
   Future<void> setTheme(ThemeMode newMode) async {
+    Haptics.selectionClick();
     mode.value = newMode;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
@@ -178,6 +233,7 @@ class ThemeController {
   }
 
   Future<void> setAccent(ThalabAccentPreset preset) async {
+    Haptics.mediumImpact();
     accent.value = preset;
     _rebuildAll();
     final prefs = await SharedPreferences.getInstance();
@@ -255,6 +311,7 @@ class ThalabTheme {
 
   static ThemeData buildLightTheme(ThalabAccentPreset preset) {
     final baseTextTheme = GoogleFonts.readexProTextTheme();
+    final surfaces = preset.surfaces(false);
 
     return _withComponentThemes(
       ThemeData(
@@ -266,9 +323,10 @@ class ThalabTheme {
           },
         ),
         brightness: Brightness.light,
-        scaffoldBackgroundColor: creamBackground,
-        cardColor: cardSurface,
-        dividerColor: softBorder,
+        scaffoldBackgroundColor: surfaces.background,
+        cardColor: surfaces.card,
+        dividerColor: surfaces.border,
+        extensions: [surfaces],
         primaryColor: preset.primary,
         colorScheme: ColorScheme.fromSeed(
           seedColor: preset.primary,
@@ -277,20 +335,25 @@ class ThalabTheme {
           secondary: preset.secondary,
           onSecondary: preset.onAccentSecondary,
           brightness: Brightness.light,
-          surface: creamBackground,
-          onSurface: darkSlate,
+          surface: surfaces.background,
+          onSurface: surfaces.text,
+          surfaceContainerLowest: surfaces.card,
+          surfaceContainerLow: surfaces.card,
+          surfaceContainer: surfaces.background,
+          onSurfaceVariant: surfaces.muted,
+          outlineVariant: surfaces.border,
         ),
         textTheme: baseTextTheme.copyWith(
           bodyLarge: baseTextTheme.bodyLarge?.copyWith(
-            color: darkSlate,
+            color: surfaces.text,
             height: 1.6,
           ),
           bodyMedium: baseTextTheme.bodyMedium?.copyWith(
-            color: darkSlate,
+            color: surfaces.text,
             height: 1.5,
           ),
           titleLarge: baseTextTheme.titleLarge?.copyWith(
-            color: darkSlate,
+            color: surfaces.text,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -300,19 +363,19 @@ class ThalabTheme {
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
-          systemOverlayStyle: const SystemUiOverlayStyle(
+          systemOverlayStyle: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.dark,
             statusBarBrightness: Brightness.light,
-            systemNavigationBarColor: creamBackground,
+            systemNavigationBarColor: surfaces.card,
             systemNavigationBarIconBrightness: Brightness.dark,
           ),
           titleTextStyle: GoogleFonts.readexPro(
-            color: darkSlate,
+            color: surfaces.text,
             fontSize: 19,
             fontWeight: FontWeight.bold,
           ),
-          iconTheme: const IconThemeData(color: darkSlate),
+          iconTheme: IconThemeData(color: surfaces.text),
         ),
       ),
       preset,
@@ -323,6 +386,7 @@ class ThalabTheme {
     final baseTextTheme = GoogleFonts.readexProTextTheme(
       ThemeData.dark().textTheme,
     );
+    final surfaces = preset.surfaces(true);
 
     return _withComponentThemes(
       ThemeData(
@@ -334,9 +398,10 @@ class ThalabTheme {
           },
         ),
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: darkBackground,
-        cardColor: darkCardSurface,
-        dividerColor: darkBorder,
+        scaffoldBackgroundColor: surfaces.background,
+        cardColor: surfaces.card,
+        dividerColor: surfaces.border,
+        extensions: [surfaces],
         primaryColor: preset.primary,
         colorScheme: ColorScheme.fromSeed(
           seedColor: preset.primary,
@@ -345,20 +410,25 @@ class ThalabTheme {
           secondary: preset.secondary,
           onSecondary: preset.onAccentSecondary,
           brightness: Brightness.dark,
-          surface: darkBackground,
-          onSurface: darkTextPrimary,
+          surface: surfaces.background,
+          onSurface: surfaces.text,
+          surfaceContainerLowest: surfaces.card,
+          surfaceContainerLow: surfaces.card,
+          surfaceContainer: surfaces.background,
+          onSurfaceVariant: surfaces.muted,
+          outlineVariant: surfaces.border,
         ),
         textTheme: baseTextTheme.copyWith(
           bodyLarge: baseTextTheme.bodyLarge?.copyWith(
-            color: darkTextPrimary,
+            color: surfaces.text,
             height: 1.6,
           ),
           bodyMedium: baseTextTheme.bodyMedium?.copyWith(
-            color: darkTextPrimary,
+            color: surfaces.text,
             height: 1.5,
           ),
           titleLarge: baseTextTheme.titleLarge?.copyWith(
-            color: darkTextPrimary,
+            color: surfaces.text,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -368,19 +438,19 @@ class ThalabTheme {
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
-          systemOverlayStyle: const SystemUiOverlayStyle(
+          systemOverlayStyle: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.light,
             statusBarBrightness: Brightness.dark,
-            systemNavigationBarColor: darkBackground,
+            systemNavigationBarColor: surfaces.card,
             systemNavigationBarIconBrightness: Brightness.light,
           ),
           titleTextStyle: GoogleFonts.readexPro(
-            color: darkTextPrimary,
+            color: surfaces.text,
             fontSize: 19,
             fontWeight: FontWeight.bold,
           ),
-          iconTheme: const IconThemeData(color: darkTextPrimary),
+          iconTheme: IconThemeData(color: surfaces.text),
         ),
       ),
       preset,
@@ -396,10 +466,11 @@ class ThalabTheme {
     ThalabAccentPreset preset,
   ) {
     final isDark = base.brightness == Brightness.dark;
-    final cardBg = isDark ? darkCardSurface : cardSurface;
-    final border = isDark ? darkBorder : softBorder;
-    final text = isDark ? darkTextPrimary : darkSlate;
-    final muted = isDark ? darkTextMuted : mutedSlate;
+    final surfaces = preset.surfaces(isDark);
+    final cardBg = surfaces.card;
+    final border = surfaces.border;
+    final text = surfaces.text;
+    final muted = surfaces.muted;
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(ThalabRadius.md),
     );
@@ -425,11 +496,28 @@ class ThalabTheme {
           ),
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: preset.primary,
+          foregroundColor: preset.onAccent,
+          minimumSize: const Size(0, 48),
+          shape: buttonShape,
+          textStyle: const TextStyle(
+            fontSize: ThalabType.bodyLg,
+            fontWeight: ThalabType.bold,
+          ),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: preset.primaryOnSurface(isDark),
           minimumSize: const Size(0, ThalabTouch.min),
-          side: BorderSide(color: border),
+          side: BorderSide(
+            color: Color.alphaBlend(
+              preset.primary.withValues(alpha: 0.38),
+              border,
+            ),
+          ),
           shape: buttonShape,
           textStyle: const TextStyle(
             fontSize: ThalabType.body,
@@ -449,7 +537,7 @@ class ThalabTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? darkBackground : creamBackground,
+        fillColor: surfaces.background,
         hintStyle: TextStyle(color: muted, fontSize: ThalabType.body),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(ThalabRadius.md),
@@ -489,9 +577,9 @@ class ThalabTheme {
         showDragHandle: true,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? darkCardSurface : darkSlate,
+        backgroundColor: isDark ? surfaces.card : surfaces.text,
         contentTextStyle: TextStyle(
-          color: isDark ? darkTextPrimary : Colors.white,
+          color: isDark ? surfaces.text : surfaces.background,
           fontSize: ThalabType.body,
           fontWeight: ThalabType.medium,
         ),
@@ -500,7 +588,7 @@ class ThalabTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: cardBg,
-        selectedColor: preset.primary.withValues(alpha: 0.16),
+        selectedColor: preset.primary.withValues(alpha: isDark ? 0.30 : 0.20),
         side: BorderSide(color: border),
         shape: RoundedRectangleBorder(borderRadius: ThalabRadius.pillAll),
         labelStyle: TextStyle(

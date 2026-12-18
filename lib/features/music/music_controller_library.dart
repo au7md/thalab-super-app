@@ -82,22 +82,26 @@ extension MusicControllerLibrary on MusicController {
 
     favorites = stringList('audio_favorite_ids').toSet();
     recentIds = stringList('audio_recent_ids');
-    try {
-      shuffle = prefs.getBool('audio_shuffle') ?? false;
-    } catch (_) {
-      shuffle = false;
-    }
-    try {
-      repeat = RepeatMode
-          .values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
-    } catch (_) {
-      repeat = RepeatMode.off;
-    }
-    try {
-      final rawSpeed = prefs.getDouble('audio_speed') ?? 1.0;
-      speed = rawSpeed.isFinite ? rawSpeed.clamp(0.5, 2.5).toDouble() : 1.0;
-    } catch (_) {
-      speed = 1.0;
+    // إن بدأ المستخدم التشغيل قبل اكتمال التهيئة، وضع التشغيل الذي
+    // اختاره بضغطته (خلط/سرعة) لا تدهسه قراءة تفضيلات متأخرة.
+    if (_playGen == 0 && current == null) {
+      try {
+        shuffle = prefs.getBool('audio_shuffle') ?? false;
+      } catch (_) {
+        shuffle = false;
+      }
+      try {
+        repeat = RepeatMode
+            .values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
+      } catch (_) {
+        repeat = RepeatMode.off;
+      }
+      try {
+        final rawSpeed = prefs.getDouble('audio_speed') ?? 1.0;
+        speed = rawSpeed.isFinite ? rawSpeed.clamp(0.5, 2.5).toDouble() : 1.0;
+      } catch (_) {
+        speed = 1.0;
+      }
     }
 
     // فكّ متسامح: قيمة مشوّهة (نسخة معدّلة/قديمة) تُتخطى بدل ما
@@ -273,28 +277,58 @@ extension MusicControllerLibrary on MusicController {
   }
 
   Future<void> _restoreLastSession() async {
+    // الاستعادة سباق مع أول ضغطة للمستخدم: مسح المكتبة قد ينتهي
+    // بعد أن ضغط مقطعًا وبدأ تحميله، فكانت الاستعادة تدهس الطابور
+    // والمصدر بمقطع الجلسة السابقة موقوفًا — أول ضغطة «لا تعمل»
+    // ولا يبدأ الصوت إلا بضغطة أخرى بعد انتهاء الاستعادة. الجيل
+    // هنا يجعل أي تشغيل من المستخدم يُبطل الاستعادة فورًا.
+    final genAtStart = _playGen;
+    var gen = 0;
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (_playGen != genAtStart || current != null) return;
       final lastPath = prefs.getString('last_audio_path');
       final lastPos = prefs.getInt('last_audio_pos_ms') ?? 0;
       if (lastPath == null || lastPath.isEmpty || tracks.isEmpty) return;
       final idx = tracks.indexWhere((t) => t.path == lastPath);
       if (idx < 0) return;
+      gen = ++_playGen;
       _queue = List<ThalabAudioTrack>.from(tracks);
       _order = List<int>.generate(_queue.length, (i) => i);
       _orderPos = idx;
       _completionHandled = false;
+      _sourceLoaded = false;
+      _loadingGen = gen;
+      _pendingAutoplayGen = 0;
+      loadingSource.value = true;
+      duration.value = Duration(seconds: _queue[idx].durationSeconds);
+      final durMs = _queue[idx].durationSeconds * 1000;
+      final resumeAt = (lastPos > 0 && (durMs <= 0 || lastPos < durMs - 10000))
+          ? Duration(milliseconds: lastPos)
+          : null;
+      position.value = resumeAt ?? Duration.zero;
       _beginSession(_queue[idx]);
       _notify();
-      await _loadTrackSource(_queue[idx]);
+      await _loadTrackSource(_queue[idx], initialPosition: resumeAt);
+      if (gen != _playGen) return;
       _sourceLoaded = true;
-      await player.setSpeed(speed.clamp(0.5, 2.5).toDouble());
-      final durMs = _queue[idx].durationSeconds * 1000;
-      if (lastPos > 0 && (durMs <= 0 || lastPos < durMs - 10000)) {
-        await player.seek(Duration(milliseconds: lastPos));
-      }
+      final targetSpeed = speed.clamp(0.5, 2.5).toDouble();
+      if (player.speed != targetSpeed) await player.setSpeed(targetSpeed);
+      if (gen != _playGen) return;
+      // ضغطة تشغيل أثناء تحميل الاستعادة وضعت نيتها في
+      // _pendingAutoplayGen (وplayWhenReady)؛ نؤكدها هنا لو فاتتها.
+      if (_pendingAutoplayGen == gen && !player.playing) player.play();
+      _pushNotification();
     } catch (e) {
+      if (gen != 0 && gen == _playGen) _sourceLoaded = false;
       debugPrint('music_controller.dart: restore playback state failed: $e');
+    } finally {
+      if (gen != 0 && _loadingGen == gen) {
+        _loadingGen = 0;
+        _pendingAutoplayGen = 0;
+        loadingSource.value = false;
+        _notify();
+      }
     }
   }
 }

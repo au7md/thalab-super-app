@@ -74,6 +74,30 @@ private val BUNDLED_ADHAN = mapOf(
 private val ADHAN_FILE_EXTENSIONS = listOf("mp3", "m4a", "aac", "ogg", "wav", "flac")
 
 /**
+ * أصوات «قبل الفجر»: ملفات يرفعها مالك التطبيق في res/raw
+ * بأسماء fajr_pre_* (مثل fajr_pre_mishary.mp3). لا قائمة
+ * ثابتة: تُقرأ أسماء موارد raw ديناميكيًا من R.raw، فملف
+ * جديد يظهر في قائمة الاختيار وحده في البناء التالي، وغياب
+ * أي ملف يعني قائمة فارغة بلا كسر. لازم يطابق
+ * FajrPreAlarmSettings.isValidSoundName في Dart.
+ */
+private val FAJR_PRE_PATTERN = Regex("^fajr_pre_[a-z][a-z0-9_]*$")
+
+private fun listFajrPreSounds(ctx: Context): List<String> {
+    for (pkg in listOf(ctx.packageName, "com.au7md.thalab_app")) {
+        try {
+            val rawClass = Class.forName(pkg + ".R\$raw")
+            return rawClass.fields.map { it.name }
+                .filter { FAJR_PRE_PATTERN.matches(it) }
+                .sorted()
+        } catch (e: Exception) {
+            Log.w(TAG, "R.raw scan failed for " + pkg, e)
+        }
+    }
+    return emptyList()
+}
+
+/**
  * ملف صوت أذان على الجهاز لمعرّف مؤذن، أو null. المعرّف يأتي من
  * إعدادات محفوظة/نسخة مستوردة، فأي معرّف فيه فواصل مسار يُرفض حتى
  * لا يقرأ التشغيل ملفًا خارج مجلد الأذان.
@@ -109,7 +133,12 @@ data class AdhanEntry(
     val vibrate: Boolean = false,
     // مفتاح الصلاة (fajr..isha) لكتم مرة واحدة من ويدجت الصلاة
     // القادمة؛ فارغ لتجربة الأذان فلا تُكتم أبدًا.
-    val prayerKey: String = ""
+    val prayerKey: String = "",
+    // منبّه قبل الفجر: تكرار الصوت 1..5، مستوى صوت خاص
+    // (-1 = مستوى الأذان العام)، واسم زر الإيقاف بلغة الواجهة.
+    val repeatCount: Int = 1,
+    val volumePct: Int = -1,
+    val stopLabel: String = ""
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -121,6 +150,9 @@ data class AdhanEntry(
         put("strength", strength)
         put("vibrate", vibrate)
         put("prayerKey", prayerKey)
+        put("repeatCount", repeatCount)
+        put("volumePct", volumePct)
+        put("stopLabel", stopLabel)
     }
 
     companion object {
@@ -133,7 +165,10 @@ data class AdhanEntry(
             o.optBoolean("followRinger", true),
             o.optInt("strength", 1),
             o.optBoolean("vibrate", false),
-            o.optString("prayerKey")
+            o.optString("prayerKey"),
+            o.optInt("repeatCount", 1).coerceIn(1, 5),
+            o.optInt("volumePct", -1).coerceIn(-1, 100),
+            o.optString("stopLabel")
         )
     }
 }
@@ -180,6 +215,13 @@ object AdhanScheduler {
             putExtra("strength", e.strength)
             putExtra("vibrate", e.vibrate)
             putExtra("prayerKey", e.prayerKey)
+            // وقت الأذان نفسه: منه يُحسب الموضع التقديري لو بدأ
+            // صامتًا ثم أُلغي الصامت أثناء مدته.
+            putExtra("whenMs", e.whenMs)
+            // منبّه قبل الفجر: التكرار ومستوى الصوت واسم الإيقاف.
+            putExtra("repeatCount", e.repeatCount)
+            putExtra("volumePct", e.volumePct)
+            putExtra("stopLabel", e.stopLabel)
         }
         val flags = if (create) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -329,13 +371,55 @@ class AdhanService : Service() {
     private var useRinger = true
     private var strength = 1
     private var vibrate = false
+    private var repeatRemaining = 1
+    private var volumePctOverride = -1
+    private var stopLabel = ""
+    private var prayerKey = ""
 
-    // انتظار تحويل الموبايل من صامت لعادي أثناء الأذان
-    private var pendingMuezzin: String = ""
+    // قناة صوت الأذان: false قناة الإشعارات كالمعتاد، true قناة
+    // الوسائط (STREAM_MUSIC) فزرار الصوت يوطّي الأذان. وvolumeKeyStop
+    // تابع لها: أي ضغطة زرار صوت أثناء التشغيل توقّف الأذان.
+    // يُقرآن من تفضيلات Flutter لحظة التشغيل (كنسبة الصوت)، فلا
+    // حاجة لإعادة جدولة عند تغييرهما ويسافران في النسخ الاحتياطي.
+    private var mediaChannel = false
+    private var volumeKeyStop = false
+    private var curAttrs: AudioAttributes? = null
+
+    // احترام الصامت تقديريًا: لحظة بدء الأذان الفعلية (whenMs من
+    // المنبّه، أو الآن للمعاينة) هي مرجع الموضع؛ لو بدأ صامتًا
+    // وأُلغي الصامت بعد س ثانية يبدأ الصوت من الثانية س في
+    // المقطع لا من البداية، ولو انتهت مدة المقطع أثناء الصمت
+    // لا يُشغَّل شيء. ولو صمت الهاتف أثناء التشغيل يُكتم الصوت
+    // والمشغّل يكمل تقدّمه، فيرجع الصوت عند موضعه الحالي.
+    private var adhanStartMs = 0L
+    private var beganSilent = false
     private var waitingForNormal = false
+    private var preparedDurationMs = -1
+    private var playbackStarted = false
+    private var finished = false
     private var ringerReceiver: BroadcastReceiver? = null
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val waitTimeout = Runnable { finish(keepNotification = true) }
+    private val seekFallback = Runnable { startNow() }
+
+    // رصد ضغطة زرار الصوت أثناء أذان الوسائط: الخدمة بلا نافذة
+    // فلا تصلها أحداث مفاتيح؛ نرصد أثر الضغطة نفسه (تغيّر مستوى
+    // STREAM_MUSIC) بفحص قصير متكرر طوال التشغيل فقط. ضغطة عند
+    // أقصى/أدنى مستوى لا تغيّر المستوى فلا تُرصد — حدّ معروف.
+    private var musicVolumeBaseline = -1
+    private val volumeWatcher = object : Runnable {
+        override fun run() {
+            if (finished || !playbackStarted) return
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val cur = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            if (musicVolumeBaseline >= 0 && cur != musicVolumeBaseline) {
+                Log.i(TAG, "volume key during media adhan -> stopping")
+                finish(keepNotification = true)
+                return
+            }
+            mainHandler.postDelayed(this, 200L)
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -350,6 +434,16 @@ class AdhanService : Service() {
         useRinger = intent?.getBooleanExtra("followRinger", true) ?: true
         strength = (intent?.getIntExtra("strength", 1) ?: 1).coerceIn(0, 2)
         vibrate = intent?.getBooleanExtra("vibrate", false) ?: false
+        val whenMs = intent?.getLongExtra("whenMs", 0L) ?: 0L
+        adhanStartMs = if (whenMs > 0L) whenMs else System.currentTimeMillis()
+        readChannelPrefs()
+        finished = false
+        playbackStarted = false
+        preparedDurationMs = -1
+        repeatRemaining = (intent?.getIntExtra("repeatCount", 1) ?: 1).coerceIn(1, 5)
+        volumePctOverride = (intent?.getIntExtra("volumePct", -1) ?: -1).coerceIn(-1, 100)
+        stopLabel = intent?.getStringExtra("stopLabel") ?: ""
+        prayerKey = intent?.getStringExtra("prayerKey") ?: ""
 
         ensureChannels(this)
         cleanup() // لو كان أذان سابق يعمل
@@ -378,26 +472,101 @@ class AdhanService : Service() {
         }
 
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        if (useRinger && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
-            // صامت أو اهتزاز: الخدمة تبقى حيّة وتنتظر تحويل الموبايل لوضع الصوت العادي.
-            Log.i(TAG, "ringer not normal -> waiting for normal mode")
-            waitForNormalMode(muezzin)
-            return START_NOT_STICKY
-        }
-
-        play(muezzin)
+        beganSilent = useRinger && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
+        // نجهّز المشغّل دائمًا حتى في الصمت: مدة المقطع لازمة
+        // لحساب الموضع التقديري ومهلة الانتظار، والتحضير صامت.
+        prepare(muezzin)
         return START_NOT_STICKY
     }
 
-    private fun waitForNormalMode(muezzin: String) {
-        pendingMuezzin = muezzin
+    /** إعدادا قناة الصوت من تفضيلات Flutter (مفاتيح Dart نفسها). */
+    private fun readChannelPrefs() {
+        try {
+            val p = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            mediaChannel = p.getBoolean("flutter.adhan_media_channel", false)
+            volumeKeyStop = mediaChannel &&
+                p.getBoolean("flutter.adhan_volume_key_stop", false)
+        } catch (e: Exception) {
+            mediaChannel = false
+            volumeKeyStop = false
+        }
+    }
+
+    /** الثواني المنقضية من مدة الأذان حتى الآن (لا سالبة أبدًا). */
+    private fun elapsedMs(): Long =
+        (System.currentTimeMillis() - adhanStartMs).coerceAtLeast(0L)
+
+    /**
+     * المدة الكلية قبل بدء التشغيل: مدة المقطع × التكرارات
+     * الباقية (منبّه قبل الفجر يكرر 1..5؛ الأذان مرة واحدة).
+     * سالبة لو المدة مجهولة.
+     */
+    private fun totalDurationMs(): Long =
+        if (preparedDurationMs > 0) preparedDurationMs.toLong() * repeatRemaining else -1L
+
+    /**
+     * استئناف بعد صمت عند الموضع التقديري: التكرارات التي مرت
+     * كاملة أثناء الصمت تُخصم، والبدء من باقي القسمة داخل
+     * المقطع الحالي. انتهت المدة الكلية فلا صوت.
+     */
+    private fun resumeAtElapsed() {
+        val elapsed = elapsedMs()
+        val total = totalDurationMs()
+        if (total > 0 && elapsed >= total) {
+            Log.i(TAG, "unmuted after adhan duration -> no playback")
+            finish(keepNotification = true)
+            return
+        }
+        var offset = elapsed
+        if (preparedDurationMs > 0 && repeatRemaining > 1) {
+            val skipped = (elapsed / preparedDurationMs).toInt()
+            if (skipped > 0) {
+                repeatRemaining = (repeatRemaining - skipped).coerceAtLeast(1)
+                offset = elapsed % preparedDurationMs
+            }
+        }
+        Log.i(TAG, "ringer back to normal -> resuming at " + offset + "ms")
+        startPlayback(offset)
+    }
+
+    /**
+     * بدأ الأذان صامتًا والمشغّل جاهز: ننتظر إلغاء الصامت داخل
+     * مدة المقطع فقط. انتهت المدة أصلًا (أو أثناء الانتظار
+     * بالمهلة) فلا صوت ولا إعادة من البداية.
+     */
+    private fun waitForNormalMode() {
+        val elapsed = elapsedMs()
+        val total = totalDurationMs()
+        if (total > 0 && elapsed >= total) {
+            Log.i(TAG, "adhan duration already over while silent -> no playback")
+            finish(keepNotification = true)
+            return
+        }
         waitingForNormal = true
-        curBody = ThalabLocale.pick(this, "الموبايل صامت: حوّله للوضع العادي ليُسمع الأذان", "Phone is silent: switch to normal mode to hear the adhan")
+        curBody = if (prayerKey == "fajr_pre") {
+            ThalabLocale.pick(
+                this,
+                "الموبايل صامت: حوّله للوضع العادي وسيكمل المنبه من موضعه",
+                "Phone is silent: switch to normal mode and the alarm resumes at its position"
+            )
+        } else {
+            ThalabLocale.pick(
+                this,
+                "الموبايل صامت: حوّله للوضع العادي وسيكمل الأذان من موضعه",
+                "Phone is silent: switch to normal mode and the adhan resumes at its position"
+            )
+        }
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
             .notify(NOTIF_ID, buildNotification(withStop = true))
         registerRingerListener()
-        // لو استمر الصمت أكثر من 10 دقائق نغلق الأذان (مدة الأذان نفسها أقل من ذلك).
-        mainHandler.postDelayed(waitTimeout, 10 * 60 * 1000L)
+        // المهلة بقية مدة المقطع؛ مدة مجهولة تُحصر بعشر دقائق.
+        val remaining = if (total > 0) {
+            (total - elapsed).coerceAtLeast(0L)
+        } else {
+            10 * 60 * 1000L
+        }
+        mainHandler.removeCallbacks(waitTimeout)
+        mainHandler.postDelayed(waitTimeout, remaining)
     }
 
     private fun registerRingerListener() {
@@ -409,9 +578,8 @@ class AdhanService : Service() {
                 if (mode == AudioManager.RINGER_MODE_NORMAL && waitingForNormal) {
                     waitingForNormal = false
                     mainHandler.removeCallbacks(waitTimeout)
-                    Log.i(TAG, "ringer back to normal -> playing adhan")
-                    play(pendingMuezzin)
-                } else if (player != null) {
+                    resumeAtElapsed()
+                } else if (player != null && playbackStarted) {
                     applyRingerToPlayer(mode)
                 }
             }
@@ -436,6 +604,8 @@ class AdhanService : Service() {
 
     /// مستوى صوت الأذان الذي يحدده المستخدم (0..100)، يحفظه واجهة الإعدادات.
     private fun adhanVolume(): Float {
+        // منبّه قبل الفجر له مستوى صوته الخاص إن حُدّد.
+        if (volumePctOverride >= 0) return volumePctOverride / 100f
         val base = try {
             val p = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
             val pct = p.getLong("flutter.adhan_volume_pct", 100L).coerceIn(0L, 100L)
@@ -468,8 +638,14 @@ class AdhanService : Service() {
         }
     }
 
-    /// الكتم الفوري أثناء الأذان: صامت/اهتزاز يكتم، وعادي يرجّع الصوت ويكمل من حيث وقف.
+    /**
+     * صمت أثناء التشغيل: كتم فوري والمشغّل يكمل تقدّمه (الموضع
+     * التقديري نفسه)، وإلغاء الصمت يرجّع الصوت عند موضعه الحالي.
+     * في قناة الوسائط الصامت لا يكتم STREAM_MUSIC نظاميًا، فالكتم
+     * هنا هو ما يجعل الأذان يحترم الصامت في الوضعين.
+     */
     private fun applyRingerToPlayer(mode: Int) {
+        if (!useRinger) return
         val mp = player ?: return
         try {
             if (mode == AudioManager.RINGER_MODE_NORMAL) {
@@ -483,15 +659,25 @@ class AdhanService : Service() {
         }
     }
 
-    private fun play(muezzin: String) {
+    /**
+     * تجهيز المشغّل بلا صوت: خصائص القناة المختارة (إشعارات كما
+     * هو افتراضيًا، أو وسائط USAGE_MEDIA فيتحكم زرار الصوت في
+     * STREAM_MUSIC)، والمصدر، وعند الجاهزية إما الانتظار صامتًا
+     * أو البدء. تركيز الصوت يُطلب عند البدء الفعلي فقط، فلا
+     * يُخفت صوت غيره أثناء انتظار صامت قد لا ينتهي بصوت.
+     */
+    private fun prepare(muezzin: String) {
         try {
-            // قناة المنبّه بدل الإشعارات: صوت الإشعارات قد يبقى صفراً بعد الخروج من الصامت،
-            // أما المنبّه فله مستوى صوت مستقل. البوابة على وضع الرنين تتم قبل هذه الدالة.
+            val usage = when {
+                mediaChannel -> AudioAttributes.USAGE_MEDIA
+                useRinger && strength < 2 -> AudioAttributes.USAGE_NOTIFICATION
+                else -> AudioAttributes.USAGE_ALARM
+            }
             val attrs = AudioAttributes.Builder()
-                .setUsage(if (useRinger && strength < 2) AudioAttributes.USAGE_NOTIFICATION else AudioAttributes.USAGE_ALARM)
+                .setUsage(usage)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
-            requestFocus(attrs)
+            curAttrs = attrs
 
             val mp = MediaPlayer()
             mp.setAudioAttributes(attrs)
@@ -499,24 +685,108 @@ class AdhanService : Service() {
                 Log.w(TAG, "no adhan source for '" + muezzin + "' -> default sound")
                 mp.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             }
-            mp.setOnCompletionListener { finish(keepNotification = true) }
+            mp.setOnCompletionListener {
+                // تكرار صوت قبل الفجر 1..5: إعادة من البداية
+                // بنفس المشغّل، وزر الإيقاف يقطع الكل فورًا.
+                if (repeatRemaining > 1) {
+                    repeatRemaining--
+                    try {
+                        it.seekTo(0)
+                        it.start()
+                        vibrateNow()
+                    } catch (e: Exception) {
+                        Log.e(TAG, "repeat failed", e)
+                        finish(keepNotification = true)
+                    }
+                } else {
+                    finish(keepNotification = true)
+                }
+            }
             mp.setOnErrorListener { _, what, extra ->
                 Log.e(TAG, "player error " + what + "/" + extra)
                 finish(keepNotification = true)
                 true
             }
             mp.setOnPreparedListener {
-                val v = adhanVolume()
-                it.setVolume(v, v)
-                it.start()
-                vibrateNow()
+                if (finished) return@setOnPreparedListener
+                preparedDurationMs = try { it.duration } catch (_: Exception) { -1 }
+                // وضع الرنين لحظة الجاهزية هو الحكم، لا لحظة
+                // البدء: إلغاء الصمت أثناء التحضير يبدأ من الموضع
+                // التقديري فورًا، والصمت الطارئ ينتظر كالبدء صامتًا.
+                val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val silentNow = useRinger &&
+                    audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
+                when {
+                    silentNow -> {
+                        Log.i(TAG, "ringer not normal -> waiting, duration=" + preparedDurationMs)
+                        waitForNormalMode()
+                    }
+                    beganSilent -> resumeAtElapsed()
+                    else -> startPlayback(0L)
+                }
             }
             if (useRinger) registerRingerListener()
             mp.prepareAsync()
             player = mp
         } catch (e: Exception) {
-            Log.e(TAG, "play failed", e)
+            Log.e(TAG, "prepare failed", e)
             finish(keepNotification = true)
+        }
+    }
+
+    /**
+     * بدء الصوت عند [offsetMs] من المقطع (الموضع التقديري بعد
+     * صمت، أو صفر للبدء العادي). البحث قبل البدء حتى لا يُسمع
+     * أول المقطع لحظة ثم يقفز؛ ومهلة احتياطية تبدأ لو لم يصل
+     * إشعار اكتمال البحث.
+     */
+    private fun startPlayback(offsetMs: Long) {
+        val mp = player ?: return
+        if (playbackStarted || finished) return
+        curAttrs?.let { requestFocus(it) }
+        // خط أساس مستوى الوسائط قبل أي بحث، حتى تُرصد ضغطة
+        // زرار صوت أثناء انتظار اكتمال البحث أيضًا.
+        if (mediaChannel && volumeKeyStop) {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            musicVolumeBaseline = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        }
+        if (offsetMs > 50L) {
+            try {
+                mp.setOnSeekCompleteListener {
+                    mainHandler.removeCallbacks(seekFallback)
+                    startNow()
+                }
+                mp.seekTo(offsetMs.toInt())
+                mainHandler.postDelayed(seekFallback, 1500L)
+                return
+            } catch (e: Exception) {
+                Log.e(TAG, "seek failed, starting from beginning", e)
+            }
+        }
+        startNow()
+    }
+
+    private fun startNow() {
+        val mp = player ?: return
+        if (playbackStarted || finished) return
+        playbackStarted = true
+        try {
+            val v = adhanVolume()
+            mp.setVolume(v, v)
+            mp.start()
+        } catch (e: Exception) {
+            Log.e(TAG, "start failed", e)
+            finish(keepNotification = true)
+            return
+        }
+        vibrateNow()
+        if (mediaChannel && volumeKeyStop) {
+            if (musicVolumeBaseline < 0) {
+                val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                musicVolumeBaseline = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            }
+            mainHandler.removeCallbacks(volumeWatcher)
+            mainHandler.postDelayed(volumeWatcher, 200L)
         }
     }
 
@@ -525,7 +795,7 @@ class AdhanService : Service() {
      * 0) اختيار «تنبيه النظام الافتراضي» الصريح: نغمة إشعار قصيرة
      * 1) ملف مستورد من المستخدم في filesDir/adhan/<id>.<ext>
      * أي معرّف آخر (اختيار قديم من إصدار سابق، أو فارغ، أو ملف
-     * تالف/غائب) يرجع false فيشغّل [play] نغمة إشعار النظام —
+     * تالف/غائب) يرجع false فيشغّل [prepare] نغمة إشعار النظام —
      * الأذان لا يغيب ولا ينهار أبدًا.
      */
     private fun setAdhanSource(mp: MediaPlayer, muezzin: String, attrs: AudioAttributes): Boolean {
@@ -537,6 +807,26 @@ class AdhanService : Service() {
                 Log.w(TAG, "default notification sound unreadable", e)
                 false
             }
+        }
+        if (FAJR_PRE_PATTERN.matches(muezzin)) {
+            // صوت قبل الفجر: اسم المورد نفسه هو المعرّف، يُحلّ
+            // ديناميكيًا فلا خريطة ثابتة تحتاج تحديثًا مع كل ملف.
+            // ملف غائب في هذا البناء يقع على نغمة النظام في
+            // play فلا يغيب المنبّه بصمت.
+            val resId = resources.getIdentifier(muezzin, "raw", packageName)
+            if (resId != 0) {
+                return try {
+                    val afd = resources.openRawResourceFd(resId)
+                    mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                    afd.close()
+                    true
+                } catch (e: Exception) {
+                    Log.w(TAG, "fajr pre sound unreadable: " + muezzin, e)
+                    resetPlayer(mp, attrs)
+                    false
+                }
+            }
+            return false
         }
         val rawName = BUNDLED_ADHAN[muezzin]
         if (rawName != null) {
@@ -586,7 +876,11 @@ class AdhanService : Service() {
             am.requestAudioFocus(req)
         } else {
             @Suppress("DEPRECATION")
-            am.requestAudioFocus(null, AudioManager.STREAM_NOTIFICATION, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            am.requestAudioFocus(
+                null,
+                if (mediaChannel) AudioManager.STREAM_MUSIC else AudioManager.STREAM_NOTIFICATION,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+            )
         }
     }
 
@@ -618,12 +912,20 @@ class AdhanService : Service() {
                 this, 9, Intent(this, AdhanService::class.java).setAction(ACTION_STOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            b.addAction(0, ThalabLocale.pick(this, "إيقاف الأذان", "Stop adhan"), stop)
+            b.addAction(
+                0,
+                stopLabel.ifEmpty { ThalabLocale.pick(this, "إيقاف الأذان", "Stop adhan") },
+                stop
+            )
         }
         return b.build()
     }
 
     private fun cleanup() {
+        mainHandler.removeCallbacks(volumeWatcher)
+        mainHandler.removeCallbacks(seekFallback)
+        musicVolumeBaseline = -1
+        playbackStarted = false
         unregisterRingerListener()
         try { player?.stop() } catch (_: Exception) {}
         try { player?.release() } catch (_: Exception) {}
@@ -634,6 +936,8 @@ class AdhanService : Service() {
     }
 
     private fun finish(keepNotification: Boolean) {
+        if (finished) return
+        finished = true
         cleanup()
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -679,7 +983,10 @@ object AdhanChannel {
                                 followRinger = m["followRinger"] as? Boolean ?: true,
                                 strength = (m["strength"] as? Number)?.toInt() ?: 1,
                                 vibrate = m["vibrate"] as? Boolean ?: false,
-                                prayerKey = m["prayerKey"] as? String ?: ""
+                                prayerKey = m["prayerKey"] as? String ?: "",
+                                repeatCount = ((m["repeatCount"] as? Number)?.toInt() ?: 1).coerceIn(1, 5),
+                                volumePct = ((m["volumePct"] as? Number)?.toInt() ?: -1).coerceIn(-1, 100),
+                                stopLabel = m["stopLabel"] as? String ?: ""
                             )
                         }
                         result.success(AdhanScheduler.schedule(ctx, entries))
@@ -712,6 +1019,10 @@ object AdhanChannel {
                             putExtra("followRinger", call.argument<Boolean>("followRinger") ?: true)
                             putExtra("strength", call.argument<Number>("strength")?.toInt() ?: 1)
                             putExtra("vibrate", call.argument<Boolean>("vibrate") ?: false)
+                            putExtra("repeatCount", (call.argument<Number>("repeatCount")?.toInt() ?: 1).coerceIn(1, 5))
+                            putExtra("volumePct", (call.argument<Number>("volumePct")?.toInt() ?: -1).coerceIn(-1, 100))
+                            putExtra("stopLabel", call.argument<String>("stopLabel") ?: "")
+                            putExtra("prayerKey", call.argument<String>("prayerKey") ?: "")
                         }
                         ContextCompat.startForegroundService(ctx, svc)
                         result.success(true)
@@ -722,6 +1033,7 @@ object AdhanChannel {
                             .cancel(AdhanService.NOTIF_ID)
                         result.success(true)
                     }
+                    "listFajrPreSounds" -> result.success(listFajrPreSounds(ctx))
                     "diagnostics" -> result.success(diagnostics(ctx, call.argument<List<String>>("muezzinIds") ?: emptyList()))
                     "openBatterySettings" -> result.success(openBattery(ctx))
                     "openAutoStart" -> result.success(openAutoStart(ctx))

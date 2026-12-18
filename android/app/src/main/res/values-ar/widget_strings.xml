@@ -1,24 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="widget_prayer_night_desc">مواقيت اليوم ليلية ٤×٢ بعدّاد كبير وستة مواقيت وزر تحديث فوري</string>
+    <string name="widget_rafiqi_desc">خطوتك الجاية ووردك وآية اليوم في شريط واحد</string>
+    <string name="widget_dhikr_tasbih_desc">ذكر وقتك مع التالي وسبحة سريعة تعدّ باللمس</string>
+    <string name="widget_qibla_hijri_desc">اتجاه القبلة والتاريخ الهجري وأقرب مناسبة</string>
+    <string name="widget_music_desc">شريط صوتيات: تشغيل وإيقاف وتقديم ١٠ ثوانٍ</string>
+    <string name="widget_sadaqah_desc">استمراريتك يومًا بيوم ودعوة بظهر الغيب وزر آمين</string>
+    <string name="widget_section_shortcuts_desc">اختصارات مباشرة للصوتيات والمعرض والمصحف</string>
     <string name="widget_prayer_desc">الصلاة القادمة مع عدّاد تنازلي</string>
-    <string name="widget_prayer_day_desc">مواقيت الصلاة لليوم كاملة</string>
-    <string name="widget_adhkar_desc">ذكر وقتك الحالي مع التالي والتقدم</string>
-    <string name="widget_wird_desc">ورد اليوم وتقدم الختمة</string>
-    <string name="widget_tasbih_desc">عدّ باللمس وافتح السبحة الكاملة</string>
-    <string name="widget_qibla_desc">اتجاه القبلة من موقعك المحفوظ</string>
-    <string name="widget_hijri_desc">التاريخ الهجري وأقرب مناسبة</string>
     <string name="widget_ramadan_desc">الأيام الباقية على رمضان، وإفطار وسحور في الشهر</string>
-    <string name="widget_memory_desc">صورة من مثل هذا اليوم في سنوات سابقة</string>
-    <string name="widget_music_desc">تشغيل وإيقاف وتقديم ١٠ ثوانٍ</string>
-    <string name="widget_focus_desc">تركيز اليوم وبدء جلسة</string>
-    <string name="widget_pocket_desc">مدخل مقفل للجيب السري بلا كشف أي محتوى</string>
     <string name="widget_shortcuts_desc">المصحف والأذكار والقبلة وQR</string>
-    <string name="widget_students_desc">أقرب امتحان ومهام اليوم</string>
-    <string name="widget_verse_desc">آية تتغير يوميًا بمصدرها</string>
-    <string name="widget_backup_desc">حالة آخر نسخة احتياطية</string>
-    <string name="widget_rafiqi_desc">خطوتك الجاية في يومك</string>
-    <string name="widget_prayer_night_desc">مواقيت عريضة داكنة بعدّاد كبير وستة مواقيت</string>
-    <string name="widget_ramadan_night_desc">عدّاد رمضان عريض داكن، وإفطار وسحور في الشهر</string>
-    <string name="widget_dhikr_night_desc">ذكر وقتك عريض داكن مع التالي والتقدم</string>
-    <string name="widget_sadaqah_desc">دعوة بظهر الغيب وزر آمين</string>
 </resources>

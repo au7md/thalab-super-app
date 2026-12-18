@@ -382,8 +382,19 @@ class MorePocketCard extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 88),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [MoreSunny.ink, MoreSunny.emberDeep],
+          // داكن دائمًا كهوية الجيب، لكنه يحمل صبغة لون الثيم
+          // المفعّل فلا يبقى غريبًا عن بقية المشهد.
+          gradient: LinearGradient(
+            colors: [
+              Color.alphaBlend(
+                Theme.of(context).colorScheme.primary.withValues(alpha: 0.22),
+                MoreSunny.ink,
+              ),
+              Color.alphaBlend(
+                Theme.of(context).colorScheme.primary.withValues(alpha: 0.38),
+                MoreSunny.emberDeep,
+              ),
+            ],
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
           ),
@@ -472,7 +483,7 @@ Future<void> showShareAppSheet(BuildContext context) async {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: MoreSunny.heroTextGradient,
+                gradient: ThalabPalette.heroGradient(ctx),
                 borderRadius: BorderRadius.circular(22),
               ),
               child: Column(
@@ -482,10 +493,11 @@ Future<void> showShareAppSheet(BuildContext context) async {
                   const SizedBox(height: 8),
                   Text(
                     l10n.moreHubShareSubject,
-                    style: const TextStyle(
-                      color: MoreSunny.ink,
+                    style: TextStyle(
+                      color: ThalabPalette.onHero(ctx),
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
+                      height: 1.35,
                     ),
                   ),
                 ],

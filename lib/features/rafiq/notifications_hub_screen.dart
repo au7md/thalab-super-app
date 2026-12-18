@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/haptics.dart';
 import '../../core/adhan_sounds.dart';
+import '../../core/fajr_pre_alarm.dart';
 import '../../core/motion.dart';
 import '../../core/muezzin_catalog.dart';
 import '../../core/prayer_calc.dart';
@@ -22,13 +23,14 @@ import '../more/vault2/vault2_picker.dart';
 /// يقرأ ويكتب نفس مفاتيح SharedPreferences اللي بتقراها الجدولة، فمفيش نسخ متكررة.
 ///
 /// بالمحاكاة المعتمدة v3: هيرو ليلي صغير بالأذان القادم، وثلاثة
-/// تبويبات فقط (الصلوات/الأذكار/الهدوء) بلا تبويب أصوات وبلا
+/// تبويبات فقط (الصلوات/الأذكار/المزيد) بلا تبويب أصوات وبلا
 /// «قوة تنبيه». تخصيص الصلاة: المؤذن + تنبيه قبل + تنبيه بعد،
-/// وكل اختيار في كارت منبثق. حالة الأذونات والتشخيص في الهدوء.
+/// وكل اختيار في كارت منبثق. «تنبيهات أخرى» أعلى تبويب المزيد،
+/// وحالة الأذونات والتشخيص أسفله.
 class NotificationsHubScreen extends StatefulWidget {
   const NotificationsHubScreen({super.key, this.initialTab = 0});
 
-  /// 0 الصلوات، 1 الأذكار، 2 الهدوء — المدخل السياقي يفتح تبويبه.
+  /// 0 الصلوات، 1 الأذكار، 2 المزيد — المدخل السياقي يفتح تبويبه.
   final int initialTab;
 
   @override
@@ -45,7 +47,7 @@ class _PrayerSpec {
 class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     with WidgetsBindingObserver {
   static final List<_PrayerSpec> _prayers = [
-    _PrayerSpec('fajr', Icons.wb_twilight_rounded, Color(0xFF76685D)),
+    _PrayerSpec('fajr', Icons.wb_twilight_rounded, Color(0xFF5B4A8A)),
     _PrayerSpec('dhuhr', Icons.wb_sunny_rounded, Color(0xFFD59A2A)),
     _PrayerSpec('asr', Icons.wb_sunny_outlined, const Color(0xFFB83A18)),
     _PrayerSpec('maghrib', Icons.nights_stay_outlined, Color(0xFFB83A18)),
@@ -56,14 +58,22 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   static const List<int> _afterPrayerOptions = [5, 10, 15, 30];
 
   bool _followRinger = true;
+
+  /// قناة صوت الأذان: false قناة الإشعارات كالمعتاد، true قناة
+  /// الوسائط (STREAM_MUSIC) فزرار الصوت يوطّي الأذان. و[volumeKeyStop]
+  /// تابع لها: أي ضغطة زرار صوت أثناء الأذان توقّفه. يقرأهما
+  /// النظام الأصلي من التفضيلات لحظة التشغيل، فلا إعادة جدولة.
+  bool _mediaChannel = false;
+  bool _volumeKeyStop = false;
   final Map<String, bool> _adhan = {};
   final Map<String, String> _muezzin = {};
   final Map<String, int> _before = {};
   final Map<String, int> _after = {};
   int _tab = 0;
   bool _fajrSpecial = false;
+  FajrPreAlarmSettings _fajrPre = const FajrPreAlarmSettings();
   bool _afterPrayer = true;
-  int _afterPrayerMins = 5;
+  int _afterPrayerMins = RafiqNotificationsService.afterPrayerDefaultMins;
   bool _dailyDhikr = true;
   int _dhikrH = 9, _dhikrM = 0;
   bool _ramadanNotif = true;
@@ -104,7 +114,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   Timer? _ticker;
 
   /// تشخيص النظام (أذونات/بطارية/مجدول) — null لحد أول قراءة.
-  /// يُقرأ عند فتح تبويب «الهدوء» فقط (أو تحديث يدوي)، لا عند
+  /// يُقرأ عند فتح تبويب «المزيد» فقط (أو تحديث يدوي)، لا عند
   /// فتح المركز: قراءته ثقيلة (أصوات مستخدم قسرية + تشخيص
   /// أصلي + عدّ معلّقة) وكانت تنافس أول إطار للشاشة.
   Map<String, dynamic>? _diag;
@@ -156,7 +166,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       _load();
       _refreshPermBadge();
       // التشخيص الكامل عند الرجوع فقط إن كان تبويبه ظاهرًا؛
-      // غير ذلك يُعلَّم قديمًا ويُقرأ عند فتح «الهدوء».
+      // غير ذلك يُعلَّم قديمًا ويُقرأ عند فتح «المزيد».
       if (_tab == 2) {
         _refreshDiagnostics();
       } else {
@@ -215,12 +225,16 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       // لا مفتاح يفعّل الكل في هذه الشاشة (التصميم المعتمد)؛
       // مفتاح الإعدادات العام إن أُوقف يبقى موقوفًا ولا يُفتح هنا.
       _followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
+      _mediaChannel = prefs.getBool('adhan_media_channel') ?? false;
+      _volumeKeyStop = prefs.getBool('adhan_volume_key_stop') ?? false;
       for (final p in _prayers) {
         final k = p.key;
         _adhan[k] = prefs.getBool('prayer_notif_${k}_adhan') ?? true;
-        // الافتراضي تنبيه النظام القياسي.
-        _muezzin[k] =
-            prefs.getString('prayer_muezzin_$k') ?? AdhanSounds.defaultId;
+        // الافتراضي مؤذن الفرض لمن لم يختر أبدًا (الفجر إسلام
+        // صبحي — فجر، ولكل فرض آخر مؤذن عام مختلف)؛ اختيار
+        // المستخدم المحفوظ محترم ولو كان تنبيه النظام صراحة.
+        _muezzin[k] = prefs.getString('prayer_muezzin_$k') ??
+            AdhanSounds.defaultMuezzinFor(k);
         _before[k] = (prefs.getInt('prayer_notif_${k}_before') ??
                 (k == 'fajr' ? 15 : 10))
             .clamp(0, 120);
@@ -242,9 +256,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       _wH = (prefs.getInt('notif_wird_hour') ?? 20).clamp(0, 23);
       _wM = (prefs.getInt('notif_wird_min') ?? 0).clamp(0, 59);
       _fajrSpecial = prefs.getBool('notif_fajr_special') ?? false;
+      _fajrPre = FajrPreAlarmSettings.load(prefs);
       _afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
-      _afterPrayerMins =
-          (prefs.getInt('notif_after_prayer_mins') ?? 5).clamp(0, 120);
+      // الافتراضي 30 دقيقة بعد الأذان لمن لم يغيّرها.
+      _afterPrayerMins = (prefs.getInt('notif_after_prayer_mins') ??
+              RafiqNotificationsService.afterPrayerDefaultMins)
+          .clamp(0, 120);
       _dailyDhikr = prefs.getBool('notif_daily_dhikr') ?? true;
       _dhikrH = (prefs.getInt('notif_daily_dhikr_hour') ?? 9).clamp(0, 23);
       _dhikrM = (prefs.getInt('notif_daily_dhikr_min') ?? 0).clamp(0, 59);
@@ -376,7 +393,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     }
     if (resync) {
       // الحفظ يرجع فورًا: إعادة الجدولة الكاملة في الخلفية
-      // مجمّعة، والتشخيص يُعلَّم قديمًا ليُقرأ عند فتح الهدوء.
+      // مجمّعة، والتشخيص يُعلَّم قديمًا ليُقرأ عند فتح المزيد.
       RafiqNotificationsService.instance.requestResyncFromSavedLocation();
       _diagStale = true;
     }
@@ -420,7 +437,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         MuezzinOption(
           e.id,
           nameOverride: e.nameFor(arabic),
-          noteOverride: '${e.countryFor(arabic)} • ${l10n.notifBundledNote}',
+          noteOverride: e.countryFor(arabic),
         ),
       ...RafiqNotificationsService.muezzinOptions,
       for (final u in _userSounds)
@@ -581,14 +598,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       if (mounted) setState(() => _previewing = null);
     }
     await UserAdhanSounds.delete(sound.id);
-    // أي صلاة كانت تستخدمه ترجع للافتراضي صراحة، لا اختيار معلّق.
+    // أي صلاة كانت تستخدمه ترجع لمؤذنها الافتراضي صراحة، لا
+    // اختيار معلّق ولا تنبيه نظام.
     final prefs = await SharedPreferences.getInstance();
     for (final prayer in _prayers) {
       if (_muezzin[prayer.key] == sound.id) {
-        _muezzin[prayer.key] = AdhanSounds.defaultId;
+        _muezzin[prayer.key] = AdhanSounds.defaultMuezzinFor(prayer.key);
         await prefs.setString(
           'prayer_muezzin_${prayer.key}',
-          AdhanSounds.defaultId,
+          _muezzin[prayer.key]!,
         );
       }
     }
@@ -632,6 +650,35 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     );
     if (!mounted) return;
     setState(() => _previewing = ok ? muezzinId : null);
+  }
+
+  /// معاينة صوت قبل الفجر بنفس مشغّل المنبّه الأصلي (مرة
+  /// واحدة وبمستوى صوت المنبّه المضبوط)، والضغط ثانية يوقف.
+  Future<void> _previewFajrPre(String sound, int volumePct) async {
+    final l10n = AppLocalizations.of(context);
+    Haptics.selectionClick();
+    if (_previewing == sound) {
+      await RafiqNotificationsService.instance.nativeAction('stop');
+      if (mounted) setState(() => _previewing = null);
+      return;
+    }
+    final ok = await RafiqNotificationsService.instance.nativeAction(
+      'playNow',
+      {
+        'title': l10n.notifFajrPreTitle,
+        'body': FajrPreAlarmSettings.displayNameFor(sound,
+            arabic: l10n.localeName.startsWith('ar')),
+        'muezzin': sound,
+        'followRinger': false,
+        'strength': 1,
+        'vibrate': false,
+        'repeatCount': 1,
+        'volumePct': volumePct,
+        'stopLabel': l10n.notifFajrPreStop,
+        'prayerKey': 'fajr_pre',
+      },
+    );
+    if (mounted) setState(() => _previewing = ok ? sound : null);
   }
 
   Future<bool> _pickTime(
@@ -678,7 +725,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   Widget _labelledSwitch({
     required String label,
     required bool value,
-    required ValueChanged<bool> onChanged,
+    required ValueChanged<bool>? onChanged,
   }) {
     // container: حدّ دلالي مستقل، وإلا اندمج المفتاح وتسميته في عقدة
     // البطاقة كلها (نصوصها ومفتاحها عقدة واحدة لقارئ الشاشة).
@@ -688,10 +735,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       child: Switch(
         value: value,
         activeThumbColor: const Color(0xFFB83A18),
-        onChanged: (v) {
-          Haptics.selectionClick();
-          onChanged(v);
-        },
+        // null = معطَّل فعلًا (سطر تابع لقناة الوسائط وهي مقفولة).
+        onChanged: onChanged == null
+            ? null
+            : (v) {
+                Haptics.selectionClick();
+                onChanged(v);
+              },
       ),
     );
   }
@@ -844,8 +894,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       fontSize: 15, fontWeight: FontWeight.w900)),
             ),
           ),
-          Text(subtitle,
-              style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+          Flexible(
+            child: Text(subtitle,
+                textAlign: TextAlign.end,
+                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+          ),
         ],
       ),
     );
@@ -1125,6 +1178,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final before = _before[p.key] ?? 0;
     final after = _after[p.key] ?? 0;
     final time = _timesMap()?[p.key];
+    // الفجر وحده كارت أكبر: تحريره يحمل منبّه قبل الفجر زيادة
+    // على المؤذن والتنبيهين، فملخصه سطران لا سطر.
+    final isFajr = p.key == 'fajr';
 
     // بطاقة مضغوطة بالمحاكاة v3: أيقونة ملوّنة، اسم ووقت، سطر
     // ملخص واحد (المؤذن • قبل • بعد)، تعديل، مفتاح.
@@ -1133,28 +1189,45 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           ? Duration.zero
           : Duration(milliseconds: 40 + index * 40),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: EdgeInsets.only(bottom: isFajr ? 12 : 8),
+        padding: EdgeInsets.symmetric(
+          horizontal: isFajr ? 16 : 12,
+          vertical: isFajr ? 14 : 8,
+        ),
         decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(18),
+          gradient: isFajr
+              ? LinearGradient(
+                  colors: [
+                    const Color(0xFF5B4A8A).withValues(
+                        alpha:
+                            theme.brightness == Brightness.dark ? 0.35 : 0.14),
+                    const Color(0xFFF18A3C).withValues(
+                        alpha:
+                            theme.brightness == Brightness.dark ? 0.22 : 0.12),
+                  ],
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                )
+              : null,
+          color: isFajr ? null : theme.cardColor,
+          borderRadius: BorderRadius.circular(isFajr ? 22 : 18),
           border: Border.all(
             color: isNext && on
                 ? p.color
                 : (on ? p.color.withValues(alpha: 0.35) : theme.dividerColor),
-            width: isNext && on ? 1.4 : 1,
+            width: (isNext && on) || isFajr ? 1.4 : 1,
           ),
         ),
         child: Row(
           children: [
             Container(
-              width: 38,
-              height: 38,
+              width: isFajr ? 48 : 38,
+              height: isFajr ? 48 : 38,
               decoration: BoxDecoration(
                 color: p.color.withValues(alpha: on ? 0.20 : 0.10),
                 shape: BoxShape.circle,
               ),
-              child: Icon(p.icon, color: p.color, size: 19),
+              child: Icon(p.icon, color: p.color, size: isFajr ? 24 : 19),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1171,9 +1244,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                               : '${_prayerName(l10n, p.key)} • ${_timeLabel(l10n, time.hour, time.minute)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w900,
-                            fontSize: 14.5,
+                            fontSize: isFajr ? 16.5 : 14.5,
                           ),
                         ),
                       ),
@@ -1205,31 +1278,71 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     '${_nameOf(_muezzin[p.key] ?? currentMuezzin)} • '
                     '${before > 0 ? l10n.notifChipBefore('$before') : l10n.notifChipBeforeOff} • '
                     '${after > 0 ? l10n.notifChipAfter('$after') : l10n.notifChipAfterOff}',
-                    maxLines: 1,
+                    // سطران عند الحاجة بدل قصّ اسم المؤذن الطويل.
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: isFajr ? 12 : 11,
+                      height: 1.4,
                       color: thalabMuted(context),
                     ),
                   ),
+                  if (isFajr) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(Icons.alarm_rounded,
+                            size: 14,
+                            color: _fajrPre.enabled
+                                ? p.color
+                                : thalabMuted(context)),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            !_fajrPre.enabled
+                                ? l10n.notifFajrPreSummaryOff
+                                : _fajrPre.sound.isEmpty
+                                    ? l10n.notifFajrPreSummaryNoSound
+                                    : l10n.notifFajrPreSummaryOn(
+                                        '${_fajrPre.minutesBefore}',
+                                        FajrPreAlarmSettings.displayNameFor(
+                                          _fajrPre.sound,
+                                          arabic:
+                                              l10n.localeName.startsWith('ar'),
+                                        ),
+                                      ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: _fajrPre.enabled
+                                  ? p.color
+                                  : thalabMuted(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
-            TextButton(
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                minimumSize: const Size(44, 48),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            // قلم جميل بدل كلمة «تعديل»: دائرة ملوّنة بلون الصلاة
+            // وقلم داخلها، والتسمية لقارئ الشاشة والتلميح فقط.
+            IconButton(
+              tooltip: l10n.notifEdit,
+              onPressed: () {
+                Haptics.selectionClick();
+                _openPrayerSheet(l10n, p);
+              },
+              style: IconButton.styleFrom(
+                backgroundColor: p.color.withValues(alpha: 0.12),
+                foregroundColor: p.color,
+                minimumSize: const Size(48, 48),
+                shape: const CircleBorder(),
               ),
-              onPressed: () => _openPrayerSheet(l10n, p),
-              child: Text(
-                l10n.notifEdit,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: p.color,
-                ),
-              ),
+              icon: const Icon(Icons.edit_rounded, size: 19),
             ),
             _labelledSwitch(
               label: l10n.notifPrayerAdhanSemantics(_prayerName(l10n, p.key)),
@@ -1392,15 +1505,247 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     );
   }
 
+  /// قسم «منبه قبل الفجر» داخل تحرير الفجر فقط: تفعيل، صوت من
+  /// ملفات fajr_pre_* الموجودة فعلًا في هذا البناء (قائمة
+  /// ديناميكية؛ فارغة بحالة صادقة قبل وصول أي ملف)، قبل الفجر
+  /// بكام دقيقة، تكرار ١–٥، مستوى صوت، اهتزاز، احترام الصامت.
+  Widget _fajrPreSection(
+    AppLocalizations l10n, {
+    required FajrPreAlarmSettings draft,
+    required List<String> sounds,
+    required ValueChanged<FajrPreAlarmSettings> apply,
+  }) {
+    final theme = Theme.of(context);
+    Widget chips<T>({
+      required List<T> options,
+      required T selected,
+      required String Function(T) label,
+      required ValueChanged<T> onPick,
+    }) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final o in options)
+            ChoiceChip(
+              label: Text(label(o)),
+              selected: o == selected,
+              showCheckmark: false,
+              selectedColor: const Color(0xFF5B4A8A),
+              labelStyle: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: o == selected ? Colors.white : null,
+              ),
+              onSelected: (_) {
+                Haptics.selectionClick();
+                onPick(o);
+              },
+            ),
+        ],
+      );
+    }
+
+    Widget label(String text) => Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 8),
+          child: Text(
+            text,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+          ),
+        );
+
+    final minuteOptions = <int>{
+      ...FajrPreAlarmSettings.minuteOptions,
+      draft.minutesBefore,
+    }.toList()
+      ..sort();
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF5B4A8A).withValues(
+                alpha: theme.brightness == Brightness.dark ? 0.32 : 0.12),
+            const Color(0xFFF18A3C).withValues(
+                alpha: theme.brightness == Brightness.dark ? 0.20 : 0.10),
+          ],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: const Color(0xFF5B4A8A).withValues(alpha: 0.45),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF5B4A8A).withValues(alpha: 0.18),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.alarm_rounded,
+                    color: Color(0xFF5B4A8A), size: 22),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.notifFajrPreTitle,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w900),
+                    ),
+                    Text(
+                      l10n.notifFajrPreSub,
+                      style: TextStyle(
+                          fontSize: 11.5, color: thalabMuted(context)),
+                    ),
+                  ],
+                ),
+              ),
+              _labelledSwitch(
+                label: l10n.notifFajrPreTitle,
+                value: draft.enabled,
+                onChanged: (v) => apply(draft.copyWith(enabled: v)),
+              ),
+            ],
+          ),
+          const Divider(height: 24),
+          if (sounds.isEmpty)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.library_music_outlined,
+                    size: 18, color: thalabMuted(context)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.notifFajrPreSound,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.notifFajrPreEmpty,
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            height: 1.5,
+                            color: thalabMuted(context)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            )
+          else
+            _choiceRow(
+              label: l10n.notifFajrPreSound,
+              value: draft.sound.isEmpty
+                  ? l10n.notifFajrPreNoSound
+                  : FajrPreAlarmSettings.displayNameFor(draft.sound,
+                      arabic: l10n.localeName.startsWith('ar')),
+              onTap: () async {
+                final chosen = await _popupChoice<String>(
+                  title: l10n.notifFajrPreChooseSound,
+                  subtitle: l10n.notifFajrPreSub,
+                  options: [
+                    for (final name in sounds)
+                      (
+                        name,
+                        FajrPreAlarmSettings.displayNameFor(name,
+                            arabic: l10n.localeName.startsWith('ar')),
+                        ''
+                      ),
+                  ],
+                  selected: draft.sound,
+                  searchable: sounds.length > 6,
+                  searchHint: l10n.notifSearchMuezzin,
+                  trailingFor: (name) => IconButton(
+                    tooltip: _previewing == name
+                        ? l10n.notifPreviewStop
+                        : l10n.notifPreviewListen,
+                    onPressed: () async {
+                      await _previewFajrPre(name, draft.volumePct);
+                      apply(draft);
+                    },
+                    icon: Icon(
+                      _previewing == name
+                          ? Icons.stop_circle_rounded
+                          : Icons.play_circle_outline_rounded,
+                    ),
+                  ),
+                );
+                if (chosen != null) apply(draft.copyWith(sound: chosen));
+              },
+            ),
+          label(l10n.notifFajrPreMinutes),
+          chips<int>(
+            options: minuteOptions,
+            selected: draft.minutesBefore,
+            label: (v) => l10n.notifFajrPreMinutesValue('$v'),
+            onPick: (v) => apply(draft.copyWith(minutesBefore: v)),
+          ),
+          label(l10n.notifFajrPreRepeat),
+          chips<int>(
+            options: const [1, 2, 3, 4, 5],
+            selected: draft.repeatCount,
+            label: (v) => '$v×',
+            onPick: (v) => apply(draft.copyWith(repeatCount: v)),
+          ),
+          label('${l10n.notifFajrPreVolume} • ${draft.volumePct}%'),
+          Slider(
+            value: draft.volumePct.toDouble(),
+            min: 0,
+            max: 100,
+            divisions: 20,
+            activeColor: const Color(0xFF5B4A8A),
+            label: '${draft.volumePct}%',
+            onChanged: (v) => apply(draft.copyWith(volumePct: v.round())),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.notifFajrPreVibrate),
+            value: draft.vibrate,
+            onChanged: (v) => apply(draft.copyWith(vibrate: v)),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.notifFajrPreRespectSilent),
+            subtitle: Text(l10n.notifFajrPreRespectSilentSub),
+            value: draft.respectSilent,
+            onChanged: (v) => apply(draft.copyWith(respectSilent: v)),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// تخصيص صلاة بالمحاكاة v3: ٣ حاجات بس — اختيار المؤذن، تنبيه
   /// قبل الأذان، تنبيه بعد الأذان — وكل اختيار في كارت منبثق.
   /// الحفظ يطبّق، والإلغاء يرمي التعديلات. الفجر وحده فيه تكرار
   /// التنبيه بعد ٥ دقائق.
   Future<void> _openPrayerSheet(AppLocalizations l10n, _PrayerSpec p) async {
-    var draftMuezzin = _muezzin[p.key] ?? AdhanSounds.defaultId;
+    var draftMuezzin = _muezzin[p.key] ?? AdhanSounds.defaultMuezzinFor(p.key);
     var draftBefore = _before[p.key] ?? 0;
     var draftAfter = _after[p.key] ?? 0;
     var draftFajrSpecial = _fajrSpecial;
+    var draftFajrPre = _fajrPre;
+    // قائمة أصوات قبل الفجر من موارد هذا البناء فعلًا؛ للفجر
+    // فقط، وقبل فتح الورقة حتى تظهر حالتها من أول إطار.
+    final fajrPreSounds = p.key == 'fajr'
+        ? await RafiqNotificationsService.instance.listFajrPreSounds()
+        : const <String>[];
+    if (!mounted) return;
     final time = _timesMap()?[p.key];
     await showModalBottomSheet<void>(
       context: context,
@@ -1472,7 +1817,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                                   (
                                     e.id,
                                     e.nameFor(arabic),
-                                    '${e.countryFor(arabic)} • ${l10n.notifBundledNote}',
+                                    e.countryFor(arabic),
                                   ),
                               ],
                             ),
@@ -1484,7 +1829,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                                     (
                                       e.id,
                                       e.nameFor(arabic),
-                                      '${e.countryFor(arabic)} • ${l10n.notifBundledNote}',
+                                      e.countryFor(arabic),
                                     ),
                                 ],
                               ),
@@ -1575,6 +1920,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         value: draftFajrSpecial,
                         onChanged: (v) => setSheet(() => draftFajrSpecial = v),
                       ),
+                      _fajrPreSection(
+                        l10n,
+                        draft: draftFajrPre,
+                        sounds: fajrPreSounds,
+                        apply: (v) => setSheet(() => draftFajrPre = v),
+                      ),
                     ],
                     const SizedBox(height: 14),
                     FilledButton(
@@ -1591,6 +1942,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           _before[p.key] = draftBefore;
                           _after[p.key] = draftAfter;
                           _fajrSpecial = draftFajrSpecial;
+                          if (p.key == 'fajr') _fajrPre = draftFajrPre;
                         });
                         await _save('prayer_muezzin_${p.key}', draftMuezzin,
                             resync: false);
@@ -1598,6 +1950,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                             resync: false);
                         await _save('prayer_notif_${p.key}_after', draftAfter,
                             resync: false);
+                        if (p.key == 'fajr') {
+                          // حفظ فعلي كامل ثم إعادة جدولة واحدة في
+                          // الحفظ الأخير أدناه (resync).
+                          final prefs = await SharedPreferences.getInstance();
+                          await draftFajrPre.save(prefs);
+                        }
                         await _save('notif_fajr_special', draftFajrSpecial);
                         if (sheetCtx.mounted) Navigator.pop(sheetCtx);
                       },
@@ -1639,40 +1997,53 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     VoidCallback? onTimeTap,
   }) {
     return _card(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
+        // النص يلتف كاملًا ولا يُقصّ ولا يتداخل مع حبة الوقت:
+        // العنوان والوصف بلا maxLines/ellipsis، والحبة والمفتاح
+        // ثابتا الحجم بجانبهما فيضيق عمود النص ويلتف لا ينكسر.
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFB83A18).withValues(alpha: 0.10),
-              shape: BoxShape.circle,
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFB83A18).withValues(alpha: 0.10),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: const Color(0xFFB83A18), size: 18),
             ),
-            child: Icon(icon, color: const Color(0xFFB83A18), size: 18),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13.5,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      height: 1.35,
+                    ),
                   ),
-                ),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.5,
+                      color: thalabMuted(context),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
+          const SizedBox(width: 6),
           if (timeLabel != null)
             Semantics(
               button: true,
@@ -1723,9 +2094,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     for (final p in _prayers) {
       if (p.key == source.key) continue;
       // تسجيل فجر فقط لا يُنسخ لباقي الصلوات؛ يبقى اختيارها كما هو.
-      if (MuezzinCatalog.allowedFor(
-          _muezzin[source.key] ?? AdhanSounds.defaultId, p.key)) {
-        _muezzin[p.key] = _muezzin[source.key] ?? AdhanSounds.defaultId;
+      final sourceMuezzin =
+          _muezzin[source.key] ?? AdhanSounds.defaultMuezzinFor(source.key);
+      if (MuezzinCatalog.allowedFor(sourceMuezzin, p.key)) {
+        _muezzin[p.key] = sourceMuezzin;
       }
       _before[p.key] = _before[source.key] ?? 0;
       _after[p.key] = _after[source.key] ?? 0;
@@ -1790,6 +2162,87 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               height: 1.5,
               color: thalabMuted(context),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// قناة صوت الأذان: افتراضيًا قناة الإشعارات كما هو؛ خيار
+  /// نقلها لقناة الوسائط (STREAM_MUSIC) فزرار الصوت يوطّي
+  /// الأذان، وسطر تابع لقفل الصوت بأي ضغطة زرار صوت أثناء
+  /// الأذان (يعمل مع قناة الوسائط فقط، فيُعطَّل بدونها).
+  /// يقرأهما النظام الأصلي لحظة التشغيل: حفظ بلا إعادة جدولة.
+  Widget _mediaChannelCard(AppLocalizations l10n) {
+    Widget row({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required bool value,
+      required ValueChanged<bool>? onChanged,
+    }) {
+      final enabled = onChanged != null;
+      return Opacity(
+        opacity: enabled ? 1 : 0.45,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, color: const Color(0xFFB83A18), size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          height: 1.35)),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.5,
+                        color: thalabMuted(context)),
+                  ),
+                ],
+              ),
+            ),
+            _labelledSwitch(label: title, value: value, onChanged: onChanged),
+          ],
+        ),
+      );
+    }
+
+    return _card(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Column(
+        children: [
+          row(
+            icon: Icons.speaker_rounded,
+            title: l10n.notifMediaChannel,
+            subtitle: l10n.notifMediaChannelSub,
+            value: _mediaChannel,
+            onChanged: (v) {
+              setState(() => _mediaChannel = v);
+              _save('adhan_media_channel', v, resync: false);
+            },
+          ),
+          const Divider(height: 20),
+          row(
+            icon: Icons.volume_off_rounded,
+            title: l10n.notifVolumeKeyStop,
+            subtitle: l10n.notifVolumeKeyStopSub,
+            value: _volumeKeyStop,
+            onChanged: _mediaChannel
+                ? (v) {
+                    setState(() => _volumeKeyStop = v);
+                    _save('adhan_volume_key_stop', v, resync: false);
+                  }
+                : null,
           ),
         ],
       ),
@@ -2052,7 +2505,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           subtitle: l10n.notifRamadanSub,
           icon: Icons.nightlight_round,
           value: _ramadanNotif,
-          timeLabel: l10n.notifRamadanTiming,
+          // بلا حبة وقت: «سحور • إفطار • تراويح» كانت تزحم النص
+          // وتقصّه، والوصف يقولها أصلًا وليست قابلة للضغط.
           onChanged: (v) {
             setState(() => _ramadanNotif = v);
             _save('notif_ramadan', v);
@@ -2073,6 +2527,48 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // «تنبيهات أخرى» أعلى التبويب لا أسفله.
+        _sectionTitle(l10n.notifOtherSection, ''),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifHijriTitle,
+          subtitle: l10n.notifHijriSub,
+          icon: Icons.event_available_rounded,
+          value: _hijriEvents,
+          onChanged: (v) {
+            setState(() => _hijriEvents = v);
+            _save('notif_hijri_events', v);
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifTasbihGoal,
+          subtitle: l10n.notifTasbihGoalSub('100'),
+          icon: Icons.radio_button_checked_rounded,
+          value: _tasbihGoalNotif,
+          onChanged: (v) {
+            setState(() => _tasbihGoalNotif = v);
+            _save('notif_tasbih_goal', v);
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifRafiqiDaily,
+          subtitle: l10n.notifRafiqiDailySub,
+          icon: Icons.eco_rounded,
+          value: _rafiqiDaily,
+          timeLabel: _timeLabel(l10n, _rafiqiH, _rafiqiM),
+          onChanged: (v) {
+            setState(() => _rafiqiDaily = v);
+            _save('notif_rafiqi_daily', v);
+          },
+          onTimeTap: () => _pickTime(
+              'notif_rafiqi_hour', 'notif_rafiqi_min', _rafiqiH, _rafiqiM,
+              (h, m) {
+            _rafiqiH = h;
+            _rafiqiM = m;
+          }),
+        ),
         _sectionTitle(l10n.notifQuietSection, l10n.notifQuietSub),
         _card(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -2182,6 +2678,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           ),
         ),
         _volumeCard(l10n),
+        _mediaChannelCard(l10n),
         _card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2256,47 +2753,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               ),
             ],
           ),
-        ),
-        _sectionTitle(l10n.notifOtherSection, ''),
-        _reminderTile(
-          l10n: l10n,
-          title: l10n.notifHijriTitle,
-          subtitle: l10n.notifHijriSub,
-          icon: Icons.event_available_rounded,
-          value: _hijriEvents,
-          onChanged: (v) {
-            setState(() => _hijriEvents = v);
-            _save('notif_hijri_events', v);
-          },
-        ),
-        _reminderTile(
-          l10n: l10n,
-          title: l10n.notifTasbihGoal,
-          subtitle: l10n.notifTasbihGoalSub('100'),
-          icon: Icons.radio_button_checked_rounded,
-          value: _tasbihGoalNotif,
-          onChanged: (v) {
-            setState(() => _tasbihGoalNotif = v);
-            _save('notif_tasbih_goal', v);
-          },
-        ),
-        _reminderTile(
-          l10n: l10n,
-          title: l10n.notifRafiqiDaily,
-          subtitle: l10n.notifRafiqiDailySub,
-          icon: Icons.eco_rounded,
-          value: _rafiqiDaily,
-          timeLabel: _timeLabel(l10n, _rafiqiH, _rafiqiM),
-          onChanged: (v) {
-            setState(() => _rafiqiDaily = v);
-            _save('notif_rafiqi_daily', v);
-          },
-          onTimeTap: () => _pickTime(
-              'notif_rafiqi_hour', 'notif_rafiqi_min', _rafiqiH, _rafiqiM,
-              (h, m) {
-            _rafiqiH = h;
-            _rafiqiM = m;
-          }),
         ),
         const SizedBox(height: 6),
         _statusCard(l10n),

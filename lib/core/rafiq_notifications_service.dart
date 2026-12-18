@@ -12,6 +12,7 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
+import 'fajr_pre_alarm.dart';
 import 'muezzin_catalog.dart';
 import 'locale_controller.dart';
 import 'adhkar_progress.dart';
@@ -261,13 +262,20 @@ class MuezzinOption {
   String descriptionFor(AppLocalizations l10n) {
     if (noteOverride != null) return noteOverride!;
     if (id == AdhanSounds.defaultId) return l10n.notifMuezzinDefaultNote;
-    if (AdhanSounds.isBundledId(id)) return l10n.notifBundledNote;
+    // لا سطر «مدمج • يعمل أوفلاين» تحت كل مؤذن: ازدحام بلا معلومة
+    // جديدة، والبلد وحده يكفي تحت الاسم.
     return '';
   }
 }
 
 class RafiqNotificationsService {
   RafiqNotificationsService._();
+
+  /// افتراضي أذكار بعد الصلاة: بعد 30 دقيقة من الأذان لمن لم
+  /// يغيّرها (لا مفتاح `notif_after_prayer_mins` محفوظ). من ضبط
+  /// قيمة بنفسه تبقى قيمته؛ الافتراضي يُقرأ عند غياب المفتاح
+  /// فقط ولا يُكتب فوق اختيار قائم.
+  static const int afterPrayerDefaultMins = 30;
   static final RafiqNotificationsService instance =
       RafiqNotificationsService._();
 
@@ -406,7 +414,8 @@ class RafiqNotificationsService {
   /// نتيجة فحص المنبّه الدقيق لمزامنة جارية، تُقرأ مرة في أولها.
   bool? _exactAlarmsThisSync;
 
-  /// خيارات صوت الأذان: تنبيه النظام افتراضيًا؛ المؤذنون المدمجون
+  /// خيارات صوت الأذان الإضافية: تنبيه النظام خيار صريح (لم يعد
+  /// افتراضي أي فرض؛ الافتراضي مؤذن الفرض)؛ المؤذنون المدمجون
   /// والمستوردون يُعرضون في منتقي الواجهة بحسب الصلاة (الفجر
   /// وحده يرى تسجيلات الفجر).
   static const List<MuezzinOption> muezzinOptions = [
@@ -680,7 +689,7 @@ class RafiqNotificationsService {
     final userName = await _getUserName();
     final selected = muezzinId ??
         prefs.getString('prayer_muezzin_dhuhr') ??
-        AdhanSounds.defaultId;
+        AdhanSounds.defaultMuezzinFor('dhuhr');
     await UserAdhanSounds.load(force: true);
     final muezzin = await AdhanSounds.resolvedId(selected);
     final follow = prefs.getBool('adhan_follow_ringer') ?? true;
@@ -725,6 +734,26 @@ class RafiqNotificationsService {
     } catch (e) {
       await _logError('native $method', e);
       return false;
+    }
+  }
+
+  /// أصوات «قبل الفجر» الموجودة فعلًا في موارد raw لهذا البناء
+  /// (أسماء `fajr_pre_*`)، تُقرأ ديناميكيًا من النظام الأصلي:
+  /// ملف يرفعه مالك التطبيق في الريبو يظهر وحده في البناء
+  /// التالي بلا تعديل كود، وغياب أي ملف = قائمة فارغة صادقة.
+  Future<List<String>> listFajrPreSounds() async {
+    try {
+      final raw =
+          await _adhanChannel.invokeListMethod<String>('listFajrPreSounds');
+      final out = (raw ?? const <String>[])
+          .where(FajrPreAlarmSettings.isValidSoundName)
+          .toSet()
+          .toList()
+        ..sort(FajrPreAlarmSettings.compareForDisplay);
+      return out;
+    } catch (e) {
+      await _logError('listFajrPreSounds', e);
+      return const [];
     }
   }
 
@@ -879,7 +908,8 @@ class RafiqNotificationsService {
     final fajrSpecial = prefs.getBool('notif_fajr_special') ?? false;
     final afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
     final afterPrayerMins =
-        (prefs.getInt('notif_after_prayer_mins') ?? 5).clamp(0, 120);
+        (prefs.getInt('notif_after_prayer_mins') ?? afterPrayerDefaultMins)
+            .clamp(0, 120);
     final ramadanNotif = prefs.getBool('notif_ramadan') ?? true;
     final hijriOffsetAll = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
     final quietEnabled = prefs.getBool('notif_quiet_hours') ?? false;
@@ -902,6 +932,7 @@ class RafiqNotificationsService {
     final nativeEntries = <Map<String, Object>>[];
     int nativeId = _nativeIdBase;
     final followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
+    final fajrPre = FajrPreAlarmSettings.load(prefs);
     for (int dayOffset = 0; dayOffset < _nativeDaysAhead; dayOffset++) {
       final date = DateTime(today.year, today.month, today.day + dayOffset);
       final pt = PrayerTimes(coords, DateComponents.from(date), params);
@@ -930,12 +961,14 @@ class RafiqNotificationsService {
                 (key == 'fajr' ? 20 : 15))
             .clamp(0, 120);
 
-        // الافتراضي هو تنبيه النظام القياسي.
-        const defaultMuezzin = AdhanSounds.defaultId;
+        // الافتراضي مؤذن الفرض نفسه لمن لم يختر (الفجر إسلام
+        // صبحي — فجر، ولكل فرض آخر مؤذن عام مختلف)؛ اختيار
+        // المستخدم المحفوظ — ولو تنبيه النظام صراحة — محترم.
+        final defaultMuezzin = AdhanSounds.defaultMuezzinFor(key);
         var muezzinId =
             prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
         // مؤذن فجر فقط لا يُجدوَل لغير الفجر مهما كان مصدر الاختيار
-        // (استعادة نسخة قديمة مثلًا).
+        // (استعادة نسخة قديمة مثلًا)؛ يرجع لافتراضي فرضه.
         if (!MuezzinCatalog.allowedFor(muezzinId, key)) {
           muezzinId = defaultMuezzin;
         }
@@ -1038,6 +1071,34 @@ class RafiqNotificationsService {
             channelName: _l10n.notifChannelAzkarName,
           );
         }
+      }
+
+      // منبّه قبل الفجر: مستقل عن تفعيل أذان الفجر نفسه وعن
+      // ساعات الهدوء (هو قبل الفجر بطبيعته كالسحور)، ولا
+      // يُجدوَل إلا مفعَّلًا وبصوت مختار — قبل وصول أي ملف
+      // fajr_pre_* لا صوت يُختار فلا منبّه وهمي.
+      for (final at in fajrPreAlarmPlan(
+        fajrTimes: [pt.fajr],
+        settings: fajrPre,
+        now: now,
+      )) {
+        nativeEntries.add({
+          'id': nativeId++,
+          'prayerKey': 'fajr_pre',
+          'whenMs': at.millisecondsSinceEpoch,
+          'title': _l10n.notifFajrPreAlarmTitle,
+          'body': _l10n.notifFajrPreAlarmBody(
+            userName,
+            '${fajrPre.minutesBefore}',
+          ),
+          'muezzin': fajrPre.sound,
+          'followRinger': fajrPre.respectSilent,
+          'strength': 1,
+          'vibrate': fajrPre.vibrate,
+          'repeatCount': fajrPre.repeatCount,
+          'volumePct': fajrPre.volumePct,
+          'stopLabel': _l10n.notifFajrPreStop,
+        });
       }
 
       // رمضان: سحور/إفطار/تراويح لأيام رمضان داخل نافذة الجدولة.
@@ -1220,7 +1281,7 @@ class RafiqNotificationsService {
       }
     }
 
-    // تذكير «صدقة جارية» اليومي (اختياري، بوقت المستخدم) في نهاية
+    // تذكير «صدقة جارية» اليومي (افتراضي ٨ صباحًا، بوقت المستخدم) في نهاية
     // المزامنة الكاملة: بدأت بـ cancelAll فلا يمسحه مسح الكل،
     // وهو التذكير الوحيد للركن (معرّف 508، مفاتيح more_sadaqah_*).
     await _scheduleSadaqahReminder(prefs);
@@ -1279,8 +1340,10 @@ class RafiqNotificationsService {
   }
 
   Future<void> _scheduleSadaqahReminder(SharedPreferences prefs) async {
-    if (!(prefs.getBool('more_sadaqah_reminder_enabled') ?? false)) return;
-    final hour = (prefs.getInt('more_sadaqah_reminder_hour') ?? 9).clamp(0, 23);
+    // الافتراضي مفعّل ٨ صباحًا لمن لم يغيّره: غياب المفتاح يعني
+    // «لم يُلمس»، ووجوده false إطفاء صريح يُحترم ولا يُجدول.
+    if (!(prefs.getBool('more_sadaqah_reminder_enabled') ?? true)) return;
+    final hour = (prefs.getInt('more_sadaqah_reminder_hour') ?? 8).clamp(0, 23);
     final minute =
         (prefs.getInt('more_sadaqah_reminder_minute') ?? 0).clamp(0, 59);
     final first = nextDailyOccurrence(

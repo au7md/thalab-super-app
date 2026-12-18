@@ -35,7 +35,7 @@ void main() {
     // ثلاثة اختصارات أعلى الصفحة.
     expect(
         find.byKey(const ValueKey('more-shortcut-settings')), findsOneWidget);
-    expect(find.byKey(const ValueKey('more-shortcut-sadaqah')), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-shortcut-developer')), findsOneWidget);
     expect(find.byKey(const ValueKey('more-shortcut-theme')), findsOneWidget);
     expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
     expect(find.text('المزيد'), findsOneWidget);

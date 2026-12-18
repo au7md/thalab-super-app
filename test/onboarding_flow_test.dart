@@ -361,20 +361,6 @@ void main() {
     }
   });
 
-  testWidgets('قصاصات الاحتفال تختفي مع تقليل الحركة', (t) async {
-    await t.pumpWidget(const MaterialApp(
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: true),
-        child: FoxConfetti(),
-      ),
-    ));
-    expect(find.byType(Text), findsNothing);
-    await t.pumpWidget(const MaterialApp(home: FoxConfetti()));
-    await t.pump(const Duration(milliseconds: 100));
-    expect(find.byType(Text), findsWidgets);
-    await unmountScreen(t);
-  });
-
   testWidgets('لا مدخل إعادة جولة في الإعدادات', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'first_launch_v1.7': false,

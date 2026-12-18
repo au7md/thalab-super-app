@@ -304,7 +304,8 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
   Widget _buildSummaryStrip(List<ThalabAudioTrack> tracks) {
     final secs = tracks.fold<int>(0, (a, t) => a + t.durationSeconds);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+      // مرفوع لأعلى: بلا حشوة علوية (الفراغ فوقه في الشاشة 2 فقط).
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       child: Row(
         children: [
           Expanded(
@@ -361,6 +362,7 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
               title: c.titleOf(t),
               isCurrent: isCur,
               isPlaying: isCur && c.playing.value,
+              isLoading: isCur && c.loadingSource.value,
               isFav: c.favorites.contains(t.id),
               selected: _selected.contains(t.id),
               selectionMode: _selecting,

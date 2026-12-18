@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/adhan_sounds.dart';
+import 'package:thalab_app/core/muezzin_catalog.dart';
+import 'package:thalab_app/core/rafiq_notifications_service.dart';
 
 void main() {
   late Directory tmp;
@@ -35,15 +37,20 @@ void main() {
     // مساحة الجهاز: المستورد فقط، فبلا مستورد صفر.
     expect(await AdhanSounds.importedBytes(), 0);
     expect(AdhanSounds.nameOf(AdhanSounds.defaultId), 'تنبيه النظام الافتراضي');
-    // المدمجون في res/raw فقط، ولا assets صوتية.
-    expect(Directory('assets/audio').existsSync(), isFalse);
+    // المؤذنون المدمجون في res/raw فقط؛ أصل الصوت الوحيد في
+    // assets هو نقرة السبحة المولّدة داخل المشروع.
+    expect(File('assets/audio/tasbih_click.wav').existsSync(), isTrue);
+    expect(Directory('assets/audio/adhan').existsSync(), isFalse);
     final rawDir = Directory('android/app/src/main/res/raw');
-    final mp3s = rawDir
+    final mp3Names = rawDir
         .listSync()
         .whereType<File>()
-        .where((f) => f.path.endsWith('.mp3'))
-        .length;
-    expect(mp3s, 18);
+        .map((f) => f.uri.pathSegments.last)
+        .where((n) => n.endsWith('.mp3'))
+        .toList();
+    // 18 مؤذنًا + 3 مقاطع قبل الفجر (fajr_pre_*) رفعها أحمد.
+    expect(mp3Names.where((n) => n.startsWith('fajr_pre_')).length, 3);
+    expect(mp3Names.length, 21);
   });
 
   test('معرّف قديم أو مجهول يرجع للافتراضي بدون استثناء', () async {
@@ -63,7 +70,8 @@ void main() {
     expect(AdhanSounds.nameOf('nope'), 'nope');
   });
 
-  test('هجرة الاختيار القديم للافتراضي مع إشعار وحذف ملفاته فقط', () async {
+  test('هجرة الاختيار القديم لمؤذن الفرض الافتراضي مع إشعار وحذف ملفاته فقط',
+      () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'prayer_muezzin_fajr': 'old_bundled_1',
       'prayer_muezzin_dhuhr': 'mishary_afasy',
@@ -80,9 +88,13 @@ void main() {
     await AdhanSounds.deleteLegacyFiles();
     expect(migrated, 3);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('prayer_muezzin_fajr'), AdhanSounds.defaultId);
-    expect(prefs.getString('prayer_muezzin_dhuhr'), AdhanSounds.defaultId);
-    expect(prefs.getString('prayer_muezzin_asr'), AdhanSounds.defaultId);
+    // المهاجَر يروح لمؤذن فرضه الافتراضي لا لتنبيه النظام.
+    expect(prefs.getString('prayer_muezzin_fajr'),
+        AdhanSounds.defaultMuezzinFor('fajr'));
+    expect(prefs.getString('prayer_muezzin_dhuhr'),
+        AdhanSounds.defaultMuezzinFor('dhuhr'));
+    expect(prefs.getString('prayer_muezzin_asr'),
+        AdhanSounds.defaultMuezzinFor('asr'));
     // الافتراضي والمستورد كما هي — المستورد لا يُمسّ أبدًا.
     expect(prefs.getString('prayer_muezzin_maghrib'), 'default');
     expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
@@ -108,5 +120,29 @@ void main() {
     expect(prefs.getString('prayer_muezzin_fajr'), 'default');
     expect(prefs.getString('prayer_muezzin_isha'), 'user_9_1');
     expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isNull);
+  });
+
+  test('افتراضي كل فرض مؤذن: الفجر إسلام صبحي والباقي مختلفون عامون', () {
+    expect(AdhanSounds.defaultMuezzinFor('fajr'), 'catalog_fajr_islam_sobhi');
+    expect(AdhanSounds.nameOf(AdhanSounds.defaultMuezzinFor('fajr')),
+        contains('إسلام صبحي'));
+    final defaults = [
+      for (final k in AdhanSounds.prayerKeys) AdhanSounds.defaultMuezzinFor(k),
+    ];
+    // خمسة مختلفون، ولا واحد منهم تنبيه النظام.
+    expect(defaults.toSet(), hasLength(5));
+    expect(defaults, isNot(contains(AdhanSounds.defaultId)));
+    // كلهم مدمجون أوفلاين ومسموحون لفرضهم؛ غير الفجر من العامين.
+    for (final k in AdhanSounds.prayerKeys) {
+      final id = AdhanSounds.defaultMuezzinFor(k);
+      expect(AdhanSounds.isBundledId(id), isTrue, reason: '$k $id');
+      expect(MuezzinCatalog.allowedFor(id, k), isTrue, reason: '$k $id');
+      if (k != 'fajr') {
+        expect(MuezzinCatalog.byId(id)!.fajrOnly, isFalse, reason: '$k $id');
+      }
+    }
+    expect(AdhanSounds.defaultMuezzinFor('unknown'), AdhanSounds.defaultId);
+    // أذكار بعد الصلاة افتراضيًا بعد 30 دقيقة لا 5.
+    expect(RafiqNotificationsService.afterPrayerDefaultMins, 30);
   });
 }

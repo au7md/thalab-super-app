@@ -587,51 +587,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  l10n.mushafApprovedTitle,
-                  style: TextStyle(
-                    color: _mushafMuted(context),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: _mushafTabBg(context),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.menu_book_rounded,
-                              color: ThalabPalette.orange, size: 20),
-                          const SizedBox(width: 8),
-                          Text(
-                            l10n.mushafScannedOnlyTitle,
-                            style: TextStyle(
-                              color: _mushafInk(context),
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.mushafScannedOnlyBody,
-                        style: TextStyle(
-                          color: _mushafMuted(context),
-                          fontSize: 12.5,
-                          height: 1.6,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
                   l10n.mushafPageAppearance,
                   style: TextStyle(
                     color: _mushafInk(context),
@@ -2486,6 +2441,12 @@ class _QuranSmartSearchDelegate extends SearchDelegate<void> {
   @override
   String get searchFieldLabel => l10n.mushafSearchFieldScanned;
 
+  // النص التوضيحي كاملًا: حجم أصغر من الافتراضي الكبير الذي كان
+  // يقص «ابحث بسورة أو صفحة أو كلمة من آية...» داخل شريط البحث.
+  @override
+  TextStyle? get searchFieldStyle =>
+      const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600);
+
   @override
   ThemeData appBarTheme(BuildContext context) {
     final theme = Theme.of(context);
@@ -2499,6 +2460,14 @@ class _QuranSmartSearchDelegate extends SearchDelegate<void> {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: _mushafCard(context),
+        isDense: true,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        hintStyle: TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          color: _mushafMuted(context),
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(99),
           borderSide: BorderSide.none,

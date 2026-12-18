@@ -66,10 +66,14 @@ UpdateCheckResult resolveUpdateState({
   );
 }
 
-/// فحص هادي لآخر نسخة منشورة: مرة كل 24 ساعة كتير، ولو النت قطع
-/// أو الرد غريب بنسكت من غير أي إزعاج للمستخدم. الفحص التلقائي
-/// يقدر المستخدم يوقفه من الإعدادات ([setEnabled])، وساعتها مفيش
-/// أي طلب شبكة بيحصل من الفحص ده.
+/// فحص هادي لآخر نسخة منشورة من مصدر التطبيق القائم (إصدارات
+/// مستودع التحميل العام au7md/thalab على GitHub — القناة نفسها
+/// التي يُنزَّل منها التطبيق): مرة كل ١٠ أيام عند فتح «المزيد»،
+/// وتنبيه داخل التطبيق فقط عند وجود نسخة أحدث، بلا إشعارات
+/// وبلا إزعاج. لو فشل الفحص (نت مقطوع/رد غريب) تُعاد المحاولة
+/// بعد يوم واحد لا بعد عشرة، حتى لا يضيع تحديث بسبب فشل عابر.
+/// الفحص التلقائي يقدر المستخدم يوقفه من الإعدادات
+/// ([setEnabled])، وساعتها مفيش أي طلب شبكة بيحصل من الفحص ده.
 class UpdateChecker {
   UpdateChecker._();
 
@@ -95,7 +99,11 @@ class UpdateChecker {
     await prefs.setBool(_kEnabled, enabled);
   }
 
-  static const Duration _every = Duration(hours: 24);
+  /// استحقاق الفحص التلقائي الناجح: مرة كل ١٠ أيام.
+  static const Duration checkInterval = Duration(days: 10);
+
+  /// إعادة المحاولة بعد فشل: يوم واحد.
+  static const Duration _retryAfterFailure = Duration(days: 1);
 
   /// بيرجّع رقم آخر إصدار (بدون v) أو null لو الفحص فشل.
   static Future<String?> _fetchLatest() async {
@@ -121,9 +129,10 @@ class UpdateChecker {
   }
 
   /// فحص كامل بحالته الصريحة. الفحص التلقائي ([force] = false) يحترم
-  /// إيقاف المستخدم وكاش الـ24 ساعة؛ الفحص اليدوي الصريح ([force])
-  /// بطلب مباشر من المستخدم فيتجاوز الاثنين. فشل محفوظ في الكاش
-  /// يظهر [UpdateCheckState.error] لا «أحدث نسخة».
+  /// إيقاف المستخدم واستحقاق الـ١٠ أيام (ويومًا واحدًا بعد فشل)؛
+  /// الفحص اليدوي الصريح ([force]) بطلب مباشر من المستخدم فيتجاوز
+  /// الاثنين. فشل محفوظ في الكاش يظهر [UpdateCheckState.error]
+  /// لا «أحدث نسخة».
   static Future<UpdateCheckResult> check({bool force = false}) async {
     // إيقاف المستخدم يلغي الفحص التلقائي تمامًا؛ الفحص اليدوي
     // الصريح (force) يفضل شغال لأنه بطلب مباشر منه.
@@ -137,7 +146,10 @@ class UpdateChecker {
 
     String? latest;
     var failed = false;
-    if (!force && cached != null && now - last < _every.inMilliseconds) {
+    // الكاش الناجح صالح ١٠ أيام، والفاشل يومًا واحدًا فقط.
+    final cacheTtl =
+        (cached != null && cached.isEmpty) ? _retryAfterFailure : checkInterval;
+    if (!force && cached != null && now - last < cacheTtl.inMilliseconds) {
       // سلسلة فاضية في الكاش = آخر محاولة فشلت، ونقول ذلك بصدق.
       failed = cached.isEmpty;
       latest = failed ? null : cached;

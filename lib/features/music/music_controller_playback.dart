@@ -7,6 +7,12 @@ extension MusicControllerPlayback on MusicController {
       bool exactOrder = false,
       Duration? startAt}) async {
     if (list.isEmpty) return;
+    // ربط المشغّل/القناة فورًا حتى لو جاءت أول ضغطة قبل دخول قسم
+    // الصوتيات (ويدجت/إشعار): بلا ربط لا تتحدث حالة playing ولا
+    // يُعالج اكتمال المقطع. التهيئة نفسها لا تُنتظر هنا حتى لا
+    // تتأخر أول ضغطة بمسح المكتبة، واستعادة آخر جلسة محروسة
+    // بالجيل فلا تدهس تشغيل المستخدم.
+    unawaited(init().catchError((_) {}));
     final i = index.clamp(0, list.length - 1);
     _queue = List<ThalabAudioTrack>.from(list);
     if (exactOrder && shuffle) {
@@ -47,11 +53,15 @@ extension MusicControllerPlayback on MusicController {
   /// كان يفشل لمقاطع مدرجة في المكتبة بمدة وعنوان لكن نظام
   /// التخزين المقيّد يمنع فتح مسارها مباشرة، بينما مقاطع يملكها
   /// التطبيق تعمل وتظهر في الإشعارات.
-  Future<void> _loadTrackSource(ThalabAudioTrack t) async {
+  Future<void> _loadTrackSource(ThalabAudioTrack t,
+      {Duration? initialPosition}) async {
     Object? lastError;
     for (final uri in trackLoadUris(t)) {
       try {
-        await player.setAudioSource(AudioSource.uri(uri));
+        // موضع الاستئناف يصل مع التحميل نفسه بدل seek منفصل بعده:
+        // رحلة قناة أقل قبل أول صوت، ولا ومضة من بداية المقطع.
+        await player.setAudioSource(AudioSource.uri(uri),
+            initialPosition: initialPosition);
         return;
       } catch (e) {
         lastError = e;
@@ -67,23 +77,33 @@ extension MusicControllerPlayback on MusicController {
     final gen = ++_playGen;
     final t = _queue[_order[pos]];
     _completionHandled = false;
-    position.value = Duration.zero;
+    _sourceLoaded = false;
+    _loadingGen = gen;
+    _pendingAutoplayGen = autoplay ? gen : 0;
+    loadingSource.value = true;
+    final resumeAt = startAt ?? _resumePositionFor(t);
+    position.value = resumeAt ?? Duration.zero;
     duration.value = Duration(seconds: t.durationSeconds);
     _notify();
     try {
-      await _loadTrackSource(t);
+      await _loadTrackSource(t, initialPosition: resumeAt);
       if (gen != _playGen) return;
       _sourceLoaded = true;
-      await player.setSpeed(speed.clamp(0.5, 2.5).toDouble());
+      // السرعة/الصوت بالتوازي وفقط عند اختلافهما عن حال المشغّل:
+      // كانت ثلاث رحلات متسلسلة (سرعة ثم صوت ثم seek) تؤخر أول
+      // صوت بعد اكتمال التحميل نفسه.
+      final targetSpeed = speed.clamp(0.5, 2.5).toDouble();
+      await Future.wait<void>(<Future<void>>[
+        if (player.speed != targetSpeed) player.setSpeed(targetSpeed),
+        if (player.volume != _fadeVol) player.setVolume(_fadeVol),
+      ]);
       if (gen != _playGen) return;
-      await player.setVolume(_fadeVol);
-      final resumeAt = startAt ?? _resumePositionFor(t);
       if (resumeAt != null) {
-        await player.seek(resumeAt);
-        if (gen != _playGen) return;
         _say(_l10n.musicResumeFrom(fmtDurationShort(resumeAt)));
       }
-      if (autoplay) player.play();
+      // نية التشغيل قد تكون أُلغيت بضغطة أثناء التحميل (togglePlay
+      // يقلبها بدل إعادة التحميل)؛ عندها يبقى المقطع محمّلًا موقوفًا.
+      if (autoplay && _pendingAutoplayGen == gen) player.play();
       _beginSession(t);
       _persistSession(t);
       _pushNotification();
@@ -95,7 +115,11 @@ extension MusicControllerPlayback on MusicController {
       final nextPos = pos + 1 < _order.length
           ? pos + 1
           : (repeat == RepeatMode.all ? 0 : -1);
-      if (autoplay && skipBudget > 0 && nextPos >= 0 && nextPos != pos) {
+      if (autoplay &&
+          _pendingAutoplayGen == gen &&
+          skipBudget > 0 &&
+          nextPos >= 0 &&
+          nextPos != pos) {
         _say(_l10n.musicPlaySkippedToNext(titleOf(t)));
         await _playOrderPos(nextPos, skipBudget: skipBudget - 1);
         return;
@@ -118,6 +142,14 @@ extension MusicControllerPlayback on MusicController {
         TrackLoadFailureKind.unsupported =>
           _l10n.musicPlayFailedUnsupportedTitle(titleOf(t)),
       });
+    } finally {
+      // تحميل أحدث (تخطٍّ/تبديل) يملك المؤشر الآن؛ لا نطفئه عنه.
+      if (_loadingGen == gen) {
+        _loadingGen = 0;
+        _pendingAutoplayGen = 0;
+        loadingSource.value = false;
+        _notify();
+      }
     }
   }
 
@@ -131,6 +163,23 @@ extension MusicControllerPlayback on MusicController {
   Future<void> togglePlay() async {
     if (current == null) {
       if (tracks.isNotEmpty) await playList(tracks, 0);
+      return;
+    }
+    if (_loadingGen != 0 && _loadingGen == _playGen) {
+      // المقطع الحالي يُحمَّل الآن (أول ضغطة لم يخرج صوتها بعد):
+      // نقلب نية التشغيل فقط. قبل كده كانت الضغطة الثانية تعيد
+      // _playOrderPos من الصفر فتُبطل التحميل الجاري، وكل ضغطة
+      // إضافية تؤجل الصوت أكثر — «لا يعمل أول مرة ويحتاج ضغطات».
+      if (_pendingAutoplayGen == _playGen) {
+        _pendingAutoplayGen = 0;
+        await player.pause();
+      } else {
+        _pendingAutoplayGen = _playGen;
+        // المصدر الجديد عُيّن فعلًا والتحميل جارٍ: play هنا تضع
+        // playWhenReady فيبدأ الصوت لحظة الجاهزية بلا انتظارنا.
+        player.play();
+      }
+      _notify();
       return;
     }
     if (player.playing) {
@@ -294,6 +343,9 @@ extension MusicControllerPlayback on MusicController {
 
   Future<void> stopAndClear() async {
     _playGen++;
+    _loadingGen = 0;
+    _pendingAutoplayGen = 0;
+    loadingSource.value = false;
     _sourceLoaded = false;
     _endSession();
     cancelSleep();

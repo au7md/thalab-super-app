@@ -9,71 +9,67 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: ThalabPalette.background(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              MoreCornerCard(
-                icon: Icons.key_rounded,
-                accent: MoreCornerColors.vault,
-                title: l10n.vaultAccountDataTitle,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _accountEditor();
-                },
-              ),
-              moreCornerGap,
-              MoreCornerCard(
-                icon: Icons.sticky_note_2_rounded,
-                accent: MoreCornerColors.vault,
-                title: l10n.vaultNewNote,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _noteEditor();
-                },
-              ),
-              moreCornerGap,
-              MoreCornerCard(
-                icon: Icons.photo_library_rounded,
-                accent: MoreCornerColors.vault,
-                title: l10n.vaultAddPhoto,
-                subtitle: l10n.vaultAddPhotoSub,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickAndImport(imagesOnly: true);
-                },
-              ),
-              moreCornerGap,
-              MoreCornerCard(
-                icon: Icons.upload_file_rounded,
-                accent: MoreCornerColors.vault,
-                title: l10n.vaultAddFile,
-                subtitle: l10n.vaultAddFileSub,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickAndImport(imagesOnly: false);
-                },
-              ),
-              moreCornerGap,
-              MoreCornerCard(
-                icon: Icons.lock_clock_rounded,
-                accent: MoreCornerColors.vault,
-                title: l10n.vaultKindCapsule,
-                subtitle: l10n.vaultCapsuleSub,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _addCapsuleSheet();
-                },
-              ),
-            ],
+      builder: (ctx) => Vault2SheetBody(
+        children: [
+          MoreCornerCard(
+            icon: Icons.key_rounded,
+            accent: MoreCornerColors.vault,
+            title: l10n.vaultAccountDataTitle,
+            onTap: () {
+              Navigator.pop(ctx);
+              _accountEditor();
+            },
           ),
-        ),
+          moreCornerGap,
+          MoreCornerCard(
+            icon: Icons.sticky_note_2_rounded,
+            accent: MoreCornerColors.vault,
+            title: l10n.vaultNewNote,
+            onTap: () {
+              Navigator.pop(ctx);
+              _noteEditor();
+            },
+          ),
+          moreCornerGap,
+          MoreCornerCard(
+            icon: Icons.photo_library_rounded,
+            accent: MoreCornerColors.vault,
+            title: l10n.vaultAddPhoto,
+            subtitle: l10n.vaultAddPhotoSub,
+            onTap: () {
+              Navigator.pop(ctx);
+              _pickAndImport(imagesOnly: true);
+            },
+          ),
+          moreCornerGap,
+          MoreCornerCard(
+            icon: Icons.upload_file_rounded,
+            accent: MoreCornerColors.vault,
+            title: l10n.vaultAddFile,
+            subtitle: l10n.vaultAddFileSub,
+            onTap: () {
+              Navigator.pop(ctx);
+              _pickAndImport(imagesOnly: false);
+            },
+          ),
+          moreCornerGap,
+          MoreCornerCard(
+            icon: Icons.lock_clock_rounded,
+            accent: MoreCornerColors.vault,
+            title: l10n.vaultKindCapsule,
+            subtitle: l10n.vaultCapsuleSub,
+            onTap: () {
+              Navigator.pop(ctx);
+              _addCapsuleSheet();
+            },
+          ),
+        ],
       ),
     );
   }
@@ -185,125 +181,113 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            16,
-            20,
-            MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+        builder: (ctx, setS) => Vault2SheetBody(
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    const MoreCornerIcon(
-                      icon: Icons.key_rounded,
-                      accent: MoreCornerColors.vault,
-                      size: 42,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      l10n.vaultAccountDataTitle,
-                      style: TextStyle(
-                        fontWeight: ThalabType.heavy,
-                        fontSize: ThalabType.title,
-                        color: ThalabPalette.text(context),
-                      ),
-                    ),
-                  ],
+                const MoreCornerIcon(
+                  icon: Icons.key_rounded,
+                  accent: MoreCornerColors.vault,
+                  size: 42,
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: title,
-                  decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: user,
-                  decoration: InputDecoration(
-                    labelText: l10n.vaultUsernameLabel,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: pass,
-                  obscureText: !showPass,
-                  decoration: InputDecoration(
-                    labelText: l10n.vaultPasswordLabel,
-                    suffixIcon: IconButton(
-                      tooltip: showPass ? l10n.vaultHide : l10n.vaultShow,
-                      icon: Icon(
-                        showPass
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                      ),
-                      onPressed: () => setS(() => showPass = !showPass),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: note,
-                  maxLines: 2,
-                  decoration: InputDecoration(
-                    labelText: l10n.vaultContentLabel,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _expiryChips(l10n, expiry, (h) => setS(() => expiry = h)),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: MoreCornerColors.vault,
-                      foregroundColor: ThalabPalette.ivory,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () async {
-                      if (title.text.trim().isEmpty &&
-                          user.text.trim().isEmpty &&
-                          pass.text.isEmpty) {
-                        return;
-                      }
-                      Navigator.pop(ctx);
-                      final ok = existing == null
-                          ? await _store.addAccount(
-                                title: title.text,
-                                user: user.text,
-                                pass: pass.text,
-                                note: note.text,
-                                expiresAtMs: _expiryMs(expiry),
-                              ) !=
-                              null
-                          : await _store.updateAccount(
-                              existing.id,
-                              title: title.text,
-                              user: user.text,
-                              pass: pass.text,
-                              note: note.text,
-                              expiresAtMs: _expiryMs(expiry),
-                            );
-                      if (mounted) {
-                        _toast(
-                          ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed,
-                        );
-                      }
-                    },
-                    child: Text(
-                      existing == null ? l10n.commonSave : l10n.vaultUpdate,
-                    ),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.vaultAccountDataTitle,
+                  style: TextStyle(
+                    fontWeight: ThalabType.heavy,
+                    fontSize: ThalabType.title,
+                    color: ThalabPalette.text(context),
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: title,
+              decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: user,
+              decoration: InputDecoration(
+                labelText: l10n.vaultUsernameLabel,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: pass,
+              obscureText: !showPass,
+              decoration: InputDecoration(
+                labelText: l10n.vaultPasswordLabel,
+                suffixIcon: IconButton(
+                  tooltip: showPass ? l10n.vaultHide : l10n.vaultShow,
+                  icon: Icon(
+                    showPass
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                  ),
+                  onPressed: () => setS(() => showPass = !showPass),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: note,
+              maxLines: 2,
+              decoration: InputDecoration(
+                labelText: l10n.vaultContentLabel,
+              ),
+            ),
+            const SizedBox(height: 12),
+            _expiryChips(l10n, expiry, (h) => setS(() => expiry = h)),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: MoreCornerColors.vault,
+                  foregroundColor: ThalabPalette.ivory,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () async {
+                  if (title.text.trim().isEmpty &&
+                      user.text.trim().isEmpty &&
+                      pass.text.isEmpty) {
+                    return;
+                  }
+                  Navigator.pop(ctx);
+                  final ok = existing == null
+                      ? await _store.addAccount(
+                            title: title.text,
+                            user: user.text,
+                            pass: pass.text,
+                            note: note.text,
+                            expiresAtMs: _expiryMs(expiry),
+                          ) !=
+                          null
+                      : await _store.updateAccount(
+                          existing.id,
+                          title: title.text,
+                          user: user.text,
+                          pass: pass.text,
+                          note: note.text,
+                          expiresAtMs: _expiryMs(expiry),
+                        );
+                  if (mounted) {
+                    _toast(
+                      ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed,
+                    );
+                  }
+                },
+                child: Text(
+                  existing == null ? l10n.commonSave : l10n.vaultUpdate,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -330,103 +314,99 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     var revealed = false;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: ThalabPalette.background(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const MoreCornerIcon(
-                    icon: Icons.key_rounded,
-                    accent: MoreCornerColors.vault,
-                    size: 42,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      item.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: ThalabType.heavy,
-                        fontSize: ThalabType.title,
-                        color: ThalabPalette.text(context),
-                      ),
+        builder: (ctx, setS) => Vault2SheetBody(
+          children: [
+            Row(
+              children: [
+                const MoreCornerIcon(
+                  icon: Icons.key_rounded,
+                  accent: MoreCornerColors.vault,
+                  size: 42,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: ThalabType.heavy,
+                      fontSize: ThalabType.title,
+                      color: ThalabPalette.text(context),
                     ),
                   ),
-                ],
-              ),
-              if (item.expiresAtMs > 0) ...[
-                const SizedBox(height: 4),
-                Text(
-                  _expiryLabel(l10n, item),
-                  style: TextStyle(fontSize: 12, color: MoreSunny.goldDeep),
                 ),
               ],
-              const SizedBox(height: 12),
-              _secretRow(
-                l10n.vaultUserLabel,
-                item.secretUser,
-                item.secretUser,
-                null,
-              ),
-              _secretRow(
-                l10n.vaultPasswordLabel,
-                revealed ? item.secretPass : '••••••••',
-                item.secretPass,
-                IconButton(
-                  tooltip: revealed ? l10n.vaultHide : l10n.vaultShow,
-                  icon: Icon(
-                    revealed
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
-                  ),
-                  onPressed: () => setS(() => revealed = !revealed),
-                ),
-              ),
-              if (item.text.trim().isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(item.text, style: const TextStyle(height: 1.6)),
-              ],
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _accountEditor(existing: item);
-                      },
-                      icon: const Icon(Icons.edit_rounded, size: 18),
-                      label: Text(l10n.vaultEditAction),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: MoreSunny.ember,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _confirmDelete(item);
-                      },
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                      label: Text(l10n.commonDelete),
-                    ),
-                  ),
-                ],
+            ),
+            if (item.expiresAtMs > 0) ...[
+              const SizedBox(height: 4),
+              Text(
+                _expiryLabel(l10n, item),
+                style: TextStyle(fontSize: 12, color: MoreSunny.goldDeep),
               ),
             ],
-          ),
+            const SizedBox(height: 12),
+            _secretRow(
+              l10n.vaultUserLabel,
+              item.secretUser,
+              item.secretUser,
+              null,
+            ),
+            _secretRow(
+              l10n.vaultPasswordLabel,
+              revealed ? item.secretPass : '••••••••',
+              item.secretPass,
+              IconButton(
+                tooltip: revealed ? l10n.vaultHide : l10n.vaultShow,
+                icon: Icon(
+                  revealed
+                      ? Icons.visibility_off_rounded
+                      : Icons.visibility_rounded,
+                ),
+                onPressed: () => setS(() => revealed = !revealed),
+              ),
+            ),
+            if (item.text.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(item.text, style: const TextStyle(height: 1.6)),
+            ],
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _accountEditor(existing: item);
+                    },
+                    icon: const Icon(Icons.edit_rounded, size: 18),
+                    label: Text(l10n.vaultEditAction),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: MoreSunny.ember,
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _confirmDelete(item);
+                    },
+                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    label: Text(l10n.commonDelete),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -510,103 +490,90 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            16,
-            20,
-            MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+        builder: (ctx, setS) => Vault2SheetBody(
+          children: [
+            TextField(
+              controller: title,
+              decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: body,
+              maxLines: 5,
+              decoration: InputDecoration(
+                labelText: l10n.vaultContentLabel,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
               children: [
-                TextField(
-                  controller: title,
-                  decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: body,
-                  maxLines: 5,
-                  decoration: InputDecoration(
-                    labelText: l10n.vaultContentLabel,
+                for (final t in const [
+                  vaultTagPersonalCode,
+                  vaultTagAccountsCode,
+                  vaultTagStudyCode,
+                ])
+                  ChoiceChip(
+                    label: Text(vaultTagLabel(l10n, t)),
+                    selected: tag == t,
+                    onSelected: (_) => setS(() => tag = t),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final t in const [
-                      vaultTagPersonalCode,
-                      vaultTagAccountsCode,
-                      vaultTagStudyCode,
-                    ])
-                      ChoiceChip(
-                        label: Text(vaultTagLabel(l10n, t)),
-                        selected: tag == t,
-                        onSelected: (_) => setS(() => tag = t),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                _expiryChips(l10n, expiry, (h) => setS(() => expiry = h)),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: MoreCornerColors.vault,
-                      foregroundColor: ThalabPalette.ivory,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () async {
-                      if (title.text.trim().isEmpty &&
-                          body.text.trim().isEmpty) {
-                        return;
-                      }
-                      Navigator.pop(ctx);
-                      if (existing == null) {
-                        final item = await _store.addNote(
-                          title.text,
-                          body.text,
-                          tag: tag,
-                          expiresAtMs: _expiryMs(expiry),
-                        );
-                        if (mounted) {
-                          _toast(
-                            item == null
-                                ? l10n.vaultNoteSaveFailed
-                                : l10n.vaultNoteSaved,
-                          );
-                        }
-                      } else {
-                        final ok = await _store.updateNote(
-                          existing.id,
-                          title: title.text,
-                          body: body.text,
-                          tag: tag,
-                          expiresAtMs: _expiryMs(expiry),
-                        );
-                        if (mounted) {
-                          _toast(
-                            ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed,
-                          );
-                        }
-                      }
-                    },
-                    child: Text(
-                      existing == null ? l10n.commonSave : l10n.vaultUpdate,
-                    ),
-                  ),
-                ),
               ],
             ),
-          ),
+            const SizedBox(height: 10),
+            _expiryChips(l10n, expiry, (h) => setS(() => expiry = h)),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: MoreCornerColors.vault,
+                  foregroundColor: ThalabPalette.ivory,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () async {
+                  if (title.text.trim().isEmpty && body.text.trim().isEmpty) {
+                    return;
+                  }
+                  Navigator.pop(ctx);
+                  if (existing == null) {
+                    final item = await _store.addNote(
+                      title.text,
+                      body.text,
+                      tag: tag,
+                      expiresAtMs: _expiryMs(expiry),
+                    );
+                    if (mounted) {
+                      _toast(
+                        item == null
+                            ? l10n.vaultNoteSaveFailed
+                            : l10n.vaultNoteSaved,
+                      );
+                    }
+                  } else {
+                    final ok = await _store.updateNote(
+                      existing.id,
+                      title: title.text,
+                      body: body.text,
+                      tag: tag,
+                      expiresAtMs: _expiryMs(expiry),
+                    );
+                    if (mounted) {
+                      _toast(
+                        ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed,
+                      );
+                    }
+                  }
+                },
+                child: Text(
+                  existing == null ? l10n.commonSave : l10n.vaultUpdate,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -740,56 +707,52 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
         vaultCapsuleIsOpen(item, DateTime.now().millisecondsSinceEpoch);
     final action = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: ThalabPalette.background(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (item.kind != Vault2Kind.account && capsuleOpen) ...[
-                MoreCornerCard(
-                  icon: Icons.ios_share_rounded,
-                  accent: MoreCornerColors.vault,
-                  title: l10n.vaultShareCopy,
-                  subtitle: l10n.vaultShareCopySub,
-                  onTap: () => Navigator.pop(ctx, 'share'),
-                ),
-                moreCornerGap,
-              ],
-              if (item.kind == Vault2Kind.account ||
-                  item.kind == Vault2Kind.note) ...[
-                MoreCornerCard(
-                  icon: Icons.edit_rounded,
-                  accent: MoreCornerColors.vault,
-                  title: l10n.vaultEditAction,
-                  onTap: () => Navigator.pop(ctx, 'edit'),
-                ),
-                moreCornerGap,
-              ],
-              if (item.kind == Vault2Kind.note ||
-                  item.kind == Vault2Kind.account) ...[
-                MoreCornerCard(
-                  icon: Icons.push_pin_rounded,
-                  accent: MoreCornerColors.vault,
-                  title: item.pinned ? l10n.vaultUnpin : l10n.vaultPinTop,
-                  onTap: () => Navigator.pop(ctx, 'pin'),
-                ),
-                moreCornerGap,
-              ],
-              MoreCornerCard(
-                icon: Icons.delete_outline_rounded,
-                accent: MoreCornerColors.vault,
-                title: l10n.commonDelete,
-                emphasized: true,
-                onTap: () => Navigator.pop(ctx, 'delete'),
-              ),
-            ],
+      builder: (ctx) => Vault2SheetBody(
+        children: [
+          if (item.kind != Vault2Kind.account && capsuleOpen) ...[
+            MoreCornerCard(
+              icon: Icons.ios_share_rounded,
+              accent: MoreCornerColors.vault,
+              title: l10n.vaultShareCopy,
+              subtitle: l10n.vaultShareCopySub,
+              onTap: () => Navigator.pop(ctx, 'share'),
+            ),
+            moreCornerGap,
+          ],
+          if (item.kind == Vault2Kind.account ||
+              item.kind == Vault2Kind.note) ...[
+            MoreCornerCard(
+              icon: Icons.edit_rounded,
+              accent: MoreCornerColors.vault,
+              title: l10n.vaultEditAction,
+              onTap: () => Navigator.pop(ctx, 'edit'),
+            ),
+            moreCornerGap,
+          ],
+          if (item.kind == Vault2Kind.note ||
+              item.kind == Vault2Kind.account) ...[
+            MoreCornerCard(
+              icon: Icons.push_pin_rounded,
+              accent: MoreCornerColors.vault,
+              title: item.pinned ? l10n.vaultUnpin : l10n.vaultPinTop,
+              onTap: () => Navigator.pop(ctx, 'pin'),
+            ),
+            moreCornerGap,
+          ],
+          MoreCornerCard(
+            icon: Icons.delete_outline_rounded,
+            accent: MoreCornerColors.vault,
+            title: l10n.commonDelete,
+            emphasized: true,
+            onTap: () => Navigator.pop(ctx, 'delete'),
           ),
-        ),
+        ],
       ),
     );
     if (!mounted || action == null) return;

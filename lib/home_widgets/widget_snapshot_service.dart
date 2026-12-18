@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:photo_manager/photo_manager.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,7 +13,6 @@ import '../core/adhkar_progress.dart';
 import '../core/locale_controller.dart';
 import '../core/locale_format.dart';
 import '../core/qibla_math.dart';
-import '../core/study_habits_logic.dart';
 import '../core/tasbih_stats.dart';
 import '../features/music/music_controller.dart';
 import '../features/rafiq/prayer_times_ui.dart'
@@ -22,19 +20,17 @@ import '../features/rafiq/prayer_times_ui.dart'
 import '../l10n/app_localizations.dart';
 import 'widget_data.dart';
 
-/// دفع لقطة بيانات حقيقية لويدجت الشاشة الرئيسية الـ21 عبر نفس
+/// دفع لقطة بيانات حقيقية لويدجت الشاشة الرئيسية العشر عبر نفس
 /// قناة الويدجت القائمة، ومزامنة أفعال الويدجت الراجعة (عدّ سبحة،
-/// «التالي» في الأذكار، إنجاز مهمة طالب) إلى تخزين التطبيق نفسه
+/// «التالي» في الأذكار، «آمين» الصدقة) إلى تخزين التطبيق نفسه
 /// عند فتحه، فلا تعيش نسختان من الحقيقة.
 ///
 /// حدود بصدق: اللقطة تُدفع عند فتح التطبيق والعودة إليه وعند تغير
 /// حالة الصوتيات؛ الويدجت نفسها تتحدث كل دقيقة من اللقطة ومواقيت
-/// الصلاة المحفوظة (7 أيام)، وآيات 14 يومًا قادمة داخل اللقطة،
-/// فلا يبلى المحتوى اليومي لو لم يُفتح التطبيق أيامًا. ذكرى
-/// المعرض تُختار هنا بإذن قائم فقط (بلا مطالبة إذن من أجل
-/// ويدجت)، والصور المخفية مستبعدة بفلتر photo_manager نفسه،
-/// وصور الجيب لا تمر من هنا أبدًا (ليست في معرض الجهاز أصلًا
-/// ومشفرة داخل الجيب).
+/// الصلاة المحفوظة (7 أيام)، وآيات وتواريخ هجرية 14 يومًا قادمة
+/// داخل اللقطة، فلا يبلى المحتوى اليومي لو لم يُفتح التطبيق
+/// أيامًا. لا صور معرض ولا محتوى جيب في أي لقطة؛ وصورة «ذكرى
+/// المعرض» القديمة (ويدجت محذوفة) تُمسح من الجهاز عند أول دفع.
 abstract final class WidgetSnapshotService {
   static const MethodChannel _channel =
       MethodChannel('com.au7md.thalab_app/widgets');
@@ -60,6 +56,7 @@ abstract final class WidgetSnapshotService {
     try {
       do {
         _dirty = false;
+        await _purgeDeletedMemoryThumb();
         await _applyPendingActions();
         final snapshot = await _build();
         await _channel.invokeMethod('saveSnapshot', {
@@ -70,6 +67,18 @@ abstract final class WidgetSnapshotService {
       debugPrint('widget snapshot push: $e');
     } finally {
       _pushing = false;
+    }
+  }
+
+  /// ويدجت «ذكرى المعرض» حُذفت نهائيًا: صورتها المصغّرة القديمة
+  /// تُمسح من تخزين التطبيق فلا تبقى صورة معرض خارج المعرض.
+  static Future<void> _purgeDeletedMemoryThumb() async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final thumb = File('${dir.path}/widget_memory.jpg');
+      if (await thumb.exists()) await thumb.delete();
+    } catch (_) {
+      // مسح فاشل يُعاد عند الدفع التالي؛ لا يوقف اللقطة.
     }
   }
 
@@ -188,18 +197,14 @@ abstract final class WidgetSnapshotService {
       }
     }
 
-    // مهام الطلاب: إنجاز اليوم من الويدجت يدخل نفس مفتاح تبويب
-    // الجدول، فتظهر المهمة مُنجزة داخل ركن الطلاب أيضًا.
-    final studentToggles = actions['studentToggles'];
-    if (studentToggles is List && studentToggles.isNotEmpty) {
-      final key = 'student_tasks_done_${_dayKey(now)}';
-      final done = (prefs.getStringList(key) ?? const []).toSet();
-      for (final raw in studentToggles) {
-        final task = '$raw'.trim();
-        if (task.isEmpty) continue;
-        if (!done.remove(task)) done.add(task);
-      }
-      await prefs.setStringList(key, done.toList()..sort());
+    // صدقة جارية: «آمين» من الويدجت تدخل عدّاد الجهاز المحلي نفسه.
+    final ameenDelta = (actions['ameenDelta'] as num?)?.toInt() ?? 0;
+    if (ameenDelta > 0) {
+      await prefs.setInt(
+        'sadaqah_dua_count',
+        ((prefs.getInt('sadaqah_dua_count') ?? 0).clamp(0, 10000000)) +
+            ameenDelta,
+      );
     }
   }
 
@@ -427,73 +432,6 @@ abstract final class WidgetSnapshotService {
     ];
     final nextStep = widgetRafiqiNextStep(steps);
 
-    // الطلاب: أقرب امتحان قادم ومهام اليوم من الجدول الأسبوعي.
-    final exams = parseExams(prefs.getString('thalab_exams_json'));
-    Map<String, dynamic>? nextExam;
-    int? nextExamDays;
-    for (final exam in exams) {
-      final days = examDaysLeft('${exam['date']}', now);
-      if (days != null && days >= 0) {
-        nextExam = exam;
-        nextExamDays = days;
-        break;
-      }
-    }
-    final schedule = parseSchedule(prefs.getString('student_schedule_json'));
-    final todayTasks =
-        schedule[scheduleDayCodeForWeekday(now.weekday)] ?? const <String>[];
-    final doneTasks =
-        (prefs.getStringList('student_tasks_done_${_dayKey(now)}') ?? const [])
-            .toSet();
-
-    // التركيز: اليوم من السجل، والجلسة الجارية بموعدها النهائي.
-    var focusTodayMinutes = 0;
-    var focusTodaySessions = 0;
-    try {
-      final raw = prefs.getString('focus_history_v1_json');
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map && decoded[_dayKey(now)] is Map) {
-          final day = decoded[_dayKey(now)] as Map;
-          focusTodayMinutes = ((day['m'] as num?)?.toInt() ?? 0).clamp(
-            0,
-            100000,
-          );
-          focusTodaySessions = ((day['s'] as num?)?.toInt() ?? 0).clamp(
-            0,
-            100000,
-          );
-        }
-      }
-    } catch (_) {}
-    if (focusTodayMinutes == 0 &&
-        prefs.getString('thalab_focus_today_date') == _dayKey(now)) {
-      focusTodayMinutes = (prefs.getInt('thalab_focus_today_min') ?? 0).clamp(
-        0,
-        100000,
-      );
-    }
-    var focusRunning = false;
-    var focusDeadlineMs = 0;
-    var focusWorkMin = 25;
-    var focusIsWork = true;
-    try {
-      final raw = prefs.getString('focus_timer_state_v1');
-      if (raw != null && raw.isNotEmpty) {
-        final state = jsonDecode(raw);
-        if (state is Map) {
-          focusWorkMin = ((state['workMin'] as num?)?.toInt() ?? 25).clamp(
-            1,
-            480,
-          );
-          focusIsWork = state['isWork'] != false;
-          focusDeadlineMs = (state['deadlineMs'] as num?)?.toInt() ?? 0;
-          focusRunning = state['running'] == true &&
-              focusDeadlineMs > now.millisecondsSinceEpoch;
-        }
-      }
-    } catch (_) {}
-
     // الصوتيات: الحالي من المتحكم، أو آخر مقطع محفوظ بلا ادعاء
     // تشغيل.
     final music = MusicController.instance;
@@ -557,32 +495,11 @@ abstract final class WidgetSnapshotService {
         // الليل من هذا الأساس، بلا حاجة لفتح التطبيق.
         'computedDay': _dayKey(now),
       },
-      'memory': await _memory(now),
       'music': {
         'title': musicTitle,
         'subtitle': track?.subtitle ?? '',
         'playing': track != null && music.playing.value,
         'hasTrack': track != null || lastAudioPath.isNotEmpty,
-      },
-      'focus': {
-        'todayMinutes': focusTodayMinutes,
-        'todaySessions': focusTodaySessions,
-        'goalMinutes': (prefs.getInt('daily_focus_goal_min') ?? 60).clamp(
-          15,
-          480,
-        ),
-        'running': focusRunning,
-        'deadlineMs': focusRunning ? focusDeadlineMs : 0,
-        'workMin': focusWorkMin,
-        'isWork': focusIsWork,
-      },
-      'students': {
-        'examName': nextExam?['name'] ?? '',
-        'examDays': nextExamDays ?? -1,
-        'tasks': [
-          for (final task in todayTasks)
-            {'text': task, 'done': doneTasks.contains(task)},
-        ],
       },
       'verses': [
         for (var i = 0; i < 14; i++) _verseEntry(now, i),
@@ -592,10 +509,6 @@ abstract final class WidgetSnapshotService {
       'hijriDays': [
         for (var i = 0; i < 14; i++) _hijriDayEntry(l10n, now, i, hijriOffset),
       ],
-      'backup': {
-        'atMs': prefs.getInt('last_backup_at_ms') ?? 0,
-        'encrypted': prefs.getBool('last_backup_encrypted') ?? false,
-      },
       // صدقة جارية: دعوة بظهر الغيب وعدّات «آمين» المحلية على
       // هذا الجهاز فقط، بلا تبرعات ولا ادعاءات.
       'sadaqah': {
@@ -605,6 +518,17 @@ abstract final class WidgetSnapshotService {
           0,
           10000000,
         ),
+        // استمرارية «يوم متتالٍ» من مفاتيح شاشة الصدقة نفسها؛
+        // الويدجت تحسب الفعلية من تاريخ آخر إتمام بعد منتصف الليل.
+        'streak': (prefs.getInt('more_sadaqah_streak_days') ?? 0).clamp(
+          0,
+          100000,
+        ),
+        'total': (prefs.getInt('more_sadaqah_total_days') ?? 0).clamp(
+          0,
+          100000,
+        ),
+        'lastDoneDate': prefs.getString('more_sadaqah_last_done_date') ?? '',
       },
       'rafiqi': {
         'nextStepTitle': nextStep < 0 ? '' : stepTitles[nextStep],
@@ -669,88 +593,4 @@ abstract final class WidgetSnapshotService {
     };
   }
 
-  /// ذكرى المعرض: صور مثل هذا اليوم من سنوات سابقة، بإذن قائم
-  /// فقط. بلا إذن أو بلا ذكرى: حالة فارغة صادقة ومسح أي صورة
-  /// مصغّرة قديمة حتى لا تبقى صورة على الشاشة بعد سحب الإذن.
-  static Future<Map<String, Object?>> _memory(DateTime now) async {
-    final empty = <String, Object?>{
-      'count': 0,
-      'yearsAgo': 0,
-      'imagePath': '',
-      'hasPermission': false,
-    };
-    try {
-      final dir = await getApplicationSupportDirectory();
-      final thumb = File('${dir.path}/widget_memory.jpg');
-      final ps = await PhotoManager.getPermissionState(
-        requestOption: const PermissionRequestOption(),
-      );
-      if (!ps.isAuth && !ps.hasAccess) {
-        if (await thumb.exists()) await thumb.delete();
-        return empty;
-      }
-      var total = 0;
-      AssetEntity? picked;
-      var pickedYearsAgo = 0;
-      for (var yearsAgo = 1; yearsAgo <= 10; yearsAgo++) {
-        final day = DateTime(now.year - yearsAgo, now.month, now.day);
-        // 29 فبراير في سنة غير كبيسة يطبعها DateTime لفاتح مارس؛
-        // لا ذكرى مزعومة ليوم لم يوجد.
-        if (day.month != now.month || day.day != now.day) continue;
-        final filter = FilterOptionGroup(
-          createTimeCond: DateTimeCond(
-            min: day,
-            max: DateTime(day.year, day.month, day.day + 1),
-          ),
-          orders: const [
-            OrderOption(type: OrderOptionType.createDate, asc: true),
-          ],
-          // الافتراضي أصلًا، ويُكتب صراحة: لا صور مخفية أبدًا.
-          includeHiddenAssets: false,
-        );
-        final paths = await PhotoManager.getAssetPathList(
-          type: RequestType.image,
-          onlyAll: true,
-          filterOption: filter,
-        );
-        if (paths.isEmpty) continue;
-        final count = await paths.first.assetCountAsync;
-        if (count == 0) continue;
-        total += count;
-        if (picked == null) {
-          // اختيار ثابت لليوم من أقدم سنة فيها ذكرى.
-          final index = (now.year * 372 + now.month * 31 + now.day) % count;
-          final assets = await paths.first.getAssetListRange(
-            start: index,
-            end: index + 1,
-          );
-          if (assets.isNotEmpty) {
-            picked = assets.first;
-            pickedYearsAgo = yearsAgo;
-          }
-        }
-      }
-      if (picked == null || total == 0) {
-        if (await thumb.exists()) await thumb.delete();
-        return {...empty, 'hasPermission': true};
-      }
-      final bytes = await picked.thumbnailDataWithSize(
-        const ThumbnailSize(600, 600),
-      );
-      if (bytes == null || bytes.isEmpty) {
-        if (await thumb.exists()) await thumb.delete();
-        return {...empty, 'hasPermission': true, 'count': total};
-      }
-      await thumb.writeAsBytes(bytes, flush: true);
-      return {
-        'count': total,
-        'yearsAgo': pickedYearsAgo,
-        'imagePath': thumb.path,
-        'hasPermission': true,
-      };
-    } catch (e) {
-      debugPrint('widget memory: $e');
-      return empty;
-    }
-  }
 }

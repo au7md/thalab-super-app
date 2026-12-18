@@ -525,17 +525,6 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     }
   }
 
-  Future<void> _useAs(AssetEntity asset) async {
-    final l10n = AppLocalizations.of(context);
-    try {
-      await _MediaViewerScreenState._toolsChannel
-          .invokeMethod('useAs', {'id': asset.id, 'video': false});
-    } catch (e) {
-      debugPrint('viewer useAs: $e');
-      _toast(l10n.galleryViewerUseAsFailed);
-    }
-  }
-
   Future<void> _openWith(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
     try {

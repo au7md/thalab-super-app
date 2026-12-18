@@ -39,7 +39,6 @@ void main() {
       expect(ar.mushafOfflineTitle, 'تنزيل المصحف المصور أوفلاين');
       expect(ar.mushafOfflineLater, 'لاحقاً (قراءة بالإنترنت)');
       expect(ar.mushafSettingsTitle, 'إعدادات المصحف');
-      expect(ar.mushafScannedOnlyTitle, 'المصحف المصوّر فقط');
       expect(ar.mushafPageVersesStrip, 'آيات الصفحة');
       expect(ar.mushafJuzPage(1, 5), 'الجزء 1  •  صفحة \u20665 / 604\u2069');
       expect(ar.mushafPageOf(5), 'صفحة \u20665 / 604\u2069');
@@ -69,7 +68,6 @@ void main() {
         en.mushafJuzPage(1, 5),
         en.mushafPageImageError,
         en.mushafSearchScannedNote,
-        en.mushafScannedOnlyBody,
         en.mushafSearchNoResults('x'),
         en.mushafDownloadPartial(3),
         en.mushafContinueMeta(5, 1),

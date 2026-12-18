@@ -23,6 +23,9 @@ void main() {
     // إعدادات الأذان نفسها تفضيلات مستخدم وتدخل النسخة عمدًا.
     expect(isBackupSecretKey('prayer_notif_fajr_before'), isFalse);
     expect(isBackupSecretKey('adhan_follow_ringer'), isFalse);
+    // قناة صوت الأذان وقفل الصوت بزرار الصوت يسافران في النسخة.
+    expect(isBackupSecretKey('adhan_media_channel'), isFalse);
+    expect(isBackupSecretKey('adhan_volume_key_stop'), isFalse);
     expect(isBackupSecretKey('notif_master_enabled'), isFalse);
     // وسوم المعرض: معرّفات MediaStore جهازية ونص حر قد يكون حساسًا —
     // قرار الاستبعاد موثّق في gallery_organize.dart

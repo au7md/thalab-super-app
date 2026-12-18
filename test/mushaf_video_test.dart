@@ -197,8 +197,9 @@ void main() {
     expect(find.text('إعدادات المصحف'), findsOneWidget);
     await tester.tap(find.text('إعدادات المصحف'));
     await _pump(tester, 8);
-    expect(find.text('المصحف المصوّر فقط'), findsOneWidget);
-    expect(find.textContaining('لا يوجد مصحف نصي للقراءة'), findsOneWidget);
+    // كارت «المصحف المصوّر فقط» حُذف من إعدادات المصحف بأمر أحمد.
+    expect(find.text('المصحف المصوّر فقط'), findsNothing);
+    expect(find.textContaining('لا يوجد مصحف نصي للقراءة'), findsNothing);
     await tester.tapAt(const Offset(10, 10));
     await _pump(tester);
 

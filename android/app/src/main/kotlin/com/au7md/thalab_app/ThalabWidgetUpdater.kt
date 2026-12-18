@@ -14,7 +14,7 @@ import android.widget.RemoteViews
 import java.util.Calendar
 
 // =============================================================================
-// معمارية واحدة لكل الويدجت الـ21: قاعدة مشتركة + مُحدِّث مركزي.
+// معمارية واحدة لكل الويدجت العشر: قاعدة مشتركة + مُحدِّث مركزي.
 // التحديث: عند وقت الصلاة القادمة بالضبط (منبّه دقيق كما كان)،
 // وكل دقيقة بمنبّه غير دقيق لنصوص «بعد كذا دقيقة» وذكر الوقت —
 // لا تحديث كل ثانية مكلف للبطارية، والعدّادات الحية Chronometer
@@ -56,29 +56,18 @@ object ThalabWidgetUpdater {
     private const val REQ_REFRESH = 4242
     private const val REQ_MINUTE = 4243
 
-    /** كل مستقبلات الويدجت الـ21 (17 قائمة + 4 ليلية عريضة). */
+    /** كل مستقبلات الويدجت العشر بعد إعادة التعيين. */
     val providers: List<Class<out ThalabWidgetBase>> = listOf(
-        ThalabPrayerDayWidgetReceiver::class.java,
-        ThalabPrayerWidgetReceiver::class.java,
-        ThalabAdhkarWidgetReceiver::class.java,
-        ThalabWirdWidgetReceiver::class.java,
-        ThalabTasbihWidgetReceiver::class.java,
-        ThalabQiblaWidgetReceiver::class.java,
-        ThalabHijriWidgetReceiver::class.java,
-        ThalabRamadanWidgetReceiver::class.java,
-        ThalabMemoryWidgetReceiver::class.java,
-        ThalabMusicWidgetReceiver::class.java,
-        ThalabFocusWidgetReceiver::class.java,
-        ThalabPocketWidgetReceiver::class.java,
-        ThalabShortcutsWidgetReceiver::class.java,
-        ThalabStudentsWidgetReceiver::class.java,
-        ThalabVerseWidgetReceiver::class.java,
-        ThalabBackupWidgetReceiver::class.java,
-        ThalabRafiqiWidgetReceiver::class.java,
         ThalabPrayerNightWidgetReceiver::class.java,
-        ThalabRamadanNightWidgetReceiver::class.java,
-        ThalabDhikrNightWidgetReceiver::class.java,
-        ThalabSadaqahWidgetReceiver::class.java
+        ThalabRafiqiWidgetReceiver::class.java,
+        ThalabDhikrTasbihWidgetReceiver::class.java,
+        ThalabQiblaHijriWidgetReceiver::class.java,
+        ThalabMusicWidgetReceiver::class.java,
+        ThalabSadaqahWidgetReceiver::class.java,
+        ThalabSectionShortcutsWidgetReceiver::class.java,
+        ThalabPrayerWidgetReceiver::class.java,
+        ThalabRamadanWidgetReceiver::class.java,
+        ThalabShortcutsWidgetReceiver::class.java
     )
 
     /**
