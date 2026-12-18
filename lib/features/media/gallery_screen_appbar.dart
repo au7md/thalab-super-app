@@ -367,13 +367,27 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
         !_searching &&
         list.isNotEmpty &&
         (_selectedCategory == 8 || _selectedCategory == 9);
-    final groups = grouped
-        ? groupGalleryIndices(
-            list.map((a) => a.createDateTime).toList(),
-            _grouping,
-            now: DateTime.now(),
-          )
-        : const <GalleryDateGroup>[];
+    // التجميع الزمني مخزَّن بهوية القائمة المعروضة (ثابتة من
+    // ذاكرة _displayedAssets ما لم تتغير المدخلات) ونوع التجميع
+    // واليوم، فلا يُعاد مسح تواريخ المكتبة في كل إعادة بناء.
+    final List<GalleryDateGroup> groups;
+    if (!grouped) {
+      groups = const <GalleryDateGroup>[];
+    } else {
+      final now = DateTime.now();
+      final key = (list, _grouping, now.year, now.month, now.day);
+      if (key == _groupsKey) {
+        groups = _groupsCache;
+      } else {
+        groups = groupGalleryIndices(
+          list.map((a) => a.createDateTime).toList(),
+          _grouping,
+          now: now,
+        );
+        _groupsKey = key;
+        _groupsCache = groups;
+      }
+    }
 
     return Listener(
       onPointerDown: _onPointerDown,
@@ -420,7 +434,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
                   sliver: _gridSliver(
-                      list, List<int>.generate(list.length, (i) => i)),
+                      list, List<int>.generate(list.length, (i) => i),
+                      positionCacheKey: list),
                 )
               else
                 SliverPadding(

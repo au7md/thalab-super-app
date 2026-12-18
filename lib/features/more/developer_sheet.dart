@@ -132,6 +132,10 @@ void showDeveloperSheet(BuildContext context) {
                             foxTransparentAsset,
                             width: 84,
                             height: 84,
+                            cacheWidth:
+                                (84 * MediaQuery.devicePixelRatioOf(context))
+                                    .ceil()
+                                    .clamp(1, 512),
                           ),
                         ),
                         const SizedBox(height: 8),

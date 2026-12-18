@@ -96,16 +96,6 @@ object ThalabWidgetStore {
         slots(context).firstOrNull { it.atMs > nowMs }
 
 
-    fun bgFor(key: String): Int = when (key) {
-        "fajr" -> R.drawable.widget_bg_fajr
-        "sunrise" -> R.drawable.widget_bg_sunrise
-        "dhuhr" -> R.drawable.widget_bg_dhuhr
-        "asr" -> R.drawable.widget_bg_asr
-        "maghrib" -> R.drawable.widget_bg_maghrib
-        "isha" -> R.drawable.widget_bg_isha
-        else -> R.drawable.widget_bg_default
-    }
-
     /** ٠١٢٣ بدل 0123 — الأرقام العربية في كل نصوص الودجات. */
     fun arabic(input: String): String {
         val sb = StringBuilder(input.length)
@@ -138,7 +128,7 @@ object ThalabWidgetStore {
     }
 
     // ---------------------------------------------------------------------
-    // لقطة الويدجت العشر وأفعالها الراجعة
+    // لقطة الويدجت الخمس وأفعال قديمة راجعة
     // ---------------------------------------------------------------------
 
     fun saveSnapshot(context: Context, json: String?) {
@@ -178,40 +168,19 @@ object ThalabWidgetStore {
         prefs(context).edit().putBoolean(KEY_MEDIA_ALIVE, alive).apply()
     }
 
-    // كتم أذان مرة واحدة: "fajr|2026-12-18" — يفحصه مستقبل الأذان
-    // نفسه، ولا يمس إعداد التنبيه الدائم في التطبيق.
+    // كتم أذان مرة واحدة سابق من ويدجت الصلاة المصغرة المحذوفة:
+    // يبقى مفحوصًا في مستقبل الأذان حتى ينقضي يومه، ولا كاتب
+    // جديد له بعد حذف الويدجت.
     fun mutedOnce(context: Context): Set<String> =
         prefs(context).getStringSet(KEY_MUTED, emptySet()) ?: emptySet()
 
     fun isPrayerMutedOnce(context: Context, prayerKey: String): Boolean =
         mutedOnce(context).contains(prayerKey + "|" + dayKey(0))
 
-    fun togglePrayerMutedOnce(context: Context, prayerKey: String, day: String) {
-        val entry = prayerKey + "|" + day
-        val next = mutedOnce(context).toMutableSet()
-        if (!next.remove(entry)) next.add(entry)
-        // تنظيف أيام مضت حتى لا تتراكم المجموعة.
-        val today = dayKey(0)
-        next.removeAll { it.substringAfter('|', "") < today }
-        prefs(context).edit().putStringSet(KEY_MUTED, next).apply()
-    }
-
-    // أفعال راجعة تُسلَّم لـDart عند فتح التطبيق فيطبقها على
-    // تخزينه نفسه، ثم تُمسح هنا مرة واحدة.
-    fun addTasbihDelta(context: Context, delta: Int) {
-        val p = prefs(context)
-        p.edit().putInt(KEY_TASBIH_DELTA, p.getInt(KEY_TASBIH_DELTA, 0) + delta)
-            .apply()
-    }
-
+    // أفعال راجعة قديمة من ويدجت محذوفة: تُسلَّم لـDart عند
+    // فتح التطبيق فيطبقها على تخزينه نفسه، ثم تُمسح مرة واحدة.
     fun tasbihDelta(context: Context): Int =
         prefs(context).getInt(KEY_TASBIH_DELTA, 0)
-
-    fun setAdhkarPending(context: Context, key: String, done: Int, day: String) {
-        prefs(context).edit()
-            .putString(KEY_ADHKAR_PENDING, key + "|" + done + "|" + day)
-            .apply()
-    }
 
     fun adhkarPending(context: Context): Triple<String, Int, String>? {
         val raw = prefs(context).getString(KEY_ADHKAR_PENDING, null) ?: return null
@@ -219,12 +188,6 @@ object ThalabWidgetStore {
         if (parts.size != 3) return null
         val done = parts[1].toIntOrNull() ?: return null
         return Triple(parts[0], done, parts[2])
-    }
-
-    fun addAmeenDelta(context: Context, delta: Int) {
-        val p = prefs(context)
-        p.edit().putInt(KEY_AMEEN_PENDING, p.getInt(KEY_AMEEN_PENDING, 0) + delta)
-            .apply()
     }
 
     fun ameenDelta(context: Context): Int =

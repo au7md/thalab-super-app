@@ -6,27 +6,35 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/design/thalab_design.dart';
 
+// أنماط ثابتة تُبنى مرة واحدة: التنظيف والتطبيع يعملان على كل
+// عنوان في فلترة وفرز المكتبات الكبيرة.
+final RegExp _audioExtPattern =
+    RegExp(r'\.(mp3|m4a|aac|wav|ogg|opus|flac|mp4)$', caseSensitive: false);
+final RegExp _audioSitePattern = RegExp(
+    r'(www\.)?[a-z0-9\-]+\.(com|net|org|io|me|cc|co|app)\b',
+    caseSensitive: false);
+final RegExp _underscoresPattern = RegExp(r'_+');
+final RegExp _multiSpacePattern = RegExp(r'\s{2,}');
+final RegExp _titleEdgePattern = RegExp(r'^[\-–—:|•\s]+|[\-–—:|•\s]+$');
+final RegExp _diacriticsPattern = RegExp(r'[\u064B-\u065F\u0670\u0640]');
+final RegExp _alefPattern = RegExp(r'[إأآٱ]');
+
 /// ينظّف أسماء الملفات: يحذف اللاحقة وأسماء مواقع التحميل ويحوّل _ إلى مسافة.
 String cleanAudioTitle(String raw) {
   var t = raw.trim();
-  t = t.replaceAll(
-      RegExp(r'\.(mp3|m4a|aac|wav|ogg|opus|flac|mp4)$', caseSensitive: false),
-      '');
-  t = t.replaceAll(
-      RegExp(r'(www\.)?[a-z0-9\-]+\.(com|net|org|io|me|cc|co|app)\b',
-          caseSensitive: false),
-      '');
-  t = t.replaceAll(RegExp(r'_+'), ' ');
-  t = t.replaceAll(RegExp(r'\s{2,}'), ' ').trim();
-  t = t.replaceAll(RegExp(r'^[\-–—:|•\s]+|[\-–—:|•\s]+$'), '');
+  t = t.replaceAll(_audioExtPattern, '');
+  t = t.replaceAll(_audioSitePattern, '');
+  t = t.replaceAll(_underscoresPattern, ' ');
+  t = t.replaceAll(_multiSpacePattern, ' ').trim();
+  t = t.replaceAll(_titleEdgePattern, '');
   return t.isEmpty ? raw.trim() : t;
 }
 
 /// تطبيع النص العربي للبحث: يشيل التشكيل والتطويل ويوحّد الألف والياء والتاء المربوطة.
 String normalizeArabic(String input) {
   var s = input.toLowerCase();
-  s = s.replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '');
-  s = s.replaceAll(RegExp(r'[إأآٱ]'), 'ا');
+  s = s.replaceAll(_diacriticsPattern, '');
+  s = s.replaceAll(_alefPattern, 'ا');
   s = s.replaceAll('ى', 'ي');
   s = s.replaceAll('ة', 'ه');
   s = s.replaceAll('ؤ', 'و');
@@ -110,6 +118,44 @@ int compareTracksByMeta(
       .compareTo(normalizeArabic(byAlbum ? b.artist : b.album));
   if (second != 0) return second;
   return normalizeArabic(titleOf(a)).compareTo(normalizeArabic(titleOf(b)));
+}
+
+/// فرز بالمفاتيح المطبّعة نفسها التي يقارنها [compareTracksByMeta]
+/// (أو العنوان وحده عند [byName]) لكن التطبيع يُحسب مرة واحدة لكل
+/// مقطع لا مرتين في كل مقارنة: فرز ٥٠٠٠ مقطع كان يعيد تطبيع
+/// العناوين ~١٢٠ ألف مرة في كل إعادة بناء للشاشة. التعادل التام
+/// يحفظ ترتيب الإدخال (فرز Dart غير مستقر أصلًا).
+List<ThalabAudioTrack> sortTracksByNormalizedMeta(
+  List<ThalabAudioTrack> tracks, {
+  required bool byAlbum,
+  bool byName = false,
+  required String Function(ThalabAudioTrack) titleOf,
+}) {
+  final decorated = <(int, bool, String, String, String, ThalabAudioTrack)>[
+    for (var i = 0; i < tracks.length; i++)
+      (
+        i,
+        !byName && (byAlbum ? tracks[i].album : tracks[i].artist).isEmpty,
+        byName
+            ? normalizeArabic(titleOf(tracks[i]))
+            : normalizeArabic(byAlbum ? tracks[i].album : tracks[i].artist),
+        byName
+            ? ''
+            : normalizeArabic(byAlbum ? tracks[i].artist : tracks[i].album),
+        byName ? '' : normalizeArabic(titleOf(tracks[i])),
+        tracks[i],
+      ),
+  ];
+  decorated.sort((a, b) {
+    if (a.$2 != b.$2) return a.$2 ? 1 : -1;
+    var r = a.$3.compareTo(b.$3);
+    if (r != 0) return r;
+    r = a.$4.compareTo(b.$4);
+    if (r != 0) return r;
+    r = a.$5.compareTo(b.$5);
+    return r != 0 ? r : a.$1.compareTo(b.$1);
+  });
+  return [for (final e in decorated) e.$6];
 }
 
 class ThalabAudioTrack {

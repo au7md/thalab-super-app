@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_prayer_night_desc">Night prayer times 4x2 with a big countdown, six times and instant refresh</string>
-    <string name="widget_rafiqi_desc">Your next step, wird and verse of the day in one strip</string>
-    <string name="widget_dhikr_tasbih_desc">Dhikr of your time with next, plus a tap-to-count tasbih</string>
-    <string name="widget_qibla_hijri_desc">Qibla direction, Hijri date and the nearest occasion</string>
-    <string name="widget_music_desc">Audio strip: play, pause and skip 10 seconds</string>
-    <string name="widget_sadaqah_desc">Your daily streak, a prayer in absence and an Ameen button</string>
-    <string name="widget_section_shortcuts_desc">Direct shortcuts to Audio, Gallery and Mushaf</string>
-    <string name="widget_prayer_desc">Next prayer with a countdown</string>
+    <string name="widget_prayer_desc">Next prayer, countdown and the six times with the fox and refresh</string>
     <string name="widget_ramadan_desc">Days until Ramadan; iftar and suhoor in the month</string>
+    <string name="widget_music_desc">Audio: play, pause and skip 10 seconds</string>
+    <string name="widget_rafiqi_desc">Your next step, wird and verse of the day</string>
     <string name="widget_shortcuts_desc">Mushaf, adhkar, qibla and QR</string>
 </resources>

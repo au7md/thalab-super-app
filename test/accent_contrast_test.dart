@@ -95,15 +95,47 @@ void main() {
 
   test('الثيمان يمرّران التوكن إلى onPrimary/onSecondary', () {
     for (final preset in ThalabAccentPreset.values) {
-      for (final theme in [
-        ThalabTheme.buildLightTheme(preset),
-        ThalabTheme.buildDarkTheme(preset),
-      ]) {
-        expect(theme.colorScheme.primary, preset.primary);
-        expect(theme.colorScheme.onPrimary, preset.onAccent);
-        expect(theme.colorScheme.secondary, preset.secondary);
-        expect(theme.colorScheme.onSecondary, preset.onAccentSecondary);
-      }
+      final light = ThalabTheme.buildLightTheme(preset);
+      expect(light.colorScheme.primary, preset.primary);
+      expect(light.colorScheme.onPrimary, preset.onAccent);
+      expect(light.colorScheme.secondary, preset.secondary);
+      expect(light.colorScheme.onSecondary, preset.onAccentSecondary);
+      // الداكن الهادئ: نشط بني دافئ ولمسة مشمشية بدل الخام.
+      final dark = ThalabTheme.buildDarkTheme(preset);
+      expect(dark.colorScheme.primary, preset.darkPrimary);
+      expect(dark.colorScheme.onPrimary, preset.onDarkPrimary);
+      expect(dark.colorScheme.secondary, preset.darkSecondary);
+      expect(dark.colorScheme.onSecondary, preset.onDarkSecondary);
     }
+  });
+
+  group('الداكن الهادئ: مقدمات النشط واللمسة AA', () {
+    for (final preset in ThalabAccentPreset.values) {
+      test('${preset.name}: onDarkPrimary/onDarkSecondary فوق لونيهما', () {
+        expect(contrastRatio(preset.onDarkPrimary, preset.darkPrimary),
+            greaterThanOrEqualTo(4.5),
+            reason: preset.name);
+        expect(contrastRatio(preset.onDarkPrimary, preset.darkGradientEnd),
+            greaterThanOrEqualTo(4.5),
+            reason: preset.name);
+        expect(contrastRatio(preset.onDarkSecondary, preset.darkSecondary),
+            greaterThanOrEqualTo(4.5),
+            reason: preset.name);
+        // اللمسة كنص فوق بطاقة الداكن الهادئ AA أيضًا.
+        expect(
+            contrastRatio(
+                preset.primaryOnSurface(true), preset.surfaces(true).card),
+            greaterThanOrEqualTo(4.5),
+            reason: preset.name);
+      });
+    }
+
+    test('البرتقالي ليلًا بني دافئ ومشمشي لا خام صارخ', () {
+      const fox = ThalabAccentPreset.foxOrange;
+      expect(fox.darkPrimary, const Color(0xFF96653A));
+      expect(fox.darkGradientEnd, const Color(0xFF8A5A33));
+      expect(fox.darkSecondary, const Color(0xFFD9A06B));
+      expect(fox.darkPrimary, isNot(fox.primary));
+    });
   });
 }

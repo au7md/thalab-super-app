@@ -15,8 +15,8 @@ double ratio(Color a, Color b) {
 void main() {
   test('final sunny theme tokens and contrast', () {
     expect(ThalabTheme.creamBackground, const Color(0xFFFFF7ED));
-    expect(ThalabTheme.darkBackground, const Color(0xFF211E1A));
-    expect(ThalabTheme.darkCardSurface, const Color(0xFF2B2721));
+    expect(ThalabTheme.darkBackground, const Color(0xFF12100E));
+    expect(ThalabTheme.darkCardSurface, const Color(0xFF1E1915));
     expect(ThalabAccentPreset.foxOrange.primary, const Color(0xFFF36B21));
     expect(ratio(ThalabTheme.darkSlate, ThalabTheme.creamBackground),
         greaterThanOrEqualTo(4.5));

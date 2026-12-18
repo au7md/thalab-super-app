@@ -19,7 +19,7 @@ enum FoxExpression {
 
   String get id => name;
 
-  String get asset => 'assets/images/fox_moods/fox_$name.webp';
+  String get asset => 'assets/images/fox_moods/fox_$name.png';
 
   static FoxExpression fromId(String? raw) => FoxExpression.values.firstWhere(
         (e) => e.name == raw,
@@ -82,6 +82,9 @@ class FoxExpressionAvatar extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
+      // الأصل ٥١٢×٥١٢ ويُعرض أصغر بكثير: فكّ بحجم العرض الفعلي.
+      cacheWidth:
+          (size * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1, 512),
       errorBuilder: (_, __, ___) => Icon(
         Icons.pets_rounded,
         size: size * 0.55,

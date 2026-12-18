@@ -148,7 +148,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }) {
     // المعاينة بنفس أسطح الثيم الفعلية (خلفية/كارت/حد/نص مشتقة
     // من اللون) فما يراه المستخدم هنا هو ما سيُطبق حرفيًا.
-    final accent = preset.primary;
+    // المعاينة الداكنة تعرض الداكن الهادئ الفعلي: نشط بني
+    // دافئ ولمسة مشمشية، لا الخام الصارخ.
+    final accent = preset.primaryFor(dark);
+    final touch = dark ? preset.darkSecondary : preset.primary;
     final surfaces = preset.surfaces(dark);
     final bg = surfaces.background;
     final card = surfaces.card;
@@ -184,7 +187,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: accent.withValues(alpha: selected ? 0.22 : 0.07),
+              color: dark
+                  ? Colors.black.withValues(alpha: selected ? 0.34 : 0.22)
+                  : accent.withValues(alpha: selected ? 0.22 : 0.07),
               blurRadius: 14,
               offset: const Offset(0, 5),
             ),
@@ -220,7 +225,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 gradient: LinearGradient(
                   begin: AlignmentDirectional.topEnd,
                   end: AlignmentDirectional.bottomStart,
-                  colors: [accent, preset.gradientEnd],
+                  colors: [
+                    accent,
+                    dark ? preset.darkGradientEnd : preset.gradientEnd
+                  ],
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: accent.withValues(alpha: 0.45)),
@@ -231,10 +239,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     width: 22,
                     height: 22,
                     decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.22),
+                      color: touch.withValues(alpha: dark ? 0.11 : 0.22),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.mosque_rounded, size: 13, color: accent),
+                    child: Icon(Icons.mosque_rounded, size: 13, color: touch),
                   ),
                   const SizedBox(width: 7),
                   Expanded(
@@ -259,7 +267,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     child: Icon(
                       Icons.chevron_left_rounded,
                       size: 12,
-                      color: accent,
+                      color: touch,
                     ),
                   ),
                 ],
@@ -280,11 +288,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     width: 22,
                     height: 22,
                     decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.16),
+                      color: touch.withValues(alpha: dark ? 0.11 : 0.16),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(Icons.photo_library_rounded,
-                        size: 13, color: accent),
+                        size: 13, color: touch),
                   ),
                   const SizedBox(width: 7),
                   Expanded(

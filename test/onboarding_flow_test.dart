@@ -325,6 +325,8 @@ void main() {
     expect(find.text('الثعلب'), findsOneWidget);
     expect(find.textContaining('Ahmed'), findsWidgets);
     expect(find.textContaining('Next prayer'), findsOneWidget);
+    // شاشة الفتح الجديدة: القوس الليلي حاضر والثعلب الشفاف داخله.
+    expect(find.byKey(const ValueKey('splashArch')), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- حجم مربع أولي ٢×٢ بصياغة مختصرة، وواسع عند التمديد؛ أدنى مقاس يحفظ النص كاملًا بلا قص. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="180dp" android:minHeight="110dp"
-    android:minResizeWidth="110dp" android:minResizeHeight="110dp"
+    android:minWidth="160dp" android:minHeight="160dp"
+    android:minResizeWidth="150dp" android:minResizeHeight="150dp"
     android:targetCellWidth="2" android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_prayer_small" android:previewLayout="@layout/widget_prayer_small"
+    android:initialLayout="@layout/widget_prayer_square" android:previewLayout="@layout/widget_prayer_square"
     android:widgetCategory="home_screen" android:description="@string/widget_prayer_desc" />

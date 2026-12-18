@@ -49,8 +49,8 @@ extension _MusicStudioData on _MusicStudioScreenState {
           base.sort((a, b) => a.dateAdded.compareTo(b.dateAdded));
           break;
         case 'name':
-          base.sort((a, b) => normalizeArabic(c.titleOf(a))
-              .compareTo(normalizeArabic(c.titleOf(b))));
+          base = sortTracksByNormalizedMeta(base,
+              byAlbum: false, byName: true, titleOf: c.titleOf);
           break;
         case 'duration':
           base.sort((a, b) => b.durationSeconds.compareTo(a.durationSeconds));
@@ -59,12 +59,12 @@ extension _MusicStudioData on _MusicStudioScreenState {
           base.sort((a, b) => a.durationSeconds.compareTo(b.durationSeconds));
           break;
         case 'artist':
-          base.sort((a, b) =>
-              compareTracksByMeta(a, b, byAlbum: false, titleOf: c.titleOf));
+          base = sortTracksByNormalizedMeta(base,
+              byAlbum: false, titleOf: c.titleOf);
           break;
         case 'album':
-          base.sort((a, b) =>
-              compareTracksByMeta(a, b, byAlbum: true, titleOf: c.titleOf));
+          base = sortTracksByNormalizedMeta(base,
+              byAlbum: true, titleOf: c.titleOf);
           break;
         case 'plays':
           base.sort((a, b) =>

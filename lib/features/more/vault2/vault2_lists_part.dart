@@ -203,7 +203,16 @@ extension _Vault2ListsPart on _Vault2ScreenState {
                             ),
                           );
                         }
-                        return Image.memory(bytes, fit: BoxFit.cover);
+                        // المصغّرة حتى ٤٢٠px وتُعرض ٤٨dp: فكّ بحجم
+                        // العرض لا بحجم المصغّرة الكامل.
+                        return Image.memory(
+                          bytes,
+                          fit: BoxFit.cover,
+                          cacheWidth:
+                              (48 * MediaQuery.devicePixelRatioOf(context))
+                                  .ceil()
+                                  .clamp(1, 420),
+                        );
                       },
                     ),
                   ),

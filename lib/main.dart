@@ -62,19 +62,29 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // يسجّل آخر الأخطاء على الجهاز (بدون أي إرسال) عشان شاشة سجل الأخطاء.
   ErrorLog.instance.install();
-  // إعدادات المواقيت (طريقة الحساب والتعديلات) لازم تكون محمّلة قبل أول حساب.
-  await PrayerSettings.load();
   // الخطوط محزومة داخل التطبيق (assets/google_fonts) فلا تنزيل من الشبكة وقت التشغيل.
   GoogleFonts.config.allowRuntimeFetching = false;
-  // قبل أول إطار: الثيم فقط (قراءة سريعة) حتى لا يظهر وميض ألوان.
+  // قبل أول إطار: إعدادات المواقيت والثيم واللغة فقط (قراءات
+  // تفضيلات سريعة مستقلة) حتى لا يظهر وميض ألوان ولا حساب
+  // مواقيت بإعدادات افتراضية. تُحمَّل بالتوازي لا بالتتابع،
+  // ولكلٍّ سقف ثانيتين وحده: فشل/تعليق واحد لا يحجب الباقين
+  // ولا يؤخر أول إطار أكثر من ثانيتين في أسوأ حال (كان التتابع
+  // يجمع السقوف، وإعدادات المواقيت بلا سقف أصلًا).
   // باقي التهيئة (الإشعارات والمناطق الزمنية) تعمل في الخلفية أثناء الافتتاحية،
   // فيفتح التطبيق فوراً بدل الانتظار حتى 8 ثوانٍ.
-  try {
-    await ThemeController.instance.load().timeout(const Duration(seconds: 2));
-    await LocaleController.instance.load().timeout(const Duration(seconds: 2));
-  } catch (e) {
-    debugPrint('Theme load failed: $e');
+  Future<void> guarded(Future<void> load, String label) async {
+    try {
+      await load.timeout(const Duration(seconds: 2));
+    } catch (e) {
+      debugPrint('$label load failed: $e');
+    }
   }
+
+  await Future.wait([
+    guarded(PrayerSettings.load(), 'Prayer settings'),
+    guarded(ThemeController.instance.load(), 'Theme'),
+    guarded(LocaleController.instance.load(), 'Locale'),
+  ]);
   runApp(ThalabApp(boot: _bootServices()));
 }
 

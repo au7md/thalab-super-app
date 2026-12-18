@@ -53,7 +53,7 @@ void main() {
     expect(ThalabPalette.ember, const Color(0xFFB83A18));
     expect(ThalabPalette.ivory, const Color(0xFFFFF7ED));
     expect(ThalabPalette.ink, const Color(0xFF191714));
-    expect(ThalabPalette.night, const Color(0xFF211E1A));
+    expect(ThalabPalette.night, const Color(0xFF12100E));
   });
 
   test('أغلفة المقاطع من عائلة الهوية والعاجي فوق طرفيها يجتاز 4.5:1', () {

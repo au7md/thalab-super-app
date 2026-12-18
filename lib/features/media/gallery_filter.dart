@@ -124,6 +124,9 @@ const List<String> _monthsEn = [
   'december',
 ];
 
+final RegExp _gallerySeparatorPattern = RegExp(r'[_\-./\\]+');
+final RegExp _gallerySpacePattern = RegExp(r'\s+');
+
 /// تطبيع بحث المعرض فوق [normalizeArabic]: أرقام عربية مشرقية إلى
 /// غربية، وفواصل الاسم/المسار إلى مسافات حتى تنجح كلمات متعددة.
 String normalizeGalleryText(String input) {
@@ -141,8 +144,8 @@ String normalizeGalleryText(String input) {
   }
   return buf
       .toString()
-      .replaceAll(RegExp(r'[_\-./\\]+'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(_gallerySeparatorPattern, ' ')
+      .replaceAll(_gallerySpacePattern, ' ')
       .trim();
 }
 
@@ -210,6 +213,7 @@ bool galleryMatchesFilter(
       m.orientation != f.orientation) {
     return false;
   }
+  if (f.period == GalleryPeriodFilter.all) return true;
   final ref = now ?? DateTime.now();
   final today = DateTime(ref.year, ref.month, ref.day);
   final day = DateTime(m.created.year, m.created.month, m.created.day);
@@ -268,16 +272,46 @@ List<T> applyGallery<T>(
   GallerySort sort = GallerySort.newest,
   DateTime? now,
 }) {
-  final metas = <T, GalleryMediaMeta>{};
-  final out = <T>[];
+  // العنوان المطبّع يُحسب مرة لكل عنصر مارّ، لا مرتين في كل
+  // مقارنة فرز (ترتيب الاسم، وكاسر تعادل التاريخ في بقية
+  // الترتيبات): مكتبة بعشرة آلاف كانت تطبّع مئات آلاف المرات
+  // في كل إعادة بناء. منطق المقارنة هو compareGallery نفسه.
+  // الاستعلام يُطبَّع مرة واحدة لا مع كل عنصر (والمطابقة الفارغة
+  // لا تبني أي نص بحث أصلًا).
+  final queryTokens = normalizeGalleryText(query).split(' ')
+    ..removeWhere((t) => t.isEmpty);
+  final decorated = <(int, T, GalleryMediaMeta)>[];
+  var index = 0;
   for (final item in items) {
     final meta = metaOf(item);
-    metas[item] = meta;
     if (galleryMatchesFilter(meta, filter, now: now) &&
-        galleryMatchesQuery(meta, query, now: now)) {
-      out.add(item);
+        (queryTokens.isEmpty ||
+            queryTokens
+                .every(gallerySearchHaystack(meta, now: now).contains))) {
+      decorated.add((index, item, meta));
     }
+    index++;
   }
-  out.sort((a, b) => compareGallery(sort, metas[a]!, metas[b]!));
-  return out;
+  // كسول: ترتيب الأحدث بلا تعادل تاريخ لا يطبّع أي عنوان أصلًا.
+  final normTitles = <int, String>{};
+  String normTitle((int, T, GalleryMediaMeta) e) =>
+      normTitles.putIfAbsent(e.$1, () => normalizeGalleryText(e.$3.title));
+  decorated.sort((a, b) {
+    final ma = a.$3;
+    final mb = b.$3;
+    final primary = switch (sort) {
+      GallerySort.newest => mb.created.compareTo(ma.created),
+      GallerySort.oldest => ma.created.compareTo(mb.created),
+      GallerySort.nameAsc => normTitle(a).compareTo(normTitle(b)),
+      GallerySort.nameDesc => normTitle(b).compareTo(normTitle(a)),
+      GallerySort.largest => mb.pixels.compareTo(ma.pixels),
+      GallerySort.longest => mb.durationSeconds.compareTo(ma.durationSeconds),
+    };
+    if (primary != 0) return primary;
+    final byDate = mb.created.compareTo(ma.created);
+    if (byDate != 0) return byDate;
+    final byTitle = normTitle(a).compareTo(normTitle(b));
+    return byTitle != 0 ? byTitle : a.$1.compareTo(b.$1);
+  });
+  return [for (final e in decorated) e.$2];
 }

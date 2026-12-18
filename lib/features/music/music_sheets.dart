@@ -1258,12 +1258,15 @@ class _FullPlayerState extends State<_FullPlayer>
             width: 74,
             height: 74,
             decoration: BoxDecoration(
-              color: ThemeController.instance.accent.value.primary,
+              // النشط الفعلي: بني دافئ هادئ ليلًا بظل أسود،
+              // وخام فاتحًا كما كان.
+              color: ThalabTheme.foxOrange,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                    color: ThemeController.instance.accent.value.primary
-                        .withValues(alpha: 0.38),
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.black.withValues(alpha: 0.36)
+                        : ThalabTheme.foxOrange.withValues(alpha: 0.38),
                     blurRadius: 18,
                     offset: const Offset(0, 7)),
               ],
@@ -1276,14 +1279,14 @@ class _FullPlayerState extends State<_FullPlayer>
                       height: 34,
                       child: CircularProgressIndicator(
                         strokeWidth: 3,
-                        color: ThemeController.instance.accent.value.onAccent,
+                        color: ThalabTheme.onAccent,
                       ),
                     )
                   : ValueListenableBuilder<bool>(
                       valueListenable: c.playing,
                       builder: (context, p, _) => Icon(
                         p ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                        color: ThemeController.instance.accent.value.onAccent,
+                        color: ThalabTheme.onAccent,
                         size: 42,
                       ),
                     ),

@@ -106,6 +106,27 @@ class _GalleryScreenState extends State<GalleryScreen> {
   GalleryFilter _filter = const GalleryFilter();
   final TextEditingController _searchCtrl = TextEditingController();
 
+  // ذاكرة حسابات البناء الثقيلة (قائمة معروضة/مكررات/تجميع/
+  // مواضع شبكة): إعادة البناء لأي سبب صغير (تحديد عنصر، تحميل
+  // المزيد) كانت تعيد فلترة وفرز وتجميع المكتبة كلها. المفاتيح
+  // هوية القوائم المصدر + بصمتها (طول وأول/آخر معرّف، فالحذف
+  // الموضعي removeWhere يغيّرها) + كل مدخل عرض آخر، فلا نتيجة
+  // بائتة: أي تغيير فعلي يغيّر المفتاح ويعيد الحساب.
+  Object? _displayedKey;
+  List<AssetEntity>? _displayedCache;
+  Object? _dupKey;
+  List<GalleryDuplicateGroup>? _dupCache;
+  Object? _groupsKey;
+  List<GalleryDateGroup> _groupsCache = const [];
+  final Map<int, (Object, List<AssetEntity>, int, Map<String, int>)> _posCache =
+      {};
+
+  (int, String, String) _fingerprint(List<AssetEntity> list) => (
+        list.length,
+        list.isEmpty ? '' : list.first.id,
+        list.isEmpty ? '' : list.last.id,
+      );
+
   // التحديد
   bool _isSelectionMode = false;
   final Map<String, AssetEntity> _selected = {};
@@ -222,11 +243,51 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   /// مجموعات المكررات تُحسب مرة واحدة في build وتُمرَّر للعرض
   /// والرأس والأقسام، بدل إعادة حسابها في كلٍّ منها.
-  List<GalleryDuplicateGroup> _duplicateGroups() => findGalleryDuplicates(
-        _allAssets.map(_assetMetaOf).toList(),
-      );
+  List<GalleryDuplicateGroup> _duplicateGroups() {
+    final key = (_allAssets, _fingerprint(_allAssets));
+    final cached = _dupCache;
+    if (cached != null && key == _dupKey) return cached;
+    final groups = findGalleryDuplicates(
+      _allAssets.map(_assetMetaOf).toList(),
+    );
+    _dupKey = key;
+    _dupCache = groups;
+    return groups;
+  }
 
   List<AssetEntity> _displayedAssets(List<GalleryDuplicateGroup> dupGroups) {
+    final now = DateTime.now();
+    final key = (
+      _selectedCategory,
+      _selectedAlbum?.path.id,
+      _searching,
+      _query,
+      _filter,
+      _sortType,
+      _selectedTag,
+      _tags,
+      _allAssets,
+      _fingerprint(_allAssets),
+      _albumAssets,
+      _fingerprint(_albumAssets),
+      _favAssets,
+      _fingerprint(_favAssets),
+      // المفضلة تؤثر فقط في فلتر «المفضلة فقط» أثناء البحث.
+      (_searching && _filter.favoritesOnly) ? Object.hashAll(_favoriteIds) : 0,
+      now.year,
+      now.month,
+      now.day,
+    );
+    final cached = _displayedCache;
+    if (cached != null && key == _displayedKey) return cached;
+    final computed = _computeDisplayedAssets(dupGroups);
+    _displayedKey = key;
+    _displayedCache = computed;
+    return computed;
+  }
+
+  List<AssetEntity> _computeDisplayedAssets(
+      List<GalleryDuplicateGroup> dupGroups) {
     List<AssetEntity> base;
     if (_inAlbumView) {
       base = List<AssetEntity>.from(_albumAssets);

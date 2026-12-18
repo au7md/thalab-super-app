@@ -96,6 +96,7 @@ class ThalabGlassBar extends StatelessWidget {
         borderRadius: borderRadius,
         boxShadow: ThalabElevation.floatingBar(
           ThemeController.instance.accent.value.primary,
+          dark: dark || themeDark,
         ),
       ),
       child: ClipRRect(

@@ -187,9 +187,12 @@ LibraryRadioQueue generateLibraryRadioQueue({
   int playsOf(ThalabAudioTrack t) => playCounts[t.id] ?? 0;
   double listenedOf(ThalabAudioTrack t) => stats[t.id]?.listenedSeconds ?? 0;
   int lastOf(ThalabAudioTrack t) => stats[t.id]?.lastPlayedMs ?? 0;
+  // العنوان المطبّع يُحسب مرة لكل مقطع ويُخزَّن، لا في كل مقارنة.
+  final normTitles = <String, String>{};
+  String normTitle(ThalabAudioTrack t) =>
+      normTitles.putIfAbsent(t.id, () => normalizeArabic(titleOf(t)));
   int byTitle(ThalabAudioTrack a, ThalabAudioTrack b) {
-    final r =
-        normalizeArabic(titleOf(a)).compareTo(normalizeArabic(titleOf(b)));
+    final r = normTitle(a).compareTo(normTitle(b));
     return r != 0 ? r : a.id.compareTo(b.id);
   }
 

@@ -128,7 +128,14 @@ class _ThalabLicensesScreenState extends State<ThalabLicensesScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ExcludeSemantics(
-                child: Image.asset(foxTransparentAsset, width: 44, height: 44),
+                child: Image.asset(
+                  foxTransparentAsset,
+                  width: 44,
+                  height: 44,
+                  cacheWidth: (44 * MediaQuery.devicePixelRatioOf(context))
+                      .ceil()
+                      .clamp(1, 512),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

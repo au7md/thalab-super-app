@@ -124,13 +124,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     if (!_hasChanges) setState(() => _hasChanges = true);
   }
 
+  /// مفكوكة مرة واحدة لكل قيمة: البناء يستدعيها أكثر من مرة،
+  /// وبايتات جديدة كل مرة كانت تعني MemoryImage بهوية جديدة
+  /// وإعادة فكّ الصورة مع كل إعادة بناء.
+  String _photoB64Seen = '';
+  Uint8List? _photoBytesSeen;
+
   Uint8List? get _photoBytes {
-    if (_photoB64.isEmpty) return null;
-    try {
-      return base64Decode(_photoB64);
-    } catch (_) {
-      return null;
+    if (_photoB64 != _photoB64Seen) {
+      _photoB64Seen = _photoB64;
+      try {
+        _photoBytesSeen = _photoB64.isEmpty ? null : base64Decode(_photoB64);
+      } catch (_) {
+        _photoBytesSeen = null;
+      }
     }
+    return _photoBytesSeen;
   }
 
   String get _displayName {

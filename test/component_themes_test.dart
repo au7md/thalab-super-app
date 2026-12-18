@@ -26,13 +26,14 @@ void main() {
           const BorderRadius.vertical(top: Radius.circular(ThalabRadius.sheet)),
         );
         final buttonStyle = theme.elevatedButtonTheme.style!;
+        // فاتحًا الخام، وداكنًا النشط الهادئ (بني دافئ للبرتقالي).
         expect(
           buttonStyle.backgroundColor!.resolve(<WidgetState>{}),
-          preset.primary,
+          preset.primaryFor(dark),
         );
         expect(
           buttonStyle.foregroundColor!.resolve(<WidgetState>{}),
-          preset.onAccent,
+          preset.onPrimaryFor(dark),
         );
         expect(theme.progressIndicatorTheme.color,
             preset.primaryIconOnSurface(dark));

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:adhan/adhan.dart';
@@ -12,7 +11,6 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../rafiq/adhkar_hub_screen.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/locale_format.dart';
@@ -20,22 +18,21 @@ import '../../core/motion.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/prayer_settings.dart';
 import '../../core/rafiq_notifications_service.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'onboarding_state.dart';
 
-/// شاشة الفتح الدائمة اللحظية v2 المعتمدة: نافذة مقوسة بسماء
-/// متغيرة مع الوقت وشمس/قمر وكثبان وثعلب شفاف، جملة ترحيبية
-/// متغيرة (ثلاث صيغ لكل وقت من ستة، بالاسم، تتبدل بلا تكرار)،
-/// وتفاصيل حقيقية من الجهاز: هجري/ميلادي، صلاة قادمة وعدّاد،
-/// ورد اليوم وتقدمه إن وجدت ختمة، ذكر وقتك بمصدره، وأكمل من
-/// حيث توقفت إن وجدت بياناتها فعلًا وإلا لا تُخترع.
+/// شاشة الفتح الجديدة المعتمدة (معاينة thalab-dark-widgets-splash):
+/// قوس ليلي مضيء بهدوء — سطح داكن ناعم #12100E–#1E1915 ولمسة
+/// مشمشية خفيفة 7–8% وحد فاتح شفاف وظل أسود هادئ، بلا برتقالي
+/// صارخ ولا توهّج — والثعلب الشفاف في منتصفه، ثم اسم التطبيق
+/// وتحية الوقت بالاسم (ثلاث صيغ لكل وقت من ستة، تتبدل بلا
+/// تكرار) والتاريخ الهجري والصلاة القادمة بموعدها وعدّادها.
+/// كل التفاصيل من بيانات الجهاز الفعلية.
 ///
-/// لا تأخير إقلاع مصطنع: التهيئة تعمل بالتوازي وتختفي الشاشة
-/// فور جاهزيتها بعد حد أدنى قصير لقراءة المشهد، وتقليل الحركة
-/// يقصّره ويلغي الحركة. الانتقال سلس للرئيسية أو لشاشات
-/// البداية أول مرة.
+/// لا إطالة إقلاع: التهيئة تعمل بالتوازي وتختفي الشاشة فور
+/// جاهزيتها بعد الحد الأدنى القصير نفسه، وتقليل الحركة يقصّره
+/// ويلغي الحركة. الانتقال سلس للرئيسية أو لشاشات البداية أول مرة.
 class SplashScreen extends StatefulWidget {
   final WidgetBuilder homeBuilder;
   final WidgetBuilder onboardingBuilder;
@@ -59,24 +56,16 @@ class _SplashData {
   final SplashPeriod period;
   final int variant;
   final String hijri;
-  final String gregorian;
   final String nextPrayerName;
   final DateTime nextPrayerTime;
-  final int? wirdDone;
-  final int? wirdTotal;
-  final String? continueText;
 
   const _SplashData({
     required this.name,
     required this.period,
     required this.variant,
     required this.hijri,
-    required this.gregorian,
     required this.nextPrayerName,
     required this.nextPrayerTime,
-    required this.wirdDone,
-    required this.wirdTotal,
-    required this.continueText,
   });
 }
 
@@ -136,8 +125,9 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 
-  /// كل التفاصيل من بيانات الجهاز الفعلية؛ ما لا بيانات له
-  /// (ختمة/آخر توقف) يغيب ولا يُخترع.
+  /// التفاصيل المعروضة من بيانات الجهاز الفعلية: وقت اليوم من
+  /// مواقيت الصلاة، والصلاة القادمة فعلًا (فجر الغد بعد العشاء)،
+  /// والتاريخ الهجري بإزاحة المستخدم المحفوظة.
   Future<_SplashData> _loadData(SharedPreferences prefs) async {
     final now = DateTime.now();
     final lat = prefs.getDouble('saved_lat') ??
@@ -160,7 +150,6 @@ class _SplashScreenState extends State<SplashScreen> {
     );
     final variant = await SplashLogic.nextGreetingVariant(prefs);
 
-    // الصلاة القادمة فعلًا، وفجر الغد بعد العشاء.
     final prayers = <(String, DateTime)>[
       ('fajr', pt.fajr),
       ('sunrise', pt.sunrise),
@@ -169,7 +158,7 @@ class _SplashScreenState extends State<SplashScreen> {
       ('maghrib', pt.maghrib),
       ('isha', pt.isha),
     ];
-    var next = prayers.firstWhere(
+    final next = prayers.firstWhere(
       (p) => p.$2.isAfter(now),
       orElse: () {
         final tomorrow = now.add(const Duration(days: 1));
@@ -182,118 +171,30 @@ class _SplashScreenState extends State<SplashScreen> {
     final hijriOffset = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
     final todayH = HijriCalendar.fromDate(now.add(Duration(days: hijriOffset)));
 
-    // ورد اليوم من خطة الختمة النشطة نفسها إن وجدت.
-    int? wirdDone;
-    int? wirdTotal;
-    var hasKhatma = false;
-    try {
-      final raw = prefs.getString('khatma_plan_v1');
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        final list = decoded is List
-            ? decoded
-            : decoded is Map && decoded['plans'] is List
-                ? decoded['plans'] as List
-                : const [];
-        final plans = list.whereType<Map>().toList()
-          ..sort((a, b) => ((a['number'] as num?)?.toInt() ?? 1)
-              .compareTo((b['number'] as num?)?.toInt() ?? 1));
-        Map? active;
-        for (final plan in plans) {
-          final completed = plan['completedPages'];
-          if ((completed is List ? completed.length : 0) < 604) {
-            active = plan;
-            break;
-          }
-        }
-        active ??= plans.isEmpty ? null : plans.last;
-        if (active != null) {
-          hasKhatma = true;
-          wirdTotal =
-              ((active['pagesPerDay'] as num?)?.toInt() ?? 20).clamp(1, 604);
-          final completedRaw = active['completedPages'];
-          final completed = <int>{
-            if (completedRaw is List)
-              for (final v in completedRaw)
-                if (v is num && v >= 1 && v <= 604) v.toInt(),
-          };
-          final iso =
-              '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-          final wardDates = active['wardDates'];
-          final doneToday = active['lastCompletedDate'] == iso ||
-              (wardDates is List && wardDates.contains(iso));
-          wirdDone = doneToday
-              ? wirdTotal
-              : (wirdTotal == 0 ? 0 : completed.length % wirdTotal);
-        }
-      }
-    } catch (_) {
-      // خطة تالفة: لا ورد يُخترع.
-    }
-
     if (!mounted) {
       return _SplashData(
         name: '',
         period: period,
         variant: variant,
         hijri: '',
-        gregorian: '',
         nextPrayerName: next.$1,
         nextPrayerTime: next.$2,
-        wirdDone: wirdDone,
-        wirdTotal: wirdTotal,
-        continueText: null,
       );
     }
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final hijri = l10n.rafiqHomeHijriDate(
       todayH.hDay,
       LocaleFormat.hijriMonthName(l10n, todayH.hMonth.clamp(1, 12)),
       todayH.hYear,
     );
-    final gregorian = intl.DateFormat.yMMMMd(locale).format(now);
-
-    // أكمل من حيث توقفت: آخر صفحة مصحف فعلية، وإلا تقدم أذكار
-    // اليوم الجزئي، وإلا عدّاد سبحة جارٍ. لا بيانات = لا بطاقة.
-    String? continueText;
-    final lastPage = prefs.getInt('quran_last_page');
-    if (hasKhatma || (lastPage != null && lastPage > 1)) {
-      continueText = l10n.splashContinueMushaf((lastPage ?? 1).clamp(1, 604));
-    } else {
-      final dateKey =
-          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-      final categories = adhkarCategories();
-      for (final key in const ['sabah', 'masaa', 'nawm']) {
-        final total =
-            categories.where((c) => c.key == key).firstOrNull?.items.length ??
-                0;
-        final done = prefs.getInt('adhkar_v2_${key}_$dateKey') ?? 0;
-        if (total > 0 && done > 0 && done < total) {
-          continueText = l10n.splashContinueAdhkar(done, total);
-          break;
-        }
-      }
-      if (continueText == null) {
-        final current = prefs.getInt('tasbih_current') ?? 0;
-        final target = prefs.getInt('tasbih_custom_target') ?? 100;
-        if (current > 0 && current < target) {
-          continueText = l10n.splashContinueTasbih(current, target);
-        }
-      }
-    }
 
     return _SplashData(
       name: (prefs.getString(OnboardingState.userNameKey) ?? '').trim(),
       period: period,
       variant: variant,
       hijri: hijri,
-      gregorian: gregorian,
       nextPrayerName: PrayerSettings.labelFor(l10n, next.$1),
       nextPrayerTime: next.$2,
-      wirdDone: wirdDone,
-      wirdTotal: wirdTotal,
-      continueText: continueText,
     );
   }
 
@@ -343,195 +244,199 @@ class _SplashScreenState extends State<SplashScreen> {
     return (greetings[data.variant.clamp(0, 2)], sub);
   }
 
-  (String, String) _dhikr(AppLocalizations l10n, SplashPeriod period) =>
-      switch (period) {
-        SplashPeriod.fajr => (l10n.rafiqiDhikrFajr, l10n.rafiqiDhikrFajrSource),
-        SplashPeriod.morning => (
-            l10n.rafiqiDhikrMorning,
-            l10n.rafiqiDhikrMorningSource
-          ),
-        SplashPeriod.dhuhr => (
-            l10n.splashDhikrDhuhr,
-            l10n.splashDhikrDhuhrSource
-          ),
-        SplashPeriod.asr => (l10n.rafiqiDhikrAsr, l10n.rafiqiDhikrAsrSource),
-        SplashPeriod.maghrib => (
-            l10n.rafiqiDhikrMaghrib,
-            l10n.rafiqiDhikrMaghribSource
-          ),
-        SplashPeriod.night => (
-            l10n.rafiqiDhikrNight,
-            l10n.rafiqiDhikrNightSource
-          ),
-      };
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final muted = thalabMuted(context);
     final l10n = AppLocalizations.of(context);
     final reduced = ThalabMotion.reduced(context);
     final data = _data;
-    final period = data?.period ?? SplashPeriod.morning;
 
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isDark
-                ? const [ThalabTheme.darkBackground, Color(0xFF1B1410)]
-                : const [ThalabTheme.creamBackground, Color(0xFFFFE9D3)],
+      // القوس الليلي هو هوية شاشة الفتح في الوضعين كما المعاينة
+      // المعتمدة: داكن هادئ دائمًا، ثم يدخل التطبيق بوضعه المختار.
+      backgroundColor: ThalabPalette.night,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const RepaintBoundary(
+            child: CustomPaint(painter: _NightBackdropPainter()),
           ),
-        ),
-        child: SafeArea(
-          // ضبط على مقاس الجهاز الفعلي: عرض المحتوى محصور حتى
-          // لا يتمدد على الواسع، والنافذة المقوسة تتناسب مع
-          // العرض والطول معًا (لا قصّ على الضيق ولا فراغ ميت
-          // أسفل الطويل)، والمحتوى متمركز رأسيًا ما دام يسع،
-          // ويتمرر بهدوء على القصير/المكبَّر النص.
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final contentWidth = math.min(constraints.maxWidth, 460.0);
-              final archSize = math.min(
-                contentWidth - 48,
-                math.max(210.0, math.min(330.0, constraints.maxHeight * 0.40)),
-              );
-              return SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(
-                    child: SizedBox(
-                      width: contentWidth,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                l10n.appTitle,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    fontSize: 30, fontWeight: ThalabType.heavy),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            // مشهد النافذة المقوسة: سماء الوقت وشمس/قمر وكثبان
-                            // وثعلب شفاف بلا صندوق (الأسود لأيقونة التطبيق فقط).
-                            TweenAnimationBuilder<double>(
-                              tween: Tween(begin: reduced ? 1 : 0, end: 1),
-                              duration: reduced
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 800),
-                              curve: ThalabMotion.enter,
-                              builder: (context, t, _) => SizedBox(
-                                width: archSize,
-                                height: archSize,
-                                child: Stack(
-                                  alignment: Alignment.bottomCenter,
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.vertical(
-                                          top: Radius.circular(archSize / 2)),
-                                      child: CustomPaint(
-                                        size: Size(archSize, archSize),
-                                        painter: _SkyPainter(period, t),
-                                      ),
-                                    ),
-                                    Container(
-                                      width: archSize,
-                                      height: archSize,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.vertical(
-                                            top: Radius.circular(archSize / 2)),
-                                        border: Border.all(
-                                          color: ThalabTheme.foxOrange
-                                              .withValues(alpha: 0.45),
-                                          width: 2,
-                                        ),
-                                      ),
-                                    ),
-                                    Opacity(
-                                      opacity: t,
-                                      child: Transform.translate(
-                                        offset: Offset(0, 16 * (1 - t)),
-                                        child: Padding(
-                                          padding: EdgeInsets.only(
-                                              bottom: archSize * 0.087),
-                                          child: FoxMascot(
-                                              size: archSize * 0.5,
-                                              mood: FoxMood.happy),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            if (data != null) ...[
-                              FadeSlideIn(
-                                delay: const Duration(milliseconds: 120),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final contentWidth = math.min(constraints.maxWidth, 460.0);
+                // قوس المعاينة 250×390 على هاتف 375: يتناسب مع
+                // العرض والطول معًا فلا قصّ على الضيق ولا فيض
+                // على القصير، والمحتوى يتمرر بهدوء عند الحاجة.
+                var archWidth = math.min(contentWidth - 110, 258.0);
+                archWidth = math.min(
+                  archWidth,
+                  math.max(150.0, (constraints.maxHeight - 340) / 1.52),
+                );
+                final archHeight = archWidth * 1.52;
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Center(
+                      child: SizedBox(
+                        width: contentWidth,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 22, 24, 26),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _arch(archWidth, archHeight, reduced),
+                              const SizedBox(height: 20),
+                              Semantics(
+                                header: true,
                                 child: Text(
-                                  _greeting(l10n, data).$1,
+                                  l10n.appTitle,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                      fontSize: 23,
-                                      fontWeight: ThalabType.heavy,
-                                      height: 1.45),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              FadeSlideIn(
-                                delay: const Duration(milliseconds: 220),
-                                child: Text(
-                                  _greeting(l10n, data).$2,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(color: muted, height: 1.6),
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              FadeSlideIn(
-                                delay: const Duration(milliseconds: 320),
-                                child: _detailCards(l10n, data, muted),
-                              ),
-                            ] else
-                              Semantics(
-                                label: l10n.splashLoading,
-                                child: SizedBox(
-                                  width: 120,
-                                  child: LinearProgressIndicator(
-                                    value: reduced ? 1 : null,
-                                    minHeight: 4,
-                                    color: ThalabTheme.foxOrange
-                                        .withValues(alpha: 0.5),
-                                    backgroundColor: ThalabTheme.foxOrange
-                                        .withValues(alpha: 0.13),
+                                    color: ThalabPalette.nightText,
+                                    fontSize: 40,
+                                    fontWeight: ThalabType.heavy,
+                                    height: 1.25,
                                   ),
                                 ),
                               ),
-                          ],
+                              const SizedBox(height: 10),
+                              if (data != null) ...[
+                                FadeSlideIn(
+                                  delay: const Duration(milliseconds: 120),
+                                  child: Text(
+                                    _greeting(l10n, data).$1,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: ThalabPalette.nightText,
+                                      fontSize: 20,
+                                      fontWeight: ThalabType.heavy,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                FadeSlideIn(
+                                  delay: const Duration(milliseconds: 200),
+                                  child: Text(
+                                    _greeting(l10n, data).$2,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Color(0xFFC9BCAB),
+                                      fontSize: 14.5,
+                                      height: 1.65,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                FadeSlideIn(
+                                  delay: const Duration(milliseconds: 280),
+                                  child: _details(l10n, data),
+                                ),
+                              ] else
+                                Semantics(
+                                  label: l10n.splashLoading,
+                                  child: const SizedBox(height: 84),
+                                ),
+                              const SizedBox(height: 26),
+                              const ExcludeSemantics(child: _Dots()),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// القوس الليلي: حد مشمشي فاتح شفاف، سطح متدرج هادئ بلمسة
+  /// مشمشية 8% أعلى المنتصف، هلال ونجوم خافتة، والثعلب الشفاف
+  /// في المنتصف بلا صندوق (الأسود لأيقونة التطبيق فقط).
+  Widget _arch(double width, double height, bool reduced) {
+    final radius = BorderRadius.vertical(
+      top: Radius.circular(width / 2),
+      bottom: const Radius.circular(34),
+    );
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: reduced ? 1 : 0, end: 1),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 700),
+      curve: ThalabMotion.enter,
+      builder: (context, t, _) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - t)),
+          child: Container(
+            key: const ValueKey('splashArch'),
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: ThalabPalette.apricotLight.withValues(alpha: 0.24),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.38),
+                  blurRadius: 44,
+                  offset: const Offset(0, 20),
                 ),
-              );
-            },
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Positioned.fill(
+                    child: CustomPaint(painter: _ArchNightPainter()),
+                  ),
+                  // خط قوس داخلي خافت يعمّق الإضاءة الهادئة.
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(width / 2 - 10),
+                            bottom: const Radius.circular(26),
+                          ),
+                          border: Border.all(
+                            color: ThalabPalette.apricotLight
+                                .withValues(alpha: 0.10),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Image.asset(
+                    foxTransparentAsset,
+                    width: width * 0.58,
+                    height: width * 0.58,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Icon(
+                      Icons.pets_rounded,
+                      size: width * 0.34,
+                      color: ThalabPalette.apricot,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _detailCards(AppLocalizations l10n, _SplashData data, Color muted) {
-    final theme = Theme.of(context);
+  /// التاريخ الهجري والصلاة القادمة بموعدها وعدّادها، في رقع
+  /// هادئة بلمسة مشمشية 11% وحد فاتح شفاف كما المعاينة.
+  Widget _details(AppLocalizations l10n, _SplashData data) {
     final now = DateTime.now();
     final diff = data.nextPrayerTime.difference(now);
     final countdown = diff.inHours > 0
@@ -540,182 +445,198 @@ class _SplashScreenState extends State<SplashScreen> {
     final timeText =
         intl.DateFormat.jm(Localizations.localeOf(context).toLanguageTag())
             .format(data.nextPrayerTime);
-    final dhikr = _dhikr(l10n, data.period);
 
-    Widget card(IconData icon, String title, String body, {double? progress}) {
-      return Container(
-        width: double.infinity,
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 19, color: ThalabTheme.foxOrange),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(title,
-                      style: const TextStyle(fontWeight: ThalabType.bold)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 5),
-            Text(body, style: TextStyle(color: muted, height: 1.55)),
-            if (progress != null) ...[
-              const SizedBox(height: 9),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: progress.clamp(0.0, 1.0),
-                  minHeight: 7,
-                  color: ThalabTheme.foxOrange,
-                  backgroundColor:
-                      ThalabTheme.foxOrange.withValues(alpha: 0.15),
+    Widget pill(IconData icon, String text) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            color: ThalabPalette.apricot.withValues(alpha: 0.11),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: ThalabPalette.borderDark),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 17, color: ThalabPalette.apricotLight),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFE0AA74),
+                    fontSize: 13.5,
+                    fontWeight: ThalabType.bold,
+                    height: 1.45,
+                  ),
                 ),
               ),
             ],
-          ],
-        ),
-      );
-    }
+          ),
+        );
 
-    return Column(
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 9,
+      runSpacing: 9,
       children: [
-        card(Icons.calendar_month_rounded, data.hijri, data.gregorian),
-        card(
+        pill(Icons.calendar_month_rounded, data.hijri),
+        pill(
           Icons.mosque_rounded,
-          '${l10n.splashNextPrayer}: ${data.nextPrayerName}',
+          '${l10n.splashNextPrayer}: ${data.nextPrayerName} · '
           '$timeText · $countdown',
         ),
-        if (data.wirdDone != null && data.wirdTotal != null)
-          card(
-            Icons.menu_book_rounded,
-            l10n.splashWirdTitle,
-            data.wirdDone! >= data.wirdTotal!
-                ? l10n.splashWirdDone
-                : l10n.splashWirdProgress(data.wirdDone!, data.wirdTotal!),
-            progress:
-                data.wirdTotal == 0 ? 0 : data.wirdDone! / data.wirdTotal!,
-          ),
-        card(Icons.favorite_rounded, l10n.rafiqiDhikrTitle,
-            '«${dhikr.$1}»\n${dhikr.$2}'),
-        if (data.continueText != null)
-          card(Icons.play_circle_rounded, l10n.splashContinueTitle,
-              data.continueText!),
       ],
     );
   }
 }
 
-/// سماء النافذة: تدرج الوقت، شمس تتحرك أو قمر ونجوم، وكثبان هادئة.
-class _SkyPainter extends CustomPainter {
-  final SplashPeriod period;
-  final double t;
-  const _SkyPainter(this.period, this.t);
+/// نقاط المعاينة أسفل شاشة الفتح: الأولى ممتدة بلون بني مشمشي
+/// هادئ والباقي عاجي شفاف — زخرفة بصرية فقط.
+class _Dots extends StatelessWidget {
+  const _Dots();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 28,
+          height: 8,
+          decoration: BoxDecoration(
+            color: const Color(0xFFC98F57),
+            borderRadius: BorderRadius.circular(99),
+          ),
+        ),
+        for (var i = 0; i < 2; i++) ...[
+          const SizedBox(width: 7),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFEEDC).withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// خلفية شاشة الفتح: تدرج ليلي هادئ ولمسة مشمشية 7% حول القوس.
+class _NightBackdropPainter extends CustomPainter {
+  const _NightBackdropPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    // كل العناصر تتناسب مع مقاس النافذة الفعلي (المرجع 300).
-    final k = size.width / 300;
-    final colors = switch (period) {
-      SplashPeriod.fajr => const [Color(0xFF2E3A5C), Color(0xFFF2A65A)],
-      SplashPeriod.morning => const [Color(0xFFBFE3F2), Color(0xFFFFE9C9)],
-      SplashPeriod.dhuhr => const [Color(0xFF9AD1F5), Color(0xFFFFF3D6)],
-      SplashPeriod.asr => const [Color(0xFFB8D8EA), Color(0xFFF7C873)],
-      SplashPeriod.maghrib => const [Color(0xFF5C3A5E), Color(0xFFF28C4B)],
-      SplashPeriod.night => const [Color(0xFF141C33), Color(0xFF2E3A5C)],
-    };
+    if (size.isEmpty) return;
     final rect = Offset.zero & size;
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: colors,
+          colors: [
+            Color(0xFF12100E),
+            Color(0xFF171310),
+            Color(0xFF12100E),
+          ],
+          stops: [0, 0.62, 1],
         ).createShader(rect),
     );
-
-    final night = period == SplashPeriod.night || period == SplashPeriod.fajr;
-    if (night) {
-      final star = Paint()..color = Colors.white.withValues(alpha: 0.85);
-      const stars = [
-        (0.18, 0.16),
-        (0.34, 0.30),
-        (0.58, 0.14),
-        (0.76, 0.28),
-        (0.86, 0.12),
-        (0.46, 0.38),
-        (0.24, 0.44),
-        (0.68, 0.42),
-      ];
-      for (final s in stars) {
-        canvas.drawCircle(
-            Offset(size.width * s.$1, size.height * s.$2), 1.8 * k, star);
-      }
-    }
-
-    // شمس بموضع الوقت أو قمر هلالي ليلًا.
-    final sunPos = switch (period) {
-      SplashPeriod.fajr => const Offset(0.24, 0.62),
-      SplashPeriod.morning => const Offset(0.34, 0.34),
-      SplashPeriod.dhuhr => const Offset(0.50, 0.20),
-      SplashPeriod.asr => const Offset(0.66, 0.36),
-      SplashPeriod.maghrib => const Offset(0.76, 0.62),
-      SplashPeriod.night => const Offset(0.72, 0.24),
-    };
-    final center = Offset(
-      size.width * sunPos.dx,
-      size.height * (sunPos.dy + 0.05 * (1 - t)),
+    final glowRect = Rect.fromCenter(
+      center: Offset(size.width / 2, size.height * 0.28),
+      width: size.width * 1.15,
+      height: size.height * 0.72,
     );
-    if (period == SplashPeriod.night) {
-      canvas.drawCircle(
-          center, 26 * k, Paint()..color = const Color(0xFFF7E8B0));
-      canvas.drawCircle(
-        center + Offset(12 * k, -7 * k),
-        22 * k,
-        Paint()..color = colors.first,
-      );
-    } else {
-      canvas.drawCircle(
-        center,
-        34 * k,
-        Paint()..color = const Color(0xFFFFD98A).withValues(alpha: 0.45),
-      );
-      canvas.drawCircle(
-          center, 24 * k, Paint()..color = const Color(0xFFFFC94D));
-    }
-
-    // كثبان هادئة أسفل النافذة.
-    final dune1 = Paint()..color = const Color(0xFFE8C48F);
-    final path1 = Path()
-      ..moveTo(0, size.height * 0.82)
-      ..quadraticBezierTo(size.width * 0.35, size.height * 0.70,
-          size.width * 0.68, size.height * 0.84)
-      ..quadraticBezierTo(
-          size.width * 0.88, size.height * 0.92, size.width, size.height * 0.88)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(path1, dune1);
-    final dune2 = Paint()..color = const Color(0xFFD9A85F);
-    final path2 = Path()
-      ..moveTo(0, size.height * 0.92)
-      ..quadraticBezierTo(
-          size.width * 0.45, size.height * 0.82, size.width, size.height * 0.94)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(path2, dune2);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            ThalabPalette.apricot.withValues(alpha: 0.07),
+            ThalabPalette.apricot.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.72],
+        ).createShader(glowRect),
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _SkyPainter old) =>
-      old.period != period || old.t != t;
+  bool shouldRepaint(covariant _NightBackdropPainter old) => false;
+}
+
+/// داخل القوس: سطح ليلي متدرج بلمسة مشمشية 8% أعلى المنتصف،
+/// وهلال صغير ونجوم خافتة — إضاءة هادئة بلا توهّج.
+class _ArchNightPainter extends CustomPainter {
+  const _ArchNightPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF1E1915), Color(0xFF141110)],
+        ).createShader(rect),
+    );
+    final glowRect = Rect.fromCenter(
+      center: Offset(size.width / 2, size.height * 0.20),
+      width: size.width * 1.1,
+      height: size.height * 0.62,
+    );
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            ThalabPalette.apricot.withValues(alpha: 0.08),
+            ThalabPalette.apricot.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.72],
+        ).createShader(glowRect),
+    );
+
+    // نجوم خافتة ثابتة المواضع.
+    final star = Paint()
+      ..color = const Color(0xFFFFEEDC).withValues(alpha: 0.38);
+    const stars = [
+      (0.20, 0.16),
+      (0.34, 0.30),
+      (0.66, 0.13),
+      (0.82, 0.27),
+      (0.24, 0.42),
+      (0.78, 0.44),
+    ];
+    for (final s in stars) {
+      canvas.drawCircle(
+        Offset(size.width * s.$1, size.height * s.$2),
+        1.6,
+        star,
+      );
+    }
+
+    // هلال مشمشي هادئ أعلى القوس.
+    final center = Offset(size.width * 0.50, size.height * 0.155);
+    final r = size.width * 0.055;
+    canvas.drawCircle(
+      center,
+      r,
+      Paint()..color = ThalabPalette.apricotLight.withValues(alpha: 0.85),
+    );
+    canvas.drawCircle(
+      center + Offset(r * 0.45, -r * 0.28),
+      r * 0.86,
+      Paint()..color = const Color(0xFF1B1613),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArchNightPainter old) => false;
 }

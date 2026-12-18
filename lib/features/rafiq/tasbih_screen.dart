@@ -470,14 +470,14 @@ class _TasbihScreenState extends State<TasbihScreen>
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: dark
-                    ? const [Color(0xFF2B2721), Color(0xFF3A2C1E)]
+                    ? const [Color(0xFF211C18), Color(0xFF171310)]
                     : const [Color(0xFFFFFDF7), Color(0xFFFFEDD2)],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: _border),
-              boxShadow: ThalabElevation.card(ThalabPalette.ember),
+              boxShadow: ThalabElevation.card(ThalabPalette.ember, dark: dark),
             ),
             child: Stack(children: [
               PositionedDirectional(
@@ -581,7 +581,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               color: _card,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: _border),
-              boxShadow: ThalabElevation.card(ThalabPalette.ember),
+              boxShadow: ThalabElevation.card(ThalabPalette.ember, dark: dark),
             ),
             child: Row(children: [
               _shortcut(Icons.refresh_rounded, l10n.tasbihReset,

@@ -12,7 +12,6 @@ import '../core/adhkar_data.dart';
 import '../core/adhkar_progress.dart';
 import '../core/locale_controller.dart';
 import '../core/locale_format.dart';
-import '../core/qibla_math.dart';
 import '../core/tasbih_stats.dart';
 import '../features/music/music_controller.dart';
 import '../features/rafiq/prayer_times_ui.dart'
@@ -20,10 +19,11 @@ import '../features/rafiq/prayer_times_ui.dart'
 import '../l10n/app_localizations.dart';
 import 'widget_data.dart';
 
-/// دفع لقطة بيانات حقيقية لويدجت الشاشة الرئيسية العشر عبر نفس
-/// قناة الويدجت القائمة، ومزامنة أفعال الويدجت الراجعة (عدّ سبحة،
-/// «التالي» في الأذكار، «آمين» الصدقة) إلى تخزين التطبيق نفسه
-/// عند فتحه، فلا تعيش نسختان من الحقيقة.
+/// دفع لقطة بيانات حقيقية للويدجت الخمس المعتمدة فقط (الصلاة
+/// المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات) عبر
+/// نفس قناة الويدجت القائمة. أفعال ويدجت محذوفة قديمة متراكمة
+/// (عدّ سبحة، «التالي» في الأذكار، «آمين» الصدقة) تُزامَن مرة
+/// واحدة إلى تخزين التطبيق نفسه عند فتحه، فلا يضيع فعل سابق.
 ///
 /// حدود بصدق: اللقطة تُدفع عند فتح التطبيق والعودة إليه وعند تغير
 /// حالة الصوتيات؛ الويدجت نفسها تتحدث كل دقيقة من اللقطة ومواقيت
@@ -31,6 +31,8 @@ import 'widget_data.dart';
 /// داخل اللقطة، فلا يبلى المحتوى اليومي لو لم يُفتح التطبيق
 /// أيامًا. لا صور معرض ولا محتوى جيب في أي لقطة؛ وصورة «ذكرى
 /// المعرض» القديمة (ويدجت محذوفة) تُمسح من الجهاز عند أول دفع.
+/// اللقطة تحمل فقط ما ترسمه الخمس: موقع وهجري 14 يومًا للصلاة
+/// المجمعة، ورد وآيات ورفيقي، رمضان، وصوتيات.
 abstract final class WidgetSnapshotService {
   static const MethodChannel _channel =
       MethodChannel('com.au7md.thalab_app/widgets');
@@ -216,14 +218,6 @@ abstract final class WidgetSnapshotService {
         _ => const [],
       };
 
-  static String _adhkarTitle(AppLocalizations l10n, String key) =>
-      switch (key) {
-        'sabah' => l10n.adhkarCatSabahTitle,
-        'masaa' => l10n.adhkarCatMasaaTitle,
-        'istiqaz' => l10n.adhkarCatIstiqazTitle,
-        _ => l10n.adhkarCatNawmTitle,
-      };
-
   // ---------------------------------------------------------------------
   // بناء اللقطة
   // ---------------------------------------------------------------------
@@ -234,17 +228,13 @@ abstract final class WidgetSnapshotService {
     final now = DateTime.now();
     final dateKey = '${now.year}-${now.month}-${now.day}';
     final hijriOffset = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
-    final hijri = HijriCalendar.fromDate(
-      DateTime(now.year, now.month, now.day + hijriOffset),
-    );
     final locationLabel = resolveLocationLabel(
       l10n,
       prefs.getString('saved_loc_name') ?? offlineCityPresets.first.labelAr,
     );
 
-    // الأذكار: الأقسام الأربعة المرتبطة بالوقت، بتقدم اليوم
-    // الحقيقي ونصوصها ومصادرها من مستودع التطبيق نفسه.
-    final adhkar = <String, Object?>{};
+    // تقدم أذكار اليوم داخليًا لحساب خطوات رفيقي فقط؛ لا قسم
+    // أذكار في اللقطة بعد حذف ويدجتها.
     final adhkarDoneByKey = <String, int>{};
     final adhkarTotalByKey = <String, int>{};
     for (final key in const ['sabah', 'masaa', 'istiqaz', 'nawm']) {
@@ -255,23 +245,6 @@ abstract final class WidgetSnapshotService {
       );
       adhkarDoneByKey[key] = done;
       adhkarTotalByKey[key] = items.length;
-      adhkar[key] = {
-        'title': _adhkarTitle(l10n, key),
-        'done': done,
-        'total': items.length,
-        'items': [
-          for (final item in items)
-            {
-              'text': item.text,
-              'count': item.count,
-              // المصدر الموثّق فقط؛ غير الموثّق يُقال صراحة كما
-              // في القارئ، ولا يُنسب لأي كتاب.
-              'source': item.hasVerifiedSource
-                  ? item.source
-                  : l10n.adhkarSourceUnverified,
-            },
-        ],
-      };
     }
 
     // الورد والختمة من خطة المصحف نفسها.
@@ -342,55 +315,13 @@ abstract final class WidgetSnapshotService {
       pageFirst['start'] as int,
     );
 
-    // السبحة بذكرها المختار وترتيب شاشتها.
-    final defaultPhrases = [
-      l10n.rafiqiTasbihPhrase1,
-      l10n.rafiqiTasbihPhrase2,
-      l10n.rafiqiTasbihPhrase3,
-      l10n.rafiqiTasbihPhrase4,
-      l10n.rafiqiTasbihPhrase5,
-      l10n.rafiqiTasbihPhrase6,
-      l10n.rafiqiTasbihPhrase7,
-      l10n.rafiqiTasbihPhrase8,
-    ];
-    final custom = TasbihPhrase.decodeCustomList(
-      prefs.getStringList('tasbih_custom_phrases') ?? const [],
-    ).map((p) => p.text).toList();
-    var phrases = [...defaultPhrases, ...custom];
-    final order = prefs.getStringList('tasbih_phrase_order') ?? const [];
-    if (order.isNotEmpty && phrases.isNotEmpty) {
-      final byText = {for (final p in phrases) p: p};
-      phrases = [
-        for (final text in order)
-          if (byText.containsKey(text)) byText.remove(text)!,
-        ...byText.values,
-      ];
-    }
-    final selectedPhrase = phrases.isEmpty
-        ? 0
-        : (prefs.getInt('tasbih_phrase_idx') ?? 0).clamp(
-            0,
-            phrases.length - 1,
-          );
     final tasbihTarget = TasbihPhrase.sanitizeTarget(
       prefs.getInt('tasbih_custom_target'),
     );
-    final tasbihOpen = prefs.getBool('tasbih_open_target') ?? false;
-    final savedCount = prefs.getInt('tasbih_current') ?? 0;
-    final tasbihCount = savedCount < 0
-        ? 0
-        : (!tasbihOpen && savedCount >= tasbihTarget)
-            ? 0
-            : savedCount;
     final tasbihToday = (prefs.getInt(TasbihStats.dayKey(now)) ?? 0).clamp(
       0,
       1 << 62,
     );
-
-    // القبلة من موقع الصلاة المحفوظ؛ بلا موقع لا نخترع اتجاهًا.
-    final lat = prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat');
-    final lng = prefs.getDouble('saved_lng') ?? prefs.getDouble('prayer_lng');
-    final hasLocation = lat != null && lng != null;
 
     // رفيقي: خطوات اليوم من التقدم الحقيقي + تعليم يدوي، بنفس
     // منطق الشاشة.
@@ -443,7 +374,6 @@ abstract final class WidgetSnapshotService {
             ? ''
             : lastAudioPath.split('/').last.replaceAll(RegExp(r'\.[^.]+$'), '');
 
-    final nextEvent = widgetNextHijriEvent(now, hijriOffset);
     final ramadan = widgetRamadanState(now, hijriOffset);
 
     return {
@@ -452,7 +382,6 @@ abstract final class WidgetSnapshotService {
       'day': _dayKey(now),
       'locale': l10n.localeName,
       'locationLabel': locationLabel,
-      'adhkar': adhkar,
       'wird': {
         'hasKhatma': hasKhatma,
         'done': wirdDone.clamp(0, wirdTotal),
@@ -460,32 +389,6 @@ abstract final class WidgetSnapshotService {
         'percent': khatmaPercent,
         'currentPage': currentPage,
         'juz': juz,
-      },
-      'tasbih': {
-        'phrase': phrases.isEmpty ? '' : phrases[selectedPhrase],
-        'count': tasbihCount,
-        'target': tasbihTarget,
-        'open': tasbihOpen,
-        'today': tasbihToday,
-      },
-      'qibla': {
-        'hasLocation': hasLocation,
-        'bearing': hasLocation ? QiblaMath.qiblaBearing(lat, lng) : 0,
-        'distanceKm':
-            hasLocation ? QiblaMath.distanceToKaabaKm(lat, lng).round() : 0,
-        'locationLabel': locationLabel,
-      },
-      'hijri': {
-        'day': hijri.hDay,
-        'month': hijri.hMonth,
-        'monthName': LocaleFormat.hijriMonthName(l10n, hijri.hMonth),
-        'year': hijri.hYear,
-        'gregorianLine':
-            '${LocaleFormat.weekdayName(l10n, now.weekday)} ${now.day} '
-                '${LocaleFormat.monthName(l10n, now.month)}',
-        'nextEventTitle': _hijriEventTitle(l10n, nextEvent.id),
-        'nextEventDays': nextEvent.daysUntil,
-        'offset': hijriOffset,
       },
       'ramadan': {
         'inRamadan': ramadan.inRamadan,
@@ -504,32 +407,11 @@ abstract final class WidgetSnapshotService {
       'verses': [
         for (var i = 0; i < 14; i++) _verseEntry(now, i),
       ],
-      // تواريخ هجرية 14 يومًا: ويدجت التقويم تبقى صحيحة بعد
-      // منتصف الليل بلا فتح التطبيق، بنفس إزاحة الهلال.
+      // تواريخ هجرية 14 يومًا: سطر هجري الصلاة المجمعة يبقى
+      // صحيحًا بعد منتصف الليل بلا فتح التطبيق، بإزاحة الهلال.
       'hijriDays': [
         for (var i = 0; i < 14; i++) _hijriDayEntry(l10n, now, i, hijriOffset),
       ],
-      // صدقة جارية: دعوة بظهر الغيب وعدّات «آمين» المحلية على
-      // هذا الجهاز فقط، بلا تبرعات ولا ادعاءات.
-      'sadaqah': {
-        'title': l10n.developerDuaTitle,
-        'body': l10n.developerDuaBody,
-        'count': (prefs.getInt('sadaqah_dua_count') ?? 0).clamp(
-          0,
-          10000000,
-        ),
-        // استمرارية «يوم متتالٍ» من مفاتيح شاشة الصدقة نفسها؛
-        // الويدجت تحسب الفعلية من تاريخ آخر إتمام بعد منتصف الليل.
-        'streak': (prefs.getInt('more_sadaqah_streak_days') ?? 0).clamp(
-          0,
-          100000,
-        ),
-        'total': (prefs.getInt('more_sadaqah_total_days') ?? 0).clamp(
-          0,
-          100000,
-        ),
-        'lastDoneDate': prefs.getString('more_sadaqah_last_done_date') ?? '',
-      },
       'rafiqi': {
         'nextStepTitle': nextStep < 0 ? '' : stepTitles[nextStep],
         'nextStepSub': nextStep < 0 ? '' : stepSubs[nextStep],
@@ -538,20 +420,6 @@ abstract final class WidgetSnapshotService {
       },
     };
   }
-
-  static String _hijriEventTitle(AppLocalizations l10n, String id) =>
-      switch (id) {
-        'newYear' => l10n.hijriEventNewYearTitle,
-        'ashura' => l10n.hijriEventAshuraTitle,
-        'rajabStart' => l10n.hijriEventRajabStartTitle,
-        'isra' => l10n.hijriEventIsraTitle,
-        'midShaban' => l10n.hijriEventMidShabanTitle,
-        'ramadanStart' => l10n.hijriEventRamadanStartTitle,
-        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrTitle,
-        'eidAlFitr' => l10n.hijriEventEidAlFitrTitle,
-        'arafah' => l10n.hijriEventArafahTitle,
-        _ => l10n.hijriEventEidAlAdhaTitle,
-      };
 
   static Map<String, Object?> _hijriDayEntry(
     AppLocalizations l10n,
@@ -563,17 +431,11 @@ abstract final class WidgetSnapshotService {
     final h = HijriCalendar.fromDate(
       DateTime(day.year, day.month, day.day + hijriOffset),
     );
-    final event = widgetNextHijriEvent(day, hijriOffset);
     return {
       'day': _dayKey(day),
       'hijriDay': h.hDay,
       'monthName': LocaleFormat.hijriMonthName(l10n, h.hMonth),
       'year': h.hYear,
-      'gregorianLine':
-          '${LocaleFormat.weekdayName(l10n, day.weekday)} ${day.day} '
-              '${LocaleFormat.monthName(l10n, day.month)}',
-      'nextEventTitle': _hijriEventTitle(l10n, event.id),
-      'nextEventDays': event.daysUntil,
     };
   }
 
