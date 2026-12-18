@@ -72,7 +72,8 @@ void main() {
       await prefs.setString('prayer_muezzin_isha', 'haram');
       expect(await AdhanSounds.migrateRemovedSelections(), 1);
       expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_refaat');
-      expect(prefs.getString('prayer_muezzin_isha'), AdhanSounds.defaultId);
+      expect(prefs.getString('prayer_muezzin_isha'),
+          AdhanSounds.defaultMuezzinFor('isha'));
     });
 
     test('استيراد مربوط يُشغَّل فعلًا ويظهر متاحًا', () async {
@@ -115,7 +116,8 @@ void main() {
       // المربوط بملف موجود ينتقل لملفه؛ غير المربوط للافتراضي؛
       // والمدمج الحالي لا يُمسّ. الملف المستورد نفسه باقٍ.
       expect(prefs.getString('prayer_muezzin_dhuhr'), sound.id);
-      expect(prefs.getString('prayer_muezzin_isha'), AdhanSounds.defaultId);
+      expect(prefs.getString('prayer_muezzin_isha'),
+          AdhanSounds.defaultMuezzinFor('isha'));
       expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_refaat');
       expect(await UserAdhanSounds.pathIfExists(sound.id), isNotNull);
       expect(await AdhanSounds.migrateRemovedSelections(), 0);

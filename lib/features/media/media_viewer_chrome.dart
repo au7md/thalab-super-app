@@ -57,21 +57,6 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
     );
   }
 
-  PopupMenuItem<String> _menuGroup(String text) {
-    return PopupMenuItem<String>(
-      enabled: false,
-      height: 30,
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Color(0xFFC9AE8F),
-          fontSize: 11.5,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-
   void _onMenu(String val, AssetEntity a) {
     // حارس إعادة دخول + مؤشر فوري عبر _runGuarded، وتعليق صوت
     // الفيديو طوال أي ورقة/حوار/تطبيق خارجي تفتحه القائمة.
@@ -84,16 +69,8 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
           case 'moveAlbum':
             await _withVideoSuspended(() => _transfer(a, move: true));
             break;
-          case 'playbackOptions':
-            // خيارات التشغيل داخل صفحة الفيديو نفسها؛ القائمة تطلبها
-            // عبر حدث داخلي بسيط حتى لا تتكرر الورقة في مكانين.
-            _playbackOptionsRequest.value++;
-            break;
           case 'pdf':
             await _withVideoSuspended(() => _imageToPdf(a));
-            break;
-          case 'useAs':
-            await _withVideoSuspended(() => _useAs(a));
             break;
           case 'openWith':
             await _withVideoSuspended(() => _openWith(a));
@@ -179,31 +156,22 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
               ),
               child: const Icon(Icons.more_vert_rounded, color: Colors.white),
             ),
+            // خيارات متصلة بلا عناوين تقسيم ولا فواصل: الكارت أقصر
+            // وأوضح. «تحويل إلى PDF» و«عرض الشرائح» للصور فقط؛
+            // خيارات تشغيل الفيديو اختصارها داخل المشغل نفسه.
             itemBuilder: (_) => [
-              _menuGroup(l10n.galleryViewerMenuOrganize),
               _menuItem('copyAlbum', Icons.folder_copy_outlined,
                   l10n.galleryViewerCopyToAlbum),
               _menuItem('moveAlbum', Icons.drive_file_move_outline,
                   l10n.galleryViewerMoveToAlbum),
-              const PopupMenuDivider(height: 1),
-              if (isImage) ...[
-                _menuGroup(l10n.galleryViewerMenuImageOnly),
+              if (isImage)
                 _menuItem('pdf', Icons.picture_as_pdf_outlined,
                     l10n.galleryConvertToPdf),
-                _menuItem(
-                    'useAs', Icons.wallpaper_rounded, l10n.galleryViewerUseAs),
-                const PopupMenuDivider(height: 1),
-              ],
-              _menuGroup(l10n.galleryViewerMenuPlaybackView),
-              if (!isImage)
-                _menuItem('playbackOptions', Icons.tune_rounded,
-                    l10n.galleryViewerPlaybackOptions),
-              _menuItem('slideshow', Icons.slideshow_rounded,
-                  l10n.galleryViewerSlideshow),
+              if (isImage)
+                _menuItem('slideshow', Icons.slideshow_rounded,
+                    l10n.galleryViewerSlideshow),
               _menuItem('openWith', Icons.open_in_new_rounded,
                   l10n.galleryViewerOpenWith),
-              const PopupMenuDivider(height: 1),
-              _menuGroup(l10n.galleryViewerMenuOther),
               _menuItem('copyName', Icons.content_copy_rounded,
                   l10n.galleryViewerCopyFileName),
             ],

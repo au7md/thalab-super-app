@@ -51,7 +51,6 @@ import 'features/more/system/whats_new.dart';
 import 'features/media/gallery_screen.dart';
 import 'features/music/music_controller.dart';
 import 'features/music/music_studio_screen.dart';
-import 'features/more/backup/backup_screen.dart';
 import 'features/more/utilities/qr_corner_screen.dart';
 import 'home_widgets/widget_data.dart';
 import 'home_widgets/widget_snapshot_service.dart';
@@ -260,16 +259,12 @@ class _MainShellScreenState extends State<MainShellScreen>
       'calendar' => const HijriEventsScreen(initialTab: 0),
       'tasbih' => const TasbihScreen(),
       'qibla' => const QiblaScreen(),
-      'gallery:memories' => const GalleryScreen(initialCategoryIndex: 8),
+      'gallery' => const GalleryScreen(),
       'music' => const MusicStudioScreen(),
       'music:play' => const _WidgetMusicScreen(autoPlay: true),
       'music:ff' => const _WidgetMusicScreen(fastForward: true),
-      'pomodoro' => const PomodoroProScreen(),
-      'pomodoro:start' => const PomodoroProScreen(autoStart: true),
-      'pocket' || 'pocket_capsule' => const Vault2Screen(),
+      'pocket_capsule' => const Vault2Screen(),
       'qr' => const QrCornerScreen(),
-      'students' => const StudentHubScreen(),
-      'backup' => const BackupScreen(),
       'sadaqah' => const SadaqahScreen(),
       _ when payload.startsWith('adhkar:') =>
         AdhkarHubScreen(initialCategoryKey: payload.substring(7)),

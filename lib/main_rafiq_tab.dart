@@ -998,10 +998,16 @@ class _RafiqTabState extends State<RafiqTab> {
   }
 
   /// شريط المواقيت الستة تحت ويدجت الصلاة، والقادمة مميزة برتقاليًا.
+  /// بعد العشاء القادمة فجر الغد: يُظلَّل الفجر كغيره ويعرض وقت
+  /// الغد لا وقت فجر اليوم المنقضي (nextPrayer يرجع none حينها).
   Widget _timesRail(PrayerTimes? pt, Prayer nextPrayer) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final afterIsha = pt != null &&
+        nextPrayer == Prayer.none &&
+        DateTime.now().isAfter(pt.isha);
+    final highlighted = afterIsha ? Prayer.fajr : nextPrayer;
     final entries = <(Prayer, DateTime?)>[
-      (Prayer.fajr, pt?.fajr),
+      (Prayer.fajr, afterIsha ? tomorrowFajr(pt, DateTime.now()) : pt?.fajr),
       (Prayer.sunrise, pt?.sunrise),
       (Prayer.dhuhr, pt?.dhuhr),
       (Prayer.asr, pt?.asr),
@@ -1030,7 +1036,7 @@ class _RafiqTabState extends State<RafiqTab> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 6),
                 decoration: BoxDecoration(
-                  color: e.$1 == nextPrayer
+                  color: e.$1 == highlighted
                       ? const Color(0xFFF36B21)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(14),
@@ -1045,7 +1051,7 @@ class _RafiqTabState extends State<RafiqTab> {
                         style: TextStyle(
                           fontSize: 12.5,
                           height: 1.35,
-                          color: e.$1 == nextPrayer
+                          color: e.$1 == highlighted
                               ? const Color(0xFFFFE3C2)
                               : const Color(0xFF8A6A4F),
                         ),
@@ -1060,7 +1066,7 @@ class _RafiqTabState extends State<RafiqTab> {
                           fontSize: 14.5,
                           height: 1.35,
                           fontWeight: FontWeight.w900,
-                          color: e.$1 == nextPrayer
+                          color: e.$1 == highlighted
                               ? Colors.white
                               : (isDark
                                   ? FoxBrand.nightInk
@@ -1220,29 +1226,11 @@ class _RafiqTabState extends State<RafiqTab> {
                                           ),
                                         ],
                                 ),
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.notifications_none_rounded,
-                                      color: ThemeController
-                                          .instance.accent.value
-                                          .primaryOnSurface(isDark),
-                                      size: 22,
-                                    ),
-                                    PositionedDirectional(
-                                      start: 9,
-                                      top: 8,
-                                      child: Container(
-                                        width: 9,
-                                        height: 9,
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFFF36B21),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                child: Icon(
+                                  Icons.notifications_none_rounded,
+                                  color: ThemeController.instance.accent.value
+                                      .primaryOnSurface(isDark),
+                                  size: 22,
                                 ),
                               ),
                             ),

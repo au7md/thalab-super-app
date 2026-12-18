@@ -163,6 +163,29 @@ class _TasbihScreenState extends State<TasbihScreen>
             .toList());
   }
 
+  /// قناة أصلية للسبحة: اهتزاز Vibrator حقيقي بمدة (صلاحية
+  /// VIBRATE في المانيفست) ونقرة SoundPool من أصل مولّد داخل
+  /// المشروع `assets/audio/tasbih_click.wav` على مجرى الوسائط —
+  /// لا HapticFeedback الخفيف الذي قد يكتمه إعداد اللمس، ولا
+  /// SystemSound الذي قد يكتمه إعداد أصوات اللمس.
+  static const MethodChannel _feedbackChannel =
+      MethodChannel('com.au7md.thalab_app/tasbih_feedback');
+
+  Future<void> _nativeFeedback(String method, [Map<String, int>? args]) async {
+    try {
+      await _feedbackChannel.invokeMethod<void>(method, args);
+    } on MissingPluginException {
+      // منصة بلا قناة (اختبار/غير أندرويد): بديل النظام.
+      if (method == 'click') {
+        await SystemSound.play(SystemSoundType.click);
+      } else {
+        await HapticFeedback.mediumImpact();
+      }
+    } on PlatformException {
+      // فشل أصلي لا يكسر العدّ أبدًا.
+    }
+  }
+
   /// وضع العدّ حقيقي كما اختاره أحمد صراحة في السبحة، ويتجاوز
   /// مفتاح الاهتزاز العام في الإعدادات: اهتزاز = اهتزاز محسوس
   /// مباشر، نقر = صوت نقرة مسموع، صامت = لا شيء. الإتمام أقوى:
@@ -170,18 +193,16 @@ class _TasbihScreenState extends State<TasbihScreen>
   void _feelPulse({bool strong = false}) {
     switch (_feel) {
       case 0: // نقر مسموع
-        SystemSound.play(SystemSoundType.click);
+        unawaited(_nativeFeedback('click'));
         if (strong) {
-          Future<void>.delayed(const Duration(milliseconds: 110),
-              () => SystemSound.play(SystemSoundType.click));
+          Future<void>.delayed(const Duration(milliseconds: 130),
+              () => unawaited(_nativeFeedback('click')));
         }
-      case 1: // اهتزاز محسوس
+      case 1: // اهتزاز محسوس حقيقي
+        unawaited(_nativeFeedback('vibrate', {'ms': strong ? 90 : 45}));
         if (strong) {
-          HapticFeedback.heavyImpact();
-          Future<void>.delayed(const Duration(milliseconds: 140),
-              () => HapticFeedback.mediumImpact());
-        } else {
-          HapticFeedback.mediumImpact();
+          Future<void>.delayed(const Duration(milliseconds: 160),
+              () => unawaited(_nativeFeedback('vibrate', {'ms': 60})));
         }
       default: // صامت
         break;
@@ -388,13 +409,17 @@ class _TasbihScreenState extends State<TasbihScreen>
             ),
           ),
         ),
-        title: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(l10n.tasbihTitle,
-              style:
-                  const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-          Text(l10n.tasbihSubtitle,
-              style: TextStyle(color: thalabMuted(context), fontSize: 12)),
-        ]),
+        // العنوان منزاح يمينًا قليلًا كما طلب أحمد.
+        title: Transform.translate(
+          offset: const Offset(10, 0),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(l10n.tasbihTitle,
+                style:
+                    const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            Text(l10n.tasbihSubtitle,
+                style: TextStyle(color: thalabMuted(context), fontSize: 12)),
+          ]),
+        ),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),

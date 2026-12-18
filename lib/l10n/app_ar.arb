@@ -11,10 +11,6 @@
   "commonBack": "رجوع",
   "commonSearch": "بحث",
   "commonSettings": "الإعدادات",
-  "genderMale": "ذكر",
-  "@genderMale": {
-    "description": "تسمية عرض فقط؛ القيمة المخزنة هي UserGender.male"
-  },
   "genderFemale": "أنثى",
   "@genderFemale": {
     "description": "تسمية عرض فقط؛ القيمة المخزنة هي UserGender.female"
@@ -108,7 +104,6 @@
   },
   "settingsTitle": "الإعدادات والتخصيص",
   "settingsAppearanceGroup": "المظهر والهوية اللونية",
-  "settingsAccentLabel": "لون الثيم المفضل للتطبيق:",
   "settingsLanguageGroup": "اللغة / Language",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
@@ -116,13 +111,12 @@
   "settingsAllNotifications": "تفعيل كل التنبيهات",
   "settingsAllNotificationsSub": "الأذان والأذكار والورد والمناسبات",
   "settingsFollowRinger": "الأذان يحترم وضع الصامت",
-  "settingsFollowRingerSub": "عند الصامت أو الاهتزاز: إشعار بدون صوت أذان",
+  "settingsFollowRingerSub": "عند الصامت أو الاهتزاز: إشعار بدون صوت، ولو رجع عادي أثناء الأذان يكمل من موضعه التقديري",
   "settingsNotificationsCenter": "مركز الإشعارات",
   "settingsNotificationsCenterSub": "الأذان، المؤذن، الصوت، الأذكار والمناسبات",
   "settingsPrayerTimesGroup": "مواقيت الصلاة",
   "settingsCalculationMethod": "طريقة حساب المواقيت",
   "settingsManualOffset": "تعديل يدوي ±30 دقيقة",
-  "settingsResetDefaults": "رجّع الإعدادات الافتراضية",
   "settingsOffsetNone": "بدون تعديل",
   "settingsOffsetLess": "دقيقة أقل",
   "settingsOffsetMore": "دقيقة أكثر",
@@ -130,18 +124,15 @@
   "settingsBackupSub": "تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي",
   "settingsExperienceGroup": "التجربة",
   "settingsHaptics": "الاهتزاز التفاعلي",
-  "settingsHapticsSub": "اهتزاز خفيف عند التسبيح والضغط والتنقل",
+  "settingsHapticsSub": "اهتزاز خفيف عند الضغط والتنقل والتبديل داخل التطبيق",
   "settingsUpdateCheck": "فحص التحديثات تلقائيًا",
-  "settingsUpdateCheckSub": "فحص هادئ لأحدث إصدار مرة كل 24 ساعة كحد أقصى عند فتح «المزيد»",
+  "settingsUpdateCheckSub": "فحص هادئ لأحدث إصدار مرة كل 10 أيام عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد",
   "settingsVaultSecure": "حماية شاشة الخزنة",
   "settingsVaultSecureSub": "منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة",
   "settingsSearchHint": "ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)",
   "settingsSearchClear": "مسح البحث",
   "settingsNoResultsTitle": "لا إعداد بهذا الاسم",
   "settingsNoResultsSub": "جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.",
-  "settingsProfileGroup": "الملف الشخصي",
-  "settingsProfileTitle": "الملف الشخصي والهوية",
-  "settingsProfileSub": "الصورة والاسم والنبذة وهدف التركيز اليومي",
   "settingsThemeModeTitle": "وضع المظهر",
   "settingsThemeModeSub": "فاتح أو ليلي أو حسب نظام الجهاز",
   "settingsAccentTitle": "لون الثيم",
@@ -159,7 +150,7 @@
   "settingsReportTitle": "بلّغ عن مشكلة",
   "settingsReportSub": "اكتب ما حدث وأرسل السجل معه",
   "settingsAboutDeveloperTitle": "عن المطوّر",
-  "settingsAboutDeveloperSub": "التواصل مع المطوّر ورقم إصدار التطبيق",
+  "settingsAboutDeveloperSub": "بطاقة تعريف المطوّر ووسائل التواصل وإصدار التطبيق",
   "settingsVersionTitle": "إصدار التطبيق",
   "settingsHereBadge": "في هذه الشاشة",
   "prayerFajr": "الفجر",
@@ -274,7 +265,6 @@
   "musicAlbum": "الألبوم",
   "musicSortByArtist": "حسب المؤدي",
   "musicSortByAlbum": "حسب الألبوم",
-  "qrTitle": "منشئ رمز QR",
   "qrKindText": "نص",
   "qrKindUrl": "رابط",
   "qrKindWifi": "واي فاي",
@@ -487,7 +477,6 @@
       }
     }
   },
-  "prayerUseGpsSemantics": "تحديد الموقع بـ GPS",
   "hijriTabEvents": "المناسبات",
   "hijriTabCalendar": "التقويم الشهري",
   "hijriTabConverter": "المحوّل",
@@ -1054,14 +1043,6 @@
       }
     }
   },
-  "focusCycle": "الدورة: {done} من 4 جلسات",
-  "@focusCycle": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      }
-    }
-  },
   "focusStart": "ابدأ",
   "focusPause": "إيقاف مؤقت",
   "focusResume": "استئناف",
@@ -1162,7 +1143,7 @@
       }
     }
   },
-  "notifFollowRingerOn": "احترام الصامت مفعّل: لو الموبايل صامت أو اهتزاز، الأذان يظهر إشعاراً بدون صوت، ويبدأ الصوت لو حوّلته لعادي خلال 10 دقائق.",
+  "notifFollowRingerOn": "احترام الصامت مفعّل: لو الموبايل صامت أو اهتزاز مفيش صوت، ولو حوّلته لعادي أثناء مدة الأذان يكمل الصوت من الثانية اللي وصلها الأذان تقديريًا لا من البداية.",
   "notifFollowRingerOff": "الأذان يتشغّل بالصوت حتى لو الموبايل صامت.",
   "notifStatusTitle": "حالة الأذان والأذونات",
   "notifStatusChecking": "بنفحص حالة النظام…",
@@ -1228,6 +1209,10 @@
   "notifVolumeLabel": "مستوى صوت المؤذن",
   "notifVolumeNote": "يُطبَّق على الأذان الفعلي والمعاينة فورًا.",
   "notifVolumeZero": "الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.",
+  "notifMediaChannel": "قناة صوت الأذان: الوسائط",
+  "notifMediaChannelSub": "الأذان على قناة الوسائط، فزرار الصوت يوطّيه ويرفعه زي أي صوت شغال. مقفول: قناة الإشعارات كالمعتاد.",
+  "notifVolumeKeyStop": "قفل الصوت بمجرد الضغط على زرار الصوت",
+  "notifVolumeKeyStopSub": "أي ضغطة زرار صوت أثناء الأذان توقّفه فورًا. يشتغل بس مع قناة الوسائط.",
   "notifSoundDeleteTooltip": "حذف {name} من الجهاز",
   "@notifSoundDeleteTooltip": {
     "placeholders": {
@@ -1581,7 +1566,6 @@
   "editorFilterLabel": "فلتر {name}",
   "editorCropHandle": "مقبض قص: اسحب لتغيير حجم إطار القص",
   "editorCropMove": "إطار القص: اسحب لتحريكه",
-  "editorTabDraw": "رسم ونص",
   "editorToolBrush": "فرشاة",
   "editorToolText": "نص",
   "editorToolBlur": "تمويه",
@@ -1611,7 +1595,6 @@
   "editorAutoEnhance": "تحسين تلقائي",
   "editorResetSection": "تصفير",
   "editorFilterStrength": "شدة الفلتر",
-  "editorCompareShort": "قارن",
   "editorSaveNoteShort": "الحفظ ينشئ نسخة جديدة في ألبوم Thalab ولا يمسّ الأصل",
   "editorTextDone": "تم",
   "editorTextAlignCenter": "وسط",
@@ -1695,8 +1678,6 @@
       }
     }
   },
-  "studentsMinus30": "إنقاص 30 دقيقة",
-  "studentsPlus30": "إضافة 30 دقيقة",
   "studentsStartFocus": "ابدأ جلسة تركيز لهذه المادة",
   "studentsMinutesShort": "{value} د",
   "@studentsMinutesShort": {
@@ -1885,8 +1866,6 @@
   "commonCopy": "نسخ النتيجة",
   "commonShare": "مشاركة",
   "commonCopied": "تم النسخ ✓",
-  "quickUnitTitle": "محول الوحدات والمساحة",
-  "quickCoordTitle": "محول الإحداثيات (DD ⇄ DMS)",
   "quickAgeTitle": "حاسبة العمر الدقيق",
   "quickPasswordTitle": "مولد كلمات المرور",
   "quickTextTitle": "محلل النصوص",
@@ -2049,97 +2028,6 @@
   "trimmerDiscardExit": "تجاهل وخروج",
   "trimmerTrimmedSuffix": "مقصوص",
   "trimmerCopySuffix": "نسخة",
-  "qrReaderTitle": "قارئ رمز QR",
-  "qrReaderIntro": "الصق محتوى أي رمز QR (من كاميرا هاتفك أو أي تطبيق ماسح) وسنصنّفه ونعرضه بأمان قبل أن تفتح أو تشارك أي شيء. لا يوجد ماسح كاميرا داخل التطبيق بعد.",
-  "qrReaderInputLabel": "محتوى الرمز",
-  "qrReaderInputHint": "الصق المحتوى هنا…",
-  "qrReaderPaste": "لصق من الحافظة",
-  "qrReaderAnalyze": "تحليل المحتوى",
-  "qrReaderClearInput": "مسح الإدخال",
-  "qrReaderEmptyClipboard": "الحافظة فارغة — انسخ محتوى الرمز أولًا",
-  "qrReaderTooLong": "المحتوى أطول من أن يكون رمز QR — قصّره وحاول مجددًا",
-  "qrReaderKindUrl": "رابط",
-  "qrReaderKindWifi": "شبكة واي فاي",
-  "qrReaderKindContact": "جهة اتصال",
-  "qrReaderKindEmail": "بريد إلكتروني",
-  "qrReaderKindPhone": "رقم هاتف",
-  "qrReaderKindSms": "رسالة نصية",
-  "qrReaderKindGeo": "موقع جغرافي",
-  "qrReaderKindText": "نص",
-  "qrReaderKindBlocked": "محتوى محظور الفتح",
-  "qrReaderHost": "النطاق: {host}",
-  "@qrReaderHost": {
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
-  },
-  "qrReaderOpen": "فتح…",
-  "qrReaderOpenConfirmTitle": "فتح هذا المحتوى؟",
-  "qrReaderOpenConfirmBody": "سيُفتح العنوان التالي خارج التطبيق. تأكد أنه كما تتوقع تمامًا:",
-  "qrReaderOpenConfirmAction": "فتح",
-  "qrReaderCopy": "نسخ",
-  "qrReaderCopied": "تم النسخ ✓",
-  "qrReaderShare": "مشاركة",
-  "qrReaderRawLabel": "المحتوى الخام",
-  "qrReaderShowRaw": "إظهار المحتوى الخام",
-  "qrReaderHideRaw": "إخفاء المحتوى الخام",
-  "qrReaderBlockedNote": "هذا المحتوى يستخدم مخطط «{scheme}:» الذي لا نفتحه ولا نشاركه من هنا حفاظًا على أمانك. يمكنك الاطّلاع عليه كنص فقط.",
-  "@qrReaderBlockedNote": {
-    "placeholders": {
-      "scheme": {
-        "type": "String"
-      }
-    }
-  },
-  "qrReaderWarnInsecureHttp": "رابط غير مشفّر (http) — لا تُدخل فيه كلمات سر أو بيانات دفع.",
-  "qrReaderWarnIpHost": "المضيف عنوان IP مباشر بدل اسم نطاق معروف — تحقق من مصدره.",
-  "qrReaderWarnPunycode": "النطاق بصيغة punycode ‏(xn--) وقد ينتحل اسمًا معروفًا بحروف مشابهة.",
-  "qrReaderWarnCredentials": "الرابط يحمل بيانات دخول مضمّنة قبل اسم النطاق — أسلوب شائع للتصيّد.",
-  "qrReaderWarnShortener": "مختصر روابط: الوجهة الحقيقية مخفية حتى تفتحه.",
-  "qrReaderWarnWifiOpen": "شبكة مفتوحة بلا كلمة سر — حركة المرور عليها غير محمية.",
-  "qrReaderWarnWifiWep": "تشفير WEP قديم ومكسور عمليًا — عامل الشبكة كأنها مفتوحة.",
-  "qrReaderWarnAssumedHttps": "أضفنا https:// لأن المحتوى كان نطاقًا بلا مخطط.",
-  "qrReaderWifiPasswordHidden": "كلمة السر مخفية",
-  "qrReaderShowPassword": "إظهار كلمة السر",
-  "qrReaderHidePassword": "إخفاء كلمة السر",
-  "qrReaderCopyPassword": "نسخ كلمة السر",
-  "qrReaderCopySsid": "نسخ اسم الشبكة",
-  "qrReaderWifiShareNote": "شبكة واي فاي: {ssid} (كلمة السر لا تُشارك من هنا)",
-  "@qrReaderWifiShareNote": {
-    "placeholders": {
-      "ssid": {
-        "type": "String"
-      }
-    }
-  },
-  "qrReaderWifiNoAutoJoin": "لن نصل هاتفك بالشبكة تلقائيًا؛ انسخ كلمة السر والصقها في إعدادات الواي فاي بنفسك إن وثقت بالمصدر.",
-  "qrReaderCall": "اتصال…",
-  "qrReaderMail": "كتابة بريد…",
-  "qrReaderMessage": "رسالة…",
-  "qrReaderOpenMap": "فتح في الخرائط…",
-  "qrReaderSubject": "الموضوع",
-  "qrReaderBody": "النص",
-  "qrReaderCoordinates": "الإحداثيات",
-  "qrReaderHistoryTitle": "سجل القراءة",
-  "qrReaderHistoryEmpty": "لا قراءات محفوظة بعد — حلّل محتوى وسيظهر هنا.",
-  "qrReaderHistoryPrivacy": "سجل القراءة يبقى على جهازك فقط ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).",
-  "qrReaderClearHistory": "مسح سجل القراءة",
-  "qrReaderClearHistoryTitle": "مسح سجل القراءة؟",
-  "qrReaderClearHistoryBody": "ستُحذف كل القراءات المحفوظة من هذا الجهاز.",
-  "qrReaderDeleteEntry": "حذف من السجل",
-  "qrReaderResultSemantics": "نتيجة التحليل: {kind} — {title}",
-  "@qrReaderResultSemantics": {
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "errorLogTitle": "سجل الأخطاء",
   "errorLogShare": "مشاركة السجل",
   "errorLogCopyAll": "نسخ السجل كله",
@@ -2730,7 +2618,6 @@
   "quickRecordings": "التسجيلات",
   "quickStudents": "ركن الطلاب",
   "quickFocus": "واحة التركيز",
-  "quickHabits": "العادات",
   "quickVault": "الخزنة",
   "navShortcutsTitle": "اختصارات {section}",
   "@navShortcutsTitle": {
@@ -3011,14 +2898,9 @@
   "commonRetry": "إعادة المحاولة",
   "commonAll": "الكل",
   "hubDefaultFaculty": "طالب ومجتهد في الثعلب",
-  "hubDefaultHabitAdhkar": "أذكار الصباح والمساء",
-  "hubDefaultHabitQuran": "قراءة ورد القرآن اليومي",
-  "hubDefaultHabitFocus": "جلسة تركيز بومودورو",
   "hubTagPersonal": "شخصي",
   "hubQuickNoteTitle": "ملاحظة سريعة",
   "hubFutureMessageTitle": "رسالة إلى المستقبل",
-  "moreCategoryTools": "أدوات",
-  "moreCategoryFaith": "إسلاميات",
   "moreToolStudentHubTitle": "ركن الطلاب",
   "moreToolStudentHubSubtitle": "أهداف، جدول، وحاسبة GPA",
   "moreToolFocusTitle": "واحة التركيز",
@@ -3035,13 +2917,9 @@
   "moreToolQrSubtitle": "نص ورابط وواي فاي وجهة اتصال — على جهازك",
   "moreToolBackupTitle": "النسخ الاحتياطي",
   "moreToolBackupSubtitle": "تصدير واستعادة بياناتك (من غير الخزنة)",
-  "moreHubSettingsTooltip": "الإعدادات والتخصيص والنسخ الاحتياطي",
   "moreHubThemeLightTooltip": "الوضع الفاتح",
   "moreHubThemeDarkTooltip": "الوضع الليلي",
-  "moreHubModulesTitle": "منظومة الإنتاجية والدراسة",
-  "moreHubSearchResults": "نتائج البحث",
   "moreHubToolbox": "صندوق الأدوات",
-  "moreHubNoTool": "لا توجد أداة بهذا الاسم",
   "moreHubShareApp": "مشاركة التطبيق",
   "moreHubShareText": "الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest",
   "moreHubShareSubject": "تطبيق الثعلب",
@@ -3056,23 +2934,6 @@
       }
     }
   },
-  "moreHubMetricHabits": "العادات",
-  "moreHubMetricFocus": "التركيز",
-  "moreHubMetricStudy": "الدراسة",
-  "moreHubFocusMinutes": "{done}/{goal}د",
-  "@moreHubFocusMinutes": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "goal": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubWeekCommitment": "التزامك آخر 7 أيام",
-  "moreHubSearchHint": "ابحث عن أداة أو قسم...",
-  "moreHubClearSearch": "مسح البحث",
   "moreHubModuleSubjects": "{count} مواد • {percent}%",
   "@moreHubModuleSubjects": {
     "placeholders": {
@@ -3088,33 +2949,6 @@
   "@moreHubModuleFocusToday": {
     "placeholders": {
       "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubModuleHabits": "{done} من {total}",
-  "@moreHubModuleHabits": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubModuleVaultItems": "{count} عنصر",
-  "@moreHubModuleVaultItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubModuleVaultLegacy": "{count} عنصر في النسخة القديمة",
-  "@moreHubModuleVaultLegacy": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -3192,7 +3026,6 @@
   "vaultWipeConfirm": "امسح الجديدة فقط",
   "vaultWiped": "تم مسح الخزنة. النسخة القديمة كما هي",
   "vaultWipeMenu": "مسح الخزنة",
-  "vaultLegacyMigrateTitle": "نقل الخزنة القديمة",
   "vaultLegacyOfferBody": "في الخزنة القديمة {notes} ملاحظة و{capsules} كبسولة.\n\nأنقلهم للخزنة دي مرة واحدة؟ هطلب رقم الخزنة القديمة (4 أرقام).\n\nالأصل هيفضل زي ما هو على الجهاز كنسخة احتياطية، ولو حصل أي خطأ في النقل مفيش حاجة هتتغيّر.",
   "@vaultLegacyOfferBody": {
     "placeholders": {
@@ -3204,12 +3037,6 @@
       }
     }
   },
-  "vaultLater": "لاحقاً",
-  "vaultMigrateNow": "انقل الآن",
-  "vaultNoLegacy": "مفيش خزنة قديمة على الجهاز",
-  "vaultLegacyPinLabel": "رقم الخزنة القديمة (4 أرقام)",
-  "vaultLegacyPinWrong": "الرقم غير صحيح — لم يتغيّر شيء",
-  "vaultLegacyOpenFailed": "تعذّر فتح الخزنة القديمة، لم يتغيّر شيء",
   "vaultMigrationSuccessBody": "اتنقل {verified} عنصر واتحقق من كل واحد بعد التشفير.\n\nالملاحظات: {notes} • الكبسولات: {capsules}\n\nالخزنة القديمة وبياناتها زي ما هي على الجهاز كنسخة احتياطية.",
   "@vaultMigrationSuccessBody": {
     "placeholders": {
@@ -3220,18 +3047,6 @@
         "type": "int"
       },
       "capsules": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultMigrationFailed": "فشل النقل",
-  "vaultMigrationFailureBody": "{error}\n\nاتحقق من {verified} عنصر.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.",
-  "@vaultMigrationFailureBody": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      },
-      "verified": {
         "type": "int"
       }
     }
@@ -3250,12 +3065,7 @@
       }
     }
   },
-  "vaultMigrationSuccessTitle": "تم النقل والتحقق ✓",
-  "vaultMigrationFailureTitle": "النقل ما تمّش",
   "vaultOk": "تمام",
-  "vaultMigrateAllMenu": "نقل كل شيء من الخزنة القديمة",
-  "vaultOpenLegacyMenu": "فتح الخزنة القديمة (نسخة احتياطية)",
-  "vaultDeleteLegacyMenu": "حذف نسخة الخزنة القديمة",
   "vaultLegacyBanner": "في الخزنة القديمة {notes} ملاحظة و{capsules} كبسولة لسه ما اتنقلوش",
   "@vaultLegacyBanner": {
     "placeholders": {
@@ -3267,10 +3077,6 @@
       }
     }
   },
-  "vaultMigrateAction": "انقل",
-  "vaultNotYetTitle": "مش هينفع دلوقتي",
-  "vaultDeleteLegacyBlockedBody": "لسه فيه محتوى في الخزنة القديمة ما اتنقلش.\n\nانقل كل حاجة الأول، وبعدها تقدر تحذف النسخة القديمة من هنا.",
-  "vaultDeleteLegacyTitle": "حذف نسخة الخزنة القديمة؟",
   "vaultDeleteLegacyBody": "هيتحذف من الجهاز: {notes} ملاحظة و{capsules} كبسولة في الخزنة القديمة، مع رقمها السري القديم.\n\nكل حاجة اتنقلت واتحقق منها في الخزنة دي بالفعل.\n\nده مش قابل للتراجع.",
   "@vaultDeleteLegacyBody": {
     "placeholders": {
@@ -3282,44 +3088,13 @@
       }
     }
   },
-  "vaultKeepIt": "سيبه",
-  "vaultDeleteLegacyConfirm": "احذف القديمة",
-  "vaultLegacyDeleted": "اتحذفت نسخة الخزنة القديمة",
   "vaultLockedError": "الخزنة مقفولة",
-  "vaultMigrationSaveIndexFailed": "تعذّر حفظ الفهرس المشفّر",
-  "vaultMigrationIndexUnreadable": "الفهرس المشفّر لم يُفك بعد الكتابة",
-  "vaultMigrationItemMissing": "«{name}»: مش موجود بعد الحفظ",
-  "@vaultMigrationItemMissing": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "vaultMigrationItemChanged": "«{name}»: المحتوى اختلف بعد إعادة القراءة",
-  "@vaultMigrationItemChanged": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "vaultMigrationVerifyFailed": "فشل التحقق من {count} عنصر، رجعنا كل حاجة زي ما كانت",
-  "@vaultMigrationVerifyFailed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultMigratedNoteTitle": "ملاحظة منقولة",
   "vaultAddPhoto": "صورة من الجهاز",
   "vaultAddPhotoSub": "تتشفّر وتُخزَّن داخل الخزنة",
   "vaultAddFile": "ملف من الجهاز",
   "vaultAddFileSub": "حتى 40 ميجا للملف الواحد",
   "vaultNewNote": "ملاحظة جديدة",
   "vaultCapsuleSub": "رسالة لنفسك تُفتح في تاريخ تحدده",
-  "vaultNewFolder": "مجلد جديد",
   "vaultImportTooBig": "{name}: أكبر من 40 ميجا",
   "@vaultImportTooBig": {
     "placeholders": {
@@ -3336,10 +3111,6 @@
       }
     }
   },
-  "vaultFolderNameLabel": "اسم المجلد",
-  "vaultCreate": "إنشاء",
-  "vaultFolderCreateFailed": "تعذّر إنشاء المجلد",
-  "vaultFolderCreated": "تم إنشاء المجلد ✓",
   "vaultPickerUnavailable": "اختيار الملفات غير متاح على هذه النسخة من التطبيق",
   "vaultPickerOpenFailed": "تعذّر فتح مستكشف الملفات",
   "vaultTitleLabel": "العنوان",
@@ -3368,27 +3139,17 @@
   "vaultDeleteFailed": "تعذّر الحذف",
   "vaultShareCopy": "مشاركة نسخة",
   "vaultShareCopySub": "تُفكّ مؤقتاً للمشاركة فقط",
-  "vaultMoveToFolder": "نقل إلى مجلد",
   "vaultUnpin": "إلغاء التثبيت",
   "vaultPinTop": "تثبيت في الأعلى",
-  "vaultNoFolder": "بدون مجلد",
-  "vaultMoved": "تم النقل ✓",
-  "vaultMoveFailed": "تعذّر النقل",
-  "vaultTabPhotos": "صور",
   "vaultTabFiles": "ملفات",
   "vaultTabNotes": "ملاحظات",
   "vaultTabCapsules": "كبسولات",
-  "vaultTabFolders": "مجلدات",
-  "vaultEmptyPhotosTitle": "لا صور بعد",
-  "vaultEmptyPhotosSub": "اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا",
   "vaultEmptyFilesTitle": "لا ملفات بعد",
   "vaultEmptyFilesSub": "أي ملف من الجهاز يتشفّر ويتخزّن هنا",
   "vaultEmptyNotesTitle": "لا ملاحظات هنا",
   "vaultEmptyNotesSub": "تقدر تضيف ملاحظة جديدة، أو تستورد ملاحظات الخزنة القديمة من القائمة",
   "vaultEmptyCapsulesTitle": "لا كبسولات بعد",
   "vaultEmptyCapsulesSub": "اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده",
-  "vaultEmptyFoldersTitle": "لا مجلدات بعد",
-  "vaultEmptyFoldersSub": "أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك",
   "vaultFolderItemCount": "{count} عنصر",
   "@vaultFolderItemCount": {
     "placeholders": {
@@ -3397,30 +3158,6 @@
       }
     }
   },
-  "vaultRename": "إعادة تسمية",
-  "vaultDeleteFolder": "حذف المجلد",
-  "vaultDeleteFolderTitle": "حذف مجلد «{name}»",
-  "@vaultDeleteFolderTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "vaultDeleteFolderEmptyBody": "المجلد فاضي، حذفه مش هيأثر على أي شيء.",
-  "vaultDeleteFolderBody": "فيه {count} عنصر داخل المجلد. تحب تعمل إيه؟",
-  "@vaultDeleteFolderBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultMoveItemsToNoFolder": "انقل العناصر لبدون مجلد",
-  "vaultDeleteEverything": "احذف كل حاجة",
-  "vaultFolderDeleteFailed": "تعذّر حذف المجلد",
-  "vaultFolderDeleted": "تم حذف المجلد",
-  "vaultDone": "تم",
   "vaultCapsuleOpen": "مفتوحة",
   "vaultCapsuleOpensOn": "تُفتح في {date} • {when}",
   "@vaultCapsuleOpensOn": {
@@ -3444,7 +3181,6 @@
   "vaultCapsuleEmpty": "الكبسولة فاضية",
   "vaultMessageLabel": "الرسالة",
   "vaultCapsuleOpensAtLabel": "تُفتح في",
-  "vaultChoose": "اختار",
   "vaultCapsuleSaveFailed": "تعذّر حفظ الكبسولة",
   "vaultCapsuleSaved": "اتحفظت الكبسولة ✓",
   "vaultSaveCapsule": "حفظ الكبسولة",
@@ -4277,7 +4013,6 @@
   "galleryViewerDeletePhotoBody": "سيتم حذف هذه الصورة نهائيًا من جهازك.",
   "galleryViewerDeleteFailed": "لم يتم حذف الملف",
   "galleryViewerSlideshowRunning": "عرض الشرائح يعمل — اضغط على الشاشة للإيقاف",
-  "galleryViewerUseAsFailed": "تعذّر فتح الخيار",
   "galleryViewerOpenWithFailed": "تعذّر فتح الملف",
   "galleryViewerPdfCreating": "جاري إنشاء ملف PDF...",
   "galleryViewerPdfReadFailed": "تعذّر قراءة الصورة",
@@ -4326,7 +4061,6 @@
   "galleryViewerFileNameCopied": "تم نسخ اسم الملف",
   "galleryViewerCopyToAlbum": "نسخ إلى ألبوم",
   "galleryViewerMoveToAlbum": "نقل إلى ألبوم",
-  "galleryViewerUseAs": "استخدام كخلفية / صورة جهة اتصال",
   "galleryViewerSlideshow": "عرض الشرائح",
   "galleryViewerOpenWith": "فتح بواسطة تطبيق آخر",
   "galleryViewerCopyFileName": "نسخ اسم الملف",
@@ -4349,10 +4083,6 @@
   "galleryViewerLoopVideo": "تكرار الفيديو",
   "galleryViewerFillScreen": "ملء الشاشة (قص الأطراف الزائدة)",
   "galleryViewerTouchLock": "قفل اللمس",
-  "galleryViewerMenuOrganize": "تنظيم",
-  "galleryViewerMenuPlaybackView": "تشغيل وعرض",
-  "galleryViewerMenuImageOnly": "خاص بالصور",
-  "galleryViewerMenuOther": "أخرى",
   "galleryViewerDeviceVolume": "صوت الجهاز",
   "galleryViewerDeviceVolumeSub": "نفس صوت أزرار الجهاز",
   "galleryViewerMuted": "كتم",
@@ -4959,14 +4689,6 @@
       }
     }
   },
-  "musicPlayFailedTitle": "تعذر تشغيل \"{title}\"",
-  "@musicPlayFailedTitle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "musicPlayFailedMissingTitle": "تعذر تشغيل \"{title}\" — الملف غير موجود أو لم يعد متاحًا على الجهاز",
   "@musicPlayFailedMissingTitle": {
     "placeholders": {
@@ -5194,20 +4916,11 @@
       }
     }
   },
-  "profileAvatarClassic": "الثعلب القيادي",
-  "profileAvatarScholar": "ثعلب الدراسة",
-  "profileAvatarSpiritual": "رفيق الطاعة",
-  "profileAvatarCreative": "المبدع الرقمي",
-  "profileAvatarExplorer": "المستكشف",
   "profileSaved": "تم حفظ ملفك الشخصي وتحديث الهوية ✓",
   "profileTitle": "الملف الشخصي والهوية",
-  "profileEditTooltip": "تعديل الملف",
   "profileAddName": "أضف اسمك",
-  "profileYourName": "اسمك",
   "profilePersonalName": "الاسم الشخصي",
   "profileNameHint": "اتركه فارغًا لو لا تريد اسمًا",
-  "profileShortcutCustomize": "التخصيص",
-  "profileChooseAvatar": "اختر شخصية الثعلب المعبرة عنك",
   "profileGender": "الجنس",
   "profileMale": "ذكر",
   "profileFemale": "أنثى",
@@ -5229,7 +4942,7 @@
   "licensesMushafImagesTitle": "صور صفحات المصحف",
   "licensesMushafImagesBody": "حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.",
   "adhanMigrationNoticeTitle": "تغيّرت أصوات الأذان",
-  "adhanMigrationNoticeBody": "أزلنا تسجيلات الأذان المدمجة من التطبيق، وحوّلنا اختيارك لتنبيه النظام الافتراضي. تقدر تستورد صوتك الخاص من مركز الإشعارات وتختاره لأي صلاة. صوتك المستورد بنفسك ماتمسّش.",
+  "adhanMigrationNoticeBody": "أزلنا تسجيلات أذان قديمة من التطبيق، وحوّلنا اختيارك للمؤذن الافتراضي لفرضك. تقدر تختار مؤذنًا آخر أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.",
   "adhanMigrationNoticeOk": "تمام",
   "licensesAdhanTitle": "تسجيلات الأذان",
   "licensesAdhanBody": "18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.",
@@ -5392,90 +5105,23 @@
   "recorderLoading": "جارٍ تحميل تسجيلاتك…",
   "notifExpensesTitle": "مراجعة مصروفات الشهر",
   "notifExpensesBody": "آخر يوم من الشهر: راجع مصروفاتك وميزانيتك في «مصروفاتي».",
-  "vaultUnlockReason": "افتح خزنة الثعلب",
-  "vaultEnterPinHint": "اكتب الرقم السري لفتح الملاحظات المشفّرة",
-  "vaultWeakPin": "رقم مكرّر بالكامل سهل التخمين، اختر رقمًا آخر",
-  "vaultReenterPin": "أعد إدخال الرقم للتأكيد",
-  "vaultCryptoSetupFailed": "تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى",
-  "vaultPinSet": "تم تعيين الرقم السري للخزنة ✓",
-  "vaultOpenFailed": "تعذّر فتح المحتوى المشفّر. لم يُحذف شيء، حاول مرة أخرى.",
-  "vaultConfirmIdentityReason": "أكّد هويتك لتغيير رقم الخزنة",
-  "vaultLockedChangePin": "انقفلت الخزنة، افتحها من جديد ثم غيّر الرقم",
-  "vaultCurrentPinTitle": "الرقم السري الحالي",
   "vaultWrongPin": "الرقم غير صحيح",
   "vaultForgotPin": "نسيت الرقم السري؟",
   "vaultForgotPinBody": "لا يمكن استرجاع الرقم، وملاحظاتك مشفّرة به. الخيار الوحيد هو مسح الخزنة بالكامل (كل الملاحظات والكبسولات) ثم البدء برقم جديد. لا يمكن التراجع.",
   "vaultWipeAll": "مسح كل شيء",
-  "vaultBiometricOn": "تم تفعيل الفتح بالبصمة ✓",
-  "vaultBiometricOff": "تم إيقاف الفتح بالبصمة",
-  "vaultCreatePin": "أنشئ رقماً سرياً (4 أرقام)",
-  "vaultEnterPin": "أدخل الرقم السري",
-  "vaultOpenBiometric": "فتح بالبصمة",
-  "vaultDeletePin": "حذف رقم",
   "vaultForgotPinShort": "نسيت الرقم؟",
-  "vaultLockNow": "قفل الخزنة",
-  "vaultNewVaultEntry": "الخزنة الجديدة (صور وملفات)",
-  "vaultNewCapsule": "كبسولة جديدة",
   "vaultEmptyTitle": "الخزنة فارغة حالياً",
   "vaultEmptySubtitle": "احفظ ملاحظاتك أو بيانات الحسابات المهمة هنا.",
-  "vaultPinAction": "تثبيت",
   "vaultEditAction": "تعديل",
   "vaultUserLabel": "المستخدم",
   "vaultPasswordLabel": "كلمة المرور",
   "vaultHide": "إخفاء",
   "vaultShow": "إظهار",
   "vaultCopy": "نسخ",
-  "vaultDeleteNoteTitle": "حذف الملاحظة؟",
-  "vaultDeleteNoteBody": "لا يمكن التراجع عن الحذف.",
-  "vaultFieldTitle": "العنوان",
   "vaultAccountDataTitle": "بيانات حساب (مستخدم وكلمة مرور)",
   "vaultUsernameLabel": "اسم المستخدم",
   "vaultNoSelfDestruct": "بدون تدمير ذاتي",
   "vaultDestroyWeek": "تدمير بعد أسبوع",
-  "vaultSaveNew": "حفظ في الخزنة",
-  "vaultSaveEdits": "حفظ التعديلات",
-  "vaultCapsuleTitle": "كبسولة الزمن",
-  "vaultCapsuleSubtitle": "اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ الذي تحدده.",
-  "vaultToggleMessage": "إظهار / إخفاء الرسالة",
-  "vaultCapsuleOpenTap": "مفتوحة. اضغط لإظهار الرسالة",
-  "vaultDeleteCapsule": "حذف الكبسولة",
-  "vaultCapsuleDeleteLocked": "لا يمكن حذف كبسولة قبل موعد فتحها",
-  "vaultMessageToSelf": "رسالتك لنفسك",
-  "vaultPickUnlockDate": "اختر تاريخ الفتح",
-  "vaultTagAll": "الكل",
-  "vaultTagPersonal": "شخصي",
-  "vaultWrongPinRemaining": "الرقم السري غير صحيح ({count} محاولات متبقية)",
-  "@vaultWrongPinRemaining": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultLockedRetry": "مقفولة مؤقتاً، حاول بعد {seconds} ث",
-  "@vaultLockedRetry": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultNotesTab": "🔐 الملاحظات ({count})",
-  "@vaultNotesTab": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultCapsulesTab": "⏳ كبسولة ({count})",
-  "@vaultCapsulesTab": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "vaultExpiresIn": "ينتهي خلال {hours} س",
   "@vaultExpiresIn": {
     "placeholders": {
@@ -5500,17 +5146,8 @@
       }
     }
   },
-  "vaultOpensAt": "تُفتح في {date}",
-  "@vaultOpensAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "musicLibraryTitle": "مكتبة الصوتيات",
   "moreToolRamadanTitle": "رمضان",
-  "profileGoalTitle": "هدفك اليومي",
   "rafiqHomeGreetingSub": "صباحك عطر بذكر الله 🌿",
   "rafiqHomeGreetingFajr": "فجرك نور وبركة 🌅",
   "rafiqHomeGreetingNoon": "ظهرك طمأنينة ورضا ☀️",
@@ -5570,12 +5207,10 @@
       }
     }
   },
-  "prayerSettingsTitle": "إعدادات المواقيت والموقع",
+  "prayerSettingsTitle": "إعدادات المواقيت",
   "prayerHijriAdjust": "تقديم أو تأخير الهجري",
   "prayerManualAdjust": "تعديل يدوي بالدقائق — لو اختلف مسجدك",
-  "prayerLocationPrivacy": "لو رفضت إذن الموقع، اختر مدينتك يدويًا وكل شيء هيشتغل عادي. موقعك لا يغادر جهازك.",
   "prayerSaveApply": "حفظ وتطبيق",
-  "prayerSettingsLocation": "الموقع",
   "prayerSettingsMethod": "طريقة الحساب",
   "prayerSettingsMadhab": "المذهب — حساب العصر",
   "prayerSettingsCrescent": "رؤية الهلال — التاريخ الهجري",
@@ -5584,8 +5219,6 @@
   "prayerMadhabEffect": "يؤثر في وقت العصر فقط: ظل المثل عند الجمهور، وظل المثلين عند الحنفية.",
   "prayerManualAdjustHint": "لضبط دقيق يطابق مسجدك أو تقويم مدينتك — من −٣٠ إلى +٣٠ دقيقة لكل صلاة.",
   "prayerCrescentHint": "لو اختلفت رؤية الهلال في بلدك عن الحساب، قدّم التاريخ الهجري أو أخّره.",
-  "prayerQuickCities": "مدن سريعة",
-  "prayerChangeCity": "تغيير المدينة يدويًّا",
   "prayerMethodAutoCurrent": "الحالية: {method}",
   "@prayerMethodAutoCurrent": {
     "placeholders": {
@@ -5658,6 +5291,28 @@
   "notifQuietSub": "الأذان مستثنى دائمًا",
   "notifFajrSpecial": "تنبيه فجر خاص",
   "notifFajrSpecialSub": "تكرار التنبيه بعد ٥ دقائق مع اهتزاز",
+  "notifFajrPreTitle": "منبه قبل الفجر",
+  "notifFajrPreSub": "صوت يوقظك قبل أذان الفجر بدقائق تختارها",
+  "notifFajrPreSound": "صوت قبل الفجر",
+  "notifFajrPreChooseSound": "اختر صوت قبل الفجر",
+  "notifFajrPreNoSound": "لا صوت مختار بعد",
+  "notifFajrPreEmpty": "ستظهر الأصوات هنا فور إضافتها للتطبيق، ولن يرن المنبه قبل اختيار صوت.",
+  "notifFajrPreMinutes": "قبل الفجر بـ",
+  "notifFajrPreMinutesValue": "{minutes} دقيقة",
+  "@notifFajrPreMinutesValue": {"placeholders": {"minutes": {"type": "String"}}},
+  "notifFajrPreRepeat": "تكرار الصوت",
+  "notifFajrPreVolume": "مستوى صوت المنبه",
+  "notifFajrPreVibrate": "اهتزاز مع الصوت",
+  "notifFajrPreRespectSilent": "احترام وضع الصامت",
+  "notifFajrPreRespectSilentSub": "لا صوت والموبايل صامت أو اهتزاز، حتى يرجع للوضع العادي",
+  "notifFajrPreAlarmTitle": "منبه قبل الفجر",
+  "notifFajrPreAlarmBody": "{name}، اقترب أذان الفجر (بعد {minutes} دقيقة)",
+  "@notifFajrPreAlarmBody": {"placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}},
+  "notifFajrPreStop": "إيقاف المنبه",
+  "notifFajrPreSummaryOn": "منبه قبل الفجر: قبلها بـ{minutes} دقيقة • {sound}",
+  "@notifFajrPreSummaryOn": {"placeholders": {"minutes": {"type": "String"}, "sound": {"type": "String"}}},
+  "notifFajrPreSummaryNoSound": "منبه قبل الفجر مفعّل • بانتظار اختيار صوت",
+  "notifFajrPreSummaryOff": "منبه قبل الفجر متوقف",
   "notifSavePrayer": "حفظ إعداد {name}",
   "@notifSavePrayer": {
     "placeholders": {
@@ -6026,7 +5681,6 @@
   },
   "notifFajrRepeatTitle": "تنبيه فجر ثانٍ — الصلاة خير من النوم",
   "notifCatalogPreviewUnavailable": "لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.",
-  "notifBundledNote": "مدمج — يعمل أوفلاين",
   "adhkarChooseSection": "اختر قسمك",
   "adhkarHubFooter": "ورد اليوم يكتمل بهدوء • المصادر الموثقة {verified} من {total}",
   "@adhkarHubFooter": {
@@ -6293,9 +5947,6 @@
   "mushafSearchOfflineNote": "البحث دون إنترنت من نص الآيات المحفوظ لبطاقة الآية والمشاركة، والتظليل على مقتطف النتيجة فقط؛ والضغط عليها يفتح صفحتها المصوّرة مع بطاقة الآية.",
   "mushafSearchQuickPages": "صفحات سريعة",
   "mushafSettingsTitle": "إعدادات المصحف",
-  "mushafApprovedTitle": "المصحف المعتمد",
-  "mushafScannedOnlyTitle": "المصحف المصوّر فقط",
-  "mushafScannedOnlyBody": "القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة. البحث بالكلمة يوصلك لصفحة الآية المصوّرة مع بطاقتها للنسخ والمشاركة.",
   "mushafKeepAwake": "إبقاء الشاشة مضيئة أثناء القراءة",
   "mushafShowPageNumber": "إظهار رقم الصفحة",
   "mushafPageVersesStrip": "آيات الصفحة",
@@ -6608,20 +6259,20 @@
   "mushafTodayLabel": "اليوم",
   "notifTabPrayers": "الصلوات",
   "notifTabAdhkar": "الأذكار",
-  "notifTabQuiet": "الهدوء",
+  "notifTabQuiet": "المزيد",
   "notifHeroNext": "الأذان القادم",
   "notifPermOkOffline": "الأذونات سليمة • يعمل دون إنترنت",
   "notifPermCheckOffline": "راجع حالة الأذونات • يعمل دون إنترنت",
   "notifApplyMaghrib": "تطبيق إعداد المغرب على كل الصلوات (عدا الفجر)",
   "notifChooseMuezzin": "اختر المؤذن",
-  "notifChooseMuezzinSub": "بالاسم الحقيقي • مدمج يعمل أوفلاين",
+  "notifChooseMuezzinSub": "اختر المؤذن لهذه الصلاة",
   "notifBundledSheikhs": "مؤذنون مدمجون",
   "notifFajrSheikhs": "مؤذنو الفجر فقط",
   "notifOwnSound": "صوتي الخاص",
   "notifSearchMuezzin": "ابحث باسم المؤذن…",
   "notifPrayersHint": "اضغط «تعديل» لاختيار المؤذن والتنبيه قبل الأذان وبعده",
   "notifAdhkarHint": "كل ذكر له وقته الخاص جنب مفتاح التفعيل — اضغط الوقت واختر الساعة اللي تناسبك.",
-  "notifQuietSection": "الهدوء والحالة",
+  "notifQuietSection": "الأذان والحالة",
   "notifOtherSection": "تنبيهات أخرى",
   "notifAfterPrayerMinsTitle": "وقت أذكار بعد الصلاة",
   "notifRamadanTiming": "سحور • إفطار • تراويح",
@@ -7032,13 +6683,8 @@
   "rafiqiTasbihPhrase7": "سبحان الله وبحمده، سبحان الله العظيم",
   "rafiqiTasbihPhrase8": "لا حول ولا قوة إلا بالله",
   "pocketTitle": "جيب الثعلب السري",
-  "morePocketTitle": "جيب الثعلب السري",
-  "morePocketSubtitle": "حساباتك وملاحظاتك وملفاتك وكبسولاتك، مقفولة برقمك",
   "moreSmallToolsTitle": "أدوات صغيرة",
-  "moreQrCornerTitle": "ركن QR",
   "qrCornerTitle": "ركن QR",
-  "qrTabCreate": "إنشاء",
-  "qrReaderUssdNote": "أكواد USSD محظورة ولا تُفتح",
   "ageDeleteBirthDate": "حذف تاريخ الميلاد المحفوظ",
   "passwordClipboardClears": "ستُمسح من الحافظة بعد دقيقة",
   "focusWorkDoneTitle": "انتهت جلسة التركيز",
@@ -7050,7 +6696,6 @@
   "pocketImport": "استيراد جيب مشفر",
   "pocketCapsuleNotifTitle": "حان موعد كبسولة",
   "pocketCapsuleNotifBody": "افتح جيب الثعلب السري لتراها",
-  "profilePhoto": "صورة الملف الشخصي",
   "profileBio": "نبذة",
   "profileMoodTitle": "تعبير الثعلب",
   "profileMoodLaughing": "ضاحك",
@@ -7079,18 +6724,8 @@
   "profileIdCardBrand": "الثعلب ـ كارت تعريف",
   "profileIdCardShare": "مشاركة كارت التعريف",
   "profileIdCardShareFailed": "تعذّرت مشاركة كارت التعريف",
-  "profileColor": "لون الملف",
-  "moreHubSubtitle": "كل اللي يهمك، من غير زحمة ولا تكرار",
   "studentsMarkTaskDone": "تعليم المهمة كمُنجزة اليوم",
   "studentsMarkTaskUndone": "إلغاء إنجاز المهمة اليوم",
-  "profileChooseFox": "اختر ثعلبك",
-  "profileChooseFoxSub": "يظهر في ملفك وبطاقة المزيد",
-  "profileBioHint": "سطر واحد يعرّف بك",
-  "profileBirthday": "يوم الميلاد",
-  "profileBirthdayOptional": "اختياري — يظهر أيضًا في أداة حساب العمر",
-  "profileBirthdayAdd": "أضف يوم ميلادك",
-  "profileBirthdayClear": "حذف يوم الميلاد",
-  "settingsAccentPreviewSub": "عاين شكل التطبيق بكل لون قبل تفعيله",
   "settingsAccentApply": "تفعيل اللون",
   "settingsAccentActive": "اللون الحالي",
   "sadaqahLocalNote": "عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.",
@@ -7422,7 +7057,7 @@
       }
     }
   },
-  "moreSadaqahReminderOptional": "اختياري — بلا تذكير افتراضيًا",
+  "moreSadaqahReminderOptional": "موقوف — فعّله ليصلك كل يوم",
   "moreSadaqahReminderMasterOff": "إشعارات التطبيق موقوفة من إعدادات رفيق — فعّلها أولًا",
   "moreSadaqahReminderNoPermission": "لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح",
   "moreNotesComposerHint": "اكتب ما لا تريد نسيانه…",
@@ -7443,5 +7078,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "developerAboutTitle": "صانع «الثعلب» 🌿",
+  "developerAboutBody": "أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت عربي واحد يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.",
+  "developerSectionsTitle": "أقسام الثعلب الأربعة",
+  "developerEmailLabel": "البريد الإلكتروني",
+  "developerEmailCopied": "تم نسخ البريد",
+  "licensesIntro": "كل مكتبة وأصل ومصدر فعلي في التطبيق، مرتبة في مجموعات. نص رخصة كل مكتبة كما نشرته الحزمة نفسها، بلا اختصار ولا ادعاء.",
+  "licensesManualSection": "المحتوى والأصول",
+  "licensesPackagesSection": "المكتبات مفتوحة المصدر",
+  "licensesAppTitle": "تطبيق «الثعلب» وكوده",
+  "licensesAppBody": "جميع الحقوق محفوظة © 2026 أحمد محمد (au7md). كود التطبيق ملك خاص لصاحبه؛ لا يجوز نسخه أو تعديله أو توزيعه دون إذن. التفاصيل في ملف LICENSE بالمستودع. هذا لا يمس حقوق أصحاب المكتبات والمحتوى المرخّص أدناه.",
+  "licensesFoxTitle": "رسوم الثعلب وأيقونته",
+  "licensesFoxBody": "أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها."
 }

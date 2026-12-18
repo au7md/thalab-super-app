@@ -245,7 +245,8 @@ void main() {
     PrayerSettings.maghribOffset = PrayerSettings.ishaOffset = 0;
   }
 
-  testWidgets('إعدادات المواقيت: خمس بطاقات وشبكة ثابتة وحفظ ثابت بملخص',
+  testWidgets(
+      'إعدادات المواقيت: بطاقات بلا قسم موقع وشبكة ثابتة وحفظ ثابت بملخص',
       (t) async {
     seedPrayer();
     await renderScreen(t, const PrayerTimesScreen());
@@ -254,9 +255,10 @@ void main() {
     expect(find.byTooltip('الإعدادات'), findsOneWidget);
     await t.tap(find.byTooltip('الإعدادات'));
     await _pump(t);
-    expect(find.text('إعدادات المواقيت والموقع'), findsOneWidget);
+    expect(find.text('إعدادات المواقيت'), findsOneWidget);
+    // قسم الموقع محذوف من الإعدادات: تعيينه من شريط الصفحة.
     expect(
-        find.byKey(const ValueKey('prayer-settings-location')), findsOneWidget);
+        find.byKey(const ValueKey('prayer-settings-location')), findsNothing);
     expect(
         find.byKey(const ValueKey('prayer-settings-method')), findsOneWidget);
     // زر الحفظ ثابت ظاهر بملخصه دون تمرير.

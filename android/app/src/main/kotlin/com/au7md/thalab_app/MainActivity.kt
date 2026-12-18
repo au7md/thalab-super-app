@@ -11,7 +11,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.SoundPool
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -26,6 +28,9 @@ import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.MediaStore
 import android.view.WindowManager
 import androidx.core.app.ActivityCompat
@@ -55,6 +60,10 @@ class MainActivity : FlutterFragmentActivity() {
     // يصبح true عندما يطلب Dart الحمولة الابتدائية (بعد تسجيل
     // معالجه مباشرة): قبلها تُحفظ الحمولة ولا تُدفع لقناة بلا مستمع.
     private var openPayloadDartReady = false
+    // سبحة: SoundPool لنقرة مولّدة داخل المشروع، يُحمَّل مرة واحدة.
+    private var tasbihSoundPool: SoundPool? = null
+    private var tasbihClickId: Int = 0
+    private var tasbihClickReady: Boolean = false
     private var mediaSession: MediaSession? = null
     private var mediaArtPath: String? = null
     private var mediaArtBitmap: Bitmap? = null
@@ -106,6 +115,38 @@ class MainActivity : FlutterFragmentActivity() {
                     "THALAB_MEDIA_FAST_FORWARD" -> studioChannel?.invokeMethod("onMediaAction", "fastForward")
                 }
             }
+        }
+    }
+
+    /// نقرة السبحة: SoundPool يُبنى ويُحمَّل عند أول طلب، وأول
+    /// نقرة تُعزف عند اكتمال التحميل فلا تضيع، ثم كل نقرة فورية
+    /// وقابلة لإعادة الإطلاق السريع.
+    private fun playTasbihClick() {
+        var pool = tasbihSoundPool
+        if (pool == null) {
+            pool = SoundPool.Builder()
+                .setMaxStreams(4)
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                .build()
+            tasbihSoundPool = pool
+            pool.setOnLoadCompleteListener { sp, sampleId, status ->
+                if (status == 0 && sampleId == tasbihClickId) {
+                    tasbihClickReady = true
+                    sp.play(sampleId, 1f, 1f, 1, 0, 1f)
+                }
+            }
+            assets.openFd("flutter_assets/assets/audio/tasbih_click.wav").use { afd ->
+                tasbihClickId = pool.load(afd, 1)
+            }
+            return
+        }
+        if (tasbihClickReady && tasbihClickId != 0) {
+            pool.play(tasbihClickId, 1f, 1f, 1, 0, 1f)
         }
     }
 
@@ -227,6 +268,49 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 } catch (e: SecurityException) {
                     result.error("volume_denied", e.message, null)
+                }
+            }
+
+        // سبحة حقيقية: اهتزاز Vibrator بمدة (VIBRATE في المانيفست)
+        // ونقرة SoundPool من أصل مولّد داخل المشروع على مجرى
+        // الوسائط، فلا يكتمهما إعداد أصوات/اهتزاز اللمس في النظام.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/tasbih_feedback")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "vibrate" -> {
+                            val ms = (call.argument<Int>("ms") ?: 45)
+                                .coerceIn(10, 400).toLong()
+                            val vibrator: Vibrator? =
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    (getSystemService(Context.VIBRATOR_MANAGER_SERVICE)
+                                        as? VibratorManager)?.defaultVibrator
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                                }
+                            if (vibrator?.hasVibrator() == true) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    vibrator.vibrate(
+                                        VibrationEffect.createOneShot(
+                                            ms, VibrationEffect.DEFAULT_AMPLITUDE
+                                        )
+                                    )
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    vibrator.vibrate(ms)
+                                }
+                            }
+                            result.success(null)
+                        }
+                        "click" -> {
+                            playTasbihClick()
+                            result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("tasbih_feedback_failed", e.message, null)
                 }
             }
 
@@ -454,8 +538,16 @@ class MainActivity : FlutterFragmentActivity() {
                     val srcPath = call.argument<String>("srcPath") ?: ""
                     val title = call.argument<String>("title") ?: "Thalab_Audio"
                     val subFolder = call.argument<String>("subFolder") ?: "Thalab Recordings"
-                    val exportedPath = saveAudioToPublicMusic(srcPath, title, subFolder)
-                    result.success(exportedPath)
+                    // نسخ الملف قد يطول مع التسجيلات الكبيرة: خيط
+                    // خلفي حتى لا تتجمد واجهة المحرر أثناء الحفظ.
+                    Thread {
+                        val exportedPath = try {
+                            saveAudioToPublicMusic(srcPath, title, subFolder)
+                        } catch (_: Exception) {
+                            ""
+                        }
+                        runOnUiThread { result.success(exportedPath) }
+                    }.start()
                 }
                 "processAudioEdit" -> {
                     val srcPath = call.argument<String>("srcPath") ?: ""
@@ -1132,9 +1224,8 @@ class MainActivity : FlutterFragmentActivity() {
         // وجهات ثابتة + أذكار بقسم معروف + آية بسورة/آية صالحتين.
         val fixed = setOf(
             "prayer", "mushaf", "wird", "khatma", "tasbih", "qibla",
-            "calendar", "ramadan", "gallery:memories", "music",
-            "music:play", "music:ff", "pomodoro", "pomodoro:start",
-            "pocket", "qr", "students", "backup", "rafiqi", "sadaqah"
+            "calendar", "ramadan", "gallery", "music",
+            "music:play", "music:ff", "qr", "rafiqi", "sadaqah"
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")

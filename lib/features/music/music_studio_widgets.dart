@@ -5,6 +5,7 @@ class _TrackTile extends StatelessWidget {
   final String title;
   final bool isCurrent;
   final bool isPlaying;
+  final bool isLoading;
   final bool isFav;
   final bool selected;
   final bool selectionMode;
@@ -18,6 +19,7 @@ class _TrackTile extends StatelessWidget {
     required this.title,
     required this.isCurrent,
     required this.isPlaying,
+    this.isLoading = false,
     required this.isFav,
     required this.selected,
     required this.selectionMode,
@@ -74,19 +76,26 @@ class _TrackTile extends StatelessWidget {
               // وحرفه الأول؛ زخرفي لقارئ الشاشة لأن العنوان بجانبه.
               child: ExcludeSemantics(
                 child: Center(
-                  child: (!selected && isCurrent && isPlaying)
-                      ? const _EqualizerBars()
-                      : selected
-                          ? const Icon(Icons.check_circle_rounded,
-                              color: MusicSunny.ivory)
-                          : track.sourceType == 'recording'
-                              ? const Icon(Icons.mic_rounded,
+                  child: (!selected && isCurrent && isLoading)
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.4, color: MusicSunny.ivory),
+                        )
+                      : (!selected && isCurrent && isPlaying)
+                          ? const _EqualizerBars()
+                          : selected
+                              ? const Icon(Icons.check_circle_rounded,
                                   color: MusicSunny.ivory)
-                              : Text(track.coverInitial,
-                                  style: const TextStyle(
-                                      color: MusicSunny.ivory,
-                                      fontSize: 19,
-                                      fontWeight: FontWeight.w900)),
+                              : track.sourceType == 'recording'
+                                  ? const Icon(Icons.mic_rounded,
+                                      color: MusicSunny.ivory)
+                                  : Text(track.coverInitial,
+                                      style: const TextStyle(
+                                          color: MusicSunny.ivory,
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.w900)),
                 ),
               ),
             ),
@@ -235,32 +244,32 @@ class _PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       onTap: () {
         Haptics.selectionClick();
         onTap();
       },
       child: Container(
-        // أنحف قليلًا كما في التصميم المعتمد (44 بدل 48).
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        // أصغر قليلًا بطلب أحمد: 40 بدل 44، بأيقونة وخط متناسقين.
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
           color: MusicSunny.orange.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: MusicSunny.orange.withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon,
-                size: 17,
+                size: 15,
                 color: MusicSunny.readable(context, MusicSunny.orange)),
-            const SizedBox(width: 4),
+            const SizedBox(width: 3),
             Text(label,
                 style: TextStyle(
                     color: MusicSunny.readable(context, MusicSunny.orange),
                     fontWeight: FontWeight.w800,
-                    fontSize: ThalabType.body)),
+                    fontSize: ThalabType.bodySm)),
           ],
         ),
       ),

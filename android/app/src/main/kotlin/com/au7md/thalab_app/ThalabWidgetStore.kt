@@ -27,7 +27,7 @@ object ThalabWidgetStore {
     private const val KEY_MUTED = "muted_once"
     private const val KEY_TASBIH_DELTA = "pending_tasbih_delta"
     private const val KEY_ADHKAR_PENDING = "pending_adhkar"
-    private const val KEY_STUDENT_PENDING = "pending_student_toggles"
+    private const val KEY_AMEEN_PENDING = "pending_ameen_delta"
     private const val KEY_MEDIA_ALIVE = "media_alive"
 
     private val AR_DIGITS = charArrayOf(
@@ -148,7 +148,7 @@ object ThalabWidgetStore {
     }
 
     // ---------------------------------------------------------------------
-    // لقطة الويدجت الـ17 وأفعالها الراجعة
+    // لقطة الويدجت العشر وأفعالها الراجعة
     // ---------------------------------------------------------------------
 
     fun saveSnapshot(context: Context, json: String?) {
@@ -231,19 +231,14 @@ object ThalabWidgetStore {
         return Triple(parts[0], done, parts[2])
     }
 
-    fun addStudentToggle(context: Context, task: String) {
+    fun addAmeenDelta(context: Context, delta: Int) {
         val p = prefs(context)
-        val current = p.getStringSet(KEY_STUDENT_PENDING, emptySet())
-            ?: emptySet()
-        // تبديلان لنفس المهمة قبل فتح التطبيق يلغي أحدهما الآخر.
-        val next = current.toMutableSet()
-        if (!next.remove(task)) next.add(task)
-        p.edit().putStringSet(KEY_STUDENT_PENDING, next).apply()
+        p.edit().putInt(KEY_AMEEN_PENDING, p.getInt(KEY_AMEEN_PENDING, 0) + delta)
+            .apply()
     }
 
-    fun studentPending(context: Context): Set<String> =
-        prefs(context).getStringSet(KEY_STUDENT_PENDING, emptySet())
-            ?: emptySet()
+    fun ameenDelta(context: Context): Int =
+        prefs(context).getInt(KEY_AMEEN_PENDING, 0)
 
     /** يسحب كل الأفعال الراجعة ويمسحها (تسليم مرة واحدة لـDart). */
     fun takeActions(context: Context): Map<String, Any> {
@@ -255,12 +250,12 @@ object ThalabWidgetStore {
             out["adhkarDone"] = it.second
             out["adhkarDay"] = it.third
         }
-        val students = studentPending(context)
-        if (students.isNotEmpty()) out["studentToggles"] = ArrayList(students)
+        val ameen = ameenDelta(context)
+        if (ameen > 0) out["ameenDelta"] = ameen
         prefs(context).edit()
             .remove(KEY_TASBIH_DELTA)
             .remove(KEY_ADHKAR_PENDING)
-            .remove(KEY_STUDENT_PENDING)
+            .remove(KEY_AMEEN_PENDING)
             .apply()
         return out
     }

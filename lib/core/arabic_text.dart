@@ -16,8 +16,3 @@ String normalizeArabic(String input) {
       .toLowerCase();
 }
 
-bool arabicContains(String haystack, String query) {
-  final q = normalizeArabic(query);
-  if (q.isEmpty) return true;
-  return normalizeArabic(haystack).contains(q);
-}

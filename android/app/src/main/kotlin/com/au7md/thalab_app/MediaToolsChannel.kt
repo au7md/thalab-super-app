@@ -11,7 +11,6 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * أدوات الوسائط التي تحتاج النظام:
- *  - useAs: "استخدام كـ" (خلفية الشاشة / صورة جهة اتصال ...) عبر نافذة النظام، بدون أي صلاحيات إضافية.
  *  - openWith: فتح الصورة أو الفيديو بتطبيق آخر.
  * المعاملات: id (معرّف MediaStore كما يعطيه photo_manager)، video (bool).
  */
@@ -34,16 +33,6 @@ object MediaToolsChannel {
 
             try {
                 when (call.method) {
-                    "useAs" -> {
-                        val intent = Intent(Intent.ACTION_ATTACH_DATA).apply {
-                            setDataAndType(uri, mime)
-                            putExtra("mimeType", mime)
-                            clipData = ClipData.newRawUri("", uri)
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                        activity.startActivity(Intent.createChooser(intent, ThalabLocale.pick(activity, "استخدام كـ", "Use as")))
-                        result.success(true)
-                    }
                     "openWith" -> {
                         val intent = Intent(Intent.ACTION_VIEW).apply {
                             setDataAndType(uri, mime)

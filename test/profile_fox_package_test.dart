@@ -10,7 +10,6 @@ import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/thalab_hub_service.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/core/user_gender.dart';
-import 'package:thalab_app/features/more/system/app_settings_screen.dart';
 import 'package:thalab_app/features/more/system/profile_and_settings.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 

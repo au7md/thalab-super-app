@@ -33,9 +33,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSettings => 'Settings';
 
   @override
-  String get genderMale => 'Male';
-
-  @override
   String get genderFemale => 'Female';
 
   @override
@@ -283,9 +280,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppearanceGroup => 'Appearance & accent color';
 
   @override
-  String get settingsAccentLabel => 'Your preferred accent color:';
-
-  @override
   String get settingsLanguageGroup => 'اللغة / Language';
 
   @override
@@ -309,7 +303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFollowRingerSub =>
-      'When silent or on vibrate: a notification with no adhan sound';
+      'When silent or on vibrate: a notification with no sound; back to normal during the adhan resumes it at its estimated position';
 
   @override
   String get settingsNotificationsCenter => 'Notifications center';
@@ -326,9 +320,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsManualOffset => 'Manual adjustment ±30 minutes';
-
-  @override
-  String get settingsResetDefaults => 'Restore defaults';
 
   @override
   String get settingsOffsetNone => 'No adjustment';
@@ -354,14 +345,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsHapticsSub =>
-      'A light vibration for tasbih, taps, and navigation';
+      'A light vibration for taps, navigation, and switches in the app';
 
   @override
   String get settingsUpdateCheck => 'Check for updates automatically';
 
   @override
   String get settingsUpdateCheckSub =>
-      'A quiet check for the latest version, at most once every 24 hours when you open “More”';
+      'A quiet check for the latest version once every 10 days when you open “More”, with an in-app notice when one is available';
 
   @override
   String get settingsVaultSecure => 'Vault screen protection';
@@ -383,15 +374,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsNoResultsSub =>
       'Try another word or part of the name, in Arabic or English.';
-
-  @override
-  String get settingsProfileGroup => 'Profile';
-
-  @override
-  String get settingsProfileTitle => 'Profile & identity';
-
-  @override
-  String get settingsProfileSub => 'Photo, name, bio and daily focus goal';
 
   @override
   String get settingsThemeModeTitle => 'Appearance mode';
@@ -451,7 +433,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutDeveloperSub =>
-      'Contact the developer and see the app version';
+      'The developer card, contact options, and app version';
 
   @override
   String get settingsVersionTitle => 'App version';
@@ -670,9 +652,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicSortByAlbum => 'By album';
-
-  @override
-  String get qrTitle => 'QR code maker';
 
   @override
   String get qrKindText => 'Text';
@@ -1042,9 +1021,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String prayerPickLocationSemantics(String label) {
     return 'Pick the prayer-times city, current: $label';
   }
-
-  @override
-  String get prayerUseGpsSemantics => 'Detect location with GPS';
 
   @override
   String get hijriTabEvents => 'Occasions';
@@ -1781,11 +1757,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String focusCycle(String done) {
-    return 'Cycle: $done of 4 sessions';
-  }
-
-  @override
   String get focusStart => 'Start';
 
   @override
@@ -1903,7 +1874,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifFollowRingerOn =>
-      'Silent mode respected: if the phone is silent or on vibrate, the adhan shows as a silent notification, and sound starts if you switch back to normal within 10 minutes.';
+      'Silent mode respected: if the phone is silent or on vibrate there is no sound, and if you switch back to normal during the adhan, sound resumes from the second the adhan has reached, not from the start.';
 
   @override
   String get notifFollowRingerOff =>
@@ -2013,6 +1984,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifVolumeZero =>
       'Volume is zero: the adhan will show as a notification with no sound.';
+
+  @override
+  String get notifMediaChannel => 'Adhan on the media channel';
+
+  @override
+  String get notifMediaChannelSub =>
+      'The adhan plays on the media channel, so the volume buttons lower and raise it like any playing sound. Off: the notification channel as usual.';
+
+  @override
+  String get notifVolumeKeyStop => 'Stop the sound on any volume-button press';
+
+  @override
+  String get notifVolumeKeyStopSub =>
+      'Any volume-button press during the adhan stops it at once. Works only with the media channel.';
 
   @override
   String notifSoundDeleteTooltip(String name) {
@@ -2498,9 +2483,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorCropMove => 'Crop frame: drag to move it';
 
   @override
-  String get editorTabDraw => 'Draw & text';
-
-  @override
   String get editorToolBrush => 'Brush';
 
   @override
@@ -2592,9 +2574,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorFilterStrength => 'Filter strength';
-
-  @override
-  String get editorCompareShort => 'Compare';
 
   @override
   String get editorSaveNoteShort =>
@@ -2720,12 +2699,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String studentsDoneOfTarget(String done, String target) {
     return '$done of $target hours done';
   }
-
-  @override
-  String get studentsMinus30 => 'Subtract 30 minutes';
-
-  @override
-  String get studentsPlus30 => 'Add 30 minutes';
 
   @override
   String get studentsStartFocus => 'Start a focus session for this subject';
@@ -3010,12 +2983,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCopied => 'Copied ✓';
-
-  @override
-  String get quickUnitTitle => 'Unit & area converter';
-
-  @override
-  String get quickCoordTitle => 'Coordinate converter (DD ⇄ DMS)';
 
   @override
   String get quickAgeTitle => 'Exact age calculator';
@@ -3335,210 +3302,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trimmerCopySuffix => 'copy';
-
-  @override
-  String get qrReaderTitle => 'QR code reader';
-
-  @override
-  String get qrReaderIntro =>
-      'Paste the content of any QR code (from your phone camera or any scanner app) and we will classify and show it safely before you open or share anything. There is no in-app camera scanner yet.';
-
-  @override
-  String get qrReaderInputLabel => 'Code content';
-
-  @override
-  String get qrReaderInputHint => 'Paste the content here…';
-
-  @override
-  String get qrReaderPaste => 'Paste from clipboard';
-
-  @override
-  String get qrReaderAnalyze => 'Analyze content';
-
-  @override
-  String get qrReaderClearInput => 'Clear input';
-
-  @override
-  String get qrReaderEmptyClipboard =>
-      'Clipboard is empty — copy the code content first';
-
-  @override
-  String get qrReaderTooLong =>
-      'This is longer than a QR code can hold — shorten it and try again';
-
-  @override
-  String get qrReaderKindUrl => 'Link';
-
-  @override
-  String get qrReaderKindWifi => 'Wi-Fi network';
-
-  @override
-  String get qrReaderKindContact => 'Contact';
-
-  @override
-  String get qrReaderKindEmail => 'Email';
-
-  @override
-  String get qrReaderKindPhone => 'Phone number';
-
-  @override
-  String get qrReaderKindSms => 'Text message';
-
-  @override
-  String get qrReaderKindGeo => 'Location';
-
-  @override
-  String get qrReaderKindText => 'Text';
-
-  @override
-  String get qrReaderKindBlocked => 'Blocked content';
-
-  @override
-  String qrReaderHost(String host) {
-    return 'Domain: $host';
-  }
-
-  @override
-  String get qrReaderOpen => 'Open…';
-
-  @override
-  String get qrReaderOpenConfirmTitle => 'Open this content?';
-
-  @override
-  String get qrReaderOpenConfirmBody =>
-      'The following address will open outside the app. Make sure it is exactly what you expect:';
-
-  @override
-  String get qrReaderOpenConfirmAction => 'Open';
-
-  @override
-  String get qrReaderCopy => 'Copy';
-
-  @override
-  String get qrReaderCopied => 'Copied ✓';
-
-  @override
-  String get qrReaderShare => 'Share';
-
-  @override
-  String get qrReaderRawLabel => 'Raw content';
-
-  @override
-  String get qrReaderShowRaw => 'Show raw content';
-
-  @override
-  String get qrReaderHideRaw => 'Hide raw content';
-
-  @override
-  String qrReaderBlockedNote(String scheme) {
-    return 'This content uses the “$scheme:” scheme, which we do not open or share from here for your safety. You can only view it as text.';
-  }
-
-  @override
-  String get qrReaderWarnInsecureHttp =>
-      'Unencrypted link (http) — do not enter passwords or payment details there.';
-
-  @override
-  String get qrReaderWarnIpHost =>
-      'The host is a raw IP address instead of a known domain — check its source.';
-
-  @override
-  String get qrReaderWarnPunycode =>
-      'Punycode domain (xn--) that may impersonate a known name with look-alike letters.';
-
-  @override
-  String get qrReaderWarnCredentials =>
-      'The link embeds login credentials before the domain — a common phishing trick.';
-
-  @override
-  String get qrReaderWarnShortener =>
-      'Link shortener: the real destination stays hidden until you open it.';
-
-  @override
-  String get qrReaderWarnWifiOpen =>
-      'Open network with no password — traffic on it is unprotected.';
-
-  @override
-  String get qrReaderWarnWifiWep =>
-      'WEP encryption is old and effectively broken — treat this network as open.';
-
-  @override
-  String get qrReaderWarnAssumedHttps =>
-      'We added https:// because the content was a bare domain.';
-
-  @override
-  String get qrReaderWifiPasswordHidden => 'Password hidden';
-
-  @override
-  String get qrReaderShowPassword => 'Show password';
-
-  @override
-  String get qrReaderHidePassword => 'Hide password';
-
-  @override
-  String get qrReaderCopyPassword => 'Copy password';
-
-  @override
-  String get qrReaderCopySsid => 'Copy network name';
-
-  @override
-  String qrReaderWifiShareNote(String ssid) {
-    return 'Wi-Fi network: $ssid (password is not shared from here)';
-  }
-
-  @override
-  String get qrReaderWifiNoAutoJoin =>
-      'We will not join your phone to this network automatically; copy the password and paste it in Wi-Fi settings yourself if you trust the source.';
-
-  @override
-  String get qrReaderCall => 'Call…';
-
-  @override
-  String get qrReaderMail => 'Write email…';
-
-  @override
-  String get qrReaderMessage => 'Message…';
-
-  @override
-  String get qrReaderOpenMap => 'Open in maps…';
-
-  @override
-  String get qrReaderSubject => 'Subject';
-
-  @override
-  String get qrReaderBody => 'Message';
-
-  @override
-  String get qrReaderCoordinates => 'Coordinates';
-
-  @override
-  String get qrReaderHistoryTitle => 'Reading history';
-
-  @override
-  String get qrReaderHistoryEmpty =>
-      'No saved readings yet — analyze some content and it will appear here.';
-
-  @override
-  String get qrReaderHistoryPrivacy =>
-      'Reading history stays on your device only and is excluded from backups (it may hold Wi-Fi passwords).';
-
-  @override
-  String get qrReaderClearHistory => 'Clear reading history';
-
-  @override
-  String get qrReaderClearHistoryTitle => 'Clear reading history?';
-
-  @override
-  String get qrReaderClearHistoryBody =>
-      'All saved readings will be deleted from this device.';
-
-  @override
-  String get qrReaderDeleteEntry => 'Delete from history';
-
-  @override
-  String qrReaderResultSemantics(String kind, String title) {
-    return 'Analysis result: $kind — $title';
-  }
 
   @override
   String get errorLogTitle => 'Error log';
@@ -4211,9 +3974,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickFocus => 'Focus oasis';
 
   @override
-  String get quickHabits => 'Habits';
-
-  @override
   String get quickVault => 'Vault';
 
   @override
@@ -4655,15 +4415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubDefaultFaculty => 'A hardworking student on Thalab';
 
   @override
-  String get hubDefaultHabitAdhkar => 'Morning and evening adhkar';
-
-  @override
-  String get hubDefaultHabitQuran => 'Daily Quran wird reading';
-
-  @override
-  String get hubDefaultHabitFocus => 'Pomodoro focus session';
-
-  @override
   String get hubTagPersonal => 'Personal';
 
   @override
@@ -4671,12 +4422,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hubFutureMessageTitle => 'Message to the future';
-
-  @override
-  String get moreCategoryTools => 'Tools';
-
-  @override
-  String get moreCategoryFaith => 'Islamic';
 
   @override
   String get moreToolStudentHubTitle => 'Student corner';
@@ -4731,25 +4476,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Export and restore your data (excluding the vault)';
 
   @override
-  String get moreHubSettingsTooltip => 'Settings, personalization, and backup';
-
-  @override
   String get moreHubThemeLightTooltip => 'Light mode';
 
   @override
   String get moreHubThemeDarkTooltip => 'Dark mode';
 
   @override
-  String get moreHubModulesTitle => 'Productivity & study suite';
-
-  @override
-  String get moreHubSearchResults => 'Search results';
-
-  @override
   String get moreHubToolbox => 'Toolbox';
-
-  @override
-  String get moreHubNoTool => 'No tool with that name';
 
   @override
   String get moreHubShareApp => 'Share the app';
@@ -4767,29 +4500,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreHubMetricHabits => 'Habits';
-
-  @override
-  String get moreHubMetricFocus => 'Focus';
-
-  @override
-  String get moreHubMetricStudy => 'Study';
-
-  @override
-  String moreHubFocusMinutes(int done, int goal) {
-    return '$done/${goal}m';
-  }
-
-  @override
-  String get moreHubWeekCommitment => 'Your last 7 days';
-
-  @override
-  String get moreHubSearchHint => 'Search for a tool or section...';
-
-  @override
-  String get moreHubClearSearch => 'Clear search';
-
-  @override
   String moreHubModuleSubjects(int count, int percent) {
     return '$count subjects • $percent%';
   }
@@ -4797,33 +4507,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String moreHubModuleFocusToday(int minutes) {
     return '$minutes min today';
-  }
-
-  @override
-  String moreHubModuleHabits(int done, int total) {
-    return '$done of $total';
-  }
-
-  @override
-  String moreHubModuleVaultItems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '$count item',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String moreHubModuleVaultLegacy(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items in the old vault',
-      one: '$count item in the old vault',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -4995,9 +4678,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultWipeMenu => 'Erase the vault';
 
   @override
-  String get vaultLegacyMigrateTitle => 'Move the old vault';
-
-  @override
   String vaultLegacyOfferBody(int notes, int capsules) {
     String _temp0 = intl.Intl.pluralLogic(
       notes,
@@ -5015,25 +4695,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get vaultLater => 'Later';
-
-  @override
-  String get vaultMigrateNow => 'Move now';
-
-  @override
-  String get vaultNoLegacy => 'There is no old vault on this device';
-
-  @override
-  String get vaultLegacyPinLabel => 'Old vault PIN (4 digits)';
-
-  @override
-  String get vaultLegacyPinWrong => 'Wrong PIN — nothing changed';
-
-  @override
-  String get vaultLegacyOpenFailed =>
-      'Could not open the old vault. Nothing changed';
-
-  @override
   String vaultMigrationSuccessBody(int verified, int notes, int capsules) {
     String _temp0 = intl.Intl.pluralLogic(
       verified,
@@ -5042,20 +4703,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '$verified item was',
     );
     return '$_temp0 moved and each one was verified after encryption.\n\nNotes: $notes • Capsules: $capsules\n\nThe old vault and its data remain on the device as a backup.';
-  }
-
-  @override
-  String get vaultMigrationFailed => 'The move failed';
-
-  @override
-  String vaultMigrationFailureBody(String error, int verified) {
-    String _temp0 = intl.Intl.pluralLogic(
-      verified,
-      locale: localeName,
-      other: '$verified items were',
-      one: '$verified item was',
-    );
-    return '$error\n\n$_temp0 verified.\n\nNothing changed: the old vault is as it was, and this vault is back to its state before the move.';
   }
 
   @override
@@ -5071,22 +4718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get vaultMigrationSuccessTitle => 'Moved and verified ✓';
-
-  @override
-  String get vaultMigrationFailureTitle => 'The move did not complete';
-
-  @override
   String get vaultOk => 'OK';
-
-  @override
-  String get vaultMigrateAllMenu => 'Move everything from the old vault';
-
-  @override
-  String get vaultOpenLegacyMenu => 'Open the old vault (backup)';
-
-  @override
-  String get vaultDeleteLegacyMenu => 'Delete the old vault copy';
 
   @override
   String vaultLegacyBanner(int notes, int capsules) {
@@ -5106,19 +4738,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get vaultMigrateAction => 'Move';
-
-  @override
-  String get vaultNotYetTitle => 'Not yet';
-
-  @override
-  String get vaultDeleteLegacyBlockedBody =>
-      'There is still content in the old vault that has not been moved.\n\nMove everything first, then you can delete the old copy from here.';
-
-  @override
-  String get vaultDeleteLegacyTitle => 'Delete the old vault copy?';
-
-  @override
   String vaultDeleteLegacyBody(int notes, int capsules) {
     String _temp0 = intl.Intl.pluralLogic(
       notes,
@@ -5136,48 +4755,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get vaultKeepIt => 'Keep it';
-
-  @override
-  String get vaultDeleteLegacyConfirm => 'Delete the old one';
-
-  @override
-  String get vaultLegacyDeleted => 'The old vault copy was deleted';
-
-  @override
   String get vaultLockedError => 'The vault is locked';
-
-  @override
-  String get vaultMigrationSaveIndexFailed =>
-      'Could not save the encrypted index';
-
-  @override
-  String get vaultMigrationIndexUnreadable =>
-      'The encrypted index could not be decrypted after writing';
-
-  @override
-  String vaultMigrationItemMissing(String name) {
-    return '“$name”: not found after saving';
-  }
-
-  @override
-  String vaultMigrationItemChanged(String name) {
-    return '“$name”: content differed after re-reading';
-  }
-
-  @override
-  String vaultMigrationVerifyFailed(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '$count item',
-    );
-    return 'Verification failed for $_temp0. Everything was put back as it was';
-  }
-
-  @override
-  String get vaultMigratedNoteTitle => 'Moved note';
 
   @override
   String get vaultAddPhoto => 'Photo from device';
@@ -5199,9 +4777,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'A message to yourself that opens on a date you choose';
 
   @override
-  String get vaultNewFolder => 'New folder';
-
-  @override
   String vaultImportTooBig(String name) {
     return '$name: larger than 40 MB';
   }
@@ -5216,18 +4791,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 encrypted and saved ✓';
   }
-
-  @override
-  String get vaultFolderNameLabel => 'Folder name';
-
-  @override
-  String get vaultCreate => 'Create';
-
-  @override
-  String get vaultFolderCreateFailed => 'Could not create the folder';
-
-  @override
-  String get vaultFolderCreated => 'Folder created ✓';
 
   @override
   String get vaultPickerUnavailable =>
@@ -5296,25 +4859,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultShareCopySub => 'Decrypted temporarily only for sharing';
 
   @override
-  String get vaultMoveToFolder => 'Move to folder';
-
-  @override
   String get vaultUnpin => 'Unpin';
 
   @override
   String get vaultPinTop => 'Pin to top';
-
-  @override
-  String get vaultNoFolder => 'No folder';
-
-  @override
-  String get vaultMoved => 'Moved ✓';
-
-  @override
-  String get vaultMoveFailed => 'Could not move';
-
-  @override
-  String get vaultTabPhotos => 'Photos';
 
   @override
   String get vaultTabFiles => 'Files';
@@ -5324,16 +4872,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultTabCapsules => 'Capsules';
-
-  @override
-  String get vaultTabFolders => 'Folders';
-
-  @override
-  String get vaultEmptyPhotosTitle => 'No photos yet';
-
-  @override
-  String get vaultEmptyPhotosSub =>
-      'Tap “Add” and choose a photo from your device; it will be encrypted here';
 
   @override
   String get vaultEmptyFilesTitle => 'No files yet';
@@ -5357,13 +4895,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Write a message to your future self; it opens on the date you choose';
 
   @override
-  String get vaultEmptyFoldersTitle => 'No folders yet';
-
-  @override
-  String get vaultEmptyFoldersSub =>
-      'Create a folder from “Add” and organize your photos and files';
-
-  @override
   String vaultFolderItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5373,47 +4904,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get vaultRename => 'Rename';
-
-  @override
-  String get vaultDeleteFolder => 'Delete folder';
-
-  @override
-  String vaultDeleteFolderTitle(String name) {
-    return 'Delete folder “$name”';
-  }
-
-  @override
-  String get vaultDeleteFolderEmptyBody =>
-      'The folder is empty; deleting it will not affect anything.';
-
-  @override
-  String vaultDeleteFolderBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'are $count items',
-      one: 'is $count item',
-    );
-    return 'There $_temp0 inside the folder. What would you like to do?';
-  }
-
-  @override
-  String get vaultMoveItemsToNoFolder => 'Move items to no folder';
-
-  @override
-  String get vaultDeleteEverything => 'Delete everything';
-
-  @override
-  String get vaultFolderDeleteFailed => 'Could not delete the folder';
-
-  @override
-  String get vaultFolderDeleted => 'Folder deleted';
-
-  @override
-  String get vaultDone => 'Done';
 
   @override
   String get vaultCapsuleOpen => 'Open';
@@ -5436,9 +4926,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultCapsuleOpensAtLabel => 'Opens on';
-
-  @override
-  String get vaultChoose => 'Choose';
 
   @override
   String get vaultCapsuleSaveFailed => 'Could not save the capsule';
@@ -6535,9 +6022,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Slideshow running — tap the screen to stop';
 
   @override
-  String get galleryViewerUseAsFailed => 'Couldn\'t open that option';
-
-  @override
   String get galleryViewerOpenWithFailed => 'Couldn\'t open the file';
 
   @override
@@ -6608,9 +6092,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryViewerMoveToAlbum => 'Move to album';
 
   @override
-  String get galleryViewerUseAs => 'Use as wallpaper / contact photo';
-
-  @override
   String get galleryViewerSlideshow => 'Slideshow';
 
   @override
@@ -6656,18 +6137,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryViewerTouchLock => 'Touch lock';
-
-  @override
-  String get galleryViewerMenuOrganize => 'Organize';
-
-  @override
-  String get galleryViewerMenuPlaybackView => 'Playback & view';
-
-  @override
-  String get galleryViewerMenuImageOnly => 'Image only';
-
-  @override
-  String get galleryViewerMenuOther => 'Other';
 
   @override
   String get galleryViewerDeviceVolume => 'Device volume';
@@ -7534,11 +7003,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String musicPlayFailedTitle(String title) {
-    return 'Could not play \"$title\"';
-  }
-
-  @override
   String musicPlayFailedMissingTitle(String title) {
     return 'Could not play \"$title\" — the file is missing or no longer available on this device';
   }
@@ -7740,47 +7204,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileAvatarClassic => 'The leader fox';
-
-  @override
-  String get profileAvatarScholar => 'Study fox';
-
-  @override
-  String get profileAvatarSpiritual => 'Companion of worship';
-
-  @override
-  String get profileAvatarCreative => 'Digital creator';
-
-  @override
-  String get profileAvatarExplorer => 'The explorer';
-
-  @override
   String get profileSaved => 'Your profile was saved and identity updated ✓';
 
   @override
   String get profileTitle => 'Profile & identity';
 
   @override
-  String get profileEditTooltip => 'Edit profile';
-
-  @override
   String get profileAddName => 'Add your name';
-
-  @override
-  String get profileYourName => 'Your name';
 
   @override
   String get profilePersonalName => 'Personal name';
 
   @override
   String get profileNameHint => 'Leave empty if you do not want a name';
-
-  @override
-  String get profileShortcutCustomize => 'Customize';
-
-  @override
-  String get profileChooseAvatar =>
-      'Choose the fox character that expresses you';
 
   @override
   String get profileGender => 'Gender';
@@ -7830,7 +7266,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhanMigrationNoticeBody =>
-      'We removed the built-in adhan recordings from the app and moved your selection to the default system alert. You can import your own sound from the notifications center and choose it for any prayer. A sound you imported yourself was not touched.';
+      'We removed old adhan recordings from the app and moved your selection to the default muezzin for that prayer. You can choose another muezzin or import your own sound from the notifications center. A sound you imported yourself was not touched.';
 
   @override
   String get adhanMigrationNoticeOk => 'OK';
@@ -8104,41 +7540,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Last day of the month: review your expenses and budget in “My Expenses”.';
 
   @override
-  String get vaultUnlockReason => 'Open Thalab vault';
-
-  @override
-  String get vaultEnterPinHint => 'Enter the PIN to open the encrypted notes';
-
-  @override
-  String get vaultWeakPin =>
-      'An all-same-digit PIN is easy to guess. Choose another.';
-
-  @override
-  String get vaultReenterPin => 'Re-enter the PIN to confirm';
-
-  @override
-  String get vaultCryptoSetupFailed =>
-      'Couldn\'t prepare vault encryption. Try again.';
-
-  @override
-  String get vaultPinSet => 'Vault PIN set ✓';
-
-  @override
-  String get vaultOpenFailed =>
-      'Couldn\'t open the encrypted content. Nothing was deleted. Try again.';
-
-  @override
-  String get vaultConfirmIdentityReason =>
-      'Confirm your identity to change the vault PIN';
-
-  @override
-  String get vaultLockedChangePin =>
-      'The vault locked. Unlock it again, then change the PIN.';
-
-  @override
-  String get vaultCurrentPinTitle => 'Current PIN';
-
-  @override
   String get vaultWrongPin => 'Wrong PIN';
 
   @override
@@ -8152,34 +7553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultWipeAll => 'Wipe everything';
 
   @override
-  String get vaultBiometricOn => 'Biometric unlock enabled ✓';
-
-  @override
-  String get vaultBiometricOff => 'Biometric unlock disabled';
-
-  @override
-  String get vaultCreatePin => 'Create a PIN (4 digits)';
-
-  @override
-  String get vaultEnterPin => 'Enter the PIN';
-
-  @override
-  String get vaultOpenBiometric => 'Unlock with biometrics';
-
-  @override
-  String get vaultDeletePin => 'Delete PIN';
-
-  @override
   String get vaultForgotPinShort => 'Forgot the PIN?';
-
-  @override
-  String get vaultLockNow => 'Lock the vault';
-
-  @override
-  String get vaultNewVaultEntry => 'New vault (photos and files)';
-
-  @override
-  String get vaultNewCapsule => 'New capsule';
 
   @override
   String get vaultEmptyTitle => 'The vault is empty';
@@ -8187,9 +7561,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vaultEmptySubtitle =>
       'Save your notes or important account details here.';
-
-  @override
-  String get vaultPinAction => 'Pin';
 
   @override
   String get vaultEditAction => 'Edit';
@@ -8210,15 +7581,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultCopy => 'Copy';
 
   @override
-  String get vaultDeleteNoteTitle => 'Delete the note?';
-
-  @override
-  String get vaultDeleteNoteBody => 'This can\'t be undone.';
-
-  @override
-  String get vaultFieldTitle => 'Title';
-
-  @override
   String get vaultAccountDataTitle => 'Account details (user and password)';
 
   @override
@@ -8229,64 +7591,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultDestroyWeek => 'Destroy after a week';
-
-  @override
-  String get vaultSaveNew => 'Save to the vault';
-
-  @override
-  String get vaultSaveEdits => 'Save changes';
-
-  @override
-  String get vaultCapsuleTitle => 'Time capsule';
-
-  @override
-  String get vaultCapsuleSubtitle =>
-      'Write a message to your future self; it opens on the date you choose.';
-
-  @override
-  String get vaultToggleMessage => 'Show / hide the message';
-
-  @override
-  String get vaultCapsuleOpenTap => 'Open. Tap to show the message';
-
-  @override
-  String get vaultDeleteCapsule => 'Delete the capsule';
-
-  @override
-  String get vaultCapsuleDeleteLocked =>
-      'A capsule can\'t be deleted before its opening date';
-
-  @override
-  String get vaultMessageToSelf => 'Your message to yourself';
-
-  @override
-  String get vaultPickUnlockDate => 'Pick the opening date';
-
-  @override
-  String get vaultTagAll => 'All';
-
-  @override
-  String get vaultTagPersonal => 'Personal';
-
-  @override
-  String vaultWrongPinRemaining(int count) {
-    return 'Wrong PIN ($count attempts left)';
-  }
-
-  @override
-  String vaultLockedRetry(int seconds) {
-    return 'Locked. Try again in ${seconds}s';
-  }
-
-  @override
-  String vaultNotesTab(int count) {
-    return '🔐 Notes ($count)';
-  }
-
-  @override
-  String vaultCapsulesTab(int count) {
-    return '⏳ Capsules ($count)';
-  }
 
   @override
   String vaultExpiresIn(int hours) {
@@ -8304,18 +7608,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String vaultOpensAt(String date) {
-    return 'Opens on $date';
-  }
-
-  @override
   String get musicLibraryTitle => 'Audio library';
 
   @override
   String get moreToolRamadanTitle => 'Ramadan';
-
-  @override
-  String get profileGoalTitle => 'Your daily goal';
 
   @override
   String get rafiqHomeGreetingSub =>
@@ -8417,7 +7713,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get prayerSettingsTitle => 'Prayer times & location settings';
+  String get prayerSettingsTitle => 'Prayer times settings';
 
   @override
   String get prayerHijriAdjust => 'Shift the Hijri date';
@@ -8427,14 +7723,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Manual minute adjustment — if your mosque differs';
 
   @override
-  String get prayerLocationPrivacy =>
-      'If you deny location permission, pick your city manually and everything still works. Your location never leaves your device.';
-
-  @override
   String get prayerSaveApply => 'Save & apply';
-
-  @override
-  String get prayerSettingsLocation => 'Location';
 
   @override
   String get prayerSettingsMethod => 'Calculation method';
@@ -8462,12 +7751,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get prayerCrescentHint =>
       'If crescent sighting in your country differs from the calculation, shift the Hijri date forward or back.';
-
-  @override
-  String get prayerQuickCities => 'Quick cities';
-
-  @override
-  String get prayerChangeCity => 'Change city manually';
 
   @override
   String prayerMethodAutoCurrent(String method) {
@@ -8554,6 +7837,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifFajrSpecialSub =>
       'Repeat alert after 5 minutes with vibration';
+
+  @override
+  String get notifFajrPreTitle => 'Pre-Fajr alarm';
+
+  @override
+  String get notifFajrPreSub =>
+      'A sound that wakes you minutes before the Fajr adhan';
+
+  @override
+  String get notifFajrPreSound => 'Pre-Fajr sound';
+
+  @override
+  String get notifFajrPreChooseSound => 'Choose the pre-Fajr sound';
+
+  @override
+  String get notifFajrPreNoSound => 'No sound chosen yet';
+
+  @override
+  String get notifFajrPreEmpty =>
+      'Sounds will appear here once added to the app; the alarm will not ring before you choose one.';
+
+  @override
+  String get notifFajrPreMinutes => 'Before Fajr by';
+
+  @override
+  String notifFajrPreMinutesValue(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get notifFajrPreRepeat => 'Repeat the sound';
+
+  @override
+  String get notifFajrPreVolume => 'Alarm volume';
+
+  @override
+  String get notifFajrPreVibrate => 'Vibrate with the sound';
+
+  @override
+  String get notifFajrPreRespectSilent => 'Respect silent mode';
+
+  @override
+  String get notifFajrPreRespectSilentSub =>
+      'No sound while the phone is silent or on vibrate, until it returns to normal';
+
+  @override
+  String get notifFajrPreAlarmTitle => 'Pre-Fajr alarm';
+
+  @override
+  String notifFajrPreAlarmBody(String name, String minutes) {
+    return '$name, the Fajr adhan is near (in $minutes min)';
+  }
+
+  @override
+  String get notifFajrPreStop => 'Stop alarm';
+
+  @override
+  String notifFajrPreSummaryOn(String minutes, String sound) {
+    return 'Pre-Fajr alarm: $minutes min before • $sound';
+  }
+
+  @override
+  String get notifFajrPreSummaryNoSound =>
+      'Pre-Fajr alarm on • waiting for a sound choice';
+
+  @override
+  String get notifFajrPreSummaryOff => 'Pre-Fajr alarm off';
 
   @override
   String notifSavePrayer(String name) {
@@ -9171,9 +8521,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No recording of this muezzin is on your device yet, so there is no preview. Import and link his file first.';
 
   @override
-  String get notifBundledNote => 'Bundled — works offline';
-
-  @override
   String get adhkarChooseSection => 'Pick a section';
 
   @override
@@ -9511,16 +8858,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafSettingsTitle => 'Mushaf settings';
-
-  @override
-  String get mushafApprovedTitle => 'The Mushaf used';
-
-  @override
-  String get mushafScannedOnlyTitle => 'Scanned Mushaf only';
-
-  @override
-  String get mushafScannedOnlyBody =>
-      'Reading is from the scanned Mushaf pages only — there is no text Mushaf for reading. Word search takes you to the verse\'s scanned page with its card for copying and sharing.';
 
   @override
   String get mushafKeepAwake => 'Keep the screen on while reading';
@@ -9883,7 +9220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifTabAdhkar => 'Adhkar';
 
   @override
-  String get notifTabQuiet => 'Quiet';
+  String get notifTabQuiet => 'More';
 
   @override
   String get notifHeroNext => 'Next adhan';
@@ -9902,7 +9239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifChooseMuezzin => 'Choose the muezzin';
 
   @override
-  String get notifChooseMuezzinSub => 'Real names • Bundled, works offline';
+  String get notifChooseMuezzinSub => 'Choose the muezzin for this prayer';
 
   @override
   String get notifBundledSheikhs => 'Bundled muezzins';
@@ -9925,7 +9262,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each dhikr has its own time beside its switch — tap the time to change it.';
 
   @override
-  String get notifQuietSection => 'Quiet & status';
+  String get notifQuietSection => 'Adhan & status';
 
   @override
   String get notifOtherSection => 'Other notifications';
@@ -10493,26 +9830,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pocketTitle => 'The Fox Secret Pocket';
 
   @override
-  String get morePocketTitle => 'The Fox Secret Pocket';
-
-  @override
-  String get morePocketSubtitle =>
-      'Your accounts, notes, files and capsules, locked with your PIN';
-
-  @override
   String get moreSmallToolsTitle => 'Small tools';
 
   @override
-  String get moreQrCornerTitle => 'QR corner';
-
-  @override
   String get qrCornerTitle => 'QR corner';
-
-  @override
-  String get qrTabCreate => 'Create';
-
-  @override
-  String get qrReaderUssdNote => 'USSD codes are blocked and never opened';
 
   @override
   String get ageDeleteBirthDate => 'Delete saved birth date';
@@ -10547,9 +9868,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pocketCapsuleNotifBody => 'Open the Fox Secret Pocket to see it';
-
-  @override
-  String get profilePhoto => 'Profile photo';
 
   @override
   String get profileBio => 'Bio';
@@ -10617,43 +9935,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileIdCardShareFailed => 'Could not share the ID card';
 
   @override
-  String get profileColor => 'Profile color';
-
-  @override
-  String get moreHubSubtitle =>
-      'Everything that matters, no clutter or duplication';
-
-  @override
   String get studentsMarkTaskDone => 'Mark task done today';
 
   @override
   String get studentsMarkTaskUndone => 'Mark task not done today';
-
-  @override
-  String get profileChooseFox => 'Choose your fox';
-
-  @override
-  String get profileChooseFoxSub => 'Shows on your profile and the More card';
-
-  @override
-  String get profileBioHint => 'A line that introduces you';
-
-  @override
-  String get profileBirthday => 'Birthday';
-
-  @override
-  String get profileBirthdayOptional =>
-      'Optional — also shows in the age calculator';
-
-  @override
-  String get profileBirthdayAdd => 'Add your birthday';
-
-  @override
-  String get profileBirthdayClear => 'Remove birthday';
-
-  @override
-  String get settingsAccentPreviewSub =>
-      'Preview the app in each color before applying';
 
   @override
   String get settingsAccentApply => 'Apply color';
@@ -11137,7 +10422,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreSadaqahReminderOptional => 'Optional — off by default';
+  String get moreSadaqahReminderOptional =>
+      'Off — turn it on for a daily reminder';
 
   @override
   String get moreSadaqahReminderMasterOff =>
@@ -11165,4 +10451,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String moreNotesLimit(int count) {
     return 'You reached $count notes — delete old ones first';
   }
+
+  @override
+  String get developerAboutTitle => 'The maker of Thalab 🌿';
+
+  @override
+  String get developerAboutBody =>
+      'Ahmed Mohamed Ahmed, developer of Thalab: one Arabic home for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.';
+
+  @override
+  String get developerSectionsTitle => 'The four sections of Thalab';
+
+  @override
+  String get developerEmailLabel => 'Email';
+
+  @override
+  String get developerEmailCopied => 'Email copied';
+
+  @override
+  String get licensesIntro =>
+      'Every actual library, asset, and source in the app, organized in groups. Each library license text is exactly as the package itself publishes it — nothing shortened, nothing claimed.';
+
+  @override
+  String get licensesManualSection => 'Content and assets';
+
+  @override
+  String get licensesPackagesSection => 'Open-source libraries';
+
+  @override
+  String get licensesAppTitle => 'The Thalab app and its code';
+
+  @override
+  String get licensesAppBody =>
+      'Copyright © 2026 Ahmed Mohamed (au7md). All rights reserved. The app code is its owner’s private property; it may not be copied, modified, or distributed without permission. See the LICENSE file in the repository. This does not affect the rights of the library and content owners licensed below.';
+
+  @override
+  String get licensesFoxTitle => 'Fox artwork and app icon';
+
+  @override
+  String get licensesFoxBody =>
+      'The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source.';
 }

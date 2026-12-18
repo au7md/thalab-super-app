@@ -32,8 +32,11 @@ void main() {
         .map((f) => f.path)
         .where((p) => audioExts.any(p.toLowerCase().endsWith))
         .toList();
-    expect(files, isEmpty, reason: 'ملفات صوت محزومة بلا جرد؟ $files');
-    expect(Directory('assets/audio').existsSync(), isFalse);
+    // الجرد الكامل: نقرة سبحة مولّدة داخل المشروع فقط، لا أصوات
+    // أذان ولا أجواء محزومة في assets.
+    expect(files, ['assets/audio/tasbih_click.wav'],
+        reason: 'ملفات صوت محزومة بلا جرد؟ $files');
+    expect(Directory('assets/audio/adhan').existsSync(), isFalse);
     expect(Directory('adhan_remote').existsSync(), isFalse);
     for (final legacy in AdhanSounds.legacyIds) {
       expect(File('assets/audio/adhan/$legacy.mp3').existsSync(), isFalse,

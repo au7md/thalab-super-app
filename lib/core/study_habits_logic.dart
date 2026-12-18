@@ -26,10 +26,6 @@ int? examDaysLeft(String? iso, DateTime now) {
   return calendarDaysBetween(now, d);
 }
 
-/// مفتاح يوم مرتّب yyyy-MM-dd.
-String studyDayKey(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
 // ---------------------------------------------------------------------
 // أرقام مكتوبة بيد المستخدم: أرقام عربية (٣٫٥)، فاصلة عشرية (3,5)،
 // وفاصل آلاف — double.tryParse وحده يرفضها كلها بصمت.

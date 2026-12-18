@@ -59,7 +59,7 @@ void main() {
       test('${preset.name}: اسم النشط وأيقونته فوق رقعة الدرج', () {
         for (final isDark in [false, true]) {
           final patch = over(ThalabFloatingNavBar.patchColor(preset, isDark),
-              ThalabFloatingNavBar.drawerColor(isDark));
+              ThalabFloatingNavBar.drawerColor(isDark, preset));
           expect(contrastRatio(preset.primaryOnSurface(isDark), patch),
               greaterThanOrEqualTo(4.5),
               reason: 'اسم ${preset.name} isDark=$isDark');
@@ -70,13 +70,16 @@ void main() {
       });
     }
 
-    test('غير النشط فوق ورقة الدرج AA في الوضعين', () {
-      for (final isDark in [false, true]) {
-        expect(
-            contrastRatio(ThalabFloatingNavBar.inactiveColor(isDark),
-                ThalabFloatingNavBar.drawerColor(isDark)),
-            greaterThanOrEqualTo(4.5),
-            reason: 'isDark=$isDark');
+    test('غير النشط فوق ورقة الدرج AA في الوضعين وكل الألوان', () {
+      for (final preset in ThalabAccentPreset.values) {
+        for (final isDark in [false, true]) {
+          expect(
+              contrastRatio(
+                  ThalabFloatingNavBar.inactiveColor(isDark, preset),
+                  ThalabFloatingNavBar.drawerColor(isDark, preset)),
+              greaterThanOrEqualTo(4.5),
+              reason: '${preset.name} isDark=$isDark');
+        }
       }
     });
 

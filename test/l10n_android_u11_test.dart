@@ -49,8 +49,8 @@ void main() {
       expect(english['app_name'], 'Althalab');
       expect(fallback['app_name'], 'Althalab');
       expect(arabic['widget_prayer_label'], 'الصلاة القادمة');
-      expect(arabic['widget_prayer_day_label'], 'مواقيت اليوم');
-      expect(arabic['widget_verse_label'], 'آية اليوم');
+      expect(arabic['widget_prayer_night_label'], 'مواقيت اليوم الليلية');
+      expect(arabic['widget_rafiqi_label'], 'رفيقي اليوم');
       expect(arabic['widget_remaining'], 'يتبقى');
     });
 
@@ -64,9 +64,9 @@ void main() {
       );
       expect(
         manifest,
-        contains('android:label="@string/widget_prayer_day_label"'),
+        contains('android:label="@string/widget_prayer_night_label"'),
       );
-      expect(manifest, contains('ThalabVerseWidgetReceiver'));
+      expect(manifest, contains('ThalabRafiqiWidgetReceiver'));
 
       for (final layout in [
         'widget_prayer_small.xml',

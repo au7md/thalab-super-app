@@ -15,7 +15,6 @@ class _CinematicVideoPage extends StatefulWidget {
   final VoidCallback onShowChrome;
   final ValueChanged<bool> onPlayingChanged;
   final VoidCallback onToggleLock;
-  final ValueListenable<int> playbackOptionsRequest;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
 
@@ -32,7 +31,6 @@ class _CinematicVideoPage extends StatefulWidget {
     required this.onShowChrome,
     required this.onPlayingChanged,
     required this.onToggleLock,
-    required this.playbackOptionsRequest,
     required this.onPrevious,
     required this.onNext,
   });
@@ -85,12 +83,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    widget.playbackOptionsRequest.addListener(_onPlaybackOptionsRequest);
     _bootstrap();
-  }
-
-  void _onPlaybackOptionsRequest() {
-    if (mounted && widget.isActivePage && _isReady) _showPlayerOptions();
   }
 
   @override
@@ -226,11 +219,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   @override
   void didUpdateWidget(covariant _CinematicVideoPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.playbackOptionsRequest != widget.playbackOptionsRequest) {
-      oldWidget.playbackOptionsRequest
-          .removeListener(_onPlaybackOptionsRequest);
-      widget.playbackOptionsRequest.addListener(_onPlaybackOptionsRequest);
-    }
     if (_controller != null && _isReady) {
       final shouldPlay = widget.isActivePage &&
           !widget.suspended &&
@@ -367,7 +355,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    widget.playbackOptionsRequest.removeListener(_onPlaybackOptionsRequest);
     _seekHudTimer?.cancel();
     _pendingTapTimer?.cancel();
     _volumeHudTimer?.cancel();

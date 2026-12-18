@@ -14,7 +14,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/fox_expression.dart';
-import '../../../core/fox_mascot.dart';
 import '../../../core/user_gender.dart';
 import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
@@ -22,77 +21,9 @@ import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/design/thalab_design.dart';
 import '../vault2/vault2_picker.dart';
 
 export 'app_settings_screen.dart';
-
-/// شخصيات الثعلب القديمة: لم تعد خيارًا في الملف الشخصي الجديد
-/// (صورة/لون فقط)، وتبقى هذه الواجهة مؤقتًا لأن بطاقة «المزيد»
-/// الرئيسية ما زالت تقرأها — شريحة المزيد تستبدلها بالصورة/اللون.
-class FoxAvatarOption {
-  final String id;
-  final String emoji;
-  final Color color;
-  final FoxMood mood;
-
-  const FoxAvatarOption({
-    required this.id,
-    required this.emoji,
-    required this.color,
-    required this.mood,
-  });
-}
-
-List<FoxAvatarOption> kFoxAvatars = [
-  FoxAvatarOption(
-    id: 'fox_classic',
-    emoji: '🦊',
-    color: ThalabTheme.foxOrange,
-    mood: FoxMood.happy,
-  ),
-  FoxAvatarOption(
-    id: 'fox_scholar',
-    emoji: '🎓',
-    color: MoreSunny.clay,
-    mood: FoxMood.studying,
-  ),
-  FoxAvatarOption(
-    id: 'fox_spiritual',
-    emoji: '🌙',
-    color: MoreSunny.sageDeep,
-    mood: FoxMood.praying,
-  ),
-  FoxAvatarOption(
-    id: 'fox_creative',
-    emoji: '🎧',
-    color: MoreSunny.ember,
-    mood: FoxMood.listening,
-  ),
-  FoxAvatarOption(
-    id: 'fox_explorer',
-    emoji: '🧭',
-    color: MoreSunny.goldDeep,
-    mood: FoxMood.idle,
-  ),
-];
-
-extension FoxAvatarLabel on FoxAvatarOption {
-  String labelFor(AppLocalizations l10n) => switch (id) {
-        'fox_scholar' => l10n.profileAvatarScholar,
-        'fox_spiritual' => l10n.profileAvatarSpiritual,
-        'fox_creative' => l10n.profileAvatarCreative,
-        'fox_explorer' => l10n.profileAvatarExplorer,
-        _ => l10n.profileAvatarClassic,
-      };
-}
-
-FoxAvatarOption getAvatarOption(String id) {
-  return kFoxAvatars.firstWhere(
-    (a) => a.id == id,
-    orElse: () => kFoxAvatars.first,
-  );
-}
 
 /// ألوان بديل الصورة في الملف الجديد (قيم ARGB ثابتة تُحفظ في
 /// profile_color).

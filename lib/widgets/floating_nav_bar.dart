@@ -60,25 +60,27 @@ class ThalabFloatingNavBar extends StatelessWidget {
   static List<String> labelsOf(BuildContext context) {
     final l10n =
         Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        lookupAppLocalizations(LocaleController.instance.locale.value);
+            lookupAppLocalizations(LocaleController.instance.locale.value);
     return [l10n.navRafiq, l10n.navGallery, l10n.navMusic, l10n.navMore];
   }
 
-  /// لون ورقة الدرج (أبيض فاتحًا، بني ليلي داكنًا كما المحاكاة).
-  static Color drawerColor(bool isDark) =>
-      isDark ? const Color(0xFF241C15) : Colors.white;
+  /// لون ورقة الدرج: سطح كارت الثيم المفعّل نفسه، فيتلون الدرج
+  /// بلون الثيم المختار فاتحًا وليليًا بدل أبيض/بني ثابتين.
+  static Color drawerColor(bool isDark, [ThalabAccentPreset? preset]) =>
+      (preset ?? ThemeController.instance.accent.value).surfaces(isDark).card;
 
   /// رقعة النشط الدافئة من لون التمييز فوق ورقة الدرج.
   static Color patchColor(ThalabAccentPreset preset, bool isDark) =>
       preset.primary.withValues(alpha: isDark ? 0.20 : 0.12);
 
-  /// لون مقبض السحب أعلى الدرج.
-  static Color handleColor(bool isDark) =>
-      isDark ? const Color(0xFF4A3A28) : const Color(0xFFE8D5B5);
+  /// لون مقبض السحب أعلى الدرج: حد الثيم المفعّل.
+  static Color handleColor(bool isDark, [ThalabAccentPreset? preset]) =>
+      (preset ?? ThemeController.instance.accent.value).surfaces(isDark).border;
 
-  /// لون أيقونة/اسم قسم غير نشط فوق [drawerColor] (AA في الوضعين).
-  static Color inactiveColor(bool isDark) =>
-      isDark ? const Color(0xFFB8A48C) : const Color(0xFF6B5B47);
+  /// لون أيقونة/اسم قسم غير نشط فوق [drawerColor] (AA في الوضعين
+  /// وكل الألوان): خافت سطح الثيم نفسه.
+  static Color inactiveColor(bool isDark, [ThalabAccentPreset? preset]) =>
+      (preset ?? ThemeController.instance.accent.value).surfaces(isDark).muted;
 
   @override
   Widget build(BuildContext context) {
@@ -180,12 +182,10 @@ class ThalabFloatingNavBar extends StatelessWidget {
     List<String> labels,
   ) {
     final active = i == currentIndex;
-    final iconColor = active
-        ? preset.primaryIconOnSurface(isDark)
-        : inactiveColor(isDark);
-    final labelColor = active
-        ? preset.primaryOnSurface(isDark)
-        : inactiveColor(isDark);
+    final iconColor =
+        active ? preset.primaryIconOnSurface(isDark) : inactiveColor(isDark);
+    final labelColor =
+        active ? preset.primaryOnSurface(isDark) : inactiveColor(isDark);
     final reduced = ThalabMotion.reduced(context);
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
 
@@ -224,8 +224,8 @@ class ThalabFloatingNavBar extends StatelessWidget {
         hint: onLongPress == null
             ? null
             : (l10n?.navLongPressHint ??
-                  lookupAppLocalizations(LocaleController.instance.locale.value)
-                      .navLongPressHint),
+                lookupAppLocalizations(LocaleController.instance.locale.value)
+                    .navLongPressHint),
         onTap: handleTap,
         onLongPress: onLongPress == null ? null : handleLongPress,
         child: GestureDetector(

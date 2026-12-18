@@ -98,17 +98,20 @@ class FocusTimerController extends ChangeNotifier {
 
   /// نصوص الإشعار من الشاشة (المتحكم بلا سياق/لغة).
   String _notifTitle = '';
+  String _notifBreakTitle = '';
   String _notifWorkDoneBody = '';
   String _notifBreakDoneBody = '';
   String _notifChannelName = '';
 
   void setNotificationTexts({
     required String title,
+    required String breakTitle,
     required String workDoneBody,
     required String breakDoneBody,
     required String channelName,
   }) {
     _notifTitle = title;
+    _notifBreakTitle = breakTitle;
     _notifWorkDoneBody = workDoneBody;
     _notifBreakDoneBody = breakDoneBody;
     _notifChannelName = channelName;
@@ -482,7 +485,7 @@ class FocusTimerController extends ChangeNotifier {
       await _notifications.cancel(notificationId);
       await _notifications.zonedSchedule(
         notificationId,
-        _notifTitle,
+        work ? _notifTitle : _notifBreakTitle,
         work ? _notifWorkDoneBody : _notifBreakDoneBody,
         // لحظة مطلقة: UTC يكفي ولا يعتمد على تهيئة المنطقة المحلية.
         tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, deadline),
@@ -621,7 +624,7 @@ class FocusTimerController extends ChangeNotifier {
     try {
       await _notifications.show(
         phaseDoneNotificationId,
-        _notifTitle,
+        workDone ? _notifTitle : _notifBreakTitle,
         workDone ? _notifWorkDoneBody : _notifBreakDoneBody,
         NotificationDetails(
           android: AndroidNotificationDetails(
@@ -809,10 +812,10 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final l10n = AppLocalizations.of(context);
-    // نصوص إشعار الانتهاء بلغة الواجهة الحالية (انظر TODO في
-    // المتحكم عن المفاتيح المخصصة المطلوبة).
+    // نصوص إشعار الانتهاء بلغة الواجهة الحالية، بعنوان لكل مرحلة.
     _c.setNotificationTexts(
       title: l10n.focusWorkDoneTitle,
+      breakTitle: l10n.focusBreakDoneTitle,
       workDoneBody: l10n.focusWorkDoneBody,
       breakDoneBody: l10n.focusBreakDoneBody,
       channelName: l10n.focusNotifChannelName,
@@ -1411,6 +1414,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
               fontWeight: ThalabType.bold,
               fontSize: ThalabType.bodyLg,
               color: ThalabPalette.text(context),
+              height: 1.4,
             ),
           ),
         ),
@@ -1419,7 +1423,10 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
   }
 
   /// خلايا مدد كاملة العرض: المختارة مظللة بلونها الخافت وحدها،
-  /// والمقفلة أثناء مرحلتها باهتة بوضوح بدل اختفائها.
+  /// والمقفلة أثناء مرحلتها باهتة بوضوح بدل اختفائها. رقاقة
+  /// «مخصصة» واحدة فقط في نهاية الصف — كانت داخل حلقة المدد
+  /// فتكررت بعد كل مدة وضاقت الخلايا حتى انكسرت الكلمات.
+  /// كل رقاقة تعرض كلمتها كاملة في سطر واحد (تصغير لائم لا قص).
   Widget _presetRow(
     BuildContext context,
     AppLocalizations l10n,
@@ -1430,60 +1437,66 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
     void Function(int)? onPick, {
     VoidCallback? onCustom,
   }) {
-    final dark = ThalabPalette.isDark(context);
     final isCustom = highlight && !presets.contains(selected);
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-    return Row(
-      children: [
-        for (var i = 0; i < presets.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: highlight && selected == presets[i],
-              label: l10n.focusMinutesShort('${presets[i]}'),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
+    Widget chip({
+      required String label,
+      required bool active,
+      required bool enabled,
+      required VoidCallback? onTap,
+    }) {
+      final dark = ThalabPalette.isDark(context);
+      final reduceMotion = MediaQuery.of(context).disableAnimations;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: active,
+          label: label,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(ThalabRadius.md),
+              onTap: onTap == null
+                  ? null
+                  : () {
+                      Haptics.selectionClick();
+                      onTap();
+                    },
+              child: AnimatedContainer(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                decoration: BoxDecoration(
+                  color: active
+                      ? color.withValues(alpha: dark ? 0.28 : 0.18)
+                      : color.withValues(alpha: dark ? 0.10 : 0.06),
                   borderRadius: BorderRadius.circular(ThalabRadius.md),
-                  onTap: onPick == null
-                      ? null
-                      : () {
-                          Haptics.selectionClick();
-                          onPick(presets[i]);
-                        },
-                  child: AnimatedContainer(
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      color: highlight && selected == presets[i]
-                          ? color.withValues(alpha: dark ? 0.28 : 0.18)
-                          : color.withValues(alpha: dark ? 0.10 : 0.06),
-                      borderRadius: BorderRadius.circular(ThalabRadius.md),
-                      border: Border.all(
-                        color: highlight && selected == presets[i]
-                            ? color.withValues(alpha: dark ? 0.65 : 0.55)
-                            : ThalabPalette.border(context),
-                      ),
-                    ),
-                    child: ExcludeSemantics(
-                      child: Text(
-                        l10n.focusMinutesShort('${presets[i]}'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontWeight: highlight && selected == presets[i]
-                              ? ThalabType.heavy
-                              : ThalabType.semibold,
-                          fontSize: ThalabType.bodyLg,
-                          color: onPick == null
-                              ? ThalabPalette.muted(context)
-                              : highlight && selected == presets[i]
-                                  ? ThalabPalette.readable(context, color)
-                                  : ThalabPalette.text(context),
-                        ),
+                  border: Border.all(
+                    color: active
+                        ? color.withValues(alpha: dark ? 0.65 : 0.55)
+                        : ThalabPalette.border(context),
+                  ),
+                ),
+                child: ExcludeSemantics(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontWeight:
+                            active ? ThalabType.heavy : ThalabType.semibold,
+                        fontSize: ThalabType.bodyLg,
+                        height: 1.35,
+                        color: !enabled
+                            ? ThalabPalette.muted(context)
+                            : active
+                                ? ThalabPalette.readable(context, color)
+                                : ThalabPalette.text(context),
                       ),
                     ),
                   ),
@@ -1491,63 +1504,31 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
               ),
             ),
           ),
-          if (onCustom != null) ...[
-            const SizedBox(width: 8),
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: isCustom,
-                label: isCustom
-                    ? l10n.focusMinutesShort('$selected')
-                    : l10n.focusCustomMinutes,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(ThalabRadius.md),
-                    onTap: () {
-                      Haptics.selectionClick();
-                      onCustom();
-                    },
-                    child: AnimatedContainer(
-                      duration: reduceMotion
-                          ? Duration.zero
-                          : const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: isCustom
-                            ? color.withValues(alpha: dark ? 0.28 : 0.18)
-                            : color.withValues(alpha: dark ? 0.10 : 0.06),
-                        borderRadius: BorderRadius.circular(ThalabRadius.md),
-                        border: Border.all(
-                          color: isCustom
-                              ? color.withValues(alpha: dark ? 0.65 : 0.55)
-                              : ThalabPalette.border(context),
-                        ),
-                      ),
-                      child: ExcludeSemantics(
-                        child: Text(
-                          isCustom
-                              ? l10n.focusMinutesShort('$selected')
-                              : l10n.focusCustomMinutes,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontWeight: isCustom
-                                ? ThalabType.heavy
-                                : ThalabType.semibold,
-                            fontSize: ThalabType.bodyLg,
-                            color: isCustom
-                                ? ThalabPalette.readable(context, color)
-                                : ThalabPalette.text(context),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        for (var i = 0; i < presets.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          chip(
+            label: l10n.focusMinutesShort('${presets[i]}'),
+            active: highlight && selected == presets[i],
+            enabled: onPick != null,
+            onTap: onPick == null ? null : () => onPick(presets[i]),
+          ),
+        ],
+        if (onCustom != null) ...[
+          const SizedBox(width: 8),
+          chip(
+            label: isCustom
+                ? l10n.focusMinutesShort('$selected')
+                : l10n.focusCustomMinutes,
+            active: isCustom,
+            enabled: true,
+            onTap: onCustom,
+          ),
         ],
       ],
     );
@@ -1746,6 +1727,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
           fontSize: ThalabType.bodyLg,
           fontWeight: ThalabType.semibold,
           color: ThalabPalette.text(context),
+          height: 1.4,
         ),
       ),
       subtitle: subtitle == null
@@ -1755,6 +1737,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
               style: TextStyle(
                 fontSize: ThalabType.bodySm,
                 color: ThalabPalette.muted(context),
+                height: ThalabType.captionLineHeight,
               ),
             ),
       value: value,
@@ -1795,7 +1778,8 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                         ? Duration.zero
                         : const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
                     decoration: BoxDecoration(
                       color: selected == values[i]
                           ? color.withValues(alpha: dark ? 0.28 : 0.18)
@@ -1808,19 +1792,25 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                       ),
                     ),
                     child: ExcludeSemantics(
-                      child: Text(
-                        values[i] == 0 && zeroLabel != null
-                            ? zeroLabel
-                            : '${values[i]}',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontWeight: selected == values[i]
-                              ? ThalabType.heavy
-                              : ThalabType.semibold,
-                          fontSize: ThalabType.bodyLg,
-                          color: selected == values[i]
-                              ? ThalabPalette.readable(context, color)
-                              : ThalabPalette.text(context),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          values[i] == 0 && zeroLabel != null
+                              ? zeroLabel
+                              : '${values[i]}',
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontWeight: selected == values[i]
+                                ? ThalabType.heavy
+                                : ThalabType.semibold,
+                            fontSize: ThalabType.bodyLg,
+                            height: 1.35,
+                            color: selected == values[i]
+                                ? ThalabPalette.readable(context, color)
+                                : ThalabPalette.text(context),
+                          ),
                         ),
                       ),
                     ),

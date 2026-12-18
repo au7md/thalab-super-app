@@ -332,124 +332,112 @@ extension _Vault2ListsPart on _Vault2ScreenState {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            16,
-            20,
-            MediaQuery.of(ctx).viewInsets.bottom + 20,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+        builder: (ctx, setS) => Vault2SheetBody(
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    const MoreCornerIcon(
-                      icon: Icons.lock_clock_rounded,
-                      accent: MoreCornerColors.vault,
-                      size: 42,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      l10n.vaultKindCapsule,
-                      style: TextStyle(
-                        fontWeight: ThalabType.heavy,
-                        fontSize: ThalabType.title,
-                        color: ThalabPalette.text(context),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: title,
-                  decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: body,
-                  maxLines: 5,
-                  decoration: InputDecoration(
-                    labelText: l10n.vaultMessageLabel,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                MoreCornerSettingRow(
-                  icon: Icons.event_rounded,
+                const MoreCornerIcon(
+                  icon: Icons.lock_clock_rounded,
                   accent: MoreCornerColors.vault,
-                  title: l10n.vaultCapsuleOpensAtLabel,
-                  subtitle: '${vault2DayLabel(when.millisecondsSinceEpoch)} '
-                      '${when.hour.toString().padLeft(2, '0')}:'
-                      '${when.minute.toString().padLeft(2, '0')}',
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: ctx,
-                      initialDate: when,
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(
-                        const Duration(days: 365 * 30),
-                      ),
-                    );
-                    if (picked == null || !ctx.mounted) return;
-                    final time = await showTimePicker(
-                      context: ctx,
-                      initialTime: TimeOfDay.fromDateTime(when),
-                    );
-                    setS(() {
-                      when = DateTime(
-                        picked.year,
-                        picked.month,
-                        picked.day,
-                        time?.hour ?? when.hour,
-                        time?.minute ?? when.minute,
-                      );
-                    });
-                  },
+                  size: 42,
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: MoreCornerColors.vault,
-                      foregroundColor: ThalabPalette.ivory,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () async {
-                      if (title.text.trim().isEmpty &&
-                          body.text.trim().isEmpty) {
-                        return;
-                      }
-                      if (!when.isAfter(DateTime.now())) {
-                        _toast(l10n.vaultCapsuleOpensAtLabel);
-                        return;
-                      }
-                      Navigator.pop(ctx);
-                      final item = await _store.addCapsule(
-                        title.text,
-                        body.text,
-                        openAtMs: when.millisecondsSinceEpoch,
-                      );
-                      // تنبيه عند حلول الموعد عبر خدمة الإشعارات.
-                      if (item != null) await _syncCapsuleReminders();
-                      if (mounted) {
-                        _toast(
-                          item == null
-                              ? l10n.vaultCapsuleSaveFailed
-                              : l10n.vaultCapsuleSaved,
-                        );
-                      }
-                    },
-                    child: Text(l10n.vaultSaveCapsule),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.vaultKindCapsule,
+                  style: TextStyle(
+                    fontWeight: ThalabType.heavy,
+                    fontSize: ThalabType.title,
+                    color: ThalabPalette.text(context),
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: title,
+              decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: body,
+              maxLines: 5,
+              decoration: InputDecoration(
+                labelText: l10n.vaultMessageLabel,
+              ),
+            ),
+            const SizedBox(height: 12),
+            MoreCornerSettingRow(
+              icon: Icons.event_rounded,
+              accent: MoreCornerColors.vault,
+              title: l10n.vaultCapsuleOpensAtLabel,
+              subtitle: '${vault2DayLabel(when.millisecondsSinceEpoch)} '
+                  '${when.hour.toString().padLeft(2, '0')}:'
+                  '${when.minute.toString().padLeft(2, '0')}',
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: ctx,
+                  initialDate: when,
+                  firstDate: DateTime.now(),
+                  lastDate: DateTime.now().add(
+                    const Duration(days: 365 * 30),
+                  ),
+                );
+                if (picked == null || !ctx.mounted) return;
+                final time = await showTimePicker(
+                  context: ctx,
+                  initialTime: TimeOfDay.fromDateTime(when),
+                );
+                setS(() {
+                  when = DateTime(
+                    picked.year,
+                    picked.month,
+                    picked.day,
+                    time?.hour ?? when.hour,
+                    time?.minute ?? when.minute,
+                  );
+                });
+              },
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: MoreCornerColors.vault,
+                  foregroundColor: ThalabPalette.ivory,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () async {
+                  if (title.text.trim().isEmpty && body.text.trim().isEmpty) {
+                    return;
+                  }
+                  if (!when.isAfter(DateTime.now())) {
+                    _toast(l10n.vaultCapsuleOpensAtLabel);
+                    return;
+                  }
+                  Navigator.pop(ctx);
+                  final item = await _store.addCapsule(
+                    title.text,
+                    body.text,
+                    openAtMs: when.millisecondsSinceEpoch,
+                  );
+                  // تنبيه عند حلول الموعد عبر خدمة الإشعارات.
+                  if (item != null) await _syncCapsuleReminders();
+                  if (mounted) {
+                    _toast(
+                      item == null
+                          ? l10n.vaultCapsuleSaveFailed
+                          : l10n.vaultCapsuleSaved,
+                    );
+                  }
+                },
+                child: Text(l10n.vaultSaveCapsule),
+              ),
+            ),
+          ],
         ),
       ),
     );

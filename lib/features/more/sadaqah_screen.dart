@@ -9,6 +9,13 @@
 // سماح النسخ الاحتياطي. التذكير اليومي واحد بمعرّف 508 تجدوله
 // خدمة إشعارات رفيق (syncSadaqahReminder) وتعيد جدولته المزامنة
 // الكاملة في نهايتها؛ الشاشة لا تجدول بنفسها أبدًا.
+//
+// آلية الافتراضي: التذكير مفعّل ٨ صباحًا لمن لم يغيّره قط — غياب
+// مفتاح more_sadaqah_reminder_enabled يعني «لم يُلمس» فيُقرأ
+// مفعّلًا، وغياب الساعة يعني ٨. أي تبديل صريح من المستخدم يكتب
+// المفتاح (true/false) فيُحترم كما هو، وإطفاؤه الصريح لا يعود
+// مفعّلًا أبدًا. أول فتح للشاشة بلا مفتاح يطلب مزامنة الجدولة
+// فورًا، والمزامنة الكاملة عند إقلاع التطبيق تجدوله كذلك.
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
@@ -126,8 +133,8 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
   int _streak = 0;
   int _total = 0;
   String? _lastDoneDate;
-  bool _reminderEnabled = false;
-  TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
+  bool _reminderEnabled = true;
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 8, minute: 0);
   bool _busy = false;
 
   bool get _doneToday => _lastDoneDate == sadaqahDayKey(DateTime.now());
@@ -161,13 +168,21 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
       _streak = prefs.getInt(SadaqahPrefs.streakDays) ?? 0;
       _total = prefs.getInt(SadaqahPrefs.totalDays) ?? 0;
       _lastDoneDate = prefs.getString(SadaqahPrefs.lastDoneDate);
-      _reminderEnabled = prefs.getBool(SadaqahPrefs.reminderEnabled) ?? false;
+      // غياب المفتاح = لم يغيّره المستخدم: مفعّل افتراضيًا ٨ صباحًا.
+      // وجوده (ولو false) قرار صريح يُحترم حرفيًا.
+      _reminderEnabled = prefs.getBool(SadaqahPrefs.reminderEnabled) ?? true;
       _reminderTime = TimeOfDay(
-        hour: (prefs.getInt(SadaqahPrefs.reminderHour) ?? 9).clamp(0, 23),
+        hour: (prefs.getInt(SadaqahPrefs.reminderHour) ?? 8).clamp(0, 23),
         minute: (prefs.getInt(SadaqahPrefs.reminderMinute) ?? 0).clamp(0, 59),
       );
       _loaded = true;
     });
+    // أول مرة بلا قرار محفوظ: جدولة فعلية الآن لا انتظار مزامنة
+    // كاملة قد تتأخر. القرار الصريح (مفعّل/مطفأ) مجدول أصلًا
+    // عند تبديله، فلا إعادة جدولة عند كل فتح.
+    if (!prefs.containsKey(SadaqahPrefs.reminderEnabled)) {
+      await RafiqNotificationsService.instance.syncSadaqahReminder();
+    }
   }
 
   void _snack(String message) {
@@ -310,6 +325,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           _intentionCard(l10n),
           moreCornerGap,
           _duaCard(l10n),
+          moreCornerGap,
           _reminderCards(l10n),
         ],
       ],
@@ -343,23 +359,27 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                     fontSize: ThalabType.bodySm,
                     fontWeight: ThalabType.medium,
                     color: ThalabPalette.muted(context),
+                    height: ThalabType.captionLineHeight,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   l10n.moreSadaqahStreakDays(streak),
                   style: TextStyle(
                     fontSize: ThalabType.headline,
                     fontWeight: ThalabType.heavy,
                     color: ThalabPalette.text(context),
-                    height: 1.25,
+                    height: 1.35,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   l10n.moreSadaqahTotalDays(_total),
                   style: TextStyle(
                     fontSize: ThalabType.bodySm,
                     fontWeight: ThalabType.medium,
                     color: ThalabPalette.muted(context),
+                    height: ThalabType.captionLineHeight,
                   ),
                 ),
               ],
@@ -484,14 +504,17 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                         fontSize: ThalabType.bodyLg,
                         fontWeight: ThalabType.heavy,
                         color: ThalabPalette.text(context),
+                        height: 1.4,
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Text(
                       l10n.moreSadaqahIntentionSubtitle,
                       style: TextStyle(
                         fontSize: ThalabType.bodySm,
                         fontWeight: ThalabType.medium,
                         color: ThalabPalette.muted(context),
+                        height: ThalabType.captionLineHeight,
                       ),
                     ),
                   ],
@@ -541,7 +564,12 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             children: [
               for (final s in suggestions)
                 ActionChip(
-                  label: Text(s),
+                  label: Text(
+                    s,
+                    style: const TextStyle(height: 1.35),
+                  ),
+                  labelPadding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   onPressed: () {
                     Haptics.selectionClick();
                     _intentionController.text = s;
@@ -615,6 +643,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                   fontSize: ThalabType.bodyLg,
                   fontWeight: ThalabType.heavy,
                   color: ThalabPalette.text(ctx),
+                  height: 1.45,
                 ),
               ),
               const SizedBox(height: 8),

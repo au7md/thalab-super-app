@@ -230,11 +230,14 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
           decoration: BoxDecoration(
-            gradient: ThalabPalette.heroTextGradient,
+            gradient: ThalabPalette.heroGradient(context),
             borderRadius: BorderRadius.circular(ThalabRadius.card),
             boxShadow: [
               BoxShadow(
-                color: ThalabPalette.orange.withValues(alpha: 0.28),
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.28),
                 blurRadius: 22,
                 offset: const Offset(0, 8),
               ),
@@ -245,10 +248,10 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.school_rounded,
                     size: 19,
-                    color: ThalabPalette.ink,
+                    color: ThalabPalette.onHero(context),
                   ),
                   const SizedBox(width: 7),
                   Flexible(
@@ -258,7 +261,8 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                           : l10n.studentsGpaCumulative,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: ThalabPalette.ink.withValues(alpha: 0.78),
+                        color: ThalabPalette.onHero(context)
+                            .withValues(alpha: 0.85),
                         fontSize: ThalabType.body,
                         fontWeight: ThalabType.bold,
                       ),
@@ -269,8 +273,8 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
               const SizedBox(height: 6),
               Text(
                 shown == null ? '—' : shown.toStringAsFixed(2),
-                style: const TextStyle(
-                  color: ThalabPalette.ink,
+                style: TextStyle(
+                  color: ThalabPalette.onHero(context),
                   fontSize: 46,
                   fontWeight: ThalabType.heavy,
                   height: 1.15,
@@ -284,7 +288,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                         : '  •  ${l10n.studentsGpaSemesterPart(s.gpa!.toStringAsFixed(2))}'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: ThalabPalette.ink.withValues(alpha: 0.78),
+                  color: ThalabPalette.onHero(context).withValues(alpha: 0.85),
                   fontSize: ThalabType.bodySm,
                   fontWeight: ThalabType.semibold,
                 ),
@@ -295,7 +299,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                   gpaTotalPoints(_courses).toStringAsFixed(1),
                 ),
                 style: TextStyle(
-                  color: ThalabPalette.ink.withValues(alpha: 0.78),
+                  color: ThalabPalette.onHero(context).withValues(alpha: 0.85),
                   fontSize: ThalabType.bodySm,
                   fontWeight: ThalabType.semibold,
                 ),

@@ -14,7 +14,7 @@ import 'package:video_player/video_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/foundation.dart' show ValueListenable, compute;
+import 'package:flutter/foundation.dart' show compute;
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/locale_format.dart';
@@ -61,7 +61,6 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   Timer? _chromeTimer;
   bool _videoPlaying = false;
   bool _menuSuspendingVideo = false;
-  final ValueNotifier<int> _playbackOptionsRequest = ValueNotifier<int>(0);
   bool _isScreenLocked = false;
   bool _photoZoomed = false;
 
@@ -166,7 +165,6 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     _chromeTimer?.cancel();
     if (_slideshow) ScreenAwake.apply(false);
     _pageController.dispose();
-    _playbackOptionsRequest.dispose();
     super.dispose();
   }
 
@@ -267,7 +265,6 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     _isScreenLocked = !_isScreenLocked;
                     if (_isScreenLocked) _chromeTimer?.cancel();
                   }),
-                  playbackOptionsRequest: _playbackOptionsRequest,
                   onPrevious: _goToPrevious,
                   onNext: _goToNext,
                 );

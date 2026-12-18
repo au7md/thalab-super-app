@@ -590,6 +590,14 @@ void main() {
       await pumpEditor(t);
       expect(find.text('استوديو تحرير الصورة'), findsOneWidget);
       expect(find.text('قص وتدوير'), findsOneWidget);
+      expect(find.text('رسم ونص'), findsNothing);
+      // «قارن» عين فقط أعلى بلا اسم، واختصارات مصغّرة بلا أسماء:
+      // تراجع/إعادة/إعادة ضبط/فرشاة/تمويه.
+      expect(find.text('قارن'), findsNothing);
+      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.restore_rounded), findsWidgets);
+      expect(find.byIcon(Icons.brush_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.blur_on_rounded), findsOneWidget);
       expect(find.textContaining('لا يمسّ الأصل'), findsOneWidget);
       final undo = t.widget<IconButton>(find.ancestor(
           of: find.byIcon(Icons.undo_rounded),
@@ -616,7 +624,8 @@ void main() {
 
     testWidgets('تبويب الرسم: سحبة فرشاة تدخل التراجع والإعادة', (t) async {
       await pumpEditor(t);
-      await t.tap(find.text('رسم ونص'));
+      // لا تبويب «رسم ونص»: اختصار الفرشاة تحت العنوان يفتح اللوحة.
+      await t.tap(find.byIcon(Icons.brush_rounded).first);
       await t.pumpAndSettle();
       expect(find.text('فرشاة'), findsOneWidget);
       expect(find.text('إخفاء'), findsNothing);
@@ -647,7 +656,8 @@ void main() {
 
     testWidgets('نص حي من اللوحة بلا حوار، و«تم» خطوة تراجع واحدة', (t) async {
       await pumpEditor(t);
-      await t.tap(find.text('رسم ونص'));
+      // لا تبويب «رسم ونص»: اختصار الفرشاة تحت العنوان يفتح اللوحة.
+      await t.tap(find.byIcon(Icons.brush_rounded).first);
       await t.pumpAndSettle();
       await t.tap(find.text('نص'));
       await t.pumpAndSettle();

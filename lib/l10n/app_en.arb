@@ -8,7 +8,6 @@
   "commonBack": "Back",
   "commonSearch": "Search",
   "commonSettings": "Settings",
-  "genderMale": "Male",
   "genderFemale": "Female",
   "commonNext": "Next",
   "commonSkip": "Skip",
@@ -99,7 +98,6 @@
   },
   "settingsTitle": "Settings & customization",
   "settingsAppearanceGroup": "Appearance & accent color",
-  "settingsAccentLabel": "Your preferred accent color:",
   "settingsLanguageGroup": "اللغة / Language",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
@@ -107,13 +105,12 @@
   "settingsAllNotifications": "Enable all notifications",
   "settingsAllNotificationsSub": "Adhan, adhkar, daily wird, and occasions",
   "settingsFollowRinger": "Adhan respects silent mode",
-  "settingsFollowRingerSub": "When silent or on vibrate: a notification with no adhan sound",
+  "settingsFollowRingerSub": "When silent or on vibrate: a notification with no sound; back to normal during the adhan resumes it at its estimated position",
   "settingsNotificationsCenter": "Notifications center",
   "settingsNotificationsCenterSub": "Adhan, muezzin, sound, adhkar, and occasions",
   "settingsPrayerTimesGroup": "Prayer times",
   "settingsCalculationMethod": "Calculation method",
   "settingsManualOffset": "Manual adjustment ±30 minutes",
-  "settingsResetDefaults": "Restore defaults",
   "settingsOffsetNone": "No adjustment",
   "settingsOffsetLess": "One minute less",
   "settingsOffsetMore": "One minute more",
@@ -121,18 +118,15 @@
   "settingsBackupSub": "Export or restore your data from the backup screen",
   "settingsExperienceGroup": "Experience",
   "settingsHaptics": "Interactive haptics",
-  "settingsHapticsSub": "A light vibration for tasbih, taps, and navigation",
+  "settingsHapticsSub": "A light vibration for taps, navigation, and switches in the app",
   "settingsUpdateCheck": "Check for updates automatically",
-  "settingsUpdateCheckSub": "A quiet check for the latest version, at most once every 24 hours when you open “More”",
+  "settingsUpdateCheckSub": "A quiet check for the latest version once every 10 days when you open “More”, with an in-app notice when one is available",
   "settingsVaultSecure": "Vault screen protection",
   "settingsVaultSecureSub": "Block screenshots and hide the vault in the recent-apps list",
   "settingsSearchHint": "Search all settings… (e.g. muezzin, backup, الليلي)",
   "settingsSearchClear": "Clear search",
   "settingsNoResultsTitle": "No setting by that name",
   "settingsNoResultsSub": "Try another word or part of the name, in Arabic or English.",
-  "settingsProfileGroup": "Profile",
-  "settingsProfileTitle": "Profile & identity",
-  "settingsProfileSub": "Photo, name, bio and daily focus goal",
   "settingsThemeModeTitle": "Appearance mode",
   "settingsThemeModeSub": "Light, dark, or follow the device system",
   "settingsAccentTitle": "Theme color",
@@ -150,7 +144,7 @@
   "settingsReportTitle": "Report a problem",
   "settingsReportSub": "Describe what happened and send the log with it",
   "settingsAboutDeveloperTitle": "About the developer",
-  "settingsAboutDeveloperSub": "Contact the developer and see the app version",
+  "settingsAboutDeveloperSub": "The developer card, contact options, and app version",
   "settingsVersionTitle": "App version",
   "settingsHereBadge": "On this screen",
   "prayerFajr": "Fajr",
@@ -220,7 +214,6 @@
   "musicAlbum": "Album",
   "musicSortByArtist": "By artist",
   "musicSortByAlbum": "By album",
-  "qrTitle": "QR code maker",
   "qrKindText": "Text",
   "qrKindUrl": "Link",
   "qrKindWifi": "Wi-Fi",
@@ -364,7 +357,6 @@
   "prayerLocationSourceGps": "Location source: live GPS",
   "prayerLocationSourceManual": "Location source: manually picked city",
   "prayerPickLocationSemantics": "Pick the prayer-times city, current: {label}",
-  "prayerUseGpsSemantics": "Detect location with GPS",
   "hijriTabEvents": "Occasions",
   "hijriTabCalendar": "Monthly calendar",
   "hijriTabConverter": "Converter",
@@ -693,14 +685,6 @@
       }
     }
   },
-  "focusCycle": "Cycle: {done} of 4 sessions",
-  "@focusCycle": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      }
-    }
-  },
   "focusStart": "Start",
   "focusPause": "Pause",
   "focusResume": "Resume",
@@ -754,7 +738,7 @@
   "notifAllAdhanOff": "All adhans are off",
   "notifInHoursMinutes": "in {hours}h {minutes}m",
   "notifInMinutes": "in {minutes}m",
-  "notifFollowRingerOn": "Silent mode respected: if the phone is silent or on vibrate, the adhan shows as a silent notification, and sound starts if you switch back to normal within 10 minutes.",
+  "notifFollowRingerOn": "Silent mode respected: if the phone is silent or on vibrate there is no sound, and if you switch back to normal during the adhan, sound resumes from the second the adhan has reached, not from the start.",
   "notifFollowRingerOff": "The adhan plays with sound even if the phone is silent.",
   "notifStatusTitle": "Adhan status and permissions",
   "notifStatusChecking": "Checking system status…",
@@ -785,6 +769,10 @@
   "notifVolumeLabel": "Muezzin volume",
   "notifVolumeNote": "Applies to the real adhan and preview immediately.",
   "notifVolumeZero": "Volume is zero: the adhan will show as a notification with no sound.",
+  "notifMediaChannel": "Adhan on the media channel",
+  "notifMediaChannelSub": "The adhan plays on the media channel, so the volume buttons lower and raise it like any playing sound. Off: the notification channel as usual.",
+  "notifVolumeKeyStop": "Stop the sound on any volume-button press",
+  "notifVolumeKeyStopSub": "Any volume-button press during the adhan stops it at once. Works only with the media channel.",
   "notifSoundDeleteTooltip": "Delete {name} from this device",
   "notifSoundDeleted": "Deleted {name} from this device",
   "notifUserSoundsIntro": "Import an adhan sound from your device; it is stored inside the app and appears in the muezzin list for every prayer. Imported sounds are not included in backups, and rights to use them are your responsibility.",
@@ -1004,8 +992,6 @@
   "studentsDeleteSubjectTitle": "Delete subject?",
   "studentsDeleteSubjectBody": "Progress for “{name}” will be permanently deleted.",
   "studentsDoneOfTarget": "{done} of {target} hours done",
-  "studentsMinus30": "Subtract 30 minutes",
-  "studentsPlus30": "Add 30 minutes",
   "studentsStartFocus": "Start a focus session for this subject",
   "studentsMinutesShort": "{value} min",
   "studentsHoursShort": "{value} h",
@@ -1108,8 +1094,6 @@
   "commonCopy": "Copy result",
   "commonShare": "Share",
   "commonCopied": "Copied ✓",
-  "quickUnitTitle": "Unit & area converter",
-  "quickCoordTitle": "Coordinate converter (DD ⇄ DMS)",
   "quickAgeTitle": "Exact age calculator",
   "quickPasswordTitle": "Password generator",
   "quickTextTitle": "Text analyzer",
@@ -1214,7 +1198,6 @@
   "trimmerDiscardExit": "Discard and exit",
   "trimmerTrimmedSuffix": "trimmed",
   "trimmerCopySuffix": "copy",
-  "editorTabDraw": "Draw & text",
   "editorToolBrush": "Brush",
   "editorToolText": "Text",
   "editorToolBlur": "Blur",
@@ -1244,7 +1227,6 @@
   "editorAutoEnhance": "Auto enhance",
   "editorResetSection": "Reset",
   "editorFilterStrength": "Filter strength",
-  "editorCompareShort": "Compare",
   "editorSaveNoteShort": "Saving creates a new copy in the Thalab album and never touches the original",
   "editorTextDone": "Done",
   "editorTextAlignCenter": "Center",
@@ -1256,97 +1238,6 @@
   "editorTextRotation": "Text rotation",
   "editorTextLiveHint": "Type and the text appears on the photo instantly. Drag it into place or use the handle to scale and rotate.",
   "editorDrawCanvas": "Drawing canvas over the photo: drag to draw or blur with the selected tool",
-  "qrReaderTitle": "QR code reader",
-  "qrReaderIntro": "Paste the content of any QR code (from your phone camera or any scanner app) and we will classify and show it safely before you open or share anything. There is no in-app camera scanner yet.",
-  "qrReaderInputLabel": "Code content",
-  "qrReaderInputHint": "Paste the content here…",
-  "qrReaderPaste": "Paste from clipboard",
-  "qrReaderAnalyze": "Analyze content",
-  "qrReaderClearInput": "Clear input",
-  "qrReaderEmptyClipboard": "Clipboard is empty — copy the code content first",
-  "qrReaderTooLong": "This is longer than a QR code can hold — shorten it and try again",
-  "qrReaderKindUrl": "Link",
-  "qrReaderKindWifi": "Wi-Fi network",
-  "qrReaderKindContact": "Contact",
-  "qrReaderKindEmail": "Email",
-  "qrReaderKindPhone": "Phone number",
-  "qrReaderKindSms": "Text message",
-  "qrReaderKindGeo": "Location",
-  "qrReaderKindText": "Text",
-  "qrReaderKindBlocked": "Blocked content",
-  "qrReaderHost": "Domain: {host}",
-  "@qrReaderHost": {
-    "placeholders": {
-      "host": {
-        "type": "String"
-      }
-    }
-  },
-  "qrReaderOpen": "Open…",
-  "qrReaderOpenConfirmTitle": "Open this content?",
-  "qrReaderOpenConfirmBody": "The following address will open outside the app. Make sure it is exactly what you expect:",
-  "qrReaderOpenConfirmAction": "Open",
-  "qrReaderCopy": "Copy",
-  "qrReaderCopied": "Copied ✓",
-  "qrReaderShare": "Share",
-  "qrReaderRawLabel": "Raw content",
-  "qrReaderShowRaw": "Show raw content",
-  "qrReaderHideRaw": "Hide raw content",
-  "qrReaderBlockedNote": "This content uses the “{scheme}:” scheme, which we do not open or share from here for your safety. You can only view it as text.",
-  "@qrReaderBlockedNote": {
-    "placeholders": {
-      "scheme": {
-        "type": "String"
-      }
-    }
-  },
-  "qrReaderWarnInsecureHttp": "Unencrypted link (http) — do not enter passwords or payment details there.",
-  "qrReaderWarnIpHost": "The host is a raw IP address instead of a known domain — check its source.",
-  "qrReaderWarnPunycode": "Punycode domain (xn--) that may impersonate a known name with look-alike letters.",
-  "qrReaderWarnCredentials": "The link embeds login credentials before the domain — a common phishing trick.",
-  "qrReaderWarnShortener": "Link shortener: the real destination stays hidden until you open it.",
-  "qrReaderWarnWifiOpen": "Open network with no password — traffic on it is unprotected.",
-  "qrReaderWarnWifiWep": "WEP encryption is old and effectively broken — treat this network as open.",
-  "qrReaderWarnAssumedHttps": "We added https:// because the content was a bare domain.",
-  "qrReaderWifiPasswordHidden": "Password hidden",
-  "qrReaderShowPassword": "Show password",
-  "qrReaderHidePassword": "Hide password",
-  "qrReaderCopyPassword": "Copy password",
-  "qrReaderCopySsid": "Copy network name",
-  "qrReaderWifiShareNote": "Wi-Fi network: {ssid} (password is not shared from here)",
-  "@qrReaderWifiShareNote": {
-    "placeholders": {
-      "ssid": {
-        "type": "String"
-      }
-    }
-  },
-  "qrReaderWifiNoAutoJoin": "We will not join your phone to this network automatically; copy the password and paste it in Wi-Fi settings yourself if you trust the source.",
-  "qrReaderCall": "Call…",
-  "qrReaderMail": "Write email…",
-  "qrReaderMessage": "Message…",
-  "qrReaderOpenMap": "Open in maps…",
-  "qrReaderSubject": "Subject",
-  "qrReaderBody": "Message",
-  "qrReaderCoordinates": "Coordinates",
-  "qrReaderHistoryTitle": "Reading history",
-  "qrReaderHistoryEmpty": "No saved readings yet — analyze some content and it will appear here.",
-  "qrReaderHistoryPrivacy": "Reading history stays on your device only and is excluded from backups (it may hold Wi-Fi passwords).",
-  "qrReaderClearHistory": "Clear reading history",
-  "qrReaderClearHistoryTitle": "Clear reading history?",
-  "qrReaderClearHistoryBody": "All saved readings will be deleted from this device.",
-  "qrReaderDeleteEntry": "Delete from history",
-  "qrReaderResultSemantics": "Analysis result: {kind} — {title}",
-  "@qrReaderResultSemantics": {
-    "placeholders": {
-      "kind": {
-        "type": "String"
-      },
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "errorLogTitle": "Error log",
   "errorLogShare": "Share the log",
   "errorLogCopyAll": "Copy the whole log",
@@ -1667,7 +1558,6 @@
   "quickRecordings": "Recordings",
   "quickStudents": "Students' corner",
   "quickFocus": "Focus oasis",
-  "quickHabits": "Habits",
   "quickVault": "Vault",
   "navShortcutsTitle": "{section} shortcuts",
   "@navShortcutsTitle": {
@@ -1869,14 +1759,9 @@
   "commonRetry": "Retry",
   "commonAll": "All",
   "hubDefaultFaculty": "A hardworking student on Thalab",
-  "hubDefaultHabitAdhkar": "Morning and evening adhkar",
-  "hubDefaultHabitQuran": "Daily Quran wird reading",
-  "hubDefaultHabitFocus": "Pomodoro focus session",
   "hubTagPersonal": "Personal",
   "hubQuickNoteTitle": "Quick note",
   "hubFutureMessageTitle": "Message to the future",
-  "moreCategoryTools": "Tools",
-  "moreCategoryFaith": "Islamic",
   "moreToolStudentHubTitle": "Student corner",
   "moreToolStudentHubSubtitle": "Goals, schedule, and a GPA calculator",
   "moreToolFocusTitle": "Focus oasis",
@@ -1893,13 +1778,9 @@
   "moreToolQrSubtitle": "Text, link, Wi-Fi, and contact — on your device",
   "moreToolBackupTitle": "Backup",
   "moreToolBackupSubtitle": "Export and restore your data (excluding the vault)",
-  "moreHubSettingsTooltip": "Settings, personalization, and backup",
   "moreHubThemeLightTooltip": "Light mode",
   "moreHubThemeDarkTooltip": "Dark mode",
-  "moreHubModulesTitle": "Productivity & study suite",
-  "moreHubSearchResults": "Search results",
   "moreHubToolbox": "Toolbox",
-  "moreHubNoTool": "No tool with that name",
   "moreHubShareApp": "Share the app",
   "moreHubShareText": "Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Fox Secret Pocket, gallery and audio, focus oasis and study tools. Most features work offline.\nGet it here: https://github.com/au7md/thalab/releases/latest",
   "moreHubShareSubject": "The Thalab app",
@@ -1914,23 +1795,6 @@
       }
     }
   },
-  "moreHubMetricHabits": "Habits",
-  "moreHubMetricFocus": "Focus",
-  "moreHubMetricStudy": "Study",
-  "moreHubFocusMinutes": "{done}/{goal}m",
-  "@moreHubFocusMinutes": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "goal": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubWeekCommitment": "Your last 7 days",
-  "moreHubSearchHint": "Search for a tool or section...",
-  "moreHubClearSearch": "Clear search",
   "moreHubModuleSubjects": "{count} subjects • {percent}%",
   "@moreHubModuleSubjects": {
     "placeholders": {
@@ -1946,33 +1810,6 @@
   "@moreHubModuleFocusToday": {
     "placeholders": {
       "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubModuleHabits": "{done} of {total}",
-  "@moreHubModuleHabits": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubModuleVaultItems": "{count, plural, =1{{count} item} other{{count} items}}",
-  "@moreHubModuleVaultItems": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubModuleVaultLegacy": "{count, plural, =1{{count} item in the old vault} other{{count} items in the old vault}}",
-  "@moreHubModuleVaultLegacy": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -2050,7 +1887,6 @@
   "vaultWipeConfirm": "Erase only the new one",
   "vaultWiped": "Vault erased. The old copy is untouched",
   "vaultWipeMenu": "Erase the vault",
-  "vaultLegacyMigrateTitle": "Move the old vault",
   "vaultLegacyOfferBody": "The old vault has {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}}.\n\nMove them to this vault once? I will ask for the old vault PIN (4 digits).\n\nThe original will stay on the device as a backup, and if anything goes wrong during the move, nothing will change.",
   "@vaultLegacyOfferBody": {
     "placeholders": {
@@ -2062,12 +1898,6 @@
       }
     }
   },
-  "vaultLater": "Later",
-  "vaultMigrateNow": "Move now",
-  "vaultNoLegacy": "There is no old vault on this device",
-  "vaultLegacyPinLabel": "Old vault PIN (4 digits)",
-  "vaultLegacyPinWrong": "Wrong PIN — nothing changed",
-  "vaultLegacyOpenFailed": "Could not open the old vault. Nothing changed",
   "vaultMigrationSuccessBody": "{verified, plural, =1{{verified} item was} other{{verified} items were}} moved and each one was verified after encryption.\n\nNotes: {notes} • Capsules: {capsules}\n\nThe old vault and its data remain on the device as a backup.",
   "@vaultMigrationSuccessBody": {
     "placeholders": {
@@ -2078,18 +1908,6 @@
         "type": "int"
       },
       "capsules": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultMigrationFailed": "The move failed",
-  "vaultMigrationFailureBody": "{error}\n\n{verified, plural, =1{{verified} item was} other{{verified} items were}} verified.\n\nNothing changed: the old vault is as it was, and this vault is back to its state before the move.",
-  "@vaultMigrationFailureBody": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      },
-      "verified": {
         "type": "int"
       }
     }
@@ -2108,12 +1926,7 @@
       }
     }
   },
-  "vaultMigrationSuccessTitle": "Moved and verified ✓",
-  "vaultMigrationFailureTitle": "The move did not complete",
   "vaultOk": "OK",
-  "vaultMigrateAllMenu": "Move everything from the old vault",
-  "vaultOpenLegacyMenu": "Open the old vault (backup)",
-  "vaultDeleteLegacyMenu": "Delete the old vault copy",
   "vaultLegacyBanner": "The old vault still has {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}} that have not been moved yet",
   "@vaultLegacyBanner": {
     "placeholders": {
@@ -2125,10 +1938,6 @@
       }
     }
   },
-  "vaultMigrateAction": "Move",
-  "vaultNotYetTitle": "Not yet",
-  "vaultDeleteLegacyBlockedBody": "There is still content in the old vault that has not been moved.\n\nMove everything first, then you can delete the old copy from here.",
-  "vaultDeleteLegacyTitle": "Delete the old vault copy?",
   "vaultDeleteLegacyBody": "This will delete from the device: {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}} in the old vault, along with its old PIN.\n\nEverything has already been moved and verified in this vault.\n\nThis cannot be undone.",
   "@vaultDeleteLegacyBody": {
     "placeholders": {
@@ -2140,44 +1949,13 @@
       }
     }
   },
-  "vaultKeepIt": "Keep it",
-  "vaultDeleteLegacyConfirm": "Delete the old one",
-  "vaultLegacyDeleted": "The old vault copy was deleted",
   "vaultLockedError": "The vault is locked",
-  "vaultMigrationSaveIndexFailed": "Could not save the encrypted index",
-  "vaultMigrationIndexUnreadable": "The encrypted index could not be decrypted after writing",
-  "vaultMigrationItemMissing": "“{name}”: not found after saving",
-  "@vaultMigrationItemMissing": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "vaultMigrationItemChanged": "“{name}”: content differed after re-reading",
-  "@vaultMigrationItemChanged": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "vaultMigrationVerifyFailed": "Verification failed for {count, plural, =1{{count} item} other{{count} items}}. Everything was put back as it was",
-  "@vaultMigrationVerifyFailed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultMigratedNoteTitle": "Moved note",
   "vaultAddPhoto": "Photo from device",
   "vaultAddPhotoSub": "Encrypted and stored inside the vault",
   "vaultAddFile": "File from device",
   "vaultAddFileSub": "Up to 40 MB per file",
   "vaultNewNote": "New note",
   "vaultCapsuleSub": "A message to yourself that opens on a date you choose",
-  "vaultNewFolder": "New folder",
   "vaultImportTooBig": "{name}: larger than 40 MB",
   "@vaultImportTooBig": {
     "placeholders": {
@@ -2194,10 +1972,6 @@
       }
     }
   },
-  "vaultFolderNameLabel": "Folder name",
-  "vaultCreate": "Create",
-  "vaultFolderCreateFailed": "Could not create the folder",
-  "vaultFolderCreated": "Folder created ✓",
   "vaultPickerUnavailable": "File picking is not available in this version of the app",
   "vaultPickerOpenFailed": "Could not open the file browser",
   "vaultTitleLabel": "Title",
@@ -2226,27 +2000,17 @@
   "vaultDeleteFailed": "Could not delete",
   "vaultShareCopy": "Share a copy",
   "vaultShareCopySub": "Decrypted temporarily only for sharing",
-  "vaultMoveToFolder": "Move to folder",
   "vaultUnpin": "Unpin",
   "vaultPinTop": "Pin to top",
-  "vaultNoFolder": "No folder",
-  "vaultMoved": "Moved ✓",
-  "vaultMoveFailed": "Could not move",
-  "vaultTabPhotos": "Photos",
   "vaultTabFiles": "Files",
   "vaultTabNotes": "Notes",
   "vaultTabCapsules": "Capsules",
-  "vaultTabFolders": "Folders",
-  "vaultEmptyPhotosTitle": "No photos yet",
-  "vaultEmptyPhotosSub": "Tap “Add” and choose a photo from your device; it will be encrypted here",
   "vaultEmptyFilesTitle": "No files yet",
   "vaultEmptyFilesSub": "Any file from your device is encrypted and stored here",
   "vaultEmptyNotesTitle": "No notes here",
   "vaultEmptyNotesSub": "You can add a new note, or import old-vault notes from the menu",
   "vaultEmptyCapsulesTitle": "No capsules yet",
   "vaultEmptyCapsulesSub": "Write a message to your future self; it opens on the date you choose",
-  "vaultEmptyFoldersTitle": "No folders yet",
-  "vaultEmptyFoldersSub": "Create a folder from “Add” and organize your photos and files",
   "vaultFolderItemCount": "{count, plural, =1{{count} item} other{{count} items}}",
   "@vaultFolderItemCount": {
     "placeholders": {
@@ -2255,30 +2019,6 @@
       }
     }
   },
-  "vaultRename": "Rename",
-  "vaultDeleteFolder": "Delete folder",
-  "vaultDeleteFolderTitle": "Delete folder “{name}”",
-  "@vaultDeleteFolderTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "vaultDeleteFolderEmptyBody": "The folder is empty; deleting it will not affect anything.",
-  "vaultDeleteFolderBody": "There {count, plural, =1{is {count} item} other{are {count} items}} inside the folder. What would you like to do?",
-  "@vaultDeleteFolderBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultMoveItemsToNoFolder": "Move items to no folder",
-  "vaultDeleteEverything": "Delete everything",
-  "vaultFolderDeleteFailed": "Could not delete the folder",
-  "vaultFolderDeleted": "Folder deleted",
-  "vaultDone": "Done",
   "vaultCapsuleOpen": "Open",
   "vaultCapsuleOpensOn": "Opens on {date} • {when}",
   "@vaultCapsuleOpensOn": {
@@ -2302,7 +2042,6 @@
   "vaultCapsuleEmpty": "The capsule is empty",
   "vaultMessageLabel": "Message",
   "vaultCapsuleOpensAtLabel": "Opens on",
-  "vaultChoose": "Choose",
   "vaultCapsuleSaveFailed": "Could not save the capsule",
   "vaultCapsuleSaved": "Capsule saved ✓",
   "vaultSaveCapsule": "Save capsule",
@@ -3135,7 +2874,6 @@
   "galleryViewerDeletePhotoBody": "This photo will be permanently deleted from your device.",
   "galleryViewerDeleteFailed": "The file was not deleted",
   "galleryViewerSlideshowRunning": "Slideshow running — tap the screen to stop",
-  "galleryViewerUseAsFailed": "Couldn't open that option",
   "galleryViewerOpenWithFailed": "Couldn't open the file",
   "galleryViewerPdfCreating": "Creating PDF...",
   "galleryViewerPdfReadFailed": "Couldn't read the photo",
@@ -3184,7 +2922,6 @@
   "galleryViewerFileNameCopied": "File name copied",
   "galleryViewerCopyToAlbum": "Copy to album",
   "galleryViewerMoveToAlbum": "Move to album",
-  "galleryViewerUseAs": "Use as wallpaper / contact photo",
   "galleryViewerSlideshow": "Slideshow",
   "galleryViewerOpenWith": "Open with another app",
   "galleryViewerCopyFileName": "Copy file name",
@@ -3207,10 +2944,6 @@
   "galleryViewerLoopVideo": "Loop video",
   "galleryViewerFillScreen": "Fill screen (crop extra edges)",
   "galleryViewerTouchLock": "Touch lock",
-  "galleryViewerMenuOrganize": "Organize",
-  "galleryViewerMenuPlaybackView": "Playback & view",
-  "galleryViewerMenuImageOnly": "Image only",
-  "galleryViewerMenuOther": "Other",
   "galleryViewerDeviceVolume": "Device volume",
   "galleryViewerDeviceVolumeSub": "Same as your device volume buttons",
   "galleryViewerMuted": "Muted",
@@ -3817,14 +3550,6 @@
       }
     }
   },
-  "musicPlayFailedTitle": "Could not play \"{title}\"",
-  "@musicPlayFailedTitle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "musicPlayFailedMissingTitle": "Could not play \"{title}\" — the file is missing or no longer available on this device",
   "@musicPlayFailedMissingTitle": {
     "placeholders": {
@@ -4052,20 +3777,11 @@
       }
     }
   },
-  "profileAvatarClassic": "The leader fox",
-  "profileAvatarScholar": "Study fox",
-  "profileAvatarSpiritual": "Companion of worship",
-  "profileAvatarCreative": "Digital creator",
-  "profileAvatarExplorer": "The explorer",
   "profileSaved": "Your profile was saved and identity updated ✓",
   "profileTitle": "Profile & identity",
-  "profileEditTooltip": "Edit profile",
   "profileAddName": "Add your name",
-  "profileYourName": "Your name",
   "profilePersonalName": "Personal name",
   "profileNameHint": "Leave empty if you do not want a name",
-  "profileShortcutCustomize": "Customize",
-  "profileChooseAvatar": "Choose the fox character that expresses you",
   "profileGender": "Gender",
   "profileMale": "Male",
   "profileFemale": "Female",
@@ -4087,7 +3803,7 @@
   "licensesMushafImagesTitle": "Mushaf page images",
   "licensesMushafImagesBody": "Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab-legal repository.",
   "adhanMigrationNoticeTitle": "Adhan sounds have changed",
-  "adhanMigrationNoticeBody": "We removed the built-in adhan recordings from the app and moved your selection to the default system alert. You can import your own sound from the notifications center and choose it for any prayer. A sound you imported yourself was not touched.",
+  "adhanMigrationNoticeBody": "We removed old adhan recordings from the app and moved your selection to the default muezzin for that prayer. You can choose another muezzin or import your own sound from the notifications center. A sound you imported yourself was not touched.",
   "adhanMigrationNoticeOk": "OK",
   "licensesAdhanTitle": "Adhan recordings",
   "licensesAdhanBody": "18 bundled muezzins by name work offline (13 for any prayer, 5 Fajr-only), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.",
@@ -4250,90 +3966,23 @@
   "recorderLoading": "Loading your recordings…",
   "notifExpensesTitle": "Review this month's expenses",
   "notifExpensesBody": "Last day of the month: review your expenses and budget in “My Expenses”.",
-  "vaultUnlockReason": "Open Thalab vault",
-  "vaultEnterPinHint": "Enter the PIN to open the encrypted notes",
-  "vaultWeakPin": "An all-same-digit PIN is easy to guess. Choose another.",
-  "vaultReenterPin": "Re-enter the PIN to confirm",
-  "vaultCryptoSetupFailed": "Couldn't prepare vault encryption. Try again.",
-  "vaultPinSet": "Vault PIN set ✓",
-  "vaultOpenFailed": "Couldn't open the encrypted content. Nothing was deleted. Try again.",
-  "vaultConfirmIdentityReason": "Confirm your identity to change the vault PIN",
-  "vaultLockedChangePin": "The vault locked. Unlock it again, then change the PIN.",
-  "vaultCurrentPinTitle": "Current PIN",
   "vaultWrongPin": "Wrong PIN",
   "vaultForgotPin": "Forgot the PIN?",
   "vaultForgotPinBody": "The PIN can't be recovered, and your notes are encrypted with it. The only option is to wipe the vault completely (all notes and capsules), then start with a new PIN. This can't be undone.",
   "vaultWipeAll": "Wipe everything",
-  "vaultBiometricOn": "Biometric unlock enabled ✓",
-  "vaultBiometricOff": "Biometric unlock disabled",
-  "vaultCreatePin": "Create a PIN (4 digits)",
-  "vaultEnterPin": "Enter the PIN",
-  "vaultOpenBiometric": "Unlock with biometrics",
-  "vaultDeletePin": "Delete PIN",
   "vaultForgotPinShort": "Forgot the PIN?",
-  "vaultLockNow": "Lock the vault",
-  "vaultNewVaultEntry": "New vault (photos and files)",
-  "vaultNewCapsule": "New capsule",
   "vaultEmptyTitle": "The vault is empty",
   "vaultEmptySubtitle": "Save your notes or important account details here.",
-  "vaultPinAction": "Pin",
   "vaultEditAction": "Edit",
   "vaultUserLabel": "User",
   "vaultPasswordLabel": "Password",
   "vaultHide": "Hide",
   "vaultShow": "Show",
   "vaultCopy": "Copy",
-  "vaultDeleteNoteTitle": "Delete the note?",
-  "vaultDeleteNoteBody": "This can't be undone.",
-  "vaultFieldTitle": "Title",
   "vaultAccountDataTitle": "Account details (user and password)",
   "vaultUsernameLabel": "Username",
   "vaultNoSelfDestruct": "No self-destruct",
   "vaultDestroyWeek": "Destroy after a week",
-  "vaultSaveNew": "Save to the vault",
-  "vaultSaveEdits": "Save changes",
-  "vaultCapsuleTitle": "Time capsule",
-  "vaultCapsuleSubtitle": "Write a message to your future self; it opens on the date you choose.",
-  "vaultToggleMessage": "Show / hide the message",
-  "vaultCapsuleOpenTap": "Open. Tap to show the message",
-  "vaultDeleteCapsule": "Delete the capsule",
-  "vaultCapsuleDeleteLocked": "A capsule can't be deleted before its opening date",
-  "vaultMessageToSelf": "Your message to yourself",
-  "vaultPickUnlockDate": "Pick the opening date",
-  "vaultTagAll": "All",
-  "vaultTagPersonal": "Personal",
-  "vaultWrongPinRemaining": "Wrong PIN ({count} attempts left)",
-  "@vaultWrongPinRemaining": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultLockedRetry": "Locked. Try again in {seconds}s",
-  "@vaultLockedRetry": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultNotesTab": "🔐 Notes ({count})",
-  "@vaultNotesTab": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "vaultCapsulesTab": "⏳ Capsules ({count})",
-  "@vaultCapsulesTab": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "vaultExpiresIn": "Expires in {hours} h",
   "@vaultExpiresIn": {
     "placeholders": {
@@ -4358,17 +4007,8 @@
       }
     }
   },
-  "vaultOpensAt": "Opens on {date}",
-  "@vaultOpensAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "musicLibraryTitle": "Audio library",
   "moreToolRamadanTitle": "Ramadan",
-  "profileGoalTitle": "Your daily goal",
   "rafiqHomeGreetingSub": "May your morning be fragrant with remembrance 🌿",
   "rafiqHomeGreetingFajr": "May your dawn be light and blessing 🌅",
   "rafiqHomeGreetingNoon": "May your noon be tranquility and contentment ☀️",
@@ -4428,12 +4068,10 @@
       }
     }
   },
-  "prayerSettingsTitle": "Prayer times & location settings",
+  "prayerSettingsTitle": "Prayer times settings",
   "prayerHijriAdjust": "Shift the Hijri date",
   "prayerManualAdjust": "Manual minute adjustment — if your mosque differs",
-  "prayerLocationPrivacy": "If you deny location permission, pick your city manually and everything still works. Your location never leaves your device.",
   "prayerSaveApply": "Save & apply",
-  "prayerSettingsLocation": "Location",
   "prayerSettingsMethod": "Calculation method",
   "prayerSettingsMadhab": "Madhab — Asr calculation",
   "prayerSettingsCrescent": "Crescent sighting — Hijri date",
@@ -4442,8 +4080,6 @@
   "prayerMadhabEffect": "Affects Asr only: shadow ×1 for the majority, shadow ×2 for Hanafis.",
   "prayerManualAdjustHint": "Fine-tune to match your mosque or city calendar — from −30 to +30 minutes per prayer.",
   "prayerCrescentHint": "If crescent sighting in your country differs from the calculation, shift the Hijri date forward or back.",
-  "prayerQuickCities": "Quick cities",
-  "prayerChangeCity": "Change city manually",
   "prayerMethodAutoCurrent": "Current: {method}",
   "@prayerMethodAutoCurrent": {
     "placeholders": {
@@ -4516,6 +4152,28 @@
   "notifQuietSub": "The adhan is always exempt",
   "notifFajrSpecial": "Special Fajr reminder",
   "notifFajrSpecialSub": "Repeat alert after 5 minutes with vibration",
+  "notifFajrPreTitle": "Pre-Fajr alarm",
+  "notifFajrPreSub": "A sound that wakes you minutes before the Fajr adhan",
+  "notifFajrPreSound": "Pre-Fajr sound",
+  "notifFajrPreChooseSound": "Choose the pre-Fajr sound",
+  "notifFajrPreNoSound": "No sound chosen yet",
+  "notifFajrPreEmpty": "Sounds will appear here once added to the app; the alarm will not ring before you choose one.",
+  "notifFajrPreMinutes": "Before Fajr by",
+  "notifFajrPreMinutesValue": "{minutes} min",
+  "@notifFajrPreMinutesValue": {"placeholders": {"minutes": {"type": "String"}}},
+  "notifFajrPreRepeat": "Repeat the sound",
+  "notifFajrPreVolume": "Alarm volume",
+  "notifFajrPreVibrate": "Vibrate with the sound",
+  "notifFajrPreRespectSilent": "Respect silent mode",
+  "notifFajrPreRespectSilentSub": "No sound while the phone is silent or on vibrate, until it returns to normal",
+  "notifFajrPreAlarmTitle": "Pre-Fajr alarm",
+  "notifFajrPreAlarmBody": "{name}, the Fajr adhan is near (in {minutes} min)",
+  "@notifFajrPreAlarmBody": {"placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}},
+  "notifFajrPreStop": "Stop alarm",
+  "notifFajrPreSummaryOn": "Pre-Fajr alarm: {minutes} min before • {sound}",
+  "@notifFajrPreSummaryOn": {"placeholders": {"minutes": {"type": "String"}, "sound": {"type": "String"}}},
+  "notifFajrPreSummaryNoSound": "Pre-Fajr alarm on • waiting for a sound choice",
+  "notifFajrPreSummaryOff": "Pre-Fajr alarm off",
   "notifSavePrayer": "Save {name} settings",
   "@notifSavePrayer": {
     "placeholders": {
@@ -4884,7 +4542,6 @@
   },
   "notifFajrRepeatTitle": "Second Fajr alert — prayer is better than sleep",
   "notifCatalogPreviewUnavailable": "No recording of this muezzin is on your device yet, so there is no preview. Import and link his file first.",
-  "notifBundledNote": "Bundled — works offline",
   "adhkarChooseSection": "Pick a section",
   "adhkarHubFooter": "Your daily wird, completed calmly • documented sources {verified} of {total}",
   "@adhkarHubFooter": {
@@ -5151,9 +4808,6 @@
   "mushafSearchOfflineNote": "Search works offline from the verse text already kept for the verse card and sharing; highlighting is on the result snippet only, and tapping a result opens its scanned page with the verse card.",
   "mushafSearchQuickPages": "Quick pages",
   "mushafSettingsTitle": "Mushaf settings",
-  "mushafApprovedTitle": "The Mushaf used",
-  "mushafScannedOnlyTitle": "Scanned Mushaf only",
-  "mushafScannedOnlyBody": "Reading is from the scanned Mushaf pages only — there is no text Mushaf for reading. Word search takes you to the verse's scanned page with its card for copying and sharing.",
   "mushafKeepAwake": "Keep the screen on while reading",
   "mushafShowPageNumber": "Show the page number",
   "mushafPageVersesStrip": "Verses on this page",
@@ -5466,20 +5120,20 @@
   "mushafTodayLabel": "Today",
   "notifTabPrayers": "Prayers",
   "notifTabAdhkar": "Adhkar",
-  "notifTabQuiet": "Quiet",
+  "notifTabQuiet": "More",
   "notifHeroNext": "Next adhan",
   "notifPermOkOffline": "Permissions OK • Works offline",
   "notifPermCheckOffline": "Check permissions • Works offline",
   "notifApplyMaghrib": "Apply Maghrib settings to all prayers (except Fajr)",
   "notifChooseMuezzin": "Choose the muezzin",
-  "notifChooseMuezzinSub": "Real names • Bundled, works offline",
+  "notifChooseMuezzinSub": "Choose the muezzin for this prayer",
   "notifBundledSheikhs": "Bundled muezzins",
   "notifFajrSheikhs": "Fajr muezzins only",
   "notifOwnSound": "My own sound",
   "notifSearchMuezzin": "Search by muezzin name…",
   "notifPrayersHint": "Tap Edit to choose the muezzin and before/after alerts",
   "notifAdhkarHint": "Each dhikr has its own time beside its switch — tap the time to change it.",
-  "notifQuietSection": "Quiet & status",
+  "notifQuietSection": "Adhan & status",
   "notifOtherSection": "Other notifications",
   "notifAfterPrayerMinsTitle": "After-prayer adhkar timing",
   "notifRamadanTiming": "Suhoor • Iftar • Taraweeh",
@@ -5811,13 +5465,8 @@
   "rafiqiTasbihPhrase7": "SubhanAllahi wa bihamdih, SubhanAllahil-Azim",
   "rafiqiTasbihPhrase8": "La hawla wa la quwwata illa billah",
   "pocketTitle": "The Fox Secret Pocket",
-  "morePocketTitle": "The Fox Secret Pocket",
-  "morePocketSubtitle": "Your accounts, notes, files and capsules, locked with your PIN",
   "moreSmallToolsTitle": "Small tools",
-  "moreQrCornerTitle": "QR corner",
   "qrCornerTitle": "QR corner",
-  "qrTabCreate": "Create",
-  "qrReaderUssdNote": "USSD codes are blocked and never opened",
   "ageDeleteBirthDate": "Delete saved birth date",
   "passwordClipboardClears": "It will be cleared from the clipboard after a minute",
   "focusWorkDoneTitle": "Focus session done",
@@ -5829,7 +5478,6 @@
   "pocketImport": "Import encrypted pocket",
   "pocketCapsuleNotifTitle": "A capsule is due",
   "pocketCapsuleNotifBody": "Open the Fox Secret Pocket to see it",
-  "profilePhoto": "Profile photo",
   "profileBio": "Bio",
   "profileMoodTitle": "Fox expression",
   "profileMoodLaughing": "Laughing",
@@ -5858,18 +5506,8 @@
   "profileIdCardBrand": "Althalab — ID card",
   "profileIdCardShare": "Share ID card",
   "profileIdCardShareFailed": "Could not share the ID card",
-  "profileColor": "Profile color",
-  "moreHubSubtitle": "Everything that matters, no clutter or duplication",
   "studentsMarkTaskDone": "Mark task done today",
   "studentsMarkTaskUndone": "Mark task not done today",
-  "profileChooseFox": "Choose your fox",
-  "profileChooseFoxSub": "Shows on your profile and the More card",
-  "profileBioHint": "A line that introduces you",
-  "profileBirthday": "Birthday",
-  "profileBirthdayOptional": "Optional — also shows in the age calculator",
-  "profileBirthdayAdd": "Add your birthday",
-  "profileBirthdayClear": "Remove birthday",
-  "settingsAccentPreviewSub": "Preview the app in each color before applying",
   "settingsAccentApply": "Apply color",
   "settingsAccentActive": "Current color",
   "sadaqahLocalNote": "The Ameen counter is local to this device only; the app collects no donations.",
@@ -6201,7 +5839,7 @@
       }
     }
   },
-  "moreSadaqahReminderOptional": "Optional — off by default",
+  "moreSadaqahReminderOptional": "Off — turn it on for a daily reminder",
   "moreSadaqahReminderMasterOff": "App notifications are off in Rafiq settings — enable them first",
   "moreSadaqahReminderNoPermission": "Reminder not enabled: notification permission not granted",
   "moreNotesComposerHint": "Write what you do not want to forget…",
@@ -6222,5 +5860,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "developerAboutTitle": "The maker of Thalab 🌿",
+  "developerAboutBody": "Ahmed Mohamed Ahmed, developer of Thalab: one Arabic home for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.",
+  "developerSectionsTitle": "The four sections of Thalab",
+  "developerEmailLabel": "Email",
+  "developerEmailCopied": "Email copied",
+  "licensesIntro": "Every actual library, asset, and source in the app, organized in groups. Each library license text is exactly as the package itself publishes it — nothing shortened, nothing claimed.",
+  "licensesManualSection": "Content and assets",
+  "licensesPackagesSection": "Open-source libraries",
+  "licensesAppTitle": "The Thalab app and its code",
+  "licensesAppBody": "Copyright © 2026 Ahmed Mohamed (au7md). All rights reserved. The app code is its owner’s private property; it may not be copied, modified, or distributed without permission. See the LICENSE file in the repository. This does not affect the rights of the library and content owners licensed below.",
+  "licensesFoxTitle": "Fox artwork and app icon",
+  "licensesFoxBody": "The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source."
 }

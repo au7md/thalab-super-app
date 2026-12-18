@@ -86,3 +86,35 @@ class Vault2PhotoViewer extends StatelessWidget {
     );
   }
 }
+
+/// جسم ورقة جيب قابلة للتمرير حتى آخر عنصر: ارتفاع أقصى ٩٢٪ من
+/// الشاشة، وحشوة لوحة المفاتيح داخل منطقة التمرير نفسها لا
+/// خارجها — فلا يظهر نصف الكلام ولا يقف التمرير قبل زر الحفظ.
+/// كل نماذج الإضافة والعرض في الجيب تمر من هنا.
+class Vault2SheetBody extends StatelessWidget {
+  const Vault2SheetBody({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: media.size.height * 0.92),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          media.viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: children,
+        ),
+      ),
+    );
+  }
+}

@@ -70,19 +70,34 @@ abstract final class ThalabPalette {
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
+  /// أسطح الثيم المفعّل (مشتقة من لون التمييز المختار) إن وُجدت
+  /// في الثيم، وإلا الأسطح المشمسة الثابتة — فتتلون الخلفية
+  /// والكروت والحدود والنصوص كلها بلون الثيم لا عناصر صغيرة فقط.
+  static ThalabSurfaces? surfacesOf(BuildContext context) =>
+      Theme.of(context).extension<ThalabSurfaces>();
+
   static Color background(BuildContext context) =>
-      isDark(context) ? night : ivory;
+      surfacesOf(context)?.background ?? (isDark(context) ? night : ivory);
 
   static Color card(BuildContext context) =>
-      isDark(context) ? nightCard : cardLight;
+      surfacesOf(context)?.card ?? (isDark(context) ? nightCard : cardLight);
 
   static Color border(BuildContext context) =>
-      isDark(context) ? borderDark : borderLight;
+      surfacesOf(context)?.border ??
+      (isDark(context) ? borderDark : borderLight);
 
-  static Color text(BuildContext context) => isDark(context) ? ivory : ink;
+  static Color text(BuildContext context) =>
+      surfacesOf(context)?.text ?? (isDark(context) ? ivory : ink);
 
   static Color muted(BuildContext context) =>
-      isDark(context) ? mutedDark : mutedLight;
+      surfacesOf(context)?.muted ?? (isDark(context) ? mutedDark : mutedLight);
+
+  /// تدرّج البطل بلون الثيم المفعّل ومقدمته المقروءة فوق طرفيه.
+  static LinearGradient heroGradient(BuildContext context) =>
+      surfacesOf(context)?.heroGradient ?? heroTextGradient;
+
+  static Color onHero(BuildContext context) =>
+      surfacesOf(context)?.onHero ?? ink;
 
   /// لون فئة/شارة قابل للقراءة نصًا صغيرًا في الوضعين.
   static Color readable(BuildContext context, Color sunny) {
@@ -104,6 +119,65 @@ abstract final class ThalabPalette {
       gold => const Color(0xFFE9C37A),
       _ => sunny,
     };
+  }
+}
+
+/// أسطح ثيم مشتقة من لون تمييز واحد: خلفية وكارت وحد ونص
+/// وخافت وتدرّج بطل، محسوبة في theme.dart لكل لون من الخمسة
+/// في الوضعين، وتقرأها اللوحة من الثيم فتتلون الشاشات كلها
+/// بتناسق واحد بدل تلوين عناصر صغيرة فوق أسطح ثابتة.
+@immutable
+class ThalabSurfaces extends ThemeExtension<ThalabSurfaces> {
+  const ThalabSurfaces({
+    required this.background,
+    required this.card,
+    required this.border,
+    required this.text,
+    required this.muted,
+    required this.heroGradient,
+    required this.onHero,
+  });
+
+  final Color background;
+  final Color card;
+  final Color border;
+  final Color text;
+  final Color muted;
+  final LinearGradient heroGradient;
+  final Color onHero;
+
+  @override
+  ThalabSurfaces copyWith({
+    Color? background,
+    Color? card,
+    Color? border,
+    Color? text,
+    Color? muted,
+    LinearGradient? heroGradient,
+    Color? onHero,
+  }) =>
+      ThalabSurfaces(
+        background: background ?? this.background,
+        card: card ?? this.card,
+        border: border ?? this.border,
+        text: text ?? this.text,
+        muted: muted ?? this.muted,
+        heroGradient: heroGradient ?? this.heroGradient,
+        onHero: onHero ?? this.onHero,
+      );
+
+  @override
+  ThalabSurfaces lerp(ThalabSurfaces? other, double t) {
+    if (other == null) return this;
+    return ThalabSurfaces(
+      background: Color.lerp(background, other.background, t)!,
+      card: Color.lerp(card, other.card, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      text: Color.lerp(text, other.text, t)!,
+      muted: Color.lerp(muted, other.muted, t)!,
+      heroGradient: LinearGradient.lerp(heroGradient, other.heroGradient, t)!,
+      onHero: Color.lerp(onHero, other.onHero, t)!,
+    );
   }
 }
 
@@ -144,32 +218,6 @@ class ThalabEntrance extends StatelessWidget {
 /// أسماء الدخول القديمة لكل قسم — نفس الويدجت ونفس التوقيت.
 typedef GallerySunnyEntrance = ThalabEntrance;
 typedef MusicSunnyEntrance = ThalabEntrance;
-typedef MoreSunnyEntrance = ThalabEntrance;
-
-/// دخول رفيق المتتابع: تلاشي + انزلاق أطول بلا تكبير، ويتوقف
-/// مع تقليل حركة النظام.
-class V6Entrance extends StatelessWidget {
-  const V6Entrance({super.key, required this.child, this.index = 0});
-  final Widget child;
-  final int index;
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) return child;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 520 + index * 55),
-      curve: Curves.easeOutCubic,
-      builder: (context, t, child) => Opacity(
-        opacity: t,
-        child: Transform.translate(
-          offset: Offset(0, 18 * (1 - t)),
-          child: child,
-        ),
-      ),
-      child: child,
-    );
-  }
-}
 
 // ---------------------------------------------------------------------------
 // هوية الثعلب: لوحات الأقسام الأربعة المستوحاة من الشعار نفسه.

@@ -5,6 +5,8 @@ import 'dart:math' as math;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'design/thalab_design.dart';
+
 /// خلفية الثعلب الهادئة: تدرّج لوني ناعم + إضاءة خفيفة + نقش هندسي إسلامي شفاف جدًا.
 /// تتبدّل تلقائيًا بين الوضعين الفاتح والليلي، وتوضع خلف كل الشاشات من MaterialApp.builder.
 class ThalabBackground extends StatelessWidget {
@@ -23,6 +25,7 @@ class ThalabBackground extends StatelessWidget {
             painter: _CalmBackdropPainter(
               dark: dark,
               accent: theme.colorScheme.primary,
+              background: ThalabPalette.background(context),
             ),
             size: Size.infinite,
           ),
@@ -36,16 +39,25 @@ class ThalabBackground extends StatelessWidget {
 class _CalmBackdropPainter extends CustomPainter {
   final bool dark;
   final Color accent;
-  const _CalmBackdropPainter({required this.dark, required this.accent});
+  final Color background;
+  const _CalmBackdropPainter({
+    required this.dark,
+    required this.accent,
+    required this.background,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final rect = Offset.zero & size;
 
-    // 1) التدرّج الأساسي
-    final top = dark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED);
-    final bottom = dark ? const Color(0xFF2B211B) : const Color(0xFFFBE9D6);
+    // 1) التدرّج الأساسي من سطح الثيم المفعّل إلى صبغة أعمق
+    // من لونه، فيتلون المشهد كله بلون الثيم لا إضاءة صغيرة فقط.
+    final top = background;
+    final bottom = Color.alphaBlend(
+      accent.withValues(alpha: dark ? 0.16 : 0.14),
+      background,
+    );
     canvas.drawRect(
       rect,
       Paint()
@@ -63,7 +75,10 @@ class _CalmBackdropPainter extends CustomPainter {
         r,
         Paint()
           ..shader = RadialGradient(
-            colors: [color.withValues(alpha: alpha), color.withValues(alpha: 0)],
+            colors: [
+              color.withValues(alpha: alpha),
+              color.withValues(alpha: 0)
+            ],
           ).createShader(Rect.fromCircle(center: c, radius: r)),
       );
     }
@@ -104,11 +119,12 @@ class _CalmBackdropPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = (dark ? Colors.white : accent).withValues(alpha: dark ? 0.035 : 0.05),
+        ..color = (dark ? Colors.white : accent)
+            .withValues(alpha: dark ? 0.035 : 0.05),
     );
   }
 
   @override
   bool shouldRepaint(covariant _CalmBackdropPainter old) =>
-      old.dark != dark || old.accent != accent;
+      old.dark != dark || old.accent != accent || old.background != background;
 }

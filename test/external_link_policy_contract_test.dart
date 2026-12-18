@@ -61,7 +61,7 @@ void main() {
     expect(block, contains('result.success(false)'));
   });
 
-  test('openUserConfirmedUrl مخططات آمنة فقط وقارئ QR يستعمله', () {
+  test('openUserConfirmedUrl مخططات آمنة فقط وبلّغ عن مشكلة يستعمله', () {
     final start = mainActivity.indexOf('"openUserConfirmedUrl"');
     expect(start, isNonNegative);
     final block = mainActivity.substring(start, start + 900);
@@ -78,11 +78,17 @@ void main() {
     for (final scheme in ['intent', 'file', 'content', 'javascript']) {
       expect(policy, isNot(contains('"$scheme"')));
     }
+    // ركن QR إنشاء فقط (حُذف التحليل نهائيًا) فلا يفتح روابط
+    // أصلًا؛ المستعمل الوحيد للقناة «بلّغ عن مشكلة» (mailto).
     final qr = File(
       'lib/features/more/utilities/qr_corner_screen.dart',
     ).readAsStringSync();
-    expect(qr, contains('openUserConfirmedUrl'));
+    expect(qr, isNot(contains('openUserConfirmedUrl')));
     expect(qr, isNot(contains('openExternalUrl')));
+    final report = File(
+      'lib/features/more/system/report_problem.dart',
+    ).readAsStringSync();
+    expect(report, contains('openUserConfirmedUrl'));
   });
 
   test('NOTICE يوثّق الأذان المدمج ولا أجواء محذوفة', () {

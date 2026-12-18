@@ -14,15 +14,18 @@ import '../../core/fox_expression.dart';
 import '../../core/locale_format.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/theme.dart';
+import '../../core/update_checker.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
+import 'developer_sheet.dart';
 import 'more_hub_widgets.dart';
 import 'more_registry.dart';
 import 'system/profile_and_settings.dart';
+import 'system/update_banner.dart';
 
 /// رئيسية «المزيد» — «أ · لوحة حية» المعتمدة: بلا AppBar تقليدي،
 /// عنوان وثلاثة اختصارات أعلى اليسار (نهاية الصف في RTL: إعدادات،
-/// صدقة جارية 🌿، شمس/قمر)، ويدجت هوية ديناميكية بالثعلب، كارت
+/// 🌿 بطاقة تعريف المطوّر، شمس/قمر)، ويدجت هوية ديناميكية بالثعلب، كارت
 /// صدقة جارية عريض، طلاب وتركيز متوازيتان، «جيب الثعلب السري»
 /// عريض داكن، ثم «صندوق الأدوات» وكروت مستقلة مفرودة (عمر،
 /// كلمات مرور، محلل نصوص، QR، نسخ احتياطي، ملاحظات سريعة،
@@ -41,12 +44,26 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   int _hijriOffset = 0;
   bool _wasActive = true;
 
+  /// نسخة أحدث وجدها فحص الـ١٠ أيام التلقائي ولم تُخفَ بعد.
+  String? _updateVersion;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _hub.init();
     _loadHijriOffset();
+    _checkForUpdate();
+  }
+
+  /// فحص التحديث التلقائي عند فتح «المزيد»: يحترم إيقاف
+  /// المستخدم واستحقاق الـ١٠ أيام داخل UpdateChecker نفسه،
+  /// فلا شبكة إلا عند الاستحقاق، والتنبيه شريط هادئ هنا فقط.
+  Future<void> _checkForUpdate() async {
+    final version = await UpdateChecker.newerVersion();
+    if (mounted && version != null) {
+      setState(() => _updateVersion = version);
+    }
   }
 
   @override
@@ -138,7 +155,21 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 120),
               children: [
-                enter(_buildHeader(context, sadaqah)),
+                enter(_buildHeader(context)),
+                if (_updateVersion != null) ...[
+                  const SizedBox(height: 12),
+                  enter(
+                    UpdateBanner(
+                      version: _updateVersion!,
+                      onDismiss: () async {
+                        await UpdateChecker.dismiss(_updateVersion!);
+                        if (mounted) {
+                          setState(() => _updateVersion = null);
+                        }
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 enter(_buildIdentity(context)),
                 const SizedBox(height: 13),
@@ -219,8 +250,9 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   /// العنوان وثلاثة اختصارات متناسقة في نهاية الصف (أعلى اليسار
-  /// في RTL): ترس إعدادات، ورقة صدقة جارية، شمس/قمر يبدّل فعليًا.
-  Widget _buildHeader(BuildContext context, MoreTool sadaqah) {
+  /// في RTL): ترس إعدادات، ورقة 🌿 تفتح بطاقة تعريف المطوّر
+  /// (صدقة جارية بكارتها المستقل أسفلها)، شمس/قمر يبدّل فعليًا.
+  Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(
       children: [
@@ -243,11 +275,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         const SizedBox(width: 8),
         _shortcut(
           context,
-          key: const ValueKey('more-shortcut-sadaqah'),
+          key: const ValueKey('more-shortcut-developer'),
           icon: Icons.eco_rounded,
           color: MoreSunny.sageDeep,
-          tooltip: l10n.moreSadaqahTitle,
-          onTap: () => _openTool(sadaqah),
+          tooltip: l10n.settingsAboutDeveloperTitle,
+          onTap: () => showDeveloperSheet(context),
         ),
         const SizedBox(width: 8),
         ValueListenableBuilder<ThemeMode>(
@@ -327,11 +359,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
         decoration: BoxDecoration(
-          gradient: MoreSunny.heroTextGradient,
+          gradient: ThalabPalette.heroGradient(context),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: MoreSunny.orange.withValues(alpha: 0.30),
+              color:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.30),
               blurRadius: 18,
               offset: const Offset(0, 7),
             ),
@@ -381,10 +414,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                         : l10n.moreHubGreetingWithName(greeting, _hub.userName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: MoreSunny.ink,
+                    style: TextStyle(
+                      color: ThalabPalette.onHero(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
+                      height: 1.35,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -393,7 +427,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: MoreSunny.ink.withValues(alpha: 0.78),
+                      color:
+                          ThalabPalette.onHero(context).withValues(alpha: 0.85),
                       fontSize: 13,
                       height: 1.5,
                     ),
@@ -431,10 +466,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: MoreSunny.ink,
+        style: TextStyle(
+          color: ThalabPalette.onHero(context),
           fontSize: 12,
           fontWeight: FontWeight.w700,
+          height: 1.35,
         ),
       ),
     );

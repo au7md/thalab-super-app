@@ -467,19 +467,38 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
             style: const TextStyle(color: Colors.white, fontSize: 16),
           ),
           actions: [
-            IconButton(
-              tooltip: l10n.editorUndo,
-              icon: const Icon(Icons.undo_rounded),
-              color: Colors.white70,
-              disabledColor: Colors.white24,
-              onPressed: _history.canUndo && !_saving ? _undo : null,
-            ),
-            IconButton(
-              tooltip: l10n.editorRedo,
-              icon: const Icon(Icons.redo_rounded),
-              color: Colors.white70,
-              disabledColor: Colors.white24,
-              onPressed: _history.canRedo && !_saving ? _redo : null,
+            // «قارن» عين فقط بلا اسم، مكان تراجع/إعادة القديم أعلى:
+            // ضغط مطوّل يعرض الأصل بنفس التأطير والإفلات يرجع.
+            // التراجع/الإعادة نزلا مصغّرين في صف الاختصارات تحت العنوان.
+            Tooltip(
+              message: l10n.editorCompare,
+              child: Semantics(
+                button: true,
+                toggled: _compare,
+                label: l10n.editorCompare,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onLongPressStart: _img == null || _saving
+                      ? null
+                      : (_) {
+                          Haptics.selectionClick();
+                          setState(() => _compare = true);
+                        },
+                  onLongPressEnd: (_) => setState(() => _compare = false),
+                  onLongPressCancel: () => setState(() => _compare = false),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(
+                      _compare
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_outlined,
+                      color: _compare ? GallerySunny.orange : Colors.white70,
+                      size: 23,
+                    ),
+                  ),
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
@@ -553,6 +572,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                     ignoring: _saving,
                     child: Column(
                       children: [
+                        _shortcutBar(),
                         Expanded(child: _buildPreview(_img!)),
                         _buildPanel(_img!),
                       ],

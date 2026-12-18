@@ -47,10 +47,10 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   int? _lastCalibrationMs;
   double? _gpsAccuracyM;
 
-  /// هندسة محاكاة v2: رأس السهم البرتقالي يقف على بُعد 56 من المركز
+  /// هندسة محاكاة v2: رأس السهم البرتقالي يقف على بُعد 66 من المركز
   /// ومركز علامة الكعبة على بُعد 88، فيبقى فراغ هادئ بينهما ولا
   /// يغطي السهم الكعبة عند الوصول.
-  static const double _needleTipRadius = 56;
+  static const double _needleTipRadius = 66;
   static const double _kaabaRadius = 88;
   static const double _compassSize = 288;
 
@@ -1128,7 +1128,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               ),
                             ),
                             // علامة الكعبة عند زاوية القبلة: مركزها على
-                            // بُعد 88 من المركز، والسهم يقف قبلها.
+                            // بُعد 88 من المركز، والسهم أطول قليلًا ويقف قبلها.
                             Positioned(
                               left: (_compassSize + 12) / 2 +
                                   _kaabaRadius * math.sin(angleDiff) -
@@ -1176,8 +1176,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 ],
                               ),
                             ),
-                            // سهم القبلة البرتقالي الأصغر: رأسه على بُعد
-                            // 56 من المركز فلا يغطي الكعبة أبدًا.
+                            // سهم القبلة البرتقالي: رأسه على بُعد
+                            // 66 من المركز فلا يغطي الكعبة أبدًا.
                             CustomPaint(
                               size: const Size(_compassSize, _compassSize),
                               painter: _QiblaNeedlePainter(
@@ -1505,8 +1505,10 @@ class _CompassDialPainter extends CustomPainter {
               : const Color(0xFFD9C49C);
       tickPaint.strokeWidth = isMid ? 3 : 2;
 
-      final outerR = radius - 12;
-      final innerR = outerR - (isMajor ? 14 : (isMid ? 14 : 9));
+      // الشرط الصغيرة داخل حافة الدائرة تمامًا بلا خروج: طرفها
+      // الخارجي قبل الحافة بمسافة واضحة وطولها أقصر.
+      final outerR = radius - 20;
+      final innerR = outerR - (isMajor ? 12 : (isMid ? 11 : 7));
       final rad = (deg - 90) * math.pi / 180;
 
       canvas.drawLine(
@@ -1518,7 +1520,7 @@ class _CompassDialPainter extends CustomPainter {
 
     labels.forEach((deg, text) {
       final rad = (deg - 90) * math.pi / 180;
-      final rText = radius - 38;
+      final rText = radius - 44;
       final tp = TextPainter(
         text: TextSpan(
           text: text,

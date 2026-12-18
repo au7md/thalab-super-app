@@ -2,18 +2,27 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// اهتزاز موحّد يحترم مفتاح «الاهتزاز التفاعلي» في الإعدادات.
+///
+/// المفتاح يُقرأ حيًا من التخزين عند كل اهتزاز (لا نسخة مخزّنة
+/// في الذاكرة قد تتقادم بعد استعادة نسخة احتياطية أو تبديل من
+/// شاشة أخرى)، فما يعد به المفتاح هو ما يحدث فعلًا: مفعّل يعني
+/// اهتزازًا عند الضغط والتنقل والتبديل، ومطفأ يعني صمتًا تامًا
+/// من هذا المسار. (للتسبيح وضع اهتزازه الخاص داخل رفيق.)
 class Haptics {
   Haptics._();
-  static bool? _enabled;
+
+  static const String prefKey = 'settings_haptic';
 
   static Future<bool> _on() async {
-    if (_enabled != null) return _enabled!;
     final prefs = await SharedPreferences.getInstance();
-    _enabled = prefs.getBool('settings_haptic') ?? true;
-    return _enabled!;
+    return prefs.getBool(prefKey) ?? true;
   }
 
-  static void setEnabled(bool v) => _enabled = v;
+  /// حفظ قرار المستخدم فورًا حتى يقرأه الاهتزاز التالي مباشرة.
+  static Future<void> setEnabled(bool v) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(prefKey, v);
+  }
 
   static Future<void> lightImpact() async {
     if (await _on()) await HapticFeedback.lightImpact();

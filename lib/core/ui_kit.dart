@@ -55,13 +55,6 @@ Color thalabReadableOnSurface(Color color, {required bool isDark}) {
 Color thalabDangerOnSurface({required bool isDark}) =>
     thalabReadableOnSurface(Colors.redAccent, isDark: isDark);
 
-/// لون التمييز المختار كنص/أيقونة صغيرة فوق سطح التطبيق: النسخة
-/// المضبوطة التباين (≥4.5:1) لا الخام — الخام للأيقونات الكبيرة
-/// والأسطح فقط (انظر docs/DESIGN_FOUNDATIONS.md).
-Color thalabAccentText(BuildContext context) =>
-    ThemeController.instance.accent.value
-        .primaryOnSurface(Theme.of(context).brightness == Brightness.dark);
-
 /// زجاج الطبقة الوظيفية للتحكمات العائمة فقط (مشغّل مصغّر، شريط
 /// نقل عائم) — أبدًا بطاقات محتوى. صبغة كثيفة + ضبابية خلفية +
 /// حافة لمعة، والتباين العالي من النظام يلغي الشفافية والضبابية

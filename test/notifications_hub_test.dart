@@ -188,11 +188,11 @@ void main() {
       final semantics = tester.ensureSemantics();
       await pumpHub(tester, const Locale('ar', 'EG'));
 
-      // الحالة في تبويب الهدوء بالمحاكاة v3.
+      // الحالة في تبويب «المزيد» (كان «الهدوء»).
       expect(find.text('الصلوات'), findsOneWidget);
       expect(find.text('الأذكار'), findsOneWidget);
       expect(find.text('قوة التنبيه'), findsNothing);
-      await tester.tap(find.text('الهدوء'));
+      await tester.tap(find.text('المزيد'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.scrollUntilVisible(find.text('حالة الأذان والأذونات'), 300);
       await tester.pump(const Duration(milliseconds: 300));
@@ -245,7 +245,7 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 150)));
       await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.tap(find.text('الهدوء'));
+      await tester.tap(find.text('المزيد'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.scrollUntilVisible(find.text('صوتي الخاص'), 300);
       await tester.pump(const Duration(milliseconds: 300));
@@ -266,8 +266,7 @@ void main() {
       // فالتمرير راجع لأعلى (delta سالبة) حتى بطاقة الظهر نفسها.
       // التبويبات أعلى الشاشة وقد تمررت خارج العرض: نرجع لأعلى أولًا.
       for (var i = 0; i < 4 && find.text('الصلوات').evaluate().isEmpty; i++) {
-        await tester.drag(
-            find.byType(ListView).first, const Offset(0, 1200));
+        await tester.drag(find.byType(ListView).first, const Offset(0, 1200));
         await tester.pump(const Duration(milliseconds: 300));
       }
       await tester.tap(find.text('الصلوات'));
@@ -315,10 +314,63 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('افتراضيات المؤذنين والقلم وأذكار بعد الصلاة 30 وترتيب المزيد',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpHub(tester, const Locale('ar', 'EG'));
+
+      // بلا أي اختيار محفوظ: الفجر إسلام صبحي — فجر، والظهر
+      // عبد الباسط، ولا «تنبيه النظام الافتراضي» في أي بطاقة.
+      expect(find.textContaining('إسلام صبحي'), findsWidgets);
+      expect(find.textContaining('عبد الباسط عبد الصمد'), findsWidgets);
+      expect(find.textContaining('تنبيه النظام الافتراضي'), findsNothing);
+      // قلم بدل كلمة «تعديل»: أيقونة بتلميح، ولا نص تعديل ظاهر.
+      expect(find.byIcon(Icons.edit_rounded), findsWidgets);
+      expect(find.byTooltip('تعديل'), findsWidgets);
+      expect(find.text('تعديل'), findsNothing);
+
+      // الأذكار: بعد الصلاة افتراضيًا 30 دقيقة، والنص كامل يلتف.
+      await tester.tap(find.text('الأذكار'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
+      expect(find.textContaining('بعد كل صلاة بـ 30 دقائق'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // المزيد: «تنبيهات أخرى» أعلى من «ساعات الهدوء»، وخيارا
+      // قناة الوسائط وقفل الصوت موجودان والتابع معطَّل بدونها.
+      await tester.tap(find.text('المزيد'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('تنبيهات أخرى'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('ساعات الهدوء'), 300);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.getTopLeft(find.text('تنبيهات أخرى')).dy,
+        lessThan(tester.getTopLeft(find.text('ساعات الهدوء')).dy),
+      );
+      await tester.scrollUntilVisible(
+          find.text('قناة صوت الأذان: الوسائط'), 300);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('قفل الصوت بمجرد الضغط على زرار الصوت'), findsOneWidget);
+      final stopRow = find
+          .ancestor(
+            of: find.text('قفل الصوت بمجرد الضغط على زرار الصوت'),
+            matching: find.byType(Row),
+          )
+          .first;
+      final stopSwitch = tester.widget<Switch>(
+          find.descendant(of: stopRow, matching: find.byType(Switch)));
+      expect(stopSwitch.onChanged, isNull,
+          reason: 'قفل الصوت تابع لقناة الوسائط وهي مقفولة افتراضيًا');
+      expect(tester.takeException(), isNull);
+
+      semantics.dispose();
+      await unmount(tester);
+    });
+
     testWidgets('الشاشة بالإنجليزية من ARB', (tester) async {
       await pumpHub(tester, const Locale('en'));
       expect(find.text('Notifications center'), findsWidgets);
-      await tester.tap(find.text('Quiet'));
+      await tester.tap(find.text('More'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.scrollUntilVisible(
           find.text('Adhan status and permissions'), 300);

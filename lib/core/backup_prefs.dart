@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fajr_pre_alarm.dart';
+
 /// النسخ الاحتياطي لإعدادات التطبيق — قائمة سماح صريحة.
 ///
 /// قبل إعادة بناء «المزيد» كانت القاعدة قائمة حظر: أي مفتاح جديد
@@ -69,7 +71,7 @@ const Set<String> _allowedStringKeys = <String>{
   // ملاحظات سريعة (محتوى مستخدم، لا أسرار)
   'more_quick_notes_v1',
   'thalab_focus_today_date',
-  // موسيقى باقية (قوائم/عناوين/إحصاء/رف طويل/محطة/تدريب/تفريغ/فصول)
+  // موسيقى باقية (قوائم/عناوين/إحصاء/رف طويل/محطة/فصول)
   'audio_custom_playlists',
   'audio_custom_titles',
   'audio_play_counts',
@@ -79,12 +81,12 @@ const Set<String> _allowedStringKeys = <String>{
   'audio_equalizer_v1',
   'audio_long_shelf_v1',
   'audio_library_radio_stations_v1',
-  'audio_practice_segments_v1',
-  'audio_transcripts_v1',
   'audio_bookmarks',
   'audio_sort',
   // صدقة جارية الموحّدة: مفاتيح more_sadaqah_* فقط
   // (عادة شخصية وتقدم، لا سر ولا بيانات جهاز)
+  // منبّه قبل الفجر: اسم مورد fajr_pre_* لا مسار جهاز
+  'fajr_pre_sound',
   'more_sadaqah_intention',
   'more_sadaqah_last_done_date',
 };
@@ -92,6 +94,10 @@ const Set<String> _allowedStringKeys = <String>{
 const Set<String> _allowedBoolKeys = <String>{
   'settings_haptic',
   'adhan_follow_ringer',
+  // قناة صوت الأذان (وسائط/إشعارات) وقفل الصوت بزرار الصوت:
+  // إعدادا تشغيل يسافران مع النسخة كباقي إعدادات الأذان.
+  'adhan_media_channel',
+  'adhan_volume_key_stop',
   'notif_master_enabled',
   'notif_after_prayer',
   'notif_azkar_evening',
@@ -99,6 +105,9 @@ const Set<String> _allowedBoolKeys = <String>{
   'notif_azkar_sleep',
   'notif_daily_dhikr',
   'notif_fajr_special',
+  'fajr_pre_enabled',
+  'fajr_pre_vibrate',
+  'fajr_pre_respect_silent',
   'notif_hijri_events',
   'notif_quran_wird',
   'notif_rafiqi_daily',
@@ -134,6 +143,9 @@ const Set<String> _allowedIntKeys = <String>{
   'daily_focus_goal_min',
   'age_birth_date_ms',
   'adhan_volume_pct',
+  'fajr_pre_minutes',
+  'fajr_pre_repeat',
+  'fajr_pre_volume_pct',
   'hijri_day_offset',
   'calendar_week_start',
   'notif_after_prayer_mins',
@@ -321,6 +333,15 @@ double _roundCoord3(double v) => (v * 1000).round() / 1000;
 int _clampRestoredInt(String key, int value) {
   int clamp(int lo, int hi) => value.clamp(lo, hi);
   if (key == 'adhan_volume_pct') return clamp(0, 100);
+  if (key == 'fajr_pre_minutes') {
+    return clamp(
+        FajrPreAlarmSettings.minMinutes, FajrPreAlarmSettings.maxMinutes);
+  }
+  if (key == 'fajr_pre_repeat') {
+    return clamp(
+        FajrPreAlarmSettings.minRepeat, FajrPreAlarmSettings.maxRepeat);
+  }
+  if (key == 'fajr_pre_volume_pct') return clamp(0, 100);
   if (key == 'hijri_day_offset') return clamp(-2, 2);
   if (key == 'calendar_week_start') {
     return value == DateTime.sunday ? DateTime.sunday : DateTime.saturday;
@@ -373,6 +394,13 @@ Object? _sanitizeEntry(String key, Object? raw) {
   switch (type) {
     case _PrefType.string:
       if (value is! String || value.length > _maxStringLength) return null;
+      // صوت قبل الفجر اسم مورد fajr_pre_* فقط؛ أي قيمة أخرى
+      // (مسار جهاز من نسخة معدّلة مثلًا) تُصفَّر لا تُزرع.
+      if (key == FajrPreAlarmSettings.soundKey &&
+          value.isNotEmpty &&
+          !FajrPreAlarmSettings.isValidSoundName(value)) {
+        return '';
+      }
       return value;
     case _PrefType.boolean:
       return value is bool ? value : null;

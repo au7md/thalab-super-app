@@ -430,7 +430,9 @@ class ThumbCache {
         if (e is! File) continue;
         try {
           final stat = await e.stat();
-          final isTmp = e.path.contains('.tmp');
+          // اسم الملف فقط: مسار مجلد فيه «.tmp» لا يجعل كل
+          // المصغّرات مؤقتات تُحذف بعد ساعة من عمرها.
+          final isTmp = e.uri.pathSegments.last.contains('.tmp');
           if (isTmp &&
               now.difference(stat.modified) > const Duration(hours: 1)) {
             await _deleteQuietly(e);

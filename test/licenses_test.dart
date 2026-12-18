@@ -1,6 +1,6 @@
 // شاشة التراخيص والإسناد: الإدخالات اليدوية (خطوط OFL، صور المصحف،
 // تسجيلات الأذان، الأذكار) مسجّلة مرة واحدة وتظهر
-// في LicensePage جنب تراخيص الحزم التلقائية.
+// في صفحة التراخيص المنظمة جنب تراخيص الحزم التلقائية.
 
 import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
@@ -20,6 +20,8 @@ void main() {
     final packages = entries.expand((e) => e.packages).toList();
 
     for (final name in [
+      'تطبيق «الثعلب» وكوده',
+      'رسوم الثعلب وأيقونته',
       'خط Amiri',
       'خط Amiri Quran',
       'خط Readex Pro',
@@ -55,7 +57,7 @@ void main() {
     expect(textOf('تسجيلات الأذان'), contains('لا يدخل النسخة الاحتياطية'));
   });
 
-  testWidgets('الزر يفتح LicensePage باسم التطبيق', (t) async {
+  testWidgets('الزر يفتح صفحة التراخيص المنظمة باسم التطبيق', (t) async {
     await t.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -76,7 +78,17 @@ void main() {
     // بث التراخيص يخلص، وهو برة زمن الاختبار الوهمي.
     await t.pump();
     await t.pump(const Duration(milliseconds: 600));
-    expect(find.byType(LicensePage), findsOneWidget);
-    expect(find.text('الثعلب'), findsWidgets);
+    // بث LicenseRegistry وقراءة ملفات OFL حقيقيان: ننتظرهما خارج
+    // الزمن الوهمي حتى تظهر المجموعات.
+    await t.runAsync(() async {
+      for (var i = 0; i < 50; i++) {
+        if (find.text('المحتوى والأصول').evaluate().isNotEmpty) break;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await t.pump();
+      }
+    });
+    expect(find.byType(ThalabLicensesScreen), findsOneWidget);
+    expect(find.textContaining('الثعلب'), findsWidgets);
+    expect(find.text('المحتوى والأصول'), findsOneWidget);
   });
 }

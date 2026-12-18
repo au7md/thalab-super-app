@@ -77,6 +77,11 @@ class MusicController extends ChangeNotifier {
   final ValueNotifier<Duration> duration =
       ValueNotifier<Duration>(Duration.zero);
   final ValueNotifier<bool> playing = ValueNotifier<bool>(false);
+
+  /// مصدر المقطع الحالي ما زال يُحمَّل (أول ضغطة/تبديل مقطع): الواجهة
+  /// تعرض مؤشر تحميل بدل زر تشغيل صامت يوحي أن الضغطة لم تصل،
+  /// فيضغط المستخدم ثانية وثالثة.
+  final ValueNotifier<bool> loadingSource = ValueNotifier<bool>(false);
   final ValueNotifier<int> sleepLeft = ValueNotifier<int>(0);
   final ValueNotifier<String> sleepLabel = ValueNotifier<String>('');
 
@@ -128,6 +133,16 @@ class MusicController extends ChangeNotifier {
   /// نهائي يُفرَّغ المصدر حتى لا يستأنف زر التشغيل مقطعًا سابقًا
   /// بينما الواجهة والإشعار على مقطع آخر.
   bool _sourceLoaded = false;
+
+  /// جيل التحميل الجاري حاليًا (0 = لا تحميل). ضغطة تشغيل أثناء
+  /// تحميل المقطع الحالي لا تعيد التحميل من الصفر — كانت كل ضغطة
+  /// إضافية أثناء أول تحميل تُبطل التحميل السابق وتبدأ غيره، فلا
+  /// يعمل الصوت إلا بعد أن يتوقف المستخدم عن الضغط.
+  int _loadingGen = 0;
+
+  /// جيل نية التشغيل التلقائي المعلّقة أثناء التحميل (0 = لا نية):
+  /// ضغطة أثناء التحميل تقلب النية (إلغاء/تفعيل) بدل إعادة التحميل.
+  int _pendingAutoplayGen = 0;
   int _lastPersistSec = -1;
 
   // ---------------- المؤقّت ----------------

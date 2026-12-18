@@ -195,11 +195,11 @@ class MoreCornerCard extends StatelessWidget {
                     fontSize: ThalabType.bodyLg,
                     fontWeight: ThalabType.heavy,
                     color: ThalabPalette.text(context),
-                    height: 1.3,
+                    height: 1.42,
                   ),
                 ),
                 if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(
                     subtitle!,
                     style: TextStyle(

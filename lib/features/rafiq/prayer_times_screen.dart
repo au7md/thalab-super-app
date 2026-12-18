@@ -24,7 +24,6 @@ import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
 import '../../core/adhan_sounds.dart';
-import '../../core/fox_mascot.dart';
 import 'adhkar_hub_screen.dart';
 import 'qibla_screen.dart';
 import 'prayer_location_sheet.dart';
@@ -125,8 +124,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   /// مؤذنًا/تنبيهًا غيّره المستخدم للتو.
   void _loadNotifSummary(SharedPreferences prefs) {
     for (final key in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
-      _notifMuezzin[key] =
-          prefs.getString('prayer_muezzin_$key') ?? AdhanSounds.defaultId;
+      // نفس افتراضي مركز الإشعارات: مؤذن الفرض لمن لم يختر.
+      _notifMuezzin[key] = prefs.getString('prayer_muezzin_$key') ??
+          AdhanSounds.defaultMuezzinFor(key);
       _notifBefore[key] = (prefs.getInt('prayer_notif_${key}_before') ??
               (key == 'fajr' ? 15 : 10))
           .clamp(0, 120);
@@ -392,18 +392,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           ? const Color(0xFF211E1A)
           : const Color(0xFFFFF7ED),
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.prayerTimesTitle),
-            Text(
-              l10n.prayerDaySubtitle,
-              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-            ),
-          ],
+        // العنوان منزاح يمينًا قليلًا كما طلب أحمد، وبلا لوجو ثعلب.
+        title: Transform.translate(
+          offset: const Offset(10, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.prayerTimesTitle),
+              Text(
+                l10n.prayerDaySubtitle,
+                style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+              ),
+            ],
+          ),
         ),
         actions: [
-          const FoxMascot(size: 38, showBadge: false),
           IconButton(
             tooltip: l10n.prayerNotificationsHubTooltip,
             icon: const Icon(
@@ -417,7 +420,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
         children: [
-          // اختصار تحديد الموقع + ترس الإعدادات.
+          // شريط الموقع الأبيض (تعيينه من هنا) + ترس إعدادات صغير.
           Row(
             children: [
               Expanded(child: _locationRow()),
@@ -425,6 +428,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               IconButton.filledTonal(
                 tooltip: l10n.commonSettings,
                 onPressed: () => _openSettingsSheet(l10n),
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(40, 40),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 icon: const Icon(Icons.settings_rounded),
               ),
             ],
@@ -521,21 +531,31 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                CircularProgressIndicator(
-                  value: 1,
-                  strokeWidth: 8,
-                  backgroundColor:
-                      const Color(0xFFB83A18).withValues(alpha: 0.15),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFFB83A18),
+                const Positioned.fill(
+                  child: CircularProgressIndicator(
+                    value: 1,
+                    strokeWidth: 8,
+                    backgroundColor: Color(0x26B83A18),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Color(0xFFB83A18),
+                    ),
                   ),
                 ),
-                Text(
-                  l10n.prayerRawatibCount,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
+                // «١٢ ركعة» داخل الحلقة مضبوطة: حشو يتجاوز سمك
+                // الحلقة وتصغير تلقائي فلا يخرج النص عن الدائرة.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.prayerRawatibCount,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -684,27 +704,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 10),
-        Semantics(
-          button: true,
-          enabled: !_isLoadingLocation,
-          label: AppLocalizations.of(context).prayerUseGpsSemantics,
-          child: GestureDetector(
-            onTap: _isLoadingLocation ? null : () => _updateLocationOnline(),
-            child: Container(
-              padding: const EdgeInsets.all(11),
-              decoration: BoxDecoration(
-                color: const Color(0xFFB83A18).withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.my_location_rounded,
-                color: Color(0xFFB83A18),
-                size: 20,
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -767,8 +766,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   ({List<Color> bg, Color accent, bool dark}) _prayerPalette(String key) {
     switch (key) {
       case 'fajr':
+        // استثناء الفجر: فجرٌ بثلاث درجات (ليل بنفسجي عميق →
+        // بنفسج → توهّج أفق كهرماني) لا درجتين كباقي الصلوات.
         return (
-          bg: const [Color(0xFF2A2145), Color(0xFF4A2E5C)],
+          bg: const [
+            Color(0xFF1E1B3D),
+            Color(0xFF4A2E5C),
+            Color(0xFF9A5638),
+          ],
           accent: const Color(0xFFE8CF8F),
           dark: true,
         );
@@ -803,6 +808,40 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           dark: true,
         );
     }
+  }
+
+  /// خلفية ديناميكية متناسقة لكل صلاة: لونها الأساسي نفسه
+  /// دائمًا، لكن درجته تتحرك مع حالتها — القادمة/الحالية
+  /// أزهى بتوهّج لونها، والمنتهية تهدأ نحو الرمادي، وفي
+  /// الوضع الليلي تُعمَّق الخلفيات الفاتحة (شروق/ظهر/عصر)
+  /// بدل أن تبقى بقعًا مضيئة وسط شاشة ليلية. حجم الكارت لا
+  /// يتغير بالحالة؛ الفجر وحده أكبر دائمًا (انظر _buildPrayerCard).
+  ({List<Color> bg, Color accent, bool dark}) _dynamicPrayerPalette(
+    String key, {
+    required bool isNext,
+    required bool current,
+    required bool ended,
+  }) {
+    final base = _prayerPalette(key);
+    var bg = base.bg;
+    var dark = base.dark;
+    if (_isDark && !dark) {
+      bg = [
+        for (final c in bg) Color.lerp(c, const Color(0xFF211E1A), 0.72)!,
+      ];
+      dark = true;
+    }
+    if (ended) {
+      bg = [
+        for (final c in bg) Color.lerp(c, const Color(0xFF8A8178), 0.38)!,
+      ];
+    } else if (isNext || current) {
+      bg = [
+        for (var i = 0; i < bg.length; i++)
+          Color.lerp(bg[i], base.accent, i == bg.length - 1 ? 0.22 : 0.10)!,
+      ];
+    }
+    return (bg: bg, accent: base.accent, dark: dark);
   }
 
   String _windowEndLabel(AppLocalizations l10n, String key) => switch (key) {
@@ -903,11 +942,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   ) {
     final l10n = AppLocalizations.of(context);
     final isNext = d.prayer == nextPrayer;
-    final pal = _prayerPalette(d.key);
-    final fg = pal.dark ? Colors.white : const Color(0xFF241A12);
-    final muted = pal.dark
-        ? Colors.white.withValues(alpha: 0.82)
-        : const Color(0xFF6B5540);
+    // الفجر استثناء فوق الشروق: كارت أكبر وأميز دائمًا، وباقي
+    // الصلوات بنفس حجم كروتها الحالي تمامًا.
+    final isFajr = d.key == 'fajr';
     final end = _windowEnd(d.key, pt);
     final now = DateTime.now();
     final ended = end != null && !end.isAfter(now) && !isNext;
@@ -915,6 +952,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         !d.time!.isAfter(now) &&
         end != null &&
         end.isAfter(now);
+    final pal = _dynamicPrayerPalette(
+      d.key,
+      isNext: isNext,
+      current: current,
+      ended: ended,
+    );
+    final fg = pal.dark ? Colors.white : const Color(0xFF241A12);
+    final muted = pal.dark
+        ? Colors.white.withValues(alpha: 0.82)
+        : const Color(0xFF6B5540);
     final status = isNext
         ? l10n.prayerNextIn(formatCountdown(remaining))
         : current
@@ -926,119 +973,172 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     return FadeSlideIn(
       delay: Duration(milliseconds: 60 + index * 60),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: EdgeInsets.only(bottom: isFajr ? 14 : 12),
         clipBehavior: Clip.antiAlias,
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(isFajr ? 20 : 16),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: pal.bg,
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(isFajr ? 28 : 24),
           border: Border.all(
-            color: isNext ? const Color(0xFFF36B21) : _borderColor,
-            width: isNext ? 2 : 1,
+            color: isNext
+                ? const Color(0xFFF36B21)
+                : isFajr
+                    ? pal.accent.withValues(alpha: 0.75)
+                    : _borderColor,
+            width: isNext ? 2 : (isFajr ? 1.6 : 1),
           ),
+          boxShadow: [
+            if (isFajr || isNext)
+              BoxShadow(
+                color: pal.accent.withValues(alpha: isFajr ? 0.32 : 0.22),
+                blurRadius: isFajr ? 20 : 14,
+                offset: const Offset(0, 6),
+              ),
+          ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // شمس/قمر صغير بعيد عن منطقة الوقت ولا يغطيه (تحديث معتمد).
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color:
-                        Colors.white.withValues(alpha: pal.dark ? 0.16 : 0.55),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(d.icon, color: pal.accent, size: 20),
+            // توهّج سماء ناعم بلون الصلاة نفسها؛ للفجر نجوم
+            // صغيرة فوق الأفق زيادة على التوهّج.
+            PositionedDirectional(
+              top: -46,
+              end: -30,
+              child: Container(
+                width: isFajr ? 150 : 110,
+                height: isFajr ? 150 : 110,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: pal.accent.withValues(alpha: ended ? 0.06 : 0.14),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        d.name,
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w900,
-                          color: fg,
+              ),
+            ),
+            if (isFajr)
+              PositionedDirectional(
+                top: 2,
+                start: 64,
+                child: Row(
+                  children: [
+                    for (final size in const [3.0, 2.0, 2.6, 1.8])
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 14),
+                        child: Container(
+                          width: size,
+                          height: size,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.75),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        status.isEmpty ? d.fard : '${d.fard} • $status',
+                  ],
+                ),
+              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // شمس/قمر صغير بعيد عن منطقة الوقت ولا يغطيه (تحديث معتمد).
+                    Container(
+                      width: isFajr ? 46 : 38,
+                      height: isFajr ? 46 : 38,
+                      decoration: BoxDecoration(
+                        color: Colors.white
+                            .withValues(alpha: pal.dark ? 0.16 : 0.55),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(d.icon,
+                          color: pal.accent, size: isFajr ? 23 : 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            d.name,
+                            style: TextStyle(
+                              fontSize: isFajr ? 22 : 19,
+                              fontWeight: FontWeight.w900,
+                              color: fg,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            status.isEmpty ? d.fard : '${d.fard} • $status',
+                            style: TextStyle(fontSize: 11.5, color: muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // الوقت فوق كل شيء دائمًا، في منطقته الخاصة.
+                    Text(
+                      formatPrayerTime(l10n, d.time),
+                      style: TextStyle(
+                        fontSize: isFajr ? 30 : 24,
+                        fontWeight: FontWeight.w900,
+                        color: fg,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: isFajr ? 12 : 10),
+                Text(
+                  _prayerDescription(l10n, d.key),
+                  style: TextStyle(
+                      fontSize: isFajr ? 13 : 12.5, height: 1.6, color: muted),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _pill(
+                      l10n.prayerWindowPill(
+                        formatPrayerTime(l10n, d.time),
+                        _windowEndLabel(l10n, d.key),
+                        end == null ? '' : ' ${formatPrayerTime(l10n, end)}',
+                      ),
+                      pal.accent,
+                      pal.dark,
+                    ),
+                    for (final c in _sunnahChips(l10n, d.key))
+                      _pill(c, pal.accent, pal.dark,
+                          icon: Icons.add_circle_outline_rounded),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.notifications_none_rounded,
+                      size: 15,
+                      color: pal.accent,
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        _notifSummary(l10n, d.key),
                         style: TextStyle(fontSize: 11.5, color: muted),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // الوقت فوق كل شيء دائمًا، في منطقته الخاصة.
-                Text(
-                  formatPrayerTime(l10n, d.time),
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    color: fg,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              _prayerDescription(l10n, d.key),
-              style: TextStyle(fontSize: 12.5, height: 1.6, color: muted),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _pill(
-                  l10n.prayerWindowPill(
-                    formatPrayerTime(l10n, d.time),
-                    _windowEndLabel(l10n, d.key),
-                    end == null ? '' : ' ${formatPrayerTime(l10n, end)}',
-                  ),
-                  pal.accent,
-                  pal.dark,
-                ),
-                for (final c in _sunnahChips(l10n, d.key))
-                  _pill(c, pal.accent, pal.dark,
-                      icon: Icons.add_circle_outline_rounded),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Icon(
-                  Icons.notifications_none_rounded,
-                  size: 15,
-                  color: pal.accent,
-                ),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: Text(
-                    _notifSummary(l10n, d.key),
-                    style: TextStyle(fontSize: 11.5, color: muted),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => _openPrayerDetail(l10n, d, pt),
-                  child: Text(
-                    '${l10n.prayerDetails} ›',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      color: pal.dark ? Colors.white : pal.accent,
                     ),
-                  ),
+                    TextButton(
+                      onPressed: () => _openPrayerDetail(l10n, d, pt),
+                      child: Text(
+                        '${l10n.prayerDetails} ›',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          color: pal.dark ? Colors.white : pal.accent,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1195,8 +1295,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
-  /// إعدادات المواقيت والموقع منظمة في خمس بطاقات مجمعة
-  /// (الموقع/طريقة الحساب/المذهب/التعديل اليدوي/رؤية الهلال)
+  /// إعدادات المواقيت منظمة في بطاقات مجمعة
+  /// (طريقة الحساب/المذهب/التعديل اليدوي/رؤية الهلال) — بلا قسم
+  /// موقع: تعيينه من الشريط الأبيض في الصفحة نفسها.
   /// وزر حفظ ثابت أسفلها بملخص الاختيار. تنظيم فقط: كل قيمة
   /// ومنطق حفظ ومزامنة كما كان تمامًا — كل تغيير يُحفظ ويُطبَّق
   /// فورًا كما قبل، والحفظ يغلق.
@@ -1256,124 +1357,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
                       children: [
-                        _settingsGroup(
-                          key: const ValueKey('prayer-settings-location'),
-                          icon: Icons.location_on_rounded,
-                          title: l10n.prayerSettingsLocation,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.place_rounded,
-                                    color: Color(0xFFB83A18), size: 20),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        resolveLocationLabel(
-                                            l10n, _locationLabel),
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 15,
-                                        ),
-                                      ),
-                                      Text(
-                                        switch (_locationSource) {
-                                          LocationSource.gps =>
-                                            l10n.prayerLocationSourceGps,
-                                          LocationSource.manual =>
-                                            l10n.prayerLocationSourceManual,
-                                          LocationSource.fallback =>
-                                            l10n.prayerLocationFallback,
-                                        },
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          color: thalabMuted(context),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: const Color(0xFFB83A18),
-                                      minimumSize: const Size(0, 48),
-                                    ),
-                                    onPressed: () async {
-                                      await _updateLocationOnline();
-                                      setSheet(() {});
-                                    },
-                                    icon: const Icon(Icons.my_location_rounded,
-                                        size: 18),
-                                    label: Text(l10n.prayerUseGpsSemantics),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      minimumSize: const Size(0, 48),
-                                    ),
-                                    onPressed: () {
-                                      Navigator.pop(ctx);
-                                      _openLocationSelectorSheet();
-                                    },
-                                    icon: const Icon(Icons.search_rounded,
-                                        size: 18),
-                                    label: Text(l10n.prayerChangeCity),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.prayerQuickCities,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: thalabMuted(context),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final city in offlineCityPresets.take(5))
-                                  ChoiceChip(
-                                    label: Text(city.labelFor(l10n)),
-                                    selected: _locationLabel == city.labelAr,
-                                    onSelected: (_) async {
-                                      await _applyLocation(
-                                        lat: city.lat,
-                                        lng: city.lng,
-                                        label: city.labelAr,
-                                        mode: savedLocModeOffline,
-                                      );
-                                      setSheet(() {});
-                                    },
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              l10n.prayerLocationPrivacy,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                height: 1.55,
-                                color: thalabMuted(context),
-                              ),
-                            ),
-                          ],
-                        ),
                         _settingsGroup(
                           key: const ValueKey('prayer-settings-method'),
                           icon: Icons.calculate_rounded,

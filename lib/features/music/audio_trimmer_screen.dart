@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
@@ -79,6 +80,14 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   String? _drag;
   int _tempCounter = 0;
 
+  /// جيل تحميل الملف العامل: موجة ملف سابق لا تصل متأخرة فتدهس
+  /// موجة الملف الحالي بعد تحرير/تراجع سريع.
+  int _loadGen = 0;
+
+  /// موجات محسوبة بمسار الملف: التراجع/إعادة التحميل لنفس الملف
+  /// لا يعيدان فك الترميز من الصفر.
+  final Map<String, List<double>> _waveCache = <String, List<double>>{};
+
   bool get _hasEdits => _undo.isNotEmpty;
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
@@ -103,11 +112,16 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     _posSub = _player
         .createPositionStream(
           steps: 800,
-          minPeriod: const Duration(milliseconds: 16),
+          // 33ms تكفي لمؤشر وساعة سلسين وتخفف إعادة رسم الموجة
+          // للنصف تقريبًا عن 16ms.
+          minPeriod: const Duration(milliseconds: 33),
           maxPeriod: const Duration(milliseconds: 50),
         )
         .listen(_onPosition);
-    _loadWorking(_working, start: _start, end: _end);
+    // بلا start/end: التحديد الابتدائي هو الملف كله. تمرير القيم
+    // الافتراضية (0..1 ثانية) كان يلصق المقبضين معًا عند أول
+    // ثانية يسارًا بدل مقبض عند كل طرف.
+    _loadWorking(_working);
     AudioStudioUtils.loadBookmarks(widget.filePath).then((b) {
       if (!mounted) return;
       setState(
@@ -143,19 +157,24 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   // التحميل والموجة
   // ------------------------------------------------------------------
   Future<bool> _loadWorking(String path, {double? start, double? end}) async {
+    final gen = ++_loadGen;
     try {
       await _player.stop();
       final dur = await _player.setFilePath(path);
-      await _player.setSpeed(_speed);
+      if (_speed != 1.0) await _player.setSpeed(_speed);
       // مدة مجهولة = خطأ صريح، لا خط زمني مخترع من 10 ثوانٍ.
       final total = trimTotalFromMs((dur ?? _player.duration)?.inMilliseconds);
       if (total == null) throw StateError('unknown duration');
-      final wave = await _fetchWave(path);
       if (!mounted) return false;
+      // الجاهزية لا تنتظر الموجة: حسابها فكّ ترميز عند 96 موضعًا
+      // وكان يعلّق فتح المحرر وكل تحرير/تراجع خلف ستارة «جارٍ…»
+      // رغم أن القص نفسه نسخ مضغوط سريع. الشاشة تفتح فورًا بموجة
+      // مستوية صادقة ومقبضين عند الطرفين، والموجة الحقيقية تصل
+      // في الخلفية (أو فورًا من الذاكرة المؤقتة لنفس الملف).
       setState(() {
         _working = path;
         _total = total;
-        _wave = wave;
+        _wave = _waveCache[path] ?? List<double>.filled(_bars, 0.12);
         _end = clampTrimEnd(end ?? total, total: total, start: start ?? 0.0);
         _start = clampTrimStart(start ?? 0.0, total: total, end: _end);
         _bookmarks = _bookmarks.where((b) => b <= total).toList();
@@ -163,7 +182,17 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         _ready = true;
         _loadError = null;
       });
-      await _player.seek(_ms(_start));
+      if (_start > 0) await _player.seek(_ms(_start));
+      if (!_waveCache.containsKey(path)) {
+        unawaited(_fetchWave(path).then((wave) {
+          // موجة مستوية = فشل حساب: لا تُخزَّن حتى تُعاد المحاولة
+          // عند إعادة تحميل الملف بدل تجميد الفشل.
+          if (wave.any((v) => v > 0.13)) _waveCache[path] = wave;
+          if (mounted && gen == _loadGen && _working == path) {
+            setState(() => _wave = wave);
+          }
+        }));
+      }
       return true;
     } catch (_) {
       if (!mounted) return false;
@@ -237,14 +266,17 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   // ------------------------------------------------------------------
   // المقابض والتحديد
   // ------------------------------------------------------------------
-  void _setStart(double v) {
+  /// [seek] false أثناء السحب/الانزلاق: التحديد يتحرك فورًا بلا
+  /// seek لكل بكسل — عاصفة seeks على المشغّل كانت تؤخر المعالجة
+  /// وتجعل المقبض يزحف خلف الإصبع. التنقّل الفعلي عند الإفلات.
+  void _setStart(double v, {bool seek = true}) {
     setState(() => _start = clampTrimStart(v, total: _total, end: _end));
-    if (_pos.value < _start) _seekTo(_start);
+    if (seek && _pos.value < _start) _seekTo(_start);
   }
 
-  void _setEnd(double v) {
+  void _setEnd(double v, {bool seek = true}) {
     setState(() => _end = clampTrimEnd(v, total: _total, start: _start));
-    if (_pos.value > _end) _seekTo(_start);
+    if (seek && _pos.value > _end) _seekTo(_start);
   }
 
   void _onPanStart(DragStartDetails d, double w) {
@@ -261,11 +293,12 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     if (w <= 0) return;
     final t = trimWaveSeconds(d.localPosition.dx, total: _total, width: w);
     if (_drag == 'start') {
-      _setStart(t);
+      _setStart(t, seek: false);
     } else if (_drag == 'end') {
-      _setEnd(t);
+      _setEnd(t, seek: false);
     } else if (_drag == 'seek') {
-      _seekTo(t);
+      // مؤشر بصري فقط أثناء السحب؛ seek واحد عند الإفلات.
+      _pos.value = t.clamp(0.0, _total).toDouble();
     }
   }
 
@@ -277,6 +310,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       _seekTo(_start);
     } else if (mode == 'end') {
       _seekTo(math.max(_start, _end - 1.2));
+    } else if (mode == 'seek') {
+      _seekTo(_pos.value);
     }
   }
 
@@ -622,7 +657,13 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               FilledButton.icon(
                 onPressed: () {
                   setState(() => _loadError = null);
-                  _loadWorking(_working, start: _start, end: _end);
+                  // قبل أول تحميل ناجح _total ما زالت القيمة
+                  // الافتراضية: تحديد كامل لا 0..1 ثانية ملتصقة.
+                  if (_total > 1) {
+                    _loadWorking(_working, start: _start, end: _end);
+                  } else {
+                    _loadWorking(_working);
+                  }
                 },
                 icon: const Icon(Icons.refresh_rounded),
                 label: Text(l10n.trimmerRetry),
@@ -754,16 +795,11 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         ),
         const SizedBox(height: 14),
         FadeSlideIn(delay: ThalabMotion.stagger, child: _buildTransport(l10n)),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
+        // كارتا التحرير فوق «ضبط دقيق» بطلب أحمد: الفعل الرئيسي
+        // قبل الضبط التفصيلي، وبقياس أصغر قليلًا.
         FadeSlideIn(
-            delay: ThalabMotion.stagger * 2, child: _buildFineTune(l10n)),
-        if (_bookmarks.isNotEmpty && !_hasEdits) ...[
-          const SizedBox(height: 14),
-          _buildBookmarks(l10n),
-        ],
-        const SizedBox(height: 16),
-        FadeSlideIn(
-          delay: ThalabMotion.stagger * 3,
+          delay: ThalabMotion.stagger * 2,
           child: Row(
             children: [
               Expanded(
@@ -788,6 +824,13 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        FadeSlideIn(
+            delay: ThalabMotion.stagger * 3, child: _buildFineTune(l10n)),
+        if (_bookmarks.isNotEmpty && !_hasEdits) ...[
+          const SizedBox(height: 14),
+          _buildBookmarks(l10n),
+        ],
       ],
     );
   }
@@ -827,15 +870,18 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(25),
-                  child: CustomPaint(
-                    size: Size(w, 200),
-                    painter: _WavePainter(
-                      wave: _wave,
-                      total: _total,
-                      start: _start,
-                      end: _end,
-                      bookmarks: _bookmarks,
-                      playhead: _pos,
+                  // نبضات المؤشر تعيد رسم الموجة فقط لا الشاشة كلها.
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      size: Size(w, 200),
+                      painter: _WavePainter(
+                        wave: _wave,
+                        total: _total,
+                        start: _start,
+                        end: _end,
+                        bookmarks: _bookmarks,
+                        playhead: _pos,
+                      ),
                     ),
                   ),
                 ),
@@ -964,7 +1010,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
             value: _start,
             min: 0,
             max: (_end - trimMinSelectionSec).clamp(0.0, _total).toDouble(),
-            onChanged: _setStart,
+            onChanged: (v) => _setStart(v, seek: false),
+            onChangeEnd: (_) => _seekTo(_start),
           ),
           _nudgeRow(
             l10n.trimmerStart,
@@ -979,7 +1026,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
             value: _end,
             min: (_start + trimMinSelectionSec).clamp(0.0, _total).toDouble(),
             max: _total,
-            onChanged: _setEnd,
+            onChanged: (v) => _setEnd(v, seek: false),
+            onChangeEnd: (_) => _seekTo(math.max(_start, _end - 1.2)),
           ),
           _nudgeRow(
             l10n.trimmerEnd,
@@ -999,6 +1047,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     required double min,
     required double max,
     required ValueChanged<double> onChanged,
+    required ValueChanged<double> onChangeEnd,
   }) {
     final safeMax = max > min ? max : min + trimMinSelectionSec;
     return Slider(
@@ -1012,6 +1061,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       semanticFormatterCallback: (v) => '$label ${AudioStudioUtils.clock(v)}',
       activeColor: MusicSunny.orange,
       onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
     );
   }
 
@@ -1182,8 +1232,47 @@ class _WavePainter extends CustomPainter {
     required this.playhead,
   }) : super(repaint: playhead);
 
+  /// الجزء الثابت (أعمدة/تحديد/مقابض/علامات) يُسجَّل مرة ويُعاد
+  /// رسمه كصورة مع كل نبضة مؤشر، بدل إعادة رسم 96 عمودًا عشرات
+  /// المرات في الثانية أثناء التشغيل. يتجدد فقط عند تغيّر مدخلاته.
+  static ui.Picture? _cachedStatic;
+  static Object? _cachedKey;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (wave.isEmpty || total <= 0 || size.width <= 0) return;
+    final key = (
+      size,
+      identityHashCode(wave),
+      wave.length,
+      total,
+      start,
+      end,
+      identityHashCode(bookmarks),
+      bookmarks.length,
+    );
+    if (_cachedStatic == null || _cachedKey != key) {
+      final recorder = ui.PictureRecorder();
+      _paintStatic(Canvas(recorder), size);
+      _cachedStatic?.dispose();
+      _cachedStatic = recorder.endRecording();
+      _cachedKey = key;
+    }
+    canvas.drawPicture(_cachedStatic!);
+    // المؤشر وحده يتحرك كل نبضة.
+    final px = trimWaveX(playhead.value, total: total, width: size.width);
+    canvas.drawLine(
+      Offset(px, 0),
+      Offset(px, size.height),
+      Paint()
+        ..color = MusicSunny.ember
+        ..strokeWidth = 2.5,
+    );
+    canvas.drawCircle(
+        Offset(px, size.height / 2), 4, Paint()..color = MusicSunny.ember);
+  }
+
+  void _paintStatic(Canvas canvas, Size size) {
     if (wave.isEmpty || total <= 0 || size.width <= 0) return;
     final w = size.width;
     final h = size.height;
@@ -1252,17 +1341,6 @@ class _WavePainter extends CustomPainter {
     canvas.drawCircle(Offset(sx, 16), 9, knobRing);
     canvas.drawCircle(Offset(ex, h - 16), 9, knobFill);
     canvas.drawCircle(Offset(ex, h - 16), 9, knobRing);
-
-    // المؤشر
-    final px = trimWaveX(playhead.value, total: total, width: w);
-    canvas.drawLine(
-      Offset(px, 0),
-      Offset(px, h),
-      Paint()
-        ..color = MusicSunny.ember
-        ..strokeWidth = 2.5,
-    );
-    canvas.drawCircle(Offset(px, h / 2), 4, Paint()..color = MusicSunny.ember);
   }
 
   @override
@@ -1345,23 +1423,24 @@ class _ActionButton extends StatelessWidget {
     return PressableScale(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+        // أصغر قليلًا: حشوة وأيقونة وخط أنحف مع بقاء هدف لمس مريح.
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: color.withValues(alpha: 0.7)),
         ),
         child: Column(
           children: [
-            Icon(icon, color: color, size: 26),
-            const SizedBox(height: 5),
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 4),
             Text(label,
                 style: TextStyle(
-                    color: color, fontWeight: FontWeight.w900, fontSize: 13.5)),
-            const SizedBox(height: 2),
+                    color: color, fontWeight: FontWeight.w900, fontSize: 12.5)),
+            const SizedBox(height: 1),
             Text(hint,
-                style: TextStyle(
-                    color: MusicSunny.muted(context), fontSize: 10.5)),
+                style:
+                    TextStyle(color: MusicSunny.muted(context), fontSize: 10)),
           ],
         ),
       ),

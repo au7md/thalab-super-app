@@ -92,7 +92,6 @@ void main() {
         ar.galleryViewerSlideshowRunning,
         'عرض الشرائح يعمل — اضغط على الشاشة للإيقاف',
       );
-      expect(ar.galleryViewerUseAsFailed, 'تعذّر فتح الخيار');
       expect(ar.galleryViewerOpenWithFailed, 'تعذّر فتح الملف');
       expect(ar.galleryViewerPdfCreating, 'جاري إنشاء ملف PDF...');
       expect(ar.galleryViewerPdfReadFailed, 'تعذّر قراءة الصورة');
@@ -122,7 +121,6 @@ void main() {
       expect(ar.galleryViewerFileNameCopied, 'تم نسخ اسم الملف');
       expect(ar.galleryViewerCopyToAlbum, 'نسخ إلى ألبوم');
       expect(ar.galleryViewerMoveToAlbum, 'نقل إلى ألبوم');
-      expect(ar.galleryViewerUseAs, 'استخدام كخلفية / صورة جهة اتصال');
       expect(ar.galleryViewerSlideshow, 'عرض الشرائح');
       expect(ar.galleryViewerOpenWith, 'فتح بواسطة تطبيق آخر');
       expect(ar.galleryViewerCopyFileName, 'نسخ اسم الملف');
@@ -189,7 +187,6 @@ void main() {
         en.galleryViewerNewAlbumHint,
         en.galleryViewerMovedTo('Camera'),
         en.galleryViewerCopiedOriginalKept,
-        en.galleryViewerUseAs,
         en.galleryViewerSeekSeconds('+10'),
         en.galleryViewerVideoPlayFailed,
         en.galleryViewerPlaybackOptions,

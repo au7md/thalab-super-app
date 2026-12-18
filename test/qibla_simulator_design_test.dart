@@ -1,4 +1,4 @@
-// تصميم القبلة بمحاكاة v2 المعتمدة: بوصلة هادئة 288، سهم أصغر رأسه
+// تصميم القبلة بمحاكاة v2 المعتمدة: بوصلة هادئة 288، سهم أطول قليلًا رأسه
 // يقف قبل علامة الكعبة بفراغ هادئ، لا اختصار معايرة في الأعلى
 // (رجوع وعنوان فقط)، بطاقة موقع/تغيير مدينة/GPS/يدوي، بطاقتا زاوية
 // ومسافة، وصفّا معايرة (بشارة دقة) وتفاصيل وإعدادات داخل الشاشة.
@@ -60,9 +60,9 @@ void main() {
     );
   });
 
-  test('عقد v2: سهم 56 وكعبة 88 ولا اختصارات في الأعلى', () {
+  test('عقد v2: سهم 66 وكعبة 88 ولا اختصارات في الأعلى', () {
     final src = File('lib/features/rafiq/qibla_screen.dart').readAsStringSync();
-    expect(src, contains('static const double _needleTipRadius = 56;'));
+    expect(src, contains('static const double _needleTipRadius = 66;'));
     expect(src, contains('static const double _kaabaRadius = 88;'));
     expect(src, contains('static const double _compassSize = 288;'));
     // الأعلى رجوع وعنوان فقط: لا actions ولا أيقونة معايرة فوق.
