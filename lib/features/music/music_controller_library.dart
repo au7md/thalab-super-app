@@ -309,7 +309,7 @@ extension MusicControllerLibrary on MusicController {
       position.value = resumeAt ?? Duration.zero;
       _beginSession(_queue[idx]);
       _notify();
-      await _loadTrackSource(_queue[idx], initialPosition: resumeAt);
+      await _loadTrackSource(_queue[idx], initialPosition: resumeAt, gen: gen);
       if (gen != _playGen) return;
       _sourceLoaded = true;
       final targetSpeed = speed.clamp(0.5, 2.5).toDouble();

@@ -437,9 +437,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         decoration: BoxDecoration(
                           color: theme.cardColor,
                           borderRadius: BorderRadius.circular(15),
-                          border: Border.all(
-                              color: const Color(0xFFEFE0CB)
-                                  .withValues(alpha: isDark ? 0.25 : 1)),
+                          border:
+                              Border.all(color: ThalabPalette.border(context)),
                           boxShadow: [
                             BoxShadow(
                                 color: const Color(0xFF784614)
@@ -451,8 +450,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.favorite_rounded,
-                                size: 20, color: Color(0xFFD94F16)),
+                            Icon(Icons.favorite_rounded,
+                                size: 20,
+                                color: ThalabPalette.readable(
+                                    context, const Color(0xFFD94F16))),
                             Text(
                               l10n.adhkarCatFavoritesTitle,
                               maxLines: 1,
@@ -491,9 +492,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         decoration: BoxDecoration(
                           color: theme.cardColor,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                              color: const Color(0xFFEFE0CB)
-                                  .withValues(alpha: isDark ? 0.25 : 1)),
+                          border:
+                              Border.all(color: ThalabPalette.border(context)),
                           boxShadow: [
                             BoxShadow(
                                 color: const Color(0xFF784614)
@@ -505,7 +505,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         child: Icon(
                           thalabBackChevron(context),
                           size: 19,
-                          color: const Color(0xFFB84A12),
+                          color: ThalabPalette.readable(
+                              context, const Color(0xFFB84A12)),
                         ),
                       ),
                     ),
@@ -531,33 +532,27 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-                color: const Color(0xFFEFE0CB)
-                    .withValues(alpha: isDark ? 0.25 : 1)),
+            borderSide: BorderSide(color: ThalabPalette.border(context)),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(
-                color: const Color(0xFFEFE0CB)
-                    .withValues(alpha: isDark ? 0.25 : 1)),
+            borderSide: BorderSide(color: ThalabPalette.border(context)),
           ),
         ),
       ),
     );
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF211E1A) : const Color(0xFFFDF8EF),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Container(
-        decoration: isDark
-            ? null
-            : const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFFFFAF0), Color(0xFFFDF3E2)],
-                ),
-              ),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            // شفاف: تدرّج «سماوي» المعتمد خلف الشاشة كلها.
+            colors: [Colors.transparent, Colors.transparent],
+          ),
+        ),
         child: SafeArea(
           bottom: false,
           child: SingleChildScrollView(
@@ -638,8 +633,12 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFF7E2B2), Color(0xFFF3C98B)],
+            // ذهبي هادئ فاتحًا وذهبي عميق داكنًا: لا شريط
+            // مضيء بعرض الشاشة في الوضع الليلي.
+            gradient: LinearGradient(
+              colors: ThalabPalette.isDark(context)
+                  ? const [Color(0xFF4A3517), Color(0xFF3A2A12)]
+                  : const [Color(0xFFF7E2B2), Color(0xFFF3C98B)],
               begin: Alignment.centerRight,
               end: Alignment.centerLeft,
             ),
@@ -656,17 +655,22 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       c.titleFor(l10n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF7A4410)),
+                          color: ThalabPalette.isDark(context)
+                              ? const Color(0xFFFFE3CC)
+                              : const Color(0xFF7A4410)),
                     ),
                     Text(
                       '${l10n.adhkarNowTime} • ${l10n.ramadanOfDays(done, c.items.length)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 11.5, color: Color(0xFF96682E)),
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          color: ThalabPalette.isDark(context)
+                              ? const Color(0xFFE8C896)
+                              : const Color(0xFF6B4A1F)),
                     ),
                   ],
                 ),
@@ -717,7 +721,6 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   Widget _tile(AdhkarCategory c, int index) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final done = _done[c.key] ?? 0;
     final ratio =
         c.items.isEmpty ? 0.0 : (done / c.items.length).clamp(0.0, 1.0);
@@ -733,9 +736,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           decoration: BoxDecoration(
             color: theme.cardColor,
             borderRadius: BorderRadius.circular(19),
-            border: Border.all(
-                color: const Color(0xFFF0E2CD)
-                    .withValues(alpha: isDark ? 0.22 : 1)),
+            border: Border.all(color: ThalabPalette.border(context)),
             boxShadow: [
               BoxShadow(
                   color: const Color(0xFF784614).withValues(alpha: 0.06),
@@ -807,7 +808,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         builder: (_, v, __) => LinearProgressIndicator(
                           value: v,
                           minHeight: 5,
-                          backgroundColor: const Color(0xFFF1E4CF),
+                          backgroundColor: ThalabPalette.border(context),
                           valueColor: const AlwaysStoppedAnimation<Color>(
                               Color(0xFFD96A16)),
                         ),
@@ -900,7 +901,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFFF36B21),
+                color: const Color(0xFFB83A18),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(l10n.adhkarDiverseNewBadge,
@@ -961,9 +962,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           decoration: BoxDecoration(
             color: theme.cardColor,
             borderRadius: BorderRadius.circular(19),
-            border: Border.all(
-                color: const Color(0xFFF0E2CD)
-                    .withValues(alpha: isDark ? 0.22 : 1)),
+            border: Border.all(color: ThalabPalette.border(context)),
             boxShadow: [
               BoxShadow(
                   color: const Color(0xFF784614).withValues(alpha: 0.06),
@@ -983,7 +982,9 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       color: c.color.withValues(alpha: isDark ? 0.28 : 0.14),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(c.icon, size: 20, color: c.color),
+                    child: Icon(c.icon,
+                        size: 20,
+                        color: ThalabPalette.readable(context, c.color)),
                   ),
                   const Spacer(),
                   Container(
@@ -998,10 +999,11 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       l10n.adhkarDiverseCount(c.items.length),
                       maxLines: 1,
                       softWrap: false,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFFA34D16)),
+                          color: ThalabPalette.readable(
+                              context, const Color(0xFFA34D16))),
                     ),
                   ),
                 ],
@@ -1033,7 +1035,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   builder: (_, v, __) => LinearProgressIndicator(
                     value: v,
                     minHeight: 5,
-                    backgroundColor: const Color(0xFFF1E4CF),
+                    backgroundColor: ThalabPalette.border(context),
                     valueColor:
                         const AlwaysStoppedAnimation<Color>(Color(0xFFD96A16)),
                   ),
@@ -1075,7 +1077,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                     Text(
                       c.titleFor(l10n),
                       style: TextStyle(
-                          color: c.color,
+                          color: ThalabPalette.readable(context, c.color),
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800),
                     ),

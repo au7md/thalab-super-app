@@ -68,13 +68,13 @@ class ThalabPrayerWidgetReceiver : ThalabWidgetBase() {
             } catch (e: Exception) {
                 true
             }
-            val beforeMins = try {
+            // الفجر بلا تنبيه قبل الأذان (قرار أحمد) مهما حُفظ.
+            val beforeMins = if (next.key == "fajr") 0 else try {
                 flutterPrefs.getLong(
-                    "flutter.prayer_notif_${next.key}_before",
-                    if (next.key == "fajr") 15L else 10L
+                    "flutter.prayer_notif_${next.key}_before", 10L
                 ).toInt()
             } catch (e: Exception) {
-                if (next.key == "fajr") 15 else 10
+                10
             }
             val muted = ThalabWidgetStore.mutedOnce(context)
                 .contains(next.key + "|" + next.day)

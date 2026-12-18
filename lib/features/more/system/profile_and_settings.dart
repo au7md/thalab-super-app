@@ -418,7 +418,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   decoration: BoxDecoration(
                     color: selected
                         ? e.badgeColor.withValues(alpha: 0.13)
-                        : Theme.of(context).scaffoldBackgroundColor,
+                        : ThalabPalette.background(context),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: selected
@@ -459,7 +459,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _fieldsCard() {
-    final inputFill = Theme.of(context).scaffoldBackgroundColor;
+    final inputFill = ThalabPalette.background(context);
     OutlineInputBorder border() =>
         OutlineInputBorder(borderRadius: BorderRadius.circular(16));
     return _card(
@@ -555,7 +555,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             decoration: BoxDecoration(
               color: selected
                   ? primary.withValues(alpha: 0.14)
-                  : Theme.of(context).scaffoldBackgroundColor,
+                  : ThalabPalette.background(context),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: selected ? primary : Theme.of(context).dividerColor,

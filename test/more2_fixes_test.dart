@@ -52,8 +52,7 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('التركيز: رقاقة مخصصة واحدة لكل صف مدد لا مكررة',
-      (tester) async {
+  testWidgets('التركيز: رقاقة مخصصة واحدة لكل صف مدد لا مكررة', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await _pump(tester, const PomodoroProScreen());
     // أربعة صفوف مدد (عمل/استراحة/طويلة/هدف يومي) ولكلٍّ مخصصة
@@ -77,9 +76,12 @@ void main() {
     for (final preset in ThalabAccentPreset.values) {
       for (final dark in [false, true]) {
         final s = preset.surfaces(dark);
-        final theme =
-            dark ? ThalabTheme.buildDarkTheme(preset) : ThalabTheme.buildLightTheme(preset);
-        expect(theme.scaffoldBackgroundColor, s.background);
+        final theme = dark
+            ? ThalabTheme.buildDarkTheme(preset)
+            : ThalabTheme.buildLightTheme(preset);
+        // خلفية الشاشة شفافة ليظهر تدرج «سماوي» المعتمد خلفها،
+        // والقاعدة الصلبة في الأسطح للأوراق والحقول.
+        expect(theme.scaffoldBackgroundColor, Colors.transparent);
         expect(theme.cardColor, s.card);
         expect(theme.dividerColor, s.border);
         expect(s.heroGradient.colors.first, preset.primary);
@@ -99,9 +101,8 @@ void main() {
 
   test('فحص التحديث: الاستحقاق كل ١٠ أيام وكاش ناجح لا شبكة', () async {
     expect(UpdateChecker.checkInterval, const Duration(days: 10));
-    final nineDaysAgo = DateTime.now()
-        .subtract(const Duration(days: 9))
-        .millisecondsSinceEpoch;
+    final nineDaysAgo =
+        DateTime.now().subtract(const Duration(days: 9)).millisecondsSinceEpoch;
     SharedPreferences.setMockInitialValues({
       'update_last_check_v1': '$nineDaysAgo',
       'update_latest_v1': '1.1.1',

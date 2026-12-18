@@ -220,15 +220,16 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: GallerySunny.orange.withValues(alpha: 0.10),
+        color: ThalabPalette.accent(context).withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: GallerySunny.orange.withValues(alpha: 0.30)),
+        border: Border.all(
+            color: ThalabPalette.accent(context).withValues(alpha: 0.30)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded,
-              color: thalabReadableOnSurface(GallerySunny.orange,
+              color: thalabReadableOnSurface(ThalabPalette.accent(context),
                   isDark: Theme.of(context).brightness == Brightness.dark),
               size: 20),
           const SizedBox(width: 10),
@@ -252,10 +253,11 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: GallerySunny.orange.withValues(alpha: 0.14),
+          backgroundColor:
+              ThalabPalette.accent(context).withValues(alpha: 0.14),
           child: Icon(
             record.isVideo ? Icons.videocam_rounded : Icons.photo_rounded,
-            color: thalabReadableOnSurface(GallerySunny.orange,
+            color: thalabReadableOnSurface(ThalabPalette.accent(context),
                 isDark: Theme.of(context).brightness == Brightness.dark),
           ),
         ),

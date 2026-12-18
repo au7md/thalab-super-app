@@ -54,7 +54,7 @@ extension MusicControllerPlayback on MusicController {
   /// التخزين المقيّد يمنع فتح مسارها مباشرة، بينما مقاطع يملكها
   /// التطبيق تعمل وتظهر في الإشعارات.
   Future<void> _loadTrackSource(ThalabAudioTrack t,
-      {Duration? initialPosition}) async {
+      {Duration? initialPosition, required int gen}) async {
     Object? lastError;
     for (final uri in trackLoadUris(t)) {
       try {
@@ -64,6 +64,11 @@ extension MusicControllerPlayback on MusicController {
             initialPosition: initialPosition);
         return;
       } catch (e) {
+        // تحميل تجاوزه تحميل أحدث (أول ضغطة أثناء استعادة
+        // الجلسة مثلًا): لا تجربة رابط بديل، وإلا أجهضنا
+        // التحميل الأحدث نفسه وتبادل الطرفان الإجهاض حتى
+        // تأخر أول صوت بتحميلات زائدة (حكم التجريبي 61).
+        if (e is PlayerInterruptedException || gen != _playGen) rethrow;
         lastError = e;
       }
     }
@@ -85,14 +90,25 @@ extension MusicControllerPlayback on MusicController {
     position.value = resumeAt ?? Duration.zero;
     duration.value = Duration(seconds: t.durationSeconds);
     _notify();
+    // تشغيل مبكر (playWhenReady): نية التشغيل تُرسل مع التحميل
+    // فيتداخل تفعيل جلسة الصوت مع التحضير بدل انتظاره، بشرط
+    // ألا تختلف السرعة/الحجم عن المطلوب حتى لا يُسمَع لحظة
+    // بسرعة غير مطلوبة؛ عند اختلافهما يبقى المسار بعد الجاهزية.
+    final targetSpeed = speed.clamp(0.5, 2.5).toDouble();
+    final canEarlyPlay =
+        autoplay && player.speed == targetSpeed && player.volume == _fadeVol;
     try {
-      await _loadTrackSource(t, initialPosition: resumeAt);
+      final loadFuture =
+          _loadTrackSource(t, initialPosition: resumeAt, gen: gen);
+      if (canEarlyPlay) {
+        unawaited(player.play().catchError((_) {}));
+      }
+      await loadFuture;
       if (gen != _playGen) return;
       _sourceLoaded = true;
       // السرعة/الصوت بالتوازي وفقط عند اختلافهما عن حال المشغّل:
       // كانت ثلاث رحلات متسلسلة (سرعة ثم صوت ثم seek) تؤخر أول
       // صوت بعد اكتمال التحميل نفسه.
-      final targetSpeed = speed.clamp(0.5, 2.5).toDouble();
       await Future.wait<void>(<Future<void>>[
         if (player.speed != targetSpeed) player.setSpeed(targetSpeed),
         if (player.volume != _fadeVol) player.setVolume(_fadeVol),
@@ -102,8 +118,13 @@ extension MusicControllerPlayback on MusicController {
         _say(_l10n.musicResumeFrom(fmtDurationShort(resumeAt)));
       }
       // نية التشغيل قد تكون أُلغيت بضغطة أثناء التحميل (togglePlay
-      // يقلبها بدل إعادة التحميل)؛ عندها يبقى المقطع محمّلًا موقوفًا.
-      if (autoplay && _pendingAutoplayGen == gen) player.play();
+      // يقلبها بدل إعادة التحميل)؛ عندها يبقى المقطع محمّلًا موقوفًا
+      // ولو بدأ التشغيل المبكر فعلًا نوقفه فورًا.
+      if (autoplay && _pendingAutoplayGen == gen) {
+        if (!player.playing) player.play();
+      } else if (autoplay && player.playing) {
+        await player.pause();
+      }
       _beginSession(t);
       _persistSession(t);
       _pushNotification();

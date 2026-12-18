@@ -298,7 +298,7 @@ class _TasbihScreenState extends State<TasbihScreen>
             child: FilledButton(
               style: FilledButton.styleFrom(
                   backgroundColor: ThalabPalette.ember,
-                  foregroundColor: Colors.white,
+                  foregroundColor: ThalabPalette.onAccent(context),
                   minimumSize: const Size(0, 50),
                   shape:
                       RoundedRectangleBorder(borderRadius: ThalabRadius.mdAll)),
@@ -552,8 +552,9 @@ class _TasbihScreenState extends State<TasbihScreen>
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             color: i == _selected
-                                ? const Color(0xFFE86A17)
-                                : const Color(0xFFE4CFAB),
+                                ? ThalabPalette.readable(
+                                    context, ThalabPalette.accent(context))
+                                : ThalabPalette.border(context),
                             borderRadius: ThalabRadius.pillAll,
                           ),
                         ),
@@ -809,10 +810,10 @@ class _TasbihScreenState extends State<TasbihScreen>
                     ChoiceChip(
                       label: Text('$t'),
                       selected: !stagedOpen && stagedTarget == t,
-                      selectedColor: const Color(0xFFE86A17),
+                      selectedColor: ThalabPalette.accent(context),
                       labelStyle: TextStyle(
                           color: !stagedOpen && stagedTarget == t
-                              ? Colors.white
+                              ? ThalabPalette.onAccent(context)
                               : _text,
                           fontWeight: FontWeight.bold),
                       onSelected: (_) => setSheet(() {
@@ -823,9 +824,11 @@ class _TasbihScreenState extends State<TasbihScreen>
                   ChoiceChip(
                     label: Text(l10n.tasbihGoalOpen),
                     selected: stagedOpen,
-                    selectedColor: const Color(0xFFE86A17),
+                    selectedColor: ThalabPalette.accent(context),
                     labelStyle: TextStyle(
-                        color: stagedOpen ? Colors.white : _text,
+                        color: stagedOpen
+                            ? ThalabPalette.onAccent(context)
+                            : _text,
                         fontWeight: FontWeight.bold),
                     onSelected: (_) => setSheet(() => stagedOpen = true),
                   ),
@@ -858,7 +861,6 @@ class _TasbihScreenState extends State<TasbihScreen>
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.tasbihRepeatRounds),
                   value: stagedRepeat,
-                  activeThumbColor: const Color(0xFF2E9E62),
                   onChanged: (v) => setSheet(() => stagedRepeat = v),
                 ),
                 SwitchListTile(
@@ -866,14 +868,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                   title: Text(l10n.tasbihAutoNext),
                   subtitle: Text(l10n.tasbihAutoNextSub),
                   value: stagedAuto,
-                  activeThumbColor: const Color(0xFF2E9E62),
                   onChanged: (v) => setSheet(() => stagedAuto = v),
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
                   style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFE86A17),
-                      foregroundColor: Colors.white,
+                      backgroundColor: ThalabPalette.accent(context),
+                      foregroundColor: ThalabPalette.onAccent(context),
                       minimumSize: const Size(0, 52),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16))),
@@ -930,8 +931,9 @@ class _TasbihScreenState extends State<TasbihScreen>
                           fontSize: 20, fontWeight: FontWeight.w900))),
               IconButton(
                   tooltip: l10n.tasbihAddCustom,
-                  icon:
-                      const Icon(Icons.add_rounded, color: ThalabPalette.ember),
+                  icon: Icon(Icons.add_rounded,
+                      color:
+                          ThalabPalette.readable(context, ThalabPalette.ember)),
                   onPressed: () {
                     Navigator.pop(ctx);
                     _customSheet();
@@ -967,7 +969,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                         i == _selected
                             ? Icons.radio_button_checked_rounded
                             : Icons.radio_button_unchecked_rounded,
-                        color: ThalabPalette.ember),
+                        color: ThalabPalette.readable(
+                            context, ThalabPalette.ember)),
                     title: Text(p.text,
                         maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text('${l10n.tasbihGoalShort(p.target)}'
@@ -1104,9 +1107,11 @@ class _TasbihScreenState extends State<TasbihScreen>
                     ChoiceChip(
                       label: Text('$t'),
                       selected: selectedTarget == t,
-                      selectedColor: const Color(0xFFE86A17),
+                      selectedColor: ThalabPalette.accent(context),
                       labelStyle: TextStyle(
-                          color: selectedTarget == t ? Colors.white : _text,
+                          color: selectedTarget == t
+                              ? ThalabPalette.onAccent(context)
+                              : _text,
                           fontWeight: FontWeight.bold),
                       onSelected: (_) => setSheet(() => selectedTarget = t),
                     ),
@@ -1114,8 +1119,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                 const SizedBox(height: 16),
                 FilledButton(
                   style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFE86A17),
-                      foregroundColor: Colors.white,
+                      backgroundColor: ThalabPalette.accent(context),
+                      foregroundColor: ThalabPalette.onAccent(context),
                       minimumSize: const Size(0, 52),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16))),

@@ -271,7 +271,9 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
               Semantics(
                 liveRegion: true,
                 child: Text(_error!,
-                    style: const TextStyle(color: MusicSunny.ember)),
+                    style: TextStyle(
+                        color:
+                            ThalabPalette.readable(context, MusicSunny.ember))),
               ),
             ],
           ],

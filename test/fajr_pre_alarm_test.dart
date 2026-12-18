@@ -113,10 +113,19 @@ void main() {
     expect(sorted.last, 'fajr_pre_zzz_future');
     // الملفات الثلاثة مدمجة فعلًا في res/raw (رفعها أحمد في
     // فرع chore/fajr-pre-sounds ودُمجت ببادئة fajr_pre_).
+    // أحجام دقيقة مثبّتة: محتوى «أجيبوا» و«يناديك» كانا منعكسين
+    // مقابل اسميهما (حكم هاتف أحمد على التجريبي 61) فبُدّل اسما
+    // الملفين؛ أي انعكاس راجع يكسر هذا الاختبار فورًا.
+    const expectedSizes = {
+      'fajr_pre_ajybwa_daei_allah': 798461,
+      'fajr_pre_allah_yunadik_suhiran': 403793,
+      'fajr_pre_alsalat_khayr_min_alnawm': 526673,
+    };
     for (final e in FajrPreAlarmSettings.catalog) {
       final f = File('android/app/src/main/res/raw/${e.resourceName}.mp3');
       expect(f.existsSync(), isTrue, reason: e.resourceName);
-      expect(f.lengthSync(), greaterThan(100 * 1024), reason: e.resourceName);
+      expect(f.lengthSync(), expectedSizes[e.resourceName],
+          reason: e.resourceName);
     }
   });
 

@@ -746,8 +746,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       l10n.ramadanTabLastTen,
     ];
     return Scaffold(
-      backgroundColor:
-          _isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF8EC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -1069,7 +1068,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 decoration: BoxDecoration(
                     color: _isDark ? iconBg.withValues(alpha: 0.25) : iconBg,
                     borderRadius: BorderRadius.circular(14)),
-                child: Icon(icon, color: const Color(0xFFC96A12)),
+                child: Icon(icon,
+                    color: ThalabPalette.readable(context, ThalabPalette.gold)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1296,8 +1296,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                         height: 13,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color:
-                              i == current ? const Color(0xFFE86A17) : _cardBg,
+                          color: i == current
+                              ? ThalabPalette.readable(
+                                  context, ThalabPalette.accent(context))
+                              : _cardBg,
                           border: Border.all(
                               color: const Color(0xFFE8A33D), width: 3),
                         ),
@@ -1313,13 +1315,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
                             color: i == current
-                                ? const Color(0xFFE86A17)
+                                ? ThalabPalette.readable(
+                                    context, ThalabPalette.accent(context))
                                 : _borderColor,
                           ),
                           boxShadow: i == current
                               ? [
                                   BoxShadow(
-                                    color: const Color(0xFFE86A17)
+                                    color: ThalabPalette.readable(context,
+                                            ThalabPalette.accent(context))
                                         .withValues(alpha: 0.16),
                                     blurRadius: 20,
                                     offset: const Offset(0, 8),
@@ -1350,15 +1354,19 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 9, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFFDEEDA),
+                                            color: ThalabPalette.accent(context)
+                                                .withValues(alpha: 0.16),
                                             borderRadius:
                                                 BorderRadius.circular(99),
                                           ),
                                           child: Text(l10n.ramadanNowBadge,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w800,
-                                                  color: Color(0xFFC96A12))),
+                                                  color: ThalabPalette.readable(
+                                                      context,
+                                                      ThalabPalette.accent(
+                                                          context)))),
                                         ),
                                       ],
                                     ],
@@ -1447,7 +1455,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               child: LinearProgressIndicator(
                 value: done / 30,
                 minHeight: 9,
-                backgroundColor: const Color(0xFFF3E4C8),
+                backgroundColor: ThalabPalette.border(context),
                 valueColor: const AlwaysStoppedAnimation(Color(0xFFE86A17)),
               ),
             ),
@@ -1504,7 +1512,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: j == currentJuz && !_juzDone.contains(j)
-                                ? const Color(0xFFE86A17)
+                                ? ThalabPalette.readable(
+                                    context, ThalabPalette.accent(context))
                                 : _borderColor,
                             width: j == currentJuz && !_juzDone.contains(j)
                                 ? 2
@@ -1580,8 +1589,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         width: double.infinity,
         child: FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFFE86A17),
-            foregroundColor: Colors.white,
+            backgroundColor: ThalabPalette.accent(context),
+            foregroundColor: ThalabPalette.onAccent(context),
             minimumSize: const Size(0, 52),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1608,7 +1617,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           duration: const Duration(milliseconds: 220),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFE86A17) : _cardBg,
+            color: selected ? ThalabPalette.accent(context) : _cardBg,
             borderRadius: BorderRadius.circular(99),
             border:
                 Border.all(color: selected ? Colors.transparent : _borderColor),
@@ -1621,7 +1630,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
-              color: selected ? Colors.white : thalabMuted(context),
+              color: selected
+                  ? ThalabPalette.onAccent(context)
+                  : thalabMuted(context),
             ),
           ),
         ),
@@ -1708,7 +1719,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: _selectedNight == night
-                                ? const Color(0xFFE86A17)
+                                ? ThalabPalette.readable(
+                                    context, ThalabPalette.accent(context))
                                 : _borderColor,
                             width: _selectedNight == night ? 2.5 : 1,
                           ),
@@ -1936,7 +1948,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
           decoration: BoxDecoration(
             color: isToday
-                ? const Color(0xFFB83A18).withValues(alpha: 0.12)
+                ? ThalabPalette.accent(context).withValues(alpha: 0.12)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),

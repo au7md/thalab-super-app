@@ -11,7 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'design/thalab_design.dart';
 import 'haptics.dart';
 
-export 'design/thalab_design.dart' show ThalabGlass, ThalabTouch;
+export 'design/thalab_design.dart' show ThalabGlass, ThalabPalette, ThalabTouch;
 import 'page_transitions.dart';
 
 /// يضبط [color] حتى يجتاز [minRatio] فوق كل أسطح الثيم التي قد
@@ -147,19 +147,21 @@ enum ThalabAccentPreset {
         surfaces: surfaces(isDark),
       );
 
-  /// أسطح كاملة مشتقة من هذا اللون: الخلفية والكارت والحد
-  /// والنص والخافت كلها تحمل صبغة اللون بتناسق، فاتحًا وليليًا،
-  /// بلا كسر تباين النص (صبغات خفيفة فوق قاعدة مقروءة أصلًا).
+  /// أسطح «تدرّج سماوي» المعتمد (خلفية 2 المطوّرة): فاتح أبيض
+  /// مصفرّ معتمد بلمسة ثيم خفيفة أعلى الشاشة تذوب قبل البطاقات،
+  /// وداكن غامق بلون الثيم بلا نقط ولا نجوم. البطاقات ثابتة
+  /// واضحة لا تتأثر بالتدرّج. [background] هنا القاعدة الصلبة
+  /// (للأوراق والحقول) والتدرّج نفسه يرسمه ThalabBackground.
   ThalabSurfaces surfaces(bool isDark) {
     Color blend(Color c, double a, Color base) =>
         Color.alphaBlend(c.withValues(alpha: a), base);
     if (!isDark) {
       return ThalabSurfaces(
-        background: blend(primary, 0.08, ThalabPalette.ivory),
-        card: blend(primary, 0.035, ThalabPalette.cardLight),
-        border: blend(primary, 0.20, ThalabPalette.borderLight),
-        text: blend(primary, 0.10, ThalabPalette.ink),
-        muted: blend(primary, 0.22, ThalabPalette.mutedLight),
+        background: blend(primary, 0.03, const Color(0xFFFAF3E7)),
+        card: const Color(0xFFFFFDF7),
+        border: blend(primary, 0.14, const Color(0xFFE8DCC8)),
+        text: const Color(0xFF3A2C1B),
+        muted: blend(primary, 0.16, const Color(0xFF7A6A55)),
         heroGradient: LinearGradient(
           colors: [primary, gradientEnd],
           begin: AlignmentDirectional.topEnd,
@@ -169,11 +171,11 @@ enum ThalabAccentPreset {
       );
     }
     return ThalabSurfaces(
-      background: blend(primary, 0.11, ThalabPalette.night),
-      card: blend(primary, 0.15, ThalabPalette.nightCard),
-      border: blend(primary, 0.30, ThalabPalette.borderDark),
-      text: blend(primary, 0.07, ThalabPalette.ivory),
-      muted: blend(primary, 0.20, ThalabPalette.mutedDark),
+      background: blend(primary, 0.14, const Color(0xFF100E12)),
+      card: blend(primary, 0.22, const Color(0xFF1E1B24)),
+      border: blend(primary, 0.30, const Color(0xFF3A3542)),
+      text: const Color(0xFFF2ECDF),
+      muted: blend(primary, 0.18, const Color(0xFFB8AC9C)),
       heroGradient: LinearGradient(
         colors: [primary, gradientEnd],
         begin: AlignmentDirectional.topEnd,
@@ -230,6 +232,7 @@ class ThemeController {
           ThemeMode.system => 'system',
           ThemeMode.light => 'light',
         });
+    _refreshWidgets();
   }
 
   Future<void> setAccent(ThalabAccentPreset preset) async {
@@ -238,6 +241,17 @@ class ThemeController {
     _rebuildAll();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('app_accent_preset', preset.name);
+    _refreshWidgets();
+  }
+
+  /// الويدجت تتبع وضع التطبيق ولونه: تُعاد رسمها فورًا بعد حفظ
+  /// الاختيار بدل انتظار نبضة الدقيقة.
+  void _refreshWidgets() {
+    // بلا انتظار: تبديل الثيم لا يتعلق بقناة الويدجت أبدًا،
+    // وإن لم تكن جاهزة تلحقها نبضة الدقيقة.
+    const MethodChannel('com.au7md.thalab_app/widgets')
+        .invokeMethod('refresh')
+        .catchError((_) => null);
   }
 
   /// يعيد بناء كل العناصر الحالية كي يظهر لون التمييز الجديد فوراً حتى في
@@ -323,7 +337,8 @@ class ThalabTheme {
           },
         ),
         brightness: Brightness.light,
-        scaffoldBackgroundColor: surfaces.background,
+        // شفاف: تدرّج «سماوي» خلف كل الشاشات من MaterialApp.builder.
+        scaffoldBackgroundColor: Colors.transparent,
         cardColor: surfaces.card,
         dividerColor: surfaces.border,
         extensions: [surfaces],
@@ -398,7 +413,8 @@ class ThalabTheme {
           },
         ),
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: surfaces.background,
+        // شفاف: تدرّج «سماوي» خلف كل الشاشات من MaterialApp.builder.
+        scaffoldBackgroundColor: Colors.transparent,
         cardColor: surfaces.card,
         dividerColor: surfaces.border,
         extensions: [surfaces],
@@ -620,6 +636,115 @@ class ThalabTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(ThalabTouch.min, ThalabTouch.min),
+        ),
+      ),
+      // قوائم/منتقيات/تلميحات/خانات من أسطح الثيم نفسها:
+      // لا ترجع لافتراضيات البذرة في الداكن أو مع لون آخر.
+      popupMenuTheme: PopupMenuThemeData(
+        color: cardBg,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.md),
+          side: BorderSide(color: border),
+        ),
+        textStyle: TextStyle(color: text, fontSize: ThalabType.body),
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(color: text, fontSize: ThalabType.body),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: cardBg,
+          foregroundColor: text,
+          selectedBackgroundColor: preset.primary,
+          selectedForegroundColor: preset.onAccent,
+          side: BorderSide(color: border),
+          textStyle: const TextStyle(
+            fontSize: ThalabType.bodySm,
+            fontWeight: ThalabType.bold,
+          ),
+        ),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: cardBg,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: preset.primary,
+        headerForegroundColor: preset.onAccent,
+        dayForegroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.onAccent : text,
+        ),
+        dayBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.primary : null,
+        ),
+        todayForegroundColor: WidgetStatePropertyAll(
+          preset.primaryOnSurface(isDark),
+        ),
+        todayBorder: BorderSide(color: preset.primaryIconOnSurface(isDark)),
+        yearForegroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.onAccent : text,
+        ),
+        yearBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.primary : null,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: ThalabRadius.cardAll),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: cardBg,
+        hourMinuteTextColor: WidgetStateColor.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.onAccent : text,
+        ),
+        hourMinuteColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? preset.primary
+              : surfaces.background,
+        ),
+        dayPeriodTextColor: WidgetStateColor.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.onAccent : text,
+        ),
+        dayPeriodColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? preset.primary
+              : surfaces.background,
+        ),
+        dialHandColor: preset.primaryIconOnSurface(isDark),
+        dialBackgroundColor: surfaces.background,
+        dialTextColor: WidgetStateColor.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.onAccent : text,
+        ),
+        entryModeIconColor: preset.primaryIconOnSurface(isDark),
+        shape: RoundedRectangleBorder(borderRadius: ThalabRadius.cardAll),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: isDark ? surfaces.card : surfaces.text,
+          borderRadius: BorderRadius.circular(ThalabRadius.sm),
+          border: Border.all(color: border),
+        ),
+        textStyle: TextStyle(
+          color: isDark ? surfaces.text : surfaces.background,
+          fontSize: ThalabType.bodySm,
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.primary : null,
+        ),
+        checkColor: WidgetStatePropertyAll(preset.onAccent),
+        side: BorderSide(color: muted),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? preset.primaryIconOnSurface(isDark)
+              : muted,
         ),
       ),
       listTileTheme: ListTileThemeData(

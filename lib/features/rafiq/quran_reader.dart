@@ -629,7 +629,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.mushafKeepAwake),
                   value: _keepAwake,
-                  activeThumbColor: ThalabPalette.orange,
                   onChanged: (value) async {
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.setBool('mushaf_keep_awake', value);
@@ -642,7 +641,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.mushafShowPageNumber),
                   value: _showPageNumber,
-                  activeThumbColor: ThalabPalette.orange,
                   onChanged: (value) async {
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.setBool('mushaf_show_page_number', value);
@@ -1720,7 +1718,6 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       dense: true,
       title: Text(title, style: const TextStyle(fontSize: 13.5)),
       value: value,
-      activeThumbColor: ThalabPalette.orange,
       onChanged: (v) => setState(() => onChanged(v)),
     );
   }
@@ -2388,7 +2385,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                         quran.getSurahNameArabic(hit.surah), hit.verse),
                   ),
                   style: TextStyle(
-                    color: ThalabPalette.ember,
+                    color: ThalabPalette.readable(context, ThalabPalette.ember),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w900,
                   ),

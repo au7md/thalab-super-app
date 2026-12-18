@@ -270,7 +270,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
             const SizedBox(height: 10),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFB83A18),
+                backgroundColor: ThalabPalette.accent(context),
                 foregroundColor: ThalabTheme.onAccent,
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
@@ -306,7 +306,8 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                 hintText: l10n.locSearchHint,
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: const Color(0xFFB83A18),
+                  color: ThalabPalette.readable(
+                      context, ThalabPalette.accent(context)),
                 ),
                 suffixIcon: _query.isEmpty
                     ? null
@@ -335,7 +336,8 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                   l10n.locPlacesFull,
                   style: TextStyle(
                     fontSize: 12.5,
-                    color: const Color(0xFFB83A18),
+                    color: ThalabPalette.readable(
+                        context, ThalabPalette.accent(context)),
                   ),
                 ),
               ),
@@ -403,7 +405,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
     };
     final accent = source == LocationSource.fallback
         ? Colors.amber.shade700
-        : const Color(0xFFB83A18);
+        : ThalabPalette.readable(context, ThalabPalette.accent(context));
     return Semantics(
       label: '${l10n.locCurrentLabel(displayLabel)}. $sourceText',
       child: Container(
@@ -500,17 +502,19 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         tileColor: isSelected
-            ? const Color(0xFFB83A18).withValues(alpha: 0.12)
+            ? ThalabPalette.accent(context).withValues(alpha: 0.12)
             : widget.innerBg,
         leading: Icon(
           place.fromGps ? Icons.my_location_rounded : Icons.bookmark_rounded,
-          color: const Color(0xFFB83A18),
+          color: ThalabPalette.readable(context, ThalabPalette.accent(context)),
         ),
         title: Text(
           displayLabel,
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: isSelected ? const Color(0xFFB83A18) : widget.textColor,
+            color: isSelected
+                ? ThalabPalette.readable(context, ThalabPalette.accent(context))
+                : widget.textColor,
           ),
         ),
         subtitle: Text(
@@ -519,7 +523,9 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
         ),
         trailing: IconButton(
           tooltip: l10n.locStarRemove(displayLabel),
-          icon: Icon(Icons.star_rounded, color: const Color(0xFFB83A18)),
+          icon: Icon(Icons.star_rounded,
+              color: ThalabPalette.readable(
+                  context, ThalabPalette.accent(context))),
           onPressed: () async {
             setState(() => _placesFull = false);
             await _persistSavedPlaces(removeSavedPlace(_savedPlaces, place));
@@ -544,17 +550,21 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         tileColor: isSelected
-            ? const Color(0xFFB83A18).withValues(alpha: 0.12)
+            ? ThalabPalette.accent(context).withValues(alpha: 0.12)
             : widget.innerBg,
         leading: Icon(
           Icons.location_city_rounded,
-          color: isSelected ? const Color(0xFFB83A18) : thalabMuted(context),
+          color: isSelected
+              ? ThalabPalette.readable(context, ThalabPalette.accent(context))
+              : thalabMuted(context),
         ),
         title: Text(
           fullLabel,
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: isSelected ? const Color(0xFFB83A18) : widget.textColor,
+            color: isSelected
+                ? ThalabPalette.readable(context, ThalabPalette.accent(context))
+                : widget.textColor,
           ),
         ),
         subtitle: Text(
@@ -568,14 +578,19 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isSelected)
-              Icon(Icons.check_circle_rounded, color: const Color(0xFFB83A18)),
+              Icon(Icons.check_circle_rounded,
+                  color: ThalabPalette.readable(
+                      context, ThalabPalette.accent(context))),
             IconButton(
               tooltip: isSaved
                   ? l10n.locStarRemove(fullLabel)
                   : l10n.locStarAdd(fullLabel),
               icon: Icon(
                 isSaved ? Icons.star_rounded : Icons.star_border_rounded,
-                color: isSaved ? const Color(0xFFB83A18) : thalabMuted(context),
+                color: isSaved
+                    ? ThalabPalette.readable(
+                        context, ThalabPalette.accent(context))
+                    : thalabMuted(context),
               ),
               onPressed: () => _toggleStar(city),
             ),

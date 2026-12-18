@@ -77,7 +77,7 @@ void showDeveloperSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: theme.scaffoldBackgroundColor,
+    backgroundColor: ThalabPalette.background(context),
     sheetAnimationStyle: ThalabMotion.reduced(context)
         ? const AnimationStyle(
             duration: Duration.zero,

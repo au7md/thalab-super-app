@@ -858,8 +858,6 @@ class _QrCreateTabState extends State<QrCreateTab> {
                     ),
                     Switch(
                       value: _hidden,
-                      activeThumbColor:
-                          moreCornerReadable(context, MoreCornerColors.qr),
                       onChanged: (v) => setState(() => _hidden = v),
                     ),
                   ],

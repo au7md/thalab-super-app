@@ -113,7 +113,6 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
       title: title,
       trailing: Switch(
         value: value,
-        activeThumbColor: MoreCornerColors.password,
         onChanged: locked
             ? null
             : (v) {

@@ -643,7 +643,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       subtitle: subtitle,
       trailing: Switch(
         value: value,
-        activeThumbColor: accent,
         onChanged: (v) {
           // اهتزاز تبديل فعلي يحترم مفتاح الاهتزاز نفسه.
           if (feedback) Haptics.selectionClick();

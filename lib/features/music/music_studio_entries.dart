@@ -17,20 +17,21 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  MusicSunny.orange.withValues(alpha: _isDark ? 0.20 : 0.10),
+                  ThalabPalette.accent(context)
+                      .withValues(alpha: _isDark ? 0.20 : 0.10),
                   _cardBg,
                 ],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),
               borderRadius: BorderRadius.circular(18),
-              border:
-                  Border.all(color: MusicSunny.orange.withValues(alpha: 0.30)),
+              border: Border.all(
+                  color: ThalabPalette.accent(context).withValues(alpha: 0.30)),
             ),
             child: Row(
               children: [
                 Icon(Icons.bar_chart_rounded,
-                    color: MusicSunny.orange, size: 26),
+                    color: ThalabPalette.accentIcon(context), size: 26),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -217,7 +218,8 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
           children: [
             Icon(icon,
                 size: 18,
-                color: MusicSunny.readable(context, MusicSunny.orange)),
+                color: MusicSunny.readable(
+                    context, ThalabPalette.accent(context))),
             const SizedBox(width: 8),
             Text(title,
                 style:
@@ -227,5 +229,4 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
       ),
     );
   }
-
 }

@@ -217,6 +217,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         // ألوان ديناميكية معتمدة: العائلة من الفرض القادم ووضع
         // التطبيق نفسه (لا النظام وحده إن اختلف عنه).
         val dark = N.appDark(context)
+        val pal = ThalabWidgetTheme.palette(context)
         val (bg, isDay) = N.prayerPalette(dark, next?.key ?: "isha")
         val ink = if (isDay) 0xFF3A2A18.toInt() else 0xFFFFFFFF.toInt()
         val soft = if (isDay) 0xE63A2A18.toInt() else 0xEBFFFFFF.toInt()
@@ -271,7 +272,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             views.setInt(
                 colIds[i], "setBackgroundResource",
                 when {
-                    active -> R.drawable.widget_prayer_cell_on_bg
+                    active -> pal.cellOnBg
                     isDay -> R.drawable.widget_prayer_cell_day_bg
                     else -> R.drawable.widget_prayer_cell_bg
                 }
@@ -285,11 +286,11 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             )
             views.setTextColor(
                 nameIds[i],
-                if (active) 0xFFFFFFFF.toInt() else cellInk
+                if (active) pal.onAccent else cellInk
             )
             views.setTextColor(
                 timeIds[i],
-                if (active) 0xFFFFFFFF.toInt() else ink
+                if (active) pal.onAccent else ink
             )
         }
         return views

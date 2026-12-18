@@ -951,12 +951,14 @@ class RafiqNotificationsService {
         final adhanAt = _toTz(p.$3);
 
         final adhanEnabled = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
-        // نفس القيم الافتراضية المعروضة في شاشة الإشعارات (الفجر 15/20، والباقي 10/15)
-        // حتى لا يظهر في الواجهة تنبيه لا يُجدول فعلياً.
+        // نفس القيم الافتراضية المعروضة في شاشة الإشعارات حتى لا
+        // يظهر في الواجهة تنبيه لا يُجدول فعلياً. الفجر بلا تنبيه
+        // قبل الأذان نهائيًا (قرار أحمد؛ منبّه قبل الفجر يكفيه)
+        // مهما كانت القيمة المحفوظة/المستعادة.
         // قيم مستعادة/مستوردة قد تكون خارج النطاق: تُحصر قبل الجدولة.
-        final beforeMins = (prefs.getInt('prayer_notif_${key}_before') ??
-                (key == 'fajr' ? 15 : 10))
-            .clamp(0, 120);
+        final beforeMins = key == 'fajr'
+            ? 0
+            : (prefs.getInt('prayer_notif_${key}_before') ?? 10).clamp(0, 120);
         final afterMins = (prefs.getInt('prayer_notif_${key}_after') ??
                 (key == 'fajr' ? 20 : 15))
             .clamp(0, 120);

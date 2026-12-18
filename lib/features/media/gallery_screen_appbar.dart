@@ -15,7 +15,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             Icon(icon,
                 size: 20,
                 color: iconColor ??
-                    GallerySunny.readable(context, GallerySunny.orange)),
+                    GallerySunny.readable(
+                        context, Theme.of(context).colorScheme.primary)),
             const SizedBox(width: 10),
             Text(label),
           ]);
@@ -32,13 +33,15 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             tooltip: allSel ? l10n.galleryDeselectAll : l10n.gallerySelectAll,
             icon: Icon(
                 allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
-                color: GallerySunny.readable(context, GallerySunny.orange)),
+                color: GallerySunny.readable(
+                    context, Theme.of(context).colorScheme.primary)),
             onPressed: () => _selectAll(list),
           ),
           IconButton(
             tooltip: l10n.galleryShareSelected,
             icon: Icon(Icons.share_rounded,
-                color: GallerySunny.readable(context, GallerySunny.orange)),
+                color: GallerySunny.readable(
+                    context, Theme.of(context).colorScheme.primary)),
             onPressed: _shareSelected,
           ),
           IconButton(
@@ -50,7 +53,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           PopupMenuButton<String>(
             tooltip: l10n.galleryViewerMore,
             icon: Icon(Icons.more_vert_rounded,
-                color: GallerySunny.readable(context, GallerySunny.orange)),
+                color: GallerySunny.readable(
+                    context, Theme.of(context).colorScheme.primary)),
             color: _cardBg,
             onSelected: (v) async {
               switch (v) {
@@ -90,13 +94,14 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: GallerySunny.orange),
+                            strokeWidth: 2,
+                            color: ThalabPalette.accent(context)),
                       )
                     else
                       Icon(Icons.picture_as_pdf_rounded,
                           size: 20,
                           color: GallerySunny.readable(
-                              context, GallerySunny.orange)),
+                              context, ThalabPalette.accent(context))),
                     const SizedBox(width: 10),
                     Text(l10n.galleryConvertToPdf),
                   ]),
@@ -179,13 +184,15 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           IconButton(
             tooltip: l10n.commonSearch,
             icon: Icon(Icons.search_rounded,
-                color: GallerySunny.readable(context, GallerySunny.orange)),
+                color: GallerySunny.readable(
+                    context, Theme.of(context).colorScheme.primary)),
             onPressed: _startSearch,
           ),
         PopupMenuButton<GallerySort>(
           tooltip: l10n.gallerySortTooltip,
           icon: Icon(Icons.sort_rounded,
-              color: GallerySunny.readable(context, GallerySunny.orange)),
+              color: GallerySunny.readable(
+                  context, Theme.of(context).colorScheme.primary)),
           color: _cardBg,
           initialValue: _sortType,
           onSelected: (val) async {
@@ -219,7 +226,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
         ),
         PopupMenuButton<String>(
           icon: Icon(Icons.more_vert_rounded,
-              color: GallerySunny.readable(context, GallerySunny.orange)),
+              color: GallerySunny.readable(
+                  context, Theme.of(context).colorScheme.primary)),
           color: _cardBg,
           onSelected: (v) {
             if (v == 'cols') {
@@ -288,7 +296,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                         ? Icons.check_rounded
                         : Icons.calendar_view_month_rounded,
                     size: 20,
-                    color: _grouping == g ? GallerySunny.orange : null,
+                    color:
+                        _grouping == g ? ThalabPalette.accent(context) : null,
                   ),
                   const SizedBox(width: 10),
                   Text(switch (g) {
@@ -312,7 +321,9 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                           ? Icons.check_rounded
                           : Icons.photo_album_rounded,
                       size: 20,
-                      color: _albumSort == a ? GallerySunny.orange : null,
+                      color: _albumSort == a
+                          ? ThalabPalette.accent(context)
+                          : null,
                     ),
                     const SizedBox(width: 10),
                     Text(switch (a) {
@@ -370,7 +381,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
       onPointerUp: _onPointerEnd,
       onPointerCancel: _onPointerEnd,
       child: RefreshIndicator(
-        color: GallerySunny.orange,
+        color: ThalabPalette.accent(context),
         onRefresh: () => _loadAssets(silent: true),
         child: Scrollbar(
           controller: _scroll,
@@ -447,7 +458,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: GallerySunny.orange),
+                            strokeWidth: 2,
+                            color: ThalabPalette.accent(context)),
                       ),
                     ),
                   ),

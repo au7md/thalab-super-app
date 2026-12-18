@@ -89,7 +89,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
+  Color get _innerBg => ThalabPalette.background(context);
   Color get _borderColor =>
       _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
   Color get _textColor =>
@@ -127,9 +127,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       // نفس افتراضي مركز الإشعارات: مؤذن الفرض لمن لم يختر.
       _notifMuezzin[key] = prefs.getString('prayer_muezzin_$key') ??
           AdhanSounds.defaultMuezzinFor(key);
-      _notifBefore[key] = (prefs.getInt('prayer_notif_${key}_before') ??
-              (key == 'fajr' ? 15 : 10))
-          .clamp(0, 120);
+      // الفجر بلا تنبيه قبل الأذان (قرار أحمد).
+      _notifBefore[key] = key == 'fajr'
+          ? 0
+          : (prefs.getInt('prayer_notif_${key}_before') ?? 10).clamp(0, 120);
       _notifAfter[key] = (prefs.getInt('prayer_notif_${key}_after') ??
               (key == 'fajr' ? 20 : 15))
           .clamp(0, 120);
@@ -388,9 +389,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final rows = _prayerRows(l10n, pt);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF211E1A)
-          : const Color(0xFFFFF7ED),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         // العنوان منزاح يمينًا قليلًا كما طلب أحمد، وبلا لوجو ثعلب.
         title: Transform.translate(
@@ -500,7 +499,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: const Color(0xFFB83A18)),
+          Icon(icon,
+              size: 16,
+              color: ThalabPalette.readable(
+                  context, ThalabPalette.accent(context))),
           const SizedBox(width: 7),
           Expanded(
             child: Text(
@@ -583,7 +585,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         width: 9,
                         height: 9,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFB83A18)
+                          color: ThalabPalette.readable(
+                                  context, ThalabPalette.accent(context))
                               .withValues(alpha: 0.35 + (i % 4) * 0.15),
                           shape: BoxShape.circle,
                         ),
@@ -613,7 +616,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFFB83A18), size: 18),
+          Icon(icon,
+              color: ThalabPalette.readable(
+                  context, ThalabPalette.accent(context)),
+              size: 18),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -634,8 +640,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFFB83A18).withValues(alpha: 0.35),
-                    const Color(0xFFB83A18).withValues(alpha: 0.0),
+                    ThalabPalette.accent(context).withValues(alpha: 0.35),
+                    ThalabPalette.accent(context).withValues(alpha: 0.0),
                   ],
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
@@ -927,9 +933,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     if (_notifOn[key] != true) return l10n.notifAdhanOff;
     final before = _notifBefore[key] ?? 0;
     final after = _notifAfter[key] ?? 0;
-    // ملخص v3: المؤذن • تنبيه قبل • تنبيه بعد (لا قوة تنبيه).
+    // ملخص v3: المؤذن • تنبيه قبل • تنبيه بعد (لا قوة تنبيه)،
+    // والفجر بلا مقطع قبل أصلًا.
     return '${AdhanSounds.nameOf(_notifMuezzin[key] ?? AdhanSounds.defaultId, l10n)} • '
-        '${before > 0 ? l10n.notifChipBefore('$before') : l10n.notifChipBeforeOff} • '
+        '${key == 'fajr' ? '' : '${before > 0 ? l10n.notifChipBefore('$before') : l10n.notifChipBeforeOff} • '}'
         '${after > 0 ? l10n.notifChipAfter('$after') : l10n.notifChipAfterOff}';
   }
 
@@ -985,7 +992,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           borderRadius: BorderRadius.circular(isFajr ? 28 : 24),
           border: Border.all(
             color: isNext
-                ? const Color(0xFFF36B21)
+                ? ThalabPalette.readable(context, ThalabPalette.accent(context))
                 : isFajr
                     ? pal.accent.withValues(alpha: 0.75)
                     : _borderColor,
@@ -1387,7 +1394,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                       l10n, method),
                                   child: Material(
                                     color: selected
-                                        ? const Color(0xFFB83A18)
+                                        ? ThalabPalette.readable(context,
+                                                ThalabPalette.accent(context))
                                             .withValues(alpha: 0.12)
                                         : _innerBg,
                                     borderRadius: BorderRadius.circular(16),
@@ -1406,7 +1414,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                               BorderRadius.circular(16),
                                           border: Border.all(
                                             color: selected
-                                                ? const Color(0xFFB83A18)
+                                                ? ThalabPalette.readable(
+                                                    context,
+                                                    ThalabPalette.accent(
+                                                        context))
                                                 : _borderColor,
                                             width: selected ? 1.6 : 1,
                                           ),
@@ -1474,8 +1485,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                               showSelectedIcon: false,
                               style: SegmentedButton.styleFrom(
                                 selectedBackgroundColor:
-                                    const Color(0xFFB83A18),
-                                selectedForegroundColor: Colors.white,
+                                    ThalabPalette.accent(context),
+                                selectedForegroundColor:
+                                    ThalabPalette.onAccent(context),
                               ),
                               segments: [
                                 ButtonSegment(
@@ -1668,7 +1680,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                             Expanded(
                               child: FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFFB83A18),
+                                  backgroundColor:
+                                      ThalabPalette.accent(context),
                                   minimumSize: const Size(0, 50),
                                 ),
                                 onPressed: () => Navigator.pop(ctx),
@@ -1725,10 +1738,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFB83A18).withValues(alpha: 0.12),
+                  color: ThalabPalette.accent(context).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 18, color: const Color(0xFFB83A18)),
+                child: Icon(icon,
+                    size: 18,
+                    color: ThalabPalette.readable(
+                        context, ThalabPalette.accent(context))),
               ),
               const SizedBox(width: 10),
               Expanded(

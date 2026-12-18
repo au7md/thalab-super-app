@@ -1720,7 +1720,6 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      activeThumbColor: MoreCornerColors.focus,
       title: Text(
         title,
         style: TextStyle(

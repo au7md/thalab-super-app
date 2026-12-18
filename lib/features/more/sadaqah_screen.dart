@@ -727,7 +727,6 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           trailing: Switch(
             value: _reminderEnabled,
             onChanged: _setReminderEnabled,
-            activeThumbColor: ThalabPalette.readable(context, _accent),
           ),
         ),
         moreCornerGap,

@@ -99,26 +99,48 @@ abstract final class ThalabPalette {
   static Color onHero(BuildContext context) =>
       surfacesOf(context)?.onHero ?? ink;
 
-  /// لون فئة/شارة قابل للقراءة نصًا صغيرًا في الوضعين.
+  /// لون الثيم المختار نفسه للعناصر التفاعلية (زر/محدَّد/أيقونة
+  /// شريط/تقدم) بدل البرتقالي الثابت، ومقدمته الآمنة فوقه.
+  static Color accent(BuildContext context) =>
+      Theme.of(context).colorScheme.primary;
+
+  static Color onAccent(BuildContext context) =>
+      Theme.of(context).colorScheme.onPrimary;
+
+  /// لون الثيم كأيقونة/نص صغير فوق سطح: الخام قد يهبط تحت
+  /// 3:1 داكنًا مع الأزرق/البنفسجي/القرمزي، فهذا مضمون التباين.
+  static Color accentIcon(BuildContext context) =>
+      readable(context, accent(context));
+
+  /// لون فئة/شارة قابل للقراءة نصًا صغيرًا في الوضعين. الألوان
+  /// المشمسة المعروفة لها بدائل مدروسة، وأي لون آخر (لون الثيم
+  /// المختار مثلًا) يُغمَّق فاتحًا ويُفتَّح داكنًا حتى يجتاز
+  /// 4.5:1 فوق خلفية الثيم، فلا يفشل البرتقالي/الزمردي الخام.
   static Color readable(BuildContext context, Color sunny) {
-    if (!isDark(context)) {
-      return switch (sunny) {
-        orange => ember,
-        peach => ember,
-        sage => sageDeep,
-        gold => goldDeep,
-        _ => sunny,
-      };
-    }
-    return switch (sunny) {
-      orange => peach,
-      ember => const Color(0xFFF5A36D),
-      sage => const Color(0xFFA9B79A),
-      sageDeep => const Color(0xFFA9B79A),
-      goldDeep => const Color(0xFFE9C37A),
-      gold => const Color(0xFFE9C37A),
-      _ => sunny,
+    final known = switch (sunny) {
+      orange => isDark(context) ? peach : ember,
+      peach => isDark(context) ? peach : ember,
+      ember => isDark(context) ? const Color(0xFFF5A36D) : ember,
+      sage => isDark(context) ? const Color(0xFFA9B79A) : sageDeep,
+      sageDeep => isDark(context) ? const Color(0xFFA9B79A) : sageDeep,
+      gold => isDark(context) ? const Color(0xFFE9C37A) : goldDeep,
+      goldDeep => isDark(context) ? const Color(0xFFE9C37A) : goldDeep,
+      _ => null,
     };
+    if (known != null) return known;
+    final bg = background(context);
+    double ratio(Color a, Color b) {
+      final l1 = a.computeLuminance();
+      final l2 = b.computeLuminance();
+      return l1 > l2 ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05);
+    }
+
+    var adjusted = sunny;
+    for (var i = 0; i < 40 && ratio(adjusted, bg) < 4.5; i++) {
+      adjusted = Color.lerp(
+          adjusted, isDark(context) ? Colors.white : Colors.black, 0.08)!;
+    }
+    return adjusted;
   }
 }
 

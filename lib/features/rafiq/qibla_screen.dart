@@ -64,7 +64,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
+  Color get _innerBg => ThalabPalette.background(context);
   Color get _textColor =>
       _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
@@ -331,8 +331,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                   const SizedBox(height: 14),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFB83A18),
-                        foregroundColor: Colors.white,
+                        backgroundColor: ThalabPalette.accent(context),
+                        foregroundColor: ThalabPalette.onAccent(context),
                         minimumSize: const Size(0, 48)),
                     onPressed: () {
                       Navigator.pop(ctx);
@@ -468,8 +468,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
             const SizedBox(height: 16),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFB83A18),
-                  foregroundColor: Colors.white,
+                  backgroundColor: ThalabPalette.accent(context),
+                  foregroundColor: ThalabPalette.onAccent(context),
                   minimumSize: const Size(0, 48)),
               onPressed: () {
                 Navigator.pop(ctx);
@@ -589,7 +589,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                       children: [
                         CircleAvatar(
                             radius: 13,
-                            backgroundColor: const Color(0xFFB83A18),
+                            backgroundColor: ThalabPalette.accent(context),
                             child: Text('${i + 1}',
                                 style: const TextStyle(
                                     color: Colors.white,
@@ -615,8 +615,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
               const SizedBox(height: 14),
               FilledButton(
                 style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFB83A18),
-                    foregroundColor: Colors.white,
+                    backgroundColor: ThalabPalette.accent(context),
+                    foregroundColor: ThalabPalette.onAccent(context),
                     minimumSize: const Size(0, 48)),
                 onPressed: () async {
                   final now = DateTime.now().millisecondsSinceEpoch;
@@ -724,7 +724,6 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                   title: Text(l10n.qiblaVibrateOnArrive),
                   subtitle: Text(l10n.qiblaVibrateOnArriveSub),
                   value: _vibrateOnArrive,
-                  activeThumbColor: const Color(0xFFB83A18),
                   onChanged: (v) async {
                     setState(() => _vibrateOnArrive = v);
                     setSheet(() {});
@@ -737,7 +736,6 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                   title: Text(l10n.qiblaKeepAwake),
                   subtitle: Text(l10n.qiblaKeepAwakeSub),
                   value: _keepAwake,
-                  activeThumbColor: const Color(0xFFB83A18),
                   onChanged: (v) async {
                     setState(() => _keepAwake = v);
                     setSheet(() {});
@@ -799,9 +797,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     final directionName = _directionName(l10n, qiblaDirection);
 
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF211E1A)
-          : const Color(0xFFFFF7ED),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -855,8 +851,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                           ),
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
-                            color:
-                                const Color(0xFFB83A18).withValues(alpha: 0.28),
+                            color: ThalabPalette.accent(context)
+                                .withValues(alpha: 0.28),
                           ),
                         ),
                         child: Row(
@@ -937,8 +933,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                         color: _cardBg,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                            color:
-                                const Color(0xFFB83A18).withValues(alpha: 0.4)),
+                            color: ThalabPalette.accent(context)
+                                .withValues(alpha: 0.4)),
                       ),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -955,8 +951,10 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                             const SizedBox(height: 12),
                             FilledButton(
                               style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFFB83A18),
-                                  foregroundColor: Colors.white,
+                                  backgroundColor:
+                                      ThalabPalette.accent(context),
+                                  foregroundColor:
+                                      ThalabPalette.onAccent(context),
                                   minimumSize: const Size(0, 48)),
                               onPressed: _refreshLocation,
                               child: Text(l10n.qiblaEnablePermission),
@@ -984,12 +982,14 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                       decoration: BoxDecoration(
                         color: isAligned
                             ? const Color(0xFF78836A).withValues(alpha: 0.15)
-                            : const Color(0xFFB83A18).withValues(alpha: 0.12),
+                            : ThalabPalette.accent(context)
+                                .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: isAligned
                               ? const Color(0xFF78836A)
-                              : const Color(0xFFB83A18).withValues(alpha: 0.4),
+                              : ThalabPalette.accent(context)
+                                  .withValues(alpha: 0.4),
                         ),
                       ),
                       child: Row(
@@ -1185,7 +1185,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 tipRadius: _needleTipRadius,
                                 color: isAligned
                                     ? const Color(0xFF2E7D4F)
-                                    : const Color(0xFFE86A17),
+                                    : const Color(0xFFB83A18),
                               ),
                             ),
                             Container(
@@ -1196,7 +1196,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                     _isDark ? _cardBg : const Color(0xFFFFFDF7),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: const Color(0xFFE86A17),
+                                  color: const Color(0xFFB83A18),
                                   width: 3,
                                 ),
                                 boxShadow: [
@@ -1284,8 +1284,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                         color: _cardBg,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color:
-                              const Color(0xFFB83A18).withValues(alpha: 0.35),
+                          color: ThalabPalette.accent(context)
+                              .withValues(alpha: 0.35),
                         ),
                       ),
                       child: Column(
@@ -1700,7 +1700,7 @@ class _FigureEightPainter extends CustomPainter {
     canvas.drawCircle(
       _point(size, progress),
       6,
-      Paint()..color = const Color(0xFFE86A17),
+      Paint()..color = const Color(0xFFB83A18),
     );
   }
 

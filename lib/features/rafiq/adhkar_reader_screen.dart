@@ -354,8 +354,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor:
-          _isDark ? const Color(0xFF211E1A) : const Color(0xFFFBF6EC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: !_loaded
             ? const Center(child: CircularProgressIndicator())
@@ -1007,7 +1006,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(
                             width: 3,
-                            color: (done ? _green : const Color(0xFFE86A17))
+                            color: (done
+                                    ? _green
+                                    : ThalabPalette.readable(
+                                        context, ThalabPalette.accent(context)))
                                 .withValues(alpha: 0.28),
                           ),
                         ),
@@ -1026,7 +1028,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: (done ? _green : const Color(0xFFE86A17))
+                            color: (done
+                                    ? _green
+                                    : ThalabPalette.readable(
+                                        context, ThalabPalette.accent(context)))
                                 .withValues(alpha: 0.38),
                             blurRadius: 26,
                             offset: const Offset(0, 12),
