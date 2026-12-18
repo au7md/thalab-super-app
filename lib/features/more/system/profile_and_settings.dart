@@ -14,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/fox_expression.dart';
+import '../../../core/image_guard.dart';
 import '../../../core/user_gender.dart';
 import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
@@ -43,6 +44,7 @@ const List<int> kProfileColors = [
 /// جديد، بلا مسار ملف محلي وبلا صلاحية معرض (الاختيار بمنتقي
 /// نظام SAF القائم). يعيد null لو الصورة غير قابلة للفك.
 Uint8List? profileThumbJob(Uint8List bytes) {
+  if (!imageWithinPixelBudget(bytes, maxPixels: 60000000)) return null;
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
   final side = decoded.width < decoded.height ? decoded.width : decoded.height;
@@ -141,7 +143,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     setState(() => _picking = true);
     var picked = const <Vault2PickedFile>[];
     try {
-      picked = await Vault2Picker.pick(imagesOnly: true, multiple: false);
+      picked = await Vault2Picker.pick(
+        imagesOnly: true,
+        multiple: false,
+        maxBytes: 25 * 1024 * 1024,
+      );
       if (picked.isEmpty || !mounted) return;
       final bytes = await File(picked.first.path).readAsBytes();
       final thumb = await compute(profileThumbJob, bytes);

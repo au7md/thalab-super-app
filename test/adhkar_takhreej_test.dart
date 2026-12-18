@@ -40,7 +40,6 @@ void main() {
     expect(AdhkarRepository.morningAdhkar[2].source, 'صحيح مسلم 2723');
     expect(AdhkarRepository.morningAdhkar[4].source, 'صحيح البخاري 6306');
     expect(AdhkarRepository.afterPrayerAdhkar[0].source, 'صحيح مسلم 591');
-    expect(unverifiedDhikrSourceLabelAr, 'لم يُوثق مصدره بعد');
   });
 
   test('الأسماء الحسنى بلا حالة تخريج (ليست أذكارًا مروية)', () {

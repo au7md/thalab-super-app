@@ -9,6 +9,11 @@ OUT=${2:-release-notes/apk-report.txt}
 # قائمة المعماريات المتوقعة في هذا الـAPK (للنسخ المقسومة: معمارية واحدة)
 EXPECT_ABIS=${3:-"arm64-v8a armeabi-v7a x86_64"}
 mkdir -p "$(dirname "$OUT")"
+# ملفات مؤقتة فريدة لكل تشغيل: المسارات الثابتة كانت تتصادم عند
+# تشغيل التحقق على أكثر من APK بالتوازي.
+BADGING_TMP=$(mktemp)
+CERTS_TMP=$(mktemp)
+trap 'rm -f "$BADGING_TMP" "$CERTS_TMP"' EXIT
 
 FAILED=0
 LINES=()
@@ -40,10 +45,10 @@ say "build-tools        ${BT:-not found}"
 say ""
 
 if [ -n "${BT:-}" ] && [ -x "$BT/aapt" ]; then
-  "$BT/aapt" dump badging "$APK" > /tmp/badging.txt 2>&1 || true
-  PKG=$(grep -oE "package: name='[^']+'" /tmp/badging.txt | head -1 | cut -d"'" -f2)
-  NAME=$(grep -oE "versionName='[^']+'" /tmp/badging.txt | head -1 | cut -d"'" -f2)
-  CODE=$(grep -oE "versionCode='[^']+'" /tmp/badging.txt | head -1 | cut -d"'" -f2)
+  "$BT/aapt" dump badging "$APK" > "$BADGING_TMP" 2>&1 || true
+  PKG=$(grep -oE "package: name='[^']+'" "$BADGING_TMP" | head -1 | cut -d"'" -f2)
+  NAME=$(grep -oE "versionName='[^']+'" "$BADGING_TMP" | head -1 | cut -d"'" -f2)
+  CODE=$(grep -oE "versionCode='[^']+'" "$BADGING_TMP" | head -1 | cut -d"'" -f2)
   say "package            ${PKG:-?}"
   say "versionName        ${NAME:-?}"
   say "versionCode        ${CODE:-?}"
@@ -52,13 +57,13 @@ if [ -n "${BT:-}" ] && [ -x "$BT/aapt" ]; then
   else
     fail "aapt لم يقرأ versionName/versionCode"
   fi
-  if grep -q 'application-debuggable' /tmp/badging.txt; then
+  if grep -q 'application-debuggable' "$BADGING_TMP"; then
     fail "الـAPK قابل للتصحيح (debuggable)"
   else
     pass "غير قابل للتصحيح (debuggable = لا)"
   fi
   say "--- badging (first 5 lines) ---"
-  head -5 /tmp/badging.txt | while read -r l; do say "$l"; done
+  head -5 "$BADGING_TMP" | while read -r l; do say "$l"; done
 else
   NAME=""
   fail "aapt غير موجود، لا يمكن قراءة badging"
@@ -66,17 +71,17 @@ fi
 
 say ""
 if [ -n "${BT:-}" ] && [ -x "$BT/apksigner" ]; then
-  if "$BT/apksigner" verify --print-certs "$APK" > /tmp/certs.txt 2>&1; then
-    CERT=$(grep -oE 'certificate SHA-256 digest: [0-9a-f]+' /tmp/certs.txt | head -1 | awk '{print $NF}')
+  if "$BT/apksigner" verify --print-certs "$APK" > "$CERTS_TMP" 2>&1; then
+    CERT=$(grep -oE 'certificate SHA-256 digest: [0-9a-f]+' "$CERTS_TMP" | head -1 | awk '{print $NF}')
     say "signing cert       ${CERT:-?}"
     if [ -n "${CERT:-}" ]; then
       pass "التوقيع سليم (apksigner verify)"
     else
       fail "apksigner لم يطبع بصمة الشهادة"
     fi
-    grep -q 'Signer #1 certificate DN' /tmp/certs.txt && grep 'Signer #1 certificate DN' /tmp/certs.txt | while read -r l; do say "$l"; done
+    grep -q 'Signer #1 certificate DN' "$CERTS_TMP" && grep 'Signer #1 certificate DN' "$CERTS_TMP" | while read -r l; do say "$l"; done
   else
-    fail "apksigner verify فشل: $(tail -2 /tmp/certs.txt | tr '\n' ' ')"
+    fail "apksigner verify فشل: $(tail -2 "$CERTS_TMP" | tr '\n' ' ')"
   fi
 else
   fail "apksigner غير موجود"
@@ -87,7 +92,7 @@ say ""
 MP3FILES=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '\.mp3$')
 say "mp3 files in apk  ${MP3FILES:-0}"
 if [ "${MP3FILES:-0}" -eq 21 ]; then
-  pass "21 ملف mp3 مدمجًا كما هو معتمد (18 أذان + 3 قبل الفجر)"
+  pass "21 ملف mp3 مدمجًا كما هو معتمد"
 else
   fail "الـAPK فيه ${MP3FILES} ملفات mp3 — المفروض 21"
 fi

@@ -40,16 +40,10 @@ void main() {
       expect(ar.mushafOfflineLater, 'لاحقاً (قراءة بالإنترنت)');
       expect(ar.mushafSettingsTitle, 'إعدادات المصحف');
       expect(ar.mushafPageVersesStrip, 'آيات الصفحة');
-      expect(ar.mushafJuzPage(1, 5), 'الجزء 1  •  صفحة \u20665 / 604\u2069');
       expect(ar.mushafPageOf(5), 'صفحة \u20665 / 604\u2069');
-      expect(ar.mushafSurahVerseCount(7), 'آياتها 7');
-      expect(ar.mushafVerseChip('٥'), 'آية ٥');
     });
 
     test('الشاشة والبحث', () {
-      expect(ar.mushafTitle, 'المصحف');
-      expect(ar.mushafContinueMeta(5, 1), 'ص 5 • الجزء 1');
-      expect(ar.mushafBookmarkChip(5, 'الفاتحة'), 'ص 5 (الفاتحة)');
       expect(ar.mushafSearchResultsCount(3), '3 نتيجة');
       expect(
         ar.mushafSearchResultsCapped(61, 60),
@@ -65,13 +59,10 @@ void main() {
       final samples = <String>[
         en.mushafOfflineTitle,
         en.mushafOfflineBody,
-        en.mushafJuzPage(1, 5),
         en.mushafPageImageError,
         en.mushafSearchScannedNote,
         en.mushafSearchNoResults('x'),
         en.mushafDownloadPartial(3),
-        en.mushafContinueMeta(5, 1),
-        en.mushafFavEmptyHint,
       ];
       for (final s in samples) {
         expect(arabic.hasMatch(s), isFalse, reason: s);

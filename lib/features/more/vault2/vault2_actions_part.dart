@@ -81,7 +81,12 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     _pauseLock = true;
     var picked = const <Vault2PickedFile>[];
     try {
-      picked = await Vault2Picker.pick(imagesOnly: imagesOnly);
+      picked = await Vault2Picker.pick(
+        imagesOnly: imagesOnly,
+        // سقف مطلق ضد ملف عملاق يملأ الكاش قبل رفض Dart له؛
+        // حد الجيب نفسه (40MB) يُفحص لكل ملف بعد الاختيار.
+        maxBytes: 200 * 1024 * 1024,
+      );
       if (picked.isEmpty) return;
       var ok = 0;
       final errors = <String>[];

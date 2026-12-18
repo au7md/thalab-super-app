@@ -155,7 +155,11 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
     });
     List<Vault2PickedFile> picked = const [];
     try {
-      picked = await Vault2Picker.pick(imagesOnly: false, multiple: false);
+      picked = await Vault2Picker.pick(
+        imagesOnly: false,
+        multiple: false,
+        maxBytes: m3uMaxImportBytes,
+      );
       if (picked.isEmpty || !mounted) return; // إلغاء المستخدم: لا رسالة
       final file = picked.first;
       if (file.size > m3uMaxImportBytes) {

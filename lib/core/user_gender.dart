@@ -12,8 +12,6 @@ enum UserGender {
   /// الرمز الثابت الذي يُكتب في التخزين والنسخة الاحتياطية.
   String get storageValue => name;
 
-  bool get isFemale => this == UserGender.female;
-
   /// قراءة قيمة مخزنة: الرمز الثابت، أو القيمة العربية القديمة،
   /// وأي قيمة مجهولة/غياب تعود للافتراضي التاريخي (ذكر).
   static UserGender fromStorage(Object? raw) {

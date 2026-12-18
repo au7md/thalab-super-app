@@ -38,6 +38,35 @@ const String kMushafPagesDirName = 'mushaf_pages_v2';
 String _mushafPageUrl(int page) =>
     '$kMushafPagesBaseUrl/page_${page.toString().padLeft(3, '0')}.webp';
 
+/// سقف حجم صفحة مصحف واحدة عند التنزيل: الصفحة الحقيقية مئات
+/// الكيلوبايت، فأي أكبر من هذا رد غريب/خبيث لا يُكتب على الجهاز.
+const int kMushafPageMaxBytes = 8 * 1024 * 1024;
+
+/// هل تبدأ البايتات بترويسة WebP فعلًا (RIFF....WEBP)؟ صفحة خطأ
+/// HTML بحالة 200 كانت تُحفظ كأنها صفحة مصحف.
+bool isMushafWebpHeader(List<int> head) =>
+    head.length >= 12 &&
+    head[0] == 0x52 && // R
+    head[1] == 0x49 && // I
+    head[2] == 0x46 && // F
+    head[3] == 0x46 && // F
+    head[8] == 0x57 && // W
+    head[9] == 0x45 && // E
+    head[10] == 0x42 && // B
+    head[11] == 0x50; // P
+
+/// صفحة محفوظة صالحة: حجم معقول وترويسة WebP، لا مجرد وجود ملف.
+Future<bool> isValidMushafPageFile(File file) async {
+  try {
+    final len = await file.length();
+    if (len <= 1024 || len > kMushafPageMaxBytes) return false;
+    final head = await file.openRead(0, 12).first;
+    return isMushafWebpHeader(head);
+  } catch (_) {
+    return false;
+  }
+}
+
 /// أرقام مشرقية (٠١٢٣) لأرقام الآيات والصفحات في الواجهة العربية.
 /// رقم الآية داخل نص المصحف نفسه يبقى مشرقيًا دائمًا.
 String toArabicDigits(int number) {
@@ -176,7 +205,7 @@ class _QuranScreenState extends State<QuranScreen>
       final quranDir = Directory('${dir.path}/$kMushafPagesDirName');
       for (int p = 1; p <= 604; p++) {
         final f = File('${quranDir.path}/page_$p.webp');
-        if (await f.exists() && await f.length() > 4096) have++;
+        if (await isValidMushafPageFile(f)) have++;
       }
     } catch (e) {
       debugPrint('offline check: $e');
@@ -265,7 +294,7 @@ class _QuranScreenState extends State<QuranScreen>
         // يكمل التنزيل حتى لو المستخدم خرج من الشاشة (الإشعار بيقول "في الخلفية")،
         // والتحديث على الواجهة بيحصل بس لو الشاشة لسه موجودة.
         final file = File('${quranDir.path}/page_$p.webp');
-        if (await file.exists() && await file.length() > 4096) {
+        if (await isValidMushafPageFile(file)) {
           if (mounted) setState(() => _downloadedOfflineCount = p);
           continue;
         }
@@ -278,18 +307,34 @@ class _QuranScreenState extends State<QuranScreen>
             final res = await req.close().timeout(const Duration(seconds: 30));
             if (res.statusCode == 200) {
               // اكتب في ملف مؤقت ثم أعد التسمية حتى لا تبقى صفحة ناقصة.
+              // سقف حجم ومهلة تعثّر وترويسة WebP قبل اعتماد الصفحة:
+              // رد عملاق يملأ التخزين، ومتعثر يعلّق التنزيل للأبد،
+              // وHTML بحالة 200 ليس صفحة مصحف.
               final tmp = File('${file.path}.part');
               final sink = tmp.openWrite();
-              await sink.addStream(res);
-              await sink.close();
-              if (await tmp.length() > 1024) {
+              var received = 0;
+              var tooBig = false;
+              try {
+                await for (final chunk
+                    in res.timeout(const Duration(seconds: 30))) {
+                  received += chunk.length;
+                  if (received > kMushafPageMaxBytes) {
+                    tooBig = true;
+                    break;
+                  }
+                  sink.add(chunk);
+                }
+              } finally {
+                await sink.close();
+              }
+              if (!tooBig && await isValidMushafPageFile(tmp)) {
                 await tmp.rename(file.path);
                 ok = true;
-              } else {
+              } else if (await tmp.exists()) {
                 await tmp.delete();
               }
             } else {
-              await res.drain<void>();
+              await res.drain<void>().timeout(const Duration(seconds: 15));
             }
           } catch (e) {
             debugPrint('quran download page $p: $e');
@@ -311,7 +356,7 @@ class _QuranScreenState extends State<QuranScreen>
       var missing = 0;
       for (int p = 1; p <= 604; p++) {
         final f = File('${quranDir.path}/page_$p.webp');
-        if (!await f.exists() || await f.length() <= 4096) missing++;
+        if (!await isValidMushafPageFile(f)) missing++;
       }
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('mushaf_offline_downloaded', missing == 0);

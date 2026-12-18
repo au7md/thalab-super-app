@@ -726,8 +726,10 @@ class AdhanService : Service() {
                 }
             }
             if (useRinger) registerRingerListener()
-            mp.prepareAsync()
+            // الإسناد قبل التحضير: إيقاف يصل أثناء التحضير يجب أن
+            // يجد المشغل فيوقفه، لا أن يفوته فيبدأ الأذان بعد الإيقاف.
             player = mp
+            mp.prepareAsync()
         } catch (e: Exception) {
             Log.e(TAG, "prepare failed", e)
             finish(keepNotification = true)

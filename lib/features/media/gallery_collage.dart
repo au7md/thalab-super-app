@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
+import '../../core/image_guard.dart';
+
 /// «لوحاتي» (G4): تجميع 2–9 صور في شبكات جاهزة، بحزمة `image`
 /// القائمة فقط. الحفظ بنفس صدق المحرر: صورة جديدة بإعادة ترميز
 /// كاملة فلا EXIF/GPS فيها، والأصول لا تُمسّ. لا قوالب خارجية ولا
@@ -107,7 +109,9 @@ List<CollageCell> collageCells(CollageLayout layout) {
     if (w <= 0 || h <= 0) continue;
     img.Image? decoded;
     try {
-      final raw = img.decodeImage(sources[i]);
+      final raw = imageWithinPixelBudget(sources[i], maxPixels: 60000000)
+          ? img.decodeImage(sources[i])
+          : null;
       // اتجاه EXIF يُخبز في البكسلات قبل أي قص، وإلا ظهرت صور
       // الهاتف مدوّرة في اللوحة خلاف معاينتها.
       decoded = raw == null ? null : img.bakeOrientation(raw);

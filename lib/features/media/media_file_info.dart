@@ -14,6 +14,8 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
+import '../../core/image_guard.dart';
+
 /// نتيجة تجهيز نسخة آمنة: البايتات وامتدادها ونوعها.
 class SafeShareImage {
   final Uint8List bytes;
@@ -53,6 +55,11 @@ bool jpegHasGps(Uint8List bytes) {
 /// فكّها أو تجاوزت حد البكسلات. PNG (أو أي صورة بشفافية) تبقى PNG
 /// حتى لا تضيع الشفافية، وغيرها JPEG بجودة 92.
 SafeShareImage? stripImageMetadata(Uint8List bytes) {
+  // حد البكسلات من الترويسة قبل الفك: فحص ما بعد الفك متأخر،
+  // لأن التخصيص العملاق يكون قد حدث فعلًا.
+  if (!imageWithinPixelBudget(bytes, maxPixels: kSafeShareMaxPixels)) {
+    return null;
+  }
   img.Image? decoded;
   try {
     decoded = img.decodeImage(bytes);

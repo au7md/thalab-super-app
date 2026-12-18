@@ -104,7 +104,11 @@ class _LyricsSheetState extends State<_LyricsSheet> {
     setState(() => _busy = true);
     List<Vault2PickedFile> picked = const <Vault2PickedFile>[];
     try {
-      picked = await Vault2Picker.pick(imagesOnly: false, multiple: false);
+      picked = await Vault2Picker.pick(
+        imagesOnly: false,
+        multiple: false,
+        maxBytes: maxLyricsFileBytes,
+      );
       if (picked.isEmpty || !mounted) return;
       final file = picked.first;
       if (!isLyricsFileName(file.name)) {

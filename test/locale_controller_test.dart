@@ -36,8 +36,6 @@ void main() {
       final en = await AppLocalizations.delegate.load(const Locale('en'));
       expect(ar.appTitle, 'الثعلب');
       expect(en.appTitle, 'الثعلب');
-      expect(ar.genderFemale, 'أنثى');
-      expect(en.genderFemale, 'Female');
       expect(AppLocalizations.supportedLocales,
           containsAll([const Locale('ar'), const Locale('en')]));
     });

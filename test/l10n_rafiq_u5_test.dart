@@ -41,11 +41,6 @@ void main() {
 
   group('الهجري: العربية كما كانت والإنجليزية مترجمة', () {
     test('العناوين والبانر والأيام البيض والمناسبات', () {
-      expect(ar.hijriTitle, 'التقويم الهجري والمناسبات');
-      expect(ar.hijriRamadanBannerIn(5),
-          'اليوم 5 من رمضان • الإمساكية والورد والعبادات');
-      expect(ar.hijriRamadanBannerBefore(30),
-          'متبقي 30 يوم على رمضان • الإمساكية والعبادات');
       expect(ar.hijriTodayTitle, 'التاريخ الهجري اليوم');
       expect(ar.hijriGregorianDate(13, 'ديسمبر', 2026), '13 ديسمبر 2026 م');
       expect(ar.hijriOffsetLabel, 'تعديل فرق الهلال:');
@@ -77,14 +72,10 @@ void main() {
       expect(ar.hijriAfterDays(26), 'بعد 26 يوماً');
       expect(en.hijriAfterDays(1), 'in 1 day');
       expect(en.hijriAfterDays(26), 'in 26 days');
-      expect(en.hijriRamadanBannerBefore(1),
-          '1 day until Ramadan • timetable & worship');
     });
 
     test('إنجليزية الهجري والمناسبات بلا عربية', () {
       for (final text in [
-        en.hijriTitle,
-        en.hijriRamadanBannerIn(5),
         en.hijriTodayTitle,
         en.hijriOffsetLabel,
         en.hijriWhiteDaysToday(13, 'Rajab'),
@@ -141,32 +132,17 @@ void main() {
       expect(ar.adhkarSearchHint, 'ابحث في الأذكار أو الأدعية أو الأبواب...');
       expect(ar.adhkarOpenSemantic('أذكار الصباح', 2, 10),
           'فتح أذكار الصباح، أُنجز 2 من 10');
-      expect(ar.adhkarNowProgress(2, 10), 'الآن · 2 من 10');
       expect(ar.adhkarNoSearchResults, 'ما فيش نتيجة للبحث');
       expect(ar.adhkarCopied, 'تم نسخ الذكر بنجاح');
-      expect(ar.adhkarReadCount(1), 'تم قراءة 1 ذكر');
-      expect(ar.adhkarReadCount(3), 'تم قراءة 3 أذكار');
-      expect(ar.adhkarProgressDone(2, 10), 'تم 2 من 10');
       expect(ar.adhkarItemDone(1), 'الذكر 1 · تمّ');
-      expect(ar.adhkarItemOf(1, 10), 'الذكر 1 من 10');
-      expect(ar.adhkarRepeatCount(1), '1 مرة');
-      expect(ar.adhkarRepeatCount(3), '3 مرات');
-      expect(ar.adhkarFinishedTitle, 'أتممت هذه الأذكار');
       expect(ar.adhkarCounterSemantic(1, 2, 3),
           'اضغط للتسبيح، الذكر 1، المتبقي 2 من 3');
-      expect(
-          ar.adhkarShareText('نص', 'مرجع', ''), 'نص\n\n(مرجع) — تطبيق الثعلب');
-      expect(en.adhkarShareText('نص', 'مرجع', ''), 'نص\n\n(مرجع) — Thalab app');
       for (final text in [
         en.adhkarHubStats(8, 300),
         en.adhkarSearchHint,
         en.adhkarFavoritesEmpty,
         en.adhkarCopied,
         en.adhkarFontDecrease,
-        en.adhkarShowDone(2),
-        en.adhkarReadCount(3),
-        en.adhkarFinishedTitle,
-        en.adhkarCounterLine(1, 2, 3),
       ]) {
         expect(arabic.hasMatch(text), isFalse, reason: text);
       }
@@ -196,7 +172,6 @@ void main() {
       expect(ar.rafiqHomeTimelyAfterPrayerSubtitle('الفجر'),
           'دُبُر صلاة الفجر — استغفر الله ثلاثاً وسبّح');
       expect(ar.rafiqHomeTimelyAfterPrayerBadge, 'وقت الفرض الآن');
-      expect(ar.rafiqHomeTimelyMiddayTitle, 'أذكار وتسابيح الظهيرة');
       expect(ar.rafiqHomeTimelySleepBadge, 'قبل المنام');
       expect(en.rafiqHomeTimelyWakingSubtitle,
           'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور');

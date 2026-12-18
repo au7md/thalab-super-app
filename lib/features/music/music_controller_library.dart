@@ -21,11 +21,6 @@ extension MusicControllerLibrary on MusicController {
     }();
   }
 
-  Future<void> reloadPrefs() async {
-    await _loadPrefs();
-    _notify();
-  }
-
   void _bindPlayer() {
     if (_bound) return;
     _bound = true;

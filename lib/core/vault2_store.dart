@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'backup_crypto.dart';
+import 'image_guard.dart';
 import 'vault2_crypto.dart';
 import 'vault2_models.dart';
 
@@ -172,17 +173,21 @@ class Vault2Store extends ChangeNotifier {
   }
 
   /// يكتب الحزمة الذرية أولًا، ثم المفاتيح المنفصلة للتوافق الرجعي.
-  static Future<void> _writeKekBundle(
+  /// يعيد false لو رفض التخزين أي كتابة: نجاح مُعلن بلا حزمة
+  /// محفوظة يعني جيبًا يختفي عند أول إغلاق.
+  static Future<bool> _writeKekBundle(
     SharedPreferences prefs,
     String salt,
     String wrapped,
   ) async {
-    await prefs.setString(
+    final bundleOk = await prefs.setString(
       kKekBundle,
       jsonEncode(<String, String>{'salt': salt, 'wrapped': wrapped}),
     );
-    await prefs.setString(kKekSalt, salt);
-    await prefs.setString(kWrapped, wrapped);
+    if (!bundleOk) return false;
+    final saltOk = await prefs.setString(kKekSalt, salt);
+    final wrappedOk = await prefs.setString(kWrapped, wrapped);
+    return saltOk && wrappedOk;
   }
 
   // ------------------------------------------------------------ مسارات
@@ -294,7 +299,14 @@ class Vault2Store extends ChangeNotifier {
       _key = null;
       return Vault2SetupResult.indexSaveFailed;
     }
-    await _writeKekBundle(prefs, kekSalt, wrapped);
+    if (!await _writeKekBundle(prefs, kekSalt, wrapped)) {
+      // لا جيب نصف منشأ: الفهرس الفارغ الذي كتبناه يُمسح حتى لا
+      // يبقى يتيمًا يحجب الإنشاء التالي.
+      _key = null;
+      items = [];
+      await prefs.remove(kIndex);
+      return Vault2SetupResult.indexSaveFailed;
+    }
     await _dropLegacyPinHash(prefs);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
@@ -377,7 +389,9 @@ class Vault2Store extends ChangeNotifier {
     if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) {
       return Vault2SetupResult.cryptoVerifyFailed;
     }
-    await _writeKekBundle(prefs, salt, wrapped);
+    if (!await _writeKekBundle(prefs, salt, wrapped)) {
+      return Vault2SetupResult.indexSaveFailed;
+    }
     await _dropLegacyPinHash(prefs);
     if (prefs.getBool(kBio) == true) await storeKeyForBiometrics();
     notifyListeners();
@@ -449,8 +463,7 @@ class Vault2Store extends ChangeNotifier {
     final plain = jsonEncode(Vault2Index(items: items).toJson());
     final enc = Vault2Crypto.encryptText(plain, key);
     if (Vault2Crypto.decryptText(enc, key) == null) return false;
-    await prefs.setString(kIndex, enc);
-    return true;
+    return prefs.setString(kIndex, enc);
   }
 
   Future<bool> saveIndex() async {
@@ -511,12 +524,18 @@ class Vault2Store extends ChangeNotifier {
     if (preferPhoto || _looksLikeImage(mime, name)) {
       final thumb = await _makeThumb(bytes);
       if (thumb != null) {
-        final tf = await _thumbFile(id);
-        await tf.writeAsBytes(
-          Vault2Crypto.encryptBytes(thumb, key),
-          flush: true,
-        );
-        kind = Vault2Kind.photo;
+        try {
+          final tf = await _thumbFile(id);
+          await tf.writeAsBytes(
+            Vault2Crypto.encryptBytes(thumb, key),
+            flush: true,
+          );
+          kind = Vault2Kind.photo;
+        } catch (e) {
+          // مصغّرة فاشلة لا تُسقط الملف نفسه ولا تترك بلوبًا يتيمًا:
+          // يبقى ملفًا عاديًا بلا مصغّرة.
+          debugPrint('pocket thumb write: $e');
+        }
       }
     }
 
@@ -735,6 +754,10 @@ class Vault2Store extends ChangeNotifier {
     try {
       final f = await _blobFile(id);
       if (!await f.exists()) return null;
+      // سقف قبل القراءة: بلوب منتفخ/معدّل لا يُبتلع كاملًا في الذاكرة.
+      if (await f.length() > maxFileBytes + Vault2Crypto.nonceLen + 16) {
+        return null;
+      }
       return Vault2Crypto.decryptBytes(await f.readAsBytes(), key);
     } catch (e) {
       debugPrint('pocket read blob: $e');
@@ -751,6 +774,7 @@ class Vault2Store extends ChangeNotifier {
     try {
       final f = await _thumbFile(id);
       if (!await f.exists()) return null;
+      if (await f.length() > 8 * 1024 * 1024) return null;
       final plain = Vault2Crypto.decryptBytes(await f.readAsBytes(), key);
       if (plain == null) return null;
       if (_thumbs.length >= _thumbCacheMax) {
@@ -775,7 +799,14 @@ class Vault2Store extends ChangeNotifier {
     final base = await getTemporaryDirectory();
     final dir = Directory('${base.path}/thalab_vault2_export');
     if (!await dir.exists()) await dir.create(recursive: true);
-    final safe = item.name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    var safe = item.name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
+    if (safe.isEmpty || safe == '.' || safe == '..') safe = 'thalab_file';
+    // حد اسم الملف في أغلب الأنظمة 255 بايت؛ نقصّ مع إبقاء الامتداد.
+    if (safe.length > 120) {
+      final dot = safe.lastIndexOf('.');
+      final ext = dot > 0 && safe.length - dot <= 10 ? safe.substring(dot) : '';
+      safe = '${safe.substring(0, 120 - ext.length)}$ext';
+    }
     final f = File('${dir.path}/$safe');
     await f.writeAsBytes(bytes, flush: true);
     return f.path;
@@ -857,11 +888,18 @@ class Vault2Store extends ChangeNotifier {
         decoded['items'] is! List) {
       throw Vault2Exception(vaultL10n().vaultFilePrepareFailed);
     }
+    final rawItems = decoded['items'] as List;
+    // سقفا عدد وحجم: ظرف معدّل بآلاف العناصر الصغيرة كان يضخّم
+    // الفهرس بلا حد رغم سقف حجم الظرف نفسه.
+    if (rawItems.length > 10000) {
+      throw Vault2Exception(vaultL10n().vaultFileTooBig);
+    }
     final before = List<Vault2Item>.from(items);
     final writtenIds = <String>[];
     final imported = <Vault2Item>[];
+    var binaryTotal = 0;
     try {
-      for (final raw in decoded['items'] as List) {
+      for (final raw in rawItems) {
         if (raw is! Map) continue;
         final j = Map<String, dynamic>.from(raw);
         var item = Vault2Item.fromJson(j);
@@ -872,6 +910,10 @@ class Vault2Store extends ChangeNotifier {
           if (b64 is! String || b64.isEmpty) continue;
           final bytes = base64Decode(b64);
           if (bytes.length > maxFileBytes) continue;
+          binaryTotal += bytes.length;
+          if (binaryTotal > maxExportBinaryBytes) {
+            throw Vault2Exception(vaultL10n().vaultFileTooBig);
+          }
           final f = await _blobFile(item.id);
           await f.writeAsBytes(
             Vault2Crypto.encryptBytes(bytes, key),
@@ -970,6 +1012,7 @@ class Vault2Store extends ChangeNotifier {
   }
 
   static Uint8List? _thumbJob(Uint8List bytes) {
+    if (!imageWithinPixelBudget(bytes, maxPixels: 60000000)) return null;
     final decoded = img.decodeImage(bytes);
     if (decoded == null) return null;
     var w = decoded.width;

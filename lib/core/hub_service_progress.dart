@@ -105,40 +105,6 @@ extension ThalabHubProgress on ThalabHubService {
     _notify();
   }
 
-  /// مسار قديم (جنس/شخصية/كلية) لم يعد له واجهة في الملف الجديد؛
-  /// يبقى لتوافق الاستدعاءات والنسخ القديمة فقط.
-  Future<void> updateProfileExtended({
-    required String name,
-    required UserGender gender,
-    required String avatarId,
-    required String faculty,
-    required int focusGoalMin,
-  }) async {
-    final prefs = await SharedPreferences.getInstance();
-    userName = name.trim();
-    userGender = gender;
-    userAvatarId = avatarId;
-    userFaculty = faculty.trim();
-    dailyFocusGoalMinutes = focusGoalMin.clamp(15, 480);
-
-    await prefs.setString('user_name', userName);
-    await prefs.setString('user_gender', userGender.storageValue);
-    await prefs.setString('user_avatar_id', userAvatarId);
-    await prefs.setString('user_faculty', userFaculty);
-    await prefs.setInt('daily_focus_goal_min', dailyFocusGoalMinutes);
-    _notify();
-  }
-
-  Future<void> updateProfile(String name, UserGender gender) async {
-    await updateProfileExtended(
-      name: name,
-      gender: gender,
-      avatarId: userAvatarId,
-      faculty: userFaculty,
-      focusGoalMin: dailyFocusGoalMinutes,
-    );
-  }
-
   Future<void> incrementDua() async {
     final prefs = await SharedPreferences.getInstance();
     sadaqahDuaCount++;

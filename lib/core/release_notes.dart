@@ -21,6 +21,12 @@ import 'app_info.dart';
 /// فقط لمن يرقّي فعليًا إلى 1.1.1، لا لمن ما زال على 1.1.0.
 Map<String, List<String>> kWhatIsNew(AppLocalizations l10n) =>
     <String, List<String>>{
+      '1.2.0': <String>[
+        l10n.releaseNote120Sky,
+        l10n.releaseNote120Fajr,
+        l10n.releaseNote120Widgets,
+        l10n.releaseNote120Hardening,
+      ],
       '1.1.1': <String>[
         l10n.releaseNote111Split,
         l10n.releaseNote111Size,

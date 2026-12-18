@@ -48,7 +48,6 @@ void main() {
       en.notifEveningBody,
       en.notifSleepBody,
       en.notifWirdBody,
-      en.notifChannelRafiqName,
       en.notifChannelEventsName,
       en.notifHijriBody('Ahmed', en.notifHijriTimingTomorrow),
     ]) {

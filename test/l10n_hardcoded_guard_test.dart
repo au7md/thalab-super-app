@@ -514,24 +514,15 @@ void main() {
       expect(ar.vaultPinReenter, 'أعد إدخال الرقم للتأكيد');
       expect(ar.vaultWrongPinAttempts(3), 'الرقم غير صحيح (3 محاولات متبقية)');
       expect(
-        ar.vaultLegacyBanner(2, 1),
-        'في الخزنة القديمة 2 ملاحظة و1 كبسولة لسه ما اتنقلوش',
-      );
-      expect(
         ar.vaultDeleteBody('سرّي'),
         '«سرّي» هيتحذف نهائياً. لا يمكن التراجع.',
       );
-      expect(ar.vaultFolderItemCount(5), '5 عنصر');
       expect(en.vaultTitle, 'Fox Secret Pocket');
       expect(en.vaultWrongPinAttempts(1), 'Wrong PIN (1 attempt left)');
       expect(en.vaultWrongPinAttempts(3), 'Wrong PIN (3 attempts left)');
       expect(en.vaultImportedCount(2), '2 files encrypted and saved ✓');
       for (final text in [
         en.vaultWipeBody,
-        en.vaultLegacyOfferBody(2, 1),
-        en.vaultMigrationSuccessBody(3, 2, 1),
-        en.vaultMigrationFailureBodyWithFailures('x', 2, 1),
-        en.vaultDeleteLegacyBody(2, 1),
         en.vaultEmptyNotesSub,
         en.vaultLockedError,
         en.vaultPickerUnavailable,

@@ -441,7 +441,12 @@ extension _Vault2LockPart on _Vault2ScreenState {
     _pauseLock = true;
     var picked = const <Vault2PickedFile>[];
     try {
-      picked = await Vault2Picker.pick(imagesOnly: false, multiple: false);
+      picked = await Vault2Picker.pick(
+        imagesOnly: false,
+        multiple: false,
+        // ظرف التصدير المشفر سقفه 32M حرف base64 في BackupCrypto.
+        maxBytes: 40 * 1024 * 1024,
+      );
       if (picked.isEmpty || !mounted) return;
       final envelope = await File(picked.first.path).readAsString();
       if (!mounted) return;

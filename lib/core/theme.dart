@@ -279,10 +279,6 @@ class ThemeController {
       (mode.value == ThemeMode.system &&
           WidgetsBinding.instance.platformDispatcher.platformBrightness ==
               Brightness.dark);
-  Color get primaryColor => accent.value.primary;
-  Color get secondaryColor => accent.value.secondary;
-  Color get onAccentColor => accent.value.onAccent;
-  Color get onAccentSecondaryColor => accent.value.onAccentSecondary;
 }
 
 class ThalabTheme {
@@ -291,15 +287,13 @@ class ThalabTheme {
 
   /// لون التمييز الحالي (يتبع الأكسنت الذي اختاره المستخدم في الإعدادات).
   static Color get foxOrange => ThemeController.instance.accent.value.primary;
-  static Color get foxOrangeLight =>
-      ThemeController.instance.accent.value.secondary;
 
   /// لون النص/الأيقونة فوق سطح بلون التمييز الحالي [foxOrange].
   /// استخدمه بدل `Colors.white` فوق الأكسنت: الأبيض يفشل في تباين
   /// AA فوق البرتقالي والزمردي (انظر [ThalabAccentPreset]).
   static Color get onAccent => ThemeController.instance.accent.value.onAccent;
 
-  /// لون النص/الأيقونة فوق سطح بلون التمييز الثانوي [foxOrangeLight].
+  /// لون النص/الأيقونة فوق سطح بلون التمييز الثانوي الحالي.
   static Color get onAccentSecondary =>
       ThemeController.instance.accent.value.onAccentSecondary;
   static const Color darkSlate = ThalabPalette.ink;
@@ -314,9 +308,6 @@ class ThalabTheme {
   static const Color darkBorder = ThalabPalette.borderDark;
   static const Color darkTextPrimary = ThalabPalette.ivory;
   static const Color darkTextMuted = ThalabPalette.mutedDark;
-
-  static Color dynamicPrimary(BuildContext context) =>
-      Theme.of(context).colorScheme.primary;
 
   static ThemeData get lightTheme =>
       buildLightTheme(ThemeController.instance.accent.value);
