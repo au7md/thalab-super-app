@@ -136,12 +136,15 @@ const Set<String> _allowedBoolKeys = <String>{
   'video_player_loop',
   'video_player_fill',
   'more_sadaqah_reminder_enabled',
+  'age_birthday_reminder_enabled',
 };
 
 const Set<String> _allowedIntKeys = <String>{
   'profile_color',
   'daily_focus_goal_min',
   'age_birth_date_ms',
+  'age_birthday_reminder_hour',
+  'age_birthday_reminder_min',
   'adhan_volume_pct',
   'fajr_pre_minutes',
   'fajr_pre_repeat',
@@ -357,6 +360,8 @@ int _clampRestoredInt(String key, int value) {
   if (key.startsWith('notif_') && key.endsWith('_hour')) return clamp(0, 23);
   if (key.startsWith('notif_') && key.endsWith('_min')) return clamp(0, 59);
   if (key == 'more_sadaqah_reminder_hour') return clamp(0, 23);
+  if (key == 'age_birthday_reminder_hour') return clamp(0, 23);
+  if (key == 'age_birthday_reminder_min') return clamp(0, 59);
   if (key == 'more_sadaqah_reminder_minute') return clamp(0, 59);
   if (key == 'daily_focus_goal_min') return clamp(15, 480);
   if (key == 'quran_last_page') return clamp(1, 604);

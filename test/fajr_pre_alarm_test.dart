@@ -85,8 +85,9 @@ void main() {
         FajrPreAlarmSettings.catalog.first.resourceName);
     expect(
         const FajrPreAlarmSettings().sound, FajrPreAlarmSettings.defaultSound);
-    expect(const FajrPreAlarmSettings().enabled, isFalse,
-        reason: 'الصوت افتراضي والتفعيل قرار المستخدم');
+    expect(const FajrPreAlarmSettings().enabled, isTrue,
+        reason: 'مفعّل افتراضيًا قبل الفجر بـ15 دقيقة بقرار أحمد');
+    expect(const FajrPreAlarmSettings().minutesBefore, 15);
     expect(
         FajrPreAlarmSettings.displayNameFor('fajr_pre_ajybwa_daei_allah',
             arabic: true),
@@ -138,7 +139,7 @@ void main() {
     expect(
       fajrPreAlarmPlan(
         fajrTimes: fajrs,
-        settings: const FajrPreAlarmSettings(sound: 'fajr_pre_x'),
+        settings: const FajrPreAlarmSettings(enabled: false, sound: 'fajr_pre_x'),
         now: now,
       ),
       isEmpty,

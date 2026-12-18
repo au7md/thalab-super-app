@@ -8,13 +8,13 @@ import 'package:thalab_app/core/rafiq_notifications_service.dart';
 
 void main() {
   group('كتالوج المؤذنين', () {
-    test('مؤذنون لأي صلاة + فجر فقط، و18 مدمجًا، بلا بث مفعّل', () {
+    test('مؤذنون لأي صلاة + فجر فقط، و14 مدمجًا، بلا بث مفعّل', () {
       // الكتالوج هو المدمج فقط؛ لا مداخل ميتة بلا تسجيل.
-      expect(MuezzinCatalog.all.length, 18);
+      expect(MuezzinCatalog.all.length, 14);
       expect(MuezzinCatalog.all.every((e) => e.isBundled), isTrue);
-      expect(MuezzinCatalog.bundled.length, 18);
-      expect(MuezzinCatalog.bundled.where((e) => !e.fajrOnly).length, 13);
-      expect(MuezzinCatalog.bundled.where((e) => e.fajrOnly).length, 5);
+      expect(MuezzinCatalog.bundled.length, 14);
+      expect(MuezzinCatalog.bundled.where((e) => !e.fajrOnly).length, 12);
+      expect(MuezzinCatalog.bundled.where((e) => e.fajrOnly).length, 2);
       final ids = MuezzinCatalog.all.map((e) => e.id).toSet();
       expect(ids.length, MuezzinCatalog.all.length);
       for (final e in MuezzinCatalog.all) {
@@ -28,10 +28,10 @@ void main() {
     });
 
     test('تسجيلات الفجر في تخصيص الفجر فقط', () {
-      expect(MuezzinCatalog.bundledForPrayer('fajr').length, 18);
+      expect(MuezzinCatalog.bundledForPrayer('fajr').length, 14);
       for (final k in ['dhuhr', 'asr', 'maghrib', 'isha']) {
         final list = MuezzinCatalog.bundledForPrayer(k);
-        expect(list.length, 13);
+        expect(list.length, 12);
         expect(list.any((e) => e.fajrOnly), isFalse);
         expect(MuezzinCatalog.forPrayer(k).any((e) => e.fajrOnly), isFalse);
       }

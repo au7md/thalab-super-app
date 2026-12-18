@@ -1,7 +1,7 @@
-/// كتالوج المؤذنين: 18 تسجيلًا فقط، رفعها أحمد بنفسه إلى
-/// المستودع (2026-12-16) في res/raw وتعمل أوفلاين: 13 مؤذنًا
-/// لأي صلاة و5 أذان فجر للفجر فقط لا تظهر في باقي الصلوات ولا
-/// تُنسخ إليها. مداخل بلا تسجيل مدمج حُذفت نهائيًا (2026-12-16):
+/// كتالوج المؤذنين: 14 تسجيلًا فقط، رفعها أحمد بنفسه إلى
+/// المستودع في res/raw وتعمل أوفلاين: 12 مؤذنًا لأي صلاة
+/// و2 أذان فجر للفجر فقط (إسلام صبحي ومشاري العفاسي — فجر)
+/// لا تظهر في باقي الصلوات ولا تُنسخ إليها. مداخل بلا تسجيل مدمج حُذفت نهائيًا (2026-12-16):
 /// كانت أسماء لا تُشغَّل إلا بربط ملف مستورد، والاستيراد الحر
 /// باسم المستخدم يغطي الحاجة بلا كتالوج ميت. اختيار محفوظ
 /// لمدخل محذوف يُهاجَر عند الجدولة (AdhanSounds.
@@ -66,7 +66,7 @@ class MuezzinCatalog {
 
   static bool isCatalogId(String id) => id.startsWith(idPrefix);
 
-  /// المداخل كلها مدمجة فعليًا: 13 لأي صلاة + 5 فجر فقط.
+  /// المداخل كلها مدمجة فعليًا: 12 لأي صلاة + 2 فجر فقط.
   static const List<MuezzinCatalogEntry> all = [
     // مصر
     MuezzinCatalogEntry(
@@ -83,13 +83,6 @@ class MuezzinCatalog {
         countryAr: 'مصر',
         countryEn: 'Egypt',
         rawName: 'mustafa_ismail'),
-    MuezzinCatalogEntry(
-        id: 'catalog_minshawi',
-        nameAr: 'محمد صديق المنشاوي',
-        nameEn: 'Muhammad Siddiq Al-Minshawi',
-        countryAr: 'مصر',
-        countryEn: 'Egypt',
-        rawName: 'muhammad_siddiq_alminshawi'),
     // السعودية — الحرمان
     MuezzinCatalogEntry(
         id: 'catalog_ali_mulla',
@@ -128,20 +121,6 @@ class MuezzinCatalog {
         countryEn: 'Saudi Arabia',
         rawName: 'ahmed_alhaddad'),
     MuezzinCatalogEntry(
-        id: 'catalog_ibrahim_jabr',
-        nameAr: 'إبراهيم جبر',
-        nameEn: 'Ibrahim Jabr',
-        countryAr: 'السعودية',
-        countryEn: 'Saudi Arabia',
-        rawName: 'ibrahim_jabr'),
-    MuezzinCatalogEntry(
-        id: 'catalog_naji_qazzaz',
-        nameAr: 'ناجي القزاز',
-        nameEn: 'Naji Qazzaz',
-        countryAr: 'الأردن',
-        countryEn: 'Jordan',
-        rawName: 'naji_qazzaz'),
-    MuezzinCatalogEntry(
         id: 'catalog_nasser_qatami',
         nameAr: 'ناصر القطامي',
         nameEn: 'Nasser Al-Qatami',
@@ -155,29 +134,20 @@ class MuezzinCatalog {
         countryAr: 'المغرب',
         countryEn: 'Morocco',
         rawName: 'nour_eldin_hamza_almaghribi'),
-    MuezzinCatalogEntry(
-        id: 'catalog_yasser_dosari',
-        nameAr: 'ياسر الدوسري',
-        nameEn: 'Yasser Al-Dosari',
-        countryAr: 'السعودية — الحرم المكي',
-        countryEn: 'Saudi Arabia — Makkah',
-        rawName: 'yasser_aldosari'),
     // تسجيلات فجر فقط (تظهر في تخصيص الفجر وحده)
     MuezzinCatalogEntry(
         id: 'catalog_fajr_refaat',
-        nameAr: 'محمد رفعت — أذان الفجر',
-        nameEn: 'Mohamed Refaat — Fajr adhan',
+        nameAr: 'محمد رفعت',
+        nameEn: 'Mohamed Refaat',
         countryAr: 'مصر',
         countryEn: 'Egypt',
-        fajrOnly: true,
         rawName: 'mohamed_refaat'),
     MuezzinCatalogEntry(
         id: 'catalog_fajr_daghreeri',
-        nameAr: 'حمد الدغريري — أذان الفجر',
-        nameEn: 'Hamad Al-Daghreeri — Fajr adhan',
+        nameAr: 'حمد الدغريري',
+        nameEn: 'Hamad Al-Daghreeri',
         countryAr: 'السعودية',
         countryEn: 'Saudi Arabia',
-        fajrOnly: true,
         rawName: 'hamad_aldaghreeri'),
     MuezzinCatalogEntry(
         id: 'catalog_fajr_afasy',
@@ -189,11 +159,10 @@ class MuezzinCatalog {
         rawName: 'fajr_mishary_alafasy'),
     MuezzinCatalogEntry(
         id: 'catalog_fajr_mansour_zahrani',
-        nameAr: 'منصور الزهراني — أذان الفجر',
-        nameEn: 'Mansour Al-Zahrani — Fajr adhan',
+        nameAr: 'منصور الزهراني',
+        nameEn: 'Mansour Al-Zahrani',
         countryAr: 'السعودية',
         countryEn: 'Saudi Arabia',
-        fajrOnly: true,
         rawName: 'alfajr_mansour_alzahrani'),
     MuezzinCatalogEntry(
         id: 'catalog_fajr_islam_sobhi',
@@ -218,11 +187,11 @@ class MuezzinCatalog {
   static List<MuezzinCatalogEntry> get fajrOnlyEntries =>
       all.where((e) => e.fajrOnly).toList();
 
-  /// التسجيلات المدمجة في res/raw وتعمل أوفلاين (18).
+  /// التسجيلات المدمجة في res/raw وتعمل أوفلاين (14).
   static List<MuezzinCatalogEntry> get bundled =>
       all.where((e) => e.isBundled).toList();
 
-  /// مدمجون يظهرون في منتقي صلاة: الفجر يرى الخمسة الفجرية
+  /// مدمجون يظهرون في منتقي صلاة: الفجر يرى الاثنين الفجريين
   /// زيادة، وباقي الصلوات لا تراها أبدًا.
   static List<MuezzinCatalogEntry> bundledForPrayer(String prayerKey) =>
       bundled.where((e) => !e.fajrOnly || prayerKey == 'fajr').toList();

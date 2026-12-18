@@ -428,7 +428,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   /// خيارات المؤذن لصلاة بالمحاكاة v3: المدمجون بأسمائهم العربية
-  /// (13 لأي صلاة، والفجر وحده يرى مؤذني الفجر الخمسة زيادة)،
+  /// (12 لأي صلاة، والفجر وحده يرى مؤذنَي الفجر زيادة)،
   /// ثم تنبيه النظام وصوت المستخدم المستورد. مدخل كتالوج غير
   /// مدمج لا يظهر إلا لو مربوط بملف مستورد فعلًا.
   List<MuezzinOption> _muezzinOptions(AppLocalizations l10n, String prayerKey) {

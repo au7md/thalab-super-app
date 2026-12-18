@@ -44,7 +44,7 @@ void main() {
       expect(FoxExpression.values.length, 8);
       expect(FoxExpression.values.map((e) => e.name).toSet().length, 8);
       for (final e in FoxExpression.values) {
-        expect(e.asset, 'assets/images/fox_moods/fox_${e.name}.png');
+        expect(e.asset, 'assets/images/fox_moods/fox_${e.name}.webp');
       }
     });
 

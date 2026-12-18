@@ -55,12 +55,12 @@ void main() {
     }
   });
 
-  test('خيارات الصوت: 18 مؤذنًا مدمجًا والافتراضي', () {
+  test('خيارات الصوت: 14 مؤذنًا مدمجًا والافتراضي', () {
     final options = RafiqNotificationsService.muezzinOptions;
     expect(options.map((m) => m.id), ['default']);
-    expect(AdhanSounds.bundledIds.length, 18);
-    expect(MuezzinCatalog.bundled.where((e) => !e.fajrOnly).length, 13);
-    expect(MuezzinCatalog.bundled.where((e) => e.fajrOnly).length, 5);
+    expect(AdhanSounds.bundledIds.length, 14);
+    expect(MuezzinCatalog.bundled.where((e) => !e.fajrOnly).length, 12);
+    expect(MuezzinCatalog.bundled.where((e) => e.fajrOnly).length, 2);
     expect(options.last.nameFor(ar), 'تنبيه النظام الافتراضي');
     expect(options.last.descriptionFor(ar), 'نغمة إشعار قياسية');
     for (final m in options) {

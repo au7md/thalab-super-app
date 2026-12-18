@@ -34,6 +34,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // التطبيق عربي/إنجليزي فقط: لا موارد مكتبات بلغات أخرى في الحزمة.
+        resourceConfigurations += listOf("ar", "en")
     }
 
     signingConfigs {
@@ -44,6 +46,18 @@ android {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
             }
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += listOf(
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json",
+                "kotlin/**",
+                "META-INF/*.version",
+                "META-INF/*.kotlin_module",
+            )
         }
     }
 

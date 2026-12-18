@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en'),
+    Locale('en')
   ];
 
   /// اسم التطبيق
@@ -3994,11 +3994,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  );
+      String title, String plays, String time, String last);
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -7490,14 +7486,8 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  );
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear);
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -11591,6 +11581,42 @@ abstract class AppLocalizations {
   /// **'اضغط للاختيار'**
   String get ageTapToPick;
 
+  /// No description provided for @ageBirthdayReminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بيوم ميلادك'**
+  String get ageBirthdayReminder;
+
+  /// No description provided for @ageBirthdayReminderSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار احتفالي جميل في يوم ميلادك كل سنة، على جهازك فقط'**
+  String get ageBirthdayReminderSub;
+
+  /// No description provided for @ageBirthdayReminderTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التذكير'**
+  String get ageBirthdayReminderTime;
+
+  /// No description provided for @notifBirthdayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'🎂 كل سنة وانت طيب يا {name}!'**
+  String notifBirthdayTitle(String name);
+
+  /// No description provided for @notifBirthdayBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉'**
+  String notifBirthdayBody(int age);
+
+  /// No description provided for @notifChannelBirthdayName.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الميلاد - الثعلب'**
+  String get notifChannelBirthdayName;
+
   /// No description provided for @passwordStrengthWeak.
   ///
   /// In ar, this message translates to:
@@ -11703,14 +11729,8 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  );
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime);
 
   /// No description provided for @textInputLabel.
   ///
@@ -11931,7 +11951,7 @@ abstract class AppLocalizations {
   /// No description provided for @licensesAdhanBody.
   ///
   /// In ar, this message translates to:
-  /// **'21 صوتًا مدمجًا يعمل أوفلاين (18 أذانًا: 13 لأي صلاة و5 للفجر فقط، و3 أصوات منبّه قبل الفجر)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.'**
+  /// **'17 صوتًا مدمجًا يعمل أوفلاين (14 أذانًا: 12 لأي صلاة و2 للفجر فقط، و3 أصوات منبّه قبل الفجر)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.'**
   String get licensesAdhanBody;
 
   /// No description provided for @licensesAdhkarTitle.
@@ -17248,9 +17268,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

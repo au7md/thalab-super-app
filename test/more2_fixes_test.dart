@@ -84,8 +84,14 @@ void main() {
         expect(theme.scaffoldBackgroundColor, Colors.transparent);
         expect(theme.cardColor, s.card);
         expect(theme.dividerColor, s.border);
-        expect(s.heroGradient.colors.first, preset.primary);
-        expect(s.onHero, preset.onAccent);
+        if (dark) {
+          // بطل ليلي هادئ: أغمق من الخام ومقدمة عاجية مريحة.
+          expect(s.heroGradient.colors.first, isNot(preset.primary));
+          expect(s.onHero, const Color(0xFFFFF3E0));
+        } else {
+          expect(s.heroGradient.colors.first, preset.primary);
+          expect(s.onHero, preset.onAccent);
+        }
       }
     }
     // الألوان الخمسة لا تتشارك الخلفية نفسها.
