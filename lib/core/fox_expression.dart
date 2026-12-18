@@ -19,7 +19,7 @@ enum FoxExpression {
 
   String get id => name;
 
-  String get asset => 'assets/images/fox_moods/fox_$name.png';
+  String get asset => 'assets/images/fox_moods/fox_$name.webp';
 
   static FoxExpression fromId(String? raw) => FoxExpression.values.firstWhere(
         (e) => e.name == raw,

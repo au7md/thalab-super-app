@@ -264,12 +264,15 @@ class MoreCornerSectionTitle extends StatelessWidget {
             ),
             const SizedBox(width: 7),
           ],
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: ThalabType.title,
-              fontWeight: ThalabType.heavy,
-              color: ThalabPalette.text(context),
+          Flexible(
+            child: Text(
+              title,
+              softWrap: true,
+              style: TextStyle(
+                fontSize: ThalabType.title,
+                fontWeight: ThalabType.heavy,
+                color: ThalabPalette.text(context),
+              ),
             ),
           ),
           const SizedBox(width: 12),
