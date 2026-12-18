@@ -145,4 +145,41 @@ void main() {
     // أذكار بعد الصلاة افتراضيًا بعد 30 دقيقة لا 5.
     expect(RafiqNotificationsService.afterPrayerDefaultMins, 30);
   });
+
+  test('مهلة إنقاذ الأذان: فات بثوانٍ يُسلَّح وأقدم لا يُعاد', () {
+    final asr = DateTime(2026, 12, 18, 14, 43);
+    expect(
+        adhanEntryDue(asr, asr.subtract(const Duration(minutes: 10))), isTrue);
+    expect(adhanEntryDue(asr, asr.add(const Duration(seconds: 30))), isTrue);
+    expect(adhanEntryDue(asr, asr.add(const Duration(seconds: 89))), isTrue);
+    expect(adhanEntryDue(asr, asr.add(const Duration(minutes: 5))), isFalse);
+  });
+
+  test('معرّف ثابت لكل صلاة من الخمس في كل يوم بلا تصادم', () {
+    const keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    final ids = <int>{};
+    for (var d = 0; d < 30; d++) {
+      final date = DateTime(2026, 12, 18 + d);
+      for (final k in keys) {
+        final id = adhanSlotId(date, k);
+        expect(ids.add(id), isTrue, reason: '$k $date');
+        // ثابت عبر إعادة المزامنة في اليوم نفسه مهما تخطّينا الماضي.
+        expect(adhanSlotId(date, k), id);
+      }
+      expect(ids.add(adhanSlotId(date, 'fajr', slot: 5)), isTrue);
+      expect(ids.add(adhanSlotId(date, 'fajr', slot: 6)), isTrue);
+    }
+    expect(ids.length, 30 * 7);
+  });
+
+  test('مهلة الإنقاذ لكل صلاة من الخمس عبر وقتها أثناء المزامنة', () {
+    for (final hour in [5, 12, 15, 17, 19]) {
+      final at = DateTime(2026, 12, 18, hour, 30);
+      expect(
+          adhanEntryDue(at, at.subtract(const Duration(seconds: 1))), isTrue);
+      expect(adhanEntryDue(at, at), isTrue);
+      expect(adhanEntryDue(at, at.add(const Duration(seconds: 89))), isTrue);
+      expect(adhanEntryDue(at, at.add(const Duration(minutes: 5))), isFalse);
+    }
+  });
 }

@@ -170,7 +170,8 @@ void main() {
     expect(adhanKotlin, contains('startPlayback(offset)'));
     expect(adhanKotlin, contains('mp.seekTo(offsetMs.toInt())'));
     expect(adhanKotlin, contains('elapsed >= total'));
-    expect(adhanKotlin, contains('preparedDurationMs.toLong() * repeatRemaining'));
+    expect(
+        adhanKotlin, contains('preparedDurationMs.toLong() * repeatRemaining'));
     // قناة الوسائط USAGE_MEDIA (STREAM_MUSIC) خيارًا، والإشعارات
     // افتراضيًا كما هي؛ والمفتاحان يقرأهما الأصلي من تفضيلات
     // Flutter بنفس اسمي Dart ويسافران في النسخ الاحتياطي.
@@ -186,5 +187,50 @@ void main() {
     final backup = File('lib/core/backup_prefs.dart').readAsStringSync();
     expect(backup, contains("'adhan_media_channel'"));
     expect(backup, contains("'adhan_volume_key_stop'"));
+  });
+
+  test('الأذان يُسلَّح قبل إشعارات قبل/بعد وبلا إلغاء مبكر', () {
+    // بلاغ العصر: تنبيه «قبل» وصل والأذان لا. السبب سباق
+    // مزامنة: إلغاء المنبهات أولًا ثم مئات إشعارات قبل إعادة
+    // تسليحها. العقد: تسليح الأصلي يسبق إلغاء إشعارات
+    // الإضافة، ولا إلغاء أصلي إلا عند إطفاء الرئيسي.
+    final nativeAt = service.indexOf('await _nativeSchedule(nativeEntries);');
+    final pluginCancelAt =
+        service.indexOf('await _plugin.cancelAll();', nativeAt);
+    expect(nativeAt, greaterThan(0));
+    expect(pluginCancelAt, greaterThan(nativeAt));
+    expect(service, contains('adhanEntryDue(adhanAt, DateTime.now())'));
+    expect(service, contains('kAdhanRescueGrace = Duration(seconds: 90)'));
+    expect(adhanKotlin, contains('RESCUE_GRACE_MS = 90_000L'));
+    // فشل تسليح منبّه لا يسقط بقية الصلوات.
+    expect(adhanKotlin, contains('setExactAndAllowWhileIdle'));
+    expect(adhanKotlin, contains('setAndAllowWhileIdle'));
+  });
+
+  test('تسليح بلا فجوة وسلسلة إعادة تسليح واحتياطي مسموع', () {
+    // الجديد يُسلَّح قبل إلغاء القديم غير الموجود فيه فقط.
+    final sched = adhanKotlin.indexOf('fun schedule(ctx: Context');
+    final armAt = adhanKotlin.indexOf('future.forEach { arm(ctx, it) }', sched);
+    final staleAt =
+        adhanKotlin.indexOf('old.filter { it.id !in newIds }', sched);
+    expect(armAt, greaterThan(sched));
+    expect(staleAt, greaterThan(armAt));
+    expect(adhanKotlin, contains('.sortedBy { it.whenMs }'));
+    expect(adhanKotlin, contains('.distinctBy { it.id }'));
+    // كل إطلاق يعيد تسليح الباقي عدا نفسه: صلاة وصلاة بلا انقطاع.
+    expect(
+        adhanKotlin,
+        contains(
+            'AdhanScheduler.rearm(context, exceptId = intent.getIntExtra("id", -1))'));
+    // منع خدمة الأذان لا يعني تنبيهًا صامتًا.
+    expect(adhanKotlin, contains('thalab_adhan_fallback_v2'));
+    expect(adhanKotlin, contains('RingtoneManager.TYPE_ALARM'));
+    // Dart: التسليح قبل الودجات والهجرة والتنظيف، ومحاولة ثانية
+    // مع تحقق من عدد المُسلَّح.
+    final nativeAt = service.indexOf('await _nativeSchedule(nativeEntries);');
+    expect(service.indexOf('await pushWidgetPrayers', nativeAt),
+        greaterThan(nativeAt));
+    expect(service, contains('adhanSlotId(date, key)'));
+    expect(service, contains('armed == entries.length'));
   });
 }

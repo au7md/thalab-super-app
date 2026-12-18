@@ -50,6 +50,30 @@ String nativeMuezzinArg(String selectedId, String resolvedId) =>
         ? kNativeDefaultSound
         : resolvedId;
 
+/// مهلة إنقاذ الأذان: مزامنة بدأت قبل الصلاة وعبرتها أثناء البناء
+/// كانت تُسقط الأذان نهائيًا (تنبيه «قبل» وصل والأذان نفسه لا).
+/// أذان فات بثوانٍ قليلة يُسلَّح فيطلق فورًا ويكمل من موضعه
+/// التقديري في الخدمة الأصلية؛ أقدم من المهلة لا يُعاد تشغيله.
+const Duration kAdhanRescueGrace = Duration(seconds: 90);
+
+@visibleForTesting
+bool adhanEntryDue(DateTime adhanAt, DateTime now) =>
+    adhanAt.isAfter(now.subtract(kAdhanRescueGrace));
+
+/// معرّف ثابت لكل صلاة في يومها (لا تسلسلي يتحرك مع تخطي الماضي):
+/// إعادة المزامنة تستبدل منبّه الصلاة نفسها ذرّيًا في النظام، فلا
+/// فجوة بين إلغاء وتسليح ولا ازدواج صلاة وصلاة. الخانات: الفروض
+/// الخمسة 0..4، تكرار الفجر الخاص 5، منبّه قبل الفجر 6.
+@visibleForTesting
+int adhanSlotId(DateTime date, String prayerKey, {int slot = -1}) {
+  const order = {'fajr': 0, 'dhuhr': 1, 'asr': 2, 'maghrib': 3, 'isha': 4};
+  final s = slot >= 0 ? slot : (order[prayerKey] ?? 7);
+  final epochDay =
+      DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+          Duration.millisecondsPerDay;
+  return 20000 + (epochDay % 100000) * 10 + s;
+}
+
 /// ساعات الهدوء: من موعد البدء حتى أذان الفجر. الأذان نفسه مستثنى
 /// دائمًا (لا يُفحص هنا أصلًا)؛ الفحص للتنبيهات غير الأذانية فقط.
 /// [fajrMinutes] دقائق الفجر من منتصف الليل تقريبًا لليوم المعني.
@@ -282,7 +306,6 @@ class RafiqNotificationsService {
   /// القناة مع نظام الأذان الأصلي (AdhanSystem.kt).
   static const MethodChannel _adhanChannel =
       MethodChannel('com.au7md.thalab_app/adhan');
-  static const int _nativeIdBase = 20000;
 
   /// قناة الودجات (ThalabWidgetChannel.kt).
   static const MethodChannel _widgetChannel =
@@ -719,10 +742,18 @@ class RafiqNotificationsService {
   }
 
   Future<void> _nativeSchedule(List<Map<String, Object>> entries) async {
-    try {
-      await _adhanChannel.invokeMethod('schedule', {'entries': entries});
-    } catch (e) {
-      await _logError('native schedule', e);
+    // محاولتان مع تحقق من العدد المُسلَّح: فشل قناة عابر لا يترك
+    // الصلوات الخمس بلا منبهات حتى مزامنة قادمة قد لا تأتي.
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final armed = await _adhanChannel
+            .invokeMethod<int>('schedule', {'entries': entries});
+        if (armed == entries.length) return;
+        await _logError(
+            'native schedule count', 'armed=$armed of ${entries.length}');
+      } catch (e) {
+        await _logError('native schedule', e);
+      }
     }
   }
 
@@ -875,21 +906,20 @@ class RafiqNotificationsService {
     // التذكيرات اليومية على منطقة قديمة حتى إعادة التشغيل.
     await _configureLocalTimeZone();
 
-    // نلغي ما سبق ثم نُعيد الجدولة كاملة بالإعدادات الحالية.
-    // الودجات تُحدَّث دائمًا، حتى لو الإشعارات مقفولة.
-    await pushWidgetPrayers(lat, lng, params);
+    // الأذان أولًا قبل أي عمل جانبي (ودجات/هجرة/تنظيف): كل
+    // رحلة قناة قبل التسليح نافذة قد يعبرها وقت صلاة.
 
-    await _plugin.cancelAll();
-    await _nativeCancelAll();
+    // لا إلغاء مبكر لمنبهات الأذان: كانت المزامنة تلغيها ثم تبني
+    // مئات إشعارات قبل/بعد قبل إعادة تسليحها، فأذان يقع أثناء
+    // المزامنة (أو قتل التطبيق وسطها) يضيع نهائيًا بينما تنبيه
+    // «قبل» وصل. الإلغاء والاستبدال يحدثان ذرّيًا داخل
+    // AdhanScheduler.schedule لحظة تسليح القائمة الجديدة.
 
-    // هجرة اختيارات التسجيلات المزالة لتنبيه النظام الافتراضي قبل
-    // قراءة أي اختيار، حتى لا تُجدوَل صلاة بصوت لم يعد موجودًا.
-    await AdhanSounds.migrateRemovedSelections();
-    await AdhanSounds.deleteLegacyFiles();
     final prefs = await SharedPreferences.getInstance();
-    // مفاتيح مؤرخة أقدم من ٦٠ يومًا لا تتراكم بلا حد.
-    await DatedPrefsPrune.prune(prefs);
     if (!(prefs.getBool('notif_master_enabled') ?? true)) {
+      await pushWidgetPrayers(lat, lng, params);
+      await _plugin.cancelAll();
+      await _nativeCancelAll();
       await _clearStaleError(prefs);
       return;
     }
@@ -927,12 +957,102 @@ class RafiqNotificationsService {
     var ramadanId = 800;
     var afterPrayerId = 900;
 
-    // ---- مواقيت الصلاة لعدة أيام ----
-    int idCounter = 100;
+    // ---- الأذان أولًا، قبل أي إشعار قبل/بعد ----
+    // بناء قائمة المنبهات الأصلية وتسليحها قبل حلقة الإشعارات
+    // الطويلة (مئات رحلات قناة منصّة): لا نافذة فيها الأذان
+    // ملغي وغير مُعاد تسليحه، وعبور وقت صلاة أثناء بقية
+    // المزامنة لا يُسقطها. حسم المؤذن مرة لكل فرض لا لكل يوم.
     final nativeEntries = <Map<String, Object>>[];
-    int nativeId = _nativeIdBase;
     final followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
     final fajrPre = FajrPreAlarmSettings.load(prefs);
+    final muezzinByPrayer = <String, (String, String)>{};
+    for (final key in const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+      final defaultMuezzin = AdhanSounds.defaultMuezzinFor(key);
+      var muezzinId = prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
+      if (!MuezzinCatalog.allowedFor(muezzinId, key)) {
+        muezzinId = defaultMuezzin;
+      }
+      final playId = await AdhanSounds.resolvedId(muezzinId);
+      final muezzinName = playId == AdhanSounds.defaultId
+          ? _l10n.notifMuezzinDefaultName
+          : AdhanSounds.nameOf(muezzinId);
+      muezzinByPrayer[key] = (nativeMuezzinArg(muezzinId, playId), muezzinName);
+    }
+    for (int dayOffset = 0; dayOffset < _nativeDaysAhead; dayOffset++) {
+      final date = DateTime(today.year, today.month, today.day + dayOffset);
+      final pt = PrayerTimes(coords, DateComponents.from(date), params);
+      final prayers = <(String, String, DateTime)>[
+        ('fajr', _l10n.prayerFajr, pt.fajr),
+        ('dhuhr', _l10n.prayerDhuhr, pt.dhuhr),
+        ('asr', _l10n.prayerAsr, pt.asr),
+        ('maghrib', _l10n.prayerMaghrib, pt.maghrib),
+        ('isha', _l10n.prayerIsha, pt.isha),
+      ];
+      for (final p in prayers) {
+        final key = p.$1;
+        if (!(prefs.getBool('prayer_notif_${key}_adhan') ?? true)) continue;
+        final adhanAt = _toTz(p.$3);
+        if (!adhanEntryDue(adhanAt, DateTime.now())) continue;
+        final (muezzinArg, muezzinName) = muezzinByPrayer[key]!;
+        final fajrNote = key == 'fajr' ? _l10n.notifFajrNote : '';
+        nativeEntries.add({
+          'id': adhanSlotId(date, key),
+          'prayerKey': key,
+          'whenMs': adhanAt.millisecondsSinceEpoch,
+          'title': _l10n.notifAdhanTitle(p.$2, fajrNote),
+          'body': _l10n.notifAdhanBody(userName, muezzinName),
+          'muezzin': muezzinArg,
+          'followRinger': followRinger,
+          'strength': 1,
+          'vibrate': key == 'fajr' && fajrSpecial,
+        });
+        if (key == 'fajr' && fajrSpecial) {
+          nativeEntries.add({
+            'id': adhanSlotId(date, key, slot: 5),
+            'prayerKey': key,
+            'whenMs':
+                adhanAt.add(const Duration(minutes: 5)).millisecondsSinceEpoch,
+            'title': _l10n.notifFajrRepeatTitle,
+            'body': _l10n.notifAdhanBody(userName, muezzinName),
+            'muezzin': muezzinArg,
+            'followRinger': followRinger,
+            'strength': 1,
+            'vibrate': true,
+          });
+        }
+      }
+      for (final at in fajrPreAlarmPlan(
+        fajrTimes: [pt.fajr],
+        settings: fajrPre,
+        now: now,
+      )) {
+        nativeEntries.add({
+          'id': adhanSlotId(date, 'fajr', slot: 6),
+          'prayerKey': 'fajr_pre',
+          'whenMs': at.millisecondsSinceEpoch,
+          'title': _l10n.notifFajrPreAlarmTitle,
+          'body':
+              _l10n.notifFajrPreAlarmBody(userName, '${fajrPre.minutesBefore}'),
+          'muezzin': fajrPre.sound,
+          'followRinger': fajrPre.respectSilent,
+          'strength': 1,
+          'vibrate': fajrPre.vibrate,
+          'repeatCount': fajrPre.repeatCount,
+          'volumePct': fajrPre.volumePct,
+          'stopLabel': _l10n.notifFajrPreStop,
+        });
+      }
+    }
+    await _nativeSchedule(nativeEntries);
+    // بعد تسليح الصلوات الخمس: الودجات والهجرة والتنظيف.
+    await pushWidgetPrayers(lat, lng, params);
+    await AdhanSounds.migrateRemovedSelections();
+    await AdhanSounds.deleteLegacyFiles();
+    await DatedPrefsPrune.prune(prefs);
+    await _plugin.cancelAll();
+
+    // ---- تنبيهات قبل/بعد وأذكار بعد الصلاة ورمضان ----
+    int idCounter = 100;
     for (int dayOffset = 0; dayOffset < _nativeDaysAhead; dayOffset++) {
       final date = DateTime(today.year, today.month, today.day + dayOffset);
       final pt = PrayerTimes(coords, DateComponents.from(date), params);
@@ -963,25 +1083,6 @@ class RafiqNotificationsService {
                 (key == 'fajr' ? 20 : 15))
             .clamp(0, 120);
 
-        // الافتراضي مؤذن الفرض نفسه لمن لم يختر (الفجر إسلام
-        // صبحي — فجر، ولكل فرض آخر مؤذن عام مختلف)؛ اختيار
-        // المستخدم المحفوظ — ولو تنبيه النظام صراحة — محترم.
-        final defaultMuezzin = AdhanSounds.defaultMuezzinFor(key);
-        var muezzinId =
-            prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
-        // مؤذن فجر فقط لا يُجدوَل لغير الفجر مهما كان مصدر الاختيار
-        // (استعادة نسخة قديمة مثلًا)؛ يرجع لافتراضي فرضه.
-        if (!MuezzinCatalog.allowedFor(muezzinId, key)) {
-          muezzinId = defaultMuezzin;
-        }
-        // لو الصوت المختار مش متاح على الجهاز، الأذان بيتشغّل بتنبيه
-        // النظام الافتراضي — والاسم في نص الإشعار بيتبع اللي هيتشغّل فعلاً.
-        final playId = await AdhanSounds.resolvedId(muezzinId);
-        // الاسم يتبع ما سيُشغَّل فعلًا: كتالوج بلا ملف مربوط يعني
-        // تنبيه النظام، وكتالوج مربوط يعني اسم المؤذن لا اسم الملف.
-        final muezzinName = playId == AdhanSounds.defaultId
-            ? _l10n.notifMuezzinDefaultName
-            : AdhanSounds.nameOf(muezzinId);
         // لا «قوة تنبيه» في التصميم المعتمد v3: أهمية ثابتة عالية
         // لتنبيهات قبل/بعد، واهتزاز فقط مع تنبيه الفجر الخاص.
         const strength = 1;
@@ -1004,41 +1105,6 @@ class RafiqNotificationsService {
             importance: importanceForStrength(strength),
             enableVibration: vibrate || strength == 2,
           );
-        }
-
-        if (adhanEnabled) {
-          final fajrNote = key == 'fajr' ? _l10n.notifFajrNote : '';
-          if (adhanAt.isAfter(tz.TZDateTime.now(tz.local))) {
-            const effStrength = strength;
-            final effVibrate = key == 'fajr' && fajrSpecial;
-            nativeEntries.add({
-              'id': nativeId++,
-              'prayerKey': key,
-              'whenMs': adhanAt.millisecondsSinceEpoch,
-              'title': _l10n.notifAdhanTitle(name, fajrNote),
-              'body': _l10n.notifAdhanBody(userName, muezzinName),
-              'muezzin': nativeMuezzinArg(muezzinId, playId),
-              'followRinger': followRinger,
-              'strength': effStrength,
-              'vibrate': effVibrate,
-            });
-            // تنبيه فجر خاص: تكرار بعد ٥ دقائق مع اهتزاز.
-            if (key == 'fajr' && fajrSpecial) {
-              nativeEntries.add({
-                'id': nativeId++,
-                'prayerKey': key,
-                'whenMs': adhanAt
-                    .add(const Duration(minutes: 5))
-                    .millisecondsSinceEpoch,
-                'title': _l10n.notifFajrRepeatTitle,
-                'body': _l10n.notifAdhanBody(userName, muezzinName),
-                'muezzin': nativeMuezzinArg(muezzinId, playId),
-                'followRinger': followRinger,
-                'strength': strength,
-                'vibrate': true,
-              });
-            }
-          }
         }
 
         final afterAt = adhanAt.add(Duration(minutes: afterMins));
@@ -1073,34 +1139,6 @@ class RafiqNotificationsService {
             channelName: _l10n.notifChannelAzkarName,
           );
         }
-      }
-
-      // منبّه قبل الفجر: مستقل عن تفعيل أذان الفجر نفسه وعن
-      // ساعات الهدوء (هو قبل الفجر بطبيعته كالسحور)، ولا
-      // يُجدوَل إلا مفعَّلًا وبصوت مختار — قبل وصول أي ملف
-      // fajr_pre_* لا صوت يُختار فلا منبّه وهمي.
-      for (final at in fajrPreAlarmPlan(
-        fajrTimes: [pt.fajr],
-        settings: fajrPre,
-        now: now,
-      )) {
-        nativeEntries.add({
-          'id': nativeId++,
-          'prayerKey': 'fajr_pre',
-          'whenMs': at.millisecondsSinceEpoch,
-          'title': _l10n.notifFajrPreAlarmTitle,
-          'body': _l10n.notifFajrPreAlarmBody(
-            userName,
-            '${fajrPre.minutesBefore}',
-          ),
-          'muezzin': fajrPre.sound,
-          'followRinger': fajrPre.respectSilent,
-          'strength': 1,
-          'vibrate': fajrPre.vibrate,
-          'repeatCount': fajrPre.repeatCount,
-          'volumePct': fajrPre.volumePct,
-          'stopLabel': _l10n.notifFajrPreStop,
-        });
       }
 
       // رمضان: سحور/إفطار/تراويح لأيام رمضان داخل نافذة الجدولة.
@@ -1144,9 +1182,6 @@ class RafiqNotificationsService {
         }
       }
     }
-
-    // الأذان يُجدوَل عبر النظام الأصلي (يحترم وضع الصامت)
-    await _nativeSchedule(nativeEntries);
 
     // ---- التذكيرات اليومية (تتكرر كل يوم عبر matchDateTimeComponents) ----
     // موعد يومي داخل ساعات الهدوء لا يُجدوَل أصلًا.
