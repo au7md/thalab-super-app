@@ -290,7 +290,7 @@ void main() {
       expect(find.text('إيقاف الأذان'), findsOneWidget);
       expect(find.text('من القرآن الكريم'), findsOneWidget);
       expect(find.textContaining('وَقُرْآنَ الْفَجْرِ'), findsOneWidget);
-      expect(find.text('سورة الإسراء ـ ٧٨'), findsOneWidget);
+      expect(find.text('سورة الإسراء · الآية ٧٨'), findsOneWidget);
       expect(find.text('كتم الصوت'), findsNothing);
       expect(find.text('ذكّرني لاحقًا'), findsNothing);
       expect(tester.takeException(), isNull);
