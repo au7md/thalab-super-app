@@ -12,6 +12,15 @@ import 'vault2_envelope.dart';
 /// لحزمة v1 بصمت. المخزن/الواجهة يعرضانها فشلًا قابلًا
 /// للمحاولة، والعملية الأصلية قد تكمل في الخلفية (توليد مفتاح
 /// StrongBox بطيء مثلًا) فتنجح المحاولة التالية فورًا.
+/// Keystore موجود لكن مفتاحه مفقود/مُبطَل/فشل فكّه: ليست
+/// «رقمًا غلطًا» أبدًا. تحمل رمزًا آمنًا للتشخيص فقط (لا سرّ).
+class Vault2KeystoreUnavailableException implements Exception {
+  final String code;
+  const Vault2KeystoreUnavailableException(this.code);
+  @override
+  String toString() => 'Vault2KeystoreUnavailableException($code)';
+}
+
 class Vault2KeystoreTimeoutException implements Exception {
   final String method;
   const Vault2KeystoreTimeoutException(this.method);
@@ -134,6 +143,8 @@ class Vault2Keystore {
       return await _invokeString('deviceKeySecurityLevel', null);
     } on Vault2KeystoreTimeoutException {
       return null;
+    } on Vault2KeystoreUnavailableException {
+      return null;
     }
   }
 
@@ -235,14 +246,21 @@ class Vault2Keystore {
       if (e.code == 'keystore_busy' || e.code == 'biometric_busy') {
         throw Vault2KeystoreTimeoutException(method);
       }
-      debugPrint('pocket keystore $method: $e');
+      // مفتاح مفقود/مُبطَل أو فشل فك حقيقي: سبب مميز يصل
+      // للمخزن فلا يُحسب رقمًا غلطًا ولا يُقفل بعدّاد محاولات.
+      debugPrint('pocket keystore $method: ${e.code}');
+      throw Vault2KeystoreUnavailableException(e.code);
+    } on Vault2KeystoreTimeoutException {
+      rethrow;
+    } on Vault2KeystoreUnavailableException {
+      rethrow;
+    } on MissingPluginException {
+      // غير أندرويد/اختبارات بلا قناة: غياب حقيقي، والمخزن
+      // يقرر الرجوع لـv1 عند الإنشاء فقط.
       return null;
     } catch (e) {
-      // MissingPluginException على غير أندرويد، وأخطاء منصة
-      // أخرى عند إبطال مفتاح أو فشل Keystore: «غير متاح» هنا،
-      // والمخزن يقرر الرجوع أو الفشل الصريح بحسب الحالة.
       debugPrint('pocket keystore $method: $e');
-      return null;
+      throw Vault2KeystoreUnavailableException('channel_error');
     }
   }
 }

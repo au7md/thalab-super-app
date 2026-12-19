@@ -17,6 +17,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.security.KeyStore
 import java.util.concurrent.ExecutionException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
@@ -84,6 +85,11 @@ object VaultKeystoreChannel {
     /** سقف عملية لفّ/فك واحدة قبل تجربة الاحتياطي/الانشغال. */
     private const val OP_TIMEOUT_MS = 5000L
 
+    /** فك ظرف قائم: صبر أطول بكثير، فالاحتياطي لا ينفع ظرفًا
+     *  ملفوفًا بالرئيسي، وقتل فك سليم بطيء عند 5ث يعني
+     *  «لا تفتح أبدًا» رغم سلامة المفتاح. داخل مهلة Dart ‏25ث. */
+    private const val UNWRAP_TIMEOUT_MS = 20000L
+
     /** سقف انتظار قفل عائلة مفتاح قبل ردّ انشغال صريح. */
     private const val LOCK_WAIT_MS = 3000L
 
@@ -113,6 +119,15 @@ object VaultKeystoreChannel {
     /** انشغال مؤقت صريح: Dart يعامله مهلة قابلة للمحاولة. */
     private class KeystoreBusyException(message: String) :
         Exception(message)
+
+    /** مفتاح مفقود/مُبطَل: كود مميز لا «رقم غلط» ولا انشغال. */
+    private class KeystoreMissingException(message: String) :
+        Exception(message)
+
+    /** توليد جارٍ لكل اسم: ثانٍ لنفس الاسم ينضم له ولا يطمسه
+     *  اكتمال متأخر بعد لفّ سرّ بالمفتاح الأحدث. */
+    private val genInFlight =
+        ConcurrentHashMap<String, java.util.concurrent.Future<SecretKey?>>()
 
     fun register(flutterEngine: FlutterEngine, activity: FragmentActivity) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
@@ -169,6 +184,19 @@ object VaultKeystoreChannel {
                     )
                     "wrapDek" -> wrapDek(decodeArg(call.argument<String>("data")))
                     "deleteKeys" -> {
+                        // حذف بلا قفل قد يكتمل بعد إنشاء جديد
+                        // فيحذف مفتاحه: قفلا العائلتين معًا.
+                        val dLocked = deviceLock.tryLock(
+                            LOCK_WAIT_MS, TimeUnit.MILLISECONDS
+                        )
+                        val bLocked = if (dLocked) {
+                            bioLock.tryLock(LOCK_WAIT_MS, TimeUnit.MILLISECONDS)
+                        } else false
+                        if (!dLocked || !bLocked) {
+                            if (dLocked) deviceLock.unlock()
+                            throw KeystoreBusyException("Keystore busy: delete")
+                        }
+                        try {
                         val ks = keyStore()
                         for (alias in listOf(
                             DEVICE_ALIAS, DEVICE_ALIAS_FALLBACK,
@@ -184,6 +212,10 @@ object VaultKeystoreChannel {
                             }
                         }
                         true
+                        } finally {
+                            bioLock.unlock()
+                            deviceLock.unlock()
+                        }
                     }
                     "deviceKeySecurityLevel" -> {
                         val key = existingKeyWatchdog(DEVICE_ALIAS).value
@@ -195,6 +227,8 @@ object VaultKeystoreChannel {
                 reply { it.success(value) }
             } catch (e: KeystoreBusyException) {
                 reply { it.error("keystore_busy", e.message, null) }
+            } catch (e: KeystoreMissingException) {
+                reply { it.error("key_missing", e.message, null) }
             } catch (e: KeyPermanentlyInvalidatedException) {
                 reply { it.error("key_invalidated", e.message, null) }
             } catch (e: Exception) {
@@ -317,8 +351,14 @@ object VaultKeystoreChannel {
         authRequired: Boolean,
         strongBox: Boolean
     ): GenResult {
-        val future = pool.submit<SecretKey?> {
-            generateKey(alias, authRequired, strongBox)
+        val future = genInFlight.computeIfAbsent(alias) {
+            pool.submit<SecretKey?> {
+                try {
+                    generateKey(alias, authRequired, strongBox)
+                } finally {
+                    genInFlight.remove(alias)
+                }
+            }
         }
         return try {
             val key = future.get(GEN_TIMEOUT_MS, TimeUnit.MILLISECONDS)
@@ -353,11 +393,14 @@ object VaultKeystoreChannel {
      * عملية Keystore صغيرة بحارس زمني: خيط عالق داخل StrongBox
      * لا يمكن قتله، لكنه لا يحبس المستدعي عن تجربة الاحتياطي.
      */
-    private fun <T> withWatchdog(block: () -> T): WatchResult<T> {
+    private fun <T> withWatchdog(
+        timeoutMs: Long = OP_TIMEOUT_MS,
+        block: () -> T
+    ): WatchResult<T> {
         val future = pool.submit<T> { block() }
         return try {
             WatchResult(
-                future.get(OP_TIMEOUT_MS, TimeUnit.MILLISECONDS),
+                future.get(timeoutMs, TimeUnit.MILLISECONDS),
                 timedOut = false, error = null
             )
         } catch (e: TimeoutException) {
@@ -456,7 +499,10 @@ object VaultKeystoreChannel {
         val (alias, key) = deviceKeyForWrap()
         val first = withWatchdog { encrypt(key, pepper) }
         first.value?.let { return it }
-        if (!first.timedOut) {
+        // أي خطأ تشفير بالرئيسي (لا المهلة فقط) يجرّب الاحتياطي:
+        // لم يُلفّ سرّ بعد، فلا مخاطرة فقد. إن كان اللف بالاحتياطي
+        // أصلًا فالخطأ نهائي.
+        if (!first.timedOut && alias != DEVICE_ALIAS) {
             throw first.error
                 ?: IllegalStateException("Vault pepper wrap failed")
         }
@@ -486,14 +532,18 @@ object VaultKeystoreChannel {
             listOf(DEVICE_ALIAS, DEVICE_ALIAS_FALLBACK)
         }
         for (alias in aliases) {
-            val lookup = existingKeyWatchdog(alias)
+            val lookup = withWatchdog(UNWRAP_TIMEOUT_MS) {
+                existingKey(alias)
+            }
             if (lookup.timedOut) {
                 anyTimedOut = true
                 if (alias == DEVICE_ALIAS) mainTimedOut = true
                 continue
             }
             val key = lookup.value ?: continue
-            val result = withWatchdog { decrypt(key, wrapped) }
+            val result = withWatchdog(UNWRAP_TIMEOUT_MS) {
+                decrypt(key, wrapped)
+            }
             result.value?.let {
                 if (mainTimedOut) deviceMainBroken.set(true)
                 return it
@@ -510,8 +560,11 @@ object VaultKeystoreChannel {
             // لا «رقم غلط» ولا بناء فوق الظرف القائم.
             throw KeystoreBusyException("Vault pepper unwrap timed out")
         }
+        if (lastError is KeyPermanentlyInvalidatedException) {
+            throw lastError
+        }
         throw lastError
-            ?: IllegalStateException("Vault device key is missing")
+            ?: KeystoreMissingException("Vault device key is missing")
     }
 
     /**
@@ -523,22 +576,23 @@ object VaultKeystoreChannel {
     private fun wrapDek(dek: ByteArray): String {
         val (alias, key) = bioKeyForWrap()
         val first = withWatchdog { encrypt(key, dek) }
-        first.value?.let { return it }
+        first.value?.let { return "$alias:$it" }
         if (first.error is KeyPermanentlyInvalidatedException) {
             withWatchdog {
                 val ks = keyStore()
                 if (ks.containsAlias(alias)) ks.deleteEntry(alias)
                 true
             }
-            val retry = withWatchdog { encrypt(bioKeyForWrap().second, dek) }
-            retry.value?.let { return it }
+            val retryKey = bioKeyForWrap()
+            val retry = withWatchdog { encrypt(retryKey.second, dek) }
+            retry.value?.let { return "${retryKey.first}:$it" }
             if (retry.timedOut) {
                 throw KeystoreBusyException("Vault biometric wrap timed out")
             }
             throw retry.error
                 ?: IllegalStateException("Vault biometric wrap failed")
         }
-        if (!first.timedOut) {
+        if (!first.timedOut && alias != BIO_ALIAS) {
             throw first.error
                 ?: IllegalStateException("Vault biometric wrap failed")
         }
@@ -549,7 +603,7 @@ object VaultKeystoreChannel {
         val second = withWatchdog { encrypt(fallback.second, dek) }
         second.value?.let {
             bioMainBroken.set(true)
-            return it
+            return "${fallback.first}:$it"
         }
         if (second.timedOut) {
             throw KeystoreBusyException("Vault biometric wrap timed out")
@@ -593,15 +647,25 @@ object VaultKeystoreChannel {
         pool.execute {
             val wrapped: ByteArray
             val cipher: Cipher
+            // صيغة جديدة "alias:base64": تهيئة GCM تنجح بأي مفتاح
+            // فلا تخمين. القديمة بلا اسم تُجرَّب كما كانت.
+            val taggedAlias = dataB64?.substringBefore(':', "")
+                ?.takeIf { it == BIO_ALIAS || it == BIO_ALIAS_FALLBACK }
             try {
-                wrapped = decodeArg(dataB64)
+                wrapped = decodeArg(
+                    if (taggedAlias != null) {
+                        dataB64!!.substringAfter(':')
+                    } else dataB64
+                )
                 // أي مفتاح بصمة موجود (رئيسي/احتياطي)، بلا توليد:
                 // غيابهما يعني ملفوفًا لا مفتاح له، وPIN هو المسار.
                 var found: Cipher? = null
                 var lastError: Throwable? = null
                 var anyTimedOut = false
                 var mainTimedOut = false
-                val aliases = if (bioMainBroken.get()) {
+                val aliases = if (taggedAlias != null) {
+                    listOf(taggedAlias)
+                } else if (bioMainBroken.get()) {
                     listOf(BIO_ALIAS_FALLBACK, BIO_ALIAS)
                 } else {
                     listOf(BIO_ALIAS, BIO_ALIAS_FALLBACK)

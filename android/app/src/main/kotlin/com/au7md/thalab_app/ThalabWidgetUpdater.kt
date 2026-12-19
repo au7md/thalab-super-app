@@ -14,7 +14,7 @@ import android.widget.RemoteViews
 import java.util.Calendar
 
 // =============================================================================
-// معمارية واحدة للويدجت الخمس المعتمدة: قاعدة مشتركة + مُحدِّث مركزي.
+// معمارية واحدة للويدجت الست المعتمدة: قاعدة مشتركة + مُحدِّث مركزي.
 // التحديث: عند وقت الصلاة القادمة بالضبط (منبّه دقيق كما كان)،
 // وكل دقيقة بمنبّه غير دقيق لنصوص «بعد كذا دقيقة» وذكر الوقت —
 // لا تحديث كل ثانية مكلف للبطارية، والعدّادات الحية Chronometer
@@ -94,13 +94,14 @@ object ThalabWidgetUpdater {
     private const val REQ_REFRESH = 4242
     private const val REQ_MINUTE = 4243
 
-    /** الويدجت الخمس المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
+    /** الويدجت الست المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
     val providers: List<Class<out ThalabWidgetBase>> = listOf(
         ThalabPrayerNightWidgetReceiver::class.java,
         ThalabRamadanWidgetReceiver::class.java,
         ThalabMusicWidgetReceiver::class.java,
         ThalabRafiqiWidgetReceiver::class.java,
         ThalabShortcutsWidgetReceiver::class.java,
+        ThalabTasbihRingWidgetReceiver::class.java,
         // tombstones: مزوّدات محذوفة نهائيًا، تُحدَّث مع النبضة
         // وترسم أقرب ويدجت باقية، ولا تظهر في المنتقي (keyguard).
         ThalabPrayerWidgetReceiver::class.java,

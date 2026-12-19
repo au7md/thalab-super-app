@@ -4512,6 +4512,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultTimeoutRetry => 'The vault did not respond in time and nothing changed. Try again.';
+  String get vaultKeystoreUnavailable => 'This device's protection key is unavailable and nothing in your vault changed. Restart the phone and try again, or use fingerprint if enabled.';
+  String get vaultCorruptEnvelope => 'The vault unlock data on this device is damaged and was not deleted. Try fingerprint, or import an encrypted vault export if you have one.';
+  String get vaultIndexUnreadable => 'Your PIN is correct, but the content index could not be read. You are in recovery mode and the raw content is preserved, not deleted.';
 
   @override
   String get vaultCreated => 'Vault created ✓';
@@ -10151,8 +10154,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhanScreenStop => 'Stop adhan';
 
-  @override
-  String get adhanScreenReplay => 'Replay adhan';
 
 
 
@@ -10165,10 +10166,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhanScreenPlayingToast => 'Playing the adhan';
 
-  @override
-  String adhanScreenNext(String prayer, String time) {
-    return 'Next prayer $prayer at $time';
-  }
 
   @override
   String get adhanScreenDefaultLocation => 'Cairo, Egypt';
@@ -10227,8 +10224,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhanScreenCloseShort => 'Close';
 
-  @override
-  String get adhanScreenReplayShort => 'Replay adhan';
 
   @override
   String get adhanPeriodMorning => 'AM';

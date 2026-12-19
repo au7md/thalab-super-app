@@ -7831,6 +7831,24 @@ abstract class AppLocalizations {
   /// **'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.'**
   String get vaultTimeoutRetry;
 
+  /// No description provided for @vaultKeystoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This device's protection key is unavailable and nothing in your vault changed. Restart the phone and try again, or use fingerprint if enabled.'**
+  String get vaultKeystoreUnavailable;
+
+  /// No description provided for @vaultCorruptEnvelope.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault unlock data on this device is damaged and was not deleted. Try fingerprint, or import an encrypted vault export if you have one.'**
+  String get vaultCorruptEnvelope;
+
+  /// No description provided for @vaultIndexUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN is correct, but the content index could not be read. You are in recovery mode and the raw content is preserved, not deleted.'**
+  String get vaultIndexUnreadable;
+
   /// No description provided for @vaultCreated.
   ///
   /// In ar, this message translates to:
@@ -17330,11 +17348,6 @@ abstract class AppLocalizations {
   /// **'إيقاف الأذان'**
   String get adhanScreenStop;
 
-  /// No description provided for @adhanScreenReplay.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة تشغيل الأذان'**
-  String get adhanScreenReplay;
 
 
 
@@ -17353,11 +17366,6 @@ abstract class AppLocalizations {
   /// **'جارٍ تشغيل الأذان'**
   String get adhanScreenPlayingToast;
 
-  /// No description provided for @adhanScreenNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصلاة التالية {prayer} الساعة {time}'**
-  String adhanScreenNext(String prayer, String time);
 
   /// No description provided for @adhanScreenDefaultLocation.
   ///
@@ -17473,11 +17481,6 @@ abstract class AppLocalizations {
   /// **'إغلاق'**
   String get adhanScreenCloseShort;
 
-  /// No description provided for @adhanScreenReplayShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة الأذان'**
-  String get adhanScreenReplayShort;
 
   /// No description provided for @adhanPeriodMorning.
   ///

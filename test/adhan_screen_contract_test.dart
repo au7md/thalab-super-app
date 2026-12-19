@@ -10,7 +10,7 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 
 /// عقود شاشة الأذان المعتمدة: تصميم لكل فرض، حمولة صارمة،
 /// إشعار كامل الشاشة وقفل، إيقاف عبر القناة الحالية، آية لكل
-/// فرض ودعاء بعد الأذان (بلا كتم ولا تذكير لاحق في الشاشة)،
+/// فرض ودعاء بعد الأذان (بلا كتم ولا تذكير لاحق ولا إعادة أذان)،
 /// صامت/مكالمة/تقليل حركة، وترجمة كاملة. سلوك المنصة الحقيقي
 /// (قفل، إذن أندرويد 14) يُحكم على الهاتف؛ هنا تُثبَّت النقاط.
 void main() {
@@ -38,17 +38,18 @@ void main() {
 
     test('ألوان المحاكاة المعتمدة لكل فرض', () {
       expect(AdhanPalette.forKey('fajr').sky.first,
-          const Color(0xFF131C33));
-      expect(AdhanPalette.forKey('fajr').accent, const Color(0xFFE8B57E));
-      expect(AdhanPalette.forKey('fajr').starsOpacity, 0.85);
+          const Color(0xFF141F38));
+      expect(AdhanPalette.forKey('fajr').accent, const Color(0xFFEEBD8A));
+      expect(AdhanPalette.forKey('fajr').starsOpacity, 0.9);
       expect(AdhanPalette.forKey('dhuhr').sky.first,
-          const Color(0xFF7FB2D9));
+          const Color(0xFF8FC7E8));
       expect(AdhanPalette.forKey('dhuhr').starsOpacity, 0);
-      expect(AdhanPalette.forKey('asr').accent2, const Color(0xFFBD7C3C));
+      expect(AdhanPalette.forKey('asr').accent2, const Color(0xFFC07C2E));
       expect(AdhanPalette.forKey('maghrib').sky.last,
-          const Color(0xFFE08A4E));
+          const Color(0xFFEDA35F));
       expect(AdhanPalette.forKey('isha').starsOpacity, 1);
-      expect(AdhanPalette.forKey('isha').orb.first, Colors.white);
+      expect(AdhanPalette.forKey('isha').moon, isTrue);
+      expect(AdhanPalette.forKey('dhuhr').moon, isFalse);
     });
 
     test('ساعة وعدّاد بأرقام مشرقية عربيًا وغربية إنجليزيًا', () {
@@ -107,7 +108,6 @@ void main() {
         'adhanScreenAfterDua',
         'adhanScreenAdhkarAfter',
         'adhanScreenCloseShort',
-        'adhanScreenReplayShort',
         'adhanScreenCompleted',
       ]) {
         expect(screen, contains(k), reason: k);
@@ -277,11 +277,11 @@ void main() {
       await tester.pump();
       expect(find.text('انتهى الأذان — تقبّل الله صلاتك'), findsOneWidget);
       expect(find.text('اكتمل الأذان'), findsOneWidget);
-      expect(find.text('دعاء بعد الأذان'), findsOneWidget);
+      expect(find.text('دعاء بعد الأذان · رواه البخاري'), findsOneWidget);
       expect(find.textContaining('اللهم ربَّ هذه الدعوةِ'), findsOneWidget);
-      expect(find.text('رواه البخاري'), findsOneWidget);
       expect(find.text('إغلاق'), findsOneWidget);
-      expect(find.text('إعادة الأذان'), findsOneWidget);
+      expect(find.text('إعادة الأذان'), findsNothing);
+      expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
       expect(find.textContaining('الصلاة التالية'), findsNothing);
       await tester.tap(find.text('أذكار بعد الصلاة'));
       expect(adhkar, 1);

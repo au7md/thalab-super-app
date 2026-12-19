@@ -5,4 +5,5 @@
     <string name="widget_music_desc">الصوتيات: تشغيل وإيقاف وتقديم ١٠ ثوانٍ</string>
     <string name="widget_rafiqi_desc">خطوتك الجاية ووردك وآية اليوم</string>
     <string name="widget_shortcuts_desc">المصحف والأذكار والقبلة وQR</string>
+    <string name="widget_tasbih_desc">سبّح من الشاشة الرئيسية بعدّاد وحلقة تقدّم وهدف ١٠٠</string>
 </resources>

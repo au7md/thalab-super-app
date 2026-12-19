@@ -2,7 +2,7 @@
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_card_bg" android:orientation="horizontal" android:padding="9dp" android:layoutDirection="rtl">
+    android:background="@drawable/widget_card_bg" android:orientation="horizontal" android:padding="13dp" android:layoutDirection="rtl">
     <LinearLayout android:id="@+id/w_s1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:background="@drawable/widget_tile_bg" android:orientation="vertical" android:gravity="center" android:padding="6dp">
         <ImageView android:id="@+id/w_s1_icon" android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/widget_ic_book" android:contentDescription="@null" />
         <TextView android:id="@+id/w_s1_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/widget_ink" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" />

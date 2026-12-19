@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/home_widgets/widget_data.dart';
 
-/// ويدجت الشاشة الرئيسية الخمس فقط كما في التصميم المعتمد:
+/// ويدجت الشاشة الرئيسية الست فقط كما في التصميم المعتمد:
 /// الصلاة المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات
 /// (المصحف/الأذكار/القبلة/QR). شكل ديناميكي فاتح/ليلي هادئ، حجم
 /// افتراضي واسع ٤×٢ ومربع عند تصغيرها، بأسطح وأزرار وخلايا بوزن
@@ -111,6 +111,7 @@ void main() {
       'ThalabMusicWidgetReceiver',
       'ThalabRafiqiWidgetReceiver',
       'ThalabShortcutsWidgetReceiver',
+      'ThalabTasbihRingWidgetReceiver',
     ];
     const tombstones = [
       'ThalabPrayerWidgetReceiver',
@@ -134,12 +135,12 @@ void main() {
       'ThalabBackupWidgetReceiver',
     ];
 
-    test('خمس ويدجت فقط في المنتقي بافتراضي ٤×٢ ومعاينة ظاهرة', () {
+    test('ست ويدجت فقط في المنتقي بافتراضي ٤×٢ ومعاينة ظاهرة', () {
       final manifest = read('android/app/src/main/AndroidManifest.xml');
       final receivers = RegExp(
         r'android:name="com\.au7md\.thalab_app\.(Thalab\w+WidgetReceiver)"',
       ).allMatches(manifest).map((m) => m.group(1)).toSet();
-      // الخمس المعتمدة، زائد tombstones بأسماء المزوّدات المحذوفة
+      // الست المعتمدة، زائد tombstones بأسماء المزوّدات المحذوفة
       // حرفيًا حتى لا تنكسر نسخة قديمة على الشاشة بخطأ تحميل
       // النظام؛ معلوماتها keyguard فلا تظهر في المنتقي.
       expect(receivers, {...visible, ...tombstones});
@@ -147,7 +148,7 @@ void main() {
       for (final cls in tombstones) {
         expect(tombstoneCode, contains('class $cls'), reason: cls);
       }
-      // كل tombstone ترسم واحدة من الخمس الباقية فقط.
+      // كل tombstone ترسم واحدة من الست الباقية فقط.
       for (final m in RegExp(r'(\w+WidgetReceiver)\(\)\.build')
           .allMatches(tombstoneCode)) {
         expect(visible, contains(m.group(1)), reason: m.group(1));
@@ -163,8 +164,8 @@ void main() {
           .whereType<File>()
           .where((f) => f.path.contains('widget_') && f.path.contains('_info'))
           .toList();
-      // خمس معلومات للمنتقي + أربع انتقالية keyguard مشتركة.
-      expect(infos.length, 9);
+      // ست معلومات للمنتقي + أربع انتقالية keyguard مشتركة.
+      expect(infos.length, 10);
       for (final f in infos.where((f) => f.path.contains('legacy'))) {
         expect(
             f.readAsStringSync(), contains('android:widgetCategory="keyguard"'),
@@ -178,8 +179,16 @@ void main() {
         'music': 'widget_music_wide',
         'rafiqi': 'widget_rafiqi_wide',
         'shortcuts': 'widget_shortcuts_wide',
+        'tasbih': 'widget_tasbih_wide',
       };
-      for (final name in ['prayer', 'ramadan', 'music', 'rafiqi', 'shortcuts']) {
+      for (final name in [
+        'prayer',
+        'ramadan',
+        'music',
+        'rafiqi',
+        'shortcuts',
+        'tasbih'
+      ]) {
         final xml = read('android/app/src/main/res/xml/widget_${name}_info.xml');
         expect(xml, contains('android:widgetCategory="home_screen"'),
             reason: name);
@@ -216,14 +225,21 @@ void main() {
       }
     });
 
-    test('أسماء الويدجت الخمس عربية وإنجليزية كاملة', () {
+    test('أسماء الويدجت الست عربية وإنجليزية كاملة', () {
       final ar = read('android/app/src/main/res/values-ar/strings.xml');
       final en = read('android/app/src/main/res/values-en/strings.xml');
       final arDesc =
           read('android/app/src/main/res/values-ar/widget_strings.xml');
       final enDesc =
           read('android/app/src/main/res/values-en/widget_strings.xml');
-      for (final name in ['prayer', 'ramadan', 'music', 'rafiqi', 'shortcuts']) {
+      for (final name in [
+        'prayer',
+        'ramadan',
+        'music',
+        'rafiqi',
+        'shortcuts',
+        'tasbih'
+      ]) {
         expect(ar, contains('widget_${name}_label'), reason: name);
         expect(en, contains('widget_${name}_label'), reason: name);
         expect(arDesc, contains('widget_${name}_desc'), reason: name);
@@ -234,6 +250,7 @@ void main() {
       expect(ar, contains('الصوتيات'));
       expect(ar, contains('رفيقي اليوم'));
       expect(ar, contains('اختصارات الثعلب'));
+      expect(ar, contains('السبحة'));
       // لا أسماء ولا أوصاف للويدجت المحذوفة.
       for (final gone in [
         'prayer_night',
@@ -253,7 +270,7 @@ void main() {
       }
     });
 
-    test('الخمس بمربعة وواسعة بلا قص ولا نقاط حذف ولا View', () {
+    test('الست بمربعة وواسعة بلا قص ولا نقاط حذف ولا View', () {
       final layouts = Directory('android/app/src/main/res/layout')
           .listSync()
           .whereType<File>()
@@ -280,6 +297,9 @@ void main() {
           'widget_music_preview.xml',
           'widget_rafiqi_preview.xml',
           'widget_shortcuts_preview.xml',
+          'widget_tasbih_square.xml',
+          'widget_tasbih_wide.xml',
+          'widget_tasbih_preview.xml',
         },
       );
       for (final f in layouts) {
@@ -305,6 +325,8 @@ void main() {
         'widget_rafiqi_wide',
         'widget_shortcuts_square',
         'widget_shortcuts_wide',
+        'widget_tasbih_square',
+        'widget_tasbih_wide',
       ]) {
         expect(widgets, contains('R.layout.$layout'), reason: layout);
       }
@@ -330,6 +352,7 @@ void main() {
         'music': 'الصوتيات',
         'rafiqi': 'رفيقي اليوم',
         'shortcuts': 'المصحف',
+        'tasbih': 'السبحة',
       };
       for (final name in sample.keys) {
         final xml =
@@ -529,7 +552,7 @@ void main() {
       ]) {
         expect(File(path).existsSync(), isFalse, reason: path);
       }
-      // اللقطة تحمل ما ترسمه الخمس فقط، بلا أقسام محذوفة، وبلا
+      // اللقطة تحمل ما ترسمه الست فقط، بلا أقسام محذوفة، وبلا
       // استعلام معرض؛ وصورة ذكرى القديمة تُمسح.
       final service = read('lib/home_widgets/widget_snapshot_service.dart');
       expect(service, isNot(contains('photo_manager')));

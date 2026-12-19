@@ -108,7 +108,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- ودجات الشاشة الرئيسية الخمس فقط: الصلاة المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات -->
+        <!-- ودجات الشاشة الرئيسية الست فقط: الصلاة المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات، السبحة -->
         <receiver android:name="com.au7md.thalab_app.ThalabPrayerNightWidgetReceiver" android:exported="true" android:label="@string/widget_prayer_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_info" />
@@ -128,6 +128,10 @@
         <receiver android:name="com.au7md.thalab_app.ThalabShortcutsWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shortcuts_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabTasbihRingWidgetReceiver" android:exported="true" android:label="@string/widget_tasbih_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasbih_info" />
         </receiver>
         <!-- tombstones لنسخ ويدجت محذوفة نهائيًا: ترسم أقرب ويدجت باقية بدل خطأ تحميل النظام، ولا تظهر في المنتقي -->
         <receiver android:name="com.au7md.thalab_app.ThalabPrayerWidgetReceiver" android:exported="true" android:label="@string/widget_prayer_label">
@@ -206,7 +210,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>
-        <!-- أفعال داخل الويدجت الخمس: تحديث يدوي وتشغيل الصوتيات -->
+        <!-- أفعال داخل الويدجت الست: تحديث يدوي وتشغيل الصوتيات والسبحة -->
         <receiver android:name="com.au7md.thalab_app.ThalabWidgetActionReceiver" android:exported="false">
             <intent-filter><action android:name="com.au7md.thalab_app.WIDGET_ACTION" /></intent-filter>
         </receiver>
