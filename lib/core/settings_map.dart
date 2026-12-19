@@ -79,9 +79,9 @@ class SettingsEntry {
     this.anchor,
     this.keywords = const [],
   }) : assert(
-          destination != SettingsDestination.inPlace || anchor != null,
-          'inPlace entry requires a scroll anchor',
-        );
+         destination != SettingsDestination.inPlace || anchor != null,
+         'inPlace entry requires a scroll anchor',
+       );
 }
 
 /// السجل الكامل بترتيب العرض داخل كل قسم.
@@ -255,8 +255,9 @@ bool settingsEntryMatches(
   required String displayText,
   String sectionText = '',
 }) {
-  final tokens =
-      normalizeArabic(query).split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
+  final tokens = normalizeArabic(query)
+      .split(RegExp(r'\s+'))
+      .where((t) => t.isNotEmpty);
   if (tokens.isEmpty) return true;
   final haystack = normalizeArabic(
     '$displayText $sectionText ${entry.keywords.join(' ')}',

@@ -17,8 +17,7 @@ class LocaleController {
 
   final ValueNotifier<Locale> locale = ValueNotifier<Locale>(arabic);
 
-  static Locale fromStorage(String? raw) =>
-      raw == 'en' ? english : arabic;
+  static Locale fromStorage(String? raw) => raw == 'en' ? english : arabic;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();

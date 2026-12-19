@@ -223,14 +223,18 @@ final RegExp _prayerNotifBoolKey = RegExp('^prayer_notif_${_prayers}_adhan\$');
 // قبل لغير الفجر فقط (الفجر بلا تنبيه قبل بقرار أحمد فلا تعيده
 // نسخة قديمة)، وبعد للكل.
 final RegExp _prayerNotifIntKey = RegExp(
-    '^prayer_notif_((dhuhr|asr|maghrib|isha)_before|${_prayers}_after)\$');
+  '^prayer_notif_((dhuhr|asr|maghrib|isha)_before|${_prayers}_after)\$',
+);
 final RegExp _prayerOffsetKey = RegExp('^prayer_offset_$_prayers\$');
-final RegExp _adhkarDayKey =
-    RegExp(r'^adhkar_v2_[a-z]+_\d{4}-\d{1,2}-\d{1,2}$');
-final RegExp _rafiqiDhikrKey =
-    RegExp(r'^rafiqi_dhikr_[a-z]+_\d{4}-\d{1,2}-\d{1,2}$');
-final RegExp _rafiqiStepsKey =
-    RegExp(r'^rafiqi_(steps|step_overrides)_\d{4}-\d{1,2}-\d{1,2}$');
+final RegExp _adhkarDayKey = RegExp(
+  r'^adhkar_v2_[a-z]+_\d{4}-\d{1,2}-\d{1,2}$',
+);
+final RegExp _rafiqiDhikrKey = RegExp(
+  r'^rafiqi_dhikr_[a-z]+_\d{4}-\d{1,2}-\d{1,2}$',
+);
+final RegExp _rafiqiStepsKey = RegExp(
+  r'^rafiqi_(steps|step_overrides)_\d{4}-\d{1,2}-\d{1,2}$',
+);
 final RegExp _ramadanJuzKey = RegExp(r'^ramadan_juz_done_\d{4}$');
 final RegExp _ramadanProgramKey = RegExp(r'^ramadan_program_\d{4}_\d{1,2}$');
 
@@ -302,9 +306,9 @@ Object? sanitizeAudioBackupValue(String key, Object? value) {
     for (final e in decoded.entries) {
       final ids = e.value is List
           ? (e.value as List)
-              .map((v) => '$v')
-              .where((id) => !_isPathLikeId(id))
-              .toList()
+                .map((v) => '$v')
+                .where((id) => !_isPathLikeId(id))
+                .toList()
           : <String>[];
       out['${e.key}'] = ids;
     }
@@ -340,11 +344,15 @@ int _clampRestoredInt(String key, int value) {
   if (key == 'adhan_volume_pct') return clamp(0, 100);
   if (key == 'fajr_pre_minutes') {
     return clamp(
-        FajrPreAlarmSettings.minMinutes, FajrPreAlarmSettings.maxMinutes);
+      FajrPreAlarmSettings.minMinutes,
+      FajrPreAlarmSettings.maxMinutes,
+    );
   }
   if (key == 'fajr_pre_repeat') {
     return clamp(
-        FajrPreAlarmSettings.minRepeat, FajrPreAlarmSettings.maxRepeat);
+      FajrPreAlarmSettings.minRepeat,
+      FajrPreAlarmSettings.maxRepeat,
+    );
   }
   if (key == 'fajr_pre_volume_pct') return clamp(0, 100);
   if (key == 'hijri_day_offset') return clamp(-2, 2);

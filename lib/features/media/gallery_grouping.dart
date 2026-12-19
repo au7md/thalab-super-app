@@ -125,8 +125,9 @@ List<int> sortedAlbumIndices(
   List<GalleryAlbumSortKey> albums,
   GalleryAlbumSort sort,
 ) {
-  int byName(int a, int b) => normalizeArabic(albums[a].name)
-      .compareTo(normalizeArabic(albums[b].name));
+  int byName(int a, int b) =>
+      normalizeArabic(albums[a].name)
+          .compareTo(normalizeArabic(albums[b].name));
   final order = List<int>.generate(albums.length, (i) => i);
   order.sort((a, b) {
     final x = albums[a];
@@ -160,8 +161,8 @@ String galleryMonthName(AppLocalizations l10n, DateTime d) =>
 
 String galleryWeekdayName(AppLocalizations l10n, DateTime d) =>
     d.weekday == DateTime.monday
-        ? l10n.galleryWeekdayMonday
-        : LocaleFormat.weekdayName(l10n, d.weekday);
+    ? l10n.galleryWeekdayMonday
+    : LocaleFormat.weekdayName(l10n, d.weekday);
 
 /// «5 ديسمبر» داخل السنة الحالية، و«5 ديسمبر 2025» خارجها — بأرقام
 /// غربية موافقة لعدّادات المعرض الحالية.

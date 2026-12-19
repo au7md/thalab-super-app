@@ -32,9 +32,87 @@ abstract final class AdhkarProgress {
     'favorites',
   ];
 
-  /// مفتاح المفضلة كما كتبته الشاشة القديمة: قائمة `text.hashCode` كنصوص.
-  /// يبقى كما هو حرفيًا حتى لا تضيع مفضلة محفوظة عند التوحيد.
+  /// مفتاح تفضيلات المفضلة نفسه كما كان (`adhkar_favorites`) حتى
+  /// لا تضيع مفضلة محفوظة؛ الذي تغيّر هو صيغة كل عنصر داخله:
+  /// من `text.hashCode` غير المضمون الثبات عبر إصدارات Dart/المنصة
+  /// إلى [stableDhikrKey] الحتمي، مع هجرة قراءة وكتابة أدناه.
   static const String favoritesPrefsKey = 'adhkar_favorites';
+
+  /// بادئة صيغة المفتاح الثابت الحالية (إصدار الخوارزمية 1).
+  static const String stableKeyPrefix = 'd1-';
+
+  /// مفتاح ثابت حتمي لنص ذكر: FNV-1a ‏64-بت فوق بايتات UTF-8
+  /// للنص بعد تطبيع المسافات الطرفية فقط (لا حذف تشكيل ولا
+  /// توحيد حروف، حتى لا يتصادم ذكران مختلفان رسمًا). نفس النص
+  /// يعطي نفس المفتاح في كل إصدار ومنصة وتشغيل، بخلاف
+  /// `String.hashCode` الذي لا يضمن Dart ثباته. تعديل نص الذكر
+  /// نفسه يغيّر مفتاحه بطبيعة الحال؛ الهجرة تحفظ العناصر غير
+  /// المعروفة كما هي فلا تُحذف مفضلة بصمت.
+  static String stableDhikrKey(String text) {
+    var hash = 0xcbf29ce484222325;
+    for (final byte in utf8.encode(text.trim())) {
+      hash ^= byte;
+      hash = (hash * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF;
+    }
+    // int في Dart موقّع 64-بت: النصف الأعلى من قيم FNV يظهر سالبًا،
+    // وtoRadixString يطبع إشارة ومقدارًا لا بتات القيمة. نطبع النصفين
+    // كلًّا 32-بت بلا إشارة فيخرج دائمًا 16 رقمًا سداسيًا.
+    final high = (hash >> 32) & 0xFFFFFFFF;
+    final low = hash & 0xFFFFFFFF;
+    return '$stableKeyPrefix'
+        '${high.toRadixString(16).padLeft(8, '0')}'
+        '${low.toRadixString(16).padLeft(8, '0')}';
+  }
+
+  /// يصلح مفتاحًا ثابتًا كُتب بصيغة السالب الخاطئة (`d1--…`، مقدار
+  /// القيمة الموقّعة سداسيًا) إلى صيغته الصحيحة بلا إشارة، حتى لا
+  /// تضيع مفضلة حُفظت أثناء تجربة تلك الصيغة. أي صيغة أخرى تعود
+  /// كما هي حرفيًا.
+  static String normalizeStableKey(String key) {
+    final match = RegExp(r'^d1--([0-9a-f]{1,16})$').firstMatch(key);
+    if (match == null) return key;
+    final magnitude = BigInt.parse(match.group(1)!, radix: 16);
+    if (magnitude == BigInt.zero) return key;
+    final unsigned = (BigInt.one << 64) - magnitude;
+    return '$stableKeyPrefix'
+        '${unsigned.toRadixString(16).padLeft(16, '0')}';
+  }
+
+  /// المفتاح القديم كما كتبته الشاشات السابقة (للقراءة/الهجرة فقط).
+  static String legacyDhikrKey(String text) => text.hashCode.toString();
+
+  /// هل النص مفضّل في مجموعة قد تحوي الصيغتين؟
+  static bool isFavoriteKey(Set<String> keys, String text) =>
+      keys.contains(stableDhikrKey(text)) ||
+      keys.map(normalizeStableKey).contains(stableDhikrKey(text)) ||
+      keys.contains(legacyDhikrKey(text));
+
+  /// يرحّل قائمة مفضلة محفوظة إلى المفاتيح الثابتة: كل عنصر
+  /// قديم يطابق نصًا معروفًا يُستبدل بمفتاحه الثابت، وكل عنصر
+  /// ثابت يبقى، وكل عنصر غير معروف (نص تغيّر أو حُذف من
+  /// البيانات) يبقى حرفيًا بلا حذف حتى لا تضيع بيانات بصمت.
+  /// يعيد القائمة الجديدة، ويكتبها فقط إن تغيّرت فعلًا.
+  static Future<List<String>> migrateFavoriteKeys(
+    SharedPreferences prefs, {
+    required Iterable<String> knownTexts,
+  }) async {
+    final saved = prefs.getStringList(favoritesPrefsKey) ?? const <String>[];
+    if (saved.isEmpty) return saved;
+    final legacyToStable = <String, String>{
+      for (final text in knownTexts) legacyDhikrKey(text): stableDhikrKey(text),
+    };
+    final migrated = <String>[];
+    final seen = <String>{};
+    for (final key in saved) {
+      final next = legacyToStable[key] ?? normalizeStableKey(key);
+      if (seen.add(next)) migrated.add(next);
+    }
+    if (migrated.length != saved.length ||
+        !migrated.asMap().entries.every((e) => e.value == saved[e.key])) {
+      await prefs.setStringList(favoritesPrefsKey, migrated);
+    }
+    return migrated;
+  }
 
   /// ترتيب تبويبات الشاشة القديمة لكل قسم، لترحيل تقدّم اليوم فقط.
   /// الأسماء الحسنى (تبويب 7) لم يكن لها عدّاد تقدّم فلا تُرحَّل.
@@ -67,12 +145,14 @@ abstract final class AdhkarProgress {
       total += prefs.getInt(categoryStoreKey(key, today)) ?? 0;
     }
     final sameDay = prefs.getString('adhkar_progress_date') == today;
-    final previous =
-        sameDay ? (prefs.getInt('adhkar_completed_today') ?? 0) : 0;
+    final previous = sameDay
+        ? (prefs.getInt('adhkar_completed_today') ?? 0)
+        : 0;
     // إعادة تعيين صريحة لقسم (doneCount=0) تُنقص الموحّد لمجموع
     // الأقسام الفعلي؛ غيرها لا يُنقص ما سجّلته الشاشة القديمة.
-    final unified =
-        doneCount == 0 ? total : (total > previous ? total : previous);
+    final unified = doneCount == 0
+        ? total
+        : (total > previous ? total : previous);
     await prefs.setString('adhkar_progress_date', today);
     await prefs.setInt('adhkar_completed_today', unified);
     return unified;
@@ -133,14 +213,18 @@ abstract final class AdhkarProgress {
 abstract final class DatedPrefsPrune {
   static const int keepDays = 60;
 
-  static final RegExp _adhkarKey =
-      RegExp(r'^adhkar_v2_[a-z]+_(\d{4})-(\d{1,2})-(\d{1,2})$');
-  static final RegExp _tasbihKey =
-      RegExp(r'^tasbih_daily_(\d{4})_(\d{1,2})_(\d{1,2})$');
+  static final RegExp _adhkarKey = RegExp(
+    r'^adhkar_v2_[a-z]+_(\d{4})-(\d{1,2})-(\d{1,2})$',
+  );
+  static final RegExp _tasbihKey = RegExp(
+    r'^tasbih_daily_(\d{4})_(\d{1,2})_(\d{1,2})$',
+  );
   static final RegExp _rafiqiKey = RegExp(
-      r'^rafiqi_(?:steps|step_overrides|dhikr_[a-z]+)_(\d{4})-(\d{1,2})-(\d{1,2})$');
-  static final RegExp _khatmaTaskKey =
-      RegExp(r'^[^:]+:(\d{4})-(\d{2})-(\d{2})$');
+    r'^rafiqi_(?:steps|step_overrides|dhikr_[a-z]+)_(\d{4})-(\d{1,2})-(\d{1,2})$',
+  );
+  static final RegExp _khatmaTaskKey = RegExp(
+    r'^[^:]+:(\d{4})-(\d{2})-(\d{2})$',
+  );
 
   static DateTime? _validDate(String y, String m, String d) {
     final year = int.parse(y);
@@ -166,8 +250,9 @@ abstract final class DatedPrefsPrune {
       final match = pattern.firstMatch(key);
       if (match != null) {
         return _isStale(
-            _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
-            cutoff);
+          _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
+          cutoff,
+        );
       }
     }
     return false;
@@ -189,15 +274,19 @@ abstract final class DatedPrefsPrune {
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         if (decoded is Map) {
-          final cutoff =
-              DateTime(today.year, today.month, today.day - keepDays);
+          final cutoff = DateTime(
+            today.year,
+            today.month,
+            today.day - keepDays,
+          );
           final before = decoded.length;
           decoded.removeWhere((key, _) {
             final match = _khatmaTaskKey.firstMatch('$key');
             if (match == null) return false;
             return _isStale(
-                _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
-                cutoff);
+              _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
+              cutoff,
+            );
           });
           if (decoded.length != before) {
             removed += before - decoded.length;

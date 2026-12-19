@@ -3,35 +3,47 @@ part of 'gallery_screen.dart';
 /// جزء منقسم من gallery_screen.dart — نقل حرفي بلا تغيير سلوك.
 extension _GalleryScreenOrganize on _GalleryScreenState {
   Widget _organizeHeader(
-      List<AssetEntity> list, List<GalleryDuplicateGroup> dupGroups) {
+    List<AssetEntity> list,
+    List<GalleryDuplicateGroup> dupGroups,
+  ) {
     final l10n = AppLocalizations.of(context);
     if (_selectedCategory == 7) {
       final tags = _tags.allTags;
       if (tags.isEmpty) return const SizedBox.shrink();
-      Widget chip(String label, bool selected, VoidCallback onTap,
-              {String? semantics}) =>
-          Semantics(
-            label: semantics,
-            button: true,
+      Widget chip(
+        String label,
+        bool selected,
+        VoidCallback onTap, {
+        String? semantics,
+      }) => Semantics(
+        label: semantics,
+        button: true,
+        selected: selected,
+        child: AnimatedContainer(
+          duration: ThalabMotion.effective(context, ThalabMotion.press),
+          curve: ThalabMotion.enter,
+          child: ChoiceChip(
+            label: Text(label),
             selected: selected,
-            child: AnimatedContainer(
-              duration: ThalabMotion.effective(context, ThalabMotion.press),
-              curve: ThalabMotion.enter,
-              child: ChoiceChip(
-                label: Text(label),
-                selected: selected,
-                onSelected: (_) => onTap(),
-              ),
-            ),
-          );
+            onSelected: (_) => onTap(),
+          ),
+        ),
+      );
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(
-            ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+          ThalabSpacing.xxxl,
+          ThalabSpacing.md,
+          ThalabSpacing.xxxl,
+          0,
+        ),
         child: Row(
           children: [
-            chip(l10n.galleryTagsAll, _selectedTag == null,
-                () => _refresh(() => _selectedTag = null)),
+            chip(
+              l10n.galleryTagsAll,
+              _selectedTag == null,
+              () => _refresh(() => _selectedTag = null),
+            ),
             for (final entry in tags) ...[
               const SizedBox(width: ThalabSpacing.md),
               chip(
@@ -58,30 +70,43 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
           : galleryDayMonthLabel(l10n, DateTime.now(), now: DateTime.now());
     } else {
       final groups = dupGroups;
-      title =
-          l10n.galleryDuplicatesHeader('${groups.length}', '${list.length}');
+      title = l10n.galleryDuplicatesHeader(
+        '${groups.length}',
+        '${list.length}',
+      );
       note = l10n.galleryDuplicatesNote;
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+        ThalabSpacing.xxxl,
+        ThalabSpacing.md,
+        ThalabSpacing.xxxl,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             header: true,
             liveRegion: true,
-            child: Text(title,
-                style: const TextStyle(
-                    fontSize: ThalabType.bodyLg, fontWeight: ThalabType.heavy)),
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: ThalabType.bodyLg,
+                fontWeight: ThalabType.heavy,
+              ),
+            ),
           ),
           if (note != null) ...[
             const SizedBox(height: ThalabSpacing.xs),
-            Text(note,
-                style: TextStyle(
-                    color: thalabMuted(context),
-                    fontSize: ThalabType.captionLg,
-                    height: 1.5)),
+            Text(
+              note,
+              style: TextStyle(
+                color: thalabMuted(context),
+                fontSize: ThalabType.captionLg,
+                height: 1.5,
+              ),
+            ),
           ],
           if (_selectedCategory == 9 && list.isNotEmpty)
             _dupVerifyControls(list, dupGroups),
@@ -91,22 +116,21 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
   }
 
   Widget _dupVerifyControls(
-      List<AssetEntity> list, List<GalleryDuplicateGroup> groups) {
+    List<AssetEntity> list,
+    List<GalleryDuplicateGroup> groups,
+  ) {
     final l10n = AppLocalizations.of(context);
-    final reclaimable = galleryDupReclaimableBytes(
-      [
-        for (final g in groups)
-          (
-            plan: galleryDupKeepPlan(g.items, _favoriteIds),
-            verdict: assessGalleryDupGroup(
-              g.items.map((m) => m.id).toList(),
-              _dupEvidence,
-              unreadableIds: _dupUnreadable,
-            ),
+    final reclaimable = galleryDupReclaimableBytes([
+      for (final g in groups)
+        (
+          plan: galleryDupKeepPlan(g.items, _favoriteIds),
+          verdict: assessGalleryDupGroup(
+            g.items.map((m) => m.id).toList(),
+            _dupEvidence,
+            unreadableIds: _dupUnreadable,
           ),
-      ],
-      _dupEvidence,
-    );
+        ),
+    ], _dupEvidence);
     return Padding(
       padding: const EdgeInsets.only(top: ThalabSpacing.md),
       child: Column(
@@ -131,10 +155,13 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
                           liveRegion: true,
                           child: Text(
                             l10n.galleryDupVerifying(
-                                '$_verifyDone', '$_verifyTotal'),
+                              '$_verifyDone',
+                              '$_verifyTotal',
+                            ),
                             style: const TextStyle(
-                                fontSize: ThalabType.bodySm,
-                                fontWeight: ThalabType.semibold),
+                              fontSize: ThalabType.bodySm,
+                              fontWeight: ThalabType.semibold,
+                            ),
                           ),
                         ),
                       ),
@@ -162,9 +189,10 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
               child: Text(
                 l10n.galleryDupReclaimable(_formatBytes(reclaimable)),
                 style: TextStyle(
-                    color: thalabMuted(context),
-                    fontSize: ThalabType.captionLg,
-                    height: 1.5),
+                  color: thalabMuted(context),
+                  fontSize: ThalabType.captionLg,
+                  height: 1.5,
+                ),
               ),
             ),
           ],
@@ -215,9 +243,11 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
     if (_disposed || !mounted) return;
     final cancelled = token != _verifyToken;
     _refresh(() => _verifyingDups = false);
-    _snack(cancelled
-        ? l10n.galleryDupVerifyCancelled
-        : l10n.galleryDupVerifyDone('$done'));
+    _snack(
+      cancelled
+          ? l10n.galleryDupVerifyCancelled
+          : l10n.galleryDupVerifyDone('$done'),
+    );
   }
 
   Future<GalleryDupEvidence?> _readDupEvidence(AssetEntity asset) async {
@@ -245,8 +275,10 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
 
   void _selectDupExtras(GalleryDupKeepPlan plan) {
     final byId = {for (final a in _allAssets) a.id: a};
-    final extras =
-        plan.extraIds.map((id) => byId[id]).whereType<AssetEntity>().toList();
+    final extras = plan.extraIds
+        .map((id) => byId[id])
+        .whereType<AssetEntity>()
+        .toList();
     if (extras.isEmpty) return;
     Haptics.selectionClick();
     _refresh(() {
@@ -255,19 +287,24 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
       }
       _isSelectionMode = true;
     });
-    _snack(AppLocalizations.of(context)
-        .galleryDupExtrasSelected('${extras.length}'));
+    _snack(
+      AppLocalizations.of(context).galleryDupExtrasSelected('${extras.length}'),
+    );
   }
 
   Widget _organizeSectionsSliver(
-      List<AssetEntity> list, List<GalleryDuplicateGroup> dupGroups) {
+    List<AssetEntity> list,
+    List<GalleryDuplicateGroup> dupGroups,
+  ) {
     final indexById = {for (var i = 0; i < list.length; i++) list[i].id: i};
     List<int> indicesOf(Iterable<String> ids) =>
         ids.map((id) => indexById[id]).whereType<int>().toList();
     if (_selectedCategory == 8) {
       final sections = groupGalleryMemoriesByYear(
-        galleryMemoriesOnThisDay(_allAssets.map(_assetMetaOf).toList(),
-            today: DateTime.now()),
+        galleryMemoriesOnThisDay(
+          _allAssets.map(_assetMetaOf).toList(),
+          today: DateTime.now(),
+        ),
         today: DateTime.now(),
       );
       return SliverMainAxisGroup(
@@ -292,25 +329,36 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
 
   Widget _memorySectionHeader(GalleryMemorySection section) {
     final l10n = AppLocalizations.of(context);
-    final label = '${_yearsAgoLabel(section.yearsAgo)} — '
+    final label =
+        '${_yearsAgoLabel(section.yearsAgo)} — '
         '${galleryDayMonthLabel(l10n, section.anchor, now: DateTime.now())}';
     return Semantics(
       header: true,
-      label:
-          l10n.galleryMemorySectionSemantic(label, '${section.items.length}'),
+      label: l10n.galleryMemorySectionSemantic(
+        label,
+        '${section.items.length}',
+      ),
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
           child: Row(
             children: [
-              Icon(Icons.history_rounded,
-                  size: 18,
-                  color: thalabReadableOnSurface(GallerySunny.goldDeep,
-                      isDark: _isDark)),
+              Icon(
+                Icons.history_rounded,
+                size: 18,
+                color: thalabReadableOnSurface(
+                  GallerySunny.goldDeep,
+                  isDark: _isDark,
+                ),
+              ),
               const SizedBox(width: ThalabSpacing.md),
-              Text(label,
-                  style: const TextStyle(
-                      fontSize: 14.5, fontWeight: ThalabType.heavy)),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: ThalabType.heavy,
+                ),
+              ),
               const SizedBox(width: ThalabSpacing.md),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -318,12 +366,17 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
                   color: GallerySunny.goldDeep.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text('${section.items.length}',
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: ThalabType.bold,
-                        color: thalabReadableOnSurface(GallerySunny.goldDeep,
-                            isDark: _isDark))),
+                child: Text(
+                  '${section.items.length}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: ThalabType.bold,
+                    color: thalabReadableOnSurface(
+                      GallerySunny.goldDeep,
+                      isDark: _isDark,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(width: ThalabSpacing.lg),
               Expanded(
@@ -356,25 +409,26 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
         ? l10n.galleryDupKeepFavorite(keep.title)
         : l10n.galleryDupKeepOldest(keep.title);
     final first = group.items.first;
-    final dims = '${first.width}×${first.height}'
+    final dims =
+        '${first.width}×${first.height}'
         '${first.isVideo ? ' • ${galleryFormatDuration(first.durationSeconds)}' : ''}';
     final (verdictText, verdictColor) = switch (verdict) {
       GalleryDupVerdict.sameSizeAndSample => (
-          l10n.galleryDupVerdictSame,
-          thalabReadableOnSurface(GallerySunny.sageDeep, isDark: _isDark)
-        ),
+        l10n.galleryDupVerdictSame,
+        thalabReadableOnSurface(GallerySunny.sageDeep, isDark: _isDark),
+      ),
       GalleryDupVerdict.differentSize => (
-          l10n.galleryDupVerdictDiffSize,
-          thalabReadableOnSurface(GallerySunny.goldDeep, isDark: _isDark)
-        ),
+        l10n.galleryDupVerdictDiffSize,
+        thalabReadableOnSurface(GallerySunny.goldDeep, isDark: _isDark),
+      ),
       GalleryDupVerdict.differentSample => (
-          l10n.galleryDupVerdictDiffSample,
-          thalabReadableOnSurface(GallerySunny.goldDeep, isDark: _isDark)
-        ),
+        l10n.galleryDupVerdictDiffSample,
+        thalabReadableOnSurface(GallerySunny.goldDeep, isDark: _isDark),
+      ),
       GalleryDupVerdict.unreadable => (
-          l10n.galleryDupVerdictUnreadable,
-          thalabMuted(context)
-        ),
+        l10n.galleryDupVerdictUnreadable,
+        thalabMuted(context),
+      ),
       GalleryDupVerdict.unverified => (null, thalabMuted(context)),
     };
     final knownSizes = group.items
@@ -383,7 +437,8 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
         .toSet();
     // تحديد الزائد بضغطة واحدة لا يكون إلا لمجموعة متحقق منها
     // (حجم وعينة متطابقان)؛ غير المتحقق يبقى تحديده يدويًا واعيًا.
-    final canSelectExtras = plan.extraIds.isNotEmpty &&
+    final canSelectExtras =
+        plan.extraIds.isNotEmpty &&
         verdict == GalleryDupVerdict.sameSizeAndSample;
     return Container(
       margin: const EdgeInsets.fromLTRB(0, 14, 0, 8),
@@ -405,38 +460,52 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.content_copy_rounded,
-                          size: 18,
-                          color: thalabReadableOnSurface(GallerySunny.sageDeep,
-                              isDark: _isDark)),
+                      Icon(
+                        Icons.content_copy_rounded,
+                        size: 18,
+                        color: thalabReadableOnSurface(
+                          GallerySunny.sageDeep,
+                          isDark: _isDark,
+                        ),
+                      ),
                       const SizedBox(width: ThalabSpacing.md),
                       Expanded(
-                        child: Text(title,
-                            style: const TextStyle(
-                                fontSize: ThalabType.bodyLg,
-                                fontWeight: ThalabType.heavy)),
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: ThalabType.bodyLg,
+                            fontWeight: ThalabType.heavy,
+                          ),
+                        ),
                       ),
-                      Text(dims,
-                          style: TextStyle(
-                              color: thalabMuted(context),
-                              fontSize: ThalabType.captionLg,
-                              fontWeight: ThalabType.semibold)),
+                      Text(
+                        dims,
+                        style: TextStyle(
+                          color: thalabMuted(context),
+                          fontSize: ThalabType.captionLg,
+                          fontWeight: ThalabType.semibold,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: ThalabSpacing.xs),
-                  Text('$reason • $keepLabel',
-                      style: TextStyle(
-                          color: thalabMuted(context),
-                          fontSize: ThalabType.captionLg,
-                          height: 1.5)),
+                  Text(
+                    '$reason • $keepLabel',
+                    style: TextStyle(
+                      color: thalabMuted(context),
+                      fontSize: ThalabType.captionLg,
+                      height: 1.5,
+                    ),
+                  ),
                   if (knownSizes.length == 1)
                     Text(
-                        l10n.galleryDupSizeEach(
-                            _formatBytes(knownSizes.single)),
-                        style: TextStyle(
-                            color: thalabMuted(context),
-                            fontSize: ThalabType.captionLg,
-                            height: 1.5)),
+                      l10n.galleryDupSizeEach(_formatBytes(knownSizes.single)),
+                      style: TextStyle(
+                        color: thalabMuted(context),
+                        fontSize: ThalabType.captionLg,
+                        height: 1.5,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -463,12 +532,15 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
                           ),
                           const SizedBox(width: ThalabSpacing.sm),
                           Expanded(
-                            child: Text(verdictText,
-                                style: TextStyle(
-                                    color: verdictColor,
-                                    fontSize: ThalabType.captionLg,
-                                    fontWeight: ThalabType.semibold,
-                                    height: 1.5)),
+                            child: Text(
+                              verdictText,
+                              style: TextStyle(
+                                color: verdictColor,
+                                fontSize: ThalabType.captionLg,
+                                fontWeight: ThalabType.semibold,
+                                height: 1.5,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -482,11 +554,13 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
               enabled: canSelectExtras,
               label: l10n.galleryDupSelectExtras('${plan.extraIds.length}'),
               child: FilledButton.tonalIcon(
-                onPressed:
-                    canSelectExtras ? () => _selectDupExtras(plan) : null,
+                onPressed: canSelectExtras
+                    ? () => _selectDupExtras(plan)
+                    : null,
                 icon: const Icon(Icons.checklist_rounded, size: 18),
                 label: Text(
-                    l10n.galleryDupSelectExtras('${plan.extraIds.length}')),
+                  l10n.galleryDupSelectExtras('${plan.extraIds.length}'),
+                ),
               ),
             ),
           ],

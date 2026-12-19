@@ -11,15 +11,22 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
       // بقية إجراءات التحديد في قائمة فائض بعناوينها حتى لا
       // يفيض الشريط على الشاشات الضيقة.
       Widget overflowItem(IconData icon, String label, {Color? iconColor}) =>
-          Row(children: [
-            Icon(icon,
+          Row(
+            children: [
+              Icon(
+                icon,
                 size: 20,
-                color: iconColor ??
+                color:
+                    iconColor ??
                     GallerySunny.readable(
-                        context, Theme.of(context).colorScheme.primary)),
-            const SizedBox(width: 10),
-            Text(label),
-          ]);
+                      context,
+                      Theme.of(context).colorScheme.primary,
+                    ),
+              ),
+              const SizedBox(width: 10),
+              Text(label),
+            ],
+          );
       return AppBar(
         backgroundColor: Colors.transparent,
         leading: IconButton(
@@ -32,29 +39,42 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           IconButton(
             tooltip: allSel ? l10n.galleryDeselectAll : l10n.gallerySelectAll,
             icon: Icon(
-                allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
-                color: GallerySunny.readable(
-                    context, Theme.of(context).colorScheme.primary)),
+              allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
+              color: GallerySunny.readable(
+                context,
+                Theme.of(context).colorScheme.primary,
+              ),
+            ),
             onPressed: () => _selectAll(list),
           ),
           IconButton(
             tooltip: l10n.galleryShareSelected,
-            icon: Icon(Icons.share_rounded,
-                color: GallerySunny.readable(
-                    context, Theme.of(context).colorScheme.primary)),
+            icon: Icon(
+              Icons.share_rounded,
+              color: GallerySunny.readable(
+                context,
+                Theme.of(context).colorScheme.primary,
+              ),
+            ),
             onPressed: _shareSelected,
           ),
           IconButton(
             tooltip: l10n.galleryDeleteSelected,
-            icon: Icon(Icons.delete_outline_rounded,
-                color: thalabDangerOnSurface(isDark: _isDark)),
+            icon: Icon(
+              Icons.delete_outline_rounded,
+              color: thalabDangerOnSurface(isDark: _isDark),
+            ),
             onPressed: _deleteSelected,
           ),
           PopupMenuButton<String>(
             tooltip: l10n.galleryViewerMore,
-            icon: Icon(Icons.more_vert_rounded,
-                color: GallerySunny.readable(
-                    context, Theme.of(context).colorScheme.primary)),
+            icon: Icon(
+              Icons.more_vert_rounded,
+              color: GallerySunny.readable(
+                context,
+                Theme.of(context).colorScheme.primary,
+              ),
+            ),
             color: _cardBg,
             onSelected: (v) async {
               switch (v) {
@@ -81,30 +101,39 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                   _selected.length <= 9)
                 PopupMenuItem(
                   value: 'collage',
-                  child:
-                      overflowItem(Icons.dashboard_rounded, l10n.collageAction),
+                  child: overflowItem(
+                    Icons.dashboard_rounded,
+                    l10n.collageAction,
+                  ),
                 ),
               if (_onlyImagesSelected)
                 PopupMenuItem(
                   value: 'pdf',
                   enabled: !_isExportingPdf,
-                  child: Row(children: [
-                    if (_isExportingPdf)
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
+                  child: Row(
+                    children: [
+                      if (_isExportingPdf)
+                        SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: ThalabPalette.accent(context)),
-                      )
-                    else
-                      Icon(Icons.picture_as_pdf_rounded,
+                            color: ThalabPalette.accent(context),
+                          ),
+                        )
+                      else
+                        Icon(
+                          Icons.picture_as_pdf_rounded,
                           size: 20,
                           color: GallerySunny.readable(
-                              context, ThalabPalette.accent(context))),
-                    const SizedBox(width: 10),
-                    Text(l10n.galleryConvertToPdf),
-                  ]),
+                            context,
+                            ThalabPalette.accent(context),
+                          ),
+                        ),
+                      const SizedBox(width: 10),
+                      Text(l10n.galleryConvertToPdf),
+                    ],
+                  ),
                 ),
               PopupMenuItem(
                 value: 'favorite',
@@ -175,24 +204,34 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
               onPressed: () => _refresh(() => _selectedAlbum = null),
             )
           : null,
-      title: Text(_inAlbumView
-          ? galleryAlbumTitle(l10n, _selectedAlbum!)
-          : l10n.gallerySmartTitle),
+      title: Text(
+        _inAlbumView
+            ? galleryAlbumTitle(l10n, _selectedAlbum!)
+            : l10n.gallerySmartTitle,
+      ),
       actions: [
         // قائمة الألبومات بلا بحث: الزر هناك كان بلا أثر.
         if (!(_selectedCategory == 3 && _selectedAlbum == null))
           IconButton(
             tooltip: l10n.commonSearch,
-            icon: Icon(Icons.search_rounded,
-                color: GallerySunny.readable(
-                    context, Theme.of(context).colorScheme.primary)),
+            icon: Icon(
+              Icons.search_rounded,
+              color: GallerySunny.readable(
+                context,
+                Theme.of(context).colorScheme.primary,
+              ),
+            ),
             onPressed: _startSearch,
           ),
         PopupMenuButton<GallerySort>(
           tooltip: l10n.gallerySortTooltip,
-          icon: Icon(Icons.sort_rounded,
-              color: GallerySunny.readable(
-                  context, Theme.of(context).colorScheme.primary)),
+          icon: Icon(
+            Icons.sort_rounded,
+            color: GallerySunny.readable(
+              context,
+              Theme.of(context).colorScheme.primary,
+            ),
+          ),
           color: _cardBg,
           initialValue: _sortType,
           onSelected: (val) async {
@@ -207,27 +246,39 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           },
           itemBuilder: (_) => [
             PopupMenuItem(
-                value: GallerySort.newest, child: Text(l10n.gallerySortNewest)),
+              value: GallerySort.newest,
+              child: Text(l10n.gallerySortNewest),
+            ),
             PopupMenuItem(
-                value: GallerySort.oldest, child: Text(l10n.gallerySortOldest)),
+              value: GallerySort.oldest,
+              child: Text(l10n.gallerySortOldest),
+            ),
             PopupMenuItem(
-                value: GallerySort.nameAsc,
-                child: Text(l10n.gallerySortNameAsc)),
+              value: GallerySort.nameAsc,
+              child: Text(l10n.gallerySortNameAsc),
+            ),
             PopupMenuItem(
-                value: GallerySort.nameDesc,
-                child: Text(l10n.gallerySortNameDesc)),
+              value: GallerySort.nameDesc,
+              child: Text(l10n.gallerySortNameDesc),
+            ),
             PopupMenuItem(
-                value: GallerySort.largest,
-                child: Text(l10n.gallerySortLargest)),
+              value: GallerySort.largest,
+              child: Text(l10n.gallerySortLargest),
+            ),
             PopupMenuItem(
-                value: GallerySort.longest,
-                child: Text(l10n.gallerySortLongest)),
+              value: GallerySort.longest,
+              child: Text(l10n.gallerySortLongest),
+            ),
           ],
         ),
         PopupMenuButton<String>(
-          icon: Icon(Icons.more_vert_rounded,
-              color: GallerySunny.readable(
-                  context, Theme.of(context).colorScheme.primary)),
+          icon: Icon(
+            Icons.more_vert_rounded,
+            color: GallerySunny.readable(
+              context,
+              Theme.of(context).colorScheme.primary,
+            ),
+          ),
           color: _cardBg,
           onSelected: (v) {
             if (v == 'cols') {
@@ -242,7 +293,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             }
             if (v.startsWith('album_sort_')) {
               _setAlbumSort(
-                  GalleryAlbumSort.values[int.parse(v.substring(11))]);
+                GalleryAlbumSort.values[int.parse(v.substring(11))],
+              );
             }
             if (v == 'trash') {
               Navigator.push(
@@ -256,85 +308,104 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           itemBuilder: (_) => [
             PopupMenuItem(
               value: 'select',
-              child: Row(children: [
-                const Icon(Icons.checklist_rounded, size: 20),
-                const SizedBox(width: 10),
-                Text(l10n.galleryMenuSelect)
-              ]),
+              child: Row(
+                children: [
+                  const Icon(Icons.checklist_rounded, size: 20),
+                  const SizedBox(width: 10),
+                  Text(l10n.galleryMenuSelect),
+                ],
+              ),
             ),
             PopupMenuItem(
               value: 'cols',
-              child: Row(children: [
-                const Icon(Icons.grid_view_rounded, size: 20),
-                const SizedBox(width: 10),
-                Text(l10n.galleryMenuThumbSize(_gridColumns)),
-              ]),
+              child: Row(
+                children: [
+                  const Icon(Icons.grid_view_rounded, size: 20),
+                  const SizedBox(width: 10),
+                  Text(l10n.galleryMenuThumbSize(_gridColumns)),
+                ],
+              ),
             ),
             PopupMenuItem(
               value: 'trash',
-              child: Row(children: [
-                const Icon(Icons.delete_outline_rounded, size: 20),
-                const SizedBox(width: 10),
-                Text(AppLocalizations.of(context).galleryTrashTitle),
-              ]),
+              child: Row(
+                children: [
+                  const Icon(Icons.delete_outline_rounded, size: 20),
+                  const SizedBox(width: 10),
+                  Text(AppLocalizations.of(context).galleryTrashTitle),
+                ],
+              ),
             ),
             PopupMenuItem(
               value: 'refresh',
-              child: Row(children: [
-                const Icon(Icons.refresh_rounded, size: 20),
-                const SizedBox(width: 10),
-                Text(l10n.galleryMenuRefresh)
-              ]),
+              child: Row(
+                children: [
+                  const Icon(Icons.refresh_rounded, size: 20),
+                  const SizedBox(width: 10),
+                  Text(l10n.galleryMenuRefresh),
+                ],
+              ),
             ),
             const PopupMenuDivider(),
             for (final g in GalleryGrouping.values)
               PopupMenuItem(
                 value: 'group_${g.index}',
-                child: Row(children: [
-                  Icon(
-                    _grouping == g
-                        ? Icons.check_rounded
-                        : Icons.calendar_view_month_rounded,
-                    size: 20,
-                    color:
-                        _grouping == g ? ThalabPalette.accent(context) : null,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(switch (g) {
-                    GalleryGrouping.day =>
-                      AppLocalizations.of(context).galleryGroupByDay,
-                    GalleryGrouping.month =>
-                      AppLocalizations.of(context).galleryGroupByMonth,
-                    GalleryGrouping.none =>
-                      AppLocalizations.of(context).galleryGroupNone,
-                  }),
-                ]),
+                child: Row(
+                  children: [
+                    Icon(
+                      _grouping == g
+                          ? Icons.check_rounded
+                          : Icons.calendar_view_month_rounded,
+                      size: 20,
+                      color: _grouping == g
+                          ? ThalabPalette.accent(context)
+                          : null,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(switch (g) {
+                      GalleryGrouping.day => AppLocalizations.of(
+                        context,
+                      ).galleryGroupByDay,
+                      GalleryGrouping.month => AppLocalizations.of(
+                        context,
+                      ).galleryGroupByMonth,
+                      GalleryGrouping.none => AppLocalizations.of(
+                        context,
+                      ).galleryGroupNone,
+                    }),
+                  ],
+                ),
               ),
             if (_selectedCategory == 3 && _selectedAlbum == null) ...[
               const PopupMenuDivider(),
               for (final a in GalleryAlbumSort.values)
                 PopupMenuItem(
                   value: 'album_sort_${a.index}',
-                  child: Row(children: [
-                    Icon(
-                      _albumSort == a
-                          ? Icons.check_rounded
-                          : Icons.photo_album_rounded,
-                      size: 20,
-                      color: _albumSort == a
-                          ? ThalabPalette.accent(context)
-                          : null,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(switch (a) {
-                      GalleryAlbumSort.countDesc =>
-                        AppLocalizations.of(context).galleryAlbumSortCount,
-                      GalleryAlbumSort.nameAsc =>
-                        AppLocalizations.of(context).galleryAlbumSortName,
-                      GalleryAlbumSort.recentFirst =>
-                        AppLocalizations.of(context).galleryAlbumSortRecent,
-                    }),
-                  ]),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _albumSort == a
+                            ? Icons.check_rounded
+                            : Icons.photo_album_rounded,
+                        size: 20,
+                        color: _albumSort == a
+                            ? ThalabPalette.accent(context)
+                            : null,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(switch (a) {
+                        GalleryAlbumSort.countDesc => AppLocalizations.of(
+                          context,
+                        ).galleryAlbumSortCount,
+                        GalleryAlbumSort.nameAsc => AppLocalizations.of(
+                          context,
+                        ).galleryAlbumSortName,
+                        GalleryAlbumSort.recentFirst => AppLocalizations.of(
+                          context,
+                        ).galleryAlbumSortRecent,
+                      }),
+                    ],
+                  ),
                 ),
             ],
           ],
@@ -344,7 +415,9 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
   }
 
   Widget _buildBody(
-      List<AssetEntity> list, List<GalleryDuplicateGroup> dupGroups) {
+    List<AssetEntity> list,
+    List<GalleryDuplicateGroup> dupGroups,
+  ) {
     final showAlbums = _selectedCategory == 3 && _selectedAlbum == null;
     // لو المحتوى المفلتر (فيديوهات/بحث...) أقصر من الشاشة نكمّل التحميل تلقائيًا
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -356,14 +429,16 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
       }
     });
     // التجميع الزمني لا معنى له مع ترتيب الاسم، ولا عند اختيار «بدون تجميع»
-    final grouped = !showAlbums &&
+    final grouped =
+        !showAlbums &&
         list.isNotEmpty &&
         !_flatSort &&
         _grouping != GalleryGrouping.none &&
         _selectedCategory != 8 &&
         _selectedCategory != 9;
     // أقسام الذكريات بالسنة / المكررات بالمجموعة (بلا بحث؛ البحث شبكة مسطحة)
-    final sectioned = !showAlbums &&
+    final sectioned =
+        !showAlbums &&
         !_searching &&
         list.isNotEmpty &&
         (_selectedCategory == 8 || _selectedCategory == 9);
@@ -434,8 +509,10 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
                   sliver: _gridSliver(
-                      list, List<int>.generate(list.length, (i) => i),
-                      positionCacheKey: list),
+                    list,
+                    List<int>.generate(list.length, (i) => i),
+                    positionCacheKey: list,
+                  ),
                 )
               else
                 SliverPadding(
@@ -448,13 +525,17 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                             group: DayGroup(_groupLabel(g), g.indices),
                             semanticLabel: AppLocalizations.of(context)
                                 .galleryGroupHeaderSemantic(
-                              _groupLabel(g),
-                              galleryCountLabel(AppLocalizations.of(context),
-                                  g.indices.length),
-                            ),
-                            allSelected: _isSelectionMode &&
+                                  _groupLabel(g),
+                                  galleryCountLabel(
+                                    AppLocalizations.of(context),
+                                    g.indices.length,
+                                  ),
+                                ),
+                            allSelected:
+                                _isSelectionMode &&
                                 g.indices.every(
-                                    (i) => _selected.containsKey(list[i].id)),
+                                  (i) => _selected.containsKey(list[i].id),
+                                ),
                             selectionMode: _isSelectionMode,
                             onToggleDay: () => _toggleDay(list, g.indices),
                           ),
@@ -473,8 +554,9 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: ThalabPalette.accent(context)),
+                          strokeWidth: 2,
+                          color: ThalabPalette.accent(context),
+                        ),
                       ),
                     ),
                   ),

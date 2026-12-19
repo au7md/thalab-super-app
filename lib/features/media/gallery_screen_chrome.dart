@@ -51,8 +51,9 @@ extension _GalleryScreenChrome on _GalleryScreenState {
       GalleryGroupKind.today => l10n.galleryDateToday,
       GalleryGroupKind.yesterday => l10n.galleryDateYesterday,
       GalleryGroupKind.dayBeforeYesterday => l10n.galleryDateDayBeforeYesterday,
-      GalleryGroupKind.recentWeekday => '${galleryWeekdayName(l10n, g.anchor)} '
-          '${galleryDayMonthLabel(l10n, g.anchor, now: now)}',
+      GalleryGroupKind.recentWeekday =>
+        '${galleryWeekdayName(l10n, g.anchor)} '
+            '${galleryDayMonthLabel(l10n, g.anchor, now: now)}',
       GalleryGroupKind.date => galleryDayMonthLabel(l10n, g.anchor, now: now),
       GalleryGroupKind.thisMonth => l10n.galleryDateThisMonth,
       GalleryGroupKind.lastMonth => l10n.galleryDateLastMonth,
@@ -131,22 +132,27 @@ extension _GalleryScreenChrome on _GalleryScreenState {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded,
-              color:
-                  thalabReadableOnSurface(GallerySunny.gold, isDark: _isDark),
-              size: 20),
+          Icon(
+            Icons.info_outline_rounded,
+            color: thalabReadableOnSurface(GallerySunny.gold, isDark: _isDark),
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(l10n.galleryLimitedAccess,
-                style: const TextStyle(fontSize: 12.5, height: 1.4)),
+            child: Text(
+              l10n.galleryLimitedAccess,
+              style: const TextStyle(fontSize: 12.5, height: 1.4),
+            ),
           ),
           TextButton(
             onPressed: () async {
               await PhotoManager.presentLimited();
               _loadAssets(silent: true);
             },
-            child: Text(l10n.galleryManageAccess,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.galleryManageAccess,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -166,15 +172,12 @@ extension _GalleryScreenChrome on _GalleryScreenState {
             gradient: ThalabPalette.heroGradient(context),
             borderRadius: BorderRadius.circular(25),
             border: Border.all(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: 0.35)),
+              color: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: 0.35),
+            ),
             boxShadow: [
               BoxShadow(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
+                color: Theme.of(context).colorScheme.primary
                     .withValues(alpha: 0.30),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
@@ -192,9 +195,10 @@ extension _GalleryScreenChrome on _GalleryScreenState {
                 onTap: () => _goCategory(1),
               ),
               Container(
-                  width: 1,
-                  height: 22,
-                  color: ThalabPalette.onHero(context).withValues(alpha: 0.35)),
+                width: 1,
+                height: 22,
+                color: ThalabPalette.onHero(context).withValues(alpha: 0.35),
+              ),
               _MiniStatChip(
                 icon: Icons.videocam_rounded,
                 label: l10n.galleryStatVideo,
@@ -202,9 +206,10 @@ extension _GalleryScreenChrome on _GalleryScreenState {
                 onTap: () => _goCategory(2),
               ),
               Container(
-                  width: 1,
-                  height: 22,
-                  color: ThalabPalette.onHero(context).withValues(alpha: 0.35)),
+                width: 1,
+                height: 22,
+                color: ThalabPalette.onHero(context).withValues(alpha: 0.35),
+              ),
               _MiniStatChip(
                 icon: Icons.favorite_rounded,
                 label: l10n.galleryCategoryFavorites,

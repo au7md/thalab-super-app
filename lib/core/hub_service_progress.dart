@@ -13,7 +13,8 @@ extension ThalabHubProgress on ThalabHubService {
     final credited = minutes < 0 ? 0 : minutes;
     // جلسة انتهت أمس واكتُشفت اليوم: تُسجَّل في يومها ولا تلوّث
     // دقائق اليوم ولا عادة اليوم.
-    final isToday = ThalabHubService.dayKey(when) ==
+    final isToday =
+        ThalabHubService.dayKey(when) ==
         ThalabHubService.dayKey(DateTime.now());
     pomodoroCount++;
     totalFocusMinutes += credited;
@@ -96,8 +97,11 @@ extension ThalabHubProgress on ThalabHubService {
       if (parsed != null) {
         await prefs.setInt(
           'age_birth_date_ms',
-          DateTime(parsed.year, parsed.month, parsed.day)
-              .millisecondsSinceEpoch,
+          DateTime(
+            parsed.year,
+            parsed.month,
+            parsed.day,
+          ).millisecondsSinceEpoch,
         );
       }
     }

@@ -40,38 +40,38 @@ extension _GalleryScreenData on _GalleryScreenState {
   }
 
   String _categoryLabel(AppLocalizations l10n, int idx) => switch (idx) {
-        1 => l10n.galleryCategoryPhotos,
-        2 => l10n.galleryCategoryVideos,
-        3 => l10n.galleryCategoryAlbums,
-        4 => l10n.galleryCategoryFavorites,
-        5 => l10n.galleryCategoryScreenshots,
-        6 => l10n.galleryCategoryThalabEdits,
-        7 => l10n.galleryTagsCategory,
-        8 => l10n.galleryMemoriesCategory,
-        9 => l10n.galleryDuplicatesCategory,
-        _ => l10n.commonAll,
-      };
+    1 => l10n.galleryCategoryPhotos,
+    2 => l10n.galleryCategoryVideos,
+    3 => l10n.galleryCategoryAlbums,
+    4 => l10n.galleryCategoryFavorites,
+    5 => l10n.galleryCategoryScreenshots,
+    6 => l10n.galleryCategoryThalabEdits,
+    7 => l10n.galleryTagsCategory,
+    8 => l10n.galleryMemoriesCategory,
+    9 => l10n.galleryDuplicatesCategory,
+    _ => l10n.commonAll,
+  };
 
   GalleryAssetMeta _assetMetaOf(AssetEntity a) => GalleryAssetMeta(
-        id: a.id,
-        title: a.title ?? '',
-        isVideo: a.type == AssetType.video,
-        created: a.createDateTime,
-        width: a.orientatedWidth,
-        height: a.orientatedHeight,
-        durationSeconds: a.type == AssetType.video ? a.duration : 0,
-      );
+    id: a.id,
+    title: a.title ?? '',
+    isVideo: a.type == AssetType.video,
+    created: a.createDateTime,
+    width: a.orientatedWidth,
+    height: a.orientatedHeight,
+    durationSeconds: a.type == AssetType.video ? a.duration : 0,
+  );
 
   GalleryMediaMeta _metaOf(AssetEntity a) => GalleryMediaMeta(
-        title: a.title ?? '',
-        folder: (a.relativePath?.isNotEmpty ?? false)
-            ? a.relativePath!
-            : (_inAlbumView ? _selectedAlbum!.path.name : ''),
-        isVideo: a.type == AssetType.video,
-        created: a.createDateTime,
-        width: a.orientatedWidth,
-        height: a.orientatedHeight,
-        durationSeconds: a.duration,
-        isFavorite: _favoriteIds.contains(a.id),
-      );
+    title: a.title ?? '',
+    folder: (a.relativePath?.isNotEmpty ?? false)
+        ? a.relativePath!
+        : (_inAlbumView ? _selectedAlbum!.path.name : ''),
+    isVideo: a.type == AssetType.video,
+    created: a.createDateTime,
+    width: a.orientatedWidth,
+    height: a.orientatedHeight,
+    durationSeconds: a.duration,
+    isFavorite: _favoriteIds.contains(a.id),
+  );
 }

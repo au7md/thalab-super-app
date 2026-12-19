@@ -26,9 +26,11 @@ Color thalabColorOnSurface(
   double minRatio, {
   ThalabSurfaces? surfaces,
 }) {
-  final bg = surfaces?.background ??
+  final bg =
+      surfaces?.background ??
       (isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground);
-  final card = surfaces?.card ??
+  final card =
+      surfaces?.card ??
       (isDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface);
   // حد فحص أشد من رقع الداكن الهادئ الفعلية (0.11): صبغة
   // 0.22 فوق البطاقة، فما يجتاز هنا يجتاز على الشاشة بهامش.
@@ -46,8 +48,11 @@ Color thalabColorOnSurface(
         ratio(adjusted, tint) >= minRatio) {
       return adjusted;
     }
-    adjusted =
-        Color.lerp(adjusted, isDark ? Colors.white : Colors.black, 0.08)!;
+    adjusted = Color.lerp(
+      adjusted,
+      isDark ? Colors.white : Colors.black,
+      0.08,
+    )!;
   }
   return adjusted;
 }
@@ -102,12 +107,12 @@ enum ThalabAccentPreset {
 
   /// اسم اللون بلغة الواجهة (مفاتيح accent* في ARB).
   String labelFor(AppLocalizations l10n) => switch (this) {
-        ThalabAccentPreset.foxOrange => l10n.accentFoxOrange,
-        ThalabAccentPreset.royalBlue => l10n.accentRoyalBlue,
-        ThalabAccentPreset.emerald => l10n.accentEmerald,
-        ThalabAccentPreset.amethyst => l10n.accentAmethyst,
-        ThalabAccentPreset.crimson => l10n.accentCrimson,
-      };
+    ThalabAccentPreset.foxOrange => l10n.accentFoxOrange,
+    ThalabAccentPreset.royalBlue => l10n.accentRoyalBlue,
+    ThalabAccentPreset.emerald => l10n.accentEmerald,
+    ThalabAccentPreset.amethyst => l10n.accentAmethyst,
+    ThalabAccentPreset.crimson => l10n.accentCrimson,
+  };
   final Color primary;
   final Color secondary;
 
@@ -182,13 +187,13 @@ enum ThalabAccentPreset {
   /// يُغمَّق (فاتح) أو يُفتَّح (داكن) بخطوات ثابتة حتى يجتاز
   /// 4.5:1 فوق سطحي الثيم، مع بقاء الهوية اللونية نفسها.
   Color primaryOnSurface(bool isDark) => thalabColorOnSurface(
-        // ليلًا المشمشي الهادئ نفسه نصًا (فوق البطاقة 7.6:1
-        // للبرتقالي) بدل الخام الصارخ؛ الفاحص يبقيه إن اجتاز.
-        isDark ? darkSecondary : primary,
-        isDark,
-        4.5,
-        surfaces: surfaces(isDark),
-      );
+    // ليلًا المشمشي الهادئ نفسه نصًا (فوق البطاقة 7.6:1
+    // للبرتقالي) بدل الخام الصارخ؛ الفاحص يبقيه إن اجتاز.
+    isDark ? darkSecondary : primary,
+    isDark,
+    4.5,
+    surfaces: surfaces(isDark),
+  );
 
   /// أسطح «تدرّج سماوي» المعتمد (خلفية 2 المطوّرة): فاتح أبيض
   /// مصفرّ معتمد بلمسة ثيم خفيفة أعلى الشاشة تذوب قبل البطاقات،
@@ -238,11 +243,11 @@ enum ThalabAccentPreset {
   /// هامش فوق حد 3:1): الخام يهبط بالبنفسجي الداكن إلى 2.91:1
   /// فوق البطاقة، فيفشل مؤشر تقدم/مفتاح/أيقونة قائمة.
   Color primaryIconOnSurface(bool isDark) => thalabColorOnSurface(
-        isDark ? darkSecondary : primary,
-        isDark,
-        3.2,
-        surfaces: surfaces(isDark),
-      );
+    isDark ? darkSecondary : primary,
+    isDark,
+    3.2,
+    surfaces: surfaces(isDark),
+  );
 }
 
 class ThemeController {
@@ -274,13 +279,11 @@ class ThemeController {
     Haptics.selectionClick();
     mode.value = newMode;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-        'app_theme_mode',
-        switch (newMode) {
-          ThemeMode.dark => 'dark',
-          ThemeMode.system => 'system',
-          ThemeMode.light => 'light',
-        });
+    await prefs.setString('app_theme_mode', switch (newMode) {
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+      ThemeMode.light => 'light',
+    });
     _refreshWidgets();
   }
 
@@ -620,7 +623,9 @@ class ThalabTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(ThalabRadius.md),
           borderSide: BorderSide(
-              color: preset.primaryIconOnSurface(isDark), width: 1.6),
+            color: preset.primaryIconOnSurface(isDark),
+            width: 1.6,
+          ),
         ),
       ),
       dialogTheme: DialogThemeData(

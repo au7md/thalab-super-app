@@ -49,15 +49,21 @@ class ErrorLog {
     };
   }
 
-  Future<void> record(String message, StackTrace? stack,
-      {String kind = 'error'}) {
+  Future<void> record(
+    String message,
+    StackTrace? stack, {
+    String kind = 'error',
+  }) {
     final task = _queue.then((_) => _recordNow(message, stack, kind: kind));
     _queue = task.catchError((_) {});
     return task;
   }
 
-  Future<void> _recordNow(String message, StackTrace? stack,
-      {String kind = 'error'}) async {
+  Future<void> _recordNow(
+    String message,
+    StackTrace? stack, {
+    String kind = 'error',
+  }) async {
     try {
       final clean = redactSensitive(message);
       final entry = <String, String>{
@@ -83,12 +89,14 @@ class ErrorLog {
   Future<List<Map<String, String>>> entries() async {
     final list = await _read();
     return list.reversed
-        .map((e) => <String, String>{
-              't': e['t'] ?? '',
-              'k': e['k'] ?? '',
-              'm': redactSensitive(e['m'] ?? ''),
-              's': redactSensitive(e['s'] ?? ''),
-            })
+        .map(
+          (e) => <String, String>{
+            't': e['t'] ?? '',
+            'k': e['k'] ?? '',
+            'm': redactSensitive(e['m'] ?? ''),
+            's': redactSensitive(e['s'] ?? ''),
+          },
+        )
         .toList(growable: false);
   }
 
@@ -103,8 +111,9 @@ class ErrorLog {
     final l10n = lookupAppLocalizations(LocaleController.instance.locale.value);
     final list = await entries();
     if (list.isEmpty) return emptyText ?? l10n.errorLogExportEmpty;
-    final b =
-        StringBuffer('${title ?? l10n.errorLogExportTitle} (${list.length})\n');
+    final b = StringBuffer(
+      '${title ?? l10n.errorLogExportTitle} (${list.length})\n',
+    );
     for (final e in list) {
       b.writeln('');
       b.writeln('[${e['t']}] (${e['k']})');
@@ -159,7 +168,8 @@ class ErrorLog {
     // قيم موسومة بالعربي وبعدها أرقام: الرقم السري 1234 / كلمة المرور: …
     out = out.replaceAllMapped(
       RegExp(
-          r'(الرقم السري|كلمة المرور|كلمة السر|رمز التحقق|رمز الدخول)(\s*[:=]?\s*)[^\s،,;]+'),
+        r'(الرقم السري|كلمة المرور|كلمة السر|رمز التحقق|رمز الدخول)(\s*[:=]?\s*)[^\s،,;]+',
+      ),
       (m) => '${m[1]}${m[2]}$redactedMark',
     );
     // روابط ملفات ومحتوى الجهاز
@@ -167,16 +177,26 @@ class ErrorLog {
     // مسارات مطلقة على الجهاز (اسم الملف نفسه ممكن يكون حساس)
     out = out.replaceAll(
       RegExp(
-          r'/(?:data|storage|sdcard|home|Users|private|var|tmp|mnt|emulated)(?:/[^\s:'
-          "'"
-          r'"()\[\]]*)+'),
+        r'/(?:data|storage|sdcard|home|Users|private|var|tmp|mnt|emulated)(?:/[^\s:'
+        "'"
+        r'"()\[\]]*)+',
+      ),
       redactedMark,
     );
-    out = out.replaceAll(RegExp(r'[A-Za-z]:\\[^\s' "'" r'"]+'), redactedMark);
+    out = out.replaceAll(
+      RegExp(
+        r'[A-Za-z]:\\[^\s'
+        "'"
+        r'"]+',
+      ),
+      redactedMark,
+    );
     // إحداثيات موسومة
     out = out.replaceAllMapped(
-      RegExp(r'\b(lat|lng|lon|latitude|longitude)(\s*[:=]\s*)-?\d+\.\d+',
-          caseSensitive: false),
+      RegExp(
+        r'\b(lat|lng|lon|latitude|longitude)(\s*[:=]\s*)-?\d+\.\d+',
+        caseSensitive: false,
+      ),
       (m) => '${m[1]}${m[2]}$redactedMark',
     );
     // زوج إحداثيات دقيق: 30.044420, 31.235712
@@ -189,7 +209,8 @@ class ErrorLog {
     // رموز طويلة مختلطة حروف وأرقام (مفاتيح/بصمات)
     out = out.replaceAll(
       RegExp(
-          r'(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}'),
+        r'(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}',
+      ),
       redactedMark,
     );
     // سلاسل أرقام طويلة، مفصولة أو متصلة (هاتف/بطاقة/حساب)

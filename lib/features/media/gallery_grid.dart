@@ -76,34 +76,44 @@ class GalleryDayHeader extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
             child: Row(
               children: [
-                Text(group.label,
-                    style: const TextStyle(
-                        fontSize: 14.5, fontWeight: FontWeight.w900)),
+                Text(
+                  group.label,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
-                    color:
-                        ThalabPalette.accent(context).withValues(alpha: 0.12),
+                    color: ThalabPalette.accent(context)
+                        .withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text('${group.indices.length}',
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          // نص صغير: اللون الخام يهبط تحت 4.5:1
-                          color: thalabReadableOnSurface(
-                              ThalabPalette.accent(context),
-                              isDark: Theme.of(context).brightness ==
-                                  Brightness.dark))),
+                  child: Text(
+                    '${group.indices.length}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      // نص صغير: اللون الخام يهبط تحت 4.5:1
+                      color: thalabReadableOnSurface(
+                        ThalabPalette.accent(context),
+                        isDark: Theme.of(context).brightness == Brightness.dark,
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                    child: Container(
-                        height: 1.2,
-                        color: ThalabPalette.accent(context)
-                            .withValues(alpha: 0.2))),
+                  child: Container(
+                    height: 1.2,
+                    color: ThalabPalette.accent(context).withValues(alpha: 0.2),
+                  ),
+                ),
                 if (selectionMode) ...[
                   const SizedBox(width: 8),
                   Icon(
@@ -178,7 +188,9 @@ class GalleryMediaTile extends StatelessWidget {
             AnimatedScale(
               scale: isSelected ? 0.86 : 1.0,
               duration: ThalabMotion.effective(
-                  context, const Duration(milliseconds: 150)),
+                context,
+                const Duration(milliseconds: 150),
+              ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(isSelected ? 10 : 0),
                 child: AssetThumb(asset: asset, size: thumbSize),
@@ -189,8 +201,10 @@ class GalleryMediaTile extends StatelessWidget {
                 bottom: 5,
                 end: 5,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: GallerySunny.night.withValues(alpha: 0.82),
                     borderRadius: BorderRadius.circular(8),
@@ -198,15 +212,19 @@ class GalleryMediaTile extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.play_arrow_rounded,
-                          color: GallerySunny.peach, size: 13),
+                      const Icon(
+                        Icons.play_arrow_rounded,
+                        color: GallerySunny.peach,
+                        size: 13,
+                      ),
                       const SizedBox(width: 2),
                       Text(
                         galleryFormatDuration(asset.duration),
                         style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold),
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -216,12 +234,12 @@ class GalleryMediaTile extends StatelessWidget {
               PositionedDirectional(
                 top: 5,
                 start: 5,
-                child: Icon(Icons.favorite_rounded,
-                    color: ThalabPalette.accent(context),
-                    size: 16,
-                    shadows: const [
-                      Shadow(color: Colors.black54, blurRadius: 4)
-                    ]),
+                child: Icon(
+                  Icons.favorite_rounded,
+                  color: ThalabPalette.accent(context),
+                  size: 16,
+                  shadows: const [Shadow(color: Colors.black54, blurRadius: 4)],
+                ),
               ),
             if (selectionMode)
               PositionedDirectional(
@@ -236,11 +254,13 @@ class GalleryMediaTile extends StatelessWidget {
                     border: Border.all(color: Colors.white, width: 1.6),
                   ),
                   padding: const EdgeInsets.all(2),
-                  child: Icon(Icons.check_rounded,
-                      size: 14,
-                      color: isSelected
-                          ? ThalabPalette.onAccent(context)
-                          : Colors.transparent),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 14,
+                    color: isSelected
+                        ? ThalabPalette.onAccent(context)
+                        : Colors.transparent,
+                  ),
                 ),
               ),
           ],

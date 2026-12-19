@@ -118,8 +118,8 @@ extension ThalabHubBackup on ThalabHubService {
       putString('user_name', p['userName'], maxLength: 200);
       if (p['userGender'] != null) {
         // نسخة قديمة قد تحمل «ذكر»/«أنثى»؛ تُطبَّع للرمز الثابت.
-        plan['user_gender'] =
-            UserGender.fromStorage(p['userGender']).storageValue;
+        plan['user_gender'] = UserGender.fromStorage(p['userGender'])
+            .storageValue;
       }
       putString('user_avatar_id', p['userAvatarId'], maxLength: 100);
       putString('user_faculty', p['userFaculty'], maxLength: 200);
@@ -174,8 +174,8 @@ extension ThalabHubBackup on ThalabHubService {
       plan.addAll(planRestoreBackupPrefs(decoded['prefs'] as Map));
       final restoredGender = plan['user_gender'];
       if (restoredGender is String) {
-        plan['user_gender'] =
-            UserGender.fromStorage(restoredGender).storageValue;
+        plan['user_gender'] = UserGender.fromStorage(restoredGender)
+            .storageValue;
       }
     }
 

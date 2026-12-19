@@ -90,9 +90,12 @@ class AdhanSounds {
   static String nameOf(String id, [AppLocalizations? l10n]) {
     final catalog = MuezzinCatalog.byId(id);
     if (catalog != null) {
-      final loc = (l10n ??
-              lookupAppLocalizations(LocaleController.instance.locale.value))
-          .localeName;
+      final loc =
+          (l10n ??
+                  lookupAppLocalizations(
+                    LocaleController.instance.locale.value,
+                  ))
+              .localeName;
       return catalog.nameFor(loc.startsWith('ar'));
     }
     final user = UserAdhanSounds.cachedById(id);
@@ -271,22 +274,22 @@ class UserAdhanSound {
   });
 
   UserAdhanSound copyWith({String? name, int? bytes}) => UserAdhanSound(
-        id: id,
-        name: name ?? this.name,
-        ext: ext,
-        bytes: bytes ?? this.bytes,
-        addedMs: addedMs,
-        catalogId: catalogId,
-      );
+    id: id,
+    name: name ?? this.name,
+    ext: ext,
+    bytes: bytes ?? this.bytes,
+    addedMs: addedMs,
+    catalogId: catalogId,
+  );
 
   Map<String, Object> toJson() => {
-        'id': id,
-        'name': name,
-        'ext': ext,
-        'bytes': bytes,
-        'addedMs': addedMs,
-        if (catalogId != null) 'catalogId': catalogId!,
-      };
+    'id': id,
+    'name': name,
+    'ext': ext,
+    'bytes': bytes,
+    'addedMs': addedMs,
+    if (catalogId != null) 'catalogId': catalogId!,
+  };
 
   static UserAdhanSound? fromJson(Object? raw) {
     if (raw is! Map) return null;

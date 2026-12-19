@@ -40,13 +40,12 @@ class GalleryFilter {
     GalleryPeriodFilter? period,
     GalleryOrientationFilter? orientation,
     bool? favoritesOnly,
-  }) =>
-      GalleryFilter(
-        type: type ?? this.type,
-        period: period ?? this.period,
-        orientation: orientation ?? this.orientation,
-        favoritesOnly: favoritesOnly ?? this.favoritesOnly,
-      );
+  }) => GalleryFilter(
+    type: type ?? this.type,
+    period: period ?? this.period,
+    orientation: orientation ?? this.orientation,
+    favoritesOnly: favoritesOnly ?? this.favoritesOnly,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -157,7 +156,8 @@ String gallerySearchHaystack(GalleryMediaMeta m, {DateTime? now}) {
   final today = DateTime(ref.year, ref.month, ref.day);
   final day = DateTime(m.created.year, m.created.month, m.created.day);
   final title = m.title.toLowerCase();
-  final isScreenshot = title.contains('screenshot') ||
+  final isScreenshot =
+      title.contains('screenshot') ||
       title.contains('screen_shot') ||
       m.title.contains('لقطة');
   final parts = <String>[
@@ -286,8 +286,9 @@ List<T> applyGallery<T>(
     final meta = metaOf(item);
     if (galleryMatchesFilter(meta, filter, now: now) &&
         (queryTokens.isEmpty ||
-            queryTokens
-                .every(gallerySearchHaystack(meta, now: now).contains))) {
+            queryTokens.every(
+              gallerySearchHaystack(meta, now: now).contains,
+            ))) {
       decorated.add((index, item, meta));
     }
     index++;

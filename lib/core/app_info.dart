@@ -7,12 +7,16 @@
 class AppInfo {
   AppInfo._();
 
-  static const String version =
-      String.fromEnvironment('APP_VERSION', defaultValue: '1.2.0');
+  static const String version = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.2.0',
+  );
 
   /// رقم البناء (versionCode) — يمرّره CI أيضاً، فارغ في التشغيل المحلي.
-  static const String build =
-      String.fromEnvironment('APP_BUILD', defaultValue: '');
+  static const String build = String.fromEnvironment(
+    'APP_BUILD',
+    defaultValue: '',
+  );
 
   /// "1.1.0" أو "1.1.0 (5100)"
   static String get display => build.isEmpty ? version : '$version ($build)';

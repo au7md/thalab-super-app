@@ -24,19 +24,19 @@ class LocaleFormat {
 
   /// اسم الشهر الميلادي (1..12).
   static String monthName(AppLocalizations l10n, int month) => switch (month) {
-        1 => l10n.commonMonthJan,
-        2 => l10n.commonMonthFeb,
-        3 => l10n.commonMonthMar,
-        4 => l10n.commonMonthApr,
-        5 => l10n.commonMonthMay,
-        6 => l10n.commonMonthJun,
-        7 => l10n.commonMonthJul,
-        8 => l10n.commonMonthAug,
-        9 => l10n.commonMonthSep,
-        10 => l10n.commonMonthOct,
-        11 => l10n.commonMonthNov,
-        _ => l10n.commonMonthDec,
-      };
+    1 => l10n.commonMonthJan,
+    2 => l10n.commonMonthFeb,
+    3 => l10n.commonMonthMar,
+    4 => l10n.commonMonthApr,
+    5 => l10n.commonMonthMay,
+    6 => l10n.commonMonthJun,
+    7 => l10n.commonMonthJul,
+    8 => l10n.commonMonthAug,
+    9 => l10n.commonMonthSep,
+    10 => l10n.commonMonthOct,
+    11 => l10n.commonMonthNov,
+    _ => l10n.commonMonthDec,
+  };
 
   /// اسم الشهر الهجري (1..12). أسماء الشهور أسماء عرض، لا نصوص
   /// دينية، فتُترجم صوتيًا في الإنجليزية.
@@ -71,13 +71,12 @@ class LocaleFormat {
     required int hijriDay,
     required int hijriMonth,
     required int hijriYear,
-  }) =>
-      l10n.commonDateLine(
-        weekdayName(l10n, date.weekday),
-        date.day,
-        monthName(l10n, date.month),
-        hijriDay,
-        hijriMonthName(l10n, hijriMonth),
-        hijriYear,
-      );
+  }) => l10n.commonDateLine(
+    weekdayName(l10n, date.weekday),
+    date.day,
+    monthName(l10n, date.month),
+    hijriDay,
+    hijriMonthName(l10n, hijriMonth),
+    hijriYear,
+  );
 }

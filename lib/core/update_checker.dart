@@ -157,8 +157,9 @@ class UpdateChecker {
     String? latest;
     var failed = false;
     // الكاش الناجح صالح ١٠ أيام، والفاشل يومًا واحدًا فقط.
-    final cacheTtl =
-        (cached != null && cached.isEmpty) ? _retryAfterFailure : checkInterval;
+    final cacheTtl = (cached != null && cached.isEmpty)
+        ? _retryAfterFailure
+        : checkInterval;
     if (!force && cached != null && now - last < cacheTtl.inMilliseconds) {
       // سلسلة فاضية في الكاش = آخر محاولة فشلت، ونقول ذلك بصدق.
       failed = cached.isEmpty;
