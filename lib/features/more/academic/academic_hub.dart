@@ -204,8 +204,9 @@ class _StudentHubScreenState extends State<StudentHubScreen>
                     softWrap: true,
                     style: TextStyle(
                       fontSize: ThalabType.bodySm,
-                      fontWeight:
-                          selected ? ThalabType.heavy : ThalabType.semibold,
+                      fontWeight: selected
+                          ? ThalabType.heavy
+                          : ThalabType.semibold,
                       color: selected
                           ? ThalabPalette.text(context)
                           : ThalabPalette.muted(context),
@@ -260,10 +261,7 @@ Widget _cornerAddFab({
     ),
     onPressed: onPressed,
     icon: const Icon(Icons.add_rounded),
-    label: Text(
-      label,
-      style: const TextStyle(fontWeight: ThalabType.heavy),
-    ),
+    label: Text(label, style: const TextStyle(fontWeight: ThalabType.heavy)),
   );
 }
 
@@ -286,10 +284,7 @@ InputDecoration _cornerFieldDecoration(
     fillColor: ThalabPalette.card(context),
     border: border(ThalabPalette.border(context)),
     enabledBorder: border(ThalabPalette.border(context)),
-    focusedBorder: border(
-      ThalabPalette.readable(context, accent),
-      1.6,
-    ),
+    focusedBorder: border(ThalabPalette.readable(context, accent), 1.6),
   );
 }
 
@@ -325,9 +320,7 @@ Widget _cornerCancelButton(
   required VoidCallback onPressed,
 }) {
   return TextButton(
-    style: TextButton.styleFrom(
-      foregroundColor: ThalabPalette.muted(context),
-    ),
+    style: TextButton.styleFrom(foregroundColor: ThalabPalette.muted(context)),
     onPressed: onPressed,
     child: Text(label),
   );
@@ -368,11 +361,7 @@ Widget _cornerIconButton(
       backgroundColor: accent.withValues(alpha: dark ? 0.22 : 0.12),
       shape: const CircleBorder(),
     ),
-    icon: Icon(
-      icon,
-      size: 20,
-      color: ThalabPalette.readable(context, accent),
-    ),
+    icon: Icon(icon, size: 20, color: ThalabPalette.readable(context, accent)),
     onPressed: onPressed,
   );
 }
@@ -394,14 +383,14 @@ String formatStudyMinutes(AppLocalizations l10n, int totalMin) {
 //    الوقت المكتوب أولًا مرتّبة بوقتها)
 // =========================================================================
 String scheduleDayLabel(AppLocalizations l10n, String code) => switch (code) {
-      'sat' => l10n.studentsDaySat,
-      'sun' => l10n.studentsDaySun,
-      'mon' => l10n.studentsDayMon,
-      'tue' => l10n.studentsDayTue,
-      'wed' => l10n.studentsDayWed,
-      'thu' => l10n.studentsDayThu,
-      _ => l10n.studentsDayFri,
-    };
+  'sat' => l10n.studentsDaySat,
+  'sun' => l10n.studentsDaySun,
+  'mon' => l10n.studentsDayMon,
+  'tue' => l10n.studentsDayTue,
+  'wed' => l10n.studentsDayWed,
+  'thu' => l10n.studentsDayThu,
+  _ => l10n.studentsDayFri,
+};
 
 // =========================================================================
 // 3. حاسبة GPA: محفوظة، مع المعدل السابق (التراكمي الفعلي)

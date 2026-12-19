@@ -141,11 +141,13 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   String _cornerBadge(AppLocalizations l10n, String id) => switch (id) {
-        'student_hub' => l10n.moreHubModuleSubjects(
-            _hub.subjects.length, (_hub.studyProgress * 100).round()),
-        'focus' => l10n.moreHubModuleFocusToday(_hub.focusTodayMinutes),
-        _ => '',
-      };
+    'student_hub' => l10n.moreHubModuleSubjects(
+      _hub.subjects.length,
+      (_hub.studyProgress * 100).round(),
+    ),
+    'focus' => l10n.moreHubModuleFocusToday(_hub.focusTodayMinutes),
+    _ => '',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -224,10 +226,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ),
                 const SizedBox(height: 13),
                 enter(
-                  MorePocketCard(
-                    tool: pocket,
-                    onTap: () => _openTool(pocket),
-                  ),
+                  MorePocketCard(tool: pocket, onTap: () => _openTool(pocket)),
                 ),
                 const SizedBox(height: 22),
                 enter(
@@ -348,7 +347,10 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             icon,
             size: 21,
             color: thalabColorOnSurface(
-                color, theme.brightness == Brightness.dark, 3.2),
+              color,
+              theme.brightness == Brightness.dark,
+              3.2,
+            ),
           ),
         ),
       ),
@@ -378,10 +380,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               // ليلًا ظل أسود هادئ لا توهّج بلون التمييز.
               color: Theme.of(context).brightness == Brightness.dark
                   ? Colors.black.withValues(alpha: 0.36)
-                  : Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.30),
+                  : Theme.of(context).colorScheme.primary
+                        .withValues(alpha: 0.30),
               blurRadius: 18,
               offset: const Offset(0, 7),
             ),
@@ -444,8 +444,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color:
-                          ThalabPalette.onHero(context).withValues(alpha: 0.85),
+                      color: ThalabPalette.onHero(context)
+                          .withValues(alpha: 0.85),
                       fontSize: 13,
                       height: 1.5,
                     ),
@@ -456,7 +456,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     runSpacing: 6,
                     children: [
                       _identityChip(
-                          l10n.profileMoodToday(expression.labelFor(l10n))),
+                        l10n.profileMoodToday(expression.labelFor(l10n)),
+                      ),
                       _identityChip(l10n.moreHubIdentityTag),
                     ],
                   ),

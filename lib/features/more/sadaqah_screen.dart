@@ -46,7 +46,8 @@ abstract final class SadaqahPrefs {
 }
 
 /// مفتاح يوم محلي بصيغة yyyy-MM-dd (بلا منطقة زمنية: يوم الجهاز).
-String sadaqahDayKey(DateTime day) => '${day.year.toString().padLeft(4, '0')}-'
+String sadaqahDayKey(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
     '${day.month.toString().padLeft(2, '0')}-'
     '${day.day.toString().padLeft(2, '0')}';
 
@@ -92,27 +93,29 @@ int sadaqahNextStreak({
 /// أفكار خير يومية متنوعة تدور بيوم السنة — أفعال صغيرة عامة،
 /// بلا ادعاءات دينية وبلا أحاديث وبلا جمع تبرعات.
 List<String> sadaqahIdeas(AppLocalizations l10n) => [
-      l10n.moreSadaqahIdea1,
-      l10n.moreSadaqahIdea2,
-      l10n.moreSadaqahIdea3,
-      l10n.moreSadaqahIdea4,
-      l10n.moreSadaqahIdea5,
-      l10n.moreSadaqahIdea6,
-      l10n.moreSadaqahIdea7,
-      l10n.moreSadaqahIdea8,
-      l10n.moreSadaqahIdea9,
-      l10n.moreSadaqahIdea10,
-      l10n.moreSadaqahIdea11,
-      l10n.moreSadaqahIdea12,
-      l10n.moreSadaqahIdea13,
-      l10n.moreSadaqahIdea14,
-    ];
+  l10n.moreSadaqahIdea1,
+  l10n.moreSadaqahIdea2,
+  l10n.moreSadaqahIdea3,
+  l10n.moreSadaqahIdea4,
+  l10n.moreSadaqahIdea5,
+  l10n.moreSadaqahIdea6,
+  l10n.moreSadaqahIdea7,
+  l10n.moreSadaqahIdea8,
+  l10n.moreSadaqahIdea9,
+  l10n.moreSadaqahIdea10,
+  l10n.moreSadaqahIdea11,
+  l10n.moreSadaqahIdea12,
+  l10n.moreSadaqahIdea13,
+  l10n.moreSadaqahIdea14,
+];
 
 String sadaqahIdeaOfDay(AppLocalizations l10n, DateTime day) {
   final ideas = sadaqahIdeas(l10n);
-  final dayOfYear = DateTime(day.year, day.month, day.day)
-      .difference(DateTime(day.year))
-      .inDays;
+  final dayOfYear = DateTime(
+    day.year,
+    day.month,
+    day.day,
+  ).difference(DateTime(day.year)).inDays;
   return ideas[dayOfYear % ideas.length];
 }
 
@@ -139,10 +142,10 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
 
   bool get _doneToday => _lastDoneDate == sadaqahDayKey(DateTime.now());
   int get _effectiveStreak => sadaqahEffectiveStreak(
-        storedStreak: _streak,
-        lastDoneDate: _lastDoneDate,
-        now: DateTime.now(),
-      );
+    storedStreak: _streak,
+    lastDoneDate: _lastDoneDate,
+    now: DateTime.now(),
+  );
 
   @override
   void initState() {
@@ -451,9 +454,9 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(done
-                      ? Icons.check_circle_rounded
-                      : Icons.favorite_rounded),
+                  Icon(
+                    done ? Icons.check_circle_rounded : Icons.favorite_rounded,
+                  ),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
@@ -564,12 +567,11 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             children: [
               for (final s in suggestions)
                 ActionChip(
-                  label: Text(
-                    s,
-                    style: const TextStyle(height: 1.35),
+                  label: Text(s, style: const TextStyle(height: 1.35)),
+                  labelPadding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
                   ),
-                  labelPadding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   onPressed: () {
                     Haptics.selectionClick();
                     _intentionController.text = s;

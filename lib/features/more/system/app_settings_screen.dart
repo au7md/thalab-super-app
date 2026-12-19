@@ -160,16 +160,16 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final muted = surfaces.muted;
     // خطوط نسبية العرض حتى لا تفيض المعاينة في أضيق كارت.
     Widget bar(double factor, Color c, {double h = 5}) => FractionallySizedBox(
-          alignment: AlignmentDirectional.centerStart,
-          widthFactor: factor,
-          child: Container(
-            height: h,
-            decoration: BoxDecoration(
-              color: c,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-        );
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: factor,
+      child: Container(
+        height: h,
+        decoration: BoxDecoration(
+          color: c,
+          borderRadius: BorderRadius.circular(3),
+        ),
+      ),
+    );
     return PressableScale(
       onTap: onTap,
       semanticLabel: label,
@@ -203,8 +203,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 Container(
                   width: 18,
                   height: 18,
-                  decoration:
-                      BoxDecoration(color: accent, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                  ),
                   child: const Icon(
                     Icons.pets_rounded,
                     size: 11,
@@ -227,7 +229,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   end: AlignmentDirectional.bottomStart,
                   colors: [
                     accent,
-                    dark ? preset.darkGradientEnd : preset.gradientEnd
+                    dark ? preset.darkGradientEnd : preset.gradientEnd,
                   ],
                 ),
                 borderRadius: BorderRadius.circular(12),
@@ -291,8 +293,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       color: touch.withValues(alpha: dark ? 0.11 : 0.16),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.photo_library_rounded,
-                        size: 13, color: touch),
+                    child: Icon(
+                      Icons.photo_library_rounded,
+                      size: 13,
+                      color: touch,
+                    ),
                   ),
                   const SizedBox(width: 7),
                   Expanded(
@@ -383,47 +388,49 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             valueListenable: ThemeController.instance.mode,
             builder: (_, mode, __) =>
                 ValueListenableBuilder<ThalabAccentPreset>(
-              valueListenable: ThemeController.instance.accent,
-              // بطاقات الوضع تعاين بلون التمييز المعلّق نفسه، فتُرى
-              // التركيبة كاملة (وضع + لون) قبل تفعيل أيٍّ منهما.
-              builder: (_, accent, __) => Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _miniAppPreview(
-                      preset: _pendingAccent ?? accent,
-                      dark: false,
-                      label: _plainLabel(l10n.themeLight),
-                      selected: mode == ThemeMode.light,
-                      onTap: () =>
-                          ThemeController.instance.setTheme(ThemeMode.light),
-                    ),
+                  valueListenable: ThemeController.instance.accent,
+                  // بطاقات الوضع تعاين بلون التمييز المعلّق نفسه، فتُرى
+                  // التركيبة كاملة (وضع + لون) قبل تفعيل أيٍّ منهما.
+                  builder: (_, accent, __) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _miniAppPreview(
+                          preset: _pendingAccent ?? accent,
+                          dark: false,
+                          label: _plainLabel(l10n.themeLight),
+                          selected: mode == ThemeMode.light,
+                          onTap: () => ThemeController.instance.setTheme(
+                            ThemeMode.light,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _miniAppPreview(
+                          preset: _pendingAccent ?? accent,
+                          dark: true,
+                          label: _plainLabel(l10n.themeDark),
+                          selected: mode == ThemeMode.dark,
+                          onTap: () =>
+                              ThemeController.instance.setTheme(ThemeMode.dark),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _miniAppPreview(
+                          preset: _pendingAccent ?? accent,
+                          dark: ThemeController.instance.isDark,
+                          label: _plainLabel(l10n.themeSystem),
+                          selected: mode == ThemeMode.system,
+                          onTap: () => ThemeController.instance.setTheme(
+                            ThemeMode.system,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _miniAppPreview(
-                      preset: _pendingAccent ?? accent,
-                      dark: true,
-                      label: _plainLabel(l10n.themeDark),
-                      selected: mode == ThemeMode.dark,
-                      onTap: () =>
-                          ThemeController.instance.setTheme(ThemeMode.dark),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _miniAppPreview(
-                      preset: _pendingAccent ?? accent,
-                      dark: ThemeController.instance.isDark,
-                      label: _plainLabel(l10n.themeSystem),
-                      selected: mode == ThemeMode.system,
-                      onTap: () =>
-                          ThemeController.instance.setTheme(ThemeMode.system),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
           ),
           const SizedBox(height: 18),
           Text(
@@ -556,8 +563,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               l10n.settingsLanguageArabic,
               current.languageCode != 'en',
               () async {
-                await LocaleController.instance
-                    .setLocale(LocaleController.arabic);
+                await LocaleController.instance.setLocale(
+                  LocaleController.arabic,
+                );
                 // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
                 // حتى تصل باللغة الجديدة لا القديمة.
                 RafiqNotificationsService.instance
@@ -571,8 +579,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               l10n.settingsLanguageEnglish,
               current.languageCode == 'en',
               () async {
-                await LocaleController.instance
-                    .setLocale(LocaleController.english);
+                await LocaleController.instance.setLocale(
+                  LocaleController.english,
+                );
                 RafiqNotificationsService.instance
                     .requestResyncFromSavedLocation();
               },
@@ -676,11 +685,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     );
   }
 
-  Widget _sectionTitle(
-    String title,
-    IconData icon, {
-    SettingsAnchor? anchor,
-  }) {
+  Widget _sectionTitle(String title, IconData icon, {SettingsAnchor? anchor}) {
     final titleWidget = MoreCornerSectionTitle(title: title, icon: icon);
     if (anchor == null) return titleWidget;
     return KeyedSubtree(key: _anchorKeys[anchor], child: titleWidget);
@@ -706,7 +711,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             state: result.state,
             version: result.version,
             onRetry: _checkUpdateNow,
-            onDismiss: result.state == UpdateCheckState.available &&
+            onDismiss:
+                result.state == UpdateCheckState.available &&
                     result.version != null
                 ? () async {
                     await UpdateChecker.dismiss(result.version!);
@@ -730,80 +736,73 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       };
 
   IconData _sectionIcon(SettingsSection section) => switch (section) {
-        SettingsSection.appearance => Icons.palette_rounded,
-        SettingsSection.language => Icons.language_rounded,
-        SettingsSection.notifications => Icons.notifications_rounded,
-        SettingsSection.dataPrivacy => Icons.shield_rounded,
-        SettingsSection.experience => Icons.tune_rounded,
-        SettingsSection.aboutHelp => Icons.info_outline_rounded,
-      };
+    SettingsSection.appearance => Icons.palette_rounded,
+    SettingsSection.language => Icons.language_rounded,
+    SettingsSection.notifications => Icons.notifications_rounded,
+    SettingsSection.dataPrivacy => Icons.shield_rounded,
+    SettingsSection.experience => Icons.tune_rounded,
+    SettingsSection.aboutHelp => Icons.info_outline_rounded,
+  };
 
   /// عنوان الإدخال ووصفه من ARB — السجل في settings_map يحمل المعرّف
   /// وكلمات البحث فقط، فلا نص معروض مكرر خارج التوطين.
-  (String, String) _entryText(AppLocalizations l10n, SettingsEntry e) =>
-      switch (e.id) {
-        'theme_mode' => (
-            l10n.settingsThemeModeTitle,
-            l10n.settingsThemeModeSub
-          ),
-        'accent_color' => (l10n.settingsAccentTitle, l10n.settingsAccentSub),
-        'language' => (l10n.settingsLanguageTitle, l10n.settingsLanguageSub),
-        'all_notifications' => (
-            l10n.settingsAllNotifications,
-            l10n.settingsAllNotificationsSub,
-          ),
-        'follow_ringer' => (
-            l10n.settingsFollowRinger,
-            l10n.settingsFollowRingerSub,
-          ),
-        'notifications_center' => (
-            l10n.settingsNotificationsCenter,
-            l10n.settingsNotificationsCenterSub,
-          ),
-        'backup' => (l10n.settingsBackupTitle, l10n.settingsBackupSub),
-        'vault_secure' => (
-            l10n.settingsVaultSecure,
-            l10n.settingsVaultSecureSub
-          ),
-        'haptics' => (l10n.settingsHaptics, l10n.settingsHapticsSub),
-        'update_check' => (
-            l10n.settingsUpdateCheck,
-            l10n.settingsUpdateCheckSub
-          ),
-        'licenses' => (l10n.settingsLicensesTitle, l10n.settingsLicensesSub),
-        'error_log' => (l10n.settingsErrorLogTitle, l10n.settingsErrorLogSub),
-        'report_problem' => (l10n.settingsReportTitle, l10n.settingsReportSub),
-        'about_developer' => (
-            l10n.settingsAboutDeveloperTitle,
-            l10n.settingsAboutDeveloperSub,
-          ),
-        _ => (e.id, ''),
-      };
+  (String, String) _entryText(
+    AppLocalizations l10n,
+    SettingsEntry e,
+  ) => switch (e.id) {
+    'theme_mode' => (l10n.settingsThemeModeTitle, l10n.settingsThemeModeSub),
+    'accent_color' => (l10n.settingsAccentTitle, l10n.settingsAccentSub),
+    'language' => (l10n.settingsLanguageTitle, l10n.settingsLanguageSub),
+    'all_notifications' => (
+      l10n.settingsAllNotifications,
+      l10n.settingsAllNotificationsSub,
+    ),
+    'follow_ringer' => (
+      l10n.settingsFollowRinger,
+      l10n.settingsFollowRingerSub,
+    ),
+    'notifications_center' => (
+      l10n.settingsNotificationsCenter,
+      l10n.settingsNotificationsCenterSub,
+    ),
+    'backup' => (l10n.settingsBackupTitle, l10n.settingsBackupSub),
+    'vault_secure' => (l10n.settingsVaultSecure, l10n.settingsVaultSecureSub),
+    'haptics' => (l10n.settingsHaptics, l10n.settingsHapticsSub),
+    'update_check' => (l10n.settingsUpdateCheck, l10n.settingsUpdateCheckSub),
+    'licenses' => (l10n.settingsLicensesTitle, l10n.settingsLicensesSub),
+    'error_log' => (l10n.settingsErrorLogTitle, l10n.settingsErrorLogSub),
+    'report_problem' => (l10n.settingsReportTitle, l10n.settingsReportSub),
+    'about_developer' => (
+      l10n.settingsAboutDeveloperTitle,
+      l10n.settingsAboutDeveloperSub,
+    ),
+    _ => (e.id, ''),
+  };
 
   IconData _entryIcon(SettingsEntry e) => switch (e.id) {
-        'theme_mode' => Icons.brightness_6_rounded,
-        'accent_color' => Icons.palette_rounded,
-        'language' => Icons.language_rounded,
-        'all_notifications' => Icons.notifications_rounded,
-        'follow_ringer' => Icons.volume_off_rounded,
-        'notifications_center' => Icons.notifications_active_rounded,
-        'backup' => Icons.cloud_sync_rounded,
-        'vault_secure' => Icons.lock_rounded,
-        'haptics' => Icons.vibration_rounded,
-        'update_check' => Icons.system_update_rounded,
-        'licenses' => Icons.description_rounded,
-        'error_log' => Icons.bug_report_rounded,
-        'report_problem' => Icons.support_agent_rounded,
-        'about_developer' => Icons.code_rounded,
-        _ => Icons.settings_rounded,
-      };
+    'theme_mode' => Icons.brightness_6_rounded,
+    'accent_color' => Icons.palette_rounded,
+    'language' => Icons.language_rounded,
+    'all_notifications' => Icons.notifications_rounded,
+    'follow_ringer' => Icons.volume_off_rounded,
+    'notifications_center' => Icons.notifications_active_rounded,
+    'backup' => Icons.cloud_sync_rounded,
+    'vault_secure' => Icons.lock_rounded,
+    'haptics' => Icons.vibration_rounded,
+    'update_check' => Icons.system_update_rounded,
+    'licenses' => Icons.description_rounded,
+    'error_log' => Icons.bug_report_rounded,
+    'report_problem' => Icons.support_agent_rounded,
+    'about_developer' => Icons.code_rounded,
+    _ => Icons.settings_rounded,
+  };
 
   Color _entryAccent(SettingsEntry e) => switch (e.section) {
-        SettingsSection.notifications => ThalabPalette.goldDeep,
-        SettingsSection.dataPrivacy => MoreCornerColors.backup,
-        SettingsSection.experience => ThalabPalette.sage,
-        _ => MoreCornerColors.settings,
-      };
+    SettingsSection.notifications => ThalabPalette.goldDeep,
+    SettingsSection.dataPrivacy => MoreCornerColors.backup,
+    SettingsSection.experience => ThalabPalette.sage,
+    _ => MoreCornerColors.settings,
+  };
 
   /// فتح إدخال من نتيجة بحث: تمرير لموضعه هنا، أو رابط عميق لشاشته
   /// الأصلية — بلا نسخ أي حالة إعداد إلى هذه الشاشة.

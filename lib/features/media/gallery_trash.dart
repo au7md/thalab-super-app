@@ -78,15 +78,15 @@ class TrashRecord {
   });
 
   factory TrashRecord.fromAsset(AssetEntity asset, DateTime now) => TrashRecord(
-        id: asset.id,
-        typeInt: asset.typeInt,
-        title: asset.title ?? '',
-        width: asset.width,
-        height: asset.height,
-        durationSec: asset.duration,
-        createDateSecond: asset.createDateSecond,
-        trashedAtMs: now.millisecondsSinceEpoch,
-      );
+    id: asset.id,
+    typeInt: asset.typeInt,
+    title: asset.title ?? '',
+    width: asset.width,
+    height: asset.height,
+    durationSec: asset.duration,
+    createDateSecond: asset.createDateSecond,
+    trashedAtMs: now.millisecondsSinceEpoch,
+  );
 
   bool get isVideo => typeInt == AssetType.video.index;
   bool get isImage => typeInt == AssetType.image.index;
@@ -107,26 +107,26 @@ class TrashRecord {
 
   /// إعادة بناء كيان يكفي لعمليات السلة (النظام يحتاج المعرّف والنوع).
   AssetEntity toAsset() => AssetEntity(
-        id: id,
-        typeInt: typeInt,
-        width: width,
-        height: height,
-        duration: durationSec,
-        title: title.isEmpty ? null : title,
-        createDateSecond: createDateSecond,
-        isTrashed: true,
-      );
+    id: id,
+    typeInt: typeInt,
+    width: width,
+    height: height,
+    duration: durationSec,
+    title: title.isEmpty ? null : title,
+    createDateSecond: createDateSecond,
+    isTrashed: true,
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'type': typeInt,
-        'title': title,
-        'w': width,
-        'h': height,
-        'dur': durationSec,
-        if (createDateSecond != null) 'created': createDateSecond,
-        'trashedAt': trashedAtMs,
-      };
+    'id': id,
+    'type': typeInt,
+    'title': title,
+    'w': width,
+    'h': height,
+    'dur': durationSec,
+    if (createDateSecond != null) 'created': createDateSecond,
+    'trashedAt': trashedAtMs,
+  };
 
   /// فك متسامح: أي سجل مشوّه يُرفض وحده ولا يوقع باقي السلة.
   static TrashRecord? fromJson(Object? raw) {
@@ -182,9 +182,9 @@ List<TrashRecord> decodeTrashRecords(String? raw) {
 List<TrashRecord> mergeTrashRecords(
   List<TrashRecord> existing,
   List<TrashRecord> added,
-) =>
-    decodeTrashRecords(
-        encodeTrashRecords(<TrashRecord>[...existing, ...added]));
+) => decodeTrashRecords(
+  encodeTrashRecords(<TrashRecord>[...existing, ...added]),
+);
 
 List<TrashRecord> removeTrashRecords(
   List<TrashRecord> records,

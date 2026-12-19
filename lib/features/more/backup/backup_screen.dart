@@ -32,6 +32,11 @@ class BackupScreen extends StatefulWidget {
 }
 
 class _BackupScreenState extends State<BackupScreen> {
+  /// سقف استيراد ملف النسخة: النسخة JSON تفضيلات بلا وسائط،
+  /// فـ10 ميجابايت أضعاف أي نسخة حقيقية، و50 كانت تسمح بملف
+  /// يخنق الذاكرة وحقل النص معًا.
+  static const int _maxImportBytes = 10 * 1024 * 1024;
+
   final _hub = ThalabHubService.instance;
   final _pasteCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
@@ -61,7 +66,7 @@ class _BackupScreenState extends State<BackupScreen> {
     setState(
       () => _lastInfo =
           '${at.year}/${p(at.month)}/${p(at.day)} ${p(at.hour)}:${p(at.minute)}'
-              '${encrypted ? ' • ${l10n.backupEncryptTitle}' : ''}',
+          '${encrypted ? ' • ${l10n.backupEncryptTitle}' : ''}',
     );
   }
 
@@ -74,13 +79,14 @@ class _BackupScreenState extends State<BackupScreen> {
       picked = await Vault2Picker.pick(
         imagesOnly: false,
         multiple: false,
-        maxBytes: 50 * 1024 * 1024,
+        maxBytes: _maxImportBytes,
       );
       if (picked.isEmpty || !mounted) return;
       final raw = await File(picked.first.path).readAsString();
       if (!mounted) return;
-      _pasteCtrl.text = raw.trim();
-      await _restore();
+      // النص الخام يمر مباشرة للاستعادة، لا عبر حقل اللصق:
+      // وضع ملف كامل في TextField كان يعيد تخطيطه ورسمه كله.
+      await _restore(raw);
     } catch (e) {
       if (mounted) _toast('$e');
     } finally {
@@ -163,10 +169,13 @@ class _BackupScreenState extends State<BackupScreen> {
         _toast(l10n.backupCopied);
         _clipTimer?.cancel();
         _clipTimer = Timer(const Duration(minutes: 2), () async {
-          final cur = await Clipboard.getData(Clipboard.kTextPlain);
-          if (cur?.text == json) {
-            await Clipboard.setData(const ClipboardData(text: ''));
-          }
+          // فشل الحافظة هنا لا يرمي خطأ غير مُمسك في مؤقّت.
+          try {
+            final cur = await Clipboard.getData(Clipboard.kTextPlain);
+            if (cur?.text == json) {
+              await Clipboard.setData(const ClipboardData(text: ''));
+            }
+          } catch (_) {}
         });
       }
     } catch (e) {
@@ -262,11 +271,18 @@ class _BackupScreenState extends State<BackupScreen> {
     return result;
   }
 
-  Future<void> _restore() async {
+  Future<void> _restore([String? rawOverride]) async {
     final l10n = AppLocalizations.of(context);
-    var raw = _pasteCtrl.text.trim();
+    var raw = (rawOverride ?? _pasteCtrl.text).trim();
     if (raw.isEmpty) {
       _toast(l10n.backupPasteFirst);
+      return;
+    }
+    // سقف اللصق نفس سقف الملف: لصق ضخم كان يمر بلا حد إلى
+    // فك التشفير وjsonDecode فيخنق الذاكرة. طول النص وحدات
+    // UTF-16، فهو سقف متحفظ لا يرفض أي نسخة حقيقية.
+    if (raw.length > _maxImportBytes) {
+      _toast(l10n.backupImportTooLarge);
       return;
     }
     // الظرف الأصلي وكلمة مروره يُمرَّران للاستيراد كما هما:
@@ -289,8 +305,8 @@ class _BackupScreenState extends State<BackupScreen> {
           e.error == BackupCryptoError.unsupported
               ? l10n.backupUnsupportedEncrypted
               : e.error == BackupCryptoError.wrongPasswordOrTampered
-                  ? l10n.backupWrongPassword
-                  : l10n.backupNotThalab,
+              ? l10n.backupWrongPassword
+              : l10n.backupNotThalab,
         );
         return;
       }
@@ -307,9 +323,7 @@ class _BackupScreenState extends State<BackupScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(l10n.backupRestoreTitle),
         content: Text(
           l10n.backupRestoreBody(
@@ -333,8 +347,10 @@ class _BackupScreenState extends State<BackupScreen> {
     );
     if (ok != true) return;
     setState(() => _busy = true);
-    final done =
-        await _hub.importBackupJson(originalRaw, password: restorePassword);
+    final done = await _hub.importBackupJson(
+      originalRaw,
+      password: restorePassword,
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     if (done) {
@@ -455,23 +471,23 @@ class _BackupScreenState extends State<BackupScreen> {
           onTap: _busy
               ? null
               : () => setState(() {
-                    _encrypt = !_encrypt;
-                    if (!_encrypt) {
-                      _passwordCtrl.clear();
-                      _passwordConfirmCtrl.clear();
-                    }
-                  }),
+                  _encrypt = !_encrypt;
+                  if (!_encrypt) {
+                    _passwordCtrl.clear();
+                    _passwordConfirmCtrl.clear();
+                  }
+                }),
           trailing: Switch(
             value: _encrypt,
             onChanged: _busy
                 ? null
                 : (v) => setState(() {
-                      _encrypt = v;
-                      if (!v) {
-                        _passwordCtrl.clear();
-                        _passwordConfirmCtrl.clear();
-                      }
-                    }),
+                    _encrypt = v;
+                    if (!v) {
+                      _passwordCtrl.clear();
+                      _passwordConfirmCtrl.clear();
+                    }
+                  }),
           ),
         ),
         if (_encrypt) ...[
@@ -523,8 +539,9 @@ class _BackupScreenState extends State<BackupScreen> {
                   obscureText: !_showPassword,
                   autofillHints: const [AutofillHints.newPassword],
                   textInputAction: TextInputAction.done,
-                  decoration:
-                      _passwordDecoration(l10n.backupPasswordConfirmLabel),
+                  decoration: _passwordDecoration(
+                    l10n.backupPasswordConfirmLabel,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Semantics(

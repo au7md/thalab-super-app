@@ -170,8 +170,9 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
               String keyOf(Map<String, dynamic> c) =>
                   '${c['front']}\u0000${c['back']}';
               final existing = {for (final c in _cards) keyOf(c)};
-              final fresh =
-                  parsed.where((c) => !existing.contains(keyOf(c))).toList();
+              final fresh = parsed
+                  .where((c) => !existing.contains(keyOf(c)))
+                  .toList();
               setState(() => _cards.addAll(fresh));
               await _save();
               if (ctx.mounted) Navigator.pop(ctx);
@@ -253,8 +254,11 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
     }
     if (_studying && _cards.isNotEmpty) return _studyView(context);
     final known = _cards.where((c) => c['known'] == true).length;
-    final visible =
-        filterFlashcardIndexes(_cards, query: _query, filter: _filter);
+    final visible = filterFlashcardIndexes(
+      _cards,
+      query: _query,
+      filter: _filter,
+    );
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: _cornerAddFab(
@@ -364,8 +368,9 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
               side: BorderSide(color: ThalabPalette.border(context)),
               labelStyle: TextStyle(
                 fontWeight: ThalabType.bold,
-                color:
-                    _reversed ? ThalabPalette.ink : ThalabPalette.text(context),
+                color: _reversed
+                    ? ThalabPalette.ink
+                    : ThalabPalette.text(context),
               ),
               onSelected: (v) => setState(() => _reversed = v),
             ),
@@ -379,17 +384,18 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
         const SizedBox(height: 12),
         TextField(
           onChanged: (v) => setState(() => _query = v),
-          decoration: _cornerFieldDecoration(
-            context,
-            accent: ThalabPalette.peach,
-            hintText: l10n.studentsCardsSearch,
-          ).copyWith(
-            prefixIcon: Icon(
-              Icons.search_rounded,
-              size: 20,
-              color: ThalabPalette.muted(context),
-            ),
-          ),
+          decoration:
+              _cornerFieldDecoration(
+                context,
+                accent: ThalabPalette.peach,
+                hintText: l10n.studentsCardsSearch,
+              ).copyWith(
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: ThalabPalette.muted(context),
+                ),
+              ),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -422,11 +428,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
     );
   }
 
-  Widget _summaryCard(
-    BuildContext context,
-    AppLocalizations l10n,
-    int known,
-  ) {
+  Widget _summaryCard(BuildContext context, AppLocalizations l10n, int known) {
     return _cornerPanel(
       context,
       accent: ThalabPalette.peach,
@@ -537,8 +539,9 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
       child: Row(
         children: [
           MoreCornerIcon(
-            icon:
-                known ? Icons.check_circle_rounded : Icons.help_outline_rounded,
+            icon: known
+                ? Icons.check_circle_rounded
+                : Icons.help_outline_rounded,
             accent: accent,
             size: 42,
           ),

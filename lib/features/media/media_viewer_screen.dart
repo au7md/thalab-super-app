@@ -1,13 +1,18 @@
 import 'dart:async';
+
 import '../../core/pdf_export.dart';
+
 import 'dart:io';
+
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import '../../core/haptics.dart';
 import '../../core/screen_awake.dart';
+
 import 'package:flutter/services.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:video_player/video_player.dart';
@@ -15,14 +20,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart' show compute;
+
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/locale_format.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_file_info.dart';
 import 'video_studio_logic.dart';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+
 import '../music/music_controller.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
@@ -203,8 +211,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   /// للأصل صامتًا — فالمستخدم اختار الأمان تحديدًا.
 
   // ───────────────────────── أدوات مساعدة ─────────────────────────
-  static const MethodChannel _toolsChannel =
-      MethodChannel('com.au7md.thalab_app/media_tools');
+  static const MethodChannel _toolsChannel = MethodChannel(
+    'com.au7md.thalab_app/media_tools',
+  );
 
   bool _slideshow = false;
   Timer? _slideTimer;
@@ -289,10 +298,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               child: AnimatedOpacity(
                 opacity: showChrome ? 1 : 0,
                 duration: ThalabMotion.effective(
-                    context, const Duration(milliseconds: 220)),
+                  context,
+                  const Duration(milliseconds: 220),
+                ),
                 curve: ThalabMotion.micro,
                 child: ExcludeSemantics(
-                    excluding: !showChrome, child: _topBar(currentAsset)),
+                  excluding: !showChrome,
+                  child: _topBar(currentAsset),
+                ),
               ),
             ),
           ),
@@ -305,11 +318,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               child: AnimatedOpacity(
                 opacity: showBottomBar ? 1 : 0,
                 duration: ThalabMotion.effective(
-                    context, const Duration(milliseconds: 220)),
+                  context,
+                  const Duration(milliseconds: 220),
+                ),
                 curve: ThalabMotion.micro,
                 child: ExcludeSemantics(
-                    excluding: !showBottomBar,
-                    child: _bottomBar(currentAsset, isFav)),
+                  excluding: !showBottomBar,
+                  child: _bottomBar(currentAsset, isFav),
+                ),
               ),
             ),
           ),
@@ -330,7 +346,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2.5, color: GallerySunny.orange),
+                      strokeWidth: 2.5,
+                      color: GallerySunny.orange,
+                    ),
                   ),
                 ),
               ),
@@ -352,7 +370,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                   child: Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.72),
                         borderRadius: BorderRadius.circular(20),
@@ -361,12 +381,19 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.lock_rounded,
-                              color: GallerySunny.orange, size: 18),
+                          Icon(
+                            Icons.lock_rounded,
+                            color: GallerySunny.orange,
+                            size: 18,
+                          ),
                           const SizedBox(width: 6),
-                          Text(AppLocalizations.of(context).galleryViewerUnlock,
-                              style: const TextStyle(
-                                  color: Colors.white, fontSize: 12)),
+                          Text(
+                            AppLocalizations.of(context).galleryViewerUnlock,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -390,8 +417,13 @@ class _AlbumChoice {
 
   /// كيان الألبوم لفحص تصادم أسماء الملفات قبل النسخ إليه.
   final AssetPathEntity? path;
-  const _AlbumChoice(this.name, this.dir, this.count,
-      {this.isCurrent = false, this.path});
+  const _AlbumChoice(
+    this.name,
+    this.dir,
+    this.count, {
+    this.isCurrent = false,
+    this.path,
+  });
 }
 
 // =========================================================================

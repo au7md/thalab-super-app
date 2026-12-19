@@ -56,8 +56,9 @@ Uint8List? profileThumbJob(Uint8List bytes) {
     width: side,
     height: side,
   );
-  final small =
-      side > 256 ? img.copyResize(square, width: 256, height: 256) : square;
+  final small = side > 256
+      ? img.copyResize(square, width: 256, height: 256)
+      : square;
   return Uint8List.fromList(img.encodeJpg(small, quality: 82));
 }
 
@@ -234,8 +235,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     Haptics.lightImpact();
     setState(() => _sharing = true);
     try {
-      final boundary = _idCardKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
+      final boundary =
+          _idCardKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary == null) throw StateError('id card not laid out');
       final image = await boundary.toImage(pixelRatio: 3);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -295,9 +297,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _sectionTitle(String text) => Text(
-        text,
-        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-      );
+    text,
+    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+  );
 
   /// صورة المستخدم إن وُجدت، وإلا ثعلب اللوجو بتعبيره المختار.
   Widget _avatar(double size) {
@@ -457,8 +459,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight:
-                              selected ? FontWeight.w900 : FontWeight.w600,
+                          fontWeight: selected
+                              ? FontWeight.w900
+                              : FontWeight.w600,
                           color: selected ? e.badgeColor : null,
                         ),
                       ),

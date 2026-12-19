@@ -62,9 +62,11 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(icon,
-                          size: 18,
-                          color: active ? GallerySunny.ink : Colors.white),
+                      Icon(
+                        icon,
+                        size: 18,
+                        color: active ? GallerySunny.ink : Colors.white,
+                      ),
                       const SizedBox(width: 5),
                       Flexible(
                         child: FittedBox(
@@ -175,8 +177,10 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                   height: 44,
                   child: Center(
                     child: AnimatedContainer(
-                      duration:
-                          ThalabMotion.effective(context, ThalabMotion.press),
+                      duration: ThalabMotion.effective(
+                        context,
+                        ThalabMotion.press,
+                      ),
                       curve: ThalabMotion.micro,
                       width: selected == i ? 36 : 32,
                       height: selected == i ? 36 : 32,
@@ -299,8 +303,10 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
             counterText: '',
             filled: true,
             fillColor: const Color(0xFF14100D),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: Colors.white24),
@@ -391,11 +397,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               () => _updateSelectedText((t) => t.copyWith(shadow: !t.shadow)),
             ),
             const SizedBox(width: 8),
-            toggleBtn(
-              l10n.editorDeleteText,
-              false,
-              _deleteSelectedText,
-            ),
+            toggleBtn(l10n.editorDeleteText, false, _deleteSelectedText),
           ],
         ),
         const SizedBox(height: 6),
@@ -722,8 +724,11 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
         const SizedBox(height: 8),
         Row(
           children: [
-            const Icon(Icons.info_outline_rounded,
-                size: 14, color: Colors.white38),
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 14,
+              color: Colors.white38,
+            ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -913,8 +918,8 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
         final lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         sum += lum;
         sumSq += lum * lum;
-        colorSum +=
-            (math.max(r, math.max(g, b)) - math.min(r, math.min(g, b))).abs();
+        colorSum += (math.max(r, math.max(g, b)) - math.min(r, math.min(g, b)))
+            .abs();
         count++;
       }
       if (count == 0 || !mounted) return;
@@ -1006,8 +1011,9 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                         Text(
                           names[i],
                           style: TextStyle(
-                            color:
-                                active ? GallerySunny.orange : Colors.white70,
+                            color: active
+                                ? GallerySunny.orange
+                                : Colors.white70,
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                           ),

@@ -150,8 +150,10 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
             onPressed: () async {
               final name = nameCtrl.text.trim();
               final target =
-                  (parseLocalizedNumber(targetCtrl.text)?.round() ?? 10)
-                      .clamp(1, 300);
+                  (parseLocalizedNumber(targetCtrl.text)?.round() ?? 10).clamp(
+                    1,
+                    300,
+                  );
               if (name.isEmpty) return;
               // الربط بجلسات التركيز بالاسم: التكرار يلخبط الرصيد.
               if (subjectNameTaken(
@@ -180,8 +182,9 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
   void _examDialog({Map<String, dynamic>? editing}) {
     final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController(text: '${editing?['name'] ?? ''}');
-    DateTime? picked =
-        editing == null ? null : DateTime.tryParse('${editing['date']}');
+    DateTime? picked = editing == null
+        ? null
+        : DateTime.tryParse('${editing['date']}');
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -281,8 +284,8 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
   String _examWhenLabel(AppLocalizations l10n, int days) => days == 0
       ? l10n.studentsExamToday
       : days == 1
-          ? l10n.studentsExamTomorrow
-          : l10n.studentsExamInDays('$days');
+      ? l10n.studentsExamTomorrow
+      : l10n.studentsExamInDays('$days');
 
   Widget _summaryCard(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -462,10 +465,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
               ],
             ),
           ),
-        for (final e in upcoming) ...[
-          _examRow(context, e, now),
-          moreCornerGap,
-        ],
+        for (final e in upcoming) ...[_examRow(context, e, now), moreCornerGap],
         if (past.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
@@ -477,10 +477,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
             ),
           ),
           const SizedBox(height: 10),
-          for (final e in past) ...[
-            _examRow(context, e, now),
-            moreCornerGap,
-          ],
+          for (final e in past) ...[_examRow(context, e, now), moreCornerGap],
         ],
       ],
     );
@@ -489,10 +486,10 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
   Color _examAccent(int days) => days < 0
       ? ThalabPalette.clay
       : days <= 3
-          ? ThalabPalette.ember
-          : days <= 10
-              ? ThalabPalette.gold
-              : ThalabPalette.orange;
+      ? ThalabPalette.ember
+      : days <= 10
+      ? ThalabPalette.gold
+      : ThalabPalette.orange;
 
   Widget _examRow(BuildContext context, Map<String, dynamic> e, DateTime now) {
     final l10n = AppLocalizations.of(context);
@@ -600,8 +597,8 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
                   days == 0
                       ? l10n.studentsExamToday
                       : days == 1
-                          ? l10n.studentsExamTomorrow
-                          : '${days.abs()}',
+                      ? l10n.studentsExamTomorrow
+                      : '${days.abs()}',
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   style: TextStyle(
@@ -631,44 +628,45 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
   Widget _controlsRow(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     Widget chip(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-          label: Text(label),
-          selected: selected,
-          showCheckmark: false,
-          selectedColor: MoreCornerColors.students,
-          backgroundColor: ThalabPalette.card(context),
-          side: BorderSide(color: ThalabPalette.border(context)),
-          labelStyle: TextStyle(
-            fontSize: ThalabType.bodySm,
-            fontWeight: ThalabType.bold,
-            color: selected ? ThalabPalette.ink : ThalabPalette.text(context),
-          ),
-          visualDensity: VisualDensity.compact,
-          onSelected: (_) => onTap(),
-        );
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      selectedColor: MoreCornerColors.students,
+      backgroundColor: ThalabPalette.card(context),
+      side: BorderSide(color: ThalabPalette.border(context)),
+      labelStyle: TextStyle(
+        fontSize: ThalabType.bodySm,
+        fontWeight: ThalabType.bold,
+        color: selected ? ThalabPalette.ink : ThalabPalette.text(context),
+      ),
+      visualDensity: VisualDensity.compact,
+      onSelected: (_) => onTap(),
+    );
     Widget label(String text) => Text(
-          text,
-          style: TextStyle(
-            fontSize: ThalabType.bodySm,
-            fontWeight: ThalabType.heavy,
-            color: ThalabPalette.muted(context),
-          ),
-        );
+      text,
+      style: TextStyle(
+        fontSize: ThalabType.bodySm,
+        fontWeight: ThalabType.heavy,
+        color: ThalabPalette.muted(context),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
           onChanged: (v) => setState(() => _query = v),
-          decoration: _cornerFieldDecoration(
-            context,
-            accent: MoreCornerColors.students,
-            hintText: l10n.studentsSearchSubjects,
-          ).copyWith(
-            prefixIcon: Icon(
-              Icons.search_rounded,
-              size: 20,
-              color: ThalabPalette.muted(context),
-            ),
-          ),
+          decoration:
+              _cornerFieldDecoration(
+                context,
+                accent: MoreCornerColors.students,
+                hintText: l10n.studentsSearchSubjects,
+              ).copyWith(
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: ThalabPalette.muted(context),
+                ),
+              ),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -677,10 +675,16 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             label(l10n.studentsSortLabel),
-            chip(l10n.studentsSortOriginal, _sortMode == 0,
-                () => _setSortMode(0)),
-            chip(l10n.studentsSortProgress, _sortMode == 1,
-                () => _setSortMode(1)),
+            chip(
+              l10n.studentsSortOriginal,
+              _sortMode == 0,
+              () => _setSortMode(0),
+            ),
+            chip(
+              l10n.studentsSortProgress,
+              _sortMode == 1,
+              () => _setSortMode(1),
+            ),
             chip(l10n.studentsSortName, _sortMode == 2, () => _setSortMode(2)),
           ],
         ),
@@ -955,10 +959,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
           ),
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: ThalabPalette.readable(
-                ctx,
-                ThalabPalette.ember,
-              ),
+              foregroundColor: ThalabPalette.readable(ctx, ThalabPalette.ember),
               textStyle: const TextStyle(fontWeight: ThalabType.heavy),
             ),
             onPressed: () => Navigator.pop(ctx, true),
