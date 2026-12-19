@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 // material_ui migration is blocked: see lib/main.dart note.
 // ignore: deprecated_member_use
@@ -500,6 +499,166 @@ class _AdhanScreenState extends State<AdhanScreen>
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _data;
+    if (d == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final done = _finished || _stopped;
+    final elapsed = done
+        ? _duration
+        : DateTime.now().difference(_startedAt);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AdhanScreenView(
+          data: d,
+          elapsed: elapsed.isNegative ? Duration.zero : elapsed,
+          total: _duration,
+          running: _running,
+          finished: done,
+          muted: _muted,
+          silent: _silent,
+          callMuted: _callMuted,
+          onStopReplay: _onStopReplay,
+          onAdhkar: _onAdhkar,
+          onClose: () => Navigator.of(context).maybePop(),
+        ),
+        if (_toast != null)
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 24,
+            child: IgnorePointer(
+              child: Center(
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 10),
+                    child: Text(
+                      _toast!,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// عرض شاشة الأذان وحده (بيانات جاهزة) لاختبار الواجهة.
+class AdhanScreenView extends StatefulWidget {
+  final AdhanScreenData data;
+  final Duration elapsed;
+  final Duration total;
+  final bool running;
+  final bool finished;
+  final bool muted;
+  final bool silent;
+  final bool callMuted;
+  final VoidCallback onStopReplay;
+  final VoidCallback onAdhkar;
+  final VoidCallback onClose;
+
+  const AdhanScreenView({
+    super.key,
+    required this.data,
+    required this.elapsed,
+    required this.total,
+    required this.running,
+    required this.finished,
+    required this.muted,
+    required this.silent,
+    required this.callMuted,
+    required this.onStopReplay,
+    required this.onAdhkar,
+    required this.onClose,
+  });
+
+  @override
+  State<AdhanScreenView> createState() => _AdhanScreenViewState();
+}
+
+class _AdhanScreenViewState extends State<AdhanScreenView>
+    with SingleTickerProviderStateMixin {
+  double _u = 1;
+  late final AnimationController _wave;
+
+  bool get _waveAnimating =>
+      widget.running &&
+      !widget.finished &&
+      !widget.muted &&
+      !widget.silent &&
+      !widget.callMuted &&
+      !MediaQuery.disableAnimationsOf(context);
+
+  @override
+  void initState() {
+    super.initState();
+    _wave = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1150),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncWave();
+  }
+
+  @override
+  void didUpdateWidget(AdhanScreenView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncWave();
+  }
+
+  void _syncWave() {
+    if (_waveAnimating) {
+      if (!_wave.isAnimating) _wave.repeat();
+    } else if (_wave.isAnimating) {
+      _wave.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _wave.dispose();
+    super.dispose();
+  }
+
+  Widget _glass(
+    AdhanPalette p, {
+    double? radius,
+    required EdgeInsetsGeometry padding,
+    required Widget child,
+  }) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: p.card,
+        border: Border.all(color: p.line),
+        borderRadius: BorderRadius.circular(radius ?? 999),
+      ),
+      child: child,
+    );
+  }
+
+  String _period(AppLocalizations l10n, String key) => switch (key) {
+        'fajr' => l10n.adhanPeriodMorning,
+        'dhuhr' => l10n.adhanPeriodMidday,
+        'asr' => l10n.adhanPeriodAfternoon,
+        _ => l10n.adhanPeriodEvening,
+      };
 
   @override
   Widget build(BuildContext context) {

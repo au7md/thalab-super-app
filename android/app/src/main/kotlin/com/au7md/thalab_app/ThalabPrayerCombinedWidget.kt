@@ -31,9 +31,12 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         R.id.w_c1_time, R.id.w_c2_time, R.id.w_c3_time,
         R.id.w_c4_time, R.id.w_c5_time, R.id.w_c6_time
     )
-    private val iconIds = intArrayOf(
-        R.id.w_c1_icon, R.id.w_c2_icon, R.id.w_c3_icon,
-        R.id.w_c4_icon, R.id.w_c5_icon, R.id.w_c6_icon
+    private val dotIds = intArrayOf(
+        R.id.w_dot1, R.id.w_dot2, R.id.w_dot3,
+        R.id.w_dot4, R.id.w_dot5, R.id.w_dot6
+    )
+    private val segIds = intArrayOf(
+        R.id.w_seg1, R.id.w_seg2, R.id.w_seg3, R.id.w_seg4, R.id.w_seg5
     )
 
     override fun build(
@@ -64,14 +67,11 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "prayer")
         )
 
-        // اختصار تحديث يدوي: تحديث فوري للبيانات والعدّاد الآن
-        // بدل انتظار نبضة الدقيقة. الثعلب شفاف بلا أي خلفية،
-        // ولمسه يحدّث كالزر.
-        views.setTextViewText(R.id.w_refresh, "↻")
-        val refreshAction =
+        // لمس الثعلب الشفاف يحدّث فورًا بلا زر زائد عن التصميم.
+        views.setOnClickPendingIntent(
+            R.id.w_fox,
             ThalabWidgetUpdater.action(context, "widget_refresh")
-        views.setOnClickPendingIntent(R.id.w_refresh, refreshAction)
-        views.setOnClickPendingIntent(R.id.w_fox, refreshAction)
+        )
 
         val pal = ThalabWidgetTheme.palette(context)
         views.setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
@@ -79,32 +79,45 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         // بلا هذا كان يأخذ نسخة الليل الثابتة من widget_cell_bg
         // بينما نصوصه وعدّاده بألوان الوضع الفاتح فيختفي العدّاد
         // على سطح داكن (لقطة أحمد). مصدر لون واحد لكل الأسطح.
-        views.setInt(R.id.w_top, "setBackgroundResource", pal.cellBg)
-        views.setInt(R.id.w_refresh, "setBackgroundResource", pal.refreshBg)
-        views.setTextColor(R.id.w_refresh, pal.accentText)
+        views.setInt(R.id.w_count_pill, "setBackgroundResource", pal.chipBg)
+        views.setInt(R.id.w_footer, "setBackgroundResource", pal.cellBg)
+        views.setTextColor(R.id.w_footer_text, pal.ink)
         views.setTextColor(R.id.w_next_label, pal.accentText)
         views.setTextColor(R.id.w_chrono, pal.ink)
-        views.setTextColor(R.id.w_next_time, pal.ink)
-        if (wide) {
-            views.setTextColor(R.id.w_city, pal.muted)
-            views.setTextColor(R.id.w_hijri, pal.muted)
-        }
+        views.setTextColor(R.id.w_city, pal.muted)
+        views.setTextColor(R.id.w_hijri, pal.muted)
 
         val today = ThalabWidgetStore.todaySlots(context)
         val next = ThalabWidgetStore.nextSlot(context)
 
-        if (wide) {
+        run {
             val city =
                 ThalabWidgetStore.snapshot(context)?.optString("locationLabel")
                     ?: ""
             views.setTextViewText(
                 R.id.w_city,
-                city.ifEmpty {
+                if (city.isEmpty()) {
                     ThalabLocale.pick(context, "مواقيت الصلاة", "Prayer times")
-                }
+                } else "📍 $city"
             )
             views.setTextViewText(R.id.w_hijri, hijriLine(context))
         }
+        val evening = java.util.Calendar.getInstance()
+            .get(java.util.Calendar.HOUR_OF_DAY) >= 15
+        views.setTextViewText(
+            R.id.w_footer_text,
+            ThalabLocale.pick(
+                context,
+                if (evening) "🌙 أذكار المساء" else "☀️ أذكار الصباح",
+                if (evening) "🌙 Evening adhkar" else "☀️ Morning adhkar"
+            )
+        )
+        views.setOnClickPendingIntent(
+            R.id.w_footer,
+            ThalabWidgetUpdater.openApp(
+                context, if (evening) "adhkar:masaa" else "adhkar:sabah"
+            )
+        )
 
         if (next == null || today.isEmpty()) {
             views.setTextViewText(
@@ -114,7 +127,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
                 )
             )
             views.setTextViewText(
-                R.id.w_next_time,
+                R.id.w_footer_text,
                 ThalabLocale.pick(
                     context,
                     "افتح الثعلب لتحديث البيانات",
@@ -124,7 +137,9 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             views.setViewVisibility(R.id.w_chrono, View.GONE)
             for (i in colIds.indices) {
                 views.setViewVisibility(colIds[i], View.INVISIBLE)
+                views.setViewVisibility(dotIds[i], View.INVISIBLE)
             }
+            for (id in segIds) views.setViewVisibility(id, View.INVISIBLE)
             return views
         }
 
@@ -137,10 +152,6 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
                 "${next.name} خلال",
                 "${next.name} in"
             )
-        )
-        views.setTextViewText(
-            R.id.w_next_time,
-            ThalabWidgetStore.timeText(context, next.atMs)
         )
         views.setViewVisibility(R.id.w_chrono, View.VISIBLE)
         ThalabWidgetUpdater.bindCountdown(views, R.id.w_chrono, next.atMs)
@@ -157,14 +168,23 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             val active = slot.key == next.key
             views.setInt(
                 colIds[i], "setBackgroundResource",
-                if (active) pal.cellOnBg else pal.cellBg
+                if (active) pal.cellOnBg else 0
+            )
+            views.setInt(
+                dotIds[i], "setBackgroundResource",
+                when {
+                    active && pal.dark -> R.drawable.widget_prayer_dot_next_dark
+                    active -> R.drawable.widget_prayer_dot_next
+                    pal.dark -> R.drawable.widget_prayer_dot_dark
+                    else -> R.drawable.widget_prayer_dot
+                }
             )
             views.setTextViewText(nameIds[i], slot.name)
-            // وقت الخلية بلا ص/م كما في التصور المعتمد.
+            // وقت النشطة بلاحقته كما في v7، والباقي بلا ص/م.
+            val fullTime = ThalabWidgetStore.timeText(context, slot.atMs)
             views.setTextViewText(
                 timeIds[i],
-                ThalabWidgetStore.timeText(context, slot.atMs)
-                    .substringBeforeLast(' ')
+                if (active) fullTime else fullTime.substringBeforeLast(' ')
             )
             views.setTextColor(
                 nameIds[i],
@@ -174,11 +194,18 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
                 timeIds[i],
                 if (active) pal.onAccent else pal.ink
             )
-            // أيقونة الصلاة بلون الخلية: كريمية على النشطة البنية،
-            // وبنية هادئة على غيرها، في الوضعين.
+        }
+        val activeIndex = today.indexOfFirst { it.key == next.key }
+        for (i in segIds.indices) {
             views.setInt(
-                iconIds[i], "setColorFilter",
-                if (active) pal.onAccent else pal.accentText
+                segIds[i], "setBackgroundResource",
+                when {
+                    i < activeIndex && pal.dark ->
+                        R.drawable.widget_prayer_fill_dark
+                    i < activeIndex -> R.drawable.widget_prayer_fill
+                    pal.dark -> R.drawable.widget_prayer_track_dark
+                    else -> R.drawable.widget_prayer_track
+                }
             )
         }
         return views

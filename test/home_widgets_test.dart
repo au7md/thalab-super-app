@@ -385,14 +385,14 @@ void main() {
         // صلاة قصيرة ١١٠: ١٢ حشو + ٤ هامش + سطح ٥٤ (١٩ رأس +
         // عدّاد ٢٢) + خلايا ٤٠ بأيقونة = ١١٠، والوزن يمدد
         // السطح والخلايا حتى ١٣٩ بلا فراغ.
-        'widget_prayer_wide_short': ['android:padding="6dp"', '22sp'],
+        'widget_prayer_wide_short': ['android:padding="5dp"', '24sp'],
         // صلاة واسعة ١٤٠: ١٦ حشو + ٦ هامش + سطح ٦٩ + خلايا ٤٩
-        'widget_prayer_wide': ['android:padding="8dp"', '26sp'],
+        'widget_prayer_wide': ['android:padding="7dp"', '30sp'],
         // صلاة طويلة ١٦٥: ١٨ حشو + ٧ هامش + سطح ٨٤ (عنوان فوق
         // عدّاد ٣٠ ومكان/هجري) + خلايا ٥٦ بأيقونات = ١٦٥
-        'widget_prayer_wide_tall': ['android:padding="9dp"', '30sp'],
+        'widget_prayer_wide_tall': ['android:padding="8dp"', '37sp'],
         // صلاة مربعة ١٥٠: ١٤ حشو + سطح ٦١ + صفا خلايا ٦٧ + هوامش
-        'widget_prayer_square': ['android:padding="7dp"', '22sp'],
+        'widget_prayer_square': ['android:padding="7dp"', '21sp'],
         // رمضان واسعة ١١٠: ١٨ حشو + ٢٤ رأس + ٦ هامش + سطح ٦٢
         'widget_ramadan_wide': ['android:padding="9dp"', '36sp'],
         // رمضان مربعة ١٥٠: ١٨ حشو + ٢٤ رأس + ٧ هامش + سطح ١٠١
@@ -455,9 +455,11 @@ void main() {
         final layout = read('android/app/src/main/res/layout/$name.xml');
         expect(layout, contains('<Chronometer'), reason: name);
         expect(layout, contains('w_fox'), reason: name);
-        expect(layout, contains('w_refresh'), reason: name);
+        expect(layout, isNot(contains('w_refresh')), reason: name);
         expect(layout, contains('w_next_label'), reason: name);
-        expect(layout, contains('w_next_time'), reason: name);
+        expect(layout, isNot(contains('w_next_time')), reason: name);
+        expect(layout, contains('w_count_pill'), reason: name);
+        expect(layout, contains('w_footer_text'), reason: name);
         // الثعلب الشفاف بلا أي خلفية نهائيًا.
         final foxElement = layout.substring(
           layout.indexOf('w_fox'),
@@ -466,7 +468,7 @@ void main() {
         expect(foxElement, isNot(contains('background')), reason: name);
         // ست صلوات كاملة بأيقوناتها في كل درجة والمربعة معًا.
         for (var i = 1; i <= 6; i++) {
-          expect(layout, contains('w_c${i}_icon'), reason: '$name icon $i');
+          expect(layout, contains('w_dot$i'), reason: '$name dot $i');
           expect(layout, contains('w_c${i}_name'), reason: '$name cell $i');
           expect(layout, contains('w_c${i}_time'), reason: '$name cell $i');
         }
