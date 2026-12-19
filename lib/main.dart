@@ -91,6 +91,9 @@ Future<void> main() async {
     guarded(PrayerSettings.load(), 'Prayer settings'),
     guarded(ThemeController.instance.load(), 'Theme'),
     guarded(LocaleController.instance.load(), 'Locale'),
+    // إخفاء الخزنة قبل أول إطار: بدونه تومض بطاقتها في «المزيد»
+    // أو يكشفها ضغط مطوّل مبكر قبل وصول الإعداد المحفوظ.
+    guarded(VaultVisibility.load(), 'Vault visibility'),
   ]);
   // تهيئة الخدمات لا تبدأ قبل أول إطار: فكّ قاعدة المناطق
   // الزمنية وتهيئة الإشعارات عمل متزامن ثقيل كان يزاحم حركة
@@ -491,7 +494,11 @@ class _MainShellScreenState extends State<MainShellScreen>
     }
   }
 
-  void _showQuickActions(int tab) {
+  Future<void> _showQuickActions(int tab) async {
+    // انتظر الإعداد المحفوظ قبل الحكم: ضغط مطوّل قبل اكتمال
+    // التحميل كان يعرض ورقة الاختصارات وفيها الخزنة المخفية.
+    if (tab == 3) await VaultVisibility.load();
+    if (!mounted) return;
     // الخزنة مخفية من «المزيد»: الضغط المطوّل على تبويب «المزيد»
     // نفسه هو بابها، فيفتحها مباشرة بلا ورقة اختصارات تكشفها.
     if (tab == 3 && VaultVisibility.hidden.value) {

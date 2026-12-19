@@ -96,7 +96,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
           .authenticate(
             localizedReason: l10n.vaultBiometricReason,
             options: const AuthenticationOptions(
-              biometricOnly: false,
+              biometricOnly: true,
               stickyAuth: true,
             ),
           )

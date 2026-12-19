@@ -122,8 +122,16 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
                 )
             )
             views.setViewVisibility(R.id.w_chrono, View.GONE)
+            // خلايا ممتلئة بأسطحها وشرطات مكان الوقت، لا فراغ
+            // مجوّف أسفل الويدجت حتى تصل أول لقطة مواقيت.
             for (i in colIds.indices) {
-                views.setViewVisibility(colIds[i], View.INVISIBLE)
+                views.setViewVisibility(colIds[i], View.VISIBLE)
+                views.setInt(colIds[i], "setBackgroundResource", pal.cellBg)
+                views.setTextViewText(nameIds[i], "—")
+                views.setTextViewText(timeIds[i], "—")
+                views.setTextColor(nameIds[i], pal.muted)
+                views.setTextColor(timeIds[i], pal.muted)
+                views.setInt(iconIds[i], "setColorFilter", pal.muted)
             }
             return views
         }
@@ -148,7 +156,13 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         for (i in colIds.indices) {
             val slot = today.getOrNull(i)
             if (slot == null) {
-                views.setViewVisibility(colIds[i], View.INVISIBLE)
+                views.setViewVisibility(colIds[i], View.VISIBLE)
+                views.setInt(colIds[i], "setBackgroundResource", pal.cellBg)
+                views.setTextViewText(nameIds[i], "—")
+                views.setTextViewText(timeIds[i], "—")
+                views.setTextColor(nameIds[i], pal.muted)
+                views.setTextColor(timeIds[i], pal.muted)
+                views.setInt(iconIds[i], "setColorFilter", pal.muted)
                 continue
             }
             views.setViewVisibility(colIds[i], View.VISIBLE)
