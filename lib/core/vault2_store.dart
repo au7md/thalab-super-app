@@ -208,7 +208,7 @@ class Vault2Store extends ChangeNotifier {
   /// ميزانية تنظيف ما بعد الفتح (لفّ بصمة/حذف DEK صريح قديم)
   /// قبل الدخول: يكمل في الخلفية إن تجاوزها، فلا يحبس دخولًا
   /// برقم صحيح خلف Keystore/تخزين آمن بطيء.
-  static Duration cleanupWaitBudget = const Duration(seconds: 2);
+  static Duration cleanupWaitBudget = const Duration(milliseconds: 800);
 
   Future<T> _serialized<T>(
     Future<T> Function() op, {
@@ -531,6 +531,12 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> setBiometricEnabled(bool on) async {
     final prefs = await _prefs;
     if (on) {
+      // لا تفعيل بلا بصمة قوية مسجّلة فعلًا: اللفّ وحده ينجح
+      // حتى بلا بصمة، ثم الموجّه لا يظهر عند الدخول التالي
+      // ويبدو التفعيل كذبًا. null = لا قناة/لا دليل، فيمضي
+      // المسار كما كان على غير أندرويد.
+      final status = await Vault2Keystore.biometricStatus();
+      if (status != null && status != 'success') return false;
       final ok = await storeKeyForBiometrics();
       if (ok) await prefs.setBool(kBio, true);
       return ok;

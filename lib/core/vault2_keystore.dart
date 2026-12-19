@@ -121,6 +121,20 @@ class Vault2Keystore {
     return dek;
   }
 
+  /// حالة البصمة القوية: success / none_enrolled / no_hardware /
+  /// hw_unavailable / unavailable، وnull حيث لا قناة (غير
+  /// أندرويد/اختبارات) فلا يُرفض تفعيل بلا دليل. التفعيل بلا
+  /// بصمة مسجّلة كان ينجح باللفّ وحده ثم الموجّه لا يظهر أبدًا.
+  static Future<String?> biometricStatus() async {
+    try {
+      return await _invokeString('biometricStatus', null);
+    } on Vault2KeystoreTimeoutException {
+      return null;
+    } on Vault2KeystoreUnavailableException {
+      return null;
+    }
+  }
+
   /// حذف مفاتيح Keystore (مسح الجيب الكامل فقط). أفضل جهد:
   /// مهلته تعيد false ولا توقف بقية المسح ولا تعلّقه.
   static Future<bool> deleteKeys() async {

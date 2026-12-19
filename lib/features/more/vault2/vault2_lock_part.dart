@@ -4,25 +4,37 @@ part of 'vault2_screen.dart';
 /// لا ترحيل من القديمة المحذوفة — بقاياها تُطهَّر عند أول فتح.
 extension _Vault2LockPart on _Vault2ScreenState {
   Future<void> _init() async {
-    // تنظيف/تطهير عالق أو رامٍ لا يحبس الشاشة على مؤشر تحميل
-    // بلا نهاية: مهلة لكلٍّ، ثم قراءة الحالة، وأي خطأ يعرض
-    // شاشة القفل (الإنشاء نفسه يعيد فحص الظرف القائم فيرفض
-    // البناء فوقه) بدل تعليق صامت.
+    // قراءة الحالة وموجّه البصمة أولًا: التطهير/الكنس كانا
+    // قبلهما بمهلتين 10+15 ثانية، فالموجّه يتأخر عشرات
+    // الثواني أو لا يظهر أبدًا إن رمى التطهير/انتهت مهلته
+    // (الاستثناء كان يقفز فوق نداء البصمة كله). التنظيف
+    // خلفي الآن بأخطائه وحده، والحالة تُقرأ فورًا.
+    unawaited(() async {
+      try {
+        await Vault2Picker.sweepStale().timeout(
+          const Duration(seconds: 10),
+        );
+      } catch (e) {
+        debugPrint('pocket picker sweep: $e');
+      }
+      try {
+        // حذف القديمة بأمر أحمد وبلا ترحيل: تطهير بلا قراءة.
+        await Vault2Store.purgeOldVaultRemnants().timeout(
+          const Duration(seconds: 15),
+        );
+      } catch (e) {
+        debugPrint('pocket purge: $e');
+      }
+    }());
     try {
-      await Vault2Picker.sweepStale().timeout(const Duration(seconds: 10));
-    } catch (e) {
-      debugPrint('pocket picker sweep: $e');
-    }
-    try {
-      // حذف القديمة بأمر أحمد وبلا ترحيل: تطهير مفاتيحها بلا قراءة.
-      await Vault2Store.purgeOldVaultRemnants().timeout(
-        const Duration(seconds: 15),
-      );
       final has = await _store.hasPin();
       final orphan = await _store.hasOrphanIndex();
       final bio = await _store.biometricEnabled();
       final fails = await _store.failCount();
       final until = await _store.lockUntil();
+      // ملفوف بصمة موجود ولو العلم مطفأ: مسار استرداد شرعي
+      // إن تعذّر مفتاح الجهاز لاحقًا.
+      final wrapped = await _store.hasBiometricWrapped();
       if (!mounted) return;
       _setState(() {
         _hasPin = has;
@@ -33,10 +45,14 @@ extension _Vault2LockPart on _Vault2ScreenState {
         _ready = true;
       });
       _startTicker();
-      // ملفوف بصمة موجود ولو العلم مطفأ: مسار استرداد شرعي
-      // إن تعذّر مفتاح الجهاز لاحقًا.
-      final wrapped = await _store.hasBiometricWrapped();
-      if (has && (bio || wrapped) && until == null) _biometric();
+      if (has && (bio || wrapped) && until == null) {
+        // بعد أول إطار واستقرار الانتقال: موجّه أثناء انتقال
+        // الشاشة يلغيه النظام بصمت فلا يظهر.
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+          if (mounted && !_unlocked) _biometric();
+        });
+      }
     } catch (e) {
       debugPrint('pocket init: $e');
       if (mounted) _setState(() => _ready = true);
@@ -60,7 +76,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
     });
   }
 
-  Future<void> _biometric() async {
+  Future<void> _biometric({int attempt = 0}) async {
     final l10n = AppLocalizations.of(context);
     if (_authBusy) return;
     _authBusy = true;
@@ -122,8 +138,16 @@ extension _Vault2LockPart on _Vault2ScreenState {
     } on TimeoutException {
       if (mounted) _toast(l10n.vaultEnterPinToOpen);
     } on Vault2KeystoreTimeoutException {
-      // موجّه لم يردّ في المهلة: مسار الرقم مفتوح فورًا،
-      // و_authBusy يتحرر في finally فلا قفل بصمة معلّق.
+      // انشغال/مهلة موجّه (موجّه سابق يغلق، Keystore مشغول):
+      // إعادة محاولة قصيرة مرتين قبل الاستسلام للرقم، فلا
+      // تختفي البصمة من دخول كامل بسبب انشغال لحظي. إلغاء
+      // المستخدم نفسه يرجع false بلا استثناء فلا إعادة فوقه.
+      if (attempt < 2 && mounted && !_unlocked) {
+        _authBusy = false;
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+        if (mounted && !_unlocked) return _biometric(attempt: attempt + 1);
+        return;
+      }
       if (mounted) _toast(l10n.vaultEnterPinToOpen);
     } catch (e) {
       debugPrint('pocket biometric: $e');

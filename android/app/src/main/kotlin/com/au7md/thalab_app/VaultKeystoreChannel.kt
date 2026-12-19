@@ -28,6 +28,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
 
 /**
  * مفاتيح Android Keystore للجيب السري: AES-256-GCM غير قابلة
@@ -116,6 +117,14 @@ object VaultKeystoreChannel {
      *  أن يطمس الأول ويترك Dart منتظرًا ردًّا لا يأتي. */
     private val promptInFlight = AtomicBoolean(false)
 
+    /** بداية الموجّه الجاري: ردّ نظام ضائع (نشاط أُعيد إنشاؤه
+     *  والموجّه معروض مثلًا) كان يترك العلم مرفوعًا للأبد فلا
+     *  يظهر أي موجّه بعدها في عمر العملية. بعد السقف يُهجر
+     *  العلم ويُسمح بموجّه جديد. */
+    @Volatile
+    private var promptSinceMs = 0L
+    private const val PROMPT_STALE_MS = 90000L
+
     /** انشغال مؤقت صريح: Dart يعامله مهلة قابلة للمحاولة. */
     private class KeystoreBusyException(message: String) :
         Exception(message)
@@ -129,15 +138,22 @@ object VaultKeystoreChannel {
     private val genInFlight =
         ConcurrentHashMap<String, java.util.concurrent.Future<SecretKey?>>()
 
+    /** أحدث نشاط مسجّل: إعادة إنشاء النشاط تحدّثه، فلا موجّه
+     *  على نشاط منتهٍ محفوظ من تسجيل قديم. */
+    @Volatile
+    private var activityRef: FragmentActivity? = null
+
     fun register(flutterEngine: FlutterEngine, activity: FragmentActivity) {
+        activityRef = activity
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "wrapPepper", "unwrapPepper", "wrapDek",
-                    "deleteKeys", "deviceKeySecurityLevel" ->
+                    "deleteKeys", "deviceKeySecurityLevel",
+                    "derivePinKey", "biometricStatus" ->
                         runKeystore(call, result)
                     "unwrapDekBiometric" -> unwrapDekBiometric(
-                        activity,
+                        activityRef ?: activity,
                         call.argument<String>("data"),
                         call.argument<String>("title") ?: "",
                         call.argument<String>("subtitle") ?: "",
@@ -222,6 +238,12 @@ object VaultKeystoreChannel {
                             ?: existingKeyWatchdog(DEVICE_ALIAS_FALLBACK).value
                         if (key == null) "unknown" else securityLevel(key)
                     }
+                    "derivePinKey" -> derivePinKey(
+                        call.argument<String>("pin"),
+                        call.argument<String>("salt"),
+                        call.argument<Int>("iterations")
+                    )
+                    "biometricStatus" -> biometricStatus()
                     else -> null
                 }
                 reply { it.success(value) }
@@ -628,12 +650,20 @@ object VaultKeystoreChannel {
             }
             return
         }
+        // علم عالق من موجّه ضاع ردّه يُهجر بعد السقف، فلا يموت
+        // ظهور البصمة لبقية عمر العملية.
+        if (promptInFlight.get() &&
+            System.currentTimeMillis() - promptSinceMs > PROMPT_STALE_MS
+        ) {
+            promptInFlight.set(false)
+        }
         if (!promptInFlight.compareAndSet(false, true)) {
             mainHandler.post {
                 result.error("biometric_busy", "Biometric prompt already showing", null)
             }
             return
         }
+        promptSinceMs = System.currentTimeMillis()
         val answered = AtomicBoolean(false)
         fun answerOnce(action: (MethodChannel.Result) -> Unit) {
             if (answered.compareAndSet(false, true)) {
@@ -709,6 +739,20 @@ object VaultKeystoreChannel {
                 return@execute
             }
             mainHandler.post {
+                // لا بصمة قوية مسجّلة: خطأ صريح فوري بدل موجّه
+                // لا يظهر وصمت يبدو تعليقًا.
+                if (BiometricManager.from(activity).canAuthenticate(
+                        BiometricManager.Authenticators.BIOMETRIC_STRONG
+                    ) != BiometricManager.BIOMETRIC_SUCCESS
+                ) {
+                    answerOnce {
+                        it.error(
+                            "biometric_unavailable",
+                            "No strong biometric enrolled", null
+                        )
+                    }
+                    return@post
+                }
                 if (activity.isFinishing || activity.isDestroyed) {
                     // لا موجّه على نشاط منتهٍ: إلغاء صريح يرجع بـPIN.
                     answerOnce { it.success(null) }
@@ -811,6 +855,62 @@ object VaultKeystoreChannel {
                     answerOnce { it.error("biometric_failed", e.message, null) }
                 }
             }
+        }
+    }
+
+    /**
+     * PBKDF2-HMAC-SHA256 أصليًا: نفس خوارزمية Dart وتكراراتها
+     * وملحها وطول مفتاحها (256 بت) وناتجها بايتًا ببايت، لكن
+     * بتنفيذ النظام المسرَّع. النقي في Dart كان 30-60 ثانية
+     * لفتح صحيح واحد. الرقم آسكي بعد تطبيع Dart فترميز
+     * PBEKeySpec لا غموض فيه. حدود صارمة: لا تكرارات خارج
+     * ما تقبله الأظرف أصلًا.
+     */
+    private fun derivePinKey(
+        pin: String?,
+        saltB64: String?,
+        iterations: Int?
+    ): String {
+        require(!pin.isNullOrEmpty() && pin.length <= 64) { "Bad pin" }
+        require(iterations != null && iterations in 1..1000000) {
+            "Bad iterations"
+        }
+        val salt = decodeArg(saltB64)
+        require(salt.size in 8..64) { "Bad salt" }
+        val spec = PBEKeySpec(pin.toCharArray(), salt, iterations, 256)
+        try {
+            val key = SecretKeyFactory
+                .getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(spec)
+                .encoded
+            require(key != null && key.size == 32) { "Bad derived key" }
+            return Base64.encodeToString(key, Base64.NO_WRAP)
+        } finally {
+            spec.clearPassword()
+        }
+    }
+
+    /**
+     * هل توجد بصمة قوية مسجّلة فعلًا؟ تفعيل البصمة كان ينجح
+     * باللفّ وحده حتى بلا بصمة مسجّلة، ثم الموجّه لا يظهر
+     * أبدًا عند الدخول التالي. الحالة تُفحص عند التفعيل وقبل
+     * الموجّه، والمفتاح المشروط يبقى قويًا فقط بلا تخفيض.
+     */
+    private fun biometricStatus(): String {
+        val activity = activityRef ?: return "unavailable"
+        return when (
+            BiometricManager.from(activity).canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG
+            )
+        ) {
+            BiometricManager.BIOMETRIC_SUCCESS -> "success"
+            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ->
+                "none_enrolled"
+            BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ->
+                "no_hardware"
+            BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE ->
+                "hw_unavailable"
+            else -> "unavailable"
         }
     }
 
