@@ -70,13 +70,11 @@ class ThalabPageTransitionsBuilder extends PageTransitionsBuilder {
 class ThalabPageRoute<T> extends PageRouteBuilder<T> {
   ThalabPageRoute({
     required WidgetBuilder builder,
-    bool fullscreenDialog = false,
+    super.fullscreenDialog = false,
     SharedAxisTransitionType type = SharedAxisTransitionType.horizontal,
-    RouteSettings? settings,
+    super.settings,
   }) : super(
-          settings: settings,
           pageBuilder: (context, _, __) => builder(context),
-          fullscreenDialog: fullscreenDialog,
           transitionDuration: ThalabTransitions.page,
           reverseTransitionDuration: ThalabTransitions.pageReverse,
           transitionsBuilder: (context, animation, secondary, child) {
