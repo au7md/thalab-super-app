@@ -18,17 +18,28 @@ void main() {
     expect(ThalabTheme.darkBackground, const Color(0xFF12100E));
     expect(ThalabTheme.darkCardSurface, const Color(0xFF1E1915));
     expect(ThalabAccentPreset.foxOrange.primary, const Color(0xFFF36B21));
-    expect(ratio(ThalabTheme.darkSlate, ThalabTheme.creamBackground),
-        greaterThanOrEqualTo(4.5));
-    expect(ratio(ThalabTheme.mutedSlate, ThalabTheme.creamBackground),
-        greaterThanOrEqualTo(4.5));
-    expect(ratio(ThalabTheme.darkTextPrimary, ThalabTheme.darkBackground),
-        greaterThanOrEqualTo(4.5));
-    expect(ratio(ThalabTheme.darkTextMuted, ThalabTheme.darkCardSurface),
-        greaterThanOrEqualTo(4.5));
     expect(
-        ratio(ThalabFloatingNavBar.inactiveColor(true),
-            ThalabFloatingNavBar.drawerColor(true)),
-        greaterThanOrEqualTo(4.5));
+      ratio(ThalabTheme.darkSlate, ThalabTheme.creamBackground),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      ratio(ThalabTheme.mutedSlate, ThalabTheme.creamBackground),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      ratio(ThalabTheme.darkTextPrimary, ThalabTheme.darkBackground),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      ratio(ThalabTheme.darkTextMuted, ThalabTheme.darkCardSurface),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      ratio(
+        ThalabFloatingNavBar.inactiveColor(true),
+        ThalabFloatingNavBar.drawerColor(true),
+      ),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 }

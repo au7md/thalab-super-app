@@ -600,8 +600,10 @@ void main() {
       expect(resolveLocationLabel(en, 'القاهرة، مصر'), 'Cairo, Egypt');
       // اسم مدينة وحده (تسمية القبلة القديمة) ولاحقة إحداثيات GPS.
       expect(resolveLocationLabel(en, 'مكة المكرمة'), 'Makkah, Saudi Arabia');
-      expect(resolveLocationLabel(en, 'القاهرة، مصر (30.04, 31.24)'),
-          'Cairo, Egypt (30.04, 31.24)');
+      expect(
+        resolveLocationLabel(en, 'القاهرة، مصر (30.04, 31.24)'),
+        'Cairo, Egypt (30.04, 31.24)',
+      );
       // تسمية مستخدم لا تطابق مدينة معروفة تبقى كما هي.
       expect(resolveLocationLabel(en, 'بيتي'), 'بيتي');
     });
@@ -619,17 +621,35 @@ void main() {
     test('بحث المدن يعمل بالإنجليزية أيضًا', () {
       final cairo = offlineCityPresets.first;
       expect(
-          cityMatchesQuery(cairo.name, cairo.country, 'cairo',
-              nameEn: cairo.nameEn, countryEn: cairo.countryEn),
-          isTrue);
+        cityMatchesQuery(
+          cairo.name,
+          cairo.country,
+          'cairo',
+          nameEn: cairo.nameEn,
+          countryEn: cairo.countryEn,
+        ),
+        isTrue,
+      );
       expect(
-          cityMatchesQuery(cairo.name, cairo.country, 'egypt',
-              nameEn: cairo.nameEn, countryEn: cairo.countryEn),
-          isTrue);
+        cityMatchesQuery(
+          cairo.name,
+          cairo.country,
+          'egypt',
+          nameEn: cairo.nameEn,
+          countryEn: cairo.countryEn,
+        ),
+        isTrue,
+      );
       expect(
-          cityMatchesQuery(cairo.name, cairo.country, 'doha',
-              nameEn: cairo.nameEn, countryEn: cairo.countryEn),
-          isFalse);
+        cityMatchesQuery(
+          cairo.name,
+          cairo.country,
+          'doha',
+          nameEn: cairo.nameEn,
+          countryEn: cairo.countryEn,
+        ),
+        isFalse,
+      );
     });
   });
 }

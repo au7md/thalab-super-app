@@ -13,8 +13,9 @@ void main() {
 
   setUpAll(loadFonts);
 
-  testWidgets('الرئيسية: ثلاثة اختصارات فقط وبلا قمر أو شريط بحث عريض',
-      (tester) async {
+  testWidgets('الرئيسية: ثلاثة اختصارات فقط وبلا قمر أو شريط بحث عريض', (
+    tester,
+  ) async {
     seedPreferences();
     await renderScreen(tester, const MusicStudioScreen());
 
@@ -55,11 +56,11 @@ void main() {
   });
 
   test('زرا تشغيل وعشوائي أصغر: ارتفاع 40 ومرفوعان لأعلى', () {
-    final widgets =
-        File('lib/features/music/music_studio_widgets.dart').readAsStringSync();
+    final widgets = File('lib/features/music/music_studio_widgets.dart')
+        .readAsStringSync();
     expect(widgets, contains('BoxConstraints(minHeight: 40)'));
-    final build =
-        File('lib/features/music/music_studio_build.dart').readAsStringSync();
+    final build = File('lib/features/music/music_studio_build.dart')
+        .readAsStringSync();
     expect(build, isNot(contains('_buildSearchField')));
     expect(build, isNot(contains('Icons.bedtime_rounded')));
     expect(build, contains('centerTitle: false'));

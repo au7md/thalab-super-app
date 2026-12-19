@@ -52,9 +52,11 @@ void main() {
 
   group('سجلات السلة — ترميز وفك متسامح', () {
     test('ذهاب وعودة يحفظ الحقول', () {
-      final decoded = decodeTrashRecords(encodeTrashRecords([
-        _record('7', trashedAtMs: 5000, typeInt: AssetType.video.index),
-      ]));
+      final decoded = decodeTrashRecords(
+        encodeTrashRecords([
+          _record('7', trashedAtMs: 5000, typeInt: AssetType.video.index),
+        ]),
+      );
       expect(decoded, hasLength(1));
       expect(decoded.single.id, '7');
       expect(decoded.single.isVideo, isTrue);
@@ -71,17 +73,20 @@ void main() {
 
     test('سجل مشوّه يُتخطى وحده وباقي السلة سليم', () {
       final decoded = decodeTrashRecords(
-          '[{"id":"","trashedAt":1},{"trashedAt":1},{"id":"9"},'
-          '{"id":"8","type":1,"title":"a.jpg","trashedAt":2000}]');
+        '[{"id":"","trashedAt":1},{"trashedAt":1},{"id":"9"},'
+        '{"id":"8","type":1,"title":"a.jpg","trashedAt":2000}]',
+      );
       expect(decoded.map((r) => r.id), ['8']);
     });
 
     test('تكرار المعرّف: الأحدث نقلًا يفوز والترتيب الأحدث أولًا', () {
-      final decoded = decodeTrashRecords(encodeTrashRecords([
-        _record('1', trashedAtMs: 1000),
-        _record('2', trashedAtMs: 3000),
-        _record('1', trashedAtMs: 2000),
-      ]));
+      final decoded = decodeTrashRecords(
+        encodeTrashRecords([
+          _record('1', trashedAtMs: 1000),
+          _record('2', trashedAtMs: 3000),
+          _record('1', trashedAtMs: 2000),
+        ]),
+      );
       expect(decoded.map((r) => r.id), ['2', '1']);
       expect(decoded.last.trashedAtMs, 2000);
     });
@@ -101,8 +106,10 @@ void main() {
       final fresh = _record('2', trashedAtMs: now.millisecondsSinceEpoch);
       expect(fresh.estimatedDaysLeft(now), galleryTrashRetentionDays);
       // ساعة جهاز رجعت للخلف: لا أيام سالبة
-      final future =
-          _record('3', trashedAtMs: now.millisecondsSinceEpoch + 86400000);
+      final future = _record(
+        '3',
+        trashedAtMs: now.millisecondsSinceEpoch + 86400000,
+      );
       expect(future.daysInTrash(now), 0);
     });
 
@@ -128,23 +135,27 @@ void main() {
       expect(prefs.containsKey(galleryTrashKey), isFalse);
     });
 
-    test('مفتاح السلة مستثنى من النسخة الاحتياطية تصديرًا واستيرادًا',
-        () async {
-      expect(isBackupSecretKey(galleryTrashKey), isTrue);
-      SharedPreferences.setMockInitialValues({
-        galleryTrashKey: encodeTrashRecords([_record('5')]),
-        'prayer_method_override': 'ummalqura',
-      });
-      final prefs = await SharedPreferences.getInstance();
-      final snapshot = backupSnapshotPrefs(prefs);
-      expect(snapshot.containsKey(galleryTrashKey), isFalse);
-      expect(snapshot['prayer_method_override'], 'ummalqura');
-      final applied = await restoreBackupPrefs(prefs, {
-        galleryTrashKey: '[{"id":"999","trashedAt":1}]',
-      });
-      expect(applied, 0);
-      expect(
-          decodeTrashRecords(prefs.getString(galleryTrashKey)).single.id, '5');
-    });
+    test(
+      'مفتاح السلة مستثنى من النسخة الاحتياطية تصديرًا واستيرادًا',
+      () async {
+        expect(isBackupSecretKey(galleryTrashKey), isTrue);
+        SharedPreferences.setMockInitialValues({
+          galleryTrashKey: encodeTrashRecords([_record('5')]),
+          'prayer_method_override': 'ummalqura',
+        });
+        final prefs = await SharedPreferences.getInstance();
+        final snapshot = backupSnapshotPrefs(prefs);
+        expect(snapshot.containsKey(galleryTrashKey), isFalse);
+        expect(snapshot['prayer_method_override'], 'ummalqura');
+        final applied = await restoreBackupPrefs(prefs, {
+          galleryTrashKey: '[{"id":"999","trashedAt":1}]',
+        });
+        expect(applied, 0);
+        expect(
+          decodeTrashRecords(prefs.getString(galleryTrashKey)).single.id,
+          '5',
+        );
+      },
+    );
   });
 }

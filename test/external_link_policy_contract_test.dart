@@ -80,14 +80,12 @@ void main() {
     }
     // ركن QR إنشاء فقط (حُذف التحليل نهائيًا) فلا يفتح روابط
     // أصلًا؛ المستعمل الوحيد للقناة «بلّغ عن مشكلة» (mailto).
-    final qr = File(
-      'lib/features/more/utilities/qr_corner_screen.dart',
-    ).readAsStringSync();
+    final qr = File('lib/features/more/utilities/qr_corner_screen.dart')
+        .readAsStringSync();
     expect(qr, isNot(contains('openUserConfirmedUrl')));
     expect(qr, isNot(contains('openExternalUrl')));
-    final report = File(
-      'lib/features/more/system/report_problem.dart',
-    ).readAsStringSync();
+    final report = File('lib/features/more/system/report_problem.dart')
+        .readAsStringSync();
     expect(report, contains('openUserConfirmedUrl'));
   });
 
@@ -96,8 +94,8 @@ void main() {
     expect(notice, contains('17 ملف صوت مدمجًا (14 أذان + 3 منبّه قبل الفجر)'));
     expect(notice.toLowerCase(), isNot(contains('pixabay')));
     expect(notice, contains('تنبيه النظام القياسي'));
-    final pomodoro =
-        File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
+    final pomodoro = File('lib/features/more/focus/pomodoro_screen.dart')
+        .readAsStringSync();
     for (final url in urlsIn(pomodoro)) {
       expect(notice, contains(url), reason: url);
     }

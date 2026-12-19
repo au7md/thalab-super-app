@@ -154,14 +154,13 @@ void main() {
         bool isWork = true,
         int deadline = 2000,
         int now = 1000,
-      }) =>
-          focusRestoreAction(
-            hasState: true,
-            running: running,
-            isWork: isWork,
-            deadlineMs: deadline,
-            nowMs: now,
-          );
+      }) => focusRestoreAction(
+        hasState: true,
+        running: running,
+        isWork: isWork,
+        deadlineMs: deadline,
+        nowMs: now,
+      );
       expect(
         focusRestoreAction(
           hasState: false,
@@ -254,10 +253,7 @@ void main() {
       await hub.completeFocusSession(minutes: 25, at: yesterday);
       expect(hub.focusTodayMinutes, 0);
       expect(hub.focusSessionsToday, 0);
-      expect(
-        hub.focusHistory[ThalabHubService.dayKey(yesterday)]?.minutes,
-        25,
-      );
+      expect(hub.focusHistory[ThalabHubService.dayKey(yesterday)]?.minutes, 25);
       expect(hub.totalFocusMinutes, 25);
     });
 

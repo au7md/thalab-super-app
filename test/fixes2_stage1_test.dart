@@ -79,18 +79,23 @@ void main() {
     expect(darkOpaque / total, lessThan(0.08));
   });
 
-  testWidgets('قارئ الذكر: لا أسهم جانبية والسابق/التالي أسفل البطاقة',
-      (t) async {
+  testWidgets('قارئ الذكر: لا أسهم جانبية والسابق/التالي أسفل البطاقة', (
+    t,
+  ) async {
     seedPreferences();
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(appFor(const AdhkarReaderScreen(
-      title: 'أذكار الصباح',
-      categoryKey: 'sabah',
-      items: _items,
-      accent: Color(0xFFD97706),
-    )));
+    await t.pumpWidget(
+      appFor(
+        const AdhkarReaderScreen(
+          title: 'أذكار الصباح',
+          categoryKey: 'sabah',
+          items: _items,
+          accent: Color(0xFFD97706),
+        ),
+      ),
+    );
     await _pump(t);
     expect(t.takeException(), isNull);
     expect(find.text('1 من 3'), findsOneWidget);
@@ -108,11 +113,13 @@ void main() {
     expect(next.dy, greaterThan(680));
     // زر العودة للحالي مخفي وأنت على الحالي.
     expect(
-        t
-            .widget<AnimatedOpacity>(
-                find.byKey(const ValueKey('adhkar_return_pill_opacity')))
-            .opacity,
-        0);
+      t
+          .widget<AnimatedOpacity>(
+            find.byKey(const ValueKey('adhkar_return_pill_opacity')),
+          )
+          .opacity,
+      0,
+    );
     // التالي ينقل للعرض ويظهر زر العودة برقم الحالي، والعودة ترجع له.
     await t.tap(find.byTooltip('الذكر التالي'));
     await _pump(t, 3);
@@ -129,15 +136,17 @@ void main() {
     t.view.physicalSize = const Size(360, 640);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(appFor(
-      const AdhkarReaderScreen(
-        title: 'أذكار الصباح',
-        categoryKey: 'sabah',
-        items: _items,
-        accent: Color(0xFFD97706),
+    await t.pumpWidget(
+      appFor(
+        const AdhkarReaderScreen(
+          title: 'أذكار الصباح',
+          categoryKey: 'sabah',
+          items: _items,
+          accent: Color(0xFFD97706),
+        ),
+        textScale: 1.3,
       ),
-      textScale: 1.3,
-    ));
+    );
     await _pump(t);
     expect(t.takeException(), isNull);
     expect(find.byTooltip('الذكر التالي'), findsOneWidget);
@@ -154,9 +163,11 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(appFor(const Scaffold(body: RafiqTab())));
     await _pump(t);
-    for (var i = 0;
-        i < 10 && find.text('تقبل الله منك يا أحمد').evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 10 && find.text('تقبل الله منك يا أحمد').evaluate().isEmpty;
+      i++
+    ) {
       await t.drag(find.byType(ListView).first, const Offset(0, -700));
       await _pump(t, 3);
     }

@@ -9,24 +9,25 @@ M3uTrackRef track(
   String title = '',
   String artist = '',
   int durationSeconds = 0,
-}) =>
-    M3uTrackRef(
-      id: id,
-      path: path,
-      title: title,
-      artist: artist,
-      durationSeconds: durationSeconds,
-    );
+}) => M3uTrackRef(
+  id: id,
+  path: path,
+  title: title,
+  artist: artist,
+  durationSeconds: durationSeconds,
+);
 
 void main() {
   group('تحليل M3U', () {
     test('EXTM3U وEXTINF وPLAYLIST ومداخل بترتيبها', () {
-      final r = parseM3u('#EXTM3U\n'
-          '#PLAYLIST:سفر\n'
-          '#EXTINF:180,أغنية أولى\n'
-          '/storage/emulated/0/Music/one.mp3\n'
-          '#EXTINF:-1,ثانية, بفاصلة\n'
-          'relative/two.mp3\n');
+      final r = parseM3u(
+        '#EXTM3U\n'
+        '#PLAYLIST:سفر\n'
+        '#EXTINF:180,أغنية أولى\n'
+        '/storage/emulated/0/Music/one.mp3\n'
+        '#EXTINF:-1,ثانية, بفاصلة\n'
+        'relative/two.mp3\n',
+      );
       expect(r.playlistName, 'سفر');
       expect(r.entries.length, 2);
       expect(r.entries[0].durationSeconds, 180);
@@ -37,12 +38,14 @@ void main() {
     });
 
     test('CRLF وCR وBOM وأسطر فارغة وتعليقات', () {
-      final r = parseM3u('\uFEFF#EXTM3U\r\n'
-          '# تعليق حر\r\n'
-          '#EXTGRP:مجموعة\r'
-          '\r\n'
-          '/a/one.mp3\r\n'
-          '  /a/two.mp3  \n');
+      final r = parseM3u(
+        '\uFEFF#EXTM3U\r\n'
+        '# تعليق حر\r\n'
+        '#EXTGRP:مجموعة\r'
+        '\r\n'
+        '/a/one.mp3\r\n'
+        '  /a/two.mp3  \n',
+      );
       expect(r.entries.map((e) => e.location), ['/a/one.mp3', '/a/two.mp3']);
       expect(r.ignoredDirectives, 3); // EXTM3U + تعليق + EXTGRP
     });
@@ -55,20 +58,24 @@ void main() {
     });
 
     test('EXTINF بخصائص مقتبسة فيها فاصلة ومدة عشرية', () {
-      final r = parseM3u('#EXTM3U\n'
-          '#EXTINF:187.6 tvg-id="a,b" group-title="x",العنوان الحقيقي\n'
-          '/a/one.mp3\n');
+      final r = parseM3u(
+        '#EXTM3U\n'
+        '#EXTINF:187.6 tvg-id="a,b" group-title="x",العنوان الحقيقي\n'
+        '/a/one.mp3\n',
+      );
       expect(r.entries.single.durationSeconds, 188);
       expect(r.entries.single.title, 'العنوان الحقيقي');
     });
 
     test('EXTINF مشوّه أو بلا موقع بعده لا يلتصق بمدخل بعيد', () {
-      final r = parseM3u('#EXTINF:مش رقم\n'
-          '/a/one.mp3\n'
-          '#EXTINF:100,عنوان يتيم\n'
-          '# تعليق يقطع الارتباط\n'
-          '/a/two.mp3\n'
-          '#EXTINF:50,بلا موقع أصلًا\n');
+      final r = parseM3u(
+        '#EXTINF:مش رقم\n'
+        '/a/one.mp3\n'
+        '#EXTINF:100,عنوان يتيم\n'
+        '# تعليق يقطع الارتباط\n'
+        '/a/two.mp3\n'
+        '#EXTINF:50,بلا موقع أصلًا\n',
+      );
       expect(r.entries.length, 2);
       expect(r.entries[0].durationSeconds, isNull);
       expect(r.entries[0].title, isNull);
@@ -76,8 +83,10 @@ void main() {
     });
 
     test('اقتباس محيط وfile:// مرمّز يُفكّان لمسار حقيقي', () {
-      final r = parseM3u('"/a/my song.mp3"\n'
-          'file:///storage/emulated/0/Music/my%20song.mp3\n');
+      final r = parseM3u(
+        '"/a/my song.mp3"\n'
+        'file:///storage/emulated/0/Music/my%20song.mp3\n',
+      );
       expect(r.entries[0].location, '/a/my song.mp3');
       expect(r.entries[1].location, '/storage/emulated/0/Music/my song.mp3');
     });
@@ -96,8 +105,10 @@ void main() {
 
   group('فكّ ترميز البايتات', () {
     test('UTF-8 عربي سليم', () {
-      expect(decodeM3uBytes(utf8.encode('#EXTINF:1,تلاوة\n/a.mp3')),
-          contains('تلاوة'));
+      expect(
+        decodeM3uBytes(utf8.encode('#EXTINF:1,تلاوة\n/a.mp3')),
+        contains('تلاوة'),
+      );
     });
 
     test('UTF-16LE بعلامة BOM (تصدير ويندوز)', () {
@@ -113,7 +124,7 @@ void main() {
       final bytes = <int>[
         ...latin1.encode('/a/caf'),
         0xE9,
-        ...latin1.encode('.mp3')
+        ...latin1.encode('.mp3'),
       ];
       expect(decodeM3uBytes(bytes), '/a/café.mp3');
     });
@@ -121,31 +132,41 @@ void main() {
 
   group('تصدير M3U', () {
     final library = [
-      track('1', '/storage/emulated/0/Music/one.mp3',
-          title: 'أولى', artist: 'فنان', durationSeconds: 180),
+      track(
+        '1',
+        '/storage/emulated/0/Music/one.mp3',
+        title: 'أولى',
+        artist: 'فنان',
+        durationSeconds: 180,
+      ),
       track('2', '/data/files/rec.m4a', title: 'تسجيل'),
     ];
 
     test('صيغة كاملة: ترويسة واسم وEXTINF ومسارات بترتيب القائمة', () {
       final r = buildM3uExport(
-          playlistName: 'سفر', ids: ['2', '1'], library: library);
+        playlistName: 'سفر',
+        ids: ['2', '1'],
+        library: library,
+      );
       expect(r.exportedCount, 2);
       expect(r.skippedCount, 0);
       expect(
-          r.content,
-          '#EXTM3U\n'
-          '#PLAYLIST:سفر\n'
-          '#EXTINF:-1,تسجيل\n'
-          '/data/files/rec.m4a\n'
-          '#EXTINF:180,فنان - أولى\n'
-          '/storage/emulated/0/Music/one.mp3\n');
+        r.content,
+        '#EXTM3U\n'
+        '#PLAYLIST:سفر\n'
+        '#EXTINF:-1,تسجيل\n'
+        '/data/files/rec.m4a\n'
+        '#EXTINF:180,فنان - أولى\n'
+        '/storage/emulated/0/Music/one.mp3\n',
+      );
     });
 
     test('غير المتاح يُعدّ متخطّى ولا يُخترع له مسار', () {
       final r = buildM3uExport(
-          playlistName: 'ق',
-          ids: ['1', 'محذوف', 'أيضًا محذوف'],
-          library: library);
+        playlistName: 'ق',
+        ids: ['1', 'محذوف', 'أيضًا محذوف'],
+        library: library,
+      );
       expect(r.exportedCount, 1);
       expect(r.skippedCount, 2);
       expect(r.content, isNot(contains('محذوف')));
@@ -166,15 +187,23 @@ void main() {
 
     test('عنوان فارغ يسقط لاسم الملف، واسم قائمة فارغ بلا PLAYLIST', () {
       final r = buildM3uExport(
-          playlistName: '  ', ids: ['3'], library: [track('3', '/a/y.mp3')]);
+        playlistName: '  ',
+        ids: ['3'],
+        library: [track('3', '/a/y.mp3')],
+      );
       expect(r.content, '#EXTM3U\n#EXTINF:-1,y.mp3\n/a/y.mp3\n');
     });
 
     test('ذهاب وعودة: تصدير ثم استيراد على نفس المكتبة يطابق الكل', () {
       final exported = buildM3uExport(
-          playlistName: 'سفر', ids: ['1', '2'], library: library);
-      final match =
-          matchM3uEntries(parseM3u(exported.content).entries, library);
+        playlistName: 'سفر',
+        ids: ['1', '2'],
+        library: library,
+      );
+      final match = matchM3uEntries(
+        parseM3u(exported.content).entries,
+        library,
+      );
       expect(match.matchedIds, ['1', '2']);
       expect(match.unmatchedLocations, isEmpty);
     });
@@ -183,8 +212,12 @@ void main() {
   group('مطابقة الاستيراد بمكتبة الجهاز', () {
     final library = [
       track('1', '/storage/emulated/0/Music/one.mp3', title: 'أولى'),
-      track('2', '/storage/emulated/0/Music/two.mp3',
-          title: 'ثانية', artist: 'فنان'),
+      track(
+        '2',
+        '/storage/emulated/0/Music/two.mp3',
+        title: 'ثانية',
+        artist: 'فنان',
+      ),
       track('3', '/storage/ABCD-1234/Podcasts/ep1.mp3', title: 'حلقة'),
       track('4', '/storage/emulated/0/Download/ep1.mp3', title: 'حلقة أخرى'),
     ];
@@ -193,8 +226,10 @@ void main() {
         matchM3uEntries(parseM3u(content).entries, library);
 
     test('مسار كامل مطابق ومسار جهاز آخر بلاحقة مجلد+ملف', () {
-      final r = match('/storage/emulated/0/Music/one.mp3\n'
-          '/storage/9999-FFFF/Music/two.mp3\n');
+      final r = match(
+        '/storage/emulated/0/Music/one.mp3\n'
+        '/storage/9999-FFFF/Music/two.mp3\n',
+      );
       expect(r.matchedIds, ['1', '2']);
     });
 
@@ -229,26 +264,33 @@ void main() {
       expect(match('#EXTINF:60,ثانية\n/old/x.mp3\n').matchedIds, ['2']);
     });
 
-    test('روابط ومسارات غائبة تُبلَّغ غير مطابَقة، والعدّادات تجمع للإجمالي',
-        () {
-      final r = match('https://example.com/stream.mp3\n'
+    test(
+      'روابط ومسارات غائبة تُبلَّغ غير مطابَقة، والعدّادات تجمع للإجمالي',
+      () {
+        final r = match(
+          'https://example.com/stream.mp3\n'
           '/storage/emulated/0/Music/one.mp3\n'
           '/storage/emulated/0/Music/one.mp3\n'
           'ep1.mp3\n'
-          '/nowhere/ghost.mp3\n');
-      expect(r.matchedIds, ['1']);
-      expect(r.duplicateCount, 1);
-      expect(r.ambiguousLocations.length, 1);
-      expect(r.unmatchedLocations,
-          ['https://example.com/stream.mp3', '/nowhere/ghost.mp3']);
-      expect(
+          '/nowhere/ghost.mp3\n',
+        );
+        expect(r.matchedIds, ['1']);
+        expect(r.duplicateCount, 1);
+        expect(r.ambiguousLocations.length, 1);
+        expect(r.unmatchedLocations, [
+          'https://example.com/stream.mp3',
+          '/nowhere/ghost.mp3',
+        ]);
+        expect(
           r.matchedCount +
               r.unmatchedLocations.length +
               r.ambiguousLocations.length +
               r.duplicateCount,
-          r.totalEntries);
-      expect(r.totalEntries, 5);
-    });
+          r.totalEntries,
+        );
+        expect(r.totalEntries, 5);
+      },
+    );
 
     test('مكتبة فارغة: الكل غير مطابَق بلا انهيار', () {
       final r = matchM3uEntries(parseM3u('/a/one.mp3\n').entries, const []);
@@ -258,21 +300,24 @@ void main() {
 
   group('تطبيق الاستيراد وتسمية الملفات', () {
     M3uMatchResult fakeMatch(List<String> ids) => M3uMatchResult(
-          matchedIds: ids,
-          unmatchedLocations: const [],
-          ambiguousLocations: const [],
-          duplicateCount: 0,
-          totalEntries: ids.length,
-        );
+      matchedIds: ids,
+      unmatchedLocations: const [],
+      ambiguousLocations: const [],
+      duplicateCount: 0,
+      totalEntries: ids.length,
+    );
 
     test('بلا مطابقة لا تُنشأ قائمة فارغة', () {
       final playlists = <String, List<String>>{};
       expect(
-          applyM3uImport(playlists,
-              desiredName: 'سفر',
-              fallbackName: 'مستوردة',
-              match: fakeMatch(const [])),
-          isNull);
+        applyM3uImport(
+          playlists,
+          desiredName: 'سفر',
+          fallbackName: 'مستوردة',
+          match: fakeMatch(const []),
+        ),
+        isNull,
+      );
       expect(playlists, isEmpty);
     });
 
@@ -281,10 +326,12 @@ void main() {
         'سفر': ['9'],
         'سفر (2)': ['8'],
       };
-      final name = applyM3uImport(playlists,
-          desiredName: ' سفر ',
-          fallbackName: 'مستوردة',
-          match: fakeMatch(['1', '2']));
+      final name = applyM3uImport(
+        playlists,
+        desiredName: ' سفر ',
+        fallbackName: 'مستوردة',
+        match: fakeMatch(['1', '2']),
+      );
       expect(name, 'سفر (3)');
       expect(playlists['سفر'], ['9']);
       expect(playlists['سفر (3)'], ['1', '2']);

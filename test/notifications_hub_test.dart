@@ -28,8 +28,9 @@ void main() {
       // (الثالث على الحافة، فبنثبّت أول اثنين على الأقل).
       final now = gregorianOf(1448, 2, 1);
       final plan = hijriReminderPlan(now, 0);
-      final white =
-          plan.where((r) => r.label.contains('الأيام البيض')).toList();
+      final white = plan
+          .where((r) => r.label.contains('الأيام البيض'))
+          .toList();
       expect(white.length, greaterThanOrEqualTo(2));
       for (final r in white) {
         expect(r.startsTomorrow, isTrue);
@@ -47,8 +48,9 @@ void main() {
       final white = plan.where((r) => r.label.contains('الأيام البيض'));
       expect(white, isNotEmpty); // ذو القعدة ومحرم السنة الجاية
       for (final r in white) {
-        final startH =
-            HijriCalendar.fromDate(r.notifyAt.add(const Duration(days: 1)));
+        final startH = HijriCalendar.fromDate(
+          r.notifyAt.add(const Duration(days: 1)),
+        );
         expect(startH.hMonth, isNot(12));
         expect(startH.hDay, 13);
       }
@@ -60,8 +62,9 @@ void main() {
       final tasua = plan.singleWhere((r) => r.label.contains('تاسوعاء'));
       expect(tasua.startsTomorrow, isTrue);
       expect(tasua.notifyAt, gregorianOf(1448, 1, 8, hour: 8));
-      final ashura =
-          plan.singleWhere((r) => r.label.contains('عاشوراء المبارك'));
+      final ashura = plan.singleWhere(
+        (r) => r.label.contains('عاشوراء المبارك'),
+      );
       expect(ashura.startsTomorrow, isFalse);
       expect(ashura.notifyAt, gregorianOf(1448, 1, 10, hour: 8));
       for (final r in plan) {
@@ -75,40 +78,54 @@ void main() {
 
     test('فرق الهلال يزيح يوم التذكير بنفس المقدار', () {
       final now = gregorianOf(1448, 2, 5);
-      final base = hijriReminderPlan(now, 0)
-          .firstWhere((r) => r.label.contains('الأيام البيض'));
-      final shifted = hijriReminderPlan(now, 1)
-          .firstWhere((r) => r.label.contains('الأيام البيض'));
+      final base = hijriReminderPlan(
+        now,
+        0,
+      ).firstWhere((r) => r.label.contains('الأيام البيض'));
+      final shifted = hijriReminderPlan(
+        now,
+        1,
+      ).firstWhere((r) => r.label.contains('الأيام البيض'));
       expect(
-          base.notifyAt.difference(shifted.notifyAt), const Duration(days: 1));
+        base.notifyAt.difference(shifted.notifyAt),
+        const Duration(days: 1),
+      );
     });
   });
 
   group('اختيار صوت الأذان كما يصل للنظام الأصلي', () {
     test('الافتراضي يبقى افتراضيًا بنغمة النظام', () {
-      expect(nativeMuezzinArg('default', AdhanSounds.defaultId),
-          kNativeDefaultSound);
+      expect(
+        nativeMuezzinArg('default', AdhanSounds.defaultId),
+        kNativeDefaultSound,
+      );
     });
 
     test('المستورد المتاح يمر كما هو، وغير المتاح يصل بالافتراضي', () {
       expect(nativeMuezzinArg('user_1_1', 'user_1_1'), 'user_1_1');
-      expect(nativeMuezzinArg('user_1_1', AdhanSounds.defaultId),
-          kNativeDefaultSound);
+      expect(
+        nativeMuezzinArg('user_1_1', AdhanSounds.defaultId),
+        kNativeDefaultSound,
+      );
       // اختيار قديم مزال حُسم للافتراضي قبل الإرسال.
-      expect(nativeMuezzinArg('old_removed_id', AdhanSounds.defaultId),
-          kNativeDefaultSound);
+      expect(
+        nativeMuezzinArg('old_removed_id', AdhanSounds.defaultId),
+        kNativeDefaultSound,
+      );
     });
   });
 
   group('مركز الإشعارات يعرض حالة النظام بصدق', () {
     const adhanChannel = MethodChannel('com.au7md.thalab_app/adhan');
-    const pluginChannel =
-        MethodChannel('dexterous.com/flutter/local_notifications');
+    const pluginChannel = MethodChannel(
+      'dexterous.com/flutter/local_notifications',
+    );
 
     setUp(() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
-      AdhanSounds.testDirOverride =
-          Directory.systemTemp.createTempSync('thalab_adhan_test');
+      AdhanSounds.testDirOverride = Directory.systemTemp.createTempSync(
+        'thalab_adhan_test',
+      );
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(adhanChannel, (call) async {
@@ -155,18 +172,20 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.75;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        theme: ThalabTheme.lightTheme,
-        locale: locale,
-        supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: const NotificationsHubScreen(),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThalabTheme.lightTheme,
+          locale: locale,
+          supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const NotificationsHubScreen(),
+        ),
+      );
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
       }
@@ -177,49 +196,58 @@ void main() {
     Future<void> unmount(WidgetTester tester) async {
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       for (var i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 400));
       }
     }
 
-    testWidgets('أذونات مقفولة تظهر بأسبابها وأزرار إصلاحها والموقع الافتراضي',
-        (tester) async {
-      final semantics = tester.ensureSemantics();
-      await pumpHub(tester, const Locale('ar', 'EG'));
+    testWidgets(
+      'أذونات مقفولة تظهر بأسبابها وأزرار إصلاحها والموقع الافتراضي',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pumpHub(tester, const Locale('ar', 'EG'));
 
-      // الحالة في تبويب «المزيد» (كان «الهدوء»).
-      expect(find.text('الصلوات'), findsOneWidget);
-      expect(find.text('الأذكار'), findsOneWidget);
-      expect(find.text('قوة التنبيه'), findsNothing);
-      await tester.tap(find.text('المزيد'));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.scrollUntilVisible(find.text('حالة الأذان والأذونات'), 300);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('إذن الإشعارات'), findsOneWidget);
-      expect(find.textContaining('مقفول — الأذان والتذكيرات مش هيوصلوا'),
-          findsOneWidget);
-      expect(find.text('تفعيل'), findsOneWidget);
-      // دقة التذكيرات منفصلة عن دقة الأذان نفسه (منبّه نظام).
-      expect(find.textContaining('الأذان نفسه دقيق دائمًا'), findsOneWidget);
-      expect(find.text('السماح بالمنبهات الدقيقة'), findsOneWidget);
-      expect(find.text('الاستثناء من توفير البطارية'), findsOneWidget);
-      expect(find.textContaining('عدم الإزعاج مفعّل'), findsOneWidget);
-      expect(find.textContaining('أذانات مجدولة: 150'), findsOneWidget);
-      // لا موقع محفوظ: القاهرة الافتراضية معلنة لا صامتة.
-      expect(find.textContaining('القاهرة (افتراضي'), findsOneWidget);
-      // مفاتيح لها تسميات قارئ شاشة.
-      // التصميم المعتمد: بلا مفتاح يفعّل الكل.
-      expect(find.bySemanticsLabel('تفعيل كل التنبيهات'), findsNothing);
-      expect(find.bySemanticsLabel('الأذان يحترم وضع الصامت'), findsOneWidget);
+        // الحالة في تبويب «المزيد» (كان «الهدوء»).
+        expect(find.text('الصلوات'), findsOneWidget);
+        expect(find.text('الأذكار'), findsOneWidget);
+        expect(find.text('قوة التنبيه'), findsNothing);
+        await tester.tap(find.text('المزيد'));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.scrollUntilVisible(
+          find.text('حالة الأذان والأذونات'),
+          300,
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('إذن الإشعارات'), findsOneWidget);
+        expect(
+          find.textContaining('مقفول — الأذان والتذكيرات مش هيوصلوا'),
+          findsOneWidget,
+        );
+        expect(find.text('تفعيل'), findsOneWidget);
+        // دقة التذكيرات منفصلة عن دقة الأذان نفسه (منبّه نظام).
+        expect(find.textContaining('الأذان نفسه دقيق دائمًا'), findsOneWidget);
+        expect(find.text('السماح بالمنبهات الدقيقة'), findsOneWidget);
+        expect(find.text('الاستثناء من توفير البطارية'), findsOneWidget);
+        expect(find.textContaining('عدم الإزعاج مفعّل'), findsOneWidget);
+        expect(find.textContaining('أذانات مجدولة: 150'), findsOneWidget);
+        // لا موقع محفوظ: القاهرة الافتراضية معلنة لا صامتة.
+        expect(find.textContaining('القاهرة (افتراضي'), findsOneWidget);
+        // مفاتيح لها تسميات قارئ شاشة.
+        // التصميم المعتمد: بلا مفتاح يفعّل الكل.
+        expect(find.bySemanticsLabel('تفعيل كل التنبيهات'), findsNothing);
+        expect(
+          find.bySemanticsLabel('الأذان يحترم وضع الصامت'),
+          findsOneWidget,
+        );
 
-      semantics.dispose();
-      await unmount(tester);
-    });
+        semantics.dispose();
+        await unmount(tester);
+      },
+    );
 
-    testWidgets('صوت مستورد يظهر مع استيراد ومعاينة وحذف', (
-      tester,
-    ) async {
+    testWidgets('صوت مستورد يظهر مع استيراد ومعاينة وحذف', (tester) async {
       final semantics = tester.ensureSemantics();
       // صوت مستورد موجود فعلًا: ملف في مجلد الأذان + بياناته.
       final dir = AdhanSounds.testDirOverride!;
@@ -242,7 +270,8 @@ void main() {
       await tester.runAsync(() => UserAdhanSounds.load(force: true));
       await pumpHub(tester, const Locale('ar', 'EG'));
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 150)));
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
       await tester.pump(const Duration(milliseconds: 300));
 
       await tester.tap(find.text('المزيد'));
@@ -280,25 +309,28 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('بطاقات الصلوات مضغوطة بسطر ملخص واحد بلا تجاوز',
-        (tester) async {
+    testWidgets('بطاقات الصلوات مضغوطة بسطر ملخص واحد بلا تجاوز', (
+      tester,
+    ) async {
       // عرض هاتف ضيق كما في فيديو أحمد: البطاقة صف واحد صغير،
       // لا عمود نص ضيق ولا شرائح مكررة تضخّمها.
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        theme: ThalabTheme.lightTheme,
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: const NotificationsHubScreen(),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThalabTheme.lightTheme,
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const NotificationsHubScreen(),
+        ),
+      );
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
       }
@@ -314,58 +346,69 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('افتراضيات المؤذنين والقلم وأذكار بعد الصلاة 30 وترتيب المزيد',
-        (tester) async {
-      final semantics = tester.ensureSemantics();
-      await pumpHub(tester, const Locale('ar', 'EG'));
+    testWidgets(
+      'افتراضيات المؤذنين والقلم وأذكار بعد الصلاة 30 وترتيب المزيد',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pumpHub(tester, const Locale('ar', 'EG'));
 
-      // بلا أي اختيار محفوظ: الفجر إسلام صبحي — فجر، والظهر
-      // عبد الباسط، ولا «تنبيه النظام الافتراضي» في أي بطاقة.
-      expect(find.textContaining('إسلام صبحي'), findsWidgets);
-      expect(find.textContaining('عبد الباسط عبد الصمد'), findsWidgets);
-      expect(find.textContaining('تنبيه النظام الافتراضي'), findsNothing);
-      // قلم بدل كلمة «تعديل»: أيقونة بتلميح، ولا نص تعديل ظاهر.
-      expect(find.byIcon(Icons.edit_rounded), findsWidgets);
-      expect(find.byTooltip('تعديل'), findsWidgets);
-      expect(find.text('تعديل'), findsNothing);
+        // بلا أي اختيار محفوظ: الفجر إسلام صبحي — فجر، والظهر
+        // عبد الباسط، ولا «تنبيه النظام الافتراضي» في أي بطاقة.
+        expect(find.textContaining('إسلام صبحي'), findsWidgets);
+        expect(find.textContaining('عبد الباسط عبد الصمد'), findsWidgets);
+        expect(find.textContaining('تنبيه النظام الافتراضي'), findsNothing);
+        // قلم بدل كلمة «تعديل»: أيقونة بتلميح، ولا نص تعديل ظاهر.
+        expect(find.byIcon(Icons.edit_rounded), findsWidgets);
+        expect(find.byTooltip('تعديل'), findsWidgets);
+        expect(find.text('تعديل'), findsNothing);
 
-      // الأذكار: بعد الصلاة افتراضيًا 30 دقيقة، والنص كامل يلتف.
-      await tester.tap(find.text('الأذكار'));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
-      expect(find.textContaining('بعد كل صلاة بـ 30 دقائق'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+        // الأذكار: بعد الصلاة افتراضيًا 30 دقيقة، والنص كامل يلتف.
+        await tester.tap(find.text('الأذكار'));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
+        expect(find.textContaining('بعد كل صلاة بـ 30 دقائق'), findsOneWidget);
+        expect(tester.takeException(), isNull);
 
-      // المزيد: «تنبيهات أخرى» أعلى من «ساعات الهدوء»، وخيارا
-      // قناة الوسائط وقفل الصوت موجودان والتابع معطَّل بدونها.
-      await tester.tap(find.text('المزيد'));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('تنبيهات أخرى'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('ساعات الهدوء'), 300);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(
-        tester.getTopLeft(find.text('تنبيهات أخرى')).dy,
-        lessThan(tester.getTopLeft(find.text('ساعات الهدوء')).dy),
-      );
-      await tester.scrollUntilVisible(
-          find.text('قناة صوت الأذان: الوسائط'), 300);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('قفل الصوت بمجرد الضغط على زرار الصوت'), findsOneWidget);
-      final stopRow = find
-          .ancestor(
-            of: find.text('قفل الصوت بمجرد الضغط على زرار الصوت'),
-            matching: find.byType(Row),
-          )
-          .first;
-      final stopSwitch = tester.widget<Switch>(
-          find.descendant(of: stopRow, matching: find.byType(Switch)));
-      expect(stopSwitch.onChanged, isNull,
-          reason: 'قفل الصوت تابع لقناة الوسائط وهي مقفولة افتراضيًا');
-      expect(tester.takeException(), isNull);
+        // المزيد: «تنبيهات أخرى» أعلى من «ساعات الهدوء»، وخيارا
+        // قناة الوسائط وقفل الصوت موجودان والتابع معطَّل بدونها.
+        await tester.tap(find.text('المزيد'));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('تنبيهات أخرى'), findsOneWidget);
+        await tester.scrollUntilVisible(find.text('ساعات الهدوء'), 300);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          tester.getTopLeft(find.text('تنبيهات أخرى')).dy,
+          lessThan(tester.getTopLeft(find.text('ساعات الهدوء')).dy),
+        );
+        await tester.scrollUntilVisible(
+          find.text('قناة صوت الأذان: الوسائط'),
+          300,
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.text('قفل الصوت بمجرد الضغط على زرار الصوت'),
+          findsOneWidget,
+        );
+        final stopRow = find
+            .ancestor(
+              of: find.text('قفل الصوت بمجرد الضغط على زرار الصوت'),
+              matching: find.byType(Row),
+            )
+            .first;
+        final stopSwitch = tester.widget<Switch>(
+          find.descendant(of: stopRow, matching: find.byType(Switch)),
+        );
+        expect(
+          stopSwitch.onChanged,
+          isNull,
+          reason: 'قفل الصوت تابع لقناة الوسائط وهي مقفولة افتراضيًا',
+        );
+        expect(tester.takeException(), isNull);
 
-      semantics.dispose();
-      await unmount(tester);
-    });
+        semantics.dispose();
+        await unmount(tester);
+      },
+    );
 
     testWidgets('الشاشة بالإنجليزية من ARB', (tester) async {
       await pumpHub(tester, const Locale('en'));
@@ -373,7 +416,9 @@ void main() {
       await tester.tap(find.text('More'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.scrollUntilVisible(
-          find.text('Adhan status and permissions'), 300);
+        find.text('Adhan status and permissions'),
+        300,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Notification permission'), findsOneWidget);
       await unmount(tester);

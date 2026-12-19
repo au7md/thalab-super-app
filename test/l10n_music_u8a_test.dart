@@ -12,7 +12,10 @@ void main() {
   test('العربية كما كانت', () {
     expect(ar.musicPlayNext, 'تشغيل بعد الحالي');
     expect(ar.musicDeleteTracksTitle(3), 'حذف 3 مقاطع؟');
-    expect(ar.musicDeleteTrackBody('أغنية'), 'سيُحذف "أغنية" من جهازك نهائياً.');
+    expect(
+      ar.musicDeleteTrackBody('أغنية'),
+      'سيُحذف "أغنية" من جهازك نهائياً.',
+    );
     expect(ar.musicSleepTimer, 'مؤقّت النوم');
     expect(ar.musicMinutesCount(30), '30 دقيقة');
     expect(ar.musicQueueTitle(5), 'قائمة التشغيل الحالية (5)');
@@ -20,8 +23,10 @@ void main() {
     expect(ar.musicSelectedCount(2), 'تم تحديد 2');
     expect(ar.musicSearchHint, 'ابحث بالاسم أو المجلد أو المؤدي...');
     expect(ar.musicEmptyFavoritesTitle, 'لا توجد مقاطع مفضلة بعد');
-    expect(ar.musicPlaylistSemanticsFull('قائمة تشغيل س', '3 مقاطع'),
-        'قائمة تشغيل س، 3 مقاطع');
+    expect(
+      ar.musicPlaylistSemanticsFull('قائمة تشغيل س', '3 مقاطع'),
+      'قائمة تشغيل س، 3 مقاطع',
+    );
   });
 
   test('الإنجليزية بلا عربية', () {

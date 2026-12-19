@@ -61,10 +61,14 @@ void main() {
       expect(await AdhanSounds.isAvailable(id), isTrue);
       expect(await AdhanSounds.resolvedId(id), id);
       expect(await AdhanSounds.isAvailable('catalog_husary'), isFalse);
-      expect(await AdhanSounds.resolvedId('catalog_husary'),
-          AdhanSounds.defaultId);
-      expect(await AdhanSounds.available(),
-          {AdhanSounds.defaultId, ...AdhanSounds.bundledIds});
+      expect(
+        await AdhanSounds.resolvedId('catalog_husary'),
+        AdhanSounds.defaultId,
+      );
+      expect(await AdhanSounds.available(), {
+        AdhanSounds.defaultId,
+        ...AdhanSounds.bundledIds,
+      });
       expect(AdhanSounds.nameOf(id), contains('العفاسي'));
       // اختيار الكتالوج لا تمسحه هجرة التسجيلات المزالة.
       final prefs = await SharedPreferences.getInstance();
@@ -72,8 +76,10 @@ void main() {
       await prefs.setString('prayer_muezzin_isha', 'haram');
       expect(await AdhanSounds.migrateRemovedSelections(), 1);
       expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_refaat');
-      expect(prefs.getString('prayer_muezzin_isha'),
-          AdhanSounds.defaultMuezzinFor('isha'));
+      expect(
+        prefs.getString('prayer_muezzin_isha'),
+        AdhanSounds.defaultMuezzinFor('isha'),
+      );
     });
 
     test('استيراد مربوط يُشغَّل فعلًا ويظهر متاحًا', () async {
@@ -89,13 +95,17 @@ void main() {
       expect(sound.catalogId, 'catalog_husary');
       expect(await AdhanSounds.isAvailable('catalog_husary'), isTrue);
       expect(await AdhanSounds.resolvedId('catalog_husary'), sound.id);
-      expect(await AdhanSounds.available(),
-          containsAll([AdhanSounds.defaultId, sound.id, 'catalog_husary']));
+      expect(
+        await AdhanSounds.available(),
+        containsAll([AdhanSounds.defaultId, sound.id, 'catalog_husary']),
+      );
       expect(nativeMuezzinArg('catalog_husary', sound.id), sound.id);
       // حذف الملف المربوط يعيد الكتالوج لتنبيه النظام بلا اختيار معلّق.
       await UserAdhanSounds.delete(sound.id);
-      expect(await AdhanSounds.resolvedId('catalog_husary'),
-          AdhanSounds.defaultId);
+      expect(
+        await AdhanSounds.resolvedId('catalog_husary'),
+        AdhanSounds.defaultId,
+      );
     });
 
     test('اختيار مدخل محذوف يُهاجَر لملفه المربوط أو للافتراضي', () async {
@@ -116,8 +126,10 @@ void main() {
       // المربوط بملف موجود ينتقل لملفه؛ غير المربوط للافتراضي؛
       // والمدمج الحالي لا يُمسّ. الملف المستورد نفسه باقٍ.
       expect(prefs.getString('prayer_muezzin_dhuhr'), sound.id);
-      expect(prefs.getString('prayer_muezzin_isha'),
-          AdhanSounds.defaultMuezzinFor('isha'));
+      expect(
+        prefs.getString('prayer_muezzin_isha'),
+        AdhanSounds.defaultMuezzinFor('isha'),
+      );
       expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_refaat');
       expect(await UserAdhanSounds.pathIfExists(sound.id), isNotNull);
       expect(await AdhanSounds.migrateRemovedSelections(), 0);
@@ -126,8 +138,13 @@ void main() {
 
   group('استهلاك إعدادات الإشعارات الجديدة', () {
     test('ساعات الهدوء: من البدء حتى الفجر، والأذان خارج الفحص', () {
-      bool q(DateTime t, {bool on = true}) => isInQuietHours(t,
-          enabled: on, startHour: 23, startMin: 0, fajrMinutes: 5 * 60);
+      bool q(DateTime t, {bool on = true}) => isInQuietHours(
+        t,
+        enabled: on,
+        startHour: 23,
+        startMin: 0,
+        fajrMinutes: 5 * 60,
+      );
       expect(q(DateTime(2026, 1, 1, 23, 30)), isTrue);
       expect(q(DateTime(2026, 1, 2, 4, 0)), isTrue);
       expect(q(DateTime(2026, 1, 2, 5, 0)), isFalse); // الفجر نفسه
@@ -139,8 +156,10 @@ void main() {
       expect(prayerReminderChannelId('x', 0, false), 'x_s0v0');
       expect(prayerReminderChannelId('x', 2, true), 'x_s2v1');
       expect(prayerReminderChannelId('x', 9, false), 'x_s2v0');
-      expect(importanceForStrength(0).index,
-          lessThan(importanceForStrength(2).index));
+      expect(
+        importanceForStrength(0).index,
+        lessThan(importanceForStrength(2).index),
+      );
     });
 
     test('رمضان: سحور/إفطار/تراويح في رمضان فقط', () {
@@ -155,45 +174,54 @@ void main() {
       expect(plan.map((e) => e.$1), ['suhoor', 'iftar', 'taraweeh']);
       expect(plan.first.$2, DateTime(2026, 2, 18, 4, 30));
       expect(
-          ramadanReminderPlan(
-            hijriMonth: 8,
-            fajr: DateTime(2026, 2, 18, 5),
-            maghrib: DateTime(2026, 2, 18, 18),
-            isha: DateTime(2026, 2, 18, 19, 30),
-            now: now,
-          ),
-          isEmpty);
+        ramadanReminderPlan(
+          hijriMonth: 8,
+          fajr: DateTime(2026, 2, 18, 5),
+          maghrib: DateTime(2026, 2, 18, 18),
+          isha: DateTime(2026, 2, 18, 19, 30),
+          now: now,
+        ),
+        isEmpty,
+      );
     });
 
     test('هدف السبحة: مرة واحدة يوم بلوغ 100', () {
       expect(
-          shouldNotifyTasbihGoal(
-              enabled: true,
-              todayCount: 100,
-              notifiedDayKey: null,
-              todayKey: '2026-1-1'),
-          isTrue);
+        shouldNotifyTasbihGoal(
+          enabled: true,
+          todayCount: 100,
+          notifiedDayKey: null,
+          todayKey: '2026-1-1',
+        ),
+        isTrue,
+      );
       expect(
-          shouldNotifyTasbihGoal(
-              enabled: true,
-              todayCount: 101,
-              notifiedDayKey: '2026-1-1',
-              todayKey: '2026-1-1'),
-          isFalse);
+        shouldNotifyTasbihGoal(
+          enabled: true,
+          todayCount: 101,
+          notifiedDayKey: '2026-1-1',
+          todayKey: '2026-1-1',
+        ),
+        isFalse,
+      );
       expect(
-          shouldNotifyTasbihGoal(
-              enabled: false,
-              todayCount: 100,
-              notifiedDayKey: null,
-              todayKey: '2026-1-1'),
-          isFalse);
+        shouldNotifyTasbihGoal(
+          enabled: false,
+          todayCount: 100,
+          notifiedDayKey: null,
+          todayKey: '2026-1-1',
+        ),
+        isFalse,
+      );
       expect(
-          shouldNotifyTasbihGoal(
-              enabled: true,
-              todayCount: 99,
-              notifiedDayKey: null,
-              todayKey: '2026-1-1'),
-          isFalse);
+        shouldNotifyTasbihGoal(
+          enabled: true,
+          todayCount: 99,
+          notifiedDayKey: null,
+          todayKey: '2026-1-1',
+        ),
+        isFalse,
+      );
     });
   });
 }
