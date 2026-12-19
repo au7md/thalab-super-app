@@ -183,6 +183,12 @@ class Vault2Store extends ChangeNotifier {
   /// الثواني من «جارٍ التحقق» رغم صحة الرقم، وكل فتح يعيدها.
   Future<void>? _maintenance;
 
+  /// طلب هجرة وصل أثناء هجرة جارية (فتح ثانٍ بعد فشل تحقق
+  /// الأولى مثلًا): يُحفظ ليُعاد بعد انتهائها بدل إهماله،
+  /// فلا يبقى الجيب على v1 حتى فتح لاحق غير مضمون.
+  ({SharedPreferences prefs, String pin, Uint8List dek, int epoch})?
+      _pendingMigration;
+
   /// تنظيف ما بعد فتح جارٍ: فتح متكرر لا يعيد انتظاره ولا
   /// يكدّس نسخة ثانية خلفه.
   Future<void>? _cleanupInFlight;
@@ -227,8 +233,11 @@ class Vault2Store extends ChangeNotifier {
   /// للاختبارات: انتظار اكتمال هجرة الخلفية حتميًا.
   @visibleForTesting
   Future<void> debugWaitForMaintenance() async {
-    final maintenance = _maintenance;
-    if (maintenance != null) await maintenance;
+    var maintenance = _maintenance;
+    while (maintenance != null) {
+      await maintenance;
+      maintenance = _maintenance;
+    }
   }
 
   int get accountCount =>
@@ -855,8 +864,11 @@ class Vault2Store extends ChangeNotifier {
     String pin,
     Uint8List dek,
   ) {
-    if (_maintenance != null) return null;
     final epoch = _maintenanceEpoch;
+    if (_maintenance != null) {
+      _pendingMigration = (prefs: prefs, pin: pin, dek: dek, epoch: epoch);
+      return null;
+    }
     final completer = Completer<void>();
     _maintenance = completer.future;
     () async {
@@ -878,6 +890,13 @@ class Vault2Store extends ChangeNotifier {
           _maintenance = null;
         }
         completer.complete();
+        final pending = _pendingMigration;
+        _pendingMigration = null;
+        if (pending != null &&
+            pending.epoch == _maintenanceEpoch &&
+            (pending.prefs.getString(kKekBundleV3)?.isEmpty ?? true)) {
+          _startMigration(pending.prefs, pending.pin, pending.dek);
+        }
       }
     }();
     return completer.future;

@@ -395,8 +395,8 @@ void main() {
         'widget_prayer_square': ['android:padding="7dp"', '21sp'],
         // رمضان واسعة ١١٠: ١٨ حشو + ٢٤ رأس + ٦ هامش + سطح ٦٢
         'widget_ramadan_wide': ['android:padding="13dp"', '36sp'],
-        // رمضان مربعة ١٥٠: ١٨ حشو + ٢٤ رأس + ٧ هامش + سطح ١٠١
-        'widget_ramadan_square': ['android:padding="9dp"', '38sp'],
+        // رمضان مربعة ١٥٠: ٢٦ حشو + ٢٤ رأس + ٧ هامش + سطح ٩٣
+        'widget_ramadan_square': ['android:padding="13dp"', '38sp'],
         // صوتيات واسعة ١١٠: سطح مقطع وزرا تشغيل بوزن كامل
         'widget_music_wide': ['android:padding="13dp"', '15sp'],
         // صوتيات مربعة ١٥٠: ١٦ حشو + ٢٤ رأس + سطح ٦١ + أزرار ٤٢
