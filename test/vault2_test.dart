@@ -370,7 +370,7 @@ void main() {
       expect(await store.unlock('135790'), isFalse);
       expect(await store.unlock('246801'), isTrue);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(Vault2Store.kKekBundle), isNotNull,
+      expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull,
           reason: 'الملح والمغلّف لازم يتكتبوا حزمة ذرية واحدة');
     });
 
@@ -427,7 +427,7 @@ void main() {
       await store.wipe();
       expect(await store.hasPin(), isFalse);
       expect(prefs.getString(Vault2Store.kIndex), isNull);
-      expect(prefs.getString(Vault2Store.kKekBundle), isNull);
+      expect(prefs.getString(Vault2Store.kKekBundleV3), isNull);
       expect(prefs.getBool('vault2_legacy_migrated'), isNull);
       expect(store.items, isEmpty);
       expect(store.unlocked, isFalse);
