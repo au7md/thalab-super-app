@@ -10033,4 +10033,95 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get licensesFoxBody =>
       'أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها.';
+
+
+  @override
+  String get adhanScreenBrand => 'الثعلب ـ رفيق';
+
+  @override
+  String get adhanScreenKicker => 'حان الآن وقت صلاة';
+
+  @override
+  String get adhanScreenPhraseFajr => 'الصلاة خيرٌ من النوم';
+
+  @override
+  String get adhanScreenPhrase => 'حيّ على الصلاة، حيّ على الفلاح';
+
+  @override
+  String adhanScreenMuezzin(String name) {
+    return 'بصوت المؤذن $name';
+  }
+
+  @override
+  String get adhanScreenRunning => 'الأذان جارٍ الآن';
+
+  @override
+  String get adhanScreenSilent => 'الهاتف صامت — الأذان مستمر بلا صوت';
+
+  @override
+  String get adhanScreenMuted => 'الصوت مكتوم — الأذان مستمر';
+
+  @override
+  String get adhanScreenCallMuted => 'مكالمة جارية — الصوت يرجع بعدها';
+
+  @override
+  String get adhanScreenFinished => 'انتهى الأذان — تقبّل الله صلاتك';
+
+  @override
+  String get adhanScreenStop => 'إيقاف الأذان';
+
+  @override
+  String get adhanScreenReplay => 'إعادة تشغيل الأذان';
+
+  @override
+  String get adhanScreenMute => 'كتم الصوت';
+
+  @override
+  String get adhanScreenUnmute => 'إلغاء الكتم';
+
+  @override
+  String get adhanScreenLater => 'ذكّرني لاحقًا';
+
+  @override
+  String get adhanScreenLaterToast => 'سنذكّرك بالصلاة بعد ١٠ دقائق';
+
+  @override
+  String get adhanScreenStoppedToast => 'توقف الأذان';
+
+  @override
+  String get adhanScreenUnmutedToast => 'عاد الصوت';
+
+  @override
+  String get adhanScreenPlayingToast => 'جارٍ تشغيل الأذان';
+
+  @override
+  String adhanScreenNext(String prayer, String time) {
+    return 'الصلاة التالية $prayer الساعة $time';
+  }
+
+  @override
+  String get adhanScreenDefaultLocation => 'القاهرة، مصر';
+
+  @override
+  String get adhanScreenClose => 'إغلاق شاشة الأذان';
+
+  @override
+  String get adhanPeriodMorning => 'صباحًا';
+
+  @override
+  String get adhanPeriodMidday => 'ظهرًا';
+
+  @override
+  String get adhanPeriodAfternoon => 'عصرًا';
+
+  @override
+  String get adhanPeriodEvening => 'مساءً';
+
+  @override
+  String get adhanLaterTitle => 'تذكير بالصلاة';
+
+  @override
+  String adhanLaterBody(String prayer) {
+    return 'حان وقت صلاة $prayer — لا تنسَ صلاتك';
+  }
 }

@@ -40,6 +40,7 @@ import 'features/rafiq/prayer_times_ui.dart';
 import 'features/rafiq/ramadan_mode_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
+import 'features/rafiq/adhan_screen.dart';
 import 'features/rafiq/rafiqi_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/sadaqah_screen.dart';
@@ -91,9 +92,6 @@ Future<void> main() async {
     guarded(PrayerSettings.load(), 'Prayer settings'),
     guarded(ThemeController.instance.load(), 'Theme'),
     guarded(LocaleController.instance.load(), 'Locale'),
-    // إخفاء الخزنة قبل أول إطار: بدونه تومض بطاقتها في «المزيد»
-    // أو يكشفها ضغط مطوّل مبكر قبل وصول الإعداد المحفوظ.
-    guarded(VaultVisibility.load(), 'Vault visibility'),
   ]);
   // تهيئة الخدمات لا تبدأ قبل أول إطار: فكّ قاعدة المناطق
   // الزمنية وتهيئة الإشعارات عمل متزامن ثقيل كان يزاحم حركة
@@ -279,8 +277,36 @@ class _MainShellScreenState extends State<MainShellScreen>
     super.dispose();
   }
 
+  /// شاشة أذان مفتوحة الآن؟ إشعار كامل الشاشة + ضغطة إشعار
+  /// معًا كانا يدفعان شاشتين فوق بعضهما.
+  bool _adhanScreenOpen = false;
+
   void _openNotificationPayload(String payload) {
     if (!mounted) return;
+    // شاشة الأذان عند وقته (إشعار كامل الشاشة/ضغطته): تُفتح
+    // فوق أي شاشة حالية، وإغلاقها يطفئ وضع فوق القفل في
+    // MainActivity حتى لا يبقى التطبيق ظاهرًا فوق القفل.
+    final adhan = parseAdhanPayload(payload);
+    if (adhan != null) {
+      if (_adhanScreenOpen) return;
+      _adhanScreenOpen = true;
+      Navigator.of(context)
+          .push(MaterialPageRoute(
+            builder: (_) => AdhanScreen(
+              prayerKey: adhan.prayerKey,
+              startedAt:
+                  DateTime.fromMillisecondsSinceEpoch(adhan.startedMs),
+            ),
+            fullscreenDialog: true,
+          ))
+          .whenComplete(() {
+        _adhanScreenOpen = false;
+        _openPayloadChannel
+            .invokeMethod('clearAdhanLock')
+            .catchError((_) => null);
+      });
+      return;
+    }
     // حمولات الويدجت قائمة مغلقة؛ وحمولات الإشعارات التي ليست
     // وجهات ويدجت (كبسولة الجيب، صدقة، ميلاد، انتهاء التركيز،
     // أذكار بعد الصلاة) لها وجهاتها هنا — بدونها كانت ضغطة
@@ -494,11 +520,7 @@ class _MainShellScreenState extends State<MainShellScreen>
     }
   }
 
-  Future<void> _showQuickActions(int tab) async {
-    // انتظر الإعداد المحفوظ قبل الحكم: ضغط مطوّل قبل اكتمال
-    // التحميل كان يعرض ورقة الاختصارات وفيها الخزنة المخفية.
-    if (tab == 3) await VaultVisibility.load();
-    if (!mounted) return;
+  void _showQuickActions(int tab) {
     // الخزنة مخفية من «المزيد»: الضغط المطوّل على تبويب «المزيد»
     // نفسه هو بابها، فيفتحها مباشرة بلا ورقة اختصارات تكشفها.
     if (tab == 3 && VaultVisibility.hidden.value) {

@@ -1,0 +1,240 @@
+import 'dart:convert';
+import 'dart:io';
+
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:thalab_app/features/rafiq/adhan_screen.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
+
+/// عقود شاشة الأذان المعتمدة: تصميم لكل فرض، حمولة صارمة،
+/// إشعار كامل الشاشة وقفل، كتم/إيقاف/لاحقًا عبر القناة الحالية،
+/// صامت/مكالمة/تقليل حركة، وترجمة كاملة. سلوك المنصة الحقيقي
+/// (قفل، إذن أندرويد 14) يُحكم على الهاتف؛ هنا تُثبَّت النقاط.
+void main() {
+  String read(String path) => File(path).readAsStringSync();
+  final screen = read('lib/features/rafiq/adhan_screen.dart');
+  final service = read('lib/core/rafiq_notifications_service.dart');
+  final main = read('lib/main.dart');
+  final native = read(
+      'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt');
+  final activity = read(
+      'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt');
+  final manifest = read('android/app/src/main/AndroidManifest.xml');
+
+  group('حمولة ولوحات', () {
+    test('تحليل صارم: خمسة فروض ووقت موجب فقط', () {
+      expect(parseAdhanPayload('adhan:fajr:123')?.prayerKey, 'fajr');
+      expect(parseAdhanPayload('adhan:isha:999')?.startedMs, 999);
+      expect(parseAdhanPayload('adhan:fajr_pre:123'), isNull);
+      expect(parseAdhanPayload('adhan:sunrise:123'), isNull);
+      expect(parseAdhanPayload('adhan:fajr:0'), isNull);
+      expect(parseAdhanPayload('adhan:fajr:abc'), isNull);
+      expect(parseAdhanPayload('prayer'), isNull);
+      expect(parseAdhanPayload('adhan:fajr:1:2'), isNull);
+    });
+
+    test('ألوان المحاكاة المعتمدة لكل فرض', () {
+      expect(AdhanPalette.forKey('fajr').sky.first,
+          const Color(0xFF131C33));
+      expect(AdhanPalette.forKey('fajr').accent, const Color(0xFFE8B57E));
+      expect(AdhanPalette.forKey('fajr').starsOpacity, 0.85);
+      expect(AdhanPalette.forKey('dhuhr').sky.first,
+          const Color(0xFF7FB2D9));
+      expect(AdhanPalette.forKey('dhuhr').starsOpacity, 0);
+      expect(AdhanPalette.forKey('asr').accent2, const Color(0xFFBD7C3C));
+      expect(AdhanPalette.forKey('maghrib').sky.last,
+          const Color(0xFFE08A4E));
+      expect(AdhanPalette.forKey('isha').starsOpacity, 1);
+      expect(AdhanPalette.forKey('isha').orb.first, Colors.white);
+    });
+
+    test('ساعة وعدّاد بأرقام مشرقية عربيًا وغربية إنجليزيًا', () {
+      expect(adhanClock(DateTime(2026, 1, 1, 5, 13), arabic: true),
+          '٥:١٣');
+      expect(adhanClock(DateTime(2026, 1, 1, 18, 22), arabic: true),
+          '٦:٢٢');
+      expect(adhanClock(DateTime(2026, 1, 1, 12, 0), arabic: false),
+          '12:00');
+      expect(adhanElapsed(const Duration(seconds: 150), arabic: true),
+          '٢:٣٠');
+      expect(adhanElapsed(Duration.zero, arabic: true), '٠:٠٠');
+    });
+  });
+
+  group('عقد المنصة', () {
+    test('إشعار كامل الشاشة للفروض الخمسة لا قبل الفجر', () {
+      expect(native, contains('setFullScreenIntent(open, true)'));
+      expect(native, contains('ADHAN_SCREEN_PRAYERS'));
+      expect(native, contains('CATEGORY_ALARM'));
+      expect(manifest,
+          contains('android.permission.USE_FULL_SCREEN_INTENT'));
+      // حارس أندرويد 14 وتشخيصه وفتح إعداداته.
+      expect(native, contains('canUseFullScreenIntent'));
+      expect(native, contains('MANAGE_APP_USE_FULL_SCREEN_INTENT'));
+    });
+
+    test('فوق القفل لشاشة الأذان فقط ويُطفأ عند إغلاقها', () {
+      expect(activity, contains('setShowWhenLocked(on)'));
+      expect(activity, contains('setTurnScreenOn(on)'));
+      expect(activity, contains('FLAG_SHOW_WHEN_LOCKED'));
+      expect(activity, contains('"clearAdhanLock"'));
+      expect(main, contains("invokeMethod('clearAdhanLock')"));
+      expect(main, contains('_adhanScreenOpen'));
+    });
+
+    test('كتم/حالة/إيقاف عبر قناة الأذان الحالية', () {
+      expect(native, contains('"toggleMute"'));
+      expect(native, contains('"state"'));
+      expect(service, contains('toggleAdhanMute'));
+      expect(service, contains('adhanState'));
+      expect(service, contains("nativeAction('stop')"));
+      expect(service, contains("nativeAction('playNow'"));
+    });
+
+    test('ذكّرني لاحقًا: 10 دقائق وينجو من إعادة الجدولة', () {
+      expect(service, contains('scheduleAdhanLaterReminder'));
+      expect(service, contains('id: 3902'));
+      expect(service, contains('adhan_later_at_ms'));
+      expect(service, contains('_restoreAdhanLaterReminder'));
+    });
+
+    test('صامت ومكالمة وتركيز صوت لا يكسرون الأذان', () {
+      expect(native, contains('waitingSilent'));
+      expect(native, contains('MODE_IN_CALL'));
+      expect(native, contains('focusMuted'));
+      expect(native, contains('applyEffectiveVolume'));
+      expect(screen, contains('adhanScreenSilent'));
+      expect(screen, contains('adhanScreenCallMuted'));
+    });
+
+    test('إعادة تشغيل/تحديث/منبّه قديم', () {
+      // قائمة المنبهات تُحفظ commit ومداخل قديمة بلا حقول الشاشة
+      // تُقرأ optString، ومنبّه فات بأكثر من 10 دقائق لا يُشغَّل.
+      expect(native, contains('.commit()'));
+      expect(native, contains('o.optString("prayerName")'));
+      expect(native, contains('stale adhan alarm ignored'));
+      expect(manifest, contains('AdhanBootReceiver'));
+    });
+
+    test('لا مؤذنين محذوفين عادوا مع نسخ AdhanSystem', () {
+      for (final dead in [
+        'catalog_minshawi',
+        'catalog_ibrahim_jabr',
+        'catalog_naji_qazzaz',
+        'catalog_yasser_dosari',
+      ]) {
+        expect(native, isNot(contains(dead)), reason: dead);
+      }
+      expect(native, contains('units/final-audit'));
+    });
+
+    test('تقليل الحركة يوقف الموجة', () {
+      expect(screen, contains('disableAnimations'));
+      expect(screen, contains('_waveAnimating'));
+    });
+  });
+
+  group('ترجمة', () {
+    test('مفاتيح الشاشة موجودة عربيًا وإنجليزيًا', () {
+      final ar = jsonDecode(read('lib/l10n/app_ar.arb')) as Map;
+      final en = jsonDecode(read('lib/l10n/app_en.arb')) as Map;
+      final keys =
+          ar.keys.where((k) => '$k'.startsWith('adhan')).toList();
+      expect(keys.length, greaterThanOrEqualTo(28));
+      for (final k in keys) {
+        expect(en.containsKey(k), isTrue, reason: '$k missing in en');
+      }
+    });
+  });
+
+  group('واجهة', () {
+    AdhanScreenData data(String key) => AdhanScreenData(
+          prayerKey: key,
+          prayerTime: DateTime(2026, 1, 1, 5, 13),
+          muezzinName: 'إسلام صبحي',
+          locationLabel: 'القاهرة، مصر',
+          dayTimes: [
+            for (final k in adhanScreenPrayerKeys)
+              AdhanDayTime(k, DateTime(2026, 1, 1, 5, 13)),
+          ],
+          nextKey: 'dhuhr',
+          nextTime: DateTime(2026, 1, 1, 11, 53),
+        );
+
+    Widget app(Widget child, Locale locale) => MaterialApp(
+          locale: locale,
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            // ignore: deprecated_member_use
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            // ignore: deprecated_member_use
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(body: child),
+        );
+
+    testWidgets('فجر عربي: عبارة الفجر والمؤذن والأزرار', (tester) async {
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var muted = 0;
+      await tester.pumpWidget(app(
+        AdhanScreenView(
+          data: data('fajr'),
+          elapsed: const Duration(seconds: 30),
+          total: const Duration(seconds: 150),
+          running: true,
+          finished: false,
+          muted: false,
+          silent: false,
+          callMuted: false,
+          onStopReplay: () {},
+          onMute: () => muted++,
+          onLater: () {},
+          onClose: () {},
+        ),
+        const Locale('ar'),
+      ));
+      await tester.pump();
+      expect(find.text('الفجر'), findsWidgets);
+      expect(find.text('الصلاة خيرٌ من النوم'), findsOneWidget);
+      expect(find.text('٥:١٣'), findsWidgets);
+      expect(find.text('إيقاف الأذان'), findsOneWidget);
+      await tester.tap(find.text('كتم الصوت'));
+      expect(muted, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('عشاء إنجليزي صامت بلا فيض على شاشة صغيرة',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(
+        AdhanScreenView(
+          data: data('isha'),
+          elapsed: const Duration(seconds: 10),
+          total: const Duration(seconds: 150),
+          running: true,
+          finished: false,
+          muted: false,
+          silent: true,
+          callMuted: false,
+          onStopReplay: () {},
+          onMute: () {},
+          onLater: () {},
+          onClose: () {},
+        ),
+        const Locale('en'),
+      ));
+      await tester.pump();
+      expect(find.text('Stop adhan'), findsOneWidget);
+      expect(find.textContaining('silent'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

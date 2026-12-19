@@ -1,5 +1,12 @@
 package com.au7md.thalab_app
 
+// مصدر هذه النسخة: نُسخت حرفيًا من
+// thalab-work/units/final-audit/.../AdhanSystem.kt
+// (md5 fde47e3ee3f5d62ea6ecaa1527c6e0e2، قاعدة PR #201 بعد #200،
+// 14 صوتًا) ثم أُضيفت شاشة الأذان كاملة الشاشة فوقها. نسخة
+// asr-adhan-fix-export أقدم قاعدةً وتحمل 4 مؤذنين محذوفين نهائيًا
+// فلا تُستخدم أساسًا.
+
 
 import android.app.AlarmManager
 import android.app.Notification
@@ -41,8 +48,8 @@ import org.json.JSONObject
 private const val DEFAULT_SOUND = "__default__"
 
 /**
- * 18 تسجيل مؤذن مدمجًا في res/raw يعمل أوفلاين (رفعها أحمد بنفسه
- * 2026-12-16): 13 لأي صلاة و5 أذان فجر للفجر فقط. المفتاح معرّف
+ * 14 تسجيل مؤذن مدمجًا في res/raw يعمل أوفلاين (رفعها أحمد بنفسه
+ * 2026-12-16): 12 لأي صلاة و2 أذان فجر للفجر فقط. المفتاح معرّف
  * الكتالوج في Dart والقيمة اسم مورد raw بلا امتداد؛ لازم تطابق
  * MuezzinCatalog.bundled وملفات res/raw فعليًا.
  */
@@ -134,7 +141,12 @@ data class AdhanEntry(
     // (-1 = مستوى الأذان العام)، واسم زر الإيقاف بلغة الواجهة.
     val repeatCount: Int = 1,
     val volumePct: Int = -1,
-    val stopLabel: String = ""
+    val stopLabel: String = "",
+    // شاشة الأذان: اسم الصلاة والمؤذن كما جُدولا (بلغة الواجهة
+    // وقت الجدولة) حتى تعرض الشاشة ما يُشغَّل فعلًا ولو تغيّر
+    // الاختيار بعد الجدولة. فارغان في مداخل قديمة/قبل الفجر.
+    val prayerName: String = "",
+    val muezzinName: String = ""
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -149,6 +161,8 @@ data class AdhanEntry(
         put("repeatCount", repeatCount)
         put("volumePct", volumePct)
         put("stopLabel", stopLabel)
+        put("prayerName", prayerName)
+        put("muezzinName", muezzinName)
     }
 
     companion object {
@@ -164,7 +178,11 @@ data class AdhanEntry(
             o.optString("prayerKey"),
             o.optInt("repeatCount", 1).coerceIn(1, 5),
             o.optInt("volumePct", -1).coerceIn(-1, 100),
-            o.optString("stopLabel")
+            o.optString("stopLabel"),
+            // مداخل محفوظة من إصدار أقدم بلا الحقلين: optString
+            // يعيدهما فارغين فلا تنكسر إعادة التسليح بعد التحديث.
+            o.optString("prayerName"),
+            o.optString("muezzinName")
         )
     }
 }
@@ -175,6 +193,30 @@ data class AdhanEntry(
  */
 private fun prayerOpenIntent(ctx: Context): Intent =
     Intent(ctx, MainActivity::class.java).putExtra("thalab_payload", "prayer")
+
+/** مفاتيح الفروض الخمسة التي لها شاشة أذان؛ قبل الفجر لا شاشة له. */
+internal val ADHAN_SCREEN_PRAYERS = setOf("fajr", "dhuhr", "asr", "maghrib", "isha")
+
+/**
+ * حمولة فتح شاشة الأذان: adhan:<prayerKey>:<whenMs>. يتحقق منها
+ * MainActivity بقائمة مغلقة وDart بتحليل صارم؛ أي قيمة خارج
+ * الفروض الخمسة ترجع لحمولة المواقيت القديمة.
+ */
+private fun adhanScreenPayload(prayerKey: String, whenMs: Long): String =
+    if (prayerKey in ADHAN_SCREEN_PRAYERS && whenMs > 0L) {
+        "adhan:" + prayerKey + ":" + whenMs
+    } else {
+        "prayer"
+    }
+
+private fun adhanOpenIntent(ctx: Context, prayerKey: String, whenMs: Long): Intent =
+    Intent(ctx, MainActivity::class.java)
+        .putExtra("thalab_payload", adhanScreenPayload(prayerKey, whenMs))
+        .addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
+        )
 
 object AdhanScheduler {
     private const val PREFS = "thalab_adhan"
@@ -197,7 +239,9 @@ object AdhanScheduler {
     private fun save(ctx: Context, list: List<AdhanEntry>) {
         val arr = JSONArray()
         list.forEach { arr.put(it.toJson()) }
-        prefs(ctx).edit().putString(KEY_ENTRIES, arr.toString()).apply()
+        // commit لا apply: قائمة المنبهات يجب أن تنجو من إعادة
+        // تشغيل/قتل فوري بعد الجدولة وإلا ضاع الأذان القادم.
+        prefs(ctx).edit().putString(KEY_ENTRIES, arr.toString()).commit()
     }
 
     private fun pending(ctx: Context, e: AdhanEntry, create: Boolean): PendingIntent? {
@@ -218,6 +262,8 @@ object AdhanScheduler {
             putExtra("repeatCount", e.repeatCount)
             putExtra("volumePct", e.volumePct)
             putExtra("stopLabel", e.stopLabel)
+            putExtra("prayerName", e.prayerName)
+            putExtra("muezzinName", e.muezzinName)
         }
         val flags = if (create) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -235,13 +281,33 @@ object AdhanScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         // setAlarmClock: دقيق، يتجاوز Doze، ولا يحتاج إذن المنبهات الدقيقة.
-        am.setAlarmClock(AlarmManager.AlarmClockInfo(e.whenMs, showPi), pi)
+        // فشل تسليح منبّه (قيود OEM/إذن) لا يمنع بقية الصلوات:
+        // بدائل متدرجة وكل منبّه مستقل عن غيره.
+        try {
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(e.whenMs, showPi), pi)
+        } catch (ex: Exception) {
+            Log.e(TAG, "setAlarmClock failed id=" + e.id, ex)
+            try {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.whenMs, pi)
+            } catch (ex2: Exception) {
+                Log.e(TAG, "setExact failed id=" + e.id, ex2)
+                try {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.whenMs, pi)
+                } catch (ex3: Exception) {
+                    Log.e(TAG, "setAndAllowWhileIdle failed id=" + e.id, ex3)
+                }
+            }
+        }
     }
 
     fun schedule(ctx: Context, entries: List<AdhanEntry>): Int {
         cancelAll(ctx)
         val now = System.currentTimeMillis()
+        // معرّف مكرر كان يسلّح منبّهين لنفس الصلاة؛ الأخير يفوز
+        // (نفس PendingIntent) والقائمة المحفوظة بلا تكرار.
         val future = entries.filter { it.whenMs > now }
+            .distinctBy { it.id }
+            .sortedBy { it.whenMs }
         save(ctx, future)
         future.forEach { arm(ctx, it) }
         return future.size
@@ -281,6 +347,25 @@ object AdhanScheduler {
 
 class AdhanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // منبّه قديم جدًا (تأخر النظام/تغيّرت الساعة): أذان فات
+        // بأكثر من 10 دقائق لا يُشغَّل فجأة في وقت غلط؛ الشاشة
+        // والإشعار معه. داخل 10 دقائق يشتغل بموضعه التقديري.
+        val whenMs = intent.getLongExtra("whenMs", 0L)
+        if (whenMs > 0L && System.currentTimeMillis() - whenMs > 10 * 60 * 1000L) {
+            Log.w(TAG, "stale adhan alarm ignored, late by " +
+                (System.currentTimeMillis() - whenMs) + "ms")
+            try { AdhanScheduler.rearm(context) } catch (e: Exception) {
+                Log.e(TAG, "rearm after stale failed", e)
+            }
+            return
+        }
+        // سلسلة بلا انقطاع: كل إطلاق يعيد تسليح الباقي من القائمة
+        // المحفوظة، فلا تعتمد الصلاة التالية على فتح التطبيق.
+        try {
+            AdhanScheduler.rearm(context)
+        } catch (e: Exception) {
+            Log.e(TAG, "chain rearm failed", e)
+        }
         // كتم مرة واحدة من ويدجت الصلاة القادمة: الأذان نفسه لا
         // يُشغَّل لهذه الصلاة اليوم، والإعداد الدائم لا يُمسّ.
         val prayerKey = intent.getStringExtra("prayerKey") ?: ""
@@ -299,7 +384,10 @@ class AdhanReceiver : BroadcastReceiver() {
             ContextCompat.startForegroundService(context, svc)
         } catch (e: Exception) {
             Log.e(TAG, "startForegroundService failed", e)
-            AdhanService.postFallback(context, title, body)
+            AdhanService.postFallback(
+                context, title, body, prayerKey,
+                intent.getLongExtra("whenMs", 0L)
+            )
         }
     }
 }
@@ -322,6 +410,24 @@ class AdhanService : Service() {
         const val FALLBACK_CHANNEL_ID = "thalab_adhan_fallback_v1"
         const val NOTIF_ID = 7001
 
+        /** نسخة الخدمة الحية لقناة Dart (كتم/حالة/إيقاف بلا بدء خدمة من الخلفية). */
+        @Volatile
+        var instance: AdhanService? = null
+            private set
+
+        /**
+         * لقطة حالة الأذان الجاري لشاشة Flutter: تبقى بعد انتهاء
+         * الخدمة حتى تعرف الشاشة المفتوحة أنه انتهى بدل عدّاد
+         * وهمي، وتُستبدل كاملة عند كل أذان جديد.
+         */
+        @Volatile
+        var snapshot: Map<String, Any?> = mapOf("active" to false)
+            private set
+
+        internal fun publishSnapshot(s: Map<String, Any?>) {
+            snapshot = s
+        }
+
         fun ensureChannels(ctx: Context) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -337,20 +443,33 @@ class AdhanService : Service() {
             nm.createNotificationChannel(fb)
         }
 
-        fun postFallback(ctx: Context, title: String, body: String) {
+        fun postFallback(
+            ctx: Context,
+            title: String,
+            body: String,
+            prayerKey: String = "",
+            whenMs: Long = 0L
+        ) {
             ensureChannels(ctx)
             val open = PendingIntent.getActivity(
-                ctx, 8, prayerOpenIntent(ctx),
+                ctx, 8, adhanOpenIntent(ctx, prayerKey, whenMs),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val n = NotificationCompat.Builder(ctx, FALLBACK_CHANNEL_ID)
+            val b = NotificationCompat.Builder(ctx, FALLBACK_CHANNEL_ID)
                 .setSmallIcon(ctx.applicationInfo.icon)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setContentIntent(open)
-                .build()
+            // حتى لو منع النظام الخدمة الأمامية، شاشة الأذان
+            // تصل كإشعار كامل الشاشة عند الإمكان (قفل/شاشة مطفأة).
+            if (prayerKey in ADHAN_SCREEN_PRAYERS) {
+                b.setFullScreenIntent(open, true)
+            }
+            val n = b.build()
             try {
                 NotificationManagerCompat.from(ctx).notify(NOTIF_ID + 1, n)
             } catch (e: SecurityException) {
@@ -371,6 +490,47 @@ class AdhanService : Service() {
     private var volumePctOverride = -1
     private var stopLabel = ""
     private var prayerKey = ""
+    private var prayerName = ""
+    private var muezzinName = ""
+    private var muezzinId = ""
+    // كتم صريح من شاشة الأذان: مستقل عن الصامت؛ الأذان يكمل
+    // تقدّمه صامتًا وإلغاء الكتم يرجّع الصوت عند موضعه.
+    private var userMuted = false
+    // مكالمة/تركيز صوت ضائع: كتم مؤقت حتى يرجع التركيز أو تنتهي
+    // المكالمة، فلا يعلو الأذان فوق مكالمة ولا يضيع موضعه.
+    private var focusMuted = false
+    private val callWatcher = object : Runnable {
+        override fun run() {
+            if (finished || !playbackStarted) return
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val inCall = audio.mode == AudioManager.MODE_IN_CALL ||
+                audio.mode == AudioManager.MODE_IN_COMMUNICATION
+            if (inCall != focusMuted) {
+                focusMuted = inCall
+                applyEffectiveVolume()
+                publishState()
+            }
+            mainHandler.postDelayed(this, 1000L)
+        }
+    }
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                focusMuted = true
+                applyEffectiveVolume()
+                publishState()
+            }
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                focusMuted = audio.mode == AudioManager.MODE_IN_CALL ||
+                    audio.mode == AudioManager.MODE_IN_COMMUNICATION
+                applyEffectiveVolume()
+                publishState()
+            }
+        }
+    }
 
     // قناة صوت الأذان: false قناة الإشعارات كالمعتاد، true قناة
     // الوسائط (STREAM_MUSIC) فزرار الصوت يوطّي الأذان. وvolumeKeyStop
@@ -440,9 +600,17 @@ class AdhanService : Service() {
         volumePctOverride = (intent?.getIntExtra("volumePct", -1) ?: -1).coerceIn(-1, 100)
         stopLabel = intent?.getStringExtra("stopLabel") ?: ""
         prayerKey = intent?.getStringExtra("prayerKey") ?: ""
+        prayerName = intent?.getStringExtra("prayerName") ?: ""
+        muezzinName = intent?.getStringExtra("muezzinName") ?: ""
+        muezzinId = muezzin
+        userMuted = false
+        focusMuted = false
+        instance = this
 
         ensureChannels(this)
         cleanup() // لو كان أذان سابق يعمل
+        instance = this
+        publishState()
 
         try {
             val n = buildNotification(withStop = true)
@@ -453,7 +621,7 @@ class AdhanService : Service() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "startForeground failed", e)
-            postFallback(this, curTitle, curBody)
+            postFallback(this, curTitle, curBody, prayerKey, adhanStartMs)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -473,6 +641,66 @@ class AdhanService : Service() {
         // لحساب الموضع التقديري ومهلة الانتظار، والتحضير صامت.
         prepare(muezzin)
         return START_NOT_STICKY
+    }
+
+    /** ينشر لقطة الحالة لشاشة Flutter عبر قناة الأذان. */
+    internal fun publishState() {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        publishSnapshot(
+            mapOf<String, Any?>(
+                "active" to !finished,
+                "prayerKey" to prayerKey,
+                "prayerName" to prayerName,
+                "muezzinName" to muezzinName,
+                "muezzinId" to muezzinId,
+                "startedMs" to adhanStartMs,
+                "durationMs" to if (preparedDurationMs > 0) {
+                    preparedDurationMs.toLong() * repeatRemaining
+                } else {
+                    0L
+                },
+                "playing" to playbackStarted,
+                "waitingSilent" to waitingForNormal,
+                "userMuted" to userMuted,
+                "focusMuted" to focusMuted,
+                "ringer" to when (audio.ringerMode) {
+                    AudioManager.RINGER_MODE_NORMAL -> "normal"
+                    AudioManager.RINGER_MODE_VIBRATE -> "vibrate"
+                    else -> "silent"
+                },
+                "followRinger" to useRinger
+            )
+        )
+    }
+
+    /** الحجم الفعلي: صامت/كتم مستخدم/مكالمة أيٌّ منها يكتم. */
+    internal fun applyEffectiveVolume() {
+        val mp = player ?: return
+        try {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val silent = useRinger &&
+                audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
+            val v = if (userMuted || focusMuted || silent) 0f else adhanVolume()
+            mp.setVolume(v, v)
+        } catch (e: Exception) {
+            Log.e(TAG, "setVolume failed", e)
+        }
+    }
+
+    /**
+     * كتم/إلغاء كتم من شاشة الأذان. يرجع الحالة الجديدة أو null
+     * لو لا أذان جارٍ (انتهى قبل الضغطة) فلا كتم وهمي في الواجهة.
+     */
+    internal fun toggleUserMute(): Boolean? {
+        if (finished) return null
+        userMuted = !userMuted
+        applyEffectiveVolume()
+        publishState()
+        return userMuted
+    }
+
+    internal fun stopFromScreen() {
+        finish(keepNotification = false)
     }
 
     /** إعدادا قناة الصوت من تفضيلات Flutter (مفاتيح Dart نفسها). */
@@ -554,6 +782,7 @@ class AdhanService : Service() {
         }
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
             .notify(NOTIF_ID, buildNotification(withStop = true))
+        publishState()
         registerRingerListener()
         // المهلة بقية مدة المقطع؛ مدة مجهولة تُحصر بعشر دقائق.
         val remaining = if (total > 0) {
@@ -642,17 +871,10 @@ class AdhanService : Service() {
      */
     private fun applyRingerToPlayer(mode: Int) {
         if (!useRinger) return
-        val mp = player ?: return
-        try {
-            if (mode == AudioManager.RINGER_MODE_NORMAL) {
-                val v = adhanVolume()
-                mp.setVolume(v, v)
-            } else {
-                mp.setVolume(0f, 0f)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "setVolume failed", e)
-        }
+        // الحجم الفعلي يجمع الصامت وكتم الشاشة والمكالمة معًا:
+        // إلغاء الصامت لا يلغي كتمًا صريحًا من المستخدم.
+        applyEffectiveVolume()
+        publishState()
     }
 
     /**
@@ -706,6 +928,7 @@ class AdhanService : Service() {
             mp.setOnPreparedListener {
                 if (finished) return@setOnPreparedListener
                 preparedDurationMs = try { it.duration } catch (_: Exception) { -1 }
+                publishState()
                 // وضع الرنين لحظة الجاهزية هو الحكم، لا لحظة
                 // البدء: إلغاء الصمت أثناء التحضير يبدأ من الموضع
                 // التقديري فورًا، والصمت الطارئ ينتظر كالبدء صامتًا.
@@ -769,14 +992,21 @@ class AdhanService : Service() {
         if (playbackStarted || finished) return
         playbackStarted = true
         try {
-            val v = adhanVolume()
-            mp.setVolume(v, v)
+            // مكالمة جارية لحظة البدء: يبدأ صامتًا ويكمل موضعه،
+            // والصوت يرجع وحده عند انتهاء المكالمة (callWatcher).
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            focusMuted = audio.mode == AudioManager.MODE_IN_CALL ||
+                audio.mode == AudioManager.MODE_IN_COMMUNICATION
+            applyEffectiveVolume()
             mp.start()
         } catch (e: Exception) {
             Log.e(TAG, "start failed", e)
             finish(keepNotification = true)
             return
         }
+        publishState()
+        mainHandler.removeCallbacks(callWatcher)
+        mainHandler.postDelayed(callWatcher, 1000L)
         vibrateNow()
         if (mediaChannel && volumeKeyStop) {
             if (musicVolumeBaseline < 0) {
@@ -869,13 +1099,14 @@ class AdhanService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                 .setAudioAttributes(attrs)
+                .setOnAudioFocusChangeListener(focusListener, mainHandler)
                 .build()
             focusRequest = req
             am.requestAudioFocus(req)
         } else {
             @Suppress("DEPRECATION")
             am.requestAudioFocus(
-                null,
+                focusListener,
                 if (mediaChannel) AudioManager.STREAM_MUSIC else AudioManager.STREAM_NOTIFICATION,
                 AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
             )
@@ -889,13 +1120,13 @@ class AdhanService : Service() {
             focusRequest = null
         } else {
             @Suppress("DEPRECATION")
-            am.abandonAudioFocus(null)
+            am.abandonAudioFocus(focusListener)
         }
     }
 
     private fun buildNotification(withStop: Boolean): Notification {
         val open = PendingIntent.getActivity(
-            this, 8, prayerOpenIntent(this),
+            this, 8, adhanOpenIntent(this, prayerKey, adhanStartMs),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val b = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -903,8 +1134,20 @@ class AdhanService : Service() {
             .setContentTitle(curTitle)
             .setContentText(curBody)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(withStop)
+            .setAutoCancel(!withStop)
             .setContentIntent(open)
+        // شاشة الأذان كاملة عند وقته: قفل/شاشة مطفأة تفتحها
+        // النظام، وشاشة مفتوحة يظهر تنبيه عالٍ بدل المقاطعة
+        // (سلوك fullScreenIntent نفسه). أندرويد 14+ قد يحجبها
+        // بلا منح USE_FULL_SCREEN_INTENT فيبقى التنبيه العالي
+        // والضغط عليه يفتح الشاشة — لا انكسار. قبل الفجر بلا
+        // شاشة فلا fullScreen له.
+        if (withStop && prayerKey in ADHAN_SCREEN_PRAYERS) {
+            b.setFullScreenIntent(open, true)
+        }
         if (withStop) {
             val stop = PendingIntent.getService(
                 this, 9, Intent(this, AdhanService::class.java).setAction(ACTION_STOP),
@@ -920,6 +1163,7 @@ class AdhanService : Service() {
     }
 
     private fun cleanup() {
+        mainHandler.removeCallbacks(callWatcher)
         mainHandler.removeCallbacks(volumeWatcher)
         mainHandler.removeCallbacks(seekFallback)
         musicVolumeBaseline = -1
@@ -937,6 +1181,8 @@ class AdhanService : Service() {
         if (finished) return
         finished = true
         cleanup()
+        // الشاشة المفتوحة تقرأ اللقطة فتعرف الانتهاء/الإيقاف.
+        publishState()
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(Service.STOP_FOREGROUND_DETACH)
@@ -953,6 +1199,7 @@ class AdhanService : Service() {
     }
 
     override fun onDestroy() {
+        if (instance === this) instance = null
         cleanup()
         super.onDestroy()
     }
@@ -984,7 +1231,9 @@ object AdhanChannel {
                                 prayerKey = m["prayerKey"] as? String ?: "",
                                 repeatCount = ((m["repeatCount"] as? Number)?.toInt() ?: 1).coerceIn(1, 5),
                                 volumePct = ((m["volumePct"] as? Number)?.toInt() ?: -1).coerceIn(-1, 100),
-                                stopLabel = m["stopLabel"] as? String ?: ""
+                                stopLabel = m["stopLabel"] as? String ?: "",
+                                prayerName = m["prayerName"] as? String ?: "",
+                                muezzinName = m["muezzinName"] as? String ?: ""
                             )
                         }
                         result.success(AdhanScheduler.schedule(ctx, entries))
@@ -1003,7 +1252,10 @@ object AdhanChannel {
                             muezzin = call.argument<String>("muezzin") ?: "",
                             followRinger = call.argument<Boolean>("followRinger") ?: true,
                             strength = call.argument<Number>("strength")?.toInt() ?: 1,
-                            vibrate = call.argument<Boolean>("vibrate") ?: false
+                            vibrate = call.argument<Boolean>("vibrate") ?: false,
+                            prayerKey = call.argument<String>("prayerKey") ?: "",
+                            prayerName = call.argument<String>("prayerName") ?: "",
+                            muezzinName = call.argument<String>("muezzinName") ?: ""
                         )
                         AdhanScheduler.arm(ctx, e)
                         result.success(true)
@@ -1021,16 +1273,33 @@ object AdhanChannel {
                             putExtra("volumePct", (call.argument<Number>("volumePct")?.toInt() ?: -1).coerceIn(-1, 100))
                             putExtra("stopLabel", call.argument<String>("stopLabel") ?: "")
                             putExtra("prayerKey", call.argument<String>("prayerKey") ?: "")
+                            putExtra("prayerName", call.argument<String>("prayerName") ?: "")
+                            putExtra("muezzinName", call.argument<String>("muezzinName") ?: "")
+                            putExtra("whenMs", System.currentTimeMillis())
                         }
                         ContextCompat.startForegroundService(ctx, svc)
                         result.success(true)
                     }
                     "stop" -> {
-                        ctx.stopService(Intent(ctx, AdhanService::class.java))
-                        (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
-                            .cancel(AdhanService.NOTIF_ID)
+                        // النسخة الحية أولًا: finish ينظّف ويحدّث
+                        // اللقطة والإشعار معًا؛ stopService وحده كان
+                        // يترك لقطة «جارٍ» لشاشة مفتوحة.
+                        val live = AdhanService.instance
+                        if (live != null) {
+                            live.stopFromScreen()
+                        } else {
+                            ctx.stopService(Intent(ctx, AdhanService::class.java))
+                            (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+                                .cancel(AdhanService.NOTIF_ID)
+                        }
                         result.success(true)
                     }
+                    "toggleMute" -> {
+                        // null = لا أذان جارٍ؛ الواجهة لا تعرض كتمًا وهميًا.
+                        result.success(AdhanService.instance?.toggleUserMute())
+                    }
+                    "state" -> result.success(AdhanService.snapshot)
+                    "openFullScreenSettings" -> result.success(openFullScreenSettings(ctx))
                     "listFajrPreSounds" -> result.success(listFajrPreSounds(ctx))
                     "diagnostics" -> result.success(diagnostics(ctx, call.argument<List<String>>("muezzinIds") ?: emptyList()))
                     "openBatterySettings" -> result.success(openBattery(ctx))
@@ -1084,6 +1353,7 @@ object AdhanChannel {
         }
         out["fileFound"] = files
 
+        out["canUseFullScreenIntent"] = canUseFullScreenIntent(ctx)
         out["device"] = Build.MANUFACTURER + " " + Build.MODEL
         out["sdk"] = Build.VERSION.SDK_INT
         return out
@@ -1095,6 +1365,33 @@ object AdhanChannel {
         true
     } catch (e: Exception) {
         false
+    }
+
+    /**
+     * أندرويد 14+: fullScreenIntent إذن خاص لا يُمنح تلقائيًا إلا
+     * لتطبيقات المكالمات/المنبهات؛ غيره يحتاج منح المستخدم من
+     * الإعدادات، وبدونه يظهر تنبيه عالٍ فقط. قبل 14 متاح دائمًا
+     * مع إذن المانيفست.
+     */
+    private fun canUseFullScreenIntent(ctx: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 34) return true
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return try {
+            nm.canUseFullScreenIntent()
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun openFullScreenSettings(ctx: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= 34) {
+            val i = Intent(
+                "android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT",
+                Uri.parse("package:" + ctx.packageName)
+            )
+            if (start(ctx, i)) return true
+        }
+        return openAppSettings(ctx)
     }
 
     private fun openAppSettings(ctx: Context): Boolean =

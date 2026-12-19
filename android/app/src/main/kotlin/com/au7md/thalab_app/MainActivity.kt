@@ -173,13 +173,20 @@ class MainActivity : FlutterFragmentActivity() {
         )
         openPayloadChannel = openPayload
         openPayload.setMethodCallHandler { call, result ->
-            if (call.method == "getInitialPayload") {
-                openPayloadDartReady = true
-                val payload = pendingOpenPayload
-                pendingOpenPayload = null
-                result.success(payload)
-            } else {
-                result.notImplemented()
+            when (call.method) {
+                "getInitialPayload" -> {
+                    openPayloadDartReady = true
+                    val payload = pendingOpenPayload
+                    pendingOpenPayload = null
+                    result.success(payload)
+                }
+                // Dart أغلق شاشة الأذان: إطفاء وضع فوق القفل حتى
+                // لا يبقى التطبيق كله ظاهرًا فوق القفل بعدها.
+                "clearAdhanLock" -> {
+                    runOnUiThread { setAdhanLockScreen(false) }
+                    result.success(true)
+                }
+                else -> result.notImplemented()
             }
         }
         // نية البدء البارد إن حملت حمولة فتح (أذان/ودجت).
@@ -1293,16 +1300,61 @@ class MainActivity : FlutterFragmentActivity() {
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")
+        // شاشة الأذان: adhan:<fajr|dhuhr|asr|maghrib|isha>:<whenMs>
+        // قائمة مغلقة ووقت رقمي معقول؛ غيرها يُتجاهل كأي حمولة غريبة.
+        val adhanParts = payload.split(":")
+        val adhanOk = adhanParts.size == 3 && adhanParts[0] == "adhan" &&
+            adhanParts[1] in setOf("fajr", "dhuhr", "asr", "maghrib", "isha") &&
+            (adhanParts[2].toLongOrNull() ?: 0L) > 0L
         val verseParts = payload.split(":")
         val verseOk = verseParts.size == 3 && verseParts[0] == "verse" &&
             (verseParts[1].toIntOrNull() ?: 0) in 1..114 &&
             (verseParts[2].toIntOrNull() ?: 0) in 1..286
-        if (payload !in fixed && !adhkarOk && !verseOk) return
+        if (payload !in fixed && !adhkarOk && !verseOk && !adhanOk) return
+        // فوق القفل لشاشة الأذان فقط، ويُطفأ عند إغلاقها من Dart
+        // أو عند وصول حمولة أخرى؛ لا يبقى وضعًا دائمًا للتطبيق.
+        setAdhanLockScreen(adhanOk)
         val channel = openPayloadChannel
         if (channel != null && openPayloadDartReady) {
             channel.invokeMethod("onPayload", payload)
         } else {
             pendingOpenPayload = payload
+        }
+    }
+
+    /**
+     * إظهار شاشة الأذان فوق شاشة القفل وإيقاظ الشاشة عند وقتها.
+     * لا طلب لفك قفل آمن: الشاشة تظهر فوقه ولا تعرض بيانات
+     * حساسة، والخروج منها يرجع للقفل كما هو. أعلام النافذة
+     * القديمة لما قبل API 27، وsetShowWhenLocked/setTurnScreenOn
+     * للأحدث؛ KEEP_SCREEN_ON طوال الأذان فقط.
+     */
+    private fun setAdhanLockScreen(on: Boolean) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                setShowWhenLocked(on)
+                setTurnScreenOn(on)
+            } else {
+                @Suppress("DEPRECATION")
+                if (on) {
+                    window.addFlags(
+                        WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                    )
+                } else {
+                    window.clearFlags(
+                        WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                    )
+                }
+            }
+            if (on) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } else {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        } catch (_: Exception) {
+            // فشل علم نافذة لا يكسر فتح الشاشة داخل التطبيق.
         }
     }
 
@@ -1325,6 +1377,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        setAdhanLockScreen(false)
         try { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } catch (_: Exception) {}
         try { unregisterReceiver(actionReceiver) } catch (_: Exception) {}
         // مسجل/نقرة سبحة لا يعيشان بعد النشاط؛ ملف التسجيل يبقى

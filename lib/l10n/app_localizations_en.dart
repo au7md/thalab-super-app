@@ -10114,4 +10114,95 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get licensesFoxBody =>
       'The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source.';
+
+
+  @override
+  String get adhanScreenBrand => 'Thalab — Rafiq';
+
+  @override
+  String get adhanScreenKicker => 'It is now time for';
+
+  @override
+  String get adhanScreenPhraseFajr => 'Prayer is better than sleep';
+
+  @override
+  String get adhanScreenPhrase => 'Come to prayer, come to success';
+
+  @override
+  String adhanScreenMuezzin(String name) {
+    return 'By muezzin $name';
+  }
+
+  @override
+  String get adhanScreenRunning => 'Adhan playing now';
+
+  @override
+  String get adhanScreenSilent => 'Phone is silent — the adhan continues without sound';
+
+  @override
+  String get adhanScreenMuted => 'Muted — the adhan continues';
+
+  @override
+  String get adhanScreenCallMuted => 'Call in progress — sound returns after it';
+
+  @override
+  String get adhanScreenFinished => 'Adhan finished — may Allah accept your prayer';
+
+  @override
+  String get adhanScreenStop => 'Stop adhan';
+
+  @override
+  String get adhanScreenReplay => 'Replay adhan';
+
+  @override
+  String get adhanScreenMute => 'Mute';
+
+  @override
+  String get adhanScreenUnmute => 'Unmute';
+
+  @override
+  String get adhanScreenLater => 'Remind me later';
+
+  @override
+  String get adhanScreenLaterToast => 'We will remind you to pray in 10 minutes';
+
+  @override
+  String get adhanScreenStoppedToast => 'Adhan stopped';
+
+  @override
+  String get adhanScreenUnmutedToast => 'Sound is back';
+
+  @override
+  String get adhanScreenPlayingToast => 'Playing the adhan';
+
+  @override
+  String adhanScreenNext(String prayer, String time) {
+    return 'Next prayer $prayer at $time';
+  }
+
+  @override
+  String get adhanScreenDefaultLocation => 'Cairo, Egypt';
+
+  @override
+  String get adhanScreenClose => 'Close adhan screen';
+
+  @override
+  String get adhanPeriodMorning => 'AM';
+
+  @override
+  String get adhanPeriodMidday => 'PM';
+
+  @override
+  String get adhanPeriodAfternoon => 'PM';
+
+  @override
+  String get adhanPeriodEvening => 'PM';
+
+  @override
+  String get adhanLaterTitle => 'Prayer reminder';
+
+  @override
+  String adhanLaterBody(String prayer) {
+    return 'It is time for $prayer — do not forget your prayer';
+  }
 }

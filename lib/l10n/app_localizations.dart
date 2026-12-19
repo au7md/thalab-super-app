@@ -17263,6 +17263,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها.'**
   String get licensesFoxBody;
+
+  /// No description provided for @adhanScreenBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب ـ رفيق'**
+  String get adhanScreenBrand;
+
+  /// No description provided for @adhanScreenKicker.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان الآن وقت صلاة'**
+  String get adhanScreenKicker;
+
+  /// No description provided for @adhanScreenPhraseFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة خيرٌ من النوم'**
+  String get adhanScreenPhraseFajr;
+
+  /// No description provided for @adhanScreenPhrase.
+  ///
+  /// In ar, this message translates to:
+  /// **'حيّ على الصلاة، حيّ على الفلاح'**
+  String get adhanScreenPhrase;
+
+  /// No description provided for @adhanScreenMuezzin.
+  ///
+  /// In ar, this message translates to:
+  /// **'بصوت المؤذن {name}'**
+  String adhanScreenMuezzin(String name);
+
+  /// No description provided for @adhanScreenRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان جارٍ الآن'**
+  String get adhanScreenRunning;
+
+  /// No description provided for @adhanScreenSilent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف صامت — الأذان مستمر بلا صوت'**
+  String get adhanScreenSilent;
+
+  /// No description provided for @adhanScreenMuted.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت مكتوم — الأذان مستمر'**
+  String get adhanScreenMuted;
+
+  /// No description provided for @adhanScreenCallMuted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكالمة جارية — الصوت يرجع بعدها'**
+  String get adhanScreenCallMuted;
+
+  /// No description provided for @adhanScreenFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى الأذان — تقبّل الله صلاتك'**
+  String get adhanScreenFinished;
+
+  /// No description provided for @adhanScreenStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الأذان'**
+  String get adhanScreenStop;
+
+  /// No description provided for @adhanScreenReplay.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تشغيل الأذان'**
+  String get adhanScreenReplay;
+
+  /// No description provided for @adhanScreenMute.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتم الصوت'**
+  String get adhanScreenMute;
+
+  /// No description provided for @adhanScreenUnmute.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الكتم'**
+  String get adhanScreenUnmute;
+
+  /// No description provided for @adhanScreenLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني لاحقًا'**
+  String get adhanScreenLater;
+
+  /// No description provided for @adhanScreenLaterToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنذكّرك بالصلاة بعد ١٠ دقائق'**
+  String get adhanScreenLaterToast;
+
+  /// No description provided for @adhanScreenStoppedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف الأذان'**
+  String get adhanScreenStoppedToast;
+
+  /// No description provided for @adhanScreenUnmutedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاد الصوت'**
+  String get adhanScreenUnmutedToast;
+
+  /// No description provided for @adhanScreenPlayingToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تشغيل الأذان'**
+  String get adhanScreenPlayingToast;
+
+  /// No description provided for @adhanScreenNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة التالية {prayer} الساعة {time}'**
+  String adhanScreenNext(String prayer, String time);
+
+  /// No description provided for @adhanScreenDefaultLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاهرة، مصر'**
+  String get adhanScreenDefaultLocation;
+
+  /// No description provided for @adhanScreenClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق شاشة الأذان'**
+  String get adhanScreenClose;
+
+  /// No description provided for @adhanPeriodMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحًا'**
+  String get adhanPeriodMorning;
+
+  /// No description provided for @adhanPeriodMidday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظهرًا'**
+  String get adhanPeriodMidday;
+
+  /// No description provided for @adhanPeriodAfternoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'عصرًا'**
+  String get adhanPeriodAfternoon;
+
+  /// No description provided for @adhanPeriodEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساءً'**
+  String get adhanPeriodEvening;
+
+  /// No description provided for @adhanLaterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بالصلاة'**
+  String get adhanLaterTitle;
+
+  /// No description provided for @adhanLaterBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان وقت صلاة {prayer} — لا تنسَ صلاتك'**
+  String adhanLaterBody(String prayer);
 }
 
 class _AppLocalizationsDelegate

@@ -19,6 +19,7 @@ import 'muezzin_catalog.dart';
 import 'locale_controller.dart';
 import 'adhkar_progress.dart';
 import 'prayer_calc.dart';
+import 'prayer_settings.dart';
 
 /// نصوص الإشعارات بلغة الواجهة المحفوظة (الخدمة بلا BuildContext)؛
 /// تُخبز وقت الجدولة، فتغيير اللغة يعيد الجدولة من الإعدادات.
@@ -617,6 +618,7 @@ class RafiqNotificationsService {
     DateTimeComponents? repeat,
     Importance importance = Importance.max,
     bool enableVibration = true,
+    String? payloadOverride,
   }) async {
     if (!_initialized) return;
     if (repeat == null && !when.isAfter(tz.TZDateTime.now(tz.local))) return;
@@ -672,7 +674,7 @@ class RafiqNotificationsService {
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: repeat,
-        payload: payloadForId(id),
+        payload: payloadOverride ?? payloadForId(id),
       );
     } catch (e) {
       await _logError('schedule id=$id', e);
@@ -743,6 +745,13 @@ class RafiqNotificationsService {
         'body': _l10n.notifTestAdhanBody(userName),
         'muezzin': nativeMuezzinArg(selected, muezzin),
         'followRinger': follow,
+        // التجربة تفتح شاشة الأذان نفسها (بسماء الظهر) حتى
+        // تُحكم الشاشة والقفل على الهاتف قبل أي أذان حقيقي.
+        'prayerKey': 'dhuhr',
+        'prayerName': _l10n.prayerDhuhr,
+        'muezzinName': muezzin == AdhanSounds.defaultId
+            ? _l10n.notifMuezzinDefaultName
+            : AdhanSounds.nameOf(selected),
       });
     } catch (e) {
       await _logError('scheduleTest', e);
@@ -778,6 +787,94 @@ class RafiqNotificationsService {
       await _logError('native $method', e);
       return false;
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // شاشة الأذان: حالة/كتم/إيقاف/تذكير لاحق عبر القناة نفسها
+  // ---------------------------------------------------------------------------
+
+  /// لقطة الأذان الجاري من الخدمة الأصلية (active/prayerKey/
+  /// startedMs/durationMs/userMuted/waitingSilent/focusMuted/
+  /// ringer...). خريطة فارغة عند غياب القناة (اختبار/منصة أخرى)
+  /// فتعتمد الشاشة عدّادها المحلي بلا انكسار.
+  Future<Map<String, dynamic>> adhanState() async {
+    try {
+      final r =
+          await _adhanChannel.invokeMapMethod<String, dynamic>('state');
+      return r ?? const {};
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// كتم/إلغاء كتم الأذان الجاري؛ null = لا أذان جارٍ الآن.
+  Future<bool?> toggleAdhanMute() async {
+    try {
+      return await _adhanChannel.invokeMethod<bool>('toggleMute');
+    } catch (e) {
+      await _logError('toggleMute', e);
+      return null;
+    }
+  }
+
+  /// إيقاف الأذان الجاري فورًا (نفس مسار زر إيقاف الإشعار).
+  Future<bool> stopAdhan() => nativeAction('stop');
+
+  /// إعادة تشغيل أذان صلاة الآن من شاشتها بعد إيقاف/انتهاء:
+  /// نفس المؤذن المختار/الافتراضي واحترام الصامت المحفوظين.
+  Future<bool> replayAdhan(String prayerKey) async {
+    await init();
+    final prefs = await SharedPreferences.getInstance();
+    final selected = prefs.getString('prayer_muezzin_$prayerKey') ??
+        AdhanSounds.defaultMuezzinFor(prayerKey);
+    await UserAdhanSounds.load(force: true);
+    final resolved = await AdhanSounds.resolvedId(selected);
+    final name = PrayerSettings.labelFor(_l10n, prayerKey);
+    return nativeAction('playNow', {
+      'title': _l10n.notifAdhanTitle(
+          name, prayerKey == 'fajr' ? _l10n.notifFajrNote : ''),
+      'body': _l10n.notifAdhanBody(
+          await _getUserName(),
+          resolved == AdhanSounds.defaultId
+              ? _l10n.notifMuezzinDefaultName
+              : AdhanSounds.nameOf(selected)),
+      'muezzin': nativeMuezzinArg(selected, resolved),
+      'followRinger': prefs.getBool('adhan_follow_ringer') ?? true,
+      'prayerKey': prayerKey,
+      'prayerName': name,
+      'muezzinName': resolved == AdhanSounds.defaultId
+          ? _l10n.notifMuezzinDefaultName
+          : AdhanSounds.nameOf(selected),
+    });
+  }
+
+  /// «ذكّرني لاحقًا» من شاشة الأذان: إشعار بعد 10 دقائق يفتح
+  /// المواقيت. معرّف ثابت 3902 (خارج نطاقات المزامنة فلا تمسحه
+  /// إعادة جدولة لاحقة إلا cancelAll الكلي الذي يعيد بناء كل شيء؛
+  /// ضغطة ثانية تستبدل التذكير نفسه لا تكدّس تذكيرات).
+  /// يحترم الصامت/عدم الإزعاج كأي إشعار عادي.
+  Future<bool> scheduleAdhanLaterReminder(String prayerKey) async {
+    await init();
+    if (!_initialized) return false;
+    final name = PrayerSettings.labelFor(_l10n, prayerKey);
+    final at = DateTime.now().add(const Duration(minutes: 10));
+    // يُحفظ الموعد حتى تستعيده المزامنة الكاملة بعد cancelAll
+    // (تغيير إعداد خلال الدقائق العشر كان يمسح التذكير بصمت).
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('adhan_later_at_ms', at.millisecondsSinceEpoch);
+    await prefs.setString('adhan_later_prayer', prayerKey);
+    await _schedule(
+      id: 3902,
+      title: _l10n.adhanLaterTitle,
+      body: _l10n.adhanLaterBody(name),
+      when: _toTz(at),
+      channelId: 'rafiq_prayers_$_cv',
+      channelName: _l10n.notifChannelPrayersName,
+      importance: Importance.high,
+      enableVibration: false,
+      payloadOverride: 'prayer',
+    );
+    return true;
   }
 
   /// أصوات «قبل الفجر» الموجودة فعلًا في موارد raw لهذا البناء
@@ -1069,6 +1166,9 @@ class RafiqNotificationsService {
               'followRinger': followRinger,
               'strength': effStrength,
               'vibrate': effVibrate,
+              // شاشة الأذان تعرض ما جُدول فعلًا لا اختيارًا لاحقًا.
+              'prayerName': name,
+              'muezzinName': muezzinName,
             });
             // تنبيه فجر خاص: تكرار بعد ٥ دقائق مع اهتزاز.
             if (key == 'fajr' && fajrSpecial) {
@@ -1084,6 +1184,8 @@ class RafiqNotificationsService {
                 'followRinger': followRinger,
                 'strength': strength,
                 'vibrate': true,
+                'prayerName': name,
+                'muezzinName': muezzinName,
               });
             }
           }
@@ -1629,6 +1731,7 @@ class RafiqNotificationsService {
         }
       }
       await _restoreFocusEndNotification(prefs);
+      await _restoreAdhanLaterReminder(prefs);
     } catch (e) {
       await _logError('restore foreign notifications', e);
     }
@@ -1693,6 +1796,32 @@ class RafiqNotificationsService {
     } catch (e) {
       await _logError('restore focus end notification', e);
     }
+  }
+
+  /// تذكير «ذكّرني لاحقًا» (3902): يُعاد إن موعده لم يمر،
+  /// ويُنظَّف مفتاحاه إن مرّ فلا يتراكما ولا يُبعث تذكير قديم.
+  Future<void> _restoreAdhanLaterReminder(SharedPreferences prefs) async {
+    final atMs = prefs.getInt('adhan_later_at_ms') ?? 0;
+    if (atMs <= DateTime.now().millisecondsSinceEpoch) {
+      if (atMs != 0) {
+        await prefs.remove('adhan_later_at_ms');
+        await prefs.remove('adhan_later_prayer');
+      }
+      return;
+    }
+    final key = prefs.getString('adhan_later_prayer') ?? '';
+    if (!AdhanSounds.prayerKeys.contains(key)) return;
+    await _schedule(
+      id: 3902,
+      title: _l10n.adhanLaterTitle,
+      body: _l10n.adhanLaterBody(PrayerSettings.labelFor(_l10n, key)),
+      when: _toTz(DateTime.fromMillisecondsSinceEpoch(atMs)),
+      channelId: 'rafiq_prayers_$_cv',
+      channelName: _l10n.notifChannelPrayersName,
+      importance: Importance.high,
+      enableVibration: false,
+      payloadOverride: 'prayer',
+    );
   }
 
   Future<int> pendingCount() async {
