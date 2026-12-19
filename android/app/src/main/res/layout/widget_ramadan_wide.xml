@@ -9,7 +9,7 @@
         <TextView android:id="@+id/w_action" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_chip_bg" android:textColor="@color/widget_accent" android:textSize="11sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" android:paddingStart="11dp" android:paddingEnd="11dp" android:paddingTop="5dp" android:paddingBottom="5dp" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp"
-        android:background="@drawable/widget_cell_bg" android:orientation="horizontal" android:gravity="center_vertical"
+        android:id="@+id/w_top" android:background="@drawable/widget_cell_bg" android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingStart="14dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
         <TextView android:id="@+id/w_big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/widget_accent" android:textSize="36sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" />
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="13dp" android:orientation="vertical" android:gravity="center_vertical">

@@ -112,6 +112,7 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
             inkIds = intArrayOf(R.id.w_body),
             mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
             accentIds = intArrayOf(R.id.w_big),
+            topSurface = true,
             chipIds = intArrayOf(R.id.w_action),
             iconIds = intArrayOf(R.id.w_icon)
         )
@@ -301,6 +302,7 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
                 inkIds = intArrayOf(R.id.w_body),
                 mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
                 accentIds = intArrayOf(R.id.w_dots),
+                topSurface = true,
                 chipIds = intArrayOf(R.id.w_chip_wird, R.id.w_chip_verse),
                 iconIds = intArrayOf(R.id.w_icon)
             )
@@ -479,6 +481,7 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
             inkIds = intArrayOf(R.id.w_body),
             mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
             chipIds = intArrayOf(R.id.w_action2),
+            topSurface = true,
             iconIds = intArrayOf(R.id.w_icon)
         )
         views.setInt(

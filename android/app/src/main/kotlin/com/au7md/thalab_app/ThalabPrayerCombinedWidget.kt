@@ -75,6 +75,11 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
 
         val pal = ThalabWidgetTheme.palette(context)
         views.setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
+        // السطح العلوي يُلوَّن من لوحة التطبيق كالجذر والخلايا:
+        // بلا هذا كان يأخذ نسخة الليل الثابتة من widget_cell_bg
+        // بينما نصوصه وعدّاده بألوان الوضع الفاتح فيختفي العدّاد
+        // على سطح داكن (لقطة أحمد). مصدر لون واحد لكل الأسطح.
+        views.setInt(R.id.w_top, "setBackgroundResource", pal.cellBg)
         views.setInt(R.id.w_refresh, "setBackgroundResource", pal.refreshBg)
         views.setTextColor(R.id.w_refresh, pal.accentText)
         views.setTextColor(R.id.w_next_label, pal.accentText)
