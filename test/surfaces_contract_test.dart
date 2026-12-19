@@ -10,7 +10,7 @@ void main() {
   test('إخفاء الخزنة يُحمَّل قبل أول إطار ويُنتظر عند الضغط المطوّل', () {
     final main = read('lib/main.dart');
     expect(main, contains("guarded(VaultVisibility.load(), 'Vault visibility')"));
-    expect(main, contains('Future<void> _showQuickActions(int tab) async'));
+    expect(main, contains('void _showQuickActions(int tab)'));
     expect(main, contains('if (tab == 3) await VaultVisibility.load();'));
     // الحكم بعد الانتظار، لا قبله.
     expect(
