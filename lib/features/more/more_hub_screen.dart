@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -138,7 +139,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   Future<void> _pushAndRefresh(Widget page) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    await Navigator.push(context, ThalabPageRoute(builder: (_) => page));
     if (mounted) _hub.refresh();
   }
 
@@ -383,9 +384,16 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final photoBytes = _profilePhotoBytes;
     final greeting = LocaleFormat.greeting(l10n, DateTime.now().hour);
     final bio = _hub.profileBio.trim();
-    return PressableScale(
+    // بطاقة الهوية تتمدد لتصبح شاشة الملف (OpenContainer)،
+    // وعند الرجوع تتحدث بياناتها كما كان الدفع العادي يفعل.
+    return ThalabOpenCard(
+      openBuilder: (_) => const UserProfileScreen(),
+      onClosed: () {
+        if (mounted) _hub.refresh();
+      },
+      closedBuilder: (context, open) => PressableScale(
       key: const ValueKey('more-identity'),
-      onTap: () => _pushAndRefresh(const UserProfileScreen()),
+      onTap: open,
       semanticLabel: l10n.profileTitle,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
@@ -485,6 +493,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             const MoreOpenArrow(color: MoreSunny.emberDeep),
           ],
         ),
+      ),
       ),
     );
   }

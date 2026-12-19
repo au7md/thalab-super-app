@@ -5,6 +5,7 @@ import 'dart:convert';
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'core/transitions.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -142,12 +143,16 @@ class ThalabApp extends StatelessWidget {
                 // الفتح بدل بناء الثيمين معًا في أول إطار؛ وحسب
                 // النظام يبنيهما لأنه قد يتبدل. عند تبديل الوضع
                 // لاحقًا يُبنى الثيم الآخر في تلك اللحظة فقط.
+                // انتقال SharedAxis الموحّد يسري من الثيم على كل
+                // مسار في التطبيق، حتى الشاشات التي تدفع بنفسها.
                 final lightTheme = currentMode == ThemeMode.dark
                     ? null
-                    : ThalabTheme.buildLightTheme(currentAccent);
+                    : ThalabTheme.buildLightTheme(currentAccent).copyWith(
+                        pageTransitionsTheme: ThalabTransitions.theme);
                 final darkTheme = currentMode == ThemeMode.light
                     ? null
-                    : ThalabTheme.buildDarkTheme(currentAccent);
+                    : ThalabTheme.buildDarkTheme(currentAccent).copyWith(
+                        pageTransitionsTheme: ThalabTransitions.theme);
                 return MaterialApp(
                   onGenerateTitle: (context) =>
                       AppLocalizations.of(context).appTitle,
@@ -291,13 +296,14 @@ class _MainShellScreenState extends State<MainShellScreen>
       if (_adhanScreenOpen) return;
       _adhanScreenOpen = true;
       Navigator.of(context)
-          .push(MaterialPageRoute(
+          .push(ThalabPageRoute(
             builder: (_) => AdhanScreen(
               prayerKey: adhan.prayerKey,
               startedAt:
                   DateTime.fromMillisecondsSinceEpoch(adhan.startedMs),
             ),
             fullscreenDialog: true,
+            type: ThalabAxisType.scaled,
           ))
           .whenComplete(() {
         _adhanScreenOpen = false;
@@ -419,7 +425,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _lastOpenScreenAt = now;
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    await Navigator.push(context, ThalabPageRoute(builder: (_) => screen));
   }
 
   List<NavQuickAction> _quickActionsFor(AppLocalizations l10n, int tab) {

@@ -6,6 +6,7 @@ import 'dart:io';
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -529,7 +530,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     if (!mounted) return;
     await Navigator.push<bool>(
       context,
-      MaterialPageRoute<bool>(
+      ThalabPageRoute<bool>(
         builder: (_) => AudioTrimmerStudioScreen(
             filePath: r.path, initialTitle: _titleOf(r)),
       ),

@@ -8,6 +8,7 @@ import '../../core/app_routes.dart';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:adhan/adhan.dart';
 
 import '../../core/locale_format.dart';
@@ -1267,7 +1268,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
+                    ThalabPageRoute<void>(
                       builder: (_) => AdhkarHubScreen(
                         initialCategoryKey:
                             d.key == 'maghrib' ? 'masaa' : 'salah',
@@ -1295,7 +1296,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
+                    ThalabPageRoute<void>(
                       builder: (_) => const QiblaScreen(),
                     ),
                   );

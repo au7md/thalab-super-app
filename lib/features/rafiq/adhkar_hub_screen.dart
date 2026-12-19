@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
@@ -315,7 +316,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     }
     await Navigator.push(
       context,
-      MaterialPageRoute<void>(
+      ThalabPageRoute<void>(
         builder: (_) => AdhkarReaderScreen(
           title: c.titleFor(AppLocalizations.of(context)),
           categoryKey: c.key,
@@ -866,11 +867,16 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(c.titleFor(l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 15.5, fontWeight: FontWeight.w900)),
+                  // عنوان القسم يسافر لعنوان القارئ (Hero)؛ شريط
+                  // أسماء الله وحيد في الشاشة فلا تكرار وسم.
+                  ThalabHero(
+                    tag: 'adhkar-title-${c.key}',
+                    child: Text(c.titleFor(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 15.5, fontWeight: FontWeight.w900)),
+                  ),
                   Text(
                     '${c.subtitleFor(l10n)} • ${l10n.ramadanOfDays(done, c.items.length)}',
                     maxLines: 1,

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 // material_ui migration is blocked: see lib/main.dart note.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:adhan/adhan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -496,7 +497,7 @@ class _AdhanScreenState extends State<AdhanScreen>
     // أذكار بعد الصلاة هي قسم «salah» نفسه الذي تفتحه إشعارات
     // ما بعد الصلاة (adhkar:salah) — وجهة واحدة لا نسخة ثانية.
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) => const AdhkarHubScreen(initialCategoryKey: 'salah'),
       ),
     );
