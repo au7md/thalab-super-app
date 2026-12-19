@@ -15,6 +15,7 @@ import '../../core/locale_format.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/theme.dart';
 import '../../core/update_checker.dart';
+import '../../core/vault_visibility.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_sheet.dart';
@@ -71,6 +72,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _hub.init();
+    VaultVisibility.load();
     _loadHijriOffset();
     _checkForUpdate();
   }
@@ -224,9 +226,24 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     ],
                   ),
                 ),
-                const SizedBox(height: 13),
-                enter(
-                  MorePocketCard(tool: pocket, onTap: () => _openTool(pocket)),
+                // إخفاء الخزنة من «المزيد» بطلب المستخدم: البطاقة
+                // ومسافتها تختفيان، والوصول بالضغط المطوّل على
+                // تبويب «المزيد» في الشريط السفلي.
+                ValueListenableBuilder<bool>(
+                  valueListenable: VaultVisibility.hidden,
+                  builder: (context, vaultHidden, _) => vaultHidden
+                      ? const SizedBox.shrink()
+                      : Column(
+                          children: [
+                            const SizedBox(height: 13),
+                            enter(
+                              MorePocketCard(
+                                tool: pocket,
+                                onTap: () => _openTool(pocket),
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
                 const SizedBox(height: 22),
                 enter(

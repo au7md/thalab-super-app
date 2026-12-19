@@ -185,6 +185,22 @@ const List<SettingsEntry> kSettingsMap = [
       'secure screen',
     ],
   ),
+  SettingsEntry(
+    id: 'vault_hidden',
+    section: SettingsSection.dataPrivacy,
+    destination: SettingsDestination.inPlace,
+    anchor: SettingsAnchor.dataPrivacy,
+    keywords: [
+      'إخفاء الخزنة',
+      'إخفاء الجيب',
+      'الضغط المطول',
+      'hide vault',
+      'hidden vault',
+      'long press',
+      'pocket',
+      'vault',
+    ],
+  ),
   // التجربة.
   SettingsEntry(
     id: 'haptics',

@@ -18,6 +18,7 @@ import '../../../core/settings_map.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/update_checker.dart';
+import '../../../core/vault_visibility.dart';
 import '../../../l10n/app_localizations.dart';
 import '../developer_sheet.dart';
 import '../licenses_screen.dart';
@@ -45,6 +46,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   bool _followRinger = true;
   bool _haptic = true;
   bool _vaultSecure = true;
+  bool _vaultHidden = false;
   bool _updateCheck = true;
 
   /// لون التمييز المعروض في المعاينة ولم يُفعَّل بعد: النقر على
@@ -81,6 +83,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       _followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
       _haptic = prefs.getBool('settings_haptic') ?? true;
       _vaultSecure = prefs.getBool(ScreenSecure.prefKey) ?? true;
+      _vaultHidden = prefs.getBool(VaultVisibility.prefKey) ?? false;
     });
     final updateCheck = await UpdateChecker.isEnabled();
     if (mounted) setState(() => _updateCheck = updateCheck);
@@ -103,6 +106,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   Future<void> _setVaultSecure(bool v) async {
     await ScreenSecure.setEnabled(v);
     setState(() => _vaultSecure = v);
+  }
+
+  Future<void> _setVaultHidden(bool v) async {
+    await VaultVisibility.setHidden(v);
+    if (mounted) setState(() => _vaultHidden = v);
   }
 
   Future<void> _setUpdateCheck(bool v) async {
@@ -767,6 +775,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     ),
     'backup' => (l10n.settingsBackupTitle, l10n.settingsBackupSub),
     'vault_secure' => (l10n.settingsVaultSecure, l10n.settingsVaultSecureSub),
+    'vault_hidden' => (l10n.settingsVaultHidden, l10n.settingsVaultHiddenSub),
     'haptics' => (l10n.settingsHaptics, l10n.settingsHapticsSub),
     'update_check' => (l10n.settingsUpdateCheck, l10n.settingsUpdateCheckSub),
     'licenses' => (l10n.settingsLicensesTitle, l10n.settingsLicensesSub),
@@ -788,6 +797,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     'notifications_center' => Icons.notifications_active_rounded,
     'backup' => Icons.cloud_sync_rounded,
     'vault_secure' => Icons.lock_rounded,
+    'vault_hidden' => Icons.visibility_off_rounded,
     'haptics' => Icons.vibration_rounded,
     'update_check' => Icons.system_update_rounded,
     'licenses' => Icons.description_rounded,
@@ -1042,6 +1052,15 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         l10n.settingsVaultSecureSub,
         _vaultSecure,
         _setVaultSecure,
+      ),
+      moreCornerGap,
+      _switchRow(
+        Icons.visibility_off_rounded,
+        MoreCornerColors.vault,
+        l10n.settingsVaultHidden,
+        l10n.settingsVaultHiddenSub,
+        _vaultHidden,
+        _setVaultHidden,
       ),
       _sectionTitle(
         l10n.settingsExperienceGroup,

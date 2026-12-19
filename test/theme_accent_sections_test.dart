@@ -132,7 +132,7 @@ void main() {
     // برتقالي صارخ ولا أسطح أكسنت ملونة.
     expect(widgetTheme, contains('flutter.app_theme_mode'));
     expect(widgetTheme, isNot(contains('flutter.app_accent_preset')));
-    expect(widgetTheme, contains('0xFFE0AA74'));
+    expect(widgetTheme, contains('0xFFE8B57E'));
     for (final kind in ['card', 'chip', 'tile', 'cell', 'refresh']) {
       for (final mode in ['light', 'dark']) {
         expect(

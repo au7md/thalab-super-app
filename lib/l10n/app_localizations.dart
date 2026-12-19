@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en'),
+    Locale('en')
   ];
 
   /// اسم التطبيق
@@ -688,6 +688,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة'**
   String get settingsVaultSecureSub;
+
+  /// No description provided for @settingsVaultHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الخزنة من «المزيد»'**
+  String get settingsVaultHidden;
+
+  /// No description provided for @settingsVaultHiddenSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي'**
+  String get settingsVaultHiddenSub;
 
   /// No description provided for @settingsSearchHint.
   ///
@@ -3994,11 +4006,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  );
+      String title, String plays, String time, String last);
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -7490,14 +7498,8 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  );
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear);
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -11745,14 +11747,8 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  );
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime);
 
   /// No description provided for @textInputLabel.
   ///
@@ -17296,9 +17292,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

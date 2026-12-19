@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -337,6 +336,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsVaultSecureSub =>
       'Block screenshots and hide the vault in the recent-apps list';
+
+  @override
+  String get settingsVaultHidden => 'Hide the vault from More';
+
+  @override
+  String get settingsVaultHiddenSub =>
+      'Its card disappears from the More screen; open it by long-pressing the More tab in the bottom bar';
 
   @override
   String get settingsSearchHint =>
@@ -2275,11 +2281,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -4323,14 +4325,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -4515,8 +4511,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultSetupFailed => 'Could not set up the vault. Try again';
 
   @override
-  String get vaultTimeoutRetry =>
-      'The vault did not respond in time and nothing changed. Try again.';
+  String get vaultTimeoutRetry => 'The vault did not respond in time and nothing changed. Try again.';
 
   @override
   String get vaultCreated => 'Vault created ✓';
@@ -6900,14 +6895,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
     return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
   }
 
