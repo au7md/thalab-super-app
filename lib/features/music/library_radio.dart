@@ -42,23 +42,23 @@ enum LibraryRadioMode {
 /// اسم التخزين الثابت لكل وضع (لا يعتمد على ترتيب enum).
 extension LibraryRadioModeStorage on LibraryRadioMode {
   String get storageName => switch (this) {
-        LibraryRadioMode.rediscover => 'rediscover',
-        LibraryRadioMode.favorites => 'favorites',
-        LibraryRadioMode.recentlyAdded => 'recently_added',
-        LibraryRadioMode.unplayed => 'unplayed',
-        LibraryRadioMode.mostPlayed => 'most_played',
-        LibraryRadioMode.artist => 'artist',
-      };
+    LibraryRadioMode.rediscover => 'rediscover',
+    LibraryRadioMode.favorites => 'favorites',
+    LibraryRadioMode.recentlyAdded => 'recently_added',
+    LibraryRadioMode.unplayed => 'unplayed',
+    LibraryRadioMode.mostPlayed => 'most_played',
+    LibraryRadioMode.artist => 'artist',
+  };
 
   static LibraryRadioMode? fromStorageName(Object? raw) => switch (raw) {
-        'rediscover' => LibraryRadioMode.rediscover,
-        'favorites' => LibraryRadioMode.favorites,
-        'recently_added' => LibraryRadioMode.recentlyAdded,
-        'unplayed' => LibraryRadioMode.unplayed,
-        'most_played' => LibraryRadioMode.mostPlayed,
-        'artist' => LibraryRadioMode.artist,
-        _ => null,
-      };
+    'rediscover' => LibraryRadioMode.rediscover,
+    'favorites' => LibraryRadioMode.favorites,
+    'recently_added' => LibraryRadioMode.recentlyAdded,
+    'unplayed' => LibraryRadioMode.unplayed,
+    'most_played' => LibraryRadioMode.mostPlayed,
+    'artist' => LibraryRadioMode.artist,
+    _ => null,
+  };
 }
 
 /// أقصى طول لطابور المحطة المولّد.
@@ -96,11 +96,11 @@ class LibraryRadioStation {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'name': name,
-        'mode': mode.storageName,
-        'shuffle': shuffle,
-        if (param.isNotEmpty) 'param': param,
-      };
+    'name': name,
+    'mode': mode.storageName,
+    'shuffle': shuffle,
+    if (param.isNotEmpty) 'param': param,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -201,30 +201,29 @@ LibraryRadioQueue generateLibraryRadioQueue({
       nowMs - libraryRadioRediscoverDays * Duration.millisecondsPerDay;
 
   final eligible = switch (mode) {
-    LibraryRadioMode.rediscover => library.where((t) {
+    LibraryRadioMode.rediscover =>
+      library.where((t) {
         if (playsOf(t) <= 0 || recent.contains(t.id)) return false;
         final last = lastOf(t);
         return last == 0 || last <= rediscoverCutoff;
-      }).toList()
-        ..sort((a, b) {
-          final la = lastOf(a);
-          final lb = lastOf(b);
-          // المؤرّخ أولًا من الأقدم، وبلا وقت مسجّل في الآخر.
-          if ((la == 0) != (lb == 0)) return la == 0 ? 1 : -1;
-          if (la != 0 && la != lb) return la.compareTo(lb);
-          final byPlays = playsOf(a).compareTo(playsOf(b));
-          return byPlays != 0 ? byPlays : byTitle(a, b);
-        }),
+      }).toList()..sort((a, b) {
+        final la = lastOf(a);
+        final lb = lastOf(b);
+        // المؤرّخ أولًا من الأقدم، وبلا وقت مسجّل في الآخر.
+        if ((la == 0) != (lb == 0)) return la == 0 ? 1 : -1;
+        if (la != 0 && la != lb) return la.compareTo(lb);
+        final byPlays = playsOf(a).compareTo(playsOf(b));
+        return byPlays != 0 ? byPlays : byTitle(a, b);
+      }),
     LibraryRadioMode.favorites =>
-      library.where((t) => favorites.contains(t.id)).toList()
-        ..sort((a, b) {
-          final byPlays = playsOf(b).compareTo(playsOf(a));
-          if (byPlays != 0) return byPlays;
-          final byListened = listenedOf(b).compareTo(listenedOf(a));
-          return byListened != 0 ? byListened : byTitle(a, b);
-        }),
-    LibraryRadioMode.recentlyAdded => List<ThalabAudioTrack>.from(library)
-      ..sort((a, b) {
+      library.where((t) => favorites.contains(t.id)).toList()..sort((a, b) {
+        final byPlays = playsOf(b).compareTo(playsOf(a));
+        if (byPlays != 0) return byPlays;
+        final byListened = listenedOf(b).compareTo(listenedOf(a));
+        return byListened != 0 ? byListened : byTitle(a, b);
+      }),
+    LibraryRadioMode.recentlyAdded =>
+      List<ThalabAudioTrack>.from(library)..sort((a, b) {
         final byDate = b.dateAdded.compareTo(a.dateAdded);
         return byDate != 0 ? byDate : byTitle(a, b);
       }),
@@ -234,26 +233,26 @@ LibraryRadioQueue generateLibraryRadioQueue({
           final byDate = a.dateAdded.compareTo(b.dateAdded);
           return byDate != 0 ? byDate : byTitle(a, b);
         }),
-    LibraryRadioMode.mostPlayed => library.where((t) => playsOf(t) > 0).toList()
-      ..sort((a, b) {
+    LibraryRadioMode.mostPlayed =>
+      library.where((t) => playsOf(t) > 0).toList()..sort((a, b) {
         final byPlays = playsOf(b).compareTo(playsOf(a));
         if (byPlays != 0) return byPlays;
         final byListened = listenedOf(b).compareTo(listenedOf(a));
         return byListened != 0 ? byListened : byTitle(a, b);
       }),
     LibraryRadioMode.artist => () {
-        final wanted = normalizeArabic(artist.trim());
-        if (wanted.isEmpty) return <ThalabAudioTrack>[];
-        return library
-            .where((t) => normalizeArabic(t.artist.trim()) == wanted)
-            .toList()
-          ..sort((a, b) {
-            final byPlays = playsOf(b).compareTo(playsOf(a));
-            if (byPlays != 0) return byPlays;
-            final byListened = listenedOf(b).compareTo(listenedOf(a));
-            return byListened != 0 ? byListened : byTitle(a, b);
-          });
-      }(),
+      final wanted = normalizeArabic(artist.trim());
+      if (wanted.isEmpty) return <ThalabAudioTrack>[];
+      return library
+          .where((t) => normalizeArabic(t.artist.trim()) == wanted)
+          .toList()
+        ..sort((a, b) {
+          final byPlays = playsOf(b).compareTo(playsOf(a));
+          if (byPlays != 0) return byPlays;
+          final byListened = listenedOf(b).compareTo(listenedOf(a));
+          return byListened != 0 ? byListened : byTitle(a, b);
+        });
+    }(),
   };
 
   final cap = limit < 0 ? 0 : limit;
@@ -267,7 +266,8 @@ LibraryRadioQueue generateLibraryRadioQueue({
 /// فنانون المكتبة للاختيار في وضع الفنان: اسم عرض واحد لكل اسم
 /// مطبّع (أول صورة تظهر)، مرتبين بالاسم المطبّع، مع عدد المقاطع.
 List<({String name, int count})> libraryRadioArtists(
-    List<ThalabAudioTrack> tracks) {
+  List<ThalabAudioTrack> tracks,
+) {
   final byNorm = <String, ({String name, int count})>{};
   for (final t in tracks) {
     final name = t.artist.trim();
@@ -278,6 +278,7 @@ List<({String name, int count})> libraryRadioArtists(
   }
   final out = byNorm.values.toList()
     ..sort(
-        (a, b) => normalizeArabic(a.name).compareTo(normalizeArabic(b.name)));
+      (a, b) => normalizeArabic(a.name).compareTo(normalizeArabic(b.name)),
+    );
   return out;
 }

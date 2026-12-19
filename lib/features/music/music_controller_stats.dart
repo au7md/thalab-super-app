@@ -11,8 +11,9 @@ extension MusicControllerStats on MusicController {
     );
     _saveJson('audio_play_counts', playCounts);
     _saveListeningStats();
-    SharedPreferences.getInstance()
-        .then((p) => p.setStringList('audio_recent_ids', recentIds));
+    SharedPreferences.getInstance().then(
+      (p) => p.setStringList('audio_recent_ids', recentIds),
+    );
     _notify();
   }
 
@@ -37,14 +38,17 @@ extension MusicControllerStats on MusicController {
   void _addListenedSeconds(String id, double seconds) {
     if (seconds <= 0) return;
     final prev = listeningStats[id] ?? const TrackListeningStat();
-    listeningStats[id] =
-        prev.copyWith(listenedSeconds: prev.listenedSeconds + seconds);
+    listeningStats[id] = prev.copyWith(
+      listenedSeconds: prev.listenedSeconds + seconds,
+    );
   }
 
   Future<void> _saveListeningStats() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        listeningStatsPrefsKey, encodeListeningStats(listeningStats));
+      listeningStatsPrefsKey,
+      encodeListeningStats(listeningStats),
+    );
   }
 
   double listenedSecondsOf(ThalabAudioTrack t) =>
@@ -92,10 +96,12 @@ extension MusicControllerStats on MusicController {
     // المكتبة)، فلا يكذب «استكمل من» بعد جلسة خارج الرف.
     final shelfItem = longShelfItemForTrack(t);
     if (shelfItem != null && ms > 0) {
-      _updateLongShelfItem(shelfItem.copyWith(
-        positionSeconds: ms ~/ 1000,
-        lastPlayedMs: DateTime.now().millisecondsSinceEpoch,
-      ));
+      _updateLongShelfItem(
+        shelfItem.copyWith(
+          positionSeconds: ms ~/ 1000,
+          lastPlayedMs: DateTime.now().millisecondsSinceEpoch,
+        ),
+      );
     }
   }
 }

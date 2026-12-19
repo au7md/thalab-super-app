@@ -42,9 +42,9 @@ extension MusicControllerTracks on MusicController {
         // العقد: قائمة المحذوف فعلًا — الدفعة المختلطة قد تنجح جزئيًا.
         final removed = await AudioChannelHub.channel
             .invokeMethod<List<dynamic>>('deleteAudios', <String, dynamic>{
-          'ids': deviceIds,
-          'paths': devicePaths,
-        });
+              'ids': deviceIds,
+              'paths': devicePaths,
+            });
         if (removed != null) {
           deletedIds.addAll(removed.map((e) => e.toString()));
         }
@@ -95,12 +95,15 @@ extension MusicControllerTracks on MusicController {
     var n = 0;
     for (final t in list) {
       try {
-        final out = await AudioChannelHub.channel
-                .invokeMethod<String>('exportToMusicFolder', <String, dynamic>{
-              'srcPath': t.path,
-              'title': AudioStudioUtils.safeFileName(titleOf(t)),
-              'subFolder': 'Thalab Recordings',
-            }) ??
+        final out =
+            await AudioChannelHub.channel.invokeMethod<String>(
+              'exportToMusicFolder',
+              <String, dynamic>{
+                'srcPath': t.path,
+                'title': AudioStudioUtils.safeFileName(titleOf(t)),
+                'subFolder': 'Thalab Recordings',
+              },
+            ) ??
             '';
         if (out.isNotEmpty) n++;
       } catch (_) {}

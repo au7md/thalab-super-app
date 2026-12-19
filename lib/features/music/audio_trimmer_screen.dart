@@ -125,7 +125,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     AudioStudioUtils.loadBookmarks(widget.filePath).then((b) {
       if (!mounted) return;
       setState(
-          () => _bookmarks = _ready ? b.where((s) => s <= _total).toList() : b);
+        () => _bookmarks = _ready ? b.where((s) => s <= _total).toList() : b,
+      );
     });
   }
 
@@ -184,14 +185,16 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       });
       if (_start > 0) await _player.seek(_ms(_start));
       if (!_waveCache.containsKey(path)) {
-        unawaited(_fetchWave(path).then((wave) {
-          // موجة مستوية = فشل حساب: لا تُخزَّن حتى تُعاد المحاولة
-          // عند إعادة تحميل الملف بدل تجميد الفشل.
-          if (wave.any((v) => v > 0.13)) _waveCache[path] = wave;
-          if (mounted && gen == _loadGen && _working == path) {
-            setState(() => _wave = wave);
-          }
-        }));
+        unawaited(
+          _fetchWave(path).then((wave) {
+            // موجة مستوية = فشل حساب: لا تُخزَّن حتى تُعاد المحاولة
+            // عند إعادة تحميل الملف بدل تجميد الفشل.
+            if (wave.any((v) => v > 0.13)) _waveCache[path] = wave;
+            if (mounted && gen == _loadGen && _working == path) {
+              setState(() => _wave = wave);
+            }
+          }),
+        );
       }
       return true;
     } catch (_) {
@@ -280,7 +283,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   }
 
   void _onPanStart(DragStartDetails d, double w) {
-    _drag = nearestTrimHandle(
+    _drag =
+        nearestTrimHandle(
           x: d.localPosition.dx,
           startX: trimWaveX(_start, total: _total, width: w),
           endX: trimWaveX(_end, total: _total, width: w),
@@ -327,12 +331,17 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   // التعديلات
   // ------------------------------------------------------------------
   Future<String?> _runEdit(
-      String src, String mode, double startSec, double endSec) async {
+    String src,
+    String mode,
+    double startSec,
+    double endSec,
+  ) async {
     final tmp = await getTemporaryDirectory();
     _tempCounter++;
     final dst =
         '${tmp.path}/thalab_edit_${DateTime.now().microsecondsSinceEpoch}_$_tempCounter.m4a';
-    final ok = await AudioChannelHub.channel.invokeMethod<bool>(
+    final ok =
+        await AudioChannelHub.channel.invokeMethod<bool>(
           'processAudioEdit',
           <String, dynamic>{
             'srcPath': src,
@@ -390,21 +399,26 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       if (out == null) throw Exception('edit failed');
       final loaded = await _loadWorking(out);
       if (!loaded) throw Exception('reload failed');
-      _undo.add(_EditSnapshot(
+      _undo.add(
+        _EditSnapshot(
           path: workingBeforeEdit,
           start: startBeforeEdit,
           end: endBeforeEdit,
-          bookmarks: bookmarksBeforeEdit));
+          bookmarks: bookmarksBeforeEdit,
+        ),
+      );
       Haptics.mediumImpact();
       _toast(mode == 'keep' ? l10n.trimmerKeepDone : l10n.trimmerCutDone);
     } on PlatformException catch (e) {
       final detail = (e.message ?? '').trim();
       // سبب معروف من النظام يُترجم؛ غيره يُعرض كما هو بدل إخفائه.
-      _toast(detail.contains('غير AAC')
-          ? l10n.trimmerCutUnsupported
-          : detail.isEmpty
-              ? l10n.trimmerEditFailed
-              : l10n.trimmerEditFailedDetail(detail));
+      _toast(
+        detail.contains('غير AAC')
+            ? l10n.trimmerCutUnsupported
+            : detail.isEmpty
+            ? l10n.trimmerEditFailed
+            : l10n.trimmerEditFailedDetail(detail),
+      );
       await _loadWorking(_working, start: _start, end: _end);
     } catch (_) {
       _toast(l10n.trimmerEditFailed);
@@ -421,8 +435,11 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       _busy = true;
       _busyLabel = AppLocalizations.of(context).trimmerBusyUndo;
     });
-    final loaded =
-        await _loadWorking(snap.path, start: snap.start, end: snap.end);
+    final loaded = await _loadWorking(
+      snap.path,
+      start: snap.start,
+      end: snap.end,
+    );
     if (loaded && mounted) {
       setState(() {
         _undo.removeLast();
@@ -457,31 +474,38 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.trimmerSaveSheetTitle,
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                Text(
+                  l10n.trimmerSaveSheetTitle,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   l10n.trimmerSaveSheetBody(
                     AudioStudioUtils.clock(_end - _start),
                     AudioStudioUtils.clock(_total),
                   ),
-                  style:
-                      TextStyle(color: MusicSunny.muted(ctx), fontSize: 12.5),
+                  style: TextStyle(
+                    color: MusicSunny.muted(ctx),
+                    fontSize: 12.5,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.content_cut_rounded,
-                      color: ThalabPalette.accent(context)),
+                  leading: Icon(
+                    Icons.content_cut_rounded,
+                    color: ThalabPalette.accent(context),
+                  ),
                   title: Text(l10n.trimmerSaveSelectedOnly),
                   subtitle: Text(l10n.trimmerSaveSelectedOnlySub),
                   onTap: () => Navigator.pop(ctx, 'trim'),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.audio_file_rounded,
-                      color: ThalabPalette.accent(context)),
+                  leading: Icon(
+                    Icons.audio_file_rounded,
+                    color: ThalabPalette.accent(context),
+                  ),
                   title: Text(l10n.trimmerSaveAsIs),
                   subtitle: Text(l10n.trimmerSaveAsIsSub),
                   onTap: () => Navigator.pop(ctx, 'asis'),
@@ -506,7 +530,11 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       double? rangeEnd;
       if (choice == 'trim') {
         final problem = validateTrim(
-            total: _total, start: _start, end: _end, mode: TrimMode.keep);
+          total: _total,
+          start: _start,
+          end: _end,
+          mode: TrimMode.keep,
+        );
         if (problem != TrimProblem.none) {
           _toast(_problemText(l10n, problem));
           if (mounted) setState(() => _busy = false);
@@ -527,7 +555,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         rangeStart: rangeStart,
         rangeEnd: rangeEnd,
       );
-      final exported = await AudioChannelHub.channel.invokeMethod<String>(
+      final exported =
+          await AudioChannelHub.channel.invokeMethod<String>(
             'exportToMusicFolder',
             <String, dynamic>{
               'srcPath': src,
@@ -537,9 +566,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           ) ??
           '';
       if (exported.isEmpty) throw Exception('export failed');
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.trimmerSaved)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.trimmerSaved)));
       nav.pop(true);
     } catch (_) {
       _toast(l10n.trimmerSaveFailed);
@@ -561,8 +588,9 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: ThalabPalette.accent(context),
-                foregroundColor: ThalabPalette.onAccent(context)),
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context),
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.trimmerDiscardExit),
           ),
@@ -626,15 +654,17 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         body: _loadError != null
             ? _buildLoadError(l10n)
             : !_ready
-                ? Center(
-                    child: CircularProgressIndicator(
-                        color: ThalabPalette.accent(context)))
-                : Stack(
-                    children: [
-                      _buildContent(context),
-                      if (_busy) _buildBusyOverlay(),
-                    ],
-                  ),
+            ? Center(
+                child: CircularProgressIndicator(
+                  color: ThalabPalette.accent(context),
+                ),
+              )
+            : Stack(
+                children: [
+                  _buildContent(context),
+                  if (_busy) _buildBusyOverlay(),
+                ],
+              ),
       ),
     );
   }
@@ -647,8 +677,11 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.audio_file_rounded,
-                  size: 44, color: MusicSunny.muted(context)),
+              Icon(
+                Icons.audio_file_rounded,
+                size: 44,
+                color: MusicSunny.muted(context),
+              ),
               const SizedBox(height: 14),
               Text(
                 l10n.trimmerLoadError,
@@ -697,8 +730,10 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 CircularProgressIndicator(color: ThalabPalette.accent(context)),
                 const SizedBox(height: 14),
                 ExcludeSemantics(
-                  child: Text(_busyLabel,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text(
+                    _busyLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
@@ -716,8 +751,11 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       children: [
         Row(
           children: [
-            Icon(Icons.graphic_eq_rounded,
-                color: ThalabPalette.accentIcon(context), size: 20),
+            Icon(
+              Icons.graphic_eq_rounded,
+              color: ThalabPalette.accentIcon(context),
+              size: 20,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -725,7 +763,9 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 14.5),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14.5,
+                ),
               ),
             ),
             if (_hasEdits)
@@ -750,11 +790,13 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         Row(
           children: [
             Expanded(
-                child: _TimeBox(
-                    label: l10n.trimmerStart,
-                    time: AudioStudioUtils.clock(_start),
-                    cardBg: _cardBg,
-                    borderColor: _border)),
+              child: _TimeBox(
+                label: l10n.trimmerStart,
+                time: AudioStudioUtils.clock(_start),
+                cardBg: _cardBg,
+                borderColor: _border,
+              ),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: _TimeBox(
@@ -767,11 +809,13 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
             ),
             const SizedBox(width: 8),
             Expanded(
-                child: _TimeBox(
-                    label: l10n.trimmerEnd,
-                    time: AudioStudioUtils.clock(_end),
-                    cardBg: _cardBg,
-                    borderColor: _border)),
+              child: _TimeBox(
+                label: l10n.trimmerEnd,
+                time: AudioStudioUtils.clock(_end),
+                cardBg: _cardBg,
+                borderColor: _border,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 14),
@@ -784,9 +828,10 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               AudioStudioUtils.clock(v),
               textDirection: TextDirection.ltr,
               style: const TextStyle(
-                  fontSize: 38,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2),
+                fontSize: 38,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.2,
+              ),
             ),
           ),
         ),
@@ -829,7 +874,9 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         ),
         const SizedBox(height: 12),
         FadeSlideIn(
-            delay: ThalabMotion.stagger * 3, child: _buildFineTune(l10n)),
+          delay: ThalabMotion.stagger * 3,
+          child: _buildFineTune(l10n),
+        ),
         if (_bookmarks.isNotEmpty && !_hasEdits) ...[
           const SizedBox(height: 14),
           _buildBookmarks(l10n),
@@ -856,8 +903,13 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               behavior: HitTestBehavior.opaque,
               onTapUp: (d) {
                 if (w > 0) {
-                  _seekTo(trimWaveSeconds(d.localPosition.dx,
-                      total: _total, width: w));
+                  _seekTo(
+                    trimWaveSeconds(
+                      d.localPosition.dx,
+                      total: _total,
+                      width: w,
+                    ),
+                  );
                 }
               },
               onPanStart: (d) => _onPanStart(d, w),
@@ -959,14 +1011,17 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               borderRadius: BorderRadius.circular(14),
               onTap: _cycleSpeed,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                      color: _speed == 1.0
-                          ? _border
-                          : ThalabPalette.accent(context)),
+                    color: _speed == 1.0
+                        ? _border
+                        : ThalabPalette.accent(context),
+                  ),
                 ),
                 child: Text(
                   '${_speed}x',
@@ -997,13 +1052,20 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.tune_rounded,
-                  size: 18, color: ThalabPalette.accent(context)),
+              Icon(
+                Icons.tune_rounded,
+                size: 18,
+                color: ThalabPalette.accent(context),
+              ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(l10n.trimmerFineTune,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 13.5)),
+                child: Text(
+                  l10n.trimmerFineTune,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                  ),
+                ),
               ),
               TextButton.icon(
                 onPressed: _resetSelection,
@@ -1085,9 +1147,10 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       children: [
         SizedBox(
           width: 58,
-          child: Text(label,
-              style:
-                  TextStyle(color: MusicSunny.muted(context), fontSize: 12.5)),
+          child: Text(
+            label,
+            style: TextStyle(color: MusicSunny.muted(context), fontSize: 12.5),
+          ),
         ),
         _miniButton('−0.1', onMinus),
         const SizedBox(width: 6),
@@ -1116,7 +1179,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-                color: accent ? ThalabPalette.accent(context) : _border),
+              color: accent ? ThalabPalette.accent(context) : _border,
+            ),
           ),
           child: ExcludeSemantics(
             child: Text(
@@ -1147,12 +1211,19 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.flag_rounded,
-                  size: 18, color: ThalabPalette.accent(context)),
+              Icon(
+                Icons.flag_rounded,
+                size: 18,
+                color: ThalabPalette.accent(context),
+              ),
               const SizedBox(width: 6),
-              Text(l10n.trimmerBookmarks,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 13.5)),
+              Text(
+                l10n.trimmerBookmarks,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -1168,7 +1239,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               return Semantics(
                 button: true,
                 label: l10n.trimmerBookmarkLabel(
-                    AudioStudioUtils.clock(s.toDouble(), hundredths: false)),
+                  AudioStudioUtils.clock(s.toDouble(), hundredths: false),
+                ),
                 hint: l10n.trimmerBookmarksHint,
                 onTap: () {
                   Haptics.selectionClick();
@@ -1191,28 +1263,38 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                     _seekTo(s.toDouble());
                   },
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
-                      color:
-                          ThalabPalette.accent(context).withValues(alpha: 0.12),
+                      color: ThalabPalette.accent(context)
+                          .withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                          color: ThalabPalette.accent(context)
-                              .withValues(alpha: 0.5)),
+                        color: ThalabPalette.accent(context)
+                            .withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.flag_rounded,
-                            size: 14, color: ThalabPalette.accent(context)),
+                        Icon(
+                          Icons.flag_rounded,
+                          size: 14,
+                          color: ThalabPalette.accent(context),
+                        ),
                         const SizedBox(width: 5),
                         Text(
-                          AudioStudioUtils.clock(s.toDouble(),
-                              hundredths: false),
+                          AudioStudioUtils.clock(
+                            s.toDouble(),
+                            hundredths: false,
+                          ),
                           textDirection: TextDirection.ltr,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 12),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -1287,7 +1369,10 @@ class _WavePainter extends CustomPainter {
         ..strokeWidth = 2.5,
     );
     canvas.drawCircle(
-        Offset(px, size.height / 2), 4, Paint()..color = MusicSunny.ember);
+      Offset(px, size.height / 2),
+      4,
+      Paint()..color = MusicSunny.ember,
+    );
   }
 
   void _paintStatic(Canvas canvas, Size size) {
@@ -1330,11 +1415,12 @@ class _WavePainter extends CustomPainter {
       final x = trimWaveX(s.toDouble(), total: total, width: w);
       if (x < 0 || x > w) continue;
       canvas.drawLine(
-          Offset(x, 0),
-          Offset(x, 18),
-          Paint()
-            ..color = MusicSunny.gold
-            ..strokeWidth = 1.5);
+        Offset(x, 0),
+        Offset(x, 18),
+        Paint()
+          ..color = MusicSunny.gold
+          ..strokeWidth = 1.5,
+      );
       final flagDir = x > w - trimWaveInset - 12 ? -1.0 : 1.0;
       final path = Path()
         ..moveTo(x, 0)
@@ -1454,13 +1540,19 @@ class _ActionButton extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 22),
             const SizedBox(height: 4),
-            Text(label,
-                style: TextStyle(
-                    color: color, fontWeight: FontWeight.w900, fontSize: 12.5)),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w900,
+                fontSize: 12.5,
+              ),
+            ),
             const SizedBox(height: 1),
-            Text(hint,
-                style:
-                    TextStyle(color: MusicSunny.muted(context), fontSize: 10)),
+            Text(
+              hint,
+              style: TextStyle(color: MusicSunny.muted(context), fontSize: 10),
+            ),
           ],
         ),
       ),

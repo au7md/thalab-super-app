@@ -16,19 +16,19 @@ extension _Vault2ListsPart on _Vault2ScreenState {
   }
 
   Widget _empty(String title, String subtitle) => Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 100),
-        child: Container(
-          decoration: moreCornerCardDecoration(
-            context,
-            accent: MoreCornerColors.vault,
-          ),
-          child: FoxEmptyState(
-            mood: FoxMood.idle,
-            title: title,
-            subtitle: subtitle,
-          ),
-        ),
-      );
+    padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 100),
+    child: Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.vault,
+      ),
+      child: FoxEmptyState(
+        mood: FoxMood.idle,
+        title: title,
+        subtitle: subtitle,
+      ),
+    ),
+  );
 
   /// كارت عنصر جيب مستقل بلغة اللوحة: أيقونة موحدة أو مصغّرة،
   /// عنوان ووصف، وسهم فتح في الجنب الفاضي. الضغطة الطويلة
@@ -43,8 +43,9 @@ extension _Vault2ListsPart on _Vault2ScreenState {
   }) {
     return Semantics(
       button: true,
-      label:
-          subtitle == null || subtitle.isEmpty ? title : '$title · $subtitle',
+      label: subtitle == null || subtitle.isEmpty
+          ? title
+          : '$title · $subtitle',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -199,7 +200,9 @@ extension _Vault2ListsPart on _Vault2ScreenState {
                               Icons.lock_rounded,
                               size: 18,
                               color: moreCornerReadable(
-                                  context, MoreCornerColors.vault),
+                                context,
+                                MoreCornerColors.vault,
+                              ),
                             ),
                           );
                         }
@@ -222,7 +225,8 @@ extension _Vault2ListsPart on _Vault2ScreenState {
                   accent: MoreCornerColors.vault,
                 ),
           title: item.name,
-          subtitle: '${_kindLabel(l10n, item.kind)} • '
+          subtitle:
+              '${_kindLabel(l10n, item.kind)} • '
               '${vault2SizeLabel(item.size)} • '
               '${vault2DateLabel(item.addedAtMs)}',
           onTap: () => isPhoto ? _openPhoto(item) : _itemActions(item),
@@ -250,15 +254,16 @@ extension _Vault2ListsPart on _Vault2ScreenState {
         return _vaultItemCard(
           context,
           leading: MoreCornerIcon(
-            icon:
-                open ? Icons.mark_email_read_rounded : Icons.lock_clock_rounded,
+            icon: open
+                ? Icons.mark_email_read_rounded
+                : Icons.lock_clock_rounded,
             accent: MoreCornerColors.vault,
           ),
           title: item.name,
           subtitle: open
               ? (item.text.trim().isEmpty
-                  ? l10n.vaultCapsuleOpen
-                  : item.text.trim())
+                    ? l10n.vaultCapsuleOpen
+                    : item.text.trim())
               : l10n.vaultCapsuleOpensOn(
                   vault2DayLabel(item.openAtMs),
                   daysLeft <= 1
@@ -300,9 +305,7 @@ extension _Vault2ListsPart on _Vault2ScreenState {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(item.name),
         content: SingleChildScrollView(
           child: Text(
@@ -370,16 +373,15 @@ extension _Vault2ListsPart on _Vault2ScreenState {
             TextField(
               controller: body,
               maxLines: 5,
-              decoration: InputDecoration(
-                labelText: l10n.vaultMessageLabel,
-              ),
+              decoration: InputDecoration(labelText: l10n.vaultMessageLabel),
             ),
             const SizedBox(height: 12),
             MoreCornerSettingRow(
               icon: Icons.event_rounded,
               accent: MoreCornerColors.vault,
               title: l10n.vaultCapsuleOpensAtLabel,
-              subtitle: '${vault2DayLabel(when.millisecondsSinceEpoch)} '
+              subtitle:
+                  '${vault2DayLabel(when.millisecondsSinceEpoch)} '
                   '${when.hour.toString().padLeft(2, '0')}:'
                   '${when.minute.toString().padLeft(2, '0')}',
               onTap: () async {
@@ -387,9 +389,7 @@ extension _Vault2ListsPart on _Vault2ScreenState {
                   context: ctx,
                   initialDate: when,
                   firstDate: DateTime.now(),
-                  lastDate: DateTime.now().add(
-                    const Duration(days: 365 * 30),
-                  ),
+                  lastDate: DateTime.now().add(const Duration(days: 365 * 30)),
                 );
                 if (picked == null || !ctx.mounted) return;
                 final time = await showTimePicker(

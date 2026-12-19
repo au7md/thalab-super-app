@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/locale_controller.dart';
@@ -105,14 +106,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     final lng = prefs.getDouble('saved_lng');
     setState(() {
       if (!_nameTouched) {
-        _name.text =
-            (prefs.getString(OnboardingState.userNameKey) ?? '').trim();
+        _name.text = (prefs.getString(OnboardingState.userNameKey) ?? '')
+            .trim();
       }
       if (lat != null && lng != null) {
         _locationApplied = true;
         _appliedLocationLabel = prefs.getString('saved_loc_name') ?? '';
-        _locMethod = parseSavedLocMode(prefs.getString('saved_loc_mode'),
-                    hasSavedCoords: true) ==
+        _locMethod =
+            parseSavedLocMode(
+                  prefs.getString('saved_loc_mode'),
+                  hasSavedCoords: true,
+                ) ==
                 LocationSource.gps
             ? _LocationMethod.gps
             : _LocationMethod.manual;
@@ -130,7 +134,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         _notifOk = d['notificationsEnabled'] == true;
         _batteryOk = d['batteryIgnored'] == true;
         _device = ((d['device'] ?? '') as String).toLowerCase();
-        _locationOk = lp == LocationPermission.always ||
+        _locationOk =
+            lp == LocationPermission.always ||
             lp == LocationPermission.whileInUse;
       });
     } catch (e) {
@@ -228,8 +233,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Future<void> _askBattery() async {
-    await RafiqNotificationsService.instance
-        .nativeAction('openBatterySettings');
+    await RafiqNotificationsService.instance.nativeAction(
+      'openBatterySettings',
+    );
   }
 
   Future<void> _askAutoStart() async {
@@ -458,7 +464,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     for (var i = 0; i < 4; i++)
                       AnimatedContainer(
                         duration: ThalabMotion.effective(
-                            context, ThalabMotion.navItem),
+                          context,
+                          ThalabMotion.navItem,
+                        ),
                         margin: const EdgeInsetsDirectional.only(end: 6),
                         width: 34,
                         height: 34,
@@ -491,16 +499,19 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               TextButton(
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  backgroundColor:
-                      Theme.of(context).cardColor.withValues(alpha: 0.7),
+                  backgroundColor: Theme.of(context).cardColor
+                      .withValues(alpha: 0.7),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24)),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
                 ),
                 onPressed: _skip,
                 child: Text(
                   l10n.commonSkip,
-                  style:
-                      TextStyle(color: muted, fontWeight: ThalabType.semibold),
+                  style: TextStyle(
+                    color: muted,
+                    fontWeight: ThalabType.semibold,
+                  ),
                 ),
               ),
           ],
@@ -525,7 +536,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18)),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
                     ),
                     onPressed: () => _go(OnboardingState.previousPage(_page)),
                     child: Semantics(
@@ -543,7 +555,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 foregroundColor: ThalabTheme.onAccent,
                 minimumSize: const Size(48, 56),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18)),
+                  borderRadius: BorderRadius.circular(18),
+                ),
               ),
               onPressed: _next,
               child: Row(
@@ -554,7 +567,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       isLast ? l10n.onboardingStartNow : l10n.commonNext,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          fontWeight: ThalabType.bold, fontSize: 16),
+                        fontWeight: ThalabType.bold,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -569,40 +584,44 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Widget _title(String t) => Semantics(
-        header: true,
-        child: Text(
-          t,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-              fontSize: 26, fontWeight: ThalabType.heavy, height: 1.4),
-        ),
-      );
+    header: true,
+    child: Text(
+      t,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        fontSize: 26,
+        fontWeight: ThalabType.heavy,
+        height: 1.4,
+      ),
+    ),
+  );
 
   Widget _keyLabel(String t) => Text(
-        t,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: ThalabTheme.foxOrange,
-          fontWeight: ThalabType.bold,
-          fontSize: 13,
-        ),
-      );
+    t,
+    textAlign: TextAlign.center,
+    style: TextStyle(
+      color: ThalabTheme.foxOrange,
+      fontWeight: ThalabType.bold,
+      fontSize: 13,
+    ),
+  );
 
   Widget _sub(String t, Color muted) => Text(
-        t,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-            fontSize: 14.5,
-            color: muted,
-            height: 1.7,
-            fontWeight: FontWeight.w500),
-      );
+    t,
+    textAlign: TextAlign.center,
+    style: TextStyle(
+      fontSize: 14.5,
+      color: muted,
+      height: 1.7,
+      fontWeight: FontWeight.w500,
+    ),
+  );
 
   Widget _scrollPage(Widget child) => SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-        child: child,
-      );
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+    child: child,
+  );
 
   // 0) الافتتاحية: باب البيت يُفتح والثعلب الشفاف ووعود صادقة.
   Widget _welcomePage(Color muted) {
@@ -616,8 +635,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           // تقليل الحركة يظهر مفتوحًا مباشرة بلا انتظار.
           TweenAnimationBuilder<double>(
             tween: Tween(begin: reduced ? 1 : 0, end: 1),
-            duration:
-                reduced ? Duration.zero : const Duration(milliseconds: 900),
+            duration: reduced
+                ? Duration.zero
+                : const Duration(milliseconds: 900),
             curve: ThalabMotion.enter,
             builder: (context, t, _) => SizedBox(
               width: 190,
@@ -630,11 +650,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     height: 240,
                     decoration: BoxDecoration(
                       color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
-                      borderRadius:
-                          const BorderRadius.vertical(top: Radius.circular(95)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(95),
+                      ),
                       border: Border.all(
-                          color: ThalabTheme.foxOrange.withValues(alpha: 0.45),
-                          width: 2),
+                        color: ThalabTheme.foxOrange.withValues(alpha: 0.45),
+                        width: 2,
+                      ),
                     ),
                   ),
                   Opacity(
@@ -665,8 +687,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           ),
           const SizedBox(height: 24),
           FadeSlideIn(
-              delay: const Duration(milliseconds: 150),
-              child: _title(l10n.onboardingWelcomeTitle)),
+            delay: const Duration(milliseconds: 150),
+            child: _title(l10n.onboardingWelcomeTitle),
+          ),
           const SizedBox(height: 10),
           FadeSlideIn(
             delay: const Duration(milliseconds: 300),
@@ -681,11 +704,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               runSpacing: 8,
               children: [
                 _promiseChip(
-                    Icons.person_off_rounded, l10n.onboardingPromiseNoAccount),
+                  Icons.person_off_rounded,
+                  l10n.onboardingPromiseNoAccount,
+                ),
                 _promiseChip(
-                    Icons.cloud_off_rounded, l10n.onboardingPromiseOffline),
-                _promiseChip(Icons.phone_android_rounded,
-                    l10n.onboardingPromiseDataOnDevice),
+                  Icons.cloud_off_rounded,
+                  l10n.onboardingPromiseOffline,
+                ),
+                _promiseChip(
+                  Icons.phone_android_rounded,
+                  l10n.onboardingPromiseDataOnDevice,
+                ),
               ],
             ),
           ),
@@ -708,9 +737,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         children: [
           Icon(icon, size: 17, color: ThalabTheme.foxOrange),
           const SizedBox(width: 7),
-          Text(label,
-              style: const TextStyle(
-                  fontWeight: ThalabType.semibold, fontSize: 13)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontWeight: ThalabType.semibold,
+              fontSize: 13,
+            ),
+          ),
         ],
       ),
     );
@@ -782,7 +815,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 color: theme.cardColor,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                    color: theme.dividerColor.withValues(alpha: 0.5)),
+                  color: theme.dividerColor.withValues(alpha: 0.5),
+                ),
               ),
               child: Text(
                 doors[_door].$4,
@@ -797,7 +831,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Widget _doorCard(
-      int i, (String, String, String, String, Color) door, Color muted) {
+    int i,
+    (String, String, String, String, Color) door,
+    Color muted,
+  ) {
     final selected = _door == i;
     return PressableScale(
       onTap: () => setState(() => _door = i),
@@ -824,15 +861,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ExcludeSemantics(
-                  child: Text(door.$1, style: const TextStyle(fontSize: 34))),
+                child: Text(door.$1, style: const TextStyle(fontSize: 34)),
+              ),
               const SizedBox(height: 10),
               Text(
                 door.$2,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: ThalabType.heavy,
-                    fontSize: 19),
+                  color: Colors.white,
+                  fontWeight: ThalabType.heavy,
+                  fontSize: 19,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -861,8 +900,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           const SizedBox(height: 8),
           _sub(l10n.onboardingAboutSubtitle, muted),
           const SizedBox(height: 22),
-          Text(l10n.onboardingNameQuestion,
-              style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(
+            l10n.onboardingNameQuestion,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
           Semantics(
             label: l10n.onboardingNameQuestion,
@@ -876,29 +917,37 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 hintText: l10n.onboardingNameHint,
                 filled: true,
                 fillColor: theme.cardColor,
-                prefixIcon:
-                    Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
+                prefixIcon: Icon(
+                  Icons.person_rounded,
+                  color: ThalabTheme.foxOrange,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide(
-                      color: theme.dividerColor.withValues(alpha: 0.6)),
+                    color: theme.dividerColor.withValues(alpha: 0.6),
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide(
-                      color: theme.dividerColor.withValues(alpha: 0.6)),
+                    color: theme.dividerColor.withValues(alpha: 0.6),
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: ThalabRadius.lgAll,
-                  borderSide:
-                      BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
+                  borderSide: BorderSide(
+                    color: ThalabTheme.foxOrange,
+                    width: 1.6,
+                  ),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 20),
-          Text(l10n.onboardingLanguageQuestion,
-              style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(
+            l10n.onboardingLanguageQuestion,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
           ValueListenableBuilder<Locale>(
             valueListenable: LocaleController.instance.locale,
@@ -908,8 +957,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   child: _choiceCard(
                     l10n.settingsLanguageArabic,
                     current.languageCode != 'en',
-                    () => LocaleController.instance
-                        .setLocale(LocaleController.arabic),
+                    () => LocaleController.instance.setLocale(
+                      LocaleController.arabic,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -917,16 +967,19 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   child: _choiceCard(
                     l10n.settingsLanguageEnglish,
                     current.languageCode == 'en',
-                    () => LocaleController.instance
-                        .setLocale(LocaleController.english),
+                    () => LocaleController.instance.setLocale(
+                      LocaleController.english,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 20),
-          Text(l10n.onboardingAppearance,
-              style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(
+            l10n.onboardingAppearance,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
           ValueListenableBuilder<ThemeMode>(
             valueListenable: ThemeController.instance.mode,
@@ -934,34 +987,38 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               children: [
                 Expanded(
                   child: _themeCard(
-                      l10n.themeLight,
-                      false,
-                      mode == ThemeMode.light,
-                      () => ThemeController.instance.setTheme(ThemeMode.light)),
+                    l10n.themeLight,
+                    false,
+                    mode == ThemeMode.light,
+                    () => ThemeController.instance.setTheme(ThemeMode.light),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _themeCard(
-                      l10n.themeDark,
-                      true,
-                      mode == ThemeMode.dark,
-                      () => ThemeController.instance.setTheme(ThemeMode.dark)),
+                    l10n.themeDark,
+                    true,
+                    mode == ThemeMode.dark,
+                    () => ThemeController.instance.setTheme(ThemeMode.dark),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _themeCard(
-                      l10n.themeSystem,
-                      ThemeController.instance.isDark,
-                      mode == ThemeMode.system,
-                      () =>
-                          ThemeController.instance.setTheme(ThemeMode.system)),
+                    l10n.themeSystem,
+                    ThemeController.instance.isDark,
+                    mode == ThemeMode.system,
+                    () => ThemeController.instance.setTheme(ThemeMode.system),
+                  ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 14),
-          Text(l10n.onboardingChoicesNote,
-              style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
+          Text(
+            l10n.onboardingChoicesNote,
+            style: TextStyle(color: muted, fontSize: 12, height: 1.5),
+          ),
         ],
       ),
     );
@@ -1003,7 +1060,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Widget _themeCard(
-      String label, bool dark, bool selected, VoidCallback onTap) {
+    String label,
+    bool dark,
+    bool selected,
+    VoidCallback onTap,
+  ) {
     final bg = dark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
     final card = dark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
     final line = dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
@@ -1061,8 +1122,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               style: TextStyle(
                 fontWeight: ThalabType.bold,
                 fontSize: 13,
-                color:
-                    dark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate,
+                color: dark
+                    ? ThalabTheme.darkTextPrimary
+                    : ThalabTheme.darkSlate,
               ),
             ),
           ],
@@ -1092,7 +1154,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               foregroundColor: Colors.white,
               minimumSize: const Size(48, 60),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20)),
+                borderRadius: BorderRadius.circular(20),
+              ),
             ),
             onPressed: _enablingAll || _allPermsDone ? null : _enableAll,
             child: Column(
@@ -1102,10 +1165,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                        _allPermsDone
-                            ? Icons.check_circle_rounded
-                            : Icons.key_rounded,
-                        size: 20),
+                      _allPermsDone
+                          ? Icons.check_circle_rounded
+                          : Icons.key_rounded,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -1114,7 +1178,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                             : l10n.onboardingEnableAll,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                            fontWeight: ThalabType.bold, fontSize: 15.5),
+                          fontWeight: ThalabType.bold,
+                          fontSize: 15.5,
+                        ),
                       ),
                     ),
                   ],
@@ -1193,50 +1259,67 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         color: theme.cardColor,
         borderRadius: ThalabRadius.xlAll,
         border: Border.all(
-            color: granted
-                ? green.withValues(alpha: 0.6)
-                : theme.dividerColor.withValues(alpha: 0.5)),
+          color: granted
+              ? green.withValues(alpha: 0.6)
+              : theme.dividerColor.withValues(alpha: 0.5),
+        ),
       ),
       child: Row(
         children: [
           ExcludeSemantics(
-              child: Text(emoji, style: const TextStyle(fontSize: 26))),
+            child: Text(emoji, style: const TextStyle(fontSize: 26)),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, fontSize: 14.5)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14.5,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(why,
-                    style: TextStyle(color: muted, fontSize: 12, height: 1.45)),
+                Text(
+                  why,
+                  style: TextStyle(color: muted, fontSize: 12, height: 1.45),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           AnimatedSwitcher(
-            duration:
-                ThalabMotion.effective(context, ThalabMotion.navIndicator),
+            duration: ThalabMotion.effective(
+              context,
+              ThalabMotion.navIndicator,
+            ),
             child: granted
                 ? Semantics(
                     key: const ValueKey('ok'),
                     label: l10n.onboardingPermActionLabel(
-                        l10n.onboardingPermGranted, title),
-                    child: const Icon(Icons.check_circle_rounded,
-                        color: green, size: 28),
+                      l10n.onboardingPermGranted,
+                      title,
+                    ),
+                    child: const Icon(
+                      Icons.check_circle_rounded,
+                      color: green,
+                      size: 28,
+                    ),
                   )
                 : Semantics(
                     key: const ValueKey('btn'),
                     label: l10n.onboardingPermActionLabel(button, title),
                     child: FilledButton.tonal(
                       style: FilledButton.styleFrom(
-                          minimumSize: const Size(48, 48)),
+                        minimumSize: const Size(48, 48),
+                      ),
                       onPressed: onTap,
-                      child: Text(button,
-                          style:
-                              const TextStyle(fontWeight: ThalabType.semibold)),
+                      child: Text(
+                        button,
+                        style: const TextStyle(fontWeight: ThalabType.semibold),
+                      ),
                     ),
                   ),
           ),
@@ -1255,12 +1338,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     final cities = query.isEmpty
         ? offlineCityPresets.take(8).toList()
         : offlineCityPresets
-            .where((c) =>
-                c.name.contains(query) ||
-                c.country.contains(query) ||
-                c.nameEn.toLowerCase().contains(query.toLowerCase()))
-            .take(8)
-            .toList();
+              .where(
+                (c) =>
+                    c.name.contains(query) ||
+                    c.country.contains(query) ||
+                    c.nameEn.toLowerCase().contains(query.toLowerCase()),
+              )
+              .take(8)
+              .toList();
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -1268,9 +1353,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         color: theme.cardColor,
         borderRadius: ThalabRadius.xlAll,
         border: Border.all(
-            color: _locationAppliedForChosen
-                ? green.withValues(alpha: 0.6)
-                : theme.dividerColor.withValues(alpha: 0.5)),
+          color: _locationAppliedForChosen
+              ? green.withValues(alpha: 0.6)
+              : theme.dividerColor.withValues(alpha: 0.5),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1278,19 +1364,29 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           Row(
             children: [
               const ExcludeSemantics(
-                  child: Text('📍', style: TextStyle(fontSize: 26))),
+                child: Text('📍', style: TextStyle(fontSize: 26)),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.onboardingPermLocationTitle,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14.5)),
+                    Text(
+                      l10n.onboardingPermLocationTitle,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14.5,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(l10n.onboardingPermLocationWhy,
-                        style: TextStyle(
-                            color: muted, fontSize: 12, height: 1.45)),
+                    Text(
+                      l10n.onboardingPermLocationWhy,
+                      style: TextStyle(
+                        color: muted,
+                        fontSize: 12,
+                        height: 1.45,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1335,12 +1431,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide(
-                      color: theme.dividerColor.withValues(alpha: 0.6)),
+                    color: theme.dividerColor.withValues(alpha: 0.6),
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide(
-                      color: theme.dividerColor.withValues(alpha: 0.6)),
+                    color: theme.dividerColor.withValues(alpha: 0.6),
+                  ),
                 ),
               ),
             ),
@@ -1352,7 +1450,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 for (final city in cities)
                   ChoiceChip(
                     label: Text(city.labelFor(l10n)),
-                    selected: city.name == _city.name &&
+                    selected:
+                        city.name == _city.name &&
                         city.country == _city.country,
                     onSelected: (_) => setState(() => _city = city),
                   ),
@@ -1414,8 +1513,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon,
-                color: selected ? ThalabTheme.foxOrange : muted, size: 22),
+            Icon(
+              icon,
+              color: selected ? ThalabTheme.foxOrange : muted,
+              size: 22,
+            ),
             const SizedBox(height: 7),
             Text(title, style: const TextStyle(fontWeight: ThalabType.bold)),
             const SizedBox(height: 2),
@@ -1465,25 +1567,32 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             decoration: BoxDecoration(
               color: theme.cardColor,
               borderRadius: BorderRadius.circular(22),
-              border:
-                  Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: theme.dividerColor.withValues(alpha: 0.5),
+              ),
             ),
             child: Column(
               children: [
                 _summaryRow(
-                    Icons.key_rounded,
-                    l10n.onboardingSummaryName,
-                    _name.text.trim().isEmpty
-                        ? l10n.onboardingSummaryNotSet
-                        : _name.text.trim(),
-                    muted),
+                  Icons.key_rounded,
+                  l10n.onboardingSummaryName,
+                  _name.text.trim().isEmpty
+                      ? l10n.onboardingSummaryNotSet
+                      : _name.text.trim(),
+                  muted,
+                ),
                 _summaryRow(
-                    Icons.key_rounded,
-                    l10n.onboardingSummaryLanguageAppearance,
-                    '${isEnglish ? l10n.settingsLanguageEnglish : l10n.settingsLanguageArabic} · $appearance',
-                    muted),
-                _summaryRow(Icons.key_rounded, l10n.onboardingSummaryPerms,
-                    l10n.onboardingPermsCount(done, perms.length), muted),
+                  Icons.key_rounded,
+                  l10n.onboardingSummaryLanguageAppearance,
+                  '${isEnglish ? l10n.settingsLanguageEnglish : l10n.settingsLanguageArabic} · $appearance',
+                  muted,
+                ),
+                _summaryRow(
+                  Icons.key_rounded,
+                  l10n.onboardingSummaryPerms,
+                  l10n.onboardingPermsCount(done, perms.length),
+                  muted,
+                ),
                 _summaryRow(
                   Icons.key_rounded,
                   l10n.onboardingSummaryLocation,
@@ -1515,21 +1624,27 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       Text(
                         l10n.onboardingGreetingPreview(name),
                         style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: ThalabType.heavy,
-                            fontSize: 17),
+                          color: Colors.white,
+                          fontWeight: ThalabType.heavy,
+                          fontSize: 17,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         l10n.onboardingGreetingSub,
                         style: const TextStyle(
-                            color: Colors.white70, fontSize: 12.5),
+                          color: Colors.white70,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const FoxMascot(
-                    size: 56, mood: FoxMood.happy, showBadge: false),
+                  size: 56,
+                  mood: FoxMood.happy,
+                  showBadge: false,
+                ),
               ],
             ),
           ),
@@ -1538,8 +1653,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
-  Widget _summaryRow(IconData icon, String label, String value, Color muted,
-      {bool last = false}) {
+  Widget _summaryRow(
+    IconData icon,
+    String label,
+    String value,
+    Color muted, {
+    bool last = false,
+  }) {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1548,15 +1668,19 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             ? null
             : Border(
                 bottom: BorderSide(
-                    color: theme.dividerColor.withValues(alpha: 0.45))),
+                  color: theme.dividerColor.withValues(alpha: 0.45),
+                ),
+              ),
       ),
       child: Row(
         children: [
           Icon(icon, size: 19, color: ThalabTheme.foxOrange),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(label,
-                style: const TextStyle(fontWeight: ThalabType.semibold)),
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: ThalabType.semibold),
+            ),
           ),
           const SizedBox(width: 10),
           Flexible(

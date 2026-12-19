@@ -57,8 +57,9 @@ extension MusicControllerEq on MusicController {
     bool persist = false,
   }) async {
     if (bandIndex < 0 || bandIndex >= params.bands.length) return;
-    final gain =
-        gainDb.clamp(params.minDecibels, params.maxDecibels).toDouble();
+    final gain = gainDb
+        .clamp(params.minDecibels, params.maxDecibels)
+        .toDouble();
     try {
       await params.bands[bandIndex].setGain(gain);
     } catch (e) {

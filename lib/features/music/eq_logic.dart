@@ -25,14 +25,12 @@ class EqSettings {
   const EqSettings({this.enabled = false, this.gainsDb = const <double>[]});
 
   EqSettings copyWith({bool? enabled, List<double>? gainsDb}) => EqSettings(
-        enabled: enabled ?? this.enabled,
-        gainsDb: gainsDb ?? this.gainsDb,
-      );
+    enabled: enabled ?? this.enabled,
+    gainsDb: gainsDb ?? this.gainsDb,
+  );
 
-  String encode() => jsonEncode(<String, dynamic>{
-        'enabled': enabled,
-        'gainsDb': gainsDb,
-      });
+  String encode() =>
+      jsonEncode(<String, dynamic>{'enabled': enabled, 'gainsDb': gainsDb});
 }
 
 /// فكّ متسامح: أي تشوّه يرجع إعدادات مطفأة فارغة بدل إسقاط القسم،
@@ -68,43 +66,43 @@ enum EqPreset { flat, bass, treble, vocal, soft }
 
 const Map<EqPreset, List<List<double>>> _presetAnchors =
     <EqPreset, List<List<double>>>{
-  EqPreset.flat: <List<double>>[
-    <double>[20, 0],
-    <double>[20000, 0],
-  ],
-  EqPreset.bass: <List<double>>[
-    <double>[31, 5],
-    <double>[62, 4],
-    <double>[125, 2.5],
-    <double>[250, 1],
-    <double>[500, 0],
-    <double>[20000, 0],
-  ],
-  EqPreset.treble: <List<double>>[
-    <double>[20, 0],
-    <double>[1000, 0],
-    <double>[4000, 2],
-    <double>[8000, 3.5],
-    <double>[16000, 4.5],
-  ],
-  EqPreset.vocal: <List<double>>[
-    <double>[62, -2],
-    <double>[250, -1],
-    <double>[1000, 2],
-    <double>[2000, 3],
-    <double>[4000, 2],
-    <double>[8000, 0],
-    <double>[16000, -1],
-  ],
-  EqPreset.soft: <List<double>>[
-    <double>[31, -2],
-    <double>[250, 0],
-    <double>[1000, 1],
-    <double>[4000, 0],
-    <double>[8000, -2],
-    <double>[16000, -3],
-  ],
-};
+      EqPreset.flat: <List<double>>[
+        <double>[20, 0],
+        <double>[20000, 0],
+      ],
+      EqPreset.bass: <List<double>>[
+        <double>[31, 5],
+        <double>[62, 4],
+        <double>[125, 2.5],
+        <double>[250, 1],
+        <double>[500, 0],
+        <double>[20000, 0],
+      ],
+      EqPreset.treble: <List<double>>[
+        <double>[20, 0],
+        <double>[1000, 0],
+        <double>[4000, 2],
+        <double>[8000, 3.5],
+        <double>[16000, 4.5],
+      ],
+      EqPreset.vocal: <List<double>>[
+        <double>[62, -2],
+        <double>[250, -1],
+        <double>[1000, 2],
+        <double>[2000, 3],
+        <double>[4000, 2],
+        <double>[8000, 0],
+        <double>[16000, -1],
+      ],
+      EqPreset.soft: <List<double>>[
+        <double>[31, -2],
+        <double>[250, 0],
+        <double>[1000, 1],
+        <double>[4000, 0],
+        <double>[8000, -2],
+        <double>[16000, -3],
+      ],
+    };
 
 double _anchorGain(List<List<double>> anchors, double freqHz) {
   if (freqHz <= anchors.first[0]) return anchors.first[1];
@@ -114,7 +112,8 @@ double _anchorGain(List<List<double>> anchors, double freqHz) {
     if (freqHz > hi[0]) continue;
     final lo = anchors[i - 1];
     // استيفاء على مقياس لوغاريتمي للتردد (هكذا تُدرك الأذن النطاقات).
-    final t = (math.log(freqHz) - math.log(lo[0])) /
+    final t =
+        (math.log(freqHz) - math.log(lo[0])) /
         (math.log(hi[0]) - math.log(lo[0]));
     return lo[1] + (hi[1] - lo[1]) * t;
   }
@@ -149,8 +148,12 @@ bool eqMatchesPreset(
   required double maxDb,
 }) {
   if (gainsDb.length != centerFreqsHz.length || gainsDb.isEmpty) return false;
-  final target =
-      eqPresetGains(preset, centerFreqsHz, minDb: minDb, maxDb: maxDb);
+  final target = eqPresetGains(
+    preset,
+    centerFreqsHz,
+    minDb: minDb,
+    maxDb: maxDb,
+  );
   for (var i = 0; i < gainsDb.length; i++) {
     if ((gainsDb[i] - target[i]).abs() > 0.5) return false;
   }

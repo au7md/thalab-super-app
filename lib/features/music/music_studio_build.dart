@@ -18,8 +18,10 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             hintText: _folder != null
                 ? l10n.musicSearchInFolder(_folder!)
                 : l10n.musicSearchHint,
-            hintStyle:
-                TextStyle(fontSize: 12.5, color: MusicSunny.muted(context)),
+            hintStyle: TextStyle(
+              fontSize: 12.5,
+              color: MusicSunny.muted(context),
+            ),
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
@@ -49,14 +51,17 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
           ? IconButton(
               tooltip: l10n.commonBack,
               icon: const Icon(Icons.arrow_back_rounded),
-              onPressed: _backOut)
+              onPressed: _backOut,
+            )
           : null,
       title: Text(_title),
       actions: [
         if (_tab == 3 && _playlist != null)
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded,
-                color: ThalabPalette.accent(context)),
+            icon: Icon(
+              Icons.more_vert_rounded,
+              color: ThalabPalette.accent(context),
+            ),
             onSelected: (v) async {
               final name = _playlist!;
               final l = AppLocalizations.of(context);
@@ -64,7 +69,8 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
                 final removed = await c.prunePlaylist(name);
                 if (mounted && removed > 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l.musicPlaylistPruned(removed))));
+                    SnackBar(content: Text(l.musicPlaylistPruned(removed))),
+                  );
                 }
               } else if (v == 'rename') {
                 final n = await askPlaylistName(context, initial: name);
@@ -83,15 +89,22 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
               final unavailable = c.playlistUnavailable(_playlist!);
               return [
                 PopupMenuItem(
-                    value: 'rename', child: Text(l.musicPlaylistRename)),
+                  value: 'rename',
+                  child: Text(l.musicPlaylistRename),
+                ),
                 if (unavailable > 0)
                   PopupMenuItem(
-                      value: 'prune',
-                      child: Text('${l.musicPlaylistPrune} ($unavailable)')),
+                    value: 'prune',
+                    child: Text('${l.musicPlaylistPrune} ($unavailable)'),
+                  ),
                 PopupMenuItem(
-                    value: 'exportM3u', child: Text(l.musicM3uExport)),
+                  value: 'exportM3u',
+                  child: Text(l.musicM3uExport),
+                ),
                 PopupMenuItem(
-                    value: 'delete', child: Text(l.musicPlaylistDelete)),
+                  value: 'delete',
+                  child: Text(l.musicPlaylistDelete),
+                ),
               ];
             },
           ),
@@ -101,20 +114,26 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
         if (_smart != 'stats')
           IconButton(
             tooltip: l10n.commonSearch,
-            icon: Icon(Icons.search_rounded,
-                color: ThalabPalette.accent(context)),
+            icon: Icon(
+              Icons.search_rounded,
+              color: ThalabPalette.accent(context),
+            ),
             onPressed: _startSearch,
           ),
         IconButton(
           tooltip: l10n.musicRefreshLibrary,
-          icon: Icon(Icons.refresh_rounded,
-              color: ThalabPalette.accentIcon(context)),
+          icon: Icon(
+            Icons.refresh_rounded,
+            color: ThalabPalette.accentIcon(context),
+          ),
           onPressed: () => c.loadLibrary(),
         ),
         PopupMenuButton<String>(
           tooltip: l10n.musicSortTooltip,
-          icon: Icon(Icons.sort_rounded,
-              color: ThalabPalette.accentIcon(context)),
+          icon: Icon(
+            Icons.sort_rounded,
+            color: ThalabPalette.accentIcon(context),
+          ),
           color: _cardBg,
           initialValue: _sort,
           onSelected: _setSort,
@@ -123,17 +142,25 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             PopupMenuItem(value: 'oldest', child: Text(l10n.musicSortOldest)),
             PopupMenuItem(value: 'name', child: Text(l10n.musicSortName)),
             PopupMenuItem(
-                value: 'duration', child: Text(l10n.musicSortLongest)),
+              value: 'duration',
+              child: Text(l10n.musicSortLongest),
+            ),
             PopupMenuItem(
-                value: 'shortest', child: Text(l10n.musicSortShortest)),
+              value: 'shortest',
+              child: Text(l10n.musicSortShortest),
+            ),
             PopupMenuItem(
-                value: 'artist',
-                child: Text(AppLocalizations.of(ctx).musicSortByArtist)),
+              value: 'artist',
+              child: Text(AppLocalizations.of(ctx).musicSortByArtist),
+            ),
             PopupMenuItem(
-                value: 'album',
-                child: Text(AppLocalizations.of(ctx).musicSortByAlbum)),
+              value: 'album',
+              child: Text(AppLocalizations.of(ctx).musicSortByAlbum),
+            ),
             PopupMenuItem(
-                value: 'plays', child: Text(l10n.musicSortMostPlayed)),
+              value: 'plays',
+              child: Text(l10n.musicSortMostPlayed),
+            ),
           ],
         ),
       ],
@@ -144,22 +171,28 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
     final sel = _selectedTracks();
     return AppBar(
       leading: IconButton(
-          tooltip: l10n.musicClearSelection,
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => _refresh(_selected.clear)),
+        tooltip: l10n.musicClearSelection,
+        icon: const Icon(Icons.close_rounded),
+        onPressed: () => _refresh(_selected.clear),
+      ),
       title: Text(l10n.musicSelectedCount(_selected.length)),
       actions: [
         IconButton(
           tooltip: l10n.musicSelectAll,
-          icon: Icon(Icons.select_all_rounded,
-              color: ThalabPalette.accent(context)),
+          icon: Icon(
+            Icons.select_all_rounded,
+            color: ThalabPalette.accent(context),
+          ),
           onPressed: () => _refresh(
-              () => _selected.addAll(_visibleTracks().map((t) => t.id))),
+            () => _selected.addAll(_visibleTracks().map((t) => t.id)),
+          ),
         ),
         IconButton(
           tooltip: l10n.musicPlaySelected,
-          icon: Icon(Icons.play_arrow_rounded,
-              color: ThalabPalette.accent(context)),
+          icon: Icon(
+            Icons.play_arrow_rounded,
+            color: ThalabPalette.accent(context),
+          ),
           onPressed: () {
             c.playList(sel, 0);
             _refresh(_selected.clear);
@@ -167,16 +200,20 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
         ),
         IconButton(
           tooltip: l10n.musicAddToPlaylistShort,
-          icon: Icon(Icons.playlist_add_rounded,
-              color: ThalabPalette.accent(context)),
+          icon: Icon(
+            Icons.playlist_add_rounded,
+            color: ThalabPalette.accent(context),
+          ),
           onPressed: () async {
             await showAddToPlaylistSheet(context, sel);
             if (mounted) _refresh(_selected.clear);
           },
         ),
         PopupMenuButton<String>(
-          icon: Icon(Icons.more_vert_rounded,
-              color: ThalabPalette.accent(context)),
+          icon: Icon(
+            Icons.more_vert_rounded,
+            color: ThalabPalette.accent(context),
+          ),
           onSelected: (v) async {
             if (v == 'queue') {
               for (final t in sel) {
@@ -205,16 +242,23 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             PopupMenuItem(value: 'queue', child: Text(l10n.musicAddToQueue)),
             PopupMenuItem(value: 'fav', child: Text(l10n.musicAddToFavorites)),
             PopupMenuItem(
-                value: 'unfav', child: Text(l10n.musicRemoveFromFavorites)),
+              value: 'unfav',
+              child: Text(l10n.musicRemoveFromFavorites),
+            ),
             PopupMenuItem(value: 'share', child: Text(l10n.commonShare)),
             PopupMenuItem(
-                value: 'export', child: Text(l10n.musicSaveCopyToMusic)),
+              value: 'export',
+              child: Text(l10n.musicSaveCopyToMusic),
+            ),
             PopupMenuItem(
-                value: 'delete',
-                child: Text(l10n.commonDelete,
-                    style: TextStyle(
-                        color: ThalabPalette.readable(
-                            context, MusicSunny.ember)))),
+              value: 'delete',
+              child: Text(
+                l10n.commonDelete,
+                style: TextStyle(
+                  color: ThalabPalette.readable(context, MusicSunny.ember),
+                ),
+              ),
+            ),
           ],
         ),
       ],
@@ -243,14 +287,16 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             child: MusicSunnyEntrance(
               index: 1,
               child: AnimatedBuilder(
-                animation:
-                    Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
+                animation: Listenable.merge(<Listenable>[
+                  c.sleepLeft,
+                  c.sleepLabel,
+                ]),
                 builder: (context, _) => _TopActionCard(
                   title: l10n.musicRelaxMode,
                   subtitle: c.sleepActive
                       ? (c.sleepAtTrackEnd
-                          ? l10n.musicUntilTrackEnd
-                          : '${c.sleepLabel.value} • ${fmtClockSeconds(c.sleepLeft.value)}')
+                            ? l10n.musicUntilTrackEnd
+                            : '${c.sleepLabel.value} • ${fmtClockSeconds(c.sleepLeft.value)}')
                       : l10n.musicSleepTimer,
                   icon: Icons.spa_rounded,
                   accent: MusicSunny.sageDeep,
@@ -276,12 +322,13 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
         itemBuilder: (context, idx) {
           final active = _tab == idx;
           return ChoiceChip(
-            avatar: Icon(_MusicStudioScreenState._tabIcons[idx],
-                size: 18,
-                color: active
-                    ? preset.onAccent
-                    : MusicSunny.readable(
-                        context, ThalabPalette.accent(context))),
+            avatar: Icon(
+              _MusicStudioScreenState._tabIcons[idx],
+              size: 18,
+              color: active
+                  ? preset.onAccent
+                  : MusicSunny.readable(context, ThalabPalette.accent(context)),
+            ),
             label: Text(
               _tabLabels(AppLocalizations.of(context))[idx],
               style: TextStyle(
@@ -298,7 +345,8 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
               side: BorderSide(
-                  color: active ? ThalabPalette.accent(context) : _border),
+                color: active ? ThalabPalette.accent(context) : _border,
+              ),
             ),
             onSelected: (_) => _refresh(() {
               _tab = idx;
@@ -324,9 +372,10 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             child: Text(
               '${l10n.musicSummaryTracks(tracks.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l10n, secs)}' : ''}',
               style: TextStyle(
-                  color: MusicSunny.muted(context),
-                  fontSize: ThalabType.captionLg,
-                  fontWeight: FontWeight.w600),
+                color: MusicSunny.muted(context),
+                fontSize: ThalabType.captionLg,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           _PillButton(
@@ -389,8 +438,11 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
               },
               onLongPress: () => _toggleSelect(t.id),
               onFav: () => c.toggleFavorite(t.id),
-              onMenu: () => showTrackMenu(context, t,
-                  inPlaylist: (_tab == 3) ? _playlist : null),
+              onMenu: () => showTrackMenu(
+                context,
+                t,
+                inPlaylist: (_tab == 3) ? _playlist : null,
+              ),
             ),
           );
         },
@@ -406,8 +458,9 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
         subtitle: l10n.musicPermissionSub,
         action: FilledButton.icon(
           style: FilledButton.styleFrom(
-              backgroundColor: ThalabPalette.accent(context),
-              foregroundColor: ThalabPalette.onAccent(context)),
+            backgroundColor: ThalabPalette.accent(context),
+            foregroundColor: ThalabPalette.onAccent(context),
+          ),
           onPressed: () => c.loadLibrary(),
           icon: const Icon(Icons.lock_open_rounded),
           label: Text(l10n.musicGrantPermission),
@@ -432,10 +485,14 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
       subtitle: sub,
       action: OutlinedButton.icon(
         onPressed: () => c.loadLibrary(),
-        icon: Icon(Icons.refresh_rounded,
-            color: ThalabPalette.accentIcon(context)),
-        label: Text(l10n.musicRescanDevice,
-            style: TextStyle(color: ThalabPalette.accent(context))),
+        icon: Icon(
+          Icons.refresh_rounded,
+          color: ThalabPalette.accentIcon(context),
+        ),
+        label: Text(
+          l10n.musicRescanDevice,
+          style: TextStyle(color: ThalabPalette.accent(context)),
+        ),
       ),
     );
   }

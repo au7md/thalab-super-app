@@ -90,16 +90,16 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
   /// قائمة الجيب: بصمة، تغيير الرقم، تصدير/استيراد مشفر مستقل، مسح.
   Widget _vaultMenu(BuildContext context, AppLocalizations l10n) {
     Widget item(IconData icon, String label) => Row(
-          children: [
-            Icon(
-              icon,
-              size: 20,
-              color: moreCornerReadable(context, MoreCornerColors.vault),
-            ),
-            const SizedBox(width: 10),
-            Text(label),
-          ],
-        );
+      children: [
+        Icon(
+          icon,
+          size: 20,
+          color: moreCornerReadable(context, MoreCornerColors.vault),
+        ),
+        const SizedBox(width: 10),
+        Text(label),
+      ],
+    );
     return Material(
       color: ThalabPalette.card(context),
       shape: CircleBorder(
@@ -195,21 +195,21 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
   }
 
   String _kindLabel(AppLocalizations l10n, Vault2Kind kind) => switch (kind) {
-        Vault2Kind.account => l10n.vaultTagAccounts,
-        Vault2Kind.photo => l10n.vaultKindPhoto,
-        Vault2Kind.file => l10n.vaultKindFile,
-        Vault2Kind.note => l10n.vaultKindNote,
-        Vault2Kind.capsule => l10n.vaultKindCapsule,
-      };
+    Vault2Kind.account => l10n.vaultTagAccounts,
+    Vault2Kind.photo => l10n.vaultKindPhoto,
+    Vault2Kind.file => l10n.vaultKindFile,
+    Vault2Kind.note => l10n.vaultKindNote,
+    Vault2Kind.capsule => l10n.vaultKindCapsule,
+  };
 
   IconData _kindIcon(Vault2Item item) => switch (item.kind) {
-        Vault2Kind.account => Icons.key_rounded,
-        Vault2Kind.photo => Icons.photo_library_rounded,
-        Vault2Kind.file => _iconFor(item),
-        Vault2Kind.note =>
-          item.pinned ? Icons.push_pin_rounded : Icons.sticky_note_2_rounded,
-        Vault2Kind.capsule => Icons.lock_clock_rounded,
-      };
+    Vault2Kind.account => Icons.key_rounded,
+    Vault2Kind.photo => Icons.photo_library_rounded,
+    Vault2Kind.file => _iconFor(item),
+    Vault2Kind.note =>
+      item.pinned ? Icons.push_pin_rounded : Icons.sticky_note_2_rounded,
+    Vault2Kind.capsule => Icons.lock_clock_rounded,
+  };
 
   void _openSearchResult(Vault2Item item) {
     switch (item.kind) {
@@ -267,13 +267,13 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
               final detail = switch (item.kind) {
                 Vault2Kind.account => item.secretUser,
                 Vault2Kind.note => item.text.trim(),
-                Vault2Kind.capsule => open
-                    ? item.text.trim()
-                    : l10n.vaultCapsuleLockedUntil(
-                        vault2DayLabel(item.openAtMs),
-                      ),
-                Vault2Kind.photo ||
-                Vault2Kind.file =>
+                Vault2Kind.capsule =>
+                  open
+                      ? item.text.trim()
+                      : l10n.vaultCapsuleLockedUntil(
+                          vault2DayLabel(item.openAtMs),
+                        ),
+                Vault2Kind.photo || Vault2Kind.file =>
                   '${vault2SizeLabel(item.size)} • '
                       '${vault2DateLabel(item.addedAtMs)}',
               };
@@ -380,7 +380,9 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
                                 fontSize: ThalabType.captionLg,
                                 fontWeight: ThalabType.bold,
                                 color: moreCornerReadable(
-                                    context, MoreCornerColors.vault),
+                                  context,
+                                  MoreCornerColors.vault,
+                                ),
                               ),
                             ),
                           ],

@@ -3,12 +3,12 @@ part of 'music_studio_screen.dart';
 /// البيانات المحسوبة والاختيار — اتقصّت من music_studio_screen.dart زي ما هي.
 extension _MusicStudioData on _MusicStudioScreenState {
   List<String> _tabLabels(AppLocalizations l) => <String>[
-        l.musicTabAll,
-        l.musicTabFolders,
-        l.musicTabFavorites,
-        l.musicTabPlaylists,
-        l.musicTabRecordings,
-      ];
+    l.musicTabAll,
+    l.musicTabFolders,
+    l.musicTabFavorites,
+    l.musicTabPlaylists,
+    l.musicTabRecordings,
+  ];
 
   List<ThalabAudioTrack> _visibleTracks() {
     List<ThalabAudioTrack> base;
@@ -32,7 +32,8 @@ extension _MusicStudioData on _MusicStudioScreenState {
     } else if (_tab == 4) {
       base = c.tracks
           .where(
-              (t) => t.sourceType == 'recording' || t.sourceType == 'extracted')
+            (t) => t.sourceType == 'recording' || t.sourceType == 'extracted',
+          )
           .toList();
     } else {
       base = List<ThalabAudioTrack>.from(c.tracks);
@@ -49,8 +50,12 @@ extension _MusicStudioData on _MusicStudioScreenState {
           base.sort((a, b) => a.dateAdded.compareTo(b.dateAdded));
           break;
         case 'name':
-          base = sortTracksByNormalizedMeta(base,
-              byAlbum: false, byName: true, titleOf: c.titleOf);
+          base = sortTracksByNormalizedMeta(
+            base,
+            byAlbum: false,
+            byName: true,
+            titleOf: c.titleOf,
+          );
           break;
         case 'duration':
           base.sort((a, b) => b.durationSeconds.compareTo(a.durationSeconds));
@@ -59,16 +64,24 @@ extension _MusicStudioData on _MusicStudioScreenState {
           base.sort((a, b) => a.durationSeconds.compareTo(b.durationSeconds));
           break;
         case 'artist':
-          base = sortTracksByNormalizedMeta(base,
-              byAlbum: false, titleOf: c.titleOf);
+          base = sortTracksByNormalizedMeta(
+            base,
+            byAlbum: false,
+            titleOf: c.titleOf,
+          );
           break;
         case 'album':
-          base = sortTracksByNormalizedMeta(base,
-              byAlbum: true, titleOf: c.titleOf);
+          base = sortTracksByNormalizedMeta(
+            base,
+            byAlbum: true,
+            titleOf: c.titleOf,
+          );
           break;
         case 'plays':
-          base.sort((a, b) =>
-              (c.playCounts[b.id] ?? 0).compareTo(c.playCounts[a.id] ?? 0));
+          base.sort(
+            (a, b) =>
+                (c.playCounts[b.id] ?? 0).compareTo(c.playCounts[a.id] ?? 0),
+          );
           break;
         default:
           base.sort((a, b) => b.dateAdded.compareTo(a.dateAdded));

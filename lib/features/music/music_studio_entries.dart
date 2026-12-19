@@ -8,7 +8,9 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
     return Semantics(
       button: true,
       label: l10n.musicStatsEntrySemantics(
-          l10n.musicStatsTitle, l10n.musicStatsEntrySub),
+        l10n.musicStatsTitle,
+        l10n.musicStatsEntrySub,
+      ),
       child: ExcludeSemantics(
         child: PressableScale(
           onTap: () => _refresh(() => _smart = 'stats'),
@@ -26,33 +28,45 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                  color: ThalabPalette.accent(context).withValues(alpha: 0.30)),
+                color: ThalabPalette.accent(context).withValues(alpha: 0.30),
+              ),
             ),
             child: Row(
               children: [
-                Icon(Icons.bar_chart_rounded,
-                    color: ThalabPalette.accentIcon(context), size: 26),
+                Icon(
+                  Icons.bar_chart_rounded,
+                  color: ThalabPalette.accentIcon(context),
+                  size: 26,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.musicStatsTitle,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w900, fontSize: 14)),
+                      Text(
+                        l10n.musicStatsTitle,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                        ),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         summary.totalPlays > 0
                             ? '${l10n.musicStatsPlayCount(summary.totalPlays)} • ${formatListenedDuration(l10n, summary.totalListenedSeconds)}'
                             : l10n.musicStatsEntrySub,
                         style: TextStyle(
-                            fontSize: 12, color: MusicSunny.muted(context)),
+                          fontSize: 12,
+                          color: MusicSunny.muted(context),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded,
-                    color: MusicSunny.muted(context)),
+                Icon(
+                  Icons.chevron_left_rounded,
+                  color: MusicSunny.muted(context),
+                ),
               ],
             ),
           ),
@@ -63,12 +77,12 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
 
   Widget _buildStats(double bottomPad) {
     ListeningStatRow rowOf(ThalabAudioTrack t) => ListeningStatRow(
-          track: t,
-          title: c.titleOf(t),
-          plays: c.playCounts[t.id] ?? 0,
-          listenedSeconds: c.listenedSecondsOf(t),
-          lastPlayedMs: c.lastPlayedMsOf(t),
-        );
+      track: t,
+      title: c.titleOf(t),
+      plays: c.playCounts[t.id] ?? 0,
+      listenedSeconds: c.listenedSecondsOf(t),
+      lastPlayedMs: c.lastPlayedMsOf(t),
+    );
     return ListeningStatsView(
       summary: c.listeningSummary,
       libraryCount: c.tracks.length,
@@ -102,30 +116,43 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                  color: MusicSunny.sageDeep.withValues(alpha: 0.35)),
+                color: MusicSunny.sageDeep.withValues(alpha: 0.35),
+              ),
             ),
             child: Row(
               children: [
-                Icon(Icons.radio_rounded,
-                    color: MusicSunny.readable(context, MusicSunny.sageDeep),
-                    size: 26),
+                Icon(
+                  Icons.radio_rounded,
+                  color: MusicSunny.readable(context, MusicSunny.sageDeep),
+                  size: 26,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.musicRadioTitle,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w900, fontSize: 14)),
+                      Text(
+                        l10n.musicRadioTitle,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(l10n.musicRadioEntrySub,
-                          style: TextStyle(
-                              fontSize: 12, color: MusicSunny.muted(context))),
+                      Text(
+                        l10n.musicRadioEntrySub,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: MusicSunny.muted(context),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded,
-                    color: MusicSunny.muted(context)),
+                Icon(
+                  Icons.chevron_left_rounded,
+                  color: MusicSunny.muted(context),
+                ),
               ],
             ),
           ),
@@ -174,31 +201,44 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                 end: Alignment.bottomLeft,
               ),
               borderRadius: BorderRadius.circular(18),
-              border:
-                  Border.all(color: MusicSunny.ember.withValues(alpha: 0.35)),
+              border: Border.all(
+                color: MusicSunny.ember.withValues(alpha: 0.35),
+              ),
             ),
             child: Row(
               children: [
-                Icon(Icons.headphones_rounded,
-                    color: MusicSunny.readable(context, MusicSunny.ember),
-                    size: 26),
+                Icon(
+                  Icons.headphones_rounded,
+                  color: MusicSunny.readable(context, MusicSunny.ember),
+                  size: 26,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.musicShelfTitle,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w900, fontSize: 14)),
+                      Text(
+                        l10n.musicShelfTitle,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(l10n.musicShelfEntrySub,
-                          style: TextStyle(
-                              fontSize: 12, color: MusicSunny.muted(context))),
+                      Text(
+                        l10n.musicShelfEntrySub,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: MusicSunny.muted(context),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded,
-                    color: MusicSunny.muted(context)),
+                Icon(
+                  Icons.chevron_left_rounded,
+                  color: MusicSunny.muted(context),
+                ),
               ],
             ),
           ),
@@ -216,14 +256,19 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
         padding: const EdgeInsets.fromLTRB(2, 6, 2, 10),
         child: Row(
           children: [
-            Icon(icon,
-                size: 18,
-                color: MusicSunny.readable(
-                    context, ThalabPalette.accent(context))),
+            Icon(
+              icon,
+              size: 18,
+              color: MusicSunny.readable(
+                context,
+                ThalabPalette.accent(context),
+              ),
+            ),
             const SizedBox(width: 8),
-            Text(title,
-                style:
-                    const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+            ),
           ],
         ),
       ),

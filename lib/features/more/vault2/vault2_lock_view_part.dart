@@ -68,17 +68,18 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
     }
     final creating = !_hasPin || _changing;
     final locked = _lockUntil != null;
-    final remain =
-        locked ? _lockUntil!.difference(DateTime.now()).inSeconds + 1 : 0;
+    final remain = locked
+        ? _lockUntil!.difference(DateTime.now()).inSeconds + 1
+        : 0;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     final title = locked
         ? l10n.vaultLockedRetryIn(remain)
         : creating
-            ? (_first == null
-                ? (_changing ? l10n.vaultNewPinLabel : l10n.vaultCreatePinTitle)
-                : l10n.vaultPinReenter)
-            : l10n.vaultEnterPinTitle;
+        ? (_first == null
+              ? (_changing ? l10n.vaultNewPinLabel : l10n.vaultCreatePinTitle)
+              : l10n.vaultPinReenter)
+        : l10n.vaultEnterPinTitle;
 
     return Scaffold(
       backgroundColor: ThalabPalette.background(context),
@@ -114,7 +115,9 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                                     : Icons.lock_rounded,
                                 size: 19,
                                 color: moreCornerReadable(
-                                    context, MoreCornerColors.vault),
+                                  context,
+                                  MoreCornerColors.vault,
+                                ),
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -201,7 +204,9 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             color: moreCornerReadable(
-                                context, MoreCornerColors.vault),
+                              context,
+                              MoreCornerColors.vault,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -239,7 +244,9 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                       border: Border.all(
                         color: i < _entered.length
                             ? moreCornerReadable(
-                                context, MoreCornerColors.vault)
+                                context,
+                                MoreCornerColors.vault,
+                              )
                             : ThalabPalette.border(context),
                         width: 2,
                       ),
@@ -301,12 +308,12 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                 onPressed: _busy
                     ? null
                     : () => _setState(() {
-                          _changing = false;
-                          _first = null;
-                          _entered = '';
-                          _unlocked = _store.unlocked;
-                          if (_unlocked) _armAutoLock();
-                        }),
+                        _changing = false;
+                        _first = null;
+                        _entered = '';
+                        _unlocked = _store.unlocked;
+                        if (_unlocked) _armAutoLock();
+                      }),
                 child: Text(l10n.vaultCancelPinChange),
               )
             else if (_hasPin)

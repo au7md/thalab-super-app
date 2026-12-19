@@ -51,7 +51,9 @@ Future<void> showM3uExportDialog(
             SelectableText(
               canExport
                   ? l.musicM3uExportBody(
-                      result.exportedCount, result.skippedCount)
+                      result.exportedCount,
+                      result.skippedCount,
+                    )
                   : l.musicM3uExportEmpty,
             ),
             const SizedBox(height: 10),
@@ -83,13 +85,13 @@ Future<void> showM3uExportDialog(
               ? () async {
                   Navigator.pop(ctx);
                   final dir = await getTemporaryDirectory();
-                  final file =
-                      File('${dir.path}/${m3uFileNameFor(playlistName)}');
-                  await file.writeAsString(result.content, flush: true);
-                  await Share.shareXFiles(
-                    [XFile(file.path, mimeType: 'audio/x-mpegurl')],
-                    subject: l.musicM3uExportTitle(playlistName),
+                  final file = File(
+                    '${dir.path}/${m3uFileNameFor(playlistName)}',
                   );
+                  await file.writeAsString(result.content, flush: true);
+                  await Share.shareXFiles([
+                    XFile(file.path, mimeType: 'audio/x-mpegurl'),
+                  ], subject: l.musicM3uExportTitle(playlistName));
                 }
               : null,
           icon: const Icon(Icons.share_rounded, size: 18),
@@ -105,11 +107,10 @@ Future<void> showM3uExportDialog(
 /// المحتوى، مع معاينة عدد المداخل قبل التنفيذ. يرجع اسم القائمة
 /// المنشأة إن اختار المستخدم فتحها من حوار النتيجة، وإلا null.
 Future<String?> showM3uImportDialog(BuildContext context) async {
-  final outcome = await showDialog<
-      ({String? playlistName, M3uParseResult parsed, M3uMatchResult match})>(
-    context: context,
-    builder: (ctx) => const _M3uImportDialog(),
-  );
+  final outcome =
+      await showDialog<
+        ({String? playlistName, M3uParseResult parsed, M3uMatchResult match})
+      >(context: context, builder: (ctx) => const _M3uImportDialog());
   if (outcome == null || !context.mounted) return null;
   return _showM3uResultDialog(context, outcome);
 }
@@ -168,10 +169,14 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
       }
       final bytes = await File(file.path).readAsBytes();
       if (!mounted) return;
-      final baseName = file.name
-          .replaceAll(RegExp(r'\.(m3u8?|txt)$', caseSensitive: false), '');
-      _adoptContent(decodeM3uBytes(bytes),
-          suggestedName: baseName.trim().isEmpty ? null : baseName.trim());
+      final baseName = file.name.replaceAll(
+        RegExp(r'\.(m3u8?|txt)$', caseSensitive: false),
+        '',
+      );
+      _adoptContent(
+        decodeM3uBytes(bytes),
+        suggestedName: baseName.trim().isEmpty ? null : baseName.trim(),
+      );
     } catch (_) {
       if (mounted) setState(() => _error = l.musicM3uPickFailed);
     } finally {
@@ -219,9 +224,13 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.musicM3uImportBody,
-                style: TextStyle(
-                    color: MusicSunny.muted(context), fontSize: 12.5)),
+            Text(
+              l.musicM3uImportBody,
+              style: TextStyle(
+                color: MusicSunny.muted(context),
+                fontSize: 12.5,
+              ),
+            ),
             const SizedBox(height: 14),
             TextField(
               controller: _nameCtrl,
@@ -266,18 +275,22 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
               const SizedBox(height: 10),
               Semantics(
                 liveRegion: true,
-                child: Text(l.musicM3uPreview(count),
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(
+                  l.musicM3uPreview(count),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
             ],
             if (_error != null) ...[
               const SizedBox(height: 10),
               Semantics(
                 liveRegion: true,
-                child: Text(_error!,
-                    style: TextStyle(
-                        color:
-                            ThalabPalette.readable(context, MusicSunny.ember))),
+                child: Text(
+                  _error!,
+                  style: TextStyle(
+                    color: ThalabPalette.readable(context, MusicSunny.ember),
+                  ),
+                ),
               ),
             ],
           ],
@@ -319,8 +332,10 @@ Future<String?> _showM3uResultDialog(
         const SizedBox(height: 12),
         Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
-        SelectableText(shown,
-            style: TextStyle(color: MusicSunny.muted(context), fontSize: 12)),
+        SelectableText(
+          shown,
+          style: TextStyle(color: MusicSunny.muted(context), fontSize: 12),
+        ),
         if (rest > 0) Text(l.musicM3uAndMore(rest)),
       ],
     );
@@ -338,7 +353,10 @@ Future<String?> _showM3uResultDialog(
             SelectableText(
               created != null
                   ? l.musicM3uResultCreated(
-                      created, match.matchedCount, match.totalEntries)
+                      created,
+                      match.matchedCount,
+                      match.totalEntries,
+                    )
                   : l.musicM3uResultNone(match.totalEntries),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
@@ -353,10 +371,14 @@ Future<String?> _showM3uResultDialog(
               Text(l.musicM3uTruncatedCount(outcome.parsed.truncatedEntries)),
             if (match.unmatchedLocations.isNotEmpty)
               locationList(
-                  l.musicM3uUnmatchedListTitle, match.unmatchedLocations),
+                l.musicM3uUnmatchedListTitle,
+                match.unmatchedLocations,
+              ),
             if (match.ambiguousLocations.isNotEmpty)
               locationList(
-                  l.musicM3uAmbiguousListTitle, match.ambiguousLocations),
+                l.musicM3uAmbiguousListTitle,
+                match.ambiguousLocations,
+              ),
           ],
         ),
       ),

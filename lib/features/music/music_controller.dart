@@ -72,10 +72,12 @@ class MusicController extends ChangeNotifier {
   Map<String, TrackLyrics> lyrics = <String, TrackLyrics>{};
 
   // حالات عالية التكرار (لا تعيد بناء الشاشة كلها)
-  final ValueNotifier<Duration> position =
-      ValueNotifier<Duration>(Duration.zero);
-  final ValueNotifier<Duration> duration =
-      ValueNotifier<Duration>(Duration.zero);
+  final ValueNotifier<Duration> position = ValueNotifier<Duration>(
+    Duration.zero,
+  );
+  final ValueNotifier<Duration> duration = ValueNotifier<Duration>(
+    Duration.zero,
+  );
   final ValueNotifier<bool> playing = ValueNotifier<bool>(false);
 
   /// مصدر المقطع الحالي ما زال يُحمَّل (أول ضغطة/تبديل مقطع): الواجهة
@@ -206,13 +208,15 @@ class MusicController extends ChangeNotifier {
   /// التطبيق). تبقى محفوظة حتى يطلب المستخدم التنظيف صراحةً.
 
   List<M3uTrackRef> get _m3uLibrary => tracks
-      .map((t) => M3uTrackRef(
-            id: t.id,
-            path: t.path,
-            title: titleOf(t),
-            artist: t.artist,
-            durationSeconds: t.durationSeconds,
-          ))
+      .map(
+        (t) => M3uTrackRef(
+          id: t.id,
+          path: t.path,
+          title: titleOf(t),
+          artist: t.artist,
+          durationSeconds: t.durationSeconds,
+        ),
+      )
       .toList();
 
   /// تصدير قائمة بصيغة M3U: مسارات هذا الجهاز كما هي (قد لا تُحلّ
@@ -224,7 +228,7 @@ class MusicController extends ChangeNotifier {
   /// إسقاط صامت. بلا أي مطابقة لا تُنشأ قائمة فارغة، واسم مكرر
   /// يُفرَّد برقم ويُبلَّغ الاسم الفعلي في النتيجة.
   Future<({String? playlistName, M3uParseResult parsed, M3uMatchResult match})>
-      importM3uPlaylist({
+  importM3uPlaylist({
     required String desiredName,
     required String fallbackName,
     required String content,
@@ -316,10 +320,10 @@ class MusicController extends ChangeNotifier {
 
   // ---- واجهة الإحصاءات للعرض ----
   ListeningSummary get listeningSummary => summarizeListening(
-        libraryIds: tracks.map((t) => t.id),
-        playCounts: playCounts,
-        stats: listeningStats,
-      );
+    libraryIds: tracks.map((t) => t.id),
+    playCounts: playCounts,
+    stats: listeningStats,
+  );
 
   /// مسح كل إحصاءات الاستماع (عدّات ووقت وحديثة) بطلب صريح —
   /// بيانات على الجهاز يملكها المستخدم وحده.

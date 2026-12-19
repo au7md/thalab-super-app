@@ -214,9 +214,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
             const SizedBox(height: 8),
             TextField(
               controller: user,
-              decoration: InputDecoration(
-                labelText: l10n.vaultUsernameLabel,
-              ),
+              decoration: InputDecoration(labelText: l10n.vaultUsernameLabel),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -239,9 +237,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
             TextField(
               controller: note,
               maxLines: 2,
-              decoration: InputDecoration(
-                labelText: l10n.vaultContentLabel,
-              ),
+              decoration: InputDecoration(labelText: l10n.vaultContentLabel),
             ),
             const SizedBox(height: 12),
             _expiryChips(l10n, expiry, (h) => setS(() => expiry = h)),
@@ -266,13 +262,13 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                   Navigator.pop(ctx);
                   final ok = existing == null
                       ? await _store.addAccount(
-                            title: title.text,
-                            user: user.text,
-                            pass: pass.text,
-                            note: note.text,
-                            expiresAtMs: _expiryMs(expiry),
-                          ) !=
-                          null
+                              title: title.text,
+                              user: user.text,
+                              pass: pass.text,
+                              note: note.text,
+                              expiresAtMs: _expiryMs(expiry),
+                            ) !=
+                            null
                       : await _store.updateAccount(
                           existing.id,
                           title: title.text,
@@ -282,9 +278,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                           expiresAtMs: _expiryMs(expiry),
                         );
                   if (mounted) {
-                    _toast(
-                      ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed,
-                    );
+                    _toast(ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed);
                   }
                 },
                 child: Text(
@@ -302,14 +296,21 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
   Future<void> _copySecret(String label, String value) async {
     final l10n = AppLocalizations.of(context);
     if (value.isEmpty) return;
-    await Clipboard.setData(ClipboardData(text: value));
+    // فشل الحافظة لا يرمي خطأ غير مُمسك ولا يدّعي نجاح النسخ.
+    try {
+      await Clipboard.setData(ClipboardData(text: value));
+    } catch (_) {
+      return;
+    }
     _toast(l10n.vaultCopied(label));
     _clipTimer?.cancel();
     _clipTimer = Timer(const Duration(seconds: 30), () async {
-      final cur = await Clipboard.getData(Clipboard.kTextPlain);
-      if (cur?.text == value) {
-        await Clipboard.setData(const ClipboardData(text: ''));
-      }
+      try {
+        final cur = await Clipboard.getData(Clipboard.kTextPlain);
+        if (cur?.text == value) {
+          await Clipboard.setData(const ClipboardData(text: ''));
+        }
+      } catch (_) {}
     });
   }
 
@@ -505,9 +506,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
             TextField(
               controller: body,
               maxLines: 5,
-              decoration: InputDecoration(
-                labelText: l10n.vaultContentLabel,
-              ),
+              decoration: InputDecoration(labelText: l10n.vaultContentLabel),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -567,9 +566,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                       expiresAtMs: _expiryMs(expiry),
                     );
                     if (mounted) {
-                      _toast(
-                        ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed,
-                      );
+                      _toast(ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed);
                     }
                   }
                 },
@@ -591,9 +588,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(title),
         content: TextField(
           controller: c,
@@ -647,7 +642,8 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     _pauseLock = true;
     try {
       if (item.kind == Vault2Kind.note || item.kind == Vault2Kind.capsule) {
-        final open = item.kind == Vault2Kind.note ||
+        final open =
+            item.kind == Vault2Kind.note ||
             vaultCapsuleIsOpen(item, DateTime.now().millisecondsSinceEpoch);
         if (!open) {
           _toast(l10n.vaultCapsuleLockedUntil(vault2DayLabel(item.openAtMs)));
@@ -679,9 +675,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(l10n.vaultDeleteTitle),
         content: Text(l10n.vaultDeleteBody(item.name)),
         actions: [
@@ -708,7 +702,8 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
 
   Future<void> _itemActions(Vault2Item item) async {
     final l10n = AppLocalizations.of(context);
-    final capsuleOpen = item.kind != Vault2Kind.capsule ||
+    final capsuleOpen =
+        item.kind != Vault2Kind.capsule ||
         vaultCapsuleIsOpen(item, DateTime.now().millisecondsSinceEpoch);
     final action = await showModalBottomSheet<String>(
       context: context,

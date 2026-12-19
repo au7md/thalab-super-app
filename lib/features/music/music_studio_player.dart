@@ -26,9 +26,10 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                   ValueListenableBuilder<bool>(
                     valueListenable: c.playing,
                     builder: (context, p, _) => FoxMascot(
-                        size: 40,
-                        mood: p ? FoxMood.happy : FoxMood.listening,
-                        showBadge: false),
+                      size: 40,
+                      mood: p ? FoxMood.happy : FoxMood.listening,
+                      showBadge: false,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -36,25 +37,29 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(c.titleOf(t),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: MusicSunny.ivory,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13)),
+                        Text(
+                          c.titleOf(t),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: MusicSunny.ivory,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                          ),
+                        ),
                         ValueListenableBuilder<Duration>(
                           valueListenable: c.position,
                           builder: (context, pos, _) =>
                               ValueListenableBuilder<Duration>(
-                            valueListenable: c.duration,
-                            builder: (context, dur, _) => Text(
-                              '\u200E${fmtDurationShort(pos)} / ${fmtDurationShort(dur)}',
-                              style: const TextStyle(
-                                  color: MusicSunny.ivory,
-                                  fontSize: ThalabType.captionLg),
-                            ),
-                          ),
+                                valueListenable: c.duration,
+                                builder: (context, dur, _) => Text(
+                                  '\u200E${fmtDurationShort(pos)} / ${fmtDurationShort(dur)}',
+                                  style: const TextStyle(
+                                    color: MusicSunny.ivory,
+                                    fontSize: ThalabType.captionLg,
+                                  ),
+                                ),
+                              ),
                         ),
                       ],
                     ),
@@ -62,54 +67,73 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                   IconButton(
                     tooltip: l10n.musicPreviousTrack,
                     constraints: const BoxConstraints(
-                        minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
-                    icon: const Icon(Icons.skip_previous_rounded,
-                        color: MusicSunny.ivory, size: 24),
+                      minWidth: ThalabTouch.min,
+                      minHeight: ThalabTouch.min,
+                    ),
+                    icon: const Icon(
+                      Icons.skip_previous_rounded,
+                      color: MusicSunny.ivory,
+                      size: 24,
+                    ),
                     onPressed: c.previous,
                   ),
                   ValueListenableBuilder<bool>(
                     valueListenable: c.loadingSource,
                     builder: (context, loading, _) =>
                         ValueListenableBuilder<bool>(
-                      valueListenable: c.playing,
-                      builder: (context, p, _) => IconButton(
-                        tooltip: l10n.musicPlayPauseTooltip,
-                        constraints: const BoxConstraints(
-                            minWidth: ThalabTouch.min,
-                            minHeight: ThalabTouch.min),
-                        // أثناء تحميل أول ضغطة: مؤشر بدل أيقونة صامتة
-                        // توحي أن الضغطة لم تصل.
-                        icon: loading
-                            ? const SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2.6, color: MusicSunny.ivory),
-                              )
-                            : Icon(
-                                p
-                                    ? Icons.pause_rounded
-                                    : Icons.play_arrow_rounded,
-                                color: MusicSunny.ivory,
-                                size: 30),
-                        onPressed: c.togglePlay,
-                      ),
-                    ),
+                          valueListenable: c.playing,
+                          builder: (context, p, _) => IconButton(
+                            tooltip: l10n.musicPlayPauseTooltip,
+                            constraints: const BoxConstraints(
+                              minWidth: ThalabTouch.min,
+                              minHeight: ThalabTouch.min,
+                            ),
+                            // أثناء تحميل أول ضغطة: مؤشر بدل أيقونة صامتة
+                            // توحي أن الضغطة لم تصل.
+                            icon: loading
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.6,
+                                      color: MusicSunny.ivory,
+                                    ),
+                                  )
+                                : Icon(
+                                    p
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded,
+                                    color: MusicSunny.ivory,
+                                    size: 30,
+                                  ),
+                            onPressed: c.togglePlay,
+                          ),
+                        ),
                   ),
                   IconButton(
                     tooltip: l10n.musicNextTrack,
                     constraints: const BoxConstraints(
-                        minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
-                    icon: const Icon(Icons.skip_next_rounded,
-                        color: MusicSunny.ivory, size: 24),
+                      minWidth: ThalabTouch.min,
+                      minHeight: ThalabTouch.min,
+                    ),
+                    icon: const Icon(
+                      Icons.skip_next_rounded,
+                      color: MusicSunny.ivory,
+                      size: 24,
+                    ),
                     onPressed: () => c.next(),
                   ),
                   IconButton(
                     constraints: const BoxConstraints(
-                        minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
+                      minWidth: ThalabTouch.min,
+                      minHeight: ThalabTouch.min,
+                    ),
                     tooltip: l10n.musicClosePlayer,
-                    icon: const Icon(Icons.close_rounded,
-                        color: MusicSunny.ivory, size: 22),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: MusicSunny.ivory,
+                      size: 22,
+                    ),
                     onPressed: c.stopAndClear,
                   ),
                 ],
@@ -123,20 +147,22 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                     valueListenable: c.position,
                     builder: (context, pos, _) =>
                         ValueListenableBuilder<Duration>(
-                      valueListenable: c.duration,
-                      builder: (context, dur, _) => LinearProgressIndicator(
-                        value: dur.inMilliseconds == 0
-                            ? 0.0
-                            : (pos.inMilliseconds / dur.inMilliseconds)
-                                .clamp(0.0, 1.0)
-                                .toDouble(),
-                        minHeight: 3,
-                        backgroundColor:
-                            MusicSunny.ivory.withValues(alpha: 0.18),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                            ThalabPalette.accent(context)),
-                      ),
-                    ),
+                          valueListenable: c.duration,
+                          builder: (context, dur, _) => LinearProgressIndicator(
+                            value: dur.inMilliseconds == 0
+                                ? 0.0
+                                : (pos.inMilliseconds / dur.inMilliseconds)
+                                      .clamp(0.0, 1.0)
+                                      .toDouble(),
+                            minHeight: 3,
+                            backgroundColor: MusicSunny.ivory.withValues(
+                              alpha: 0.18,
+                            ),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              ThalabPalette.accent(context),
+                            ),
+                          ),
+                        ),
                   ),
                 ),
               ),

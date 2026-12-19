@@ -42,10 +42,10 @@ class TrackListeningStat {
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        // خانة عشرية واحدة تكفي وتُبقي الملف صغيرًا.
-        's': (listenedSeconds * 10).round() / 10,
-        'last': lastPlayedMs,
-      };
+    // خانة عشرية واحدة تكفي وتُبقي الملف صغيرًا.
+    's': (listenedSeconds * 10).round() / 10,
+    'last': lastPlayedMs,
+  };
 }
 
 double _nonNegativeDouble(Object? v) {
@@ -262,8 +262,9 @@ List<String> mostPlayedIds({
   ids.sort((a, b) {
     final byPlays = (playCounts[b] ?? 0).compareTo(playCounts[a] ?? 0);
     if (byPlays != 0) return byPlays;
-    final bySeconds = (stats[b]?.listenedSeconds ?? 0)
-        .compareTo(stats[a]?.listenedSeconds ?? 0);
+    final bySeconds = (stats[b]?.listenedSeconds ?? 0).compareTo(
+      stats[a]?.listenedSeconds ?? 0,
+    );
     if (bySeconds != 0) return bySeconds;
     return titleOf(a).compareTo(titleOf(b));
   });

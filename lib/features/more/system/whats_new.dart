@@ -26,8 +26,7 @@ Future<void> maybeShowWhatsNew(BuildContext context) async {
   final lastSeen = prefs.getString(_kLastSeenVersion);
   if (!context.mounted) return;
 
-  final notes =
-      releaseNotesFor(AppInfo.version, AppLocalizations.of(context));
+  final notes = releaseNotesFor(AppInfo.version, AppLocalizations.of(context));
   final decision = whatsNewDecision(
     lastSeen: lastSeen,
     current: AppInfo.version,
@@ -48,16 +47,20 @@ Future<void> maybeShowWhatsNew(BuildContext context) async {
     barrierDismissible: true,
     barrierLabel: l10n.updateDismiss,
     // تقليل الحركة: ظهور فوري بلا تلاشي/تكبير.
-    transitionDuration:
-        reduced ? Duration.zero : const Duration(milliseconds: 220),
+    transitionDuration: reduced
+        ? Duration.zero
+        : const Duration(milliseconds: 220),
     transitionBuilder: (ctx, animation, _, child) =>
         reduced ? child : FadeTransition(opacity: animation, child: child),
     pageBuilder: (ctx, _, __) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: Row(
         children: [
-          Icon(Icons.auto_awesome_rounded,
-              color: ThalabTheme.foxOrange, size: 22),
+          Icon(
+            Icons.auto_awesome_rounded,
+            color: ThalabTheme.foxOrange,
+            size: 22,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
