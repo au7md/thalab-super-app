@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ويدجت الصلاة v14: رأس وأذكار ديناميكية وعدّاد وتاريخان ودائرتا اختصار وستة مواقيت؛ أقسام بوزن ممتلئة بلا فراغ. -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_card_bg_light" android:orientation="vertical" android:padding="8dp" android:layoutDirection="rtl">
 <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical">
 <ImageView android:id="@+id/w_fox" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_fox" android:scaleType="fitCenter" android:contentDescription="@null"/>
