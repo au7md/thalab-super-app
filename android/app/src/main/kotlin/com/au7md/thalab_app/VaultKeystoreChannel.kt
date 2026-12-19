@@ -143,11 +143,13 @@ object VaultKeystoreChannel {
             }
         }
         pool.execute {
+            // القفل للفّ/التوليد فقط: الفك والتشخيص قراءة لا تولّد
+            // ولا تكتب، وحبسها خلف لفّ عالق كان يعلّق فتح الرقم
+            // الصحيح رغم أن فكّه نفسه سليم. deleteKeys بلا قفل.
             val lock = when (call.method) {
-                "wrapPepper", "unwrapPepper", "deviceKeySecurityLevel" ->
-                    deviceLock
+                "wrapPepper" -> deviceLock
                 "wrapDek" -> bioLock
-                else -> null // deleteKeys: لا يحبسه عمل عالق.
+                else -> null
             }
             var locked = false
             try {
@@ -586,20 +588,12 @@ object VaultKeystoreChannel {
             }
         }
         // تهيئة Cipher بمفتاح مشروط بالبصمة عملية Keystore بطيئة
-        // (StrongBox): خلفيًا، لا على خيط الواجهة، وبقفل عائلة
-        // البصمة بانتظار محدود حتى لا تتراكم خلف لفّ عالق.
+        // (StrongBox): خلفيًا، لا على خيط الواجهة، وبلا قفل عائلة:
+        // قراءة/تهيئة لا تولّد، وحبسها خلف لفّ عالق يعلّق الفتح.
         pool.execute {
             val wrapped: ByteArray
             val cipher: Cipher
-            var locked = false
             try {
-                locked = bioLock.tryLock(LOCK_WAIT_MS, TimeUnit.MILLISECONDS)
-                if (!locked) {
-                    answerOnce {
-                        it.error("keystore_busy", "Biometric keystore busy", null)
-                    }
-                    return@execute
-                }
                 wrapped = decodeArg(dataB64)
                 // أي مفتاح بصمة موجود (رئيسي/احتياطي)، بلا توليد:
                 // غيابهما يعني ملفوفًا لا مفتاح له، وPIN هو المسار.
@@ -649,8 +643,6 @@ object VaultKeystoreChannel {
             } catch (e: Exception) {
                 answerOnce { it.error("keystore_failed", e.message, null) }
                 return@execute
-            } finally {
-                if (locked) bioLock.unlock()
             }
             mainHandler.post {
                 if (activity.isFinishing || activity.isDestroyed) {

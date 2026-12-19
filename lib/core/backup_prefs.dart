@@ -93,6 +93,8 @@ const Set<String> _allowedStringKeys = <String>{
 
 const Set<String> _allowedBoolKeys = <String>{
   'settings_haptic',
+  // إخفاء بطاقة الخزنة من «المزيد» إعداد عرض فقط، لا سر خزنة.
+  'vault_hidden_from_more',
   'adhan_follow_ringer',
   // قناة صوت الأذان (وسائط/إشعارات) وقفل الصوت بزرار الصوت:
   // إعدادا تشغيل يسافران مع النسخة كباقي إعدادات الأذان.
