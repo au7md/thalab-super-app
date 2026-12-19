@@ -18,7 +18,6 @@ import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/screen_secure.dart';
-import '../../../core/transitions.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/vault2_models.dart';
 import '../../../core/vault2_search.dart';

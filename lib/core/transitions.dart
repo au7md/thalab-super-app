@@ -72,8 +72,9 @@ class ThalabPageRoute<T> extends PageRouteBuilder<T> {
     required WidgetBuilder builder,
     bool fullscreenDialog = false,
     SharedAxisTransitionType type = SharedAxisTransitionType.horizontal,
-    super.settings,
+    RouteSettings? settings,
   }) : super(
+          settings: settings,
           pageBuilder: (context, _, __) => builder(context),
           fullscreenDialog: fullscreenDialog,
           transitionDuration: ThalabTransitions.page,
@@ -157,8 +158,8 @@ class ThalabHero extends StatelessWidget {
           SizedBox(width: size.width, height: size.height),
       flightShuttleBuilder: (context, animation, direction, from, to) {
         final shuttle = direction == HeroFlightDirection.push
-            ? to.widget.child
-            : from.widget.child;
+            ? (to.widget as Hero).child
+            : (from.widget as Hero).child;
         return Material(
           type: MaterialType.transparency,
           child: FittedBox(fit: BoxFit.contain, child: shuttle),
