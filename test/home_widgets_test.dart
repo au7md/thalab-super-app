@@ -382,17 +382,16 @@ void main() {
       // الأسطح والخلايا والأزرار بالوزن فلا فراغ ميت ولا قص.
       // الحشوات وأحجام الخطوط المثبتة هنا هي أرقام الميزانية.
       const budgets = {
-        // صلاة قصيرة ١١٠: ١٢ حشو + ٤ هامش + سطح ٥٤ (١٩ رأس +
-        // عدّاد ٢٢) + خلايا ٤٠ بأيقونة = ١١٠، والوزن يمدد
-        // السطح والخلايا حتى ١٣٩ بلا فراغ.
+        // تذكرة قصيرة ١١٠: ١٠ حشو + رأس ٢٢ + عنوان/عدّاد ٢٤
+        // بوزن يتمدد + حبة أذكار، والكعب ثلاث صفوف خلايا بوزن.
         'widget_prayer_wide_short': ['android:padding="5dp"', '24sp'],
-        // صلاة واسعة ١٤٠: ١٦ حشو + ٦ هامش + سطح ٦٩ + خلايا ٤٩
+        // تذكرة واسعة ١٤٠: ١٤ حشو + رأس ٢٦ + عدّاد ٣٠ بوزن.
         'widget_prayer_wide': ['android:padding="7dp"', '30sp'],
-        // صلاة طويلة ١٦٥: ١٨ حشو + ٧ هامش + سطح ٨٤ (عنوان فوق
-        // عدّاد ٣٠ ومكان/هجري) + خلايا ٥٦ بأيقونات = ١٦٥
+        // تذكرة طويلة ١٦٥: ١٦ حشو + رأس ٣٠ + عدّاد ٣٧ بوزن.
         'widget_prayer_wide_tall': ['android:padding="8dp"', '37sp'],
-        // صلاة مربعة ١٥٠: ١٤ حشو + سطح ٦١ + صفا خلايا ٦٧ + هوامش
-        'widget_prayer_square': ['android:padding="7dp"', '21sp'],
+        // تذكرة مربعة عمودية ١٥٠: جسم فوق وخط مقصوص وكعب
+        // صفين بوزن تحت، عدّاد ٢٦ بجانب حبة الأذكار.
+        'widget_prayer_square': ['android:padding="7dp"', '26sp'],
         // رمضان واسعة ١١٠: ١٨ حشو + ٢٤ رأس + ٦ هامش + سطح ٦٢
         'widget_ramadan_wide': ['android:padding="13dp"', '36sp'],
         // رمضان مربعة ١٥٠: ٢٦ حشو + ٢٤ رأس + ٧ هامش + سطح ٩٣
@@ -433,7 +432,7 @@ void main() {
       expect(prayer, contains('R.layout.widget_prayer_wide_tall'));
     });
 
-    test('الصلاة المجمعة: ثعلب شفاف وتحديث وقادمة وعدّاد وستة أوقات', () {
+    test('تذكرة الصلاة: جسم وكعب مقصوص ولون ديناميكي وستة أوقات', () {
       final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
       expect(prayer, contains('class ThalabPrayerNightWidgetReceiver'));
       expect(prayer, contains('"widget_refresh"'));
@@ -458,7 +457,10 @@ void main() {
         expect(layout, isNot(contains('w_refresh')), reason: name);
         expect(layout, contains('w_next_label'), reason: name);
         expect(layout, isNot(contains('w_next_time')), reason: name);
-        expect(layout, contains('w_count_pill'), reason: name);
+        expect(layout, contains('w_ticket_main'), reason: name);
+        expect(layout, contains('w_ticket_stub'), reason: name);
+        expect(layout, contains('w_ticket_dash'), reason: name);
+        expect(layout, isNot(contains('w_count_pill')), reason: name);
         expect(layout, contains('w_footer_text'), reason: name);
         // الثعلب الشفاف بلا أي خلفية نهائيًا.
         final foxElement = layout.substring(
@@ -466,9 +468,11 @@ void main() {
           layout.indexOf('/>', layout.indexOf('w_fox')),
         );
         expect(foxElement, isNot(contains('background')), reason: name);
-        // ست صلوات كاملة بأيقوناتها في كل درجة والمربعة معًا.
+        // ست صلوات كاملة في كعب التذكرة بكل درجة والمربعة معًا،
+        // بلا خط زمني ولا نقاط قديمة.
         for (var i = 1; i <= 6; i++) {
-          expect(layout, contains('w_dot$i'), reason: '$name dot $i');
+          expect(layout, isNot(contains('w_dot$i')), reason: '$name dot $i');
+          expect(layout, isNot(contains('w_seg$i')), reason: '$name seg $i');
           expect(layout, contains('w_c${i}_name'), reason: '$name cell $i');
           expect(layout, contains('w_c${i}_time'), reason: '$name cell $i');
         }
@@ -481,6 +485,48 @@ void main() {
       expect(theme, contains('widget_cell_on_bg'));
       expect(prayer, isNot(contains('prayerPalette')));
       expect(prayer, isNot(contains('widget_prayer_bg_')));
+      // التخصيص الديناميكي: لون هادئ لكل صلاة قادمة في خلية
+      // الكعب والعنوان والحبة، وخط مقصوص فاتح/داكن.
+      expect(prayer, contains('ticketAccent'));
+      for (final key in [
+        'fajr',
+        'sunrise',
+        'dhuhr',
+        'asr',
+        'maghrib',
+        'isha',
+      ]) {
+        expect(prayer, contains('widget_ticket_on_$key'), reason: key);
+        expect(
+          File(
+            'android/app/src/main/res/drawable/widget_ticket_on_$key.xml',
+          ).existsSync(),
+          isTrue,
+          reason: key,
+        );
+      }
+      for (final bg in [
+        'widget_ticket_dash',
+        'widget_ticket_dash_dark',
+        'widget_ticket_stub_light',
+        'widget_ticket_stub_dark',
+        'widget_preview_ticket_dash',
+        'widget_preview_ticket_stub',
+      ]) {
+        expect(
+          File('android/app/src/main/res/drawable/$bg.xml').existsSync(),
+          isTrue,
+          reason: bg,
+        );
+      }
+      // معاينة التذكرة بنفس الهيكل ونص العينة.
+      final preview = read(
+        'android/app/src/main/res/layout/widget_prayer_preview.xml',
+      );
+      expect(preview, contains('w_ticket_stub'));
+      expect(preview, contains('w_ticket_dash'));
+      expect(preview, contains('الفجر خلال'));
+      expect(preview, contains('8:04:01'));
     });
 
     test('الباقية تعمل بمحتواها المعتمد', () {

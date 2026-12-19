@@ -662,6 +662,19 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
 
   @override
   Widget build(BuildContext context) {
+    // الشاشة تُدفع فوق أي شاشة بلا Scaffold: بلا Material
+    // كانت النصوص ترث زخرفة صفراء تحتها. Material شفاف
+    // وإلغاء صريح لأي زخرفة نص في الشاشة كلها.
+    return Material(
+      type: MaterialType.transparency,
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(decoration: TextDecoration.none),
+        child: Builder(builder: _buildBody),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     final d = widget.data;
@@ -716,8 +729,9 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
               ),
               SafeArea(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(22.5 * u, 14 * u, 22.5 * u, 18 * u),
+                  padding: EdgeInsets.fromLTRB(20 * u, 10 * u, 20 * u, 14 * u),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // الشريط العلوي: ثعلب شفاف وموقع وإغلاق.
                       SizedBox(
@@ -731,46 +745,57 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                               fit: BoxFit.contain,
                             ),
                             SizedBox(width: 9 * u),
-                            Expanded(
-                              child: Text(
-                                l10n.adhanScreenBrand,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: p.ink,
-                                  fontSize: 16 * u,
-                                  fontWeight: FontWeight.w800,
+                            Flexible(
+                              flex: 3,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  l10n.adhanScreenBrand,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: TextStyle(
+                                    color: p.ink,
+                                    fontSize: 15.5 * u,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8 * u),
+                            SizedBox(width: 7 * u),
                             Flexible(
+                              flex: 4,
                               child: _glass(
                                 p,
                                 padding: EdgeInsets.symmetric(
-                                    horizontal: 13 * u, vertical: 7 * u),
+                                    horizontal: 11 * u, vertical: 7 * u),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(Icons.location_on,
                                         size: 14 * u, color: p.accent),
-                                    SizedBox(width: 5 * u),
+                                    SizedBox(width: 4 * u),
                                     Flexible(
-                                      child: Text(
-                                        d.locationLabel,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                            color: p.ink,
-                                            fontSize: 14 * u,
-                                            fontWeight: FontWeight.w600),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          d.locationLabel,
+                                          key: const Key('adhan-location'),
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: TextStyle(
+                                              color: p.ink,
+                                              fontSize: 13.5 * u,
+                                              fontWeight: FontWeight.w600),
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8 * u),
+                            SizedBox(width: 7 * u),
                             Semantics(
                               button: true,
                               label: l10n.adhanScreenClose,
@@ -790,7 +815,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                       ),
                       // المشهد المضغوط: قوس وقرص/هلال ونجوم ومسجد.
                       SizedBox(
-                        height: 112 * u,
+                        height: 98 * u,
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
@@ -827,8 +852,8 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                               right: 0,
                               child: Center(
                                 child: Container(
-                                  width: 54 * u,
-                                  height: 54 * u,
+                                  width: 48 * u,
+                                  height: 48 * u,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     gradient: RadialGradient(
@@ -879,7 +904,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: p.ink,
-                          fontSize: 49 * u,
+                          fontSize: 46 * u,
                           height: 1.18,
                           fontWeight: FontWeight.w800,
                         ),
@@ -891,7 +916,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             color: p.muted,
-                            fontSize: 19 * u,
+                            fontSize: 18 * u,
                             fontWeight: FontWeight.w600),
                       ),
                       SizedBox(height: 13 * u),
@@ -900,14 +925,14 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         p,
                         radius: 21 * u,
                         padding: EdgeInsets.symmetric(
-                            horizontal: 19 * u, vertical: 10 * u),
+                            horizontal: 16 * u, vertical: 10 * u),
                         child: Row(
                           children: [
                             Text(
                               adhanClock(d.prayerTime, arabic: arabic),
                               style: TextStyle(
                                 color: p.ink,
-                                fontSize: 30 * u,
+                                fontSize: 27 * u,
                                 height: 1.1,
                                 fontWeight: FontWeight.w800,
                                 fontFeatures: const [
@@ -927,28 +952,39 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                               width: 1,
                               height: 38 * u,
                               margin:
-                                  EdgeInsets.symmetric(horizontal: 17 * u),
+                                  EdgeInsets.symmetric(horizontal: 12 * u),
                               color: p.line,
                             ),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    muezzinLabel,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        color: p.muted, fontSize: 14 * u),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment:
+                                        AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      muezzinLabel,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                          color: p.muted, fontSize: 13.5 * u),
+                                    ),
                                   ),
-                                  Text(
-                                    d.muezzinName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        color: p.ink,
-                                        fontSize: 16.5 * u,
-                                        fontWeight: FontWeight.w800),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment:
+                                        AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      d.muezzinName,
+                                      key: const Key('adhan-muezzin-name'),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                          color: p.ink,
+                                          fontSize: 16 * u,
+                                          fontWeight: FontWeight.w800),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -960,17 +996,17 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                       Opacity(
                         opacity: widget.finished ? 0.45 : 1,
                         child: SizedBox(
-                          height: (widget.finished ? 13 : 21) * u,
+                          key: const Key('adhan-wave'),
+                          height: (widget.finished ? 16 : 26) * u,
                           child: AnimatedBuilder(
                             animation: _wave,
                             builder: (context, _) {
                               return Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   for (int i = 0; i < 27; i++) ...[
-                                    if (i > 0) SizedBox(width: 4.3 * u),
-                                    _waveBar(p, i),
+                                    if (i > 0) SizedBox(width: 3 * u),
+                                    Expanded(child: _waveBar(p, i)),
                                   ],
                                 ],
                               );
@@ -979,22 +1015,32 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         ),
                       ),
                       SizedBox(height: 8 * u),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: Container(
-                          height: 5.5 * u,
-                          color: p.line,
-                          child: FractionallySizedBox(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: progress,
-                            heightFactor: 1,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                    colors: [p.accent, p.orb.last]),
-                                borderRadius: BorderRadius.circular(99),
+                      SizedBox(
+                        key: const Key('adhan-progress-track'),
+                        width: double.infinity,
+                        height: 8 * u < 8 ? 8 : 8 * u,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ColoredBox(
+                                  color:
+                                      p.accent.withValues(alpha: 0.20)),
+                              FractionallySizedBox(
+                                alignment:
+                                    AlignmentDirectional.centerStart,
+                                widthFactor: progress.clamp(0.02, 1.0),
+                                heightFactor: 1,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                        colors: [p.accent, p.accent2]),
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       ),
@@ -1013,13 +1059,18 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                             ),
                           ),
                           Flexible(
-                            child: Text(
-                              statusText,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: p.accent,
-                                  fontSize: 14 * u,
-                                  fontWeight: FontWeight.w700),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                statusText,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: TextStyle(
+                                    color: p.accent,
+                                    fontSize: 14 * u,
+                                    fontWeight: FontWeight.w700),
+                              ),
                             ),
                           ),
                           Text(
@@ -1115,15 +1166,14 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     if (_waveAnimating) {
       final phase = (_wave.value + i * 0.07 / 1.15) % 1.0;
       final k = math.sin(math.pi * phase);
-      height = (8 + 13 * k) * _u;
+      height = (9 + 17 * k) * _u;
       opacity = 0.55 + 0.45 * k;
     } else {
       // ساكنة عند الصامت/المكالمة/تقليل الحركة: موجة ثابتة هادئة.
-      height = (8 + 13 * (0.5 + 0.5 * math.sin(i * 0.62).abs())) * _u;
+      height = (9 + 17 * (0.5 + 0.5 * math.sin(i * 0.62).abs())) * _u;
       opacity = 0.55;
     }
     return Container(
-      width: 4.7 * _u,
       height: height,
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -1166,11 +1216,10 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     return _glass(
       p,
       radius: 22.5 * u,
-      padding: EdgeInsets.symmetric(horizontal: 22 * u, vertical: 13 * u),
+      padding: EdgeInsets.symmetric(horizontal: 22 * u, vertical: 16 * u),
       child: SizedBox(
         width: double.infinity,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
               padding:
@@ -1179,31 +1228,35 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 border: Border.all(color: p.line),
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: p.accent,
-                  fontSize: 14 * u,
-                  fontWeight: FontWeight.w800,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: p.accent,
+                    fontSize: 14 * u,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
-            SizedBox(height: 7 * u),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: SizedBox(
-                  width: 280 * u,
-                  child: Text(
-                    text,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: p.ink,
-                      fontSize: (done ? 17.5 : 19.3) * u,
-                      height: done ? 1.8 : 1.9,
-                      fontWeight: FontWeight.w700,
+            Expanded(
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: 300 * u,
+                    child: Text(
+                      text,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: p.ink,
+                        fontSize: (done ? 17.5 : 19.3) * u,
+                        height: done ? 1.8 : 1.9,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -1251,16 +1304,19 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 ),
               ],
             ),
-            padding: EdgeInsets.symmetric(vertical: 13 * u),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: p.btnInk,
-                fontSize: 18.5 * u,
-                fontWeight: FontWeight.w800,
+            padding: EdgeInsets.symmetric(vertical: 12 * u, horizontal: 8 * u),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(
+                  color: p.btnInk,
+                  fontSize: 18.5 * u,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
@@ -1286,16 +1342,19 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
             border: Border.all(color: p.line, width: 1.5),
             borderRadius: BorderRadius.circular(19 * u),
           ),
-          padding: EdgeInsets.symmetric(vertical: 13 * u),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: p.ink,
-              fontSize: 18.5 * u,
-              fontWeight: FontWeight.w800,
+          padding: EdgeInsets.symmetric(vertical: 12 * u, horizontal: 8 * u),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                color: p.ink,
+                fontSize: 18.5 * u,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),
@@ -1392,7 +1451,7 @@ class _ScenePainter extends CustomPainter {
       ..close();
     canvas.drawPath(hill, Paint()..color = p.hill);
 
-    final mw = size.width * 0.46;
+    final mw = size.width * 0.54;
     final mh = mw * 96 / 220;
     final ox = (size.width - mw) / 2;
     final oy = size.height - mh;

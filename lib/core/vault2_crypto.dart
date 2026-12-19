@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:pointycastle/export.dart';
 
 /// تشفير محتوى «جيب الثعلب السري» (حسابات، ملاحظات، ملفات، كبسولات).
@@ -60,16 +61,68 @@ class Vault2Crypto {
   /// عند المهلة: مهلة compute() وحدها كانت تترك PBKDF2 يعمل في
   /// الخلفية، فكل محاولة جديدة تنافس سابقتها على المعالج وتبطأ
   /// أكثر حتى تبدو المحاولات كلها معلّقة.
+  /// قناة الاشتقاق الأصلي (نفس قناة Keystore): PBKDF2-HMAC-SHA256
+  /// نفسه بنفس التكرارات والملح وطول المفتاح، لكن بتنفيذ النظام
+  /// المسرَّع عتاديًا بدل pointycastle النقي في Dart. الاشتقاق
+  /// النقي 310k كان يأخذ 30-60 ثانية على هاتف أحمد (فتح صحيح
+  /// يبدو معلّقًا)، والأصلي أجزاء من الثانية بنفس الناتج بايتًا
+  /// ببايت — الرقم آسكي دائمًا بعد التطبيع فلا غموض ترميز.
+  /// غياب القناة/فشلها يرجع لعزل Dart كما كان، فلا كسر على
+  /// غير أندرويد ولا في الاختبارات، ولا تخفيض تكرارات أبدًا.
+  static const MethodChannel _deriveChannel = MethodChannel(
+    'com.au7md.thalab_app/vault_keystore',
+  );
+
+  static Future<Uint8List?> _deriveNative(
+    String pin,
+    String saltB64,
+    int iterationCount,
+    Duration timeout,
+  ) async {
+    try {
+      final b64 = await _deriveChannel
+          .invokeMethod<String>('derivePinKey', <String, dynamic>{
+            'pin': pin,
+            'salt': saltB64,
+            'iterations': iterationCount,
+          })
+          .timeout(timeout);
+      if (b64 == null) return null;
+      final key = b64ToBytes(b64);
+      return (key != null && key.length == keyLen) ? key : null;
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+    // TimeoutException تخرج كما هي: أصلي عالق لا يُتبع بعزل
+    // Dart أبطأ منه، ومهلة المستدعي تبقى صادقة.
+  }
+
   static Future<Uint8List> deriveKeyAsync(
     String pin,
     String saltB64, {
     int iterationCount = iterations,
     Duration timeout = deriveTimeout,
-  }) => _runIsolate<Uint8List>(_deriveKeyEntry, <Object>[
-    pin,
-    saltB64,
-    iterationCount,
-  ], timeout);
+  }) async {
+    // مهلة الأصلي سقفها 15 ثانية داخل مهلة المستدعي: 310k
+    // أصليًا أقل من ثانية حتى على هاتف بطيء، وتجاوزها تعليق.
+    final nativeTimeout = timeout < const Duration(seconds: 15)
+        ? timeout
+        : const Duration(seconds: 15);
+    final native = await _deriveNative(
+      pin,
+      saltB64,
+      iterationCount,
+      nativeTimeout,
+    );
+    if (native != null) return native;
+    return _runIsolate<Uint8List>(_deriveKeyEntry, <Object>[
+      pin,
+      saltB64,
+      iterationCount,
+    ], timeout);
+  }
 
   static void _deriveKeyEntry(List<Object> args) {
     final send = args[0] as SendPort;

@@ -194,6 +194,16 @@ void main() {
       expect(screen, contains('disableAnimations'));
       expect(screen, contains('_waveAnimating'));
     });
+
+    test('بلا خطوط صفراء ولا قصّ نص في الشاشة كلها', () {
+      // الشاشة تُدفع بلا Scaffold: Material شفاف وإلغاء
+      // زخرفة النص صراحة، ولا ellipsis يقصّ موقعًا/مؤذنًا.
+      expect(screen, contains('MaterialType.transparency'));
+      expect(screen, contains('TextDecoration.none'));
+      expect(screen, isNot(contains('TextOverflow.ellipsis')));
+      expect(screen, contains("Key('adhan-progress-track')"));
+      expect(screen, contains("Key('adhan-wave')"));
+    });
   });
 
   group('ترجمة', () {
@@ -330,6 +340,90 @@ void main() {
       await tester.tap(find.text('أذكار بعد الصلاة'));
       expect(adhkar, 1);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('بلا Scaffold: لا خطوط ولا قصّ وشريط كامل العرض',
+        (tester) async {
+      // كما على الهاتف فعلًا: الشاشة مدفوعة فوق غيرها بلا
+      // Scaffold حولها، وبأسماء طويلة كانت تُقصّ بنقاط.
+      final longData = AdhanScreenData(
+        prayerKey: 'dhuhr',
+        prayerTime: DateTime(2026, 1, 1, 11, 53),
+        muezzinName: 'عبد الباسط عبد الصمد',
+        locationLabel: 'القاهرة، مصر',
+        dayTimes: [
+          for (final k in adhanScreenPrayerKeys)
+            AdhanDayTime(k, DateTime(2026, 1, 1, 11, 53)),
+        ],
+        nextKey: 'asr',
+        nextTime: DateTime(2026, 1, 1, 14, 40),
+      );
+      Widget bare() => MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              // ignore: deprecated_member_use
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              // ignore: deprecated_member_use
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: AdhanScreenView(
+              data: longData,
+              elapsed: const Duration(seconds: 11),
+              total: const Duration(seconds: 244),
+              running: true,
+              finished: false,
+              muted: false,
+              silent: true,
+              callMuted: false,
+              onStopReplay: () {},
+              onAdhkar: () {},
+              onClose: () {},
+            ),
+          );
+      for (final size in [const Size(375, 812), const Size(320, 568)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(bare());
+        await tester.pump();
+        expect(find.text('القاهرة، مصر'), findsOneWidget);
+        expect(find.text('عبد الباسط عبد الصمد'), findsOneWidget);
+        expect(find.text('الظهر'), findsWidgets);
+        // لا نص مقصوص بنقاط في أي مكان بالشاشة.
+        for (final t in tester.widgetList<Text>(find.byType(Text))) {
+          expect(t.overflow, isNot(TextOverflow.ellipsis),
+              reason: t.data);
+        }
+        // زخرفة النص ملغاة فوق الشاشة كلها (لا خط أصفر).
+        final styles = tester.widgetList<DefaultTextStyle>(
+          find.ancestor(
+            of: find.byKey(const Key('adhan-location')),
+            matching: find.byType(DefaultTextStyle),
+          ),
+        );
+        expect(
+          styles.any((w) => w.style.decoration == TextDecoration.none),
+          isTrue,
+        );
+        expect(
+          find.ancestor(
+            of: find.byKey(const Key('adhan-location')),
+            matching: find.byType(Material),
+          ),
+          findsWidgets,
+        );
+        // شريط التقدم والموجة بعرض المحتوى كله لا حبة صغيرة.
+        final track =
+            tester.getSize(find.byKey(const Key('adhan-progress-track')));
+        expect(track.width, greaterThan(size.width - 60));
+        expect(track.height, greaterThanOrEqualTo(6));
+        final wave = tester.getSize(find.byKey(const Key('adhan-wave')));
+        expect(wave.width, greaterThan(size.width - 60));
+        expect(tester.takeException(), isNull);
+      }
     });
   });
 }
