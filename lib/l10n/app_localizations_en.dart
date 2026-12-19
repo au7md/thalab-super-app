@@ -2881,7 +2881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupEncryptSubtitle =>
-      'Extra protection if you store or send the backup off your device';
+      'On by default to protect the backup; turning it off makes a plain file';
 
   @override
   String get backupPasswordLabel => 'Backup password';
@@ -7089,7 +7089,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupIncludes =>
-      'Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup is a plain text file. The pocket has its own encrypted export.';
+      'Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup uses its own password. The pocket has its own encrypted export.';
 
   @override
   String get backupUnencryptedWarning =>

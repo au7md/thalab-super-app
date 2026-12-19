@@ -22,7 +22,7 @@ import '../../../core/design/thalab_design.dart';
 
 /// النسخ الاحتياطي بلغة «لوحة حية»: كارت حالة صادق (آخر نسخة
 /// ووقتها وتشفيرها)، تصدير فعلي مشاركةً ملفًا أو نسخًا للحافظة
-/// مع تشفير اختياري، واستيراد فعلي من ملف الجهاز أو بلصق
+/// مع تشفير افتراضي بكلمة مرور، واستيراد فعلي من ملف الجهاز أو بلصق
 /// المحتوى — وكل خطوة في كارت مستقل بسهم فتح.
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key});
@@ -41,7 +41,7 @@ class _BackupScreenState extends State<BackupScreen> {
   final _pasteCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _passwordConfirmCtrl = TextEditingController();
-  bool _encrypt = false;
+  bool _encrypt = true;
   bool _showPassword = false;
   bool _busy = false;
   String? _lastInfo;

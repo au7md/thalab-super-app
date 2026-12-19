@@ -1065,7 +1065,7 @@
     }
   },
   "backupEncryptTitle": "Encrypt backup with a password",
-  "backupEncryptSubtitle": "Extra protection if you store or send the backup off your device",
+  "backupEncryptSubtitle": "On by default to protect the backup; turning it off makes a plain file",
   "backupPasswordLabel": "Backup password",
   "backupPasswordConfirmLabel": "Confirm password",
   "backupPasswordHint": "At least 8 characters — choose a strong one you will remember",
@@ -3613,7 +3613,7 @@
   "backupTitle": "Backup",
   "backupDataSafe": "Your data is safe",
   "backupNoneThisSession": "No backup created in this session yet",
-  "backupIncludes": "Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup is a plain text file. The pocket has its own encrypted export.",
+  "backupIncludes": "Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup uses its own password. The pocket has its own encrypted export.",
   "backupUnencryptedWarning": "\nWarning: the backup is unencrypted and may include your saved location and birth date if you entered them. Keep it somewhere safe and share it only with yourself.",
   "backupShareFile": "Share file",
   "backupCopyToClipboard": "Copy to clipboard",
