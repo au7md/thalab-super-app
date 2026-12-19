@@ -185,16 +185,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       });
       if (_start > 0) await _player.seek(_ms(_start));
       if (!_waveCache.containsKey(path)) {
-        unawaited(
-          _fetchWave(path).then((wave) {
-            // موجة مستوية = فشل حساب: لا تُخزَّن حتى تُعاد المحاولة
-            // عند إعادة تحميل الملف بدل تجميد الفشل.
-            if (wave.any((v) => v > 0.13)) _waveCache[path] = wave;
-            if (mounted && gen == _loadGen && _working == path) {
-              setState(() => _wave = wave);
-            }
-          }),
-        );
+        _fetchWaveInBackground(path, gen);
       }
       return true;
     } catch (_) {
@@ -205,6 +196,19 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       });
       return false;
     }
+  }
+
+  void _fetchWaveInBackground(String path, int gen) {
+    void onWave(List<double> wave) {
+      // موجة مستوية = فشل حساب: لا تُخزَّن حتى تُعاد المحاولة
+      // عند إعادة تحميل الملف بدل تجميد الفشل.
+      if (wave.any((v) => v > 0.13)) _waveCache[path] = wave;
+      if (mounted && gen == _loadGen && _working == path) {
+        setState(() => _wave = wave);
+      }
+    }
+
+    unawaited(_fetchWave(path).then(onWave));
   }
 
   Future<List<double>> _fetchWave(String path) async {
