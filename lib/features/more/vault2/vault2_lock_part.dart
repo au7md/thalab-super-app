@@ -74,9 +74,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
           Haptics.mediumImpact();
           _setState(() => _unlocked = true);
           _armAutoLock();
-          await _syncCapsuleReminders().timeout(
-            const Duration(seconds: 10),
-            onTimeout: () {},
+          unawaited(
+            _syncCapsuleReminders()
+                .timeout(const Duration(seconds: 10), onTimeout: () {})
+                .catchError((Object _) {}),
           );
         } else if (mounted) {
           _toast(l10n.vaultEnterPinToOpen);
@@ -106,9 +107,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
           Haptics.mediumImpact();
           _setState(() => _unlocked = true);
           _armAutoLock();
-          await _syncCapsuleReminders().timeout(
-            const Duration(seconds: 10),
-            onTimeout: () {},
+          unawaited(
+            _syncCapsuleReminders()
+                .timeout(const Duration(seconds: 10), onTimeout: () {})
+                .catchError((Object _) {}),
           );
         } else if (mounted) {
           _toast(l10n.vaultEnterPinToOpen);
@@ -190,7 +192,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
               l10n.vaultCryptoVerifyFailed,
             Vault2SetupResult.indexSaveFailed =>
               l10n.vaultIndexSaveFailedExplain,
-            Vault2SetupResult.timeout => l10n.vaultSetupFailed,
+            Vault2SetupResult.timeout => l10n.vaultTimeoutRetry,
             _ => l10n.vaultSetupFailed,
           });
           if (result == Vault2SetupResult.orphanIndex && mounted) {
@@ -198,7 +200,6 @@ extension _Vault2LockPart on _Vault2ScreenState {
           }
           return;
         }
-        if (_bioEnabled) await _store.storeKeyForBiometrics();
         final created = !_changing;
         _setState(() {
           _hasPin = true;
@@ -209,9 +210,17 @@ extension _Vault2LockPart on _Vault2ScreenState {
         _armAutoLock();
         Haptics.mediumImpact();
         _toast(created ? l10n.vaultCreated : l10n.vaultPinChanged);
-        await _syncCapsuleReminders().timeout(
-          const Duration(seconds: 10),
-          onTimeout: () {},
+        // لفّ البصمة ومزامنة الإشعارات في الخلفية: الدخول تم،
+        // فلا يبقى «جارٍ التحقق» خلف Keystore/إشعارات بطيئة.
+        if (_bioEnabled) {
+          unawaited(
+            _store.storeKeyForBiometrics().catchError((Object _) => false),
+          );
+        }
+        unawaited(
+          _syncCapsuleReminders()
+              .timeout(const Duration(seconds: 10), onTimeout: () {})
+              .catchError((Object _) {}),
         );
         return;
       }
@@ -225,9 +234,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
           _lockUntil = null;
         });
         _armAutoLock();
-        await _syncCapsuleReminders().timeout(
-          const Duration(seconds: 10),
-          onTimeout: () {},
+        unawaited(
+          _syncCapsuleReminders()
+              .timeout(const Duration(seconds: 10), onTimeout: () {})
+              .catchError((Object _) {}),
         );
         return;
       }
@@ -251,12 +261,12 @@ extension _Vault2LockPart on _Vault2ScreenState {
       // _first يُصفَّر حتى يعيد إنشاء الرقم من أوله نظيفًا.
       if (mounted) {
         _setState(() => _first = null);
-        _toast(l10n.vaultSetupFailed);
+        _toast(l10n.vaultTimeoutRetry);
       }
     } on TimeoutException {
       if (mounted) {
         _setState(() => _first = null);
-        _toast(l10n.vaultSetupFailed);
+        _toast(l10n.vaultTimeoutRetry);
       }
     } catch (e) {
       // أي خطأ غير متوقع: رسالة وحالة قابلة للمحاولة بدل خطأ
@@ -279,10 +289,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
     try {
       ok = await _store.unlock(current);
     } on Vault2KeystoreTimeoutException {
-      _toast(l10n.vaultSetupFailed);
+      _toast(l10n.vaultTimeoutRetry);
       return;
     } on TimeoutException {
-      _toast(l10n.vaultSetupFailed);
+      _toast(l10n.vaultTimeoutRetry);
       return;
     }
     if (!ok) {

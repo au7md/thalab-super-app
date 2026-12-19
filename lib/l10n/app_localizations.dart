@@ -7813,6 +7813,12 @@ abstract class AppLocalizations {
   /// **'تعذّر تجهيز الخزنة، حاول مرة أخرى'**
   String get vaultSetupFailed;
 
+  /// No description provided for @vaultTimeoutRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.'**
+  String get vaultTimeoutRetry;
+
   /// No description provided for @vaultCreated.
   ///
   /// In ar, this message translates to:

@@ -4504,6 +4504,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultSetupFailed => 'Could not set up the vault. Try again';
 
   @override
+  String get vaultTimeoutRetry => 'The vault did not respond in time and nothing changed. Try again.';
+
+  @override
   String get vaultCreated => 'Vault created ✓';
 
   @override

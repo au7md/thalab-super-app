@@ -52,7 +52,7 @@ class Vault2Keystore {
   /// مهلة عمليات اللف/الفك: توليد مفتاح StrongBox أول مرة على
   /// جهاز بطيء قد يأخذ ثوانيَ، لكنه لا يأخذ عشرين. غير ثابتة
   /// حتى تقصّرها الاختبارات فقط؛ كود الإنتاج لا يغيّرها.
-  static Duration operationTimeout = const Duration(seconds: 20);
+  static Duration operationTimeout = const Duration(seconds: 25);
 
   /// مهلة موجّه البصمة: تشمل انتظار لمسة المستخدم نفسه، فهي
   /// أطول بكثير، لكنها ليست بلا نهاية لو لم يصل أي ردّ من النظام.
@@ -95,19 +95,24 @@ class Vault2Keystore {
     required String subtitle,
     required String negativeButton,
   }) async {
-    final b64 = await _invokeString('unwrapDekBiometric', <String, dynamic>{
-      'data': wrappedB64,
-      'title': title,
-      'subtitle': subtitle,
-      'negative': negativeButton,
-    }, timeout: biometricTimeout);
+    final b64 = await _invokeString(
+      'unwrapDekBiometric',
+      <String, dynamic>{
+        'data': wrappedB64,
+        'title': title,
+        'subtitle': subtitle,
+        'negative': negativeButton,
+      },
+      timeout: biometricTimeout,
+      joinInFlight: false,
+    );
     if (b64 == null) return null;
     final dek = Vault2Crypto.b64ToBytes(b64);
     if (dek == null || dek.length != Vault2Crypto.keyLen) return null;
     return dek;
   }
 
-  /// حذف مفتاحي Keystore (مسح الجيب الكامل فقط). أفضل جهد:
+  /// حذف مفاتيح Keystore (مسح الجيب الكامل فقط). أفضل جهد:
   /// مهلته تعيد false ولا توقف بقية المسح ولا تعلّقه.
   static Future<bool> deleteKeys() async {
     try {
@@ -132,23 +137,102 @@ class Vault2Keystore {
     }
   }
 
+  /// عمليات قناة جارية بمفتاح (طريقة + وسائط): مهلة Dart لا
+  /// تلغي العمل الأصلي، فإعادة المحاولة بعملية جديدة كانت
+  /// تكدّس عمليات خلف عملية بطيئة/عالقة في Keystore حتى لا
+  /// تصل أي محاولة. المحاولة المطابقة تنضم للجارية نفسها
+  /// وتنتظر نتيجتها بنافذة مهلة جديدة، فبطء أصلي واحد لا
+  /// يتحول لطابور لا ينتهي. وسائط مختلفة (pepper جديد عند
+  /// إعادة إنشاء) عملية مختلفة فعلًا ولا تُدمج.
+  static final Map<String, Future<String?>> _inFlight =
+      <String, Future<String?>>{};
+  static final Map<String, DateTime> _inFlightSince = <String, DateTime>{};
+
+  /// سقف عمر الانضمام: عملية أصلية أقدم من هذا تُهجر ويبدأ
+  /// نداء جديد، فلا يحبس ردّ قناة ضائع الفتح حتى إعادة تشغيل
+  /// العملية. النيتف نفسه يردّ دائمًا قبل هذا بكثير بحرّاسه.
+  /// غير ثابتة حتى تقصّرها الاختبارات فقط.
+  static Duration inFlightJoinWindow = const Duration(seconds: 90);
+
   static Future<String?> _invokeString(
     String method,
     Map<String, dynamic>? args, {
     Duration? timeout,
+    bool joinInFlight = true,
   }) async {
+    // موجّه البصمة لا ينضم: موجّه عالق/ضائع الردّ لا يحبس
+    // محاولة بصمة جديدة، والنيتف نفسه يرفض موجّهًا ثانيًا
+    // متزامنًا بانشغال صريح إن كان الأول ما زال معروضًا.
+    if (!joinInFlight) {
+      try {
+        return await _invokeOnce(
+          method,
+          args,
+        ).timeout(timeout ?? operationTimeout);
+      } on TimeoutException {
+        debugPrint('pocket keystore $method: timeout');
+        throw Vault2KeystoreTimeoutException(method);
+      }
+    }
+    final key = '$method|${jsonEncode(args)}';
+    var underlying = _inFlight[key];
+    final since = _inFlightSince[key];
+    if (underlying != null &&
+        (since == null ||
+            DateTime.now().difference(since) > inFlightJoinWindow)) {
+      underlying = null;
+    }
+    if (underlying == null) {
+      underlying = _invokeOnce(method, args);
+      _inFlight[key] = underlying;
+      _inFlightSince[key] = DateTime.now();
+      // فرع صامت: نتيجة متأخرة بعد مهلة كل المنتظرين لا تصبح
+      // خطأً غير مُمسك، والحذف عند الاكتمال فقط حتى تنضم
+      // إعادة المحاولة للعملية نفسها ما دامت جارية.
+      underlying.then<void>(
+        (_) {
+          if (identical(_inFlight[key], underlying)) {
+            _inFlight.remove(key);
+            _inFlightSince.remove(key);
+          }
+        },
+        onError: (Object _) {
+          if (identical(_inFlight[key], underlying)) {
+            _inFlight.remove(key);
+            _inFlightSince.remove(key);
+          }
+        },
+      );
+    }
     try {
-      return await channel
-          .invokeMethod<String>(method, args)
-          .timeout(timeout ?? operationTimeout);
+      return await underlying.timeout(timeout ?? operationTimeout);
     } on TimeoutException {
       // لا ردّ في المهلة: حالة مميزة عن الفشل/الغياب حتى لا
       // تُحسب رقمًا غلطًا ولا تُخفّض الحماية بصمت (انظر الأعلى).
+      // العملية الأصلية قد تكمل، وإعادة المحاولة تنضم لها.
       debugPrint('pocket keystore $method: timeout');
       throw Vault2KeystoreTimeoutException(method);
+    }
+  }
+
+  static Future<String?> _invokeOnce(
+    String method,
+    Map<String, dynamic>? args,
+  ) async {
+    try {
+      return await channel.invokeMethod<String>(method, args);
+    } on PlatformException catch (e) {
+      // انشغال أصلي صريح (قفل مفتاح/موجّه قائم): حالة مؤقتة
+      // قابلة للمحاولة، لا «لا Keystore» فلا تُخفّض الحماية
+      // لحزمة v1 ولا تُحسب رقمًا غلطًا.
+      if (e.code == 'keystore_busy' || e.code == 'biometric_busy') {
+        throw Vault2KeystoreTimeoutException(method);
+      }
+      debugPrint('pocket keystore $method: $e');
+      return null;
     } catch (e) {
-      // MissingPluginException على غير أندرويد، وPlatformException
-      // عند إبطال مفتاح أو فشل Keystore: كلاهما «غير متاح» هنا،
+      // MissingPluginException على غير أندرويد، وأخطاء منصة
+      // أخرى عند إبطال مفتاح أو فشل Keystore: «غير متاح» هنا،
       // والمخزن يقرر الرجوع أو الفشل الصريح بحسب الحالة.
       debugPrint('pocket keystore $method: $e');
       return null;

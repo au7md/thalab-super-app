@@ -4468,6 +4468,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultSetupFailed => 'تعذّر تجهيز الخزنة، حاول مرة أخرى';
 
   @override
+  String get vaultTimeoutRetry => 'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.';
+
+  @override
   String get vaultCreated => 'تم إنشاء الخزنة ✓';
 
   @override

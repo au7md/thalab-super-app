@@ -7,10 +7,13 @@ import android.widget.RemoteViews
 
 // =============================================================================
 // ويدجت الصلاة المجمعة — واحدة من الويدجت الخمس المعتمدة فقط:
-// ثعلب شفاف بلا أي خلفية + تحديث يدوي + الصلاة القادمة وعدّادها +
-// ستة أوقات والنشطة بنية هادئة. الحجم الافتراضي واسع ٤×٢
-// بنسخته القصيرة، والواسعة الطويلة عند ارتفاع ١٤٠ فأكثر،
-// والمربعة (الستة في صفين) عند تصغيرها لمربع. الشكل فاتح/ليلي هادئ من
+// ثعلب شفاف بلا أي خلفية + تحديث يدوي + عنوان القادمة خلال
+// وعدّادها الكبير ومكانها وهجريها + ست صلوات بأيقوناتها والنشطة
+// بنية هادئة، في مساحة واحدة ممتلئة: سطح علوي وخلايا بوزن
+// يتمددان مع أي ارتفاع يمنحه اللانشر فلا فراغ ميت في الوسط.
+// ثلاث درجات واسعة بالارتفاع الفعلي: قصيرة دون ١٤٠، وواسعة
+// ١٤٠–١٦٤، وطويلة ١٦٥ فأكثر بعنوان فوق العدّاد، ومربعة
+// (الستة في صفين) عند تصغيرها لمربع. الشكل فاتح/ليلي هادئ من
 // وضع التطبيق نفسه (ThalabWidgetTheme)، بلا ألوان صارخة حسب الفرض.
 // اسم الصنف التاريخي باقٍ حرفيًا حتى لا تنكسر النسخ الموجودة على
 // الشاشة الرئيسية؛ الاسم الظاهر في المنتقي «الصلاة المجمعة».
@@ -28,6 +31,10 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         R.id.w_c1_time, R.id.w_c2_time, R.id.w_c3_time,
         R.id.w_c4_time, R.id.w_c5_time, R.id.w_c6_time
     )
+    private val iconIds = intArrayOf(
+        R.id.w_c1_icon, R.id.w_c2_icon, R.id.w_c3_icon,
+        R.id.w_c4_icon, R.id.w_c5_icon, R.id.w_c6_icon
+    )
 
     override fun build(
         context: Context,
@@ -40,10 +47,14 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         val minHeight =
             options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         val wide = minWidth >= 250
-        val shortWide = wide && minHeight in 1 until 140
+        // الارتفاع المجهول (٠) يأخذ القصيرة الممتلئة التي تناسب
+        // الأدنى وتتمدد، لا الطويلة التي قد تُقص عند ١١٠.
+        val shortWide = wide && minHeight < 140
+        val tallWide = wide && minHeight >= 165
         val views = RemoteViews(
             context.packageName,
             when {
+                tallWide -> R.layout.widget_prayer_wide_tall
                 shortWide -> R.layout.widget_prayer_wide_short
                 wide -> R.layout.widget_prayer_wide
                 else -> R.layout.widget_prayer_square
@@ -66,21 +77,12 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         views.setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
         views.setInt(R.id.w_refresh, "setBackgroundResource", pal.refreshBg)
         views.setTextColor(R.id.w_refresh, pal.accentText)
-        views.setTextColor(R.id.w_next_label, pal.muted)
+        views.setTextColor(R.id.w_next_label, pal.accentText)
         views.setTextColor(R.id.w_chrono, pal.ink)
+        views.setTextColor(R.id.w_next_time, pal.ink)
         if (wide) {
             views.setTextColor(R.id.w_city, pal.muted)
             views.setTextColor(R.id.w_hijri, pal.muted)
-        }
-        if (wide && !shortWide) {
-            views.setTextColor(R.id.w_next_time, pal.ink)
-        }
-        if (!wide) {
-            views.setTextColor(R.id.w_next_time, pal.ink)
-            views.setTextViewText(
-                R.id.w_next_label,
-                ThalabLocale.pick(context, "الصلاة القادمة", "Next prayer")
-            )
         }
 
         val today = ThalabWidgetStore.todaySlots(context)
@@ -100,24 +102,20 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         }
 
         if (next == null || today.isEmpty()) {
-            if (wide) {
-                views.setTextViewText(
-                    R.id.w_next_label,
-                    ThalabLocale.pick(
-                        context, "لا توجد مواقيت", "No prayer times"
-                    )
+            views.setTextViewText(
+                R.id.w_next_label,
+                ThalabLocale.pick(
+                    context, "لا توجد مواقيت", "No prayer times"
                 )
-            }
-            if (!shortWide) {
-                views.setTextViewText(
-                    R.id.w_next_time,
-                    ThalabLocale.pick(
-                        context,
-                        "افتح الثعلب لتحديث البيانات",
-                        "Open Thalab to refresh"
-                    )
+            )
+            views.setTextViewText(
+                R.id.w_next_time,
+                ThalabLocale.pick(
+                    context,
+                    "افتح الثعلب لتحديث البيانات",
+                    "Open Thalab to refresh"
                 )
-            }
+            )
             views.setViewVisibility(R.id.w_chrono, View.GONE)
             for (i in colIds.indices) {
                 views.setViewVisibility(colIds[i], View.INVISIBLE)
@@ -125,37 +123,20 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             return views
         }
 
-        if (wide) {
-            // القصيرة بصياغة أضيق حتى لا يلتف الاسم على سطرين
-            // فيقصّ العدّاد أو الخلايا عند ارتفاع ٤×٢.
-            views.setTextViewText(
-                R.id.w_next_label,
-                if (shortWide) {
-                    ThalabLocale.pick(
-                        context,
-                        "القادمة · ${next.name} " +
-                            ThalabWidgetStore.timeText(context, next.atMs),
-                        "Next · ${next.name} " +
-                            ThalabWidgetStore.timeText(context, next.atMs)
-                    )
-                } else {
-                    ThalabLocale.pick(
-                        context,
-                        "الصلاة القادمة · ${next.name}",
-                        "Next prayer · ${next.name}"
-                    )
-                }
+        // عنوان واحد في كل الدرجات: «الفجر خلال» ثم العدّاد
+        // الكبير ووقت القادمة بجانبه، بلا تكرار الاسم.
+        views.setTextViewText(
+            R.id.w_next_label,
+            ThalabLocale.pick(
+                context,
+                "${next.name} خلال",
+                "${next.name} in"
             )
-        }
-        if (!shortWide) {
-            // المربعة: الاسم والوقت فقط بصف الثعلب، والعدّاد
-            // أسفله يقول المتبقي فلا حاجة لتكراره فيقصّ الصف.
-            views.setTextViewText(
-                R.id.w_next_time,
-                "${next.name} " +
-                    ThalabWidgetStore.timeText(context, next.atMs)
-            )
-        }
+        )
+        views.setTextViewText(
+            R.id.w_next_time,
+            ThalabWidgetStore.timeText(context, next.atMs)
+        )
         views.setViewVisibility(R.id.w_chrono, View.VISIBLE)
         ThalabWidgetUpdater.bindCountdown(views, R.id.w_chrono, next.atMs)
 
@@ -187,6 +168,12 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             views.setTextColor(
                 timeIds[i],
                 if (active) pal.onAccent else pal.ink
+            )
+            // أيقونة الصلاة بلون الخلية: كريمية على النشطة البنية،
+            // وبنية هادئة على غيرها، في الوضعين.
+            views.setInt(
+                iconIds[i], "setColorFilter",
+                if (active) pal.onAccent else pal.accentText
             )
         }
         return views

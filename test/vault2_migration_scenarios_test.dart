@@ -214,7 +214,7 @@ void main() {
   });
 
   tearDown(() {
-    Vault2Keystore.operationTimeout = const Duration(seconds: 20);
+    Vault2Keystore.operationTimeout = const Duration(seconds: 25);
     Vault2Keystore.biometricTimeout = const Duration(seconds: 90);
     clearKeystoreMock();
   });
@@ -226,6 +226,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final indexBefore = prefs.getString(Vault2Store.kIndex);
       expect(await store.unlock('246801'), isTrue);
+      await store.debugWaitForMaintenance();
       expect(store.accountCount, 1);
       expect(store.noteCount, 1);
       expect(store.capsuleCount, 1);
@@ -244,6 +245,7 @@ void main() {
       await buildV1Vault(corruptBundle: true);
       final store = Vault2Store.instance;
       expect(await store.unlock('246801'), isTrue);
+      await store.debugWaitForMaintenance();
       expect(store.noteCount, 1);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
@@ -267,6 +269,7 @@ void main() {
         failWrapPepper = false;
         store.lock();
         expect(await store.unlock('246801'), isTrue);
+        await store.debugWaitForMaintenance();
         prefs = await SharedPreferences.getInstance();
         expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
         expect(prefs.getString(Vault2Store.kKekBundle), isNull);
@@ -284,6 +287,7 @@ void main() {
       expect(prefs.getString(Vault2Store.kKekBundle), isNotNull);
       store.lock();
       expect(await store.unlock('246801'), isTrue);
+      await store.debugWaitForMaintenance();
       expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
     });
 
@@ -298,6 +302,7 @@ void main() {
       mockKeystore();
       store.lock();
       expect(await store.unlock('135790'), isTrue);
+      await store.debugWaitForMaintenance();
       prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
       expect(prefs.getString(Vault2Store.kKekBundle), isNull);
@@ -814,6 +819,7 @@ void main() {
       hangWrapPepper = false;
       store.lock();
       expect(await store.unlock('246801'), isTrue);
+      await store.debugWaitForMaintenance();
       prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
       expect(prefs.getString(Vault2Store.kKekBundle), isNull);

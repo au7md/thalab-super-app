@@ -272,6 +272,7 @@ void main() {
       store.lock();
       expect(await store.hasPin(), isTrue);
       expect(await store.unlock('246801'), isTrue);
+      await store.debugWaitForMaintenance();
       expect(store.items.single.text, 'محتوى باقٍ');
 
       final prefs = await SharedPreferences.getInstance();
@@ -362,7 +363,8 @@ void main() {
     });
 
     tearDown(() {
-      Vault2Keystore.operationTimeout = const Duration(seconds: 20);
+      Vault2Keystore.inFlightJoinWindow = const Duration(seconds: 90);
+      Vault2Keystore.operationTimeout = const Duration(seconds: 25);
       Vault2Keystore.biometricTimeout = const Duration(seconds: 90);
       clearKeystoreMock();
     });
@@ -433,17 +435,25 @@ void main() {
       expect(prefs.getString(Vault2Store.kIndex), indexBefore);
       expect(store.unlocked, isFalse);
 
+      // ردّ القناة الأول ضائع نهائيًا في البديل: بعد نافذة
+      // الانضمام تُهجر العملية المعلّقة ويبدأ نداء جديد.
+      Vault2Keystore.inFlightJoinWindow = const Duration(milliseconds: 50);
+      await Future<void>.delayed(const Duration(milliseconds: 70));
       mockKeystore();
       expect(await store.unlock('135790'), isTrue);
       expect(store.items.single.text, 'نص باقٍ');
     });
 
-    test('عقد نيتف: Keystore خلفي متسلسل والرد مرة واحدة على الرئيسي', () {
+    test('عقد نيتف: Keystore خلفي بلا نقطة تعليق واحدة والرد مرة واحدة', () {
       final kt = File(
         'android/app/src/main/kotlin/com/au7md/thalab_app/'
         'VaultKeystoreChannel.kt',
       ).readAsStringSync();
-      expect(kt, contains('newSingleThreadExecutor'));
+      expect(kt, contains('newCachedThreadPool'));
+      expect(kt, contains('DEVICE_ALIAS_FALLBACK'));
+      expect(kt, contains('generateWithWatchdog'));
+      expect(kt, contains('keystore_busy'));
+      expect(kt, isNot(contains('getOrCreateKey')));
       expect(kt, contains('Looper.getMainLooper()'));
       expect(kt, contains('promptInFlight'));
       expect(kt, contains('isFinishing'));

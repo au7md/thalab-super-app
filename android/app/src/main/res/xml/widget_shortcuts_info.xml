@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- الافتراضي ٤×٢، وأدنى تصغير ١٥٠×١٥٠ حتى لا يُقص المربع. المعاينة: تخطيط بنص عينة للانشرات الحديثة وصورة جاهزة لمن يتجاهله فلا تظهر أيقونة على أبيض. -->
+<!-- الافتراضي ٤×٢ بتخطيط ممتلئ بأسطح وأزرار بوزن تتمدد مع ارتفاع اللانشر، وأدنى تصغير ١٥٠×١٥٠ حتى لا يُقص المربع. المعاينة بنفس البنية: تخطيط بنص عينة وصورة جاهزة. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp" android:minHeight="110dp"
     android:minResizeWidth="150dp" android:minResizeHeight="150dp"

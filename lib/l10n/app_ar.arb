@@ -2930,6 +2930,7 @@
   "verseToolbarShare": "تحرير للمشاركة",
   "verseCopiedToast": "نُسخت الآية",
   "vaultSetupFailed": "تعذّر تجهيز الخزنة، حاول مرة أخرى",
+  "vaultTimeoutRetry": "الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.",
   "vaultCreated": "تم إنشاء الخزنة ✓",
   "vaultPinChanged": "تم تغيير الرقم ✓",
   "vaultTooManyAttempts": "محاولات كثيرة، الخزنة مقفولة مؤقتاً",

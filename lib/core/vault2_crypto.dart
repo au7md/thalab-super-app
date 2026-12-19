@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -55,23 +56,87 @@ class Vault2Crypto {
 
   /// نفس deriveKey لكن في isolate منفصل حتى لا تتجمّد الواجهة.
   /// يرمي [TimeoutException] عند تجاوز [timeout] فلا يعلق أي
-  /// مسار فتح/إنشاء على اشتقاق لا يعود.
+  /// مسار فتح/إنشاء على اشتقاق لا يعود، ويُقتل الـisolate نفسه
+  /// عند المهلة: مهلة compute() وحدها كانت تترك PBKDF2 يعمل في
+  /// الخلفية، فكل محاولة جديدة تنافس سابقتها على المعالج وتبطأ
+  /// أكثر حتى تبدو المحاولات كلها معلّقة.
   static Future<Uint8List> deriveKeyAsync(
     String pin,
     String saltB64, {
     int iterationCount = iterations,
     Duration timeout = deriveTimeout,
-  }) => compute(_deriveKeyJob, <Object>[
+  }) => _runIsolate<Uint8List>(_deriveKeyEntry, <Object>[
     pin,
     saltB64,
     iterationCount,
-  ]).timeout(timeout);
+  ], timeout);
 
-  static Uint8List _deriveKeyJob(List<Object> args) => deriveKey(
-    args[0] as String,
-    args[1] as String,
-    iterationCount: args[2] as int,
-  );
+  static void _deriveKeyEntry(List<Object> args) {
+    final send = args[0] as SendPort;
+    send.send(
+      deriveKey(
+        args[1] as String,
+        args[2] as String,
+        iterationCount: args[3] as int,
+      ),
+    );
+  }
+
+  /// يشغّل [entry] في isolate قابل للقتل: المهلة توقف العمل
+  /// فعلًا لا الانتظار فقط، وأي خطأ داخل الـisolate يصل خطأً
+  /// للمستدعي بدل انتظار بلا ردّ. [args] تُسبق بمنفذ الردّ.
+  static Future<T> _runIsolate<T>(
+    void Function(List<Object>) entry,
+    List<Object> args,
+    Duration timeout,
+  ) async {
+    final resultPort = ReceivePort();
+    final errorPort = ReceivePort();
+    final completer = Completer<T>();
+    Isolate? isolate;
+    final timer = Timer(timeout, () {
+      isolate?.kill(priority: Isolate.immediate);
+      if (!completer.isCompleted) {
+        completer.completeError(
+          TimeoutException('vault isolate timed out', timeout),
+        );
+      }
+    });
+    resultPort.listen((Object? message) {
+      if (!completer.isCompleted) completer.complete(message as T);
+    });
+    errorPort.listen((Object? message) {
+      if (!completer.isCompleted) {
+        completer.completeError(StateError('vault isolate failed'));
+      }
+    });
+    Isolate.spawn<List<Object>>(
+      entry,
+      <Object>[resultPort.sendPort, ...args],
+      onError: errorPort.sendPort,
+      errorsAreFatal: true,
+    ).then(
+      (spawned) {
+        isolate = spawned;
+        // انتهت المهلة/العمل قبل وصول مقبض الـisolate: اقتله
+        // فورًا حتى لا يعمل بلا صاحب.
+        if (completer.isCompleted) {
+          spawned.kill(priority: Isolate.immediate);
+        }
+      },
+      onError: (Object e) {
+        if (!completer.isCompleted) completer.completeError(e);
+      },
+    );
+    try {
+      return await completer.future;
+    } finally {
+      timer.cancel();
+      resultPort.close();
+      errorPort.close();
+      isolate?.kill(priority: Isolate.immediate);
+    }
+  }
 
   /// يشفّر نصاً ويُعيد ``v2:<base64(nonce|مشفّر|tag)>``.
   static String encryptText(String plain, Uint8List key) =>
@@ -194,17 +259,27 @@ class Vault2Crypto {
   static Uint8List? _decryptJob(List<Uint8List> args) =>
       decryptBytes(args[0], args[1]);
 
+  /// سقف تشفير/فك فهرس كبير: الفهرس في مسار الفتح نفسه، فلا
+  /// انتظار بلا نهاية على isolate عالق؛ المهلة خطأ قابل
+  /// للمحاولة لا «رقم غلط»، والـisolate يُقتل معها.
+  static const Duration textTimeout = Duration(seconds: 60);
+
   /// تشفير نص كبير (فهرس جيب ضخم) خارج خيط الواجهة؛ الصغير
   /// متزامن كما كان. الصيغة على القرص لا تتغير إطلاقًا.
   static Future<String> encryptTextAsync(String plain, Uint8List key) async {
     if (plain.length < isolateThresholdBytes) {
       return encryptText(plain, key);
     }
-    return compute(_encryptTextJob, <Object>[plain, key]);
+    return _runIsolate<String>(_encryptTextEntry, <Object>[
+      plain,
+      key,
+    ], textTimeout);
   }
 
-  static String _encryptTextJob(List<Object> args) =>
-      encryptText(args[0] as String, args[1] as Uint8List);
+  static void _encryptTextEntry(List<Object> args) {
+    final send = args[0] as SendPort;
+    send.send(encryptText(args[1] as String, args[2] as Uint8List));
+  }
 
   /// فك نص كبير خارج خيط الواجهة حتى لا يتجمد فتح جيب بفهرس
   /// ضخم على AES-GCM المتزامن.
@@ -212,11 +287,16 @@ class Vault2Crypto {
     if (blob.length < isolateThresholdBytes) {
       return decryptText(blob, key);
     }
-    return compute(_decryptTextJob, <Object>[blob, key]);
+    return _runIsolate<String?>(_decryptTextEntry, <Object>[
+      blob,
+      key,
+    ], textTimeout);
   }
 
-  static String? _decryptTextJob(List<Object> args) =>
-      decryptText(args[0] as String, args[1] as Uint8List);
+  static void _decryptTextEntry(List<Object> args) {
+    final send = args[0] as SendPort;
+    send.send(decryptText(args[1] as String, args[2] as Uint8List));
+  }
 
   /// هل هذا النص مشفّراً بهذه الصيغة؟
   static bool isEncrypted(String? value) =>
