@@ -335,6 +335,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة';
 
   @override
+  String get settingsVaultHidden => 'إخفاء الخزنة من «المزيد»';
+
+  @override
+  String get settingsVaultHiddenSub =>
+      'تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي';
+
+  @override
   String get settingsSearchHint =>
       'ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)';
 

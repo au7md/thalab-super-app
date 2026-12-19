@@ -115,6 +115,8 @@
   "settingsUpdateCheckSub": "A quiet check for the latest version once every 10 days when you open “More”, with an in-app notice when one is available",
   "settingsVaultSecure": "Vault screen protection",
   "settingsVaultSecureSub": "Block screenshots and hide the vault in the recent-apps list",
+  "settingsVaultHidden": "Hide the vault from More",
+  "settingsVaultHiddenSub": "Its card disappears from the More screen; open it by long-pressing the More tab in the bottom bar",
   "settingsSearchHint": "Search all settings… (e.g. muezzin, backup, الليلي)",
   "settingsSearchClear": "Clear search",
   "settingsNoResultsTitle": "No setting by that name",

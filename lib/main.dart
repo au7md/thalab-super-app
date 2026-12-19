@@ -45,6 +45,7 @@ import 'features/more/more_hub_screen.dart';
 import 'features/more/sadaqah_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/focus/pomodoro_screen.dart';
+import 'core/vault_visibility.dart';
 import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
 import 'features/more/system/whats_new.dart';
@@ -217,6 +218,7 @@ class _MainShellScreenState extends State<MainShellScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     MainShellScreen.tabIndex.value = 0;
+    VaultVisibility.load();
     // لقطة ويدجت الشاشة الرئيسية ببيانات حقيقية، ومزامنة أفعالها
     // الراجعة (سبحة/أذكار/مهام) عند كل فتح وعودة للتطبيق،
     // و«الجديد في النسخة» مرة واحدة بعد كل تحديث. كلاهما بعد
@@ -490,6 +492,13 @@ class _MainShellScreenState extends State<MainShellScreen>
   }
 
   void _showQuickActions(int tab) {
+    // الخزنة مخفية من «المزيد»: الضغط المطوّل على تبويب «المزيد»
+    // نفسه هو بابها، فيفتحها مباشرة بلا ورقة اختصارات تكشفها.
+    if (tab == 3 && VaultVisibility.hidden.value) {
+      _select(tab);
+      _openScreen(const Vault2Screen());
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final actions = _quickActionsFor(l10n, tab);
     if (actions.isEmpty) return;

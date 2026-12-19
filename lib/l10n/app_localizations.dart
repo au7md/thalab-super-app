@@ -689,6 +689,18 @@ abstract class AppLocalizations {
   /// **'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة'**
   String get settingsVaultSecureSub;
 
+  /// No description provided for @settingsVaultHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الخزنة من «المزيد»'**
+  String get settingsVaultHidden;
+
+  /// No description provided for @settingsVaultHiddenSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي'**
+  String get settingsVaultHiddenSub;
+
   /// No description provided for @settingsSearchHint.
   ///
   /// In ar, this message translates to:

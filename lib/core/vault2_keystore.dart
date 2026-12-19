@@ -209,7 +209,14 @@ class Vault2Keystore {
     } on TimeoutException {
       // لا ردّ في المهلة: حالة مميزة عن الفشل/الغياب حتى لا
       // تُحسب رقمًا غلطًا ولا تُخفّض الحماية بصمت (انظر الأعلى).
-      // العملية الأصلية قد تكمل، وإعادة المحاولة تنضم لها.
+      // والانضمام يُهجر هنا: إعادة المحاولة كانت تنضم للعملية
+      // العالقة نفسها حتى 90 ثانية فلا يصل نداء جديد أبدًا.
+      // الفك النيتف بلا قفل واللف يردّ انشغالًا صريحًا، فنداء
+      // جديد آمن ولا يتراكم خلف قفل.
+      if (identical(_inFlight[key], underlying)) {
+        _inFlight.remove(key);
+        _inFlightSince.remove(key);
+      }
       debugPrint('pocket keystore $method: timeout');
       throw Vault2KeystoreTimeoutException(method);
     }

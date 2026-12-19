@@ -177,9 +177,15 @@ extension _Vault2LockPart on _Vault2ScreenState {
           _toast(l10n.vaultPinMismatch);
           return;
         }
+        // سقف كلي للواجهة: مهما علّق مسار داخلي يعود الزر
+        // ورسالة المهلة بدل «جارٍ التحقق» بلا نهاية.
         final result = _changing
-            ? await _store.changePinDetailed(pin)
-            : await _store.setupDetailed(pin);
+            ? await _store.changePinDetailed(pin).timeout(
+                const Duration(seconds: 35),
+              )
+            : await _store.setupDetailed(pin).timeout(
+                const Duration(seconds: 35),
+              );
         if (result != Vault2SetupResult.success) {
           _setState(() => _first = null);
           Haptics.heavyImpact();
@@ -225,7 +231,9 @@ extension _Vault2LockPart on _Vault2ScreenState {
         return;
       }
 
-      final ok = await _store.unlock(pin);
+      final ok = await _store.unlock(pin).timeout(
+        const Duration(seconds: 35),
+      );
       if (ok) {
         Haptics.mediumImpact();
         _setState(() {

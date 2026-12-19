@@ -338,6 +338,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Block screenshots and hide the vault in the recent-apps list';
 
   @override
+  String get settingsVaultHidden => 'Hide the vault from More';
+
+  @override
+  String get settingsVaultHiddenSub =>
+      'Its card disappears from the More screen; open it by long-pressing the More tab in the bottom bar';
+
+  @override
   String get settingsSearchHint =>
       'Search all settings… (e.g. muezzin, backup, الليلي)';
 

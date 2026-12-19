@@ -615,16 +615,32 @@ class Vault2Store extends ChangeNotifier {
 
   Future<bool> _unlock(String pin) async {
     final prefs = await _prefs;
+    // مهلة Keystore في ظرف v3 لا تحبس الفتح كله: كانت تُرمى
+    // فلا يصل الرقم الصحيح لحزمة v1 القائمة أصلًا، وكل محاولة
+    // تعيد التعليق نفسه (خزنة أحمد لا تفتح). الآن تُسجَّل المهلة
+    // ويُجرَّب الظرف التالي ثم v1؛ ولا تُرمى إلا إن لم يفتح شيء
+    // فتبقى رسالة قابلة للمحاولة لا «رقم غلط».
+    Object? v3Timeout;
     for (final bundleKey in const [kKekBundleV3, kKekBundleV3Pending]) {
       final bundle = Vault2Envelope.parse(prefs.getString(bundleKey));
       if (bundle == null) continue;
-      final pepper = await Vault2Keystore.unwrapPepper(bundle.pepperWrappedB64);
-      if (pepper == null) continue;
-      final dek = await Vault2Envelope.open(
-        pin: pin,
-        bundle: bundle,
-        pepper: pepper,
-      );
+      final Uint8List? pepper;
+      final Uint8List? dek;
+      try {
+        pepper = await Vault2Keystore.unwrapPepper(bundle.pepperWrappedB64);
+        if (pepper == null) continue;
+        dek = await Vault2Envelope.open(
+          pin: pin,
+          bundle: bundle,
+          pepper: pepper,
+        );
+      } on Vault2KeystoreTimeoutException catch (e) {
+        v3Timeout = e;
+        continue;
+      } on TimeoutException catch (e) {
+        v3Timeout = e;
+        continue;
+      }
       if (dek == null) continue;
       if (!await _loadIndex(dek, prefs)) return false;
       _key = dek;
@@ -638,12 +654,19 @@ class Vault2Store extends ChangeNotifier {
       return true;
     }
     final bundle = _readKekBundle(prefs);
-    if (bundle == null) return false;
+    if (bundle == null) {
+      // لا بديل يفتح والمهلة وقعت: مهلة صريحة لا رقم غلط.
+      if (v3Timeout != null) throw v3Timeout;
+      return false;
+    }
     final (salt, wrapped) = bundle;
     final kek = await Vault2Crypto.deriveKeyAsync(pin, salt);
     final dekText = Vault2Crypto.decryptText(wrapped, kek);
     final dek = dekText == null ? null : Vault2Crypto.b64ToBytes(dekText);
-    if (dek == null || dek.length != Vault2Crypto.keyLen) return false;
+    if (dek == null || dek.length != Vault2Crypto.keyLen) {
+      if (v3Timeout != null) throw v3Timeout;
+      return false;
+    }
     if (!await _loadIndex(dek, prefs)) return false;
     _key = dek;
     if (prefs.getString(kKekBundle) == null) {

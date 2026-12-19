@@ -118,6 +118,8 @@
   "settingsUpdateCheckSub": "فحص هادئ لأحدث إصدار مرة كل 10 أيام عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد",
   "settingsVaultSecure": "حماية شاشة الخزنة",
   "settingsVaultSecureSub": "منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة",
+  "settingsVaultHidden": "إخفاء الخزنة من «المزيد»",
+  "settingsVaultHiddenSub": "تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي",
   "settingsSearchHint": "ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)",
   "settingsSearchClear": "مسح البحث",
   "settingsNoResultsTitle": "لا إعداد بهذا الاسم",
