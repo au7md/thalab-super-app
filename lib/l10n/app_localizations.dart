@@ -7854,6 +7854,50 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم إنشاء الخزنة ✓'**
   String get vaultCreated;
+  String get vaultSetupSubtitle;
+  String get vaultChooseMethodTitle;
+  String get vaultChooseMethodSub;
+  String get vaultMethodPin4;
+  String get vaultMethodPin4Desc;
+  String get vaultMethodPin5;
+  String get vaultMethodPin5Desc;
+  String get vaultMethodPin6;
+  String get vaultMethodPin6Desc;
+  String get vaultMethodPattern;
+  String get vaultMethodPatternDesc;
+  String get vaultMethodText;
+  String get vaultMethodTextDesc;
+  String get vaultRecommended;
+  String get vaultStrengthMedium;
+  String get vaultStrengthGood;
+  String get vaultStrengthHigh;
+  String get vaultStrengthStrongest;
+  String get vaultBioOptionalAfter;
+  String get vaultForgotFinalWarn;
+  String vaultContinueWith(String method);
+  String get vaultNextEnterConfirm;
+  String get vaultEnterCodeTitle;
+  String get vaultConfirmCodeTitle;
+  String get vaultCodeInvalidExplain;
+  String get vaultCodeWeakExplain;
+  String get vaultCodeMismatch;
+  String get vaultCodeReenter;
+  String get vaultDrawPatternHint;
+  String get vaultTextCodeHint;
+  String get vaultOpenSubtitle;
+  String get vaultSearchInsideHint;
+  String get vaultEncryptedOnDevice;
+  String vaultItemsInDrawers(int count);
+  String get vaultYourDrawers;
+  String get vaultEachDrawerPlace;
+  String get vaultDrawerAccountsDesc;
+  String get vaultDrawerNotesDesc;
+  String get vaultDrawerFilesDesc;
+  String get vaultDrawerCapsulesDesc;
+  String get vaultNextCapsule;
+  String get vaultAddToVault;
+  String get vaultTabAccounts;
+  String get vaultTabCapsulesFull;
 
   /// No description provided for @vaultPinChanged.
   ///
@@ -12728,6 +12772,66 @@ abstract class AppLocalizations {
   /// **'رؤية الهلال — التاريخ الهجري'**
   String get prayerSettingsCrescent;
 
+  /// No description provided for @prayerWidgetShortcuts.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختصارا ويدجت الصلاة'**
+  String get prayerWidgetShortcuts;
+
+  /// No description provided for @prayerWidgetShortcutsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر اختصارين يظهران في دائرتي الويدجت على الشاشة الرئيسية.'**
+  String get prayerWidgetShortcutsHint;
+
+  /// No description provided for @prayerWidgetShortcutFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختصار الأول'**
+  String get prayerWidgetShortcutFirst;
+
+  /// No description provided for @prayerWidgetShortcutSecond.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختصار الثاني'**
+  String get prayerWidgetShortcutSecond;
+
+  /// No description provided for @prayerWidgetShortcutMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get prayerWidgetShortcutMushaf;
+
+  /// No description provided for @prayerWidgetShortcutTasbih.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة'**
+  String get prayerWidgetShortcutTasbih;
+
+  /// No description provided for @prayerWidgetShortcutQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة'**
+  String get prayerWidgetShortcutQibla;
+
+  /// No description provided for @prayerWidgetShortcutAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get prayerWidgetShortcutAdhkar;
+
+  /// No description provided for @prayerWidgetShortcutQr.
+  ///
+  /// In ar, this message translates to:
+  /// **'QR'**
+  String get prayerWidgetShortcutQr;
+
+  /// No description provided for @prayerWidgetShortcutCalendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقويم'**
+  String get prayerWidgetShortcutCalendar;
+
   /// No description provided for @prayerMadhabMajorityShort.
   ///
   /// In ar, this message translates to:
@@ -17318,6 +17422,12 @@ abstract class AppLocalizations {
   /// **'الأذان جارٍ الآن'**
   String get adhanScreenRunning;
 
+  /// No description provided for @adhanScreenRemains.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتبقّى {time}'**
+  String adhanScreenRemains(String time);
+
   /// No description provided for @adhanScreenSilent.
   ///
   /// In ar, this message translates to:
@@ -17388,7 +17498,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanScreenVerseLabel.
   ///
   /// In ar, this message translates to:
-  /// **'من نور القرآن'**
+  /// **'من القرآن الكريم'**
   String get adhanScreenVerseLabel;
 
   /// No description provided for @adhanScreenVerseFajr.

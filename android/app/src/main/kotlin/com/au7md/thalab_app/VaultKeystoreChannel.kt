@@ -6,6 +6,7 @@ import android.os.Looper
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyInfo
 import android.security.keystore.KeyPermanentlyInvalidatedException
+import android.security.keystore.UserNotAuthenticatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.biometric.BiometricManager
@@ -15,6 +16,7 @@ import androidx.fragment.app.FragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.security.InvalidKeyException
 import java.security.KeyStore
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ConcurrentHashMap
@@ -596,24 +598,40 @@ object VaultKeystoreChannel {
      * أبدًا لأن ظرف v3 القائم يعتمد عليه.
      */
     private fun wrapDek(dek: ByteArray): String {
-        val (alias, key) = bioKeyForWrap()
-        val first = withWatchdog { encrypt(key, dek) }
-        first.value?.let { return "$alias:$it" }
-        if (first.error is KeyPermanentlyInvalidatedException) {
+        // مفتاح مُبطَل (بصمة جديدة) أو يطلب مصادقة حتى للتشفير
+        // على بعض الأجهزة: يُحذف اسم البصمة وحده ويُعاد توليده
+        // بنفس شروط القوة ثم يُعاد اللفّ. DEK حاضر بعد فتح PIN
+        // والملفوف القديم قابل للاستبدال؛ مفتاح الجهاز لا يُمسّ.
+        fun freshWrap(alias: String): String {
             withWatchdog {
                 val ks = keyStore()
                 if (ks.containsAlias(alias)) ks.deleteEntry(alias)
                 true
             }
-            val retryKey = bioKeyForWrap()
+            val retryKey = if (alias == BIO_ALIAS) {
+                bioKeyForWrap()
+            } else {
+                fallbackKeyForWrap(BIO_ALIAS_FALLBACK, true)
+            }
             val retry = withWatchdog { encrypt(retryKey.second, dek) }
             retry.value?.let { return "${retryKey.first}:$it" }
             if (retry.timedOut) {
                 throw KeystoreBusyException("Vault biometric wrap timed out")
             }
+            // المفتاح الجديد نفسه يطلب مصادقة للتشفير: لا حل
+            // بلا موجّه، وخطأ صريح بدل حلقة حذف/توليد.
             throw retry.error
                 ?: IllegalStateException("Vault biometric wrap failed")
         }
+        fun isStaleKey(error: Throwable?): Boolean =
+            error is KeyPermanentlyInvalidatedException ||
+                error is UserNotAuthenticatedException ||
+                error is InvalidKeyException
+
+        val (alias, key) = bioKeyForWrap()
+        val first = withWatchdog { encrypt(key, dek) }
+        first.value?.let { return "$alias:$it" }
+        if (isStaleKey(first.error)) return freshWrap(alias)
         if (!first.timedOut && alias != BIO_ALIAS) {
             throw first.error
                 ?: IllegalStateException("Vault biometric wrap failed")
@@ -626,6 +644,10 @@ object VaultKeystoreChannel {
         second.value?.let {
             bioMainBroken.set(true)
             return "${fallback.first}:$it"
+        }
+        if (isStaleKey(second.error)) {
+            bioMainBroken.set(true)
+            return freshWrap(fallback.first)
         }
         if (second.timedOut) {
             throw KeystoreBusyException("Vault biometric wrap timed out")
@@ -898,8 +920,11 @@ object VaultKeystoreChannel {
      */
     private fun biometricStatus(): String {
         val activity = activityRef ?: return "unavailable"
+        // سياق التطبيق لا النشاط: نشاط يُعاد إنشاؤه/ينتهي كان
+        // يعيد «unavailable» غامضة ترفض تفعيلًا سليمًا.
         return when (
-            BiometricManager.from(activity).canAuthenticate(
+            BiometricManager.from(activity.applicationContext)
+                .canAuthenticate(
                 BiometricManager.Authenticators.BIOMETRIC_STRONG
             )
         ) {
@@ -910,6 +935,8 @@ object VaultKeystoreChannel {
                 "no_hardware"
             BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE ->
                 "hw_unavailable"
+            BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED ->
+                "security_update_required"
             else -> "unavailable"
         }
     }
