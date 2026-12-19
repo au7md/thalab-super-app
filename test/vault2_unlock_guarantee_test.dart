@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/vault2_crypto.dart';
+import 'package:thalab_app/core/vault2_envelope.dart';
 import 'package:thalab_app/core/vault2_keystore.dart';
 import 'package:thalab_app/core/vault2_models.dart';
 import 'package:thalab_app/core/vault2_store.dart';
@@ -134,7 +135,7 @@ void main() {
   });
 
   group('قناة لا تتراكم خلف عملية عالقة', () {
-    test('إعادة محاولة مطابقة تنضم للجارية ولا تكدّس عملية جديدة', () async {
+    test('بعد المهلة إعادة المحاولة نداء جديد لا انضمام لعالقة', () async {
       final pepper = Vault2Crypto.randomBytes(32);
       final wrapped = fakeWrapB64(base64Encode(pepper));
       hangUnwrapPepper = Completer<Object?>();
@@ -146,14 +147,14 @@ void main() {
       );
       expect(unwrapPepperCalls, 1);
 
-      // إعادة المحاولة بنافذة أطول تنضم للعملية الأصلية نفسها:
-      // اكتمالها المتأخر يفتح، بلا نداء قناة ثانٍ خلفها.
+      // إعادة المحاولة نداء جديد: الانضمام للعالقة كان يحبس
+      // كل محاولة حتى 90 ثانية فلا يصل نداء سليم أبدًا.
       Vault2Keystore.operationTimeout = const Duration(seconds: 5);
       final retry = Vault2Keystore.unwrapPepper(wrapped);
       hangUnwrapPepper!.complete(base64Encode(pepper));
       hangUnwrapPepper = null;
       expect(await retry, equals(pepper));
-      expect(unwrapPepperCalls, 1, reason: 'لا تكديس خلف عملية عالقة');
+      expect(unwrapPepperCalls, 2, reason: 'نداء جديد بعد هجر العالقة');
     });
 
     test('انشغال أصلي صريح مهلة قابلة للمحاولة لا تخفيض v1', () async {
@@ -173,6 +174,28 @@ void main() {
       expect(await store.hasPin(), isFalse);
       busyWrapPepper = false;
       expect(await store.setup('135790'), isTrue);
+    });
+
+    test('مهلة فك pepper في v3 لا تحبس فتح v1 بنفس الرقم', () async {
+      await buildV1Vault();
+      // ظرف v3 قائم بجانب v1 (هجرة لم تكتمل) وفك pepperه عالق:
+      // كان الاستثناء يخرج فلا يُجرَّب v1 أبدًا ولا يفتح الجيب.
+      final pepper = Vault2Crypto.randomBytes(32);
+      final bundle = await Vault2Envelope.create(
+        pin: '246801',
+        dek: Vault2Crypto.randomBytes(Vault2Crypto.keyLen),
+        pepper: pepper,
+        pepperWrappedB64: fakeWrapB64(base64Encode(pepper)),
+        iterations: 1000,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(Vault2Store.kKekBundleV3, bundle.encode());
+      hangUnwrapPepper = Completer<Object?>();
+      Vault2Keystore.operationTimeout = const Duration(milliseconds: 150);
+      final store = Vault2Store.instance;
+      expect(await store.unlock('246801'), isTrue);
+      expect(store.items.single.text, 'محتوى باقٍ');
+      hangUnwrapPepper = null;
     });
   });
 
