@@ -22,6 +22,7 @@ import '../../../core/ui_kit.dart';
 import '../../../core/vault2_models.dart';
 import '../../../core/vault2_search.dart';
 import '../../../core/vault2_store.dart';
+import '../../../core/vault2_keystore.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 import 'vault2_picker.dart';
@@ -110,7 +111,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     _autoLockTimer?.cancel();
-    _clipTimer?.cancel();
+    // مؤقّت مسح الحافظة لا يُلغى هنا قصدًا (كنمط النسخ
+    // الاحتياطي): السر المنسوخ لازم يتمسح بعد 30 ثانية حتى لو
+    // المستخدم ساب الجيب قبلها، وإغلاق الشاشة لا يلغي الوعد.
     _searchController.dispose();
     ScreenSecure.apply(false);
     final store = _store;

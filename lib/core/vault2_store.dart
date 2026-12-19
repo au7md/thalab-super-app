@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'backup_crypto.dart';
 import 'image_guard.dart';
 import 'vault2_crypto.dart';
+import 'vault2_envelope.dart';
+import 'vault2_keystore.dart';
 import 'vault2_models.dart';
 
 /// خطأ مفهوم للمستخدم من داخل الجيب.
@@ -32,6 +35,10 @@ enum Vault2SetupResult {
   cryptoVerifyFailed,
   indexSaveFailed,
   locked,
+
+  /// Keystore/الاشتقاق لم يردّ في المهلة: لم يُحفظ ظرف أضعف
+  /// ولم يُبنَ فوق قائم، والمحاولة من جديد هي المخرج.
+  timeout,
 }
 
 /// «جيب الثعلب السري»: حسابات وملاحظات وملفات وكبسولات مشفّرة،
@@ -61,6 +68,20 @@ class Vault2Store extends ChangeNotifier {
   static const String kLockUntil = 'vault2_lock_until_ms';
   static const String kBio = 'vault2_biometric';
   static const String kSecureDek = 'vault2_dek_secure';
+
+  /// ظرف v3 المقاوم لتخمين PIN دون اتصال (pepper داخل Keystore).
+  /// بعد هجرة ناجحة تُحذف حزمة v1 نهائيًا: بقاؤها يبقي باب
+  /// التخمين مفتوحًا ويلغي الحماية. الرجوع لإصدار أقدم بعد
+  /// الهجرة لا يفتح الجيب (البيانات سليمة، والترقية تعيد الفتح).
+  static const String kKekBundleV3 = 'vault2_kek_bundle_v3';
+
+  /// ظرف v3 مرحلي أثناء الكتابة/التحقق قبل الترقية للرئيسي:
+  /// انقطاع في المنتصف يبقي الرئيسي القديم صالحًا.
+  static const String kKekBundleV3Pending = 'vault2_kek_bundle_v3_pending';
+
+  /// DEK ملفوف بمفتاح بصمة Keystore (نص مشفر فقط في prefs).
+  /// يحل محل DEK الصريح السابق في التخزين الآمن.
+  static const String kBioWrapped = 'vault2_dek_bio_wrapped_v1';
 
   /// مواعيد إشعارات الكبسولات المجدولة (معرّفات ومواعيد فقط، بلا أي
   /// عنوان أو محتوى). البادئة vault2_ تُبقيها خارج النسخة الاحتياطية.
@@ -113,6 +134,76 @@ class Vault2Store extends ChangeNotifier {
 
   bool get unlocked => _key != null;
 
+  /// مهلة عمليات التخزين الآمن الانتقالية (حذف DEK صريح قديم):
+  /// تعليقها كان يمنع الدخول بعد رقم صحيح، فهي أفضل جهد بمهلة
+  /// وتُعاد في الفتح الناجح التالي إن لم تتم.
+  static const Duration _secureTimeout = Duration(seconds: 10);
+
+  /// تسلسل عمليات الإنشاء/الفتح/تغيير الرقم/المسح: فتح بالبصمة
+  /// التلقائي وفتح بالرقم معًا كانا يتنافسان على Keystore
+  /// والتفضيلات و_key (اشتقاقان متوازيان يبطئان بعضهما، وكتابتا
+  /// ظرف تتقاطعان). الثاني ينتظر الأول بدل أن يفشل كرقم غلط،
+  /// وكل عملية محدودة بمهلاتها فلا انتظار بلا نهاية.
+  Future<void> _opTail = Future<void>.value();
+
+  /// جيل القفل/المسح: فتح بصمة كان منتظرًا الموجّه أثناء قفل
+  /// أو مسح لا يُكمل بعدهما فيبعث مفتاح جيب ممسوح/مقفل.
+  int _generation = 0;
+
+  /// هجرة v1→v3 الجارية بعد فتح ناجح: الفتح ينتظرها بميزانية
+  /// قصيرة فقط ثم يدخل، وهي تكمل في الخلفية. كانت داخل الفتح
+  /// بلا سقف مجموع: لفّ عالق + اشتقاق 310k + فك تحقق = عشرات
+  /// الثواني من «جارٍ التحقق» رغم صحة الرقم، وكل فتح يعيدها.
+  Future<void>? _maintenance;
+
+  /// تنظيف ما بعد فتح جارٍ: فتح متكرر لا يعيد انتظاره ولا
+  /// يكدّس نسخة ثانية خلفه.
+  Future<void>? _cleanupInFlight;
+
+  /// جيل إلغاء الهجرة: إنشاء/تغيير رقم/مسح يلغون هجرة جارية
+  /// عند نقطة كتابتها التالية، فلا تروّج ظرفًا قديمًا فوق
+  /// قرار أحدث ولا تبعث ظرفًا بعد مسح.
+  int _maintenanceEpoch = 0;
+
+  /// ميزانية انتظار الهجرة داخل الفتح قبل الدخول بدونها.
+  /// غير ثابتة حتى تقصّرها الاختبارات فقط.
+  static Duration migrationWaitBudget = const Duration(seconds: 6);
+
+  /// ميزانية انتظار هجرة ملغاة قبل عملية كاتبة للظرف.
+  static Duration maintenanceWaitBudget = const Duration(seconds: 10);
+
+  /// ميزانية تنظيف ما بعد الفتح (لفّ بصمة/حذف DEK صريح قديم)
+  /// قبل الدخول: يكمل في الخلفية إن تجاوزها، فلا يحبس دخولًا
+  /// برقم صحيح خلف Keystore/تخزين آمن بطيء.
+  static Duration cleanupWaitBudget = const Duration(seconds: 2);
+
+  Future<T> _serialized<T>(
+    Future<T> Function() op, {
+    bool waitMaintenance = true,
+  }) {
+    final run = _opTail.then((_) async {
+      if (waitMaintenance) await _awaitMaintenance();
+      return op();
+    });
+    _opTail = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
+
+  /// انتظار هجرة جارية بميزانية: تجاوزها لا يلغيها، لكن
+  /// نقاط كتابتها تتحقق من جيل الإلغاء فلا تكتب فوق قرار أحدث.
+  Future<void> _awaitMaintenance() async {
+    final maintenance = _maintenance;
+    if (maintenance == null) return;
+    await maintenance.timeout(maintenanceWaitBudget, onTimeout: () {});
+  }
+
+  /// للاختبارات: انتظار اكتمال هجرة الخلفية حتميًا.
+  @visibleForTesting
+  Future<void> debugWaitForMaintenance() async {
+    final maintenance = _maintenance;
+    if (maintenance != null) await maintenance;
+  }
+
   int get accountCount =>
       items.where((i) => i.kind == Vault2Kind.account).length;
   int get noteCount => items.where((i) => i.kind == Vault2Kind.note).length;
@@ -140,13 +231,19 @@ class Vault2Store extends ChangeNotifier {
     for (final k in _oldVaultPrefKeys) {
       await prefs.remove(k);
     }
+    for (final k in _oldVaultSecureKeys) {
+      await _deleteSecureKey(k);
+    }
+  }
+
+  /// حذف مفتاح تخزين آمن بمهلة وأفضل جهد: لا يرمي ولا يعلق،
+  /// فتنظيف انتقالي عالق لا يحبس فتحًا صحيحًا ولا شاشة القفل.
+  static Future<void> _deleteSecureKey(String key) async {
     try {
       const storage = FlutterSecureStorage();
-      for (final k in _oldVaultSecureKeys) {
-        await storage.delete(key: k);
-      }
+      await storage.delete(key: key).timeout(_secureTimeout);
     } catch (e) {
-      debugPrint('pocket purge old secure: $e');
+      debugPrint('pocket secure delete $key: $e');
     }
   }
 
@@ -190,6 +287,116 @@ class Vault2Store extends ChangeNotifier {
     return saltOk && wrappedOk;
   }
 
+  /// أي ظرف مفاتيح موجود (v3 رئيسي/مرحلي أو v1)؟ وجود خام حتى
+  /// لو تالف يعني جيبًا قائمًا لا يُبنى فوقه جيب جديد.
+  static bool _hasAnyBundle(SharedPreferences prefs) =>
+      (prefs.getString(kKekBundleV3)?.isNotEmpty ?? false) ||
+      (prefs.getString(kKekBundleV3Pending)?.isNotEmpty ?? false) ||
+      _readKekBundle(prefs) != null;
+
+  static bool _bytesEqual(Uint8List a, Uint8List b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a[i] ^ b[i];
+    }
+    return diff == 0;
+  }
+
+  /// يكتب ظرف v3 لنفس DEK بمرحلة آمنة: مرحلي، تحقق كامل بقراءة
+  /// راجعة وفك pepper وDEK ومطابقته، ثم ترقية للرئيسي وحذف
+  /// المرحلي وحزمة v1. أي فشل قبل الترقية يبقي القديم كما هو
+  /// ويعيد false، فلا فقد ولا قفل نهائي من كتابة نصف ناجحة.
+  /// يعيد false أيضًا حيث لا Keystore (غير أندرويد) فيرجع
+  /// المستدعي لمسار v1 بدل كسر الإنشاء/الفتح.
+  static Future<bool> _writeV3Bundle(
+    SharedPreferences prefs,
+    String pin,
+    Uint8List dek, {
+    bool Function()? shouldContinue,
+  }) async {
+    try {
+      final pepper = Vault2Crypto.randomBytes(Vault2Envelope.pepperLen);
+      final pepperWrapped = await Vault2Keystore.wrapPepper(pepper);
+      if (pepperWrapped == null) return false;
+      // اشتقاق PBKDF2 ‏310k مرة واحدة فقط: التحقق الراجع يستعمل
+      // مفتاح اللف المحسوب هنا مع مطابقة pepper المفكوك من
+      // Keystore، وهو مكافئ منطقيًا لإعادة الفتح كاملًا لأن
+      // الاشتقاق حتمي وAAD من الظرف المقروء راجعًا نفسه. إعادة
+      // الاشتقاق كانت تضاعف زمن الإنشاء/الهجرة بلا قوة إضافية.
+      final (bundle, wrapKey) = await Vault2Envelope.createWithWrapKey(
+        pin: pin,
+        dek: dek,
+        pepper: pepper,
+        pepperWrappedB64: pepperWrapped,
+      );
+      final encoded = bundle.encode();
+      // نقطة إلغاء الهجرة الخلفية: قرار أحدث (تغيير رقم/مسح)
+      // صدر أثناء اللف/الاشتقاق، فلا كتابة فوقه. الفحص ونداء
+      // الكتابة متجاوران بلا انتظار بينهما في عزل واحد.
+      if (shouldContinue != null && !shouldContinue()) return false;
+      if (!await prefs.setString(kKekBundleV3Pending, encoded)) {
+        return false;
+      }
+      final readBack = Vault2Envelope.parse(
+        prefs.getString(kKekBundleV3Pending),
+      );
+      final pepperBack = readBack == null
+          ? null
+          : await Vault2Keystore.unwrapPepper(readBack.pepperWrappedB64);
+      final dekBack =
+          (readBack == null ||
+              pepperBack == null ||
+              !_bytesEqual(pepperBack, pepper))
+          ? null
+          : Vault2Envelope.openWithWrapKey(bundle: readBack, wrapKey: wrapKey);
+      if (dekBack == null || !_bytesEqual(dekBack, dek)) {
+        await _removePendingIfOurs(prefs, encoded);
+        return false;
+      }
+      if (shouldContinue != null && !shouldContinue()) {
+        await _removePendingIfOurs(prefs, encoded);
+        return false;
+      }
+      if (!await prefs.setString(kKekBundleV3, encoded)) {
+        await _removePendingIfOurs(prefs, encoded);
+        return false;
+      }
+      await _removePendingIfOurs(prefs, encoded);
+      await _deleteLegacyBundle(prefs);
+      return true;
+    } on Vault2KeystoreTimeoutException {
+      // مهلة ليست «لا Keystore»: المستدعي يقرر (إنشاء/تغيير رقم
+      // يفشلان قابلًا للمحاولة بلا تخفيض v1، وهجرة عند فتح ناجح
+      // تُؤجَّل للفتح التالي والفتح نفسه يتم).
+      rethrow;
+    } on TimeoutException {
+      rethrow;
+    } catch (e) {
+      debugPrint('pocket v3 write: $e');
+      return false;
+    }
+  }
+
+  /// حذف المرحلي فقط إن كان مرحليّنا: هجرة خلفية ملغاة لا
+  /// تمس مرحلي تغيير رقم أحدث كُتب فوقه أثناء انتظارها.
+  static Future<void> _removePendingIfOurs(
+    SharedPreferences prefs,
+    String encoded,
+  ) async {
+    if (prefs.getString(kKekBundleV3Pending) == encoded) {
+      await prefs.remove(kKekBundleV3Pending);
+    }
+  }
+
+  /// حذف حزمة v1 القابلة للتخمين بعد ثبوت v3. لا يمس الفهرس
+  /// ولا الملفات ولا أي محتوى.
+  static Future<void> _deleteLegacyBundle(SharedPreferences prefs) async {
+    await prefs.remove(kKekBundle);
+    await prefs.remove(kKekSalt);
+    await prefs.remove(kWrapped);
+  }
+
   // ------------------------------------------------------------ مسارات
   Future<Directory> _rootDir() async {
     final base = await getApplicationSupportDirectory();
@@ -218,15 +425,32 @@ class Vault2Store extends ChangeNotifier {
   // ------------------------------------------------------------ الحالة
   Future<bool> hasPin() async {
     final prefs = await _prefs;
-    return _readKekBundle(prefs) != null;
+    return _hasAnyBundle(prefs);
   }
 
   /// فهرس محتوى موجود بلا حزمة مفاتيح: محتوى حقيقي فقد مفتاحه.
+  /// الفهرس الفارغ تمامًا ليس يتيمًا: هو أثر إنشاء انقطع قبل
+  /// كتابة الظرف، ولا محتوى فيه يضيع بإعادة الإنشاء فوقه.
   Future<bool> hasOrphanIndex() async {
     final prefs = await _prefs;
-    if (_readKekBundle(prefs) != null) return false;
+    if (_hasAnyBundle(prefs)) return false;
     final idx = prefs.getString(kIndex);
-    return idx != null && idx.isNotEmpty;
+    return idx != null && idx.isNotEmpty && !_isEmptyIndexBlob(idx);
+  }
+
+  /// هل هذا فهرس فارغ قطعًا؟ طول النص المشفّر وحده يثبت أن
+  /// النص الصريح لا يتسع لأي عنصر: طوله يساوي طول فهرس بلا
+  /// عناصر كما يبنيه النموذج الحالي نفسه، لا رقمًا محفوظًا.
+  static bool _isEmptyIndexBlob(String raw) {
+    if (!Vault2Crypto.isEncrypted(raw)) return false;
+    final bytes = Vault2Crypto.b64ToBytes(
+      raw.substring(Vault2Crypto.prefix.length),
+    );
+    if (bytes == null) return false;
+    final emptyPlain = utf8.encode(
+      jsonEncode(Vault2Index(items: const <Vault2Item>[]).toJson()),
+    );
+    return bytes.length == Vault2Crypto.nonceLen + emptyPlain.length + 16;
   }
 
   /// حذف صريح للفهرس اليتيم فقط، بعد تأكيد المستخدم في شاشة
@@ -255,14 +479,20 @@ class Vault2Store extends ChangeNotifier {
     return prefs.getBool(kBio) ?? false;
   }
 
-  Future<void> setBiometricEnabled(bool on) async {
+  /// تفعيل البصمة ينجح فقط لو لُفّ DEK فعليًا بمفتاح Keystore؛
+  /// فشل اللف يعيد false ولا يُحفظ علم مفعّل بلا مفتاح.
+  Future<bool> setBiometricEnabled(bool on) async {
     final prefs = await _prefs;
-    await prefs.setBool(kBio, on);
     if (on) {
-      await storeKeyForBiometrics();
-    } else {
-      await clearKeyForBiometrics();
+      final ok = await storeKeyForBiometrics();
+      if (ok) await prefs.setBool(kBio, true);
+      return ok;
     }
+    // إبطال لفّ بصمة خلفي جارٍ حتى لا يبعث ملفوفًا بعد الإيقاف.
+    _generation++;
+    await prefs.setBool(kBio, false);
+    await clearKeyForBiometrics();
+    return true;
   }
 
   // ------------------------------------------------------------ الإنشاء والفتح
@@ -270,70 +500,251 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> setup(String pin) async =>
       await setupDetailed(pin) == Vault2SetupResult.success;
 
-  Future<Vault2SetupResult> setupDetailed(String pin) async {
+  Future<Vault2SetupResult> setupDetailed(String pin) {
+    // إنشاء جديد يلغي أي هجرة خلفية من جيب سابق عند كتابتها.
+    _maintenanceEpoch++;
+    return _serialized(() => _setupDetailed(pin));
+  }
+
+  Future<Vault2SetupResult> _setupDetailed(String pin) async {
     if (!Vault2Pin.isValid(pin)) return Vault2SetupResult.invalidPin;
     if (Vault2Pin.isWeak(pin)) return Vault2SetupResult.weakPin;
     final prefs = await _prefs;
-    if (_readKekBundle(prefs) != null) {
+    if (_hasAnyBundle(prefs)) {
       return Vault2SetupResult.alreadyExists;
     }
-    // فهرس موجود بلا مفتاح مغلّف = محتوى حقيقي فقد مفتاحه؛ إنشاء
-    // مفتاح جديد فوقه يمسحه نهائيًا، فنرفض بدل التدمير الصامت.
+    // فهرس محتوى موجود بلا مفتاح مغلّف = محتوى حقيقي فقد
+    // مفتاحه؛ إنشاء مفتاح جديد فوقه يمسحه نهائيًا، فنرفض بدل
+    // التدمير الصامت. الفهرس الفارغ وحده أثر إنشاء انقطع،
+    // فيُزال ويُعاد الإنشاء بنفس الرقم بلا فقد أي محتوى.
     final existingIndex = prefs.getString(kIndex);
     if (existingIndex != null && existingIndex.isNotEmpty) {
-      return Vault2SetupResult.orphanIndex;
+      if (!_isEmptyIndexBlob(existingIndex)) {
+        return Vault2SetupResult.orphanIndex;
+      }
+      await prefs.remove(kIndex);
     }
 
+    // الظرف أولًا والفهرس بعده: انقطاع بعد الظرف يترك جيبًا
+    // فارغًا يفتح بنفس الرقم (غياب الفهرس = فارغ عند الفتح)،
+    // بينما الفهرس أولًا كان يترك يتيمًا يحجب الإنشاء والفتح.
+    // v3 أولًا حيث توفر Keystore، وv1 احتياطًا فقط حيث لا
+    // يتوفر حتى لا ينكسر الإنشاء على غير أندرويد. المهلة
+    // استثناء: Keystore موجود لكنه لم يردّ، فلا ظرف v1 أضعف
+    // بصمت ولا نصف جيب؛ يُنظَّف المرحلي حتى تعيد المحاولة
+    // التالية الإنشاء من الصفر بنفس الرقم.
     final dek = Vault2Crypto.randomBytes(Vault2Crypto.keyLen);
-    final kekSalt = Vault2Crypto.newSalt();
-    final kek = await Vault2Crypto.deriveKeyAsync(pin, kekSalt);
-    final dekB64 = Vault2Crypto.bytesToB64(dek);
-    final wrapped = Vault2Crypto.encryptText(dekB64, kek);
-    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) {
-      return Vault2SetupResult.cryptoVerifyFailed;
+    final bool v3Ok;
+    try {
+      v3Ok = await _writeV3Bundle(prefs, pin, dek);
+      if (!v3Ok && !await _writeLegacyBundle(prefs, pin, dek)) {
+        return Vault2SetupResult.indexSaveFailed;
+      }
+    } on Vault2KeystoreTimeoutException {
+      await prefs.remove(kKekBundleV3Pending);
+      return Vault2SetupResult.timeout;
+    } on TimeoutException {
+      await prefs.remove(kKekBundleV3Pending);
+      return Vault2SetupResult.timeout;
     }
-
     _key = dek;
     items = [];
+    // فهرس فارغ أفضل جهد بعد ثبوت الظرف: فشله لا يلغي جيبًا
+    // يفتح برقمه، وأول حفظ محتوى يكتبه كاملًا.
     if (!await _saveIndex(prefs, dek)) {
-      _key = null;
-      return Vault2SetupResult.indexSaveFailed;
-    }
-    if (!await _writeKekBundle(prefs, kekSalt, wrapped)) {
-      // لا جيب نصف منشأ: الفهرس الفارغ الذي كتبناه يُمسح حتى لا
-      // يبقى يتيمًا يحجب الإنشاء التالي.
-      _key = null;
-      items = [];
-      await prefs.remove(kIndex);
-      return Vault2SetupResult.indexSaveFailed;
+      debugPrint('pocket setup: empty index save deferred');
     }
     await _dropLegacyPinHash(prefs);
+    // بقايا DEK صريح من جيب سابق (مسح ناقص/استعادة غريبة) لا
+    // علاقة لها بهذا الجيب الجديد وتُحذف، فلا يبقى سرّ صريح
+    // ولا يحاول المسار الانتقالي فتح الفهرس الجديد بمفتاح قديم.
+    // بميزانية انتظار: تخزين آمن عالق لا يحبس دخول جيب منشأ.
+    await _withinCleanupBudget(_dropLegacySecureDek);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
     notifyListeners();
     return Vault2SetupResult.success;
   }
 
+  /// انتظار تنظيف أفضل-جهد بميزانية: تجاوزها يدخل بالمستخدم
+  /// والتنظيف يكمل في الخلفية ويُعاد عند الفتح الناجح التالي.
+  Future<void> _withinCleanupBudget(
+    Future<void> Function() startCleanup,
+  ) async {
+    if (_cleanupInFlight != null) return;
+    final completer = Completer<void>();
+    _cleanupInFlight = completer.future;
+    () async {
+      try {
+        await startCleanup();
+      } catch (e) {
+        debugPrint('pocket cleanup deferred: $e');
+      } finally {
+        if (identical(_cleanupInFlight, completer.future)) {
+          _cleanupInFlight = null;
+        }
+        completer.complete();
+      }
+    }();
+    await completer.future.timeout(cleanupWaitBudget, onTimeout: () {});
+  }
+
+  /// حزمة v1 القديمة: احتياط إنشاء/تغيير حيث لا Keystore فقط.
+  static Future<bool> _writeLegacyBundle(
+    SharedPreferences prefs,
+    String pin,
+    Uint8List dek,
+  ) async {
+    final kekSalt = Vault2Crypto.newSalt();
+    final kek = await Vault2Crypto.deriveKeyAsync(pin, kekSalt);
+    final dekB64 = Vault2Crypto.bytesToB64(dek);
+    final wrapped = Vault2Crypto.encryptText(dekB64, kek);
+    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) return false;
+    return _writeKekBundle(prefs, kekSalt, wrapped);
+  }
+
   /// فتح بالرقم السري. يفشل بهدوء لو الرقم غلط (لا حذف ولا تعديل).
-  Future<bool> unlock(String pin) async {
+  /// ترتيب المحاولة: v3 رئيسي ثم مرحلي ثم v1. نجاح v1 يهاجر
+  /// فورًا لـv3 (نفس DEK والمحتوى) ويحذف v1 بعد التحقق الكامل؛
+  /// فشل الهجرة لا يمنع الفتح ويُعاد في الفتح الناجح التالي.
+  /// يرمي [Vault2KeystoreTimeoutException]/[TimeoutException]
+  /// لو لم يردّ Keystore/الاشتقاق في المهلة: ليست محاولة خاطئة
+  /// فلا تُحسب في قفل المحاولات، والبيانات لا تُمسّ.
+  Future<bool> unlock(String pin) =>
+      _serialized(() => _unlock(pin), waitMaintenance: false);
+
+  Future<bool> _unlock(String pin) async {
     final prefs = await _prefs;
+    // مهلة Keystore في ظرف v3 لا تحبس الفتح كله: كانت تُرمى
+    // فلا يصل الرقم الصحيح لحزمة v1 القائمة أصلًا، وكل محاولة
+    // تعيد التعليق نفسه (خزنة أحمد لا تفتح). الآن تُسجَّل المهلة
+    // ويُجرَّب الظرف التالي ثم v1؛ ولا تُرمى إلا إن لم يفتح شيء
+    // فتبقى رسالة قابلة للمحاولة لا «رقم غلط».
+    Object? v3Timeout;
+    for (final bundleKey in const [kKekBundleV3, kKekBundleV3Pending]) {
+      final bundle = Vault2Envelope.parse(prefs.getString(bundleKey));
+      if (bundle == null) continue;
+      final Uint8List? pepper;
+      final Uint8List? dek;
+      try {
+        pepper = await Vault2Keystore.unwrapPepper(bundle.pepperWrappedB64);
+        if (pepper == null) continue;
+        dek = await Vault2Envelope.open(
+          pin: pin,
+          bundle: bundle,
+          pepper: pepper,
+        );
+      } on Vault2KeystoreTimeoutException catch (e) {
+        v3Timeout = e;
+        continue;
+      } on TimeoutException catch (e) {
+        v3Timeout = e;
+        continue;
+      }
+      if (dek == null) continue;
+      if (!await _loadIndex(dek, prefs)) return false;
+      _key = dek;
+      if (bundleKey == kKekBundleV3Pending) {
+        // مرحلي صالح والرئيسي تالف/غائب: رقِّ المرحلي مكانه.
+        await prefs.setString(kKekBundleV3, bundle.encode());
+        await prefs.remove(kKekBundleV3Pending);
+      }
+      await _deleteLegacyBundle(prefs);
+      await _afterSuccessfulUnlock(prefs);
+      return true;
+    }
     final bundle = _readKekBundle(prefs);
-    if (bundle == null) return false;
+    if (bundle == null) {
+      // لا بديل يفتح والمهلة وقعت: مهلة صريحة لا رقم غلط.
+      if (v3Timeout != null) throw v3Timeout;
+      return false;
+    }
     final (salt, wrapped) = bundle;
     final kek = await Vault2Crypto.deriveKeyAsync(pin, salt);
     final dekText = Vault2Crypto.decryptText(wrapped, kek);
     final dek = dekText == null ? null : Vault2Crypto.b64ToBytes(dekText);
-    if (dek == null || dek.length != Vault2Crypto.keyLen) return false;
+    if (dek == null || dek.length != Vault2Crypto.keyLen) {
+      if (v3Timeout != null) throw v3Timeout;
+      return false;
+    }
     if (!await _loadIndex(dek, prefs)) return false;
     _key = dek;
     if (prefs.getString(kKekBundle) == null) {
       await _writeKekBundle(prefs, salt, wrapped);
     }
+    // هجرة عند أول فتح ناجح: نفس الرقم ونفس DEK، بلا إعادة
+    // تشفير أي محتوى. تُنتظر بميزانية قصيرة فقط ثم تكمل في
+    // الخلفية: مجموع لفّها واشتقاقها وفك تحققها بلا سقف كان
+    // يحبس رقمًا صحيحًا في «جارٍ التحقق» عشرات الثواني وكل
+    // مرة. فشلها يبقي v1 عاملًا وتُعاد في الفتح الناجح التالي.
+    final migration = _startMigration(prefs, pin, dek);
+    await _afterSuccessfulUnlock(prefs);
+    if (migration != null) {
+      await migration.timeout(migrationWaitBudget, onTimeout: () {});
+    }
+    return true;
+  }
+
+  /// هجرة خلفية وحيدة: محاولة ثانية أثناء جريانها تنضم لها
+  /// بدل كتابة ظرفين متنافسين، وإلغاؤها بجيل أحدث يوقفها عند
+  /// نقطة كتابتها التالية بلا مساس بالظرف القائم.
+  /// يعيد مستقبل الهجرة إن بدأت الآن، وnull إن كانت جارية
+  /// أصلًا فلا يعيد الفتح انتظار ميزانيتها مرة ثانية.
+  Future<void>? _startMigration(
+    SharedPreferences prefs,
+    String pin,
+    Uint8List dek,
+  ) {
+    if (_maintenance != null) return null;
+    final epoch = _maintenanceEpoch;
+    final completer = Completer<void>();
+    _maintenance = completer.future;
+    () async {
+      try {
+        await _writeV3Bundle(
+          prefs,
+          pin,
+          dek,
+          shouldContinue: () => epoch == _maintenanceEpoch,
+        );
+      } on Vault2KeystoreTimeoutException {
+        debugPrint('pocket v3 migration deferred: keystore timeout');
+      } on TimeoutException {
+        debugPrint('pocket v3 migration deferred: derive timeout');
+      } catch (e) {
+        debugPrint('pocket v3 migration deferred: $e');
+      } finally {
+        if (identical(_maintenance, completer.future)) {
+          _maintenance = null;
+        }
+        completer.complete();
+      }
+    }();
+    return completer.future;
+  }
+
+  /// ما بعد أي فتح ناجح: تطهير هاش قديم، تصفير قفل المحاولات،
+  /// وإعادة لف DEK للبصمة بالمفتاح المشروط بها إن كانت مفعلة
+  /// (يهاجر DEK الصريح القديم ويحذفه عند نجاح اللف).
+  Future<void> _afterSuccessfulUnlock(SharedPreferences prefs) async {
     await _dropLegacyPinHash(prefs);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
+    // التنظيف بميزانية انتظار: لفّ بصمة/حذف تخزين آمن بطيء
+    // يكمل في الخلفية ولا يحبس دخولًا برقم صحيح، ويُعاد عند
+    // الفتح الناجح التالي إن لم يتم.
+    if (prefs.getBool(kBio) == true) {
+      await _withinCleanupBudget(() async {
+        await storeKeyForBiometrics();
+      });
+    } else {
+      // بصمة غير مفعّلة: لا مسار شرعي يحتاج DEK الصريح القديم،
+      // وبقاؤه يلغي حماية v3 (من يقرأ التخزين الآمن يفتح بلا PIN).
+      // يُحذف عند أول فتح ناجح. أما والبصمة مفعّلة وفشل اللف
+      // فيبقى مؤقتًا كمسار انتقالي حتى ينجح اللف.
+      await _withinCleanupBudget(_dropLegacySecureDek);
+    }
     notifyListeners();
-    return true;
   }
 
   /// يمسح هاش PIN القديم (SHA بسيط) من التثبيتات اللي اتعملت قبل
@@ -343,18 +754,27 @@ class Vault2Store extends ChangeNotifier {
     await prefs.remove(kPinSalt);
   }
 
-  /// فتح بعد نجاح البصمة (المفتاح محفوظ في Keystore).
-  Future<bool> unlockWithStoredKey() async {
+  /// حذف DEK الصريح السابق من التخزين الآمن وحده، بلا مساس
+  /// بملفوف البصمة الحالي.
+  Future<void> _dropLegacySecureDek() => _deleteSecureKey(kSecureDek);
+
+  /// فتح انتقالي بعد نجاح بصمة الواجهة القديمة: يقرأ DEK الصريح
+  /// السابق مرة أخيرة ثم يهاجره فورًا للف المشروط بالبصمة
+  /// ويحذف الصريح. المسار الطبيعي بعد الهجرة unlockWithBiometric.
+  Future<bool> unlockWithStoredKey() =>
+      _serialized(_unlockWithStoredKey, waitMaintenance: false);
+
+  Future<bool> _unlockWithStoredKey() async {
     try {
       const storage = FlutterSecureStorage();
-      final v = await storage.read(key: kSecureDek);
+      final v = await storage.read(key: kSecureDek).timeout(_secureTimeout);
       if (v == null) return false;
       final dek = Vault2Crypto.b64ToBytes(v);
       if (dek == null || dek.length != Vault2Crypto.keyLen) return false;
       final prefs = await _prefs;
       if (!await _loadIndex(dek, prefs)) return false;
       _key = dek;
-      notifyListeners();
+      await _afterSuccessfulUnlock(prefs);
       return true;
     } catch (e) {
       debugPrint('pocket secure read: $e');
@@ -362,7 +782,49 @@ class Vault2Store extends ChangeNotifier {
     }
   }
 
+  /// هل يوجد DEK ملفوف بمفتاح البصمة المشروط؟
+  Future<bool> hasBiometricWrapped() async {
+    final prefs = await _prefs;
+    return (prefs.getString(kBioWrapped)?.isNotEmpty ?? false);
+  }
+
+  /// فتح بالبصمة مربوطًا تشفيريًا بفك DEK نفسه (CryptoObject):
+  /// لا DEK صريح في أي تخزين، ونجاح موجّه النظام وحده يفكّه.
+  /// مهلة موجّه البصمة ترمي [Vault2KeystoreTimeoutException]
+  /// فيعرض المستدعي مسار الرقم بدل انتظار بلا نهاية.
+  ///
+  /// انتظار الموجّه نفسه خارج التسلسل قصدًا: موجّه عالق/غير
+  /// معروض كان سيحبس فتح الرقم خلفه حتى المهلة. الإكمال فقط
+  /// (تحميل الفهرس وما بعد الفتح) متسلسل، وبحارس جيل يلغي
+  /// الإكمال لو قُفل الجيب أو مُسح أثناء انتظار الموجّه. فتح
+  /// رقم ناجح في المنتصف آمن: نفس DEK ونفس الفهرس.
+  Future<bool> unlockWithBiometric({
+    required String title,
+    required String subtitle,
+    required String negativeButton,
+  }) async {
+    final generation = _generation;
+    final prefs = await _prefs;
+    final wrapped = prefs.getString(kBioWrapped);
+    if (wrapped == null || wrapped.isEmpty) return false;
+    final dek = await Vault2Keystore.unwrapDekWithBiometric(
+      wrapped,
+      title: title,
+      subtitle: subtitle,
+      negativeButton: negativeButton,
+    );
+    if (dek == null) return false;
+    return _serialized(() async {
+      if (generation != _generation) return false;
+      if (!await _loadIndex(dek, prefs)) return false;
+      _key = dek;
+      await _afterSuccessfulUnlock(prefs);
+      return true;
+    }, waitMaintenance: false);
+  }
+
   void lock() {
+    _generation++;
     // أي نسخة مشاركة/تصدير صريحة في الكاش تتمسح مع القفل.
     clearExportTemp();
     _key = null;
@@ -376,24 +838,45 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> changePin(String newPin) async =>
       await changePinDetailed(newPin) == Vault2SetupResult.success;
 
-  Future<Vault2SetupResult> changePinDetailed(String newPin) async {
+  Future<Vault2SetupResult> changePinDetailed(String newPin) {
+    // تغيير الرقم يلغي هجرة خلفية برقم قديم عند كتابتها.
+    _maintenanceEpoch++;
+    return _serialized(() => _changePinDetailed(newPin));
+  }
+
+  Future<Vault2SetupResult> _changePinDetailed(String newPin) async {
     final key = _key;
     if (key == null) return Vault2SetupResult.locked;
     if (!Vault2Pin.isValid(newPin)) return Vault2SetupResult.invalidPin;
     if (Vault2Pin.isWeak(newPin)) return Vault2SetupResult.weakPin;
     final prefs = await _prefs;
-    final salt = Vault2Crypto.newSalt();
-    final kek = await Vault2Crypto.deriveKeyAsync(newPin, salt);
-    final dekB64 = Vault2Crypto.bytesToB64(key);
-    final wrapped = Vault2Crypto.encryptText(dekB64, kek);
-    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) {
-      return Vault2SetupResult.cryptoVerifyFailed;
+    final hasV3 =
+        (prefs.getString(kKekBundleV3)?.isNotEmpty ?? false) ||
+        (prefs.getString(kKekBundleV3Pending)?.isNotEmpty ?? false);
+    // جيب v3 لا يرجع لـv1 أبدًا عند تغيير الرقم: فشل v3 يبقي
+    // الرقم القديم عاملًا بدل تخفيض الحماية بصمت. والمهلة كذلك:
+    // نتيجة مميزة قابلة للمحاولة، والقديم يبقى عاملًا (ومرحلي
+    // مكتمل التحقق إن وُجد يبقى صالحًا بمعنى الانقطاع الموثّق).
+    final bool ok;
+    try {
+      ok = hasV3
+          ? await _writeV3Bundle(prefs, newPin, key)
+          : await _writeV3Bundle(prefs, newPin, key) ||
+                await _writeLegacyBundle(prefs, newPin, key);
+    } on Vault2KeystoreTimeoutException {
+      return Vault2SetupResult.timeout;
+    } on TimeoutException {
+      return Vault2SetupResult.timeout;
     }
-    if (!await _writeKekBundle(prefs, salt, wrapped)) {
+    if (!ok) {
       return Vault2SetupResult.indexSaveFailed;
     }
     await _dropLegacyPinHash(prefs);
-    if (prefs.getBool(kBio) == true) await storeKeyForBiometrics();
+    if (prefs.getBool(kBio) == true) {
+      await _withinCleanupBudget(() async {
+        await storeKeyForBiometrics();
+      });
+    }
     notifyListeners();
     return Vault2SetupResult.success;
   }
@@ -411,27 +894,36 @@ class Vault2Store extends ChangeNotifier {
     return fails;
   }
 
-  Future<void> storeKeyForBiometrics() async {
+  /// لفّ DEK بمفتاح بصمة Keystore وحفظ الملفوف فقط، ثم حذف
+  /// DEK الصريح القديم من التخزين الآمن. فشل اللف يبقي القديم
+  /// كما هو (لا كسر فتح قائم) ويعيد false.
+  Future<bool> storeKeyForBiometrics() async {
     final key = _key;
-    if (key == null) return;
+    if (key == null) return false;
+    final generation = _generation;
+    // لفّ البصمة أفضل جهد بعد فتح ناجح/عند التفعيل: مهلته تعيد
+    // false ولا تحبس دخولًا برقم صحيح ولا تعلّق مفتاح التفعيل.
+    final String? wrapped;
     try {
-      const storage = FlutterSecureStorage();
-      await storage.write(
-        key: kSecureDek,
-        value: Vault2Crypto.bytesToB64(key),
-      );
-    } catch (e) {
-      debugPrint('pocket secure store: $e');
+      wrapped = await Vault2Keystore.wrapDekForBiometric(key);
+    } on Vault2KeystoreTimeoutException {
+      return false;
     }
+    if (wrapped == null) return false;
+    // قفل/مسح/إيقاف بصمة أثناء اللف الخلفي: لا بعث ملفوف
+    // بعد قرار أحدث، واللف يُعاد عند الفتح الناجح التالي.
+    if (generation != _generation) return false;
+    final prefs = await _prefs;
+    if (generation != _generation) return false;
+    if (!await prefs.setString(kBioWrapped, wrapped)) return false;
+    await _deleteSecureKey(kSecureDek);
+    return true;
   }
 
   Future<void> clearKeyForBiometrics() async {
-    try {
-      const storage = FlutterSecureStorage();
-      await storage.delete(key: kSecureDek);
-    } catch (e) {
-      debugPrint('pocket secure clear: $e');
-    }
+    final prefs = await _prefs;
+    await prefs.remove(kBioWrapped);
+    await _deleteSecureKey(kSecureDek);
   }
 
   // ------------------------------------------------------------ الفهرس
@@ -441,7 +933,7 @@ class Vault2Store extends ChangeNotifier {
       items = [];
       return true;
     }
-    final plain = Vault2Crypto.decryptText(raw, key);
+    final plain = await Vault2Crypto.decryptTextAsync(raw, key);
     if (plain == null) return false;
     final idx = Vault2Index.parse(plain);
     // الانتهاء الذاتي يُنفَّذ عند أول فتح بعد الموعد: العنصر المنتهي
@@ -460,10 +952,18 @@ class Vault2Store extends ChangeNotifier {
 
   /// يكتب الفهرس مشفّراً، ويتحقق من إمكانية فكّه قبل الكتابة.
   Future<bool> _saveIndex(SharedPreferences prefs, Uint8List key) async {
-    final plain = jsonEncode(Vault2Index(items: items).toJson());
-    final enc = Vault2Crypto.encryptText(plain, key);
-    if (Vault2Crypto.decryptText(enc, key) == null) return false;
-    return prefs.setString(kIndex, enc);
+    try {
+      final plain = jsonEncode(Vault2Index(items: items).toJson());
+      final enc = await Vault2Crypto.encryptTextAsync(plain, key);
+      if (await Vault2Crypto.decryptTextAsync(enc, key) == null) {
+        return false;
+      }
+      return await prefs.setString(kIndex, enc);
+    } on TimeoutException {
+      // فهرس ضخم عالق في isolate: فشل حفظ صريح قابل للمحاولة
+      // بدل انتظار بلا نهاية في أي مسار.
+      return false;
+    }
   }
 
   Future<bool> saveIndex() async {
@@ -491,7 +991,7 @@ class Vault2Store extends ChangeNotifier {
     final id = _newId('i');
     final file = await _blobFile(id);
     await file.writeAsBytes(
-      Vault2Crypto.encryptBytes(bytes, key),
+      await Vault2Crypto.encryptBytesAsync(bytes, key),
       flush: true,
     );
     // تحقق فعلي بعد الكتابة. للملفات الصغيرة نفكّ ونقارن الحجم فعلياً،
@@ -500,7 +1000,10 @@ class Vault2Store extends ChangeNotifier {
     if (bytes.length <= 8 * 1024 * 1024) {
       Uint8List? check;
       try {
-        check = Vault2Crypto.decryptBytes(await file.readAsBytes(), key);
+        check = await Vault2Crypto.decryptBytesAsync(
+          await file.readAsBytes(),
+          key,
+        );
       } catch (_) {
         check = null;
       }
@@ -615,9 +1118,7 @@ class Vault2Store extends ChangeNotifier {
           x,
     ];
     if (!await saveIndex()) {
-      items = [
-        for (final x in items) x.id == id ? before : x,
-      ];
+      items = [for (final x in items) x.id == id ? before : x];
       notifyListeners();
       return false;
     }
@@ -704,9 +1205,7 @@ class Vault2Store extends ChangeNotifier {
           x,
     ];
     if (!await saveIndex()) {
-      items = [
-        for (final x in items) x.id == id ? before : x,
-      ];
+      items = [for (final x in items) x.id == id ? before : x];
       notifyListeners();
       return false;
     }
@@ -758,7 +1257,7 @@ class Vault2Store extends ChangeNotifier {
       if (await f.length() > maxFileBytes + Vault2Crypto.nonceLen + 16) {
         return null;
       }
-      return Vault2Crypto.decryptBytes(await f.readAsBytes(), key);
+      return await Vault2Crypto.decryptBytesAsync(await f.readAsBytes(), key);
     } catch (e) {
       debugPrint('pocket read blob: $e');
       return null;
@@ -872,16 +1371,10 @@ class Vault2Store extends ChangeNotifier {
   /// استيراد تصدير جيب مشفر إلى الجيب المفتوح: عناصر جديدة
   /// بمعرّفات جديدة (لا تصادم ملفات)، وأي فشل في المنتصف يرجع
   /// بالفهرس والملفات كما كانا. يُرجع عدد العناصر المستوردة.
-  Future<int> importPocketEncrypted(
-    String envelope,
-    String password,
-  ) async {
+  Future<int> importPocketEncrypted(String envelope, String password) async {
     final key = _key;
     if (key == null) throw Vault2Exception(vaultL10n().vaultLockedError);
-    final plain = await BackupCrypto.decryptBackupJsonAsync(
-      envelope,
-      password,
-    );
+    final plain = await BackupCrypto.decryptBackupJsonAsync(envelope, password);
     final decoded = jsonDecode(plain);
     if (decoded is! Map ||
         decoded['format'] != 'thalab-pocket-export' ||
@@ -916,7 +1409,7 @@ class Vault2Store extends ChangeNotifier {
           }
           final f = await _blobFile(item.id);
           await f.writeAsBytes(
-            Vault2Crypto.encryptBytes(bytes, key),
+            await Vault2Crypto.encryptBytesAsync(bytes, key),
             flush: true,
           );
           writtenIds.add(item.id);
@@ -953,7 +1446,15 @@ class Vault2Store extends ChangeNotifier {
   /// كبسولاته وبقايا القديمة وعلامات الترحيل الميتة — يصفّر كل شيء
   /// فيبدأ الجيب من إنشاء رقم جديد. إلغاء الإشعارات المجدولة نفسها
   /// مسؤولية الواجهة عبر خدمة الإشعارات (sync بقائمة فارغة).
-  Future<void> wipe() async {
+  Future<void> wipe() {
+    // إلغاء فوري لهجرة/لفّ بصمة/إكمال بصمة جارٍ قبل أن يبدأ
+    // المسح المتسلسل، فلا يبعث أيٌّ منها ظرفًا أو ملفوفًا بعده.
+    _maintenanceEpoch++;
+    _generation++;
+    return _serialized(_wipe);
+  }
+
+  Future<void> _wipe() async {
     final prefs = await _prefs;
     for (final k in <String>[
       kPinHash,
@@ -961,6 +1462,9 @@ class Vault2Store extends ChangeNotifier {
       kKekSalt,
       kWrapped,
       kKekBundle,
+      kKekBundleV3,
+      kKekBundleV3Pending,
+      kBioWrapped,
       kIndex,
       kFails,
       kLockUntil,
@@ -972,6 +1476,7 @@ class Vault2Store extends ChangeNotifier {
     }
     await purgeOldVaultRemnants();
     await clearKeyForBiometrics();
+    await Vault2Keystore.deleteKeys();
     await clearExportTemp();
     try {
       final root = await _rootDir();
@@ -979,6 +1484,7 @@ class Vault2Store extends ChangeNotifier {
     } catch (e) {
       debugPrint('pocket wipe dir: $e');
     }
+    _generation++;
     _key = null;
     items = [];
     _thumbs.clear();

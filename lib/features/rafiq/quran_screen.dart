@@ -2,23 +2,28 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
+
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+
 import '../../core/haptics.dart';
+
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
+
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
+import '../../core/mushaf_page_integrity.dart';
 import '../../core/screen_awake.dart';
 import '../../l10n/app_localizations.dart';
 import 'mushaf_page_fill.dart';
@@ -55,11 +60,93 @@ bool isMushafWebpHeader(List<int> head) =>
     head[10] == 0x42 && // B
     head[11] == 0x50; // P
 
+/// ملف آخر بيان بصمات صالح على الجهاز، بجانب الصفحات نفسها.
+/// وجوده يعني أن البيان نُشر وجُلب بنجاح مرة على الأقل،
+/// فغيابه/فساده بعدها لا يُهبط بالتحقق صامتًا إلى فحص
+/// الترويسة وحده. مسار الصفحات مُصدَّر (v1.1.1) فمحتواه
+/// ثابت بتصميمه؛ أي صفحات جديدة تحتاج مسار إصدار جديدًا.
+Future<File> _mushafManifestCacheFile() async {
+  final dir = await getApplicationDocumentsDirectory();
+  return File(
+    '${dir.path}/$kMushafPagesDirName/${MushafPageIntegrity.manifestName}',
+  );
+}
+
+Future<Map<int, String>?> _readCachedMushafManifest() async {
+  try {
+    final file = await _mushafManifestCacheFile();
+    if (!await file.exists()) return null;
+    if (await file.length() > 256 * 1024) return null;
+    return MushafPageIntegrity.parseManifest(await file.readAsString());
+  } catch (e) {
+    debugPrint('quran manifest cache read: $e');
+    return null;
+  }
+}
+
+Future<void> _cacheMushafManifest(String text) async {
+  try {
+    final file = await _mushafManifestCacheFile();
+    await file.parent.create(recursive: true);
+    // كتابة ذرية: بيان ناقص بسبب قتل التطبيق لا يحل محل صالح.
+    final tmp = File('${file.path}.part');
+    await tmp.writeAsString(text, flush: true);
+    await tmp.rename(file.path);
+  } catch (e) {
+    // فشل الحفظ لا يكسر التنزيل؛ البيان الحالي صالح لهذه الجولة.
+    debugPrint('quran manifest cache write: $e');
+  }
+}
+
+/// يجلب بيان بصمات الصفحات من نفس أصل الاستضافة. عند أي
+/// غياب/فشل/بيان ناقص يرجع لآخر بيان صالح محفوظ على
+/// الجهاز إن وجد، وإلا null فيبقى فحص الترويسة والحجم
+/// وحده ولا يُدّعى تحقق بصمة لم يحدث (انظر MushafPageIntegrity).
+Future<Map<int, String>?> fetchMushafManifest(HttpClient client) async {
+  try {
+    final url = Uri.parse(
+      '$kMushafPagesBaseUrl/${MushafPageIntegrity.manifestName}',
+    );
+    final req = await client.getUrl(url).timeout(const Duration(seconds: 15));
+    final res = await req.close().timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) {
+      await res.drain<void>().timeout(const Duration(seconds: 15));
+      return await _readCachedMushafManifest();
+    }
+    // البيان 604 أسطر قصيرة؛ سقف صارم حتى لا يُبتلع رد غريب.
+    final bytes = <int>[];
+    await for (final chunk in res.timeout(const Duration(seconds: 30))) {
+      bytes.addAll(chunk);
+      if (bytes.length > 256 * 1024) return await _readCachedMushafManifest();
+    }
+    final text = utf8.decode(bytes);
+    final manifest = MushafPageIntegrity.parseManifest(text);
+    if (manifest == null) return await _readCachedMushafManifest();
+    await _cacheMushafManifest(text);
+    return manifest;
+  } catch (e) {
+    debugPrint('quran manifest: $e');
+    return await _readCachedMushafManifest();
+  }
+}
+
 /// صفحة محفوظة صالحة: حجم معقول وترويسة WebP، لا مجرد وجود ملف.
-Future<bool> isValidMushafPageFile(File file) async {
+/// عند توفر [manifest] و[page] تُشترط مطابقة بصمة SHA-256 أيضًا.
+Future<bool> isValidMushafPageFile(
+  File file, {
+  Map<int, String>? manifest,
+  int? page,
+}) async {
   try {
     final len = await file.length();
     if (len <= 1024 || len > kMushafPageMaxBytes) return false;
+    if (manifest != null && page != null) {
+      // قراءة واحدة للملف كله: الترويسة والبصمة من نفس
+      // البايتات، لا فتحتان قد تختلفان لو تغيّر الملف بينهما.
+      final bytes = await file.readAsBytes();
+      if (bytes.length != len || !isMushafWebpHeader(bytes)) return false;
+      return MushafPageIntegrity.matchesManifest(manifest, page, bytes);
+    }
     final head = await file.openRead(0, 12).first;
     return isMushafWebpHeader(head);
   } catch (_) {
@@ -79,8 +166,8 @@ String toArabicDigits(int number) {
 
 String _verseDigits(BuildContext context, int verse) =>
     Localizations.localeOf(context).languageCode == 'ar'
-        ? toArabicDigits(verse)
-        : '$verse';
+    ? toArabicDigits(verse)
+    : '$verse';
 
 class QuranScreen extends StatefulWidget {
   const QuranScreen({
@@ -146,7 +233,8 @@ class _QuranScreenState extends State<QuranScreen>
     // الأخيرة تُبنى من آخر صفحة محفوظة أصلًا، فلا يبدأ المستخدم من صفر.
     if (recent.isEmpty || recent.first.page != lastPage) {
       final first = quran.getPageData(lastPage).first;
-      final fromKhatma = (prefs.getBool('quran_is_khatmah_entry') ?? false) &&
+      final fromKhatma =
+          (prefs.getBool('quran_is_khatmah_entry') ?? false) &&
           khatmas.any((plan) => !plan.finished);
       final activePlan = khatmas.where((plan) => !plan.finished).firstOrNull;
       recent = await _MushafStore.upsertRecent(
@@ -167,8 +255,8 @@ class _QuranScreenState extends State<QuranScreen>
     if (!mounted) return;
     setState(() {
       _lastPage = lastPage;
-      _favSurahs =
-          (prefs.getStringList('quran_fav_surahs') ?? const []).toSet();
+      _favSurahs = (prefs.getStringList('quran_fav_surahs') ?? const [])
+          .toSet();
       _recent = recent;
       _khatmas = khatmas;
       if (_recentIndex >= _recent.length) _recentIndex = 0;
@@ -191,7 +279,8 @@ class _QuranScreenState extends State<QuranScreen>
 
   /// يتحقق من وجود صفحات المصحف الـ604 على الجهاز، ويصحّح العلم لو ناقص.
   Future<void> _checkOfflineReady() async {
-    final flagged = (await SharedPreferences.getInstance()).getBool(
+    final flagged =
+        (await SharedPreferences.getInstance()).getBool(
           'mushaf_offline_downloaded',
         ) ??
         false;
@@ -282,6 +371,9 @@ class _QuranScreenState extends State<QuranScreen>
 
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10);
+    // بيان البصمات مرة واحدة قبل الحلقة؛ غيابه يبقي الفحص
+    // الحالي (ترويسة+حجم) بلا ادعاء تحقق بصمة.
+    final manifest = await fetchMushafManifest(client);
     try {
       final dir = await getApplicationDocumentsDirectory();
       final quranDir = Directory('${dir.path}/$kMushafPagesDirName');
@@ -290,20 +382,28 @@ class _QuranScreenState extends State<QuranScreen>
       }
 
       var consecutiveFailures = 0;
+      // صفحات تحققت في هذه الجولة (موجودة صالحة أو منزّلة
+      // واعتُمدت): لا يعيد العدّ النهائي قراءتها وبصمتها من
+      // جديد، فلا تُحسب بصمة كل صفحة ثلاث مرات في الجولة.
+      final verified = <int>{};
       for (int p = 1; p <= 604; p++) {
         // يكمل التنزيل حتى لو المستخدم خرج من الشاشة (الإشعار بيقول "في الخلفية")،
         // والتحديث على الواجهة بيحصل بس لو الشاشة لسه موجودة.
         final file = File('${quranDir.path}/page_$p.webp');
-        if (await isValidMushafPageFile(file)) {
-          if (mounted) setState(() => _downloadedOfflineCount = p);
+        if (await isValidMushafPageFile(file, manifest: manifest, page: p)) {
+          verified.add(p);
+          if (mounted && (p % 10 == 0 || p == 604)) {
+            setState(() => _downloadedOfflineCount = p);
+          }
           continue;
         }
         final url = Uri.parse(_mushafPageUrl(p));
         var ok = false;
         for (int attempt = 0; attempt < 3 && !ok; attempt++) {
           try {
-            final req =
-                await client.getUrl(url).timeout(const Duration(seconds: 15));
+            final req = await client
+                .getUrl(url)
+                .timeout(const Duration(seconds: 15));
             final res = await req.close().timeout(const Duration(seconds: 30));
             if (res.statusCode == 200) {
               // اكتب في ملف مؤقت ثم أعد التسمية حتى لا تبقى صفحة ناقصة.
@@ -315,8 +415,9 @@ class _QuranScreenState extends State<QuranScreen>
               var received = 0;
               var tooBig = false;
               try {
-                await for (final chunk
-                    in res.timeout(const Duration(seconds: 30))) {
+                await for (final chunk in res.timeout(
+                  const Duration(seconds: 30),
+                )) {
                   received += chunk.length;
                   if (received > kMushafPageMaxBytes) {
                     tooBig = true;
@@ -327,7 +428,12 @@ class _QuranScreenState extends State<QuranScreen>
               } finally {
                 await sink.close();
               }
-              if (!tooBig && await isValidMushafPageFile(tmp)) {
+              if (!tooBig &&
+                  await isValidMushafPageFile(
+                    tmp,
+                    manifest: manifest,
+                    page: p,
+                  )) {
                 await tmp.rename(file.path);
                 ok = true;
               } else if (await tmp.exists()) {
@@ -344,19 +450,28 @@ class _QuranScreenState extends State<QuranScreen>
           }
         }
         if (ok) {
+          verified.add(p);
           consecutiveFailures = 0;
         } else {
           consecutiveFailures++;
           // لو الاتصال مقطوع، لا داعي لتجربة كل الصفحات.
           if (consecutiveFailures >= 5) break;
         }
-        if (mounted) setState(() => _downloadedOfflineCount = p);
+        if (mounted && (p % 10 == 0 || p == 604)) {
+          setState(() => _downloadedOfflineCount = p);
+        }
       }
 
+      // العدّ النهائي لغير المتحققة فقط: فاشلة التنزيل قد
+      // تكون موجودة أصلًا، وما بعد كسر الحلقة (انقطاع) لم
+      // يُفحص بعد. المتحققة في الجولة لا تُعاد بصمتها.
       var missing = 0;
       for (int p = 1; p <= 604; p++) {
+        if (verified.contains(p)) continue;
         final f = File('${quranDir.path}/page_$p.webp');
-        if (!await isValidMushafPageFile(f)) missing++;
+        if (!await isValidMushafPageFile(f, manifest: manifest, page: p)) {
+          missing++;
+        }
       }
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('mushaf_offline_downloaded', missing == 0);
@@ -573,11 +688,7 @@ class _QuranScreenState extends State<QuranScreen>
         ? _uiDigits(context, l10n.mushafContinuePageOnly(activity.page))
         : _uiDigits(
             context,
-            l10n.mushafContinueWard(
-              activity.page,
-              wardDone,
-              plan.pagesPerDay,
-            ),
+            l10n.mushafContinueWard(activity.page, wardDone, plan.pagesPerDay),
           );
     // ويدجت متابعة هادئة صغيرة (٦٤) كما في المحاكاة: علامة صغيرة،
     // سطر عنوان مضبوط وسطر بيانات، وزر انتقال صغير — بلا ازدحام.
@@ -727,8 +838,9 @@ class _QuranScreenState extends State<QuranScreen>
           ],
         ),
         indicatorSize: TabBarIndicatorSize.tab,
-        labelColor:
-            _mushafIsDark(context) ? ThalabPalette.peach : ThalabPalette.ember,
+        labelColor: _mushafIsDark(context)
+            ? ThalabPalette.peach
+            : ThalabPalette.ember,
         unselectedLabelColor: _mushafMuted(context),
         labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
         unselectedLabelStyle: const TextStyle(

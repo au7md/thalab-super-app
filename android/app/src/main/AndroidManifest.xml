@@ -1,3 +1,5 @@
+<!-- مصدره: نُسخ من units/final-audit (قاعدة PR #201) وأُضيف
+     إذن USE_FULL_SCREEN_INTENT لشاشة الأذان فقط. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- الإنترنت والموقع (مواقيت الصلاة والقبلة) -->
@@ -13,6 +15,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- شاشة الأذان كاملة عند وقته فوق القفل (fullScreenIntent).
+         أندرويد 14+ قد يطلب منح المستخدم من الإعدادات؛ بدونه
+         يظهر تنبيه عالٍ والضغط عليه يفتح الشاشة نفسها. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- كتم إشعارات واحة التركيز: يحتاج أيضًا منح المستخدم
          «الوصول إلى عدم الإزعاج» من إعدادات النظام -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />

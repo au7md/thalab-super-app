@@ -335,6 +335,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة';
 
   @override
+  String get settingsVaultHidden => 'إخفاء الخزنة من «المزيد»';
+
+  @override
+  String get settingsVaultHiddenSub =>
+      'تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي';
+
+  @override
   String get settingsSearchHint =>
       'ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)';
 
@@ -2858,7 +2865,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupEncryptSubtitle =>
-      'حماية إضافية لو هتحفظ النسخة أو تبعتها بره جهازك';
+      'مفعّل افتراضيًا لحماية النسخة؛ إيقافه يجعلها ملفًا عاديًا';
 
   @override
   String get backupPasswordLabel => 'كلمة مرور النسخة';
@@ -4466,6 +4473,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultSetupFailed => 'تعذّر تجهيز الخزنة، حاول مرة أخرى';
+
+  @override
+  String get vaultTimeoutRetry => 'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.';
 
   @override
   String get vaultCreated => 'تم إنشاء الخزنة ✓';
@@ -7016,6 +7026,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupPasteFirst => 'الصق محتوى ملف النسخة الاحتياطية أولاً';
 
   @override
+  String get backupImportTooLarge =>
+      'محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات';
+
+  @override
   String get backupNotThalab => 'هذا الملف ليس نسخة احتياطية من تطبيق الثعلب';
 
   @override
@@ -7043,7 +7057,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupIncludes =>
-      'يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة ملف نصي عادي. للجيب تصديره المشفر المستقل.';
+      'يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للجيب تصديره المشفر المستقل.';
 
   @override
   String get backupUnencryptedWarning =>
@@ -10019,4 +10033,139 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get licensesFoxBody =>
       'أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها.';
+
+
+  @override
+  String get adhanScreenBrand => 'الثعلب ـ رفيق';
+
+  @override
+  String get adhanScreenKicker => 'حان الآن وقت صلاة';
+
+  @override
+  String get adhanScreenPhraseFajr => 'الصلاة خيرٌ من النوم';
+
+  @override
+  String get adhanScreenPhrase => 'حيّ على الصلاة، حيّ على الفلاح';
+
+  @override
+  String adhanScreenMuezzin(String name) {
+    return 'بصوت المؤذن $name';
+  }
+
+  @override
+  String get adhanScreenRunning => 'الأذان جارٍ الآن';
+
+  @override
+  String get adhanScreenSilent => 'الهاتف صامت — الأذان مستمر بلا صوت';
+
+  @override
+  String get adhanScreenAudioMuted => 'الصوت مكتوم — الأذان مستمر';
+
+  @override
+  String get adhanScreenCallMuted => 'مكالمة جارية — الصوت يرجع بعدها';
+
+  @override
+  String get adhanScreenFinished => 'انتهى الأذان — تقبّل الله صلاتك';
+
+  @override
+  String get adhanScreenStop => 'إيقاف الأذان';
+
+  @override
+  String get adhanScreenReplay => 'إعادة تشغيل الأذان';
+
+
+
+
+
+  @override
+  String get adhanScreenStoppedToast => 'توقف الأذان';
+
+
+  @override
+  String get adhanScreenPlayingToast => 'جارٍ تشغيل الأذان';
+
+  @override
+  String adhanScreenNext(String prayer, String time) {
+    return 'الصلاة التالية $prayer الساعة $time';
+  }
+
+  @override
+  String get adhanScreenDefaultLocation => 'القاهرة، مصر';
+
+  @override
+  String get adhanScreenClose => 'إغلاق شاشة الأذان';
+
+  @override
+  String get adhanScreenCompleted => 'اكتمل الأذان';
+
+  @override
+  String get adhanScreenVerseLabel => 'من نور القرآن';
+
+  @override
+  String get adhanScreenVerseFajr => '﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾';
+
+  @override
+  String get adhanScreenVerseFajrSource => 'سورة الإسراء ـ ٧٨';
+
+  @override
+  String get adhanScreenVerseDhuhr => '﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾';
+
+  @override
+  String get adhanScreenVerseDhuhrSource => 'سورة الروم ـ ١٧';
+
+  @override
+  String get adhanScreenVerseAsr => '﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾';
+
+  @override
+  String get adhanScreenVerseAsrSource => 'سورة العصر ـ ١-٢';
+
+  @override
+  String get adhanScreenVerseMaghrib => '﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾';
+
+  @override
+  String get adhanScreenVerseMaghribSource => 'سورة طه ـ ١٣٠';
+
+  @override
+  String get adhanScreenVerseIsha => '﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾';
+
+  @override
+  String get adhanScreenVerseIshaSource => 'سورة الإسراء ـ ٧٩';
+
+  @override
+  String get adhanScreenAfterDuaLabel => 'دعاء بعد الأذان';
+
+  @override
+  String get adhanScreenAfterDua => 'اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه';
+
+  @override
+  String get adhanScreenAfterDuaSource => 'رواه البخاري';
+
+  @override
+  String get adhanScreenAdhkarAfter => 'أذكار بعد الصلاة';
+
+  @override
+  String get adhanScreenCloseShort => 'إغلاق';
+
+  @override
+  String get adhanScreenReplayShort => 'إعادة الأذان';
+
+  @override
+  String get adhanPeriodMorning => 'صباحًا';
+
+  @override
+  String get adhanPeriodMidday => 'ظهرًا';
+
+  @override
+  String get adhanPeriodAfternoon => 'عصرًا';
+
+  @override
+  String get adhanPeriodEvening => 'مساءً';
+
+  @override
+  String get adhanLaterTitle => 'تذكير بالصلاة';
+
+  @override
+  String adhanLaterBody(String prayer) {
+    return 'حان وقت صلاة $prayer — لا تنسَ صلاتك';
+  }
 }

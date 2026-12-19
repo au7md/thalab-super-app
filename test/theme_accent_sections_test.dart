@@ -81,10 +81,14 @@ void main() {
       expect(_ratio(dark.text, dark.card), greaterThanOrEqualTo(4.5));
       expect(_ratio(dark.muted, dark.card), greaterThanOrEqualTo(4.5));
       expect(_ratio(dark.muted, dark.background), greaterThanOrEqualTo(4.5));
-      expect(_ratio(dark.onHero, dark.heroGradient.colors.first),
-          greaterThanOrEqualTo(4.5));
-      expect(_ratio(dark.onHero, dark.heroGradient.colors.last),
-          greaterThanOrEqualTo(4.5));
+      expect(
+        _ratio(dark.onHero, dark.heroGradient.colors.first),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _ratio(dark.onHero, dark.heroGradient.colors.last),
+        greaterThanOrEqualTo(4.5),
+      );
     }
     // لمسة الثيم ليلًا في النشط/اللمسة لا في غمس الأسطح.
     expect(
@@ -128,13 +132,14 @@ void main() {
     // برتقالي صارخ ولا أسطح أكسنت ملونة.
     expect(widgetTheme, contains('flutter.app_theme_mode'));
     expect(widgetTheme, isNot(contains('flutter.app_accent_preset')));
-    expect(widgetTheme, contains('0xFFE0AA74'));
+    expect(widgetTheme, contains('0xFFE8B57E'));
     for (final kind in ['card', 'chip', 'tile', 'cell', 'refresh']) {
       for (final mode in ['light', 'dark']) {
         expect(
-          File('android/app/src/main/res/drawable/'
-                  'widget_${kind}_bg_$mode.xml')
-              .existsSync(),
+          File(
+            'android/app/src/main/res/drawable/'
+            'widget_${kind}_bg_$mode.xml',
+          ).existsSync(),
           isTrue,
           reason: '$kind $mode',
         );

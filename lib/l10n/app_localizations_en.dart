@@ -338,6 +338,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Block screenshots and hide the vault in the recent-apps list';
 
   @override
+  String get settingsVaultHidden => 'Hide the vault from More';
+
+  @override
+  String get settingsVaultHiddenSub =>
+      'Its card disappears from the More screen; open it by long-pressing the More tab in the bottom bar';
+
+  @override
   String get settingsSearchHint =>
       'Search all settings… (e.g. muezzin, backup, الليلي)';
 
@@ -2874,7 +2881,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupEncryptSubtitle =>
-      'Extra protection if you store or send the backup off your device';
+      'On by default to protect the backup; turning it off makes a plain file';
 
   @override
   String get backupPasswordLabel => 'Backup password';
@@ -4502,6 +4509,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultSetupFailed => 'Could not set up the vault. Try again';
+
+  @override
+  String get vaultTimeoutRetry => 'The vault did not respond in time and nothing changed. Try again.';
 
   @override
   String get vaultCreated => 'Vault created ✓';
@@ -7048,6 +7058,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupPasteFirst => 'Paste the backup file content first';
 
   @override
+  String get backupImportTooLarge =>
+      'The backup content is larger than the allowed limit (10 MB) — nothing was restored';
+
+  @override
   String get backupNotThalab => 'This file is not a Thalab backup';
 
   @override
@@ -7075,7 +7089,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupIncludes =>
-      'Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup is a plain text file. The pocket has its own encrypted export.';
+      'Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup uses its own password. The pocket has its own encrypted export.';
 
   @override
   String get backupUnencryptedWarning =>
@@ -10100,4 +10114,139 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get licensesFoxBody =>
       'The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source.';
+
+
+  @override
+  String get adhanScreenBrand => 'Thalab — Rafiq';
+
+  @override
+  String get adhanScreenKicker => 'It is now time for';
+
+  @override
+  String get adhanScreenPhraseFajr => 'Prayer is better than sleep';
+
+  @override
+  String get adhanScreenPhrase => 'Come to prayer, come to success';
+
+  @override
+  String adhanScreenMuezzin(String name) {
+    return 'By muezzin $name';
+  }
+
+  @override
+  String get adhanScreenRunning => 'Adhan playing now';
+
+  @override
+  String get adhanScreenSilent => 'Phone is silent — the adhan continues without sound';
+
+  @override
+  String get adhanScreenAudioMuted => 'Muted — the adhan continues';
+
+  @override
+  String get adhanScreenCallMuted => 'Call in progress — sound returns after it';
+
+  @override
+  String get adhanScreenFinished => 'Adhan finished — may Allah accept your prayer';
+
+  @override
+  String get adhanScreenStop => 'Stop adhan';
+
+  @override
+  String get adhanScreenReplay => 'Replay adhan';
+
+
+
+
+
+  @override
+  String get adhanScreenStoppedToast => 'Adhan stopped';
+
+
+  @override
+  String get adhanScreenPlayingToast => 'Playing the adhan';
+
+  @override
+  String adhanScreenNext(String prayer, String time) {
+    return 'Next prayer $prayer at $time';
+  }
+
+  @override
+  String get adhanScreenDefaultLocation => 'Cairo, Egypt';
+
+  @override
+  String get adhanScreenClose => 'Close adhan screen';
+
+  @override
+  String get adhanScreenCompleted => 'Adhan complete';
+
+  @override
+  String get adhanScreenVerseLabel => 'From the light of the Qur\'an';
+
+  @override
+  String get adhanScreenVerseFajr => '…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.';
+
+  @override
+  String get adhanScreenVerseFajrSource => 'Qur\'an 17:78';
+
+  @override
+  String get adhanScreenVerseDhuhr => 'So glorify Allah when you reach the evening and when you reach the morning.';
+
+  @override
+  String get adhanScreenVerseDhuhrSource => 'Qur\'an 30:17';
+
+  @override
+  String get adhanScreenVerseAsr => 'By time, indeed mankind is in loss.';
+
+  @override
+  String get adhanScreenVerseAsrSource => 'Qur\'an 103:1-2';
+
+  @override
+  String get adhanScreenVerseMaghrib => '…and glorify the praises of your Lord before sunrise and before sunset.';
+
+  @override
+  String get adhanScreenVerseMaghribSource => 'Qur\'an 20:130';
+
+  @override
+  String get adhanScreenVerseIsha => 'And during the night, pray Tahajjud with it as an additional prayer for you.';
+
+  @override
+  String get adhanScreenVerseIshaSource => 'Qur\'an 17:79';
+
+  @override
+  String get adhanScreenAfterDuaLabel => 'Dua after the adhan';
+
+  @override
+  String get adhanScreenAfterDua => 'O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.';
+
+  @override
+  String get adhanScreenAfterDuaSource => 'Narrated by al-Bukhari';
+
+  @override
+  String get adhanScreenAdhkarAfter => 'Adhkar after prayer';
+
+  @override
+  String get adhanScreenCloseShort => 'Close';
+
+  @override
+  String get adhanScreenReplayShort => 'Replay adhan';
+
+  @override
+  String get adhanPeriodMorning => 'AM';
+
+  @override
+  String get adhanPeriodMidday => 'PM';
+
+  @override
+  String get adhanPeriodAfternoon => 'PM';
+
+  @override
+  String get adhanPeriodEvening => 'PM';
+
+  @override
+  String get adhanLaterTitle => 'Prayer reminder';
+
+  @override
+  String adhanLaterBody(String prayer) {
+    return 'It is time for $prayer — do not forget your prayer';
+  }
 }

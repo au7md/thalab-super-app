@@ -118,6 +118,8 @@
   "settingsUpdateCheckSub": "فحص هادئ لأحدث إصدار مرة كل 10 أيام عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد",
   "settingsVaultSecure": "حماية شاشة الخزنة",
   "settingsVaultSecureSub": "منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة",
+  "settingsVaultHidden": "إخفاء الخزنة من «المزيد»",
+  "settingsVaultHiddenSub": "تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي",
   "settingsSearchHint": "ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)",
   "settingsSearchClear": "مسح البحث",
   "settingsNoResultsTitle": "لا إعداد بهذا الاسم",
@@ -1819,7 +1821,7 @@
     }
   },
   "backupEncryptTitle": "تشفير النسخة بكلمة مرور",
-  "backupEncryptSubtitle": "حماية إضافية لو هتحفظ النسخة أو تبعتها بره جهازك",
+  "backupEncryptSubtitle": "مفعّل افتراضيًا لحماية النسخة؛ إيقافه يجعلها ملفًا عاديًا",
   "backupPasswordLabel": "كلمة مرور النسخة",
   "backupPasswordConfirmLabel": "تأكيد كلمة المرور",
   "backupPasswordHint": "8 أحرف على الأقل — اختر كلمة قوية تتذكرها",
@@ -2930,6 +2932,7 @@
   "verseToolbarShare": "تحرير للمشاركة",
   "verseCopiedToast": "نُسخت الآية",
   "vaultSetupFailed": "تعذّر تجهيز الخزنة، حاول مرة أخرى",
+  "vaultTimeoutRetry": "الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.",
   "vaultCreated": "تم إنشاء الخزنة ✓",
   "vaultPinChanged": "تم تغيير الرقم ✓",
   "vaultTooManyAttempts": "محاولات كثيرة، الخزنة مقفولة مؤقتاً",
@@ -4512,9 +4515,21 @@
   "ageBirthdayReminderSub": "إشعار احتفالي جميل في يوم ميلادك كل سنة، على جهازك فقط",
   "ageBirthdayReminderTime": "وقت التذكير",
   "notifBirthdayTitle": "🎂 كل سنة وانت طيب يا {name}!",
-  "@notifBirthdayTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifBirthdayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifBirthdayBody": "اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉",
-  "@notifBirthdayBody": {"placeholders": {"age": {"type": "int"}}},
+  "@notifBirthdayBody": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "notifChannelBirthdayName": "عيد الميلاد - الثعلب",
   "passwordStrengthWeak": "ضعيفة",
   "passwordStrengthMedium": "متوسطة",
@@ -4700,6 +4715,7 @@
   "backupSummarySubjects": "المواد",
   "backupRestoreAction": "استعادة",
   "backupPasteFirst": "الصق محتوى ملف النسخة الاحتياطية أولاً",
+  "backupImportTooLarge": "محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات",
   "backupNotThalab": "هذا الملف ليس نسخة احتياطية من تطبيق الثعلب",
   "backupRestoreTitle": "استعادة النسخة؟",
   "backupRestoreBody": "ستُستبدل بياناتك الحالية بالنسخة:\n{summary}\n\nلا يمكن التراجع.",
@@ -4715,7 +4731,7 @@
   "backupTitle": "النسخ الاحتياطي",
   "backupDataSafe": "بياناتك في أمان",
   "backupNoneThisSession": "لم تُنشأ نسخة في هذه الجلسة بعد",
-  "backupIncludes": "يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة ملف نصي عادي. للجيب تصديره المشفر المستقل.",
+  "backupIncludes": "يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للجيب تصديره المشفر المستقل.",
   "backupUnencryptedWarning": "\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.",
   "backupShareFile": "مشاركة ملف",
   "backupCopyToClipboard": "نسخ للحافظة",
@@ -5005,7 +5021,13 @@
   "notifFajrPreEmpty": "ستظهر الأصوات هنا فور إضافتها للتطبيق، ولن يرن المنبه قبل اختيار صوت.",
   "notifFajrPreMinutes": "قبل الفجر بـ",
   "notifFajrPreMinutesValue": "{minutes} دقيقة",
-  "@notifFajrPreMinutesValue": {"placeholders": {"minutes": {"type": "String"}}},
+  "@notifFajrPreMinutesValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreRepeat": "تكرار الصوت",
   "notifFajrPreVolume": "مستوى صوت المنبه",
   "notifFajrPreVibrate": "اهتزاز مع الصوت",
@@ -5013,10 +5035,28 @@
   "notifFajrPreRespectSilentSub": "لا صوت والموبايل صامت أو اهتزاز، حتى يرجع للوضع العادي",
   "notifFajrPreAlarmTitle": "منبه قبل الفجر",
   "notifFajrPreAlarmBody": "{name}، اقترب أذان الفجر (بعد {minutes} دقيقة)",
-  "@notifFajrPreAlarmBody": {"placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}},
+  "@notifFajrPreAlarmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreStop": "إيقاف المنبه",
   "notifFajrPreSummaryOn": "منبه قبل الفجر: قبلها بـ{minutes} دقيقة • {sound}",
-  "@notifFajrPreSummaryOn": {"placeholders": {"minutes": {"type": "String"}, "sound": {"type": "String"}}},
+  "@notifFajrPreSummaryOn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreSummaryNoSound": "منبه قبل الفجر مفعّل • بانتظار اختيار صوت",
   "notifFajrPreSummaryOff": "منبه قبل الفجر متوقف",
   "notifSavePrayer": "حفظ إعداد {name}",
@@ -6731,5 +6771,70 @@
   "licensesAppTitle": "تطبيق «الثعلب» وكوده",
   "licensesAppBody": "جميع الحقوق محفوظة © 2026 أحمد محمد (au7md). كود التطبيق ملك خاص لصاحبه؛ لا يجوز نسخه أو تعديله أو توزيعه دون إذن. التفاصيل في ملف LICENSE بالمستودع. هذا لا يمس حقوق أصحاب المكتبات والمحتوى المرخّص أدناه.",
   "licensesFoxTitle": "رسوم الثعلب وأيقونته",
-  "licensesFoxBody": "أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها."
+  "licensesFoxBody": "أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها.",
+  "adhanScreenBrand": "الثعلب ـ رفيق",
+  "adhanScreenKicker": "حان الآن وقت صلاة",
+  "adhanScreenPhraseFajr": "الصلاة خيرٌ من النوم",
+  "adhanScreenPhrase": "حيّ على الصلاة، حيّ على الفلاح",
+  "adhanScreenMuezzin": "بصوت المؤذن {name}",
+  "@adhanScreenMuezzin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanScreenRunning": "الأذان جارٍ الآن",
+  "adhanScreenSilent": "الهاتف صامت — الأذان مستمر بلا صوت",
+  "adhanScreenAudioMuted": "الصوت مكتوم — الأذان مستمر",
+  "adhanScreenCallMuted": "مكالمة جارية — الصوت يرجع بعدها",
+  "adhanScreenFinished": "انتهى الأذان — تقبّل الله صلاتك",
+  "adhanScreenStop": "إيقاف الأذان",
+  "adhanScreenReplay": "إعادة تشغيل الأذان",
+  "adhanScreenStoppedToast": "توقف الأذان",
+  "adhanScreenPlayingToast": "جارٍ تشغيل الأذان",
+  "adhanScreenNext": "الصلاة التالية {prayer} الساعة {time}",
+  "@adhanScreenNext": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanScreenDefaultLocation": "القاهرة، مصر",
+  "adhanScreenClose": "إغلاق شاشة الأذان",
+  "adhanScreenCompleted": "اكتمل الأذان",
+  "adhanScreenVerseLabel": "من نور القرآن",
+  "adhanScreenVerseFajr": "﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾",
+  "adhanScreenVerseFajrSource": "سورة الإسراء ـ ٧٨",
+  "adhanScreenVerseDhuhr": "﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾",
+  "adhanScreenVerseDhuhrSource": "سورة الروم ـ ١٧",
+  "adhanScreenVerseAsr": "﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾",
+  "adhanScreenVerseAsrSource": "سورة العصر ـ ١-٢",
+  "adhanScreenVerseMaghrib": "﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾",
+  "adhanScreenVerseMaghribSource": "سورة طه ـ ١٣٠",
+  "adhanScreenVerseIsha": "﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾",
+  "adhanScreenVerseIshaSource": "سورة الإسراء ـ ٧٩",
+  "adhanScreenAfterDuaLabel": "دعاء بعد الأذان",
+  "adhanScreenAfterDua": "اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه",
+  "adhanScreenAfterDuaSource": "رواه البخاري",
+  "adhanScreenAdhkarAfter": "أذكار بعد الصلاة",
+  "adhanScreenCloseShort": "إغلاق",
+  "adhanScreenReplayShort": "إعادة الأذان",
+  "adhanPeriodMorning": "صباحًا",
+  "adhanPeriodMidday": "ظهرًا",
+  "adhanPeriodAfternoon": "عصرًا",
+  "adhanPeriodEvening": "مساءً",
+  "adhanLaterTitle": "تذكير بالصلاة",
+  "adhanLaterBody": "حان وقت صلاة {prayer} — لا تنسَ صلاتك",
+  "@adhanLaterBody": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  }
 }

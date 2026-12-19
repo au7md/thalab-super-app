@@ -22,7 +22,7 @@ import '../../../core/design/thalab_design.dart';
 
 /// النسخ الاحتياطي بلغة «لوحة حية»: كارت حالة صادق (آخر نسخة
 /// ووقتها وتشفيرها)، تصدير فعلي مشاركةً ملفًا أو نسخًا للحافظة
-/// مع تشفير اختياري، واستيراد فعلي من ملف الجهاز أو بلصق
+/// مع تشفير افتراضي بكلمة مرور، واستيراد فعلي من ملف الجهاز أو بلصق
 /// المحتوى — وكل خطوة في كارت مستقل بسهم فتح.
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key});
@@ -32,11 +32,16 @@ class BackupScreen extends StatefulWidget {
 }
 
 class _BackupScreenState extends State<BackupScreen> {
+  /// سقف استيراد ملف النسخة: النسخة JSON تفضيلات بلا وسائط،
+  /// فـ10 ميجابايت أضعاف أي نسخة حقيقية، و50 كانت تسمح بملف
+  /// يخنق الذاكرة وحقل النص معًا.
+  static const int _maxImportBytes = 10 * 1024 * 1024;
+
   final _hub = ThalabHubService.instance;
   final _pasteCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _passwordConfirmCtrl = TextEditingController();
-  bool _encrypt = false;
+  bool _encrypt = true;
   bool _showPassword = false;
   bool _busy = false;
   String? _lastInfo;
@@ -74,13 +79,14 @@ class _BackupScreenState extends State<BackupScreen> {
       picked = await Vault2Picker.pick(
         imagesOnly: false,
         multiple: false,
-        maxBytes: 50 * 1024 * 1024,
+        maxBytes: _maxImportBytes,
       );
       if (picked.isEmpty || !mounted) return;
       final raw = await File(picked.first.path).readAsString();
       if (!mounted) return;
-      _pasteCtrl.text = raw.trim();
-      await _restore();
+      // النص الخام يمر مباشرة للاستعادة، لا عبر حقل اللصق:
+      // وضع ملف كامل في TextField كان يعيد تخطيطه ورسمه كله.
+      await _restore(raw);
     } catch (e) {
       if (mounted) _toast('$e');
     } finally {
@@ -163,10 +169,13 @@ class _BackupScreenState extends State<BackupScreen> {
         _toast(l10n.backupCopied);
         _clipTimer?.cancel();
         _clipTimer = Timer(const Duration(minutes: 2), () async {
-          final cur = await Clipboard.getData(Clipboard.kTextPlain);
-          if (cur?.text == json) {
-            await Clipboard.setData(const ClipboardData(text: ''));
-          }
+          // فشل الحافظة هنا لا يرمي خطأ غير مُمسك في مؤقّت.
+          try {
+            final cur = await Clipboard.getData(Clipboard.kTextPlain);
+            if (cur?.text == json) {
+              await Clipboard.setData(const ClipboardData(text: ''));
+            }
+          } catch (_) {}
         });
       }
     } catch (e) {
@@ -262,11 +271,18 @@ class _BackupScreenState extends State<BackupScreen> {
     return result;
   }
 
-  Future<void> _restore() async {
+  Future<void> _restore([String? rawOverride]) async {
     final l10n = AppLocalizations.of(context);
-    var raw = _pasteCtrl.text.trim();
+    var raw = (rawOverride ?? _pasteCtrl.text).trim();
     if (raw.isEmpty) {
       _toast(l10n.backupPasteFirst);
+      return;
+    }
+    // سقف اللصق نفس سقف الملف: لصق ضخم كان يمر بلا حد إلى
+    // فك التشفير وjsonDecode فيخنق الذاكرة. طول النص وحدات
+    // UTF-16، فهو سقف متحفظ لا يرفض أي نسخة حقيقية.
+    if (raw.length > _maxImportBytes) {
+      _toast(l10n.backupImportTooLarge);
       return;
     }
     // الظرف الأصلي وكلمة مروره يُمرَّران للاستيراد كما هما:

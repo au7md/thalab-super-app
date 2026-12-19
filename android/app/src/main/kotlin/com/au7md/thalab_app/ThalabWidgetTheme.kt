@@ -52,8 +52,10 @@ object ThalabWidgetTheme {
             dark = dark,
             onAccent = 0xFFFFF6EA.toInt(),
             ink = if (dark) 0xFFF2EBE2.toInt() else 0xFF342114.toInt(),
-            muted = if (dark) 0xFFB8AA99.toInt() else 0xFF7A6753.toInt(),
-            accentText = if (dark) 0xFFE0AA74.toInt() else 0xFF9A5F2E.toInt(),
+            // تباين مقاس: الباهت/المميز أغمق فاتحًا وأفتح ليليًا
+            // حتى يبقى كل نص ≥4.5:1 على أسطح الخلايا في الوضعين.
+            muted = if (dark) 0xFFC9BBA6.toInt() else 0xFF6B5138.toInt(),
+            accentText = if (dark) 0xFFE8B57E.toInt() else 0xFF8A5224.toInt(),
             cardBg = if (dark) R.drawable.widget_card_bg_dark
             else R.drawable.widget_card_bg_light,
             actionBg = R.drawable.widget_action_bg,
@@ -82,10 +84,16 @@ object ThalabWidgetTheme {
         accentIds: IntArray = intArrayOf(),
         chipIds: IntArray = intArrayOf(),
         actionIds: IntArray = intArrayOf(),
-        iconIds: IntArray = intArrayOf()
+        iconIds: IntArray = intArrayOf(),
+        topSurface: Boolean = false
     ): Palette {
         val pal = palette(context)
         views.setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
+        // السطح العلوي من لوحة التطبيق لا من نسخة الليل الثابتة:
+        // خلطه كان يجعل عدّاد الصلاة داكنًا على داكن عند أحمد.
+        if (topSurface) {
+            views.setInt(R.id.w_top, "setBackgroundResource", pal.cellBg)
+        }
         for (id in inkIds) views.setTextColor(id, pal.ink)
         for (id in mutedIds) views.setTextColor(id, pal.muted)
         for (id in accentIds) views.setTextColor(id, pal.accentText)

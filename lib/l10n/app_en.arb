@@ -115,6 +115,8 @@
   "settingsUpdateCheckSub": "A quiet check for the latest version once every 10 days when you open “More”, with an in-app notice when one is available",
   "settingsVaultSecure": "Vault screen protection",
   "settingsVaultSecureSub": "Block screenshots and hide the vault in the recent-apps list",
+  "settingsVaultHidden": "Hide the vault from More",
+  "settingsVaultHiddenSub": "Its card disappears from the More screen; open it by long-pressing the More tab in the bottom bar",
   "settingsSearchHint": "Search all settings… (e.g. muezzin, backup, الليلي)",
   "settingsSearchClear": "Clear search",
   "settingsNoResultsTitle": "No setting by that name",
@@ -1063,7 +1065,7 @@
     }
   },
   "backupEncryptTitle": "Encrypt backup with a password",
-  "backupEncryptSubtitle": "Extra protection if you store or send the backup off your device",
+  "backupEncryptSubtitle": "On by default to protect the backup; turning it off makes a plain file",
   "backupPasswordLabel": "Backup password",
   "backupPasswordConfirmLabel": "Confirm password",
   "backupPasswordHint": "At least 8 characters — choose a strong one you will remember",
@@ -1812,6 +1814,7 @@
   "verseToolbarShare": "Edit to share",
   "verseCopiedToast": "Verse copied",
   "vaultSetupFailed": "Could not set up the vault. Try again",
+  "vaultTimeoutRetry": "The vault did not respond in time and nothing changed. Try again.",
   "vaultCreated": "Vault created ✓",
   "vaultPinChanged": "PIN changed ✓",
   "vaultTooManyAttempts": "Too many attempts. The vault is temporarily locked",
@@ -3394,9 +3397,21 @@
   "ageBirthdayReminderSub": "A cheerful yearly notification on your birthday, on your device only",
   "ageBirthdayReminderTime": "Reminder time",
   "notifBirthdayTitle": "🎂 Happy birthday, {name}!",
-  "@notifBirthdayTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifBirthdayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifBirthdayBody": "Today is your birthday, you turned {age}. Thalab celebrates with you, have a wonderful year 🎉",
-  "@notifBirthdayBody": {"placeholders": {"age": {"type": "int"}}},
+  "@notifBirthdayBody": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "notifChannelBirthdayName": "Birthday - Thalab",
   "passwordStrengthWeak": "Weak",
   "passwordStrengthMedium": "Medium",
@@ -3582,6 +3597,7 @@
   "backupSummarySubjects": "Subjects",
   "backupRestoreAction": "Restore",
   "backupPasteFirst": "Paste the backup file content first",
+  "backupImportTooLarge": "The backup content is larger than the allowed limit (10 MB) — nothing was restored",
   "backupNotThalab": "This file is not a Thalab backup",
   "backupRestoreTitle": "Restore backup?",
   "backupRestoreBody": "Your current data will be replaced by the backup:\n{summary}\n\nThis cannot be undone.",
@@ -3597,7 +3613,7 @@
   "backupTitle": "Backup",
   "backupDataSafe": "Your data is safe",
   "backupNoneThisSession": "No backup created in this session yet",
-  "backupIncludes": "Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup is a plain text file. The pocket has its own encrypted export.",
+  "backupIncludes": "Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup uses its own password. The pocket has its own encrypted export.",
   "backupUnencryptedWarning": "\nWarning: the backup is unencrypted and may include your saved location and birth date if you entered them. Keep it somewhere safe and share it only with yourself.",
   "backupShareFile": "Share file",
   "backupCopyToClipboard": "Copy to clipboard",
@@ -3887,7 +3903,13 @@
   "notifFajrPreEmpty": "Sounds will appear here once added to the app; the alarm will not ring before you choose one.",
   "notifFajrPreMinutes": "Before Fajr by",
   "notifFajrPreMinutesValue": "{minutes} min",
-  "@notifFajrPreMinutesValue": {"placeholders": {"minutes": {"type": "String"}}},
+  "@notifFajrPreMinutesValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreRepeat": "Repeat the sound",
   "notifFajrPreVolume": "Alarm volume",
   "notifFajrPreVibrate": "Vibrate with the sound",
@@ -3895,10 +3917,28 @@
   "notifFajrPreRespectSilentSub": "No sound while the phone is silent or on vibrate, until it returns to normal",
   "notifFajrPreAlarmTitle": "Pre-Fajr alarm",
   "notifFajrPreAlarmBody": "{name}, the Fajr adhan is near (in {minutes} min)",
-  "@notifFajrPreAlarmBody": {"placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}},
+  "@notifFajrPreAlarmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreStop": "Stop alarm",
   "notifFajrPreSummaryOn": "Pre-Fajr alarm: {minutes} min before • {sound}",
-  "@notifFajrPreSummaryOn": {"placeholders": {"minutes": {"type": "String"}, "sound": {"type": "String"}}},
+  "@notifFajrPreSummaryOn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreSummaryNoSound": "Pre-Fajr alarm on • waiting for a sound choice",
   "notifFajrPreSummaryOff": "Pre-Fajr alarm off",
   "notifSavePrayer": "Save {name} settings",
@@ -5534,5 +5574,70 @@
   "licensesAppTitle": "The Thalab app and its code",
   "licensesAppBody": "Copyright © 2026 Ahmed Mohamed (au7md). All rights reserved. The app code is its owner’s private property; it may not be copied, modified, or distributed without permission. See the LICENSE file in the repository. This does not affect the rights of the library and content owners licensed below.",
   "licensesFoxTitle": "Fox artwork and app icon",
-  "licensesFoxBody": "The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source."
+  "licensesFoxBody": "The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source.",
+  "adhanScreenBrand": "Thalab — Rafiq",
+  "adhanScreenKicker": "It is now time for",
+  "adhanScreenPhraseFajr": "Prayer is better than sleep",
+  "adhanScreenPhrase": "Come to prayer, come to success",
+  "adhanScreenMuezzin": "By muezzin {name}",
+  "@adhanScreenMuezzin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanScreenRunning": "Adhan playing now",
+  "adhanScreenSilent": "Phone is silent — the adhan continues without sound",
+  "adhanScreenAudioMuted": "Muted — the adhan continues",
+  "adhanScreenCallMuted": "Call in progress — sound returns after it",
+  "adhanScreenFinished": "Adhan finished — may Allah accept your prayer",
+  "adhanScreenStop": "Stop adhan",
+  "adhanScreenReplay": "Replay adhan",
+  "adhanScreenStoppedToast": "Adhan stopped",
+  "adhanScreenPlayingToast": "Playing the adhan",
+  "adhanScreenNext": "Next prayer {prayer} at {time}",
+  "@adhanScreenNext": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanScreenDefaultLocation": "Cairo, Egypt",
+  "adhanScreenClose": "Close adhan screen",
+  "adhanScreenCompleted": "Adhan complete",
+  "adhanScreenVerseLabel": "From the light of the Qur'an",
+  "adhanScreenVerseFajr": "…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.",
+  "adhanScreenVerseFajrSource": "Qur'an 17:78",
+  "adhanScreenVerseDhuhr": "So glorify Allah when you reach the evening and when you reach the morning.",
+  "adhanScreenVerseDhuhrSource": "Qur'an 30:17",
+  "adhanScreenVerseAsr": "By time, indeed mankind is in loss.",
+  "adhanScreenVerseAsrSource": "Qur'an 103:1-2",
+  "adhanScreenVerseMaghrib": "…and glorify the praises of your Lord before sunrise and before sunset.",
+  "adhanScreenVerseMaghribSource": "Qur'an 20:130",
+  "adhanScreenVerseIsha": "And during the night, pray Tahajjud with it as an additional prayer for you.",
+  "adhanScreenVerseIshaSource": "Qur'an 17:79",
+  "adhanScreenAfterDuaLabel": "Dua after the adhan",
+  "adhanScreenAfterDua": "O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.",
+  "adhanScreenAfterDuaSource": "Narrated by al-Bukhari",
+  "adhanScreenAdhkarAfter": "Adhkar after prayer",
+  "adhanScreenCloseShort": "Close",
+  "adhanScreenReplayShort": "Replay adhan",
+  "adhanPeriodMorning": "AM",
+  "adhanPeriodMidday": "PM",
+  "adhanPeriodAfternoon": "PM",
+  "adhanPeriodEvening": "PM",
+  "adhanLaterTitle": "Prayer reminder",
+  "adhanLaterBody": "It is time for {prayer} — do not forget your prayer",
+  "@adhanLaterBody": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  }
 }

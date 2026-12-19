@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/adhkar_data.dart';
+import 'package:thalab_app/core/adhkar_progress.dart';
 import 'package:thalab_app/core/app_routes.dart';
 import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
 import 'package:thalab_app/features/rafiq/adhkar_reader_screen.dart';
@@ -67,7 +68,8 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('قلب القارئ يحفظ في مفتاح المفضلة القديم نفسه', (t) async {
+  testWidgets('قلب القارئ يحفظ بالمفتاح الثابت في قائمة المفضلة نفسها',
+      (t) async {
     seedPreferences();
     final item = AdhkarRepository.morningAdhkar.first;
     await renderScreen(
@@ -82,9 +84,16 @@ void main() {
     await t.tap(find.byTooltip('إضافة للمفضلة'));
     await t.pump(const Duration(milliseconds: 200));
     final prefs = await SharedPreferences.getInstance();
+    // القائمة نفسها (`adhkar_favorites`) حتى لا تضيع مفضلة قديمة،
+    // لكن العنصر الجديد بالمفتاح الثابت لا hashCode؛ والقديم يُقرأ
+    // ويُرحَّل (مغطى في اختبارات الهجرة).
     expect(
       prefs.getStringList('adhkar_favorites'),
-      contains(item.text.hashCode.toString()),
+      contains(AdhkarProgress.stableDhikrKey(item.text)),
+    );
+    expect(
+      prefs.getStringList('adhkar_favorites'),
+      isNot(contains(item.text.hashCode.toString())),
     );
     expect(find.byTooltip('إزالة من المفضلة'), findsOneWidget);
     await unmountScreen(t);

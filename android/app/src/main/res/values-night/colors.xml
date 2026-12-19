@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_bg">#211E1A</color>
+    <!-- قاعدة الافتتاحية الداكنة نفسها (ThalabPalette.night). -->
+    <color name="splash_bg">#12100E</color>
 </resources>

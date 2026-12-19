@@ -301,12 +301,13 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     });
     Haptics.mediumImpact();
 
+    // مؤقّت واحد 150ms للوقت والموجة معًا: كان مؤقّتان (100 و110)
+    // يعيدان بناء الشاشة ~19 مرة/ثانية. أعشار الثانية ما زالت
+    // تتحرك بسلاسة والموجة تتقدم بنفس الإيقاع تقريبًا.
     _uiTimer?.cancel();
-    _uiTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      if (mounted && _isRecording && !_isPaused) setState(() {});
-    });
     _ampTimer?.cancel();
-    _ampTimer = Timer.periodic(const Duration(milliseconds: 110), (_) async {
+    _ampTimer = null;
+    _uiTimer = Timer.periodic(const Duration(milliseconds: 150), (_) async {
       if (!mounted || !_isRecording || _isPaused) return;
       var amp = 0.2;
       try {

@@ -74,8 +74,13 @@ if [ -n "${BT:-}" ] && [ -x "$BT/apksigner" ]; then
   if "$BT/apksigner" verify --print-certs "$APK" > "$CERTS_TMP" 2>&1; then
     CERT=$(grep -oE 'certificate SHA-256 digest: [0-9a-f]+' "$CERTS_TMP" | head -1 | awk '{print $NF}')
     say "signing cert       ${CERT:-?}"
-    if [ -n "${CERT:-}" ]; then
-      pass "التوقيع سليم (apksigner verify)"
+    # بصمة شهادة الإصدار الدائمة مثبّتة: توقيع سليم بمفتاح آخر
+    # (debug مثلًا) لا يحدّث فوق نسخ المستخدمين، فهو فشل لا نجاح.
+    EXPECT_CERT="8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49"
+    if [ "${CERT:-}" = "$EXPECT_CERT" ]; then
+      pass "التوقيع سليم وبصمة الشهادة هي بصمة الإصدار المعتمدة"
+    elif [ -n "${CERT:-}" ]; then
+      fail "بصمة الشهادة $CERT ليست بصمة الإصدار المعتمدة $EXPECT_CERT"
     else
       fail "apksigner لم يطبع بصمة الشهادة"
     fi

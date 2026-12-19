@@ -6,14 +6,38 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// التوقيع: لو فيه android/key.properties (محليًا، مش مرفوع) نستخدم مفتاح الإصدار،
-// وإلا نرجع لمفتاح الـdebug عشان `flutter build apk --release` يشتغل من غير مفاتيح.
-// نفس القيم اللي الـCI كان بيكتبها من الأسرار: storeFile/storePassword/keyAlias/keyPassword.
+// التوقيع: لو فيه android/key.properties (محليًا، مش مرفوع) نستخدم مفتاح الإصدار.
+// غيابه في بناء release يفشل بصوت عالٍ، لا توقيع debug صامت ينتج APK
+// لا يحدّث فوق نسخ المستخدمين. الاستثناء الوحيد علم صريح لبوابة
+// فحص R8 في CI فقط: -PallowDebugSignedRelease=true أو متغير بيئة
+// THALAB_ALLOW_DEBUG_SIGNED_RELEASE=1 (ناتجه لا يُرفع ولا يُنشر أبدًا).
+// نفس القيم اللي الـCI بيكتبها من الأسرار: storeFile/storePassword/keyAlias/keyPassword.
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 val hasReleaseKeystore = keystorePropertiesFile.exists()
 if (hasReleaseKeystore) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+val allowDebugSignedRelease =
+    providers.gradleProperty("allowDebugSignedRelease").orNull == "true" ||
+        System.getenv("THALAB_ALLOW_DEBUG_SIGNED_RELEASE") == "1"
+if (!hasReleaseKeystore && !allowDebugSignedRelease) {
+    // لا نفشل عند التهيئة وحدها (analyze/test/debug لا تحتاج مفتاحًا):
+    // الفشل مربوط بمهام تجميع/حزم release فقط.
+    tasks.configureEach {
+        if (name.startsWith("assembleRelease") ||
+            name.startsWith("bundleRelease") ||
+            name.startsWith("packageRelease")
+        ) {
+            doFirst {
+                throw GradleException(
+                    "android/key.properties غير موجود: بناء release بلا مفتاح " +
+                        "الإصدار ممنوع (لا توقيع debug صامت). ضع key.properties " +
+                        "أو مرّر -PallowDebugSignedRelease=true لفحص محلي فقط.",
+                )
+            }
+        }
+    }
 }
 
 android {
@@ -34,8 +58,6 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // التطبيق عربي/إنجليزي فقط: لا موارد مكتبات بلغات أخرى في الحزمة.
-        resourceConfigurations += listOf("ar", "en")
     }
 
     signingConfigs {
@@ -46,18 +68,6 @@ android {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
             }
-        }
-    }
-
-    packaging {
-        resources {
-            excludes += listOf(
-                "DebugProbesKt.bin",
-                "kotlin-tooling-metadata.json",
-                "kotlin/**",
-                "META-INF/*.version",
-                "META-INF/*.kotlin_module",
-            )
         }
     }
 
@@ -81,6 +91,9 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // موجّه بصمة مربوط بفك مفتاح الجيب (CryptoObject) في
+    // VaultKeystoreChannel؛ صريح بدل الاعتماد على نسخة local_auth العابرة.
+    implementation("androidx.biometric:biometric:1.1.0")
     // محرك تحرير الفيديو (MediaToolsChannel / VideoEditChannel)
     implementation("androidx.media3:media3-transformer:1.5.1")
     implementation("androidx.media3:media3-effect:1.5.1")

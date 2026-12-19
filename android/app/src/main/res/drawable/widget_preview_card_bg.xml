@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- خلفية معاينة منتقي الويدجت فقط: ألوان صريحة حتى تظهر كما هي في أي لانشر. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFF8EE" />
+    <stroke android:width="1dp" android:color="#E8D9C4" />
+    <corners android:radius="20dp" />
+</shape>

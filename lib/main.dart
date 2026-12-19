@@ -40,11 +40,13 @@ import 'features/rafiq/prayer_times_ui.dart';
 import 'features/rafiq/ramadan_mode_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
+import 'features/rafiq/adhan_screen.dart';
 import 'features/rafiq/rafiqi_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/sadaqah_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/focus/pomodoro_screen.dart';
+import 'core/vault_visibility.dart';
 import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
 import 'features/more/system/whats_new.dart';
@@ -60,6 +62,12 @@ part 'main_rafiq_tab.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // سقف ذاكرة الصور: الافتراضي (100MB/1000 صورة) يزاحم المعرض
+  // وصفحات المصحف على أجهزة ضعيفة؛ 64MB/300 تكفي المصغرات
+  // والصفحات المعروضة وتعيد فك الباقي عند الحاجة.
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 300
+    ..maximumSizeBytes = 64 << 20;
   // يسجّل آخر الأخطاء على الجهاز (بدون أي إرسال) عشان شاشة سجل الأخطاء.
   ErrorLog.instance.install();
   // الخطوط محزومة داخل التطبيق (assets/google_fonts) فلا تنزيل من الشبكة وقت التشغيل.
@@ -84,8 +92,23 @@ Future<void> main() async {
     guarded(PrayerSettings.load(), 'Prayer settings'),
     guarded(ThemeController.instance.load(), 'Theme'),
     guarded(LocaleController.instance.load(), 'Locale'),
+    guarded(VaultVisibility.load(), 'Vault visibility'),
   ]);
-  runApp(ThalabApp(boot: _bootServices()));
+  // تهيئة الخدمات لا تبدأ قبل أول إطار: فكّ قاعدة المناطق
+  // الزمنية وتهيئة الإشعارات عمل متزامن ثقيل كان يزاحم حركة
+  // الافتتاحية الأولى فيهتزّ الفتح. تبدأ بعد أول إطار ولحظة
+  // دخول القوس، وتكمل أثناء بقاء الافتتاحية التي تنتظرها
+  // بمهلة قصيرة فوق البقاء ثم تدخل والتهيئة تكمل في الخلفية.
+  final boot = Completer<void>();
+  runApp(ThalabApp(boot: boot.future));
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    try {
+      await _bootServices();
+    } finally {
+      if (!boot.isCompleted) boot.complete();
+    }
+  });
 }
 
 /// تهيئة الخدمات الثقيلة بالتوازي مع شاشة الافتتاح. لا تُرمي أخطاء أبداً.
@@ -115,12 +138,22 @@ class ThalabApp extends StatelessWidget {
             return ValueListenableBuilder<Locale>(
               valueListenable: LocaleController.instance.locale,
               builder: (_, currentLocale, __) {
+                // الوضع الصريح (فاتح/داكن) يبني ثيمه وحده عند
+                // الفتح بدل بناء الثيمين معًا في أول إطار؛ وحسب
+                // النظام يبنيهما لأنه قد يتبدل. عند تبديل الوضع
+                // لاحقًا يُبنى الثيم الآخر في تلك اللحظة فقط.
+                final lightTheme = currentMode == ThemeMode.dark
+                    ? null
+                    : ThalabTheme.buildLightTheme(currentAccent);
+                final darkTheme = currentMode == ThemeMode.light
+                    ? null
+                    : ThalabTheme.buildDarkTheme(currentAccent);
                 return MaterialApp(
                   onGenerateTitle: (context) =>
                       AppLocalizations.of(context).appTitle,
                   debugShowCheckedModeBanner: false,
-                  theme: ThalabTheme.buildLightTheme(currentAccent),
-                  darkTheme: ThalabTheme.buildDarkTheme(currentAccent),
+                  theme: lightTheme ?? darkTheme,
+                  darkTheme: darkTheme ?? lightTheme,
                   themeMode: currentMode,
                   builder: (context, child) =>
                       ThalabBackground(child: child ?? const SizedBox.shrink()),
@@ -188,13 +221,16 @@ class _MainShellScreenState extends State<MainShellScreen>
     WidgetsBinding.instance.addObserver(this);
     MainShellScreen.tabIndex.value = 0;
     // لقطة ويدجت الشاشة الرئيسية ببيانات حقيقية، ومزامنة أفعالها
-    // الراجعة (سبحة/أذكار/مهام) عند كل فتح وعودة للتطبيق.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // الراجعة (سبحة/أذكار/مهام) عند كل فتح وعودة للتطبيق،
+    // و«الجديد في النسخة» مرة واحدة بعد كل تحديث. كلاهما بعد
+    // استقرار انتقال الافتتاحية للرئيسية لا في أول إطار منها:
+    // حساب اللقطة وإرسالها كانا يزاحمان إطارات التلاشي، وحوار
+    // «الجديد» قد يقفز في منتصف الدخول خضةً.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 750));
+      if (!mounted) return;
       WidgetSnapshotService.push();
-    });
-    // «الجديد في النسخة» مرة واحدة بعد كل تحديث.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) maybeShowWhatsNew(context);
+      maybeShowWhatsNew(context);
     });
     // ضغطة إشعار رفيق تفتح وجهتها (صلاة/أذكار/مصحف/رمضان...).
     RafiqNotificationsService.onNotificationTap = _openNotificationPayload;
@@ -241,22 +277,59 @@ class _MainShellScreenState extends State<MainShellScreen>
     super.dispose();
   }
 
+  /// شاشة أذان مفتوحة الآن؟ إشعار كامل الشاشة + ضغطة إشعار
+  /// معًا كانا يدفعان شاشتين فوق بعضهما.
+  bool _adhanScreenOpen = false;
+
   void _openNotificationPayload(String payload) {
     if (!mounted) return;
-    // حمولات الويدجت قائمة مغلقة؛ حمولات الإشعارات القديمة
-    // (pocket_capsule وغيرها) تبقى كما هي.
-    if (payload != 'pocket_capsule' &&
-        payload != 'sadaqah' &&
-        payload != 'age' &&
-        !isWidgetPayload(payload)) {
+    // شاشة الأذان عند وقته (إشعار كامل الشاشة/ضغطته): تُفتح
+    // فوق أي شاشة حالية، وإغلاقها يطفئ وضع فوق القفل في
+    // MainActivity حتى لا يبقى التطبيق ظاهرًا فوق القفل.
+    final adhan = parseAdhanPayload(payload);
+    if (adhan != null) {
+      if (_adhanScreenOpen) return;
+      _adhanScreenOpen = true;
+      Navigator.of(context)
+          .push(MaterialPageRoute(
+            builder: (_) => AdhanScreen(
+              prayerKey: adhan.prayerKey,
+              startedAt:
+                  DateTime.fromMillisecondsSinceEpoch(adhan.startedMs),
+            ),
+            fullscreenDialog: true,
+          ))
+          .whenComplete(() {
+        _adhanScreenOpen = false;
+        _openPayloadChannel
+            .invokeMethod('clearAdhanLock')
+            .catchError((_) => null);
+      });
+      return;
+    }
+    // حمولات الويدجت قائمة مغلقة؛ وحمولات الإشعارات التي ليست
+    // وجهات ويدجت (كبسولة الجيب، صدقة، ميلاد، انتهاء التركيز،
+    // أذكار بعد الصلاة) لها وجهاتها هنا — بدونها كانت ضغطة
+    // إشعار التركيز/أذكار الصلاة تهبط في رفيقي بدل وجهتها.
+    const notificationOnly = {
+      'pocket_capsule',
+      'sadaqah',
+      'age',
+      'pomodoro',
+      'adhkar:salah',
+    };
+    if (!notificationOnly.contains(payload) && !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
-      _openScreen(const RafiqiScreen());
+      _openScreen(const RafiqiScreen(), fromPayload: true);
       return;
     }
     _select(
-      payload == 'pocket_capsule' || payload == 'sadaqah' || payload == 'age'
+      payload == 'pocket_capsule' ||
+              payload == 'sadaqah' ||
+              payload == 'age' ||
+              payload == 'pomodoro'
           ? 3
           : widgetPayloadTab(payload),
     );
@@ -276,6 +349,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'music:play' => const _WidgetMusicScreen(autoPlay: true),
       'music:ff' => const _WidgetMusicScreen(fastForward: true),
       'pocket_capsule' => const Vault2Screen(),
+      'pomodoro' => const PomodoroProScreen(),
       'qr' => const QrCornerScreen(),
       'sadaqah' => const SadaqahScreen(),
       'age' => const AgeCalculatorScreen(),
@@ -285,7 +359,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       _ => const RafiqiScreen(),
     };
     Navigator.of(context).popUntil((route) => route.isFirst);
-    _openScreen(screen);
+    _openScreen(screen, fromPayload: true);
   }
 
   Widget _verseScreen(String payload) {
@@ -329,8 +403,22 @@ class _MainShellScreenState extends State<MainShellScreen>
     });
   }
 
-  Future<void> _openScreen(Widget screen) async {
+  DateTime? _lastOpenScreenAt;
+
+  Future<void> _openScreen(Widget screen, {bool fromPayload = false}) async {
     if (!mounted) return;
+    // حارس دفع مزدوج: ضغطة مزدوجة سريعة كانت تدفع الشاشة
+    // مرتين فوق بعضها. حمولات الإشعار/الويدجت مستثناة: قصد
+    // صريح من خارج التطبيق، وابتلاعها لأن المستخدم فتح شاشة
+    // قبلها بأقل من 600ms كان يهبط به في مكان غير وجهته.
+    final now = DateTime.now();
+    final last = _lastOpenScreenAt;
+    if (!fromPayload &&
+        last != null &&
+        now.difference(last) < const Duration(milliseconds: 600)) {
+      return;
+    }
+    _lastOpenScreenAt = now;
     await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 
@@ -432,7 +520,18 @@ class _MainShellScreenState extends State<MainShellScreen>
     }
   }
 
-  void _showQuickActions(int tab) {
+  Future<void> _showQuickActions(int tab) async {
+    // الخزنة مخفية من «المزيد»: الضغط المطوّل على تبويب «المزيد»
+    // نفسه هو بابها، فيفتحها مباشرة بلا ورقة اختصارات تكشفها.
+    // الحكم بعد انتظار التحميل لا قبله: لو تأخر/فشل تحميل ما قبل
+    // أول إطار لا يُبنى القرار على قيمة افتراضية قديمة.
+    if (tab == 3) await VaultVisibility.load();
+    if (!mounted) return;
+    if (tab == 3 && VaultVisibility.hidden.value) {
+      _select(tab);
+      _openScreen(const Vault2Screen());
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final actions = _quickActionsFor(l10n, tab);
     if (actions.isEmpty) return;
