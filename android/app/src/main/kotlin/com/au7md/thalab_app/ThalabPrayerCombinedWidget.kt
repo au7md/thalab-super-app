@@ -6,15 +6,17 @@ import android.view.View
 import android.widget.RemoteViews
 
 // =============================================================================
-// ويدجت الصلاة المجمعة — واحدة من الويدجت الست المعتمدة فقط:
-// ثعلب شفاف بلا أي خلفية + تحديث يدوي + عنوان القادمة خلال
-// وعدّادها الكبير ومكانها وهجريها + ست صلوات بأيقوناتها والنشطة
-// بنية هادئة، في مساحة واحدة ممتلئة: سطح علوي وخلايا بوزن
-// يتمددان مع أي ارتفاع يمنحه اللانشر فلا فراغ ميت في الوسط.
-// ثلاث درجات واسعة بالارتفاع الفعلي: قصيرة دون ١٤٠، وواسعة
-// ١٤٠–١٦٤، وطويلة ١٦٥ فأكثر بعنوان فوق العدّاد، ومربعة
-// (الستة في صفين) عند تصغيرها لمربع. الشكل فاتح/ليلي هادئ من
-// وضع التطبيق نفسه (ThalabWidgetTheme)، بلا ألوان صارخة حسب الفرض.
+// ويدجت الصلاة «تذكرة الصلاة» — واحدة من الويدجت الست المعتمدة فقط:
+// جسم التذكرة فيه الثعلب الشفاف (لمسه يحدّث) والمكان والهجري
+// و«القادمة خلال» وعدّادها الكبير وحبة أذكار الصباح/المساء،
+// وكعب جانبي مفصول بخط مقصوص متقطع فيه الصلوات الست خلايا
+// ممتلئة والقادمة مضيئة. تخصيص ديناميكي هادئ: لون القادمة
+// يتبدّل حسب وقتها (فجر/شروق/ظهر/عصر/مغرب/عشاء) في الخلية
+// والعنوان وحبة الأذكار، والفاتح/الداكن من وضع التطبيق نفسه
+// (ThalabWidgetTheme). ثلاث درجات واسعة بالارتفاع الفعلي:
+// قصيرة دون ١٤٠، وواسعة ١٤٠–١٦٤، وطويلة ١٦٥ فأكثر، والمربعة
+// تذكرة عمودية: الجسم فوق والكعب تحت بصفين. كل قسم بوزن يتمدد
+// مع ارتفاع اللانشر فلا فراغ ميت ولا قص في أي حجم.
 // اسم الصنف التاريخي باقٍ حرفيًا حتى لا تنكسر النسخ الموجودة على
 // الشاشة الرئيسية؛ الاسم الظاهر في المنتقي «الصلاة المجمعة».
 // =============================================================================
@@ -30,13 +32,6 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
     private val timeIds = intArrayOf(
         R.id.w_c1_time, R.id.w_c2_time, R.id.w_c3_time,
         R.id.w_c4_time, R.id.w_c5_time, R.id.w_c6_time
-    )
-    private val dotIds = intArrayOf(
-        R.id.w_dot1, R.id.w_dot2, R.id.w_dot3,
-        R.id.w_dot4, R.id.w_dot5, R.id.w_dot6
-    )
-    private val segIds = intArrayOf(
-        R.id.w_seg1, R.id.w_seg2, R.id.w_seg3, R.id.w_seg4, R.id.w_seg5
     )
 
     override fun build(
@@ -75,13 +70,26 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
 
         val pal = ThalabWidgetTheme.palette(context)
         views.setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
-        // السطح العلوي يُلوَّن من لوحة التطبيق كالجذر والخلايا:
-        // بلا هذا كان يأخذ نسخة الليل الثابتة من widget_cell_bg
-        // بينما نصوصه وعدّاده بألوان الوضع الفاتح فيختفي العدّاد
-        // على سطح داكن (لقطة أحمد). مصدر لون واحد لكل الأسطح.
-        views.setInt(R.id.w_count_pill, "setBackgroundResource", pal.chipBg)
-        views.setInt(R.id.w_footer, "setBackgroundResource", pal.cellBg)
-        views.setTextColor(R.id.w_footer_text, pal.ink)
+        // كل أسطح التذكرة من لوحة التطبيق: مصدر لون واحد.
+        views.setInt(R.id.w_footer, "setBackgroundResource", pal.chipBg)
+        views.setInt(
+            R.id.w_ticket_stub, "setBackgroundResource",
+            if (pal.dark) R.drawable.widget_ticket_stub_dark
+            else R.drawable.widget_ticket_stub_light
+        )
+        views.setInt(
+            R.id.w_ticket_dash, "setBackgroundResource",
+            if (pal.dark) R.drawable.widget_ticket_dash_dark
+            else R.drawable.widget_ticket_dash
+        )
+        val dotBg = if (pal.dark) {
+            R.drawable.widget_prayer_dot_next_dark
+        } else {
+            R.drawable.widget_prayer_dot_next
+        }
+        views.setInt(R.id.w_ticket_dot_top, "setBackgroundResource", dotBg)
+        views.setInt(R.id.w_ticket_dot_bottom, "setBackgroundResource", dotBg)
+        views.setTextColor(R.id.w_footer_text, pal.accentText)
         views.setTextColor(R.id.w_next_label, pal.accentText)
         views.setTextColor(R.id.w_chrono, pal.ink)
         views.setTextColor(R.id.w_city, pal.muted)
@@ -137,17 +145,21 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             views.setViewVisibility(R.id.w_chrono, View.GONE)
             for (i in colIds.indices) {
                 views.setViewVisibility(colIds[i], View.VISIBLE)
-                views.setViewVisibility(dotIds[i], View.VISIBLE)
                 views.setInt(colIds[i], "setBackgroundResource", pal.cellBg)
                 views.setTextViewText(nameIds[i], "—")
                 views.setTextViewText(timeIds[i], "—")
+                views.setTextColor(nameIds[i], pal.muted)
+                views.setTextColor(timeIds[i], pal.ink)
             }
-            for (id in segIds) views.setViewVisibility(id, View.VISIBLE)
             return views
         }
 
-        // عنوان واحد في كل الدرجات: «الفجر خلال» ثم العدّاد
-        // الكبير ووقت القادمة بجانبه، بلا تكرار الاسم.
+        // التخصيص الديناميكي: لون القادمة حسب وقتها في العنوان
+        // وحبة الأذكار وخليتها بالكعب، هادئ في الوضعين.
+        val accent = ticketAccent(next.key, pal)
+        views.setTextColor(R.id.w_next_label, accent.second)
+        views.setTextColor(R.id.w_footer_text, accent.second)
+        // «الفجر خلال» فوق العدّاد الكبير، بلا تكرار الاسم.
         views.setTextViewText(
             R.id.w_next_label,
             ThalabLocale.pick(
@@ -174,19 +186,10 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             val active = slot.key == next.key
             views.setInt(
                 colIds[i], "setBackgroundResource",
-                if (active) pal.cellOnBg else 0
-            )
-            views.setInt(
-                dotIds[i], "setBackgroundResource",
-                when {
-                    active && pal.dark -> R.drawable.widget_prayer_dot_next_dark
-                    active -> R.drawable.widget_prayer_dot_next
-                    pal.dark -> R.drawable.widget_prayer_dot_dark
-                    else -> R.drawable.widget_prayer_dot
-                }
+                if (active) accent.first else pal.cellBg
             )
             views.setTextViewText(nameIds[i], slot.name)
-            // وقت النشطة بلاحقته كما في v7، والباقي بلا ص/م.
+            // وقت النشطة بلاحقته كما في التذكرة، والباقي بلا ص/م.
             val fullTime = ThalabWidgetStore.timeText(context, slot.atMs)
             views.setTextViewText(
                 timeIds[i],
@@ -201,20 +204,31 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
                 if (active) pal.onAccent else pal.ink
             )
         }
-        val activeIndex = today.indexOfFirst { it.key == next.key }
-        for (i in segIds.indices) {
-            views.setInt(
-                segIds[i], "setBackgroundResource",
-                when {
-                    i < activeIndex && pal.dark ->
-                        R.drawable.widget_prayer_fill_dark
-                    i < activeIndex -> R.drawable.widget_prayer_fill
-                    pal.dark -> R.drawable.widget_prayer_track_dark
-                    else -> R.drawable.widget_prayer_track
-                }
-            )
-        }
         return views
+    }
+
+    /**
+     * لون القادمة الديناميكي: خلية الكعب المضيئة ولون العنوان
+     * والحبة. درجات هادئة من وقت الصلاة، والعنوان أفتح ليليًا
+     * حتى يبقى التباين ≥4.5:1 على سطح التذكرة في الوضعين.
+     */
+    private fun ticketAccent(
+        key: String,
+        pal: ThalabWidgetTheme.Palette
+    ): Pair<Int, Int> = when (key) {
+        "fajr" -> R.drawable.widget_ticket_on_fajr to
+            if (pal.dark) 0xFFA9B8D8.toInt() else 0xFF5B6B8C.toInt()
+        "sunrise" -> R.drawable.widget_ticket_on_sunrise to
+            if (pal.dark) 0xFFE3B96B.toInt() else 0xFF8A5F1E.toInt()
+        "dhuhr" -> R.drawable.widget_ticket_on_dhuhr to
+            if (pal.dark) 0xFF93C2D1.toInt() else 0xFF446E7E.toInt()
+        "asr" -> R.drawable.widget_ticket_on_asr to
+            if (pal.dark) 0xFFE0AA74.toInt() else 0xFF96592B.toInt()
+        "maghrib" -> R.drawable.widget_ticket_on_maghrib to
+            if (pal.dark) 0xFFE3A49C.toInt() else 0xFF9C5A54.toInt()
+        "isha" -> R.drawable.widget_ticket_on_isha to
+            if (pal.dark) 0xFFBDB2E0.toInt() else 0xFF5E5480.toInt()
+        else -> pal.cellOnBg to pal.accentText
     }
 
     /** سطر هجري اليوم من أيام اللقطة الـ14، أو التاريخ الميلادي. */

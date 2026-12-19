@@ -1018,7 +1018,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                       SizedBox(
                         key: const Key('adhan-progress-track'),
                         width: double.infinity,
-                        height: 8 * u,
+                        height: 8 * u < 8 ? 8 : 8 * u,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(99),
                           child: Stack(
