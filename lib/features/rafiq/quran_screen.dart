@@ -386,7 +386,9 @@ class _QuranScreenState extends State<QuranScreen>
         if (await isValidMushafPageFile(file,
             manifest: manifest, page: p)) {
           verified.add(p);
-          if (mounted) setState(() => _downloadedOfflineCount = p);
+          if (mounted && (p % 10 == 0 || p == 604)) {
+            setState(() => _downloadedOfflineCount = p);
+          }
           continue;
         }
         final url = Uri.parse(_mushafPageUrl(p));
@@ -444,7 +446,9 @@ class _QuranScreenState extends State<QuranScreen>
           // لو الاتصال مقطوع، لا داعي لتجربة كل الصفحات.
           if (consecutiveFailures >= 5) break;
         }
-        if (mounted) setState(() => _downloadedOfflineCount = p);
+        if (mounted && (p % 10 == 0 || p == 604)) {
+          setState(() => _downloadedOfflineCount = p);
+        }
       }
 
       // العدّ النهائي لغير المتحققة فقط: فاشلة التنزيل قد

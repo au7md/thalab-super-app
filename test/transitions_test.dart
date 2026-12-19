@@ -80,7 +80,7 @@ void main() {
     await tester.tap(find.text('البطاقة'));
     await tester.pumpAndSettle();
     expect(find.text('الشاشة الكاملة'), findsOneWidget);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('البطاقة'), findsOneWidget);
     expect(closed, 1);
