@@ -9,11 +9,15 @@ package com.au7md.thalab_app
 
 
 import android.app.AlarmManager
+import android.app.AppOpsManager
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -29,6 +33,7 @@ import android.net.Uri
 import java.io.File
 import android.os.Build
 import android.os.IBinder
+import android.os.Process
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -217,6 +222,154 @@ private fun adhanOpenIntent(ctx: Context, prayerKey: String, whenMs: Long): Inte
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
         )
+
+/**
+ * قرار إظهار شاشة الأذان تلقائيًا بلا مضايقة المستخدم:
+ * تظهر فقط والهاتف مقفول/شاشته مطفأة، أو وهو مفتوح على
+ * الشاشة الرئيسية. داخل الثعلب أو تطبيق آخر لا fullScreen
+ * إطلاقًا؛ الصوت والإشعار (بضغطته وإيقافه) يستمران كما هما.
+ *
+ * أندرويد لا يكشف التطبيق الأمامي/اللانشر لتطبيق عادي بلا
+ * «وصول الاستخدام» (PACKAGE_USAGE_STATS) الذي يمنحه المستخدم
+ * بنفسه من الإعدادات ولا يُطلب هنا أبدًا. بدونه الحالة مجهولة
+ * والقرار الآمن: لا إظهار تلقائي والهاتف مفتوح، حتى لا تقتحم
+ * الشاشة تطبيقًا آخر. لا يُحفظ ولا يُسجَّل اسم أي حزمة؛ القرار
+ * يُحسب لحظة الأذان فقط ويُثبَّت طوال تشغيله فلا يتبدل فجأة
+ * عند تحديث الإشعار (صامت/انتهاء) أثناء الأذان نفسه.
+ */
+internal object AdhanScreenVisibility {
+    /** نافذة الثعلب مركّزة الآن؟ يضبطها MainActivity فقط. */
+    @Volatile
+    var appWindowFocused: Boolean = false
+
+    /** نشاط الثعلب مستأنف (مرئي ولو بلا تركيز في شاشة مقسومة). */
+    @Volatile
+    var appActivityResumed: Boolean = false
+
+    /** الثعلب في صورة داخل صورة: استخدام جارٍ فلا اقتحام. */
+    @Volatile
+    var appInPictureInPicture: Boolean = false
+
+    private val appInForeground: Boolean
+        get() = appWindowFocused || appActivityResumed || appInPictureInPicture
+
+    data class Decision(val showAutomatically: Boolean, val reason: String)
+
+    /** قاعدة صافية قابلة للعقد: قفل/إطفاء، ثم الثعلب، ثم لانشر معروف. */
+    internal fun decide(
+        screenInteractive: Boolean,
+        keyguardLocked: Boolean,
+        appWindowFocused: Boolean,
+        ownPackage: String,
+        foregroundPackage: String?,
+        homePackages: Set<String>
+    ): Decision = when {
+        !screenInteractive -> Decision(true, "screen_off")
+        keyguardLocked -> Decision(true, "locked")
+        appWindowFocused || foregroundPackage == ownPackage ->
+            Decision(false, "inside_thalab")
+        foregroundPackage != null && foregroundPackage in homePackages ->
+            Decision(true, "home")
+        foregroundPackage != null -> Decision(false, "other_app")
+        else -> Decision(false, "foreground_unknown")
+    }
+
+    internal fun current(ctx: Context): Decision = try {
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val km = ctx.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        val interactive = pm.isInteractive
+        val locked = km.isKeyguardLocked
+        // لا حاجة لمعرفة التطبيق الأمامي أصلًا والقفل/الإطفاء
+        // يحسمان الإظهار، ولا داخل الثعلب المركّز يحسم المنع:
+        // أقل قراءة ممكنة لبيانات الاستخدام.
+        val foreground = if (!interactive || locked || appInForeground) {
+            null
+        } else {
+            foregroundPackage(ctx)
+        }
+        val homes = if (foreground == null) emptySet() else homePackages(ctx)
+        decide(
+            screenInteractive = interactive,
+            keyguardLocked = locked,
+            appWindowFocused = appInForeground,
+            ownPackage = ctx.packageName,
+            foregroundPackage = foreground,
+            homePackages = homes
+        )
+    } catch (e: Exception) {
+        // أي فشل كشف = لا اقتحام؛ الصوت والإشعار لا يتأثران.
+        Log.w(TAG, "adhan screen visibility check failed", e)
+        Decision(false, "foreground_unknown")
+    }
+
+    internal fun hasUsageAccess(ctx: Context): Boolean = try {
+        val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ops.unsafeCheckOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                ctx.packageName
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            ops.checkOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                ctx.packageName
+            )
+        }
+        mode == AppOpsManager.MODE_ALLOWED
+    } catch (_: Exception) {
+        false
+    }
+
+    /**
+     * أحدث حزمة نشاط مستأنف غير متوقف خلال آخر 24 ساعة، أو
+     * null بلا وصول استخدام/بلا حدث. القيم الرقمية لأن أسماء
+     * ACTIVITY_RESUMED/PAUSED أُضيفت في API 29 بينما قيمها
+     * (1/2/23) ثابتة منذ MOVE_TO_FOREGROUND/BACKGROUND.
+     */
+    private fun foregroundPackage(ctx: Context): String? {
+        if (!hasUsageAccess(ctx)) return null
+        val usm = ctx.getSystemService(Context.USAGE_STATS_SERVICE)
+            as? UsageStatsManager ?: return null
+        val now = System.currentTimeMillis()
+        val events = usm.queryEvents(now - 24L * 60L * 60L * 1000L, now)
+            ?: return null
+        val resumedAt = HashMap<String, Long>()
+        val event = UsageEvents.Event()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            val pkg = event.packageName ?: continue
+            when (event.eventType) {
+                1 -> resumedAt[pkg] = event.timeStamp // ACTIVITY_RESUMED
+                2, 23 -> resumedAt.remove(pkg) // ACTIVITY_PAUSED/STOPPED
+            }
+        }
+        return resumedAt.maxByOrNull { it.value }?.key
+    }
+
+    /** حزم اللانشرات (رئيسي وثانوي) كما يعلنها النظام. */
+    private fun homePackages(ctx: Context): Set<String> {
+        val out = HashSet<String>()
+        for (category in listOf(Intent.CATEGORY_HOME, Intent.CATEGORY_SECONDARY_HOME)) {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(category)
+            try {
+                @Suppress("DEPRECATION")
+                val resolved = ctx.packageManager.queryIntentActivities(intent, 0)
+                resolved.forEach { out.add(it.activityInfo.packageName) }
+            } catch (_: Exception) {
+                // لانشر غير قابل للاستعلام لا يُخمَّن.
+            }
+            try {
+                ctx.packageManager.resolveActivity(intent, 0)
+                    ?.activityInfo?.packageName?.let { out.add(it) }
+            } catch (_: Exception) {
+            }
+        }
+        return out
+    }
+}
 
 object AdhanScheduler {
     private const val PREFS = "thalab_adhan"
@@ -448,7 +601,9 @@ class AdhanService : Service() {
             title: String,
             body: String,
             prayerKey: String = "",
-            whenMs: Long = 0L
+            whenMs: Long = 0L,
+            showScreenAutomatically: Boolean =
+                AdhanScreenVisibility.current(ctx).showAutomatically
         ) {
             ensureChannels(ctx)
             val open = PendingIntent.getActivity(
@@ -465,8 +620,9 @@ class AdhanService : Service() {
                 .setAutoCancel(true)
                 .setContentIntent(open)
             // حتى لو منع النظام الخدمة الأمامية، شاشة الأذان
-            // تصل كإشعار كامل الشاشة عند الإمكان (قفل/شاشة مطفأة).
-            if (prayerKey in ADHAN_SCREEN_PRAYERS) {
+            // تصل كإشعار كامل الشاشة فقط بقرار الظهور نفسه:
+            // قفل/إطفاء/شاشة رئيسية، لا داخل تطبيق آخر أو الثعلب.
+            if (showScreenAutomatically && prayerKey in ADHAN_SCREEN_PRAYERS) {
                 b.setFullScreenIntent(open, true)
             }
             val n = b.build()
@@ -493,6 +649,10 @@ class AdhanService : Service() {
     private var prayerName = ""
     private var muezzinName = ""
     private var muezzinId = ""
+    // قرار ظهور الشاشة يُحسب مرة عند بدء هذا الأذان ويُثبَّت:
+    // تحديث الإشعار أثناء التشغيل لا يقلبه فجأة.
+    private var showScreenAutomatically = false
+    private var screenVisibilityReason = "foreground_unknown"
     // كتم صريح من شاشة الأذان: مستقل عن الصامت؛ الأذان يكمل
     // تقدّمه صامتًا وإلغاء الكتم يرجّع الصوت عند موضعه.
     private var userMuted = false
@@ -605,6 +765,11 @@ class AdhanService : Service() {
         muezzinId = muezzin
         userMuted = false
         focusMuted = false
+        val visibility = AdhanScreenVisibility.current(this)
+        showScreenAutomatically = visibility.showAutomatically
+        screenVisibilityReason = visibility.reason
+        Log.i(TAG, "adhan screen automatic show=" + showScreenAutomatically +
+            " reason=" + screenVisibilityReason)
         instance = this
 
         ensureChannels(this)
@@ -621,7 +786,7 @@ class AdhanService : Service() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "startForeground failed", e)
-            postFallback(this, curTitle, curBody, prayerKey, adhanStartMs)
+            postFallback(this, curTitle, curBody, prayerKey, adhanStartMs, showScreenAutomatically)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -668,7 +833,9 @@ class AdhanService : Service() {
                     AudioManager.RINGER_MODE_VIBRATE -> "vibrate"
                     else -> "silent"
                 },
-                "followRinger" to useRinger
+                "followRinger" to useRinger,
+                "screenAutoShow" to showScreenAutomatically,
+                "screenVisibilityReason" to screenVisibilityReason
             )
         )
     }
@@ -1139,13 +1306,17 @@ class AdhanService : Service() {
             .setOngoing(withStop)
             .setAutoCancel(!withStop)
             .setContentIntent(open)
-        // شاشة الأذان كاملة عند وقته: قفل/شاشة مطفأة تفتحها
-        // النظام، وشاشة مفتوحة يظهر تنبيه عالٍ بدل المقاطعة
-        // (سلوك fullScreenIntent نفسه). أندرويد 14+ قد يحجبها
-        // بلا منح USE_FULL_SCREEN_INTENT فيبقى التنبيه العالي
-        // والضغط عليه يفتح الشاشة — لا انكسار. قبل الفجر بلا
-        // شاشة فلا fullScreen له.
-        if (withStop && prayerKey in ADHAN_SCREEN_PRAYERS) {
+        // شاشة الأذان كاملة فقط بقرار الظهور المثبّت عند بدء
+        // الأذان: قفل/شاشة مطفأة/شاشة رئيسية. داخل الثعلب أو
+        // تطبيق آخر (أو حالة أمامية مجهولة والهاتف مفتوح) لا
+        // fullScreen إطلاقًا فلا مقاطعة؛ الإشعار العالي نفسه
+        // يبقى بضغطته (تفتح الشاشة باختيار المستخدم) وزر
+        // إيقافه، والصوت لا يتأثر. أندرويد 14+ قد يحجبها بلا
+        // منح USE_FULL_SCREEN_INTENT فيبقى التنبيه العالي.
+        // قبل الفجر بلا شاشة فلا fullScreen له.
+        if (withStop && showScreenAutomatically &&
+            prayerKey in ADHAN_SCREEN_PRAYERS
+        ) {
             b.setFullScreenIntent(open, true)
         }
         if (withStop) {
@@ -1354,6 +1525,9 @@ object AdhanChannel {
         out["fileFound"] = files
 
         out["canUseFullScreenIntent"] = canUseFullScreenIntent(ctx)
+        out["usageAccessGranted"] = AdhanScreenVisibility.hasUsageAccess(ctx)
+        out["adhanScreenVisibilityReason"] =
+            AdhanScreenVisibility.current(ctx).reason
         out["device"] = Build.MANUFACTURER + " " + Build.MODEL
         out["sdk"] = Build.VERSION.SDK_INT
         return out

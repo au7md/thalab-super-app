@@ -77,6 +77,50 @@ void main() {
       expect(native, contains('MANAGE_APP_USE_FULL_SCREEN_INTENT'));
     });
 
+    test('الظهور التلقائي: قفل/إطفاء/رئيسية فقط لا داخل تطبيق', () {
+      // القرار الأصلي وسبب كل حالة، والحالة المجهولة آمنة.
+      expect(native, contains('object AdhanScreenVisibility'));
+      for (final reason in [
+        '"screen_off"',
+        '"locked"',
+        '"home"',
+        '"inside_thalab"',
+        '"other_app"',
+        '"foreground_unknown"',
+      ]) {
+        expect(native, contains(reason), reason: reason);
+      }
+      // الإشعار الرئيسي والاحتياطي معًا خلف القرار المثبّت،
+      // فلا مسار يفلت ويقتحم تطبيقًا آخر.
+      expect(
+          native,
+          contains(
+              'if (withStop && showScreenAutomatically &&'));
+      expect(
+          native,
+          contains(
+              'if (showScreenAutomatically && prayerKey in ADHAN_SCREEN_PRAYERS)'));
+      expect(native, contains('val visibility = AdhanScreenVisibility.current(this)'));
+      // الصوت والإشعار لا يتوقفان على القرار: محتوى الإشعار
+      // وزر الإيقاف خارج شرط fullScreen.
+      expect(native, contains('.setContentIntent(open)'));
+      expect(native, contains('ACTION_STOP'));
+      // تركيز نافذة الثعلب نفسه يمنع الظهور داخله ويُطفأ
+      // عند الإيقاف المؤقت/التدمير فلا علم قديم.
+      expect(activity, contains('onWindowFocusChanged'));
+      expect(activity, contains('AdhanScreenVisibility.appWindowFocused = hasFocus'));
+      expect(activity, contains('AdhanScreenVisibility.appWindowFocused = false'));
+      expect(activity, contains('appActivityResumed = true'));
+      expect(activity, contains('onPictureInPictureModeChanged'));
+      // كشف اللانشر بوصول استخدام ممنوح يدويًا فقط، بلا
+      // حفظ/تسجيل اسم حزمة، واستعلام لانشر معلن في queries.
+      expect(manifest, contains('android.permission.PACKAGE_USAGE_STATS'));
+      expect(manifest, contains('android.intent.category.HOME'));
+      expect(native, contains('hasUsageAccess'));
+      expect(native, contains('queryEvents'));
+      expect(native, isNot(contains('foregroundPackage +')));
+    });
+
     test('فوق القفل لشاشة الأذان فقط ويُطفأ عند إغلاقها', () {
       expect(activity, contains('setShowWhenLocked(on)'));
       expect(activity, contains('setTurnScreenOn(on)'));

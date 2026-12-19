@@ -1,6 +1,7 @@
 <!-- مصدره: نُسخ من units/final-audit (قاعدة PR #201) وأُضيف
      إذن USE_FULL_SCREEN_INTENT لشاشة الأذان فقط. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- الإنترنت والموقع (مواقيت الصلاة والقبلة) -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -19,6 +20,14 @@
          أندرويد 14+ قد يطلب منح المستخدم من الإعدادات؛ بدونه
          يظهر تنبيه عالٍ والضغط عليه يفتح الشاشة نفسها. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- معرفة اللانشر فقط لحظة الأذان حتى تظهر شاشته على
+         الشاشة الرئيسية ولا تقتحم تطبيقًا آخر. إذن خاص لا
+         يُمنح إلا من إعدادات النظام ولا يُطلب داخل التطبيق؛
+         بدونه لا إظهار تلقائيًا والهاتف مفتوح. لا تُحفظ ولا
+         تُرسل أي بيانات استخدام. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
     <!-- كتم إشعارات واحة التركيز: يحتاج أيضًا منح المستخدم
          «الوصول إلى عدم الإزعاج» من إعدادات النظام -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
@@ -231,6 +240,15 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
+        </intent>
+        <!-- حزم اللانشر لتمييز الشاشة الرئيسية لحظة الأذان -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.SECONDARY_HOME" />
         </intent>
     </queries>
 </manifest>
