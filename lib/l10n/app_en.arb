@@ -3397,9 +3397,21 @@
   "ageBirthdayReminderSub": "A cheerful yearly notification on your birthday, on your device only",
   "ageBirthdayReminderTime": "Reminder time",
   "notifBirthdayTitle": "🎂 Happy birthday, {name}!",
-  "@notifBirthdayTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifBirthdayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifBirthdayBody": "Today is your birthday, you turned {age}. Thalab celebrates with you, have a wonderful year 🎉",
-  "@notifBirthdayBody": {"placeholders": {"age": {"type": "int"}}},
+  "@notifBirthdayBody": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "notifChannelBirthdayName": "Birthday - Thalab",
   "passwordStrengthWeak": "Weak",
   "passwordStrengthMedium": "Medium",
@@ -3891,7 +3903,13 @@
   "notifFajrPreEmpty": "Sounds will appear here once added to the app; the alarm will not ring before you choose one.",
   "notifFajrPreMinutes": "Before Fajr by",
   "notifFajrPreMinutesValue": "{minutes} min",
-  "@notifFajrPreMinutesValue": {"placeholders": {"minutes": {"type": "String"}}},
+  "@notifFajrPreMinutesValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreRepeat": "Repeat the sound",
   "notifFajrPreVolume": "Alarm volume",
   "notifFajrPreVibrate": "Vibrate with the sound",
@@ -3899,10 +3917,28 @@
   "notifFajrPreRespectSilentSub": "No sound while the phone is silent or on vibrate, until it returns to normal",
   "notifFajrPreAlarmTitle": "Pre-Fajr alarm",
   "notifFajrPreAlarmBody": "{name}, the Fajr adhan is near (in {minutes} min)",
-  "@notifFajrPreAlarmBody": {"placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}},
+  "@notifFajrPreAlarmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreStop": "Stop alarm",
   "notifFajrPreSummaryOn": "Pre-Fajr alarm: {minutes} min before • {sound}",
-  "@notifFajrPreSummaryOn": {"placeholders": {"minutes": {"type": "String"}, "sound": {"type": "String"}}},
+  "@notifFajrPreSummaryOn": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "sound": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrPreSummaryNoSound": "Pre-Fajr alarm on • waiting for a sound choice",
   "notifFajrPreSummaryOff": "Pre-Fajr alarm off",
   "notifSavePrayer": "Save {name} settings",
@@ -5544,7 +5580,13 @@
   "adhanScreenPhraseFajr": "Prayer is better than sleep",
   "adhanScreenPhrase": "Come to prayer, come to success",
   "adhanScreenMuezzin": "By muezzin {name}",
-  "@adhanScreenMuezzin": {"placeholders": {"name": {"type": "String"}}},
+  "@adhanScreenMuezzin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adhanScreenRunning": "Adhan playing now",
   "adhanScreenSilent": "Phone is silent — the adhan continues without sound",
   "adhanScreenMuted": "Muted — the adhan continues",
@@ -5552,22 +5594,50 @@
   "adhanScreenFinished": "Adhan finished — may Allah accept your prayer",
   "adhanScreenStop": "Stop adhan",
   "adhanScreenReplay": "Replay adhan",
-  "adhanScreenMute": "Mute",
-  "adhanScreenUnmute": "Unmute",
-  "adhanScreenLater": "Remind me later",
-  "adhanScreenLaterToast": "We will remind you to pray in 10 minutes",
   "adhanScreenStoppedToast": "Adhan stopped",
-  "adhanScreenUnmutedToast": "Sound is back",
   "adhanScreenPlayingToast": "Playing the adhan",
   "adhanScreenNext": "Next prayer {prayer} at {time}",
-  "@adhanScreenNext": {"placeholders": {"prayer": {"type": "String"}, "time": {"type": "String"}}},
+  "@adhanScreenNext": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "adhanScreenDefaultLocation": "Cairo, Egypt",
   "adhanScreenClose": "Close adhan screen",
+  "adhanScreenCompleted": "Adhan complete",
+  "adhanScreenVerseLabel": "From the light of the Qur'an",
+  "adhanScreenVerseFajr": "…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.",
+  "adhanScreenVerseFajrSource": "Qur'an 17:78",
+  "adhanScreenVerseDhuhr": "So glorify Allah when you reach the evening and when you reach the morning.",
+  "adhanScreenVerseDhuhrSource": "Qur'an 30:17",
+  "adhanScreenVerseAsr": "By time, indeed mankind is in loss.",
+  "adhanScreenVerseAsrSource": "Qur'an 103:1-2",
+  "adhanScreenVerseMaghrib": "…and glorify the praises of your Lord before sunrise and before sunset.",
+  "adhanScreenVerseMaghribSource": "Qur'an 20:130",
+  "adhanScreenVerseIsha": "And during the night, pray Tahajjud with it as an additional prayer for you.",
+  "adhanScreenVerseIshaSource": "Qur'an 17:79",
+  "adhanScreenAfterDuaLabel": "Dua after the adhan",
+  "adhanScreenAfterDua": "O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.",
+  "adhanScreenAfterDuaSource": "Narrated by al-Bukhari",
+  "adhanScreenAdhkarAfter": "Adhkar after prayer",
+  "adhanScreenCloseShort": "Close",
+  "adhanScreenReplayShort": "Replay adhan",
   "adhanPeriodMorning": "AM",
   "adhanPeriodMidday": "PM",
   "adhanPeriodAfternoon": "PM",
   "adhanPeriodEvening": "PM",
   "adhanLaterTitle": "Prayer reminder",
   "adhanLaterBody": "It is time for {prayer} — do not forget your prayer",
-  "@adhanLaterBody": {"placeholders": {"prayer": {"type": "String"}}}
+  "@adhanLaterBody": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -9,7 +9,8 @@ import 'package:thalab_app/features/rafiq/adhan_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 /// عقود شاشة الأذان المعتمدة: تصميم لكل فرض، حمولة صارمة،
-/// إشعار كامل الشاشة وقفل، كتم/إيقاف/لاحقًا عبر القناة الحالية،
+/// إشعار كامل الشاشة وقفل، إيقاف عبر القناة الحالية، آية لكل
+/// فرض ودعاء بعد الأذان (بلا كتم ولا تذكير لاحق في الشاشة)،
 /// صامت/مكالمة/تقليل حركة، وترجمة كاملة. سلوك المنصة الحقيقي
 /// (قفل، إذن أندرويد 14) يُحكم على الهاتف؛ هنا تُثبَّت النقاط.
 void main() {
@@ -84,20 +85,35 @@ void main() {
       expect(main, contains('_adhanScreenOpen'));
     });
 
-    test('كتم/حالة/إيقاف عبر قناة الأذان الحالية', () {
-      expect(native, contains('"toggleMute"'));
+    test('حالة/إيقاف عبر قناة الأذان الحالية', () {
       expect(native, contains('"state"'));
-      expect(service, contains('toggleAdhanMute'));
       expect(service, contains('adhanState'));
       expect(service, contains("nativeAction('stop')"));
       expect(service, contains("nativeAction('playNow'"));
     });
 
-    test('ذكّرني لاحقًا: 10 دقائق وينجو من إعادة الجدولة', () {
-      expect(service, contains('scheduleAdhanLaterReminder'));
-      expect(service, contains('id: 3902'));
-      expect(service, contains('adhan_later_at_ms'));
-      expect(service, contains('_restoreAdhanLaterReminder'));
+    test('لا كتم ولا تذكير لاحق في الشاشة المعدلة', () {
+      expect(screen, isNot(contains('onMute')));
+      expect(screen, isNot(contains('onLater')));
+      expect(screen, isNot(contains('adhanScreenMute')));
+      expect(screen, isNot(contains('adhanScreenLater')));
+      // آية لكل فرض ودعاء بعد الأذان وأزراره كما في المحاكاة.
+      for (final k in [
+        'adhanScreenVerseFajr',
+        'adhanScreenVerseDhuhr',
+        'adhanScreenVerseAsr',
+        'adhanScreenVerseMaghrib',
+        'adhanScreenVerseIsha',
+        'adhanScreenAfterDua',
+        'adhanScreenAdhkarAfter',
+        'adhanScreenCloseShort',
+        'adhanScreenReplayShort',
+        'adhanScreenCompleted',
+      ]) {
+        expect(screen, contains(k), reason: k);
+      }
+      // أذكار بعد الصلاة هي قسم salah نفسه (adhkar:salah).
+      expect(screen, contains("initialCategoryKey: 'salah'"));
     });
 
     test('صامت ومكالمة وتركيز صوت لا يكسرون الأذان', () {
@@ -142,7 +158,7 @@ void main() {
       final en = jsonDecode(read('lib/l10n/app_en.arb')) as Map;
       final keys =
           ar.keys.where((k) => '$k'.startsWith('adhan')).toList();
-      expect(keys.length, greaterThanOrEqualTo(28));
+      expect(keys.length, greaterThanOrEqualTo(40));
       for (final k in keys) {
         expect(en.containsKey(k), isTrue, reason: '$k missing in en');
       }
@@ -181,7 +197,6 @@ void main() {
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      var muted = 0;
       await tester.pumpWidget(app(
         AdhanScreenView(
           data: data('fajr'),
@@ -193,8 +208,7 @@ void main() {
           silent: false,
           callMuted: false,
           onStopReplay: () {},
-          onMute: () => muted++,
-          onLater: () {},
+          onAdhkar: () {},
           onClose: () {},
         ),
         const Locale('ar'),
@@ -204,8 +218,11 @@ void main() {
       expect(find.text('الصلاة خيرٌ من النوم'), findsOneWidget);
       expect(find.text('٥:١٣'), findsWidgets);
       expect(find.text('إيقاف الأذان'), findsOneWidget);
-      await tester.tap(find.text('كتم الصوت'));
-      expect(muted, 1);
+      expect(find.text('من نور القرآن'), findsOneWidget);
+      expect(find.textContaining('وَقُرْآنَ الْفَجْرِ'), findsOneWidget);
+      expect(find.text('سورة الإسراء ـ ٧٨'), findsOneWidget);
+      expect(find.text('كتم الصوت'), findsNothing);
+      expect(find.text('ذكّرني لاحقًا'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -225,8 +242,7 @@ void main() {
           silent: true,
           callMuted: false,
           onStopReplay: () {},
-          onMute: () {},
-          onLater: () {},
+          onAdhkar: () {},
           onClose: () {},
         ),
         const Locale('en'),
@@ -234,6 +250,41 @@ void main() {
       await tester.pump();
       expect(find.text('Stop adhan'), findsOneWidget);
       expect(find.textContaining('silent'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('بعد الأذان: دعاء وأزراره بلا صلاة تالية', (tester) async {
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var adhkar = 0;
+      await tester.pumpWidget(app(
+        AdhanScreenView(
+          data: data('maghrib'),
+          elapsed: const Duration(seconds: 150),
+          total: const Duration(seconds: 150),
+          running: false,
+          finished: true,
+          muted: false,
+          silent: false,
+          callMuted: false,
+          onStopReplay: () {},
+          onAdhkar: () => adhkar++,
+          onClose: () {},
+        ),
+        const Locale('ar'),
+      ));
+      await tester.pump();
+      expect(find.text('انتهى الأذان — تقبّل الله صلاتك'), findsOneWidget);
+      expect(find.text('اكتمل الأذان'), findsOneWidget);
+      expect(find.text('دعاء بعد الأذان'), findsOneWidget);
+      expect(find.textContaining('اللهم ربَّ هذه الدعوةِ'), findsOneWidget);
+      expect(find.text('رواه البخاري'), findsOneWidget);
+      expect(find.text('إغلاق'), findsOneWidget);
+      expect(find.text('إعادة الأذان'), findsOneWidget);
+      expect(find.textContaining('الصلاة التالية'), findsNothing);
+      await tester.tap(find.text('أذكار بعد الصلاة'));
+      expect(adhkar, 1);
       expect(tester.takeException(), isNull);
     });
   });

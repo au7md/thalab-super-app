@@ -10073,23 +10073,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adhanScreenReplay => 'إعادة تشغيل الأذان';
 
-  @override
-  String get adhanScreenMute => 'كتم الصوت';
 
-  @override
-  String get adhanScreenUnmute => 'إلغاء الكتم';
 
-  @override
-  String get adhanScreenLater => 'ذكّرني لاحقًا';
 
-  @override
-  String get adhanScreenLaterToast => 'سنذكّرك بالصلاة بعد ١٠ دقائق';
 
   @override
   String get adhanScreenStoppedToast => 'توقف الأذان';
 
-  @override
-  String get adhanScreenUnmutedToast => 'عاد الصوت';
 
   @override
   String get adhanScreenPlayingToast => 'جارٍ تشغيل الأذان';
@@ -10104,6 +10094,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhanScreenClose => 'إغلاق شاشة الأذان';
+
+  @override
+  String get adhanScreenCompleted => 'اكتمل الأذان';
+
+  @override
+  String get adhanScreenVerseLabel => 'من نور القرآن';
+
+  @override
+  String get adhanScreenVerseFajr => '﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾';
+
+  @override
+  String get adhanScreenVerseFajrSource => 'سورة الإسراء ـ ٧٨';
+
+  @override
+  String get adhanScreenVerseDhuhr => '﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾';
+
+  @override
+  String get adhanScreenVerseDhuhrSource => 'سورة الروم ـ ١٧';
+
+  @override
+  String get adhanScreenVerseAsr => '﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾';
+
+  @override
+  String get adhanScreenVerseAsrSource => 'سورة العصر ـ ١-٢';
+
+  @override
+  String get adhanScreenVerseMaghrib => '﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾';
+
+  @override
+  String get adhanScreenVerseMaghribSource => 'سورة طه ـ ١٣٠';
+
+  @override
+  String get adhanScreenVerseIsha => '﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾';
+
+  @override
+  String get adhanScreenVerseIshaSource => 'سورة الإسراء ـ ٧٩';
+
+  @override
+  String get adhanScreenAfterDuaLabel => 'دعاء بعد الأذان';
+
+  @override
+  String get adhanScreenAfterDua => 'اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه';
+
+  @override
+  String get adhanScreenAfterDuaSource => 'رواه البخاري';
+
+  @override
+  String get adhanScreenAdhkarAfter => 'أذكار بعد الصلاة';
+
+  @override
+  String get adhanScreenCloseShort => 'إغلاق';
+
+  @override
+  String get adhanScreenReplayShort => 'إعادة الأذان';
 
   @override
   String get adhanPeriodMorning => 'صباحًا';

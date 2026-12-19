@@ -14,11 +14,14 @@ import '../../core/prayer_calc.dart';
 import '../../core/prayer_settings.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../l10n/app_localizations.dart';
+import 'adhkar_hub_screen.dart';
 
 /// شاشة الأذان المعتمدة (adhan-screen.html) منفّذة حرفيًا:
 /// سماء وقرص وقوس وكثبان ومسجد لكل فرض بألوان المحاكاة نفسها،
-/// عدّاد وتقدّم وموجة هادئة، وإيقاف/كتم/تذكير لاحق فعلي عبر
-/// قناة الأذان الحالية. تظهر من إشعار كامل الشاشة عند وقت
+/// عدّاد وتقدّم وموجة هادئة، وآية موثقة لكل فرض، وإيقاف فعلي
+/// عبر قناة الأذان الحالية. عند انتهاء الأذان تتحول الشاشة
+/// لدعاء بعد الأذان وأزرار أذكار بعد الصلاة/إغلاق/إعادة الأذان
+/// كما في المحاكاة المعدلة بالضبط (بلا كتم ولا تذكير لاحق). تظهر من إشعار كامل الشاشة عند وقت
 /// الأذان (payload ‏adhan:<key>:<whenMs>) وفوق القفل عند الإمكان.
 ///
 /// حدود صادقة: أندرويد 14+ قد يحجب الإشعار كامل الشاشة بلا منح
@@ -243,6 +246,7 @@ class _AdhanScreenState extends State<AdhanScreen>
   bool _silent = false;
   bool _callMuted = false;
   bool _busy = false;
+  final DateTime _openedAt = DateTime.now();
 
   bool get _running => !_finished && !_stopped;
 
@@ -385,6 +389,17 @@ class _AdhanScreenState extends State<AdhanScreen>
         _finished = true;
         _silent = false;
         _callMuted = false;
+      } else if (!_seenActive &&
+          !_stopped &&
+          DateTime.now().difference(_openedAt) >
+              const Duration(seconds: 20) &&
+          DateTime.now().difference(_startedAt) > _duration) {
+        // فُتحت الشاشة بعد انتهاء الأذان (ضغطة إشعار متأخرة):
+        // حالة الدعاء لا شاشة جارية وهمية. مهلة العشرين ثانية
+        // تحمي سباق بدء الخدمة عند الفتح في الوقت نفسه.
+        _finished = true;
+        _silent = false;
+        _callMuted = false;
       }
     });
   }
@@ -435,29 +450,14 @@ class _AdhanScreenState extends State<AdhanScreen>
     }
   }
 
-  Future<void> _onMute() async {
-    if (_busy || !_running) return;
-    final l10n = AppLocalizations.of(context);
-    final result =
-        await RafiqNotificationsService.instance.toggleAdhanMute();
-    if (!mounted) return;
-    if (result == null) {
-      // لا أذان جارٍ (انتهى قبل الضغطة): لا كتم وهمي.
-      setState(() => _finished = true);
-      return;
-    }
-    setState(() => _muted = result);
-    _showToast(
-        result ? l10n.adhanScreenMuted : l10n.adhanScreenUnmutedToast);
-  }
-
-  Future<void> _onLater() async {
-    if (_busy) return;
-    final l10n = AppLocalizations.of(context);
-    final ok = await RafiqNotificationsService.instance
-        .scheduleAdhanLaterReminder(widget.prayerKey);
-    if (!mounted) return;
-    if (ok) _showToast(l10n.adhanScreenLaterToast);
+  void _onAdhkar() {
+    // أذكار بعد الصلاة هي قسم «salah» نفسه الذي تفتحه إشعارات
+    // ما بعد الصلاة (adhkar:salah) — وجهة واحدة لا نسخة ثانية.
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => const AdhkarHubScreen(initialCategoryKey: 'salah'),
+      ),
+    );
   }
 
   @override
@@ -487,8 +487,7 @@ class _AdhanScreenState extends State<AdhanScreen>
             silent: _silent && _running,
             callMuted: _callMuted && _running,
             onStopReplay: _onStopReplay,
-            onMute: _onMute,
-            onLater: _onLater,
+            onAdhkar: _onAdhkar,
             onClose: () => Navigator.of(context).maybePop(),
           ),
           if (_toast != null)
@@ -531,8 +530,7 @@ class AdhanScreenView extends StatefulWidget {
   final bool silent;
   final bool callMuted;
   final VoidCallback onStopReplay;
-  final VoidCallback onMute;
-  final VoidCallback onLater;
+  final VoidCallback onAdhkar;
   final VoidCallback onClose;
 
   const AdhanScreenView({
@@ -546,8 +544,7 @@ class AdhanScreenView extends StatefulWidget {
     required this.silent,
     required this.callMuted,
     required this.onStopReplay,
-    required this.onMute,
-    required this.onLater,
+    required this.onAdhkar,
     required this.onClose,
   });
 
@@ -639,7 +636,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
         : (widget.elapsed.inMilliseconds / widget.total.inMilliseconds)
             .clamp(0.0, 1.0);
     final statusText = widget.finished
-        ? l10n.adhanScreenFinished
+        ? l10n.adhanScreenCompleted
         : widget.callMuted
             ? l10n.adhanScreenCallMuted
             : widget.silent
@@ -741,6 +738,12 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 child: CustomPaint(painter: _DunesPainter()),
               ),
               SafeArea(
+                // شاشة صغيرة/خط كبير: تمرير هادئ بدل فيض يكسر
+                // التخطيط؛ على المقاس المعتمد لا تمرير فعليًا.
+                child: SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: h - 80),
+                    child: IntrinsicHeight(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(22, 6, 22, 18),
                   child: Column(
@@ -798,7 +801,9 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                       ),
                       SizedBox(height: 84 * scale),
                       Text(
-                        l10n.adhanScreenKicker,
+                        widget.finished
+                            ? l10n.adhanScreenFinished
+                            : l10n.adhanScreenKicker,
                         style: TextStyle(
                           color: p.accent,
                           fontSize: 13,
@@ -810,7 +815,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         prayerName,
                         style: TextStyle(
                           color: p.ink,
-                          fontSize: 64 * scale,
+                          fontSize: (widget.finished ? 44 : 64) * scale,
                           height: 1.15,
                           fontWeight: FontWeight.w800,
                           shadows: const [
@@ -879,7 +884,9 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         ),
                       ),
                       const SizedBox(height: 20),
-                      SizedBox(
+                      Opacity(
+                        opacity: widget.finished ? 0.25 : 1,
+                        child: SizedBox(
                         height: 44,
                         child: AnimatedBuilder(
                           animation: _wave,
@@ -895,6 +902,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                               ],
                             );
                           },
+                        ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -953,75 +961,59 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         ],
                       ),
                       const SizedBox(height: 18),
-                      SizedBox(
-                        width: double.infinity,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: widget.onStopReplay,
-                            borderRadius: BorderRadius.circular(20),
-                            child: Ink(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [p.accent, p.accent2],
-                                ),
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: p.accent2.withValues(alpha: 0.38),
-                                    blurRadius: 34,
-                                    offset: const Offset(0, 14),
-                                  ),
-                                ],
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: Text(
-                                widget.running
-                                    ? l10n.adhanScreenStop
-                                    : l10n.adhanScreenReplay,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Color(0xFF2A1A0D),
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ),
+                      if (!widget.finished) ...[
+                        _duaCard(
+                          p,
+                          label: l10n.adhanScreenVerseLabel,
+                          text: _verse(l10n, d.prayerKey).$1,
+                          source: _verse(l10n, d.prayerKey).$2,
+                          done: false,
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _ghostButton(
-                              p,
-                              icon: widget.muted
-                                  ? Icons.volume_up
-                                  : Icons.volume_off,
-                              label: widget.muted
-                                  ? l10n.adhanScreenUnmute
-                                  : l10n.adhanScreenMute,
-                              pressed: widget.muted,
-                              onTap: widget.onMute,
+                        const SizedBox(height: 10),
+                        _primaryButton(
+                          p,
+                          label: widget.running
+                              ? l10n.adhanScreenStop
+                              : l10n.adhanScreenReplay,
+                          onTap: widget.onStopReplay,
+                        ),
+                      ] else ...[
+                        _duaCard(
+                          p,
+                          label: l10n.adhanScreenAfterDuaLabel,
+                          text: l10n.adhanScreenAfterDua,
+                          source: l10n.adhanScreenAfterDuaSource,
+                          done: true,
+                        ),
+                        const SizedBox(height: 10),
+                        _primaryButton(
+                          p,
+                          label: l10n.adhanScreenAdhkarAfter,
+                          onTap: widget.onAdhkar,
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _ghostButton(
+                                p,
+                                label: l10n.adhanScreenCloseShort,
+                                onTap: widget.onClose,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _ghostButton(
-                              p,
-                              icon: Icons.alarm,
-                              label: l10n.adhanScreenLater,
-                              pressed: false,
-                              onTap: widget.onLater,
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _ghostButton(
+                                p,
+                                label: l10n.adhanScreenReplayShort,
+                                onTap: widget.onStopReplay,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                       const Spacer(),
-                      if (d.dayTimes.isNotEmpty) ...[
+                      if (d.dayTimes.isNotEmpty && !widget.finished) ...[
                         _glass(
                           p,
                           padding: const EdgeInsets.symmetric(
@@ -1035,7 +1027,9 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                             style: TextStyle(color: p.muted, fontSize: 13),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                      ],
+                      if (d.dayTimes.isNotEmpty) ...[
+                        if (!widget.finished) const SizedBox(height: 12),
                         Row(
                           children: [
                             for (int i = 0; i < d.dayTimes.length; i++) ...[
@@ -1046,6 +1040,9 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         ),
                       ],
                     ],
+                  ),
+                ),
+                    ),
                   ),
                 ),
               ),
@@ -1065,7 +1062,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
       height = 10 + 28 * k;
       opacity = 0.55 + 0.45 * k;
     } else {
-      // ساكنة عند الكتم/الصامت/تقليل الحركة: شكل موجة ثابت هادئ.
+      // ساكنة عند الصامت/المكالمة/تقليل الحركة: موجة ثابتة هادئة.
       height = 10 + 14 * (0.5 + 0.5 * math.sin(i * 0.9));
       opacity = 0.55;
     }
@@ -1086,11 +1083,112 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     );
   }
 
+  /// آية الفرض ومصدرها كما في المحاكاة المعدلة بالضبط.
+  (String, String) _verse(AppLocalizations l10n, String key) =>
+      switch (key) {
+        'dhuhr' => (
+            l10n.adhanScreenVerseDhuhr,
+            l10n.adhanScreenVerseDhuhrSource
+          ),
+        'asr' => (l10n.adhanScreenVerseAsr, l10n.adhanScreenVerseAsrSource),
+        'maghrib' => (
+            l10n.adhanScreenVerseMaghrib,
+            l10n.adhanScreenVerseMaghribSource
+          ),
+        'isha' => (l10n.adhanScreenVerseIsha, l10n.adhanScreenVerseIshaSource),
+        _ => (l10n.adhanScreenVerseFajr, l10n.adhanScreenVerseFajrSource),
+      };
+
+  Widget _duaCard(
+    AdhanPalette p, {
+    required String label,
+    required String text,
+    required String source,
+    required bool done,
+  }) {
+    return _glass(
+      p,
+      radius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: p.accent,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: p.ink,
+              fontSize: done ? 15.5 : 16.5,
+              height: done ? 1.75 : 1.9,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            source,
+            style: TextStyle(color: p.muted, fontSize: 11.5),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _primaryButton(
+    AdhanPalette p, {
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [p.accent, p.accent2],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: p.accent2.withValues(alpha: 0.38),
+                  blurRadius: 34,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF2A1A0D),
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _ghostButton(
     AdhanPalette p, {
-    required IconData icon,
     required String label,
-    required bool pressed,
     required VoidCallback onTap,
   }) {
     return Material(
@@ -1100,28 +1198,20 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
         borderRadius: BorderRadius.circular(17),
         child: Ink(
           decoration: BoxDecoration(
-            color: pressed ? p.accent.withValues(alpha: 0.28) : p.card,
-            border: Border.all(color: pressed ? p.accent : p.line),
+            color: p.card,
+            border: Border.all(color: p.line),
             borderRadius: BorderRadius.circular(17),
           ),
           padding: const EdgeInsets.symmetric(vertical: 13),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18, color: p.ink),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: p.ink,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: p.ink,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),

@@ -17336,29 +17336,9 @@ abstract class AppLocalizations {
   /// **'إعادة تشغيل الأذان'**
   String get adhanScreenReplay;
 
-  /// No description provided for @adhanScreenMute.
-  ///
-  /// In ar, this message translates to:
-  /// **'كتم الصوت'**
-  String get adhanScreenMute;
 
-  /// No description provided for @adhanScreenUnmute.
-  ///
-  /// In ar, this message translates to:
-  /// **'إلغاء الكتم'**
-  String get adhanScreenUnmute;
 
-  /// No description provided for @adhanScreenLater.
-  ///
-  /// In ar, this message translates to:
-  /// **'ذكّرني لاحقًا'**
-  String get adhanScreenLater;
 
-  /// No description provided for @adhanScreenLaterToast.
-  ///
-  /// In ar, this message translates to:
-  /// **'سنذكّرك بالصلاة بعد ١٠ دقائق'**
-  String get adhanScreenLaterToast;
 
   /// No description provided for @adhanScreenStoppedToast.
   ///
@@ -17366,11 +17346,6 @@ abstract class AppLocalizations {
   /// **'توقف الأذان'**
   String get adhanScreenStoppedToast;
 
-  /// No description provided for @adhanScreenUnmutedToast.
-  ///
-  /// In ar, this message translates to:
-  /// **'عاد الصوت'**
-  String get adhanScreenUnmutedToast;
 
   /// No description provided for @adhanScreenPlayingToast.
   ///
@@ -17395,6 +17370,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إغلاق شاشة الأذان'**
   String get adhanScreenClose;
+
+  /// No description provided for @adhanScreenCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل الأذان'**
+  String get adhanScreenCompleted;
+
+  /// No description provided for @adhanScreenVerseLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'من نور القرآن'**
+  String get adhanScreenVerseLabel;
+
+  /// No description provided for @adhanScreenVerseFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾'**
+  String get adhanScreenVerseFajr;
+
+  /// No description provided for @adhanScreenVerseFajrSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الإسراء ـ ٧٨'**
+  String get adhanScreenVerseFajrSource;
+
+  /// No description provided for @adhanScreenVerseDhuhr.
+  ///
+  /// In ar, this message translates to:
+  /// **'﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾'**
+  String get adhanScreenVerseDhuhr;
+
+  /// No description provided for @adhanScreenVerseDhuhrSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الروم ـ ١٧'**
+  String get adhanScreenVerseDhuhrSource;
+
+  /// No description provided for @adhanScreenVerseAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾'**
+  String get adhanScreenVerseAsr;
+
+  /// No description provided for @adhanScreenVerseAsrSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة العصر ـ ١-٢'**
+  String get adhanScreenVerseAsrSource;
+
+  /// No description provided for @adhanScreenVerseMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾'**
+  String get adhanScreenVerseMaghrib;
+
+  /// No description provided for @adhanScreenVerseMaghribSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة طه ـ ١٣٠'**
+  String get adhanScreenVerseMaghribSource;
+
+  /// No description provided for @adhanScreenVerseIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾'**
+  String get adhanScreenVerseIsha;
+
+  /// No description provided for @adhanScreenVerseIshaSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الإسراء ـ ٧٩'**
+  String get adhanScreenVerseIshaSource;
+
+  /// No description provided for @adhanScreenAfterDuaLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعاء بعد الأذان'**
+  String get adhanScreenAfterDuaLabel;
+
+  /// No description provided for @adhanScreenAfterDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه'**
+  String get adhanScreenAfterDua;
+
+  /// No description provided for @adhanScreenAfterDuaSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'رواه البخاري'**
+  String get adhanScreenAfterDuaSource;
+
+  /// No description provided for @adhanScreenAdhkarAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار بعد الصلاة'**
+  String get adhanScreenAdhkarAfter;
+
+  /// No description provided for @adhanScreenCloseShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get adhanScreenCloseShort;
+
+  /// No description provided for @adhanScreenReplayShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الأذان'**
+  String get adhanScreenReplayShort;
 
   /// No description provided for @adhanPeriodMorning.
   ///

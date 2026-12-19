@@ -10154,23 +10154,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhanScreenReplay => 'Replay adhan';
 
-  @override
-  String get adhanScreenMute => 'Mute';
 
-  @override
-  String get adhanScreenUnmute => 'Unmute';
 
-  @override
-  String get adhanScreenLater => 'Remind me later';
 
-  @override
-  String get adhanScreenLaterToast => 'We will remind you to pray in 10 minutes';
 
   @override
   String get adhanScreenStoppedToast => 'Adhan stopped';
 
-  @override
-  String get adhanScreenUnmutedToast => 'Sound is back';
 
   @override
   String get adhanScreenPlayingToast => 'Playing the adhan';
@@ -10185,6 +10175,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhanScreenClose => 'Close adhan screen';
+
+  @override
+  String get adhanScreenCompleted => 'Adhan complete';
+
+  @override
+  String get adhanScreenVerseLabel => 'From the light of the Qur\'an';
+
+  @override
+  String get adhanScreenVerseFajr => '…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.';
+
+  @override
+  String get adhanScreenVerseFajrSource => 'Qur\'an 17:78';
+
+  @override
+  String get adhanScreenVerseDhuhr => 'So glorify Allah when you reach the evening and when you reach the morning.';
+
+  @override
+  String get adhanScreenVerseDhuhrSource => 'Qur\'an 30:17';
+
+  @override
+  String get adhanScreenVerseAsr => 'By time, indeed mankind is in loss.';
+
+  @override
+  String get adhanScreenVerseAsrSource => 'Qur\'an 103:1-2';
+
+  @override
+  String get adhanScreenVerseMaghrib => '…and glorify the praises of your Lord before sunrise and before sunset.';
+
+  @override
+  String get adhanScreenVerseMaghribSource => 'Qur\'an 20:130';
+
+  @override
+  String get adhanScreenVerseIsha => 'And during the night, pray Tahajjud with it as an additional prayer for you.';
+
+  @override
+  String get adhanScreenVerseIshaSource => 'Qur\'an 17:79';
+
+  @override
+  String get adhanScreenAfterDuaLabel => 'Dua after the adhan';
+
+  @override
+  String get adhanScreenAfterDua => 'O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.';
+
+  @override
+  String get adhanScreenAfterDuaSource => 'Narrated by al-Bukhari';
+
+  @override
+  String get adhanScreenAdhkarAfter => 'Adhkar after prayer';
+
+  @override
+  String get adhanScreenCloseShort => 'Close';
+
+  @override
+  String get adhanScreenReplayShort => 'Replay adhan';
 
   @override
   String get adhanPeriodMorning => 'AM';
