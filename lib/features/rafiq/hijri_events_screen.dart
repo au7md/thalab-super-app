@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:adhan/adhan.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../../core/hijri_dates.dart';
 import '../../core/locale_format.dart';
 import '../../core/motion.dart';
@@ -46,43 +47,43 @@ class HijriEvent {
   });
 
   String titleFor(AppLocalizations l10n) => switch (id) {
-        'newYear' => l10n.hijriEventNewYearTitle,
-        'ashura' => l10n.hijriEventAshuraTitle,
-        'rajabStart' => l10n.hijriEventRajabStartTitle,
-        'isra' => l10n.hijriEventIsraTitle,
-        'midShaban' => l10n.hijriEventMidShabanTitle,
-        'ramadanStart' => l10n.hijriEventRamadanStartTitle,
-        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrTitle,
-        'eidAlFitr' => l10n.hijriEventEidAlFitrTitle,
-        'arafah' => l10n.hijriEventArafahTitle,
-        _ => l10n.hijriEventEidAlAdhaTitle,
-      };
+    'newYear' => l10n.hijriEventNewYearTitle,
+    'ashura' => l10n.hijriEventAshuraTitle,
+    'rajabStart' => l10n.hijriEventRajabStartTitle,
+    'isra' => l10n.hijriEventIsraTitle,
+    'midShaban' => l10n.hijriEventMidShabanTitle,
+    'ramadanStart' => l10n.hijriEventRamadanStartTitle,
+    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrTitle,
+    'eidAlFitr' => l10n.hijriEventEidAlFitrTitle,
+    'arafah' => l10n.hijriEventArafahTitle,
+    _ => l10n.hijriEventEidAlAdhaTitle,
+  };
 
   String descriptionFor(AppLocalizations l10n) => switch (id) {
-        'newYear' => l10n.hijriEventNewYearDescription,
-        'ashura' => l10n.hijriEventAshuraDescription,
-        'rajabStart' => l10n.hijriEventRajabStartDescription,
-        'isra' => l10n.hijriEventIsraDescription,
-        'midShaban' => l10n.hijriEventMidShabanDescription,
-        'ramadanStart' => l10n.hijriEventRamadanStartDescription,
-        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrDescription,
-        'eidAlFitr' => l10n.hijriEventEidAlFitrDescription,
-        'arafah' => l10n.hijriEventArafahDescription,
-        _ => l10n.hijriEventEidAlAdhaDescription,
-      };
+    'newYear' => l10n.hijriEventNewYearDescription,
+    'ashura' => l10n.hijriEventAshuraDescription,
+    'rajabStart' => l10n.hijriEventRajabStartDescription,
+    'isra' => l10n.hijriEventIsraDescription,
+    'midShaban' => l10n.hijriEventMidShabanDescription,
+    'ramadanStart' => l10n.hijriEventRamadanStartDescription,
+    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrDescription,
+    'eidAlFitr' => l10n.hijriEventEidAlFitrDescription,
+    'arafah' => l10n.hijriEventArafahDescription,
+    _ => l10n.hijriEventEidAlAdhaDescription,
+  };
 
   String virtueFor(AppLocalizations l10n) => switch (id) {
-        'newYear' => l10n.hijriEventNewYearVirtue,
-        'ashura' => l10n.hijriEventAshuraVirtue,
-        'rajabStart' => l10n.hijriEventRajabStartVirtue,
-        'isra' => l10n.hijriEventIsraVirtue,
-        'midShaban' => l10n.hijriEventMidShabanVirtue,
-        'ramadanStart' => l10n.hijriEventRamadanStartVirtue,
-        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrVirtue,
-        'eidAlFitr' => l10n.hijriEventEidAlFitrVirtue,
-        'arafah' => l10n.hijriEventArafahVirtue,
-        _ => l10n.hijriEventEidAlAdhaVirtue,
-      };
+    'newYear' => l10n.hijriEventNewYearVirtue,
+    'ashura' => l10n.hijriEventAshuraVirtue,
+    'rajabStart' => l10n.hijriEventRajabStartVirtue,
+    'isra' => l10n.hijriEventIsraVirtue,
+    'midShaban' => l10n.hijriEventMidShabanVirtue,
+    'ramadanStart' => l10n.hijriEventRamadanStartVirtue,
+    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrVirtue,
+    'eidAlFitr' => l10n.hijriEventEidAlFitrVirtue,
+    'arafah' => l10n.hijriEventArafahVirtue,
+    _ => l10n.hijriEventEidAlAdhaVirtue,
+  };
 }
 
 class HijriEventsScreen extends StatefulWidget {
@@ -131,7 +132,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     ),
     HijriEvent(id: 'ashura', month: 1, day: 10, icon: Icons.water_drop_rounded),
     HijriEvent(
-        id: 'rajabStart', month: 7, day: 1, icon: Icons.nightlight_round),
+      id: 'rajabStart',
+      month: 7,
+      day: 1,
+      icon: Icons.nightlight_round,
+    ),
     HijriEvent(id: 'isra', month: 7, day: 27, icon: Icons.auto_awesome_rounded),
     HijriEvent(
       id: 'midShaban',
@@ -238,10 +243,12 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final prefs = await SharedPreferences.getInstance();
     // نفس سلسلة البدائل في باقي الشاشات (saved ثم prayer القديم
     // ثم القاهرة) حتى لا تُعاد الجدولة على موقع غير المعروض.
-    final lat = prefs.getDouble('saved_lat') ??
+    final lat =
+        prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
         30.0444;
-    final lng = prefs.getDouble('saved_lng') ??
+    final lng =
+        prefs.getDouble('saved_lng') ??
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final params = prayerParamsFor(lat, lng);
@@ -296,47 +303,66 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         centerTitle: true,
         leadingWidth: 58,
         leading: Padding(
-          padding:
-              const EdgeInsetsDirectional.only(start: 16, top: 6, bottom: 6),
+          padding: const EdgeInsetsDirectional.only(
+            start: 16,
+            top: 6,
+            bottom: 6,
+          ),
           child: IconButton(
             tooltip: l10n.commonBack,
             style: IconButton.styleFrom(
               backgroundColor: _cardBg,
               side: BorderSide(color: _borderColor),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
             icon: const Icon(Icons.arrow_back_rounded, size: 20),
             onPressed: () => Navigator.maybePop(context),
           ),
         ),
-        title: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(l10n.calendarTitle,
-              style:
-                  const TextStyle(fontSize: 27, fontWeight: FontWeight.w900)),
-          Container(
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.calendarTitle,
+              style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900),
+            ),
+            Container(
               width: 46,
               height: 4,
               margin: const EdgeInsets.only(top: 3),
               decoration: BoxDecoration(
-                  color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
-                  borderRadius: BorderRadius.circular(4))),
-        ]),
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accent(context),
+                ),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ],
+        ),
         actions: [
           Padding(
-            padding:
-                const EdgeInsetsDirectional.only(end: 16, top: 6, bottom: 6),
+            padding: const EdgeInsetsDirectional.only(
+              end: 16,
+              top: 6,
+              bottom: 6,
+            ),
             child: IconButton(
               tooltip: l10n.calendarSettings,
               style: IconButton.styleFrom(
                 backgroundColor: _cardBg,
                 side: BorderSide(color: _borderColor),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
-              icon: const Icon(Icons.settings_rounded,
-                  color: Color(0xFF8A6A3B), size: 20),
+              icon: const Icon(
+                Icons.settings_rounded,
+                color: Color(0xFF8A6A3B),
+                size: 20,
+              ),
               onPressed: _openCalendarSettings,
             ),
           ),
@@ -357,18 +383,23 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                      color: const Color(0xFFD9BD8D).withValues(alpha: 0.33),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3)),
+                    color: const Color(0xFFD9BD8D).withValues(alpha: 0.33),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
                 ],
               ),
               indicatorSize: TabBarIndicatorSize.tab,
               labelColor: const Color(0xFFD85412),
               unselectedLabelColor: thalabMuted(context),
-              labelStyle:
-                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-              unselectedLabelStyle:
-                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+              labelStyle: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
               labelPadding: EdgeInsets.zero,
               dividerColor: Colors.transparent,
               padding: const EdgeInsets.all(4),
@@ -407,108 +438,133 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setSheet) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
           child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.calendarSettings,
-                    style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 12),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.calendar_view_week_rounded,
-                      color: Color(0xFFB83A18)),
-                  title: Text(l10n.calendarWeekStart),
-                  trailing: SegmentedButton<int>(
-                    segments: [
-                      ButtonSegment(
-                          value: DateTime.saturday,
-                          label: Text(l10n.calendarWeekStartSaturday)),
-                      ButtonSegment(
-                          value: DateTime.sunday,
-                          label: Text(l10n.calendarWeekStartSunday)),
-                    ],
-                    selected: {_weekStart},
-                    onSelectionChanged: (sel) {
-                      setState(() => _weekStart = sel.first);
-                      setSheet(() {});
-                      _saveCalendarPref('calendar_week_start', _weekStart);
-                    },
-                  ),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.calendarSettings,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.nightlight_round,
-                      color: Color(0xFFB83A18)),
-                  title: Text(l10n.hijriOffsetLabel),
-                  subtitle: Text(_hijriOffset == 0
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.calendar_view_week_rounded,
+                  color: Color(0xFFB83A18),
+                ),
+                title: Text(l10n.calendarWeekStart),
+                trailing: SegmentedButton<int>(
+                  segments: [
+                    ButtonSegment(
+                      value: DateTime.saturday,
+                      label: Text(l10n.calendarWeekStartSaturday),
+                    ),
+                    ButtonSegment(
+                      value: DateTime.sunday,
+                      label: Text(l10n.calendarWeekStartSunday),
+                    ),
+                  ],
+                  selected: {_weekStart},
+                  onSelectionChanged: (sel) {
+                    setState(() => _weekStart = sel.first);
+                    setSheet(() {});
+                    _saveCalendarPref('calendar_week_start', _weekStart);
+                  },
+                ),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.nightlight_round,
+                  color: Color(0xFFB83A18),
+                ),
+                title: Text(l10n.hijriOffsetLabel),
+                subtitle: Text(
+                  _hijriOffset == 0
                       ? l10n.hijriOffsetExact
                       : l10n.hijriOffsetValue(
                           _hijriOffset > 0 ? '+$_hijriOffset' : '$_hijriOffset',
-                          _hijriOffset.abs())),
-                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                          _hijriOffset.abs(),
+                        ),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     IconButton(
-                        tooltip: l10n.hijriOffsetDecrease,
-                        icon: const Icon(Icons.remove_circle_outline_rounded),
-                        onPressed: () async {
-                          await _updateHijriOffset(_hijriOffset - 1);
-                          setSheet(() {});
-                        }),
+                      tooltip: l10n.hijriOffsetDecrease,
+                      icon: const Icon(Icons.remove_circle_outline_rounded),
+                      onPressed: () async {
+                        await _updateHijriOffset(_hijriOffset - 1);
+                        setSheet(() {});
+                      },
+                    ),
                     IconButton(
-                        tooltip: l10n.hijriOffsetIncrease,
-                        icon: const Icon(Icons.add_circle_outline_rounded),
-                        onPressed: () async {
-                          await _updateHijriOffset(_hijriOffset + 1);
-                          setSheet(() {});
-                        }),
-                  ]),
+                      tooltip: l10n.hijriOffsetIncrease,
+                      icon: const Icon(Icons.add_circle_outline_rounded),
+                      onPressed: () async {
+                        await _updateHijriOffset(_hijriOffset + 1);
+                        setSheet(() {});
+                      },
+                    ),
+                  ],
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.calendarShowWhiteDays),
-                  subtitle: Text(l10n.calendarShowWhiteDaysSub),
-                  value: _showWhite,
-                  onChanged: (v) {
-                    setState(() => _showWhite = v);
-                    setSheet(() {});
-                    _saveCalendarPref('calendar_show_white', v);
-                  },
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.calendarShowWhiteDays),
+                subtitle: Text(l10n.calendarShowWhiteDaysSub),
+                value: _showWhite,
+                onChanged: (v) {
+                  setState(() => _showWhite = v);
+                  setSheet(() {});
+                  _saveCalendarPref('calendar_show_white', v);
+                },
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.calendarShowEvents),
+                subtitle: Text(l10n.calendarShowEventsSub),
+                value: _showEvents,
+                onChanged: (v) {
+                  setState(() => _showEvents = v);
+                  setSheet(() {});
+                  _saveCalendarPref('calendar_show_events', v);
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.notifications_rounded,
+                  color: Color(0xFFB83A18),
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.calendarShowEvents),
-                  subtitle: Text(l10n.calendarShowEventsSub),
-                  value: _showEvents,
-                  onChanged: (v) {
-                    setState(() => _showEvents = v);
-                    setSheet(() {});
-                    _saveCalendarPref('calendar_show_events', v);
-                  },
+                title: Text(l10n.calendarEventNotifications),
+                subtitle: Text(l10n.calendarEventNotificationsSub),
+                trailing: Icon(thalabForwardChevron(context)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  AppRoutes.pushNotifications(context, tab: 2);
+                },
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.calendarNoPersonalNote,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.5,
+                  color: thalabMuted(context),
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.notifications_rounded,
-                      color: Color(0xFFB83A18)),
-                  title: Text(l10n.calendarEventNotifications),
-                  subtitle: Text(l10n.calendarEventNotificationsSub),
-                  trailing: Icon(thalabForwardChevron(context)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    AppRoutes.pushNotifications(context, tab: 2);
-                  },
-                ),
-                const SizedBox(height: 8),
-                Text(l10n.calendarNoPersonalNote,
-                    style: TextStyle(
-                        fontSize: 12,
-                        height: 1.5,
-                        color: thalabMuted(context))),
-              ]),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -521,60 +577,81 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       context: context,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setSheet) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(l10n.calendarJumpMonth,
-                style:
-                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              IconButton(
-                  icon: Icon(thalabBackChevron(context)),
-                  onPressed: () => setSheet(() => year--)),
-              Text(l10n.hijriMonthYear('', year).trim(),
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w900)),
-              IconButton(
-                  icon: Icon(thalabForwardChevron(context)),
-                  onPressed: () => setSheet(() => year++)),
-            ]),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 2.1,
-              children: [
-                for (var m = 1; m <= 12; m++)
-                  ChoiceChip(
-                    label: Text(LocaleFormat.hijriMonthName(l10n, m),
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                    selected: year == _viewHijriYear && m == _viewHijriMonth,
-                    selectedColor: ThalabPalette.accent(context),
-                    labelStyle: TextStyle(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.calendarJumpMonth,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    icon: Icon(thalabBackChevron(context)),
+                    onPressed: () => setSheet(() => year--),
+                  ),
+                  Text(
+                    l10n.hijriMonthYear('', year).trim(),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(thalabForwardChevron(context)),
+                    onPressed: () => setSheet(() => year++),
+                  ),
+                ],
+              ),
+              GridView.count(
+                crossAxisCount: 3,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 2.1,
+                children: [
+                  for (var m = 1; m <= 12; m++)
+                    ChoiceChip(
+                      label: Text(
+                        LocaleFormat.hijriMonthName(l10n, m),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      selected: year == _viewHijriYear && m == _viewHijriMonth,
+                      selectedColor: ThalabPalette.accent(context),
+                      labelStyle: TextStyle(
                         color: year == _viewHijriYear && m == _viewHijriMonth
                             ? ThalabPalette.onAccent(context)
                             : _textColor,
                         fontWeight: FontWeight.bold,
-                        fontSize: 12),
-                    onSelected: (_) {
-                      setState(() {
-                        _viewHijriYear = year;
-                        _viewHijriMonth = m;
-                        _selectedHijriDay = 1;
-                      });
-                      Navigator.pop(ctx);
-                    },
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                  child: OutlinedButton.icon(
+                        fontSize: 12,
+                      ),
+                      onSelected: (_) {
+                        setState(() {
+                          _viewHijriYear = year;
+                          _viewHijriMonth = m;
+                          _selectedHijriDay = 1;
+                        });
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
                       icon: const Icon(Icons.today_rounded),
                       label: const SizedBox.shrink(),
                       onPressed: () {
@@ -584,10 +661,12 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           _selectedHijriDay = todayH.hDay;
                         });
                         Navigator.pop(ctx);
-                      })),
-              const SizedBox(width: 8),
-              Expanded(
-                  child: OutlinedButton.icon(
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
                       icon: const Icon(Icons.nightlight_round),
                       label: Text(l10n.ramadanTitle),
                       onPressed: () {
@@ -597,24 +676,38 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           _selectedHijriDay = 1;
                         });
                         Navigator.pop(ctx);
-                      })),
-            ]),
-          ]),
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  String _dateShareText(AppLocalizations l10n, int hDay, int hMonth, int hYear,
-          DateTime gregorian) =>
+  String _dateShareText(
+    AppLocalizations l10n,
+    int hDay,
+    int hMonth,
+    int hYear,
+    DateTime gregorian,
+  ) =>
       '${l10n.rafiqHomeHijriDate(hDay, LocaleFormat.hijriMonthName(l10n, hMonth), hYear)}'
       ' • ${_formatGregorian(l10n, gregorian)}';
 
   void _openDayDetails(int hDay, DateTime gregorian) {
     final l10n = AppLocalizations.of(context);
     final monthName = LocaleFormat.hijriMonthName(l10n, _viewHijriMonth);
-    final shareText =
-        _dateShareText(l10n, hDay, _viewHijriMonth, _viewHijriYear, gregorian);
+    final shareText = _dateShareText(
+      l10n,
+      hDay,
+      _viewHijriMonth,
+      _viewHijriYear,
+      gregorian,
+    );
     final events = _events
         .where((e) => e.month == _viewHijriMonth && e.day == hDay)
         .toList();
@@ -622,147 +715,192 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     // داخل build كان يعيد قراءة التفضيلات والحساب مع كل إعادة بناء.
     final prayerFuture = () async {
       final prefs = await SharedPreferences.getInstance();
-      final lat = prefs.getDouble('saved_lat') ??
+      final lat =
+          prefs.getDouble('saved_lat') ??
           prefs.getDouble('prayer_lat') ??
           30.0444;
-      final lng = prefs.getDouble('saved_lng') ??
+      final lng =
+          prefs.getDouble('saved_lng') ??
           prefs.getDouble('prayer_lng') ??
           31.2357;
-      return PrayerTimes(Coordinates(lat, lng), DateComponents.from(gregorian),
-          prayerParamsFor(lat, lng));
+      return PrayerTimes(
+        Coordinates(lat, lng),
+        DateComponents.from(gregorian),
+        prayerParamsFor(lat, lng),
+      );
     }();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.calendarDayDetails,
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: thalabMuted(context))),
-              const SizedBox(height: 4),
-              Text(
-                  '${LocaleFormat.weekdayName(l10n, gregorian.weekday)} '
-                  '${l10n.rafiqHomeHijriDate(hDay, monthName, _viewHijriYear)}',
-                  style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w900)),
-              Text(_formatGregorian(l10n, gregorian),
-                  style: TextStyle(color: thalabMuted(context))),
-              for (final ev in events)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                      '${ev.titleFor(l10n)} — ${ev.descriptionFor(l10n)}',
-                      style: const TextStyle(height: 1.55)),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.calendarDayDetails,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: thalabMuted(context),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${LocaleFormat.weekdayName(l10n, gregorian.weekday)} '
+              '${l10n.rafiqHomeHijriDate(hDay, monthName, _viewHijriYear)}',
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+            ),
+            Text(
+              _formatGregorian(l10n, gregorian),
+              style: TextStyle(color: thalabMuted(context)),
+            ),
+            for (final ev in events)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  '${ev.titleFor(l10n)} — ${ev.descriptionFor(l10n)}',
+                  style: const TextStyle(height: 1.55),
                 ),
-              const SizedBox(height: 16),
-              Text(l10n.calendarPrayerTimesDay,
-                  style: const TextStyle(fontWeight: FontWeight.w900)),
-              const SizedBox(height: 8),
-              FutureBuilder<PrayerTimes>(
-                future: prayerFuture,
-                builder: (context, snap) {
-                  if (!snap.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final pt = snap.data!;
-                  final rows = [
-                    (l10n.prayerFajr, pt.fajr),
-                    (l10n.prayerSunrise, pt.sunrise),
-                    (l10n.prayerDhuhr, pt.dhuhr),
-                    (l10n.prayerAsr, pt.asr),
-                    (l10n.prayerMaghrib, pt.maghrib),
-                    (l10n.prayerIsha, pt.isha),
-                  ];
-                  return Wrap(spacing: 8, runSpacing: 8, children: [
+              ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.calendarPrayerTimesDay,
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 8),
+            FutureBuilder<PrayerTimes>(
+              future: prayerFuture,
+              builder: (context, snap) {
+                if (!snap.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final pt = snap.data!;
+                final rows = [
+                  (l10n.prayerFajr, pt.fajr),
+                  (l10n.prayerSunrise, pt.sunrise),
+                  (l10n.prayerDhuhr, pt.dhuhr),
+                  (l10n.prayerAsr, pt.asr),
+                  (l10n.prayerMaghrib, pt.maghrib),
+                  (l10n.prayerIsha, pt.isha),
+                ];
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
                     for (final (name, time) in rows)
                       Container(
                         width: 100,
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         decoration: BoxDecoration(
-                            color: _innerBg,
-                            borderRadius: BorderRadius.circular(14)),
-                        child: Column(children: [
-                          Text(name,
+                          color: _innerBg,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              name,
                               style: TextStyle(
-                                  fontSize: 11.5, color: thalabMuted(context))),
-                          Text(
-                              MaterialLocalizations.of(context).formatTimeOfDay(
-                                  TimeOfDay.fromDateTime(time)),
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w900)),
-                        ]),
+                                fontSize: 11.5,
+                                color: thalabMuted(context),
+                              ),
+                            ),
+                            Text(
+                              MaterialLocalizations.of(
+                                context,
+                              ).formatTimeOfDay(TimeOfDay.fromDateTime(time)),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                  ]);
-                },
-              ),
-              const SizedBox(height: 8),
-              Text(l10n.calendarPrayerTimesNote,
-                  style:
-                      TextStyle(fontSize: 11.5, color: thalabMuted(context))),
-              const SizedBox(height: 12),
-              if (gregorian.weekday == DateTime.friday)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.menu_book_rounded,
-                      color: Color(0xFFB83A18)),
-                  title: Text(l10n.calendarKahf),
-                  subtitle: Text(l10n.calendarKahfSub),
-                  trailing: Icon(thalabForwardChevron(context)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                            builder: (_) => QuranScreen(
-                                initialPage: quran.getSurahPages(18).first)));
-                  },
-                ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.calendarPrayerTimesNote,
+              style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+            ),
+            const SizedBox(height: 12),
+            if (gregorian.weekday == DateTime.friday)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.nights_stay_rounded,
-                    color: Color(0xFFB83A18)),
-                title: Text(l10n.adhkarCatMasaaTitle),
-                subtitle: Text(l10n.calendarEveningAdhkarSub),
+                leading: const Icon(
+                  Icons.menu_book_rounded,
+                  color: Color(0xFFB83A18),
+                ),
+                title: Text(l10n.calendarKahf),
+                subtitle: Text(l10n.calendarKahfSub),
                 trailing: Icon(thalabForwardChevron(context)),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                          builder: (_) => const AdhkarHubScreen(
-                              initialCategoryKey: 'masaa')));
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => QuranScreen(
+                        initialPage: quran.getSurahPages(18).first,
+                      ),
+                    ),
+                  );
                 },
               ),
-              Row(children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(
+                Icons.nights_stay_rounded,
+                color: Color(0xFFB83A18),
+              ),
+              title: Text(l10n.adhkarCatMasaaTitle),
+              subtitle: Text(l10n.calendarEveningAdhkarSub),
+              trailing: Icon(thalabForwardChevron(context)),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        const AdhkarHubScreen(initialCategoryKey: 'masaa'),
+                  ),
+                );
+              },
+            ),
+            Row(
+              children: [
                 Expanded(
-                    child: OutlinedButton.icon(
-                        icon: const Icon(Icons.share_rounded),
-                        label: Text(l10n.calendarShareDate),
-                        onPressed: () => Share.share(shareText))),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.share_rounded),
+                    label: Text(l10n.calendarShareDate),
+                    onPressed: () => Share.share(shareText),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                    child: OutlinedButton.icon(
-                        icon: const Icon(Icons.copy_rounded),
-                        label: Text(l10n.calendarCopyDate),
-                        onPressed: () async {
-                          await Clipboard.setData(
-                              ClipboardData(text: shareText));
-                          if (ctx.mounted) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-                                content: Text(l10n.calendarDateCopied)));
-                          }
-                        })),
-              ]),
-            ]),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.copy_rounded),
+                    label: Text(l10n.calendarCopyDate),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: shareText));
+                      if (ctx.mounted) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          SnackBar(content: Text(l10n.calendarDateCopied)),
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -771,98 +909,130 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final l10n = AppLocalizations.of(context);
     final occ = _nextOccurrence(event);
     final shareText = _dateShareText(
-        l10n, event.day, event.month, occ.hijriYear, occ.gregorian);
+      l10n,
+      event.day,
+      event.month,
+      occ.hijriYear,
+      occ.gregorian,
+    );
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Icon(event.icon,
-                  color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
-                  size: 34),
-              const SizedBox(height: 10),
-              Text(event.titleFor(l10n),
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 4),
-              Text(shareText, style: TextStyle(color: thalabMuted(context))),
-              Text(
-                  occ.daysUntil == 0
-                      ? l10n.ramadanToday
-                      : l10n.hijriAfterDays(occ.daysUntil),
-                  style: const TextStyle(
-                      color: Color(0xFFB83A18), fontWeight: FontWeight.w900)),
-              const SizedBox(height: 12),
-              Text(event.descriptionFor(l10n),
-                  style: const TextStyle(height: 1.6)),
-              const SizedBox(height: 6),
-              Text(event.virtueFor(l10n),
-                  style: TextStyle(height: 1.6, color: thalabMuted(context))),
-              const SizedBox(height: 14),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.notifications_rounded,
-                    color: Color(0xFFB83A18)),
-                title: Text(l10n.calendarEventNotifications),
-                subtitle: Text(l10n.calendarEventNotificationsSub),
-                trailing: Icon(thalabForwardChevron(context)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  AppRoutes.pushNotifications(context, tab: 2);
-                },
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              event.icon,
+              color: ThalabPalette.readable(
+                context,
+                ThalabPalette.accent(context),
               ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_month_rounded,
-                    color: Color(0xFFB83A18)),
-                title: Text(l10n.calendarShowInCalendar),
-                trailing: Icon(thalabForwardChevron(context)),
-                onTap: () {
-                  setState(() {
-                    _viewHijriYear = occ.hijriYear;
-                    _viewHijriMonth = event.month;
-                    _selectedHijriDay = event.day;
-                  });
-                  _tabController.animateTo(1);
-                  Navigator.pop(ctx);
-                },
+              size: 34,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              event.titleFor(l10n),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 4),
+            Text(shareText, style: TextStyle(color: thalabMuted(context))),
+            Text(
+              occ.daysUntil == 0
+                  ? l10n.ramadanToday
+                  : l10n.hijriAfterDays(occ.daysUntil),
+              style: const TextStyle(
+                color: Color(0xFFB83A18),
+                fontWeight: FontWeight.w900,
               ),
-              Row(children: [
+            ),
+            const SizedBox(height: 12),
+            Text(
+              event.descriptionFor(l10n),
+              style: const TextStyle(height: 1.6),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              event.virtueFor(l10n),
+              style: TextStyle(height: 1.6, color: thalabMuted(context)),
+            ),
+            const SizedBox(height: 14),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(
+                Icons.notifications_rounded,
+                color: Color(0xFFB83A18),
+              ),
+              title: Text(l10n.calendarEventNotifications),
+              subtitle: Text(l10n.calendarEventNotificationsSub),
+              trailing: Icon(thalabForwardChevron(context)),
+              onTap: () {
+                Navigator.pop(ctx);
+                AppRoutes.pushNotifications(context, tab: 2);
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(
+                Icons.calendar_month_rounded,
+                color: Color(0xFFB83A18),
+              ),
+              title: Text(l10n.calendarShowInCalendar),
+              trailing: Icon(thalabForwardChevron(context)),
+              onTap: () {
+                setState(() {
+                  _viewHijriYear = occ.hijriYear;
+                  _viewHijriMonth = event.month;
+                  _selectedHijriDay = event.day;
+                });
+                _tabController.animateTo(1);
+                Navigator.pop(ctx);
+              },
+            ),
+            Row(
+              children: [
                 Expanded(
-                    child: OutlinedButton.icon(
-                        icon: const Icon(Icons.share_rounded),
-                        label: Text(l10n.commonShare),
-                        onPressed: () => Share.share(
-                            '${event.titleFor(l10n)}\n$shareText'))),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.share_rounded),
+                    label: Text(l10n.commonShare),
+                    onPressed: () =>
+                        Share.share('${event.titleFor(l10n)}\n$shareText'),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                    child: OutlinedButton.icon(
-                        icon: const Icon(Icons.copy_rounded),
-                        label: Text(l10n.calendarCopyDate),
-                        onPressed: () async {
-                          await Clipboard.setData(
-                              ClipboardData(text: shareText));
-                          if (ctx.mounted) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-                                content: Text(l10n.calendarDateCopied)));
-                          }
-                        })),
-              ]),
-              const SizedBox(height: 10),
-              Text(l10n.calendarMoonSightingNote,
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      height: 1.5,
-                      color: thalabMuted(context))),
-            ]),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.copy_rounded),
+                    label: Text(l10n.calendarCopyDate),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: shareText));
+                      if (ctx.mounted) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          SnackBar(content: Text(l10n.calendarDateCopied)),
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.calendarMoonSightingNote,
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.5,
+                color: thalabMuted(context),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -875,7 +1045,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final gToday = DateTime.now();
     final isWhiteDay =
         todayH.hDay == 13 || todayH.hDay == 14 || todayH.hDay == 15;
-    final isMonOrThu = gToday.weekday == DateTime.monday ||
+    final isMonOrThu =
+        gToday.weekday == DateTime.monday ||
         gToday.weekday == DateTime.thursday;
 
     final white = HijriDates.whiteDays(
@@ -919,8 +1090,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   Flexible(
                     child: Row(
                       children: [
-                        const Icon(Icons.nightlight_round,
-                            color: Color(0xFFD59A2A), size: 30),
+                        const Icon(
+                          Icons.nightlight_round,
+                          color: Color(0xFFD59A2A),
+                          size: 30,
+                        ),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
@@ -993,8 +1167,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       children: [
                         _OffsetStepBtn(
                           icon: Icons.remove_rounded,
-                          label:
-                              AppLocalizations.of(context).hijriOffsetDecrease,
+                          label: AppLocalizations.of(context)
+                              .hijriOffsetDecrease,
                           onTap: () => _updateHijriOffset(_hijriOffset - 1),
                         ),
                         Padding(
@@ -1017,8 +1191,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         ),
                         _OffsetStepBtn(
                           icon: Icons.add_rounded,
-                          label:
-                              AppLocalizations.of(context).hijriOffsetIncrease,
+                          label: AppLocalizations.of(context)
+                              .hijriOffsetIncrease,
                           onTap: () => _updateHijriOffset(_hijriOffset + 1),
                         ),
                       ],
@@ -1051,7 +1225,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 child: Icon(
                   Icons.brightness_3_rounded,
                   color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
                   size: 22,
                 ),
               ),
@@ -1100,7 +1276,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       : l10n.hijriAfterDays(daysToWhiteDays),
                   style: TextStyle(
                     color: ThalabPalette.readable(
-                        context, ThalabPalette.accent(context)),
+                      context,
+                      ThalabPalette.accent(context),
+                    ),
                     fontWeight: FontWeight.bold,
                     fontSize: 11.5,
                   ),
@@ -1121,8 +1299,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           final occurrence = _nextOccurrence(event);
           final daysLeft = occurrence.daysUntil;
           final isToday = daysLeft == 0;
-          final badgeText =
-              isToday ? l10n.ramadanToday : l10n.hijriAfterDays(daysLeft);
+          final badgeText = isToday
+              ? l10n.ramadanToday
+              : l10n.hijriAfterDays(daysLeft);
           final eventMonthName = LocaleFormat.hijriMonthName(
             l10n,
             event.month.clamp(1, 12),
@@ -1143,7 +1322,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 border: Border.all(
                   color: isToday
                       ? ThalabPalette.readable(
-                          context, ThalabPalette.accent(context))
+                          context,
+                          ThalabPalette.accent(context),
+                        )
                       : _borderColor,
                   width: isToday ? 1.8 : 1.3,
                 ),
@@ -1163,7 +1344,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         child: Icon(
                           event.icon,
                           color: ThalabPalette.readable(
-                              context, ThalabPalette.accent(context)),
+                            context,
+                            ThalabPalette.accent(context),
+                          ),
                           size: 20,
                         ),
                       ),
@@ -1201,12 +1384,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         decoration: BoxDecoration(
                           color: isToday
                               ? ThalabPalette.readable(
-                                  context, ThalabPalette.accent(context))
+                                  context,
+                                  ThalabPalette.accent(context),
+                                )
                               : (_isDark
-                                  ? const Color(0xFF5F6B52)
-                                      .withValues(alpha: 0.35)
-                                  : const Color(0xFF3E4636)
-                                      .withValues(alpha: 0.1)),
+                                    ? const Color(0xFF5F6B52)
+                                          .withValues(alpha: 0.35)
+                                    : const Color(0xFF3E4636)
+                                          .withValues(alpha: 0.1)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -1215,8 +1400,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                             color: isToday
                                 ? Colors.white
                                 : (_isDark
-                                    ? const Color(0xFFC9D2BC)
-                                    : const Color(0xFF3E4636)),
+                                      ? const Color(0xFFC9D2BC)
+                                      : const Color(0xFF3E4636)),
                             fontWeight: FontWeight.bold,
                             fontSize: 11.5,
                           ),
@@ -1304,11 +1489,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     );
     // أول يوم معروض بعد إزاحة الرؤية، حتى تصطف الأعمدة مع أيام الأسبوع.
     final firstDayGregorian = HijriCalendar()
-        .hijriToGregorian(
-          _viewHijriYear,
-          _viewHijriMonth,
-          1,
-        )
+        .hijriToGregorian(_viewHijriYear, _viewHijriMonth, 1)
         .subtract(Duration(days: _hijriOffset));
     final int startOffset = (firstDayGregorian.weekday - _weekStart + 7) % 7;
     final selectedDaySafe = (_selectedHijriDay ?? 1).clamp(1, daysInMonth);
@@ -1338,19 +1519,23 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             constraints: const BoxConstraints(minHeight: 40),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
             decoration: BoxDecoration(
-              color:
-                  selected ? ThalabPalette.accent(context) : Colors.transparent,
+              color: selected
+                  ? ThalabPalette.accent(context)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Center(
-              child: Text(selected ? '$label ✓' : label,
-                  maxLines: 1,
-                  style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: selected
-                          ? ThalabPalette.onAccent(context)
-                          : thalabMuted(context))),
+              child: Text(
+                selected ? '$label ✓' : label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected
+                      ? ThalabPalette.onAccent(context)
+                      : thalabMuted(context),
+                ),
+              ),
             ),
           ),
         ),
@@ -1383,46 +1568,65 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             border: Border.all(color: _borderColor),
             boxShadow: [
               BoxShadow(
-                  color: const Color(0xFFE4CFA6).withValues(alpha: 0.33),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8)),
+                color: const Color(0xFFE4CFA6).withValues(alpha: 0.33),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              ),
             ],
           ),
-          child: Row(children: [
-            Expanded(
-              child: Column(
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.hijriTodayTitle,
-                        style: TextStyle(
-                            fontSize: 12, color: thalabMuted(context))),
+                    Text(
+                      l10n.hijriTodayTitle,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: thalabMuted(context),
+                      ),
+                    ),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: Text(
-                          '${LocaleFormat.weekdayName(l10n, gToday.weekday)} '
-                          '${l10n.rafiqHomeHijriDate(todayH.hDay, LocaleFormat.hijriMonthName(l10n, todayH.hMonth), todayH.hYear)}',
-                          style: const TextStyle(
-                              fontSize: 19, fontWeight: FontWeight.w900)),
+                        '${LocaleFormat.weekdayName(l10n, gToday.weekday)} '
+                        '${l10n.rafiqHomeHijriDate(todayH.hDay, LocaleFormat.hijriMonthName(l10n, todayH.hMonth), todayH.hYear)}',
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
-                    Text(_formatGregorian(l10n, gToday),
-                        style: TextStyle(
-                            fontSize: 13, color: thalabMuted(context))),
-                  ]),
-            ),
-            Container(
-              width: 52,
-              height: 52,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
+                    Text(
+                      _formatGregorian(l10n, gToday),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: thalabMuted(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 52,
+                height: 52,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
                     colors: [Color(0xFF2E4A3E), Color(0xFF17352A)],
                     begin: Alignment.topRight,
-                    end: Alignment.bottomLeft),
+                    end: Alignment.bottomLeft,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.nightlight_round,
+                  color: Color(0xFFF6DFAE),
+                  size: 27,
+                ),
               ),
-              child: const Icon(Icons.nightlight_round,
-                  color: Color(0xFFF6DFAE), size: 27),
-            ),
-          ]),
+            ],
+          ),
         ),
         const SizedBox(height: 13),
         Center(
@@ -1432,10 +1636,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               color: _isDark ? _innerBg : const Color(0xFFF3E7D2),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              segButton(false, l10n.calendarHijriMode),
-              segButton(true, l10n.calendarGregorianMode),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                segButton(false, l10n.calendarHijriMode),
+                segButton(true, l10n.calendarGregorianMode),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 4),
@@ -1458,26 +1665,40 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               onTap: () => _openJumpMonth(todayH),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Column(children: [
-                  Text(
+                child: Column(
+                  children: [
+                    Text(
                       _gregorianMode
                           ? l10n.calendarGregorianMonthYear(
                               LocaleFormat.monthName(
-                                  l10n, firstDayGregorian.month),
-                              firstDayGregorian.year)
+                                l10n,
+                                firstDayGregorian.month,
+                              ),
+                              firstDayGregorian.year,
+                            )
                           : l10n.hijriMonthYear(monthName, _viewHijriYear),
                       style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w900)),
-                  Text(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
                       _gregorianMode
                           ? l10n.hijriMonthYear(monthName, _viewHijriYear)
                           : l10n.hijriCorrespondsMonth(
                               LocaleFormat.monthName(
-                                  l10n, firstDayGregorian.month),
-                              firstDayGregorian.year),
-                      style:
-                          TextStyle(fontSize: 12, color: thalabMuted(context))),
-                ]),
+                                l10n,
+                                firstDayGregorian.month,
+                              ),
+                              firstDayGregorian.year,
+                            ),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: thalabMuted(context),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             arrowButton(thalabForwardChevron(context), l10n.hijriNextMonth, () {
@@ -1502,176 +1723,211 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             border: Border.all(color: _borderColor),
             boxShadow: [
               BoxShadow(
-                  color: const Color(0xFFE4CFA6).withValues(alpha: 0.25),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8)),
+                color: const Color(0xFFE4CFA6).withValues(alpha: 0.25),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              ),
             ],
           ),
-          child: Column(children: [
-            Row(children: [
-              for (var i = 0; i < 7; i++)
-                Expanded(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 7),
-                      child: Text(
-                          LocaleFormat.weekdayName(
-                              l10n, (_weekStart - 1 + i) % 7 + 1),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Expanded(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: Text(
+                            LocaleFormat.weekdayName(
+                              l10n,
+                              (_weekStart - 1 + i) % 7 + 1,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
-                              color: thalabMuted(context))),
-                    ),
-                  ),
-                ),
-            ]),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: startOffset + daysInMonth,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 7,
-                mainAxisSpacing: 3,
-                crossAxisSpacing: 3,
-                childAspectRatio: 0.88,
-              ),
-              itemBuilder: (context, index) {
-                if (index < startOffset) return const SizedBox.shrink();
-                final hDay = index - startOffset + 1;
-                final gDate = HijriCalendar()
-                    .hijriToGregorian(_viewHijriYear, _viewHijriMonth, hDay)
-                    .subtract(Duration(days: _hijriOffset));
-                final isToday = _viewHijriYear == todayH.hYear &&
-                    _viewHijriMonth == todayH.hMonth &&
-                    hDay == todayH.hDay;
-                final isSelected = hDay == selectedDaySafe;
-                final isWhite =
-                    _showWhite && (hDay == 13 || hDay == 14 || hDay == 15);
-                final isFriday = gDate.weekday == DateTime.friday;
-                final hasEvent = _showEvents &&
-                    _events.any(
-                        (e) => e.month == _viewHijriMonth && e.day == hDay);
-                final cellLabel = l10n.hijriCellSemantic(
-                      hDay,
-                      monthName,
-                      _viewHijriYear,
-                      _formatGregorian(l10n, gDate),
-                    ) +
-                    (isToday ? l10n.hijriCellTodaySuffix : '') +
-                    (hasEvent ? l10n.hijriCellEventSuffix : '') +
-                    (isWhite ? l10n.hijriCellWhiteSuffix : '');
-                return Semantics(
-                  button: true,
-                  selected: isSelected,
-                  label: cellLabel,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () {
-                      Haptics.selectionClick();
-                      setState(() => _selectedHijriDay = hDay);
-                      _openDayDetails(hDay, gDate);
-                    },
-                    child: AnimatedContainer(
-                      duration: ThalabMotion.effective(
-                          context, const Duration(milliseconds: 220)),
-                      curve: Curves.easeOut,
-                      decoration: BoxDecoration(
-                        color: isToday
-                            ? ThalabPalette.accent(context)
-                            : isFriday
-                                ? ThalabPalette.sage
-                                    .withValues(alpha: _isDark ? 0.30 : 0.16)
-                                : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isSelected && !isToday
-                              ? const Color(0xFFD85412)
-                              : Colors.transparent,
-                          width: 2,
+                              color: thalabMuted(context),
+                            ),
+                          ),
                         ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(_gregorianMode ? '${gDate.day}' : '$hDay',
+                    ),
+                ],
+              ),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: startOffset + daysInMonth,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 7,
+                  mainAxisSpacing: 3,
+                  crossAxisSpacing: 3,
+                  childAspectRatio: 0.88,
+                ),
+                itemBuilder: (context, index) {
+                  if (index < startOffset) return const SizedBox.shrink();
+                  final hDay = index - startOffset + 1;
+                  final gDate = HijriCalendar()
+                      .hijriToGregorian(_viewHijriYear, _viewHijriMonth, hDay)
+                      .subtract(Duration(days: _hijriOffset));
+                  final isToday =
+                      _viewHijriYear == todayH.hYear &&
+                      _viewHijriMonth == todayH.hMonth &&
+                      hDay == todayH.hDay;
+                  final isSelected = hDay == selectedDaySafe;
+                  final isWhite =
+                      _showWhite && (hDay == 13 || hDay == 14 || hDay == 15);
+                  final isFriday = gDate.weekday == DateTime.friday;
+                  final hasEvent =
+                      _showEvents &&
+                      _events.any(
+                        (e) => e.month == _viewHijriMonth && e.day == hDay,
+                      );
+                  final cellLabel =
+                      l10n.hijriCellSemantic(
+                        hDay,
+                        monthName,
+                        _viewHijriYear,
+                        _formatGregorian(l10n, gDate),
+                      ) +
+                      (isToday ? l10n.hijriCellTodaySuffix : '') +
+                      (hasEvent ? l10n.hijriCellEventSuffix : '') +
+                      (isWhite ? l10n.hijriCellWhiteSuffix : '');
+                  return Semantics(
+                    button: true,
+                    selected: isSelected,
+                    label: cellLabel,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        Haptics.selectionClick();
+                        setState(() => _selectedHijriDay = hDay);
+                        _openDayDetails(hDay, gDate);
+                      },
+                      child: AnimatedContainer(
+                        duration: ThalabMotion.effective(
+                          context,
+                          const Duration(milliseconds: 220),
+                        ),
+                        curve: Curves.easeOut,
+                        decoration: BoxDecoration(
+                          color: isToday
+                              ? ThalabPalette.accent(context)
+                              : isFriday
+                              ? ThalabPalette.sage.withValues(
+                                  alpha: _isDark ? 0.30 : 0.16,
+                                )
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected && !isToday
+                                ? const Color(0xFFD85412)
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _gregorianMode ? '${gDate.day}' : '$hDay',
                               style: TextStyle(
-                                  fontSize: 16,
-                                  height: 1.1,
-                                  fontWeight: FontWeight.w800,
-                                  color: isToday
-                                      ? ThalabPalette.onAccent(context)
-                                      : _textColor)),
-                          Text(_gregorianMode ? '$hDay' : '${gDate.day}',
+                                fontSize: 16,
+                                height: 1.1,
+                                fontWeight: FontWeight.w800,
+                                color: isToday
+                                    ? ThalabPalette.onAccent(context)
+                                    : _textColor,
+                              ),
+                            ),
+                            Text(
+                              _gregorianMode ? '$hDay' : '${gDate.day}',
                               style: TextStyle(
-                                  fontSize: 10.5,
-                                  color: isToday
-                                      ? ThalabPalette.onAccent(context)
+                                fontSize: 10.5,
+                                color: isToday
+                                    ? ThalabPalette.onAccent(context)
                                           .withValues(alpha: 0.85)
-                                      : thalabMuted(context))),
-                          SizedBox(
-                            height: 7,
-                            child: Row(
+                                    : thalabMuted(context),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 7,
+                              child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   if (isWhite)
                                     Container(
-                                        width: 5,
-                                        height: 5,
-                                        decoration: const BoxDecoration(
-                                            color: Color(0xFFC9A24B),
-                                            shape: BoxShape.circle)),
+                                      width: 5,
+                                      height: 5,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFFC9A24B),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
                                   if (isWhite && hasEvent)
                                     const SizedBox(width: 3),
                                   if (hasEvent)
                                     Container(
-                                        width: 5,
-                                        height: 5,
-                                        decoration: const BoxDecoration(
-                                            color: Color(0xFF4C7A57),
-                                            shape: BoxShape.circle)),
-                                ]),
-                          ),
-                        ],
+                                      width: 5,
+                                      height: 5,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFF4C7A57),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-            Container(
-              margin: const EdgeInsets.only(top: 9),
-              padding: const EdgeInsets.only(top: 9),
-              decoration: BoxDecoration(
-                  border: Border(
-                      top: BorderSide(
-                          color: _isDark
-                              ? _borderColor
-                              : const Color(0xFFF3E7D2)))),
-              child: Wrap(
-                spacing: 10,
-                runSpacing: 4,
-                alignment: WrapAlignment.spaceBetween,
-                children: [
-                  _LegendDot(
-                      color: ThalabPalette.readable(
-                          context, ThalabPalette.accent(context)),
-                      label: l10n.ramadanToday),
-                  _LegendDot(
-                      color: const Color(0xFFC9A24B),
-                      label: l10n.hijriLegendWhiteDays),
-                  _LegendDot(
-                      color: const Color(0xFF4C7A57),
-                      label: l10n.hijriLegendEvent),
-                  _LegendDot(
-                      color: ThalabPalette.sage
-                          .withValues(alpha: _isDark ? 0.55 : 0.35),
-                      label: l10n.calendarFriday),
-                ],
+                  );
+                },
               ),
-            ),
-          ]),
+              Container(
+                margin: const EdgeInsets.only(top: 9),
+                padding: const EdgeInsets.only(top: 9),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: _isDark ? _borderColor : const Color(0xFFF3E7D2),
+                    ),
+                  ),
+                ),
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    _LegendDot(
+                      color: ThalabPalette.readable(
+                        context,
+                        ThalabPalette.accent(context),
+                      ),
+                      label: l10n.ramadanToday,
+                    ),
+                    _LegendDot(
+                      color: const Color(0xFFC9A24B),
+                      label: l10n.hijriLegendWhiteDays,
+                    ),
+                    _LegendDot(
+                      color: const Color(0xFF4C7A57),
+                      label: l10n.hijriLegendEvent,
+                    ),
+                    _LegendDot(
+                      color: ThalabPalette.sage.withValues(
+                        alpha: _isDark ? 0.55 : 0.35,
+                      ),
+                      label: l10n.calendarFriday,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         Container(
@@ -1685,45 +1941,66 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
-                  spacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                        l10n.rafiqHomeHijriDate(
-                            selectedDaySafe, monthName, _viewHijriYear),
-                        style: const TextStyle(
-                            fontSize: 16.5, fontWeight: FontWeight.w900)),
-                    Text(
-                        '${LocaleFormat.weekdayName(l10n, selectedGregorian.weekday)} '
-                        '${_formatGregorian(l10n, selectedGregorian)}',
-                        style: TextStyle(
-                            fontSize: 12.5, color: thalabMuted(context))),
-                  ]),
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    l10n.rafiqHomeHijriDate(
+                      selectedDaySafe,
+                      monthName,
+                      _viewHijriYear,
+                    ),
+                    style: const TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  Text(
+                    '${LocaleFormat.weekdayName(l10n, selectedGregorian.weekday)} '
+                    '${_formatGregorian(l10n, selectedGregorian)}',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: thalabMuted(context),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 7),
               Text(
                 matchingEvents.isNotEmpty
                     ? '${matchingEvents.first.titleFor(l10n)} — '
-                        '${matchingEvents.first.descriptionFor(l10n)}'
+                          '${matchingEvents.first.descriptionFor(l10n)}'
                     : (selectedDaySafe == 13 ||
-                            selectedDaySafe == 14 ||
-                            selectedDaySafe == 15)
-                        ? l10n.hijriSelectedWhiteDay
-                        : l10n.hijriSelectedOrdinaryDay,
+                          selectedDaySafe == 14 ||
+                          selectedDaySafe == 15)
+                    ? l10n.hijriSelectedWhiteDay
+                    : l10n.hijriSelectedOrdinaryDay,
                 style: TextStyle(
-                    fontSize: 13.5, height: 1.7, color: thalabMuted(context)),
+                  fontSize: 13.5,
+                  height: 1.7,
+                  color: thalabMuted(context),
+                ),
               ),
               const SizedBox(height: 10),
-              Wrap(spacing: 7, runSpacing: 7, children: [
-                _CalendarChip(
+              Wrap(
+                spacing: 7,
+                runSpacing: 7,
+                children: [
+                  _CalendarChip(
                     label: l10n.calendarMoonPhase(
-                        _moonPhaseName(l10n, selectedDaySafe))),
-                _CalendarChip(
+                      _moonPhaseName(l10n, selectedDaySafe),
+                    ),
+                  ),
+                  _CalendarChip(
                     label: daysToNextMonth == 0
                         ? l10n.calendarLastDayOfMonth
                         : l10n.calendarDaysToNextMonth(
                             LocaleFormat.hijriMonthName(l10n, nextMonth),
-                            daysToNextMonth)),
-              ]),
+                            daysToNextMonth,
+                          ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -1732,16 +2009,16 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
   }
 
   String _moonPhaseName(AppLocalizations l10n, int day) => switch (day) {
-        <= 2 => l10n.calendarMoonCrescent,
-        <= 6 => l10n.calendarMoonWaxingCrescent,
-        <= 9 => l10n.calendarMoonFirstQuarter,
-        <= 13 => l10n.calendarMoonWaxingGibbous,
-        <= 16 => l10n.calendarMoonFull,
-        <= 20 => l10n.calendarMoonWaningGibbous,
-        <= 23 => l10n.calendarMoonLastQuarter,
-        <= 27 => l10n.calendarMoonWaningCrescent,
-        _ => l10n.calendarMoonNew,
-      };
+    <= 2 => l10n.calendarMoonCrescent,
+    <= 6 => l10n.calendarMoonWaxingCrescent,
+    <= 9 => l10n.calendarMoonFirstQuarter,
+    <= 13 => l10n.calendarMoonWaxingGibbous,
+    <= 16 => l10n.calendarMoonFull,
+    <= 20 => l10n.calendarMoonWaningGibbous,
+    <= 23 => l10n.calendarMoonLastQuarter,
+    <= 27 => l10n.calendarMoonWaningCrescent,
+    _ => l10n.calendarMoonNew,
+  };
 
   void _syncConverterFields() {
     if (_convertFromGregorian) {
@@ -1785,7 +2062,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         resultMain =
             '${LocaleFormat.weekdayName(l10n, date.weekday)} ${formatHijri(h.year, h.month, h.day)}';
         resultSub = l10n.calendarConverterCorresponds(
-            '${LocaleFormat.weekdayName(l10n, date.weekday)} ${_formatGregorian(l10n, date)}');
+          '${LocaleFormat.weekdayName(l10n, date.weekday)} ${_formatGregorian(l10n, date)}',
+        );
       } else {
         valid = false;
       }
@@ -1796,8 +2074,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       if (g != null) {
         resultMain =
             '${LocaleFormat.weekdayName(l10n, g.weekday)} ${_formatGregorian(l10n, g)}';
-        resultSub =
-            l10n.calendarConverterCorresponds(formatHijri(year, month, day));
+        resultSub = l10n.calendarConverterCorresponds(
+          formatHijri(year, month, day),
+        );
       } else {
         valid = false;
       }
@@ -1816,19 +2095,23 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             constraints: const BoxConstraints(minHeight: 40),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
-              color:
-                  selected ? ThalabPalette.accent(context) : Colors.transparent,
+              color: selected
+                  ? ThalabPalette.accent(context)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Center(
-              child: Text(label,
-                  maxLines: 1,
-                  style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: selected
-                          ? ThalabPalette.onAccent(context)
-                          : thalabMuted(context))),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected
+                      ? ThalabPalette.onAccent(context)
+                      : thalabMuted(context),
+                ),
+              ),
             ),
           ),
         ),
@@ -1838,43 +2121,57 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     Widget field(String label, TextEditingController controller, int flex) {
       return Expanded(
         flex: flex,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 2, bottom: 6),
-            child: Text(label,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 2, bottom: 6),
+              child: Text(
+                label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: thalabMuted(context))),
-          ),
-          SizedBox(
-            height: 54,
-            child: TextField(
-              controller: controller,
-              keyboardType: TextInputType.number,
-              textAlign: TextAlign.center,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: _cardBg,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                enabledBorder: OutlineInputBorder(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: thalabMuted(context),
+                ),
+              ),
+            ),
+            SizedBox(
+              height: 54,
+              child: TextField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                ),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: _cardBg,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                     borderSide: BorderSide(
-                        color: _isDark ? _borderColor : const Color(0xFFEAD9BD),
-                        width: 1.5)),
-                focusedBorder: OutlineInputBorder(
+                      color: _isDark ? _borderColor : const Color(0xFFEAD9BD),
+                      width: 1.5,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
-                    borderSide:
-                        const BorderSide(color: Color(0xFFF36B21), width: 1.5)),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFF36B21),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+                onChanged: (_) => setState(() {}),
               ),
-              onChanged: (_) => setState(() {}),
             ),
-          ),
-        ]),
+          ],
+        ),
       );
     }
 
@@ -1888,42 +2185,53 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               color: _isDark ? _innerBg : const Color(0xFFF3E7D2),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              dirButton(false, l10n.calendarConverterFromHijri),
-              dirButton(true, l10n.calendarConverterFromGregorian),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                dirButton(false, l10n.calendarConverterFromHijri),
+                dirButton(true, l10n.calendarConverterFromGregorian),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 14),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          field(l10n.hijriConverterDay, _converterDayController, 20),
-          const SizedBox(width: 9),
-          field(l10n.calendarConverterMonth, _converterMonthController, 25),
-          const SizedBox(width: 9),
-          field(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            field(l10n.hijriConverterDay, _converterDayController, 20),
+            const SizedBox(width: 9),
+            field(l10n.calendarConverterMonth, _converterMonthController, 25),
+            const SizedBox(width: 9),
+            field(
               _convertFromGregorian
                   ? l10n.calendarConverterGregorianYear
                   : l10n.hijriConverterYear,
               _converterYearController,
-              31),
-        ]),
+              31,
+            ),
+          ],
+        ),
         const SizedBox(height: 15),
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: ThalabPalette.accent(context),
             foregroundColor: ThalabPalette.onAccent(context),
             padding: const EdgeInsets.symmetric(vertical: 15),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            textStyle:
-                const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           onPressed: () {
             Haptics.selectionClick();
             setState(() {});
             if (!valid) {
               ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.calendarConverterInvalid)));
+                SnackBar(content: Text(l10n.calendarConverterInvalid)),
+              );
             }
           },
           child: Text(l10n.calendarConverterConvert),
@@ -1946,35 +2254,53 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 ),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Column(children: [
-                Text(l10n.calendarConverterResultLabel,
+              child: Column(
+                children: [
+                  Text(
+                    l10n.calendarConverterResultLabel,
                     style: const TextStyle(
-                        color: Color(0xFFCFE3D4), fontSize: 12.5)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text(resultMain ?? '—',
+                      color: Color(0xFFCFE3D4),
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Text(
+                      resultMain ?? '—',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 21,
-                          height: 1.5,
-                          fontWeight: FontWeight.w900)),
-                ),
-                if (resultSub != null)
-                  Text(resultSub,
+                        color: Colors.white,
+                        fontSize: 21,
+                        height: 1.5,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  if (resultSub != null)
+                    Text(
+                      resultSub,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          color: Color(0xFFE8F2E9), fontSize: 13)),
-              ]),
+                        color: Color(0xFFE8F2E9),
+                        fontSize: 13,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 13),
-          child: Text(l10n.calendarConverterNote,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 12, height: 1.8, color: thalabMuted(context))),
+          child: Text(
+            l10n.calendarConverterNote,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.8,
+              color: thalabMuted(context),
+            ),
+          ),
         ),
       ],
     );
@@ -2026,11 +2352,14 @@ class _CalendarChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: dark ? ThalabPalette.nightCard : const Color(0xFFFDF3E2),
         border: Border.all(
-            color: dark ? ThalabTheme.darkBorder : const Color(0xFFF0DFC2)),
+          color: dark ? ThalabTheme.darkBorder : const Color(0xFFF0DFC2),
+        ),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(label,
-          style: TextStyle(fontSize: 12, color: thalabMuted(context))),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+      ),
     );
   }
 }

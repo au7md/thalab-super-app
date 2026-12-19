@@ -110,7 +110,8 @@ DateTime ramadanGateTarget(HijriCalendar today, int hijriOffset) =>
 
 /// أجزاء العدّ التنازلي الحي (يوم/ساعة/دقيقة/ثانية)؛ السالب صفر.
 ({int days, int hours, int minutes, int seconds}) ramadanCountdownParts(
-    Duration d) {
+  Duration d,
+) {
   final s = d.isNegative ? 0 : d.inSeconds;
   return (
     days: s ~/ 86400,
@@ -171,6 +172,11 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   CalculationParameters? _params;
   List<RamadanDayRow> _timetable = const [];
   Timer? _ticker;
+
+  /// نبضة العدّاد معزولة: كل ثانية تُبنى خلايا العدّ (وبطل
+  /// التبويب ومحطاته) فقط، لا الشاشة كلها.
+  // late حتى تبدأ من _now() نفسه (حقن الاختبار nowOverride).
+  late final ValueNotifier<DateTime> _tick = ValueNotifier<DateTime>(_now());
   bool _loaded = false;
   bool _showTimetable = false;
   String _loadedDayKey = '';
@@ -216,7 +222,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       if (_dayKey(_hijriNow(_hijriOffset)) != _loadedDayKey) {
         _load();
       } else {
-        setState(() {});
+        _tick.value = _now();
       }
     });
   }
@@ -224,6 +230,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _tick.dispose();
     super.dispose();
   }
 
@@ -257,18 +264,20 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         }(),
     ];
 
-    final juzDone = (prefs.getStringList('ramadan_juz_done_$targetYear') ??
-            const <String>[])
-        .map(int.tryParse)
-        .whereType<int>()
-        .where((j) => j >= 1 && j <= 30)
-        .toSet();
+    final juzDone =
+        (prefs.getStringList('ramadan_juz_done_$targetYear') ??
+                const <String>[])
+            .map(int.tryParse)
+            .whereType<int>()
+            .where((j) => j >= 1 && j <= 30)
+            .toSet();
     final plan = (prefs.getInt('ramadan_khatma_plan') ?? 1).clamp(1, 2);
     final programByNight = <int, Set<String>>{
       for (var night = 21; night <= 30; night++)
-        night: (prefs.getStringList('ramadan_program_${targetYear}_$night') ??
-                const <String>[])
-            .toSet(),
+        night:
+            (prefs.getStringList('ramadan_program_${targetYear}_$night') ??
+                    const <String>[])
+                .toSet(),
     };
     if (!mounted) return;
     setState(() {
@@ -299,8 +308,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     });
   }
 
-  String _fmt(DateTime t) => MaterialLocalizations.of(context)
-      .formatTimeOfDay(TimeOfDay.fromDateTime(t));
+  String _fmt(DateTime t) =>
+      MaterialLocalizations.of(context)
+          .formatTimeOfDay(TimeOfDay.fromDateTime(t));
 
   String _fmtDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
@@ -314,17 +324,17 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       _isDark ? ThalabTheme.darkBorder : const Color(0xFFF0DCB8);
 
   BoxDecoration get _cardDecoration => BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF965F19).withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      );
+    color: _cardBg,
+    borderRadius: BorderRadius.circular(22),
+    border: Border.all(color: _borderColor),
+    boxShadow: [
+      BoxShadow(
+        color: const Color(0xFF965F19).withValues(alpha: 0.08),
+        blurRadius: 20,
+        offset: const Offset(0, 8),
+      ),
+    ],
+  );
 
   String _methodLabel(AppLocalizations l10n) =>
       switch (activeMethodKey(_lat, _lng)) {
@@ -341,7 +351,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       };
 
   Future<void> _saveAlert(
-      String key, bool value, void Function(bool) apply) async {
+    String key,
+    bool value,
+    void Function(bool) apply,
+  ) async {
     setState(() => apply(value));
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(key, value);
@@ -371,7 +384,6 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   // ---------------------------------------------------------------------
   Widget _waitingGate(AppLocalizations l10n, HijriCalendar h) {
     final target = ramadanGateTarget(h, _hijriOffset);
-    final parts = ramadanCountdownParts(target.difference(_now()));
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
       body: Container(
@@ -460,34 +472,54 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _countCell(parts.days, l10n.ramadanCountDay),
-                              const SizedBox(width: 8),
-                              _countCell(parts.hours, l10n.ramadanCountHour,
-                                  pad: true),
-                              const SizedBox(width: 8),
-                              _countCell(parts.minutes, l10n.ramadanCountMinute,
-                                  pad: true),
-                              const SizedBox(width: 8),
-                              _countCell(parts.seconds, l10n.ramadanCountSecond,
-                                  pad: true),
-                            ],
-                          ),
+                        ValueListenableBuilder<DateTime>(
+                          valueListenable: _tick,
+                          builder: (context, tickNow, _) {
+                            final parts = ramadanCountdownParts(
+                              target.difference(tickNow),
+                            );
+                            return Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _countCell(parts.days, l10n.ramadanCountDay),
+                                  const SizedBox(width: 8),
+                                  _countCell(
+                                    parts.hours,
+                                    l10n.ramadanCountHour,
+                                    pad: true,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _countCell(
+                                    parts.minutes,
+                                    l10n.ramadanCountMinute,
+                                    pad: true,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _countCell(
+                                    parts.seconds,
+                                    l10n.ramadanCountSecond,
+                                    pad: true,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
                         ),
                         const SizedBox(height: 16),
                         Center(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.07),
                               borderRadius: BorderRadius.circular(99),
                               border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.14)),
+                                color: Colors.white.withValues(alpha: 0.14),
+                              ),
                             ),
                             child: Text(
                               l10n.ramadanStartDate(
@@ -509,7 +541,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                             color: Colors.white.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.11)),
+                              color: Colors.white.withValues(alpha: 0.11),
+                            ),
                           ),
                           child: Column(
                             children: [
@@ -517,16 +550,22 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                                 l10n.ramadanAlertWeek,
                                 l10n.ramadanAlertWeekSub,
                                 _alertWeek,
-                                (v) => _saveAlert('ramadan_alert_week', v,
-                                    (x) => _alertWeek = x),
+                                (v) => _saveAlert(
+                                  'ramadan_alert_week',
+                                  v,
+                                  (x) => _alertWeek = x,
+                                ),
                                 divider: true,
                               ),
                               _gateAlertRow(
                                 l10n.ramadanAlertSighting,
                                 l10n.ramadanAlertSightingSub,
                                 _alertSighting,
-                                (v) => _saveAlert('ramadan_alert_sighting', v,
-                                    (x) => _alertSighting = x),
+                                (v) => _saveAlert(
+                                  'ramadan_alert_sighting',
+                                  v,
+                                  (x) => _alertSighting = x,
+                                ),
                               ),
                             ],
                           ),
@@ -568,8 +607,11 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             color: Colors.white.withValues(alpha: 0.06),
             border: Border.all(color: Colors.white.withValues(alpha: 0.17)),
           ),
-          child: Icon(thalabBackChevron(context),
-              color: Color(0xFFFFE9B8), size: 22),
+          child: Icon(
+            thalabBackChevron(context),
+            color: Color(0xFFFFE9B8),
+            size: 22,
+          ),
         ),
       ),
     );
@@ -601,7 +643,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           ],
         ),
         border: Border.all(
-            color: const Color(0xFFC9A24B).withValues(alpha: 0.53), width: 1.5),
+          color: const Color(0xFFC9A24B).withValues(alpha: 0.53),
+          width: 1.5,
+        ),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(130),
           topRight: Radius.circular(130),
@@ -678,8 +722,12 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   }
 
   Widget _gateAlertRow(
-      String title, String sub, bool value, ValueChanged<bool> onChanged,
-      {bool divider = false}) {
+    String title,
+    String sub,
+    bool value,
+    ValueChanged<bool> onChanged, {
+    bool divider = false,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: divider
@@ -706,8 +754,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 const SizedBox(height: 2),
                 Text(
                   sub,
-                  style:
-                      const TextStyle(color: Color(0xFFCDBD9D), fontSize: 11.5),
+                  style: const TextStyle(
+                    color: Color(0xFFCDBD9D),
+                    fontSize: 11.5,
+                  ),
                 ),
               ],
             ),
@@ -783,8 +833,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color:
-                    _isDark ? ThalabPalette.nightCard : const Color(0xFFF3E4C8),
+                color: _isDark
+                    ? ThalabPalette.nightCard
+                    : const Color(0xFFF3E4C8),
                 borderRadius: BorderRadius.circular(99),
                 border: Border.all(color: _borderColor),
               ),
@@ -868,8 +919,11 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             color: _cardBg,
             border: Border.all(color: _borderColor),
           ),
-          child: Icon(thalabBackChevron(context),
-              color: Color(0xFF8A5A1D), size: 22),
+          child: Icon(
+            thalabBackChevron(context),
+            color: Color(0xFF8A5A1D),
+            size: 22,
+          ),
         ),
       ),
     );
@@ -901,12 +955,17 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       ),
       child: Column(
         children: [
-          Icon(icon, size: 44, color: const Color(0xFFF5C86B), shadows: [
-            Shadow(
-              color: const Color(0xFFF5C86B).withValues(alpha: 0.55),
-              blurRadius: 22,
-            ),
-          ]),
+          Icon(
+            icon,
+            size: 44,
+            color: const Color(0xFFF5C86B),
+            shadows: [
+              Shadow(
+                color: const Color(0xFFF5C86B).withValues(alpha: 0.55),
+                blurRadius: 22,
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
           Text(
             title,
@@ -946,30 +1005,44 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
 
   // تبويب الهلال
   List<Widget> _crescentTab(
-      AppLocalizations l10n, int dayNo, int monthLength, PrayerTimes? pt) {
-    final now = _now();
-    final next = pt == null
-        ? null
-        : ramadanNextEvent(
-            now: now,
-            fajr: pt.fajr,
-            maghrib: pt.maghrib,
-            tomorrowFajrTime: tomorrowFajr(pt, now),
-          );
-    final parts =
-        ramadanCountdownParts(next?.target.difference(now) ?? Duration.zero);
+    AppLocalizations l10n,
+    int dayNo,
+    int monthLength,
+    PrayerTimes? pt,
+  ) {
     return [
-      _hero(
-        icon: Icons.nightlight_round,
-        title: next?.kind == RamadanEventKind.imsak
-            ? l10n.ramadanUntilImsak
-            : l10n.ramadanUntilIftar,
-        sub: l10n.ramadanDayHeroSub(dayNo, pt == null ? '' : _fmt(pt.maghrib)),
-        child: _heroCountCells([
-          (parts.hours + parts.days * 24, l10n.ramadanCountHour, true),
-          (parts.minutes, l10n.ramadanCountMinute, true),
-          (parts.seconds, l10n.ramadanCountSecond, true),
-        ]),
+      // البطل وحده يعاد بناؤه كل ثانية (العنوان والخلايا معًا
+      // حتى لا يثبت «حتى الإفطار» بعد المغرب).
+      ValueListenableBuilder<DateTime>(
+        valueListenable: _tick,
+        builder: (context, now, _) {
+          final next = pt == null
+              ? null
+              : ramadanNextEvent(
+                  now: now,
+                  fajr: pt.fajr,
+                  maghrib: pt.maghrib,
+                  tomorrowFajrTime: tomorrowFajr(pt, now),
+                );
+          final parts = ramadanCountdownParts(
+            next?.target.difference(now) ?? Duration.zero,
+          );
+          return _hero(
+            icon: Icons.nightlight_round,
+            title: next?.kind == RamadanEventKind.imsak
+                ? l10n.ramadanUntilImsak
+                : l10n.ramadanUntilIftar,
+            sub: l10n.ramadanDayHeroSub(
+              dayNo,
+              pt == null ? '' : _fmt(pt.maghrib),
+            ),
+            child: _heroCountCells([
+              (parts.hours + parts.days * 24, l10n.ramadanCountHour, true),
+              (parts.minutes, l10n.ramadanCountMinute, true),
+              (parts.seconds, l10n.ramadanCountSecond, true),
+            ]),
+          );
+        },
       ),
       const SizedBox(height: 12),
       if (pt != null)
@@ -1032,25 +1105,34 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   Widget _miniTime(IconData icon, String label, String value) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration:
-          _cardDecoration.copyWith(borderRadius: BorderRadius.circular(20)),
+      decoration: _cardDecoration.copyWith(
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Column(
         children: [
           Icon(icon, color: const Color(0xFFC96A12), size: 24),
           const SizedBox(height: 6),
-          Text(label,
-              style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+          Text(
+            label,
+            style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+          ),
           const SizedBox(height: 2),
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+          ),
         ],
       ),
     );
   }
 
-  Widget _entry(IconData icon, Color iconBg, String title, String sub,
-      VoidCallback onTap) {
+  Widget _entry(
+    IconData icon,
+    Color iconBg,
+    String title,
+    String sub,
+    VoidCallback onTap,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: InkWell(
@@ -1058,30 +1140,42 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(14),
-          decoration:
-              _cardDecoration.copyWith(borderRadius: BorderRadius.circular(20)),
+          decoration: _cardDecoration.copyWith(
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Row(
             children: [
               Container(
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                    color: _isDark ? iconBg.withValues(alpha: 0.25) : iconBg,
-                    borderRadius: BorderRadius.circular(14)),
-                child: Icon(icon,
-                    color: ThalabPalette.readable(context, ThalabPalette.gold)),
+                  color: _isDark ? iconBg.withValues(alpha: 0.25) : iconBg,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  icon,
+                  color: ThalabPalette.readable(context, ThalabPalette.gold),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w900)),
-                    Text(sub,
-                        style: TextStyle(
-                            fontSize: 11.5, color: thalabMuted(context))),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      sub,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: thalabMuted(context),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1094,13 +1188,18 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   }
 
   Widget _alertRow(
-      String title, String sub, bool value, ValueChanged<bool> onChanged,
-      {bool divider = true}) {
+    String title,
+    String sub,
+    bool value,
+    ValueChanged<bool> onChanged, {
+    bool divider = true,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: divider
           ? BoxDecoration(
-              border: Border(bottom: BorderSide(color: _borderColor)))
+              border: Border(bottom: BorderSide(color: _borderColor)),
+            )
           : null,
       child: Row(
         children: [
@@ -1108,12 +1207,17 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 14.5, fontWeight: FontWeight.w800)),
-                Text(sub,
-                    style:
-                        TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  sub,
+                  style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+                ),
               ],
             ),
           ),
@@ -1135,40 +1239,50 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.ramadanAlertsTitle,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          Text(
+            l10n.ramadanAlertsTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+          ),
           _alertRow(
-              l10n.ramadanAlertWeekFull,
-              l10n.ramadanAlertWeekSub,
-              _alertWeek,
-              (v) =>
-                  _saveAlert('ramadan_alert_week', v, (x) => _alertWeek = x)),
+            l10n.ramadanAlertWeekFull,
+            l10n.ramadanAlertWeekSub,
+            _alertWeek,
+            (v) => _saveAlert('ramadan_alert_week', v, (x) => _alertWeek = x),
+          ),
           _alertRow(
-              l10n.ramadanAlertSightingFull,
-              l10n.ramadanAlertSightingFullSub,
-              _alertSighting,
-              (v) => _saveAlert(
-                  'ramadan_alert_sighting', v, (x) => _alertSighting = x)),
+            l10n.ramadanAlertSightingFull,
+            l10n.ramadanAlertSightingFullSub,
+            _alertSighting,
+            (v) => _saveAlert(
+              'ramadan_alert_sighting',
+              v,
+              (x) => _alertSighting = x,
+            ),
+          ),
           _alertRow(
-              l10n.ramadanAlertSuhoor,
-              l10n.ramadanAlertSuhoorSub,
-              _alertSuhoor,
-              (v) => _saveAlert(
-                  'ramadan_alert_suhoor', v, (x) => _alertSuhoor = x)),
+            l10n.ramadanAlertSuhoor,
+            l10n.ramadanAlertSuhoorSub,
+            _alertSuhoor,
+            (v) =>
+                _saveAlert('ramadan_alert_suhoor', v, (x) => _alertSuhoor = x),
+          ),
           _alertRow(
-              l10n.ramadanAlertIftar,
-              l10n.ramadanAlertIftarSub,
-              _alertIftar,
-              (v) =>
-                  _saveAlert('ramadan_alert_iftar', v, (x) => _alertIftar = x)),
+            l10n.ramadanAlertIftar,
+            l10n.ramadanAlertIftarSub,
+            _alertIftar,
+            (v) => _saveAlert('ramadan_alert_iftar', v, (x) => _alertIftar = x),
+          ),
           _alertRow(
-              l10n.ramadanAlertTaraweeh,
-              l10n.ramadanAlertTaraweehSub,
-              _alertTaraweeh,
-              (v) => _saveAlert(
-                  'ramadan_alert_taraweeh', v, (x) => _alertTaraweeh = x),
-              divider: false),
+            l10n.ramadanAlertTaraweeh,
+            l10n.ramadanAlertTaraweehSub,
+            _alertTaraweeh,
+            (v) => _saveAlert(
+              'ramadan_alert_taraweeh',
+              v,
+              (x) => _alertTaraweeh = x,
+            ),
+            divider: false,
+          ),
         ],
       ),
     );
@@ -1177,224 +1291,265 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   // تبويب يوم الصائم
   List<Widget> _dayTab(AppLocalizations l10n, int dayNo, PrayerTimes? pt) {
     if (pt == null) return const [];
-    final now = _now();
-    final next = ramadanNextEvent(
-      now: now,
-      fajr: pt.fajr,
-      maghrib: pt.maghrib,
-      tomorrowFajrTime: tomorrowFajr(pt, now),
-    );
-    final parts = ramadanCountdownParts(next.target.difference(now));
-    final current = ramadanCurrentStation(
-      now: now,
-      fajr: pt.fajr,
-      sunrise: pt.sunrise,
-      asr: pt.asr,
-      maghrib: pt.maghrib,
-      isha: pt.isha,
-    );
     final stations = <(IconData, String, String, String, VoidCallback)>[
       (
         Icons.nightlight_round,
         l10n.ramadanStationSuhur,
         l10n.ramadanStationSuhurSub,
         _fmt(pt.fajr),
-        () => _openAdhkar('istiqaz')
+        () => _openAdhkar('istiqaz'),
       ),
       (
         Icons.wb_sunny_rounded,
         l10n.ramadanStationFajr,
         l10n.ramadanStationFajrSub,
         _fmt(pt.fajr),
-        () => _openAdhkar('sabah')
+        () => _openAdhkar('sabah'),
       ),
       (
         Icons.menu_book_rounded,
         l10n.ramadanStationDuha,
         l10n.ramadanStationDuhaSub,
         _fmt(pt.sunrise),
-        _openMushaf
+        _openMushaf,
       ),
       (
         Icons.wb_twilight_rounded,
         l10n.ramadanStationAsr,
         l10n.ramadanStationAsrSub,
         _fmt(pt.asr),
-        () => _openAdhkar('masaa')
+        () => _openAdhkar('masaa'),
       ),
       (
         Icons.restaurant_rounded,
         l10n.ramadanStationIftar,
         l10n.ramadanStationIftarSub,
         _fmt(pt.maghrib),
-        () => _openAdhkar('masaa')
+        () => _openAdhkar('masaa'),
       ),
       (
         Icons.mosque_rounded,
         l10n.ramadanStationTaraweeh,
         l10n.ramadanStationTaraweehSub,
         _fmt(pt.isha),
-        _openMushaf
+        _openMushaf,
       ),
       (
         Icons.star_rounded,
         l10n.ramadanStationWitr,
         l10n.ramadanStationWitrSub,
         _fmt(pt.isha),
-        () => _openAdhkar('nawm')
+        () => _openAdhkar('nawm'),
       ),
     ];
     return [
-      _hero(
-        icon: Icons.wb_twilight_rounded,
-        title: next.kind == RamadanEventKind.imsak
-            ? l10n.ramadanUntilImsak
-            : l10n.ramadanUntilIftar,
-        sub: l10n.ramadanDayHeroSub(dayNo, _fmt(pt.maghrib)),
-        child: _heroCountCells([
-          (parts.hours + parts.days * 24, l10n.ramadanCountHour, true),
-          (parts.minutes, l10n.ramadanCountMinute, true),
-          (parts.seconds, l10n.ramadanCountSecond, true),
-        ]),
+      ValueListenableBuilder<DateTime>(
+        valueListenable: _tick,
+        builder: (context, now, _) {
+          final next = ramadanNextEvent(
+            now: now,
+            fajr: pt.fajr,
+            maghrib: pt.maghrib,
+            tomorrowFajrTime: tomorrowFajr(pt, now),
+          );
+          final parts = ramadanCountdownParts(next.target.difference(now));
+          return _hero(
+            icon: Icons.wb_twilight_rounded,
+            title: next.kind == RamadanEventKind.imsak
+                ? l10n.ramadanUntilImsak
+                : l10n.ramadanUntilIftar,
+            sub: l10n.ramadanDayHeroSub(dayNo, _fmt(pt.maghrib)),
+            child: _heroCountCells([
+              (parts.hours + parts.days * 24, l10n.ramadanCountHour, true),
+              (parts.minutes, l10n.ramadanCountMinute, true),
+              (parts.seconds, l10n.ramadanCountSecond, true),
+            ]),
+          );
+        },
       ),
       const SizedBox(height: 16),
-      Padding(
-        padding: const EdgeInsetsDirectional.only(start: 34),
-        child: Column(
-          children: [
-            for (var i = 0; i < stations.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    PositionedDirectional(
-                      start: -34,
-                      top: 0,
-                      bottom: i == stations.length - 1 ? 24 : -10,
-                      child: Container(
-                        width: 3,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0xFFF5C86B),
-                              Color(0xFFE86A17),
-                              Color(0xFF3B2A5E),
-                            ],
+      // تمييز المحطة الحالية يتبع النبضة وحده، بلا إعادة الشاشة.
+      ValueListenableBuilder<DateTime>(
+        valueListenable: _tick,
+        builder: (context, now, _) {
+          final current = ramadanCurrentStation(
+            now: now,
+            fajr: pt.fajr,
+            sunrise: pt.sunrise,
+            asr: pt.asr,
+            maghrib: pt.maghrib,
+            isha: pt.isha,
+          );
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(start: 34),
+            child: Column(
+              children: [
+                for (var i = 0; i < stations.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        PositionedDirectional(
+                          start: -34,
+                          top: 0,
+                          bottom: i == stations.length - 1 ? 24 : -10,
+                          child: Container(
+                            width: 3,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xFFF5C86B),
+                                  Color(0xFFE86A17),
+                                  Color(0xFF3B2A5E),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
                           ),
-                          borderRadius: BorderRadius.circular(9),
                         ),
-                      ),
-                    ),
-                    PositionedDirectional(
-                      start: -39,
-                      top: 22,
-                      child: Container(
-                        width: 13,
-                        height: 13,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i == current
-                              ? ThalabPalette.readable(
-                                  context, ThalabPalette.accent(context))
-                              : _cardBg,
-                          border: Border.all(
-                              color: const Color(0xFFE8A33D), width: 3),
+                        PositionedDirectional(
+                          start: -39,
+                          top: 22,
+                          child: Container(
+                            width: 13,
+                            height: 13,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: i == current
+                                  ? ThalabPalette.readable(
+                                      context,
+                                      ThalabPalette.accent(context),
+                                    )
+                                  : _cardBg,
+                              border: Border.all(
+                                color: const Color(0xFFE8A33D),
+                                width: 3,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: stations[i].$5,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
-                        decoration: _cardDecoration.copyWith(
+                        InkWell(
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: i == current
-                                ? ThalabPalette.readable(
-                                    context, ThalabPalette.accent(context))
-                                : _borderColor,
-                          ),
-                          boxShadow: i == current
-                              ? [
-                                  BoxShadow(
-                                    color: ThalabPalette.readable(context,
-                                            ThalabPalette.accent(context))
-                                        .withValues(alpha: 0.16),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(stations[i].$1,
-                                color: const Color(0xFFC96A12), size: 22),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(stations[i].$2,
-                                            style: const TextStyle(
-                                                fontSize: 14.5,
-                                                fontWeight: FontWeight.w900)),
+                          onTap: stations[i].$5,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: _cardDecoration.copyWith(
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: i == current
+                                    ? ThalabPalette.readable(
+                                        context,
+                                        ThalabPalette.accent(context),
+                                      )
+                                    : _borderColor,
+                              ),
+                              boxShadow: i == current
+                                  ? [
+                                      BoxShadow(
+                                        color: ThalabPalette.readable(
+                                          context,
+                                          ThalabPalette.accent(context),
+                                        ).withValues(alpha: 0.16),
+                                        blurRadius: 20,
+                                        offset: const Offset(0, 8),
                                       ),
-                                      if (i == current) ...[
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 9, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color: ThalabPalette.accent(context)
-                                                .withValues(alpha: 0.16),
-                                            borderRadius:
-                                                BorderRadius.circular(99),
+                                    ]
+                                  : null,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  stations[i].$1,
+                                  color: const Color(0xFFC96A12),
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              stations[i].$2,
+                                              style: const TextStyle(
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
                                           ),
-                                          child: Text(l10n.ramadanNowBadge,
-                                              style: TextStyle(
+                                          if (i == current) ...[
+                                            const SizedBox(width: 8),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 9,
+                                                    vertical: 2,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: ThalabPalette.accent(
+                                                  context,
+                                                ).withValues(alpha: 0.16),
+                                                borderRadius:
+                                                    BorderRadius.circular(99),
+                                              ),
+                                              child: Text(
+                                                l10n.ramadanNowBadge,
+                                                style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w800,
                                                   color: ThalabPalette.readable(
+                                                    context,
+                                                    ThalabPalette.accent(
                                                       context,
-                                                      ThalabPalette.accent(
-                                                          context)))),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                      Text(
+                                        stations[i].$3,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: thalabMuted(context),
                                         ),
-                                      ],
+                                      ),
                                     ],
                                   ),
-                                  Text(stations[i].$3,
-                                      style: TextStyle(
-                                          fontSize: 11.5,
-                                          color: thalabMuted(context))),
-                                ],
-                              ),
-                            ),
-                            Text(stations[i].$4,
-                                style: const TextStyle(
+                                ),
+                                Text(
+                                  stations[i].$4,
+                                  style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,
                                     color: Color(0xFFC96A12),
                                     fontFeatures: [
-                                      FontFeature.tabularFigures()
-                                    ])),
-                          ],
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
       Text(
         l10n.ramadanDayNote,
@@ -1405,18 +1560,20 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   }
 
   void _openAdhkar(String key) => Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-          builder: (_) => AdhkarHubScreen(initialCategoryKey: key)));
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => AdhkarHubScreen(initialCategoryKey: key),
+    ),
+  );
 
   Future<void> _openMushaf() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     final page = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
     await Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-            builder: (_) => QuranScreen(initialPage: page)));
+      context,
+      MaterialPageRoute<void>(builder: (_) => QuranScreen(initialPage: page)),
+    );
   }
 
   // تبويب الختمة
@@ -1437,12 +1594,16 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         decoration: _cardDecoration,
         child: Column(
           children: [
-            const Icon(Icons.menu_book_rounded,
-                color: Color(0xFFC96A12), size: 30),
+            const Icon(
+              Icons.menu_book_rounded,
+              color: Color(0xFFC96A12),
+              size: 30,
+            ),
             const SizedBox(height: 8),
-            Text(l10n.ramadanEntryKhatma,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            Text(
+              l10n.ramadanEntryKhatma,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 4),
             Text(
               '${l10n.ramadanKhatmaProgress(done, 30)} • '
@@ -1460,8 +1621,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text(l10n.ramadanKhatmaPercent(percent),
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(
+              l10n.ramadanKhatmaPercent(percent),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
           ],
         ),
       ),
@@ -1472,12 +1635,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.ramadanJuzGridTitle,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            Text(
+              l10n.ramadanJuzGridTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 4),
-            Text(l10n.ramadanKhatmaTapHint,
-                style: TextStyle(fontSize: 12.5, color: thalabMuted(context))),
+            Text(
+              l10n.ramadanKhatmaTapHint,
+              style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+            ),
             const SizedBox(height: 12),
             GridView.count(
               crossAxisCount: 6,
@@ -1502,7 +1668,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                               ? const LinearGradient(
                                   colors: [
                                     Color(0xFF2E9E62),
-                                    Color(0xFF1F7A49)
+                                    Color(0xFF1F7A49),
                                   ],
                                   begin: Alignment.topRight,
                                   end: Alignment.bottomLeft,
@@ -1513,7 +1679,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                           border: Border.all(
                             color: j == currentJuz && !_juzDone.contains(j)
                                 ? ThalabPalette.readable(
-                                    context, ThalabPalette.accent(context))
+                                    context,
+                                    ThalabPalette.accent(context),
+                                  )
                                 : _borderColor,
                             width: j == currentJuz && !_juzDone.contains(j)
                                 ? 2
@@ -1521,15 +1689,21 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                           ),
                         ),
                         child: _juzDone.contains(j)
-                            ? const Icon(Icons.check_rounded,
-                                color: Colors.white, size: 18)
-                            : Text('$j',
+                            ? const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              )
+                            : Text(
+                                '$j',
                                 style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: j == currentJuz
-                                        ? const Color(0xFFC96A12)
-                                        : thalabMuted(context))),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: j == currentJuz
+                                      ? const Color(0xFFC96A12)
+                                      : thalabMuted(context),
+                                ),
+                              ),
                       ),
                     ),
                   ),
@@ -1545,9 +1719,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.ramadanPlanTitle,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            Text(
+              l10n.ramadanPlanTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 4),
             Text(
               l10n.ramadanPlanLine(
@@ -1568,7 +1743,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             _alertRow(
               l10n.ramadanWirdReminder,
               l10n.ramadanWirdReminderSub(
-                  _fmt(DateTime(2026, 1, 1, _wirdHour, _wirdMin))),
+                _fmt(DateTime(2026, 1, 1, _wirdHour, _wirdMin)),
+              ),
               _wirdReminder,
               (v) async {
                 setState(() => _wirdReminder = v);
@@ -1592,13 +1768,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             backgroundColor: ThalabPalette.accent(context),
             foregroundColor: ThalabPalette.onAccent(context),
             minimumSize: const Size(0, 52),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           onPressed: _openMushaf,
-          child: Text(l10n.ramadanCompleteWird,
-              style:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          child: Text(
+            l10n.ramadanCompleteWird,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          ),
         ),
       ),
     ];
@@ -1619,8 +1797,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           decoration: BoxDecoration(
             color: selected ? ThalabPalette.accent(context) : _cardBg,
             borderRadius: BorderRadius.circular(99),
-            border:
-                Border.all(color: selected ? Colors.transparent : _borderColor),
+            border: Border.all(
+              color: selected ? Colors.transparent : _borderColor,
+            ),
           ),
           child: Text(
             label,
@@ -1647,7 +1826,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
-        'ramadan_juz_done_$year', _juzDone.map((j) => '$j').toList()..sort());
+      'ramadan_juz_done_$year',
+      _juzDone.map((j) => '$j').toList()..sort(),
+    );
   }
 
   Future<void> _setPlan(int perDay) async {
@@ -1662,8 +1843,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     final nightDesc = _selectedNight == 21
         ? l10n.ramadanNightFirst
         : _selectedNight.isOdd
-            ? l10n.ramadanNightOddDesc
-            : l10n.ramadanNightEvenDesc;
+        ? l10n.ramadanNightOddDesc
+        : l10n.ramadanNightEvenDesc;
     return [
       _hero(
         icon: Icons.nightlight_round,
@@ -1679,12 +1860,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.ramadanNightsTitle,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            Text(
+              l10n.ramadanNightsTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 4),
-            Text(l10n.ramadanLastTenSub,
-                style: TextStyle(fontSize: 12.5, color: thalabMuted(context))),
+            Text(
+              l10n.ramadanLastTenSub,
+              style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+            ),
             const SizedBox(height: 12),
             GridView.count(
               crossAxisCount: 5,
@@ -1709,7 +1893,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                               ? const LinearGradient(
                                   colors: [
                                     Color(0xFF2A2F52),
-                                    Color(0xFF4A3568)
+                                    Color(0xFF4A3568),
                                   ],
                                   begin: Alignment.topRight,
                                   end: Alignment.bottomLeft,
@@ -1720,7 +1904,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                           border: Border.all(
                             color: _selectedNight == night
                                 ? ThalabPalette.readable(
-                                    context, ThalabPalette.accent(context))
+                                    context,
+                                    ThalabPalette.accent(context),
+                                  )
                                 : _borderColor,
                             width: _selectedNight == night ? 2.5 : 1,
                           ),
@@ -1728,24 +1914,28 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('$night',
-                                style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w900,
-                                    color: night.isOdd
-                                        ? const Color(0xFFFFE9B8)
-                                        : thalabMuted(context))),
+                            Text(
+                              '$night',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                                color: night.isOdd
+                                    ? const Color(0xFFFFE9B8)
+                                    : thalabMuted(context),
+                              ),
+                            ),
                             Text(
                               night == monthLength
                                   ? l10n.ramadanNightFinal
                                   : night.isOdd
-                                      ? l10n.ramadanNightOdd
-                                      : l10n.ramadanNightEven,
+                                  ? l10n.ramadanNightOdd
+                                  : l10n.ramadanNightEven,
                               style: TextStyle(
-                                  fontSize: 10.5,
-                                  color: night.isOdd
-                                      ? const Color(0xFFE8D9BD)
-                                      : thalabMuted(context)),
+                                fontSize: 10.5,
+                                color: night.isOdd
+                                    ? const Color(0xFFE8D9BD)
+                                    : thalabMuted(context),
+                              ),
                             ),
                           ],
                         ),
@@ -1755,8 +1945,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            Text(nightDesc,
-                style: TextStyle(fontSize: 12.5, color: thalabMuted(context))),
+            Text(
+              nightDesc,
+              style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+            ),
           ],
         ),
       ),
@@ -1766,20 +1958,26 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         decoration: _cardDecoration,
         child: Column(
           children: [
-            Text(l10n.ramadanQadrDuaTitle,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            Text(
+              l10n.ramadanQadrDuaTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 10),
             Text(
               '«${l10n.ramadanQadrDua}»',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 19, fontWeight: FontWeight.w900, height: 1.8),
+                fontSize: 19,
+                fontWeight: FontWeight.w900,
+                height: 1.8,
+              ),
             ),
             const SizedBox(height: 6),
-            Text(l10n.ramadanQadrDuaSource,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+            Text(
+              l10n.ramadanQadrDuaSource,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+            ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -1789,17 +1987,22 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                   foregroundColor: const Color(0xFF8A5A1D),
                   side: BorderSide(color: _borderColor),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 onPressed: () async {
                   await Clipboard.setData(
-                      ClipboardData(text: l10n.ramadanQadrDua));
+                    ClipboardData(text: l10n.ramadanQadrDua),
+                  );
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.ramadanDuaCopied)));
+                    SnackBar(content: Text(l10n.ramadanDuaCopied)),
+                  );
                 },
-                child: Text(l10n.ramadanCopyDua,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: Text(
+                  l10n.ramadanCopyDua,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ),
             ),
           ],
@@ -1812,9 +2015,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.ramadanNightProgram,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            Text(
+              l10n.ramadanNightProgram,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+            ),
             for (final (key, title) in <(String, String)>[
               ('qiyam', l10n.ramadanProgramQiyam),
               ('wird', l10n.ramadanProgramWird),
@@ -1828,7 +2032,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               l10n.ramadanSadaqaReminderSub(_fmt(DateTime(2026, 1, 1, 21))),
               _sadaqaReminder,
               (v) => _saveAlert(
-                  'ramadan_sadaqa_reminder', v, (x) => _sadaqaReminder = x),
+                'ramadan_sadaqa_reminder',
+                v,
+                (x) => _sadaqaReminder = x,
+              ),
               divider: false,
             ),
           ],
@@ -1852,8 +2059,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             if (!done.remove(key)) done.add(key);
           });
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setStringList('ramadan_program_${_programYear}_$night',
-              (_programByNight[night] ?? const <String>{}).toList()..sort());
+          await prefs.setStringList(
+            'ramadan_program_${_programYear}_$night',
+            (_programByNight[night] ?? const <String>{}).toList()..sort(),
+          );
         },
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
@@ -1870,20 +2079,27 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                   color: done ? const Color(0xFF2E9E62) : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                      color:
-                          done ? Colors.transparent : const Color(0xFFD8BE8E),
-                      width: 2),
+                    color: done ? Colors.transparent : const Color(0xFFD8BE8E),
+                    width: 2,
+                  ),
                 ),
                 child: done
-                    ? const Icon(Icons.check_rounded,
-                        color: Colors.white, size: 17)
+                    ? const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 17,
+                      )
                     : null,
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(title,
-                    style: const TextStyle(
-                        fontSize: 14.5, fontWeight: FontWeight.w700)),
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),

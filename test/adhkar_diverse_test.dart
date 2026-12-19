@@ -29,15 +29,21 @@ void main() {
     final cats = adhkarCategories();
     for (final e in doors.entries) {
       expect(
-          cats.firstWhere((c) => c.key == e.key).items.length, e.value.length);
+        cats.firstWhere((c) => c.key == e.key).items.length,
+        e.value.length,
+      );
     }
   });
 
   test('تقدم باب متنوع يحتسب في المفتاح الموحّد', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final total = await AdhkarProgress.recordCategoryDone(prefs,
-        categoryKey: 'safar', doneCount: 3, now: DateTime(2026, 12, 17));
+    final total = await AdhkarProgress.recordCategoryDone(
+      prefs,
+      categoryKey: 'safar',
+      doneCount: 3,
+      now: DateTime(2026, 12, 17),
+    );
     expect(total, 3);
     expect(prefs.getInt('adhkar_v2_safar_2026-12-17'), 3);
   });

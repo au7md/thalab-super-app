@@ -37,11 +37,11 @@ final _items = [
 ];
 
 Widget _reader({List<DhikrItem>? items}) => AdhkarReaderScreen(
-      title: 'أذكار الصباح',
-      categoryKey: 'sabah',
-      items: items ?? _items,
-      accent: const Color(0xFFD97706),
-    );
+  title: 'أذكار الصباح',
+  categoryKey: 'sabah',
+  items: items ?? _items,
+  accent: const Color(0xFFD97706),
+);
 
 Future<void> _open(WidgetTester t, {List<DhikrItem>? items}) async {
   t.view.physicalSize = const Size(360, 800);
@@ -53,7 +53,8 @@ Future<void> _open(WidgetTester t, {List<DhikrItem>? items}) async {
 
 double _pillOpacity(WidgetTester t) => t
     .widget<AnimatedOpacity>(
-        find.byKey(const ValueKey('adhkar_return_pill_opacity')))
+      find.byKey(const ValueKey('adhkar_return_pill_opacity')),
+    )
     .opacity;
 
 void main() {
@@ -79,19 +80,23 @@ void main() {
     // رأس المشهد: موضع وحالة وشريط ونقاط بعدد الأذكار.
     expect(find.text('1 من 3'), findsOneWidget);
     expect(find.text('أتممت 0 من 3 أذكار'), findsOneWidget);
-    final dots =
-        t.widget<Row>(find.byKey(const ValueKey('adhkar_position_dots')));
+    final dots = t.widget<Row>(
+      find.byKey(const ValueKey('adhkar_position_dots')),
+    );
     expect(dots.children.length, 3);
     final bar = t.widget<LinearProgressIndicator>(
-        find.byKey(const ValueKey('adhkar_progress_bar')));
+      find.byKey(const ValueKey('adhkar_progress_bar')),
+    );
     expect(bar.value, 0);
 
     // شارة المصدر سطر واحد لا ينكسر، وتحتها سطر التكرار.
     final src = t.widget<Text>(find.text('رواه مسلم • ٢٦٩٢'));
     expect(src.maxLines, 1);
     expect(src.softWrap, isFalse);
-    expect(t.getSize(find.byKey(const ValueKey('adhkar_source_badge'))).height,
-        lessThan(40));
+    expect(
+      t.getSize(find.byKey(const ValueKey('adhkar_source_badge'))).height,
+      lessThan(40),
+    );
     expect(find.text('يُقال 3 مرات'), findsOneWidget);
 
     // العدّاد الدائري ١٢٨ أسفل البطاقة.
@@ -108,7 +113,8 @@ void main() {
     expect(prev.dy, greaterThan(t.getRect(counter).bottom));
     for (final icon in find.byType(Icon).evaluate()) {
       final rect = t.getRect(find.byWidget(icon.widget));
-      final besideCard = rect.center.dy > cardRect.top &&
+      final besideCard =
+          rect.center.dy > cardRect.top &&
           rect.center.dy < cardRect.bottom &&
           (rect.center.dx < cardRect.left + 4 ||
               rect.center.dx > cardRect.right - 4);
@@ -125,8 +131,9 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('العدّ محفوظ لكل ذكر والانتقال التلقائي لأول غير مُتمّ',
-      (t) async {
+  testWidgets('العدّ محفوظ لكل ذكر والانتقال التلقائي لأول غير مُتمّ', (
+    t,
+  ) async {
     seedPreferences();
     await _open(t);
     final counter = find.byKey(const ValueKey('adhkar_counter'));
@@ -155,7 +162,8 @@ void main() {
     expect(find.text('2 من 3'), findsOneWidget);
     expect(find.text('أتممت 1 من 3 أذكار'), findsOneWidget);
     final bar = t.widget<LinearProgressIndicator>(
-        find.byKey(const ValueKey('adhkar_progress_bar')));
+      find.byKey(const ValueKey('adhkar_progress_bar')),
+    );
     expect(bar.value, closeTo(1 / 3, 0.01));
 
     // الضغط على عدّاد ذكر مُتمّ يعيد عدّه من الصفر.
@@ -169,21 +177,25 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('زر العودة العائم يظهر فقط بعيدًا عن الحالي ولا يضغط البطاقة',
-      (t) async {
+  testWidgets('زر العودة العائم يظهر فقط بعيدًا عن الحالي ولا يضغط البطاقة', (
+    t,
+  ) async {
     seedPreferences();
     await _open(t);
     expect(_pillOpacity(t), 0);
-    final cardHeight =
-        t.getSize(find.byKey(const ValueKey('adhkar_card'))).height;
+    final cardHeight = t
+        .getSize(find.byKey(const ValueKey('adhkar_card')))
+        .height;
 
     await t.tap(find.byTooltip('الذكر التالي'));
     await _pump(t, 3);
     expect(_pillOpacity(t), 1);
     expect(find.text('عودة للذكر الحالي (1 من 3)'), findsOneWidget);
     // عائم: ارتفاع البطاقة لم يتغيّر بظهوره.
-    expect(t.getSize(find.byKey(const ValueKey('adhkar_card'))).height,
-        cardHeight);
+    expect(
+      t.getSize(find.byKey(const ValueKey('adhkar_card'))).height,
+      cardHeight,
+    );
 
     await t.tap(find.byKey(const ValueKey('adhkar_return_pill')));
     await _pump(t, 3);
@@ -192,8 +204,9 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('إنهاء في الأخير يرجع لغير المُتمّ، والإتمام الكلي تقبل الله',
-      (t) async {
+  testWidgets('إنهاء في الأخير يرجع لغير المُتمّ، والإتمام الكلي تقبل الله', (
+    t,
+  ) async {
     seedPreferences();
     await _open(t, items: [_item('أ', 1), _item('ب', 1)]);
     // تصفّح للأخير واضغط إنهاء قبل إتمام الأول: لا إنهاء كاذب.
@@ -239,8 +252,12 @@ void main() {
         return null;
       },
     );
-    addTearDown(() => t.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     await _open(t);
 
     for (var i = 0; i < 5; i++) {
@@ -274,8 +291,9 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('التقدّم خارج الترتيب يُحفظ ويُستأنف، والبادئة القديمة تُرحّل',
-      (t) async {
+  testWidgets('التقدّم خارج الترتيب يُحفظ ويُستأنف، والبادئة القديمة تُرحّل', (
+    t,
+  ) async {
     seedPreferences();
     await _open(t);
     // إتمام الذكر الثاني أولًا (خارج الترتيب).
@@ -288,7 +306,9 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final now = DateTime.now();
     expect(
-        prefs.getInt('adhkar_v2_sabah_${now.year}-${now.month}-${now.day}'), 1);
+      prefs.getInt('adhkar_v2_sabah_${now.year}-${now.month}-${now.day}'),
+      1,
+    );
     await unmountScreen(t);
 
     // إعادة الفتح: الإتمام خارج الترتيب باقٍ.
@@ -315,29 +335,31 @@ void main() {
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(
-      theme: ThemeData.dark().copyWith(
-        textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'ReadexPro'),
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark().copyWith(
+          textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'ReadexPro'),
+        ),
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: AdhkarReaderScreen(
+          title: 'Morning adhkar',
+          categoryKey: 'sabah',
+          items: [_item('Subhan Allah', 1), _item('Alhamdulillah', 3)],
+          accent: const Color(0xFFD97706),
+        ),
       ),
-      locale: const Locale('en'),
-      supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: true),
-        child: child ?? const SizedBox.shrink(),
-      ),
-      home: AdhkarReaderScreen(
-        title: 'Morning adhkar',
-        categoryKey: 'sabah',
-        items: [_item('Subhan Allah', 1), _item('Alhamdulillah', 3)],
-        accent: const Color(0xFFD97706),
-      ),
-    ));
+    );
     await _pump(t);
     expect(t.takeException(), isNull);
     expect(find.text('1 of 2'), findsOneWidget);

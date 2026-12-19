@@ -18,8 +18,8 @@ void main() {
       'lib/features/music/audio_trimmer_screen.dart',
     ].map((p) => File(p).readAsStringSync()).join('\n');
     final kotlin = File(
-            'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt')
-        .readAsStringSync();
+      'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt',
+    ).readAsStringSync();
 
     final called = RegExp(r"invokeMethod<[^>]*>\(\s*'([A-Za-z]+)'")
         .allMatches(dartSources)
@@ -27,8 +27,11 @@ void main() {
         .toSet();
     expect(called, isNotEmpty);
     for (final method in called) {
-      expect(kotlin, contains('"$method" ->'),
-          reason: 'الطريقة $method تُنادى من Dart بلا معالج في Kotlin');
+      expect(
+        kotlin,
+        contains('"$method" ->'),
+        reason: 'الطريقة $method تُنادى من Dart بلا معالج في Kotlin',
+      );
     }
   });
 }

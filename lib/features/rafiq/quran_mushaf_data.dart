@@ -47,9 +47,9 @@ String _uiDigits(BuildContext context, Object value) {
 
 int? _parsePageInput(String raw) {
   final western = raw.trim().replaceAllMapped(
-        RegExp('[٠-٩]'),
-        (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
-      );
+    RegExp('[٠-٩]'),
+    (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+  );
   final page = int.tryParse(western);
   if (page == null || page < 1 || page > 604) return null;
   return page;
@@ -77,13 +77,13 @@ class _RecentActivity {
   String get dedupeKey => '${kind.name}:$surah:${planId ?? ''}';
 
   Map<String, Object?> toJson() => {
-        'p': page,
-        's': surah,
-        'v': verse,
-        'k': kind.name,
-        if (planId != null) 'plan': planId,
-        't': updatedAtMs,
-      };
+    'p': page,
+    's': surah,
+    'v': verse,
+    'k': kind.name,
+    if (planId != null) 'plan': planId,
+    't': updatedAtMs,
+  };
 
   static _RecentActivity? fromJson(Object? raw) {
     if (raw is! Map) return null;
@@ -144,13 +144,13 @@ class _VerseMark {
   }
 
   Map<String, Object?> toJson() => {
-        's': surah,
-        'v': verse,
-        if (bookmarked) 'b': true,
-        if (highlighted) 'h': true,
-        if (note.isNotEmpty) 'n': note,
-        't': updatedAtMs,
-      };
+    's': surah,
+    'v': verse,
+    if (bookmarked) 'b': true,
+    if (highlighted) 'h': true,
+    if (note.isNotEmpty) 'n': note,
+    't': updatedAtMs,
+  };
 
   static _VerseMark? fromJson(Object? raw) {
     if (raw is! Map) return null;
@@ -221,10 +221,8 @@ class _KhatmaPlan {
 
   /// صفحات الختمة بترتيب القراءة بدءًا من صفحة البداية، مع
   /// الالتفاف بعد 604 حتى تكتمل قراءة المصحف كله مرة واحدة.
-  List<int> get sequencePages => List<int>.generate(
-        604,
-        (i) => ((startPage - 1 + i) % 604) + 1,
-      );
+  List<int> get sequencePages =>
+      List<int>.generate(604, (i) => ((startPage - 1 + i) % 604) + 1);
 
   List<int> get nextWardPages => sequencePages
       .where((page) => !completedPages.contains(page))
@@ -245,8 +243,9 @@ class _KhatmaPlan {
   List<int> get currentWardChunkPages {
     if (pagesPerDay <= 0 || finished) return const [];
     final sequence = sequencePages;
-    final firstPending =
-        sequence.indexWhere((page) => !completedPages.contains(page));
+    final firstPending = sequence.indexWhere(
+      (page) => !completedPages.contains(page),
+    );
     if (firstPending < 0) return const [];
     final chunkStart = (firstPending ~/ pagesPerDay) * pagesPerDay;
     final chunkEnd = (chunkStart + pagesPerDay).clamp(0, sequence.length);
@@ -303,19 +302,19 @@ class _KhatmaPlan {
   }
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'number': number,
-        'mode': mode,
-        'goalDays': goalDays,
-        'pagesPerDay': pagesPerDay,
-        'startPage': startPage,
-        'completedPages': completedPages.toList()..sort(),
-        'createdAtMs': createdAtMs,
-        'completedWards': completedWards,
-        'lastCompletedDate': lastCompletedDate,
-        if (name.isNotEmpty) 'name': name,
-        if (wardDates.isNotEmpty) 'wardDates': wardDates,
-      };
+    'id': id,
+    'number': number,
+    'mode': mode,
+    'goalDays': goalDays,
+    'pagesPerDay': pagesPerDay,
+    'startPage': startPage,
+    'completedPages': completedPages.toList()..sort(),
+    'createdAtMs': createdAtMs,
+    'completedWards': completedWards,
+    'lastCompletedDate': lastCompletedDate,
+    if (name.isNotEmpty) 'name': name,
+    if (wardDates.isNotEmpty) 'wardDates': wardDates,
+  };
 
   static _KhatmaPlan? fromJson(Object? raw) {
     if (raw is! Map) return null;
@@ -325,8 +324,10 @@ class _KhatmaPlan {
     }
 
     final goalDays = readInt('goalDays', 30).clamp(1, 3650);
-    final pagesPerDay =
-        readInt('pagesPerDay', (604 / goalDays).ceil()).clamp(1, 604);
+    final pagesPerDay = readInt(
+      'pagesPerDay',
+      (604 / goalDays).ceil(),
+    ).clamp(1, 604);
     final completed = <int>{};
     final rawCompleted = raw['completedPages'];
     if (rawCompleted is List) {
@@ -461,9 +462,7 @@ abstract final class _MushafStore {
     return next.bookmarked;
   }
 
-  static Future<List<_KhatmaPlan>> loadKhatmas(
-    SharedPreferences prefs,
-  ) async {
+  static Future<List<_KhatmaPlan>> loadKhatmas(SharedPreferences prefs) async {
     final raw = prefs.getString(_kKhatmaPlansKey);
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -471,8 +470,8 @@ abstract final class _MushafStore {
         final list = decoded is List
             ? decoded
             : decoded is Map && decoded['plans'] is List
-                ? decoded['plans'] as List
-                : const [];
+            ? decoded['plans'] as List
+            : const [];
         final plans = <_KhatmaPlan>[];
         for (final item in list) {
           final plan = _KhatmaPlan.fromJson(item);
@@ -493,7 +492,8 @@ abstract final class _MushafStore {
       final page = int.tryParse(value);
       if (page != null && page >= 1 && page <= 604) completed.add(page);
     }
-    final hasLegacy = prefs.containsKey('khatmah_goal_days') ||
+    final hasLegacy =
+        prefs.containsKey('khatmah_goal_days') ||
         prefs.containsKey('quran_completed_pages') ||
         prefs.containsKey('khatmah_pages_read') ||
         (prefs.getBool('quran_is_khatmah_entry') ?? false);
@@ -609,11 +609,7 @@ class _MushafCircleButton extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Icon(
-                      icon,
-                      size: 19,
-                      color: _mushafInk(context),
-                    ),
+                    Icon(icon, size: 19, color: _mushafInk(context)),
                     if (showDot)
                       PositionedDirectional(
                         top: 7,

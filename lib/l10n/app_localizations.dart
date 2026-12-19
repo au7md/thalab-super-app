@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// اسم التطبيق
@@ -3994,7 +3994,11 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last);
+    String title,
+    String plays,
+    String time,
+    String last,
+  );
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -7486,8 +7490,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear);
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  );
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -7812,6 +7822,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تجهيز الخزنة، حاول مرة أخرى'**
   String get vaultSetupFailed;
+
+  /// No description provided for @vaultTimeoutRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.'**
+  String get vaultTimeoutRetry;
 
   /// No description provided for @vaultCreated.
   ///
@@ -11729,8 +11745,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime);
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  );
 
   /// No description provided for @textInputLabel.
   ///
@@ -12013,6 +12035,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الصق محتوى ملف النسخة الاحتياطية أولاً'**
   String get backupPasteFirst;
+
+  /// No description provided for @backupImportTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات'**
+  String get backupImportTooLarge;
 
   /// No description provided for @backupNotThalab.
   ///
@@ -17268,8 +17296,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

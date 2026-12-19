@@ -40,7 +40,8 @@ class _RafiqTabState extends State<RafiqTab> {
       final now = DateTime.now();
       final todayDash = '${now.year}-${now.month}-${now.day}';
       final adhkarDate = p.getString('adhkar_progress_date');
-      final doneToday = adhkarDate == todayDash &&
+      final doneToday =
+          adhkarDate == todayDash &&
           (p.getInt('adhkar_completed_today') ?? 0) > 0;
       setState(() {
         _userName = (p.getString('user_name') ?? '').trim();
@@ -138,10 +139,12 @@ class _RafiqTabState extends State<RafiqTab> {
   /// الأركان تطلب مزامنتها الخلفية المجمّعة بنفسها.
   Future<void> _refreshWidgets({bool syncNotifications = false}) async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('saved_lat') ??
+    final lat =
+        prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
         30.0444;
-    final lng = prefs.getDouble('saved_lng') ??
+    final lng =
+        prefs.getDouble('saved_lng') ??
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final locLabel =
@@ -161,13 +164,15 @@ class _RafiqTabState extends State<RafiqTab> {
         params: params,
       );
     } else {
-      unawaited(RafiqNotificationsService.instance
-          .pushWidgetPrayers(lat, lng, params));
+      unawaited(
+        RafiqNotificationsService.instance.pushWidgetPrayers(lat, lng, params),
+      );
     }
 
     final timelyKey = _timelyCategoryKey(pt);
-    final timelyCat =
-        adhkarCategories().where((c) => c.key == timelyKey).firstOrNull;
+    final timelyCat = adhkarCategories()
+        .where((c) => c.key == timelyKey)
+        .firstOrNull;
     final now = DateTime.now();
     final dateKey = '${now.year}-${now.month}-${now.day}';
     if (!mounted) return;
@@ -176,8 +181,10 @@ class _RafiqTabState extends State<RafiqTab> {
       // كان لا يظهر إلا بإعادة تشغيل التطبيق).
       _userName = (prefs.getString('user_name') ?? '').trim();
       _lastMushafPage = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
-      _tasbihTarget =
-          (prefs.getInt('tasbih_custom_target') ?? 33).clamp(1, 100000);
+      _tasbihTarget = (prefs.getInt('tasbih_custom_target') ?? 33).clamp(
+        1,
+        100000,
+      );
       _tasbihOpenTarget = prefs.getBool('tasbih_open_target') ?? false;
       final savedCurrent = prefs.getInt('tasbih_current') ?? 0;
       // الهدف المفتوح عدّه يتجاوز الهدف عمدًا فلا يُصفَّر هنا؛
@@ -185,8 +192,8 @@ class _RafiqTabState extends State<RafiqTab> {
       _tasbihCurrent = savedCurrent < 0
           ? 0
           : (!_tasbihOpenTarget && savedCurrent >= _tasbihTarget)
-              ? 0
-              : savedCurrent;
+          ? 0
+          : savedCurrent;
       _adhkarTotal = timelyCat?.items.length ?? 0;
       _adhkarDoneCount = (prefs.getInt('adhkar_v2_${timelyKey}_$dateKey') ?? 0)
           .clamp(0, _adhkarTotal);
@@ -224,7 +231,8 @@ class _RafiqTabState extends State<RafiqTab> {
     IconData icon,
     String categoryKey,
     List<Color> gradient,
-  }) _getTimelyDhikrVisual() {
+  })
+  _getTimelyDhikrVisual() {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final pt = _prayerTimes;
@@ -365,13 +373,18 @@ class _RafiqTabState extends State<RafiqTab> {
       // _prayerName(none) كما كان، بلا تمييز في شريط المواقيت.
       nextTime = tomorrowFajr(pt, now);
     }
-    final remaining =
-        nextTime != null ? nextTime.difference(now) : Duration.zero;
+    final remaining = nextTime != null
+        ? nextTime.difference(now)
+        : Duration.zero;
     final h = remaining.inHours.clamp(0, 23).toString();
-    final m =
-        (remaining.inMinutes % 60).clamp(0, 59).toString().padLeft(2, '0');
-    final sec =
-        (remaining.inSeconds % 60).clamp(0, 59).toString().padLeft(2, '0');
+    final m = (remaining.inMinutes % 60)
+        .clamp(0, 59)
+        .toString()
+        .padLeft(2, '0');
+    final sec = (remaining.inSeconds % 60)
+        .clamp(0, 59)
+        .toString()
+        .padLeft(2, '0');
     return (next, nextTime, '$h:$m:$sec');
   }
 
@@ -454,34 +467,34 @@ class _RafiqTabState extends State<RafiqTab> {
     }
 
     Text title(String text, {double size = 20}) => Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: size,
-            height: 1.3,
-            fontWeight: FontWeight.w900,
-            color: ink,
-          ),
-        );
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: size,
+        height: 1.3,
+        fontWeight: FontWeight.w900,
+        color: ink,
+      ),
+    );
     Text sub(String text, {double size = 13.5}) => Text(
-          text,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: size, height: 1.55, color: muted),
-        );
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: size, height: 1.55, color: muted),
+    );
     Widget scene(Widget child, Color bg, {double size = 68}) => Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: isDark
-                ? ThalabPalette.accent(context).withValues(alpha: 0.14)
-                : bg,
-            borderRadius: BorderRadius.circular(size * 0.32),
-          ),
-          alignment: Alignment.center,
-          child: child,
-        );
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: isDark
+            ? ThalabPalette.accent(context).withValues(alpha: 0.14)
+            : bg,
+        borderRadius: BorderRadius.circular(size * 0.32),
+      ),
+      alignment: Alignment.center,
+      child: child,
+    );
 
     final mushaf = card(
       index: 0,
@@ -531,10 +544,14 @@ class _RafiqTabState extends State<RafiqTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               scene(
-                Icon(Icons.menu_book_rounded,
-                    size: 36,
-                    color: ThalabPalette.readable(
-                        context, const Color(0xFF41652F))),
+                Icon(
+                  Icons.menu_book_rounded,
+                  size: 36,
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF41652F),
+                  ),
+                ),
                 const Color(0xFFDCEBC9),
               ),
               const SizedBox(height: 6),
@@ -557,11 +574,13 @@ class _RafiqTabState extends State<RafiqTab> {
                     widthFactor: mushafProgress.clamp(0.02, 1.0),
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [
-                          Color(0xFF7A9952),
-                          Color(0xFFC9A24B),
-                          Color(0xFFF36B21),
-                        ]),
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF7A9952),
+                            Color(0xFFC9A24B),
+                            Color(0xFFF36B21),
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -570,11 +589,15 @@ class _RafiqTabState extends State<RafiqTab> {
               ),
               const SizedBox(height: 10),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color:
-                      ThalabPalette.readable(context, const Color(0xFF41652F)),
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF41652F),
+                  ),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -628,8 +651,9 @@ class _RafiqTabState extends State<RafiqTab> {
                       width: 31,
                       height: 31,
                       decoration: BoxDecoration(
-                        color:
-                            isDark ? ThalabPalette.card(context) : Colors.white,
+                        color: isDark
+                            ? ThalabPalette.card(context)
+                            : Colors.white,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
@@ -641,7 +665,9 @@ class _RafiqTabState extends State<RafiqTab> {
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                             color: ThalabPalette.readable(
-                                context, const Color(0xFFB83A18)),
+                              context,
+                              const Color(0xFFB83A18),
+                            ),
                           ),
                         ),
                       ),
@@ -685,7 +711,9 @@ class _RafiqTabState extends State<RafiqTab> {
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
                           color: ThalabPalette.readable(
-                              context, const Color(0xFF5B43B8)),
+                            context,
+                            const Color(0xFF5B43B8),
+                          ),
                         ),
                       ),
                     ),
@@ -721,9 +749,12 @@ class _RafiqTabState extends State<RafiqTab> {
                 color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                    color: ThalabPalette.readable(
-                        context, const Color(0xFF2E7D6B)),
-                    width: 2),
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF2E7D6B),
+                  ),
+                  width: 2,
+                ),
               ),
               child: CustomPaint(painter: _QiblaCompassPainter(bearing)),
             ),
@@ -752,10 +783,14 @@ class _RafiqTabState extends State<RafiqTab> {
             Stack(
               alignment: Alignment.center,
               children: [
-                Icon(Icons.calendar_month_rounded,
-                    size: 32,
-                    color: ThalabPalette.readable(
-                        context, const Color(0xFF4A63A8))),
+                Icon(
+                  Icons.calendar_month_rounded,
+                  size: 32,
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF4A63A8),
+                  ),
+                ),
                 Positioned(
                   bottom: 4,
                   child: Container(
@@ -775,7 +810,9 @@ class _RafiqTabState extends State<RafiqTab> {
           const SizedBox(height: 3),
           title(l10n.rafiqHomeTileCalendar, size: 19),
           const SizedBox(height: 4),
-          sub('${todayH.hDay} $monthName\n${todayH.hYear} ${l10n.rafiqHomeHijriShort}'),
+          sub(
+            '${todayH.hDay} $monthName\n${todayH.hYear} ${l10n.rafiqHomeHijriShort}',
+          ),
         ],
       ),
     );
@@ -783,8 +820,8 @@ class _RafiqTabState extends State<RafiqTab> {
     final ramadanText = todayH.hMonth == ramadanMonth
         ? l10n.ramadanCardValueDay(todayH.hDay)
         : (ramadanDays == 0
-            ? l10n.ramadanToday
-            : l10n.rafiqHomeRamadanRemainingLong(ramadanDays));
+              ? l10n.ramadanToday
+              : l10n.rafiqHomeRamadanRemainingLong(ramadanDays));
     final ramadan = card(
       index: 5,
       height: 122,
@@ -798,10 +835,11 @@ class _RafiqTabState extends State<RafiqTab> {
             _AlivePulse(
               phase: 0.15,
               float: 2,
-              child: Icon(Icons.nightlight_round,
-                  size: 36,
-                  color:
-                      ThalabPalette.readable(context, const Color(0xFFB9821E))),
+              child: Icon(
+                Icons.nightlight_round,
+                size: 36,
+                color: ThalabPalette.readable(context, const Color(0xFFB9821E)),
+              ),
             ),
             const Color(0xFFFFE3A3),
             size: 62,
@@ -850,7 +888,9 @@ class _RafiqTabState extends State<RafiqTab> {
                               width: 5,
                               height: 3,
                               color: ThalabPalette.readable(
-                                  context, const Color(0xFFB7A888)),
+                                context,
+                                const Color(0xFFB7A888),
+                              ),
                             ),
                         ],
                       ),
@@ -890,40 +930,40 @@ class _RafiqTabState extends State<RafiqTab> {
     );
 
     Widget summaryNum(String value, String label) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.white.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(21),
-          ),
-          child: Column(
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 19,
-                    height: 1.3,
-                    fontWeight: FontWeight.w900,
-                    color: ink,
-                  ),
-                ),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(21),
+      ),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 19,
+                height: 1.3,
+                fontWeight: FontWeight.w900,
+                color: ink,
               ),
-              const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(fontSize: 12, height: 1.3, color: muted),
-                ),
-              ),
-            ],
+            ),
           ),
-        );
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(fontSize: 12, height: 1.3, color: muted),
+            ),
+          ),
+        ],
+      ),
+    );
 
     final summary = card(
       index: 7,
@@ -975,11 +1015,7 @@ class _RafiqTabState extends State<RafiqTab> {
             Expanded(
               flex: 88,
               child: Column(
-                children: [
-                  adhkar,
-                  const SizedBox(height: 10),
-                  tasbih,
-                ],
+                children: [adhkar, const SizedBox(height: 10), tasbih],
               ),
             ),
           ],
@@ -1022,7 +1058,8 @@ class _RafiqTabState extends State<RafiqTab> {
   /// الغد لا وقت فجر اليوم المنقضي (nextPrayer يرجع none حينها).
   Widget _timesRail(PrayerTimes? pt, Prayer nextPrayer) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final afterIsha = pt != null &&
+    final afterIsha =
+        pt != null &&
         nextPrayer == Prayer.none &&
         DateTime.now().isAfter(pt.isha);
     final highlighted = afterIsha ? Prayer.fajr : nextPrayer;
@@ -1089,8 +1126,8 @@ class _RafiqTabState extends State<RafiqTab> {
                           color: e.$1 == highlighted
                               ? Colors.white
                               : (isDark
-                                  ? FoxBrand.nightInk
-                                  : const Color(0xFF241A12)),
+                                    ? FoxBrand.nightInk
+                                    : const Color(0xFF241A12)),
                         ),
                       ),
                     ),
@@ -1238,8 +1275,9 @@ class _RafiqTabState extends State<RafiqTab> {
                                       ? const []
                                       : [
                                           BoxShadow(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.06),
+                                            color: Colors.black.withValues(
+                                              alpha: 0.06,
+                                            ),
                                             blurRadius: 10,
                                             offset: const Offset(0, 3),
                                           ),
@@ -1288,8 +1326,8 @@ class _RafiqTabState extends State<RafiqTab> {
                         borderRadius: BorderRadius.circular(28),
                         boxShadow: [
                           BoxShadow(
-                            color:
-                                const Color(0xFF231446).withValues(alpha: 0.28),
+                            color: const Color(0xFF231446)
+                                .withValues(alpha: 0.28),
                             blurRadius: 34,
                             offset: const Offset(0, 18),
                           ),
@@ -1305,14 +1343,23 @@ class _RafiqTabState extends State<RafiqTab> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.star_rounded,
-                                      size: 12, color: Color(0xFFFFD98A)),
+                                  Icon(
+                                    Icons.star_rounded,
+                                    size: 12,
+                                    color: Color(0xFFFFD98A),
+                                  ),
                                   SizedBox(width: 7),
-                                  Icon(Icons.circle,
-                                      size: 3, color: Color(0xFFFFD98A)),
+                                  Icon(
+                                    Icons.circle,
+                                    size: 3,
+                                    color: Color(0xFFFFD98A),
+                                  ),
                                   SizedBox(width: 5),
-                                  Icon(Icons.star_rounded,
-                                      size: 12, color: Color(0xFFFFD98A)),
+                                  Icon(
+                                    Icons.star_rounded,
+                                    size: 12,
+                                    color: Color(0xFFFFD98A),
+                                  ),
                                 ],
                               ),
                             ),
@@ -1356,7 +1403,9 @@ class _RafiqTabState extends State<RafiqTab> {
                                     Flexible(
                                       child: Text(
                                         resolveLocationLabel(
-                                            l10n, _locationName),
+                                          l10n,
+                                          _locationName,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
@@ -1381,7 +1430,8 @@ class _RafiqTabState extends State<RafiqTab> {
                                     children: [
                                       Text(
                                         l10n.rafiqHomeNextPrayer(
-                                            _prayerName(np)),
+                                          _prayerName(np),
+                                        ),
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
                                           color: Colors.white,
@@ -1403,7 +1453,7 @@ class _RafiqTabState extends State<RafiqTab> {
                                             fontWeight: FontWeight.w900,
                                             letterSpacing: 1,
                                             fontFeatures: [
-                                              FontFeature.tabularFigures()
+                                              FontFeature.tabularFigures(),
                                             ],
                                           ),
                                         ),
@@ -1486,8 +1536,9 @@ class _RafiqTabState extends State<RafiqTab> {
                         l10n.rafiqHomeScrollDown,
                         style: TextStyle(
                           fontSize: 12.5,
-                          color:
-                              isDark ? Colors.white60 : const Color(0xFF8A7A63),
+                          color: isDark
+                              ? Colors.white60
+                              : const Color(0xFF8A7A63),
                         ),
                       ),
                     ),
@@ -1516,8 +1567,8 @@ class _RafiqTabState extends State<RafiqTab> {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color:
-                              const Color(0xFF231640).withValues(alpha: 0.94),
+                          color: const Color(0xFF231640)
+                              .withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(999),
                           boxShadow: [
                             BoxShadow(
@@ -1547,7 +1598,7 @@ class _RafiqTabState extends State<RafiqTab> {
                                     style: const TextStyle(
                                       color: Color(0xFFFFB27A),
                                       fontFeatures: [
-                                        FontFeature.tabularFigures()
+                                        FontFeature.tabularFigures(),
                                       ],
                                     ),
                                   ),
@@ -1630,11 +1681,7 @@ class _AlivePulse extends StatefulWidget {
   final Widget child;
   final double phase;
   final double float;
-  const _AlivePulse({
-    required this.child,
-    this.phase = 0,
-    this.float = 1.2,
-  });
+  const _AlivePulse({required this.child, this.phase = 0, this.float = 1.2});
   @override
   State<_AlivePulse> createState() => _AlivePulseState();
 }
@@ -1737,7 +1784,9 @@ class _QiblaCompassPainter extends CustomPainter {
     final dir = Offset(_cos(rad), _sin(rad));
     final needle = Path()
       ..moveTo(
-          center.dx + dir.dx * (radius - 6), center.dy + dir.dy * (radius - 6))
+        center.dx + dir.dx * (radius - 6),
+        center.dy + dir.dy * (radius - 6),
+      )
       ..lineTo(center.dx - dir.dy * 4, center.dy + dir.dx * 4)
       ..lineTo(center.dx - dir.dx * 7, center.dy - dir.dy * 7)
       ..lineTo(center.dx + dir.dy * 4, center.dy - dir.dx * 4)

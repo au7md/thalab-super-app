@@ -122,10 +122,16 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
     // دخول مباشر (بحث شامل مثلًا) يرحّل تقدّم الشاشة القديمة أيضًا.
-    await AdhkarProgress.migrateLegacyDailyProgress(p,
-        itemsByCategory: {widget.categoryKey: widget.items});
-    final favs =
-        (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const []).toSet();
+    await AdhkarProgress.migrateLegacyDailyProgress(
+      p,
+      itemsByCategory: {widget.categoryKey: widget.items},
+    );
+    // هجرة مفضلة hashCode القديمة إلى مفاتيح ثابتة قبل القراءة؛
+    // العناصر غير المعروفة تبقى كما هي (انظر migrateFavoriteKeys).
+    final favs = (await AdhkarProgress.migrateFavoriteKeys(
+      p,
+      knownTexts: widget.items.map((i) => i.text),
+    )).toSet();
     final counts = List<int>.filled(_total, 0);
     final saved = p.getString(_countsKey) ?? '';
     final sep = saved.indexOf('|');
@@ -139,7 +145,12 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         }
       }
       for (var i = 0; i < _total; i++) {
-        final v = byHash[widget.items[i].text.hashCode.toString()] ?? 0;
+        // عدّات اليوم المحفوظة بالمفتاح القديم تُقرأ أيضًا؛
+        // الحفظ التالي يكتب المفتاح الثابت وحده.
+        final v =
+            byHash[AdhkarProgress.stableDhikrKey(widget.items[i].text)] ??
+            byHash[AdhkarProgress.legacyDhikrKey(widget.items[i].text)] ??
+            0;
         counts[i] = v.clamp(0, widget.items[i].count);
       }
     } else {
@@ -157,8 +168,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       final cur = _firstIncomplete;
       _viewIndex = cur == -1 ? _total - 1 : cur;
       _favoriteKeys = favs;
-      _font = (p.getDouble(_fontPrefsKey) ?? _fontDefault)
-          .clamp(_fontMin, _fontMax);
+      _font = (p.getDouble(_fontPrefsKey) ?? _fontDefault).clamp(
+        _fontMin,
+        _fontMax,
+      );
       _loaded = true;
     });
   }
@@ -169,7 +182,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final p = await SharedPreferences.getInstance();
     final encoded = [
       for (var i = 0; i < _total; i++)
-        if (_counts[i] > 0) '${widget.items[i].text.hashCode}:${_counts[i]}',
+        if (_counts[i] > 0)
+          '${AdhkarProgress.stableDhikrKey(widget.items[i].text)}:${_counts[i]}',
     ].join(',');
     await p.setString(_countsKey, '$_dateKey|$encoded');
     await AdhkarProgress.recordCategoryDone(
@@ -179,20 +193,26 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     );
   }
 
-  /// المفضلة بمفتاح الشاشة القديمة نفسه (`adhkar_favorites`).
+  /// المفضلة في مفتاح التفضيلات نفسه (`adhkar_favorites`)
+  /// وبمفتاح ثابت حتمي؛ إلغاء المفضلة يزيل الصيغتين معًا حتى
+  /// لا «تعود» من بقية قديمة لم تُرحَّل بعد.
   Future<void> _toggleFavorite(DhikrItem item) async {
     Haptics.selectionClick();
-    final id = item.text.hashCode.toString();
+    final id = AdhkarProgress.stableDhikrKey(item.text);
+    final legacyId = AdhkarProgress.legacyDhikrKey(item.text);
     setState(() {
-      if (_favoriteKeys.contains(id)) {
+      if (_favoriteKeys.contains(id) || _favoriteKeys.contains(legacyId)) {
         _favoriteKeys.remove(id);
+        _favoriteKeys.remove(legacyId);
       } else {
         _favoriteKeys.add(id);
       }
     });
     final p = await SharedPreferences.getInstance();
     await p.setStringList(
-        AdhkarProgress.favoritesPrefsKey, _favoriteKeys.toList());
+      AdhkarProgress.favoritesPrefsKey,
+      _favoriteKeys.toList(),
+    );
   }
 
   /// نسخ الذكر مع مصدره فعليًا، ورسالة صادقة لو النسخ غير متاح.
@@ -201,8 +221,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final source = item.hasVerifiedSource
         ? item.source
         : item.sourceStatus == DhikrSourceStatus.notApplicable
-            ? ''
-            : l10n.adhkarSourceUnverified;
+        ? ''
+        : l10n.adhkarSourceUnverified;
     final text = _paragraphs(item.text).join('\n');
     final payload = source.isEmpty ? text : '$text\n($source)';
     var ok = true;
@@ -218,23 +238,26 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   void _toast(String message) {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(
-      content: Text(
-        message,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: Color(0xFFFBF6EC)),
+            color: Color(0xFFFBF6EC),
+          ),
+        ),
+        duration: const Duration(milliseconds: 2200),
+        // حبة عائمة فوق صف السابق/التالي حتى لا تحجبه أبدًا.
+        behavior: SnackBarBehavior.floating,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        margin: const EdgeInsets.fromLTRB(24, 0, 24, 72),
+        backgroundColor: const Color(0xFF2B2118),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
-      duration: const Duration(milliseconds: 2200),
-      // حبة عائمة فوق صف السابق/التالي حتى لا تحجبه أبدًا.
-      behavior: SnackBarBehavior.floating,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-      margin: const EdgeInsets.fromLTRB(24, 0, 24, 72),
-      backgroundColor: const Color(0xFF2B2118),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-    ));
+    );
   }
 
   Future<void> _setFont(double v) async {
@@ -359,58 +382,59 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         child: !_loaded
             ? const Center(child: CircularProgressIndicator())
             : _total == 0
-                ? _emptyState(l10n)
-                : Stack(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _sceneHeader(l10n),
-                            const SizedBox(height: 16),
-                            // البطاقة بعرض الشاشة كاملًا (هامش ١٤):
-                            // لا أسهم جانبية تزاحمها من أي جانب.
-                            Expanded(
-                              child: AnimatedSwitcher(
-                                duration: ThalabMotion.effective(
-                                    context, const Duration(milliseconds: 350)),
-                                switchInCurve: Curves.easeOutCubic,
-                                switchOutCurve: Curves.easeIn,
-                                transitionBuilder: (child, anim) =>
-                                    FadeTransition(
-                                  opacity: anim,
-                                  child: SlideTransition(
-                                    position: Tween<Offset>(
-                                      begin: const Offset(0, 0.06),
-                                      end: Offset.zero,
-                                    ).animate(anim),
-                                    child: child,
-                                  ),
-                                ),
-                                child: KeyedSubtree(
-                                  key: ValueKey('dhikr_$_viewIndex'),
-                                  child: _dhikrCard(l10n),
-                                ),
+            ? _emptyState(l10n)
+            : Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _sceneHeader(l10n),
+                        const SizedBox(height: 16),
+                        // البطاقة بعرض الشاشة كاملًا (هامش ١٤):
+                        // لا أسهم جانبية تزاحمها من أي جانب.
+                        Expanded(
+                          child: AnimatedSwitcher(
+                            duration: ThalabMotion.effective(
+                              context,
+                              const Duration(milliseconds: 350),
+                            ),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeIn,
+                            transitionBuilder: (child, anim) => FadeTransition(
+                              opacity: anim,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, 0.06),
+                                  end: Offset.zero,
+                                ).animate(anim),
+                                child: child,
                               ),
                             ),
-                            const SizedBox(height: 16),
-                            _counter(l10n),
-                            const SizedBox(height: 10),
-                            _prevNextRow(l10n),
-                          ],
+                            child: KeyedSubtree(
+                              key: ValueKey('dhikr_$_viewIndex'),
+                              child: _dhikrCard(l10n),
+                            ),
+                          ),
                         ),
-                      ),
-                      // زر عائم فوق العدّاد: لا يزاحم البطاقة ولا
-                      // يغيّر ارتفاع أي عنصر عند ظهوره واختفائه.
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 198,
-                        child: Center(child: _returnPill(l10n)),
-                      ),
-                    ],
+                        const SizedBox(height: 16),
+                        _counter(l10n),
+                        const SizedBox(height: 10),
+                        _prevNextRow(l10n),
+                      ],
+                    ),
                   ),
+                  // زر عائم فوق العدّاد: لا يزاحم البطاقة ولا
+                  // يغيّر ارتفاع أي عنصر عند ظهوره واختفائه.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 198,
+                    child: Center(child: _returnPill(l10n)),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -428,9 +452,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 l10n.adhkarFavoritesEmpty,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 14,
-                    height: 1.9,
-                    color: _ink.withValues(alpha: 0.78)),
+                  fontSize: 14,
+                  height: 1.9,
+                  color: _ink.withValues(alpha: 0.78),
+                ),
               ),
             ),
           ),
@@ -443,8 +468,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   /// والعنوان و«١ من ٦»، وسطر حالة بعدد المُتمّ، وشريط تقدم
   /// يعكس المُتمّ فعلًا، ونقاط موضع لكل ذكر.
   Widget _sceneHeader(AppLocalizations l10n) {
-    final ratio =
-        _total == 0 ? 0.0 : (_completedCount / _total).clamp(0.0, 1.0);
+    final ratio = _total == 0
+        ? 0.0
+        : (_completedCount / _total).clamp(0.0, 1.0);
     return Container(
       key: const ValueKey('adhkar_scene_header'),
       clipBehavior: Clip.antiAlias,
@@ -452,12 +478,13 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-              // ليلًا ظل أسود هادئ لا توهّج برتقالي.
-              color: _isDark
-                  ? Colors.black.withValues(alpha: 0.36)
-                  : const Color(0xFFD96A1E).withValues(alpha: 0.28),
-              blurRadius: 22,
-              offset: const Offset(0, 10)),
+            // ليلًا ظل أسود هادئ لا توهّج برتقالي.
+            color: _isDark
+                ? Colors.black.withValues(alpha: 0.36)
+                : const Color(0xFFD96A1E).withValues(alpha: 0.28),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
         ],
       ),
       child: Stack(
@@ -512,7 +539,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                           fontWeight: FontWeight.w900,
                           color: Colors.white,
                           shadows: [
-                            Shadow(color: Color(0x66000000), blurRadius: 6)
+                            Shadow(color: Color(0x66000000), blurRadius: 6),
                           ],
                         ),
                       ),
@@ -521,7 +548,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                       key: const ValueKey('adhkar_position_pill'),
                       constraints: const BoxConstraints(minWidth: 64),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 11, vertical: 4),
+                        horizontal: 11,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(999),
@@ -553,7 +582,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     fontSize: 12,
                     color: Colors.white.withValues(alpha: 0.95),
                     shadows: const [
-                      Shadow(color: Color(0x66000000), blurRadius: 5)
+                      Shadow(color: Color(0x66000000), blurRadius: 5),
                     ],
                   ),
                 ),
@@ -563,15 +592,18 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: ratio),
                     duration: ThalabMotion.effective(
-                        context, const Duration(milliseconds: 450)),
+                      context,
+                      const Duration(milliseconds: 450),
+                    ),
                     curve: Curves.easeOutCubic,
                     builder: (_, v, __) => LinearProgressIndicator(
                       key: const ValueKey('adhkar_progress_bar'),
                       value: v,
                       minHeight: 7,
                       backgroundColor: Colors.white.withValues(alpha: 0.35),
-                      valueColor:
-                          const AlwaysStoppedAnimation<Color>(Colors.white),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -589,12 +621,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   /// والباقي شفاف. الأقسام الطويلة (المفضلة/الأسماء) تنكمش
   /// نقاطها لشرائح مرنة حتى لا تفيض أبدًا.
   Widget _positionDots() {
-    final duration =
-        ThalabMotion.effective(context, const Duration(milliseconds: 300));
+    final duration = ThalabMotion.effective(
+      context,
+      const Duration(milliseconds: 300),
+    );
     Color colorOf(int i) =>
         (i == _viewIndex || _counts[i] >= widget.items[i].count)
-            ? Colors.white
-            : Colors.white.withValues(alpha: 0.4);
+        ? Colors.white
+        : Colors.white.withValues(alpha: 0.4);
     if (_total > 30) {
       return Row(
         key: const ValueKey('adhkar_position_dots'),
@@ -632,7 +666,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                       BoxShadow(
                         color: Colors.white.withValues(alpha: 0.35),
                         spreadRadius: 2,
-                      )
+                      ),
                     ]
                   : null,
             ),
@@ -646,7 +680,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget _dhikrCard(AppLocalizations l10n) {
     final item = widget.items[_viewIndex];
     final paras = _paragraphs(item.text);
-    final isFav = _favoriteKeys.contains(item.text.hashCode.toString());
+    final isFav = AdhkarProgress.isFavoriteKey(_favoriteKeys, item.text);
     return Container(
       key: const ValueKey('adhkar_card'),
       padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
@@ -654,13 +688,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         color: _isDark ? ThalabPalette.nightSoft : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-            color:
-                const Color(0xFFEEE2CB).withValues(alpha: _isDark ? 0.10 : 1)),
+          color: const Color(0xFFEEE2CB).withValues(alpha: _isDark ? 0.10 : 1),
+        ),
         boxShadow: [
           BoxShadow(
-              color: const Color(0xFF785014).withValues(alpha: 0.08),
-              blurRadius: 24,
-              offset: const Offset(0, 8)),
+            color: const Color(0xFF785014).withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
         ],
       ),
       child: Stack(
@@ -673,8 +708,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   builder: (context, constraints) => SingleChildScrollView(
                     key: const ValueKey('adhkar_card_scroll'),
                     child: ConstrainedBox(
-                      constraints:
-                          BoxConstraints(minHeight: constraints.maxHeight),
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
                       child: Center(
                         child: Padding(
                           // مساحة علوية لقلب المفضلة في الركن حتى
@@ -807,8 +843,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                       : const Color(0xFFFFF7EC),
                   shape: BoxShape.circle,
                   border: Border.all(
-                      color: const Color(0xFFF2CF9F)
-                          .withValues(alpha: _isDark ? 0.35 : 1)),
+                    color: const Color(0xFFF2CF9F)
+                        .withValues(alpha: _isDark ? 0.35 : 1),
+                  ),
                 ),
                 child: Icon(
                   isFav
@@ -850,16 +887,21 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               constraints: const BoxConstraints(minHeight: 40),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(
-                color:
-                    _isDark ? ThalabPalette.nightCard : const Color(0xFFFFFDF7),
+                color: _isDark
+                    ? ThalabPalette.nightCard
+                    : const Color(0xFFFFFDF7),
                 borderRadius: BorderRadius.circular(11),
                 border: Border.all(
-                    color: const Color(0xFFE7D9BE)
-                        .withValues(alpha: _isDark ? 0.35 : 1)),
+                  color: const Color(0xFFE7D9BE)
+                      .withValues(alpha: _isDark ? 0.35 : 1),
+                ),
               ),
               child: DefaultTextStyle(
                 style: TextStyle(
-                    fontSize: 13.5, fontWeight: FontWeight.w800, color: ink),
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: ink,
+                ),
                 child: IconTheme(
                   data: IconThemeData(color: ink),
                   child: FittedBox(fit: BoxFit.scaleDown, child: child),
@@ -881,8 +923,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final verified = item.hasVerifiedSource;
     final value = verified ? item.source : l10n.adhkarSourceUnverified;
     final label = '${l10n.adhkarSourceLabel}: $value';
-    final ink =
-        _isDark ? _peach : (verified ? _green : const Color(0xFFB84A12));
+    final ink = _isDark
+        ? _peach
+        : (verified ? _green : const Color(0xFFB84A12));
     return Semantics(
       container: true,
       label: label,
@@ -894,7 +937,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             decoration: BoxDecoration(
               color: verified
                   ? const Color(0xFFEAF3EE)
-                      .withValues(alpha: _isDark ? 0.25 : 1)
+                        .withValues(alpha: _isDark ? 0.25 : 1)
                   : _peach.withValues(alpha: _isDark ? 0.20 : 0.65),
               borderRadius: BorderRadius.circular(999),
             ),
@@ -904,18 +947,22 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                      verified
-                          ? Icons.verified_rounded
-                          : Icons.help_outline_rounded,
-                      size: 15,
-                      color: ink),
+                    verified
+                        ? Icons.verified_rounded
+                        : Icons.help_outline_rounded,
+                    size: 15,
+                    color: ink,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${l10n.adhkarSourceLabel}:',
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w800, color: ink),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: ink,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -923,7 +970,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w800, color: ink),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: ink,
+                    ),
                   ),
                 ],
               ),
@@ -955,15 +1005,21 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       child: Row(
         children: [
           Expanded(
-              child: Container(height: 1, color: _ink.withValues(alpha: 0.2))),
+            child: Container(height: 1, color: _ink.withValues(alpha: 0.2)),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('✦',
-                style: TextStyle(
-                    color: _ink.withValues(alpha: 0.5), fontSize: 12)),
+            child: Text(
+              '✦',
+              style: TextStyle(
+                color: _ink.withValues(alpha: 0.5),
+                fontSize: 12,
+              ),
+            ),
           ),
           Expanded(
-              child: Container(height: 1, color: _ink.withValues(alpha: 0.2))),
+            child: Container(height: 1, color: _ink.withValues(alpha: 0.2)),
+          ),
         ],
       ),
     );
@@ -993,7 +1049,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             child: AnimatedScale(
               scale: _counterPressed ? 0.93 : 1,
               duration: ThalabMotion.effective(
-                  context, const Duration(milliseconds: 80)),
+                context,
+                const Duration(milliseconds: 80),
+              ),
               child: SizedBox(
                 width: 128,
                 height: 128,
@@ -1011,18 +1069,23 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(
                             width: 3,
-                            color: (done
-                                    ? _green
-                                    : ThalabPalette.readable(
-                                        context, ThalabPalette.accent(context)))
-                                .withValues(alpha: 0.28),
+                            color:
+                                (done
+                                        ? _green
+                                        : ThalabPalette.readable(
+                                            context,
+                                            ThalabPalette.accent(context),
+                                          ))
+                                    .withValues(alpha: 0.28),
                           ),
                         ),
                       ),
                     ),
                     AnimatedContainer(
                       duration: ThalabMotion.effective(
-                          context, const Duration(milliseconds: 300)),
+                        context,
+                        const Duration(milliseconds: 300),
+                      ),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
@@ -1033,11 +1096,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: (done
-                                    ? _green
-                                    : ThalabPalette.readable(
-                                        context, ThalabPalette.accent(context)))
-                                .withValues(alpha: 0.38),
+                            color:
+                                (done
+                                        ? _green
+                                        : ThalabPalette.readable(
+                                            context,
+                                            ThalabPalette.accent(context),
+                                          ))
+                                    .withValues(alpha: 0.38),
                             blurRadius: 26,
                             offset: const Offset(0, 12),
                           ),
@@ -1047,8 +1113,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (done)
-                            const Icon(Icons.check_rounded,
-                                color: Colors.white, size: 40)
+                            const Icon(
+                              Icons.check_rounded,
+                              color: Colors.white,
+                              size: 40,
+                            )
                           else
                             Text(
                               '$count',
@@ -1099,16 +1168,22 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final label = _finished
         ? l10n.adhkarRestartAll
         : l10n.adhkarReturnToCurrentAt(
-            (cur == -1 ? _viewIndex : cur) + 1, _total);
+            (cur == -1 ? _viewIndex : cur) + 1,
+            _total,
+          );
     return AnimatedOpacity(
       key: const ValueKey('adhkar_return_pill_opacity'),
       opacity: show ? 1 : 0,
-      duration:
-          ThalabMotion.effective(context, const Duration(milliseconds: 300)),
+      duration: ThalabMotion.effective(
+        context,
+        const Duration(milliseconds: 300),
+      ),
       child: AnimatedSlide(
         offset: show ? Offset.zero : const Offset(0, 0.25),
-        duration:
-            ThalabMotion.effective(context, const Duration(milliseconds: 300)),
+        duration: ThalabMotion.effective(
+          context,
+          const Duration(milliseconds: 300),
+        ),
         child: IgnorePointer(
           ignoring: !show,
           child: ExcludeSemantics(
@@ -1128,7 +1203,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   onTap: _returnPillTap,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 10),
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1211,8 +1288,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style:
-            TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: fg),
+        style: TextStyle(
+          fontSize: 14.5,
+          fontWeight: FontWeight.w800,
+          color: fg,
+        ),
       ),
     );
     return Semantics(
@@ -1238,7 +1318,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   color: primary
                       ? const Color(0xFF2B2118)
                       : const Color(0xFFE7D9BE)
-                          .withValues(alpha: _isDark ? 0.35 : 1),
+                            .withValues(alpha: _isDark ? 0.35 : 1),
                 ),
               ),
               child: Row(

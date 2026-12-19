@@ -233,7 +233,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         // الافتراضي مؤذن الفرض لمن لم يختر أبدًا (الفجر إسلام
         // صبحي — فجر، ولكل فرض آخر مؤذن عام مختلف)؛ اختيار
         // المستخدم المحفوظ محترم ولو كان تنبيه النظام صراحة.
-        _muezzin[k] = prefs.getString('prayer_muezzin_$k') ??
+        _muezzin[k] =
+            prefs.getString('prayer_muezzin_$k') ??
             AdhanSounds.defaultMuezzinFor(k);
         // الفجر بلا تنبيه قبل الأذان (قرار أحمد)؛ المحفوظ القديم يُتجاهل.
         _before[k] = k == 'fajr'
@@ -260,9 +261,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       _fajrPre = FajrPreAlarmSettings.load(prefs);
       _afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
       // الافتراضي 30 دقيقة بعد الأذان لمن لم يغيّرها.
-      _afterPrayerMins = (prefs.getInt('notif_after_prayer_mins') ??
-              RafiqNotificationsService.afterPrayerDefaultMins)
-          .clamp(0, 120);
+      _afterPrayerMins =
+          (prefs.getInt('notif_after_prayer_mins') ??
+                  RafiqNotificationsService.afterPrayerDefaultMins)
+              .clamp(0, 120);
       _dailyDhikr = prefs.getBool('notif_daily_dhikr') ?? true;
       _dhikrH = (prefs.getInt('notif_daily_dhikr_hour') ?? 9).clamp(0, 23);
       _dhikrM = (prefs.getInt('notif_daily_dhikr_min') ?? 0).clamp(0, 59);
@@ -277,7 +279,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       // منزلق الصوت ٠..١٠٠: قيمة مستعادة خارجه كانت تكسره.
       _volumePct = (prefs.getInt('adhan_volume_pct') ?? 100).clamp(0, 100);
       _locName = prefs.getString('saved_loc_name');
-      _locIsDefault = prefs.getDouble('saved_lat') == null &&
+      _locIsDefault =
+          prefs.getDouble('saved_lat') == null &&
           prefs.getDouble('prayer_lat') == null;
     });
     _recalcTimes(prefs);
@@ -289,10 +292,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   void _recalcTimes(SharedPreferences prefs) {
     // نفس سلسلة البدائل في خدمة الجدولة، حتى لا تعرض الشاشة مواقيت
     // موقع بينما الأذان مجدول على موقع آخر.
-    final lat = prefs.getDouble('saved_lat') ??
+    final lat =
+        prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
         30.0444;
-    final lng = prefs.getDouble('saved_lng') ??
+    final lng =
+        prefs.getDouble('saved_lng') ??
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final params = prayerParamsFor(lat, lng);
@@ -339,13 +344,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   String _prayerName(AppLocalizations l10n, String key) => switch (key) {
-        'fajr' => l10n.prayerFajr,
-        'dhuhr' => l10n.prayerDhuhr,
-        'asr' => l10n.prayerAsr,
-        'maghrib' => l10n.prayerMaghrib,
-        'isha' => l10n.prayerIsha,
-        _ => key,
-      };
+    'fajr' => l10n.prayerFajr,
+    'dhuhr' => l10n.prayerDhuhr,
+    'asr' => l10n.prayerAsr,
+    'maghrib' => l10n.prayerMaghrib,
+    'isha' => l10n.prayerIsha,
+    _ => key,
+  };
 
   String _nextAdhanLine(AppLocalizations l10n) {
     final times = _timesMap();
@@ -472,16 +477,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       return switch (e.error) {
         UserAdhanError.unsupportedType => l10n.notifUserSoundErrUnsupported,
         UserAdhanError.tooLarge => l10n.notifUserSoundErrTooLarge(
-            '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
-          ),
+          '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
+        ),
         UserAdhanError.tooSmall => l10n.notifUserSoundErrTooSmall,
         UserAdhanError.tooMany => l10n.notifUserSoundErrTooMany(
-            '${UserAdhanSounds.maxCount}',
-          ),
+          '${UserAdhanSounds.maxCount}',
+        ),
         UserAdhanError.emptyName => l10n.notifUserSoundErrEmptyName,
         UserAdhanError.notFound ||
-        UserAdhanError.copyFailed =>
-          l10n.notifUserSoundErrFailed,
+        UserAdhanError.copyFailed => l10n.notifUserSoundErrFailed,
       };
     }
     return l10n.notifUserSoundErrFailed;
@@ -667,8 +671,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       'playNow',
       {
         'title': l10n.notifFajrPreTitle,
-        'body': FajrPreAlarmSettings.displayNameFor(sound,
-            arabic: l10n.localeName.startsWith('ar')),
+        'body': FajrPreAlarmSettings.displayNameFor(
+          sound,
+          arabic: l10n.localeName.startsWith('ar'),
+        ),
         'muezzin': sound,
         'followRinger': false,
         'strength': 1,
@@ -764,8 +770,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         ),
         child: Row(
           children: [
-            const Icon(Icons.nightlight_round,
-                color: Color(0xFFF2C66D), size: 30),
+            const Icon(
+              Icons.nightlight_round,
+              color: Color(0xFFF2C66D),
+              size: 30,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -774,33 +783,39 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   Text(
                     l10n.notifHeroNext,
                     style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700),
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     nextKey == null
                         ? _nextAdhanLine(l10n)
                         : '${_prayerName(l10n, nextKey)}'
-                            '${nextTime == null ? '' : ' • ${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}',
+                              '${nextTime == null ? '' : ' • ${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900),
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     _nextAdhanLine(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        const TextStyle(color: Colors.white70, fontSize: 11.5),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(20),
@@ -810,9 +825,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           ? l10n.notifPermOkOffline
                           : l10n.notifPermCheckOffline,
                       style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800),
+                        color: Colors.white,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -829,7 +845,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final labels = [
       l10n.notifTabPrayers,
       l10n.notifTabAdhkar,
-      l10n.notifTabQuiet
+      l10n.notifTabQuiet,
     ];
     return Container(
       padding: const EdgeInsets.all(4),
@@ -891,15 +907,21 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w900)),
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
             ),
           ),
           Flexible(
-            child: Text(subtitle,
-                textAlign: TextAlign.end,
-                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+            child: Text(
+              subtitle,
+              textAlign: TextAlign.end,
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
           ),
         ],
       ),
@@ -919,8 +941,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final color = ok == null
         ? thalabMuted(context)
         : ok
-            ? ThalabPalette.readable(context, ThalabPalette.accent(context))
-            : Theme.of(context).colorScheme.error;
+        ? ThalabPalette.readable(context, ThalabPalette.accent(context))
+        : Theme.of(context).colorScheme.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -936,8 +958,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               ok == null
                   ? icon
                   : ok
-                      ? Icons.check_circle_rounded
-                      : Icons.error_outline_rounded,
+                  ? Icons.check_circle_rounded
+                  : Icons.error_outline_rounded,
               size: 18,
               color: color,
             ),
@@ -967,10 +989,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: ThalabPalette.readable(
-                          context, ThalabPalette.accent(context)),
+                        context,
+                        ThalabPalette.accent(context),
+                      ),
                       side: BorderSide(
-                          color: ThalabPalette.readable(
-                              context, ThalabPalette.accent(context))),
+                        color: ThalabPalette.readable(
+                          context,
+                          ThalabPalette.accent(context),
+                        ),
+                      ),
                       minimumSize: const Size(0, 48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -996,8 +1023,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final place = _locIsDefault
         ? l10n.notifLocationDefault
         : (_locName?.trim().isNotEmpty == true
-            ? _locName!
-            : l10n.notifLocationDefault);
+              ? _locName!
+              : l10n.notifLocationDefault);
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1022,7 +1049,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 icon: Icon(
                   Icons.refresh_rounded,
                   color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
                   size: 20,
                 ),
               ),
@@ -1070,8 +1099,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   ? l10n.notifExactOn
                   : l10n.notifExactOff,
               ok: diag['canExact'] == true,
-              actionLabel:
-                  diag['canExact'] == true ? null : l10n.notifExactButton,
+              actionLabel: diag['canExact'] == true
+                  ? null
+                  : l10n.notifExactButton,
               onAction: diag['canExact'] == true
                   ? null
                   : () async {
@@ -1096,8 +1126,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               onAction: diag['batteryIgnored'] == true
                   ? null
                   : () => RafiqNotificationsService.instance.nativeAction(
-                        'openBatterySettings',
-                      ),
+                      'openBatterySettings',
+                    ),
             ),
             if (diag['dnd'] == true)
               _statusRow(
@@ -1205,11 +1235,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               ? LinearGradient(
                   colors: [
                     const Color(0xFF5B4A8A).withValues(
-                        alpha:
-                            theme.brightness == Brightness.dark ? 0.35 : 0.14),
+                      alpha: theme.brightness == Brightness.dark ? 0.35 : 0.14,
+                    ),
                     const Color(0xFFF18A3C).withValues(
-                        alpha:
-                            theme.brightness == Brightness.dark ? 0.22 : 0.12),
+                      alpha: theme.brightness == Brightness.dark ? 0.22 : 0.12,
+                    ),
                   ],
                   begin: AlignmentDirectional.topStart,
                   end: AlignmentDirectional.bottomEnd,
@@ -1297,26 +1327,27 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.alarm_rounded,
-                            size: 14,
-                            color: _fajrPre.enabled
-                                ? p.color
-                                : thalabMuted(context)),
+                        Icon(
+                          Icons.alarm_rounded,
+                          size: 14,
+                          color: _fajrPre.enabled
+                              ? p.color
+                              : thalabMuted(context),
+                        ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             !_fajrPre.enabled
                                 ? l10n.notifFajrPreSummaryOff
                                 : _fajrPre.sound.isEmpty
-                                    ? l10n.notifFajrPreSummaryNoSound
-                                    : l10n.notifFajrPreSummaryOn(
-                                        '${_fajrPre.minutesBefore}',
-                                        FajrPreAlarmSettings.displayNameFor(
-                                          _fajrPre.sound,
-                                          arabic:
-                                              l10n.localeName.startsWith('ar'),
-                                        ),
-                                      ),
+                                ? l10n.notifFajrPreSummaryNoSound
+                                : l10n.notifFajrPreSummaryOn(
+                                    '${_fajrPre.minutesBefore}',
+                                    FajrPreAlarmSettings.displayNameFor(
+                                      _fajrPre.sound,
+                                      arabic: l10n.localeName.startsWith('ar'),
+                                    ),
+                                  ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1392,12 +1423,17 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 isSel ? Icons.check_circle_rounded : Icons.circle_outlined,
                 color: isSel
                     ? ThalabPalette.readable(
-                        context, ThalabPalette.accent(context))
+                        context,
+                        ThalabPalette.accent(context),
+                      )
                     : thalabMuted(context),
               ),
-              title: Text(o.$2,
-                  style: TextStyle(
-                      fontWeight: isSel ? FontWeight.w900 : FontWeight.w700)),
+              title: Text(
+                o.$2,
+                style: TextStyle(
+                  fontWeight: isSel ? FontWeight.w900 : FontWeight.w700,
+                ),
+              ),
               subtitle: o.$3.isEmpty ? null : Text(o.$3),
               trailing: trailingFor?.call(o.$1),
               onTap: () => Navigator.pop(ctx, o.$1),
@@ -1413,12 +1449,20 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title,
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w900)),
-                      Text(subtitle,
-                          style: TextStyle(
-                              fontSize: 11.5, color: thalabMuted(context))),
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: thalabMuted(context),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1456,10 +1500,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                             if (g.$2.any(matches))
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(8, 10, 8, 2),
-                                child: Text(g.$1,
-                                    style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w900)),
+                                child: Text(
+                                  g.$1,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
                               ),
                             for (final o in g.$2)
                               if (matches(o)) optionTile(o),
@@ -1555,18 +1602,17 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     }
 
     Widget label(String text) => Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 8),
-          child: Text(
-            text,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
-          ),
-        );
+      padding: const EdgeInsets.only(top: 14, bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+      ),
+    );
 
     final minuteOptions = <int>{
       ...FajrPreAlarmSettings.minuteOptions,
       draft.minutesBefore,
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     return Container(
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.all(16),
@@ -1574,9 +1620,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         gradient: LinearGradient(
           colors: [
             const Color(0xFF5B4A8A).withValues(
-                alpha: theme.brightness == Brightness.dark ? 0.32 : 0.12),
+              alpha: theme.brightness == Brightness.dark ? 0.32 : 0.12,
+            ),
             const Color(0xFFF18A3C).withValues(
-                alpha: theme.brightness == Brightness.dark ? 0.20 : 0.10),
+              alpha: theme.brightness == Brightness.dark ? 0.20 : 0.10,
+            ),
           ],
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
@@ -1599,8 +1647,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   color: const Color(0xFF5B4A8A).withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.alarm_rounded,
-                    color: Color(0xFF5B4A8A), size: 22),
+                child: const Icon(
+                  Icons.alarm_rounded,
+                  color: Color(0xFF5B4A8A),
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1610,12 +1661,16 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     Text(
                       l10n.notifFajrPreTitle,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w900),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     Text(
                       l10n.notifFajrPreSub,
                       style: TextStyle(
-                          fontSize: 11.5, color: thalabMuted(context)),
+                        fontSize: 11.5,
+                        color: thalabMuted(context),
+                      ),
                     ),
                   ],
                 ),
@@ -1632,8 +1687,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.library_music_outlined,
-                    size: 18, color: thalabMuted(context)),
+                Icon(
+                  Icons.library_music_outlined,
+                  size: 18,
+                  color: thalabMuted(context),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -1647,9 +1705,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       Text(
                         l10n.notifFajrPreEmpty,
                         style: TextStyle(
-                            fontSize: 11.5,
-                            height: 1.5,
-                            color: thalabMuted(context)),
+                          fontSize: 11.5,
+                          height: 1.5,
+                          color: thalabMuted(context),
+                        ),
                       ),
                     ],
                   ),
@@ -1661,8 +1720,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               label: l10n.notifFajrPreSound,
               value: draft.sound.isEmpty
                   ? l10n.notifFajrPreNoSound
-                  : FajrPreAlarmSettings.displayNameFor(draft.sound,
-                      arabic: l10n.localeName.startsWith('ar')),
+                  : FajrPreAlarmSettings.displayNameFor(
+                      draft.sound,
+                      arabic: l10n.localeName.startsWith('ar'),
+                    ),
               onTap: () async {
                 final chosen = await _popupChoice<String>(
                   title: l10n.notifFajrPreChooseSound,
@@ -1671,9 +1732,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     for (final name in sounds)
                       (
                         name,
-                        FajrPreAlarmSettings.displayNameFor(name,
-                            arabic: l10n.localeName.startsWith('ar')),
-                        ''
+                        FajrPreAlarmSettings.displayNameFor(
+                          name,
+                          arabic: l10n.localeName.startsWith('ar'),
+                        ),
+                        '',
                       ),
                   ],
                   selected: draft.sound,
@@ -1779,14 +1842,18 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     Text(
                       l10n.notifSheetTitle(_prayerName(l10n, p.key)),
                       style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w900),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${time == null ? '' : '${_timeLabel(l10n, time.hour, time.minute)} • '}'
                       '${l10n.notifPrayersHint}',
                       style: TextStyle(
-                          fontSize: 11.5, color: thalabMuted(context)),
+                        fontSize: 11.5,
+                        color: thalabMuted(context),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     _choiceRow(
@@ -1794,8 +1861,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       value: _nameOf(draftMuezzin),
                       onTap: () async {
                         final bundled = MuezzinCatalog.bundledForPrayer(p.key);
-                        final general =
-                            bundled.where((e) => !e.fajrOnly).toList();
+                        final general = bundled
+                            .where((e) => !e.fajrOnly)
+                            .toList();
                         final fajr = bundled.where((e) => e.fajrOnly).toList();
                         final chosen = await _popupChoice<String>(
                           title: l10n.notifChooseMuezzin,
@@ -1855,7 +1923,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                                     u.id,
                                     u.name,
                                     l10n.notifUserSoundOptionNote(
-                                        _formatSize(l10n, u.bytes)),
+                                      _formatSize(l10n, u.bytes),
+                                    ),
                                   ),
                               ],
                             ),
@@ -1957,13 +2026,21 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           _fajrSpecial = draftFajrSpecial;
                           if (p.key == 'fajr') _fajrPre = draftFajrPre;
                         });
-                        await _save('prayer_muezzin_${p.key}', draftMuezzin,
-                            resync: false);
-                        await _save('prayer_notif_${p.key}_before',
-                            p.key == 'fajr' ? 0 : draftBefore,
-                            resync: false);
-                        await _save('prayer_notif_${p.key}_after', draftAfter,
-                            resync: false);
+                        await _save(
+                          'prayer_muezzin_${p.key}',
+                          draftMuezzin,
+                          resync: false,
+                        );
+                        await _save(
+                          'prayer_notif_${p.key}_before',
+                          p.key == 'fajr' ? 0 : draftBefore,
+                          resync: false,
+                        );
+                        await _save(
+                          'prayer_notif_${p.key}_after',
+                          draftAfter,
+                          resync: false,
+                        );
                         if (p.key == 'fajr') {
                           // حفظ فعلي كامل ثم إعادة جدولة واحدة في
                           // الحفظ الأخير أدناه (resync).
@@ -2026,10 +2103,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 color: ThalabPalette.accent(context).withValues(alpha: 0.10),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon,
-                  color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
-                  size: 18),
+              child: Icon(
+                icon,
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accent(context),
+                ),
+                size: 18,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -2073,15 +2154,18 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color:
-                        ThalabPalette.accent(context).withValues(alpha: 0.10),
+                    color: ThalabPalette.accent(context)
+                        .withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.schedule_rounded,
-                          size: 15, color: Color(0xFFB83A18)),
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 15,
+                        color: Color(0xFFB83A18),
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         timeLabel,
@@ -2121,8 +2205,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       _before[p.key] = p.key == 'fajr' ? 0 : (_before[source.key] ?? 0);
       _after[p.key] = _after[source.key] ?? 0;
       await _save('prayer_muezzin_${p.key}', _muezzin[p.key]!, resync: false);
-      await _save('prayer_notif_${p.key}_before', _before[p.key]!,
-          resync: false);
+      await _save(
+        'prayer_notif_${p.key}_before',
+        _before[p.key]!,
+        resync: false,
+      );
       await _save('prayer_notif_${p.key}_after', _after[p.key]!, resync: false);
     }
     RafiqNotificationsService.instance.requestResyncFromSavedLocation();
@@ -2140,7 +2227,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               Icon(
                 Icons.volume_up_rounded,
                 color: ThalabPalette.readable(
-                    context, ThalabPalette.accent(context)),
+                  context,
+                  ThalabPalette.accent(context),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -2157,7 +2246,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
                 ),
               ),
             ],
@@ -2170,7 +2261,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               max: 100,
               divisions: 20,
               activeColor: ThalabPalette.readable(
-                  context, ThalabPalette.accent(context)),
+                context,
+                ThalabPalette.accent(context),
+              ),
               label: '$_volumePct%',
               onChanged: (v) => setState(() => _volumePct = v.round()),
               onChangeEnd: (v) =>
@@ -2211,27 +2304,35 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon,
-                  color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
-                  size: 20),
+              child: Icon(
+                icon,
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accent(context),
+                ),
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                          height: 1.35)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      height: 1.35,
+                    ),
+                  ),
                   Text(
                     subtitle,
                     style: TextStyle(
-                        fontSize: 11.5,
-                        height: 1.5,
-                        color: thalabMuted(context)),
+                      fontSize: 11.5,
+                      height: 1.5,
+                      color: thalabMuted(context),
+                    ),
                   ),
                 ],
               ),
@@ -2286,8 +2387,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 minimumSize: const Size(0, 48),
               ),
               onPressed: () async {
-                await RafiqNotificationsService.instance
-                    .sendTestScheduledAdhan(delaySeconds: 5);
+                await RafiqNotificationsService.instance.sendTestScheduledAdhan(
+                  delaySeconds: 5,
+                );
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(l10n.notifTestAdhanHint)),
@@ -2306,10 +2408,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: ThalabPalette.readable(
-                    context, ThalabPalette.accent(context)),
+                  context,
+                  ThalabPalette.accent(context),
+                ),
                 side: BorderSide(
-                    color: ThalabPalette.readable(
-                        context, ThalabPalette.accent(context))),
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
+                ),
                 minimumSize: const Size(0, 48),
               ),
               onPressed: () async {
@@ -2317,9 +2424,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     .resyncFromSavedLocation();
                 await _refreshDiagnostics();
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.notifResyncDone)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(l10n.notifResyncDone)));
               },
               icon: const Icon(Icons.sync_rounded),
               label: Text(
@@ -2338,7 +2445,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _sectionTitle(
-            l10n.notifPrayersSection, l10n.notifSummaryMuezzinBeforeAfter),
+          l10n.notifPrayersSection,
+          l10n.notifSummaryMuezzinBeforeAfter,
+        ),
         for (var i = 0; i < _prayers.length; i++)
           _prayerCard(l10n, i, _prayers[i]),
         SizedBox(
@@ -2346,7 +2455,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
               foregroundColor: ThalabPalette.readable(
-                  context, ThalabPalette.accent(context)),
+                context,
+                ThalabPalette.accent(context),
+              ),
               side: const BorderSide(color: Color(0xFFB83A18)),
               minimumSize: const Size(0, 52),
               shape: RoundedRectangleBorder(
@@ -2354,7 +2465,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               ),
             ),
             onPressed: () => _applyPrayerToAll(
-                _prayers.firstWhere((p) => p.key == 'maghrib')),
+              _prayers.firstWhere((p) => p.key == 'maghrib'),
+            ),
             child: Text(
               l10n.notifApplyMaghrib,
               style: const TextStyle(fontWeight: FontWeight.w900),
@@ -2395,10 +2507,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           },
           onTimeTap: () async {
             final picked = await _pickTime(
-                'notif_morning_hour', 'notif_morning_min', _mH, _mM, (h, m) {
-              _mH = h;
-              _mM = m;
-            });
+              'notif_morning_hour',
+              'notif_morning_min',
+              _mH,
+              _mM,
+              (h, m) {
+                _mH = h;
+                _mM = m;
+              },
+            );
             if (picked && !_azkarMorning) {
               setState(() => _azkarMorning = true);
               await _save('notif_azkar_morning', true);
@@ -2418,10 +2535,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           },
           onTimeTap: () async {
             final picked = await _pickTime(
-                'notif_evening_hour', 'notif_evening_min', _eH, _eM, (h, m) {
-              _eH = h;
-              _eM = m;
-            });
+              'notif_evening_hour',
+              'notif_evening_min',
+              _eH,
+              _eM,
+              (h, m) {
+                _eH = h;
+                _eM = m;
+              },
+            );
             if (picked && !_azkarEvening) {
               setState(() => _azkarEvening = true);
               await _save('notif_azkar_evening', true);
@@ -2472,10 +2594,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           },
           onTimeTap: () async {
             final picked = await _pickTime(
-                'notif_sleep_hour', 'notif_sleep_min', _sH, _sM, (h, m) {
-              _sH = h;
-              _sM = m;
-            });
+              'notif_sleep_hour',
+              'notif_sleep_min',
+              _sH,
+              _sM,
+              (h, m) {
+                _sH = h;
+                _sM = m;
+              },
+            );
             if (picked && !_azkarSleep) {
               setState(() => _azkarSleep = true);
               await _save('notif_azkar_sleep', true);
@@ -2494,11 +2621,16 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             _save('notif_daily_dhikr', v);
           },
           onTimeTap: () async {
-            final picked = await _pickTime('notif_daily_dhikr_hour',
-                'notif_daily_dhikr_min', _dhikrH, _dhikrM, (h, m) {
-              _dhikrH = h;
-              _dhikrM = m;
-            });
+            final picked = await _pickTime(
+              'notif_daily_dhikr_hour',
+              'notif_daily_dhikr_min',
+              _dhikrH,
+              _dhikrM,
+              (h, m) {
+                _dhikrH = h;
+                _dhikrM = m;
+              },
+            );
             if (picked && !_dailyDhikr) {
               setState(() => _dailyDhikr = true);
               await _save('notif_daily_dhikr', true);
@@ -2518,10 +2650,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           },
           onTimeTap: () async {
             final picked = await _pickTime(
-                'notif_wird_hour', 'notif_wird_min', _wH, _wM, (h, m) {
-              _wH = h;
-              _wM = m;
-            });
+              'notif_wird_hour',
+              'notif_wird_min',
+              _wH,
+              _wM,
+              (h, m) {
+                _wH = h;
+                _wM = m;
+              },
+            );
             if (picked && !_wird) {
               setState(() => _wird = true);
               await _save('notif_quran_wird', true);
@@ -2545,8 +2682,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         Text(
           l10n.notifAdhkarHint,
           textAlign: TextAlign.center,
-          style:
-              TextStyle(fontSize: 11, height: 1.6, color: thalabMuted(context)),
+          style: TextStyle(
+            fontSize: 11,
+            height: 1.6,
+            color: thalabMuted(context),
+          ),
         ),
       ],
     );
@@ -2592,11 +2732,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             _save('notif_rafiqi_daily', v);
           },
           onTimeTap: () => _pickTime(
-              'notif_rafiqi_hour', 'notif_rafiqi_min', _rafiqiH, _rafiqiM,
-              (h, m) {
-            _rafiqiH = h;
-            _rafiqiM = m;
-          }),
+            'notif_rafiqi_hour',
+            'notif_rafiqi_min',
+            _rafiqiH,
+            _rafiqiM,
+            (h, m) {
+              _rafiqiH = h;
+              _rafiqiM = m;
+            },
+          ),
         ),
         _sectionTitle(l10n.notifQuietSection, l10n.notifQuietSub),
         _card(
@@ -2609,22 +2753,31 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   color: ThalabPalette.accent(context).withValues(alpha: 0.10),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.nightlight_round,
-                    color: Color(0xFFB83A18), size: 20),
+                child: const Icon(
+                  Icons.nightlight_round,
+                  color: Color(0xFFB83A18),
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.notifQuietHours,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14)),
+                    Text(
+                      l10n.notifQuietHours,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
+                    ),
                     Text(
                       '${_timeLabel(l10n, _quietH, _quietM)} – '
                       '${l10n.prayerFajr} • ${l10n.notifQuietSub}',
                       style: TextStyle(
-                          fontSize: 11.5, color: thalabMuted(context)),
+                        fontSize: 11.5,
+                        color: thalabMuted(context),
+                      ),
                     ),
                   ],
                 ),
@@ -2635,26 +2788,31 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
                   onTap: () => _pickTime(
-                      'notif_quiet_hour', 'notif_quiet_min', _quietH, _quietM,
-                      (h, m) {
-                    _quietH = h;
-                    _quietM = m;
-                  }),
+                    'notif_quiet_hour',
+                    'notif_quiet_min',
+                    _quietH,
+                    _quietM,
+                    (h, m) {
+                      _quietH = h;
+                      _quietM = m;
+                    },
+                  ),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color:
-                          ThalabPalette.accent(context).withValues(alpha: 0.10),
+                      color: ThalabPalette.accent(context)
+                          .withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       _timeLabel(l10n, _quietH, _quietM),
                       style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFFB83A18)),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFFB83A18),
+                      ),
                     ),
                   ),
                 ),
@@ -2674,24 +2832,32 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(
             children: [
-              const Icon(Icons.vibration_rounded,
-                  color: Color(0xFFB83A18), size: 20),
+              const Icon(
+                Icons.vibration_rounded,
+                color: Color(0xFFB83A18),
+                size: 20,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.settingsFollowRinger,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14)),
+                    Text(
+                      l10n.settingsFollowRinger,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
+                    ),
                     Text(
                       _followRinger
                           ? l10n.notifFollowRingerOn
                           : l10n.notifFollowRingerOff,
                       style: TextStyle(
-                          fontSize: 11.5,
-                          height: 1.5,
-                          color: thalabMuted(context)),
+                        fontSize: 11.5,
+                        height: 1.5,
+                        color: thalabMuted(context),
+                      ),
                     ),
                   ],
                 ),
@@ -2713,24 +2879,33 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.notifOwnSound,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w900)),
+              Text(
+                l10n.notifOwnSound,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text(l10n.notifUserSoundsIntro,
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      height: 1.6,
-                      color: thalabMuted(context))),
+              Text(
+                l10n.notifUserSoundsIntro,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.6,
+                  color: thalabMuted(context),
+                ),
+              ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-                onPressed:
-                    _importingUserSound ? null : () => _importUserSound(),
+                onPressed: _importingUserSound
+                    ? null
+                    : () => _importUserSound(),
                 icon: _importingUserSound
                     ? const SizedBox(
                         width: 18,
@@ -2738,18 +2913,25 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.audio_file_rounded),
-                label: Text(l10n.notifUserSoundImport,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                label: Text(
+                  l10n.notifUserSoundImport,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ),
               for (final u in _userSounds)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.person_rounded,
-                      color: Color(0xFFB83A18)),
-                  title: Text(u.name,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
-                  subtitle:
-                      Text(l10n.notifUserSoundNote(_formatSize(l10n, u.bytes))),
+                  leading: const Icon(
+                    Icons.person_rounded,
+                    color: Color(0xFFB83A18),
+                  ),
+                  title: Text(
+                    u.name,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: Text(
+                    l10n.notifUserSoundNote(_formatSize(l10n, u.bytes)),
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -2758,9 +2940,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                             ? l10n.notifPreviewStop
                             : l10n.notifUserSoundPreviewTooltip(u.name),
                         onPressed: () => _previewMuezzin('', u.id),
-                        icon: Icon(_previewing == u.id
-                            ? Icons.stop_circle_rounded
-                            : Icons.play_circle_outline_rounded),
+                        icon: Icon(
+                          _previewing == u.id
+                              ? Icons.stop_circle_rounded
+                              : Icons.play_circle_outline_rounded,
+                        ),
                       ),
                       IconButton(
                         tooltip: l10n.notifUserSoundRenameTooltip(u.name),
@@ -2770,15 +2954,18 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       IconButton(
                         tooltip: l10n.notifSoundDeleteTooltip(u.name),
                         onPressed: () => _deleteUserSound(u),
-                        icon:
-                            const Icon(Icons.delete_outline_rounded, size: 20),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 20,
+                        ),
                       ),
                     ],
                   ),
                 ),
               Text(
                 l10n.notifSoundsStorageTotal(
-                    _formatSize(l10n, _soundsStorageBytes)),
+                  _formatSize(l10n, _soundsStorageBytes),
+                ),
                 style: TextStyle(fontSize: 11, color: thalabMuted(context)),
               ),
             ],
@@ -2799,10 +2986,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       appBar: AppBar(
         title: Column(
           children: [
-            Text(l10n.notifHubTitle,
-                style: const TextStyle(fontWeight: FontWeight.w900)),
-            Text(l10n.notifHubSubtitle,
-                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+            Text(
+              l10n.notifHubTitle,
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
+            Text(
+              l10n.notifHubSubtitle,
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
           ],
         ),
         centerTitle: true,

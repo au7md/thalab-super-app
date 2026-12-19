@@ -71,7 +71,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   /// مدن سريعة: الاسم العربي هو التسمية القانونية المحفوظة في
   /// `saved_loc_name` كما كانت دائمًا، والإنجليزي للعرض فقط.
   static const List<({String name, String nameEn, double lat, double lng})>
-      _quickCities = [
+  _quickCities = [
     (name: 'القاهرة، مصر', nameEn: 'Cairo, Egypt', lat: 30.0444, lng: 31.2357),
     (
       name: 'الإسكندرية، مصر',
@@ -139,8 +139,10 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     _smoothedHeading = smoothed;
     _compassAccuracy = event.accuracy;
     // اهتزاز الوصول عند عبور المحاذاة فقط، من الحدث لا من build.
-    final aligned =
-        QiblaMath.isAligned(QiblaMath.qiblaBearing(_lat, _lng), smoothed);
+    final aligned = QiblaMath.isAligned(
+      QiblaMath.qiblaBearing(_lat, _lng),
+      smoothed,
+    );
     if (aligned && !_wasAligned && _vibrateOnArrive) {
       Haptics.mediumImpact();
     }
@@ -295,10 +297,12 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
         builder: (context, setSheet) {
           final isEn = l10n.localeName.startsWith('en');
           final cities = _quickCities
-              .where((c) =>
-                  query.isEmpty ||
-                  c.name.contains(query) ||
-                  c.nameEn.toLowerCase().contains(query.toLowerCase()))
+              .where(
+                (c) =>
+                    query.isEmpty ||
+                    c.name.contains(query) ||
+                    c.nameEn.toLowerCase().contains(query.toLowerCase()),
+              )
               .toList();
           return ConstrainedBox(
             constraints: BoxConstraints(
@@ -318,22 +322,26 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                   Text(
                     l10n.qiblaChangeLocationTitle,
                     style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w900),
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     l10n.qiblaLocationPrivacyBody,
                     style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.55,
-                        color: thalabMuted(context)),
+                      fontSize: 12.5,
+                      height: 1.55,
+                      color: thalabMuted(context),
+                    ),
                   ),
                   const SizedBox(height: 14),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                        backgroundColor: ThalabPalette.accent(context),
-                        foregroundColor: ThalabPalette.onAccent(context),
-                        minimumSize: const Size(0, 48)),
+                      backgroundColor: ThalabPalette.accent(context),
+                      foregroundColor: ThalabPalette.onAccent(context),
+                      minimumSize: const Size(0, 48),
+                    ),
                     onPressed: () {
                       Navigator.pop(ctx);
                       _refreshLocation();
@@ -343,7 +351,9 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Icon(Icons.my_location_rounded),
                     label: Text(l10n.qiblaUseCurrentLocation),
@@ -366,8 +376,10 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(l10n.qiblaQuickCities,
-                      style: const TextStyle(fontWeight: FontWeight.w900)),
+                  Text(
+                    l10n.qiblaQuickCities,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
                   const SizedBox(height: 8),
                   Flexible(
                     child: ListView.separated(
@@ -376,8 +388,10 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                       separatorBuilder: (_, __) => const SizedBox(height: 6),
                       itemBuilder: (context, idx) {
                         final c = cities[idx];
-                        final bearing =
-                            QiblaMath.qiblaBearing(c.lat, c.lng).round();
+                        final bearing = QiblaMath.qiblaBearing(
+                          c.lat,
+                          c.lng,
+                        ).round();
                         return ListTile(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -397,8 +411,9 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                           trailing: Text(
                             '$bearing°',
                             style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFFB83A18)),
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFFB83A18),
+                            ),
                           ),
                           onTap: () async {
                             final prefs = await SharedPreferences.getInstance();
@@ -428,11 +443,14 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(l10n.qiblaPrivacyNote,
-                      style: TextStyle(
-                          fontSize: 12,
-                          height: 1.5,
-                          color: thalabMuted(context))),
+                  Text(
+                    l10n.qiblaPrivacyNote,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.5,
+                      color: thalabMuted(context),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -458,19 +476,26 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.qiblaPermissionTitle,
-                style:
-                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+            Text(
+              l10n.qiblaPermissionTitle,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+            ),
             const SizedBox(height: 8),
-            Text(l10n.qiblaPermissionBody,
-                style: TextStyle(
-                    height: 1.65, color: thalabMuted(context), fontSize: 13)),
+            Text(
+              l10n.qiblaPermissionBody,
+              style: TextStyle(
+                height: 1.65,
+                color: thalabMuted(context),
+                fontSize: 13,
+              ),
+            ),
             const SizedBox(height: 16),
             FilledButton(
               style: FilledButton.styleFrom(
-                  backgroundColor: ThalabPalette.accent(context),
-                  foregroundColor: ThalabPalette.onAccent(context),
-                  minimumSize: const Size(0, 48)),
+                backgroundColor: ThalabPalette.accent(context),
+                foregroundColor: ThalabPalette.onAccent(context),
+                minimumSize: const Size(0, 48),
+              ),
               onPressed: () {
                 Navigator.pop(ctx);
                 _refreshLocation();
@@ -509,9 +534,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     final when = DateTime.fromMillisecondsSinceEpoch(ms);
     final base = DateTime.now().difference(when).inMinutes < 60
         ? l10n.qiblaCalibratedJustNow
-        : l10n.qiblaCalibratedOn(
-            '${when.day}/${when.month}/${when.year}',
-          );
+        : l10n.qiblaCalibratedOn('${when.day}/${when.month}/${when.year}');
     return '$base • ${_accuracyLevel(l10n, accuracy)}';
   }
 
@@ -585,39 +608,51 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CircleAvatar(
-                            radius: 13,
-                            backgroundColor: ThalabPalette.accent(context),
-                            child: Text('${i + 1}',
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w900))),
-                        const SizedBox(width: 10),
-                        Expanded(
-                            child: Text(step,
-                                style: const TextStyle(height: 1.55))),
-                      ]),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: 13,
+                        backgroundColor: ThalabPalette.accent(context),
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(step, style: const TextStyle(height: 1.55)),
+                      ),
+                    ],
+                  ),
                 ),
-              Text(l10n.qiblaCalibrateBody,
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.6,
-                      color: thalabMuted(context))),
+              Text(
+                l10n.qiblaCalibrateBody,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.6,
+                  color: thalabMuted(context),
+                ),
+              ),
               const SizedBox(height: 8),
               Text(
                 l10n.qiblaCalibrateNowAccuracy(_accuracyLevel(l10n, accuracy)),
                 style: TextStyle(
-                    fontSize: 12.5, height: 1.6, color: thalabMuted(context)),
+                  fontSize: 12.5,
+                  height: 1.6,
+                  color: thalabMuted(context),
+                ),
               ),
               const SizedBox(height: 14),
               FilledButton(
                 style: FilledButton.styleFrom(
-                    backgroundColor: ThalabPalette.accent(context),
-                    foregroundColor: ThalabPalette.onAccent(context),
-                    minimumSize: const Size(0, 48)),
+                  backgroundColor: ThalabPalette.accent(context),
+                  foregroundColor: ThalabPalette.onAccent(context),
+                  minimumSize: const Size(0, 48),
+                ),
                 onPressed: () async {
                   final now = DateTime.now().millisecondsSinceEpoch;
                   final prefs = await SharedPreferences.getInstance();
@@ -657,9 +692,13 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
               children: [
                 const Icon(Icons.explore_off_rounded, color: Color(0xFFB83A18)),
                 const SizedBox(width: 10),
-                Text(l10n.qiblaNoCompassTitle,
-                    style: const TextStyle(
-                        fontSize: 16.5, fontWeight: FontWeight.bold)),
+                Text(
+                  l10n.qiblaNoCompassTitle,
+                  style: const TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -685,105 +724,119 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setSheet) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
           child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.qiblaDetails,
-                    style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 4),
-                Text(resolveLocationLabel(l10n, _locationLabel),
-                    style: TextStyle(color: thalabMuted(context))),
-                const SizedBox(height: 16),
-                Row(children: [
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.qiblaDetails,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                resolveLocationLabel(l10n, _locationLabel),
+                style: TextStyle(color: thalabMuted(context)),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
                   Expanded(
-                      child: _QiblaInfoTile(
-                          icon: Icons.explore_rounded,
-                          label:
-                              '${l10n.qiblaAngleLabel} ${l10n.qiblaAngleFromTrueNorth}',
-                          value: '${angle.toStringAsFixed(0)}° • $direction')),
+                    child: _QiblaInfoTile(
+                      icon: Icons.explore_rounded,
+                      label:
+                          '${l10n.qiblaAngleLabel} ${l10n.qiblaAngleFromTrueNorth}',
+                      value: '${angle.toStringAsFixed(0)}° • $direction',
+                    ),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                      child: _QiblaInfoTile(
-                          icon: Icons.straighten_rounded,
-                          label:
-                              '${l10n.qiblaDistanceLabel} ${l10n.qiblaDistanceStraight}',
-                          value: _useMiles
-                              ? l10n.qiblaDistanceMiles(
-                                  (distanceKm * 0.621371).round())
-                              : l10n.qiblaDistanceKm(
-                                  distanceKm.toStringAsFixed(0)))),
-                ]),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.qiblaVibrateOnArrive),
-                  subtitle: Text(l10n.qiblaVibrateOnArriveSub),
-                  value: _vibrateOnArrive,
-                  onChanged: (v) async {
-                    setState(() => _vibrateOnArrive = v);
+                    child: _QiblaInfoTile(
+                      icon: Icons.straighten_rounded,
+                      label:
+                          '${l10n.qiblaDistanceLabel} ${l10n.qiblaDistanceStraight}',
+                      value: _useMiles
+                          ? l10n.qiblaDistanceMiles(
+                              (distanceKm * 0.621371).round(),
+                            )
+                          : l10n.qiblaDistanceKm(distanceKm.toStringAsFixed(0)),
+                    ),
+                  ),
+                ],
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.qiblaVibrateOnArrive),
+                subtitle: Text(l10n.qiblaVibrateOnArriveSub),
+                value: _vibrateOnArrive,
+                onChanged: (v) async {
+                  setState(() => _vibrateOnArrive = v);
+                  setSheet(() {});
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setBool('qibla_vibrate_on_arrive', v);
+                },
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.qiblaKeepAwake),
+                subtitle: Text(l10n.qiblaKeepAwakeSub),
+                value: _keepAwake,
+                onChanged: (v) async {
+                  setState(() => _keepAwake = v);
+                  setSheet(() {});
+                  // اليقظة للقبلة فقط: تشغيل/إطفاء فوري وأنت فيها،
+                  // وdispose والخلفية يطفئانها دائمًا.
+                  ScreenAwake.apply(v);
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setBool('qibla_keep_awake', v);
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.qiblaDistanceUnit),
+                trailing: SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(value: false, label: Text(l10n.qiblaUnitKm)),
+                    ButtonSegment(value: true, label: Text(l10n.qiblaUnitMile)),
+                  ],
+                  selected: {_useMiles},
+                  onSelectionChanged: (sel) async {
+                    setState(() => _useMiles = sel.first);
                     setSheet(() {});
                     final prefs = await SharedPreferences.getInstance();
-                    await prefs.setBool('qibla_vibrate_on_arrive', v);
+                    await prefs.setBool('qibla_use_miles', _useMiles);
                   },
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.qiblaKeepAwake),
-                  subtitle: Text(l10n.qiblaKeepAwakeSub),
-                  value: _keepAwake,
-                  onChanged: (v) async {
-                    setState(() => _keepAwake = v);
-                    setSheet(() {});
-                    // اليقظة للقبلة فقط: تشغيل/إطفاء فوري وأنت فيها،
-                    // وdispose والخلفية يطفئانها دائمًا.
-                    ScreenAwake.apply(v);
-                    final prefs = await SharedPreferences.getInstance();
-                    await prefs.setBool('qibla_keep_awake', v);
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.all_inclusive_rounded,
+                  color: Color(0xFFB83A18),
+                ),
+                title: Text(l10n.qiblaLastCalibration),
+                subtitle: Text(_lastCalibrationText(l10n, accuracy)),
+                trailing: TextButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _openCalibrationSheet(
+                      accuracy: accuracy,
+                      angle: angle,
+                      direction: direction,
+                    );
                   },
+                  child: Text(l10n.qiblaCalibrateAction),
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.qiblaDistanceUnit),
-                  trailing: SegmentedButton<bool>(
-                    segments: [
-                      ButtonSegment(
-                          value: false, label: Text(l10n.qiblaUnitKm)),
-                      ButtonSegment(
-                          value: true, label: Text(l10n.qiblaUnitMile)),
-                    ],
-                    selected: {_useMiles},
-                    onSelectionChanged: (sel) async {
-                      setState(() => _useMiles = sel.first);
-                      setSheet(() {});
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool('qibla_use_miles', _useMiles);
-                    },
-                  ),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.all_inclusive_rounded,
-                      color: Color(0xFFB83A18)),
-                  title: Text(l10n.qiblaLastCalibration),
-                  subtitle: Text(_lastCalibrationText(l10n, accuracy)),
-                  trailing: TextButton(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      _openCalibrationSheet(
-                        accuracy: accuracy,
-                        angle: angle,
-                        direction: direction,
-                      );
-                    },
-                    child: Text(l10n.qiblaCalibrateAction),
-                  ),
-                ),
-              ]),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -865,8 +918,11 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                     .withValues(alpha: _isDark ? 0.22 : 0.12),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(Icons.my_location_rounded,
-                                  color: Color(0xFF2E7D4F), size: 20),
+                              child: const Icon(
+                                Icons.my_location_rounded,
+                                color: Color(0xFF2E7D4F),
+                                size: 20,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -917,8 +973,10 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 ),
                               )
                             else
-                              Icon(Icons.keyboard_arrow_down_rounded,
-                                  color: thalabMuted(context)),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: thalabMuted(context),
+                              ),
                           ],
                         ),
                       ),
@@ -933,36 +991,45 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                         color: _cardBg,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                            color: ThalabPalette.accent(context)
-                                .withValues(alpha: 0.4)),
+                          color: ThalabPalette.accent(context)
+                              .withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(l10n.qiblaPermissionTitle,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w900, fontSize: 15)),
-                            const SizedBox(height: 6),
-                            Text(l10n.qiblaPermissionBody,
-                                style: TextStyle(
-                                    height: 1.6,
-                                    color: thalabMuted(context),
-                                    fontSize: 12.5)),
-                            const SizedBox(height: 12),
-                            FilledButton(
-                              style: FilledButton.styleFrom(
-                                  backgroundColor:
-                                      ThalabPalette.accent(context),
-                                  foregroundColor:
-                                      ThalabPalette.onAccent(context),
-                                  minimumSize: const Size(0, 48)),
-                              onPressed: _refreshLocation,
-                              child: Text(l10n.qiblaEnablePermission),
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.qiblaPermissionTitle,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
                             ),
-                            TextButton(
-                                onPressed: _openCityPickerSheet,
-                                child: Text(l10n.qiblaPickManually)),
-                          ]),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            l10n.qiblaPermissionBody,
+                            style: TextStyle(
+                              height: 1.6,
+                              color: thalabMuted(context),
+                              fontSize: 12.5,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: ThalabPalette.accent(context),
+                              foregroundColor: ThalabPalette.onAccent(context),
+                              minimumSize: const Size(0, 48),
+                            ),
+                            onPressed: _refreshLocation,
+                            child: Text(l10n.qiblaEnablePermission),
+                          ),
+                          TextButton(
+                            onPressed: _openCityPickerSheet,
+                            child: Text(l10n.qiblaPickManually),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                   const SizedBox(height: 14),
@@ -983,13 +1050,13 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                         color: isAligned
                             ? const Color(0xFF78836A).withValues(alpha: 0.15)
                             : ThalabPalette.accent(context)
-                                .withValues(alpha: 0.12),
+                                  .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: isAligned
                               ? const Color(0xFF78836A)
                               : ThalabPalette.accent(context)
-                                  .withValues(alpha: 0.4),
+                                    .withValues(alpha: 0.4),
                         ),
                       ),
                       child: Row(
@@ -1000,8 +1067,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               isAligned
                                   ? Icons.check_circle_rounded
                                   : (normalizedDiff > 0
-                                      ? Icons.turn_right_rounded
-                                      : Icons.turn_left_rounded),
+                                        ? Icons.turn_right_rounded
+                                        : Icons.turn_left_rounded),
                               color: isAligned
                                   ? const Color(0xFF78836A)
                                   : const Color(0xFFB83A18),
@@ -1016,14 +1083,14 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                       directionName,
                                     )
                                   : isAligned
-                                      ? l10n.qiblaAligned
-                                      : normalizedDiff > 0
-                                          ? l10n.qiblaTurnRightRemaining(
-                                              normalizedDiff.abs().round(),
-                                            )
-                                          : l10n.qiblaTurnLeftRemaining(
-                                              normalizedDiff.abs().round(),
-                                            ),
+                                  ? l10n.qiblaAligned
+                                  : normalizedDiff > 0
+                                  ? l10n.qiblaTurnRightRemaining(
+                                      normalizedDiff.abs().round(),
+                                    )
+                                  : l10n.qiblaTurnLeftRemaining(
+                                      normalizedDiff.abs().round(),
+                                    ),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
@@ -1105,10 +1172,11 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: (isAligned
-                                            ? const Color(0xFF2E7D4F)
-                                            : const Color(0xFF784B14))
-                                        .withValues(alpha: 0.16),
+                                    color:
+                                        (isAligned
+                                                ? const Color(0xFF2E7D4F)
+                                                : const Color(0xFF784B14))
+                                            .withValues(alpha: 0.16),
                                     blurRadius: 24,
                                     offset: const Offset(0, 8),
                                   ),
@@ -1130,10 +1198,12 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                             // علامة الكعبة عند زاوية القبلة: مركزها على
                             // بُعد 88 من المركز، والسهم أطول قليلًا ويقف قبلها.
                             Positioned(
-                              left: (_compassSize + 12) / 2 +
+                              left:
+                                  (_compassSize + 12) / 2 +
                                   _kaabaRadius * math.sin(angleDiff) -
                                   22,
-                              top: (_compassSize + 26) / 2 -
+                              top:
+                                  (_compassSize + 26) / 2 -
                                   _kaabaRadius * math.cos(angleDiff) -
                                   17,
                               child: Column(
@@ -1146,11 +1216,13 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                       color: const Color(0xFF2B2118),
                                       borderRadius: BorderRadius.circular(7),
                                       border: Border.all(
-                                          color: const Color(0xFF171310)),
+                                        color: const Color(0xFF171310),
+                                      ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black
-                                              .withValues(alpha: 0.28),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.28,
+                                          ),
                                           blurRadius: 14,
                                           offset: const Offset(0, 6),
                                         ),
@@ -1192,8 +1264,9 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               width: 18,
                               height: 18,
                               decoration: BoxDecoration(
-                                color:
-                                    _isDark ? _cardBg : const Color(0xFFFFFDF7),
+                                color: _isDark
+                                    ? _cardBg
+                                    : const Color(0xFFFFFDF7),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: const Color(0xFFB83A18),
@@ -1232,9 +1305,11 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                           label: l10n.qiblaDistanceLabel,
                           value: _useMiles
                               ? l10n.qiblaDistanceMiles(
-                                  (distanceKm * 0.621371).round())
+                                  (distanceKm * 0.621371).round(),
+                                )
                               : l10n.qiblaDistanceKm(
-                                  distanceKm.toStringAsFixed(0)),
+                                  distanceKm.toStringAsFixed(0),
+                                ),
                           subtitle: l10n.qiblaDistanceStraight,
                         ),
                       ),
@@ -1346,7 +1421,11 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     title: l10n.qiblaDetailsSettingsTitle,
                     subtitle: l10n.qiblaDetailsSub,
                     onTap: () => _openDetailsSheet(
-                        qiblaDirection, distanceKm, directionName, accuracy),
+                      qiblaDirection,
+                      distanceKm,
+                      directionName,
+                      accuracy,
+                    ),
                   ),
                 ],
               ),
@@ -1364,12 +1443,13 @@ class _QiblaActionRow extends StatelessWidget {
   final String subtitle;
   final String? badge;
   final VoidCallback onTap;
-  const _QiblaActionRow(
-      {required this.icon,
-      required this.title,
-      required this.subtitle,
-      this.badge,
-      required this.onTap});
+  const _QiblaActionRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.badge,
+    required this.onTap,
+  });
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -1377,11 +1457,13 @@ class _QiblaActionRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: ListTile(
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? ThalabTheme.darkBorder
-                    : ThalabTheme.softBorder)),
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? ThalabTheme.darkBorder
+                : ThalabTheme.softBorder,
+          ),
+        ),
         leading: Icon(icon, color: const Color(0xFFB83A18)),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
         subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -1501,8 +1583,8 @@ class _CompassDialPainter extends CustomPainter {
       tickPaint.color = deg == 0
           ? const Color(0xFFC0392B)
           : isMid
-              ? const Color(0xFFB99C66)
-              : const Color(0xFFD9C49C);
+          ? const Color(0xFFB99C66)
+          : const Color(0xFFD9C49C);
       tickPaint.strokeWidth = isMid ? 3 : 2;
 
       // الشرط الصغيرة داخل حافة الدائرة تمامًا بلا خروج: طرفها

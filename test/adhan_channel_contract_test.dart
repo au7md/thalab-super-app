@@ -11,22 +11,23 @@ import 'package:flutter_test/flutter_test.dart';
 /// أو مفتاح في خريطة الجدولة اتغيّر في طرف واحد: Kotlin بيقرأ
 /// (m["whenMs"] as Number) فالمفتاح الناقص يكسر الجدولة كلها.
 void main() {
-  final service =
-      File('lib/core/rafiq_notifications_service.dart').readAsStringSync();
-  final adhanKotlin =
-      File('android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt')
-          .readAsStringSync();
-  final widgetKotlin = File(
-          'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgetChannel.kt')
+  final service = File('lib/core/rafiq_notifications_service.dart')
       .readAsStringSync();
+  final adhanKotlin = File(
+    'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt',
+  ).readAsStringSync();
+  final widgetKotlin = File(
+    'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgetChannel.kt',
+  ).readAsStringSync();
 
   /// كل ملفات Dart اللي ممكن تنادي nativeAction باسم حرفي.
-  String allDartSources() => Directory('lib')
-      .listSync(recursive: true)
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.dart'))
-      .map((f) => f.readAsStringSync())
-      .join('\n');
+  String allDartSources() =>
+      Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .map((f) => f.readAsStringSync())
+          .join('\n');
 
   test('اسما القناتين متطابقان بين Dart وKotlin', () {
     expect(service, contains("'com.au7md.thalab_app/adhan'"));
@@ -49,25 +50,31 @@ void main() {
     // الجدولة والإلغاء والتشخيص لازم يكونوا ضمن المجموعة أصلاً،
     // وإلا الاختبار بيعدّي على مجموعة فاضية بعد إعادة تسمية.
     expect(
-        called, containsAll(<String>['schedule', 'cancelAll', 'diagnostics']));
+      called,
+      containsAll(<String>['schedule', 'cancelAll', 'diagnostics']),
+    );
     for (final method in called) {
-      expect(adhanKotlin, contains('"$method" ->'),
-          reason: 'الطريقة $method تُنادى من Dart بلا معالج في AdhanSystem.kt');
+      expect(
+        adhanKotlin,
+        contains('"$method" ->'),
+        reason: 'الطريقة $method تُنادى من Dart بلا معالج في AdhanSystem.kt',
+      );
     }
   });
 
   test('كل نداءات Dart على قناة الودجات لها معالج Kotlin', () {
-    final called =
-        RegExp(r"_widgetChannel\s*\.\s*invoke\w*(?:<[^>]*>)?\(\s*'([A-Za-z]+)'")
-            .allMatches(service)
-            .map((m) => m.group(1)!)
-            .toSet();
+    final called = RegExp(
+      r"_widgetChannel\s*\.\s*invoke\w*(?:<[^>]*>)?\(\s*'([A-Za-z]+)'",
+    ).allMatches(service).map((m) => m.group(1)!).toSet();
     expect(called, containsAll(<String>['savePrayers']));
     expect(called, isNot(contains('saveVerse')));
     for (final method in called) {
-      expect(widgetKotlin, contains('"$method" ->'),
-          reason:
-              'الطريقة $method تُنادى من Dart بلا معالج في ThalabWidgetChannel.kt');
+      expect(
+        widgetKotlin,
+        contains('"$method" ->'),
+        reason:
+            'الطريقة $method تُنادى من Dart بلا معالج في ThalabWidgetChannel.kt',
+      );
     }
   });
 
@@ -80,28 +87,44 @@ void main() {
       'title',
       'body',
       'muezzin',
-      'followRinger'
+      'followRinger',
     ]) {
-      expect(adhanKotlin, contains('m["$key"]'),
-          reason: 'Kotlin لم يعد يقرأ المفتاح $key — حدّث العقد');
-      expect(service, contains("'$key':"),
-          reason: 'Dart لا يرسل المفتاح $key في خريطة الجدولة');
+      expect(
+        adhanKotlin,
+        contains('m["$key"]'),
+        reason: 'Kotlin لم يعد يقرأ المفتاح $key — حدّث العقد',
+      );
+      expect(
+        service,
+        contains("'$key':"),
+        reason: 'Dart لا يرسل المفتاح $key في خريطة الجدولة',
+      );
     }
     expect(service, contains("'entries':"));
     expect(
-        adhanKotlin, contains('argument<List<Map<String, Any?>>>("entries")'));
+      adhanKotlin,
+      contains('argument<List<Map<String, Any?>>>("entries")'),
+    );
   });
 
   test('مفاتيح مواقيت الودجة اللي Kotlin يقرأها يرسلها Dart', () {
     for (final key in ['key', 'name', 'at', 'day']) {
-      expect(widgetKotlin, contains('item["$key"]'),
-          reason: 'Kotlin لم يعد يقرأ المفتاح $key — حدّث العقد');
-      expect(service, contains("'$key':"),
-          reason: 'Dart لا يرسل المفتاح $key في مواقيت الودجة');
+      expect(
+        widgetKotlin,
+        contains('item["$key"]'),
+        reason: 'Kotlin لم يعد يقرأ المفتاح $key — حدّث العقد',
+      );
+      expect(
+        service,
+        contains("'$key':"),
+        reason: 'Dart لا يرسل المفتاح $key في مواقيت الودجة',
+      );
     }
     expect(service, contains("'slots':"));
     expect(
-        widgetKotlin, contains('argument<List<Map<String, Any?>>>("slots")'));
+      widgetKotlin,
+      contains('argument<List<Map<String, Any?>>>("slots")'),
+    );
   });
 
   test('اختيار «تنبيه النظام الافتراضي» له قيمة خاصة متطابقة في الطرفين', () {
@@ -126,12 +149,18 @@ void main() {
     expect(adhanKotlin, contains('RingtoneManager.TYPE_NOTIFICATION'));
     expect(adhanKotlin, contains('BUNDLED_ADHAN'));
     // 14 مؤذنًا مدمجًا: خريطة Kotlin تطابق كتالوج Dart.
-    expect(adhanKotlin,
-        contains('"catalog_abdul_basit" to "abdul_basit_abdul_samad"'));
-    expect(adhanKotlin,
-        contains('"catalog_fajr_islam_sobhi" to "fajr_islam_sobhi"'));
     expect(
-        '"catalog_'.allMatches(adhanKotlin).length, greaterThanOrEqualTo(14));
+      adhanKotlin,
+      contains('"catalog_abdul_basit" to "abdul_basit_abdul_samad"'),
+    );
+    expect(
+      adhanKotlin,
+      contains('"catalog_fajr_islam_sobhi" to "fajr_islam_sobhi"'),
+    );
+    expect(
+      '"catalog_'.allMatches(adhanKotlin).length,
+      greaterThanOrEqualTo(14),
+    );
   });
   test('النظام الأصلي يجد الصوت المستورد بصيغته ويرفض فواصل المسار', () {
     final dart = File('lib/core/adhan_sounds.dart').readAsStringSync();
@@ -150,9 +179,9 @@ void main() {
     expect(hub, contains('Vault2Picker.pick'));
     // سقف الحجم يُفرض في الطرف الأصلي قبل النسخ للكاش وأثناءه.
     expect(hub, contains('maxBytes: UserAdhanSounds.maxBytes'));
-    final pickerKotlin =
-        File('android/app/src/main/kotlin/com/au7md/thalab_app/Vault2Picker.kt')
-            .readAsStringSync();
+    final pickerKotlin = File(
+      'android/app/src/main/kotlin/com/au7md/thalab_app/Vault2Picker.kt',
+    ).readAsStringSync();
     expect(pickerKotlin, contains('"maxBytes"'));
     expect(pickerKotlin, contains('"too_large"'));
     expect(hub, contains("'too_large'"));
@@ -170,7 +199,10 @@ void main() {
     expect(adhanKotlin, contains('startPlayback(offset)'));
     expect(adhanKotlin, contains('mp.seekTo(offsetMs.toInt())'));
     expect(adhanKotlin, contains('elapsed >= total'));
-    expect(adhanKotlin, contains('preparedDurationMs.toLong() * repeatRemaining'));
+    expect(
+      adhanKotlin,
+      contains('preparedDurationMs.toLong() * repeatRemaining'),
+    );
     // قناة الوسائط USAGE_MEDIA (STREAM_MUSIC) خيارًا، والإشعارات
     // افتراضيًا كما هي؛ والمفتاحان يقرأهما الأصلي من تفضيلات
     // Flutter بنفس اسمي Dart ويسافران في النسخ الاحتياطي.

@@ -28,49 +28,51 @@ class AdhkarCategory {
   });
 
   String titleFor(AppLocalizations l10n) => switch (key) {
-        'sabah' => l10n.adhkarCatSabahTitle,
-        'masaa' => l10n.adhkarCatMasaaTitle,
-        'istiqaz' => l10n.adhkarCatIstiqazTitle,
-        'nawm' => l10n.adhkarCatNawmTitle,
-        'salah' => l10n.adhkarCatSalahTitle,
-        'asma' => l10n.adhkarCatAsmaTitle,
-        'ruqyah' => l10n.adhkarCatRuqyahTitle,
-        'safar' => l10n.adhkarCatSafarTitle,
-        'manzil' => l10n.adhkarCatManzilTitle,
-        'taam' => l10n.adhkarCatTaamTitle,
-        'hamm' => l10n.adhkarCatHammTitle,
-        'istighfar' => l10n.adhkarCatIstighfarTitle,
-        'qurani' => l10n.adhkarCatQuraniTitle,
-        _ => l10n.adhkarCatFavoritesTitle,
-      };
+    'sabah' => l10n.adhkarCatSabahTitle,
+    'masaa' => l10n.adhkarCatMasaaTitle,
+    'istiqaz' => l10n.adhkarCatIstiqazTitle,
+    'nawm' => l10n.adhkarCatNawmTitle,
+    'salah' => l10n.adhkarCatSalahTitle,
+    'asma' => l10n.adhkarCatAsmaTitle,
+    'ruqyah' => l10n.adhkarCatRuqyahTitle,
+    'safar' => l10n.adhkarCatSafarTitle,
+    'manzil' => l10n.adhkarCatManzilTitle,
+    'taam' => l10n.adhkarCatTaamTitle,
+    'hamm' => l10n.adhkarCatHammTitle,
+    'istighfar' => l10n.adhkarCatIstighfarTitle,
+    'qurani' => l10n.adhkarCatQuraniTitle,
+    _ => l10n.adhkarCatFavoritesTitle,
+  };
 
   String subtitleFor(AppLocalizations l10n) => switch (key) {
-        'sabah' => l10n.adhkarCatSabahSubtitle,
-        'masaa' => l10n.adhkarCatMasaaSubtitle,
-        'istiqaz' => l10n.adhkarCatIstiqazSubtitle,
-        'nawm' => l10n.adhkarCatNawmSubtitle,
-        'salah' => l10n.adhkarCatSalahSubtitle,
-        'asma' => l10n.adhkarCatAsmaSubtitle,
-        'ruqyah' => l10n.adhkarCatRuqyahSubtitle,
-        'safar' => l10n.adhkarCatSafarSubtitle,
-        'manzil' => l10n.adhkarCatManzilSubtitle,
-        'taam' => l10n.adhkarCatTaamSubtitle,
-        'hamm' => l10n.adhkarCatHammSubtitle,
-        'istighfar' => l10n.adhkarCatIstighfarSubtitle,
-        'qurani' => l10n.adhkarCatQuraniSubtitle,
-        _ => l10n.adhkarCatFavoritesSubtitle,
-      };
+    'sabah' => l10n.adhkarCatSabahSubtitle,
+    'masaa' => l10n.adhkarCatMasaaSubtitle,
+    'istiqaz' => l10n.adhkarCatIstiqazSubtitle,
+    'nawm' => l10n.adhkarCatNawmSubtitle,
+    'salah' => l10n.adhkarCatSalahSubtitle,
+    'asma' => l10n.adhkarCatAsmaSubtitle,
+    'ruqyah' => l10n.adhkarCatRuqyahSubtitle,
+    'safar' => l10n.adhkarCatSafarSubtitle,
+    'manzil' => l10n.adhkarCatManzilSubtitle,
+    'taam' => l10n.adhkarCatTaamSubtitle,
+    'hamm' => l10n.adhkarCatHammSubtitle,
+    'istighfar' => l10n.adhkarCatIstighfarSubtitle,
+    'qurani' => l10n.adhkarCatQuraniSubtitle,
+    _ => l10n.adhkarCatFavoritesSubtitle,
+  };
 }
 
 /// أذكار المفضلة المحفوظة، بترتيب الشاشة القديمة نفسه (صباح، مساء،
-/// بعد الصلاة، نوم، استيقاظ، رقية) وبمفتاحها نفسه
-/// `adhkar_favorites` (hashCode النص) — فلا تضيع مفضلة عند التوحيد.
+/// بعد الصلاة، نوم، استيقاظ، رقية) وفي مفتاح التفضيلات نفسه
+/// `adhkar_favorites`، بمفاتيح ثابتة حتمية مع قبول صيغة
+/// hashCode القديمة عند القراءة — فلا تضيع مفضلة عند الهجرة.
 /// الأقسام تتداخل (ذكر واحد في الصباح والمساء وبعد الصلاة) فتُزال
 /// التكرارات بالنص، وأسماء الله الحسنى تدخل بصيغة قارئها نفسها
 /// حتى تظهر مفضلة الاسم التي حُفظت من قسمه.
 List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
-  final strings =
-      lookupAppLocalizations(LocaleController.instance.locale.value);
+  final strings = lookupAppLocalizations(
+    LocaleController.instance.locale.value,
+  );
   final combined = <DhikrItem>[
     ...AdhkarRepository.morningAdhkar,
     ...AdhkarRepository.eveningAdhkar,
@@ -91,7 +93,8 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
   final seen = <String>{};
   return [
     for (final d in combined)
-      if (favoriteKeys.contains(d.text.hashCode.toString()) && seen.add(d.text))
+      if (AdhkarProgress.isFavoriteKey(favoriteKeys, d.text) &&
+          seen.add(d.text))
         d,
   ];
 }
@@ -105,8 +108,10 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
 String? _adhkarCategoriesLocale;
 List<AdhkarCategory>? _adhkarCategoriesCache;
 
-List<AdhkarCategory> adhkarCategories(
-    {List<DhikrItem>? favoriteItems, AppLocalizations? l10n}) {
+List<AdhkarCategory> adhkarCategories({
+  List<DhikrItem>? favoriteItems,
+  AppLocalizations? l10n,
+}) {
   // مرجع «الاسم N» وتصنيف الأسماء الحسنى إطار واجهة حول محتوى
   // ديني يبقى عربيًا؛ بلا l10n صريح نأخذ لغة الواجهة الحالية.
   final strings =
@@ -125,13 +130,15 @@ List<AdhkarCategory> adhkarCategories(
     ];
   }
   final names = AdhkarRepository.namesOfAllah
-      .map((a) => DhikrItem(
-            text: '${a.name}\n${a.meaning}',
-            reference: strings.adhkarNameReference(a.number),
-            count: 1,
-            category: strings.adhkarCatAsmaTitle,
-            sourceStatus: DhikrSourceStatus.notApplicable,
-          ))
+      .map(
+        (a) => DhikrItem(
+          text: '${a.name}\n${a.meaning}',
+          reference: strings.adhkarNameReference(a.number),
+          count: 1,
+          category: strings.adhkarCatAsmaTitle,
+          sourceStatus: DhikrSourceStatus.notApplicable,
+        ),
+      )
       .toList();
   final base = <AdhkarCategory>[
     AdhkarCategory(
@@ -277,13 +284,25 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
-    final favorites = favoriteAdhkarItems(
-        (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const [])
-            .toSet());
+    // هجرة شاملة مرة عند فتح المركز: كل نصوص الأقسام معروفة
+    // هنا (بما فيها صيغة أسماء الله الحسنى في المفضلة)، فتُرحَّل
+    // مفاتيح hashCode القديمة كلها إلى الثابتة دفعة واحدة.
+    // نصوص الأسماء الحسنى بصيغة قارئها داخل أقسام adhkarCategories
+    // نفسها، فتشملها الهجرة كما تشمل بقية الأقسام.
+    final allTexts = <String>{
+      for (final c in adhkarCategories()) ...c.items.map((i) => i.text),
+    };
+    final migrated = await AdhkarProgress.migrateFavoriteKeys(
+      p,
+      knownTexts: allTexts,
+    );
+    final favorites = favoriteAdhkarItems(migrated.toSet());
     final cats = adhkarCategories(favoriteItems: favorites);
     // تقدّم الشاشة القديمة لليوم نفسه يُرحَّل قبل عرض الأرقام.
-    await AdhkarProgress.migrateLegacyDailyProgress(p,
-        itemsByCategory: {for (final c in cats) c.key: c.items});
+    await AdhkarProgress.migrateLegacyDailyProgress(
+      p,
+      itemsByCategory: {for (final c in cats) c.key: c.items},
+    );
     final m = <String, int>{};
     for (final c in cats) {
       final v = p.getInt('adhkar_v2_${c.key}_$_dateKey') ?? 0;
@@ -298,9 +317,11 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
 
   Future<void> _open(AdhkarCategory c) async {
     if (c.items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(AppLocalizations.of(context).adhkarFavoritesEmpty),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).adhkarFavoritesEmpty),
+        ),
+      );
       return;
     }
     await Navigator.push(
@@ -324,10 +345,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final key = (h >= 4 && h < 7)
         ? 'istiqaz'
         : (h >= 7 && h < 15)
-            ? 'sabah'
-            : (h >= 15 && h < 20)
-                ? 'masaa'
-                : 'nawm';
+        ? 'sabah'
+        : (h >= 15 && h < 20)
+        ? 'masaa'
+        : 'nawm';
     return adhkarCategories(l10n: l10n).firstWhere((c) => c.key == key);
   }
 
@@ -339,7 +360,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     'salah',
     'nawm',
     'istiqaz',
-    'ruqyah'
+    'ruqyah',
   ];
 
   /// أبواب «أذكار متنوعة» الستة بعد الأسماء الحسنى.
@@ -349,7 +370,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     'taam',
     'hamm',
     'istighfar',
-    'qurani'
+    'qurani',
   ];
 
   @override
@@ -370,8 +391,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final diverse = [for (final k in _diverseKeys) byKey[k]!];
     final counted = [...grid, ...diverse];
     final total = counted.fold<int>(0, (s, c) => s + c.items.length);
-    final verified =
-        counted.expand((c) => c.items).where((d) => d.hasVerifiedSource).length;
+    final verified = counted
+        .expand((c) => c.items)
+        .where((d) => d.hasVerifiedSource)
+        .length;
     final q = _query.trim();
     final isDark = theme.brightness == Brightness.dark;
 
@@ -437,31 +460,38 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         decoration: BoxDecoration(
                           color: theme.cardColor,
                           borderRadius: BorderRadius.circular(15),
-                          border:
-                              Border.all(color: ThalabPalette.border(context)),
+                          border: Border.all(
+                            color: ThalabPalette.border(context),
+                          ),
                           boxShadow: [
                             BoxShadow(
-                                color: const Color(0xFF784614)
-                                    .withValues(alpha: 0.09),
-                                blurRadius: 14,
-                                offset: const Offset(0, 5)),
+                              color: const Color(0xFF784614)
+                                  .withValues(alpha: 0.09),
+                              blurRadius: 14,
+                              offset: const Offset(0, 5),
+                            ),
                           ],
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.favorite_rounded,
-                                size: 20,
-                                color: ThalabPalette.readable(
-                                    context, const Color(0xFFD94F16))),
+                            Icon(
+                              Icons.favorite_rounded,
+                              size: 20,
+                              color: ThalabPalette.readable(
+                                context,
+                                const Color(0xFFD94F16),
+                              ),
+                            ),
                             Text(
                               l10n.adhkarCatFavoritesTitle,
                               maxLines: 1,
                               style: TextStyle(
                                 fontSize: 8.5,
                                 fontWeight: FontWeight.w800,
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.62),
+                                color: theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.62,
+                                ),
                               ),
                             ),
                           ],
@@ -492,21 +522,25 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         decoration: BoxDecoration(
                           color: theme.cardColor,
                           shape: BoxShape.circle,
-                          border:
-                              Border.all(color: ThalabPalette.border(context)),
+                          border: Border.all(
+                            color: ThalabPalette.border(context),
+                          ),
                           boxShadow: [
                             BoxShadow(
-                                color: const Color(0xFF784614)
-                                    .withValues(alpha: 0.09),
-                                blurRadius: 14,
-                                offset: const Offset(0, 5)),
+                              color: const Color(0xFF784614)
+                                  .withValues(alpha: 0.09),
+                              blurRadius: 14,
+                              offset: const Offset(0, 5),
+                            ),
                           ],
                         ),
                         child: Icon(
                           thalabBackChevron(context),
                           size: 19,
                           color: ThalabPalette.readable(
-                              context, const Color(0xFFB84A12)),
+                            context,
+                            const Color(0xFFB84A12),
+                          ),
                         ),
                       ),
                     ),
@@ -581,17 +615,24 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(l10n.adhkarSectionsTitle,
-                                  maxLines: 1,
-                                  style: const TextStyle(
-                                      fontSize: 16.5,
-                                      fontWeight: FontWeight.w900)),
+                              child: Text(
+                                l10n.adhkarSectionsTitle,
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
                             ),
-                            Text(l10n.adhkarChooseSection,
-                                style: TextStyle(
-                                    fontSize: 11,
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.55))),
+                            Text(
+                              l10n.adhkarChooseSection,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.55,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 10),
@@ -608,8 +649,9 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             height: 1.8,
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.58),
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.58,
+                            ),
                           ),
                         ),
                       ],
@@ -628,8 +670,11 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     return FadeSlideIn(
       child: PressableScale(
         onTap: () => _open(c),
-        semanticLabel:
-            l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
+        semanticLabel: l10n.adhkarOpenSemantic(
+          c.titleFor(l10n),
+          done,
+          c.items.length,
+        ),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
@@ -656,28 +701,32 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: ThalabPalette.isDark(context)
-                              ? const Color(0xFFFFE3CC)
-                              : const Color(0xFF7A4410)),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        color: ThalabPalette.isDark(context)
+                            ? const Color(0xFFFFE3CC)
+                            : const Color(0xFF7A4410),
+                      ),
                     ),
                     Text(
                       '${l10n.adhkarNowTime} • ${l10n.ramadanOfDays(done, c.items.length)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 11.5,
-                          color: ThalabPalette.isDark(context)
-                              ? const Color(0xFFE8C896)
-                              : const Color(0xFF6B4A1F)),
+                        fontSize: 11.5,
+                        color: ThalabPalette.isDark(context)
+                            ? const Color(0xFFE8C896)
+                            : const Color(0xFF6B4A1F),
+                      ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF2E2118),
                   borderRadius: BorderRadius.circular(999),
@@ -685,9 +734,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 child: Text(
                   l10n.adhkarContinueNow,
                   style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFFFFD9A0)),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFFFFD9A0),
+                  ),
                 ),
               ),
             ],
@@ -722,8 +772,9 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final done = _done[c.key] ?? 0;
-    final ratio =
-        c.items.isEmpty ? 0.0 : (done / c.items.length).clamp(0.0, 1.0);
+    final ratio = c.items.isEmpty
+        ? 0.0
+        : (done / c.items.length).clamp(0.0, 1.0);
     return FadeSlideIn(
       delay: Duration(milliseconds: 55 * index),
       child: PressableScale(
@@ -739,9 +790,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             border: Border.all(color: ThalabPalette.border(context)),
             boxShadow: [
               BoxShadow(
-                  color: const Color(0xFF784614).withValues(alpha: 0.06),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6)),
+                color: const Color(0xFF784614).withValues(alpha: 0.06),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
             ],
           ),
           child: Column(
@@ -758,18 +810,21 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       top: 7,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color:
-                              const Color(0xFFFFFCF6).withValues(alpha: 0.92),
+                          color: const Color(0xFFFFFCF6)
+                              .withValues(alpha: 0.92),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           '${(ratio * 100).round()}%',
                           style: const TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFFA34D16)),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFFA34D16),
+                          ),
                         ),
                       ),
                     ),
@@ -786,16 +841,20 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 14.5, fontWeight: FontWeight.w900),
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     Text(
                       '${l10n.ramadanOfDays(done, c.items.length)} • ${c.subtitleFor(l10n)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 10.8,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.58)),
+                        fontSize: 10.8,
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.58,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 7),
                     ClipRRect(
@@ -803,14 +862,17 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: ratio),
                         duration: ThalabMotion.effective(
-                            context, const Duration(milliseconds: 650)),
+                          context,
+                          const Duration(milliseconds: 650),
+                        ),
                         curve: Curves.easeOutCubic,
                         builder: (_, v, __) => LinearProgressIndicator(
                           value: v,
                           minHeight: 5,
                           backgroundColor: ThalabPalette.border(context),
                           valueColor: const AlwaysStoppedAnimation<Color>(
-                              Color(0xFFD96A16)),
+                            Color(0xFFD96A16),
+                          ),
                         ),
                       ),
                     ),
@@ -831,8 +893,11 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final done = _done[c.key] ?? 0;
     return PressableScale(
       onTap: () => _open(c),
-      semanticLabel:
-          l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
+      semanticLabel: l10n.adhkarOpenSemantic(
+        c.titleFor(l10n),
+        done,
+        c.items.length,
+      ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
         decoration: BoxDecoration(
@@ -856,26 +921,34 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(c.titleFor(l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 15.5, fontWeight: FontWeight.w900)),
+                  Text(
+                    c.titleFor(l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                   Text(
                     '${c.subtitleFor(l10n)} • ${l10n.ramadanOfDays(done, c.items.length)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 11,
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.58)),
+                      fontSize: 11,
+                      color: theme.colorScheme.onSurface.withValues(
+                        alpha: 0.58,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            Icon(thalabForwardChevron(context),
-                size: 20,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+            Icon(
+              thalabForwardChevron(context),
+              size: 20,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+            ),
           ],
         ),
       ),
@@ -893,10 +966,14 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
         Row(
           children: [
             Expanded(
-              child: Text(l10n.adhkarDiverseTitle,
-                  maxLines: 1,
-                  style: const TextStyle(
-                      fontSize: 16.5, fontWeight: FontWeight.w900)),
+              child: Text(
+                l10n.adhkarDiverseTitle,
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
@@ -904,13 +981,16 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 color: const Color(0xFFB83A18),
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Text(l10n.adhkarDiverseNewBadge,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: const TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white)),
+              child: Text(
+                l10n.adhkarDiverseNewBadge,
+                maxLines: 1,
+                softWrap: false,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ],
         ),
@@ -949,14 +1029,18 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final done = _done[c.key] ?? 0;
-    final ratio =
-        c.items.isEmpty ? 0.0 : (done / c.items.length).clamp(0.0, 1.0);
+    final ratio = c.items.isEmpty
+        ? 0.0
+        : (done / c.items.length).clamp(0.0, 1.0);
     return FadeSlideIn(
       delay: Duration(milliseconds: 55 * index),
       child: PressableScale(
         onTap: () => _open(c),
-        semanticLabel:
-            l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
+        semanticLabel: l10n.adhkarOpenSemantic(
+          c.titleFor(l10n),
+          done,
+          c.items.length,
+        ),
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
           decoration: BoxDecoration(
@@ -965,9 +1049,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             border: Border.all(color: ThalabPalette.border(context)),
             boxShadow: [
               BoxShadow(
-                  color: const Color(0xFF784614).withValues(alpha: 0.06),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6)),
+                color: const Color(0xFF784614).withValues(alpha: 0.06),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
             ],
           ),
           child: Column(
@@ -982,14 +1067,18 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       color: c.color.withValues(alpha: isDark ? 0.28 : 0.14),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(c.icon,
-                        size: 20,
-                        color: ThalabPalette.readable(context, c.color)),
+                    child: Icon(
+                      c.icon,
+                      size: 20,
+                      color: ThalabPalette.readable(context, c.color),
+                    ),
                   ),
                   const Spacer(),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFF3E2)
                           .withValues(alpha: isDark ? 0.25 : 1),
@@ -1000,10 +1089,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       maxLines: 1,
                       softWrap: false,
                       style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w900,
-                          color: ThalabPalette.readable(
-                              context, const Color(0xFFA34D16))),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w900,
+                        color: ThalabPalette.readable(
+                          context,
+                          const Color(0xFFA34D16),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -1014,15 +1106,18 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontSize: 14.5, fontWeight: FontWeight.w900),
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
               Text(
                 c.subtitleFor(l10n),
                 maxLines: 2,
                 style: TextStyle(
-                    fontSize: 10.8,
-                    height: 1.5,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.58)),
+                  fontSize: 10.8,
+                  height: 1.5,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
+                ),
               ),
               const SizedBox(height: 7),
               ClipRRect(
@@ -1030,14 +1125,17 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0, end: ratio),
                   duration: ThalabMotion.effective(
-                      context, const Duration(milliseconds: 650)),
+                    context,
+                    const Duration(milliseconds: 650),
+                  ),
                   curve: Curves.easeOutCubic,
                   builder: (_, v, __) => LinearProgressIndicator(
                     value: v,
                     minHeight: 5,
                     backgroundColor: ThalabPalette.border(context),
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(Color(0xFFD96A16)),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      Color(0xFFD96A16),
+                    ),
                   ),
                 ),
               ),
@@ -1056,51 +1154,58 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
         if (it.text.contains(q) ||
             it.reference.contains(q) ||
             it.subChapter.contains(q)) {
-          out.add(Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: PressableScale(
-              onTap: () => _open(c),
-              semanticLabel: it.subChapter.isEmpty
-                  ? l10n.adhkarOpenCategorySemantic(c.titleFor(l10n))
-                  : l10n.adhkarOpenChapterSemantic(
-                      c.titleFor(l10n), it.subChapter),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: c.color.withValues(alpha: 0.3)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      c.titleFor(l10n),
-                      style: TextStyle(
+          out.add(
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PressableScale(
+                onTap: () => _open(c),
+                semanticLabel: it.subChapter.isEmpty
+                    ? l10n.adhkarOpenCategorySemantic(c.titleFor(l10n))
+                    : l10n.adhkarOpenChapterSemantic(
+                        c.titleFor(l10n),
+                        it.subChapter,
+                      ),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: c.color.withValues(alpha: 0.3)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        c.titleFor(l10n),
+                        style: TextStyle(
                           color: ThalabPalette.readable(context, c.color),
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      it.text.replaceAll(RegExp(r'\\n|\n'), ' '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, height: 1.6),
-                    ),
-                  ],
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        it.text.replaceAll(RegExp(r'\\n|\n'), ' '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, height: 1.6),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ));
+          );
         }
       }
     }
     if (out.isEmpty) {
-      out.add(Padding(
-        padding: const EdgeInsets.all(24),
-        child: Center(child: Text(l10n.adhkarNoSearchResults)),
-      ));
+      out.add(
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: Center(child: Text(l10n.adhkarNoSearchResults)),
+        ),
+      );
     }
     return out;
   }

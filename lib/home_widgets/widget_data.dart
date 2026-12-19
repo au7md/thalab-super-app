@@ -41,7 +41,7 @@ const List<(int, int)> widgetVerseRefs = [
 (int, int) widgetVerseRefFor(DateTime day) {
   final epochDay =
       DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/
-          Duration.millisecondsPerDay;
+      Duration.millisecondsPerDay;
   return widgetVerseRefs[epochDay.abs() % widgetVerseRefs.length];
 }
 
@@ -87,9 +87,11 @@ const List<(String, int, int)> widgetHijriEvents = [
     }
     final g = HijriCalendar().hijriToGregorian(year, e.$2, e.$3);
     final gregorian = DateTime(g.year, g.month, g.day - hijriOffset);
-    final days = DateTime.utc(gregorian.year, gregorian.month, gregorian.day)
-        .difference(DateTime.utc(today.year, today.month, today.day))
-        .inDays;
+    final days = DateTime.utc(
+      gregorian.year,
+      gregorian.month,
+      gregorian.day,
+    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
     if (days >= 0 && days < bestDays) {
       bestDays = days;
       bestId = e.$1;
@@ -112,9 +114,11 @@ const List<(String, int, int)> widgetHijriEvents = [
   final targetYear = h.hMonth > 9 ? h.hYear + 1 : h.hYear;
   final g = HijriCalendar().hijriToGregorian(targetYear, 9, 1);
   final start = DateTime(g.year, g.month, g.day - hijriOffset);
-  final days = DateTime.utc(start.year, start.month, start.day)
-      .difference(DateTime.utc(now.year, now.month, now.day))
-      .inDays;
+  final days = DateTime.utc(
+    start.year,
+    start.month,
+    start.day,
+  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
   return (inRamadan: false, hijriDay: h.hDay, daysUntil: days < 0 ? 0 : days);
 }
 
@@ -146,8 +150,12 @@ bool isWidgetPayload(String payload) {
   };
   if (fixed.contains(payload)) return true;
   if (payload.startsWith('adhkar:')) {
-    return const {'sabah', 'masaa', 'istiqaz', 'nawm'}
-        .contains(payload.substring(7));
+    return const {
+      'sabah',
+      'masaa',
+      'istiqaz',
+      'nawm',
+    }.contains(payload.substring(7));
   }
   if (payload.startsWith('verse:')) {
     final parts = payload.split(':');

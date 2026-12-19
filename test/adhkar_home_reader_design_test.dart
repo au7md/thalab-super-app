@@ -12,8 +12,11 @@ import 'package:thalab_app/features/rafiq/adhkar_scene.dart';
 
 import 'support/screen_harness.dart';
 
-Future<void> _render360(WidgetTester t, Widget screen,
-    {double textScale = 1.0}) async {
+Future<void> _render360(
+  WidgetTester t,
+  Widget screen, {
+  double textScale = 1.0,
+}) async {
   t.view.physicalSize = const Size(360, 800);
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
@@ -50,8 +53,9 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('شاشة الذكر: مشهد وثلاث أدوات وعدّاد دائري كبير بلا فيض',
-      (t) async {
+  testWidgets('شاشة الذكر: مشهد وثلاث أدوات وعدّاد دائري كبير بلا فيض', (
+    t,
+  ) async {
     seedPreferences();
     await _render360(
       t,

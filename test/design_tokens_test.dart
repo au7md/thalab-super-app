@@ -76,8 +76,9 @@ void main() {
     });
   });
 
-  testWidgets('FoxEmptyState وشريط التنقل يرسمان فاتح/داكن وRTL/LTR',
-      (tester) async {
+  testWidgets('FoxEmptyState وشريط التنقل يرسمان فاتح/داكن وRTL/LTR', (
+    tester,
+  ) async {
     for (final brightness in Brightness.values) {
       for (final direction in TextDirection.values) {
         await tester.pumpWidget(

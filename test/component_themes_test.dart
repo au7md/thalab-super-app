@@ -35,10 +35,14 @@ void main() {
           buttonStyle.foregroundColor!.resolve(<WidgetState>{}),
           preset.onPrimaryFor(dark),
         );
-        expect(theme.progressIndicatorTheme.color,
-            preset.primaryIconOnSurface(dark));
-        expect(theme.inputDecorationTheme.focusedBorder,
-            isA<OutlineInputBorder>());
+        expect(
+          theme.progressIndicatorTheme.color,
+          preset.primaryIconOnSurface(dark),
+        );
+        expect(
+          theme.inputDecorationTheme.focusedBorder,
+          isA<OutlineInputBorder>(),
+        );
       });
     }
   }
