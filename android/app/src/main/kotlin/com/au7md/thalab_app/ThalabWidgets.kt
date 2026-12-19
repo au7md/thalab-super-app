@@ -13,7 +13,7 @@ import java.util.Calendar
 // ويدجت الثعلب الخمس فقط كما في التصميم المعتمد: الصلاة المجمعة
 // (في ThalabPrayerCombinedWidget)، عدّاد رمضان، الصوتيات، رفيقي
 // اليوم، اختصارات (المصحف/الأذكار/القبلة/QR). كلها بشكل ديناميكي
-// فاتح/ليلي هادئ، وحجم مربع أولي بصياغة مختصرة وواسع عند التمديد،
+// فاتح/ليلي هادئ، وحجم افتراضي واسع ٤×٢ ومربع عند تصغيرها،
 // بلا قص نص ولا نقاط حذف. بياناتها لقطة حقيقية يدفعها التطبيق
 // (WidgetSnapshotService) ومواقيت الصلاة المحفوظة، وتتحدث كل دقيقة
 // وعند الصلاة القادمة. لا صور معرض ولا محتوى جيب في أي ويدجت.
@@ -58,7 +58,7 @@ private object W {
     fun openAppText(context: Context): String =
         ThalabLocale.pick(context, "افتح الثعلب لتحديث البيانات", "Open Thalab to refresh")
 
-    /** واسعة عند التمديد أفقيًا؛ المربعة هي الحجم الأولي. */
+    /** الواسعة هي الافتراضية ٤×٢ (٢٥٠dp فأكثر)؛ دونها المربعة. */
     fun wide(manager: AppWidgetManager, appWidgetId: Int): Boolean =
         manager.getAppWidgetOptions(appWidgetId)
             .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= 250
@@ -77,7 +77,8 @@ private object W {
 
 // -----------------------------------------------------------------------------
 // عدّاد رمضان: قبل الشهر عدّاد، وفيه إفطار/سحور من المواقيت.
-// المربعة برقم كبير مختصر، والواسعة بجملة كاملة وشارة ركن رمضان.
+// الواسعة والمربعة برقم كبير داخل سطح بوزن يملأ الارتفاع،
+// وشارة ركن رمضان في الرأس، بلا فراغ وسط في أي حجم.
 // -----------------------------------------------------------------------------
 class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
     override fun build(
@@ -110,14 +111,14 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
             views, context,
             inkIds = intArrayOf(R.id.w_body),
             mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
-            accentIds = if (wide) intArrayOf() else intArrayOf(R.id.w_big),
+            accentIds = intArrayOf(R.id.w_big),
             chipIds = intArrayOf(R.id.w_action),
             iconIds = intArrayOf(R.id.w_icon)
         )
 
         val ramadan = W.section(context, "ramadan")
         if (ramadan == null) {
-            if (!wide) views.setTextViewText(R.id.w_big, "☾")
+            views.setTextViewText(R.id.w_big, "☾")
             views.setTextViewText(R.id.w_body, W.openAppText(context))
             views.setTextViewText(R.id.w_sub, "")
             return views
@@ -136,24 +137,13 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
         }
         if (!inRamadan) {
             val days = daysUntil.coerceAtLeast(0)
-            if (wide) {
-                views.setTextViewText(
-                    R.id.w_body,
-                    ThalabLocale.pick(
-                        context,
-                        "باقي على رمضان ${W.digits(context, days)} يومًا",
-                        "$days days until Ramadan"
-                    )
+            views.setTextViewText(R.id.w_big, W.digits(context, days))
+            views.setTextViewText(
+                R.id.w_body,
+                ThalabLocale.pick(
+                    context, "يومًا على رمضان", "days until Ramadan"
                 )
-            } else {
-                views.setTextViewText(R.id.w_big, W.digits(context, days))
-                views.setTextViewText(
-                    R.id.w_body,
-                    ThalabLocale.pick(
-                        context, "يومًا على رمضان", "days until Ramadan"
-                    )
-                )
-            }
+            )
             views.setTextViewText(
                 R.id.w_sub,
                 ThalabLocale.pick(
@@ -188,22 +178,11 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
         } else {
             W.openAppText(context)
         }
-        if (wide) {
-            views.setTextViewText(
-                R.id.w_title,
-                ThalabLocale.pick(
-                    context,
-                    "رمضان ${W.digits(context, hijriDay)}",
-                    "Ramadan $hijriDay"
-                )
-            )
-        } else {
-            views.setTextViewText(R.id.w_big, W.digits(context, hijriDay))
-            views.setTextViewText(
-                R.id.w_title,
-                ThalabLocale.pick(context, "رمضان", "Ramadan")
-            )
-        }
+        views.setTextViewText(R.id.w_big, W.digits(context, hijriDay))
+        views.setTextViewText(
+            R.id.w_title,
+            ThalabLocale.pick(context, "رمضان", "Ramadan")
+        )
         views.setTextViewText(R.id.w_body, body)
         views.setTextViewText(
             R.id.w_sub,
@@ -276,8 +255,8 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
                 R.id.w_sub,
                 ThalabLocale.pick(
                     context,
-                    "وصول سريع من الشاشة الرئيسية",
-                    "Quick access from your home screen"
+                    "وصول سريع",
+                    "Quick access"
                 )
             )
             views.setTextColor(R.id.w_sub, pal.muted)
@@ -336,6 +315,11 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
             views.setTextViewText(R.id.w_sub, W.openAppText(context))
             views.setViewVisibility(R.id.w_chip_wird, View.GONE)
             views.setViewVisibility(R.id.w_chip_verse, View.GONE)
+            if (wide) {
+                // بلا شارات يتمدد سطح الخطوة لعرض الويدجت كله
+                // بدل عمود فارغ بجانبه.
+                views.setViewVisibility(R.id.w_side, View.GONE)
+            }
             views.setViewVisibility(R.id.w_progress, View.GONE)
             theme()
             return views

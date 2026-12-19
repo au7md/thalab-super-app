@@ -164,6 +164,7 @@ class MainActivity : FlutterFragmentActivity() {
         VideoEditChannel.register(flutterEngine, this)
         MediaToolsChannel.register(flutterEngine, this)
         Vault2Picker.register(flutterEngine, this)
+        VaultKeystoreChannel.register(flutterEngine, this)
         ThalabWidgetChannel.register(flutterEngine, applicationContext)
         FocusDndChannel.register(flutterEngine, this)
         val openPayload = MethodChannel(
