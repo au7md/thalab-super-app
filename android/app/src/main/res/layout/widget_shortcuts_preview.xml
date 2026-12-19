@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_card_bg" android:orientation="horizontal" android:padding="9dp" android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:background="@drawable/widget_preview_cell_bg" android:orientation="vertical" android:gravity="center" android:padding="6dp">
+        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/widget_ic_book" android:tint="#9A5F2E" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="المصحف" android:textColor="#342114" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="8dp" android:background="@drawable/widget_preview_cell_bg" android:orientation="vertical" android:gravity="center" android:padding="6dp">
+        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/widget_ic_leaf" android:tint="#9A5F2E" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="الأذكار" android:textColor="#342114" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="8dp" android:background="@drawable/widget_preview_cell_bg" android:orientation="vertical" android:gravity="center" android:padding="6dp">
+        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/widget_ic_compass" android:tint="#9A5F2E" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="القبلة" android:textColor="#342114" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="8dp" android:background="@drawable/widget_preview_cell_bg" android:orientation="vertical" android:gravity="center" android:padding="6dp">
+        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/widget_ic_qr" android:tint="#9A5F2E" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="QR" android:textColor="#342114" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" />
+    </LinearLayout>
+</LinearLayout>

@@ -30,7 +30,9 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
 
   @override
   void dispose() {
-    _clipboardClearTimer?.cancel();
+    // مؤقّت مسح الحافظة لا يُلغى هنا قصدًا (كنمط النسخ
+    // الاحتياطي): كلمة المرور المنسوخة لازم تتمسح بعد دقيقة
+    // حتى لو المستخدم ساب الشاشة قبلها.
     super.dispose();
   }
 

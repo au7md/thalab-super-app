@@ -4,25 +4,40 @@ part of 'vault2_screen.dart';
 /// لا ترحيل من القديمة المحذوفة — بقاياها تُطهَّر عند أول فتح.
 extension _Vault2LockPart on _Vault2ScreenState {
   Future<void> _init() async {
-    await Vault2Picker.sweepStale();
-    // حذف القديمة بأمر أحمد وبلا ترحيل: تطهير مفاتيحها بلا قراءة.
-    await Vault2Store.purgeOldVaultRemnants();
-    final has = await _store.hasPin();
-    final orphan = await _store.hasOrphanIndex();
-    final bio = await _store.biometricEnabled();
-    final fails = await _store.failCount();
-    final until = await _store.lockUntil();
-    if (!mounted) return;
-    _setState(() {
-      _hasPin = has;
-      _orphanIndex = orphan;
-      _bioEnabled = bio;
-      _fails = fails;
-      _lockUntil = until;
-      _ready = true;
-    });
-    _startTicker();
-    if (has && bio && until == null) _biometric();
+    // تنظيف/تطهير عالق أو رامٍ لا يحبس الشاشة على مؤشر تحميل
+    // بلا نهاية: مهلة لكلٍّ، ثم قراءة الحالة، وأي خطأ يعرض
+    // شاشة القفل (الإنشاء نفسه يعيد فحص الظرف القائم فيرفض
+    // البناء فوقه) بدل تعليق صامت.
+    try {
+      await Vault2Picker.sweepStale().timeout(const Duration(seconds: 10));
+    } catch (e) {
+      debugPrint('pocket picker sweep: $e');
+    }
+    try {
+      // حذف القديمة بأمر أحمد وبلا ترحيل: تطهير مفاتيحها بلا قراءة.
+      await Vault2Store.purgeOldVaultRemnants().timeout(
+        const Duration(seconds: 15),
+      );
+      final has = await _store.hasPin();
+      final orphan = await _store.hasOrphanIndex();
+      final bio = await _store.biometricEnabled();
+      final fails = await _store.failCount();
+      final until = await _store.lockUntil();
+      if (!mounted) return;
+      _setState(() {
+        _hasPin = has;
+        _orphanIndex = orphan;
+        _bioEnabled = bio;
+        _fails = fails;
+        _lockUntil = until;
+        _ready = true;
+      });
+      _startTicker();
+      if (has && bio && until == null) _biometric();
+    } catch (e) {
+      debugPrint('pocket init: $e');
+      if (mounted) _setState(() => _ready = true);
+    }
   }
 
   void _startTicker() {
@@ -47,27 +62,66 @@ extension _Vault2LockPart on _Vault2ScreenState {
     if (_authBusy) return;
     _authBusy = true;
     try {
-      final can = await _localAuth.canCheckBiometrics ||
+      // المسار الطبيعي: بصمة مربوطة تشفيريًا بفك DEK نفسه
+      // (CryptoObject داخل Keystore)، بلا DEK صريح في أي تخزين.
+      if (await _store.hasBiometricWrapped()) {
+        final opened = await _store.unlockWithBiometric(
+          title: l10n.vaultTitle,
+          subtitle: l10n.vaultBiometricReason,
+          negativeButton: l10n.commonCancel,
+        );
+        if (opened && mounted) {
+          Haptics.mediumImpact();
+          _setState(() => _unlocked = true);
+          _armAutoLock();
+          unawaited(
+            _syncCapsuleReminders()
+                .timeout(const Duration(seconds: 10), onTimeout: () {})
+                .catchError((Object _) {}),
+          );
+        } else if (mounted) {
+          _toast(l10n.vaultEnterPinToOpen);
+        }
+        return;
+      }
+      // انتقالي فقط: DEK صريح قديم قبل الهجرة، يُهاجر ويُحذف
+      // عند أول نجاح داخل unlockWithStoredKey.
+      final can =
+          await _localAuth.canCheckBiometrics ||
           await _localAuth.isDeviceSupported();
       if (!can) return;
-      final ok = await _localAuth.authenticate(
-        localizedReason: l10n.vaultBiometricReason,
-        options: const AuthenticationOptions(
-          biometricOnly: false,
-          stickyAuth: true,
-        ),
-      );
+      // مهلة حتى للمسار الانتقالي: موجّه نظام لا يردّ لا يترك
+      // _authBusy معلّقًا (فيعطّل قفل الخلفية) بلا نهاية.
+      final ok = await _localAuth
+          .authenticate(
+            localizedReason: l10n.vaultBiometricReason,
+            options: const AuthenticationOptions(
+              biometricOnly: false,
+              stickyAuth: true,
+            ),
+          )
+          .timeout(const Duration(seconds: 90));
       if (ok && mounted) {
         final opened = await _store.unlockWithStoredKey();
         if (opened && mounted) {
           Haptics.mediumImpact();
           _setState(() => _unlocked = true);
           _armAutoLock();
-          await _syncCapsuleReminders();
+          unawaited(
+            _syncCapsuleReminders()
+                .timeout(const Duration(seconds: 10), onTimeout: () {})
+                .catchError((Object _) {}),
+          );
         } else if (mounted) {
           _toast(l10n.vaultEnterPinToOpen);
         }
       }
+    } on TimeoutException {
+      if (mounted) _toast(l10n.vaultEnterPinToOpen);
+    } on Vault2KeystoreTimeoutException {
+      // موجّه لم يردّ في المهلة: مسار الرقم مفتوح فورًا،
+      // و_authBusy يتحرر في finally فلا قفل بصمة معلّق.
+      if (mounted) _toast(l10n.vaultEnterPinToOpen);
     } catch (e) {
       debugPrint('pocket biometric: $e');
     } finally {
@@ -138,6 +192,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
               l10n.vaultCryptoVerifyFailed,
             Vault2SetupResult.indexSaveFailed =>
               l10n.vaultIndexSaveFailedExplain,
+            Vault2SetupResult.timeout => l10n.vaultTimeoutRetry,
             _ => l10n.vaultSetupFailed,
           });
           if (result == Vault2SetupResult.orphanIndex && mounted) {
@@ -145,7 +200,6 @@ extension _Vault2LockPart on _Vault2ScreenState {
           }
           return;
         }
-        if (_bioEnabled) await _store.storeKeyForBiometrics();
         final created = !_changing;
         _setState(() {
           _hasPin = true;
@@ -156,7 +210,18 @@ extension _Vault2LockPart on _Vault2ScreenState {
         _armAutoLock();
         Haptics.mediumImpact();
         _toast(created ? l10n.vaultCreated : l10n.vaultPinChanged);
-        await _syncCapsuleReminders();
+        // لفّ البصمة ومزامنة الإشعارات في الخلفية: الدخول تم،
+        // فلا يبقى «جارٍ التحقق» خلف Keystore/إشعارات بطيئة.
+        if (_bioEnabled) {
+          unawaited(
+            _store.storeKeyForBiometrics().catchError((Object _) => false),
+          );
+        }
+        unawaited(
+          _syncCapsuleReminders()
+              .timeout(const Duration(seconds: 10), onTimeout: () {})
+              .catchError((Object _) {}),
+        );
         return;
       }
 
@@ -169,7 +234,11 @@ extension _Vault2LockPart on _Vault2ScreenState {
           _lockUntil = null;
         });
         _armAutoLock();
-        await _syncCapsuleReminders();
+        unawaited(
+          _syncCapsuleReminders()
+              .timeout(const Duration(seconds: 10), onTimeout: () {})
+              .catchError((Object _) {}),
+        );
         return;
       }
       Haptics.heavyImpact();
@@ -186,6 +255,27 @@ extension _Vault2LockPart on _Vault2ScreenState {
       } else {
         _toast(l10n.vaultWrongPinAttempts(Vault2Store.maxFails - fails));
       }
+    } on Vault2KeystoreTimeoutException {
+      // لم يردّ Keystore في المهلة: ليست محاولة خاطئة فلا عدّاد
+      // ولا قفل محاولات، ورسالة واضحة وعودة لمحاولة جديدة.
+      // _first يُصفَّر حتى يعيد إنشاء الرقم من أوله نظيفًا.
+      if (mounted) {
+        _setState(() => _first = null);
+        _toast(l10n.vaultTimeoutRetry);
+      }
+    } on TimeoutException {
+      if (mounted) {
+        _setState(() => _first = null);
+        _toast(l10n.vaultTimeoutRetry);
+      }
+    } catch (e) {
+      // أي خطأ غير متوقع: رسالة وحالة قابلة للمحاولة بدل خطأ
+      // غير مُمسك يترك المستخدم بلا تفسير.
+      debugPrint('pocket pin submit: $e');
+      if (mounted) {
+        _setState(() => _first = null);
+        _toast(l10n.vaultSetupFailed);
+      }
     } finally {
       if (mounted) _setState(() => _busy = false);
     }
@@ -195,7 +285,16 @@ extension _Vault2LockPart on _Vault2ScreenState {
     final l10n = AppLocalizations.of(context);
     final current = await _askPin(l10n.vaultCurrentPinLabel, maxLength: 6);
     if (current == null || current.isEmpty) return;
-    final ok = await _store.unlock(current);
+    final bool ok;
+    try {
+      ok = await _store.unlock(current);
+    } on Vault2KeystoreTimeoutException {
+      _toast(l10n.vaultTimeoutRetry);
+      return;
+    } on TimeoutException {
+      _toast(l10n.vaultTimeoutRetry);
+      return;
+    }
     if (!ok) {
       _toast(l10n.vaultCurrentPinWrong);
       return;
@@ -219,9 +318,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(l10n.vaultForgotPin),
         content: Text(l10n.vaultForgotPinBody),
         actions: [
@@ -246,9 +343,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(l10n.vaultWipeTitle),
         content: Text(l10n.vaultWipeBody),
         actions: [
@@ -294,8 +389,21 @@ extension _Vault2LockPart on _Vault2ScreenState {
   Future<void> _toggleBio() async {
     final l10n = AppLocalizations.of(context);
     final v = !_bioEnabled;
+    final bool ok;
+    try {
+      ok = await _store.setBiometricEnabled(v);
+    } catch (e) {
+      debugPrint('pocket toggle biometric: $e');
+      if (mounted) _toast(l10n.vaultSetupFailed);
+      return;
+    }
+    if (!mounted) return;
+    if (!ok) {
+      // لفّ Keystore فشل: لا علم مفعّل بلا مفتاح فعلي.
+      _toast(l10n.vaultSetupFailed);
+      return;
+    }
     _setState(() => _bioEnabled = v);
-    await _store.setBiometricEnabled(v);
     _toast(v ? l10n.vaultBiometricEnabled : l10n.vaultBiometricDisabled);
   }
 
@@ -305,9 +413,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(l10n.vaultOrphanDeleteTitle),
         content: Text(l10n.vaultOrphanDeleteBody),
         actions: [
@@ -454,7 +560,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
       if (password == null || password.isEmpty || !mounted) return;
       _setState(() => _busy = true);
       final count = await _store.importPocketEncrypted(envelope, password);
-      await _syncCapsuleReminders();
+      await _syncCapsuleReminders().timeout(
+        const Duration(seconds: 10),
+        onTimeout: () {},
+      );
       if (mounted) _toast(l10n.vaultImportedCount(count));
     } on BackupCryptoException {
       if (mounted) _toast(l10n.vaultWrongPin);
