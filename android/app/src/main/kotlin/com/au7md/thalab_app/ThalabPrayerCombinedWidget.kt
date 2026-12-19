@@ -241,15 +241,8 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
 
     private fun datesLine(context: Context): String {
         val cal = java.util.Calendar.getInstance()
-        val monthsAr = arrayOf(
-            "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
-        )
-        val monthsEn = arrayOf(
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November",
-            "December"
-        )
+        val monthsAr = java.text.DateFormatSymbols(java.util.Locale("ar")).months
+        val monthsEn = java.text.DateFormatSymbols(java.util.Locale.ENGLISH).months
         val day = cal.get(java.util.Calendar.DAY_OF_MONTH)
         val month = cal.get(java.util.Calendar.MONTH)
         val year = cal.get(java.util.Calendar.YEAR)

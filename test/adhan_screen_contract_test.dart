@@ -288,7 +288,7 @@ void main() {
       expect(find.text('الصلاة خيرٌ من النوم'), findsOneWidget);
       expect(find.text('٥:١٣'), findsWidgets);
       expect(find.text('إيقاف الأذان'), findsOneWidget);
-      expect(find.text('من نور القرآن'), findsOneWidget);
+      expect(find.text('من القرآن الكريم'), findsOneWidget);
       expect(find.textContaining('وَقُرْآنَ الْفَجْرِ'), findsOneWidget);
       expect(find.text('سورة الإسراء ـ ٧٨'), findsOneWidget);
       expect(find.text('كتم الصوت'), findsNothing);
