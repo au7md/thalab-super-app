@@ -146,10 +146,26 @@ void main() {
       expect(lock, contains('_biometric(attempt: attempt + 1)'));
     });
 
-    test('التفعيل يرفض بلا بصمة مسجلة', () {
+    test('التفعيل يرفض بلا بصمة مسجلة ولا ترفضه حالة غامضة', () {
       final store = File('lib/core/vault2_store.dart').readAsStringSync();
       expect(store, contains('Vault2Keystore.biometricStatus()'));
-      expect(store, contains("status != 'success'"));
+      // رفض قاطع فقط: لا مسجّلة/لا عتاد. «unavailable» الغامضة
+      // كانت ترفض تفعيل أحمد السليم، واللفّ القوي هو الحكم.
+      expect(store, contains("status == 'none_enrolled'"));
+      expect(store, contains("status == 'no_hardware'"));
+      expect(store, isNot(contains("status != 'success'")));
+      // انشغال لحظي عند اللفّ: إعادة محدودة لا فشل فوري.
+      expect(store, contains('attempt < 3'));
+      final kt = File(
+        'android/app/src/main/kotlin/com/au7md/thalab_app/'
+        'VaultKeystoreChannel.kt',
+      ).readAsStringSync();
+      expect(kt, contains('activity.applicationContext'));
+      expect(kt, contains('security_update_required'));
+      // مفتاح بصمة مُبطَل: حذف اسمه وحده وإعادة توليد بنفس القوة.
+      expect(kt, contains('UserNotAuthenticatedException'));
+      expect(kt, contains('freshWrap'));
+      expect(kt, isNot(contains('BIOMETRIC_WEAK')));
     });
   });
 }

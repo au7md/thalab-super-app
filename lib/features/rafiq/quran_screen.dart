@@ -2,23 +2,20 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
-
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:flutter/rendering.dart';
-
 import '../../core/haptics.dart';
-
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
-
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
@@ -68,8 +65,7 @@ bool isMushafWebpHeader(List<int> head) =>
 Future<File> _mushafManifestCacheFile() async {
   final dir = await getApplicationDocumentsDirectory();
   return File(
-    '${dir.path}/$kMushafPagesDirName/${MushafPageIntegrity.manifestName}',
-  );
+      '${dir.path}/$kMushafPagesDirName/${MushafPageIntegrity.manifestName}');
 }
 
 Future<Map<int, String>?> _readCachedMushafManifest() async {
@@ -105,8 +101,7 @@ Future<void> _cacheMushafManifest(String text) async {
 Future<Map<int, String>?> fetchMushafManifest(HttpClient client) async {
   try {
     final url = Uri.parse(
-      '$kMushafPagesBaseUrl/${MushafPageIntegrity.manifestName}',
-    );
+        '$kMushafPagesBaseUrl/${MushafPageIntegrity.manifestName}');
     final req = await client.getUrl(url).timeout(const Duration(seconds: 15));
     final res = await req.close().timeout(const Duration(seconds: 30));
     if (res.statusCode != 200) {
@@ -166,8 +161,8 @@ String toArabicDigits(int number) {
 
 String _verseDigits(BuildContext context, int verse) =>
     Localizations.localeOf(context).languageCode == 'ar'
-    ? toArabicDigits(verse)
-    : '$verse';
+        ? toArabicDigits(verse)
+        : '$verse';
 
 class QuranScreen extends StatefulWidget {
   const QuranScreen({
@@ -233,8 +228,7 @@ class _QuranScreenState extends State<QuranScreen>
     // الأخيرة تُبنى من آخر صفحة محفوظة أصلًا، فلا يبدأ المستخدم من صفر.
     if (recent.isEmpty || recent.first.page != lastPage) {
       final first = quran.getPageData(lastPage).first;
-      final fromKhatma =
-          (prefs.getBool('quran_is_khatmah_entry') ?? false) &&
+      final fromKhatma = (prefs.getBool('quran_is_khatmah_entry') ?? false) &&
           khatmas.any((plan) => !plan.finished);
       final activePlan = khatmas.where((plan) => !plan.finished).firstOrNull;
       recent = await _MushafStore.upsertRecent(
@@ -255,8 +249,8 @@ class _QuranScreenState extends State<QuranScreen>
     if (!mounted) return;
     setState(() {
       _lastPage = lastPage;
-      _favSurahs = (prefs.getStringList('quran_fav_surahs') ?? const [])
-          .toSet();
+      _favSurahs =
+          (prefs.getStringList('quran_fav_surahs') ?? const []).toSet();
       _recent = recent;
       _khatmas = khatmas;
       if (_recentIndex >= _recent.length) _recentIndex = 0;
@@ -279,8 +273,7 @@ class _QuranScreenState extends State<QuranScreen>
 
   /// يتحقق من وجود صفحات المصحف الـ604 على الجهاز، ويصحّح العلم لو ناقص.
   Future<void> _checkOfflineReady() async {
-    final flagged =
-        (await SharedPreferences.getInstance()).getBool(
+    final flagged = (await SharedPreferences.getInstance()).getBool(
           'mushaf_offline_downloaded',
         ) ??
         false;
@@ -348,7 +341,7 @@ class _QuranScreenState extends State<QuranScreen>
 
     await Navigator.push(
       context,
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) => QuranPageReaderScreen(
           initialPage: safePage,
           isKhatmahMode: kind == _MushafActivityKind.khatma,
@@ -390,7 +383,8 @@ class _QuranScreenState extends State<QuranScreen>
         // يكمل التنزيل حتى لو المستخدم خرج من الشاشة (الإشعار بيقول "في الخلفية")،
         // والتحديث على الواجهة بيحصل بس لو الشاشة لسه موجودة.
         final file = File('${quranDir.path}/page_$p.webp');
-        if (await isValidMushafPageFile(file, manifest: manifest, page: p)) {
+        if (await isValidMushafPageFile(file,
+            manifest: manifest, page: p)) {
           verified.add(p);
           if (mounted && (p % 10 == 0 || p == 604)) {
             setState(() => _downloadedOfflineCount = p);
@@ -401,9 +395,8 @@ class _QuranScreenState extends State<QuranScreen>
         var ok = false;
         for (int attempt = 0; attempt < 3 && !ok; attempt++) {
           try {
-            final req = await client
-                .getUrl(url)
-                .timeout(const Duration(seconds: 15));
+            final req =
+                await client.getUrl(url).timeout(const Duration(seconds: 15));
             final res = await req.close().timeout(const Duration(seconds: 30));
             if (res.statusCode == 200) {
               // اكتب في ملف مؤقت ثم أعد التسمية حتى لا تبقى صفحة ناقصة.
@@ -415,9 +408,8 @@ class _QuranScreenState extends State<QuranScreen>
               var received = 0;
               var tooBig = false;
               try {
-                await for (final chunk in res.timeout(
-                  const Duration(seconds: 30),
-                )) {
+                await for (final chunk
+                    in res.timeout(const Duration(seconds: 30))) {
                   received += chunk.length;
                   if (received > kMushafPageMaxBytes) {
                     tooBig = true;
@@ -429,11 +421,8 @@ class _QuranScreenState extends State<QuranScreen>
                 await sink.close();
               }
               if (!tooBig &&
-                  await isValidMushafPageFile(
-                    tmp,
-                    manifest: manifest,
-                    page: p,
-                  )) {
+                  await isValidMushafPageFile(tmp,
+                      manifest: manifest, page: p)) {
                 await tmp.rename(file.path);
                 ok = true;
               } else if (await tmp.exists()) {
@@ -524,7 +513,7 @@ class _QuranScreenState extends State<QuranScreen>
   Future<void> _openFavorites() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) => _MushafFavoritesScreen(
           onOpenPage: _openPage,
           onSearchMatch: (match) =>
@@ -542,7 +531,7 @@ class _QuranScreenState extends State<QuranScreen>
     setState(() => _khatmas = plans);
     await Navigator.push(
       context,
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) => plans.isEmpty
             ? _KhatmaSetupScreen(
                 initialStartPage: _lastPage,
@@ -688,7 +677,11 @@ class _QuranScreenState extends State<QuranScreen>
         ? _uiDigits(context, l10n.mushafContinuePageOnly(activity.page))
         : _uiDigits(
             context,
-            l10n.mushafContinueWard(activity.page, wardDone, plan.pagesPerDay),
+            l10n.mushafContinueWard(
+              activity.page,
+              wardDone,
+              plan.pagesPerDay,
+            ),
           );
     // ويدجت متابعة هادئة صغيرة (٦٤) كما في المحاكاة: علامة صغيرة،
     // سطر عنوان مضبوط وسطر بيانات، وزر انتقال صغير — بلا ازدحام.
@@ -838,9 +831,8 @@ class _QuranScreenState extends State<QuranScreen>
           ],
         ),
         indicatorSize: TabBarIndicatorSize.tab,
-        labelColor: _mushafIsDark(context)
-            ? ThalabPalette.peach
-            : ThalabPalette.ember,
+        labelColor:
+            _mushafIsDark(context) ? ThalabPalette.peach : ThalabPalette.ember,
         unselectedLabelColor: _mushafMuted(context),
         labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
         unselectedLabelStyle: const TextStyle(

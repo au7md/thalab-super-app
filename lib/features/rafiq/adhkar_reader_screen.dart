@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -515,7 +516,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                       ),
                     ),
                     Expanded(
-                      child: Text(
+                      child: ThalabHero(
+                        tag: 'adhkar-title-${widget.categoryKey}',
+                        child: Text(
                         widget.title,
                         textAlign: TextAlign.center,
                         maxLines: 1,
@@ -527,6 +530,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                           shadows: [
                             Shadow(color: Color(0x66000000), blurRadius: 6)
                           ],
+                        ),
                         ),
                       ),
                     ),

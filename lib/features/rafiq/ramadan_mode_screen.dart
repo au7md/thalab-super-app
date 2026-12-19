@@ -6,6 +6,7 @@ import 'package:adhan/adhan.dart';
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:flutter/services.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1439,7 +1440,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
 
   void _openAdhkar(String key) => Navigator.push(
       context,
-      MaterialPageRoute<void>(
+      ThalabPageRoute<void>(
           builder: (_) => AdhkarHubScreen(initialCategoryKey: key)));
 
   Future<void> _openMushaf() async {
@@ -1448,7 +1449,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     final page = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
     await Navigator.push(
         context,
-        MaterialPageRoute<void>(
+        ThalabPageRoute<void>(
             builder: (_) => QuranScreen(initialPage: page)));
   }
 

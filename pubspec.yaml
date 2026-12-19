@@ -42,6 +42,9 @@ dependencies:
   # توليد رموز QR (Dart خالصة، BSD-3): كانت اعتمادًا غير مباشر عبر pdf
   # أصلًا، فرفعها لمباشر لا يضيف أي حزمة جديدة لحجم التطبيق.
   qr: ^3.0.3
+  # انتقالات Material الرسمية (OpenContainer/SharedAxis) بنظام
+  # الثعلب الموحّد في lib/core/transitions.dart.
+  animations: ^2.0.11
 
 dev_dependencies:
   flutter_test:

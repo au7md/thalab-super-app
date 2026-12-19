@@ -4482,6 +4482,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultCreated => 'تم إنشاء الخزنة ✓';
+  String get vaultSetupSubtitle => 'إعداد الخزنة لأول مرة';
+  String get vaultChooseMethodTitle => 'اختر طريقة قفل خزنتك';
+  String get vaultChooseMethodSub => 'اختر ما يناسبك، وتقدر تغيّره لاحقًا بعد فتح الخزنة.';
+  String get vaultMethodPin4 => '٤ أرقام';
+  String get vaultMethodPin4Desc => 'سريع وسهل التذكّر';
+  String get vaultMethodPin5 => '٥ أرقام';
+  String get vaultMethodPin5Desc => 'توازن بين السرعة والأمان';
+  String get vaultMethodPin6 => '٦ أرقام';
+  String get vaultMethodPin6Desc => 'الاختيار الأنسب لمعظم الناس';
+  String get vaultMethodPattern => 'نمط رسم';
+  String get vaultMethodPatternDesc => 'ارسم شكلًا من ٤ نقاط على الأقل';
+  String get vaultMethodText => 'نص أو عبارة';
+  String get vaultMethodTextDesc => 'كلمة أو عبارة من ٨ أحرف على الأقل';
+  String get vaultRecommended => 'موصى به';
+  String get vaultStrengthMedium => 'قوة متوسطة';
+  String get vaultStrengthGood => 'قوة جيدة';
+  String get vaultStrengthHigh => 'قوة عالية';
+  String get vaultStrengthStrongest => 'الأقوى';
+  String get vaultBioOptionalAfter => 'اختياري — بعد إنشاء الرمز';
+  String get vaultForgotFinalWarn => 'لو نسيت رمزك فلن تستطيع فتح الخزنة أبدًا — لا يوجد استرجاع. احفظه جيدًا، وفعّل التصدير المشفّر بعد الإعداد.';
+  String vaultContinueWith(String method) => 'متابعة بـ$method';
+  String get vaultNextEnterConfirm => 'الخطوة التالية: إدخال الرمز ثم تأكيده مرة ثانية';
+  String get vaultEnterCodeTitle => 'أدخل رمزك';
+  String get vaultConfirmCodeTitle => 'أكّد رمزك';
+  String get vaultCodeInvalidExplain => 'الرمز لا يطابق الطريقة المختارة: رقم بطوله المحدد، أو نمط من ٤ نقاط على الأقل، أو نص من ٨ أحرف على الأقل.';
+  String get vaultCodeWeakExplain => 'هذا الرمز سهل التخمين، فلا يُقبل. اختر رمزًا لا يتكرر كله ولا يكون خطًا مستقيمًا واحدًا.';
+  String get vaultCodeMismatch => 'الرمزان غير متطابقين، ابدأ من جديد';
+  String get vaultCodeReenter => 'أعد إدخال الرمز للتأكيد';
+  String get vaultDrawPatternHint => 'ارسم النمط بتمرير إصبعك على النقاط';
+  String get vaultTextCodeHint => 'اكتب النص أو العبارة السرية';
+  String get vaultOpenSubtitle => 'مفتوحة الآن — تُقفل تلقائيًا بعد ٣ دقائق من الخمول';
+  String get vaultSearchInsideHint => 'ابحث داخل الخزنة…';
+  String get vaultEncryptedOnDevice => 'مشفّرة على جهازك';
+  String vaultItemsInDrawers(int count) => '$count عنصرًا محفوظًا في ٤ أدراج';
+  String get vaultYourDrawers => 'أدراجك الأربعة';
+  String get vaultEachDrawerPlace => 'كل درج له مكانه';
+  String get vaultDrawerAccountsDesc => 'كلمات مرور وبيانات دخول';
+  String get vaultDrawerNotesDesc => 'نصوص وأفكار خاصة';
+  String get vaultDrawerFilesDesc => 'صور ومستندات مهمة';
+  String get vaultDrawerCapsulesDesc => 'رسائل تفتح في موعدها';
+  String get vaultNextCapsule => 'الكبسولة القادمة';
+  String get vaultAddToVault => 'إضافة إلى الخزنة';
+  String get vaultTabAccounts => 'حسابات';
+  String get vaultTabCapsulesFull => 'كبسولات زمنية';
 
   @override
   String get vaultPinChanged => 'تم تغيير الرقم ✓';
@@ -7418,6 +7462,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerSettingsCrescent => 'رؤية الهلال — التاريخ الهجري';
 
   @override
+  String get prayerWidgetShortcuts => 'اختصارا ويدجت الصلاة';
+
+  @override
+  String get prayerWidgetShortcutsHint => 'اختر اختصارين يظهران في دائرتي الويدجت على الشاشة الرئيسية.';
+
+  @override
+  String get prayerWidgetShortcutFirst => 'الاختصار الأول';
+
+  @override
+  String get prayerWidgetShortcutSecond => 'الاختصار الثاني';
+
+  @override
+  String get prayerWidgetShortcutMushaf => 'المصحف';
+
+  @override
+  String get prayerWidgetShortcutTasbih => 'السبحة';
+
+  @override
+  String get prayerWidgetShortcutQibla => 'القبلة';
+
+  @override
+  String get prayerWidgetShortcutAdhkar => 'الأذكار';
+
+  @override
+  String get prayerWidgetShortcutQr => 'QR';
+
+  @override
+  String get prayerWidgetShortcutCalendar => 'التقويم';
+
+  @override
   String get prayerMadhabMajorityShort => 'شافعي ومالكي وحنبلي';
 
   @override
@@ -10059,6 +10133,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanScreenRunning => 'الأذان جارٍ الآن';
 
   @override
+  String adhanScreenRemains(String time) {
+    return 'يتبقّى $time';
+  }
+
+  @override
   String get adhanScreenSilent => 'الهاتف صامت — الأذان مستمر بلا صوت';
 
   @override
@@ -10096,37 +10175,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanScreenCompleted => 'اكتمل الأذان';
 
   @override
-  String get adhanScreenVerseLabel => 'من نور القرآن';
+  String get adhanScreenVerseLabel => 'من القرآن الكريم';
 
   @override
   String get adhanScreenVerseFajr => '﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾';
 
   @override
-  String get adhanScreenVerseFajrSource => 'سورة الإسراء ـ ٧٨';
+  String get adhanScreenVerseFajrSource => 'سورة الإسراء · الآية ٧٨';
 
   @override
   String get adhanScreenVerseDhuhr => '﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾';
 
   @override
-  String get adhanScreenVerseDhuhrSource => 'سورة الروم ـ ١٧';
+  String get adhanScreenVerseDhuhrSource => 'سورة الروم · الآية ١٧';
 
   @override
   String get adhanScreenVerseAsr => '﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾';
 
   @override
-  String get adhanScreenVerseAsrSource => 'سورة العصر ـ ١-٢';
+  String get adhanScreenVerseAsrSource => 'سورة العصر · الآيتان ١-٢';
 
   @override
   String get adhanScreenVerseMaghrib => '﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾';
 
   @override
-  String get adhanScreenVerseMaghribSource => 'سورة طه ـ ١٣٠';
+  String get adhanScreenVerseMaghribSource => 'سورة طه · الآية ١٣٠';
 
   @override
   String get adhanScreenVerseIsha => '﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾';
 
   @override
-  String get adhanScreenVerseIshaSource => 'سورة الإسراء ـ ٧٩';
+  String get adhanScreenVerseIshaSource => 'سورة الإسراء · الآية ٧٩';
 
   @override
   String get adhanScreenAfterDuaLabel => 'دعاء بعد الأذان';

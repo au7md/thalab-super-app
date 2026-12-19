@@ -28,6 +28,18 @@ void main() {
       }
     });
 
+    test('اختصارا ويدجت الصلاة افتراضي وتطبيع بلا تكرار', () {
+      expect(normalizePrayerWidgetShortcuts(null, null),
+          ('mushaf', 'tasbih'));
+      expect(normalizePrayerWidgetShortcuts('qibla', 'qr'),
+          ('qibla', 'qr'));
+      expect(normalizePrayerWidgetShortcuts('tasbih', 'tasbih'),
+          ('tasbih', 'mushaf'));
+      expect(normalizePrayerWidgetShortcuts('bogus', 'bogus'),
+          ('mushaf', 'tasbih'));
+      expect(prayerWidgetShortcutOptions.length, 6);
+    });
+
     test('ذكر الوقت بنفس حدود بانر الأذكار', () {
       expect(widgetAdhkarKeyForHour(5), 'istiqaz');
       expect(widgetAdhkarKeyForHour(9), 'sabah');
@@ -432,14 +444,20 @@ void main() {
       expect(prayer, contains('R.layout.widget_prayer_wide_tall'));
     });
 
-    test('تذكرة الصلاة: جسم وكعب مقصوص ولون ديناميكي وستة أوقات', () {
+    test('ويدجت الصلاة v14: تاريخان ودائرتا اختصار وستة مواقيت', () {
       final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
       expect(prayer, contains('class ThalabPrayerNightWidgetReceiver'));
       expect(prayer, contains('"widget_refresh"'));
       expect(prayer, contains('bindCountdown'));
       expect(prayer, contains('locationLabel'));
       expect(prayer, contains('hijriDays'));
-      expect(prayer, contains('خلال'));
+      expect(prayer, contains('datesLine'));
+      expect(prayer, contains('bindShortcuts'));
+      expect(prayer, contains('flutter.prayer_widget_shortcut_1'));
+      expect(prayer, contains('flutter.prayer_widget_shortcut_2'));
+      expect(prayer, contains('أذكار المساء'));
+      expect(prayer, contains('أذكار الصباح'));
+      expect(prayer, isNot(contains('w_ticket')));
       expect(
         File('android/app/src/main/res/drawable-nodpi/widget_fox.png')
             .existsSync(),
@@ -456,37 +474,28 @@ void main() {
         expect(layout, contains('w_fox'), reason: name);
         expect(layout, isNot(contains('w_refresh')), reason: name);
         expect(layout, contains('w_next_label'), reason: name);
-        expect(layout, isNot(contains('w_next_time')), reason: name);
-        expect(layout, contains('w_ticket_main'), reason: name);
-        expect(layout, contains('w_ticket_stub'), reason: name);
-        expect(layout, contains('w_ticket_dash'), reason: name);
-        expect(layout, isNot(contains('w_count_pill')), reason: name);
+        expect(layout, contains('w_dates'), reason: name);
         expect(layout, contains('w_footer_text'), reason: name);
-        // الثعلب الشفاف بلا أي خلفية نهائيًا.
+        expect(layout, contains('w_short1_circle'), reason: name);
+        expect(layout, contains('w_short2_circle'), reason: name);
+        expect(layout, contains('w_short1_icon'), reason: name);
+        expect(layout, contains('w_short2_label'), reason: name);
+        expect(layout, isNot(contains('w_ticket')), reason: name);
+        expect(layout, isNot(contains('w_hijri')), reason: name);
         final foxElement = layout.substring(
           layout.indexOf('w_fox'),
           layout.indexOf('/>', layout.indexOf('w_fox')),
         );
         expect(foxElement, isNot(contains('background')), reason: name);
-        // ست صلوات كاملة في كعب التذكرة بكل درجة والمربعة معًا،
-        // بلا خط زمني ولا نقاط قديمة.
         for (var i = 1; i <= 6; i++) {
-          expect(layout, isNot(contains('w_dot$i')), reason: '$name dot $i');
-          expect(layout, isNot(contains('w_seg$i')), reason: '$name seg $i');
           expect(layout, contains('w_c${i}_name'), reason: '$name cell $i');
           expect(layout, contains('w_c${i}_time'), reason: '$name cell $i');
         }
       }
-      // شكل ديناميكي فاتح/ليلي هادئ من وضع التطبيق نفسه، نشط بني
-      // ولمسة مشمشي، بلا عائلات لونية صارخة حسب الفرض.
       final theme = read('$kt/ThalabWidgetTheme.kt');
       expect(theme, contains('flutter.app_theme_mode'));
       expect(theme, contains('widget_card_bg_dark'));
-      expect(theme, contains('widget_cell_on_bg'));
-      expect(prayer, isNot(contains('prayerPalette')));
-      expect(prayer, isNot(contains('widget_prayer_bg_')));
-      // التخصيص الديناميكي: لون هادئ لكل صلاة قادمة في خلية
-      // الكعب والعنوان والحبة، وخط مقصوص فاتح/داكن.
+      // لون القادمة الديناميكي في خليتها والعنوان وحبة الأذكار.
       expect(prayer, contains('ticketAccent'));
       for (final key in [
         'fajr',
@@ -497,21 +506,15 @@ void main() {
         'isha',
       ]) {
         expect(prayer, contains('widget_ticket_on_$key'), reason: key);
-        expect(
-          File(
-            'android/app/src/main/res/drawable/widget_ticket_on_$key.xml',
-          ).existsSync(),
-          isTrue,
-          reason: key,
-        );
       }
       for (final bg in [
-        'widget_ticket_dash',
-        'widget_ticket_dash_dark',
-        'widget_ticket_stub_light',
-        'widget_ticket_stub_dark',
-        'widget_preview_ticket_dash',
-        'widget_preview_ticket_stub',
+        'widget_shortcut_circle_gold',
+        'widget_shortcut_circle_blue',
+        'widget_shortcut_circle_gold_dark',
+        'widget_shortcut_circle_blue_dark',
+        'widget_shortcut_edit_gold',
+        'widget_shortcut_edit_blue',
+        'widget_ic_cal',
       ]) {
         expect(
           File('android/app/src/main/res/drawable/$bg.xml').existsSync(),
@@ -519,14 +522,23 @@ void main() {
           reason: bg,
         );
       }
-      // معاينة التذكرة بنفس الهيكل ونص العينة.
+      // التخصيص من داخل التطبيق في إعدادات المواقيت.
+      final settings =
+          read('lib/features/rafiq/prayer_times_screen.dart');
+      expect(settings, contains('prayerWidgetShortcuts'));
+      expect(settings, contains('prayerWidgetShortcutOptions'));
+      expect(settings, contains('_saveWidgetShortcuts'));
+      // معاينة v14 بنفس الهيكل ونص العينة والتاريخين.
       final preview = read(
         'android/app/src/main/res/layout/widget_prayer_preview.xml',
       );
-      expect(preview, contains('w_ticket_stub'));
-      expect(preview, contains('w_ticket_dash'));
+      expect(preview, contains('w_short1_circle'));
+      expect(preview, contains('w_short2_circle'));
       expect(preview, contains('الفجر خلال'));
-      expect(preview, contains('8:04:01'));
+      expect(preview, contains('7:16:21'));
+      expect(preview, contains('١٠ رجب ١٤٤٨هـ'));
+      expect(preview, contains('١٩ ديسمبر ٢٠٢٦م'));
+      expect(preview, contains('أذكار المساء'));
     });
 
     test('الباقية تعمل بمحتواها المعتمد', () {

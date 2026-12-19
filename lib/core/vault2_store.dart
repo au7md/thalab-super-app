@@ -10,6 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'backup_crypto.dart';
 import 'image_guard.dart';
+import 'vault2_credential.dart';
+
+export 'vault2_credential.dart';
 import 'vault2_crypto.dart';
 import 'vault2_envelope.dart';
 import 'vault2_keystore.dart';
@@ -82,6 +85,10 @@ class Vault2Store extends ChangeNotifier {
   static const String kFails = 'vault2_fail_count';
   static const String kLockUntil = 'vault2_lock_until_ms';
   static const String kBio = 'vault2_biometric';
+
+  /// طريقة القفل المختارة (تلميح واجهة فقط، ليست سرًّا):
+  /// غيابها = خزنة قائمة برقم ٦ تفتح كما هي بلا مسح.
+  static const String kCredMethod = 'vault2_credential_method_v1';
   static const String kSecureDek = 'vault2_dek_secure';
 
   /// ظرف v3 المقاوم لتخمين PIN دون اتصال (pepper داخل Keystore).
@@ -463,6 +470,12 @@ class Vault2Store extends ChangeNotifier {
       '$prefix-${DateTime.now().millisecondsSinceEpoch}-${Vault2Crypto.randomBytes(4).map((b) => b.toRadixString(16).padLeft(2, '0')).join()}';
 
   // ------------------------------------------------------------ الحالة
+  /// طريقة قفل الخزنة الحالية؛ القائمة بلا مفتاح = ٦ أرقام.
+  Future<Vault2CredentialMethod> credentialMethod() async {
+    final prefs = await _prefs;
+    return Vault2CredentialMethod.fromStorage(prefs.getString(kCredMethod));
+  }
+
   Future<bool> hasPin() async {
     final prefs = await _prefs;
     // إنشاء اكتمل في الخلفية بعد مهلة واجهة: لا كاش قديم.
@@ -536,7 +549,14 @@ class Vault2Store extends ChangeNotifier {
       // ويبدو التفعيل كذبًا. null = لا قناة/لا دليل، فيمضي
       // المسار كما كان على غير أندرويد.
       final status = await Vault2Keystore.biometricStatus();
-      if (status != null && status != 'success') return false;
+      // الرفض القاطع فقط حيث لا بصمة قوية مسجّلة/لا عتاد.
+      // «unavailable» الغامضة (نشاط يُعاد إنشاؤه، تحديث أمان،
+      // عتاد مشغول لحظيًا) كانت ترفض تفعيلًا سليمًا على جهاز
+      // أحمد برسالة «تعذّر تجهيز الخزنة» رغم بصمته المسجّلة؛
+      // اللفّ نفسه بمفتاح قوي هو الحكم بعدها، فلا تخفيض أمان.
+      if (status == 'none_enrolled' || status == 'no_hardware') {
+        return false;
+      }
       final ok = await storeKeyForBiometrics();
       if (ok) await prefs.setBool(kBio, true);
       return ok;
@@ -553,16 +573,26 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> setup(String pin) async =>
       await setupDetailed(pin) == Vault2SetupResult.success;
 
-  Future<Vault2SetupResult> setupDetailed(String pin) {
+  Future<Vault2SetupResult> setupDetailed(
+    String pin, {
+    Vault2CredentialMethod method = Vault2CredentialMethod.pin6,
+  }) {
     // إنشاء جديد يلغي أي هجرة خلفية من جيب سابق عند كتابتها.
     _maintenanceEpoch++;
-    return _serialized(() => _setupDetailed(pin));
+    return _serialized(() => _setupDetailed(pin, method));
   }
 
-  Future<Vault2SetupResult> _setupDetailed(String rawPin) async {
+  Future<Vault2SetupResult> _setupDetailed(
+    String rawPin,
+    Vault2CredentialMethod method,
+  ) async {
     final pin = normalizePin(rawPin);
-    if (!Vault2Pin.isValid(pin)) return Vault2SetupResult.invalidPin;
-    if (Vault2Pin.isWeak(pin)) return Vault2SetupResult.weakPin;
+    if (!Vault2Credential.isValid(method, pin)) {
+      return Vault2SetupResult.invalidPin;
+    }
+    if (Vault2Credential.isWeak(method, pin)) {
+      return Vault2SetupResult.weakPin;
+    }
     final prefs = await _prefs;
     if (_hasAnyBundle(prefs)) {
       return Vault2SetupResult.alreadyExists;
@@ -622,6 +652,7 @@ class Vault2Store extends ChangeNotifier {
     // ولا يحاول المسار الانتقالي فتح الفهرس الجديد بمفتاح قديم.
     // بميزانية انتظار: تخزين آمن عالق لا يحبس دخول جيب منشأ.
     await _withinCleanupBudget(_dropLegacySecureDek);
+    await prefs.setString(kCredMethod, method.storageValue);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
     notifyListeners();
@@ -1030,18 +1061,28 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> changePin(String newPin) async =>
       await changePinDetailed(newPin) == Vault2SetupResult.success;
 
-  Future<Vault2SetupResult> changePinDetailed(String newPin) {
+  Future<Vault2SetupResult> changePinDetailed(
+    String newPin, {
+    Vault2CredentialMethod method = Vault2CredentialMethod.pin6,
+  }) {
     // تغيير الرقم يلغي هجرة خلفية برقم قديم عند كتابتها.
     _maintenanceEpoch++;
-    return _serialized(() => _changePinDetailed(newPin));
+    return _serialized(() => _changePinDetailed(newPin, method));
   }
 
-  Future<Vault2SetupResult> _changePinDetailed(String rawNewPin) async {
+  Future<Vault2SetupResult> _changePinDetailed(
+    String rawNewPin,
+    Vault2CredentialMethod method,
+  ) async {
     final newPin = normalizePin(rawNewPin);
     final key = _key;
     if (key == null) return Vault2SetupResult.locked;
-    if (!Vault2Pin.isValid(newPin)) return Vault2SetupResult.invalidPin;
-    if (Vault2Pin.isWeak(newPin)) return Vault2SetupResult.weakPin;
+    if (!Vault2Credential.isValid(method, newPin)) {
+      return Vault2SetupResult.invalidPin;
+    }
+    if (Vault2Credential.isWeak(method, newPin)) {
+      return Vault2SetupResult.weakPin;
+    }
     final prefs = await _prefs;
     final hasV3 =
         (prefs.getString(kKekBundleV3)?.isNotEmpty ?? false) ||
@@ -1067,6 +1108,7 @@ class Vault2Store extends ChangeNotifier {
       return Vault2SetupResult.indexSaveFailed;
     }
     await _dropLegacyPinHash(prefs);
+    await prefs.setString(kCredMethod, method.storageValue);
     if (prefs.getBool(kBio) == true) {
       await _withinCleanupBudget(() async {
         await storeKeyForBiometrics();
@@ -1098,13 +1140,21 @@ class Vault2Store extends ChangeNotifier {
     final generation = _generation;
     // لفّ البصمة أفضل جهد بعد فتح ناجح/عند التفعيل: مهلته تعيد
     // false ولا تحبس دخولًا برقم صحيح ولا تعلّق مفتاح التفعيل.
-    final String? wrapped;
-    try {
-      wrapped = await Vault2Keystore.wrapDekForBiometric(key);
-    } on Vault2KeystoreTimeoutException {
-      return false;
-    } on Vault2KeystoreUnavailableException {
-      return false;
+    String? wrapped;
+    // انشغال Keystore لحظي (لفّ خلفي بعد الفتح، توليد مفتاح
+    // أول مرة) كان يفشل التفعيل من أول محاولة؛ إعادة محدودة
+    // بمهلة قصيرة، والفشل الحقيقي يبقى false كما كان.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        wrapped = await Vault2Keystore.wrapDekForBiometric(key);
+        break;
+      } on Vault2KeystoreTimeoutException {
+        if (attempt == 2) return false;
+        await Future<void>.delayed(const Duration(milliseconds: 800));
+        if (generation != _generation) return false;
+      } on Vault2KeystoreUnavailableException {
+        return false;
+      }
     }
     if (wrapped == null) return false;
     // قفل/مسح/إيقاف بصمة أثناء اللف الخلفي: لا بعث ملفوف
@@ -1693,6 +1743,7 @@ class Vault2Store extends ChangeNotifier {
       kFails,
       kLockUntil,
       kBio,
+      kCredMethod,
       kCapsuleNotif,
       ..._deadMigrationKeys,
     ]) {

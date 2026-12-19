@@ -8,12 +8,14 @@ import '../../core/app_routes.dart';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../core/transitions.dart';
 import 'package:adhan/adhan.dart';
 
 import '../../core/locale_format.dart';
 import '../../core/location_places.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/prayer_settings.dart';
+import '../../home_widgets/widget_data.dart';
 import '../../l10n/app_localizations.dart';
 
 import 'package:geolocator/geolocator.dart';
@@ -64,6 +66,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   final Map<String, int> _notifBefore = {};
   final Map<String, int> _notifAfter = {};
   final Map<String, bool> _notifOn = {};
+  String _widgetShortcut1 = 'mushaf';
+  String _widgetShortcut2 = 'tasbih';
 
   @override
   void initState() {
@@ -119,6 +123,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
     _hijriOffset = offset.clamp(-2, 2);
     _loadNotifSummary(prefs);
+    final shortcuts = normalizePrayerWidgetShortcuts(
+      prefs.getString(prayerWidgetShortcut1Key),
+      prefs.getString(prayerWidgetShortcut2Key),
+    );
+    _widgetShortcut1 = shortcuts.$1;
+    _widgetShortcut2 = shortcuts.$2;
 
     _calculatePrayerTimes();
     if (lat == null || lng == null) {
@@ -1258,7 +1268,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
+                    ThalabPageRoute<void>(
                       builder: (_) => AdhkarHubScreen(
                         initialCategoryKey:
                             d.key == 'maghrib' ? 'masaa' : 'salah',
@@ -1286,7 +1296,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
+                    ThalabPageRoute<void>(
                       builder: (_) => const QiblaScreen(),
                     ),
                   );
@@ -1663,6 +1673,45 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                             ),
                           ],
                         ),
+                        _settingsGroup(
+                          key: const ValueKey('prayer-settings-widget'),
+                          icon: Icons.widgets_rounded,
+                          title: l10n.prayerWidgetShortcuts,
+                          children: [
+                            Text(
+                              l10n.prayerWidgetShortcutsHint,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                height: 1.55,
+                                color: thalabMuted(context),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _widgetShortcutPicker(
+                              l10n,
+                              title: l10n.prayerWidgetShortcutFirst,
+                              selected: _widgetShortcut1,
+                              other: _widgetShortcut2,
+                              onPick: (value) async {
+                                _widgetShortcut1 = value;
+                                await _saveWidgetShortcuts();
+                                setSheet(() {});
+                              },
+                            ),
+                            const SizedBox(height: 14),
+                            _widgetShortcutPicker(
+                              l10n,
+                              title: l10n.prayerWidgetShortcutSecond,
+                              selected: _widgetShortcut2,
+                              other: _widgetShortcut1,
+                              onPick: (value) async {
+                                _widgetShortcut2 = value;
+                                await _saveWidgetShortcuts();
+                                setSheet(() {});
+                              },
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -1729,6 +1778,132 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       ),
     );
     if (mounted) setState(() {});
+  }
+
+
+  Future<void> _saveWidgetShortcuts() async {
+    final normalized = normalizePrayerWidgetShortcuts(
+      _widgetShortcut1,
+      _widgetShortcut2,
+    );
+    _widgetShortcut1 = normalized.$1;
+    _widgetShortcut2 = normalized.$2;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(prayerWidgetShortcut1Key, _widgetShortcut1);
+    await prefs.setString(prayerWidgetShortcut2Key, _widgetShortcut2);
+  }
+
+  String _widgetShortcutLabel(AppLocalizations l10n, String key) =>
+      switch (key) {
+        'tasbih' => l10n.prayerWidgetShortcutTasbih,
+        'qibla' => l10n.prayerWidgetShortcutQibla,
+        'adhkar' => l10n.prayerWidgetShortcutAdhkar,
+        'qr' => l10n.prayerWidgetShortcutQr,
+        'calendar' => l10n.prayerWidgetShortcutCalendar,
+        _ => l10n.prayerWidgetShortcutMushaf,
+      };
+
+  IconData _widgetShortcutIcon(String key) => switch (key) {
+        'tasbih' => Icons.circle_outlined,
+        'qibla' => Icons.explore_rounded,
+        'adhkar' => Icons.nightlight_round,
+        'qr' => Icons.qr_code_2_rounded,
+        'calendar' => Icons.calendar_month_rounded,
+        _ => Icons.menu_book_rounded,
+      };
+
+  /// منتقي اختصار واحد: ست دوائر كما في المحاكاة، والمختار
+  /// مميّز، واختيار الآخر معطّل حتى لا تتكرر الدائرتان.
+  Widget _widgetShortcutPicker(
+    AppLocalizations l10n, {
+    required String title,
+    required String selected,
+    required String other,
+    required Future<void> Function(String) onPick,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w900,
+            color: _textColor,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (final option in prayerWidgetShortcutOptions)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: option == selected,
+                  enabled: option != other,
+                  label: _widgetShortcutLabel(l10n, option),
+                  child: InkWell(
+                    key: ValueKey('prayer-widget-$title-$option'),
+                    customBorder: const CircleBorder(),
+                    onTap: option == other
+                        ? null
+                        : () async => onPick(option),
+                    child: Opacity(
+                      opacity: option == other ? 0.35 : 1,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: option == selected
+                                  ? ThalabPalette.readable(
+                                          context,
+                                          ThalabPalette.accent(context))
+                                      .withValues(alpha: 0.14)
+                                  : _innerBg,
+                              border: Border.all(
+                                color: option == selected
+                                    ? ThalabPalette.readable(
+                                        context,
+                                        ThalabPalette.accent(context))
+                                    : _borderColor,
+                                width: option == selected ? 1.8 : 1,
+                              ),
+                            ),
+                            child: Icon(
+                              _widgetShortcutIcon(option),
+                              size: 22,
+                              color: ThalabPalette.readable(
+                                  context, ThalabPalette.accent(context)),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _widgetShortcutLabel(l10n, option),
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: option == selected
+                                    ? FontWeight.w900
+                                    : FontWeight.w700,
+                                color: _textColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 
   /// بطاقة مجموعة إعدادات: عنوان بأيقونة ومحتوى مجمع، بلا

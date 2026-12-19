@@ -4518,6 +4518,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultCreated => 'Vault created ✓';
+  String get vaultSetupSubtitle => 'First-time vault setup';
+  String get vaultChooseMethodTitle => 'Choose how to lock your vault';
+  String get vaultChooseMethodSub => 'Pick what suits you; you can change it later after opening the vault.';
+  String get vaultMethodPin4 => '4 digits';
+  String get vaultMethodPin4Desc => 'Fast, easy to remember';
+  String get vaultMethodPin5 => '5 digits';
+  String get vaultMethodPin5Desc => 'Speed and security, balanced';
+  String get vaultMethodPin6 => '6 digits';
+  String get vaultMethodPin6Desc => 'Best for most people';
+  String get vaultMethodPattern => 'Draw pattern';
+  String get vaultMethodPatternDesc => 'At least 4 points';
+  String get vaultMethodText => 'Text or phrase';
+  String get vaultMethodTextDesc => 'At least 8 characters';
+  String get vaultRecommended => 'Recommended';
+  String get vaultStrengthMedium => 'Medium strength';
+  String get vaultStrengthGood => 'Good strength';
+  String get vaultStrengthHigh => 'High strength';
+  String get vaultStrengthStrongest => 'Strongest';
+  String get vaultBioOptionalAfter => 'Optional — after creating your code';
+  String get vaultForgotFinalWarn => 'If you forget your code you will never open the vault — there is no recovery. Keep it safe, and enable encrypted export after setup.';
+  String vaultContinueWith(String method) => 'Continue with $method';
+  String get vaultNextEnterConfirm => 'Next: enter your code, then confirm it once more';
+  String get vaultEnterCodeTitle => 'Enter your code';
+  String get vaultConfirmCodeTitle => 'Confirm your code';
+  String get vaultCodeInvalidExplain => 'The code does not match the chosen method: a PIN of its length, a pattern of at least 4 points, or text of at least 8 characters.';
+  String get vaultCodeWeakExplain => 'That code is too easy to guess, so it is not accepted. Choose one that is not all repeated and not a single straight line.';
+  String get vaultCodeMismatch => 'The codes do not match. Start again';
+  String get vaultCodeReenter => 'Re-enter the code to confirm';
+  String get vaultDrawPatternHint => 'Draw the pattern by sliding your finger over the dots';
+  String get vaultTextCodeHint => 'Type your secret text or phrase';
+  String get vaultOpenSubtitle => 'Open now — locks automatically after 3 idle minutes';
+  String get vaultSearchInsideHint => 'Search inside the vault…';
+  String get vaultEncryptedOnDevice => 'Encrypted on your device';
+  String vaultItemsInDrawers(int count) => '$count items saved in 4 drawers';
+  String get vaultYourDrawers => 'Your four drawers';
+  String get vaultEachDrawerPlace => 'Each drawer has its place';
+  String get vaultDrawerAccountsDesc => 'Passwords and sign-in details';
+  String get vaultDrawerNotesDesc => 'Private texts and ideas';
+  String get vaultDrawerFilesDesc => 'Important photos and documents';
+  String get vaultDrawerCapsulesDesc => 'Messages that open on time';
+  String get vaultNextCapsule => 'Next capsule';
+  String get vaultAddToVault => 'Add to the vault';
+  String get vaultTabAccounts => 'Accounts';
+  String get vaultTabCapsulesFull => 'Time capsules';
 
   @override
   String get vaultPinChanged => 'PIN changed ✓';
@@ -7459,6 +7503,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerSettingsCrescent => 'Crescent sighting — Hijri date';
 
   @override
+  String get prayerWidgetShortcuts => 'Prayer widget shortcuts';
+
+  @override
+  String get prayerWidgetShortcutsHint => 'Choose two shortcuts shown in the widget circles on your home screen.';
+
+  @override
+  String get prayerWidgetShortcutFirst => 'First shortcut';
+
+  @override
+  String get prayerWidgetShortcutSecond => 'Second shortcut';
+
+  @override
+  String get prayerWidgetShortcutMushaf => 'Mushaf';
+
+  @override
+  String get prayerWidgetShortcutTasbih => 'Tasbih';
+
+  @override
+  String get prayerWidgetShortcutQibla => 'Qibla';
+
+  @override
+  String get prayerWidgetShortcutAdhkar => 'Adhkar';
+
+  @override
+  String get prayerWidgetShortcutQr => 'QR';
+
+  @override
+  String get prayerWidgetShortcutCalendar => 'Calendar';
+
+  @override
   String get prayerMadhabMajorityShort => 'Shafi\'i, Maliki & Hanbali';
 
   @override
@@ -10138,6 +10212,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhanScreenRunning => 'Adhan playing now';
+
+  @override
+  String adhanScreenRemains(String time) {
+    return '$time left';
+  }
 
   @override
   String get adhanScreenSilent => 'Phone is silent — the adhan continues without sound';

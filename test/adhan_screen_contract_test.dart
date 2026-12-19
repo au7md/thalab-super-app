@@ -204,6 +204,20 @@ void main() {
       expect(screen, contains("Key('adhan-progress-track')"));
       expect(screen, contains("Key('adhan-wave')"));
     });
+
+    test('عبارة النداء حبة مستقلة لا لاصقة في اسم الفرض', () {
+      expect(screen, contains("Key('adhan-call-phrase')"));
+      expect(screen, contains('_callPhrase(p, l10n, d.prayerKey)'));
+      // العبارة تُبنى مرة واحدة فقط داخل الحبة.
+      expect('adhanScreenPhrase'.allMatches(screen).length, 2);
+      // v4: الخطوط والمعينات خارج الحبة، ست خلايا بالشروق،
+      // موجة ١٦ عمودًا، وعدّاد يتبقّى في المنتصف.
+      expect(screen, contains('Expanded(child: line(true))'));
+      expect(screen, contains("AdhanDayTime('sunrise', pt.sunrise)"));
+      expect(screen, contains('l10n.prayerSunrise'));
+      expect(screen, contains('i < 16'));
+      expect(screen, contains('adhanScreenRemains'));
+    });
   });
 
   group('ترجمة', () {
@@ -226,7 +240,9 @@ void main() {
           muezzinName: 'إسلام صبحي',
           locationLabel: 'القاهرة، مصر',
           dayTimes: [
-            for (final k in adhanScreenPrayerKeys)
+            AdhanDayTime('fajr', DateTime(2026, 1, 1, 5, 13)),
+            AdhanDayTime('sunrise', DateTime(2026, 1, 1, 6, 42)),
+            for (final k in adhanScreenPrayerKeys.skip(1))
               AdhanDayTime(k, DateTime(2026, 1, 1, 5, 13)),
           ],
           nextKey: 'dhuhr',
@@ -272,9 +288,9 @@ void main() {
       expect(find.text('الصلاة خيرٌ من النوم'), findsOneWidget);
       expect(find.text('٥:١٣'), findsWidgets);
       expect(find.text('إيقاف الأذان'), findsOneWidget);
-      expect(find.text('من نور القرآن'), findsOneWidget);
+      expect(find.text('من القرآن الكريم'), findsOneWidget);
       expect(find.textContaining('وَقُرْآنَ الْفَجْرِ'), findsOneWidget);
-      expect(find.text('سورة الإسراء ـ ٧٨'), findsOneWidget);
+      expect(find.text('سورة الإسراء · الآية ٧٨'), findsOneWidget);
       expect(find.text('كتم الصوت'), findsNothing);
       expect(find.text('ذكّرني لاحقًا'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -352,7 +368,9 @@ void main() {
         muezzinName: 'عبد الباسط عبد الصمد',
         locationLabel: 'القاهرة، مصر',
         dayTimes: [
-          for (final k in adhanScreenPrayerKeys)
+          AdhanDayTime('fajr', DateTime(2026, 1, 1, 5, 13)),
+          AdhanDayTime('sunrise', DateTime(2026, 1, 1, 6, 42)),
+          for (final k in adhanScreenPrayerKeys.skip(1))
             AdhanDayTime(k, DateTime(2026, 1, 1, 11, 53)),
         ],
         nextKey: 'asr',
@@ -392,6 +410,7 @@ void main() {
         expect(find.text('القاهرة، مصر'), findsOneWidget);
         expect(find.text('عبد الباسط عبد الصمد'), findsOneWidget);
         expect(find.text('الظهر'), findsWidgets);
+        expect(find.text('الشروق'), findsOneWidget);
         // لا نص مقصوص بنقاط في أي مكان بالشاشة.
         for (final t in tester.widgetList<Text>(find.byType(Text))) {
           expect(t.overflow, isNot(TextOverflow.ellipsis),
@@ -422,6 +441,15 @@ void main() {
         expect(track.height, greaterThanOrEqualTo(6));
         final wave = tester.getSize(find.byKey(const Key('adhan-wave')));
         expect(wave.width, greaterThan(size.width - 60));
+        // حبة النداء فوق اسم الفرض وبعيدة عنه بمسافة واضحة.
+        expect(find.text('حيّ على الصلاة، حيّ على الفلاح'),
+            findsOneWidget);
+        final phraseRect =
+            tester.getRect(find.byKey(const Key('adhan-call-phrase')));
+        final nameRect =
+            tester.getRect(find.byKey(const Key('adhan-prayer-name')));
+        expect(phraseRect.bottom, lessThan(nameRect.top - 20));
+        expect(phraseRect.width, lessThan(size.width - 30));
         expect(tester.takeException(), isNull);
       }
     });
