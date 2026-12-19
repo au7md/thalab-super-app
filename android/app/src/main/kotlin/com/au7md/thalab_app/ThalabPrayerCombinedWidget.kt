@@ -136,10 +136,13 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             )
             views.setViewVisibility(R.id.w_chrono, View.GONE)
             for (i in colIds.indices) {
-                views.setViewVisibility(colIds[i], View.INVISIBLE)
-                views.setViewVisibility(dotIds[i], View.INVISIBLE)
+                views.setViewVisibility(colIds[i], View.VISIBLE)
+                views.setViewVisibility(dotIds[i], View.VISIBLE)
+                views.setInt(colIds[i], "setBackgroundResource", pal.cellBg)
+                views.setTextViewText(nameIds[i], "—")
+                views.setTextViewText(timeIds[i], "—")
             }
-            for (id in segIds) views.setViewVisibility(id, View.INVISIBLE)
+            for (id in segIds) views.setViewVisibility(id, View.VISIBLE)
             return views
         }
 
@@ -159,7 +162,10 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         for (i in colIds.indices) {
             val slot = today.getOrNull(i)
             if (slot == null) {
-                views.setViewVisibility(colIds[i], View.INVISIBLE)
+                views.setViewVisibility(colIds[i], View.VISIBLE)
+                views.setInt(colIds[i], "setBackgroundResource", pal.cellBg)
+                views.setTextViewText(nameIds[i], "—")
+                views.setTextViewText(timeIds[i], "—")
                 continue
             }
             views.setViewVisibility(colIds[i], View.VISIBLE)

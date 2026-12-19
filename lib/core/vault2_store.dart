@@ -669,7 +669,7 @@ class Vault2Store extends ChangeNotifier {
   /// تطبيع أرقام عربية مشرقية/فارسية لآسكي: اختلاف لوحة
   /// مفاتيح الإنشاء عن الفتح لا يجعل الرقم الصحيح غلطًا.
   static String normalizePin(String pin) => pin.replaceAllMapped(
-    RegExp(r'[٠-٩۰-۹]'),
+    RegExp(r'[\u0660-\u0669\u06F0-\u06F9]'),
     (m) {
       final c = m.group(0)!.codeUnitAt(0);
       return '${c >= 0x06F0 ? c - 0x06F0 : c - 0x0660}';

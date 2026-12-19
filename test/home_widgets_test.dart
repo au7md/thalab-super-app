@@ -394,18 +394,18 @@ void main() {
         // صلاة مربعة ١٥٠: ١٤ حشو + سطح ٦١ + صفا خلايا ٦٧ + هوامش
         'widget_prayer_square': ['android:padding="7dp"', '21sp'],
         // رمضان واسعة ١١٠: ١٨ حشو + ٢٤ رأس + ٦ هامش + سطح ٦٢
-        'widget_ramadan_wide': ['android:padding="9dp"', '36sp'],
+        'widget_ramadan_wide': ['android:padding="13dp"', '36sp'],
         // رمضان مربعة ١٥٠: ١٨ حشو + ٢٤ رأس + ٧ هامش + سطح ١٠١
         'widget_ramadan_square': ['android:padding="9dp"', '38sp'],
         // صوتيات واسعة ١١٠: سطح مقطع وزرا تشغيل بوزن كامل
-        'widget_music_wide': ['android:padding="9dp"', '15sp'],
+        'widget_music_wide': ['android:padding="13dp"', '15sp'],
         // صوتيات مربعة ١٥٠: ١٦ حشو + ٢٤ رأس + سطح ٦١ + أزرار ٤٢
         'widget_music_square': ['android:padding="7dp"', '14sp'],
         // رفيقي واسعة ١١٠: سطح خطوة وشارتان بوزن كامل
-        'widget_rafiqi_wide': ['android:padding="8dp"', '14.5sp'],
+        'widget_rafiqi_wide': ['android:padding="13dp"', '14.5sp'],
         // رفيقي مربعة ١٥٠: ١٦ حشو + ١٨ رأس + سطح ٦٩ + شارتان ٤٠
         'widget_rafiqi_square': ['android:padding="7dp"', '13.5sp'],
-        'widget_shortcuts_wide': ['android:padding="9dp"', '13sp'],
+        'widget_shortcuts_wide': ['android:padding="13dp"', '13sp'],
         // اختصارات مربعة ١٥٠: ١٨ حشو + ١٦ عنوان + بلاطات بوزن
         'widget_shortcuts_square': ['android:padding="9dp"', '12.5sp'],
       };

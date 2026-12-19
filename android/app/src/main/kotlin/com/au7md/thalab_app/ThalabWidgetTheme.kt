@@ -55,7 +55,7 @@ object ThalabWidgetTheme {
             // تباين مقاس: الباهت/المميز أغمق فاتحًا وأفتح ليليًا
             // حتى يبقى كل نص ≥4.5:1 على أسطح الخلايا في الوضعين.
             muted = if (dark) 0xFFB7A58D.toInt() else 0xFF7D6B55.toInt(),
-            accentText = if (dark) 0xFFE0AA74.toInt() else 0xFF8A5A33.toInt(),
+            accentText = if (dark) 0xFFE8B57E.toInt() else 0xFF8A5A33.toInt(),
             cardBg = if (dark) R.drawable.widget_card_bg_dark
             else R.drawable.widget_card_bg_light,
             actionBg = R.drawable.widget_action_bg,
