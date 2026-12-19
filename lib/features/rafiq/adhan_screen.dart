@@ -22,7 +22,7 @@ import 'adhkar_hub_screen.dart';
 /// عبر قناة الأذان الحالية. عند انتهاء الأذان تتحول الشاشة
 /// لدعاء بعد الأذان وأزرار أذكار بعد الصلاة/إغلاق/إعادة الأذان
 /// كما في المحاكاة المعدلة بالضبط (بلا كتم ولا تذكير لاحق). تظهر من إشعار كامل الشاشة عند وقت
-/// الأذان (payload ‏adhan:<key>:<whenMs>) وفوق القفل عند الإمكان.
+/// الأذان (payload ‏adhan:key:whenMs) وفوق القفل عند الإمكان.
 ///
 /// حدود صادقة: أندرويد 14+ قد يحجب الإشعار كامل الشاشة بلا منح
 /// USE_FULL_SCREEN_INTENT فيظهر تنبيه عالٍ والضغط عليه يفتح
@@ -238,7 +238,6 @@ class _AdhanScreenState extends State<AdhanScreen>
   Timer? _toastTimer;
   String? _toast;
   Duration _duration = const Duration(seconds: 150);
-  bool _durationKnown = false;
   bool _seenActive = false;
   bool _finished = false;
   bool _stopped = false;
@@ -363,7 +362,6 @@ class _AdhanScreenState extends State<AdhanScreen>
         final durMs = (state['durationMs'] as num?)?.toInt() ?? 0;
         if (durMs > 0) {
           _duration = Duration(milliseconds: durMs);
-          _durationKnown = true;
         }
         _muted = state['userMuted'] == true;
         _callMuted = state['focusMuted'] == true;
@@ -439,7 +437,6 @@ class _AdhanScreenState extends State<AdhanScreen>
             _finished = false;
             _seenActive = false;
             _muted = false;
-            _durationKnown = false;
             _duration = const Duration(seconds: 150);
           });
           _showToast(l10n.adhanScreenPlayingToast);
