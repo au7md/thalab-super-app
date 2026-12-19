@@ -33,6 +33,8 @@ part 'vault2_actions_part.dart';
 part 'vault2_lock_view_part.dart';
 part 'vault2_browse_part.dart';
 part 'vault2_lists_part.dart';
+part 'vault2_setup_part.dart';
+part 'vault2_home_part.dart';
 
 /// «جيب الثعلب السري» — جيب واحد مقفول في «المزيد»، لا نسخة ثانية
 /// مخفية ولا أثر للخزنة القديمة المحذوفة بأمر أحمد وبلا ترحيل.
@@ -67,6 +69,21 @@ class _Vault2ScreenState extends State<Vault2Screen>
   // نافذة نظام مفتوحة (اختيار ملف/مشاركة): لا نقفل الجيب بسببها.
   bool _pauseLock = false;
   bool _bioEnabled = false;
+
+  /// طريقة قفل الخزنة الحالية/المختارة عند الإعداد أو التغيير.
+  /// القائمة بلا اختيار محفوظ = ٦ أرقام وتفتح كما هي.
+  Vault2CredentialMethod _credMethod = Vault2CredentialMethod.pin6;
+  Vault2CredentialMethod _chosenMethod = Vault2CredentialMethod.pin6;
+
+  /// خطوة الإعداد: اختيار الطريقة ثم إدخال الرمز وتأكيده.
+  bool _choosingMethod = false;
+  bool _bioWanted = true;
+
+  /// التحقق من الرمز الحالي قبل تغيير الطريقة (غير الرقم ٦).
+  bool _verifyingCurrent = false;
+
+  /// داخل الخزنة: الخزانة المعتمدة أولًا، والدرج المفتوح بعدها.
+  bool _drawerOpen = false;
   String _entered = '';
   String? _first;
   int _fails = 0;
@@ -140,6 +157,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
       setState(() {
         _unlocked = false;
         _changing = false;
+        _choosingMethod = false;
+        _verifyingCurrent = false;
+        _drawerOpen = false;
         _first = null;
         _entered = '';
         _clearSearch();
@@ -189,11 +209,30 @@ class _Vault2ScreenState extends State<Vault2Screen>
         body: const Center(child: CircularProgressIndicator()),
       );
     }
-    if (!_unlocked) return _buildLock(context);
+    if (!_unlocked) {
+      // أول فتح أو تغيير الطريقة: شاشة الاختيار المعتمدة ثم
+      // الإدخال. خزنة قائمة برقم ٦: شاشة القفل الحالية كما هي.
+      if (_choosingMethod) return _buildMethodChoice(context);
+      if (!_hasPin || _changing || _verifyingCurrent) {
+        return _buildCredentialEntry(context);
+      }
+      if (_credMethod != Vault2CredentialMethod.pin6) {
+        return _buildCredentialEntry(context);
+      }
+      return _buildLock(context);
+    }
     // أي لمس يعيد تسليح قفل الخمول.
     return Listener(
       onPointerDown: (_) => _armAutoLock(),
-      child: _buildVault(context),
+      child: _drawerOpen
+          ? PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) setState(() => _drawerOpen = false);
+              },
+              child: _buildVault(context),
+            )
+          : _buildVaultHome(context),
     );
   }
 }

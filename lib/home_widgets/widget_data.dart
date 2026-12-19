@@ -174,3 +174,30 @@ int widgetPayloadTab(String payload) {
   }
   return 0;
 }
+
+/// اختصارا ويدجت الصلاة v14 القابلان للتخصيص من إعدادات
+/// المواقيت: قائمة مغلقة واحدة يتقاسمها Dart وKotlin،
+/// والافتراضي المصحف والسبحة كما في المحاكاة المعتمدة.
+const List<String> prayerWidgetShortcutOptions = [
+  'mushaf',
+  'tasbih',
+  'qibla',
+  'adhkar',
+  'qr',
+  'calendar',
+];
+
+const String prayerWidgetShortcut1Key = 'prayer_widget_shortcut_1';
+const String prayerWidgetShortcut2Key = 'prayer_widget_shortcut_2';
+
+/// تطبيع اختيارين محفوظين: غريب أو مكرر يعود لافتراضي آمن،
+/// فلا تنكسر الويدجت ولا تتكرر الدائرتان أبدًا.
+(String, String) normalizePrayerWidgetShortcuts(
+  String? first,
+  String? second,
+) {
+  var a = prayerWidgetShortcutOptions.contains(first) ? first! : 'mushaf';
+  var b = prayerWidgetShortcutOptions.contains(second) ? second! : 'tasbih';
+  if (b == a) b = a == 'tasbih' ? 'mushaf' : 'tasbih';
+  return (a, b);
+}

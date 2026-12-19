@@ -35,11 +35,16 @@ extension _Vault2LockPart on _Vault2ScreenState {
       // ملفوف بصمة موجود ولو العلم مطفأ: مسار استرداد شرعي
       // إن تعذّر مفتاح الجهاز لاحقًا.
       final wrapped = await _store.hasBiometricWrapped();
+      final method = await _store.credentialMethod();
       if (!mounted) return;
       _setState(() {
         _hasPin = has;
         _orphanIndex = orphan;
         _bioEnabled = bio;
+        _credMethod = method;
+        _chosenMethod = method;
+        // أول فتح: اختيار طريقة الرمز قبل أي إدخال.
+        _choosingMethod = !has && !orphan;
         _fails = fails;
         _lockUntil = until;
         _ready = true;
@@ -91,7 +96,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
         );
         if (opened && mounted) {
           Haptics.mediumImpact();
-          _setState(() => _unlocked = true);
+          _setState(() { _unlocked = true; _drawerOpen = false; });
           _armAutoLock();
           unawaited(
             _syncCapsuleReminders()
@@ -124,7 +129,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
         final opened = await _store.unlockWithStoredKey();
         if (opened && mounted) {
           Haptics.mediumImpact();
-          _setState(() => _unlocked = true);
+          _setState(() { _unlocked = true; _drawerOpen = false; });
           _armAutoLock();
           unawaited(
             _syncCapsuleReminders()
@@ -164,12 +169,23 @@ extension _Vault2LockPart on _Vault2ScreenState {
   }
 
   // ------------------------------------------------------------- الرقم السري
+  /// طول الرقم الجاري إدخاله حسب الطريقة (٤/٥/٦).
+  int get _pinEntryLength =>
+      (_changing || !_hasPin ? _chosenMethod : _credMethod).pinLength;
+
   Future<void> _onDigit(String d) async {
     if (_lockUntil != null || _busy) return;
-    if (_entered.length >= Vault2Pin.length) return;
+    final length = _pinEntryLength;
+    if (length == 0 || _entered.length >= length) return;
     Haptics.selectionClick();
     _setState(() => _entered += d);
-    if (_entered.length < Vault2Pin.length) return;
+    if (_entered.length < length) return;
+    await _submitPin();
+  }
+
+  /// إرسال سر مكتمل من أي طريقة (رقم/نمط/نص).
+  Future<void> _submitCredential(String secret) async {
+    _entered = secret;
     await _submitPin();
   }
 
@@ -181,44 +197,62 @@ extension _Vault2LockPart on _Vault2ScreenState {
       _busy = true;
     });
     try {
-      if (!_hasPin || _changing) {
-        if (!Vault2Pin.isValid(pin)) {
+      if (_verifyingCurrent) {
+        final ok = await _store.unlock(pin);
+        if (!ok) {
           Haptics.heavyImpact();
-          _toast(l10n.vaultPinInvalidExplain);
+          _toast(l10n.vaultCurrentPinWrong);
           return;
         }
-        if (Vault2Pin.isWeak(pin)) {
+        _autoLockTimer?.cancel();
+        _setState(() {
+          _verifyingCurrent = false;
+          _changing = true;
+          _choosingMethod = true;
+          _first = null;
+          _entered = '';
+          _unlocked = false;
+        });
+        return;
+      }
+      if (!_hasPin || _changing) {
+        if (!Vault2Credential.isValid(_chosenMethod, pin)) {
+          Haptics.heavyImpact();
+          _toast(l10n.vaultCodeInvalidExplain);
+          return;
+        }
+        if (Vault2Credential.isWeak(_chosenMethod, pin)) {
           _setState(() => _first = null);
           Haptics.heavyImpact();
-          _toast(l10n.vaultPinWeakExplain);
+          _toast(l10n.vaultCodeWeakExplain);
           return;
         }
         if (_first == null) {
           _setState(() => _first = pin);
-          _toast(l10n.vaultPinReenter);
+          _toast(l10n.vaultCodeReenter);
           return;
         }
         if (_first != pin) {
           _setState(() => _first = null);
           Haptics.heavyImpact();
-          _toast(l10n.vaultPinMismatch);
+          _toast(l10n.vaultCodeMismatch);
           return;
         }
         // سقف كلي للواجهة: مهما علّق مسار داخلي يعود الزر
         // ورسالة المهلة بدل «جارٍ التحقق» بلا نهاية.
         final result = _changing
-            ? await _store.changePinDetailed(pin).timeout(
-                const Duration(seconds: 90),
-              )
-            : await _store.setupDetailed(pin).timeout(
-                const Duration(seconds: 90),
-              );
+            ? await _store
+                  .changePinDetailed(pin, method: _chosenMethod)
+                  .timeout(const Duration(seconds: 90))
+            : await _store
+                  .setupDetailed(pin, method: _chosenMethod)
+                  .timeout(const Duration(seconds: 90));
         if (result != Vault2SetupResult.success) {
           _setState(() => _first = null);
           Haptics.heavyImpact();
           _toast(switch (result) {
-            Vault2SetupResult.weakPin => l10n.vaultPinWeakExplain,
-            Vault2SetupResult.invalidPin => l10n.vaultPinInvalidExplain,
+            Vault2SetupResult.weakPin => l10n.vaultCodeWeakExplain,
+            Vault2SetupResult.invalidPin => l10n.vaultCodeInvalidExplain,
             Vault2SetupResult.alreadyExists => l10n.vaultAlreadyExistsExplain,
             Vault2SetupResult.orphanIndex => l10n.vaultOrphanBody,
             Vault2SetupResult.cryptoVerifyFailed =>
@@ -239,6 +273,9 @@ extension _Vault2LockPart on _Vault2ScreenState {
         _setState(() {
           _hasPin = true;
           _changing = false;
+          _choosingMethod = false;
+          _credMethod = _chosenMethod;
+          _drawerOpen = false;
           _first = null;
           _unlocked = true;
         });
@@ -251,6 +288,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
           unawaited(
             _store.storeKeyForBiometrics().catchError((Object _) => false),
           );
+        } else if (created && _bioWanted) {
+          // اختيار البصمة في شاشة الإعداد: تفعيل حقيقي بعد
+          // الإنشاء، وفشله يظهر ولا يُعلَّم مفعّلًا بلا مفتاح.
+          unawaited(_toggleBio());
         }
         unawaited(
           _syncCapsuleReminders()
@@ -274,6 +315,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
         Haptics.mediumImpact();
         _setState(() {
           _unlocked = true;
+          _drawerOpen = false;
           _fails = 0;
           _lockUntil = null;
         });
@@ -347,6 +389,17 @@ extension _Vault2LockPart on _Vault2ScreenState {
 
   Future<void> _changePinFlow() async {
     final l10n = AppLocalizations.of(context);
+    if (_credMethod != Vault2CredentialMethod.pin6) {
+      // التحقق بالطريقة الحالية نفسها ثم اختيار طريقة جديدة.
+      _autoLockTimer?.cancel();
+      _setState(() {
+        _verifyingCurrent = true;
+        _first = null;
+        _entered = '';
+        _unlocked = false;
+      });
+      return;
+    }
     final current = await _askPin(l10n.vaultCurrentPinLabel, maxLength: 6);
     if (current == null || current.isEmpty) return;
     final bool ok;
@@ -367,11 +420,11 @@ extension _Vault2LockPart on _Vault2ScreenState {
     _autoLockTimer?.cancel();
     _setState(() {
       _changing = true;
+      _choosingMethod = true;
       _first = null;
       _entered = '';
       _unlocked = false;
     });
-    _toast(l10n.vaultNewPinLabel);
   }
 
   /// نسيان الرقم: تحذير صريح أن القفل نهائي، والمسار الوحيد مسح
@@ -444,6 +497,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
       _fails = 0;
       _lockUntil = null;
       _bioEnabled = false;
+      _credMethod = Vault2CredentialMethod.pin6;
+      _chosenMethod = Vault2CredentialMethod.pin6;
+      _choosingMethod = true;
+      _drawerOpen = false;
       _tab = 0;
       _clearSearch();
     });
@@ -499,6 +556,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
     _setState(() {
       _orphanIndex = false;
       _hasPin = false;
+      _choosingMethod = true;
       _first = null;
       _entered = '';
     });
