@@ -14,23 +14,27 @@ import 'package:thalab_app/main.dart';
 
 import 'support/screen_harness.dart';
 
-Future<void> _pump(WidgetTester t,
-    {Locale locale = const Locale('ar', 'EG')}) async {
+Future<void> _pump(
+  WidgetTester t, {
+  Locale locale = const Locale('ar', 'EG'),
+}) async {
   t.view.physicalSize = const Size(1080, 2340);
   t.view.devicePixelRatio = 2.75;
   addTearDown(t.view.reset);
-  await t.pumpWidget(MaterialApp(
-    theme: ThalabTheme.lightTheme,
-    locale: locale,
-    supportedLocales: LocaleController.supported,
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    home: const Scaffold(body: RafiqTab()),
-  ));
+  await t.pumpWidget(
+    MaterialApp(
+      theme: ThalabTheme.lightTheme,
+      locale: locale,
+      supportedLocales: LocaleController.supported,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const Scaffold(body: RafiqTab()),
+    ),
+  );
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 200));
   }
@@ -60,8 +64,9 @@ void main() {
       'مساؤك سكينة وطمأنينة 🌆',
       'ليلك هدوء وراحة بال 🌙',
     ];
-    final shown =
-        greetings.where((g) => find.text(g).evaluate().isNotEmpty).toList();
+    final shown = greetings
+        .where((g) => find.text(g).evaluate().isNotEmpty)
+        .toList();
     expect(shown, hasLength(1), reason: 'تحية واحدة حسب الوقت: $shown');
     expect(find.text('اختصارات حيّة'), findsNothing);
     expect(find.text('حالتك الآن'), findsNothing);
@@ -102,18 +107,20 @@ void main() {
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(
-      theme: ThalabTheme.lightTheme,
-      locale: const Locale('ar', 'EG'),
-      supportedLocales: LocaleController.supported,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const Scaffold(body: RafiqTab()),
-    ));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThalabTheme.lightTheme,
+        locale: const Locale('ar', 'EG'),
+        supportedLocales: LocaleController.supported,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const Scaffold(body: RafiqTab()),
+      ),
+    );
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }

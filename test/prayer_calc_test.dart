@@ -86,9 +86,13 @@ void main() {
       expect(methodAt(41.0082, 28.9784), CalculationMethod.muslim_world_league);
       expect(methodAt(51.5074, -0.1278), CalculationMethod.muslim_world_league);
       expect(
-          methodAt(40.7128, -74.0060), CalculationMethod.muslim_world_league);
+        methodAt(40.7128, -74.0060),
+        CalculationMethod.muslim_world_league,
+      );
       expect(
-          methodAt(-6.2088, 106.8456), CalculationMethod.muslim_world_league);
+        methodAt(-6.2088, 106.8456),
+        CalculationMethod.muslim_world_league,
+      );
       expect(methodAt(15.5007, 32.5599), CalculationMethod.muslim_world_league);
     });
   });
@@ -115,9 +119,13 @@ void main() {
       PrayerSettings.methodOverride = 'bogus';
       expect(methodAt(21.4225, 39.8262), CalculationMethod.egyptian);
       expect(
-          activeMethodLabel(
-              lookupAppLocalizations(const Locale('ar')), 21.4225, 39.8262),
-          'bogus');
+        activeMethodLabel(
+          lookupAppLocalizations(const Locale('ar')),
+          21.4225,
+          39.8262,
+        ),
+        'bogus',
+      );
     });
 
     test('المفتاح حساس لحالة الأحرف: "Kuwait" لا تُطابق', () {
@@ -129,31 +137,45 @@ void main() {
   group('اسم الطريقة الفعلية للعرض', () {
     test('تلقائي حسب الموقع', () {
       expect(
-          activeMethodLabel(
-              lookupAppLocalizations(const Locale('ar')), 30.0444, 31.2357),
-          'الهيئة المصرية العامة للمساحة');
+        activeMethodLabel(
+          lookupAppLocalizations(const Locale('ar')),
+          30.0444,
+          31.2357,
+        ),
+        'الهيئة المصرية العامة للمساحة',
+      );
       expect(
-          activeMethodLabel(
-              lookupAppLocalizations(const Locale('ar')), 29.3759, 47.9774),
-          'الكويت');
+        activeMethodLabel(
+          lookupAppLocalizations(const Locale('ar')),
+          29.3759,
+          47.9774,
+        ),
+        'الكويت',
+      );
       expect(
-          activeMethodLabel(
-              lookupAppLocalizations(const Locale('ar')), 51.5074, -0.1278),
-          'رابطة العالم الإسلامي');
+        activeMethodLabel(
+          lookupAppLocalizations(const Locale('ar')),
+          51.5074,
+          -0.1278,
+        ),
+        'رابطة العالم الإسلامي',
+      );
     });
 
     test('التجاوز اليدوي يغيّر الاسم المعروض كمان', () {
       PrayerSettings.methodOverride = 'turkey';
       expect(
-          activeMethodLabel(
-              lookupAppLocalizations(const Locale('ar')), 30.0444, 31.2357),
-          'تركيا');
+        activeMethodLabel(
+          lookupAppLocalizations(const Locale('ar')),
+          30.0444,
+          31.2357,
+        ),
+        'تركيا',
+      );
     });
   });
 
-  test(
-      'المذهب الافتراضي جمهور (شافعي) وتعديلات المستخدم تسري على الطريقة أياً كانت',
-      () {
+  test('المذهب الافتراضي جمهور (شافعي) وتعديلات المستخدم تسري على الطريقة أياً كانت', () {
     PrayerSettings.methodOverride = 'karachi';
     PrayerSettings.fajrOffset = 2;
     PrayerSettings.sunriseOffset = -1;
@@ -174,14 +196,20 @@ void main() {
   group('مذهب حساب العصر', () {
     test('اختيار الحنفي يصل لبارامترات الحساب ويؤخّر العصر فقط', () {
       final day = DateTime(2026, 6, 1);
-      PrayerTimes at() => PrayerTimes(Coordinates(30.0444, 31.2357),
-          DateComponents.from(day), prayerParamsFor(30.0444, 31.2357));
+      PrayerTimes at() => PrayerTimes(
+        Coordinates(30.0444, 31.2357),
+        DateComponents.from(day),
+        prayerParamsFor(30.0444, 31.2357),
+      );
       final majority = at();
       PrayerSettings.asrMadhab = 'hanafi';
       expect(prayerParamsFor(30.0444, 31.2357).madhab, Madhab.hanafi);
       final hanafi = at();
-      expect(hanafi.asr.isAfter(majority.asr), isTrue,
-          reason: 'عصر الحنفي (مثلا الظل) بعد عصر الجمهور (مثل الظل)');
+      expect(
+        hanafi.asr.isAfter(majority.asr),
+        isTrue,
+        reason: 'عصر الحنفي (مثلا الظل) بعد عصر الجمهور (مثل الظل)',
+      );
       expect(hanafi.fajr, majority.fajr);
       expect(hanafi.dhuhr, majority.dhuhr);
       expect(hanafi.maghrib, majority.maghrib);
@@ -196,12 +224,15 @@ void main() {
 
   group('formatCountdown', () {
     test('ساعات ودقائق وثوانٍ بصفر بادئ', () {
-      expect(formatCountdown(const Duration(hours: 1, minutes: 2, seconds: 3)),
-          '01:02:03');
+      expect(
+        formatCountdown(const Duration(hours: 1, minutes: 2, seconds: 3)),
+        '01:02:03',
+      );
       expect(formatCountdown(Duration.zero), '00:00:00');
       expect(
-          formatCountdown(const Duration(hours: 12, minutes: 59, seconds: 59)),
-          '12:59:59');
+        formatCountdown(const Duration(hours: 12, minutes: 59, seconds: 59)),
+        '12:59:59',
+      );
     });
 
     test('السالب يُثبّت عند الصفر لا يلتفّ لدقائق', () {

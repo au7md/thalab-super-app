@@ -77,10 +77,10 @@ Widget appFor(Widget home, {double textScale = 1.0}) {
     builder: textScale == 1.0
         ? null
         : (context, child) => MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(textScale)),
-              child: child ?? const SizedBox.shrink(),
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child ?? const SizedBox.shrink(),
+          ),
     home: home,
   );
 }
@@ -105,8 +105,9 @@ Future<void> renderScreen(
 /// لما خطوط النظام تتغير)، عشان الاختبار مايفشلش بـ"animation is still running".
 Future<void> unmountScreen(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 400));
   }

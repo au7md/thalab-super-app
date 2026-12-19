@@ -2,6 +2,7 @@
 // والحفظ، الأذونات دفعة واحدة ومنفردة، اللغة/المظهر، التخطي بلا مسح،
 // تقليل الحركة، وتكبير النص.
 
+import 'dart:io';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:thalab_app/core/design/thalab_design.dart';
 import 'package:thalab_app/core/fox_mascot.dart';
 import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
@@ -20,11 +22,15 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
 
-Widget _app(Widget home, {double textScale = 1.0}) {
+Widget _app(Widget home, {double textScale = 1.0, bool dark = false}) {
   return ValueListenableBuilder<Locale>(
     valueListenable: LocaleController.instance.locale,
     builder: (_, current, __) => MaterialApp(
-      theme: ThalabTheme.lightTheme,
+      // الداكن بثيم سطوع صريح: الافتتاحية تقرأ سطوع الثيم
+      // المفعّل نفسه، فهذا هو العقد المختبر.
+      theme: dark
+          ? ThemeData(brightness: Brightness.dark)
+          : ThalabTheme.lightTheme,
       locale: current,
       supportedLocales: LocaleController.supported,
       localizationsDelegates: const [
@@ -36,17 +42,20 @@ Widget _app(Widget home, {double textScale = 1.0}) {
       builder: textScale == 1.0
           ? null
           : (context, child) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(textScale)),
-                child: child ?? const SizedBox.shrink(),
-              ),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child ?? const SizedBox.shrink(),
+            ),
       home: home,
     ),
   );
 }
 
-Future<void> _pump(WidgetTester t, Widget home,
-    {double textScale = 1.0}) async {
+Future<void> _pump(
+  WidgetTester t,
+  Widget home, {
+  double textScale = 1.0,
+}) async {
   t.view.physicalSize = const Size(1080, 2340);
   t.view.devicePixelRatio = 2.75;
   addTearDown(t.view.reset);
@@ -64,8 +73,8 @@ Future<void> _next(WidgetTester t, [String label = 'التالي']) async {
 }
 
 Widget _onboarding() => OnboardingScreen(
-      homeBuilder: (_) => const Scaffold(body: Text('الرئيسية')),
-    );
+  homeBuilder: (_) => const Scaffold(body: Text('الرئيسية')),
+);
 
 void main() {
   setUpAll(loadFonts);
@@ -94,12 +103,16 @@ void main() {
     test('مدة الافتتاحية: أول مرة أطول، وتقليل الحركة يقصّرها', () {
       expect(
         OnboardingState.splashMinShow(
-            isFirstLaunch: true, reducedMotion: false),
+          isFirstLaunch: true,
+          reducedMotion: false,
+        ),
         const Duration(milliseconds: 1100),
       );
       expect(
         OnboardingState.splashMinShow(
-            isFirstLaunch: false, reducedMotion: false),
+          isFirstLaunch: false,
+          reducedMotion: false,
+        ),
         const Duration(milliseconds: 900),
       );
       expect(
@@ -108,7 +121,9 @@ void main() {
       );
       expect(
         OnboardingState.splashMinShow(
-            isFirstLaunch: false, reducedMotion: true),
+          isFirstLaunch: false,
+          reducedMotion: true,
+        ),
         const Duration(milliseconds: 350),
       );
     });
@@ -116,14 +131,14 @@ void main() {
     test('وقت شاشة الفتح من المواقيت وصيغة التحية بلا تكرار', () async {
       DateTime at(int h) => DateTime(2026, 12, 17, h);
       SplashPeriod periodAt(int h) => SplashLogic.periodFor(
-            now: at(h),
-            fajr: at(5),
-            sunrise: at(6),
-            dhuhr: at(12),
-            asr: at(15),
-            maghrib: at(17),
-            isha: at(19),
-          );
+        now: at(h),
+        fajr: at(5),
+        sunrise: at(6),
+        dhuhr: at(12),
+        asr: at(15),
+        maghrib: at(17),
+        isha: at(19),
+      );
       expect(periodAt(5), SplashPeriod.fajr);
       expect(periodAt(9), SplashPeriod.morning);
       expect(periodAt(13), SplashPeriod.dhuhr);
@@ -161,14 +176,18 @@ void main() {
       expect(OnboardingState.isFirstLaunch(prefs), isFalse);
 
       // إنهاء: يُحفظ ما في الحقول (مقصوصًا من المسافات).
-      await OnboardingState.markComplete(prefs,
-          saveProfile: true, name: '  ليلى ');
+      await OnboardingState.markComplete(
+        prefs,
+        saveProfile: true,
+        name: '  ليلى ',
+      );
       expect(prefs.getString('user_name'), 'ليلى');
     });
   });
 
-  testWidgets('الأذونات دفعة واحدة أو منفردة وموقع يدوي ينعكس في المواقيت',
-      (t) async {
+  testWidgets('الأذونات دفعة واحدة أو منفردة وموقع يدوي ينعكس في المواقيت', (
+    t,
+  ) async {
     final handle = t.ensureSemantics();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, _onboarding());
@@ -296,10 +315,14 @@ void main() {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 2.75;
     addTearDown(t.view.reset);
-    await t.pumpWidget(_app(SplashScreen(
-      homeBuilder: (_) => const Scaffold(body: Text('Home')),
-      onboardingBuilder: (_) => const Scaffold(body: Text('Welcome')),
-    )));
+    await t.pumpWidget(
+      _app(
+        SplashScreen(
+          homeBuilder: (_) => const Scaffold(body: Text('Home')),
+          onboardingBuilder: (_) => const Scaffold(body: Text('Welcome')),
+        ),
+      ),
+    );
     // تقليل الحركة يقصّر الحد الأدنى إلى 350ms: عند 600ms وصلنا.
     await t.pump(const Duration(milliseconds: 600));
     await t.pump(const Duration(milliseconds: 100));
@@ -317,22 +340,163 @@ void main() {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 2.75;
     addTearDown(t.view.reset);
-    await t.pumpWidget(_app(SplashScreen(
-      homeBuilder: (_) => const Scaffold(body: Text('Home')),
-      onboardingBuilder: (_) => const Scaffold(body: Text('Welcome')),
-    )));
+    await t.pumpWidget(
+      _app(
+        SplashScreen(
+          homeBuilder: (_) => const Scaffold(body: Text('Home')),
+          onboardingBuilder: (_) => const Scaffold(body: Text('Welcome')),
+        ),
+      ),
+    );
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('الثعلب'), findsOneWidget);
     expect(find.textContaining('Ahmed'), findsWidgets);
     expect(find.textContaining('Next prayer'), findsOneWidget);
-    // شاشة الفتح الجديدة: القوس الليلي حاضر والثعلب الشفاف داخله.
+    // شاشة الفتح: القوس حاضر والثعلب الشفاف داخله.
     expect(find.byKey(const ValueKey('splashArch')), findsOneWidget);
+    // البقاء 1250 ثم تلاشي الخروج 340 ثم دخول الرئيسية:
+    // عند 2100ms وصلنا والانتقال في طريقه للاستقرار.
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
     expect(find.text('Home'), findsOneWidget);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
+  });
+
+  test('إيقاع الافتتاحية: بقاء ممتع وخروج مرحلتين وتقليل حركة أقصر', () {
+    expect(
+      SplashScreen.holdFor(isFirstLaunch: false, reducedMotion: false),
+      const Duration(milliseconds: 1250),
+    );
+    expect(
+      SplashScreen.holdFor(isFirstLaunch: true, reducedMotion: false),
+      const Duration(milliseconds: 1450),
+    );
+    expect(
+      SplashScreen.holdFor(isFirstLaunch: false, reducedMotion: true),
+      const Duration(milliseconds: 350),
+    );
+    // الخروج كله أقل من ثانية، وتقليل الحركة أقصر في مرحلتيه.
+    expect(
+      SplashScreen.fadeOut + SplashScreen.enterRoute,
+      lessThan(const Duration(seconds: 1)),
+    );
+    expect(SplashScreen.fadeOutReducedMotion, lessThan(SplashScreen.fadeOut));
+    expect(
+      SplashScreen.enterRouteReducedMotion,
+      lessThan(SplashScreen.enterRoute),
+    );
+    // التهيئة لا تمدّ البقاء إلا بمهلة قصيرة.
+    expect(SplashScreen.bootGrace, const Duration(milliseconds: 500));
+  });
+
+  testWidgets('الافتتاحية تتبع فاتح/داكن التطبيق لا وضعًا ثابتًا', (t) async {
+    for (final dark in [false, true]) {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'first_launch_v1.7': false,
+        'user_name': 'أحمد',
+      });
+      t.view.physicalSize = const Size(1080, 2340);
+      t.view.devicePixelRatio = 2.75;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        _app(
+          SplashScreen(
+            homeBuilder: (_) => const Scaffold(body: Text('الرئيسية')),
+            onboardingBuilder: (_) => const Scaffold(body: Text('البداية')),
+          ),
+          dark: dark,
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 300));
+      final title = t.widget<Text>(find.text('الثعلب'));
+      expect(
+        title.style?.color,
+        dark ? ThalabPalette.nightText : ThalabPalette.ink,
+        reason: dark ? 'داكن' : 'فاتح',
+      );
+      expect(find.byKey(const ValueKey('splashArch')), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    }
+  });
+
+  testWidgets('الخروج مرحلتان: تلاشي الافتتاحية ثم دخول الرئيسية', (t) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'first_launch_v1.7': false,
+      'user_name': 'أحمد',
+    });
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 2.75;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      _app(
+        SplashScreen(
+          homeBuilder: (_) => const Scaffold(body: Text('الرئيسية')),
+          onboardingBuilder: (_) => const Scaffold(body: Text('البداية')),
+        ),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('الثعلب'), findsOneWidget);
+    expect(find.text('الرئيسية'), findsNothing);
+    // 1400ms: البقاء انتهى والافتتاحية تتلاشى، والرئيسية لم
+    // تُدفع بعد — لا تبديل مشهد مفاجئ.
+    await t.pump(const Duration(milliseconds: 1300));
+    expect(find.text('الثعلب'), findsOneWidget);
+    expect(find.text('الرئيسية'), findsNothing);
+    // 1800ms: دُفعت الرئيسية وتدخل بتلاشي فوق الخلفية.
+    await t.pump(const Duration(milliseconds: 700));
+    expect(find.text('الرئيسية'), findsOneWidget);
+    // 2500ms: استقر الانتقال وغادرت الافتتاحية تمامًا.
+    await t.pump(const Duration(milliseconds: 700));
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('الثعلب'), findsNothing);
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
+
+  test('عقود نافذة أندرويد الأولى وتخفيف عمل الفتح', () {
+    String read(String path) => File(path).readAsStringSync();
+    // قاعدتا النافذة هما قاعدتا الافتتاحية فاتحًا وداكنًا.
+    expect(
+      read('android/app/src/main/res/values/colors.xml'),
+      contains('#FFF7ED'),
+    );
+    expect(
+      read('android/app/src/main/res/values-night/colors.xml'),
+      contains('#12100E'),
+    );
+    for (final path in [
+      'android/app/src/main/res/values/styles.xml',
+      'android/app/src/main/res/values-v31/styles.xml',
+    ]) {
+      final styles = read(path);
+      expect(styles, contains('windowLightStatusBar">true'), reason: path);
+      expect(styles, contains('@color/splash_bg'), reason: path);
+    }
+    for (final path in [
+      'android/app/src/main/res/values-night/styles.xml',
+      'android/app/src/main/res/values-night-v31/styles.xml',
+    ]) {
+      final styles = read(path);
+      expect(styles, contains('windowLightStatusBar">false'), reason: path);
+      expect(styles, contains('@color/splash_bg'), reason: path);
+    }
+    final splash = read('lib/features/onboarding/splash_screen.dart');
+    // السطوع من الثيم المفعّل، والخروج مسار غير معتم فوق
+    // خلفية التطبيق، والقوس الثابت يُبنى مرة (child) لا كل إطار.
+    expect(splash, contains('ThalabPalette.isDark(context)'));
+    expect(splash, contains('opaque: false'));
+    expect(splash, contains('cacheWidth: cacheWidth'));
+    expect(splash, isNot(contains('fadeScaleRoute')));
+    final main = read('lib/main.dart');
+    // التهيئة الثقيلة بعد أول إطار، ولقطة الويدجت و«الجديد»
+    // بعد استقرار انتقال الفتح لا في أول إطار الرئيسية.
+    expect(main, contains('addPostFrameCallback'));
+    expect(main, contains('Duration(milliseconds: 450)'));
+    expect(main, contains('Duration(milliseconds: 750)'));
   });
 
   testWidgets('الافتتاحية مضبوطة على مقاسات مختلفة بلا قص أو فيض', (t) async {
@@ -351,10 +515,14 @@ void main() {
       t.view.physicalSize = size;
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
-      await t.pumpWidget(_app(SplashScreen(
-        homeBuilder: (_) => const Scaffold(body: Text('الرئيسية')),
-        onboardingBuilder: (_) => const Scaffold(body: Text('البداية')),
-      )));
+      await t.pumpWidget(
+        _app(
+          SplashScreen(
+            homeBuilder: (_) => const Scaffold(body: Text('الرئيسية')),
+            onboardingBuilder: (_) => const Scaffold(body: Text('البداية')),
+          ),
+        ),
+      );
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text('الثعلب'), findsOneWidget, reason: '$size');
       expect(find.textContaining('أحمد'), findsWidgets, reason: '$size');

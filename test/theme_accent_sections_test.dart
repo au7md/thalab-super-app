@@ -81,10 +81,14 @@ void main() {
       expect(_ratio(dark.text, dark.card), greaterThanOrEqualTo(4.5));
       expect(_ratio(dark.muted, dark.card), greaterThanOrEqualTo(4.5));
       expect(_ratio(dark.muted, dark.background), greaterThanOrEqualTo(4.5));
-      expect(_ratio(dark.onHero, dark.heroGradient.colors.first),
-          greaterThanOrEqualTo(4.5));
-      expect(_ratio(dark.onHero, dark.heroGradient.colors.last),
-          greaterThanOrEqualTo(4.5));
+      expect(
+        _ratio(dark.onHero, dark.heroGradient.colors.first),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _ratio(dark.onHero, dark.heroGradient.colors.last),
+        greaterThanOrEqualTo(4.5),
+      );
     }
     // لمسة الثيم ليلًا في النشط/اللمسة لا في غمس الأسطح.
     expect(
@@ -132,9 +136,10 @@ void main() {
     for (final kind in ['card', 'chip', 'tile', 'cell', 'refresh']) {
       for (final mode in ['light', 'dark']) {
         expect(
-          File('android/app/src/main/res/drawable/'
-                  'widget_${kind}_bg_$mode.xml')
-              .existsSync(),
+          File(
+            'android/app/src/main/res/drawable/'
+            'widget_${kind}_bg_$mode.xml',
+          ).existsSync(),
           isTrue,
           reason: '$kind $mode',
         );

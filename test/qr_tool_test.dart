@@ -22,21 +22,22 @@ QrHistoryEntry _entry(
   QrKind kind = QrKind.text,
   bool favorite = false,
   int at = 0,
-}) =>
-    QrHistoryEntry(
-      id: 'id-$payload-$at',
-      kind: kind,
-      title: qrDefaultTitle(kind, payload),
-      payload: payload,
-      favorite: favorite,
-      createdAtMs: at,
-    );
+}) => QrHistoryEntry(
+  id: 'id-$payload-$at',
+  kind: kind,
+  title: qrDefaultTitle(kind, payload),
+  payload: payload,
+  favorite: favorite,
+  createdAtMs: at,
+);
 
 void main() {
   group('بناة الحمولات', () {
     test('النص يُقصّ من الأطراف ويبقى داخله حرفيًا', () {
       expect(
-          buildTextPayload('  مرحبًا\nبالعالم  ').payload, 'مرحبًا\nبالعالم');
+        buildTextPayload('  مرحبًا\nبالعالم  ').payload,
+        'مرحبًا\nبالعالم',
+      );
       expect(buildTextPayload('   ').error, QrPayloadError.empty);
       expect(
         buildTextPayload('x' * (qrMaxPayloadChars + 1)).error,
@@ -85,8 +86,10 @@ void main() {
       );
       expect(
         buildWifiPayload(
-                ssid: 'Old', password: '12345', security: QrWifiSecurity.wep)
-            .payload,
+          ssid: 'Old',
+          password: '12345',
+          security: QrWifiSecurity.wep,
+        ).payload,
         'WIFI:T:WEP;S:Old;P:12345;;',
       );
       expect(buildWifiPayload(ssid: ' ').error, QrPayloadError.missingSsid);
@@ -177,10 +180,7 @@ void main() {
       expect(image!.moduleCount, greaterThanOrEqualTo(21));
       expect(image.isDark(0, 0), isTrue); // علامة الركن
       expect(tryBuildQrImage('', QrErrorLevel.medium), isNull);
-      expect(
-        tryBuildQrImage('x' * 4000, QrErrorLevel.high),
-        isNull,
-      );
+      expect(tryBuildQrImage('x' * 4000, QrErrorLevel.high), isNull);
       // تصحيح أعلى = سعة أقل لنفس النص.
       final payload = 'x' * 2000;
       expect(tryBuildQrImage(payload, QrErrorLevel.low), isNotNull);
@@ -246,8 +246,10 @@ void main() {
   test('مسجل في المزيد كركن QR واحد', () {
     final tool = MoreRegistry.byId('qr');
     expect(tool, isNotNull);
-    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))),
-        contains('QR'));
+    expect(
+      tool!.titleFor(lookupAppLocalizations(const Locale('ar'))),
+      contains('QR'),
+    );
     expect(MoreRegistry.byId('qr-reader'), isNull);
   });
 

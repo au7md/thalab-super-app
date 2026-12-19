@@ -15,29 +15,28 @@ import 'support/screen_harness.dart';
 
 /// نص عرض عربي ثابت للاختبار النقي (الواجهة تأخذه من ARB فعليًا).
 String _arText(SettingsEntry e) => switch (e.id) {
-      'notifications_center' =>
-        'مركز الإشعارات المؤذن وصوت الأذان وأوقات التذكير',
-      'theme_mode' => 'وضع المظهر فاتح أو ليلي أو حسب نظام الجهاز',
-      'backup' => 'النسخ الاحتياطي والاستعادة تصدير بياناتك',
-      'licenses' => 'التراخيص والإسناد تراخيص الحزم',
-      _ => e.id,
-    };
+  'notifications_center' => 'مركز الإشعارات المؤذن وصوت الأذان وأوقات التذكير',
+  'theme_mode' => 'وضع المظهر فاتح أو ليلي أو حسب نظام الجهاز',
+  'backup' => 'النسخ الاحتياطي والاستعادة تصدير بياناتك',
+  'licenses' => 'التراخيص والإسناد تراخيص الحزم',
+  _ => e.id,
+};
 
 List<String> _ids(String q) =>
     searchSettingsMap(q, displayTextOf: _arText).map((e) => e.id).toList();
 
 Widget _app({Locale locale = LocaleController.arabic}) => MaterialApp(
-      theme: ThalabTheme.lightTheme,
-      locale: locale,
-      supportedLocales: LocaleController.supported,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const AppSettingsScreen(),
-    );
+  theme: ThalabTheme.lightTheme,
+  locale: locale,
+  supportedLocales: LocaleController.supported,
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: const AppSettingsScreen(),
+);
 
 Future<void> _pump(WidgetTester t, {Locale? locale}) async {
   t.view.physicalSize = const Size(1080, 2340);

@@ -18,10 +18,10 @@ void main() {
   });
 
   PrayerTimes timesAt(DateTime day) => PrayerTimes(
-        Coordinates(30.0444, 31.2357), // القاهرة
-        DateComponents.from(day),
-        prayerParamsFor(30.0444, 31.2357),
-      );
+    Coordinates(30.0444, 31.2357), // القاهرة
+    DateComponents.from(day),
+    prayerParamsFor(30.0444, 31.2357),
+  );
 
   test('تعديل الفجر +5 دقايق بيأخّر الوقت المحسوب 5 دقايق بالظبط', () {
     final day = DateTime(2026, 1, 15);

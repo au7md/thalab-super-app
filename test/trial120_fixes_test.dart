@@ -35,10 +35,9 @@ void main() {
     };
     test('كل تخطيطات الويدجت بعناصر مسموحة فقط', () {
       final dir = Directory('android/app/src/main/res/layout');
-      final layouts = dir
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.contains('widget_'));
+      final layouts = dir.listSync().whereType<File>().where(
+        (f) => f.path.contains('widget_'),
+      );
       expect(layouts, isNotEmpty);
       for (final f in layouts) {
         final tags = RegExp(r'<([A-Za-z][A-Za-z0-9_.]*)')
@@ -46,15 +45,18 @@ void main() {
             .map((m) => m.group(1)!)
             .where((t) => t != '?xml');
         for (final t in tags) {
-          expect(allowed, contains(t),
-              reason: '${f.path} يستخدم <$t> غير المسموح في RemoteViews');
+          expect(
+            allowed,
+            contains(t),
+            reason: '${f.path} يستخدم <$t> غير المسموح في RemoteViews',
+          );
         }
       }
     });
 
     test('كل مستقبل ويدجت في المانيفست له صنف Kotlin', () {
-      final manifest =
-          File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
       final kotlin =
           Directory('android/app/src/main/kotlin/com/au7md/thalab_app')
               .listSync()
@@ -62,10 +64,8 @@ void main() {
               .map((f) => f.readAsStringSync())
               .join('\n');
       final receivers = RegExp(
-              r'android:name="com\.au7md\.thalab_app\.(Thalab\w*WidgetReceiver)"')
-          .allMatches(manifest)
-          .map((m) => m.group(1)!)
-          .toSet();
+        r'android:name="com\.au7md\.thalab_app\.(Thalab\w*WidgetReceiver)"',
+      ).allMatches(manifest).map((m) => m.group(1)!).toSet();
       expect(receivers.length, greaterThanOrEqualTo(24));
       for (final r in receivers) {
         expect(kotlin, contains('class $r'), reason: 'المستقبل $r بلا صنف');
@@ -142,10 +142,10 @@ void main() {
 
   group('المؤذنون', () {
     test('الفجر فقط إسلام صبحي والعفاسي، ورفعت والدغريري والزهراني عامون', () {
-      expect(
-        MuezzinCatalog.fajrOnlyEntries.map((e) => e.id).toSet(),
-        {'catalog_fajr_islam_sobhi', 'catalog_fajr_afasy'},
-      );
+      expect(MuezzinCatalog.fajrOnlyEntries.map((e) => e.id).toSet(), {
+        'catalog_fajr_islam_sobhi',
+        'catalog_fajr_afasy',
+      });
       for (final id in [
         'catalog_fajr_refaat',
         'catalog_fajr_daghreeri',
@@ -178,14 +178,20 @@ void main() {
         final dark = preset.surfaces(true);
         for (final c in dark.heroGradient.colors) {
           expect(
-              c.computeLuminance(), lessThan(preset.primary.computeLuminance()),
-              reason: '${preset.name} بطل داكن صارخ');
+            c.computeLuminance(),
+            lessThan(preset.primary.computeLuminance()),
+            reason: '${preset.name} بطل داكن صارخ',
+          );
           final l1 = dark.onHero.computeLuminance();
           final l2 = c.computeLuminance();
-          final ratio = (l1 > l2 ? l1 + 0.05 : l2 + 0.05) /
+          final ratio =
+              (l1 > l2 ? l1 + 0.05 : l2 + 0.05) /
               (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
-          expect(ratio, greaterThanOrEqualTo(4.5),
-              reason: '${preset.name} مقدمة البطل الداكن');
+          expect(
+            ratio,
+            greaterThanOrEqualTo(4.5),
+            reason: '${preset.name} مقدمة البطل الداكن',
+          );
         }
       }
     });

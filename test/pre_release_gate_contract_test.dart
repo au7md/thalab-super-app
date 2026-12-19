@@ -1,0 +1,106 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// عقود بوابة ما قبل الإصدار: أصل الثعلب webp، لا توقيع debug
+/// صامت، بصمة الشهادة وعدد mp3 مثبّتان في التحقق، صلاحيات
+/// workflow مقلّلة، حمولات الإشعار/الويدجت لا يبتلعها حارس
+/// الدفع، سقف لصق الاستيراد، حافظة الجيب محروسة، وعدّادات
+/// معزولة ومسجل مهدّأ وسقف ذاكرة صور.
+void main() {
+  String read(String path) => File(path).readAsStringSync();
+
+  test('أصل الثعلب webp في pubspec والثابت معًا، لا png', () {
+    expect(read('pubspec.yaml'), contains('assets/images/fox_icon.webp'));
+    expect(read('pubspec.yaml'), isNot(contains('fox_icon.png')));
+    final mascot = read('lib/core/fox_mascot.dart');
+    expect(mascot, contains("'assets/images/fox_icon.webp'"));
+    expect(mascot, isNot(contains('fox_icon.png')));
+  });
+
+  test('بناء release بلا key.properties يفشل إلا بعلم صريح', () {
+    final gradle = read('android/app/build.gradle.kts');
+    expect(gradle, contains('allowDebugSignedRelease'));
+    expect(gradle, contains('THALAB_ALLOW_DEBUG_SIGNED_RELEASE'));
+    expect(gradle, contains('throw GradleException'));
+    expect(gradle, contains('assembleRelease'));
+    // بوابة R8 في CI تمرّر العلم صراحة، لا تعتمد على صمت.
+    expect(
+      read('.github/workflows/ci.yml'),
+      contains("THALAB_ALLOW_DEBUG_SIGNED_RELEASE: '1'"),
+    );
+  });
+
+  test('verify_apk يثبّت بصمة الشهادة و17 ملف mp3', () {
+    final verify = read('tools/verify_apk.sh');
+    expect(
+      verify,
+      contains(
+        '8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49',
+      ),
+    );
+    expect(verify, contains('-eq 17'));
+    expect(verify, isNot(contains('-eq 21')));
+  });
+
+  test('صلاحيات release: البناء قراءة والكتابة للـdraft وحده', () {
+    final wf = read('.github/workflows/release-signed-apk.yml');
+    final buildAt = wf.indexOf('  build:');
+    final draftAt = wf.indexOf('  draft-release:');
+    expect(buildAt, greaterThanOrEqualTo(0));
+    expect(draftAt, greaterThan(buildAt));
+    // أعلى الملف قراءة فقط، والكتابة داخل وظيفة الـdraft فقط.
+    expect(wf.substring(0, buildAt), contains('contents: read'));
+    expect(wf.substring(0, draftAt), isNot(contains('contents: write')));
+    expect(wf.substring(draftAt), contains('contents: write'));
+    expect(wf, contains('needs: build'));
+    // أسرار التوقيع في وظيفة البناء وحدها.
+    expect(wf.substring(draftAt), isNot(contains('KEYSTORE_BASE64')));
+  });
+
+  test('حمولات الإشعار/الويدجت مستثناة من حارس 600ms', () {
+    final main = read('lib/main.dart');
+    expect(main, contains('bool fromPayload = false'));
+    expect(main, contains('if (!fromPayload &&'));
+    expect(main, contains('_openScreen(screen, fromPayload: true)'));
+    expect(main, contains('maximumSizeBytes = 64 << 20'));
+  });
+
+  test('لصق الاستيراد له نفس سقف الملف قبل أي فك', () {
+    final backup = read('lib/features/more/backup/backup_screen.dart');
+    final cap = backup.indexOf('raw.length > _maxImportBytes');
+    expect(cap, greaterThanOrEqualTo(0));
+    expect(cap, lessThan(backup.indexOf('isEncryptedBackupJson(raw)')));
+    expect(backup, contains('backupImportTooLarge'));
+  });
+
+  test('حافظة الجيب محروسة بـtry/catch نسخًا ومسحًا', () {
+    final vault = read('lib/features/more/vault2/vault2_actions_part.dart');
+    final copy = vault.substring(vault.indexOf('Future<void> _copySecret'));
+    final body = copy.substring(0, copy.indexOf('\n  }'));
+    expect('try {'.allMatches(body).length, greaterThanOrEqualTo(2));
+    expect(body, contains('Clipboard.setData'));
+    expect(body, contains('Clipboard.getData'));
+  });
+
+  test('عدّادا المواقيت ورمضان معزولان بنبضة لا setState للشاشة', () {
+    final prayer = read('lib/features/rafiq/prayer_times_screen.dart');
+    expect(prayer, contains('ValueNotifier<DateTime> _tick'));
+    expect(prayer, contains('_tick.value = now'));
+    final ramadan = read('lib/features/rafiq/ramadan_mode_screen.dart');
+    expect(ramadan, contains('ValueNotifier<DateTime> _tick'));
+    expect(ramadan, contains('_tick.value = _now()'));
+    // بوابة الانتظار والبطلان والمحطات كلها على النبضة.
+    expect(
+      'valueListenable: _tick'.allMatches(ramadan).length,
+      greaterThanOrEqualTo(4),
+    );
+  });
+
+  test('المسجل بمؤقّت واحد مهدّأ لا مؤقّتين', () {
+    final recorder = read('lib/features/music/voice_recorder_screen.dart');
+    expect(recorder, contains('Duration(milliseconds: 150)'));
+    expect(recorder, isNot(contains('Duration(milliseconds: 100)')));
+    expect(recorder, isNot(contains('Duration(milliseconds: 110)')));
+  });
+}
