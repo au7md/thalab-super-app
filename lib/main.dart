@@ -520,9 +520,13 @@ class _MainShellScreenState extends State<MainShellScreen>
     }
   }
 
-  void _showQuickActions(int tab) {
+  Future<void> _showQuickActions(int tab) async {
     // الخزنة مخفية من «المزيد»: الضغط المطوّل على تبويب «المزيد»
     // نفسه هو بابها، فيفتحها مباشرة بلا ورقة اختصارات تكشفها.
+    // الحكم بعد انتظار التحميل لا قبله: لو تأخر/فشل تحميل ما قبل
+    // أول إطار لا يُبنى القرار على قيمة افتراضية قديمة.
+    if (tab == 3) await VaultVisibility.load();
+    if (!mounted) return;
     if (tab == 3 && VaultVisibility.hidden.value) {
       _select(tab);
       _openScreen(const Vault2Screen());
