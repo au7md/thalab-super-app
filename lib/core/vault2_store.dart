@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -980,10 +979,11 @@ class Vault2Store extends ChangeNotifier {
       return false;
     }
     if (dek == null) return false;
+    final unlockedDek = dek;
     return _serialized(() async {
       if (generation != _generation) return false;
-      await _loadIndex(dek, prefs);
-      _key = dek;
+      await _loadIndex(unlockedDek, prefs);
+      _key = unlockedDek;
       await _afterSuccessfulUnlock(prefs);
       return true;
     }, waitMaintenance: false);
