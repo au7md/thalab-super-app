@@ -17306,11 +17306,11 @@ abstract class AppLocalizations {
   /// **'الهاتف صامت — الأذان مستمر بلا صوت'**
   String get adhanScreenSilent;
 
-  /// No description provided for @adhanScreenMuted.
+  /// No description provided for @adhanScreenAudioMuted.
   ///
   /// In ar, this message translates to:
   /// **'الصوت مكتوم — الأذان مستمر'**
-  String get adhanScreenMuted;
+  String get adhanScreenAudioMuted;
 
   /// No description provided for @adhanScreenCallMuted.
   ///

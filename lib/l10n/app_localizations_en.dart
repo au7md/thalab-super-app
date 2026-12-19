@@ -10140,7 +10140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanScreenSilent => 'Phone is silent — the adhan continues without sound';
 
   @override
-  String get adhanScreenMuted => 'Muted — the adhan continues';
+  String get adhanScreenAudioMuted => 'Muted — the adhan continues';
 
   @override
   String get adhanScreenCallMuted => 'Call in progress — sound returns after it';

@@ -10059,7 +10059,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanScreenSilent => 'الهاتف صامت — الأذان مستمر بلا صوت';
 
   @override
-  String get adhanScreenMuted => 'الصوت مكتوم — الأذان مستمر';
+  String get adhanScreenAudioMuted => 'الصوت مكتوم — الأذان مستمر';
 
   @override
   String get adhanScreenCallMuted => 'مكالمة جارية — الصوت يرجع بعدها';

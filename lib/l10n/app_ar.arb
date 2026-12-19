@@ -6786,7 +6786,7 @@
   },
   "adhanScreenRunning": "الأذان جارٍ الآن",
   "adhanScreenSilent": "الهاتف صامت — الأذان مستمر بلا صوت",
-  "adhanScreenMuted": "الصوت مكتوم — الأذان مستمر",
+  "adhanScreenAudioMuted": "الصوت مكتوم — الأذان مستمر",
   "adhanScreenCallMuted": "مكالمة جارية — الصوت يرجع بعدها",
   "adhanScreenFinished": "انتهى الأذان — تقبّل الله صلاتك",
   "adhanScreenStop": "إيقاف الأذان",

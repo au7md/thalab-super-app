@@ -168,7 +168,7 @@ class AdhanPalette {
 
 String _digits(String s, bool arabic) {
   if (!arabic) return s;
-  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  const eastern = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
   return s.replaceAllMapped(
       RegExp(r'\d'), (m) => eastern[int.parse(m.group(0)!)]);
 }
@@ -639,7 +639,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
             : widget.silent
                 ? l10n.adhanScreenSilent
                 : widget.muted
-                    ? l10n.adhanScreenMuted
+                    ? l10n.adhanScreenAudioMuted
                     : l10n.adhanScreenRunning;
     final muezzinFull = l10n.adhanScreenMuezzin(d.muezzinName);
     final nameAt = muezzinFull.indexOf(d.muezzinName);
@@ -754,29 +754,39 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                             fit: BoxFit.contain,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            l10n.adhanScreenBrand,
-                            style: TextStyle(
-                              color: p.ink,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                          Expanded(
+                            child: Text(
+                              l10n.adhanScreenBrand,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: p.ink,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                          const Spacer(),
-                          _glass(
-                            p,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.location_on,
-                                    size: 14, color: p.muted),
-                                const SizedBox(width: 4),
-                                Text(
-                                  d.locationLabel,
-                                  style:
-                                      TextStyle(color: p.muted, fontSize: 12.5),
-                                ),
-                              ],
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: _glass(
+                              p,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.location_on,
+                                      size: 14, color: p.muted),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      d.locationLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          color: p.muted, fontSize: 12.5),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -1244,21 +1254,29 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            PrayerSettings.labelFor(l10n, t.key),
-            style: TextStyle(
-              color: active ? const Color(0xFF2A1A0D) : p.muted,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              PrayerSettings.labelFor(l10n, t.key),
+              maxLines: 1,
+              style: TextStyle(
+                color: active ? const Color(0xFF2A1A0D) : p.muted,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(height: 3),
-          Text(
-            adhanClock(t.time, arabic: arabic),
-            style: TextStyle(
-              color: active ? const Color(0xFF2A1A0D) : p.muted,
-              fontSize: 11,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              adhanClock(t.time, arabic: arabic),
+              maxLines: 1,
+              style: TextStyle(
+                color: active ? const Color(0xFF2A1A0D) : p.muted,
+                fontSize: 11,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],

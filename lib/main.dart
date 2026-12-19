@@ -92,6 +92,7 @@ Future<void> main() async {
     guarded(PrayerSettings.load(), 'Prayer settings'),
     guarded(ThemeController.instance.load(), 'Theme'),
     guarded(LocaleController.instance.load(), 'Locale'),
+    guarded(VaultVisibility.load(), 'Vault visibility'),
   ]);
   // تهيئة الخدمات لا تبدأ قبل أول إطار: فكّ قاعدة المناطق
   // الزمنية وتهيئة الإشعارات عمل متزامن ثقيل كان يزاحم حركة
@@ -219,7 +220,6 @@ class _MainShellScreenState extends State<MainShellScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     MainShellScreen.tabIndex.value = 0;
-    VaultVisibility.load();
     // لقطة ويدجت الشاشة الرئيسية ببيانات حقيقية، ومزامنة أفعالها
     // الراجعة (سبحة/أذكار/مهام) عند كل فتح وعودة للتطبيق،
     // و«الجديد في النسخة» مرة واحدة بعد كل تحديث. كلاهما بعد
