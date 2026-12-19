@@ -2933,6 +2933,9 @@
   "verseCopiedToast": "نُسخت الآية",
   "vaultSetupFailed": "تعذّر تجهيز الخزنة، حاول مرة أخرى",
   "vaultTimeoutRetry": "الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.",
+  "vaultKeystoreUnavailable": "مفتاح حماية الجهاز غير متاح الآن، ولم يتغيّر شيء في خزنتك. أعد تشغيل الهاتف وحاول، أو افتح بالبصمة إن كانت مفعّلة.",
+  "vaultCorruptEnvelope": "بيانات فتح الخزنة تالفة على هذا الجهاز، ولم تُحذف. جرّب البصمة أو استيراد نسخة الخزنة المشفرة إن وُجدت.",
+  "vaultIndexUnreadable": "رقمك صحيح، لكن فهرس المحتوى لم يُقرأ. دخلت لوضع الاسترداد والمحتوى الخام محفوظ بلا حذف.",
   "vaultCreated": "تم إنشاء الخزنة ✓",
   "vaultPinChanged": "تم تغيير الرقم ✓",
   "vaultTooManyAttempts": "محاولات كثيرة، الخزنة مقفولة مؤقتاً",
@@ -6790,20 +6793,8 @@
   "adhanScreenCallMuted": "مكالمة جارية — الصوت يرجع بعدها",
   "adhanScreenFinished": "انتهى الأذان — تقبّل الله صلاتك",
   "adhanScreenStop": "إيقاف الأذان",
-  "adhanScreenReplay": "إعادة تشغيل الأذان",
   "adhanScreenStoppedToast": "توقف الأذان",
   "adhanScreenPlayingToast": "جارٍ تشغيل الأذان",
-  "adhanScreenNext": "الصلاة التالية {prayer} الساعة {time}",
-  "@adhanScreenNext": {
-    "placeholders": {
-      "prayer": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "adhanScreenDefaultLocation": "القاهرة، مصر",
   "adhanScreenClose": "إغلاق شاشة الأذان",
   "adhanScreenCompleted": "اكتمل الأذان",
@@ -6823,7 +6814,6 @@
   "adhanScreenAfterDuaSource": "رواه البخاري",
   "adhanScreenAdhkarAfter": "أذكار بعد الصلاة",
   "adhanScreenCloseShort": "إغلاق",
-  "adhanScreenReplayShort": "إعادة الأذان",
   "adhanPeriodMorning": "صباحًا",
   "adhanPeriodMidday": "ظهرًا",
   "adhanPeriodAfternoon": "عصرًا",

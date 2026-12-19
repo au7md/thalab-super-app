@@ -1276,6 +1276,33 @@ class MainActivity : FlutterFragmentActivity() {
         Vault2Picker.handleResult(this, requestCode, resultCode, data)
     }
 
+    // تركيز نافذة الثعلب نفسه: شاشة الأذان لا تظهر تلقائيًا
+    // والمستخدم داخله. onPause/onDestroy يطفئانه احتياطًا حتى
+    // لا يبقى علم قديم يمنع ظهورها على القفل/الرئيسية لاحقًا.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        AdhanScreenVisibility.appWindowFocused = hasFocus
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AdhanScreenVisibility.appActivityResumed = true
+    }
+
+    override fun onPause() {
+        AdhanScreenVisibility.appWindowFocused = false
+        AdhanScreenVisibility.appActivityResumed = false
+        super.onPause()
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode)
+        AdhanScreenVisibility.appInPictureInPicture =
+            isInPictureInPictureMode
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -1377,6 +1404,9 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        AdhanScreenVisibility.appWindowFocused = false
+        AdhanScreenVisibility.appActivityResumed = false
+        AdhanScreenVisibility.appInPictureInPicture = false
         setAdhanLockScreen(false)
         try { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } catch (_: Exception) {}
         try { unregisterReceiver(actionReceiver) } catch (_: Exception) {}

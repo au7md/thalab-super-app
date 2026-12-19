@@ -10,9 +10,10 @@ import org.json.JSONObject
 import java.util.Calendar
 
 // =============================================================================
-// ويدجت الثعلب الخمس فقط كما في التصميم المعتمد: الصلاة المجمعة
-// (في ThalabPrayerCombinedWidget)، عدّاد رمضان، الصوتيات، رفيقي
-// اليوم، اختصارات (المصحف/الأذكار/القبلة/QR). كلها بشكل ديناميكي
+// ويدجت الثعلب الست فقط كما في التصميم المعتمد v3: الصلاة
+// المجمعة (في ThalabPrayerCombinedWidget)، عدّاد رمضان،
+// الصوتيات، رفيقي اليوم، اختصارات (المصحف/الأذكار/القبلة/QR)،
+// والسبحة بحلقة تقدّم وعدّاد يعمل من الشاشة الرئيسية. كلها بشكل ديناميكي
 // فاتح/ليلي هادئ، وحجم افتراضي واسع ٤×٢ ومربع عند تصغيرها،
 // بلا قص نص ولا نقاط حذف. بياناتها لقطة حقيقية يدفعها التطبيق
 // (WidgetSnapshotService) ومواقيت الصلاة المحفوظة، وتتحدث كل دقيقة
@@ -119,6 +120,7 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
 
         val ramadan = W.section(context, "ramadan")
         if (ramadan == null) {
+            views.setProgressBar(R.id.w_progress, 100, 0, false)
             views.setTextViewText(R.id.w_big, "☾")
             views.setTextViewText(R.id.w_body, W.openAppText(context))
             views.setTextViewText(R.id.w_sub, "")
@@ -148,8 +150,15 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
             views.setTextViewText(
                 R.id.w_sub,
                 ThalabLocale.pick(
-                    context, "اللهم بلّغنا رمضان", "May we reach Ramadan"
+                    context,
+                    "اللهم بلّغنا رمضان وأعنّا على صيامه وقيامه",
+                    "May we reach Ramadan and fast and pray it"
                 )
+            )
+            // شريط تقدّم السنة نحو رمضان كما في v3.
+            views.setProgressBar(
+                R.id.w_progress, 100,
+                ((354 - days).coerceIn(0, 354) * 100 / 354), false
             )
             return views
         }
@@ -179,6 +188,9 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
         } else {
             W.openAppText(context)
         }
+        views.setProgressBar(
+            R.id.w_progress, 100, hijriDay.coerceIn(0, 30) * 100 / 30, false
+        )
         views.setTextViewText(R.id.w_big, W.digits(context, hijriDay))
         views.setTextViewText(
             R.id.w_title,
@@ -507,8 +519,121 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
     }
 }
 
+
 // -----------------------------------------------------------------------------
-// أفعال داخل الويدجت الخمس: تحديث يدوي وتشغيل الصوتيات فقط.
+// السبحة (سادسة v3): حلقة تقدّم وعدّاد وهدف ١٠٠ وزر + وتصفير
+// يعملان من الشاشة الرئيسية بلا فتح التطبيق. العدّاد محلي في
+// تفضيلات الويدجت ويُصفَّر مع يوم جديد، ولمس البطاقة يفتح
+// سبحة التطبيق. اهتزاز خفيف عند كل تسبيحة وأقوى عند الهدف.
+// -----------------------------------------------------------------------------
+object ThalabTasbihWidgetStore {
+    private const val PREFS = "thalab_widget_tasbih"
+    const val GOAL = 100
+
+    fun count(context: Context): Int {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString("day", "") != ThalabWidgetStore.dayKey(0)) {
+            prefs.edit().putString("day", ThalabWidgetStore.dayKey(0))
+                .putInt("count", 0).apply()
+            return 0
+        }
+        return prefs.getInt("count", 0).coerceIn(0, GOAL)
+    }
+
+    fun increment(context: Context): Int {
+        val next = count(context) + 1
+        val wrapped = if (next > GOAL) 1 else next
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("day", ThalabWidgetStore.dayKey(0))
+            .putInt("count", wrapped).apply()
+        return wrapped
+    }
+
+    fun reset(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("day", ThalabWidgetStore.dayKey(0))
+            .putInt("count", 0).apply()
+    }
+}
+
+class ThalabTasbihRingWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context,
+        appWidgetId: Int,
+        manager: AppWidgetManager
+    ): RemoteViews {
+        val wide = W.wide(manager, appWidgetId)
+        val views = RemoteViews(
+            context.packageName,
+            if (wide) R.layout.widget_tasbih_wide
+            else R.layout.widget_tasbih_square
+        )
+        views.setOnClickPendingIntent(
+            R.id.w_root, ThalabWidgetUpdater.openApp(context, "tasbih")
+        )
+        val count = ThalabTasbihWidgetStore.count(context)
+        views.setTextViewText(
+            R.id.w_title,
+            ThalabLocale.pick(context, "السبحة", "Tasbih")
+        )
+        views.setTextViewText(
+            R.id.w_goal,
+            ThalabLocale.pick(
+                context,
+                "الهدف ${W.digits(context, ThalabTasbihWidgetStore.GOAL)}",
+                "Goal ${ThalabTasbihWidgetStore.GOAL}"
+            )
+        )
+        views.setTextViewText(R.id.w_big, W.digits(context, count))
+        views.setTextViewText(
+            R.id.w_of,
+            ThalabLocale.pick(
+                context,
+                "من ${W.digits(context, ThalabTasbihWidgetStore.GOAL)}",
+                "of ${ThalabTasbihWidgetStore.GOAL}"
+            )
+        )
+        views.setProgressBar(
+            R.id.w_progress, ThalabTasbihWidgetStore.GOAL, count, false
+        )
+        views.setTextViewText(
+            R.id.w_body,
+            ThalabLocale.pick(context, "سُبْحَانَ اللَّه", "Subhan Allah")
+        )
+        views.setTextViewText(
+            R.id.w_sub,
+            ThalabLocale.pick(
+                context,
+                "اضغط + للتسبيح من الشاشة الرئيسية",
+                "Tap + to count from the home screen"
+            )
+        )
+        views.setTextViewText(
+            R.id.w_reset,
+            ThalabLocale.pick(context, "تصفير", "Reset")
+        )
+        views.setOnClickPendingIntent(
+            R.id.w_plus, ThalabWidgetUpdater.action(context, "tasbih_plus")
+        )
+        views.setOnClickPendingIntent(
+            R.id.w_reset, ThalabWidgetUpdater.action(context, "tasbih_reset")
+        )
+        val pal = ThalabWidgetTheme.apply(
+            views, context,
+            inkIds = intArrayOf(R.id.w_big, R.id.w_body),
+            mutedIds = intArrayOf(R.id.w_of, R.id.w_sub),
+            accentIds = intArrayOf(R.id.w_title),
+            chipIds = intArrayOf(R.id.w_goal, R.id.w_reset),
+            actionIds = intArrayOf(R.id.w_plus),
+            iconIds = intArrayOf(R.id.w_icon)
+        )
+        views.setTextColor(R.id.w_plus, pal.onAccent)
+        return views
+    }
+}
+
+// -----------------------------------------------------------------------------
+// أفعال داخل الويدجت الست: تحديث يدوي وتشغيل الصوتيات فقط.
 // -----------------------------------------------------------------------------
 class ThalabWidgetActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -523,6 +648,14 @@ class ThalabWidgetActionReceiver : BroadcastReceiver() {
             "music_ff" -> musicAction(
                 context, "THALAB_MEDIA_FAST_FORWARD", "music:ff"
             )
+            "tasbih_plus" -> {
+                val count = ThalabTasbihWidgetStore.increment(context)
+                vibrate(
+                    context,
+                    if (count >= ThalabTasbihWidgetStore.GOAL) 90L else 18L
+                )
+            }
+            "tasbih_reset" -> ThalabTasbihWidgetStore.reset(context)
         }
         ThalabWidgetUpdater.updateAll(context)
     }
@@ -532,6 +665,28 @@ class ThalabWidgetActionReceiver : BroadcastReceiver() {
      * الإشعار؛ ولو التطبيق مقتول يُفتح على الصوتيات وينفذ القصد
      * بعد استرجاع آخر مقطع، بدل بث لا يسمعه أحد.
      */
+    private fun vibrate(context: Context, ms: Long) {
+        try {
+            val vibrator = context.getSystemService(
+                Context.VIBRATOR_SERVICE
+            ) as? android.os.Vibrator ?: return
+            if (android.os.Build.VERSION.SDK_INT >=
+                android.os.Build.VERSION_CODES.O
+            ) {
+                vibrator.vibrate(
+                    android.os.VibrationEffect.createOneShot(
+                        ms, android.os.VibrationEffect.DEFAULT_AMPLITUDE
+                    )
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(ms)
+            }
+        } catch (_: Exception) {
+            // الاهتزاز تحسين لا شرط لعمل العدّاد
+        }
+    }
+
     private fun musicAction(context: Context, broadcast: String, payload: String) {
         if (ThalabWidgetStore.mediaAlive(context)) {
             context.sendBroadcast(

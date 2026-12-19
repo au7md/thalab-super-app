@@ -30,6 +30,8 @@ void main() {
   const secureChannel = MethodChannel(
     'plugins.it_nomads.com/flutter_secure_storage',
   );
+  const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+  late Directory tempDir;
 
   var deviceGen = 1;
   var bioGen = 1;
@@ -126,6 +128,21 @@ void main() {
         });
   }
 
+  void mockPathProvider() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathChannel, (call) async {
+          switch (call.method) {
+            case 'getTemporaryDirectory':
+            case 'getApplicationSupportDirectory':
+            case 'getApplicationDocumentsDirectory':
+            case 'getApplicationCacheDirectory':
+              return tempDir.path;
+            default:
+              return null;
+          }
+        });
+  }
+
   void clearKeystoreMock() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(keystoreChannel, null);
@@ -207,16 +224,23 @@ void main() {
     corruptNextUnwrapPepper = false;
     bioCancel = false;
     secure.clear();
+    tempDir = await Directory.systemTemp.createTemp('thalab_vault_migration_');
     mockKeystore();
     mockSecureStorage();
+    mockPathProvider();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await Vault2Store.instance.wipe();
   });
 
-  tearDown(() {
+  tearDown(() async {
     Vault2Keystore.operationTimeout = const Duration(seconds: 25);
     Vault2Keystore.biometricTimeout = const Duration(seconds: 90);
     clearKeystoreMock();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(secureChannel, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathChannel, null);
+    if (await tempDir.exists()) await tempDir.delete(recursive: true);
   });
 
   group('حفظ البيانات القديمة عند الهجرة', () {

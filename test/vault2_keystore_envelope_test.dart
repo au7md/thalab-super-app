@@ -425,11 +425,7 @@ void main() {
       store.lock();
 
       hangKeystore();
-      await expectLater(
-        store.unlock('135790'),
-        throwsA(isA<Vault2KeystoreTimeoutException>()),
-        reason: 'مهلة مميزة فلا تُحسب محاولة خاطئة في الواجهة',
-      );
+      expect(await store.unlockDetailed('135790'), Vault2UnlockResult.timeout);
       expect(await store.failCount(), 0);
       expect(prefs.getString(Vault2Store.kKekBundleV3), v3Before);
       expect(prefs.getString(Vault2Store.kIndex), indexBefore);

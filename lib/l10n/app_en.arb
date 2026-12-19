@@ -1815,6 +1815,9 @@
   "verseCopiedToast": "Verse copied",
   "vaultSetupFailed": "Could not set up the vault. Try again",
   "vaultTimeoutRetry": "The vault did not respond in time and nothing changed. Try again.",
+  "vaultKeystoreUnavailable": "This device's protection key is unavailable and nothing in your vault changed. Restart the phone and try again, or use fingerprint if enabled.",
+  "vaultCorruptEnvelope": "The vault unlock data on this device is damaged and was not deleted. Try fingerprint, or import an encrypted vault export if you have one.",
+  "vaultIndexUnreadable": "Your PIN is correct, but the content index could not be read. You are in recovery mode and the raw content is preserved, not deleted.",
   "vaultCreated": "Vault created ✓",
   "vaultPinChanged": "PIN changed ✓",
   "vaultTooManyAttempts": "Too many attempts. The vault is temporarily locked",
@@ -5593,20 +5596,8 @@
   "adhanScreenCallMuted": "Call in progress — sound returns after it",
   "adhanScreenFinished": "Adhan finished — may Allah accept your prayer",
   "adhanScreenStop": "Stop adhan",
-  "adhanScreenReplay": "Replay adhan",
   "adhanScreenStoppedToast": "Adhan stopped",
   "adhanScreenPlayingToast": "Playing the adhan",
-  "adhanScreenNext": "Next prayer {prayer} at {time}",
-  "@adhanScreenNext": {
-    "placeholders": {
-      "prayer": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "adhanScreenDefaultLocation": "Cairo, Egypt",
   "adhanScreenClose": "Close adhan screen",
   "adhanScreenCompleted": "Adhan complete",
@@ -5626,7 +5617,6 @@
   "adhanScreenAfterDuaSource": "Narrated by al-Bukhari",
   "adhanScreenAdhkarAfter": "Adhkar after prayer",
   "adhanScreenCloseShort": "Close",
-  "adhanScreenReplayShort": "Replay adhan",
   "adhanPeriodMorning": "AM",
   "adhanPeriodMidday": "PM",
   "adhanPeriodAfternoon": "PM",

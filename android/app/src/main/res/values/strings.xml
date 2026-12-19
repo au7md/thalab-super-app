@@ -6,4 +6,5 @@
     <string name="widget_music_label">Audio</string>
     <string name="widget_rafiqi_label">My companion today</string>
     <string name="widget_shortcuts_label">Thalab shortcuts</string>
+    <string name="widget_tasbih_label">Tasbih</string>
 </resources>

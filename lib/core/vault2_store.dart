@@ -39,6 +39,21 @@ enum Vault2SetupResult {
   /// Keystore/الاشتقاق لم يردّ في المهلة: لم يُحفظ ظرف أضعف
   /// ولم يُبنَ فوق قائم، والمحاولة من جديد هي المخرج.
   timeout,
+
+  /// Keystore فشل/مفتاحه مُبطَل: لم يُحفظ ظرف أضعف.
+  keystoreUnavailable,
+}
+
+/// نتيجة فتح مكتوبة النوع: «رقم غلط» حالة واحدة فقط من حالات
+/// الفشل، وباقي الحالات لا تُحسب محاولة خاطئة ولا تُقفل بعدّاد.
+enum Vault2UnlockResult {
+  success,
+  wrongPin,
+  timeout,
+  keystoreUnavailable,
+  corruptEnvelope,
+  indexUnreadable,
+  noVault,
 }
 
 /// «جيب الثعلب السري»: حسابات وملاحظات وملفات وكبسولات مشفّرة،
@@ -87,6 +102,10 @@ class Vault2Store extends ChangeNotifier {
   /// عنوان أو محتوى). البادئة vault2_ تُبقيها خارج النسخة الاحتياطية.
   static const String kCapsuleNotif = 'vault2_capsule_notif_v1';
 
+  /// نسخة خام من فهرس لم يُفك بمفتاح صحيح: تُحفظ قبل أي كتابة
+  /// جديدة فلا يضيع المحتوى أبدًا في مسار الاسترداد.
+  static const String kIndexArchive = 'vault2_index_unreadable_archive_v1';
+
   /// علامات ترحيل القديمة السابقة: لم يعد لها كود، وتُمسح مع المسح
   /// الكامل حتى لا يبقى أثر.
   static const List<String> _deadMigrationKeys = [
@@ -130,6 +149,14 @@ class Vault2Store extends ChangeNotifier {
 
   Uint8List? _key;
   List<Vault2Item> items = [];
+
+  /// آخر سبب فتح آمن للتشخيص (رمز فقط، بلا أي سرّ أو محتوى).
+  String lastUnlockDiagnostic = 'none';
+
+  /// فهرس لم يُفك رغم صحة المفتاح: الدخول للاسترداد فقط،
+  /// وحفظ الفهرس محجوب حتى يُؤرشف الخام صراحة.
+  bool _indexUnreadable = false;
+  bool get indexUnreadable => _indexUnreadable;
   final Map<String, Uint8List> _thumbs = {};
 
   bool get unlocked => _key != null;
@@ -155,6 +182,12 @@ class Vault2Store extends ChangeNotifier {
   /// بلا سقف مجموع: لفّ عالق + اشتقاق 310k + فك تحقق = عشرات
   /// الثواني من «جارٍ التحقق» رغم صحة الرقم، وكل فتح يعيدها.
   Future<void>? _maintenance;
+
+  /// طلب هجرة وصل أثناء هجرة جارية (فتح ثانٍ بعد فشل تحقق
+  /// الأولى مثلًا): يُحفظ ليُعاد بعد انتهائها بدل إهماله،
+  /// فلا يبقى الجيب على v1 حتى فتح لاحق غير مضمون.
+  ({SharedPreferences prefs, String pin, Uint8List dek, int epoch})?
+      _pendingMigration;
 
   /// تنظيف ما بعد فتح جارٍ: فتح متكرر لا يعيد انتظاره ولا
   /// يكدّس نسخة ثانية خلفه.
@@ -200,8 +233,11 @@ class Vault2Store extends ChangeNotifier {
   /// للاختبارات: انتظار اكتمال هجرة الخلفية حتميًا.
   @visibleForTesting
   Future<void> debugWaitForMaintenance() async {
-    final maintenance = _maintenance;
-    if (maintenance != null) await maintenance;
+    var maintenance = _maintenance;
+    while (maintenance != null) {
+      await maintenance;
+      maintenance = _maintenance;
+    }
   }
 
   int get accountCount =>
@@ -365,6 +401,10 @@ class Vault2Store extends ChangeNotifier {
       await _removePendingIfOurs(prefs, encoded);
       await _deleteLegacyBundle(prefs);
       return true;
+    } on Vault2KeystoreUnavailableException {
+      // Keystore موجود وفشل: لا تخفيض صامت لـv1، والمستدعي
+      // يعرض السبب الدقيق ويبقي القديم عاملًا.
+      rethrow;
     } on Vault2KeystoreTimeoutException {
       // مهلة ليست «لا Keystore»: المستدعي يقرر (إنشاء/تغيير رقم
       // يفشلان قابلًا للمحاولة بلا تخفيض v1، وهجرة عند فتح ناجح
@@ -425,6 +465,11 @@ class Vault2Store extends ChangeNotifier {
   // ------------------------------------------------------------ الحالة
   Future<bool> hasPin() async {
     final prefs = await _prefs;
+    // إنشاء اكتمل في الخلفية بعد مهلة واجهة: لا كاش قديم.
+    await prefs.reload().timeout(
+      const Duration(seconds: 5),
+      onTimeout: () {},
+    );
     return _hasAnyBundle(prefs);
   }
 
@@ -465,7 +510,9 @@ class Vault2Store extends ChangeNotifier {
   Future<DateTime?> lockUntil() async {
     final prefs = await _prefs;
     final ms = prefs.getInt(kLockUntil) ?? 0;
-    if (ms <= DateTime.now().millisecondsSinceEpoch) return null;
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    // قيمة تالفة/ساعة كانت متقدمة: سقف ساعة، لا قفل لأسابيع.
+    if (ms <= nowMs || ms > nowMs + 3600000) return null;
     return DateTime.fromMillisecondsSinceEpoch(ms);
   }
 
@@ -506,7 +553,8 @@ class Vault2Store extends ChangeNotifier {
     return _serialized(() => _setupDetailed(pin));
   }
 
-  Future<Vault2SetupResult> _setupDetailed(String pin) async {
+  Future<Vault2SetupResult> _setupDetailed(String rawPin) async {
+    final pin = normalizePin(rawPin);
     if (!Vault2Pin.isValid(pin)) return Vault2SetupResult.invalidPin;
     if (Vault2Pin.isWeak(pin)) return Vault2SetupResult.weakPin;
     final prefs = await _prefs;
@@ -540,6 +588,9 @@ class Vault2Store extends ChangeNotifier {
       if (!v3Ok && !await _writeLegacyBundle(prefs, pin, dek)) {
         return Vault2SetupResult.indexSaveFailed;
       }
+    } on Vault2KeystoreUnavailableException {
+      await prefs.remove(kKekBundleV3Pending);
+      return Vault2SetupResult.keystoreUnavailable;
     } on Vault2KeystoreTimeoutException {
       await prefs.remove(kKekBundleV3Pending);
       return Vault2SetupResult.timeout;
@@ -547,7 +598,12 @@ class Vault2Store extends ChangeNotifier {
       await prefs.remove(kKekBundleV3Pending);
       return Vault2SetupResult.timeout;
     }
+    // تحقق أن الظرف وصل التخزين فعلًا قبل إعلان النجاح:
+    // كتابة prefs غير مُثبّتة كانت تعني خزنة تختفي عند الإغلاق.
+    await prefs.reload();
+    if (!_hasAnyBundle(prefs)) return Vault2SetupResult.indexSaveFailed;
     _key = dek;
+    _indexUnreadable = false;
     items = [];
     // فهرس فارغ أفضل جهد بعد ثبوت الظرف: فشله لا يلغي جيبًا
     // يفتح برقمه، وأول حفظ محتوى يكتبه كاملًا.
@@ -610,79 +666,192 @@ class Vault2Store extends ChangeNotifier {
   /// يرمي [Vault2KeystoreTimeoutException]/[TimeoutException]
   /// لو لم يردّ Keystore/الاشتقاق في المهلة: ليست محاولة خاطئة
   /// فلا تُحسب في قفل المحاولات، والبيانات لا تُمسّ.
-  Future<bool> unlock(String pin) =>
-      _serialized(() => _unlock(pin), waitMaintenance: false);
+  Future<bool> unlock(String pin) async {
+    final r = await unlockDetailed(pin);
+    return r == Vault2UnlockResult.success ||
+        r == Vault2UnlockResult.indexUnreadable;
+  }
 
-  Future<bool> _unlock(String pin) async {
+  Future<Vault2UnlockResult>? _unlockInFlight;
+  String? _unlockInFlightPin;
+
+  /// تطبيع أرقام عربية مشرقية/فارسية لآسكي: اختلاف لوحة
+  /// مفاتيح الإنشاء عن الفتح لا يجعل الرقم الصحيح غلطًا.
+  static String normalizePin(String pin) => pin.replaceAllMapped(
+    RegExp(r'[\u0660-\u0669\u06F0-\u06F9]'),
+    (m) {
+      final c = m.group(0)!.codeUnitAt(0);
+      return '${c >= 0x06F0 ? c - 0x06F0 : c - 0x0660}';
+    },
+  );
+
+  /// فتح بنتيجة مميزة. محاولة ثانية أثناء فتح جارٍ تنضم له
+  /// بدل أن تصطف خلفه في التسلسل فتتجاوز مهلة الواجهة وتُحسب
+  /// فشلًا بينما الأولى تنجح في الخلفية.
+  Future<Vault2UnlockResult> unlockDetailed(String rawPin) {
+    final pin = normalizePin(rawPin);
+    final inFlight = _unlockInFlight;
+    // انضمام لنفس الرقم فقط: رقم مختلف يصطف ولا يرث نتيجة غيره.
+    if (inFlight != null && _unlockInFlightPin == pin) return inFlight;
+    final run = _serialized(
+      () => _unlock(pin),
+      waitMaintenance: false,
+    );
+    _unlockInFlight = run;
+    _unlockInFlightPin = pin;
+    run.then<void>(
+      (_) {
+        if (identical(_unlockInFlight, run)) _unlockInFlight = null;
+      },
+      onError: (_) {
+        if (identical(_unlockInFlight, run)) _unlockInFlight = null;
+      },
+    );
+    return run;
+  }
+
+  Vault2UnlockResult _diag(Vault2UnlockResult r, String code) {
+    lastUnlockDiagnostic = code;
+    debugPrint('pocket unlock: $code');
+    return r;
+  }
+
+  Future<Vault2UnlockResult> _unlock(String pin) async {
     final prefs = await _prefs;
-    // مهلة Keystore في ظرف v3 لا تحبس الفتح كله: كانت تُرمى
-    // فلا يصل الرقم الصحيح لحزمة v1 القائمة أصلًا، وكل محاولة
-    // تعيد التعليق نفسه (خزنة أحمد لا تفتح). الآن تُسجَّل المهلة
-    // ويُجرَّب الظرف التالي ثم v1؛ ولا تُرمى إلا إن لم يفتح شيء
-    // فتبقى رسالة قابلة للمحاولة لا «رقم غلط».
+    await prefs.reload().timeout(
+      const Duration(seconds: 5),
+      onTimeout: () {},
+    );
+    var sawEnvelope = false;
+    var sawCorrupt = false;
+    var pepperOk = false;
     Object? v3Timeout;
+    String? unavailableCode;
+    var untested = false;
+    Uint8List? recoveryDek;
     for (final bundleKey in const [kKekBundleV3, kKekBundleV3Pending]) {
-      final bundle = Vault2Envelope.parse(prefs.getString(bundleKey));
-      if (bundle == null) continue;
+      final raw = prefs.getString(bundleKey);
+      if (raw == null || raw.isEmpty) continue;
+      sawEnvelope = true;
+      final bundle = Vault2Envelope.parse(raw);
+      if (bundle == null) {
+        sawCorrupt = true;
+        untested = true;
+        continue;
+      }
       final Uint8List? pepper;
       final Uint8List? dek;
       try {
         pepper = await Vault2Keystore.unwrapPepper(bundle.pepperWrappedB64);
-        if (pepper == null) continue;
+        if (pepper == null) {
+          unavailableCode = 'pepper_unavailable';
+          untested = true;
+          continue;
+        }
+        pepperOk = true;
         dek = await Vault2Envelope.open(
           pin: pin,
           bundle: bundle,
           pepper: pepper,
         );
+      } on Vault2KeystoreUnavailableException catch (e) {
+        unavailableCode = e.code;
+        untested = true;
+        continue;
       } on Vault2KeystoreTimeoutException catch (e) {
         v3Timeout = e;
+        untested = true;
         continue;
       } on TimeoutException catch (e) {
         v3Timeout = e;
+        untested = true;
+        continue;
+      } catch (e) {
+        // ملح/صيغة تالفة داخل الاشتقاق: ظرف غير مختبَر، لا رقم غلط.
+        sawCorrupt = true;
+        untested = true;
         continue;
       }
       if (dek == null) continue;
-      if (!await _loadIndex(dek, prefs)) return false;
+      final loaded = await _loadIndex(dek, prefs);
+      if (!loaded) {
+        // جرّب الأظرف الباقية: قد تحمل DEK المطابق للفهرس.
+        // لا ترقية ولا حذف بديل قبل إثبات تطابق الفهرس.
+        recoveryDek ??= dek;
+        continue;
+      }
       _key = dek;
       if (bundleKey == kKekBundleV3Pending) {
-        // مرحلي صالح والرئيسي تالف/غائب: رقِّ المرحلي مكانه.
-        await prefs.setString(kKekBundleV3, bundle.encode());
+        if (await prefs.setString(kKekBundleV3, bundle.encode())) {
+          await prefs.remove(kKekBundleV3Pending);
+        }
+      } else {
+        // مرحلي قديم برقم آخر لا يبقى صالحًا بجانب الرئيسي.
         await prefs.remove(kKekBundleV3Pending);
       }
       await _deleteLegacyBundle(prefs);
       await _afterSuccessfulUnlock(prefs);
-      return true;
+      return _diag(Vault2UnlockResult.success, 'v3_ok');
     }
     final bundle = _readKekBundle(prefs);
-    if (bundle == null) {
-      // لا بديل يفتح والمهلة وقعت: مهلة صريحة لا رقم غلط.
-      if (v3Timeout != null) throw v3Timeout;
-      return false;
+    if (bundle != null) {
+      sawEnvelope = true;
+      final (salt, wrapped) = bundle;
+      try {
+        final kek = await Vault2Crypto.deriveKeyAsync(pin, salt);
+        final dekText = Vault2Crypto.decryptText(wrapped, kek);
+        final dek = dekText == null ? null : Vault2Crypto.b64ToBytes(dekText);
+        if (dek != null && dek.length == Vault2Crypto.keyLen) {
+          final loaded = await _loadIndex(dek, prefs);
+          if (!loaded) {
+            recoveryDek ??= dek;
+          } else {
+          _key = dek;
+          if (prefs.getString(kKekBundle) == null) {
+            await _writeKekBundle(prefs, salt, wrapped);
+          }
+          // هجرة خلفية بلا انتظار داخل الفتح: الدخول فوري.
+          _startMigration(prefs, pin, dek);
+          await _afterSuccessfulUnlock(prefs);
+          return _diag(Vault2UnlockResult.success, 'v1_ok');
+          }
+        }
+      } on TimeoutException {
+        untested = true;
+        v3Timeout ??= TimeoutException('derive');
+      } catch (_) {
+        sawCorrupt = true;
+        untested = true;
+      }
     }
-    final (salt, wrapped) = bundle;
-    final kek = await Vault2Crypto.deriveKeyAsync(pin, salt);
-    final dekText = Vault2Crypto.decryptText(wrapped, kek);
-    final dek = dekText == null ? null : Vault2Crypto.b64ToBytes(dekText);
-    if (dek == null || dek.length != Vault2Crypto.keyLen) {
-      if (v3Timeout != null) throw v3Timeout;
-      return false;
+    if (recoveryDek != null) {
+      _key = recoveryDek;
+      _indexUnreadable = true;
+      items = [];
+      await _afterSuccessfulUnlock(prefs);
+      return _diag(Vault2UnlockResult.indexUnreadable, 'index_unreadable');
     }
-    if (!await _loadIndex(dek, prefs)) return false;
-    _key = dek;
-    if (prefs.getString(kKekBundle) == null) {
-      await _writeKekBundle(prefs, salt, wrapped);
+    // لا شيء فتح: السبب الدقيق، لا «رقم غلط» لكل شيء.
+    if (!sawEnvelope) {
+      return _diag(Vault2UnlockResult.noVault, 'no_envelope');
     }
-    // هجرة عند أول فتح ناجح: نفس الرقم ونفس DEK، بلا إعادة
-    // تشفير أي محتوى. تُنتظر بميزانية قصيرة فقط ثم تكمل في
-    // الخلفية: مجموع لفّها واشتقاقها وفك تحققها بلا سقف كان
-    // يحبس رقمًا صحيحًا في «جارٍ التحقق» عشرات الثواني وكل
-    // مرة. فشلها يبقي v1 عاملًا وتُعاد في الفتح الناجح التالي.
-    final migration = _startMigration(prefs, pin, dek);
-    await _afterSuccessfulUnlock(prefs);
-    if (migration != null) {
-      await migration.timeout(migrationWaitBudget, onTimeout: () {});
+    if (!untested && (pepperOk || bundle != null)) {
+      // كل ظرف اختُبر وفشل فك DEK: رقم غلط فعلًا وحده يُحسب.
+      return _diag(Vault2UnlockResult.wrongPin, 'wrong_pin');
     }
-    return true;
+    if (v3Timeout != null) {
+      return _diag(Vault2UnlockResult.timeout, 'keystore_timeout');
+    }
+    if (unavailableCode != null) {
+      return _diag(
+        Vault2UnlockResult.keystoreUnavailable,
+        'keystore_$unavailableCode',
+      );
+    }
+    if (sawCorrupt) {
+      return _diag(Vault2UnlockResult.corruptEnvelope, 'corrupt_envelope');
+    }
+    return _diag(Vault2UnlockResult.wrongPin, 'wrong_pin');
   }
 
   /// هجرة خلفية وحيدة: محاولة ثانية أثناء جريانها تنضم لها
@@ -695,8 +864,11 @@ class Vault2Store extends ChangeNotifier {
     String pin,
     Uint8List dek,
   ) {
-    if (_maintenance != null) return null;
     final epoch = _maintenanceEpoch;
+    if (_maintenance != null) {
+      _pendingMigration = (prefs: prefs, pin: pin, dek: dek, epoch: epoch);
+      return null;
+    }
     final completer = Completer<void>();
     _maintenance = completer.future;
     () async {
@@ -718,6 +890,13 @@ class Vault2Store extends ChangeNotifier {
           _maintenance = null;
         }
         completer.complete();
+        final pending = _pendingMigration;
+        _pendingMigration = null;
+        if (pending != null &&
+            pending.epoch == _maintenanceEpoch &&
+            (pending.prefs.getString(kKekBundleV3)?.isEmpty ?? true)) {
+          _startMigration(pending.prefs, pending.pin, pending.dek);
+        }
       }
     }();
     return completer.future;
@@ -772,7 +951,7 @@ class Vault2Store extends ChangeNotifier {
       final dek = Vault2Crypto.b64ToBytes(v);
       if (dek == null || dek.length != Vault2Crypto.keyLen) return false;
       final prefs = await _prefs;
-      if (!await _loadIndex(dek, prefs)) return false;
+      await _loadIndex(dek, prefs);
       _key = dek;
       await _afterSuccessfulUnlock(prefs);
       return true;
@@ -807,17 +986,23 @@ class Vault2Store extends ChangeNotifier {
     final prefs = await _prefs;
     final wrapped = prefs.getString(kBioWrapped);
     if (wrapped == null || wrapped.isEmpty) return false;
-    final dek = await Vault2Keystore.unwrapDekWithBiometric(
-      wrapped,
-      title: title,
-      subtitle: subtitle,
-      negativeButton: negativeButton,
-    );
+    final Uint8List? dek;
+    try {
+      dek = await Vault2Keystore.unwrapDekWithBiometric(
+        wrapped,
+        title: title,
+        subtitle: subtitle,
+        negativeButton: negativeButton,
+      );
+    } on Vault2KeystoreUnavailableException {
+      return false;
+    }
     if (dek == null) return false;
+    final unlockedDek = dek;
     return _serialized(() async {
       if (generation != _generation) return false;
-      if (!await _loadIndex(dek, prefs)) return false;
-      _key = dek;
+      await _loadIndex(unlockedDek, prefs);
+      _key = unlockedDek;
       await _afterSuccessfulUnlock(prefs);
       return true;
     }, waitMaintenance: false);
@@ -828,6 +1013,7 @@ class Vault2Store extends ChangeNotifier {
     // أي نسخة مشاركة/تصدير صريحة في الكاش تتمسح مع القفل.
     clearExportTemp();
     _key = null;
+    _indexUnreadable = false;
     items = [];
     _thumbs.clear();
     notifyListeners();
@@ -844,7 +1030,8 @@ class Vault2Store extends ChangeNotifier {
     return _serialized(() => _changePinDetailed(newPin));
   }
 
-  Future<Vault2SetupResult> _changePinDetailed(String newPin) async {
+  Future<Vault2SetupResult> _changePinDetailed(String rawNewPin) async {
+    final newPin = normalizePin(rawNewPin);
     final key = _key;
     if (key == null) return Vault2SetupResult.locked;
     if (!Vault2Pin.isValid(newPin)) return Vault2SetupResult.invalidPin;
@@ -863,6 +1050,8 @@ class Vault2Store extends ChangeNotifier {
           ? await _writeV3Bundle(prefs, newPin, key)
           : await _writeV3Bundle(prefs, newPin, key) ||
                 await _writeLegacyBundle(prefs, newPin, key);
+    } on Vault2KeystoreUnavailableException {
+      return Vault2SetupResult.keystoreUnavailable;
     } on Vault2KeystoreTimeoutException {
       return Vault2SetupResult.timeout;
     } on TimeoutException {
@@ -884,7 +1073,7 @@ class Vault2Store extends ChangeNotifier {
   /// تسجيل محاولة خاطئة؛ يُرجع عدد المحاولات الحالي.
   Future<int> registerFail() async {
     final prefs = await _prefs;
-    final fails = (prefs.getInt(kFails) ?? 0) + 1;
+    final fails = ((prefs.getInt(kFails) ?? 0) + 1).clamp(0, 50);
     await prefs.setInt(kFails, fails);
     if (fails >= maxFails) {
       final rounds = fails ~/ maxFails;
@@ -908,6 +1097,8 @@ class Vault2Store extends ChangeNotifier {
       wrapped = await Vault2Keystore.wrapDekForBiometric(key);
     } on Vault2KeystoreTimeoutException {
       return false;
+    } on Vault2KeystoreUnavailableException {
+      return false;
     }
     if (wrapped == null) return false;
     // قفل/مسح/إيقاف بصمة أثناء اللف الخلفي: لا بعث ملفوف
@@ -930,11 +1121,19 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> _loadIndex(Uint8List key, SharedPreferences prefs) async {
     final raw = prefs.getString(kIndex);
     if (raw == null || raw.isEmpty) {
+      _indexUnreadable = false;
       items = [];
       return true;
     }
     final plain = await Vault2Crypto.decryptTextAsync(raw, key);
-    if (plain == null) return false;
+    if (plain == null) {
+      // مفتاح صحيح وفهرس لا يُفك: استرداد بلا فقدان، الخام
+      // يبقى كما هو وحفظ الفهرس محجوب حتى الأرشفة الصريحة.
+      _indexUnreadable = true;
+      items = [];
+      return false;
+    }
+    _indexUnreadable = false;
     final idx = Vault2Index.parse(plain);
     // الانتهاء الذاتي يُنفَّذ عند أول فتح بعد الموعد: العنصر المنتهي
     // يُحذف من الفهرس وملفاته، ويُعاد حفظ الفهرس بلا أثر له.
@@ -951,7 +1150,25 @@ class Vault2Store extends ChangeNotifier {
   }
 
   /// يكتب الفهرس مشفّراً، ويتحقق من إمكانية فكّه قبل الكتابة.
+  /// أرشفة الفهرس الخام غير المقروء ثم السماح بفهرس جديد:
+  /// الخام محفوظ كاملًا في مفتاح أرشيف، فلا فقدان أبدًا.
+  Future<bool> archiveUnreadableIndex() async {
+    if (!_indexUnreadable) return true;
+    final prefs = await _prefs;
+    final raw = prefs.getString(kIndex);
+    if (raw != null && raw.isNotEmpty) {
+      if (!await prefs.setString(kIndexArchive, raw)) return false;
+    }
+    _indexUnreadable = false;
+    items = [];
+    final key = _key;
+    if (key != null) await _saveIndex(prefs, key);
+    notifyListeners();
+    return true;
+  }
+
   Future<bool> _saveIndex(SharedPreferences prefs, Uint8List key) async {
+    if (_indexUnreadable) return false;
     try {
       final plain = jsonEncode(Vault2Index(items: items).toJson());
       final enc = await Vault2Crypto.encryptTextAsync(plain, key);
@@ -1466,6 +1683,7 @@ class Vault2Store extends ChangeNotifier {
       kKekBundleV3Pending,
       kBioWrapped,
       kIndex,
+      kIndexArchive,
       kFails,
       kLockUntil,
       kBio,

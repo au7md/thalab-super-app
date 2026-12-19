@@ -33,7 +33,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
         _ready = true;
       });
       _startTicker();
-      if (has && bio && until == null) _biometric();
+      // ملفوف بصمة موجود ولو العلم مطفأ: مسار استرداد شرعي
+      // إن تعذّر مفتاح الجهاز لاحقًا.
+      final wrapped = await _store.hasBiometricWrapped();
+      if (has && (bio || wrapped) && until == null) _biometric();
     } catch (e) {
       debugPrint('pocket init: $e');
       if (mounted) _setState(() => _ready = true);
@@ -181,10 +184,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
         // ورسالة المهلة بدل «جارٍ التحقق» بلا نهاية.
         final result = _changing
             ? await _store.changePinDetailed(pin).timeout(
-                const Duration(seconds: 35),
+                const Duration(seconds: 90),
               )
             : await _store.setupDetailed(pin).timeout(
-                const Duration(seconds: 35),
+                const Duration(seconds: 90),
               );
         if (result != Vault2SetupResult.success) {
           _setState(() => _first = null);
@@ -199,6 +202,8 @@ extension _Vault2LockPart on _Vault2ScreenState {
             Vault2SetupResult.indexSaveFailed =>
               l10n.vaultIndexSaveFailedExplain,
             Vault2SetupResult.timeout => l10n.vaultTimeoutRetry,
+            Vault2SetupResult.keystoreUnavailable =>
+              l10n.vaultKeystoreUnavailable,
             _ => l10n.vaultSetupFailed,
           });
           if (result == Vault2SetupResult.orphanIndex && mounted) {
@@ -231,10 +236,17 @@ extension _Vault2LockPart on _Vault2ScreenState {
         return;
       }
 
-      final ok = await _store.unlock(pin).timeout(
-        const Duration(seconds: 35),
+      final unlockResult = await _store.unlockDetailed(pin).timeout(
+        const Duration(seconds: 90),
+        onTimeout: () => _store.unlocked
+            ? Vault2UnlockResult.success
+            : Vault2UnlockResult.timeout,
       );
-      if (ok) {
+      if (unlockResult == Vault2UnlockResult.success ||
+          unlockResult == Vault2UnlockResult.indexUnreadable) {
+        if (unlockResult == Vault2UnlockResult.indexUnreadable) {
+          _toast(l10n.vaultIndexUnreadable);
+        }
         Haptics.mediumImpact();
         _setState(() {
           _unlocked = true;
@@ -250,6 +262,17 @@ extension _Vault2LockPart on _Vault2ScreenState {
         return;
       }
       Haptics.heavyImpact();
+      // غير الرقم الغلط: سبب دقيق، بلا عدّاد ولا قفل محاولات.
+      if (unlockResult != Vault2UnlockResult.wrongPin) {
+        _toast(switch (unlockResult) {
+          Vault2UnlockResult.keystoreUnavailable =>
+            l10n.vaultKeystoreUnavailable,
+          Vault2UnlockResult.corruptEnvelope => l10n.vaultCorruptEnvelope,
+          Vault2UnlockResult.timeout => l10n.vaultTimeoutRetry,
+          _ => l10n.vaultSetupFailed,
+        });
+        return;
+      }
       final fails = await _store.registerFail();
       final until = await _store.lockUntil();
       if (!mounted) return;
@@ -272,9 +295,18 @@ extension _Vault2LockPart on _Vault2ScreenState {
         _toast(l10n.vaultTimeoutRetry);
       }
     } on TimeoutException {
+      // إنشاء/فتح قد يكتمل في الخلفية بعد المهلة: حدّث الحالة
+      // فلا تبقى الواجهة في وضع إنشاء فوق خزنة منشأة برقمه.
+      final has = await _store.hasPin().catchError((Object _) => _hasPin);
       if (mounted) {
-        _setState(() => _first = null);
-        _toast(l10n.vaultTimeoutRetry);
+        _setState(() {
+          _first = null;
+          if (has) _hasPin = true;
+          if (_store.unlocked) _unlocked = true;
+        });
+        _toast(
+          _store.unlocked ? l10n.vaultCreated : l10n.vaultTimeoutRetry,
+        );
       }
     } catch (e) {
       // أي خطأ غير متوقع: رسالة وحالة قابلة للمحاولة بدل خطأ

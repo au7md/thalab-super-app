@@ -4476,6 +4476,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultTimeoutRetry => 'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.';
+  String get vaultKeystoreUnavailable => 'مفتاح حماية الجهاز غير متاح الآن، ولم يتغيّر شيء في خزنتك. أعد تشغيل الهاتف وحاول، أو افتح بالبصمة إن كانت مفعّلة.';
+  String get vaultCorruptEnvelope => 'بيانات فتح الخزنة تالفة على هذا الجهاز، ولم تُحذف. جرّب البصمة أو استيراد نسخة الخزنة المشفرة إن وُجدت.';
+  String get vaultIndexUnreadable => 'رقمك صحيح، لكن فهرس المحتوى لم يُقرأ. دخلت لوضع الاسترداد والمحتوى الخام محفوظ بلا حذف.';
 
   @override
   String get vaultCreated => 'تم إنشاء الخزنة ✓';
@@ -10070,8 +10073,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adhanScreenStop => 'إيقاف الأذان';
 
-  @override
-  String get adhanScreenReplay => 'إعادة تشغيل الأذان';
 
 
 
@@ -10084,10 +10085,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adhanScreenPlayingToast => 'جارٍ تشغيل الأذان';
 
-  @override
-  String adhanScreenNext(String prayer, String time) {
-    return 'الصلاة التالية $prayer الساعة $time';
-  }
 
   @override
   String get adhanScreenDefaultLocation => 'القاهرة، مصر';
@@ -10146,8 +10143,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adhanScreenCloseShort => 'إغلاق';
 
-  @override
-  String get adhanScreenReplayShort => 'إعادة الأذان';
 
   @override
   String get adhanPeriodMorning => 'صباحًا';

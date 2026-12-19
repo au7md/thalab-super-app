@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/vault2_crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +10,91 @@ import 'package:thalab_app/core/vault2_models.dart';
 import 'package:thalab_app/core/vault2_store.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const keystoreChannel = MethodChannel('com.au7md.thalab_app/vault_keystore');
+  const secureChannel = MethodChannel(
+    'plugins.it_nomads.com/flutter_secure_storage',
+  );
+  const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+  final secure = <String, String>{};
+  late Directory tempDir;
+
+  Uint8List fakeWrap(Uint8List plain) {
+    final blob = Uint8List(12 + plain.length + 16);
+    blob.setRange(12, 12 + plain.length, plain.reversed);
+    return blob;
+  }
+
+  Uint8List fakeUnwrap(Uint8List blob) =>
+      Uint8List.fromList(blob.sublist(12, blob.length - 16).reversed.toList());
+
+  void mockPlatformChannels() {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(keystoreChannel, (call) async {
+      switch (call.method) {
+        case 'wrapPepper':
+        case 'wrapDek':
+          return base64Encode(
+            fakeWrap(base64Decode(call.arguments['data'] as String)),
+          );
+        case 'unwrapPepper':
+        case 'unwrapDekBiometric':
+          return base64Encode(
+            fakeUnwrap(base64Decode(call.arguments['data'] as String)),
+          );
+        case 'deleteKeys':
+          return true;
+        case 'deviceKeySecurityLevel':
+          return 'trustedEnvironment';
+        default:
+          return null;
+      }
+    });
+    messenger.setMockMethodCallHandler(secureChannel, (call) async {
+      final key = call.arguments?['key'] as String?;
+      switch (call.method) {
+        case 'read':
+          return secure[key];
+        case 'write':
+          secure[key!] = call.arguments['value'] as String;
+          return null;
+        case 'delete':
+          secure.remove(key);
+          return null;
+        case 'deleteAll':
+          secure.clear();
+          return null;
+        case 'containsKey':
+          return secure.containsKey(key);
+        case 'readAll':
+          return Map<String, String>.from(secure);
+        default:
+          return null;
+      }
+    });
+    messenger.setMockMethodCallHandler(pathChannel, (call) async {
+      switch (call.method) {
+        case 'getTemporaryDirectory':
+        case 'getApplicationSupportDirectory':
+        case 'getApplicationDocumentsDirectory':
+        case 'getApplicationCacheDirectory':
+          return tempDir.path;
+        default:
+          return null;
+      }
+    });
+  }
+
+  void clearPlatformChannels() {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(keystoreChannel, null);
+    messenger.setMockMethodCallHandler(secureChannel, null);
+    messenger.setMockMethodCallHandler(pathChannel, null);
+  }
+
   group('Vault2Crypto نص', () {
     test('يشفّر ويفك نفس النص', () {
       final key = Vault2Crypto.deriveKey('123456', Vault2Crypto.newSalt());
@@ -193,8 +280,16 @@ void main() {
 
   group('جيب الثعلب السري', () {
     setUp(() async {
+      secure.clear();
+      tempDir = await Directory.systemTemp.createTemp('thalab_vault2_test_');
+      mockPlatformChannels();
       SharedPreferences.setMockInitialValues(<String, Object>{});
       await Vault2Store.instance.wipe();
+    });
+
+    tearDown(() async {
+      clearPlatformChannels();
+      if (await tempDir.exists()) await tempDir.delete(recursive: true);
     });
 
     test('حساب وملاحظة وكبسولة في أدراجها بعدّادات صادقة', () async {
@@ -275,7 +370,7 @@ void main() {
       expect(await store.unlock('135790'), isFalse);
       expect(await store.unlock('246801'), isTrue);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(Vault2Store.kKekBundle), isNotNull,
+      expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull,
           reason: 'الملح والمغلّف لازم يتكتبوا حزمة ذرية واحدة');
     });
 
@@ -332,7 +427,7 @@ void main() {
       await store.wipe();
       expect(await store.hasPin(), isFalse);
       expect(prefs.getString(Vault2Store.kIndex), isNull);
-      expect(prefs.getString(Vault2Store.kKekBundle), isNull);
+      expect(prefs.getString(Vault2Store.kKekBundleV3), isNull);
       expect(prefs.getBool('vault2_legacy_migrated'), isNull);
       expect(store.items, isEmpty);
       expect(store.unlocked, isFalse);
