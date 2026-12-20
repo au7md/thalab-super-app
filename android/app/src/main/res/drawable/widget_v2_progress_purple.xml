@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شريط 6dp: مسار rgba(246,236,219,.14) وتعبئة #9682C8 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle"><solid android:color="#24F6ECDB" /><corners android:radius="100dp" /></shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip><shape android:shape="rectangle"><solid android:color="#9682C8" /><corners android:radius="100dp" /></shape></clip>
+    </item>
+</layer-list>

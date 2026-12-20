@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- سطح موحد: linear-gradient(155deg,#242c29,#1a211e 62%,#161c1a) وحدّ rgba(246,236,219,.14) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#242C29" android:centerColor="#1A211E" android:centerY="0.62" android:endColor="#161C1A" />
+    <corners android:radius="26dp" />
+    <stroke android:width="1dp" android:color="#24F6ECDB" />
+</shape>

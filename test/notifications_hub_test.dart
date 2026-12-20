@@ -211,6 +211,9 @@ void main() {
       // مفاتيح لها تسميات قارئ شاشة.
       // التصميم المعتمد: بلا مفتاح يفعّل الكل.
       expect(find.bySemanticsLabel('تفعيل كل التنبيهات'), findsNothing);
+      await tester.scrollUntilVisible(
+          find.text('الأذان يحترم وضع الصامت'), -300);
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.bySemanticsLabel('الأذان يحترم وضع الصامت'), findsOneWidget);
 
       semantics.dispose();
@@ -255,11 +258,22 @@ void main() {
         find.textContaining('مساحة أصوات الأذان على الجهاز'),
         findsOneWidget,
       );
-      // أزرار الصوت المستورد موسومة (tooltip = تسمية قارئ الشاشة،
-      // نفس نمط أزرار التنزيل والحذف في البطاقة).
+      // معاينة وحذف موسومان (tooltip = تسمية قارئ الشاشة)،
+      // وبلا قلم وبلا تلميح إعادة تسمية: الضغط على اسم الصوت
+      // نفسه يفتح إعادة التسمية كباقي سطور المركز.
       expect(find.byTooltip('معاينة أذان مسجدنا'), findsOneWidget);
-      expect(find.byTooltip('إعادة تسمية أذان مسجدنا'), findsOneWidget);
+      expect(find.byTooltip('إعادة تسمية أذان مسجدنا'), findsNothing);
+      expect(find.byIcon(Icons.edit_rounded), findsNothing);
       expect(find.byTooltip('حذف أذان مسجدنا من الجهاز'), findsOneWidget);
+      await tester.tap(find.text('أذان مسجدنا'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(AlertDialog), findsOneWidget);
+      final renameField = tester.widget<TextField>(find.byType(TextField));
+      expect(renameField.controller!.text, 'أذان مسجدنا');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('أذان مسجدنا'), findsOneWidget);
 
       // وفي بطاقة الصلاة يظهر اختيار الظهر باسم الصوت لا معرّفه.
       // بطاقات الصلوات أعلى قسم الأصوات في التصميم المعتمد،
@@ -305,42 +319,71 @@ void main() {
       await tester.scrollUntilVisible(find.textContaining('الظهر •').last, 200);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      // اسم الصلاة وسطر ملخصه في بطاقة لا تتجاوز 84 بكسل ارتفاعًا.
-      final card = find.ancestor(
+      // سطر الصلاة نفسه (InkWell الضغط) لا يتجاوز 84 بكسل
+      // ارتفاعًا ولا يقصر عن هدف لمس 48، وبلا قلم في السطر.
+      final row = find.ancestor(
         of: find.textContaining('الظهر •').last,
-        matching: find.byType(Container),
+        matching: find.byType(InkWell),
       );
-      expect(tester.getSize(card.first).height, lessThanOrEqualTo(84));
+      expect(tester.getSize(row.first).height, lessThanOrEqualTo(84));
+      expect(tester.getSize(row.first).height, greaterThanOrEqualTo(48));
+      expect(find.byIcon(Icons.edit_rounded), findsNothing);
       await unmount(tester);
     });
 
-    testWidgets('افتراضيات المؤذنين والقلم وأذكار بعد الصلاة 30 وترتيب المزيد',
+    testWidgets('افتراضيات عفاسي/قطامي بلا قلم وضغطة سطر ورمضان بالمزيد',
         (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpHub(tester, const Locale('ar', 'EG'));
 
       // بلا أي اختيار محفوظ: الفجر إسلام صبحي — فجر، والظهر
-      // عبد الباسط، ولا «تنبيه النظام الافتراضي» في أي بطاقة.
+      // والعصر والعشاء مشاري العفاسي، والمغرب ناصر القطامي،
+      // ولا عبد الباسط ولا «تنبيه النظام الافتراضي» في أي سطر.
       expect(find.textContaining('إسلام صبحي'), findsWidgets);
-      expect(find.textContaining('عبد الباسط عبد الصمد'), findsWidgets);
+      expect(find.textContaining('مشاري راشد العفاسي'), findsWidgets);
+      expect(find.textContaining('ناصر القطامي'), findsWidgets);
+      expect(find.textContaining('عبد الباسط'), findsNothing);
       expect(find.textContaining('تنبيه النظام الافتراضي'), findsNothing);
-      // قلم بدل كلمة «تعديل»: أيقونة بتلميح، ولا نص تعديل ظاهر.
-      expect(find.byIcon(Icons.edit_rounded), findsWidgets);
-      expect(find.byTooltip('تعديل'), findsWidgets);
+      // ملخص غير الفجر فيه تنبيه قبل 15 دقيقة افتراضيًا.
+      expect(
+        find.byWidgetPredicate((w) =>
+            w is Text &&
+            (w.data ?? '').contains('مشاري راشد العفاسي') &&
+            (w.data ?? '').contains('15')),
+        findsWidgets,
+      );
+      // بلا قلم وبلا كلمة «تعديل» ولا تلميحها: الضغط على
+      // السطر نفسه يفتح تخصيص الصلاة.
+      expect(find.byIcon(Icons.edit_rounded), findsNothing);
+      expect(find.byTooltip('تعديل'), findsNothing);
       expect(find.text('تعديل'), findsNothing);
+      await tester.ensureVisible(find.textContaining('الظهر •').last);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.textContaining('الظهر •').last);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.textContaining('مشاري راشد العفاسي'), findsWidgets);
+      expect(tester.takeException(), isNull);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(BottomSheet), findsNothing);
 
-      // الأذكار: بعد الصلاة افتراضيًا 30 دقيقة، والنص كامل يلتف.
+      // الأذكار: بعد الصلاة افتراضيًا 30 دقيقة، والنص كامل
+      // يلتف، وتذكير رمضان ليس في هذا التبويب.
       await tester.tap(find.text('الأذكار'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
       expect(find.textContaining('بعد كل صلاة بـ 30 دقائق'), findsOneWidget);
+      expect(find.textContaining('رمضان'), findsNothing);
       expect(tester.takeException(), isNull);
 
-      // المزيد: «تنبيهات أخرى» أعلى من «ساعات الهدوء»، وخيارا
+      // المزيد: تذكير رمضان هنا ضمن «تنبيهات أخرى»، وهي أعلى
+      // من «ساعات الهدوء»، وخيارا
       // قناة الوسائط وقفل الصوت موجودان والتابع معطَّل بدونها.
       await tester.tap(find.text('المزيد'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('تنبيهات أخرى'), findsOneWidget);
+      expect(find.textContaining('رمضان'), findsWidgets);
       await tester.scrollUntilVisible(find.text('ساعات الهدوء'), 300);
       await tester.pump(const Duration(milliseconds: 300));
       expect(

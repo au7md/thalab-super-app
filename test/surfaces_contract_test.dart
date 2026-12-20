@@ -33,6 +33,13 @@ void main() {
     );
     expect(widget, isNot(contains('View.INVISIBLE')));
     expect(widget, contains('views.setTextViewText(nameIds[i], "—")'));
-    expect(widget, contains('cellBg(pal)'));
+    expect(widget, contains('views.setTextViewText(timeIds[i], "—")'));
+    // خلايا v2 ممتلئة حتى بلا بيانات: سطح الخلية العادي لا
+    // خلفية زجاجية/تذكرة قديمة ولا cellBg من النظام السابق.
+    expect(widget, contains('R.drawable.widget_v2_cell'));
+    expect(widget, contains('R.drawable.widget_v2_cell_on'));
+    expect(widget, isNot(contains('cellBg')));
+    expect(widget, isNot(contains('glass')));
+    expect(widget, isNot(contains('ticket')));
   });
 }

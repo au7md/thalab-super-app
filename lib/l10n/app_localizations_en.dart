@@ -366,10 +366,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAccentTitle => 'Theme color';
+  @override
   String get settingsFontTitle => 'App font';
+  @override
   String get settingsFontSub => 'Cairo is the official font; Alexandria and Readex Pro are options for your comfort. Quran verses and adhkar keep their Quranic font.';
+  @override
   String get settingsFontOfficial => 'Official';
+  @override
   String get settingsFontPreview => 'Althalab, your companion in prayer and dhikr · 12:30';
+  @override
   String get onboardingPermsRequired => 'Enable these permissions so adhan and prayer times work correctly, then continue.';
 
   @override
@@ -4517,59 +4522,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultTimeoutRetry => 'The vault did not respond in time and nothing changed. Try again.';
-  String get vaultKeystoreUnavailable => 'This device's protection key is unavailable and nothing in your vault changed. Restart the phone and try again, or use fingerprint if enabled.';
+  @override
+  String get vaultKeystoreUnavailable => 'This device\'s protection key is unavailable and nothing in your vault changed. Restart the phone and try again, or use fingerprint if enabled.';
+  @override
   String get vaultCorruptEnvelope => 'The vault unlock data on this device is damaged and was not deleted. Try fingerprint, or import an encrypted vault export if you have one.';
+  @override
   String get vaultIndexUnreadable => 'Your PIN is correct, but the content index could not be read. You are in recovery mode and the raw content is preserved, not deleted.';
 
   @override
   String get vaultCreated => 'Vault created ✓';
+  @override
   String get vaultSetupSubtitle => 'First-time vault setup';
+  @override
   String get vaultChooseMethodTitle => 'Choose how to lock your vault';
+  @override
   String get vaultChooseMethodSub => 'Pick what suits you; you can change it later after opening the vault.';
+  @override
   String get vaultMethodPin4 => '4 digits';
+  @override
   String get vaultMethodPin4Desc => 'Fast, easy to remember';
+  @override
   String get vaultMethodPin5 => '5 digits';
+  @override
   String get vaultMethodPin5Desc => 'Speed and security, balanced';
+  @override
   String get vaultMethodPin6 => '6 digits';
+  @override
   String get vaultMethodPin6Desc => 'Best for most people';
+  @override
   String get vaultMethodPattern => 'Draw pattern';
+  @override
   String get vaultMethodPatternDesc => 'At least 4 points';
+  @override
   String get vaultMethodText => 'Text or phrase';
+  @override
   String get vaultMethodTextDesc => 'At least 8 characters';
+  @override
   String get vaultRecommended => 'Recommended';
+  @override
   String get vaultStrengthMedium => 'Medium strength';
+  @override
   String get vaultStrengthGood => 'Good strength';
+  @override
   String get vaultStrengthHigh => 'High strength';
+  @override
   String get vaultStrengthStrongest => 'Strongest';
+  @override
   String get vaultBioOptionalAfter => 'Optional — after creating your code';
+  @override
   String get vaultForgotFinalWarn => 'If you forget your code you will never open the vault — there is no recovery. Keep it safe, and enable encrypted export after setup.';
+  @override
   String vaultContinueWith(String method) => 'Continue with $method';
+  @override
   String get vaultNextEnterConfirm => 'Next: enter your code, then confirm it once more';
+  @override
   String get vaultEnterCodeTitle => 'Enter your code';
+  @override
   String get vaultConfirmCodeTitle => 'Confirm your code';
+  @override
   String get vaultCodeInvalidExplain => 'The code does not match the chosen method: a PIN of its length, a pattern of at least 4 points, or text of at least 8 characters.';
+  @override
   String get vaultCodeWeakExplain => 'That code is too easy to guess, so it is not accepted. Choose one that is not all repeated and not a single straight line.';
+  @override
   String get vaultCodeMismatch => 'The codes do not match. Start again';
+  @override
   String get vaultCodeReenter => 'Re-enter the code to confirm';
+  @override
   String get vaultDrawPatternHint => 'Draw the pattern by sliding your finger over the dots';
+  @override
   String get vaultTextCodeHint => 'Type your secret text or phrase';
+  @override
   String get vaultOpenSubtitle => 'Open now — locks automatically after 3 idle minutes';
+  @override
   String get vaultSearchInsideHint => 'Search inside the vault…';
+  @override
   String get vaultEncryptedOnDevice => 'Encrypted on your device';
+  @override
   String vaultItemsInDrawers(int count) => '$count items saved in 4 drawers';
+  @override
   String get vaultYourDrawers => 'Your four drawers';
+  @override
   String get vaultEachDrawerPlace => 'Each drawer has its place';
+  @override
   String get vaultDrawerAccountsDesc => 'Passwords and sign-in details';
+  @override
   String get vaultDrawerNotesDesc => 'Private texts and ideas';
+  @override
   String get vaultDrawerFilesDesc => 'Important photos and documents';
+  @override
   String get vaultDrawerCapsulesDesc => 'Messages that open on time';
+  @override
   String get vaultNextCapsule => 'Next capsule';
+  @override
   String get vaultRecentItems => 'Recently saved';
+  @override
   String get vaultFilterPinned => 'Pinned';
+  @override
   String get vaultFilterLocked => 'Locked';
+  @override
   String get vaultFilterOpen => 'Open';
+  @override
   String get vaultAddToVault => 'Add to the vault';
+  @override
   String get vaultTabAccounts => 'Accounts';
+  @override
   String get vaultTabCapsulesFull => 'Time capsules';
 
   @override
@@ -5425,6 +5481,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String adhkarHubStats(int sections, int total) {
     return '$sections sections · $total adhkar';
   }
+
+  @override
+  String get adhkarSurahIkhlas => 'Al-Ikhlas';
+
+  @override
+  String get adhkarSurahFalaq => 'Al-Falaq';
+
+  @override
+  String get adhkarSurahNas => 'An-Nas';
 
   @override
   String get adhkarSearchHint => 'Search adhkar, duas, or chapters…';

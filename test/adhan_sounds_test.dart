@@ -88,13 +88,12 @@ void main() {
     await AdhanSounds.deleteLegacyFiles();
     expect(migrated, 3);
     final prefs = await SharedPreferences.getInstance();
-    // المهاجَر يروح لمؤذن فرضه الافتراضي لا لتنبيه النظام.
-    expect(prefs.getString('prayer_muezzin_fajr'),
-        AdhanSounds.defaultMuezzinFor('fajr'));
-    expect(prefs.getString('prayer_muezzin_dhuhr'),
-        AdhanSounds.defaultMuezzinFor('dhuhr'));
-    expect(prefs.getString('prayer_muezzin_asr'),
-        AdhanSounds.defaultMuezzinFor('asr'));
+    // المهاجَر يروح لمؤذن فرضه الافتراضي حرفيًا لا لتنبيه النظام:
+    // الفجر إسلام صبحي، والظهر والعصر مشاري العفاسي.
+    expect(
+        prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_islam_sobhi');
+    expect(prefs.getString('prayer_muezzin_dhuhr'), 'catalog_afasy');
+    expect(prefs.getString('prayer_muezzin_asr'), 'catalog_afasy');
     // الافتراضي والمستورد كما هي — المستورد لا يُمسّ أبدًا.
     expect(prefs.getString('prayer_muezzin_maghrib'), 'default');
     expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
@@ -110,28 +109,54 @@ void main() {
     expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
   });
 
-  test('بلا اختيار قديم لا هجرة ولا إشعار', () async {
+  test('بلا اختيار قديم أو غير جائز لا هجرة ولا إشعار', () async {
+    // جائز كلٌّ لفرضه: عفاسي الفجر للفجر، ورفعت العام للعصر،
+    // وتنبيه النظام صراحة للظهر، والمستورد للعشاء — لا يُمسّ أيٌّ.
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'prayer_muezzin_fajr': 'default',
+      'prayer_muezzin_fajr': 'catalog_fajr_afasy',
+      'prayer_muezzin_dhuhr': 'default',
+      'prayer_muezzin_asr': 'catalog_fajr_refaat',
       'prayer_muezzin_isha': 'user_9_1',
     });
     expect(await AdhanSounds.migrateRemovedSelections(), 0);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('prayer_muezzin_fajr'), 'default');
+    expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_afasy');
+    expect(prefs.getString('prayer_muezzin_dhuhr'), 'default');
+    expect(prefs.getString('prayer_muezzin_asr'), 'catalog_fajr_refaat');
     expect(prefs.getString('prayer_muezzin_isha'), 'user_9_1');
     expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isNull);
   });
 
-  test('افتراضي كل فرض مؤذن: الفجر إسلام صبحي والباقي مختلفون عامون', () {
-    expect(AdhanSounds.defaultMuezzinFor('fajr'), 'catalog_fajr_islam_sobhi');
-    expect(AdhanSounds.nameOf(AdhanSounds.defaultMuezzinFor('fajr')),
-        contains('إسلام صبحي'));
+  test('افتراضيات حرفية: إسلام صبحي وعفاسي وقطامي، 3 مختلفين، قبل 15',
+      () {
+    // القائمة الحرفية بقرار أحمد: الفجر إسلام صبحي — فجر،
+    // الظهر والعصر والعشاء مشاري العفاسي، المغرب ناصر القطامي.
+    expect(AdhanSounds.defaultMuezzinByPrayer, {
+      'fajr': 'catalog_fajr_islam_sobhi',
+      'dhuhr': 'catalog_afasy',
+      'asr': 'catalog_afasy',
+      'maghrib': 'catalog_nasser_qatami',
+      'isha': 'catalog_afasy',
+    });
     final defaults = [
       for (final k in AdhanSounds.prayerKeys) AdhanSounds.defaultMuezzinFor(k),
     ];
-    // خمسة مختلفون، ولا واحد منهم تنبيه النظام.
-    expect(defaults.toSet(), hasLength(5));
+    expect(defaults, [
+      'catalog_fajr_islam_sobhi',
+      'catalog_afasy',
+      'catalog_afasy',
+      'catalog_nasser_qatami',
+      'catalog_afasy',
+    ]);
+    // ثلاثة مختلفون فقط، ولا واحد منهم تنبيه النظام ولا عبد الباسط.
+    expect(defaults.toSet(), hasLength(3));
     expect(defaults, isNot(contains(AdhanSounds.defaultId)));
+    expect(defaults, isNot(contains('catalog_abdul_basit')));
+    expect(defaults.map(AdhanSounds.nameOf).join(' '),
+        isNot(contains('عبد الباسط')));
+    expect(AdhanSounds.nameOf(defaults[0]), contains('إسلام صبحي'));
+    expect(AdhanSounds.nameOf(defaults[1]), contains('العفاسي'));
+    expect(AdhanSounds.nameOf(defaults[3]), contains('القطامي'));
     // كلهم مدمجون أوفلاين ومسموحون لفرضهم؛ غير الفجر من العامين.
     for (final k in AdhanSounds.prayerKeys) {
       final id = AdhanSounds.defaultMuezzinFor(k);
@@ -142,7 +167,9 @@ void main() {
       }
     }
     expect(AdhanSounds.defaultMuezzinFor('unknown'), AdhanSounds.defaultId);
-    // أذكار بعد الصلاة افتراضيًا بعد 30 دقيقة لا 5.
+    // تنبيه قبل الأذان افتراضيًا 15 دقيقة لغير الفجر، وأذكار
+    // بعد الصلاة افتراضيًا بعد 30 دقيقة لا 5.
+    expect(RafiqNotificationsService.beforePrayerDefaultMins, 15);
     expect(RafiqNotificationsService.afterPrayerDefaultMins, 30);
   });
 }

@@ -9,8 +9,9 @@ import 'package:thalab_app/features/rafiq/adhan_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 /// عقود شاشة الأذان المعتمدة: تصميم لكل فرض، حمولة صارمة،
-/// إشعار كامل الشاشة وقفل، إيقاف عبر القناة الحالية، آية لكل
-/// فرض ودعاء بعد الأذان (بلا كتم ولا تذكير لاحق ولا إعادة أذان)،
+/// إشعار كامل الشاشة وقفل، إيقاف عبر القناة الحالية، محتوى
+/// موثّق ثلاثي بمصادره عربيًا وإنجليزيًا يثبت بعد الأذان على
+/// الدعاء (بلا كتم ولا تذكير لاحق ولا إعادة أذان)،
 /// صامت/مكالمة/تقليل حركة، وترجمة كاملة. سلوك المنصة الحقيقي
 /// (قفل، إذن أندرويد 14) يُحكم على الهاتف؛ هنا تُثبَّت النقاط.
 void main() {
@@ -36,20 +37,87 @@ void main() {
       expect(parseAdhanPayload('adhan:fajr:1:2'), isNull);
     });
 
-    test('ألوان المحاكاة المعتمدة لكل فرض', () {
-      expect(AdhanPalette.forKey('fajr').sky.first,
-          const Color(0xFF141F38));
-      expect(AdhanPalette.forKey('fajr').accent, const Color(0xFFEEBD8A));
-      expect(AdhanPalette.forKey('fajr').starsOpacity, 0.9);
-      expect(AdhanPalette.forKey('dhuhr').sky.first,
-          const Color(0xFF8FC7E8));
-      expect(AdhanPalette.forKey('dhuhr').starsOpacity, 0);
-      expect(AdhanPalette.forKey('asr').accent2, const Color(0xFFC07C2E));
-      expect(AdhanPalette.forKey('maghrib').sky.last,
-          const Color(0xFFEDA35F));
-      expect(AdhanPalette.forKey('isha').starsOpacity, 1);
-      expect(AdhanPalette.forKey('isha').moon, isTrue);
-      expect(AdhanPalette.forKey('dhuhr').moon, isFalse);
+    test('ألوان v2 الدقيقة لكل فرض بلا حقول التصميم القديم', () {
+      // الحقول القديمة محذوفة من اللوحة نهائيًا.
+      for (final dead in ['starsOpacity', 'accent2', 'moon']) {
+        expect(screen, isNot(contains(dead)), reason: dead);
+      }
+      // (سماء، قرص، توهّج وجهته، تمييز وفاتحه، حبر القرص وناعمه)
+      // لكل فرض كما في محاكاة widgets-adhan-v2 بالضبط.
+      final expected = <String, List<Object>>{
+        'fajr': [
+          [0xFF26343A, 0xFF1B272C, 0xFF12181B],
+          [0xFFA8DCC9, 0xFF5CA896, 0xFF35705F],
+          0x478FD0BD,
+          const Alignment(1, -1),
+          0xFF5CA896,
+          0xFF8FD0BD,
+          0xFFF4FFFB,
+          0xFFD7F3E8,
+        ],
+        'dhuhr': [
+          [0xFF34302A, 0xFF26231F, 0xFF171512],
+          [0xFFF7E3A1, 0xFFD9A84E, 0xFFA9762E],
+          0x47ECC987,
+          const Alignment(1, -1),
+          0xFFB9852F,
+          0xFFECC987,
+          0xFFFFFBEC,
+          0xFFFFF0C4,
+        ],
+        'asr': [
+          [0xFF382E2C, 0xFF2A2220, 0xFF191414],
+          [0xFFF2C9AE, 0xFFD18A6B, 0xFF9C5F47],
+          0x42EEBD9F,
+          const Alignment(-1, -1),
+          0xFFB96F4E,
+          0xFFEEBD9F,
+          0xFFFFF8F0,
+          0xFFFFE7D2,
+        ],
+        'maghrib': [
+          [0xFF2C3833, 0xFF1D2823, 0xFF141A17],
+          [0xFFF7C98A, 0xFFE08A3C, 0xFFB85F22],
+          0x52F0B27A,
+          const Alignment(-1, -1),
+          0xFFE08A3C,
+          0xFFF0B27A,
+          0xFFFFFAF0,
+          0xFFFFE9C9,
+        ],
+        'isha': [
+          [0xFF2E2A3D, 0xFF211E2E, 0xFF15131E],
+          [0xFFCFC0EE, 0xFF9682C8, 0xFF66549C],
+          0x42C3B2E8,
+          const Alignment(-1, -1),
+          0xFF9682C8,
+          0xFFC3B2E8,
+          0xFFFBF9FF,
+          0xFFE6DDFB,
+        ],
+      };
+      List<Color> colors(Object v) =>
+          [for (final c in v as List<int>) Color(c)];
+      for (final e in expected.entries) {
+        final p = AdhanPalette.forKey(e.key);
+        final v = e.value;
+        expect(p.sky, colors(v[0]), reason: '${e.key} sky');
+        expect(p.skyStops, [0, 0.52, 1], reason: '${e.key} stops');
+        expect(p.disc, colors(v[1]), reason: '${e.key} disc');
+        expect(p.glow, Color(v[2] as int), reason: '${e.key} glow');
+        expect(p.glowAlignment, v[3], reason: '${e.key} glowAlign');
+        expect(p.accent, Color(v[4] as int), reason: '${e.key} accent');
+        expect(p.accentLight, Color(v[5] as int),
+            reason: '${e.key} accentLight');
+        expect(p.discInk, Color(v[6] as int), reason: '${e.key} discInk');
+        expect(p.discSoft, Color(v[7] as int),
+            reason: '${e.key} discSoft');
+        // الحبر والبطاقة والخط مشتركة بين الفروض الخمسة.
+        expect(p.ink, const Color(0xFFF6ECDB), reason: '${e.key} ink');
+        expect(p.muted, const Color(0xFFB9AC97), reason: '${e.key} muted');
+        expect(p.card, const Color(0x12F6ECDB), reason: '${e.key} card');
+        expect(p.line, const Color(0x21F6ECDB), reason: '${e.key} line');
+      }
     });
 
     test('ساعة وعدّاد بأرقام مشرقية عربيًا وغربية إنجليزيًا', () {
@@ -142,17 +210,46 @@ void main() {
       expect(screen, isNot(contains('onLater')));
       expect(screen, isNot(contains('adhanScreenMute')));
       expect(screen, isNot(contains('adhanScreenLater')));
-      // آية لكل فرض ودعاء بعد الأذان وأزراره كما في المحاكاة.
-      for (final k in [
+      // مفاتيح آية لكل فرض القديمة محذوفة، وأزرار ما بعد
+      // الأذان كما في المحاكاة.
+      for (final dead in [
         'adhanScreenVerseFajr',
         'adhanScreenVerseDhuhr',
         'adhanScreenVerseAsr',
         'adhanScreenVerseMaghrib',
         'adhanScreenVerseIsha',
         'adhanScreenAfterDua',
+      ]) {
+        expect(screen, isNot(contains(dead)), reason: dead);
+      }
+      for (final k in [
         'adhanScreenAdhkarAfter',
         'adhanScreenCloseShort',
         'adhanScreenCompleted',
+      ]) {
+        expect(screen, contains(k), reason: k);
+      }
+      // المحتوى الموثّق ثلاثي فقط وبمصادره، عربيًا وإنجليزيًا:
+      // العنكبوت ٤٥، دعاء البخاري ٦١٤، حديث متفق عليه.
+      for (final k in [
+        'آية تتغير كل أذان',
+        'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ',
+        'سورة العنكبوت · الآية ٤٥',
+        'دعاء بعد الأذان',
+        'اللهم ربَّ هذه الدعوة التامة، والصلاة القائمة',
+        'رواه البخاري · ٦١٤',
+        'حديث يتغير كل أذان',
+        'أحبُّ الأعمال إلى الله: الصلاةُ على وقتِها',
+        'متفق عليه · البخاري ٥٢٧ ومسلم ٨٥',
+        'A verse that changes with each adhan',
+        'prayer prohibits immorality and wrongdoing',
+        'Surah Al-Ankabut · Verse 45',
+        'Dua after the adhan',
+        'Lord of this perfect call and established',
+        'Narrated by Al-Bukhari · 614',
+        'A hadith that changes with each adhan',
+        'most beloved deeds to Allah',
+        'Agreed upon · Al-Bukhari 527 and Muslim 85',
       ]) {
         expect(screen, contains(k), reason: k);
       }
@@ -228,7 +325,7 @@ void main() {
         "Key('adhan-orbit')",
         "Key('adhan-verse-card')",
         "Key('adhan-qibla')",
-        'verseH',
+        'contentH',
         'orbit',
         'AnimatedSwitcher',
         '_reveal(',
@@ -236,6 +333,10 @@ void main() {
       ]) {
         expect(screen, contains(k), reason: k);
       }
+      // سقف بطاقة المحتوى ١٩٠ وخلايا القصير جدًا ٤٨ بالضبط.
+      expect(screen, contains('math.min(190.0, remaining - orbit)'));
+      expect(screen, contains('veryCompact ? 48.0'));
+      expect(screen, isNot(contains('verseH')));
       expect(screen, isNot(contains('SingleChildScrollView')));
       expect(screen, isNot(contains('ListView')));
     });
@@ -255,19 +356,23 @@ void main() {
   });
 
   group('واجهة', () {
+    // التاريخ مقصود: ٢٠٢٦-٠١-٠٢ يبعد ٧٣٢ يومًا عن ٢٠٢٤،
+    // ففهرس المحتوى (٧٣٢×٥+ترتيب الفرض)%٣ يجعل الفجر على
+    // آية العنكبوت (٠) والظهر على الدعاء (١) والعصر على
+    // الحديث (٢)، فيُختبر الثلاثي كله بلا تخمين.
     AdhanScreenData data(String key) => AdhanScreenData(
           prayerKey: key,
-          prayerTime: DateTime(2026, 1, 1, 5, 13),
+          prayerTime: DateTime(2026, 1, 2, 5, 13),
           muezzinName: 'إسلام صبحي',
           locationLabel: 'القاهرة، مصر',
           dayTimes: [
-            AdhanDayTime('fajr', DateTime(2026, 1, 1, 5, 13)),
-            AdhanDayTime('sunrise', DateTime(2026, 1, 1, 6, 42)),
+            AdhanDayTime('fajr', DateTime(2026, 1, 2, 5, 13)),
+            AdhanDayTime('sunrise', DateTime(2026, 1, 2, 6, 42)),
             for (final k in adhanScreenPrayerKeys.skip(1))
-              AdhanDayTime(k, DateTime(2026, 1, 1, 5, 13)),
+              AdhanDayTime(k, DateTime(2026, 1, 2, 5, 13)),
           ],
           nextKey: 'dhuhr',
-          nextTime: DateTime(2026, 1, 1, 11, 53),
+          nextTime: DateTime(2026, 1, 2, 11, 53),
         );
 
     Widget app(Widget child, Locale locale, {double textScale = 1}) =>
@@ -313,12 +418,17 @@ void main() {
       ));
       await tester.pump();
       expect(find.text('الفجر'), findsWidgets);
-      expect(find.text('الصلاة خيرٌ من النوم'), findsNothing);
+      // فترة الفجر تحمل العبارة داخل نصّها الكامل.
+      expect(find.textContaining('الصلاة خير من النوم'), findsOneWidget);
       expect(find.text('٥:١٣'), findsWidgets);
       expect(find.text('إيقاف الأذان'), findsOneWidget);
-      expect(find.text('من القرآن الكريم'), findsOneWidget);
-      expect(find.textContaining('وَقُرْآنَ الْفَجْرِ'), findsOneWidget);
-      expect(find.text('سورة الإسراء · الآية ٧٨'), findsOneWidget);
+      // محتوى هذا التاريخ للفجر: آية العنكبوت ٤٥ بمصدرها.
+      expect(find.text('آية تتغير كل أذان'), findsOneWidget);
+      expect(
+          find.textContaining(
+              'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ'),
+          findsOneWidget);
+      expect(find.text('سورة العنكبوت · الآية ٤٥'), findsOneWidget);
       expect(find.text('كتم الصوت'), findsNothing);
       expect(find.text('ذكّرني لاحقًا'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -351,6 +461,62 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('إنجليزي: المحتوى الثلاثي كله بشاراته ومصادره',
+        (tester) async {
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // تاريخ البيانات يجعل فجر/ظهر/عصر على الآية/الدعاء/
+      // الحديث بالترتيب، فتُرى الإنجليزية للثلاثة فعلًا.
+      for (final (key, badge, snippet, source) in [
+        (
+          'fajr',
+          'A verse that changes with each adhan',
+          'prayer prohibits immorality and wrongdoing',
+          'Surah Al-Ankabut · Verse 45',
+        ),
+        (
+          'dhuhr',
+          'Dua after the adhan',
+          'perfect call',
+          'Narrated by Al-Bukhari · 614',
+        ),
+        (
+          'asr',
+          'A hadith that changes with each adhan',
+          'most beloved deeds to Allah',
+          'Agreed upon · Al-Bukhari 527 and Muslim 85',
+        ),
+      ]) {
+        await tester.pumpWidget(app(
+          AdhanScreenView(
+            data: data(key),
+            elapsed: const Duration(seconds: 30),
+            total: const Duration(seconds: 150),
+            running: true,
+            finished: false,
+            muted: false,
+            silent: false,
+            callMuted: false,
+            onStopReplay: () {},
+            onAdhkar: () {},
+            onClose: () {},
+          ),
+          const Locale('en'),
+        ));
+        // إتمام تبديل البطاقة (٣٥٠ms) حتى لا يبقى المحتوى السابق.
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text(badge), findsOneWidget, reason: key);
+        expect(find.textContaining(snippet), findsOneWidget, reason: key);
+        expect(find.text(source), findsOneWidget, reason: key);
+        // لا شارة ولا مصدر عربي يتسرّب للواجهة الإنجليزية.
+        expect(find.text('آية تتغير كل أذان'), findsNothing, reason: key);
+        expect(find.text('سورة العنكبوت · الآية ٤٥'), findsNothing,
+            reason: key);
+        expect(tester.takeException(), isNull, reason: key);
+      }
+    });
+
     testWidgets('بعد الأذان: دعاء وأزراره بلا صلاة تالية', (tester) async {
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1;
@@ -373,10 +539,14 @@ void main() {
         const Locale('ar'),
       ));
       await tester.pump();
-      expect(find.text('انتهى الأذان — تقبّل الله صلاتك'), findsOneWidget);
+      // النص الفعلي بعد الانتهاء: حالة الاكتمال بجانب المؤذن،
+      // والبطاقة ثابتة على دعاء بعد الأذان بشارته ومصدره.
       expect(find.text('اكتمل الأذان'), findsOneWidget);
-      expect(find.text('دعاء بعد الأذان · رواه البخاري'), findsOneWidget);
-      expect(find.textContaining('اللهم ربَّ هذه الدعوةِ'), findsOneWidget);
+      expect(find.text('دعاء بعد الأذان'), findsOneWidget);
+      expect(find.textContaining('اللهم ربَّ هذه الدعوة التامة'),
+          findsOneWidget);
+      expect(find.text('رواه البخاري · ٦١٤'), findsOneWidget);
+      expect(find.text('إيقاف الأذان'), findsNothing);
       expect(find.text('إغلاق'), findsOneWidget);
       expect(find.text('إعادة الأذان'), findsNothing);
       expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
@@ -464,10 +634,17 @@ void main() {
           ),
           findsWidgets,
         );
-        // مدار الشمس حاضر، وبلا عبارة نداء ولا موجة.
+        // مدار الشمس حاضر، وبلا عبارة نداء ولا موجة. حجمه
+        // بمقياسه: أكبر من ١٨٠ عند ٣٧٥، و١٦٠ فأكثر عند ٣٢٠
+        // القصير (١٦١٫٢٨ بالقياسات الحالية) بلا قصّ.
         expect(find.text('حيّ على الصلاة، حيّ على الفلاح'), findsNothing);
         final orbit = tester.getSize(find.byKey(const Key('adhan-orbit')));
-        expect(orbit.width, greaterThan(180));
+        if (size.width > 340) {
+          expect(orbit.width, greaterThan(180), reason: '$size');
+        } else {
+          expect(orbit.width, greaterThanOrEqualTo(160), reason: '$size');
+        }
+        expect(orbit.height, orbit.width, reason: '$size');
         expect(find.byKey(const Key('adhan-qibla')), findsOneWidget);
         // القبلة دائرية فعلًا (عرض = ارتفاع) وبدرجتها المعروضة.
         final qibla = tester.getSize(find.byKey(const Key('adhan-qibla')));
@@ -508,7 +685,8 @@ void main() {
         ));
         await tester.pump(const Duration(milliseconds: 800));
         expect(find.text('إيقاف الأذان'), findsOneWidget, reason: '$size');
-        expect(find.text('الصلاة خيرٌ من النوم'), findsNothing);
+        expect(find.textContaining('الصلاة خير من النوم'), findsOneWidget,
+            reason: '$size');
         // المواقيت الستة كلها حاضرة بخلايا مريحة الارتفاع.
         for (final k in [
           'fajr',
@@ -592,7 +770,7 @@ void main() {
       }
     });
 
-    testWidgets('هرمية طويلة: الفرض في قلب المدار والأزرار مريحة',
+    testWidgets('هرمية طويلة: الوقت ٤٨ فأكثر والاسم ١٦ في قلب المدار',
         (tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1;
@@ -614,10 +792,17 @@ void main() {
         const Locale('ar'),
       ));
       await tester.pump(const Duration(milliseconds: 800));
+      // الهرمية المعتمدة: الوقت هو البطل (٤٨ فأكثر) واسم
+      // الفرض فوقه هادئ بحجم ١٦ بالضبط.
       final name = tester.widget<Text>(
         find.byKey(const Key('adhan-prayer-name')),
       );
-      expect(name.style!.fontSize, greaterThanOrEqualTo(48));
+      expect(name.style!.fontSize, 16);
+      final time = tester.widget<Text>(
+        find.byKey(const Key('adhan-prayer-time')),
+      );
+      expect(time.style!.fontSize, greaterThanOrEqualTo(48));
+      expect(time.style!.fontSize, greaterThan(name.style!.fontSize!));
       expect(find.text('حيّ على الصلاة، حيّ على الفلاح'), findsNothing);
       expect(find.byKey(const Key('adhan-orbit')), findsOneWidget);
       expect(find.byKey(const Key('adhan-qibla')), findsOneWidget);

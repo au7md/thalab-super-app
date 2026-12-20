@@ -124,7 +124,7 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('الختمة: إضافة كاملة ثم مهام وتفاصيل وزر ختمة جديدة',
+  testWidgets('الختمة: إضافة كاملة ثم تفاصيل بلا مهام يوم وزر ختمة جديدة',
       (tester) async {
     _seed({'quran_last_page': 1});
 
@@ -141,7 +141,7 @@ void main() {
     await tester.tap(find.text('إنشاء الختمة وبدء الورد'));
     await _pump(tester, 8);
     expect(find.text('＋ ختمة جديدة'), findsOneWidget);
-    expect(find.text('مهام اليوم'), findsOneWidget);
+    expect(find.text('مهام اليوم'), findsNothing);
     expect(find.text('تفاصيل الخطة'), findsOneWidget);
     expect(find.textContaining('أكمل ورد اليوم من صفحة'), findsOneWidget);
     expect(find.byIcon(Icons.settings_rounded), findsNothing);
@@ -186,7 +186,7 @@ void main() {
     await _pump(tester, 8);
     // صفحة ٢: سورة البقرة، الجزء الأول، شريط آيات الصفحة.
     expect(find.text('سورة البقرة'), findsOneWidget);
-    expect(find.text('الجزء الأول'), findsOneWidget);
+    expect(find.text('الجزء ١'), findsOneWidget);
     expect(find.text('آيات الصفحة'), findsOneWidget);
     expect(find.text('اضغط رقم الآية لعرضها'), findsOneWidget);
     expect(find.byType(FoxMascot), findsNothing);
@@ -229,12 +229,15 @@ void main() {
         .dy;
     final medallionDy = tester.getCenter(find.text('٥').last).dy;
     expect(verseDy, lessThan(medallionDy));
-    expect(find.text('قالب الكارت'), findsOneWidget);
-    expect(find.text('ذهبي'), findsOneWidget);
-    expect(find.text('نعناعي'), findsOneWidget);
+    expect(find.bySemanticsLabel('قالب الكارت'), findsNWidgets(6));
     // التخصيص ٤ مجموعات قابلة للطي: المقاس/النص/العناصر مطوية.
-    expect(find.text('مقاس الكارت'), findsOneWidget);
+    expect(find.text('مربع ١:١'), findsOneWidget);
+    expect(find.text('عريض ١٦:٩'), findsOneWidget);
     expect(find.text('النص'), findsOneWidget);
+    // الكارت ثابت ظاهر والعناصر أسفل التمرير: نمرّر لها.
+    await tester.scrollUntilVisible(find.text('العناصر'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await _pump(tester, 2);
     expect(find.text('العناصر'), findsOneWidget);
     expect(find.text('إظهار اسم التطبيق «الثعلب»'), findsNothing);
     await tester.ensureVisible(find.text('العناصر'));
@@ -254,7 +257,7 @@ void main() {
       await _pump(tester, 2);
     }
     expect(find.text('حفظ كصورة'), findsOneWidget);
-    expect(find.text('إعادة ضبط التحرير'), findsOneWidget);
+    expect(find.byTooltip('إعادة ضبط التحرير'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

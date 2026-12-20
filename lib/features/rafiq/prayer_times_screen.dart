@@ -26,6 +26,7 @@ import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
 import '../../core/adhan_sounds.dart';
+import '../../core/muezzin_catalog.dart';
 import 'adhkar_hub_screen.dart';
 import 'qibla_screen.dart';
 import 'prayer_location_sheet.dart';
@@ -151,13 +152,26 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   /// مؤذنًا/تنبيهًا غيّره المستخدم للتو.
   void _loadNotifSummary(SharedPreferences prefs) {
     for (final key in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
-      // نفس افتراضي مركز الإشعارات: مؤذن الفرض لمن لم يختر.
-      _notifMuezzin[key] = prefs.getString('prayer_muezzin_$key') ??
+      // نفس افتراضي مركز الإشعارات: مؤذن الفرض لمن لم يختر
+      // (فجر إسلام صبحي، ظهر/عصر/عشاء العفاسي، مغرب القطامي).
+      // اختيار محفوظ من مجموعة الفرض الآخر (عام للفجر من
+      // منتقي قديم كان يعرض الكل، أو مؤذن فجر لغيره) لا يُعرض
+      // هنا أصلًا: الملخص يعرض افتراضي الفرض كما ستجدوله
+      // الخدمة، والهجرة تحفظه عند أول فتح للمركز/جدولة.
+      // تنبيه النظام والصوت الخاص جائزان لكل فرض ويبقيان.
+      final savedMuezzin = prefs.getString('prayer_muezzin_$key') ??
           AdhanSounds.defaultMuezzinFor(key);
-      // الفجر بلا تنبيه قبل الأذان (قرار أحمد).
+      _notifMuezzin[key] = MuezzinCatalog.allowedFor(savedMuezzin, key)
+          ? savedMuezzin
+          : AdhanSounds.defaultMuezzinFor(key);
+      // «قبل» افتراضيه 15 دقيقة لمن لم يختر، والمحفوظ محترم.
+      // الفجر وحده بلا تنبيه قبل الأذان (قرار سابق؛ منبّه قبل
+      // الفجر المنفصل في مركز الإشعارات هو تنبيه ما قبله).
       _notifBefore[key] = key == 'fajr'
           ? 0
-          : (prefs.getInt('prayer_notif_${key}_before') ?? 10).clamp(0, 120);
+          : (prefs.getInt('prayer_notif_${key}_before') ??
+                  RafiqNotificationsService.beforePrayerDefaultMins)
+              .clamp(0, 120);
       _notifAfter[key] = (prefs.getInt('prayer_notif_${key}_after') ??
               (key == 'fajr' ? 20 : 15))
           .clamp(0, 120);

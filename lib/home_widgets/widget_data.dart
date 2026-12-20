@@ -1,6 +1,6 @@
 import 'package:hijri/hijri_calendar.dart';
 
-/// منطق نقي لويدجت الشاشة الرئيسية العشر: اختيار آية اليوم، ذكر
+/// منطق نقي لويدجت الشاشة الرئيسية الست: اختيار آية اليوم، ذكر
 /// الوقت، أقرب مناسبة هجرية، خطوة رفيقي الجاية، ووجهات اللمس.
 /// بلا واجهة وبلا تخزين حتى يُختبر وحده؛ الخدمة في
 /// widget_snapshot_service.dart تجمع البيانات الحقيقية وتدفعها
@@ -140,6 +140,7 @@ bool isWidgetPayload(String payload) {
     'music',
     'music:play',
     'music:ff',
+    'music:rw',
     'qr',
     'sadaqah',
     'rafiqi',
@@ -175,9 +176,9 @@ int widgetPayloadTab(String payload) {
   return 0;
 }
 
-/// اختصارا ويدجت الصلاة v14 القابلان للتخصيص من إعدادات
+/// اختصارا ويدجت الصلاة القابلان للتخصيص من إعدادات
 /// المواقيت: قائمة مغلقة واحدة يتقاسمها Dart وKotlin،
-/// والافتراضي المصحف والسبحة كما في المحاكاة المعتمدة.
+/// والافتراضي المصحف والأذكار كما في محاكاة v2 المعتمدة.
 const List<String> prayerWidgetShortcutOptions = [
   'mushaf',
   'tasbih',
@@ -197,15 +198,15 @@ const String prayerWidgetShortcut2Key = 'prayer_widget_shortcut_2';
   String? second,
 ) {
   var a = prayerWidgetShortcutOptions.contains(first) ? first! : 'mushaf';
-  var b = prayerWidgetShortcutOptions.contains(second) ? second! : 'tasbih';
-  if (b == a) b = a == 'tasbih' ? 'mushaf' : 'tasbih';
+  var b = prayerWidgetShortcutOptions.contains(second) ? second! : 'adhkar';
+  if (b == a) b = a == 'adhkar' ? 'mushaf' : 'adhkar';
   return (a, b);
 }
 
-/// نمط ويدجت الصلاة من إعدادات المواقيت: متوازن (الافتراضي)،
-/// عدّاد بارز (لوحة الهيرو بلون الصلاة القادمة)، مواقيت بارزة
-/// (خلايا وأيقونات أرفع وهيرو أهدأ). قائمة مغلقة يتقاسمها
-/// Dart وKotlin، وقيمة غريبة تعود للمتوازن بلا كسر الويدجت.
+/// نمط ويدجت الصلاة القديم: محاكاة widgets-adhan-v2 المعتمدة
+/// نظام موحّد واحد بلا أنماط، فهذه المفاتيح لم تعد تُقرأ في
+/// Kotlin وبقيت هنا فقط حتى لا تنكسر شاشة الإعدادات الحالية
+/// إلى أن تُنظَّف؛ لا تُبنَ عليها واجهة جديدة.
 const List<String> prayerWidgetStyleOptions = [
   'balanced',
   'hero',

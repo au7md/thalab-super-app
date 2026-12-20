@@ -39,9 +39,11 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
             setOnClickPendingIntent(
                 R.id.w_root, ThalabWidgetUpdater.openApp(context, "prayer")
             )
-            val pal = ThalabWidgetTheme.palette(context)
-            setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
-            setTextColor(R.id.w_fallback_text, pal.ink)
+            setInt(
+                R.id.w_root, "setBackgroundResource",
+                R.drawable.widget_v2_card
+            )
+            setTextColor(R.id.w_fallback_text, ThalabWidgetTheme.INK)
             setTextViewText(
                 R.id.w_fallback_text,
                 ThalabLocale.pick(

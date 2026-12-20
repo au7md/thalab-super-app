@@ -27,18 +27,53 @@ void main() {
       }
     });
 
-    test('تسجيلات الفجر في تخصيص الفجر فقط', () {
-      expect(MuezzinCatalog.bundledForPrayer('fajr').length, 14);
+    test('الفجر مؤذناه فقط حرفيًا والعامون لغيره فقط وallowedFor تام', () {
+      // منتقي الفجر: مؤذنا الفجر وحدهما حرفيًا بالمعرّف والاسم،
+      // ولا عام واحد معهما (محمد رفعت وحمد الدغريري ومنصور
+      // الزهراني عامون لغير الفجر رغم أسماء معرّفاتهم القديمة).
+      const fajrIds = ['catalog_fajr_islam_sobhi', 'catalog_fajr_afasy'];
+      expect(
+          MuezzinCatalog.bundledForPrayer('fajr').map((e) => e.id).toList(),
+          fajrIds);
+      expect(MuezzinCatalog.forPrayer('fajr').map((e) => e.id).toList(),
+          fajrIds);
+      expect(
+          MuezzinCatalog.fajrOnlyEntries.map((e) => e.nameAr).toList(),
+          ['إسلام صبحي — أذان الفجر', 'مشاري راشد العفاسي — أذان الفجر']);
       for (final k in ['dhuhr', 'asr', 'maghrib', 'isha']) {
         final list = MuezzinCatalog.bundledForPrayer(k);
-        expect(list.length, 12);
-        expect(list.any((e) => e.fajrOnly), isFalse);
-        expect(MuezzinCatalog.forPrayer(k).any((e) => e.fajrOnly), isFalse);
+        expect(list.length, 12, reason: k);
+        expect(list.any((e) => e.fajrOnly), isFalse, reason: k);
+        expect(MuezzinCatalog.forPrayer(k).map((e) => e.id).toList(),
+            list.map((e) => e.id).toList(),
+            reason: k);
+        for (final id in fajrIds) {
+          expect(list.map((e) => e.id), isNot(contains(id)), reason: '$k $id');
+        }
+        // العامون الثلاثة بأسماء معرّفات فجر قديمة في قائمة غير الفجر.
+        expect(
+            list.map((e) => e.id),
+            containsAll([
+              'catalog_fajr_refaat',
+              'catalog_fajr_daghreeri',
+              'catalog_fajr_mansour_zahrani',
+            ]),
+            reason: k);
       }
-      final fajr = MuezzinCatalog.fajrOnlyEntries.first;
-      expect(MuezzinCatalog.allowedFor(fajr.id, 'fajr'), isTrue);
-      expect(MuezzinCatalog.allowedFor(fajr.id, 'isha'), isFalse);
-      expect(MuezzinCatalog.allowedFor('default', 'isha'), isTrue);
+      // allowedFor فصل تام في الاتجاهين لكل مدخل وكل فرض.
+      for (final e in MuezzinCatalog.all) {
+        expect(MuezzinCatalog.allowedFor(e.id, 'fajr'), e.fajrOnly,
+            reason: '${e.id} fajr');
+        for (final k in ['dhuhr', 'asr', 'maghrib', 'isha']) {
+          expect(MuezzinCatalog.allowedFor(e.id, k), !e.fajrOnly,
+              reason: '${e.id} $k');
+        }
+      }
+      // تنبيه النظام والصوت المستورد خارج الكتالوج: لكل الصلوات.
+      for (final k in AdhanSounds.prayerKeys) {
+        expect(MuezzinCatalog.allowedFor('default', k), isTrue, reason: k);
+        expect(MuezzinCatalog.allowedFor('user_1_1', k), isTrue, reason: k);
+      }
     });
   });
 
@@ -66,14 +101,21 @@ void main() {
       expect(await AdhanSounds.available(),
           {AdhanSounds.defaultId, ...AdhanSounds.bundledIds});
       expect(AdhanSounds.nameOf(id), contains('العفاسي'));
-      // اختيار الكتالوج لا تمسحه هجرة التسجيلات المزالة.
+      // رفعت صار عامًا: محفوظًا للفجر من منتقي قديم يُهاجَر
+      // لافتراضي الفجر، والمزال القديم لافتراضي فرضه، والجائز
+      // لفرضه (رفعت نفسه للظهر، والقطامي للمغرب) لا يُمسّ.
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('prayer_muezzin_fajr', 'catalog_fajr_refaat');
+      await prefs.setString('prayer_muezzin_dhuhr', 'catalog_fajr_refaat');
+      await prefs.setString('prayer_muezzin_maghrib', 'catalog_nasser_qatami');
       await prefs.setString('prayer_muezzin_isha', 'haram');
-      expect(await AdhanSounds.migrateRemovedSelections(), 1);
-      expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_refaat');
-      expect(prefs.getString('prayer_muezzin_isha'),
-          AdhanSounds.defaultMuezzinFor('isha'));
+      expect(await AdhanSounds.migrateRemovedSelections(), 2);
+      expect(prefs.getString('prayer_muezzin_fajr'),
+          'catalog_fajr_islam_sobhi');
+      expect(prefs.getString('prayer_muezzin_dhuhr'), 'catalog_fajr_refaat');
+      expect(
+          prefs.getString('prayer_muezzin_maghrib'), 'catalog_nasser_qatami');
+      expect(prefs.getString('prayer_muezzin_isha'), 'catalog_afasy');
     });
 
     test('استيراد مربوط يُشغَّل فعلًا ويظهر متاحًا', () async {
@@ -110,17 +152,41 @@ void main() {
       );
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('prayer_muezzin_dhuhr', 'catalog_husary');
+      await prefs.setString('prayer_muezzin_asr', 'catalog_fajr_refaat');
+      await prefs.setString('prayer_muezzin_maghrib', 'catalog_nasser_qatami');
       await prefs.setString('prayer_muezzin_isha', 'catalog_tablawi');
       await prefs.setString('prayer_muezzin_fajr', 'catalog_fajr_refaat');
-      expect(await AdhanSounds.migrateRemovedSelections(), 2);
-      // المربوط بملف موجود ينتقل لملفه؛ غير المربوط للافتراضي؛
-      // والمدمج الحالي لا يُمسّ. الملف المستورد نفسه باقٍ.
+      expect(await AdhanSounds.migrateRemovedSelections(), 3);
+      // المربوط بملف موجود ينتقل لملفه؛ غير المربوط لافتراضي
+      // فرضه؛ ورفعت العام محفوظًا للفجر لافتراضي الفجر إسلام
+      // صبحي، وهو نفسه جائز للعصر فلا يُمسّ هناك، والقطامي
+      // جائز للمغرب فلا يُمسّ. الملف المستورد نفسه باقٍ.
       expect(prefs.getString('prayer_muezzin_dhuhr'), sound.id);
-      expect(prefs.getString('prayer_muezzin_isha'),
-          AdhanSounds.defaultMuezzinFor('isha'));
-      expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_refaat');
+      expect(prefs.getString('prayer_muezzin_asr'), 'catalog_fajr_refaat');
+      expect(
+          prefs.getString('prayer_muezzin_maghrib'), 'catalog_nasser_qatami');
+      expect(prefs.getString('prayer_muezzin_isha'), 'catalog_afasy');
+      expect(prefs.getString('prayer_muezzin_fajr'),
+          'catalog_fajr_islam_sobhi');
       expect(await UserAdhanSounds.pathIfExists(sound.id), isNotNull);
       expect(await AdhanSounds.migrateRemovedSelections(), 0);
+    });
+
+    test('اختيارات جائزة لكل فرض لا تمسها الهجرة أصلًا', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('prayer_muezzin_fajr', 'catalog_fajr_afasy');
+      await prefs.setString('prayer_muezzin_dhuhr', 'catalog_fajr_refaat');
+      await prefs.setString('prayer_muezzin_asr', 'default');
+      await prefs.setString('prayer_muezzin_maghrib', 'catalog_nasser_qatami');
+      await prefs.setString('prayer_muezzin_isha', 'user_9_1');
+      expect(await AdhanSounds.migrateRemovedSelections(), 0);
+      expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_afasy');
+      expect(prefs.getString('prayer_muezzin_dhuhr'), 'catalog_fajr_refaat');
+      expect(prefs.getString('prayer_muezzin_asr'), 'default');
+      expect(
+          prefs.getString('prayer_muezzin_maghrib'), 'catalog_nasser_qatami');
+      expect(prefs.getString('prayer_muezzin_isha'), 'user_9_1');
+      expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isNull);
     });
   });
 

@@ -3564,6 +3564,9 @@
       }
     }
   },
+  "adhkarSurahIkhlas": "الإخلاص",
+  "adhkarSurahFalaq": "الفلق",
+  "adhkarSurahNas": "الناس",
   "adhkarSearchHint": "ابحث في الأذكار أو الأدعية أو الأبواب...",
   "adhkarFavoritesEmpty": "لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب في أي ذكر لحفظه",
   "adhkarNameReference": "الاسم {number}",
