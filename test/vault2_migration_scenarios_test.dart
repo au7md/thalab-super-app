@@ -81,6 +81,7 @@ void main() {
               }
               return base64Encode(plain);
             case 'wrapDek':
+            case 'wrapDekBiometric':
               return base64Encode(
                 fakeWrap(bioGen, base64Decode(call.arguments['data'])),
               );
@@ -94,6 +95,8 @@ void main() {
               deviceGen++;
               bioGen++;
               return true;
+            case 'biometricStatus':
+              return 'success';
             case 'deviceKeySecurityLevel':
               return 'trustedEnvironment';
             default:

@@ -5,11 +5,10 @@ import android.content.res.Configuration
 import android.widget.RemoteViews
 
 // =============================================================================
-// ثيم الويدجت الست من التطبيق نفسه لا من نظام الهاتف: الوضع
-// (فاتح/داكن/حسب النظام) يُقرأ من تفضيلات Flutter، والشكل ديناميكي
-// هادئ بهوية واحدة في الوضعين كما في التصميم المعتمد: فاتح كريمي
-// دافئ، وليلي أسطح #12100e–#211c18 بلمسة مشمشي #d9a06b خفيفة
-// ونشط بني #8a5a33–#a06a3c، بلا برتقالي صارخ في أي وضع.
+// ثيم الويدجت الست «زجاج ليلي» كما في التصميم المعتمد: سطح
+// داكن ملوّن بتدرّج هادئ ولمسة لونية خاصة بكل ويدجت، خلايا
+// زجاجية شفافة قليلًا وحواف كبيرة ونص فاتح، والثعلب شفاف
+// بلا خلفية. الهوية ثابتة على الشاشة الرئيسية في وضعي التطبيق.
 // =============================================================================
 object ThalabWidgetTheme {
 
@@ -47,27 +46,20 @@ object ThalabWidgetTheme {
     }
 
     fun palette(context: Context): Palette {
-        val dark = appDark(context)
+        appDark(context) // يبقى قراءة وضع التطبيق لعقود أخرى
         return Palette(
-            dark = dark,
-            onAccent = 0xFFFFF6EA.toInt(),
-            ink = if (dark) 0xFFF3E9D8.toInt() else 0xFF2B2118.toInt(),
-            // تباين مقاس: الباهت/المميز أغمق فاتحًا وأفتح ليليًا
-            // حتى يبقى كل نص ≥4.5:1 على أسطح الخلايا في الوضعين.
-            muted = if (dark) 0xFFB7A58D.toInt() else 0xFF7D6B55.toInt(),
-            accentText = if (dark) 0xFFE8B57E.toInt() else 0xFF8A5A33.toInt(),
-            cardBg = if (dark) R.drawable.widget_card_bg_dark
-            else R.drawable.widget_card_bg_light,
-            actionBg = R.drawable.widget_action_bg,
-            chipBg = if (dark) R.drawable.widget_chip_bg_dark
-            else R.drawable.widget_chip_bg_light,
-            cellBg = if (dark) R.drawable.widget_cell_bg_dark
-            else R.drawable.widget_cell_bg_light,
-            cellOnBg = R.drawable.widget_cell_on_bg,
-            tileBg = if (dark) R.drawable.widget_tile_bg_dark
-            else R.drawable.widget_tile_bg_light,
-            refreshBg = if (dark) R.drawable.widget_refresh_bg_dark
-            else R.drawable.widget_refresh_bg_light
+            dark = true,
+            onAccent = 0xFF17202F.toInt(),
+            ink = 0xFFF4F7FC.toInt(),
+            muted = 0xFFA9BCD4.toInt(),
+            accentText = 0xFFE8B57E.toInt(),
+            cardBg = R.drawable.widget_card_bg_dark,
+            actionBg = R.drawable.widget_glass_action_prayer,
+            chipBg = R.drawable.widget_glass_pill,
+            cellBg = R.drawable.widget_glass_cell,
+            cellOnBg = R.drawable.widget_glass_on,
+            tileBg = R.drawable.widget_glass_tile,
+            refreshBg = R.drawable.widget_glass_pill
         )
     }
 
@@ -85,9 +77,22 @@ object ThalabWidgetTheme {
         chipIds: IntArray = intArrayOf(),
         actionIds: IntArray = intArrayOf(),
         iconIds: IntArray = intArrayOf(),
-        topSurface: Boolean = false
+        topSurface: Boolean = false,
+        cardRes: Int = 0,
+        accentColor: Int = 0,
+        actionRes: Int = 0
     ): Palette {
-        val pal = palette(context)
+        val base = palette(context)
+        val pal = Palette(
+            dark = true, onAccent = base.onAccent, ink = base.ink,
+            muted = base.muted,
+            accentText = if (accentColor != 0) accentColor else base.accentText,
+            cardBg = if (cardRes != 0) cardRes else base.cardBg,
+            actionBg = if (actionRes != 0) actionRes else base.actionBg,
+            chipBg = base.chipBg, cellBg = base.cellBg,
+            cellOnBg = base.cellOnBg, tileBg = base.tileBg,
+            refreshBg = base.refreshBg
+        )
         views.setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
         // السطح العلوي من لوحة التطبيق لا من نسخة الليل الثابتة:
         // خلطه كان يجعل عدّاد الصلاة داكنًا على داكن عند أحمد.

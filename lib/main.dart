@@ -123,6 +123,16 @@ Future<void> _bootServices() async {
   }
 }
 
+/// خط SA Hazm الذي اختاره أحمد خطًّا عامًّا للتطبيق؛
+/// النصوص الصريحة بلا عائلة ترثه من الثيم، وتبقى آيات
+/// المصحف والأذكار على خطها الأميري الصريح كما هي.
+ThemeData _withSaHazm(ThemeData theme) => theme.copyWith(
+      textTheme: theme.textTheme.apply(fontFamily: 'SA Hazm'),
+      primaryTextTheme:
+          theme.primaryTextTheme.apply(fontFamily: 'SA Hazm'),
+      pageTransitionsTheme: ThalabTransitions.theme,
+    );
+
 class ThalabApp extends StatelessWidget {
   /// تنتهي عند اكتمال تهيئة الخدمات في الخلفية (تنتظرها شاشة الافتتاح بحدّ أقصى).
   final Future<void>? boot;
@@ -147,12 +157,10 @@ class ThalabApp extends StatelessWidget {
                 // مسار في التطبيق، حتى الشاشات التي تدفع بنفسها.
                 final lightTheme = currentMode == ThemeMode.dark
                     ? null
-                    : ThalabTheme.buildLightTheme(currentAccent).copyWith(
-                        pageTransitionsTheme: ThalabTransitions.theme);
+                    : _withSaHazm(ThalabTheme.buildLightTheme(currentAccent));
                 final darkTheme = currentMode == ThemeMode.light
                     ? null
-                    : ThalabTheme.buildDarkTheme(currentAccent).copyWith(
-                        pageTransitionsTheme: ThalabTransitions.theme);
+                    : _withSaHazm(ThalabTheme.buildDarkTheme(currentAccent));
                 return MaterialApp(
                   onGenerateTitle: (context) =>
                       AppLocalizations.of(context).appTitle,

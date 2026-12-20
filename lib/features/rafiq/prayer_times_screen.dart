@@ -450,7 +450,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 iconSize: 18,
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(
-                  minimumSize: const Size(40, 40),
+                  minimumSize: const Size(48, 48),
                   padding: EdgeInsets.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -1070,7 +1070,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   children: [
                     for (final size in const [3.0, 2.0, 2.6, 1.8])
                       Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 14),
+                        padding: const EdgeInsetsDirectional.only(end: 6),
                         child: Container(
                           width: size,
                           height: size,
@@ -1124,12 +1124,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     ),
                     const SizedBox(width: 8),
                     // الوقت فوق كل شيء دائمًا، في منطقته الخاصة.
-                    Text(
-                      formatPrayerTime(l10n, d.time),
-                      style: TextStyle(
-                        fontSize: isFajr ? 30 : 24,
-                        fontWeight: FontWeight.w900,
-                        color: fg,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          formatPrayerTime(l10n, d.time),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontSize: isFajr ? 30 : 24,
+                            fontWeight: FontWeight.w900,
+                            color: fg,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -1175,6 +1183,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       ),
                     ),
                     TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        minimumSize: const Size(0, 48),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () => _openPrayerDetail(l10n, d, pt),
                       child: Text(
                         '${l10n.prayerDetails} ›',

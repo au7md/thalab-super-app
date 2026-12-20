@@ -60,6 +60,7 @@ void main() {
               final body = blob.sublist(12, blob.length - 16);
               return base64Encode(body.reversed.toList());
             case 'wrapDek':
+            case 'wrapDekBiometric':
               final hang = hangWrapDek;
               if (hang != null) return hang.future;
               return fakeWrapB64(call.arguments['data'] as String);
@@ -67,6 +68,8 @@ void main() {
               final blob = base64Decode(call.arguments['data'] as String);
               final body = blob.sublist(12, blob.length - 16);
               return base64Encode(body.reversed.toList());
+            case 'biometricStatus':
+              return 'success';
             case 'deleteKeys':
               return true;
             default:

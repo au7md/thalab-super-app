@@ -2,7 +2,7 @@
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_card_bg" android:orientation="horizontal" android:padding="13dp" android:layoutDirection="rtl">
+    android:background="@drawable/widget_glass_rafiqi" android:orientation="horizontal" android:padding="13dp" android:layoutDirection="rtl">
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
         android:id="@+id/w_top" android:background="@drawable/widget_cell_bg" android:orientation="vertical" android:gravity="center_vertical"
         android:paddingStart="12dp" android:paddingEnd="11dp" android:paddingTop="6dp" android:paddingBottom="6dp">
@@ -13,7 +13,7 @@
         </LinearLayout>
         <TextView android:id="@+id/w_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/widget_ink" android:textSize="14.5sp" android:textStyle="bold" android:maxLines="2" android:gravity="start" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="14.5sp" android:autoSizeStepGranularity="0.5sp" />
         <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/widget_muted" android:textSize="10.5sp" android:maxLines="1" android:gravity="start" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8.5sp" android:autoSizeMaxTextSize="10.5sp" android:autoSizeStepGranularity="0.5sp" />
-        <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="5dp" android:max="100" android:progress="0" android:progressTint="@color/widget_accent" android:progressBackgroundTint="@color/widget_track" />
+        <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="5dp" android:max="100" android:progress="0" android:progressTint="#A5E8C6" android:progressBackgroundTint="#21FFFFFF" />
     </LinearLayout>
     <LinearLayout android:id="@+id/w_side" android:layout_width="104dp" android:layout_height="match_parent" android:layout_marginStart="8dp" android:orientation="vertical">
         <TextView android:id="@+id/w_chip_wird" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/widget_chip_bg" android:textColor="@color/widget_accent" android:textSize="11sp" android:textStyle="bold" android:maxLines="2" android:gravity="center" android:includeFontPadding="false" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp" />

@@ -88,9 +88,33 @@ class Vault2Keystore {
     return pepper;
   }
 
-  /// يلفّ DEK بمفتاح البصمة (التشفير لا يشترط مصادقة؛ الفك يشترط).
-  static Future<String?> wrapDekForBiometric(Uint8List dek) async {
+  /// يلفّ DEK بمفتاح البصمة. بلا نصوص موجّه: لفّ صامت خلفي
+  /// (إعادة لفّ بعد فتح ناجح) ينجح على أجهزة تسمح بالتشفير
+  /// بلا مصادقة ويفشل بأمان على غيرها فيبقى الملفوف القائم.
+  /// بنصوص موجّه (تفعيل بفعل المستخدم): لفّ بموجّه بصمة
+  /// مربوط بعملية التشفير نفسها، لأن أجهزة كثيرة تشترط
+  /// المصادقة لكل عملية بما فيها التشفير فكان التفعيل
+  /// الصامت يفشل عليها دائمًا رغم سلامة البصمة والمفتاح.
+  static Future<String?> wrapDekForBiometric(
+    Uint8List dek, {
+    String? title,
+    String? subtitle,
+    String? negativeButton,
+  }) async {
     if (dek.length != Vault2Crypto.keyLen) return null;
+    if (title != null && subtitle != null && negativeButton != null) {
+      return _invokeString(
+        'wrapDekBiometric',
+        <String, dynamic>{
+          'data': base64Encode(dek),
+          'title': title,
+          'subtitle': subtitle,
+          'negative': negativeButton,
+        },
+        timeout: biometricTimeout,
+        joinInFlight: false,
+      );
+    }
     return _invokeString('wrapDek', <String, dynamic>{
       'data': base64Encode(dek),
     });

@@ -31,6 +31,7 @@ void main() {
           switch (call.method) {
             case 'wrapPepper':
             case 'wrapDek':
+            case 'wrapDekBiometric':
               final plain = base64Decode(call.arguments['data'] as String);
               // محاكاة iv|ct|tag بطول مقبول لقراءة الظرف الصارمة.
               final blob = Uint8List(12 + plain.length + 16)
@@ -40,6 +41,8 @@ void main() {
               final blob = base64Decode(call.arguments['data'] as String);
               final body = blob.sublist(12, blob.length - 16);
               return base64Encode(fakeWrap(body));
+            case 'biometricStatus':
+              return 'success';
             case 'deleteKeys':
               return true;
             default:
@@ -312,10 +315,20 @@ void main() {
       expect(store.noteCount, 1);
     });
 
-    test('لفّ البصمة يحفظ ملفوفًا فقط لا DEK صريحًا', () async {
+    test('لفّ البصمة بموجّه يحفظ ملفوفًا فقط لا DEK صريحًا', () async {
       final store = Vault2Store.instance;
       await store.setup('135790');
-      expect(await store.setBiometricEnabled(true), isTrue);
+      // كما الواجهة فعلًا: نصوص موجّه كاملة تعني قناة
+      // wrapDekBiometric لا اللفّ الصامت wrapDek.
+      expect(
+        await store.setBiometricEnabled(
+          true,
+          promptTitle: 'جيب الثعلب السري',
+          promptSubtitle: 'افتح الخزنة',
+          promptNegativeButton: 'إلغاء',
+        ),
+        isTrue,
+      );
       expect(await store.hasBiometricWrapped(), isTrue);
       final prefs = await SharedPreferences.getInstance();
       final wrapped = prefs.getString(Vault2Store.kBioWrapped);

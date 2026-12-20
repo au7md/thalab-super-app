@@ -154,6 +154,14 @@ object VaultKeystoreChannel {
                     "deleteKeys", "deviceKeySecurityLevel",
                     "derivePinKey", "biometricStatus" ->
                         runKeystore(call, result)
+                    "wrapDekBiometric" -> wrapDekBiometric(
+                        activityRef ?: activity,
+                        call.argument<String>("data"),
+                        call.argument<String>("title") ?: "",
+                        call.argument<String>("subtitle") ?: "",
+                        call.argument<String>("negative") ?: "",
+                        result
+                    )
                     "unwrapDekBiometric" -> unwrapDekBiometric(
                         activityRef ?: activity,
                         call.argument<String>("data"),
@@ -598,10 +606,10 @@ object VaultKeystoreChannel {
      * أبدًا لأن ظرف v3 القائم يعتمد عليه.
      */
     private fun wrapDek(dek: ByteArray): String {
-        // مفتاح مُبطَل (بصمة جديدة) أو يطلب مصادقة حتى للتشفير
-        // على بعض الأجهزة: يُحذف اسم البصمة وحده ويُعاد توليده
-        // بنفس شروط القوة ثم يُعاد اللفّ. DEK حاضر بعد فتح PIN
-        // والملفوف القديم قابل للاستبدال؛ مفتاح الجهاز لا يُمسّ.
+        // مفتاح مُبطَل فعلًا (بصمة جديدة): يُحذف اسم البصمة
+        // وحده ويُعاد توليده بنفس شروط القوة ثم يُعاد اللفّ.
+        // أما طلب المصادقة حتى للتشفير فليس إبطالًا ولا حذف
+        // بسببه (الحارس أسفل)؛ مفتاح الجهاز لا يُمسّ أبدًا.
         fun freshWrap(alias: String): String {
             withWatchdog {
                 val ks = keyStore()
@@ -623,14 +631,21 @@ object VaultKeystoreChannel {
             throw retry.error
                 ?: IllegalStateException("Vault biometric wrap failed")
         }
+        // UserNotAuthenticated ليست مفتاحًا تالفًا: أجهزة كثيرة
+        // تشترط المصادقة لعملية التشفير نفسها، فاللفّ الصامت
+        // يفشل بها والمفتاح سليم. حذف المفتاح هنا كان يدمّر
+        // ملفوفًا قائمًا صالحًا ويكسر البصمة نهائيًا؛ الحل لفّ
+        // بموجّه عند التفعيل (wrapDekBiometric) لا حذف.
         fun isStaleKey(error: Throwable?): Boolean =
             error is KeyPermanentlyInvalidatedException ||
-                error is UserNotAuthenticatedException ||
                 error is InvalidKeyException
 
         val (alias, key) = bioKeyForWrap()
         val first = withWatchdog { encrypt(key, dek) }
         first.value?.let { return "$alias:$it" }
+        if (first.error is UserNotAuthenticatedException) {
+            throw first.error
+        }
         if (isStaleKey(first.error)) return freshWrap(alias)
         if (!first.timedOut && alias != BIO_ALIAS) {
             throw first.error
@@ -654,6 +669,230 @@ object VaultKeystoreChannel {
         }
         throw second.error
             ?: IllegalStateException("Vault biometric wrap failed")
+    }
+
+
+    /**
+     * لفّ DEK بموجّه بصمة مربوط بعملية التشفير نفسها
+     * (CryptoObject): أجهزة تشترط المصادقة لكل عملية بما فيها
+     * التشفير، فاللفّ الصامت عند التفعيل يفشل دائمًا عليها
+     * رغم سلامة المفتاح والبصمة. التفعيل فعل مستخدم حاضر
+     * والخزنة مفتوحة، فالموجّه هنا هو المسار الصحيح، وبلا
+     * أي تخفيض: بصمة قوية لكل عملية كما هو.
+     */
+    private fun wrapDekBiometric(
+        activity: FragmentActivity,
+        dataB64: String?,
+        title: String,
+        subtitle: String,
+        negative: String,
+        result: MethodChannel.Result
+    ) {
+        if (title.isBlank() || negative.isBlank()) {
+            mainHandler.post {
+                result.error("biometric_invalid_prompt", "Blank prompt text", null)
+            }
+            return
+        }
+        if (promptInFlight.get() &&
+            System.currentTimeMillis() - promptSinceMs > PROMPT_STALE_MS
+        ) {
+            promptInFlight.set(false)
+        }
+        if (!promptInFlight.compareAndSet(false, true)) {
+            mainHandler.post {
+                result.error("biometric_busy", "Biometric prompt already showing", null)
+            }
+            return
+        }
+        promptSinceMs = System.currentTimeMillis()
+        val answered = AtomicBoolean(false)
+        var lockHeld = false
+        fun answerOnce(action: (MethodChannel.Result) -> Unit) {
+            if (answered.compareAndSet(false, true)) {
+                promptInFlight.set(false)
+                if (lockHeld) {
+                    lockHeld = false
+                    bioLock.unlock()
+                }
+                mainHandler.post { action(result) }
+            }
+        }
+        pool.execute {
+            val dek: ByteArray
+            val cipher: Cipher
+            val alias: String
+            try {
+                dek = decodeArg(dataB64)
+                lockHeld = bioLock.tryLock(LOCK_WAIT_MS, TimeUnit.MILLISECONDS)
+                if (!lockHeld) {
+                    throw KeystoreBusyException("Vault biometric wrap busy")
+                }
+                fun initCipher(): Pair<String, Cipher> {
+                    val (a, key) = bioKeyForWrap()
+                    val c = Cipher.getInstance(TRANSFORMATION)
+                    c.init(Cipher.ENCRYPT_MODE, key)
+                    return a to c
+                }
+                val prepared = try {
+                    withWatchdog { initCipher() }
+                } catch (e: Exception) {
+                    WatchResult(null, timedOut = false, error = e)
+                }
+                val pair = prepared.value ?: run {
+                    if (prepared.timedOut) {
+                        throw KeystoreBusyException(
+                            "Vault biometric wrap timed out"
+                        )
+                    }
+                    val error = prepared.error
+                    if (error !is KeyPermanentlyInvalidatedException &&
+                        error !is InvalidKeyException
+                    ) {
+                        throw error
+                            ?: IllegalStateException(
+                                "Vault biometric wrap failed"
+                            )
+                    }
+                    // مفتاح مُبطَل بتسجيل بصمة جديدة: حذف اسمه
+                    // وحده وإعادة توليد بنفس القوة ثم تهيئة جديدة.
+                    withWatchdog {
+                        val ks = keyStore()
+                        for (a in listOf(BIO_ALIAS, BIO_ALIAS_FALLBACK)) {
+                            if (ks.containsAlias(a)) ks.deleteEntry(a)
+                        }
+                        true
+                    }
+                    val retry = withWatchdog { initCipher() }
+                    retry.value ?: throw retry.error
+                        ?: IllegalStateException(
+                            "Vault biometric wrap failed"
+                        )
+                }
+                alias = pair.first
+                cipher = pair.second
+                require(cipher.iv.size == IV_LEN) {
+                    "Unexpected GCM IV length"
+                }
+            } catch (e: KeystoreBusyException) {
+                answerOnce { it.error("keystore_busy", e.message, null) }
+                return@execute
+            } catch (e: Exception) {
+                answerOnce { it.error("keystore_failed", e.message, null) }
+                return@execute
+            }
+            val iv = cipher.iv
+            // القفل لتهيئة المفتاح فقط ويُفك على خيطه نفسه قبل
+            // الموجّه: فكّه من خيط ردّ آخر يرمي استثناء قفل.
+            if (lockHeld) {
+                lockHeld = false
+                bioLock.unlock()
+            }
+            mainHandler.post {
+                if (BiometricManager.from(activity).canAuthenticate(
+                        BiometricManager.Authenticators.BIOMETRIC_STRONG
+                    ) != BiometricManager.BIOMETRIC_SUCCESS
+                ) {
+                    answerOnce {
+                        it.error(
+                            "biometric_unavailable",
+                            "No strong biometric enrolled", null
+                        )
+                    }
+                    return@post
+                }
+                if (activity.isFinishing || activity.isDestroyed) {
+                    answerOnce { it.success(null) }
+                    return@post
+                }
+                try {
+                    val prompt = BiometricPrompt(
+                        activity,
+                        ContextCompat.getMainExecutor(activity),
+                        object : BiometricPrompt.AuthenticationCallback() {
+                            override fun onAuthenticationSucceeded(
+                                authResult: BiometricPrompt.AuthenticationResult
+                            ) {
+                                pool.execute {
+                                    try {
+                                        val authedCipher =
+                                            authResult.cryptoObject?.cipher
+                                                ?: throw IllegalStateException(
+                                                    "Missing CryptoObject cipher"
+                                                )
+                                        val wrapped = withWatchdog {
+                                            iv + authedCipher.doFinal(dek)
+                                        }
+                                        val bytes = wrapped.value
+                                        if (bytes == null) {
+                                            answerOnce {
+                                                if (wrapped.timedOut) {
+                                                    it.error(
+                                                        "keystore_busy",
+                                                        "Biometric wrap timed out",
+                                                        null
+                                                    )
+                                                } else {
+                                                    it.error(
+                                                        "keystore_failed",
+                                                        wrapped.error?.message,
+                                                        null
+                                                    )
+                                                }
+                                            }
+                                            return@execute
+                                        }
+                                        answerOnce {
+                                            it.success(
+                                                "$alias:" +
+                                                    Base64.encodeToString(
+                                                        bytes, Base64.NO_WRAP
+                                                    )
+                                            )
+                                        }
+                                    } catch (e: Exception) {
+                                        answerOnce {
+                                            it.error(
+                                                "keystore_failed", e.message, null
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            override fun onAuthenticationError(
+                                errorCode: Int, errString: CharSequence
+                            ) {
+                                answerOnce {
+                                    if (errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                                        errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                                        errorCode == BiometricPrompt.ERROR_CANCELED
+                                    ) {
+                                        it.success(null)
+                                    } else {
+                                        it.error(
+                                            "biometric_error_$errorCode",
+                                            errString.toString(), null
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    )
+                    val info = BiometricPrompt.PromptInfo.Builder()
+                        .setTitle(title)
+                        .setSubtitle(subtitle)
+                        .setNegativeButtonText(negative)
+                        .setAllowedAuthenticators(
+                            BiometricManager.Authenticators.BIOMETRIC_STRONG
+                        )
+                        .build()
+                    prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
+                } catch (e: Exception) {
+                    answerOnce { it.error("biometric_failed", e.message, null) }
+                }
+            }
+        }
     }
 
     private fun unwrapDekBiometric(

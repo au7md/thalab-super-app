@@ -209,21 +209,24 @@ void main() {
         final xml = read('android/app/src/main/res/xml/widget_${name}_info.xml');
         expect(xml, contains('android:widgetCategory="home_screen"'),
             reason: name);
-        // افتراضي ٤×٢ لا ٢×٢: خلايا مستهدفة ومقاس أدنى بصيغة
-        // النظام (٧٠×الخلايا−٣٠)، وأدنى تصغير ١٥٠×١٥٠ حتى يبقى
-        // المربع بلا قص.
+        // افتراضي ٤×٢ لا ٢×٢: خلايا مستهدفة ومقاس افتراضي بصيغة
+        // النظام (٧٠×الخلايا−٣٠ = ٢٥٠×١١٠)، وأدنى تصغير عرضًا
+        // ١٥٠ حتى يبقى المربع بلا قص. minHeight هو الافتراضي
+        // لا أدنى التصغير، فلا ينزل لـ٤٠ وإلا وُلدت الويدجت
+        // شريطًا على اللانشرات القديمة رغم targetCellHeight=2.
         expect(xml, contains('android:targetCellWidth="4"'), reason: name);
         expect(xml, contains('android:targetCellHeight="2"'), reason: name);
         expect(xml, contains('android:minWidth="250dp"'), reason: name);
         expect(xml, contains('android:minHeight="110dp"'), reason: name);
         expect(xml, contains('android:minResizeWidth="150dp"'), reason: name);
-        // الصلاة وحدها تُصغَّر حتى ١١٠ ارتفاعًا (درجتها القصيرة
-        // مصممة له)، والباقية أدنى تصغيرها ١٥٠ حتى لا تُقص.
+        // الصلاة وحدها أدنى تصغيرها ١١٠ ارتفاعًا (درجتها القصيرة
+        // مصممة له ولا شريط لها)، والباقية ٤٠ لأن لها تخطيط
+        // شريط ٤×١ يختاره الكود دون ١١٠ ارتفاعًا.
         expect(
             xml,
             contains(name == 'prayer'
                 ? 'android:minResizeHeight="110dp"'
-                : 'android:minResizeHeight="150dp"'),
+                : 'android:minResizeHeight="40dp"'),
             reason: name);
         expect(xml, contains('android:resizeMode="horizontal|vertical"'),
             reason: name);
@@ -312,12 +315,16 @@ void main() {
           'widget_prayer_wide_xl.xml',
           'widget_ramadan_square.xml',
           'widget_ramadan_wide.xml',
+          'widget_ramadan_strip.xml',
           'widget_music_square.xml',
           'widget_music_wide.xml',
+          'widget_music_strip.xml',
           'widget_rafiqi_square.xml',
           'widget_rafiqi_wide.xml',
+          'widget_rafiqi_strip.xml',
           'widget_shortcuts_square.xml',
           'widget_shortcuts_wide.xml',
+          'widget_shortcuts_strip.xml',
           'widget_prayer_preview.xml',
           'widget_ramadan_preview.xml',
           'widget_music_preview.xml',
@@ -325,6 +332,7 @@ void main() {
           'widget_shortcuts_preview.xml',
           'widget_tasbih_square.xml',
           'widget_tasbih_wide.xml',
+          'widget_tasbih_strip.xml',
           'widget_tasbih_preview.xml',
         },
       );
@@ -345,14 +353,19 @@ void main() {
       for (final layout in [
         'widget_ramadan_square',
         'widget_ramadan_wide',
+        'widget_ramadan_strip',
         'widget_music_square',
         'widget_music_wide',
+        'widget_music_strip',
         'widget_rafiqi_square',
         'widget_rafiqi_wide',
+        'widget_rafiqi_strip',
         'widget_shortcuts_square',
         'widget_shortcuts_wide',
+        'widget_shortcuts_strip',
         'widget_tasbih_square',
         'widget_tasbih_wide',
+        'widget_tasbih_strip',
       ]) {
         expect(widgets, contains('R.layout.$layout'), reason: layout);
       }
@@ -367,6 +380,21 @@ void main() {
         expect(prayer, contains('R.layout.$layout'), reason: layout);
       }
       expect(widgets, contains('OPTION_APPWIDGET_MIN_WIDTH'));
+      expect(widgets, contains('OPTION_APPWIDGET_MIN_HEIGHT'));
+      // «زجاج ليلي»: سطح ملوّن لكل ويدجت وخلايا زجاجية.
+      for (final name in [
+        'prayer', 'ramadan', 'music', 'rafiqi', 'shortcuts', 'tasbih'
+      ]) {
+        expect(
+          File('android/app/src/main/res/drawable/widget_glass_$name.xml')
+              .existsSync(),
+          isTrue,
+          reason: name,
+        );
+      }
+      final theme = read('$kt/ThalabWidgetTheme.kt');
+      expect(theme, contains('widget_glass_pill'));
+      expect(theme, contains('0xFFF4F7FC'));
       expect(prayer, contains('OPTION_APPWIDGET_MIN_WIDTH'));
     });
 

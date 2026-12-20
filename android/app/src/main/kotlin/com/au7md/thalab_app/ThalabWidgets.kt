@@ -64,6 +64,12 @@ private object W {
         manager.getAppWidgetOptions(appWidgetId)
             .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= 250
 
+    /** شريط ٤×١ عند تصغير الارتفاع دون ١١٠dp مع بقاء العرض واسعًا. */
+    fun strip(manager: AppWidgetManager, appWidgetId: Int): Boolean =
+        wide(manager, appWidgetId) &&
+            manager.getAppWidgetOptions(appWidgetId)
+                .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) in 1..109
+
     /** قسم الأذكار المرتبط بالوقت، لوجهة اختصار الأذكار فقط. */
     fun adhkarKeyNow(): String {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -87,11 +93,13 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews {
-        val wide = W.wide(manager, appWidgetId)
         val views = RemoteViews(
             context.packageName,
-            if (wide) R.layout.widget_ramadan_wide
-            else R.layout.widget_ramadan_square
+            when {
+                W.strip(manager, appWidgetId) -> R.layout.widget_ramadan_strip
+                W.wide(manager, appWidgetId) -> R.layout.widget_ramadan_wide
+                else -> R.layout.widget_ramadan_square
+            }
         )
         views.setOnClickPendingIntent(
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "ramadan")
@@ -110,6 +118,9 @@ class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
         )
         ThalabWidgetTheme.apply(
             views, context,
+            cardRes = R.drawable.widget_glass_ramadan,
+            accentColor = 0xFFC9C2FF.toInt(),
+            actionRes = R.drawable.widget_glass_action_ramadan,
             inkIds = intArrayOf(R.id.w_body),
             mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
             accentIds = intArrayOf(R.id.w_big),
@@ -219,11 +230,13 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews {
-        val wide = W.wide(manager, appWidgetId)
         val views = RemoteViews(
             context.packageName,
-            if (wide) R.layout.widget_shortcuts_wide
-            else R.layout.widget_shortcuts_square
+            when {
+                W.strip(manager, appWidgetId) -> R.layout.widget_shortcuts_strip
+                W.wide(manager, appWidgetId) -> R.layout.widget_shortcuts_wide
+                else -> R.layout.widget_shortcuts_square
+            }
         )
         val items = listOf(
             Triple(
@@ -246,6 +259,9 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
         )
         val pal = ThalabWidgetTheme.apply(
             views, context,
+            cardRes = R.drawable.widget_glass_shortcuts,
+            accentColor = 0xFFA9D4FF.toInt(),
+            actionRes = R.drawable.widget_glass_action_shortcuts,
             inkIds = intArrayOf(
                 R.id.w_s1_label, R.id.w_s2_label,
                 R.id.w_s3_label, R.id.w_s4_label
@@ -258,7 +274,7 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
         for (tile in intArrayOf(R.id.w_s1, R.id.w_s2, R.id.w_s3, R.id.w_s4)) {
             views.setInt(tile, "setBackgroundResource", pal.tileBg)
         }
-        if (!wide) {
+        if (!W.wide(manager, appWidgetId)) {
             views.setTextViewText(
                 R.id.w_title,
                 ThalabLocale.pick(context, "اختصارات الثعلب", "Thalab shortcuts")
@@ -295,11 +311,13 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews {
-        val wide = W.wide(manager, appWidgetId)
         val views = RemoteViews(
             context.packageName,
-            if (wide) R.layout.widget_rafiqi_wide
-            else R.layout.widget_rafiqi_square
+            when {
+                W.strip(manager, appWidgetId) -> R.layout.widget_rafiqi_strip
+                W.wide(manager, appWidgetId) -> R.layout.widget_rafiqi_wide
+                else -> R.layout.widget_rafiqi_square
+            }
         )
         views.setOnClickPendingIntent(
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "rafiqi")
@@ -311,6 +329,9 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
         fun theme() {
             ThalabWidgetTheme.apply(
                 views, context,
+            cardRes = R.drawable.widget_glass_rafiqi,
+            accentColor = 0xFFA5E8C6.toInt(),
+            actionRes = R.drawable.widget_glass_action_rafiqi,
                 inkIds = intArrayOf(R.id.w_body),
                 mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
                 accentIds = intArrayOf(R.id.w_dots),
@@ -329,7 +350,7 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
             views.setTextViewText(R.id.w_sub, W.openAppText(context))
             views.setViewVisibility(R.id.w_chip_wird, View.GONE)
             views.setViewVisibility(R.id.w_chip_verse, View.GONE)
-            if (wide) {
+            if (W.wide(manager, appWidgetId)) {
                 // بلا شارات يتمدد سطح الخطوة لعرض الويدجت كله
                 // بدل عمود فارغ بجانبه.
                 views.setViewVisibility(R.id.w_side, View.GONE)
@@ -450,8 +471,11 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
         val music = W.section(context, "music")
         val views = RemoteViews(
             context.packageName,
-            if (wide) R.layout.widget_music_wide
-            else R.layout.widget_music_square
+            when {
+                W.strip(manager, appWidgetId) -> R.layout.widget_music_strip
+                wide -> R.layout.widget_music_wide
+                else -> R.layout.widget_music_square
+            }
         )
         views.setOnClickPendingIntent(
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "music")
@@ -490,6 +514,9 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
         // زر التشغيل ممتلئ بالبني الهادئ وهو متوقف، وشارة وهو يعمل.
         val pal = ThalabWidgetTheme.apply(
             views, context,
+            cardRes = R.drawable.widget_glass_music,
+            accentColor = 0xFFF4B8DC.toInt(),
+            actionRes = R.drawable.widget_glass_action_music,
             inkIds = intArrayOf(R.id.w_body),
             mutedIds = intArrayOf(R.id.w_title, R.id.w_sub),
             chipIds = intArrayOf(R.id.w_action2),
@@ -562,11 +589,13 @@ class ThalabTasbihRingWidgetReceiver : ThalabWidgetBase() {
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews {
-        val wide = W.wide(manager, appWidgetId)
         val views = RemoteViews(
             context.packageName,
-            if (wide) R.layout.widget_tasbih_wide
-            else R.layout.widget_tasbih_square
+            when {
+                W.strip(manager, appWidgetId) -> R.layout.widget_tasbih_strip
+                W.wide(manager, appWidgetId) -> R.layout.widget_tasbih_wide
+                else -> R.layout.widget_tasbih_square
+            }
         )
         views.setOnClickPendingIntent(
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "tasbih")
@@ -620,6 +649,9 @@ class ThalabTasbihRingWidgetReceiver : ThalabWidgetBase() {
         )
         val pal = ThalabWidgetTheme.apply(
             views, context,
+            cardRes = R.drawable.widget_glass_tasbih,
+            accentColor = 0xFF9FE8DC.toInt(),
+            actionRes = R.drawable.widget_glass_action_tasbih,
             inkIds = intArrayOf(R.id.w_big, R.id.w_body),
             mutedIds = intArrayOf(R.id.w_of, R.id.w_sub),
             accentIds = intArrayOf(R.id.w_title),

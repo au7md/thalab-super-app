@@ -176,7 +176,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: ThalabPalette.border(context)),
         ),
-        minimumSize: const Size(44, 44),
+        minimumSize: const Size(48, 48),
       ),
       icon: Icon(icon, size: 20, color: onPressed == null ? null : color),
     );

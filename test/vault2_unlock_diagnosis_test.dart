@@ -28,6 +28,7 @@ void main() {
           switch (call.method) {
             case 'wrapPepper':
             case 'wrapDek':
+            case 'wrapDekBiometric':
               return base64Encode(
                 fakeWrap(base64Decode(call.arguments['data'] as String)),
               );
@@ -38,6 +39,8 @@ void main() {
               final blob = base64Decode(call.arguments['data'] as String);
               final body = blob.sublist(12, blob.length - 16);
               return base64Encode(body.reversed.toList());
+            case 'biometricStatus':
+              return 'success';
             case 'deleteKeys':
               return true;
             default:

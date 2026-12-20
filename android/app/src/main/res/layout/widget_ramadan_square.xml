@@ -2,7 +2,7 @@
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_card_bg" android:orientation="vertical" android:padding="13dp" android:layoutDirection="rtl">
+    android:background="@drawable/widget_glass_ramadan" android:orientation="vertical" android:padding="13dp" android:layoutDirection="rtl">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
         <ImageView android:id="@+id/w_icon" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/widget_ic_moon" android:contentDescription="@null" />
         <TextView android:id="@+id/w_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="7dp" android:textColor="@color/widget_muted" android:textSize="12.5sp" android:textStyle="bold" android:maxLines="1" android:gravity="start" android:includeFontPadding="false" />
@@ -14,6 +14,6 @@
         <TextView android:id="@+id/w_big" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/widget_accent" android:textSize="38sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" />
         <TextView android:id="@+id/w_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/widget_ink" android:textSize="14sp" android:textStyle="bold" android:maxLines="2" android:gravity="center" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11.5sp" android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="0.5sp" />
         <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/widget_muted" android:textSize="11.5sp" android:maxLines="2" android:gravity="center" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.5sp" android:autoSizeMaxTextSize="11.5sp" android:autoSizeStepGranularity="0.5sp" />
-        <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="7dp" android:max="100" android:progress="0" android:progressTint="@color/widget_accent" android:progressBackgroundTint="@color/widget_track" />
+        <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="7dp" android:max="100" android:progress="0" android:progressTint="#C9C2FF" android:progressBackgroundTint="#21FFFFFF" />
     </LinearLayout>
 </LinearLayout>

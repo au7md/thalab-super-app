@@ -15,18 +15,19 @@ import '../../core/prayer_settings.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'adhkar_hub_screen.dart';
+import 'qibla_screen.dart';
 
-/// شاشة الأذان بعد إعادة بنائها هادئة ومترابطة: مشهد صغير
-/// متمركز بألوان كل فرض المعتمدة نفسها، عبارة النداء بارزة
-/// في بطاقة سطحية، اسم فرض معتدل، بطاقة واحدة للوقت
-/// والمؤذن والموجة والتقدّم والحالة، بطاقة آية موثقة بحجم
-/// محتواها لا تتمدد مع الشاشة، وإيقاف فعلي عبر قناة الأذان
-/// الحالية. القياسات متجاوبة مع الارتفاع والعرض ومقياس
-/// الخط، والمواقيت الستة ظاهرة دائمًا بلا قص ولا تمرير.
-/// عند انتهاء الأذان تتحول الشاشة لدعاء بعد الأذان وزرّين
-/// فقط: أذكار بعد الصلاة وبجانبه إغلاق (بلا إعادة أذان،
-/// وبلا كتم ولا تذكير لاحق). تظهر من إشعار كامل الشاشة عند
-/// وقت الأذان (payload ‏adhan:key:whenMs) وفوق القفل عند الإمكان.
+/// شاشة الأذان «مدار الشمس» (فكرة ٥) بخط SA Hazm:
+/// الفرض ووقته في قلب قرص شمسي والمواقيت الستة أقمار
+/// حوله، المؤذن، الآية بشكل ويدجت، أذكار بعد الصلاة
+/// أسطوانية وجنبها القبلة دائرية بدرجتها الحقيقية،
+/// وإيقاف فعلي عبر قناة الأذان الحالية. بلا عبارة نداء
+/// وبلا موجة ولا عدّاد ولا شريط تقدم. القياسات متجاوبة
+/// مع الارتفاع والعرض ومقياس الخط بلا قص ولا تمرير.
+/// عند انتهاء الأذان: دعاء بعد الأذان وأذكار وإغلاق
+/// (بلا إعادة أذان، وبلا كتم ولا تذكير لاحق). تظهر من
+/// إشعار كامل الشاشة (payload ‏adhan:key:whenMs) وفوق
+/// القفل عند الإمكان.
 ///
 /// حدود صادقة: أندرويد 14+ قد يحجب الإشعار كامل الشاشة بلا منح
 /// USE_FULL_SCREEN_INTENT فيظهر تنبيه عالٍ والضغط عليه يفتح
@@ -251,6 +252,7 @@ class AdhanScreenData {
   final List<AdhanDayTime> dayTimes;
   final String nextKey;
   final DateTime nextTime;
+  final double qiblaDegrees;
 
   const AdhanScreenData({
     required this.prayerKey,
@@ -260,6 +262,7 @@ class AdhanScreenData {
     required this.dayTimes,
     required this.nextKey,
     required this.nextTime,
+    this.qiblaDegrees = 136,
   });
 }
 
@@ -376,6 +379,7 @@ class _AdhanScreenState extends State<AdhanScreen>
           ],
           nextKey: nextKey,
           nextTime: nextTime,
+          qiblaDegrees: Qibla(Coordinates(lat, lng)).direction,
         );
       });
     } catch (_) {
@@ -429,6 +433,7 @@ class _AdhanScreenState extends State<AdhanScreen>
             dayTimes: d.dayTimes,
             nextKey: d.nextKey,
             nextTime: d.nextTime,
+            qiblaDegrees: d.qiblaDegrees,
           );
         }
       } else if (_seenActive && !active) {
@@ -532,6 +537,9 @@ class _AdhanScreenState extends State<AdhanScreen>
           callMuted: _callMuted,
           onStopReplay: _onStopReplay,
           onAdhkar: _onAdhkar,
+          onQibla: () => Navigator.of(context).push(
+            ThalabPageRoute(builder: (_) => const QiblaScreen()),
+          ),
           onClose: () => Navigator.of(context).maybePop(),
         ),
         if (_toast != null)
@@ -561,53 +569,29 @@ class _AdhanScreenState extends State<AdhanScreen>
   }
 }
 
-/// قياسات الشاشة المتجاوبة: تُشتق من ارتفاع الشاشة وعرضها
-/// ومقياس الخط معًا، لا من نسبة واحدة تفرض نفس الشكل على
-/// كل هاتف. الشاشة القصيرة أو الخط الكبير يضغطان المشهد
-/// والمسافات أولًا ويحميان النص والأزرار والمواقيت، والشاشة
-/// الطويلة توزّع الفراغ حول بطاقات ثابتة الحجم بدل تمديد
-/// بطاقة الآية حتى تفرغ.
+/// قياسات مدار الشمس (فكرة ٥): القطر من العرض والارتفاع
+/// ومقياس الخط معًا، والأقمار الستة حول الفرض بلا قص.
 class _AdhanMetrics {
   final double padH;
-  final double padTop;
-  final double padBottom;
   final double gap;
-  final double sceneH;
-  final double sceneW;
-  final double phraseSize;
-  final double nameSize;
-  final double kickerSize;
-  final double timeSize;
-  final double verseSize;
+  final double orbit;
+  final double satellite;
   final double verseH;
-  final double waveH;
+  final double verseSize;
   final double buttonH;
-  final double chipH;
-  final double cardPad;
   final bool compact;
   final bool tall;
-  final bool largeText;
 
   const _AdhanMetrics({
     required this.padH,
-    required this.padTop,
-    required this.padBottom,
     required this.gap,
-    required this.sceneH,
-    required this.sceneW,
-    required this.phraseSize,
-    required this.nameSize,
-    required this.kickerSize,
-    required this.timeSize,
-    required this.verseSize,
+    required this.orbit,
+    required this.satellite,
     required this.verseH,
-    required this.waveH,
+    required this.verseSize,
     required this.buttonH,
-    required this.chipH,
-    required this.cardPad,
     required this.compact,
     required this.tall,
-    required this.largeText,
   });
 
   factory _AdhanMetrics.of({
@@ -619,61 +603,30 @@ class _AdhanMetrics {
     final largeText = textScale > 1.12;
     final compact = height < 680 || largeText;
     final tall = height >= 880;
-    final shortLarge = largeText && height < 680;
-    var sceneH = height < 600
-        ? 28.0
-        : height < 680
-            ? 44.0
-            : tall
-                ? 88.0
-                : 60.0;
-    if (largeText) sceneH = math.max(24.0, sceneH - 12);
-    // بعد الأذان الأولوية للدعاء والأزرار: المشهد ينكمش
-    // أكثر في القصير بدل أن يزاحمهما.
-    if (finished && height < 680) sceneH = math.max(16.0, sceneH - 12);
+    var orbit = math.min(width - 72, height * (compact ? 0.312 : 0.372));
+    if (largeText) orbit -= 18;
     return _AdhanMetrics(
-      padH: width < 340 ? 16 : 20,
-      padTop: compact ? 10 : tall ? 18 : 14,
-      padBottom: compact ? 10 : tall ? 16 : 14,
-      gap: shortLarge ? 4 : compact ? 5 : tall ? 14 : 9,
-      sceneH: sceneH,
-      sceneW: math.min(width * 0.64, tall ? 260.0 : 236.0),
-      // عبارة النداء بحجم يقارب اسم الفرض أو يساويه،
-      // على سطرين داخل بطاقتها، لا حبة صغيرة فوق اسم ضخم.
-      phraseSize: shortLarge ? 22 : compact ? 24 : tall ? 34 : 32,
-      nameSize: compact ? 27 : tall ? 34 : 32,
-      kickerSize: compact ? 13.5 : 15,
-      timeSize: compact ? 25 : tall ? 29 : 27,
+      padH: width < 340 ? 16 : 22,
+      gap: compact ? 6 : tall ? 16 : 12,
+      orbit: orbit.clamp(168.0, tall ? 322.0 : 302.0),
+      satellite: compact ? 50 : 60,
+      verseH: (compact ? 92.0 : tall ? 152.0 : 132.0) +
+          (finished && !compact ? 18 : 0),
       verseSize: compact ? 16 : tall ? 20.5 : 19,
-      verseH: (shortLarge
-              ? 84.0
-              : compact
-                  ? 92.0
-                  : tall
-                      ? 168.0
-                      : 148.0) +
-          (finished && height >= 680 ? 8.0 : 0.0) +
-          (largeText && height >= 680 ? 14.0 : 0.0),
-      waveH: finished && compact ? 12 : compact ? 16 : 22,
-      buttonH: compact ? 50 : tall ? 58 : 54,
-      chipH: compact ? 48 : tall ? 62 : 58,
-      cardPad: compact ? 9 : tall ? 18 : 14,
+      buttonH: compact ? 52 : 60,
       compact: compact,
       tall: tall,
-      largeText: largeText,
     );
   }
 }
 
-/// عرض شاشة الأذان وحده (بيانات جاهزة) لاختبار الواجهة.
-///
-/// إعادة بناء هادئة: مشهد صغير متمركز، عبارة نداء بارزة في
-/// بطاقة سطحية، اسم فرض معتدل، بطاقة «جارٍ الآن» واحدة تجمع
-/// الوقت والمؤذن والموجة والتقدّم والعدّادات والحالة، بطاقة
-/// آية/دعاء بحجم محتواها لا تتمدد مع الشاشة، أزرار بلمس
-/// مريح، وشريط مواقيت ستة بخلايا مرتفعة واضحة النشط منها.
-/// لا تمرير في أي مقاس: الفراغ الزائد يتوزع مسافات حول
-/// البطاقات، والضغط يأكل المشهد والمسافات قبل النص.
+/// عرض شاشة الأذان «مدار الشمس» (فكرة ٥ بخط SA Hazm):
+/// الفرض ووقته في قلب قرص شمسي، والمواقيت الستة أقمار
+/// حوله والجاري مميز، ثم المؤذن، فالآية بشكل ويدجت،
+/// فأذكار بعد الصلاة أسطوانية وجنبها القبلة دائرية
+/// بدرجتها الحقيقية، وزر الإيقاف (أو الإغلاق بعد الانتهاء)
+/// تحتها. بلا عبارة نداء وبلا موجة ولا عدّاد ولا شريط.
+/// الحالة الصامتة/المكالمة/الكتم تظهر سطرًا هادئًا فقط.
 class AdhanScreenView extends StatefulWidget {
   final AdhanScreenData data;
   final Duration elapsed;
@@ -685,6 +638,7 @@ class AdhanScreenView extends StatefulWidget {
   final bool callMuted;
   final VoidCallback onStopReplay;
   final VoidCallback onAdhkar;
+  final VoidCallback? onQibla;
   final VoidCallback onClose;
 
   const AdhanScreenView({
@@ -699,6 +653,7 @@ class AdhanScreenView extends StatefulWidget {
     required this.callMuted,
     required this.onStopReplay,
     required this.onAdhkar,
+    this.onQibla,
     required this.onClose,
   });
 
@@ -707,35 +662,15 @@ class AdhanScreenView extends StatefulWidget {
 }
 
 class _AdhanScreenViewState extends State<AdhanScreenView>
-    with TickerProviderStateMixin {
-  _AdhanMetrics _m = _AdhanMetrics.of(
-    width: 375,
-    height: 812,
-    textScale: 1,
-    finished: false,
-  );
-  double _contentW = 335;
-  late final AnimationController _wave;
+    with SingleTickerProviderStateMixin {
   late final AnimationController _enter;
   bool _entered = false;
 
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
-  bool get _waveAnimating =>
-      widget.running &&
-      !widget.finished &&
-      !widget.muted &&
-      !widget.silent &&
-      !widget.callMuted &&
-      !_reduceMotion;
-
   @override
   void initState() {
     super.initState();
-    _wave = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
     _enter = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 700),
@@ -745,69 +680,26 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _syncMotion();
-  }
-
-  @override
-  void didUpdateWidget(AdhanScreenView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncMotion();
-  }
-
-  void _syncMotion() {
-    // تقليل الحركة: لا موجة ولا دخول متدرج ولا انتقالات،
-    // الشاشة تظهر كاملة ساكنة فورًا.
     if (_reduceMotion) {
       _enter.value = 1;
       _entered = true;
-      if (_wave.isAnimating) _wave.stop();
-      return;
-    }
-    if (!_entered) {
+    } else if (!_entered) {
       _entered = true;
       _enter.forward();
-    }
-    if (_waveAnimating) {
-      if (!_wave.isAnimating) _wave.repeat();
-    } else if (_wave.isAnimating) {
-      _wave.stop();
     }
   }
 
   @override
   void dispose() {
-    _wave.dispose();
     _enter.dispose();
     super.dispose();
   }
 
-  /// سطح بطاقة شبه مصمت: لون البطاقة المعتمد مدموجًا فوق
-  /// وسط سماء الفرض، فتبقى هوية كل فرض كما هي لكن النص
-  /// لا يسبح فوق تدرّج متغير التباين.
   Color _surface(AdhanPalette p, [double boost = 0]) {
     final alpha = (p.card.a + 0.30 + boost).clamp(0.0, 1.0);
     return Color.alphaBlend(p.card.withValues(alpha: alpha), p.sky[1]);
   }
 
-  BoxDecoration _cardDecoration(AdhanPalette p, double radius) {
-    return BoxDecoration(
-      color: _surface(p),
-      border: Border.all(
-        color: p.accent.withValues(alpha: 0.20),
-      ),
-      borderRadius: BorderRadius.circular(radius),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.08),
-          blurRadius: 18,
-          offset: const Offset(0, 6),
-        ),
-      ],
-    );
-  }
-
-  /// دخول متدرج هادئ للمجموعات (تلاشي ورفع بسيط)،
-  /// يختفي كليًا مع تقليل الحركة لأن القيمة تُثبّت عند ١.
   Widget _reveal(Widget child, double begin) {
     return AnimatedBuilder(
       animation: _enter,
@@ -828,25 +720,12 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
   }
 
   Widget _topBar(AdhanPalette p, AppLocalizations l10n, AdhanScreenData d) {
-    final m = _m;
     return SizedBox(
-      height: m.compact ? 38 : 44,
+      height: 44,
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: _surface(p),
-              border: Border.all(color: p.accent.withValues(alpha: 0.20)),
-              shape: BoxShape.circle,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Image.asset(foxTransparentAsset, fit: BoxFit.contain),
-            ),
-          ),
-          const SizedBox(width: 9),
+          Image.asset(foxTransparentAsset, width: 38, height: 38),
+          const SizedBox(width: 8),
           Flexible(
             flex: 3,
             child: FittedBox(
@@ -858,8 +737,8 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 softWrap: false,
                 style: TextStyle(
                   color: p.ink,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -868,10 +747,10 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
           Flexible(
             flex: 4,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
               decoration: BoxDecoration(
                 color: _surface(p),
-                border: Border.all(color: p.accent.withValues(alpha: 0.20)),
+                border: Border.all(color: p.accent.withValues(alpha: 0.22)),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Row(
@@ -915,195 +794,10 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                   decoration: BoxDecoration(
                     color: _surface(p),
                     border:
-                        Border.all(color: p.accent.withValues(alpha: 0.20)),
+                        Border.all(color: p.accent.withValues(alpha: 0.22)),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(Icons.close, size: 18, color: p.ink),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// مشهد صغير أنيق متمركز: قوس رفيع وقرص/هلال بنبض
-  /// خفيف مع الموجة ومسجد صغير على تل ضحل، لا يزاحم النص.
-  Widget _scene(AdhanPalette p) {
-    final m = _m;
-    return ExcludeSemantics(
-      child: IgnorePointer(
-        child: Center(
-          child: SizedBox(
-            key: const Key('adhan-scene'),
-            width: m.sceneW,
-            height: m.sceneH,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: 14,
-                  right: 14,
-                  top: 0,
-                  bottom: 0,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: p.arch, width: 1.5),
-                        left: BorderSide(color: p.arch, width: 1.5),
-                        right: BorderSide(color: p.arch, width: 1.5),
-                      ),
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(m.sceneW / 2),
-                      ),
-                    ),
-                  ),
-                ),
-                if (p.starsOpacity > 0)
-                  Positioned.fill(
-                    child: CustomPaint(painter: _StarsPainter(p.starsOpacity)),
-                  ),
-                Positioned(
-                  top: 6,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: AnimatedBuilder(
-                      animation: _wave,
-                      builder: (context, child) {
-                        final scale = _waveAnimating
-                            ? 1 + 0.03 * math.sin(2 * math.pi * _wave.value)
-                            : 1.0;
-                        return Transform.scale(scale: scale, child: child);
-                      },
-                      child: Container(
-                        width: m.sceneH * 0.42,
-                        height: m.sceneH * 0.42,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            center: p.moon
-                                ? const Alignment(0.55, -0.35)
-                                : const Alignment(-0.24, -0.32),
-                            colors: p.moon
-                                ? [Colors.transparent, p.orb.last]
-                                : p.orb,
-                            stops: p.moon ? const [0.58, 0.62] : const [0, 1],
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: p.glow,
-                              blurRadius: 26,
-                              spreadRadius: 6,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: m.sceneH * 0.62,
-                  child: CustomPaint(painter: _ScenePainter(p)),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// عبارة النداء: بطاقة سطحية بعرض المحتوى، زخرفة خطين
-  /// ومعينين فوقها في المقاسات المريحة، ونصها بحجم يقارب
-  /// اسم الفرض يلتف على سطرين بدل أن يُضغط صغيرًا.
-  Widget _callPhrase(AdhanPalette p, AppLocalizations l10n, String key) {
-    final m = _m;
-    Widget diamond() => Transform.rotate(
-          angle: 0.7853981633974483,
-          child: Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: p.accent,
-              borderRadius: BorderRadius.circular(1.5),
-            ),
-          ),
-        );
-    Widget line(bool fromStart) => Container(
-          height: 1.5,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: fromStart
-                  ? [p.accent.withValues(alpha: 0), p.accent]
-                  : [p.accent, p.accent.withValues(alpha: 0)],
-            ),
-            borderRadius: BorderRadius.circular(99),
-          ),
-        );
-    final surface = _surface(p, 0.08);
-    return Container(
-      key: const Key('adhan-call-phrase'),
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: m.compact ? 4 : 10,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            surface,
-            Color.alphaBlend(p.accent.withValues(alpha: 0.14), surface),
-          ],
-        ),
-        border: Border.all(color: p.accent.withValues(alpha: 0.34)),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!m.compact) ...[
-            Row(
-              children: [
-                Expanded(child: line(true)),
-                const SizedBox(width: 11),
-                diamond(),
-                const SizedBox(width: 11),
-                diamond(),
-                const SizedBox(width: 11),
-                Expanded(child: line(false)),
-              ],
-            ),
-            const SizedBox(height: 7),
-          ],
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: math.max(0.0, _contentW - 36),
-              child: Text(
-                key == 'fajr'
-                    ? l10n.adhanScreenPhraseFajr
-                    : l10n.adhanScreenPhrase,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: TextStyle(
-                  color: p.accent,
-                  fontSize: m.phraseSize,
-                  height: 1.32,
-                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -1120,308 +814,489 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
         _ => l10n.adhanPeriodEvening,
       };
 
-  /// سطر التمهيد واسم الفرض: في القصير سطر واحد متمركز،
-  /// وفي المريح تمهيد صغير فوق اسم معتدل لا يبتلع الشاشة.
-  Widget _nameBlock(AdhanPalette p, AppLocalizations l10n, String prayerName) {
-    final m = _m;
-    final kicker = widget.finished
-        ? l10n.adhanScreenFinished
-        : l10n.adhanScreenKicker;
-    final name = Text(
-      prayerName,
-      key: const Key('adhan-prayer-name'),
-      textAlign: TextAlign.center,
-      maxLines: 1,
-      softWrap: false,
-      style: TextStyle(
-        color: p.ink,
-        fontSize: m.nameSize,
-        height: 1.18,
-        fontWeight: FontWeight.w800,
-        shadows: [
-          Shadow(
-            color: p.sky.first.withValues(alpha: 0.35),
-            blurRadius: 12,
-          ),
-        ],
-      ),
-    );
-    if (m.compact && !widget.finished) {
-      return FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              kicker,
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                color: p.accent,
-                fontSize: m.kickerSize + 1,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(width: 9),
-            name,
-          ],
-        ),
-      );
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            kicker,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            softWrap: false,
-            style: TextStyle(
-              color: p.accent,
-              fontSize: m.kickerSize,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(height: 2),
-        FittedBox(fit: BoxFit.scaleDown, child: name),
-      ],
-    );
-  }
-
-  /// بطاقة «جارٍ الآن» واحدة مترابطة: الوقت والمؤذن في
-  /// صفها الأول، ثم الموجة، ثم شريط التقدّم، ثم العدّادات
-  /// والحالة بأيقونتها — بدل عناصر متناثرة على التدرّج.
-  Widget _nowCard(
+  /// مدار الشمس: قرص الفرض في القلب والأقمار الستة حوله.
+  Widget _orbit(
     AdhanPalette p,
     AppLocalizations l10n,
     bool arabic,
-    AdhanScreenData d, {
-    required double progress,
-    required String statusText,
-    required String statusKey,
-    required IconData statusIcon,
-    required String muezzinLabel,
-    required Duration remain,
-  }) {
-    final m = _m;
-    final runningAudible = widget.running &&
-        !widget.muted &&
-        !widget.silent &&
-        !widget.callMuted;
-    final centerText = runningAudible
-        ? l10n.adhanScreenRemains(
-            adhanElapsed(
-              remain.isNegative ? Duration.zero : remain,
-              arabic: arabic,
+    AdhanScreenData d,
+    _AdhanMetrics m,
+    String prayerName,
+  ) {
+    final size = m.orbit + m.satellite;
+    final core = m.orbit - m.satellite * 0.72;
+    return Center(
+      child: SizedBox(
+        key: const Key('adhan-orbit'),
+        width: size,
+        height: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // حلقة المدار المنقطة.
+            Positioned(
+              left: m.satellite / 2,
+              top: m.satellite / 2,
+              width: m.orbit,
+              height: m.orbit,
+              child: CustomPaint(
+                painter: _OrbitRingPainter(p.accent.withValues(alpha: 0.45)),
+              ),
             ),
-          )
-        : statusText;
-    return Container(
-      key: const Key('adhan-now-card'),
-      width: double.infinity,
-      padding: EdgeInsets.all(m.cardPad),
-      decoration: _cardDecoration(p, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Text(
-                adhanClock(d.prayerTime, arabic: arabic),
-                style: TextStyle(
-                  color: p.ink,
-                  fontSize: m.timeSize,
-                  height: 1.1,
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+            if (p.starsOpacity > 0)
+              Positioned.fill(
+                child: CustomPaint(painter: _StarsPainter(p.starsOpacity)),
+              ),
+            // قلب الشمس: التمهيد والفرض والوقت.
+            Center(
+              child: Container(
+                width: core,
+                height: core,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    center: const Alignment(-0.25, -0.3),
+                    colors: [p.orb.first, p.orb.last, p.btn],
+                    stops: const [0, 0.62, 1],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: p.glow,
+                      blurRadius: 34,
+                      spreadRadius: 8,
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                _period(l10n, d.prayerKey),
-                style: TextStyle(
-                  color: p.muted,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 36,
-                margin: const EdgeInsets.symmetric(horizontal: 15),
-                color: p.accent.withValues(alpha: 0.22),
-              ),
-              Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        muezzinLabel,
+                        widget.finished
+                            ? l10n.adhanScreenFinished
+                            : l10n.adhanScreenKicker,
                         maxLines: 1,
                         softWrap: false,
-                        style: TextStyle(color: p.muted, fontSize: 13),
+                        style: TextStyle(
+                          color: p.btnInk.withValues(alpha: 0.85),
+                          fontSize: m.compact ? 12.5 : 14.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        d.muezzinName,
-                        key: const Key('adhan-muezzin-name'),
+                        prayerName,
+                        key: const Key('adhan-prayer-name'),
                         maxLines: 1,
                         softWrap: false,
                         style: TextStyle(
-                          color: p.ink,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          color: p.btnInk,
+                          fontSize: m.compact ? 38 : 54,
+                          height: 1.35,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${adhanClock(d.prayerTime, arabic: arabic)} '
+                        '${_period(l10n, d.prayerKey)}',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          color: p.btnInk,
+                          fontSize: m.compact ? 15 : 19,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
+            // الأقمار الستة على محيط المدار.
+            for (int i = 0; i < d.dayTimes.length && i < 6; i++)
+              _satellite(p, l10n, arabic, d.dayTimes[i], i, m, size),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _satellite(
+    AdhanPalette p,
+    AppLocalizations l10n,
+    bool arabic,
+    AdhanDayTime t,
+    int index,
+    _AdhanMetrics m,
+    double size,
+  ) {
+    final active = t.key == widget.data.prayerKey;
+    final angle = -math.pi / 2 + index * math.pi / 3;
+    final radius = m.orbit / 2;
+    final cx = size / 2 + radius * math.cos(angle);
+    final cy = size / 2 + radius * math.sin(angle);
+    return Positioned(
+      left: cx - m.satellite / 2,
+      top: cy - m.satellite / 2,
+      width: m.satellite,
+      height: m.satellite,
+      child: Container(
+        key: ValueKey<String>('adhan-day-${t.key}'),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: active
+              ? LinearGradient(colors: [p.btnHi, p.btn])
+              : null,
+          color: active ? null : _surface(p, 0.18),
+          border: Border.all(
+            color: p.accent.withValues(alpha: active ? 0.65 : 0.35),
+            width: 1.5,
           ),
-          SizedBox(height: m.compact ? 6 : 10),
-          Opacity(
-            opacity: widget.finished ? 0.45 : 1,
-            child: SizedBox(
-              key: const Key('adhan-wave'),
-              width: double.infinity,
-              height: m.waveH,
-              child: AnimatedBuilder(
-                animation: _wave,
-                builder: (context, _) {
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      for (int i = 0; i < 16; i++) ...[
-                        if (i > 0) const SizedBox(width: 5),
-                        _waveBar(p, i),
-                      ],
-                    ],
-                  );
-                },
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Text(
+                  t.key == 'sunrise'
+                      ? l10n.prayerSunrise
+                      : PrayerSettings.labelFor(l10n, t.key),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: active ? p.btnInk : p.muted,
+                    fontSize: m.compact ? 11 : 12.5,
+                    height: 1.25,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Text(
+                  adhanClock(t.time, arabic: arabic),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: active ? p.btnInk : p.ink,
+                    fontSize: m.compact ? 12 : 13.5,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// الآية/الدعاء بشكل ويدجت: شارة فوق ونص ومصدر.
+  Widget _verseWidget(
+    AdhanPalette p,
+    _AdhanMetrics m, {
+    required String label,
+    required String text,
+    required String source,
+    required bool done,
+  }) {
+    return Container(
+      key: const Key('adhan-verse-card'),
+      width: double.infinity,
+      height: m.verseH,
+      padding: EdgeInsets.symmetric(
+        horizontal: 18,
+        vertical: m.compact ? 9 : 14,
+      ),
+      decoration: BoxDecoration(
+        color: _surface(p),
+        border: Border.all(color: p.accent.withValues(alpha: 0.22)),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
+            decoration: BoxDecoration(
+              color: p.accent.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(
+                  color: p.accent,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
-          SizedBox(height: m.compact ? 5 : 8),
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: progress),
-            duration: _reduceMotion
-                ? Duration.zero
-                : const Duration(milliseconds: 900),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, _) {
-              return SizedBox(
-                key: const Key('adhan-progress-track'),
-                width: double.infinity,
-                height: 7,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ColoredBox(
-                        color: p.accent.withValues(alpha: 0.20),
-                      ),
-                      FractionallySizedBox(
-                        alignment: AlignmentDirectional.centerStart,
-                        widthFactor: value.clamp(0.02, 1.0),
-                        heightFactor: 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient:
-                                LinearGradient(colors: [p.btnHi, p.orb.last]),
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 7),
-          Row(
-            children: [
-              Text(
-                adhanElapsed(widget.elapsed, arabic: arabic),
-                style: TextStyle(
-                  color: p.muted,
-                  fontSize: 13.5,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: _reduceMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 300),
-                  child: Row(
-                    key: ValueKey<String>(statusKey),
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(statusIcon, size: 15, color: p.accent),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            centerText,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: TextStyle(
-                              color: p.accent,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+          Expanded(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: m.compact ? 240 : 300,
+                  child: Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: p.ink,
+                      fontSize: done ? m.verseSize - 1.5 : m.verseSize,
+                      height: 1.9,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Text(
-                adhanElapsed(widget.total, arabic: arabic),
-                style: TextStyle(
-                  color: p.muted,
-                  fontSize: 13.5,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+            ),
           ),
+          if (source.isNotEmpty)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                source,
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(color: p.muted, fontSize: 13),
+              ),
+            ),
         ],
       ),
     );
   }
 
+  /// أذكار بعد الصلاة أسطوانية وجنبها القبلة دائرية بدرجتها.
+  Widget _adhkarQiblaRow(
+    AdhanPalette p,
+    AppLocalizations l10n,
+    bool arabic,
+    AdhanScreenData d,
+    _AdhanMetrics m,
+  ) {
+    final degrees = _digits(
+      '${d.qiblaDegrees.round()}°',
+      arabic,
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: l10n.adhanScreenAdhkarAfter,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: widget.onAdhkar,
+                borderRadius: BorderRadius.circular(999),
+                child: Ink(
+                  height: m.buttonH + 4,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [p.btnHi, p.btn]),
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: p.btn.withValues(alpha: 0.35),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          l10n.adhanScreenAdhkarAfter,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: p.btnInk,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Semantics(
+          button: true,
+          label: l10n.prayerWidgetShortcutQibla,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const Key('adhan-qibla'),
+              onTap: widget.onQibla,
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                width: m.buttonH + 4,
+                height: m.buttonH + 4,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _surface(p, 0.10),
+                  border: Border.all(
+                    color: p.accent.withValues(alpha: 0.40),
+                    width: 1.5,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.explore_rounded, size: 19, color: p.accent),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          degrees,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: p.ink,
+                            fontSize: 13,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          l10n.prayerWidgetShortcutQibla,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: p.muted,
+                            fontSize: 11,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _stopCloseButton(
+    AdhanPalette p,
+    AppLocalizations l10n,
+    _AdhanMetrics m,
+  ) {
+    final label =
+        widget.finished ? l10n.adhanScreenCloseShort : l10n.adhanScreenStop;
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.finished ? widget.onClose : widget.onStopReplay,
+          borderRadius: BorderRadius.circular(18),
+          child: Ink(
+            height: m.buttonH - 4,
+            decoration: BoxDecoration(
+              color: _surface(p),
+              border: Border.all(color: p.accent.withValues(alpha: 0.30)),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: p.ink,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  (String, String) _verse(AppLocalizations l10n, String key) =>
+      switch (key) {
+        'dhuhr' => (
+            l10n.adhanScreenVerseDhuhr,
+            l10n.adhanScreenVerseDhuhrSource
+          ),
+        'asr' => (l10n.adhanScreenVerseAsr, l10n.adhanScreenVerseAsrSource),
+        'maghrib' => (
+            l10n.adhanScreenVerseMaghrib,
+            l10n.adhanScreenVerseMaghribSource
+          ),
+        'isha' => (l10n.adhanScreenVerseIsha, l10n.adhanScreenVerseIshaSource),
+        _ => (l10n.adhanScreenVerseFajr, l10n.adhanScreenVerseFajrSource),
+      };
+
   @override
   Widget build(BuildContext context) {
-    // الشاشة تُدفع فوق أي شاشة بلا Scaffold: بلا Material
-    // كانت النصوص ترث زخرفة صفراء تحتها. Material شفاف
-    // وإلغاء صريح لأي زخرفة نص في الشاشة كلها.
+    // الشاشة تُدفع فوق أي شاشة بلا Scaffold: Material شفاف
+    // وإلغاء زخرفة النص، وخط SA Hazm صراحة على الشاشة كلها.
     return Material(
       type: MaterialType.transparency,
       child: DefaultTextStyle.merge(
-        style: const TextStyle(decoration: TextDecoration.none),
+        style: const TextStyle(
+          decoration: TextDecoration.none,
+          fontFamily: 'SA Hazm',
+        ),
         child: Builder(builder: _buildBody),
       ),
     );
@@ -1433,13 +1308,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     final d = widget.data;
     final p = AdhanPalette.forKey(d.prayerKey);
     final prayerName = PrayerSettings.labelFor(l10n, d.prayerKey);
-    final remain = widget.total - widget.elapsed;
-    final progress = widget.finished
-        ? 1.0
-        : widget.total.inMilliseconds <= 0
-            ? 0.0
-            : (widget.elapsed.inMilliseconds / widget.total.inMilliseconds)
-                .clamp(0.0, 1.0);
+    // بلا «جارٍ الآن»: الحالة تظهر فقط صامت/مكالمة/كتم/اكتمل.
     final statusText = widget.finished
         ? l10n.adhanScreenCompleted
         : widget.callMuted
@@ -1448,32 +1317,18 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 ? l10n.adhanScreenSilent
                 : widget.muted
                     ? l10n.adhanScreenAudioMuted
-                    : l10n.adhanScreenRunning;
-    final statusKey = widget.finished
-        ? 'finished'
-        : widget.callMuted
-            ? 'call'
-            : widget.silent
-                ? 'silent'
-                : widget.muted
-                    ? 'muted'
-                    : 'running';
+                    : null;
     final statusIcon = widget.finished
         ? Icons.check_circle_outline
         : widget.callMuted
             ? Icons.call_outlined
             : widget.silent
                 ? Icons.notifications_off_outlined
-                : widget.muted
-                    ? Icons.volume_off_outlined
-                    : Icons.graphic_eq;
+                : Icons.volume_off_outlined;
     final muezzinFull = l10n.adhanScreenMuezzin(d.muezzinName);
     final nameAt = muezzinFull.indexOf(d.muezzinName);
     final muezzinLabel =
-        nameAt > 0 ? muezzinFull.substring(0, nameAt).trim() : muezzinFull;
-    // خط كبير محترم حتى ١٫٣ في الشاشات المريحة، ويُحصر
-    // عند ١٫١٥ في القصيرة حتى لا يُدفع محتوى خارجها؛
-    // القياسات المضغوطة تعوّض الباقي بلا تمرير.
+        nameAt > 0 ? muezzinFull.substring(0, nameAt).trim() : '';
     final maxScale = MediaQuery.sizeOf(context).height < 680 ? 1.15 : 1.3;
 
     return MediaQuery(
@@ -1492,11 +1347,6 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
             textScale: textScale,
             finished: widget.finished,
           );
-          _m = m;
-          _contentW = w - m.padH * 2;
-          final switchDuration = _reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 350);
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -1510,13 +1360,11 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                   ),
                 ),
               ),
-              // توهّج دافئ خفيف خلف المشهد يربط أعلى الشاشة
-              // ببطاقة النداء بدل قفزة لونية بينهما.
               Positioned(
-                top: -h * 0.12,
+                top: h * 0.06,
                 left: w * 0.08,
                 right: w * 0.08,
-                height: h * 0.42,
+                height: h * 0.46,
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
@@ -1532,71 +1380,100 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
               ),
               SafeArea(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    m.padH,
-                    m.padTop,
-                    m.padH,
-                    m.padBottom,
-                  ),
+                  padding: EdgeInsets.fromLTRB(m.padH, 12, m.padH, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _topBar(p, l10n, d),
-                      SizedBox(height: m.gap * 0.5),
-                      const Spacer(flex: 2),
-                      _reveal(_scene(p), 0),
-                      SizedBox(height: m.gap),
-                      _reveal(_callPhrase(p, l10n, d.prayerKey), 0.08),
-                      SizedBox(height: m.gap * 0.8),
-                      _reveal(_nameBlock(p, l10n, prayerName), 0.16),
-                      SizedBox(height: m.gap * 0.5),
-                      const Spacer(flex: 2),
+                      const Spacer(),
                       _reveal(
-                        _nowCard(
-                          p,
-                          l10n,
-                          arabic,
-                          d,
-                          progress: progress,
-                          statusText: statusText,
-                          statusKey: statusKey,
-                          statusIcon: statusIcon,
-                          muezzinLabel: muezzinLabel,
-                          remain: remain,
+                          _orbit(p, l10n, arabic, d, m, prayerName), 0),
+                      SizedBox(height: m.gap),
+                      _reveal(
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (muezzinLabel.isNotEmpty) ...[
+                                    Text(
+                                      muezzinLabel,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                        color: p.muted,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                  ],
+                                  Text(
+                                    d.muezzinName,
+                                    key: const Key('adhan-muezzin-name'),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: TextStyle(
+                                      color: p.ink,
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (statusText != null) ...[
+                              const SizedBox(height: 4),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(statusIcon,
+                                        size: 15, color: p.accent),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      statusText,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                        color: p.accent,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                        0.24,
+                        0.14,
                       ),
                       SizedBox(height: m.gap),
                       _reveal(
                         AnimatedSwitcher(
-                          duration: switchDuration,
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.04),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            );
-                          },
+                          duration: _reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 350),
                           child: KeyedSubtree(
                             key: ValueKey<bool>(widget.finished),
                             child: widget.finished
-                                ? _duaCard(
+                                ? _verseWidget(
                                     p,
+                                    m,
                                     label:
                                         '${l10n.adhanScreenAfterDuaLabel} · ${l10n.adhanScreenAfterDuaSource}',
                                     text: l10n.adhanScreenAfterDua,
                                     source: '',
                                     done: true,
                                   )
-                                : _duaCard(
+                                : _verseWidget(
                                     p,
+                                    m,
                                     label: l10n.adhanScreenVerseLabel,
                                     text: _verse(l10n, d.prayerKey).$1,
                                     source: _verse(l10n, d.prayerKey).$2,
@@ -1604,60 +1481,12 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                                   ),
                           ),
                         ),
-                        0.32,
+                        0.24,
                       ),
-                      SizedBox(height: m.gap * 0.5),
-                      const Spacer(flex: 2),
-                      _reveal(
-                        AnimatedSwitcher(
-                          duration: switchDuration,
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: child,
-                            );
-                          },
-                          child: KeyedSubtree(
-                            key: ValueKey<bool>(widget.finished),
-                            child: !widget.finished
-                                ? _primaryButton(
-                                    p,
-                                    label: l10n.adhanScreenStop,
-                                    icon: Icons.stop_circle_outlined,
-                                    onTap: widget.onStopReplay,
-                                  )
-                                : Row(
-                                    children: [
-                                      Expanded(
-                                        flex: 17,
-                                        child: _primaryButton(
-                                          p,
-                                          label: l10n.adhanScreenAdhkarAfter,
-                                          icon: Icons.auto_stories_outlined,
-                                          onTap: widget.onAdhkar,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 11),
-                                      Expanded(
-                                        flex: 10,
-                                        child: _ghostButton(
-                                          p,
-                                          label: l10n.adhanScreenCloseShort,
-                                          onTap: widget.onClose,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                          ),
-                        ),
-                        0.40,
-                      ),
-                      if (d.dayTimes.isNotEmpty) ...[
-                        SizedBox(height: m.gap),
-                        _reveal(_dayStrip(p, l10n, arabic, d), 0.46),
-                      ],
+                      SizedBox(height: m.gap),
+                      _reveal(_adhkarQiblaRow(p, l10n, arabic, d, m), 0.34),
+                      SizedBox(height: m.gap * 0.85),
+                      _reveal(_stopCloseButton(p, l10n, m), 0.42),
                     ],
                   ),
                 ),
@@ -1668,339 +1497,42 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
       ),
     );
   }
+}
 
-  Widget _waveBar(AdhanPalette p, int i) {
-    // ارتفاعات أعمدة الموجة الستة عشر المعتمدة (نسب مئوية).
-    const pattern = [
-      0.35, 0.60, 0.85, 0.55, 1.0, 0.70, 0.45, 0.90,
-      0.60, 0.80, 0.40, 0.65, 0.95, 0.50, 0.75, 0.38,
-    ];
-    final base = pattern[i % pattern.length];
-    final double k;
-    final double opacity;
-    if (_waveAnimating) {
-      // موجة جيبية ناعمة تسري عبر الأعمدة لا قفزات متقطعة.
-      final phase = (_wave.value + i * 0.045) % 1.0;
-      k = 0.68 + 0.32 * math.sin(math.pi * phase);
-      opacity = 0.60 + 0.40 * k;
-    } else {
-      // صامت/مكالمة/كتم/انتهاء: الموجة تنخفض وتخفت
-      // فيُقرأ توقف الصوت بصريًا مع نص الحالة.
-      k = 0.55;
-      opacity = 0.45;
+/// حلقة مدار منقطة حول قرص الشمس.
+class _OrbitRingPainter extends CustomPainter {
+  final Color color;
+  const _OrbitRingPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+    const dashes = 72;
+    for (int i = 0; i < dashes; i += 2) {
+      final start = i / dashes * 2 * math.pi;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        start,
+        math.pi / dashes,
+        false,
+        paint,
+      );
     }
-    return Container(
-      width: 4,
-      height: math.max(3.0, _m.waveH * base * k),
-      decoration: BoxDecoration(
-        color: p.accent.withValues(alpha: opacity),
-        borderRadius: BorderRadius.circular(99),
-      ),
-    );
   }
 
-  /// آية الفرض ومصدرها كما في المحاكاة المعدلة بالضبط.
-  (String, String) _verse(AppLocalizations l10n, String key) =>
-      switch (key) {
-        'dhuhr' => (
-            l10n.adhanScreenVerseDhuhr,
-            l10n.adhanScreenVerseDhuhrSource
-          ),
-        'asr' => (l10n.adhanScreenVerseAsr, l10n.adhanScreenVerseAsrSource),
-        'maghrib' => (
-            l10n.adhanScreenVerseMaghrib,
-            l10n.adhanScreenVerseMaghribSource
-          ),
-        'isha' => (l10n.adhanScreenVerseIsha, l10n.adhanScreenVerseIshaSource),
-        _ => (l10n.adhanScreenVerseFajr, l10n.adhanScreenVerseFajrSource),
-      };
-
-  /// بطاقة الآية/الدعاء بحجم محتواها لكل مقاس: ترويسة
-  /// واحدة (شارة ومصدر) ونص متمركز يملؤها، ولا تتمدد
-  /// مع طول الشاشة فلا فراغ ضخم حول آية قصيرة. النص
-  /// الطويل (الدعاء إنجليزيًا/بخط كبير) يصغر داخلها
-  /// بدل أن يدفع بقية الشاشة أو يُقصّ.
-  Widget _duaCard(
-    AdhanPalette p, {
-    required String label,
-    required String text,
-    required String source,
-    required bool done,
-  }) {
-    final m = _m;
-    return Container(
-      key: const Key('adhan-verse-card'),
-      width: double.infinity,
-      height: m.verseH,
-      padding: EdgeInsets.symmetric(
-        horizontal: m.cardPad + 2,
-        vertical: m.compact ? 9 : 14,
-      ),
-      decoration: _cardDecoration(p, 24),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Flexible(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
-                  decoration: BoxDecoration(
-                    border:
-                        Border.all(color: p.accent.withValues(alpha: 0.30)),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        color: p.accent,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              if (source.isNotEmpty) ...[
-                const SizedBox(width: 10),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Text(
-                      source,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(color: p.muted, fontSize: 13),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          Expanded(
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: SizedBox(
-                  width: math.max(0.0, _contentW - (m.cardPad + 2) * 2),
-                  child: Text(
-                    text,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: p.ink,
-                      fontSize: done ? m.verseSize - 2 : m.verseSize,
-                      height: done ? 1.65 : 1.72,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _primaryButton(
-    AdhanPalette p, {
-    required String label,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Ink(
-            height: _m.buttonH,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [p.btnHi, p.btn],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: p.btn.withValues(alpha: 0.35),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 20, color: p.btnInk),
-                    const SizedBox(width: 8),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        color: p.btnInk,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _ghostButton(
-    AdhanPalette p, {
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Ink(
-            height: _m.buttonH,
-            decoration: BoxDecoration(
-              color: _surface(p),
-              border: Border.all(
-                color: p.accent.withValues(alpha: 0.30),
-                width: 1.5,
-              ),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: TextStyle(
-                    color: p.ink,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// شريط مواقيت اليوم الستة في حاوية سطحية واحدة:
-  /// خلايا مرتفعة مريحة، والفرض الحالي مملوء بلون
-  /// الزر، والباقي هادئ — لا شرائح مضغوطة متناثرة.
-  Widget _dayStrip(
-    AdhanPalette p,
-    AppLocalizations l10n,
-    bool arabic,
-    AdhanScreenData d,
-  ) {
-    return Container(
-      key: const Key('adhan-day-times'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(6),
-      decoration: _cardDecoration(p, 20),
-      child: Row(
-        children: [
-          for (int i = 0; i < d.dayTimes.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
-            Expanded(child: _chip(p, l10n, arabic, d.dayTimes[i])),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(
-      AdhanPalette p, AppLocalizations l10n, bool arabic, AdhanDayTime t) {
-    final active = t.key == widget.data.prayerKey;
-    return Container(
-      key: ValueKey<String>('adhan-day-${t.key}'),
-      height: _m.chipH,
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
-      decoration: BoxDecoration(
-        gradient: active
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [p.btnHi, p.btn],
-              )
-            : null,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              t.key == 'sunrise'
-                  ? l10n.prayerSunrise
-                  : PrayerSettings.labelFor(l10n, t.key),
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                color: active ? p.btnInk : p.muted,
-                fontSize: 12.5,
-                height: 1.1,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              adhanClock(t.time, arabic: arabic),
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                color: active ? p.btnInk : p.ink,
-                fontSize: 14,
-                height: 1.1,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  @override
+  bool shouldRepaint(_OrbitRingPainter old) => old.color != color;
 }
 
 class _StarsPainter extends CustomPainter {
   final double opacity;
   const _StarsPainter(this.opacity);
 
-  // مواضع نجوم هادئة متناثرة حول القرص (نسب مئوية، نصف قطر).
   static const _stars = <(double, double, double)>[
     (0.16, 0.16, 1.6),
     (0.30, 0.34, 1.6),
@@ -2022,71 +1554,4 @@ class _StarsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StarsPainter old) => old.opacity != opacity;
-}
-
-/// تل ضحل ومسجد صغير متمركز داخل المشهد المضغوط
-/// (مسارات viewBox 200x92 نفسها بعرض أصغر بكثير).
-class _ScenePainter extends CustomPainter {
-  final AdhanPalette p;
-  const _ScenePainter(this.p);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final hill = Path()
-      ..moveTo(0, size.height)
-      ..quadraticBezierTo(
-          size.width / 2, size.height - size.height * 0.34, size.width,
-          size.height)
-      ..close();
-    canvas.drawPath(hill, Paint()..color = p.hill);
-
-    final mw = size.width * 0.46;
-    final mh = mw * 92 / 200;
-    final ox = (size.width - mw) / 2;
-    final oy = size.height - mh;
-    final sx = mw / 200;
-    final sy = mh / 92;
-    Offset o(double x, double y) => Offset(ox + x * sx, oy + y * sy);
-    Rect r(double x, double y, double w, double h) =>
-        Rect.fromLTWH(ox + x * sx, oy + y * sy, w * sx, h * sy);
-    final mosque = Paint()..color = p.mosque;
-    for (final x in [18.0, 175.0]) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(r(x, 34, 7, 58), Radius.circular(2 * sx)),
-        mosque,
-      );
-      final tip = Path()
-        ..moveTo(o(x - 4, 36).dx, o(x - 4, 36).dy)
-        ..lineTo(o(x + 3.5, 16).dx, o(x + 3.5, 16).dy)
-        ..lineTo(o(x + 11, 36).dx, o(x + 11, 36).dy)
-        ..close();
-      canvas.drawPath(tip, mosque);
-    }
-    canvas.drawRect(r(48, 62, 104, 30), mosque);
-    final dome = Path()
-      ..moveTo(o(52, 62).dx, o(52, 62).dy)
-      ..cubicTo(o(60, 40).dx, o(60, 40).dy, o(82, 34).dx, o(82, 34).dy,
-          o(100, 18).dx, o(100, 18).dy)
-      ..cubicTo(o(118, 34).dx, o(118, 34).dy, o(140, 40).dx, o(140, 40).dy,
-          o(148, 62).dx, o(148, 62).dy)
-      ..close();
-    canvas.drawPath(dome, mosque);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(r(98.6, 6, 2.8, 14), Radius.circular(1.4 * sx)),
-      mosque,
-    );
-    canvas.drawCircle(o(100, 5), 3.2 * sx, mosque);
-    // باب مضيء صغير بلون الفرض يربط المسجد ببقية الشاشة.
-    final door = Path()
-      ..moveTo(o(93, 92).dx, o(93, 92).dy)
-      ..lineTo(o(93, 76).dx, o(93, 76).dy)
-      ..quadraticBezierTo(
-          o(100, 68).dx, o(100, 68).dy, o(107, 76).dx, o(107, 76).dy)
-      ..lineTo(o(107, 92).dx, o(107, 92).dy)
-      ..close();
-    canvas.drawPath(door, Paint()..color = p.door);
-  }
-
-  @override
-  bool shouldRepaint(_ScenePainter old) => old.p != p;
 }
