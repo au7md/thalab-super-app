@@ -1401,9 +1401,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   ),
                   Expanded(
                     child: ListView(
-                      // ذاكرة أوسع: البطاقات المجاورة تبقى مبنية
-                      // عند التمرير لبطاقة الويدجت أسفل الهلال.
-                      scrollCacheExtent: const ScrollCacheExtent.pixels(1600),
+                      // خمس بطاقات فقط: تبقى كلها مبنية أثناء التمرير
+                      // حتى لا تختفي بطاقة التعديل عند الوصول للهلال.
+                      scrollCacheExtent: const ScrollCacheExtent.pixels(10000),
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
                       children: [
                         _settingsGroup(
