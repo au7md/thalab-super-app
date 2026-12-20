@@ -19,6 +19,8 @@ final _arabic = RegExp(r'[\u0600-\u06FF]');
 const _knownArabicFiles = <String, String>{
   // محتوى ديني يبقى عربيًا بالتصميم.
   'lib/core/adhkar_data.dart': 'adhkar religious content',
+  'lib/features/rafiq/adhan_screen.dart':
+      'rotating verse/dua/hadith religious content',
   'lib/features/rafiq/adhkar_reader_screen.dart': 'basmala detection',
   'lib/features/rafiq/tasbih_screen.dart': 'default dhikr phrases',
   // بيانات/تطبيع/قيم مخزنة قديمة وكلمات بحث ثنائية اللغة.

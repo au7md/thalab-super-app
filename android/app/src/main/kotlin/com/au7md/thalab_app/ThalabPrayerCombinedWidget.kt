@@ -333,45 +333,69 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             .coerceAtLeast(0)
         val hours = (minutes / 60).toInt()
         val mins = (minutes % 60).toInt()
-        if (ThalabLocale.pick(context, "ar", "en") == "en") {
-            return when {
-                hours > 0 && mins > 0 -> "in $hours h $mins m"
-                hours > 0 -> "in $hours h"
-                else -> "in $mins m"
-            }
-        }
-        fun hourWord(h: Int): String = when (h) {
-            1 -> "ساعة"
-            2 -> "ساعتين"
-            in 3..10 -> "${ThalabWidgetStore.digits(context, h)} ساعات"
-            else -> "${ThalabWidgetStore.digits(context, h)} ساعة"
-        }
-        fun minuteWord(m: Int): String = when (m) {
-            1 -> "دقيقة"
-            2 -> "دقيقتين"
-            in 3..10 -> "${ThalabWidgetStore.digits(context, m)} دقائق"
-            else -> "${ThalabWidgetStore.digits(context, m)} دقيقة"
-        }
+        fun hourWord(h: Int): String = ThalabLocale.pick(
+            context,
+            when (h) {
+                1 -> "ساعة"
+                2 -> "ساعتين"
+                in 3..10 -> "${ThalabWidgetStore.digits(context, h)} ساعات"
+                else -> "${ThalabWidgetStore.digits(context, h)} ساعة"
+            },
+            if (h == 1) "1 h" else "$h h"
+        )
+        fun minuteWord(m: Int): String = ThalabLocale.pick(
+            context,
+            when (m) {
+                1 -> "دقيقة"
+                2 -> "دقيقتين"
+                in 3..10 -> "${ThalabWidgetStore.digits(context, m)} دقائق"
+                else -> "${ThalabWidgetStore.digits(context, m)} دقيقة"
+            },
+            if (m == 1) "1 m" else "$m m"
+        )
         return when {
-            hours > 0 && mins > 0 ->
-                "بعد ${hourWord(hours)} و${minuteWord(mins)}"
-            hours > 0 -> "بعد ${hourWord(hours)}"
-            mins > 0 -> "بعد ${minuteWord(mins)}"
-            else -> "الآن"
+            hours > 0 && mins > 0 -> ThalabLocale.pick(
+                context,
+                "بعد ${hourWord(hours)} و${minuteWord(mins)}",
+                "in ${hourWord(hours)} ${minuteWord(mins)}"
+            )
+            hours > 0 -> ThalabLocale.pick(
+                context,
+                "بعد ${hourWord(hours)}",
+                "in ${hourWord(hours)}"
+            )
+            mins > 0 -> ThalabLocale.pick(
+                context,
+                "بعد ${minuteWord(mins)}",
+                "in ${minuteWord(mins)}"
+            )
+            else -> ThalabLocale.pick(context, "الآن", "now")
         }
     }
 
     private fun weekday(context: Context): String {
         val day = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
-        val ar = arrayOf(
-            "", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء",
-            "الخميس", "الجمعة", "السبت"
+        return ThalabLocale.pick(
+            context,
+            when (day) {
+                1 -> "الأحد"
+                2 -> "الاثنين"
+                3 -> "الثلاثاء"
+                4 -> "الأربعاء"
+                5 -> "الخميس"
+                6 -> "الجمعة"
+                else -> "السبت"
+            },
+            when (day) {
+                1 -> "Sunday"
+                2 -> "Monday"
+                3 -> "Tuesday"
+                4 -> "Wednesday"
+                5 -> "Thursday"
+                6 -> "Friday"
+                else -> "Saturday"
+            }
         )
-        val en = arrayOf(
-            "", "Sunday", "Monday", "Tuesday", "Wednesday",
-            "Thursday", "Friday", "Saturday"
-        )
-        return ThalabLocale.pick(context, ar[day], en[day])
     }
 
     /** التاريخ الهجري من لقطة الـ14 يومًا: «٢٩ جمادى الآخرة». */

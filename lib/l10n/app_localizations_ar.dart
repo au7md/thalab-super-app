@@ -5410,6 +5410,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get adhkarSurahIkhlas => 'الإخلاص';
+
+  String get adhkarSurahFalaq => 'الفلق';
+
+  String get adhkarSurahNas => 'الناس';
+
   String get adhkarSearchHint => 'ابحث في الأذكار أو الأدعية أو الأبواب...';
 
   @override

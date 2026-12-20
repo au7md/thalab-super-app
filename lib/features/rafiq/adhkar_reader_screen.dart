@@ -1326,7 +1326,6 @@ class _ThreeSurahPages extends StatefulWidget {
 }
 
 class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
-  static const _names = ['الإخلاص', 'الفلق', 'الناس'];
   final PageController _controller = PageController();
   int _page = 0;
 
@@ -1346,17 +1345,23 @@ class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final names = [
+      l10n.adhkarSurahIkhlas,
+      l10n.adhkarSurahFalaq,
+      l10n.adhkarSurahNas,
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (var i = 0; i < _names.length; i++) ...[
+            for (var i = 0; i < names.length; i++) ...[
               Semantics(
                 button: true,
                 selected: _page == i,
-                label: _names[i],
+                label: names[i],
                 child: InkWell(
                   borderRadius: BorderRadius.circular(99),
                   onTap: () => _go(i),
@@ -1380,7 +1385,7 @@ class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
                       ),
                     ),
                     child: Text(
-                      _names[i],
+                      names[i],
                       style: TextStyle(
                         color: widget.ink,
                         fontSize: 13.5,
@@ -1391,7 +1396,7 @@ class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
                   ),
                 ),
               ),
-              if (i < _names.length - 1) const SizedBox(width: 8),
+              if (i < names.length - 1) const SizedBox(width: 8),
             ],
           ],
         ),
@@ -1446,7 +1451,7 @@ class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (var i = 0; i < _names.length; i++)
+            for (var i = 0; i < names.length; i++)
               AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 width: _page == i ? 18 : 7,

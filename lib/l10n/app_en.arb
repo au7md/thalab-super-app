@@ -2446,6 +2446,9 @@
       }
     }
   },
+  "adhkarSurahIkhlas": "Al-Ikhlas",
+  "adhkarSurahFalaq": "Al-Falaq",
+  "adhkarSurahNas": "An-Nas",
   "adhkarSearchHint": "Search adhkar, duas, or chapters…",
   "adhkarFavoritesEmpty": "You haven't added any adhkar to favorites yet — tap the heart icon on any dhikr to save it",
   "adhkarNameReference": "Name {number}",

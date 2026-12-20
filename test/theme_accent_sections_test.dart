@@ -108,7 +108,7 @@ void main() {
     }
   });
 
-  test('ثيمات المكونات كاملة والويدجت تتبع وضع التطبيق بهدوء', () {
+  test('ثيمات المكونات كاملة والويدجت الست بهوية داكنة ثابتة', () {
     String read(String path) => File(path).readAsStringSync();
     final theme = read('lib/core/theme.dart');
     for (final name in [
@@ -127,12 +127,11 @@ void main() {
       'android/app/src/main/kotlin/com/au7md/thalab_app/'
       'ThalabWidgetTheme.kt',
     );
-    // الويدجت الخمس تتبع وضع التطبيق فاتح/ليلي بهوية هادئة واحدة:
-    // أسطح ليلية #12100e–#211c18 ولمسة مشمشي ونشط بني، بلا
-    // برتقالي صارخ ولا أسطح أكسنت ملونة.
-    expect(widgetTheme, contains('flutter.app_theme_mode'));
+    // الويدجت الست بهوية داكنة ثابتة كما المحاكاة المعتمدة،
+    // بلا تتبع لوضع التطبيق ولا أسطح أكسنت ملونة.
+    expect(widgetTheme, isNot(contains('flutter.app_theme_mode')));
     expect(widgetTheme, isNot(contains('flutter.app_accent_preset')));
-    expect(widgetTheme, contains('0xFFE8B57E'));
+    expect(widgetTheme, contains('0xFFF0B27A'));
     for (final kind in ['card', 'chip', 'tile', 'cell', 'refresh']) {
       for (final mode in ['light', 'dark']) {
         expect(

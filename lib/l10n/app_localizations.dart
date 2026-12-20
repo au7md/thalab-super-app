@@ -9311,6 +9311,24 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'ابحث في الأذكار أو الأدعية أو الأبواب...'**
+  /// No description provided for @adhkarSurahIkhlas.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإخلاص'**
+  String get adhkarSurahIkhlas;
+
+  /// No description provided for @adhkarSurahFalaq.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلق'**
+  String get adhkarSurahFalaq;
+
+  /// No description provided for @adhkarSurahNas.
+  ///
+  /// In ar, this message translates to:
+  /// **'الناس'**
+  String get adhkarSurahNas;
+
   String get adhkarSearchHint;
 
   /// No description provided for @adhkarFavoritesEmpty.
