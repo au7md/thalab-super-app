@@ -147,6 +147,93 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   // ---------------------------------------------------------- المظهر
   /// معاينة مصغّرة لشاشة تطبيق: ترويسة وكروت وشريط تنقل،
   /// مرسومة بلون الثيم ووضع الإضاءة قبل التفعيل فعليًا.
+  /// بطاقة خط: الاسم والمعاينة بخطّه نفسه، فالفرق يُرى قبل الاختيار.
+  Widget _fontCard(AppLocalizations l10n, ThalabFont font, bool selected) {
+    final accent = ThemeController.instance.accent.value;
+    final dark = ThalabPalette.isDark(context);
+    final primary = accent.primaryOnSurface(dark);
+    return PressableScale(
+      onTap: () => ThemeController.instance.setFont(font),
+      semanticLabel: font.family,
+      selected: selected,
+      child: AnimatedContainer(
+        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: selected
+              ? accent.primary.withValues(alpha: 0.12)
+              : Theme.of(context).cardColor,
+          borderRadius: ThalabRadius.xlAll,
+          border: Border.all(
+            color: selected ? accent.primary : ThalabPalette.border(context),
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        font.family,
+                        style: TextStyle(
+                          fontFamily: font.family,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: ThalabPalette.text(context),
+                        ),
+                      ),
+                      if (font == ThalabFont.cairo) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: accent.primary.withValues(alpha: 0.16),
+                            borderRadius: ThalabRadius.pillAll,
+                          ),
+                          child: Text(
+                            l10n.settingsFontOfficial,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.settingsFontPreview,
+                    style: TextStyle(
+                      fontFamily: font.family,
+                      fontSize: 13.5,
+                      color: ThalabPalette.muted(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              selected
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              color: selected ? primary : ThalabPalette.muted(context),
+              size: 24,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _miniAppPreview({
     required ThalabAccentPreset preset,
     required bool dark,
@@ -439,6 +526,37 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     ],
                   ),
                 ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            l10n.settingsFontTitle,
+            style: TextStyle(
+              fontSize: ThalabType.bodyLg,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.text(context),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            l10n.settingsFontSub,
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              color: ThalabPalette.muted(context),
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ValueListenableBuilder<ThalabFont>(
+            valueListenable: ThemeController.instance.font,
+            builder: (_, currentFont, __) => Column(
+              children: [
+                for (final font in ThalabFont.values) ...[
+                  _fontCard(l10n, font, currentFont == font),
+                  if (font != ThalabFont.values.last)
+                    const SizedBox(height: 10),
+                ],
+              ],
+            ),
           ),
           const SizedBox(height: 18),
           Text(

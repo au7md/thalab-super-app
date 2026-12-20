@@ -743,6 +743,36 @@ abstract class AppLocalizations {
   /// **'لون الثيم'**
   String get settingsAccentTitle;
 
+  /// No description provided for @settingsFontTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط التطبيق'**
+  String get settingsFontTitle;
+
+  /// No description provided for @settingsFontSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.'**
+  String get settingsFontSub;
+
+  /// No description provided for @settingsFontOfficial.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسمي'**
+  String get settingsFontOfficial;
+
+  /// No description provided for @settingsFontPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب رفيقك في الصلاة والذكر · 12:30'**
+  String get settingsFontPreview;
+
+  /// No description provided for @onboardingPermsRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.'**
+  String get onboardingPermsRequired;
+
   /// No description provided for @settingsAccentSub.
   ///
   /// In ar, this message translates to:
