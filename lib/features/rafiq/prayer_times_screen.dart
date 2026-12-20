@@ -1401,11 +1401,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   ),
                   Expanded(
                     child: ListView(
-                      // خمس بطاقات فقط: تبقى كلها مبنية أثناء التمرير
-                      // حتى لا تختفي بطاقة التعديل عند الوصول للهلال.
-                      scrollCacheExtent: const ScrollCacheExtent.pixels(10000),
+                      // خمس بطاقات فقط داخل عمود واحد: تبقى كلها
+                      // مبنية دائمًا ولا تختفي بطاقة عند التمرير.
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
                       children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
                         _settingsGroup(
                           key: const ValueKey('prayer-settings-method'),
                           icon: Icons.calculate_rounded,
@@ -1798,6 +1800,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                 setSheet(() {});
                               },
                             ),
+                          ],
+                        ),
                           ],
                         ),
                       ],
