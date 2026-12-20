@@ -209,21 +209,24 @@ void main() {
         final xml = read('android/app/src/main/res/xml/widget_${name}_info.xml');
         expect(xml, contains('android:widgetCategory="home_screen"'),
             reason: name);
-        // افتراضي ٤×٢ لا ٢×٢: خلايا مستهدفة ومقاس أدنى بصيغة
-        // النظام (٧٠×الخلايا−٣٠)، وأدنى تصغير ١٥٠×١٥٠ حتى يبقى
-        // المربع بلا قص.
+        // افتراضي ٤×٢ لا ٢×٢: خلايا مستهدفة ومقاس افتراضي بصيغة
+        // النظام (٧٠×الخلايا−٣٠ = ٢٥٠×١١٠)، وأدنى تصغير عرضًا
+        // ١٥٠ حتى يبقى المربع بلا قص. minHeight هو الافتراضي
+        // لا أدنى التصغير، فلا ينزل لـ٤٠ وإلا وُلدت الويدجت
+        // شريطًا على اللانشرات القديمة رغم targetCellHeight=2.
         expect(xml, contains('android:targetCellWidth="4"'), reason: name);
         expect(xml, contains('android:targetCellHeight="2"'), reason: name);
         expect(xml, contains('android:minWidth="250dp"'), reason: name);
         expect(xml, contains('android:minHeight="110dp"'), reason: name);
         expect(xml, contains('android:minResizeWidth="150dp"'), reason: name);
-        // الصلاة وحدها تُصغَّر حتى ١١٠ ارتفاعًا (درجتها القصيرة
-        // مصممة له)، والباقية أدنى تصغيرها ١٥٠ حتى لا تُقص.
+        // الصلاة وحدها أدنى تصغيرها ١١٠ ارتفاعًا (درجتها القصيرة
+        // مصممة له ولا شريط لها)، والباقية ٤٠ لأن لها تخطيط
+        // شريط ٤×١ يختاره الكود دون ١١٠ ارتفاعًا.
         expect(
             xml,
             contains(name == 'prayer'
                 ? 'android:minResizeHeight="110dp"'
-                : 'android:minResizeHeight="150dp"'),
+                : 'android:minResizeHeight="40dp"'),
             reason: name);
         expect(xml, contains('android:resizeMode="horizontal|vertical"'),
             reason: name);

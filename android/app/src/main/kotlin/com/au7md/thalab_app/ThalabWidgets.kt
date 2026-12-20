@@ -274,7 +274,7 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
         for (tile in intArrayOf(R.id.w_s1, R.id.w_s2, R.id.w_s3, R.id.w_s4)) {
             views.setInt(tile, "setBackgroundResource", pal.tileBg)
         }
-        if (!wide) {
+        if (!W.wide(manager, appWidgetId)) {
             views.setTextViewText(
                 R.id.w_title,
                 ThalabLocale.pick(context, "اختصارات الثعلب", "Thalab shortcuts")
@@ -350,7 +350,7 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
             views.setTextViewText(R.id.w_sub, W.openAppText(context))
             views.setViewVisibility(R.id.w_chip_wird, View.GONE)
             views.setViewVisibility(R.id.w_chip_verse, View.GONE)
-            if (wide) {
+            if (W.wide(manager, appWidgetId)) {
                 // بلا شارات يتمدد سطح الخطوة لعرض الويدجت كله
                 // بدل عمود فارغ بجانبه.
                 views.setViewVisibility(R.id.w_side, View.GONE)

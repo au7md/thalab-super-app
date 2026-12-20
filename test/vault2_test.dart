@@ -36,6 +36,7 @@ void main() {
       switch (call.method) {
         case 'wrapPepper':
         case 'wrapDek':
+        case 'wrapDekBiometric':
           return base64Encode(
             fakeWrap(base64Decode(call.arguments['data'] as String)),
           );
@@ -46,6 +47,8 @@ void main() {
           );
         case 'deleteKeys':
           return true;
+        case 'biometricStatus':
+          return 'success';
         case 'deviceKeySecurityLevel':
           return 'trustedEnvironment';
         default:

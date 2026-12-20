@@ -164,10 +164,27 @@ void main() {
       expect(kt, contains('security_update_required'));
       // مفتاح بصمة مُبطَل: حذف اسمه وحده وإعادة توليد بنفس القوة.
       expect(kt, contains('freshWrap'));
-      // اشتراط المصادقة للتشفير نفسه ليس مفتاحًا تالفًا: لا حذف
-      // مفتاح بسببه، والتفعيل يلفّ بموجّه مربوط بالتشفير.
+      // اشتراط المصادقة للتشفير نفسه ليس مفتاحًا تالفًا: حارس
+      // صريح يرمي الخطأ قبل freshWrap فلا يُحذف مفتاح سليم
+      // ولا ملفوف قائم بسببه، وisStaleKey لا يشمله أصلًا؛
+      // والتفعيل يلفّ بموجّه مربوط بالتشفير.
       expect(kt, contains('"wrapDekBiometric"'));
-      expect(kt, isNot(contains('error is UserNotAuthenticatedException')));
+      expect(
+        kt,
+        contains('if (first.error is UserNotAuthenticatedException)'),
+      );
+      expect(
+        kt.indexOf('first.error is UserNotAuthenticatedException'),
+        lessThan(
+          kt.indexOf('if (isStaleKey(first.error)) return freshWrap(alias)'),
+        ),
+      );
+      final staleKey = kt.substring(
+        kt.indexOf('fun isStaleKey'),
+        kt.indexOf('val (alias, key) = bioKeyForWrap()'),
+      );
+      expect(staleKey, contains('KeyPermanentlyInvalidatedException'));
+      expect(staleKey, isNot(contains('UserNotAuthenticatedException')));
       final keystore = File('lib/core/vault2_keystore.dart').readAsStringSync();
       expect(keystore, contains("'wrapDekBiometric'"));
       expect(store, contains('promptTitle: promptTitle'));

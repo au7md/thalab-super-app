@@ -18,13 +18,27 @@ class VaultVisibility {
 
   static bool _loaded = false;
 
+  /// تحميل جارٍ واحد تنضم إليه كل النداءات المتزامنة، فلا
+  /// سباق بين تحميل الإقلاع وضغط التبويب المطوّل على الحكم.
+  static Future<bool>? _loading;
+
   /// قراءة الإعداد المحفوظ مرة واحدة عند أول حاجة إليه.
-  static Future<bool> load() async {
-    if (_loaded) return hidden.value;
-    final prefs = await SharedPreferences.getInstance();
-    hidden.value = prefs.getBool(prefKey) ?? false;
-    _loaded = true;
-    return hidden.value;
+  /// فشل التخزين لا يرمي: تبقى البطاقة ظاهرة (الافتراضي) ولا
+  /// يُحسم التحميل، فيُعاد المحاولة عند الحاجة التالية.
+  static Future<bool> load() {
+    if (_loaded) return Future<bool>.value(hidden.value);
+    return _loading ??= () async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        // اختيار صريح أثناء التحميل (setHidden) لا يُدهس بنتيجته.
+        if (!_loaded) hidden.value = prefs.getBool(prefKey) ?? false;
+      } catch (_) {
+        _loading = null;
+        return hidden.value;
+      }
+      _loaded = true;
+      return hidden.value;
+    }();
   }
 
   /// حفظ اختيار المستخدم وتحديث الحالة الحية معًا.
@@ -40,5 +54,6 @@ class VaultVisibility {
   static void resetForTest() {
     hidden.value = false;
     _loaded = false;
+    _loading = null;
   }
 }

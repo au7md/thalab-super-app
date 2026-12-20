@@ -455,6 +455,11 @@ void main() {
           styles.any((w) => w.style.decoration == TextDecoration.none),
           isTrue,
         );
+        // وخط SA Hazm مطبق على الشاشة نفسها لا الثيم وحده.
+        expect(
+          styles.any((w) => w.style.fontFamily == 'SA Hazm'),
+          isTrue,
+        );
         expect(
           find.ancestor(
             of: find.byKey(const Key('adhan-location')),
@@ -467,6 +472,11 @@ void main() {
         final orbit = tester.getSize(find.byKey(const Key('adhan-orbit')));
         expect(orbit.width, greaterThan(180));
         expect(find.byKey(const Key('adhan-qibla')), findsOneWidget);
+        // القبلة دائرية فعلًا (عرض = ارتفاع) وبدرجتها المعروضة.
+        final qibla = tester.getSize(find.byKey(const Key('adhan-qibla')));
+        expect(qibla.width, qibla.height);
+        expect(qibla.width, greaterThanOrEqualTo(52));
+        expect(find.text('١٣٦°'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
     });

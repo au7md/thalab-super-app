@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- الافتراضي ٤×٢، وأدنى تصغير عرضًا ١٥٠ للمربع وارتفاعًا ٤٠ لشريط ٤×١. المعاينة بنفس البنية: تخطيط بنص عينة وصورة جاهزة. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="250dp" android:minHeight="40dp" android:minResizeHeight="40dp"
+    android:minWidth="250dp" android:minHeight="110dp" android:minResizeHeight="40dp"
     android:minResizeWidth="150dp" 
     android:targetCellWidth="4" android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"

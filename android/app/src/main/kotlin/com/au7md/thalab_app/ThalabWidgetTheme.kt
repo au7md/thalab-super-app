@@ -52,7 +52,7 @@ object ThalabWidgetTheme {
             onAccent = 0xFF17202F.toInt(),
             ink = 0xFFF4F7FC.toInt(),
             muted = 0xFFA9BCD4.toInt(),
-            accentText = 0xFFFFC48A.toInt(),
+            accentText = 0xFFE8B57E.toInt(),
             cardBg = R.drawable.widget_card_bg_dark,
             actionBg = R.drawable.widget_glass_action_prayer,
             chipBg = R.drawable.widget_glass_pill,
