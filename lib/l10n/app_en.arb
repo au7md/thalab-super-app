@@ -127,6 +127,7 @@
   "settingsFontTitle": "App font",
   "settingsFontSub": "Cairo is the official font; Alexandria and Readex Pro are options for your comfort. Quran verses and adhkar keep their Quranic font.",
   "settingsFontOfficial": "Official",
+  "settingsFontPreview": "Althalab, your companion in prayer and dhikr · 12:30",
   "onboardingPermsRequired": "Enable these permissions so adhan and prayer times work correctly, then continue.",
   "settingsAccentSub": "The accent color used across the app",
   "settingsLanguageTitle": "App language",

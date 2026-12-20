@@ -211,7 +211,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'الثعلب رفيقك في الصلاة والذكر · 12:30',
+                    l10n.settingsFontPreview,
                     style: TextStyle(
                       fontFamily: font.family,
                       fontSize: 13.5,

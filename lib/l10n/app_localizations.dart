@@ -761,6 +761,12 @@ abstract class AppLocalizations {
   /// **'الرسمي'**
   String get settingsFontOfficial;
 
+  /// No description provided for @settingsFontPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب رفيقك في الصلاة والذكر · 12:30'**
+  String get settingsFontPreview;
+
   /// No description provided for @onboardingPermsRequired.
   ///
   /// In ar, this message translates to:

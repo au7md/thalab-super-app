@@ -1,5 +1,5 @@
 // شاشات البداية «مفاتيح بيت الثعلب» والافتتاحية: منطق الخطوات
-// والحفظ، الأذونات دفعة واحدة ومنفردة، اللغة/المظهر، التخطي بلا مسح،
+// والحفظ، الأذونات الإجبارية بلا دفعة واحدة، اللغة/المظهر، التخطي بلا مسح،
 // تقليل الحركة، وتكبير النص.
 
 import 'dart:io';
@@ -173,7 +173,7 @@ void main() {
     });
   });
 
-  testWidgets('الأذونات دفعة واحدة أو منفردة وموقع يدوي ينعكس في المواقيت',
+  testWidgets('الأذونات إجبارية بلا دفعة واحدة وموقع يدوي ينعكس في المواقيت',
       (t) async {
     final handle = t.ensureSemantics();
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -182,9 +182,11 @@ void main() {
     await _next(t);
     await _next(t);
     await _next(t);
-    // خطوة الأذونات
-    expect(find.text('تفعيل كل الأذونات دفعة واحدة'), findsOneWidget);
-    expect(find.text('أو فعّل كل إذن لوحده'), findsOneWidget);
+    // خطوة الأذونات: لا زر دفعة واحدة، والتنبيه يشرح الإلزام،
+    // والأزرار الفردية باقية لمن يفضّلها.
+    expect(find.text('تفعيل كل الأذونات دفعة واحدة'), findsNothing);
+    expect(find.text('أو فعّل كل إذن لوحده'), findsNothing);
+    expect(find.textContaining('فعّل الأذونات دي'), findsOneWidget);
     expect(find.bySemanticsLabel('تفعيل: الإشعارات'), findsOneWidget);
     expect(find.text('تحديد يدوي'), findsOneWidget);
     expect(find.text('تحديد فعلي'), findsOneWidget);
@@ -199,19 +201,16 @@ void main() {
     expect(locPrefs.getDouble('saved_lat'), closeTo(30.0444, 0.001));
     expect(locPrefs.getString('saved_loc_mode'), 'أوفلاين');
     expect(find.textContaining('الموقع معتمد'), findsOneWidget);
-    // المتابعة دون منح أي إذن تصل للجاهزية، ولا تخطي في الأخيرة.
-    await _next(t);
-    expect(find.bySemanticsLabel('الخطوة 5 من 5'), findsOneWidget);
+    // الأذونات إجبارية: «التالي» دون منحها لا يتقدم ولا يُكمل
+    // البداية، ولا تخطي في صفحة الأذونات فصاعدًا.
     expect(find.text('تخطي'), findsNothing);
-    expect(find.text('طريقة الموقع'), findsOneWidget);
-    await t.tap(find.text('افتح الباب'));
-    for (var i = 0; i < 5; i++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    expect(find.text('الرئيسية'), findsOneWidget);
+    await _next(t);
+    expect(find.bySemanticsLabel('الخطوة 4 من 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة 5 من 5'), findsNothing);
+    expect(find.text('الرئيسية'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('first_launch_v1.7'), isFalse);
-    expect(prefs.getBool('perm_flow_done_v2'), isTrue);
+    expect(prefs.getBool('first_launch_v1.7'), isNot(isFalse));
+    expect(prefs.getBool('perm_flow_done_v2'), isNot(isTrue));
     expect(t.takeException(), isNull);
     handle.dispose();
     await unmountScreen(t);
@@ -265,7 +264,8 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('user_name'), 'سارة');
     expect(prefs.getString('user_gender'), 'female');
-    expect(prefs.getBool('first_launch_v1.7'), isFalse);
+    // التخطي يقفز للأذونات الإجبارية ولا يُكمل البداية.
+    expect(prefs.getBool('first_launch_v1.7'), isNot(isFalse));
     await unmountScreen(t);
   });
 

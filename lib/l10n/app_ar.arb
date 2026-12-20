@@ -130,6 +130,7 @@
   "settingsFontTitle": "خط التطبيق",
   "settingsFontSub": "Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.",
   "settingsFontOfficial": "الرسمي",
+  "settingsFontPreview": "الثعلب رفيقك في الصلاة والذكر · 12:30",
   "onboardingPermsRequired": "فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.",
   "settingsAccentSub": "لون التمييز المستخدم في التطبيق كله",
   "settingsLanguageTitle": "لغة التطبيق",

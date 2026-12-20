@@ -369,6 +369,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontTitle => 'App font';
   String get settingsFontSub => 'Cairo is the official font; Alexandria and Readex Pro are options for your comfort. Quran verses and adhkar keep their Quranic font.';
   String get settingsFontOfficial => 'Official';
+  String get settingsFontPreview => 'Althalab, your companion in prayer and dhikr · 12:30';
   String get onboardingPermsRequired => 'Enable these permissions so adhan and prayer times work correctly, then continue.';
 
   @override

@@ -219,10 +219,16 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     _exit();
   }
 
-  /// التخطي: يُحفظ الإتمام ويُفتح التطبيق مباشرة، والاسم يُحفظ
-  /// فقط إن لمسه المستخدم فلا يُمسح اسم موجود ولا يضيع اختيار.
-  /// التخطي لا يتجاوز الأذونات الإجبارية: يقفز إليها مباشرة.
+  /// التخطي لا يتجاوز الأذونات الإجبارية: يقفز إليها مباشرة
+  /// ولا يُكمل البداية. الاسم يُحفظ فقط إن لمسه المستخدم وكتبه
+  /// فعلًا، فلا يُمسح اسم موجود ولا تضيع كتابته بالتخطي.
   Future<void> _skip() async {
+    final name = _name.text.trim();
+    if (_nameTouched && name.isNotEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(OnboardingState.userNameKey, name);
+    }
+    if (!mounted) return;
     if (_page < 3) await _go(3);
   }
 
