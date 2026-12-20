@@ -1124,12 +1124,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     ),
                     const SizedBox(width: 8),
                     // الوقت فوق كل شيء دائمًا، في منطقته الخاصة.
-                    Text(
-                      formatPrayerTime(l10n, d.time),
-                      style: TextStyle(
-                        fontSize: isFajr ? 30 : 24,
-                        fontWeight: FontWeight.w900,
-                        color: fg,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          formatPrayerTime(l10n, d.time),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontSize: isFajr ? 30 : 24,
+                            fontWeight: FontWeight.w900,
+                            color: fg,
+                          ),
+                        ),
                       ),
                     ),
                   ],
