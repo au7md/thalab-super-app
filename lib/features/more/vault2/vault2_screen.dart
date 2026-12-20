@@ -45,6 +45,11 @@ part 'vault2_home_part.dart';
 /// وقفل تلقائي/فوري ومنع لقطة، وأربعة أدراج فقط: حسابات
 /// وملاحظات وملفات وكبسولات، بحث بعد الفتح فقط، إضافة/تحرير/
 /// حذف/تصدير مشفر مستقل. التشفير والتخزين لم يُمسّا.
+/// الكبسولة مفتوحة عند بلوغ موعدها (openAtMs <= الآن)؛
+/// وغير الكبسولات لا يحجبها موعد. يطابق منطق القوائم والتذكيرات.
+bool vaultCapsuleIsOpen(Vault2Item item, int nowMs) =>
+    item.kind != Vault2Kind.capsule || item.openAtMs <= nowMs;
+
 class Vault2Screen extends StatefulWidget {
   const Vault2Screen({super.key});
 
