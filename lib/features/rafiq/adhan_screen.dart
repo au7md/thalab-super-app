@@ -1070,7 +1070,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: SizedBox(
-                  width: 300,
+                  width: m.compact ? 240 : 300,
                   child: Text(
                     text,
                     textAlign: TextAlign.center,
