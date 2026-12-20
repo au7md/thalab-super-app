@@ -400,8 +400,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       try {
         await MusicController.instance.loadLibrary(silent: true);
       } catch (e) {
-        if (kDebugMode) debugPrint(
-            'voice_recorder_screen.dart: loadLibrary after stop failed: $e');
+        if (kDebugMode) {
+          debugPrint(
+              'voice_recorder_screen.dart: loadLibrary after stop failed: $e');
+        }
       }
     }
   }
@@ -550,8 +552,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     try {
       await MusicController.instance.loadLibrary(silent: true);
     } catch (e) {
-      if (kDebugMode) debugPrint(
-          'voice_recorder_screen.dart: loadLibrary after delete failed: $e');
+      if (kDebugMode) {
+        debugPrint(
+            'voice_recorder_screen.dart: loadLibrary after delete failed: $e');
+      }
     }
   }
 
@@ -615,8 +619,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         await File(r.path).delete();
         done = true;
       } catch (e) {
-        if (kDebugMode) debugPrint(
-            'voice_recorder_screen.dart: delete recording file failed: $e');
+        if (kDebugMode) {
+          debugPrint(
+              'voice_recorder_screen.dart: delete recording file failed: $e');
+        }
       }
     } else {
       try {
@@ -628,8 +634,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         done =
             removed != null && removed.map((e) => e.toString()).contains(r.id);
       } catch (e) {
-        if (kDebugMode) debugPrint(
-            'voice_recorder_screen.dart: delete device recording failed: $e');
+        if (kDebugMode) {
+          debugPrint(
+              'voice_recorder_screen.dart: delete device recording failed: $e');
+        }
       }
     }
     if (done && !r.isPrivate) {
