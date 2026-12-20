@@ -1,116 +1,86 @@
 package com.au7md.thalab_app
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
+import android.util.SizeF
 import android.widget.RemoteViews
 
 // =============================================================================
-// ثيم الويدجت الست «زجاج ليلي» كما في التصميم المعتمد: سطح
-// داكن ملوّن بتدرّج هادئ ولمسة لونية خاصة بكل ويدجت، خلايا
-// زجاجية شفافة قليلًا وحواف كبيرة ونص فاتح، والثعلب شفاف
-// بلا خلفية. الهوية ثابتة على الشاشة الرئيسية في وضعي التطبيق.
+// نظام الويدجت الست الموحّد كما في محاكاة widgets-adhan-v2.html
+// حرفيًا: سطح داكن هادئ متدرّج (#242C29 ← #1A211E ← #161C1A)
+// بحدّ خفيف وحواف 26dp (المربع 28 والشريط 24)، حبر #F6ECDB
+// وباهت #B9AC97، ولمسة لونية واحدة لكل ويدجت (صلاة برتقالي،
+// رمضان أخضر مائي، صوتيات بنفسجي، رفيقي أخضر، سبحة وردي)،
+// والثعلب شفاف بلا خلفية دائمًا. لا نجوم ولا هلال في أي ويدجت.
+// الهوية ثابتة على الشاشة الرئيسية بصرف النظر عن وضع التطبيق
+// كما في المحاكاة المعتمدة.
 // =============================================================================
 object ThalabWidgetTheme {
 
-    class Palette(
-        val dark: Boolean,
-        val onAccent: Int,
-        val ink: Int,
-        val muted: Int,
-        val accentText: Int,
-        val cardBg: Int,
-        val actionBg: Int,
-        val chipBg: Int,
-        val cellBg: Int,
-        val cellOnBg: Int,
-        val tileBg: Int,
-        val refreshBg: Int
-    )
+    // ألوان المحاكاة نفسها؛ الرسومات في res/drawable/widget_v2_*
+    const val INK = 0xFFF6ECDB.toInt()
+    const val MUTED = 0xFFB9AC97.toInt()
+    const val CREAM = 0xFFE9DCC4.toInt()
+    const val ACCENT = 0xFFF0B27A.toInt() // برتقالي الصلاة
+    const val ACCENT_DEEP = 0xFFE08A3C.toInt()
+    const val TEAL = 0xFF8FD0BD.toInt() // رمضان
+    const val TEAL_DEEP = 0xFF5CA896.toInt()
+    const val PURPLE = 0xFFC3B2E8.toInt() // الصوتيات
+    const val PURPLE_DEEP = 0xFF9682C8.toInt()
+    const val GREEN = 0xFFA8D69C.toInt() // رفيقي
+    const val GREEN_DEEP = 0xFF78B46E.toInt()
+    const val PINK = 0xFFE8A8B8.toInt() // السبحة
+    const val PINK_DEEP = 0xFFD696AA.toInt()
 
-    /** وضع التطبيق نفسه؛ النظام يُستشار فقط عند «حسب النظام». */
-    fun appDark(context: Context): Boolean {
-        val mode = try {
-            context.getSharedPreferences(
-                "FlutterSharedPreferences", Context.MODE_PRIVATE
-            ).getString("flutter.app_theme_mode", "light")
-        } catch (e: Exception) {
-            "light"
-        }
-        return when (mode) {
-            "dark" -> true
-            "system" -> (context.resources.configuration.uiMode and
-                Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
-            else -> false
-        }
-    }
-
-    fun palette(context: Context): Palette {
-        appDark(context) // يبقى قراءة وضع التطبيق لعقود أخرى
-        return Palette(
-            dark = true,
-            onAccent = 0xFF17202F.toInt(),
-            ink = 0xFFF4F7FC.toInt(),
-            muted = 0xFFA9BCD4.toInt(),
-            accentText = 0xFFE8B57E.toInt(),
-            cardBg = R.drawable.widget_card_bg_dark,
-            actionBg = R.drawable.widget_glass_action_prayer,
-            chipBg = R.drawable.widget_glass_pill,
-            cellBg = R.drawable.widget_glass_cell,
-            cellOnBg = R.drawable.widget_glass_on,
-            tileBg = R.drawable.widget_glass_tile,
-            refreshBg = R.drawable.widget_glass_pill
-        )
-    }
+    /** درجات المقاس الثلاث لكل ويدجت: واسع ومربع وشريط. */
+    enum class Variant { WIDE, SQUARE, STRIP }
 
     /**
-     * يلوّن بطاقة ويدجت كاملة من لوحة التطبيق. تُمرَّر فقط معرّفات
-     * موجودة فعلًا في تخطيط هذه الويدجت: فعل RemoteViews على
-     * معرّف غائب يرمي في اللانشر ويحوّلها لبطاقة الخطأ.
+     * يبني الويدجت بدرجاتها الثلاث: على أندرويد ١٢+ تُسلَّم كلها
+     * دفعة واحدة (RemoteViews متجاوبة) فيختار النظام بالمقاس
+     * الفعلي عند التحجيم/التدوير بلا إيقاظ التطبيق؛ وقبل ذلك
+     * يُختار بالمقاس الفعلي من خيارات اللانشر واتجاه الشاشة
+     * (min للعمودي عرضًا وmax ارتفاعًا، والعكس أفقيًا).
+     * حدود الدرجات من المحاكاة: الواسع ~343×184، المربع
+     * 172×172، الشريط ~343×84.
      */
-    fun apply(
-        views: RemoteViews,
+    fun responsive(
         context: Context,
-        inkIds: IntArray = intArrayOf(),
-        mutedIds: IntArray = intArrayOf(),
-        accentIds: IntArray = intArrayOf(),
-        chipIds: IntArray = intArrayOf(),
-        actionIds: IntArray = intArrayOf(),
-        iconIds: IntArray = intArrayOf(),
-        topSurface: Boolean = false,
-        cardRes: Int = 0,
-        accentColor: Int = 0,
-        actionRes: Int = 0
-    ): Palette {
-        val base = palette(context)
-        val pal = Palette(
-            dark = true, onAccent = base.onAccent, ink = base.ink,
-            muted = base.muted,
-            accentText = if (accentColor != 0) accentColor else base.accentText,
-            cardBg = if (cardRes != 0) cardRes else base.cardBg,
-            actionBg = if (actionRes != 0) actionRes else base.actionBg,
-            chipBg = base.chipBg, cellBg = base.cellBg,
-            cellOnBg = base.cellOnBg, tileBg = base.tileBg,
-            refreshBg = base.refreshBg
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        bind: (Variant) -> RemoteViews
+    ): RemoteViews {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val variants = mapOf(
+                SizeF(110f, 70f) to bind(Variant.STRIP),
+                SizeF(140f, 150f) to bind(Variant.SQUARE),
+                SizeF(250f, 70f) to bind(Variant.STRIP),
+                SizeF(250f, 165f) to bind(Variant.WIDE)
+            )
+            return RemoteViews(variants)
+        }
+        val options = manager.getAppWidgetOptions(appWidgetId)
+        val portrait = context.resources.configuration.orientation !=
+            Configuration.ORIENTATION_LANDSCAPE
+        val width = options.getInt(
+            if (portrait) AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
+            else AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
         )
-        views.setInt(R.id.w_root, "setBackgroundResource", pal.cardBg)
-        // السطح العلوي من لوحة التطبيق لا من نسخة الليل الثابتة:
-        // خلطه كان يجعل عدّاد الصلاة داكنًا على داكن عند أحمد.
-        if (topSurface) {
-            views.setInt(R.id.w_top, "setBackgroundResource", pal.cellBg)
-        }
-        for (id in inkIds) views.setTextColor(id, pal.ink)
-        for (id in mutedIds) views.setTextColor(id, pal.muted)
-        for (id in accentIds) views.setTextColor(id, pal.accentText)
-        for (id in chipIds) {
-            views.setInt(id, "setBackgroundResource", pal.chipBg)
-            views.setTextColor(id, pal.accentText)
-        }
-        for (id in actionIds) {
-            views.setInt(id, "setBackgroundResource", pal.actionBg)
-            views.setTextColor(id, pal.onAccent)
-        }
-        for (id in iconIds) views.setInt(id, "setColorFilter", pal.accentText)
-        return pal
+        val height = options.getInt(
+            if (portrait) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+            else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+        )
+        return bind(variantFor(width, height))
+    }
+
+    fun variantFor(width: Int, height: Int): Variant = when {
+        // مقاس مجهول قبل أول تحجيم: الواسع الافتراضي ٤×٢.
+        width <= 0 || height <= 0 -> Variant.WIDE
+        height < 150 && width >= 200 -> Variant.STRIP
+        width >= 250 && height >= 165 -> Variant.WIDE
+        width >= 250 -> Variant.STRIP
+        else -> Variant.SQUARE
     }
 }

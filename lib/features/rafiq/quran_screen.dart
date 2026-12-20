@@ -671,9 +671,10 @@ class _QuranScreenState extends State<QuranScreen>
     final plan = activity.planId == null
         ? null
         : _khatmas.where((item) => item.id == activity.planId).firstOrNull;
-    final wardDone = plan == null || plan.pagesPerDay == 0
+    final wardChunk = plan?.currentWardChunkPages ?? const <int>[];
+    final wardDone = plan == null
         ? 0
-        : plan.completedPages.length % plan.pagesPerDay;
+        : wardChunk.where(plan.completedPages.contains).length;
     final subtitle = plan == null
         ? _uiDigits(context, l10n.mushafContinuePageOnly(activity.page))
         : _uiDigits(
@@ -681,7 +682,7 @@ class _QuranScreenState extends State<QuranScreen>
             l10n.mushafContinueWard(
               activity.page,
               wardDone,
-              plan.pagesPerDay,
+              wardChunk.isEmpty ? plan.pagesPerDay : wardChunk.length,
             ),
           );
     // ويدجت متابعة هادئة صغيرة (٦٤) كما في المحاكاة: علامة صغيرة،

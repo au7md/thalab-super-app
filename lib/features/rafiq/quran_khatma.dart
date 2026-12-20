@@ -1,7 +1,7 @@
 part of 'quran_screen.dart';
 
 // علاماتي والمفضلة والختمة بالمحاكاة المعتمدة: تبويبا العلامات/
-// المفضلة، وختمة بتفاصيل ومهام يوم كاملة وزر «＋ ختمة جديدة»
+// المفضلة، وختمة بتفاصيل كاملة وزر «＋ ختمة جديدة»
 // بدل ترس الإعدادات، وشاشة إضافة ختمة كاملة.
 
 typedef _OpenMushafPage = Future<void> Function(
@@ -446,10 +446,24 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
 
   static const _dayOptions = [7, 15, 30, 60];
 
-  int get _pagesPerDay => (604 / _days).ceil();
+  /// الصفحات المتبقية فعلًا لهذه الخطة: من الأول ٦٠٤، ومن
+  /// موضعي/جزءٍ أختاره ما تبقّى حتى آخر المصحف (ما قبل نقطة
+  /// البداية قرأتَه أصلًا فلا يُعاد ولا يلتفّ الورد إليه)، وفي
+  /// التعديل ما لم يُنجز بعد من الخطة الحالية.
+  int get _remainingPages {
+    final existing = widget.existingPlan;
+    if (existing != null) {
+      return (604 - existing.completedPages.length).clamp(1, 604);
+    }
+    return _startMode == 0 ? 604 : (604 - _startPage + 1).clamp(1, 604);
+  }
+
+  int get _pagesPerDay => (_remainingPages / _days).ceil().clamp(1, 604);
 
   int get _startPage {
     final existing = widget.existingPlan;
+    // في التعديل «من موضعي» هي نقطة بداية الخطة نفسها، لا آخر
+    // صفحة قراءة — وإلا اختلف المعروض عن المحفوظ.
     if (existing != null && _startMode == 1) return existing.startPage;
     return switch (_startMode) {
       1 => widget.initialStartPage.clamp(1, 604),
@@ -469,7 +483,7 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     if (existing != null) {
       _nameController.text = existing.name;
       _days = _dayOptions.contains(existing.goalDays) ? existing.goalDays : 30;
-      _startMode = 1;
+      _startMode = existing.startPage <= 1 ? 0 : 1;
     }
     _loadPrefs();
   }
@@ -538,7 +552,12 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
       goalDays: _days,
       pagesPerDay: _pagesPerDay,
       startPage: _startPage,
-      completedPages: const {},
+      // من منتصفها/من جزءٍ أختاره: ما قبل نقطة البداية منجز
+      // أصلًا، فيبدأ الورد من موضعه وينتهي بآخر المصحف بلا
+      // إعادة ولا التفاف. من الأول: لا شيء منجزًا.
+      completedPages: _startMode == 0
+          ? const {}
+          : {for (var page = 1; page < _startPage; page++) page},
       createdAtMs: DateTime.now().millisecondsSinceEpoch,
       completedWards: 0,
       lastCompletedDate: '',
@@ -619,6 +638,12 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     if (mounted) Navigator.pop(context, true);
   }
 
+  int _juzStartPageOf(int juz) {
+    final verses = quran.getSurahAndVersesFromJuz(juz);
+    final firstSurah = verses.keys.first;
+    return quran.getPageNumber(firstSurah, verses[firstSurah]!.first);
+  }
+
   Widget _title(String text) => Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
         child: Text(
@@ -684,8 +709,13 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final currentFirst =
-        quran.getPageData(widget.initialStartPage.clamp(1, 604)).first;
+    // «موضعي» المعروض هو نفسه المحفوظ: في التعديل بداية الخطة،
+    // وفي الجديد آخر صفحة قراءة.
+    final currentPage = widget.existingPlan != null
+        ? widget.existingPlan!.startPage
+        : widget.initialStartPage.clamp(1, 604);
+    final currentFirst = quran.getPageData(currentPage).first;
+    final juzFirst = quran.getPageData(_startPage).first;
     return Scaffold(
       backgroundColor: _mushafBg(context),
       appBar: _mushafAppBar(
@@ -743,13 +773,24 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
               context,
               l10n.mushafKhatmaStartCurrentSub(
                 quran.getSurahNameArabic(currentFirst['surah'] as int),
-                widget.initialStartPage.clamp(1, 604),
+                currentPage,
               ),
             ),
           ),
           const SizedBox(height: 8),
           _startOption(
-              2, l10n.mushafKhatmaStartJuz, l10n.mushafKhatmaStartJuzSub),
+            2,
+            l10n.mushafKhatmaStartJuz,
+            _startMode == 2
+                ? _uiDigits(
+                    context,
+                    l10n.mushafKhatmaStartCurrentSub(
+                      quran.getSurahNameArabic(juzFirst['surah'] as int),
+                      _startPage,
+                    ),
+                  )
+                : l10n.mushafKhatmaStartJuzSub,
+          ),
           if (_startMode == 2) ...[
             const SizedBox(height: 10),
             Wrap(
@@ -758,7 +799,11 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
               children: [
                 for (var juz = 1; juz <= 30; juz++)
                   ChoiceChip(
-                    label: Text(_uiDigits(context, juz)),
+                    // رقم الجزء وصفحة بدايته معًا حتى تختار بمعرفة.
+                    label: Text(_uiDigits(
+                      context,
+                      '$juz · ${l10n.mushafPageShort(_juzStartPageOf(juz))}',
+                    )),
                     selected: _startJuz == juz,
                     selectedColor: ThalabPalette.orange.withValues(alpha: 0.18),
                     onSelected: (_) => setState(() => _startJuz = juz),
@@ -802,7 +847,12 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _uiDigits(context, l10n.mushafKhatmaDailyComputedSub(_days)),
+                  _uiDigits(
+                    context,
+                    '${l10n.mushafKhatmaRemainingPages(_remainingPages)}'
+                    ' • ${l10n.mushafKhatmaDuration}: '
+                    '$_days ${l10n.mushafKhatmaDayUnit(_days)}',
+                  ),
                   style: TextStyle(
                       color: _mushafMuted(context),
                       fontSize: 12.5,
@@ -881,7 +931,7 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
 }
 
 /// تفاصيل الختمة بالمحاكاة: زر «＋ ختمة جديدة» بدل الترس، حلقة
-/// تقدم وورد اليوم ومهام قابلة للتعليم وتفاصيل خطة وآخر ٧ أيام
+/// تقدم وورد اليوم وتفاصيل خطة وآخر ٧ أيام
 /// ومدة قابلة للتغيير وشبكة الأجزاء الثلاثين.
 class _KhatmaDetailsScreen extends StatefulWidget {
   final _OpenMushafPage onOpenPage;
@@ -900,15 +950,9 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
   final PageController _pageController = PageController();
   List<_KhatmaPlan> _plans = const [];
   int _index = 0;
-  Map<String, List<bool>> _tasks = {};
 
   _KhatmaPlan? get _plan =>
       _plans.isEmpty ? null : _plans[_index.clamp(0, _plans.length - 1)];
-
-  static String _todayKey() {
-    final now = DateTime.now();
-    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-  }
 
   @override
   void initState() {
@@ -930,36 +974,16 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
       Navigator.pop(context);
       return;
     }
-    final tasks = <String, List<bool>>{};
-    try {
-      final raw = prefs.getString('khatma_tasks_v1');
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map) {
-          decoded.forEach((key, value) {
-            if (value is List) {
-              tasks['$key'] = value.map((e) => e == true).toList();
-            }
-          });
-        }
-      }
-    } catch (_) {}
     final wanted = focusPlanId ?? widget.initialPlanId;
     var index = plans.indexWhere((plan) => plan.id == wanted);
     if (index < 0) index = _index.clamp(0, plans.length - 1);
     setState(() {
       _plans = plans;
       _index = index;
-      _tasks = tasks;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_pageController.hasClients) _pageController.jumpToPage(index);
     });
-  }
-
-  Future<void> _saveTasks() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('khatma_tasks_v1', jsonEncode(_tasks));
   }
 
   Future<void> _startReading(_KhatmaPlan plan, int page) async {
@@ -1013,7 +1037,8 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     final updated = plan.copyWith(
       mode: 'days',
       goalDays: days,
-      pagesPerDay: (604 / days).ceil(),
+      pagesPerDay:
+          (plan.remainingPages / days).ceil().clamp(1, 604),
     );
     final next = [
       for (final item in _plans)
@@ -1111,12 +1136,13 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
   Widget _buildPlan(_KhatmaPlan plan) {
     final l10n = AppLocalizations.of(context);
     final percent = (plan.progress * 100).round();
-    final ward = plan.nextWardPages;
+    // ورد اليوم قطعة ثابتة لا نافذة متدحرجة: مداه ومنجزُه منها
+    // نفسها، فلا يتحرك المدى ولا يُحسب ما قبل نقطة البداية.
+    final ward = plan.currentWardChunkPages;
     final wardStart = ward.isEmpty ? plan.startPage : ward.first;
     final wardEnd = ward.isEmpty ? plan.startPage : ward.last;
-    final doneToday = plan.pagesPerDay == 0
-        ? 0
-        : plan.completedPages.length % plan.pagesPerDay;
+    final doneToday =
+        ward.where(plan.completedPages.contains).length;
     final currentFirst = quran.getPageData(plan.currentPage).first;
     final currentJuz = quran.getJuzNumber(
         currentFirst['surah'] as int, currentFirst['start'] as int);
@@ -1197,7 +1223,9 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                                   context,
                                   l10n.mushafKhatmaWardSummary(
                                     doneToday,
-                                    plan.pagesPerDay,
+                                    ward.isEmpty
+                                        ? plan.pagesPerDay
+                                        : ward.length,
                                     l10n.mushafJuzOrdinal('$currentJuz'),
                                     plan.remainingDays,
                                   ),
@@ -1236,7 +1264,6 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
             ],
           ),
         ),
-        if (!plan.finished) _buildTasks(plan, ward, doneToday, currentJuz),
         _sectionTitle(l10n.mushafKhatmaPlanDetails),
         _buildDetailsGrid(plan, percent),
         _sectionTitle(l10n.mushafKhatmaLastSeven),
@@ -1296,119 +1323,6 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
           ),
         ),
       );
-
-  Widget _buildTasks(
-      _KhatmaPlan plan, List<int> ward, int doneToday, int currentJuz) {
-    final l10n = AppLocalizations.of(context);
-    final key = '${plan.id}:${_todayKey()}';
-    final firstCount = ward.length < 3 ? ward.length : 3;
-    final juzEndPage =
-        currentJuz >= 30 ? 604 : _juzStartPage(currentJuz + 1) - 1;
-    final juzInWard = ward.contains(juzEndPage);
-    final defaults = <bool>[
-      doneToday >= firstCount && firstCount > 0,
-      false,
-      false,
-      juzInWard && plan.completedPages.contains(juzEndPage),
-    ];
-    final saved = _tasks[key];
-    final states = List<bool>.generate(
-        4, (i) => saved != null && i < saved.length ? saved[i] : defaults[i]);
-    final doneCount = states.where((e) => e).length;
-
-    final titles = <String>[
-      _uiDigits(context, l10n.mushafTaskFirstPages(firstCount)),
-      _uiDigits(context,
-          l10n.mushafTaskRemaining((ward.length - firstCount).clamp(0, 604))),
-      l10n.mushafTaskBookmark,
-      juzInWard
-          ? l10n.mushafTaskFinishJuz(l10n.mushafJuzOrdinal('$currentJuz'))
-          : l10n.mushafKhatmaCompleteWard,
-    ];
-    final subs = <String>[
-      ward.isEmpty
-          ? ''
-          : _uiDigits(context,
-              l10n.mushafTaskFirstPagesSub(ward.first, ward[firstCount - 1])),
-      ward.length > firstCount
-          ? _uiDigits(
-              context, l10n.mushafTaskRemainingSub(ward[firstCount], ward.last))
-          : l10n.mushafTaskDoneSub,
-      l10n.mushafTaskBookmarkSub,
-      juzInWard
-          ? _uiDigits(context, l10n.mushafTaskFinishJuzSub(juzEndPage))
-          : _uiDigits(
-              context, l10n.mushafKhatmaWardRange(ward.first, ward.last)),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 18, 2, 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.mushafKhatmaTasks,
-                style: TextStyle(
-                  color: _mushafInk(context),
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              Text(
-                _uiDigits(context, l10n.mushafKhatmaTasksCount(doneCount, 4)),
-                style: TextStyle(
-                    color: _mushafMuted(context),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800),
-              ),
-            ],
-          ),
-        ),
-        _MushafCard(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              children: [
-                for (var i = 0; i < 4; i++)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: ThalabPalette.orange,
-                    value: states[i],
-                    title: Text(
-                      titles[i],
-                      style: TextStyle(
-                        color: _mushafInk(context),
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        decoration:
-                            states[i] ? TextDecoration.lineThrough : null,
-                      ),
-                    ),
-                    subtitle: Text(
-                      states[i] && i == 0 ? l10n.mushafTaskDoneSub : subs[i],
-                      style: TextStyle(
-                          color: _mushafMuted(context), fontSize: 11.5),
-                    ),
-                    onChanged: (value) {
-                      final next = [...states];
-                      next[i] = value ?? false;
-                      setState(() => _tasks = {..._tasks, key: next});
-                      _saveTasks();
-                    },
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildDetailsGrid(_KhatmaPlan plan, int percent) {
     final l10n = AppLocalizations.of(context);

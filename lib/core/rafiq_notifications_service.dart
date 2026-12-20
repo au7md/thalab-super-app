@@ -279,6 +279,17 @@ class RafiqNotificationsService {
   /// قيمة بنفسه تبقى قيمته؛ الافتراضي يُقرأ عند غياب المفتاح
   /// فقط ولا يُكتب فوق اختيار قائم.
   static const int afterPrayerDefaultMins = 30;
+
+  /// افتراضي «تنبيه قبل الصلاة»: قبل 15 دقيقة لمن لم يختر
+  /// أبدًا (لا مفتاح `prayer_notif_<فرض>_before` محفوظ)،
+  /// بقرار أحمد (2026-12-20). مصدر واحد تقرأه الجدولة
+  /// ومركز الإشعارات وملخص مواقيت الصلاة حتى لا تختلف
+  /// الواجهة عن المجدول. من ضبط قيمة بنفسه — ولو صفرًا
+  /// (إيقاف صريح) — تبقى قيمته؛ الافتراضي عند غياب المفتاح
+  /// فقط ولا يُكتب فوق اختيار قائم. استثناء الفجر باقٍ:
+  /// بلا «تنبيه قبل» أصلًا (قرار سابق)، ومنبّه قبل الفجر
+  /// المنفصل (FajrPreAlarmSettings) هو تنبيه ما قبل الفجر.
+  static const int beforePrayerDefaultMins = 15;
   static final RafiqNotificationsService instance =
       RafiqNotificationsService._();
 
@@ -420,8 +431,9 @@ class RafiqNotificationsService {
 
   /// خيارات صوت الأذان الإضافية: تنبيه النظام خيار صريح (لم يعد
   /// افتراضي أي فرض؛ الافتراضي مؤذن الفرض)؛ المؤذنون المدمجون
-  /// والمستوردون يُعرضون في منتقي الواجهة بحسب الصلاة (الفجر
-  /// وحده يرى تسجيلات الفجر).
+  /// يُعرضون في منتقي الواجهة بفصل تام (الفجر: مؤذناه فقط،
+  /// وباقي الصلوات: العامون فقط)، والمستوردون وتنبيه النظام
+  /// خياران إضافيان في كل منتقي.
   static const List<MuezzinOption> muezzinOptions = [
     MuezzinOption(AdhanSounds.defaultId),
   ];
@@ -732,9 +744,13 @@ class RafiqNotificationsService {
     await init();
     final prefs = await SharedPreferences.getInstance();
     final userName = await _getUserName();
-    final selected = muezzinId ??
+    var selected = muezzinId ??
         prefs.getString('prayer_muezzin_dhuhr') ??
         AdhanSounds.defaultMuezzinFor('dhuhr');
+    // تجربة الظهر لا تشغّل مؤذن فجر محفوظًا من اختيار قديم.
+    if (!MuezzinCatalog.allowedFor(selected, 'dhuhr')) {
+      selected = AdhanSounds.defaultMuezzinFor('dhuhr');
+    }
     await UserAdhanSounds.load(force: true);
     final muezzin = await AdhanSounds.resolvedId(selected);
     final follow = prefs.getBool('adhan_follow_ringer') ?? true;
@@ -825,8 +841,13 @@ class RafiqNotificationsService {
   Future<bool> replayAdhan(String prayerKey) async {
     await init();
     final prefs = await SharedPreferences.getInstance();
-    final selected = prefs.getString('prayer_muezzin_$prayerKey') ??
+    var selected = prefs.getString('prayer_muezzin_$prayerKey') ??
         AdhanSounds.defaultMuezzinFor(prayerKey);
+    // إعادة التشغيل بنفس فصل المجموعتين: عام محفوظ للفجر أو
+    // مؤذن فجر لغيره يرجع لافتراضي فرضه لا يُشغَّل كما هو.
+    if (!MuezzinCatalog.allowedFor(selected, prayerKey)) {
+      selected = AdhanSounds.defaultMuezzinFor(prayerKey);
+    }
     await UserAdhanSounds.load(force: true);
     final resolved = await AdhanSounds.resolvedId(selected);
     final name = PrayerSettings.labelFor(_l10n, prayerKey);
@@ -1097,25 +1118,31 @@ class RafiqNotificationsService {
 
         final adhanEnabled = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
         // نفس القيم الافتراضية المعروضة في شاشة الإشعارات حتى لا
-        // يظهر في الواجهة تنبيه لا يُجدول فعلياً. الفجر بلا تنبيه
-        // قبل الأذان نهائيًا (قرار أحمد؛ منبّه قبل الفجر يكفيه)
-        // مهما كانت القيمة المحفوظة/المستعادة.
+        // يظهر في الواجهة تنبيه لا يُجدول فعلياً: «قبل» افتراضيه
+        // 15 دقيقة لمن لم يختر (beforePrayerDefaultMins)،
+        // والمحفوظ — ولو صفرًا — محترم. الفجر وحده بلا تنبيه
+        // قبل الأذان نهائيًا (قرار سابق؛ منبّه قبل الفجر المنفصل
+        // يكفيه) مهما كانت القيمة المحفوظة/المستعادة.
         // قيم مستعادة/مستوردة قد تكون خارج النطاق: تُحصر قبل الجدولة.
         final beforeMins = key == 'fajr'
             ? 0
-            : (prefs.getInt('prayer_notif_${key}_before') ?? 10).clamp(0, 120);
+            : (prefs.getInt('prayer_notif_${key}_before') ??
+                    beforePrayerDefaultMins)
+                .clamp(0, 120);
         final afterMins = (prefs.getInt('prayer_notif_${key}_after') ??
                 (key == 'fajr' ? 20 : 15))
             .clamp(0, 120);
 
-        // الافتراضي مؤذن الفرض نفسه لمن لم يختر (الفجر إسلام
-        // صبحي — فجر، ولكل فرض آخر مؤذن عام مختلف)؛ اختيار
-        // المستخدم المحفوظ — ولو تنبيه النظام صراحة — محترم.
+        // الافتراضي مؤذن الفرض نفسه لمن لم يختر (فجر إسلام
+        // صبحي، ظهر/عصر/عشاء العفاسي، مغرب القطامي)؛ اختيار
+        // المستخدم المحفوظ — ولو تنبيه النظام صراحة — محترم
+        // ما دام جائزًا لفرضه.
         final defaultMuezzin = AdhanSounds.defaultMuezzinFor(key);
         var muezzinId =
             prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
-        // مؤذن فجر فقط لا يُجدوَل لغير الفجر مهما كان مصدر الاختيار
-        // (استعادة نسخة قديمة مثلًا)؛ يرجع لافتراضي فرضه.
+        // فصل تام في الجدولة أيضًا: مؤذن عام لا يُجدوَل للفجر
+        // ومؤذن فجر لا يُجدوَل لغيره مهما كان مصدر الاختيار
+        // (منتقي قديم/استعادة نسخة)؛ يرجع لافتراضي فرضه.
         if (!MuezzinCatalog.allowedFor(muezzinId, key)) {
           muezzinId = defaultMuezzin;
         }

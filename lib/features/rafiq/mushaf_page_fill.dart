@@ -94,12 +94,17 @@ MushafPageFill computeMushafPageFill({
 class MushafPageFillView extends StatelessWidget {
   final double? imageAspectRatio;
   final Color paperColor;
+
+  /// حدّ هادئ حول الصفحة المصوّرة نفسها يفصل إطارها الأصلي
+  /// عن امتداد الورق حولها؛ null يبقي العرض بلا حدّ كما كان.
+  final Color? frameBorderColor;
   final Widget child;
 
   const MushafPageFillView({
     super.key,
     required this.imageAspectRatio,
     required this.paperColor,
+    this.frameBorderColor,
     required this.child,
   });
 
@@ -130,11 +135,31 @@ class MushafPageFillView extends StatelessWidget {
                 color: paperColor,
               ),
               Center(
-                child: SizedBox(
-                  key: const ValueKey('mushaf-page-image-box'),
+                child: Container(
+                  key: const ValueKey('mushaf-page-frame'),
                   width: fill.width,
                   height: fill.height,
-                  child: child,
+                  decoration: frameBorderColor == null
+                      ? null
+                      : BoxDecoration(
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(
+                              color: frameBorderColor!, width: 1.4),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.14),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: SizedBox.expand(
+                      key: const ValueKey('mushaf-page-image-box'),
+                      child: child,
+                    ),
+                  ),
                 ),
               ),
               Container(

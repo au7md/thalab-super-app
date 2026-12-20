@@ -706,10 +706,24 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              for (var p = 0; p < paras.length; p++) ...[
-                                if (p > 0) _ornament(),
-                                _paragraphText(paras[p], bold: p == 0),
-                              ],
+                              // الإخلاص والمعوذتان: كل سورة وحدها
+                              // في صفحة داخل البطاقة بدل تمرير
+                              // طويل يجمع السور الثلاث.
+                              if (_isThreeSurahs(item, paras))
+                                _ThreeSurahPages(
+                                  key: ValueKey(
+                                      'three-surahs-$_viewIndex'),
+                                  paragraphs: paras,
+                                  fontSize: _font,
+                                  ink: _ink,
+                                  gold: _gold,
+                                  isDark: _isDark,
+                                )
+                              else
+                                for (var p = 0; p < paras.length; p++) ...[
+                                  if (p > 0) _ornament(),
+                                  _paragraphText(paras[p], bold: p == 0),
+                                ],
                               if (item.reference.isNotEmpty) ...[
                                 const SizedBox(height: 10),
                                 Text(
@@ -971,6 +985,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       ),
     );
   }
+
+  /// ذكر السور الثلاث (الإخلاص ثم الفلق ثم الناس) بفقراته
+  /// الثلاث المنفصلة أصلًا في البيانات: يُعرض سورةً سورة.
+  bool _isThreeSurahs(DhikrItem item, List<String> paras) =>
+      paras.length == 3 &&
+      item.text.contains('قُلْ هُوَ اللَّهُ أَحَدٌ') &&
+      item.text.contains('الْفَلَقِ') &&
+      item.text.contains('النَّاسِ');
 
   Widget _ornament() {
     return Padding(
@@ -1274,6 +1296,172 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// صفحات السور الثلاث داخل بطاقة الذكر: الإخلاص وحدها، ثم
+/// الفلق وحدها، ثم الناس وحدها — تمرير أفقي أو ضغط اسم
+/// السورة، بلا تمرير رأسي طويل. عدّاد الذكر ومصدره وتكراره
+/// خارجها كما هي؛ كل تكرار للسور الثلاث معًا كما في البيانات.
+class _ThreeSurahPages extends StatefulWidget {
+  final List<String> paragraphs;
+  final double fontSize;
+  final Color ink;
+  final Color gold;
+  final bool isDark;
+
+  const _ThreeSurahPages({
+    super.key,
+    required this.paragraphs,
+    required this.fontSize,
+    required this.ink,
+    required this.gold,
+    required this.isDark,
+  });
+
+  @override
+  State<_ThreeSurahPages> createState() => _ThreeSurahPagesState();
+}
+
+class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
+  static const _names = ['الإخلاص', 'الفلق', 'الناس'];
+  final PageController _controller = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _go(int index) {
+    _controller.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < _names.length; i++) ...[
+              Semantics(
+                button: true,
+                selected: _page == i,
+                label: _names[i],
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(99),
+                  onTap: () => _go(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    constraints: const BoxConstraints(minHeight: 40),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: _page == i
+                          ? ThalabPalette.orange
+                              .withValues(alpha: widget.isDark ? 0.30 : 0.18)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(
+                        color: _page == i
+                            ? ThalabPalette.orange
+                            : widget.ink.withValues(alpha: 0.22),
+                        width: _page == i ? 1.6 : 1,
+                      ),
+                    ),
+                    child: Text(
+                      _names[i],
+                      style: TextStyle(
+                        color: widget.ink,
+                        fontSize: 13.5,
+                        fontWeight:
+                            _page == i ? FontWeight.w900 : FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (i < _names.length - 1) const SizedBox(width: 8),
+            ],
+          ],
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: (widget.fontSize * 10.5).clamp(235.0, 330.0),
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: widget.paragraphs.length,
+            onPageChanged: (index) => setState(() => _page = index),
+            itemBuilder: (context, index) {
+              final text = widget.paragraphs[index];
+              final colon = text.indexOf(':');
+              final basmala =
+                  colon > 0 ? text.substring(0, colon).trim() : '';
+              final body =
+                  colon > 0 ? text.substring(colon + 1).trim() : text;
+              return SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (basmala.isNotEmpty)
+                      Text(
+                        basmala,
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        style: GoogleFonts.amiri(
+                          fontSize: widget.fontSize * 0.9,
+                          height: 2.0,
+                          fontWeight: FontWeight.w700,
+                          color: widget.gold,
+                        ),
+                      ),
+                    Text(
+                      body,
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: GoogleFonts.amiri(
+                        fontSize: widget.fontSize,
+                        height: 2.1,
+                        fontWeight: FontWeight.w700,
+                        color: widget.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < _names.length; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: _page == i ? 18 : 7,
+                height: 7,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  color: _page == i
+                      ? ThalabPalette.orange
+                      : widget.ink.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

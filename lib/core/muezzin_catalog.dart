@@ -1,7 +1,12 @@
 /// كتالوج المؤذنين: 14 تسجيلًا فقط، رفعها أحمد بنفسه إلى
-/// المستودع في res/raw وتعمل أوفلاين: 12 مؤذنًا لأي صلاة
-/// و2 أذان فجر للفجر فقط (إسلام صبحي ومشاري العفاسي — فجر)
-/// لا تظهر في باقي الصلوات ولا تُنسخ إليها. مداخل بلا تسجيل مدمج حُذفت نهائيًا (2026-12-16):
+/// المستودع في res/raw وتعمل أوفلاين: 12 مؤذنًا عامًا لباقي
+/// الصلوات، و2 أذان فجر للفجر فقط (إسلام صبحي ومشاري
+/// العفاسي — فجر). قرار أحمد (2026-12-20): منتقي الفجر يعرض
+/// مؤذنَي الفجر فقط ولا يعرض العامين أبدًا، ومنتقي باقي
+/// الصلوات يعرض العامين فقط ولا يعرض مؤذنَي الفجر أبدًا؛
+/// تنبيه النظام وصوت المستخدم الخاص خياران إضافيان في كل
+/// منتقي كما كانا. لا نسخ بين المجموعتين.
+/// مداخل بلا تسجيل مدمج حُذفت نهائيًا (2026-12-16):
 /// كانت أسماء لا تُشغَّل إلا بربط ملف مستورد، والاستيراد الحر
 /// باسم المستخدم يغطي الحاجة بلا كتالوج ميت. اختيار محفوظ
 /// لمدخل محذوف يُهاجَر عند الجدولة (AdhanSounds.
@@ -27,8 +32,9 @@ class MuezzinCatalogEntry {
   final String countryAr;
   final String countryEn;
 
-  /// true لتسجيلات أذان فجر مشهورة («الصلاة خير من النوم»):
-  /// تظهر في منتقي الفجر فقط، ولا تُنسخ لباقي الصلوات.
+  /// true لتسجيلات أذان الفجر («الصلاة خير من النوم»): تظهر
+  /// في منتقي الفجر وحده، والعامون (false) لا يظهرون في
+  /// منتقي الفجر أصلًا — مجموعتان منفصلتان تمامًا.
   final bool fajrOnly;
 
   final MuezzinSourceKind sourceKind;
@@ -134,7 +140,7 @@ class MuezzinCatalog {
         countryAr: 'المغرب',
         countryEn: 'Morocco',
         rawName: 'nour_eldin_hamza_almaghribi'),
-    // تسجيلات فجر فقط (تظهر في تخصيص الفجر وحده)
+    // مؤذنون عامون لباقي الصلوات (لا يظهرون في منتقي الفجر)
     MuezzinCatalogEntry(
         id: 'catalog_fajr_refaat',
         nameAr: 'محمد رفعت',
@@ -149,6 +155,16 @@ class MuezzinCatalog {
         countryAr: 'السعودية',
         countryEn: 'Saudi Arabia',
         rawName: 'hamad_aldaghreeri'),
+    // مؤذن فجر فقط (fajrOnly): منتقي الفجر وحده
+    MuezzinCatalogEntry(
+        id: 'catalog_fajr_islam_sobhi',
+        nameAr: 'إسلام صبحي — أذان الفجر',
+        nameEn: 'Islam Sobhi — Fajr adhan',
+        countryAr: 'مصر',
+        countryEn: 'Egypt',
+        fajrOnly: true,
+        rawName: 'fajr_islam_sobhi'),
+    // مؤذن فجر فقط (fajrOnly): منتقي الفجر وحده
     MuezzinCatalogEntry(
         id: 'catalog_fajr_afasy',
         nameAr: 'مشاري راشد العفاسي — أذان الفجر',
@@ -164,14 +180,6 @@ class MuezzinCatalog {
         countryAr: 'السعودية',
         countryEn: 'Saudi Arabia',
         rawName: 'alfajr_mansour_alzahrani'),
-    MuezzinCatalogEntry(
-        id: 'catalog_fajr_islam_sobhi',
-        nameAr: 'إسلام صبحي — أذان الفجر',
-        nameEn: 'Islam Sobhi — Fajr adhan',
-        countryAr: 'مصر',
-        countryEn: 'Egypt',
-        fajrOnly: true,
-        rawName: 'fajr_islam_sobhi'),
   ];
 
   static MuezzinCatalogEntry? byId(String id) {
@@ -191,19 +199,23 @@ class MuezzinCatalog {
   static List<MuezzinCatalogEntry> get bundled =>
       all.where((e) => e.isBundled).toList();
 
-  /// مدمجون يظهرون في منتقي صلاة: الفجر يرى الاثنين الفجريين
-  /// زيادة، وباقي الصلوات لا تراها أبدًا.
+  /// مدمجون يظهرون في منتقي صلاة: الفجر يرى مؤذنَي الفجر
+  /// فقط (إسلام صبحي ومشاري العفاسي — فجر) ولا يرى أي عام،
+  /// وباقي الصلوات ترى العامين فقط ولا ترى مؤذنَي الفجر.
   static List<MuezzinCatalogEntry> bundledForPrayer(String prayerKey) =>
-      bundled.where((e) => !e.fajrOnly || prayerKey == 'fajr').toList();
+      bundled.where((e) => e.fajrOnly == (prayerKey == 'fajr')).toList();
 
-  /// مداخل منتقي صلاة: الفجر يرى الكل، وغيره لا يرى تسجيلات الفجر.
+  /// مداخل منتقي صلاة بنفس الفصل التام بين المجموعتين.
   static List<MuezzinCatalogEntry> forPrayer(String prayerKey) =>
-      prayerKey == 'fajr' ? all : general;
+      prayerKey == 'fajr' ? fajrOnlyEntries : general;
 
-  /// هل يجوز نسخ هذا الاختيار لصلاة [prayerKey]؟ (تطبيق على الكل)
+  /// هل يجوز هذا الاختيار لصلاة [prayerKey]؟ (منتقي/نسخ على
+  /// الكل/جدولة): مؤذن فجر للفجر فقط، ومؤذن عام لغير الفجر
+  /// فقط. تنبيه النظام والصوت المستورد (خارج الكتالوج)
+  /// يجوزان لكل الصلوات كما كانا.
   static bool allowedFor(String id, String prayerKey) {
     final e = byId(id);
     if (e == null) return true; // افتراضي/مستورد: لكل الصلوات
-    return !e.fajrOnly || prayerKey == 'fajr';
+    return e.fajrOnly == (prayerKey == 'fajr');
   }
 }

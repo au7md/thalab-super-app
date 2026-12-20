@@ -8,6 +8,58 @@ part of 'quran_screen.dart';
 // لا مصحف نصي للقراءة ولا تظليل فوق الصورة؛ البحث بالكلمة
 // يفتح الصفحة المصوّرة مع بطاقة الآية (quran_search).
 
+
+/// ثيم قارئ المصحف وحده: وضع المصحف (فاتح/ليلي) مستقل عن ثيم
+/// التطبيق، فكل ما داخل القارئ وأوراقه وحواراته وقوائمه يأخذ
+/// سطوعه وألوانه من هذا الثيم لا من ثيم التطبيق — وإلا ظهرت
+/// القوائم والأرقام بحبر فاتح فوق ورق ليلي أو العكس فلا تُقرأ.
+ThemeData _mushafReaderThemeData(BuildContext context, bool isNight) {
+  final base = Theme.of(context);
+  final ink = isNight ? ThalabPalette.nightText : ThalabPalette.ink;
+  final card = isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8);
+  final bg = isNight ? ThalabPalette.night : ThalabPalette.ivory;
+  final border = isNight ? const Color(0xFF4A3A2A) : const Color(0xFFE3D5B8);
+  final scheme = isNight
+      ? ColorScheme.dark(
+          primary: ThalabPalette.orange,
+          onPrimary: ThalabTheme.onAccent,
+          secondary: ThalabPalette.peach,
+          surface: card,
+          onSurface: ink,
+          surfaceContainerHighest: ThalabPalette.nightSoft,
+          onSurfaceVariant: const Color(0xFFD8C7B2),
+          outline: border,
+          outlineVariant: border,
+        )
+      : ColorScheme.light(
+          primary: ThalabPalette.orange,
+          onPrimary: ThalabTheme.onAccent,
+          secondary: ThalabPalette.ember,
+          surface: card,
+          onSurface: ink,
+          surfaceContainerHighest: const Color(0xFFFFF3DC),
+          onSurfaceVariant: const Color(0xFF6B5B47),
+          outline: border,
+          outlineVariant: border,
+        );
+  return base.copyWith(
+    brightness: isNight ? Brightness.dark : Brightness.light,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: bg,
+    canvasColor: card,
+    cardColor: card,
+    dividerColor: border,
+    textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+    iconTheme: base.iconTheme.copyWith(color: ink),
+    popupMenuTheme: PopupMenuThemeData(
+      color: card,
+      textStyle: TextStyle(color: ink, fontWeight: FontWeight.w700),
+      iconColor: ink,
+    ),
+    listTileTheme: ListTileThemeData(textColor: ink, iconColor: ink),
+  );
+}
+
 class QuranPageReaderScreen extends StatefulWidget {
   final int initialPage;
   final bool isKhatmahMode;
@@ -33,9 +85,10 @@ class QuranPageReaderScreen extends StatefulWidget {
 class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   late final PageController _pageController;
   late int _currentPage;
-  String _readerTheme = 'auto';
+  // فاتح/ليلي فقط — لا «تلقائي» في إعدادات المصحف.
+  String _readerTheme = 'light';
   bool _keepAwake = false;
-  bool _showPageNumber = true;
+  bool _sharingPage = false;
   Set<String> _bookmarks = {};
   Map<String, _VerseMark> _verseMarks = {};
   String _docsPath = '';
@@ -58,12 +111,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   int _imgRetry = 0;
   final TransformationController _pageTransform = TransformationController();
 
-  bool get _isNight =>
-      _readerTheme == 'dark' ||
-      (_readerTheme == 'auto' &&
-          Theme.of(context).brightness == Brightness.dark);
+  bool get _isNight => _readerTheme == 'dark';
   Color get _accent =>
       _isNight ? const Color(0xFFFFB27A) : const Color(0xFFB83A18);
+
+  // ألوان القارئ صريحة بوضعه هو: سياق build خارج غلاف ثيم
+  // القارئ، فالاعتماد على سطوع السياق وحده كان يخفي القوائم
+  // والأرقام ليلًا عند اختلاف ثيم التطبيق عن وضع المصحف.
+  Color get _readerInk =>
+      _isNight ? ThalabPalette.nightText : ThalabPalette.ink;
+  Color get _readerMuted =>
+      _isNight ? const Color(0xFFD8C7B2) : const Color(0xFF6B5B47);
 
   @override
   void initState() {
@@ -117,10 +175,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     setState(() {
       _khatmaPlan = khatmaPlan;
       _docsPath = dir?.path ?? '';
-      _readerTheme = prefs.getString('quran_reader_theme') ??
-          ((prefs.getBool('quran_night_paper') ?? false) ? 'dark' : 'auto');
+      // ترحيل «تلقائي» القديم مرة واحدة: يُحسم الآن بحسب سطوع
+      // التطبيق الحالي ثم يبقى فاتحًا أو ليليًا صريحًا بعدها.
+      final storedTheme = prefs.getString('quran_reader_theme');
+      _readerTheme = (storedTheme == 'dark' || storedTheme == 'light')
+          ? storedTheme!
+          : (prefs.getBool('quran_night_paper') ?? false)
+              ? 'dark'
+              : Theme.of(context).brightness == Brightness.dark
+                  ? 'dark'
+                  : 'light';
+      if (storedTheme != _readerTheme) {
+        unawaited(prefs.setString('quran_reader_theme', _readerTheme));
+      }
       _keepAwake = prefs.getBool('mushaf_keep_awake') ?? false;
-      _showPageNumber = prefs.getBool('mushaf_show_page_number') ?? true;
       _offlineReady = alreadyDownloaded;
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
     });
@@ -167,7 +235,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => Theme(
+        data: _mushafReaderThemeData(ctx, _isNight),
+        child: AlertDialog(
+        backgroundColor:
+            _isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: [
@@ -201,6 +273,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             child: Text(l10n.mushafDownloadNow),
           ),
         ],
+        ),
       ),
     );
   }
@@ -345,7 +418,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext) => Theme(
+        data: _mushafReaderThemeData(sheetContext, _isNight),
+        child: StatefulBuilder(
         builder: (context, setSheetState) {
           final bookmarked =
               _verseMarks['$surahNum:$verseNum']?.bookmarked ?? false;
@@ -386,7 +461,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: _mushafMuted(context).withValues(alpha: 0.4),
+                        color: _readerMuted.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -406,7 +481,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           maxLines: 1,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: _mushafInk(context),
+                            color: _readerInk,
                             fontSize: 14.5,
                             fontWeight: FontWeight.w900,
                           ),
@@ -456,7 +531,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           verseText,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.amiriQuran(
-                            color: _mushafInk(context),
+                            color: _readerInk,
                             fontSize: 24,
                             height: 1.9,
                           ),
@@ -539,6 +614,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             ),
           );
         },
+        ),
       ),
     );
   }
@@ -548,7 +624,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: _mushafBg(context),
+      backgroundColor: _isNight ? ThalabPalette.night : ThalabPalette.ivory,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -556,8 +632,98 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         surahNum: surahNum,
         verseNum: verseNum,
         verseText: verseText,
+        isNight: _isNight,
       ),
     );
+  }
+
+
+  /// مشاركة الصفحة صورةً كما هي (ملف الصفحة المصوّرة نفسه)،
+  /// لا نص «أقرأ الآن...». تُنسخ الصفحة المحلية إلى مجلد مؤقت
+  /// قبل المشاركة (مزوّد ملفات المشاركة لا يصل دائمًا لمجلد
+  /// مستندات التطبيق)، وإن لم تكن منزّلة تُجلب بايتاتها من
+  /// نفس مصدر الصفحات بفحص ترويسة WebP وسقف الحجم نفسهما.
+  Future<void> _shareCurrentPageImage() async {
+    if (_sharingPage) return;
+    _sharingPage = true;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final page = _currentPage;
+    try {
+      List<int>? bytes;
+      if (_docsPath.isNotEmpty && _localPages.contains(page)) {
+        final local = File('$_docsPath/$kMushafPagesDirName/page_$page.webp');
+        if (await local.exists()) bytes = await local.readAsBytes();
+      }
+      if (bytes == null || !isMushafWebpHeader(bytes)) {
+        final client = HttpClient()
+          ..connectionTimeout = const Duration(seconds: 10);
+        try {
+          final req = await client
+              .getUrl(Uri.parse(_mushafPageUrl(page)))
+              .timeout(const Duration(seconds: 15));
+          final res = await req.close().timeout(const Duration(seconds: 30));
+          if (res.statusCode != 200) {
+            await res.drain<void>().timeout(const Duration(seconds: 15));
+            throw StateError('mushaf page share http ${res.statusCode}');
+          }
+          final data = <int>[];
+          await for (final chunk in res.timeout(const Duration(seconds: 30))) {
+            data.addAll(chunk);
+            if (data.length > kMushafPageMaxBytes) {
+              throw StateError('mushaf page share too large');
+            }
+          }
+          bytes = data;
+        } finally {
+          client.close(force: true);
+        }
+      }
+      final pageBytes = bytes;
+      if (pageBytes == null || !isMushafWebpHeader(pageBytes)) {
+        throw StateError('mushaf page share not webp');
+      }
+      final tmp = await getTemporaryDirectory();
+      final file = File('${tmp.path}/mushaf_page_$page.webp');
+      await file.writeAsBytes(pageBytes, flush: true);
+      await Share.shareXFiles(
+        [XFile(file.path, mimeType: 'image/webp')],
+        subject: l10n.mushafSharePageTooltip,
+      );
+    } catch (e) {
+      debugPrint('mushaf page share: $e');
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.mushafCardSaveFailed)));
+    } finally {
+      _sharingPage = false;
+    }
+  }
+
+  /// قائمة السور/الأجزاء في كارت طويل فوق القراءة: اختيارٌ
+  /// يقفز بالصفحة، وإغلاقٌ بلا اختيار يبقي موضع القراءة كما هو.
+  Future<void> _openIndexSheet({required bool juz}) async {
+    final pageData = quran.getPageData(_currentPage);
+    final firstSurah = pageData.first['surah'] as int;
+    final firstVerse = pageData.first['start'] as int;
+    final currentJuz = quran.getJuzNumber(firstSurah, firstVerse);
+    final target = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Theme(
+        data: _mushafReaderThemeData(sheetContext, _isNight),
+        child: _ReaderIndexSheet(
+          juz: juz,
+          currentSurah: firstSurah,
+          currentJuz: currentJuz,
+          isNight: _isNight,
+        ),
+      ),
+    );
+    if (target == null || !mounted || target == _currentPage) return;
+    Haptics.selectionClick();
+    _pageController.jumpToPage(target - 1);
   }
 
   void _openSettings() {
@@ -565,11 +731,14 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: _mushafCard(context),
+      backgroundColor:
+          _isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (_) => StatefulBuilder(
+      builder: (sheetContext) => Theme(
+        data: _mushafReaderThemeData(sheetContext, _isNight),
+        child: StatefulBuilder(
         builder: (context, setModalState) => SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
@@ -580,7 +749,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 Text(
                   l10n.mushafSettingsTitle,
                   style: TextStyle(
-                    color: _mushafInk(context),
+                    color: _readerInk,
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                   ),
@@ -589,7 +758,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 Text(
                   l10n.mushafPageAppearance,
                   style: TextStyle(
-                    color: _mushafInk(context),
+                    color: _readerInk,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -597,15 +766,19 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 SegmentedButton<String>(
                   showSelectedIcon: false,
                   style: SegmentedButton.styleFrom(
+                    foregroundColor: _readerInk,
+                    backgroundColor: _isNight
+                        ? ThalabPalette.nightSoft
+                        : const Color(0xFFFFF3DC),
                     selectedBackgroundColor: ThalabPalette.orange,
                     selectedForegroundColor: ThalabTheme.onAccent,
+                    side: BorderSide(
+                      color: _isNight
+                          ? const Color(0xFF4A3A2A)
+                          : const Color(0xFFE3D5B8),
+                    ),
                   ),
                   segments: [
-                    ButtonSegment(
-                      value: 'auto',
-                      label: Text(l10n.mushafAppearanceAuto),
-                      icon: const Icon(Icons.brightness_auto_rounded),
-                    ),
                     ButtonSegment(
                       value: 'light',
                       label: Text(l10n.mushafAppearanceLight),
@@ -627,7 +800,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.mushafKeepAwake),
+                  activeThumbColor: ThalabPalette.orange,
+                  title: Text(
+                    l10n.mushafKeepAwake,
+                    style: TextStyle(color: _readerInk),
+                  ),
                   value: _keepAwake,
                   onChanged: (value) async {
                     final prefs = await SharedPreferences.getInstance();
@@ -635,17 +812,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     setState(() => _keepAwake = value);
                     setModalState(() {});
                     unawaited(ScreenAwake.apply(value));
-                  },
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.mushafShowPageNumber),
-                  value: _showPageNumber,
-                  onChanged: (value) async {
-                    final prefs = await SharedPreferences.getInstance();
-                    await prefs.setBool('mushaf_show_page_number', value);
-                    setState(() => _showPageNumber = value);
-                    setModalState(() {});
                   },
                 ),
                 const SizedBox(height: 6),
@@ -670,11 +836,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          final first = quran.getPageData(_currentPage).first;
-                          Share.share(l10n.mushafSharePageText(
-                            quran.getSurahNameArabic(first['surah'] as int),
-                            _currentPage,
-                          ));
+                          Navigator.pop(context);
+                          unawaited(_shareCurrentPageImage());
                         },
                         icon: Icon(Icons.share_rounded, color: _accent),
                         label: Text(l10n.mushafSharePageTooltip),
@@ -700,6 +863,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             ),
           ),
         ),
+        ),
       ),
     );
   }
@@ -713,7 +877,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final juzNumber = quran.getJuzNumber(firstSurah, firstVerse);
     final paperBg = _isNight ? ThalabPalette.night : ThalabPalette.ivory;
 
-    return Scaffold(
+    return Theme(
+      data: _mushafReaderThemeData(context, _isNight),
+      child: Scaffold(
       backgroundColor: paperBg,
       body: SafeArea(
         child: Column(
@@ -726,29 +892,28 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.mushafSurahTitle(
-                            quran.getSurahNameArabic(firstSurah)),
-                        style: TextStyle(
-                          color: _mushafInk(context),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          height: 1.15,
-                        ),
-                      ),
-                      Text(
-                        l10n.mushafJuzOrdinal('$juzNumber'),
-                        style: TextStyle(
-                          color: _mushafMuted(context),
-                          fontSize: 11,
-                          height: 1.2,
-                        ),
-                      ),
-                    ],
+                  // كبسولتان اسطوانيتان هادئتان منفصلتان: اسم
+                  // السورة واسم الجزء، وبجانب كلٍّ ⌄؛ الضغط على
+                  // الاسم أو العلامة يفتح قائمته في كارت طويل،
+                  // وارتفاع الشريط ثابت فلا تنقص مساحة القراءة.
+                  Flexible(
+                    flex: 5,
+                    child: _ReaderCapsule(
+                      label: l10n.mushafSurahTitle(
+                          quran.getSurahNameArabic(firstSurah)),
+                      isNight: _isNight,
+                      onTap: () => _openIndexSheet(juz: false),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    flex: 4,
+                    child: _ReaderCapsule(
+                      label: _uiDigits(
+                          context, l10n.mushafJuzTitle(juzNumber)),
+                      isNight: _isNight,
+                      onTap: () => _openIndexSheet(juz: true),
+                    ),
                   ),
                   Expanded(
                     child: Center(
@@ -794,8 +959,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                             ),
                             const SizedBox(width: 2),
                           ],
-                          if (_showPageNumber)
-                            // رقم الصفحة نفسه زر هادئ بلا صندوق:
+                          // رقم الصفحة نفسه زر هادئ بلا صندوق:
                             // ضغطه يفتح كارت الانتقال لصفحة،
                             // وهدف لمسه كامل داخل الشريط الحالي.
                             Tooltip(
@@ -826,7 +990,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                                   l10n.mushafPageShort(
                                                       _currentPage)),
                                               style: TextStyle(
-                                                color: _mushafMuted(context),
+                                                color: _readerMuted,
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w800,
                                               ),
@@ -845,17 +1009,24 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   ),
                   PopupMenuButton<String>(
                     tooltip: l10n.mushafSettingsTitle,
+                    color: _isNight
+                        ? ThalabPalette.nightCard
+                        : const Color(0xFFFFFDF8),
                     icon: Icon(Icons.more_vert_rounded,
-                        color: _mushafInk(context)),
+                        color: _readerInk),
                     onSelected: (_) => _openSettings(),
                     itemBuilder: (_) => [
                       PopupMenuItem<String>(
                         value: 'settings',
                         child: Row(
                           children: [
-                            const Icon(Icons.settings_rounded, size: 19),
+                            Icon(Icons.settings_rounded,
+                                size: 19, color: _readerInk),
                             const SizedBox(width: 9),
-                            Text(l10n.mushafSettingsTitle),
+                            Text(
+                              l10n.mushafSettingsTitle,
+                              style: TextStyle(color: _readerInk),
+                            ),
                           ],
                         ),
                       ),
@@ -882,6 +1053,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             _buildVerseStrip(pageData),
           ],
         ),
+      ),
       ),
     );
   }
@@ -915,7 +1087,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               Text(
                 l10n.mushafPageVersesStrip,
                 style: TextStyle(
-                  color: _mushafMuted(context),
+                  color: _readerMuted,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -923,7 +1095,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               Text(
                 l10n.mushafTapVerseNumber,
                 style: TextStyle(
-                  color: _mushafMuted(context).withValues(alpha: 0.75),
+                  color: _readerMuted.withValues(alpha: 0.75),
                   fontSize: 10.5,
                 ),
               ),
@@ -958,13 +1130,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: selected
-                                ? (_isNight
-                                    ? ThalabPalette.nightSoft
-                                    : const Color(0xFFFFF3DC))
+                                ? ThalabPalette.orange
+                                    .withValues(alpha: _isNight ? 0.28 : 0.16)
                                 : Colors.transparent,
                             border: Border.all(
                               color: _isNight
-                                  ? ThalabPalette.nightSoft
+                                  ? const Color(0xFF6B543C)
                                   : const Color(0xFFE3D5B8),
                               width: 1,
                             ),
@@ -972,7 +1143,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           child: Text(
                             _verseDigits(context, verseNum),
                             style: TextStyle(
-                              color: _mushafInk(context),
+                              color: _readerInk,
                               fontSize: 13,
                               fontWeight:
                                   selected ? FontWeight.w900 : FontWeight.w700,
@@ -1018,6 +1189,297 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             Navigator.pop(context);
             widget.onDownloadAllRequested();
           },
+        ),
+      ),
+    );
+  }
+}
+
+
+/// كبسولة اسطوانية خفيفة هادئة لاسم السورة/الجزء في شريط
+/// القراءة العلوي: الاسم وبجانبه ⌄، والكبسولة كلها زر واحد.
+class _ReaderCapsule extends StatelessWidget {
+  final String label;
+  final bool isNight;
+  final VoidCallback onTap;
+
+  const _ReaderCapsule({
+    required this.label,
+    required this.isNight,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = isNight ? ThalabPalette.nightText : ThalabPalette.ink;
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: isNight ? ThalabPalette.nightSoft : const Color(0xFFFFF6E8),
+        borderRadius: BorderRadius.circular(99),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(99),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsetsDirectional.fromSTEB(13, 7, 7, 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(
+                color: isNight
+                    ? const Color(0xFF4A3A2A)
+                    : const Color(0xFFE3D5B8),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w900,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.expand_more_rounded,
+                  size: 19,
+                  color: isNight
+                      ? const Color(0xFFD8C7B2)
+                      : const Color(0xFF8A7557),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// كارت طويل جميل لقائمة السور أو الأجزاء فوق صفحة القراءة:
+/// يفتح ممرّرًا عند موضعك الحالي مظلَّلًا، والضغط على أي صف
+/// يرجع بصفحة بدايته للقارئ فيقفز إليها.
+class _ReaderIndexSheet extends StatefulWidget {
+  final bool juz;
+  final int currentSurah;
+  final int currentJuz;
+  final bool isNight;
+
+  const _ReaderIndexSheet({
+    required this.juz,
+    required this.currentSurah,
+    required this.currentJuz,
+    required this.isNight,
+  });
+
+  @override
+  State<_ReaderIndexSheet> createState() => _ReaderIndexSheetState();
+}
+
+class _ReaderIndexSheetState extends State<_ReaderIndexSheet> {
+  static const double _rowExtent = 58;
+  late final ScrollController _controller;
+
+  int get _count => widget.juz ? 30 : 114;
+  int get _currentIndex =>
+      (widget.juz ? widget.currentJuz : widget.currentSurah) - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    // يفتح عند الحالي تقريبًا في المنتصف بدل أول القائمة دائمًا.
+    final offset = (_currentIndex * _rowExtent - _rowExtent * 3)
+        .clamp(0.0, double.infinity);
+    _controller = ScrollController(initialScrollOffset: offset);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  int _startPage(int number) {
+    if (!widget.juz) return quran.getSurahPages(number).first;
+    final verses = quran.getSurahAndVersesFromJuz(number);
+    final firstSurah = verses.keys.first;
+    return quran.getPageNumber(firstSurah, verses[firstSurah]!.first);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final night = widget.isNight;
+    final ink = night ? ThalabPalette.nightText : ThalabPalette.ink;
+    final muted =
+        night ? const Color(0xFFD8C7B2) : const Color(0xFF6B5B47);
+    final border = night ? const Color(0xFF4A3A2A) : const Color(0xFFE3D5B8);
+    return SafeArea(
+      child: Container(
+        height: MediaQuery.sizeOf(context).height * 0.84,
+        margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        decoration: BoxDecoration(
+          color: night ? ThalabPalette.nightCard : const Color(0xFFFFFDF8),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: border),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.20),
+              blurRadius: 30,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 10),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: muted.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 8, 8, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.juz ? l10n.mushafJuzTab : l10n.mushafSurahTab,
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.commonClose,
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(Icons.close_rounded, color: ink),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                controller: _controller,
+                itemExtent: _rowExtent,
+                padding: const EdgeInsets.fromLTRB(12, 2, 12, 16),
+                itemCount: _count,
+                itemBuilder: (context, index) {
+                  final number = index + 1;
+                  final page = _startPage(number);
+                  final current = index == _currentIndex;
+                  final title = widget.juz
+                      ? _uiDigits(context, l10n.mushafJuzTitle(number))
+                      : quran.getSurahNameArabic(number);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Material(
+                      color: current
+                          ? ThalabPalette.orange
+                              .withValues(alpha: night ? 0.22 : 0.14)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => Navigator.pop(context, page),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: current
+                                  ? ThalabPalette.orange
+                                      .withValues(alpha: 0.55)
+                                  : border.withValues(alpha: 0.65),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: current
+                                      ? ThalabPalette.orange
+                                      : (night
+                                          ? ThalabPalette.nightSoft
+                                          : const Color(0xFFFFF3DC)),
+                                ),
+                                child: Text(
+                                  _uiDigits(context, number),
+                                  style: TextStyle(
+                                    color: current
+                                        ? ThalabTheme.onAccent
+                                        : ink,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: widget.juz
+                                      ? TextStyle(
+                                          color: ink,
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.w900,
+                                        )
+                                      : GoogleFonts.amiri(
+                                          color: ink,
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                ),
+                              ),
+                              if (current) ...[
+                                Icon(Icons.check_rounded,
+                                    size: 19,
+                                    color: night
+                                        ? ThalabPalette.peach
+                                        : ThalabPalette.ember),
+                                const SizedBox(width: 6),
+                              ],
+                              Text(
+                                _uiDigits(
+                                    context, l10n.mushafPageShort(page)),
+                                style: TextStyle(
+                                  color: muted,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1182,58 +1644,19 @@ class _MushafPageImageState extends State<_MushafPageImage> {
     );
 
     if (widget.isNight) {
-      const bg = ThalabTheme.darkBackground;
-      const fg = ThalabTheme.darkTextPrimary;
-      double k(double bgC, double fgC) => bgC - fgC;
+      // ليليًا: عكس إضاءة دافئ واحد لكل القنوات (لا عكس لوني
+      // لكل قناة على حدة كان يقلب ذهبي الإطار أزرق ويذيب حدّ
+      // الصفحة واسم السورة في الآيات). الإطار الأصلي وعنوان
+      // السورة يبقيان خطوطًا فاتحة واضحة فوق ورق ليلي دافئ،
+      // والحروف عاجية هادئة. نهارًا لا فلتر أصلًا: الصفحة
+      // المصوّرة بإطارها وألوانها الأصلية كما هي بلا غسل.
+      const r = -0.275, g = -0.540, b = -0.105;
       imageWidget = ColorFiltered(
-        colorFilter: ColorFilter.matrix(<double>[
-          k(bg.r, fg.r),
-          0,
-          0,
-          0,
-          fg.r * 255.0,
-          0,
-          k(bg.g, fg.g),
-          0,
-          0,
-          fg.g * 255.0,
-          0,
-          0,
-          k(bg.b, fg.b),
-          0,
-          fg.b * 255.0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ]),
-        child: imageWidget,
-      );
-    } else {
-      const paper = ThalabTheme.creamBackground;
-      imageWidget = ColorFiltered(
-        colorFilter: ColorFilter.matrix(<double>[
-          paper.r,
-          0,
-          0,
-          0,
-          0,
-          0,
-          paper.g,
-          0,
-          0,
-          0,
-          0,
-          0,
-          paper.b,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
+        colorFilter: const ColorFilter.matrix(<double>[
+          r, g, b, 0, 260,
+          r, g, b, 0, 247,
+          r, g, b, 0, 235,
+          0, 0, 0, 1, 0,
         ]),
         child: imageWidget,
       );
@@ -1244,7 +1667,15 @@ class _MushafPageImageState extends State<_MushafPageImage> {
     // فلا تظهر حدود ولا فراغ ضائع أعلى الصفحة أو أسفلها.
     return MushafPageFillView(
       imageAspectRatio: _aspectRatio,
-      paperColor: widget.isNight ? ThalabPalette.night : ThalabPalette.ivory,
+      // امتداد الورق أغمق/أدفأ قليلًا من خلفية الشاشة وحدّ
+      // ذهبي هادئ حول الصفحة نفسها، فيظهر إطار الصفحة الأصلي
+      // وحدّها بوضوح دون قصّ أي حرف منها.
+      paperColor: widget.isNight
+          ? const Color(0xFF211912)
+          : const Color(0xFFF3E9D2),
+      frameBorderColor: widget.isNight
+          ? const Color(0xFF9A7B45)
+          : const Color(0xFFB9975B),
       child: imageWidget,
     );
   }
@@ -1315,14 +1746,16 @@ class _GoToPageDialogState extends State<_GoToPageDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return Theme(
+      data: _mushafReaderThemeData(context, widget.isNight),
+      child: AlertDialog(
       backgroundColor:
           widget.isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: Text(
         l10n.mushafGoToPageTitle,
         style: TextStyle(
-          color: _mushafInk(context),
+          color: (widget.isNight ? ThalabPalette.nightText : ThalabPalette.ink),
           fontSize: 17,
           fontWeight: FontWeight.w900,
         ),
@@ -1334,7 +1767,7 @@ class _GoToPageDialogState extends State<_GoToPageDialog> {
           Text(
             l10n.mushafGoToPageHint,
             style: TextStyle(
-              color: _mushafMuted(context),
+              color: (widget.isNight ? const Color(0xFFD8C7B2) : const Color(0xFF6B5B47)),
               fontSize: 13,
               height: 1.6,
             ),
@@ -1352,7 +1785,7 @@ class _GoToPageDialogState extends State<_GoToPageDialog> {
                   RegExp(r'[0-9\u0660-\u0669\u06F0-\u06F9]')),
             ],
             style: TextStyle(
-              color: _mushafInk(context),
+              color: (widget.isNight ? ThalabPalette.nightText : ThalabPalette.ink),
               fontSize: 20,
               fontWeight: FontWeight.w900,
             ),
@@ -1392,6 +1825,7 @@ class _GoToPageDialogState extends State<_GoToPageDialog> {
           child: Text(l10n.mushafGoToPageAction),
         ),
       ],
+      ),
     );
   }
 }
@@ -1406,10 +1840,14 @@ class _VerseShareEditor extends StatefulWidget {
   final int verseNum;
   final String verseText;
 
+  /// وضع المصحف الحالي حتى لا يظهر المحرر بثيم التطبيق المخالف.
+  final bool isNight;
+
   const _VerseShareEditor({
     required this.surahNum,
     required this.verseNum,
     required this.verseText,
+    this.isNight = false,
   });
 
   @override
@@ -1418,6 +1856,13 @@ class _VerseShareEditor extends StatefulWidget {
 
 class _VerseShareEditorState extends State<_VerseShareEditor> {
   final GlobalKey _cardKey = GlobalKey();
+
+  Color get _editorInk =>
+      widget.isNight ? ThalabPalette.nightText : ThalabPalette.ink;
+  Color get _editorMuted =>
+      widget.isNight ? const Color(0xFFD8C7B2) : const Color(0xFF6B5B47);
+  Color get _editorCard =>
+      widget.isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8);
   int _template = 0;
   int _size = 0;
   double _fontSize = 25;
@@ -1479,28 +1924,69 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         _showApp = true;
       });
 
-  Future<File?> _capturePng() async {
+  /// التقاط الكارت PNG. سبب «تعذّر» الدائم قبلًا: المعاينة
+  /// كانت أول عنصر في ListView طويلة، فعند التمرير لأسفل حتى
+  /// زري المشاركة/الحفظ تُفكَّك المعاينة خارج الشاشة فيصير
+  /// مفتاحها بلا سياق ويرجع الالتقاط null دائمًا (والمشاركة
+  /// بلا أي رسالة). الآن المعاينة ثابتة ظاهرة دائمًا فيبقى
+  /// حدّها مركّبًا ومرسومًا، وننتظر نهاية الإطار قبل الالتقاط
+  /// حتى لا نلتقط حدًّا يحتاج رسمًا بعد تغييرٍ للتوّ، ونقصّ
+  /// البايتات بحدود ByteData الصحيحة لا المخزن كله.
+  Future<File?> _capturePng({required bool forShare}) async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return null;
     final boundary =
         _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (boundary == null) return null;
-    final image = await boundary.toImage(pixelRatio: 3);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (data == null) return null;
-    final dir = await getApplicationDocumentsDirectory();
-    final cards = Directory('${dir.path}/verse_cards');
-    if (!await cards.exists()) await cards.create(recursive: true);
-    final file = File(
-        '${cards.path}/verse_${widget.surahNum}_${widget.verseNum}_${DateTime.now().millisecondsSinceEpoch}.png');
-    await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
-    return file;
+    if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
+      debugPrint('verse card capture: boundary unavailable');
+      return null;
+    }
+    final longest = boundary.size.longestSide;
+    final pixelRatio = (1440 / longest).clamp(1.5, 3.0);
+    final image = await boundary.toImage(pixelRatio: pixelRatio);
+    try {
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) return null;
+      final bytes =
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      // المشاركة من المؤقت (يصل إليه مزوّد ملفات المشاركة
+      // دائمًا)، والحفظ في مستندات التطبيق كما كان — بلا أي
+      // صلاحية تخزين، فالمساران داخل صندوق التطبيق.
+      final base = forShare
+          ? await getTemporaryDirectory()
+          : await getApplicationDocumentsDirectory();
+      final cards = Directory('${base.path}/verse_cards');
+      if (!await cards.exists()) await cards.create(recursive: true);
+      final file = File(
+          '${cards.path}/verse_${widget.surahNum}_${widget.verseNum}_${DateTime.now().millisecondsSinceEpoch}.png');
+      await file.writeAsBytes(bytes, flush: true);
+      return file;
+    } finally {
+      image.dispose();
+    }
+  }
+
+  void _cardFailedSnack() {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.mushafCardSaveFailed)));
   }
 
   Future<void> _shareCard() async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final file = await _capturePng();
-      if (file != null) await Share.shareXFiles([XFile(file.path)]);
+      final file = await _capturePng(forShare: true);
+      if (file == null) {
+        _cardFailedSnack();
+        return;
+      }
+      await Share.shareXFiles([XFile(file.path, mimeType: 'image/png')]);
+    } catch (e) {
+      debugPrint('verse card share: $e');
+      _cardFailedSnack();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1511,19 +1997,18 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
-      final file = await _capturePng();
+      final file = await _capturePng(forShare: false);
       if (!mounted) return;
+      if (file == null) {
+        _cardFailedSnack();
+        return;
+      }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(
-              file == null ? l10n.mushafCardSaveFailed : l10n.mushafCardSaved),
-        ));
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.mushafCardSaveFailed)));
+        ..showSnackBar(SnackBar(content: Text(l10n.mushafCardSaved)));
+    } catch (e) {
+      debugPrint('verse card save: $e');
+      _cardFailedSnack();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1662,9 +2147,12 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         ),
       ),
     );
+    // ارتفاع ثابت محسوب من الشاشة: الكارت ظاهر كاملًا دائمًا
+    // فوق أدوات التخصيص الممرّرة، فترى نتيجة كل تغيير لحظيًا.
+    final maxH = (MediaQuery.sizeOf(context).height * 0.38).clamp(150.0, 360.0);
     return Center(
-      child: SizedBox(
-        height: 360,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxH),
         child: AspectRatio(
           aspectRatio: _ratios[_size],
           child: RepaintBoundary(key: _cardKey, child: card),
@@ -1678,7 +2166,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         child: Text(
           text,
           style: TextStyle(
-            color: _mushafInk(context),
+            color: _editorInk,
             fontSize: 14,
             fontWeight: FontWeight.w900,
           ),
@@ -1693,8 +2181,16 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         for (var i = 0; i < labels.length; i++)
           ChoiceChip(
             label: Text(labels[i]),
+            labelStyle: TextStyle(
+              color: _editorInk,
+              fontWeight: FontWeight.w800,
+            ),
+            backgroundColor: _editorCard,
+            side: BorderSide(
+              color: ThalabPalette.orange.withValues(alpha: 0.35),
+            ),
             selected: selected == i,
-            selectedColor: ThalabPalette.orange.withValues(alpha: 0.18),
+            selectedColor: ThalabPalette.orange.withValues(alpha: 0.22),
             onSelected: (_) => setState(() => onTap(i)),
           ),
       ],
@@ -1716,7 +2212,11 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      title: Text(title, style: const TextStyle(fontSize: 13.5)),
+      title: Text(
+        title,
+        style: TextStyle(fontSize: 13.5, color: _editorInk),
+      ),
+      activeThumbColor: ThalabPalette.orange,
       value: value,
       onChanged: (v) => setState(() => onChanged(v)),
     );
@@ -1734,6 +2234,10 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       ),
       child: ExpansionTile(
         initiallyExpanded: initiallyExpanded,
+        iconColor: _editorInk,
+        collapsedIconColor: _editorMuted,
+        textColor: _editorInk,
+        collapsedTextColor: _editorInk,
         shape: const Border(),
         collapsedShape: const Border(),
         tilePadding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1741,7 +2245,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         title: Text(
           title,
           style: TextStyle(
-            color: _mushafInk(context),
+            color: _editorInk,
             fontSize: 14.5,
             fontWeight: FontWeight.w900,
           ),
@@ -1751,131 +2255,215 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     );
   }
 
+  /// اختصارات خفيفة فوق الكارت لا تزاحمه: دوائر ملوّنة لقوالب
+  /// الكارت، وبجانبها مقاساته حبّات صغيرة — بدل مجموعتي
+  /// «القالب/المقاس» الطويلتين داخل التمرير.
+  Widget _shortcutsRow(AppLocalizations l10n) {
+    final sizeLabels = [
+      _uiDigits(context, l10n.mushafSizeSquare),
+      _uiDigits(context, l10n.mushafSizePost),
+      _uiDigits(context, l10n.mushafSizeStory),
+      _uiDigits(context, l10n.mushafSizeWide),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < _templates.length; i++) ...[
+            Semantics(
+              button: true,
+              selected: _template == i,
+              label: l10n.mushafCardTemplate,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => setState(() => _template = i),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Center(
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                          colors: _templates[i].$1,
+                        ),
+                        border: Border.all(
+                          color: _template == i
+                              ? ThalabPalette.orange
+                              : _templates[i].$3.withValues(alpha: 0.55),
+                          width: _template == i ? 2.6 : 1.2,
+                        ),
+                      ),
+                      child: _template == i
+                          ? Icon(Icons.check_rounded,
+                              size: 16, color: _templates[i].$3)
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+          ],
+          Container(
+            width: 1,
+            height: 26,
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            color: _editorMuted.withValues(alpha: 0.35),
+          ),
+          for (var i = 0; i < sizeLabels.length; i++) ...[
+            ChoiceChip(
+              label: Text(sizeLabels[i]),
+              labelStyle: TextStyle(
+                color: _editorInk,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+              ),
+              visualDensity: VisualDensity.compact,
+              backgroundColor: _editorCard,
+              side: BorderSide(
+                color: ThalabPalette.orange.withValues(alpha: 0.35),
+              ),
+              selected: _size == i,
+              selectedColor: ThalabPalette.orange.withValues(alpha: 0.22),
+              onSelected: (_) => setState(() => _size = i),
+            ),
+            const SizedBox(width: 6),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.94,
-      maxChildSize: 0.97,
-      minChildSize: 0.6,
-      builder: (_, scrollController) => ListView(
-        controller: scrollController,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
-        children: [
-          Row(
+    // تنظيم ثابت: العنوان والاختصارات والكارت وشريط الإجراءات
+    // ظاهرون دائمًا، وأدوات التخصيص وحدها تمرّ أسفل الكارت —
+    // فلا يرتفع الكارت ولا يختفي أثناء أي تغيير وترى النتيجة
+    // مباشرة، ويبقى حدّ الالتقاط مركّبًا للمشاركة والحفظ.
+    return Theme(
+      data: _mushafReaderThemeData(context, widget.isNight),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.94,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.mushafShareCardEdit,
-                  style: TextStyle(
-                    color: _mushafInk(context),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.mushafShareCardEdit,
+                      style: TextStyle(
+                        color: _editorInk,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.commonClose,
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          _preview(l10n),
-          // التخصيص في ٤ مجموعات قابلة للطي بمعاينة حية فوقها:
-          // القالب مفتوح أولًا، والباقي مطوي بلا زحام.
-          _group(
-            l10n.mushafCardTemplate,
-            [
-              _chips(
-                [
-                  l10n.mushafTplGold,
-                  l10n.mushafTplGreen,
-                  l10n.mushafTplNight,
-                  l10n.mushafTplWhite,
-                  l10n.mushafTplRose,
-                  l10n.mushafTplMint,
+                  IconButton(
+                    tooltip: l10n.mushafCardReset,
+                    onPressed: _reset,
+                    icon: Icon(Icons.restart_alt_rounded,
+                        color: _editorMuted),
+                  ),
+                  IconButton(
+                    tooltip: l10n.commonClose,
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(Icons.close_rounded,
+                        color: _editorInk),
+                  ),
                 ],
-                _template,
-                (i) => _template = i,
               ),
-            ],
-            initiallyExpanded: true,
-          ),
-          _group(l10n.mushafCardSize, [
-            _chips(
-              [
-                _uiDigits(context, l10n.mushafSizeSquare),
-                _uiDigits(context, l10n.mushafSizePost),
-                _uiDigits(context, l10n.mushafSizeStory),
-                _uiDigits(context, l10n.mushafSizeWide),
-              ],
-              _size,
-              (i) => _size = i,
-            ),
-          ]),
-          _group(l10n.mushafCardTextGroup, [
-            _label(l10n.mushafCardFontSize),
-            _slider(_fontSize, 18, 34, (v) => _fontSize = v),
-            _label(l10n.mushafCardLineHeight),
-            _slider(_lineHeight, 1.6, 2.4, (v) => _lineHeight = v),
-            _label(l10n.mushafCardPadding),
-            _slider(_padding, 12, 44, (v) => _padding = v),
-            _label(l10n.mushafCardAlign),
-            _chips(
-              [
-                l10n.mushafAlignCenter,
-                l10n.mushafAlignStart,
-                l10n.mushafAlignJustify
-              ],
-              _align,
-              (i) => _align = i,
-            ),
-          ]),
-          _group(l10n.mushafCardElementsGroup, [
-            _toggle(l10n.mushafCardGoldFrame, _frame, (v) => _frame = v),
-            _toggle(
-                l10n.mushafCardMedallion, _medallion, (v) => _medallion = v),
-            _toggle(l10n.mushafCardShowRef, _showRef, (v) => _showRef = v),
-            _toggle(l10n.mushafCardShowApp, _showApp, (v) => _showApp = v),
-          ]),
-          const SizedBox(height: 14),
-          Row(
-            children: [
+              _shortcutsRow(l10n),
+              const SizedBox(height: 6),
+              _preview(l10n),
+              const SizedBox(height: 8),
               Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ThalabPalette.orange,
-                    foregroundColor: ThalabTheme.onAccent,
-                    minimumSize: const Size.fromHeight(52),
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    _group(
+                      l10n.mushafCardTextGroup,
+                      [
+                        _label(l10n.mushafCardFontSize),
+                        _slider(
+                            _fontSize, 18, 34, (v) => _fontSize = v),
+                        _label(l10n.mushafCardLineHeight),
+                        _slider(_lineHeight, 1.6, 2.4,
+                            (v) => _lineHeight = v),
+                        _label(l10n.mushafCardPadding),
+                        _slider(_padding, 12, 44, (v) => _padding = v),
+                        _label(l10n.mushafCardAlign),
+                        _chips(
+                          [
+                            l10n.mushafAlignCenter,
+                            l10n.mushafAlignStart,
+                            l10n.mushafAlignJustify
+                          ],
+                          _align,
+                          (i) => _align = i,
+                        ),
+                      ],
+                      initiallyExpanded: true,
+                    ),
+                    _group(l10n.mushafCardElementsGroup, [
+                      _toggle(l10n.mushafCardGoldFrame, _frame,
+                          (v) => _frame = v),
+                      _toggle(l10n.mushafCardMedallion, _medallion,
+                          (v) => _medallion = v),
+                      _toggle(l10n.mushafCardShowRef, _showRef,
+                          (v) => _showRef = v),
+                      _toggle(l10n.mushafCardShowApp, _showApp,
+                          (v) => _showApp = v),
+                    ]),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ThalabPalette.orange,
+                        foregroundColor: ThalabTheme.onAccent,
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      onPressed: _busy ? null : _shareCard,
+                      icon: const Icon(Icons.share_rounded),
+                      label: Text(l10n.mushafCardShare,
+                          style:
+                              const TextStyle(fontWeight: FontWeight.w900)),
+                    ),
                   ),
-                  onPressed: _busy ? null : _shareCard,
-                  icon: const Icon(Icons.share_rounded),
-                  label: Text(l10n.mushafCardShare,
-                      style: const TextStyle(fontWeight: FontWeight.w900)),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52)),
-                  onPressed: _busy ? null : _saveCard,
-                  icon: const Icon(Icons.save_alt_rounded),
-                  label: Text(l10n.mushafCardSaveImage),
-                ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _editorInk,
+                        side: BorderSide(
+                          color: ThalabPalette.orange.withValues(alpha: 0.45),
+                        ),
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      onPressed: _busy ? null : _saveCard,
+                      icon: const Icon(Icons.save_alt_rounded),
+                      label: Text(l10n.mushafCardSaveImage),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: _reset,
-            icon: const Icon(Icons.restart_alt_rounded),
-            label: Text(l10n.mushafCardReset),
-          ),
-        ],
+        ),
       ),
     );
   }
