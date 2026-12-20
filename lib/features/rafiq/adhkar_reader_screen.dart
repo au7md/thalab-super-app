@@ -1345,7 +1345,7 @@ class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final names = [
       l10n.adhkarSurahIkhlas,
       l10n.adhkarSurahFalaq,
