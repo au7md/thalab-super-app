@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_v2_card_strip" android:orientation="horizontal" android:layoutDirection="rtl" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="11dp" android:paddingBottom="11dp" android:gravity="center_vertical">
+    android:background="@drawable/widget_v2_card_strip" android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="11dp" android:paddingBottom="11dp" android:gravity="center_vertical">
 
     <FrameLayout android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/widget_v2_chip_orange13"><ImageView android:id="@+id/w_icon" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/widget_v2_ic_sunset_orange" android:scaleType="fitCenter" android:contentDescription="@null" android:layout_gravity="center" /></FrameLayout>
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
@@ -10,6 +10,6 @@
             <Chronometer android:id="@+id/w_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#B9AC97" android:textSize="12sp" android:maxLines="1" android:includeFontPadding="false" android:layoutDirection="ltr" />
         </LinearLayout>
     </LinearLayout>
-    <ImageView android:id="@+id/w_fox" android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/widget_fox" android:scaleType="fitCenter" android:background="@android:color/transparent" android:contentDescription="@null"  />
+    <ImageView android:id="@+id/w_fox" android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/widget_fox" android:scaleType="fitCenter" android:contentDescription="@null"  />
 
 </LinearLayout>

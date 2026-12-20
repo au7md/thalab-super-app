@@ -178,7 +178,7 @@ int widgetPayloadTab(String payload) {
 
 /// اختصارا ويدجت الصلاة القابلان للتخصيص من إعدادات
 /// المواقيت: قائمة مغلقة واحدة يتقاسمها Dart وKotlin،
-/// والافتراضي المصحف والسبحة كما في المحاكاة المعتمدة.
+/// والافتراضي المصحف والأذكار كما في محاكاة v2 المعتمدة.
 const List<String> prayerWidgetShortcutOptions = [
   'mushaf',
   'tasbih',

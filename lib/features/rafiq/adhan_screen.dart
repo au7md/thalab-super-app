@@ -589,7 +589,7 @@ class _AdhanMetrics {
     final actionH =
         extreme ? 48.0 : veryCompact ? 52.0 : compact ? 56.0 : 64.0;
     final cellsH = hasCells
-        ? (extreme ? 42.0 : veryCompact ? 46.0 : compact ? 50.0 : 54.0)
+        ? (extreme ? 42.0 : veryCompact ? 48.0 : compact ? 50.0 : 54.0)
         : 0.0;
     final gapOrbit =
         extreme ? 4.0 : veryCompact ? 8.0 : compact ? 12.0 : 22.0;
@@ -617,7 +617,7 @@ class _AdhanMetrics {
     final remaining = math.max(110.0, height - fixed);
     var orbit = math.min(width - padH * 2, remaining * 0.56);
     orbit = orbit.clamp(120.0, 256.0);
-    var contentH = math.min(192.0, remaining - orbit);
+    var contentH = math.min(190.0, remaining - orbit);
     final contentMin = extreme ? 56.0 : 76.0;
     if (contentH < contentMin) {
       contentH = contentMin;
@@ -641,13 +641,28 @@ class _AdhanMetrics {
   }
 }
 
-/// محتوى موثّق واحد في بطاقة الشاشة: شارة ونص ومصدره.
+/// محتوى موثّق واحد في بطاقة الشاشة: شارة ونص ومصدره،
+/// بالعربية والإنجليزية معًا فلا يظهر نص عربي في واجهة
+/// إنجليزية ولا العكس.
 class _AdhanContent {
   final String badge;
   final String text;
   final String source;
   final double textSize;
-  const _AdhanContent(this.badge, this.text, this.source, this.textSize);
+  final String badgeEn;
+  final String textEn;
+  final String sourceEn;
+  final double textSizeEn;
+  const _AdhanContent(
+    this.badge,
+    this.text,
+    this.source,
+    this.textSize, {
+    required this.badgeEn,
+    required this.textEn,
+    required this.sourceEn,
+    required this.textSizeEn,
+  });
 }
 
 /// القائمة الموثّقة الوحيدة لبطاقة المحتوى، تتبدّل كل أذان
@@ -660,6 +675,11 @@ const List<_AdhanContent> _adhanContents = [
         'وَلَذِكْرُ اللَّهِ أَكْبَرُ﴾',
     'سورة العنكبوت · الآية ٤٥',
     18.5,
+    badgeEn: 'A verse that changes with each adhan',
+    textEn: 'Indeed, prayer prohibits immorality and wrongdoing, '
+        'and the remembrance of Allah is greater.',
+    sourceEn: 'Surah Al-Ankabut · Verse 45',
+    textSizeEn: 15.5,
   ),
   _AdhanContent(
     'دعاء بعد الأذان',
@@ -667,12 +687,23 @@ const List<_AdhanContent> _adhanContents = [
         'الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدتَه»',
     'رواه البخاري · ٦١٤',
     17,
+    badgeEn: 'Dua after the adhan',
+    textEn: 'O Allah, Lord of this perfect call and established '
+        'prayer, grant Muhammad the wasilah and virtue, and raise '
+        'him to the praised station You promised him.',
+    sourceEn: 'Narrated by Al-Bukhari · 614',
+    textSizeEn: 14.5,
   ),
   _AdhanContent(
     'حديث يتغير كل أذان',
     'قال ﷺ: «أحبُّ الأعمال إلى الله: الصلاةُ على وقتِها»',
     'متفق عليه · البخاري ٥٢٧ ومسلم ٨٥',
     18.5,
+    badgeEn: 'A hadith that changes with each adhan',
+    textEn: 'The Prophet ﷺ said: “The most beloved deeds to Allah '
+        'are prayer at its appointed time.”',
+    sourceEn: 'Agreed upon · Al-Bukhari 527 and Muslim 85',
+    textSizeEn: 15.5,
   ),
 ];
 
@@ -1195,8 +1226,12 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     _AdhanMetrics m,
     double width,
     int index,
+    bool arabic,
   ) {
     final c = _adhanContents[index];
+    final badge = arabic ? c.badge : c.badgeEn;
+    final text = arabic ? c.text : c.textEn;
+    final source = arabic ? c.source : c.sourceEn;
     return Container(
       key: const Key('adhan-verse-card'),
       width: double.infinity,
@@ -1221,7 +1256,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                c.badge,
+                badge,
                 maxLines: 1,
                 softWrap: false,
                 style: TextStyle(
@@ -1239,12 +1274,12 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 child: SizedBox(
                   width: math.max(160.0, width - m.padH * 2 - 36),
                   child: Text(
-                    c.text,
+                    text,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: p.ink,
-                      fontSize: c.textSize,
-                      height: 1.85,
+                      fontSize: arabic ? c.textSize : c.textSizeEn,
+                      height: arabic ? 1.85 : 1.55,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1255,7 +1290,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              c.source,
+              source,
               maxLines: 1,
               softWrap: false,
               style: TextStyle(
@@ -1533,7 +1568,8 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                               : const Duration(milliseconds: 350),
                           child: KeyedSubtree(
                             key: ValueKey<int>(contentIndex),
-                            child: _contentCard(p, m, safeW, contentIndex),
+                            child:
+                                _contentCard(p, m, safeW, contentIndex, arabic),
                           ),
                         ),
                         0.26,

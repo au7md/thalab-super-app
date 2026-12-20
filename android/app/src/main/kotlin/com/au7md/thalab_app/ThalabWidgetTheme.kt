@@ -57,7 +57,7 @@ object ThalabWidgetTheme {
                 SizeF(110f, 70f) to bind(Variant.STRIP),
                 SizeF(140f, 150f) to bind(Variant.SQUARE),
                 SizeF(250f, 70f) to bind(Variant.STRIP),
-                SizeF(250f, 165f) to bind(Variant.WIDE)
+                SizeF(250f, 100f) to bind(Variant.WIDE)
             )
             return RemoteViews(variants)
         }
@@ -78,9 +78,9 @@ object ThalabWidgetTheme {
     fun variantFor(width: Int, height: Int): Variant = when {
         // مقاس مجهول قبل أول تحجيم: الواسع الافتراضي ٤×٢.
         width <= 0 || height <= 0 -> Variant.WIDE
-        height < 150 && width >= 200 -> Variant.STRIP
-        width >= 250 && height >= 165 -> Variant.WIDE
-        width >= 250 -> Variant.STRIP
+        // الشريط ٤×١ فقط؛ الافتراضي ٤×٢ (ارتفاع ~110) واسع.
+        height < 100 && width >= 200 -> Variant.STRIP
+        width >= 250 -> Variant.WIDE
         else -> Variant.SQUARE
     }
 }

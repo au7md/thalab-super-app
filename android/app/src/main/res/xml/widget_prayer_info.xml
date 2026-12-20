@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- الافتراضي ٤×٢، والتصغير حتى ١٥٠×١١٠: ست درجات تخطيط
-     (مدمجة/مدمجة طويلة/واسعة قصيرة/واسعة/واسعة طويلة/عملاقة)
-     يختارها النظام بالمقاس الفعلي على أندرويد ١٢+، والمزوّد
-     نفسه على الأقدم. المعاينة بنفس بنية الواسعة ونص عينة. -->
+<!-- الافتراضي ٤×٢ واسع، والتصغير حتى الشريط ٤×١ والمربع؛
+     ثلاث درجات v2 يختارها النظام بالمقاس الفعلي. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="250dp" android:minHeight="110dp" android:minResizeHeight="110dp"
+    android:minWidth="250dp" android:minHeight="110dp" android:minResizeHeight="40dp"
     android:minResizeWidth="150dp" 
     android:targetCellWidth="4" android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_prayer_wide_short"
+    android:initialLayout="@layout/widget_prayer_wide"
     android:previewLayout="@layout/widget_prayer_preview"
     android:previewImage="@drawable/widget_prayer_preview"
     android:widgetCategory="home_screen" android:description="@string/widget_prayer_desc" />
