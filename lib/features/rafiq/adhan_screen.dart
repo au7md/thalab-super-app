@@ -626,16 +626,16 @@ class _AdhanMetrics {
             ? 44.0
             : tall
                 ? 88.0
-                : 72.0;
+                : 60.0;
     if (largeText) sceneH = math.max(24.0, sceneH - 12);
     // بعد الأذان الأولوية للدعاء والأزرار: المشهد ينكمش
     // أكثر في القصير بدل أن يزاحمهما.
-    if (finished && height < 680) sceneH = math.max(20.0, sceneH - 8);
+    if (finished && height < 680) sceneH = math.max(16.0, sceneH - 12);
     return _AdhanMetrics(
       padH: width < 340 ? 16 : 20,
       padTop: compact ? 10 : tall ? 18 : 14,
       padBottom: compact ? 10 : tall ? 16 : 14,
-      gap: shortLarge ? 5 : compact ? 6 : tall ? 14 : 11,
+      gap: shortLarge ? 4 : compact ? 5 : tall ? 14 : 9,
       sceneH: sceneH,
       sceneW: math.min(width * 0.64, tall ? 260.0 : 236.0),
       // عبارة النداء بحجم يقارب اسم الفرض أو يساويه،
@@ -646,18 +646,18 @@ class _AdhanMetrics {
       timeSize: compact ? 25 : tall ? 29 : 27,
       verseSize: compact ? 16 : tall ? 20.5 : 19,
       verseH: (shortLarge
-              ? 92.0
+              ? 84.0
               : compact
-                  ? 100.0
+                  ? 92.0
                   : tall
                       ? 168.0
                       : 148.0) +
-          (finished && height >= 680 ? 18.0 : 0.0) +
+          (finished && height >= 680 ? 8.0 : 0.0) +
           (largeText && height >= 680 ? 14.0 : 0.0),
       waveH: finished && compact ? 12 : compact ? 16 : 22,
       buttonH: compact ? 50 : tall ? 58 : 54,
       chipH: compact ? 48 : tall ? 62 : 58,
-      cardPad: compact ? 11 : tall ? 18 : 16,
+      cardPad: compact ? 9 : tall ? 18 : 14,
       compact: compact,
       tall: tall,
       largeText: largeText,
@@ -1051,7 +1051,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
       width: double.infinity,
       padding: EdgeInsets.symmetric(
         horizontal: 18,
-        vertical: m.compact ? 6 : 13,
+        vertical: m.compact ? 4 : 10,
       ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -1943,7 +1943,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     return Container(
       key: ValueKey<String>('adhan-day-${t.key}'),
       height: _m.chipH,
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
       decoration: BoxDecoration(
         gradient: active
             ? LinearGradient(
@@ -1968,12 +1968,13 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
               softWrap: false,
               style: TextStyle(
                 color: active ? p.btnInk : p.muted,
-                fontSize: 13,
+                fontSize: 12.5,
+                height: 1.1,
                 fontWeight: active ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -1982,7 +1983,8 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
               softWrap: false,
               style: TextStyle(
                 color: active ? p.btnInk : p.ink,
-                fontSize: 14.5,
+                fontSize: 14,
+                height: 1.1,
                 fontWeight: FontWeight.w800,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
