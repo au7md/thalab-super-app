@@ -148,12 +148,12 @@ void main() {
     final darkCard = read(
       'android/app/src/main/res/drawable/widget_card_bg_dark.xml',
     );
-    expect(darkCard, contains('#FF211C18'));
-    expect(darkCard, contains('#FF171412'));
+    expect(darkCard, contains('#2A2118'));
+    expect(darkCard, contains('#101827'));
     final cellOn = read(
       'android/app/src/main/res/drawable/widget_cell_on_bg.xml',
     );
-    expect(cellOn, contains('#FFA06A3C'));
-    expect(cellOn, contains('#FF8A5A33'));
+    expect(cellOn, contains('#FFD9AE'));
+    expect(cellOn, contains('#FFB26B'));
   });
 }

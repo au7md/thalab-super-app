@@ -1070,7 +1070,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   children: [
                     for (final size in const [3.0, 2.0, 2.6, 1.8])
                       Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 14),
+                        padding: const EdgeInsetsDirectional.only(end: 6),
                         child: Container(
                           width: size,
                           height: size,
