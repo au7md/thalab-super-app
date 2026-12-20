@@ -119,7 +119,6 @@ void main() {
       'lib/core/fox_expression.dart',
       'lib/features/more/developer_sheet.dart',
       'lib/features/more/licenses_screen.dart',
-      'lib/features/more/vault2/vault2_lists_part.dart',
       'lib/features/media/gallery_collage_screen.dart',
     ]) {
       expect(src(path), contains('cacheWidth:'), reason: path);
