@@ -1123,7 +1123,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
-  // 3) الأذونات: دفعة واحدة أو منفردة، وموقع يدوي/فعلي ظاهر.
+  // 3) الأذونات الإجبارية بلا دفعة واحدة، وموقع يدوي/فعلي ظاهر.
   Widget _permissionsPage(Color muted) {
     final l10n = AppLocalizations.of(context);
     return _scrollPage(
