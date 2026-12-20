@@ -33,6 +33,6 @@ void main() {
     );
     expect(widget, isNot(contains('View.INVISIBLE')));
     expect(widget, contains('views.setTextViewText(nameIds[i], "—")'));
-    expect(widget, contains('pal.cellBg'));
+    expect(widget, contains('cellBg(pal)'));
   });
 }
