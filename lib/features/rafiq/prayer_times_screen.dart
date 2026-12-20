@@ -1185,7 +1185,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     TextButton(
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
-                        minimumSize: const Size(0, 36),
+                        minimumSize: const Size(0, 48),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       onPressed: () => _openPrayerDetail(l10n, d, pt),
