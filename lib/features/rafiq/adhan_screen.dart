@@ -17,7 +17,7 @@ import '../../l10n/app_localizations.dart';
 import 'adhkar_hub_screen.dart';
 import 'qibla_screen.dart';
 
-/// شاشة الأذان «مدار الشمس» (فكرة ٥) بخط SA Hazm:
+/// شاشة الأذان «مدار الشمس» (فكرة ٥) بخط التطبيق المختار:
 /// الفرض ووقته في قلب قرص شمسي والمواقيت الستة أقمار
 /// حوله، المؤذن، الآية بشكل ويدجت، أذكار بعد الصلاة
 /// أسطوانية وجنبها القبلة دائرية بدرجتها الحقيقية،
@@ -620,7 +620,7 @@ class _AdhanMetrics {
   }
 }
 
-/// عرض شاشة الأذان «مدار الشمس» (فكرة ٥ بخط SA Hazm):
+/// عرض شاشة الأذان «مدار الشمس» (فكرة ٥ بخط التطبيق المختار):
 /// الفرض ووقته في قلب قرص شمسي، والمواقيت الستة أقمار
 /// حوله والجاري مميز، ثم المؤذن، فالآية بشكل ويدجت،
 /// فأذكار بعد الصلاة أسطوانية وجنبها القبلة دائرية
@@ -1289,13 +1289,12 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
   @override
   Widget build(BuildContext context) {
     // الشاشة تُدفع فوق أي شاشة بلا Scaffold: Material شفاف
-    // وإلغاء زخرفة النص، وخط SA Hazm صراحة على الشاشة كلها.
+    // وإلغاء زخرفة النص، وخط التطبيق المختار على الشاشة كلها.
     return Material(
       type: MaterialType.transparency,
       child: DefaultTextStyle.merge(
         style: const TextStyle(
           decoration: TextDecoration.none,
-          fontFamily: 'SA Hazm',
         ),
         child: Builder(builder: _buildBody),
       ),

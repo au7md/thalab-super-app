@@ -226,7 +226,7 @@ void main() {
     expect(find.text('لغة التطبيق'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('اسمك')), findsWidgets);
     expect(find.textContaining('تجريبي'), findsNothing);
-    expect(find.text('📱 حسب النظام'), findsOneWidget);
+    expect(find.textContaining('حسب النظام'), findsNothing);
 
     await t.ensureVisible(find.text('English'));
     await t.tap(find.text('English'));
@@ -241,11 +241,11 @@ void main() {
     expect(englishNode.flagsCollection.isSelected, Tristate.isTrue);
     expect(englishNode.flagsCollection.isButton, isTrue);
 
-    await t.ensureVisible(find.text('📱 System'));
-    await t.tap(find.text('📱 System'));
+    await t.ensureVisible(find.textContaining('Dark'));
+    await t.tap(find.textContaining('Dark').first);
     await t.pump(const Duration(milliseconds: 300));
-    expect(ThemeController.instance.mode.value, ThemeMode.system);
-    expect(prefs.getString('app_theme_mode'), 'system');
+    expect(ThemeController.instance.mode.value, ThemeMode.dark);
+    expect(prefs.getString('app_theme_mode'), 'dark');
     expect(t.takeException(), isNull);
     handle.dispose();
     await unmountScreen(t);
@@ -261,7 +261,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة 4 من 5'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('user_name'), 'سارة');
     expect(prefs.getString('user_gender'), 'female');
@@ -283,7 +283,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة 4 من 5'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('user_name'), 'ليلى');
     expect(prefs.getString('user_gender'), 'female');

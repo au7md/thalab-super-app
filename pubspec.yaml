@@ -63,6 +63,33 @@ flutter:
     # تسجيلات الأذان المدمجة (14 + 3 قبل الفجر) في android/app/src/main/res/raw
     # لا في assets؛ هنا نقرة السبحة فقط.
   fonts:
-    - family: SA Hazm
+    # الخط الرسمي Cairo، وAlexandria وReadex Pro خياران في الإعدادات.
+    # الثلاثة بترخيص OFL (ملفات OFL-*.txt بجانب الخطوط).
+    - family: Cairo
       fonts:
-        - asset: assets/fonts/SAHazmVF.ttf
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
+    - family: Alexandria
+      fonts:
+        - asset: assets/fonts/Alexandria-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Alexandria-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Alexandria-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Alexandria-Bold.ttf
+          weight: 700
+    - family: Readex Pro
+      fonts:
+        - asset: assets/fonts/ReadexPro-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ReadexPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ReadexPro-Bold.ttf
+          weight: 700

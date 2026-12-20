@@ -363,6 +363,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAccentTitle => 'لون الثيم';
+  String get settingsFontTitle => 'خط التطبيق';
+  String get settingsFontSub => 'Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.';
+  String get settingsFontOfficial => 'الرسمي';
+  String get onboardingPermsRequired => 'فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.';
 
   @override
   String get settingsAccentSub => 'لون التمييز المستخدم في التطبيق كله';

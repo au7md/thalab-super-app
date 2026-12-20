@@ -123,13 +123,13 @@ Future<void> _bootServices() async {
   }
 }
 
-/// خط SA Hazm الذي اختاره أحمد خطًّا عامًّا للتطبيق؛
-/// النصوص الصريحة بلا عائلة ترثه من الثيم، وتبقى آيات
-/// المصحف والأذكار على خطها الأميري الصريح كما هي.
-ThemeData _withSaHazm(ThemeData theme) => theme.copyWith(
-      textTheme: theme.textTheme.apply(fontFamily: 'SA Hazm'),
+/// خط الواجهة المختار (Cairo رسميًا افتراضيًا)؛ النصوص بلا
+/// عائلة صريحة ترثه من الثيم، وتبقى آيات المصحف والأذكار
+/// على خطها الأميري الصريح كما هي.
+ThemeData _withAppFont(ThemeData theme, ThalabFont font) => theme.copyWith(
+      textTheme: theme.textTheme.apply(fontFamily: font.family),
       primaryTextTheme:
-          theme.primaryTextTheme.apply(fontFamily: 'SA Hazm'),
+          theme.primaryTextTheme.apply(fontFamily: font.family),
       pageTransitionsTheme: ThalabTransitions.theme,
     );
 
@@ -145,7 +145,9 @@ class ThalabApp extends StatelessWidget {
       builder: (_, currentMode, __) {
         return ValueListenableBuilder<ThalabAccentPreset>(
           valueListenable: ThemeController.instance.accent,
-          builder: (_, currentAccent, __) {
+          builder: (_, currentAccent, __) => ValueListenableBuilder<ThalabFont>(
+          valueListenable: ThemeController.instance.font,
+          builder: (_, currentFont, __) {
             return ValueListenableBuilder<Locale>(
               valueListenable: LocaleController.instance.locale,
               builder: (_, currentLocale, __) {
@@ -157,10 +159,10 @@ class ThalabApp extends StatelessWidget {
                 // مسار في التطبيق، حتى الشاشات التي تدفع بنفسها.
                 final lightTheme = currentMode == ThemeMode.dark
                     ? null
-                    : _withSaHazm(ThalabTheme.buildLightTheme(currentAccent));
+                    : _withAppFont(ThalabTheme.buildLightTheme(currentAccent), currentFont);
                 final darkTheme = currentMode == ThemeMode.light
                     ? null
-                    : _withSaHazm(ThalabTheme.buildDarkTheme(currentAccent));
+                    : _withAppFont(ThalabTheme.buildDarkTheme(currentAccent), currentFont);
                 return MaterialApp(
                   onGenerateTitle: (context) =>
                       AppLocalizations.of(context).appTitle,
@@ -191,6 +193,8 @@ class ThalabApp extends StatelessWidget {
                 );
               },
             );
+          },
+        );
           },
         );
       },

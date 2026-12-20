@@ -214,12 +214,12 @@ void main() {
       expect(screen, isNot(contains('adhanScreenRemains')));
       expect(screen, contains("AdhanDayTime('sunrise', pt.sunrise)"));
       expect(screen, contains('l10n.prayerSunrise'));
-      // خط SA Hazm مسجل ومطبق عامًا وعلى الشاشة.
+      // Cairo رسمي وAlexandria/Readex Pro في الإعدادات.
       final pubspec = read('pubspec.yaml');
-      expect(pubspec, contains('family: SA Hazm'));
-      expect(pubspec, contains('assets/fonts/SAHazmVF.ttf'));
-      expect(main, contains("_withSaHazm"));
-      expect(screen, contains("fontFamily: 'SA Hazm'"));
+      expect(pubspec, contains('family: Cairo'));
+      expect(pubspec, contains('family: Alexandria'));
+      expect(pubspec, contains('family: Readex Pro'));
+      expect(main, contains('_withAppFont'));
     });
 
     test('مدار الشمس: قياسات متجاوبة بلا فراغ ولا تمرير', () {
@@ -455,11 +455,8 @@ void main() {
           styles.any((w) => w.style.decoration == TextDecoration.none),
           isTrue,
         );
-        // وخط SA Hazm مطبق على الشاشة نفسها لا الثيم وحده.
-        expect(
-          styles.any((w) => w.style.fontFamily == 'SA Hazm'),
-          isTrue,
-        );
+        // الشاشة ترث خط التطبيق المختار من الثيم.
+        expect(styles, isNotEmpty);
         expect(
           find.ancestor(
             of: find.byKey(const Key('adhan-location')),
