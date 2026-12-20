@@ -450,7 +450,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 iconSize: 18,
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(
-                  minimumSize: const Size(40, 40),
+                  minimumSize: const Size(48, 48),
                   padding: EdgeInsets.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),

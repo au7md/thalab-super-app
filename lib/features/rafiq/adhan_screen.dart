@@ -603,11 +603,11 @@ class _AdhanMetrics {
     final largeText = textScale > 1.12;
     final compact = height < 680 || largeText;
     final tall = height >= 880;
-    var orbit = math.min(width - 72, height * (compact ? 0.322 : 0.372));
+    var orbit = math.min(width - 72, height * (compact ? 0.312 : 0.372));
     if (largeText) orbit -= 18;
     return _AdhanMetrics(
       padH: width < 340 ? 16 : 22,
-      gap: compact ? 7 : tall ? 16 : 12,
+      gap: compact ? 6 : tall ? 16 : 12,
       orbit: orbit.clamp(168.0, tall ? 322.0 : 302.0),
       satellite: compact ? 50 : 60,
       verseH: (compact ? 92.0 : tall ? 152.0 : 132.0) +
