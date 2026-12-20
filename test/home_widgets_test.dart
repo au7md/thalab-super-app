@@ -368,7 +368,7 @@ void main() {
         'w_row3',
         'w_dates_hijri',
       };
-      const ellipsizeByLayout = {
+      const ellipsizeByLayout = <String, Set<String>>{
         'widget_music_square': {'w_body', 'w_sub'},
         'widget_music_strip': {'w_body', 'w_sub'},
         'widget_music_wide': {'w_body', 'w_sub'},
@@ -974,7 +974,7 @@ void main() {
       ]) {
         final layout =
             read('android/app/src/main/res/layout/$name.xml');
-        expect(layout, contains('السبحة'), reason: name);
+        expect(layout, contains('@string/widget_tasbih_label'), reason: name);
         expect(layout, contains('@drawable/widget_v2_ic_beads_pink'),
             reason: name);
         expect(layout, isNot(contains('qr')), reason: name);

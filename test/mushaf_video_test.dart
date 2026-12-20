@@ -234,6 +234,10 @@ void main() {
     expect(find.text('مربع ١:١'), findsOneWidget);
     expect(find.text('عريض ١٦:٩'), findsOneWidget);
     expect(find.text('النص'), findsOneWidget);
+    // الكارت ثابت ظاهر والعناصر أسفل التمرير: نمرّر لها.
+    await tester.scrollUntilVisible(find.text('العناصر'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await _pump(tester, 2);
     expect(find.text('العناصر'), findsOneWidget);
     expect(find.text('إظهار اسم التطبيق «الثعلب»'), findsNothing);
     await tester.ensureVisible(find.text('العناصر'));

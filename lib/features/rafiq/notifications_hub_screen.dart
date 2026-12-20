@@ -730,13 +730,18 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: padding ?? const EdgeInsets.all(14),
-      decoration: BoxDecoration(
+      child: Material(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.dividerColor),
+        child: Container(
+          padding: padding ?? const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: theme.dividerColor),
+          ),
+          child: child,
+        ),
       ),
-      child: child,
     );
   }
 
@@ -2032,6 +2037,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     required ValueChanged<bool> onChanged,
     String? timeLabel,
     VoidCallback? onTimeTap,
+    bool reminderSemantics = true,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -2115,7 +2121,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               ),
             ),
           _labelledSwitch(
-            label: l10n.notifReminderSemantics(title),
+            label: reminderSemantics ? l10n.notifReminderSemantics(title) : title,
             value: value,
             onChanged: onChanged,
           ),
@@ -2652,6 +2658,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               _quietH = h;
               _quietM = m;
             }),
+            reminderSemantics: false,
           ),
           _reminderTile(
             l10n: l10n,
@@ -2665,6 +2672,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               setState(() => _followRinger = v);
               _save('adhan_follow_ringer', v);
             },
+            reminderSemantics: false,
           ),
         ]),
         _volumeCard(l10n),

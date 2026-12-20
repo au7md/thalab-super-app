@@ -211,6 +211,9 @@ void main() {
       // مفاتيح لها تسميات قارئ شاشة.
       // التصميم المعتمد: بلا مفتاح يفعّل الكل.
       expect(find.bySemanticsLabel('تفعيل كل التنبيهات'), findsNothing);
+      await tester.scrollUntilVisible(
+          find.text('الأذان يحترم وضع الصامت'), -300);
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.bySemanticsLabel('الأذان يحترم وضع الصامت'), findsOneWidget);
 
       semantics.dispose();
