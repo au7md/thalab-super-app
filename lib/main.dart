@@ -195,7 +195,6 @@ class ThalabApp extends StatelessWidget {
             );
           },
         );
-          },
         );
       },
     );

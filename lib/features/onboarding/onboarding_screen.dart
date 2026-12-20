@@ -1510,7 +1510,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ),
             ),
             if (selected)
-              const Icon(
+              Icon(
                 Icons.check_circle_rounded,
                 size: 19,
                 color: ThalabTheme.foxOrange,
