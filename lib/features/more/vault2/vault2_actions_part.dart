@@ -1,76 +1,79 @@
 part of 'vault2_screen.dart';
 
-/// إجراءات عناصر الجيب: إضافة وحسابات وملاحظات ومشاركة وحذف.
-/// مشاركة الحساب ممنوعة مقصودًا (سر لا يخرج)، ومشاركة الملاحظة
-/// والكبسولة المفتوحة نصية تعمل، والملف/الصورة نسخة مؤقتة.
+/// إجراءات عناصر الخزنة بنظام «رفّ واحد»: إضافة وحسابات
+/// وملاحظات ومشاركة وحذف، كلها بنفس الورقة والصفوف والحقول
+/// والأزرار. مشاركة الحساب ممنوعة مقصودًا (سر لا يخرج)،
+/// ومشاركة الملاحظة والكبسولة المفتوحة نصية تعمل، والملف/
+/// الصورة نسخة مؤقتة تُمسح عند القفل.
 extension _Vault2ActionsPart on _Vault2ScreenState {
   // ------------------------------------------------------------- الإضافة
   void _showAddSheet() {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: ThalabPalette.background(context),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => Vault2SheetBody(
-        children: [
-          MoreCornerCard(
-            icon: Icons.key_rounded,
-            accent: MoreCornerColors.vault,
-            title: l10n.vaultAccountDataTitle,
-            onTap: () {
-              Navigator.pop(ctx);
-              _accountEditor();
-            },
-          ),
-          moreCornerGap,
-          MoreCornerCard(
-            icon: Icons.sticky_note_2_rounded,
-            accent: MoreCornerColors.vault,
-            title: l10n.vaultNewNote,
-            onTap: () {
-              Navigator.pop(ctx);
-              _noteEditor();
-            },
-          ),
-          moreCornerGap,
-          MoreCornerCard(
-            icon: Icons.photo_library_rounded,
-            accent: MoreCornerColors.vault,
-            title: l10n.vaultAddPhoto,
-            subtitle: l10n.vaultAddPhotoSub,
-            onTap: () {
-              Navigator.pop(ctx);
-              _pickAndImport(imagesOnly: true);
-            },
-          ),
-          moreCornerGap,
-          MoreCornerCard(
-            icon: Icons.upload_file_rounded,
-            accent: MoreCornerColors.vault,
-            title: l10n.vaultAddFile,
-            subtitle: l10n.vaultAddFileSub,
-            onTap: () {
-              Navigator.pop(ctx);
-              _pickAndImport(imagesOnly: false);
-            },
-          ),
-          moreCornerGap,
-          MoreCornerCard(
-            icon: Icons.lock_clock_rounded,
-            accent: MoreCornerColors.vault,
-            title: l10n.vaultKindCapsule,
-            subtitle: l10n.vaultCapsuleSub,
-            onTap: () {
-              Navigator.pop(ctx);
-              _addCapsuleSheet();
-            },
-          ),
-        ],
-      ),
+    _vaultSheet<void>(
+      context,
+      title: l10n.vaultAddToVault,
+      icon: Icons.add_rounded,
+      children: [
+        _vaultActionRow(
+          context,
+          icon: Icons.key_rounded,
+          title: l10n.vaultAccountDataTitle,
+          subtitle: l10n.vaultDrawerAccountsDesc,
+          drawerTab: 0,
+          onTap: () {
+            Navigator.pop(context);
+            _accountEditor();
+          },
+        ),
+        const SizedBox(height: 8),
+        _vaultActionRow(
+          context,
+          icon: Icons.sticky_note_2_rounded,
+          title: l10n.vaultNewNote,
+          subtitle: l10n.vaultDrawerNotesDesc,
+          drawerTab: 1,
+          onTap: () {
+            Navigator.pop(context);
+            _noteEditor();
+          },
+        ),
+        const SizedBox(height: 8),
+        _vaultActionRow(
+          context,
+          icon: Icons.photo_library_rounded,
+          title: l10n.vaultAddPhoto,
+          subtitle: l10n.vaultAddPhotoSub,
+          drawerTab: 2,
+          onTap: () {
+            Navigator.pop(context);
+            _pickAndImport(imagesOnly: true);
+          },
+        ),
+        const SizedBox(height: 8),
+        _vaultActionRow(
+          context,
+          icon: Icons.upload_file_rounded,
+          title: l10n.vaultAddFile,
+          subtitle: l10n.vaultAddFileSub,
+          drawerTab: 2,
+          onTap: () {
+            Navigator.pop(context);
+            _pickAndImport(imagesOnly: false);
+          },
+        ),
+        const SizedBox(height: 8),
+        _vaultActionRow(
+          context,
+          icon: Icons.lock_clock_rounded,
+          title: l10n.vaultKindCapsule,
+          subtitle: l10n.vaultCapsuleSub,
+          drawerTab: 3,
+          onTap: () {
+            Navigator.pop(context);
+            _addCapsuleSheet();
+          },
+        ),
+      ],
     );
   }
 
@@ -126,30 +129,35 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     }
   }
 
-  /// شرائح الانتهاء الذاتي الاختياري (حساب/ملاحظة).
+  /// شرائح الانتهاء الذاتي الاختياري (حساب/ملاحظة) بشريحة النظام.
   Widget _expiryChips(
+    BuildContext context,
     AppLocalizations l10n,
     int? hours,
     ValueChanged<int?> onPick,
   ) {
     return Wrap(
       spacing: 8,
+      runSpacing: 8,
       children: [
-        ChoiceChip(
-          label: Text(l10n.vaultNoSelfDestruct),
+        _vaultChip(
+          context,
+          label: l10n.vaultNoSelfDestruct,
           selected: hours == null,
-          onSelected: (_) => onPick(null),
+          onTap: () => onPick(null),
         ),
         for (final h in const [1, 24])
-          ChoiceChip(
-            label: Text(l10n.vaultDestroyAfter(h)),
+          _vaultChip(
+            context,
+            label: l10n.vaultDestroyAfter(h),
             selected: hours == h,
-            onSelected: (_) => onPick(h),
+            onTap: () => onPick(h),
           ),
-        ChoiceChip(
-          label: Text(l10n.vaultDestroyWeek),
+        _vaultChip(
+          context,
+          label: l10n.vaultDestroyWeek,
           selected: hours == 168,
-          onSelected: (_) => onPick(168),
+          onTap: () => onPick(168),
         ),
       ],
     );
@@ -177,86 +185,67 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     final note = TextEditingController(text: existing?.text ?? '');
     var expiry = _expiryHoursOf(existing);
     var showPass = false;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: ThalabPalette.background(context),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Vault2SheetBody(
-          children: [
-            Row(
-              children: [
-                const MoreCornerIcon(
-                  icon: Icons.key_rounded,
-                  accent: MoreCornerColors.vault,
-                  size: 42,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  l10n.vaultAccountDataTitle,
-                  style: TextStyle(
-                    fontWeight: ThalabType.heavy,
-                    fontSize: ThalabType.title,
-                    color: ThalabPalette.text(context),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: title,
-              decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: user,
-              decoration: InputDecoration(
-                labelText: l10n.vaultUsernameLabel,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: pass,
-              obscureText: !showPass,
-              decoration: InputDecoration(
-                labelText: l10n.vaultPasswordLabel,
-                suffixIcon: IconButton(
-                  tooltip: showPass ? l10n.vaultHide : l10n.vaultShow,
-                  icon: Icon(
-                    showPass
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
-                  ),
-                  onPressed: () => setS(() => showPass = !showPass),
+    _vaultSheet<void>(
+      context,
+      title: l10n.vaultAccountDataTitle,
+      drawerTab: 0,
+      children: [
+        StatefulBuilder(
+          builder: (ctx, setS) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: title,
+                decoration: _vaultFieldDecoration(
+                  ctx,
+                  label: l10n.vaultTitleLabel,
+                  prefixIcon: Icons.key_rounded,
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: note,
-              maxLines: 2,
-              decoration: InputDecoration(
-                labelText: l10n.vaultContentLabel,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _expiryChips(l10n, expiry, (h) => setS(() => expiry = h)),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: MoreCornerColors.vault,
-                  foregroundColor: ThalabPalette.ivory,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+              const SizedBox(height: 10),
+              TextField(
+                controller: user,
+                decoration: _vaultFieldDecoration(
+                  ctx,
+                  label: l10n.vaultUsernameLabel,
+                  prefixIcon: Icons.person_outline_rounded,
                 ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: pass,
+                obscureText: !showPass,
+                decoration: _vaultFieldDecoration(
+                  ctx,
+                  label: l10n.vaultPasswordLabel,
+                  prefixIcon: Icons.password_rounded,
+                  suffixIcon: IconButton(
+                    tooltip: showPass ? l10n.vaultHide : l10n.vaultShow,
+                    icon: Icon(
+                      showPass
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                    ),
+                    onPressed: () => setS(() => showPass = !showPass),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: note,
+                maxLines: 2,
+                decoration: _vaultFieldDecoration(
+                  ctx,
+                  label: l10n.vaultContentLabel,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _expiryChips(ctx, l10n, expiry, (h) => setS(() => expiry = h)),
+              const SizedBox(height: 14),
+              _vaultPrimaryButton(
+                ctx,
+                label: existing == null ? l10n.commonSave : l10n.vaultUpdate,
+                icon: Icons.check_rounded,
                 onPressed: () async {
                   if (title.text.trim().isEmpty &&
                       user.text.trim().isEmpty &&
@@ -266,13 +255,13 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                   Navigator.pop(ctx);
                   final ok = existing == null
                       ? await _store.addAccount(
-                            title: title.text,
-                            user: user.text,
-                            pass: pass.text,
-                            note: note.text,
-                            expiresAtMs: _expiryMs(expiry),
-                          ) !=
-                          null
+                              title: title.text,
+                              user: user.text,
+                              pass: pass.text,
+                              note: note.text,
+                              expiresAtMs: _expiryMs(expiry),
+                            ) !=
+                            null
                       : await _store.updateAccount(
                           existing.id,
                           title: title.text,
@@ -287,14 +276,11 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                     );
                   }
                 },
-                child: Text(
-                  existing == null ? l10n.commonSave : l10n.vaultUpdate,
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -324,107 +310,99 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
   void _openAccount(Vault2Item item) {
     final l10n = AppLocalizations.of(context);
     var revealed = false;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: ThalabPalette.background(context),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Vault2SheetBody(
-          children: [
-            Row(
-              children: [
-                const MoreCornerIcon(
-                  icon: Icons.key_rounded,
-                  accent: MoreCornerColors.vault,
-                  size: 42,
+    _vaultSheet<void>(
+      context,
+      title: item.name,
+      drawerTab: 0,
+      children: [
+        StatefulBuilder(
+          builder: (ctx, setS) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (item.expiresAtMs > 0) ...[
+                _vaultNotice(
+                  ctx,
+                  icon: Icons.timer_outlined,
+                  text: _expiryLabel(l10n, item),
+                  warning: true,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
+                const SizedBox(height: 12),
+              ],
+              _secretRow(
+                ctx,
+                l10n.vaultUserLabel,
+                item.secretUser,
+                item.secretUser,
+                null,
+              ),
+              _secretRow(
+                ctx,
+                l10n.vaultPasswordLabel,
+                revealed ? item.secretPass : '••••••••',
+                item.secretPass,
+                IconButton(
+                  tooltip: revealed ? l10n.vaultHide : l10n.vaultShow,
+                  icon: Icon(
+                    revealed
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                  ),
+                  onPressed: () => setS(() => revealed = !revealed),
+                ),
+              ),
+              if (item.text.trim().isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: _vaultCardDecoration(ctx),
                   child: Text(
-                    item.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    item.text,
                     style: TextStyle(
-                      fontWeight: ThalabType.heavy,
-                      fontSize: ThalabType.title,
-                      color: ThalabPalette.text(context),
+                      fontSize: 13.5,
+                      height: 1.7,
+                      color: ThalabPalette.text(ctx),
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
               ],
-            ),
-            if (item.expiresAtMs > 0) ...[
-              const SizedBox(height: 4),
-              Text(
-                _expiryLabel(l10n, item),
-                style: TextStyle(fontSize: 12, color: MoreSunny.goldDeep),
-              ),
-            ],
-            const SizedBox(height: 12),
-            _secretRow(
-              l10n.vaultUserLabel,
-              item.secretUser,
-              item.secretUser,
-              null,
-            ),
-            _secretRow(
-              l10n.vaultPasswordLabel,
-              revealed ? item.secretPass : '••••••••',
-              item.secretPass,
-              IconButton(
-                tooltip: revealed ? l10n.vaultHide : l10n.vaultShow,
-                icon: Icon(
-                  revealed
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
-                ),
-                onPressed: () => setS(() => revealed = !revealed),
-              ),
-            ),
-            if (item.text.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(item.text, style: const TextStyle(height: 1.6)),
-            ],
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      _accountEditor(existing: item);
-                    },
-                    icon: const Icon(Icons.edit_rounded, size: 18),
-                    label: Text(l10n.vaultEditAction),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: MoreSunny.ember,
+              Row(
+                children: [
+                  Expanded(
+                    child: _vaultGhostButton(
+                      ctx,
+                      label: l10n.vaultEditAction,
+                      icon: Icons.edit_rounded,
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _accountEditor(existing: item);
+                      },
                     ),
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      _confirmDelete(item);
-                    },
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                    label: Text(l10n.commonDelete),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _vaultGhostButton(
+                      ctx,
+                      label: l10n.commonDelete,
+                      icon: Icons.delete_outline_rounded,
+                      danger: true,
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _confirmDelete(item);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
   Widget _secretRow(
+    BuildContext context,
     String label,
     String shown,
     String value,
@@ -434,11 +412,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
-        decoration: moreCornerCardDecoration(
-          context,
-          accent: MoreCornerColors.vault,
-          radius: 20,
-        ),
+        decoration: _vaultCardDecoration(context),
         padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
         child: Row(
           children: [
@@ -449,7 +423,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                   Text(
                     label,
                     style: TextStyle(
-                      fontSize: ThalabType.captionLg,
+                      fontSize: 11.5,
                       color: ThalabPalette.muted(context),
                     ),
                   ),
@@ -459,8 +433,8 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: ThalabType.bodyLg,
-                      fontWeight: ThalabType.bold,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
                       color: ThalabPalette.text(context),
                     ),
                   ),
@@ -471,7 +445,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
             IconButton(
               tooltip: l10n.vaultCopy,
               icon: const Icon(Icons.copy_rounded, size: 20),
-              color: moreCornerReadable(context, MoreCornerColors.vault),
+              color: _drawerTint(context, 0),
               onPressed: value.isEmpty ? null : () => _copySecret(label, value),
             ),
           ],
@@ -493,59 +467,57 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     final body = TextEditingController(text: existing?.text ?? '');
     String tag = vaultTagCode(existing?.tag ?? vaultTagPersonalCode);
     var expiry = _expiryHoursOf(existing);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: ThalabPalette.background(context),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Vault2SheetBody(
-          children: [
-            TextField(
-              controller: title,
-              decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: body,
-              maxLines: 5,
-              decoration: InputDecoration(
-                labelText: l10n.vaultContentLabel,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final t in const [
-                  vaultTagPersonalCode,
-                  vaultTagAccountsCode,
-                  vaultTagStudyCode,
-                ])
-                  ChoiceChip(
-                    label: Text(vaultTagLabel(l10n, t)),
-                    selected: tag == t,
-                    onSelected: (_) => setS(() => tag = t),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            _expiryChips(l10n, expiry, (h) => setS(() => expiry = h)),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: MoreCornerColors.vault,
-                  foregroundColor: ThalabPalette.ivory,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+    _vaultSheet<void>(
+      context,
+      title: existing == null ? l10n.vaultNewNote : l10n.vaultTabNotes,
+      drawerTab: 1,
+      children: [
+        StatefulBuilder(
+          builder: (ctx, setS) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: title,
+                decoration: _vaultFieldDecoration(
+                  ctx,
+                  label: l10n.vaultTitleLabel,
+                  prefixIcon: Icons.sticky_note_2_rounded,
                 ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: body,
+                maxLines: 5,
+                decoration: _vaultFieldDecoration(
+                  ctx,
+                  label: l10n.vaultContentLabel,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final t in const [
+                    vaultTagPersonalCode,
+                    vaultTagAccountsCode,
+                    vaultTagStudyCode,
+                  ])
+                    _vaultChip(
+                      ctx,
+                      label: vaultTagLabel(l10n, t),
+                      selected: tag == t,
+                      onTap: () => setS(() => tag = t),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _expiryChips(ctx, l10n, expiry, (h) => setS(() => expiry = h)),
+              const SizedBox(height: 14),
+              _vaultPrimaryButton(
+                ctx,
+                label: existing == null ? l10n.commonSave : l10n.vaultUpdate,
+                icon: Icons.check_rounded,
                 onPressed: () async {
                   if (title.text.trim().isEmpty && body.text.trim().isEmpty) {
                     return;
@@ -580,17 +552,15 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                     }
                   }
                 },
-                child: Text(
-                  existing == null ? l10n.commonSave : l10n.vaultUpdate,
-                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
+  /// سؤال رقم حالي في حوار النظام نفسه (تغيير رقم ٦ القائم).
   Future<String?> _askPin(String title, {int maxLength = 6}) async {
     final l10n = AppLocalizations.of(context);
     final c = TextEditingController();
@@ -600,23 +570,47 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
         backgroundColor: ThalabPalette.card(ctx),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: ThalabPalette.border(ctx)),
         ),
-        title: Text(title),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: 16.5,
+            fontWeight: FontWeight.w800,
+            color: ThalabPalette.text(ctx),
+          ),
+        ),
         content: TextField(
           controller: c,
           obscureText: true,
           keyboardType: TextInputType.number,
           maxLength: maxLength,
           autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonCancel),
+          decoration: _vaultFieldDecoration(
+            ctx,
+            prefixIcon: Icons.password_rounded,
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, c.text),
-            child: Text(l10n.vaultConfirm),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: _vaultGhostButton(
+                  ctx,
+                  label: l10n.commonCancel,
+                  onPressed: () => Navigator.pop(ctx),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _vaultPrimaryButton(
+                  ctx,
+                  label: l10n.vaultConfirm,
+                  onPressed: () => Navigator.pop(ctx, c.text),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -635,7 +629,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      ThalabPageRoute<void>(
         builder: (_) => Vault2PhotoViewer(
           item: item,
           bytes: bytes,
@@ -682,29 +676,15 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
 
   Future<void> _confirmDelete(Vault2Item item) async {
     final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-        title: Text(l10n.vaultDeleteTitle),
-        content: Text(l10n.vaultDeleteBody(item.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.commonDelete),
-          ),
-        ],
-      ),
+    final ok = await _vaultConfirmDialog(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: l10n.vaultDeleteTitle,
+      body: l10n.vaultDeleteBody(item.name),
+      confirmLabel: l10n.commonDelete,
+      danger: true,
     );
-    if (ok != true) return;
+    if (!ok) return;
     final done = await _store.deleteItem(item.id);
     if (done && item.kind == Vault2Kind.capsule) {
       await _syncCapsuleReminders();
@@ -717,55 +697,60 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     final l10n = AppLocalizations.of(context);
     final capsuleOpen = item.kind != Vault2Kind.capsule ||
         vaultCapsuleIsOpen(item, DateTime.now().millisecondsSinceEpoch);
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: ThalabPalette.background(context),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => Vault2SheetBody(
-        children: [
-          if (item.kind != Vault2Kind.account && capsuleOpen) ...[
-            MoreCornerCard(
-              icon: Icons.ios_share_rounded,
-              accent: MoreCornerColors.vault,
-              title: l10n.vaultShareCopy,
-              subtitle: l10n.vaultShareCopySub,
-              onTap: () => Navigator.pop(ctx, 'share'),
-            ),
-            moreCornerGap,
-          ],
-          if (item.kind == Vault2Kind.account ||
-              item.kind == Vault2Kind.note) ...[
-            MoreCornerCard(
-              icon: Icons.edit_rounded,
-              accent: MoreCornerColors.vault,
-              title: l10n.vaultEditAction,
-              onTap: () => Navigator.pop(ctx, 'edit'),
-            ),
-            moreCornerGap,
-          ],
-          if (item.kind == Vault2Kind.note ||
-              item.kind == Vault2Kind.account) ...[
-            MoreCornerCard(
-              icon: Icons.push_pin_rounded,
-              accent: MoreCornerColors.vault,
-              title: item.pinned ? l10n.vaultUnpin : l10n.vaultPinTop,
-              onTap: () => Navigator.pop(ctx, 'pin'),
-            ),
-            moreCornerGap,
-          ],
-          MoreCornerCard(
-            icon: Icons.delete_outline_rounded,
-            accent: MoreCornerColors.vault,
-            title: l10n.commonDelete,
-            emphasized: true,
-            onTap: () => Navigator.pop(ctx, 'delete'),
+    final tab = _tabOf(item);
+    final action = await _vaultSheet<String>(
+      context,
+      title: item.name,
+      drawerTab: tab,
+      children: [
+        Builder(
+          builder: (ctx) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (item.kind != Vault2Kind.account && capsuleOpen) ...[
+                _vaultActionRow(
+                  ctx,
+                  icon: Icons.ios_share_rounded,
+                  title: l10n.vaultShareCopy,
+                  subtitle: l10n.vaultShareCopySub,
+                  drawerTab: tab,
+                  onTap: () => Navigator.pop(ctx, 'share'),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (item.kind == Vault2Kind.account ||
+                  item.kind == Vault2Kind.note) ...[
+                _vaultActionRow(
+                  ctx,
+                  icon: Icons.edit_rounded,
+                  title: l10n.vaultEditAction,
+                  drawerTab: tab,
+                  onTap: () => Navigator.pop(ctx, 'edit'),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (item.kind == Vault2Kind.note ||
+                  item.kind == Vault2Kind.account) ...[
+                _vaultActionRow(
+                  ctx,
+                  icon: Icons.push_pin_rounded,
+                  title: item.pinned ? l10n.vaultUnpin : l10n.vaultPinTop,
+                  drawerTab: tab,
+                  onTap: () => Navigator.pop(ctx, 'pin'),
+                ),
+                const SizedBox(height: 8),
+              ],
+              _vaultActionRow(
+                ctx,
+                icon: Icons.delete_outline_rounded,
+                title: l10n.commonDelete,
+                danger: true,
+                onTap: () => Navigator.pop(ctx, 'delete'),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
     if (!mounted || action == null) return;
     switch (action) {

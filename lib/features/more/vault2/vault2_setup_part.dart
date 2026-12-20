@@ -13,55 +13,25 @@ extension _Vault2SetupPart on _Vault2ScreenState {
         Vault2CredentialMethod.text => l10n.vaultMethodText,
       };
 
-  Widget _vaultTopBar(
-    BuildContext context, {
-    required String subtitle,
-    required int step,
-  }) {
-    final l10n = AppLocalizations.of(context);
+  /// مؤشر خطوة الإعداد (١ اختيار، ٢ إدخال وتأكيد) في شريط
+  /// الهيكل العلوي نفسه، لا شريط ثانٍ فوقه.
+  Widget _stepIndicator(BuildContext context, int step) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const FoxMascot(size: 42, showBadge: false),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.vaultTitle,
-                style: TextStyle(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w800,
-                  color: ThalabPalette.text(context),
-                ),
-              ),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: ThalabPalette.muted(context),
-                ),
-              ),
-            ],
+        for (var i = 0; i < 2; i++) ...[
+          Container(
+            width: 22,
+            height: 5,
+            decoration: BoxDecoration(
+              color: i == step
+                  ? ThalabPalette.accent(context)
+                  : ThalabPalette.border(context),
+              borderRadius: BorderRadius.circular(99),
+            ),
           ),
-        ),
-        Row(
-          children: [
-            for (var i = 0; i < 2; i++) ...[
-              Container(
-                width: 22,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: i == step
-                      ? ThalabPalette.accent(context)
-                      : ThalabPalette.border(context),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-              ),
-              if (i == 0) const SizedBox(width: 6),
-            ],
-          ],
-        ),
+          if (i == 0) const SizedBox(width: 6),
+        ],
       ],
     );
   }
@@ -112,210 +82,149 @@ extension _Vault2SetupPart on _Vault2ScreenState {
             false,
           ),
         ];
-    return Scaffold(
-      backgroundColor: ThalabPalette.background(context),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: IntrinsicHeight(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-                  child: Column(
-                    children: [
-                      _vaultTopBar(
-                        context,
-                        subtitle: l10n.vaultSetupSubtitle,
-                        step: 0,
+    return _vaultShell(
+      context,
+      subtitle: l10n.vaultSetupSubtitle,
+      actions: [_stepIndicator(context, 0)],
+      bottomBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _vaultPrimaryButton(
+            context,
+            label: l10n.vaultContinueWith(_methodName(l10n, _chosenMethod)),
+            icon: Icons.arrow_forward_rounded,
+            onPressed: () => _setState(() {
+              _choosingMethod = false;
+              _first = null;
+              _entered = '';
+            }),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            l10n.vaultNextEnterConfirm,
+            style: TextStyle(fontSize: 11, color: ThalabPalette.muted(context)),
+          ),
+        ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: IntrinsicHeight(
+              child: Column(
+                children: [
+                  const SizedBox(height: 2),
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(
+                        alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
                       ),
-                      const SizedBox(height: 10),
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                            color: ThalabPalette.border(context),
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.shield_outlined,
-                          size: 25,
-                          color: accent,
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        l10n.vaultChooseMethodTitle,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: ThalabPalette.text(context),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        l10n.vaultChooseMethodSub,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          height: 1.65,
-                          color: ThalabPalette.muted(context),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Expanded(
-                        child: Column(
-                          children: [
-                            for (final o in options) ...[
-                              Expanded(child: _methodOption(context, o)),
-                              if (o != options.last) const SizedBox(height: 8),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (!_changing) ...[
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 13,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: ThalabPalette.card(context),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: ThalabPalette.border(context),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: accent.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Icon(
-                                  Icons.fingerprint,
-                                  size: 21,
-                                  color: accent,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.vaultUnlockBiometric,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w800,
-                                        color: ThalabPalette.text(context),
-                                      ),
-                                    ),
-                                    Text(
-                                      l10n.vaultBioOptionalAfter,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        color: ThalabPalette.muted(context),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Switch(
-                                value: _bioWanted,
-                                onChanged: (v) =>
-                                    _setState(() => _bioWanted = v),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF7EAD0).withValues(
-                            alpha:
-                                Theme.of(context).brightness == Brightness.dark
-                                ? 0.14
-                                : 0.65,
-                          ),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: const Color(0xFFE8C491)
-                                .withValues(alpha: 0.7),
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.warning_amber_rounded,
-                              size: 19,
-                              color: Color(0xFF9A6A1C),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                l10n.vaultForgotFinalWarn,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  height: 1.65,
-                                  fontWeight: FontWeight.w600,
-                                  color: ThalabPalette.text(context),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 11),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: () => _setState(() {
-                            _choosingMethod = false;
-                            _first = null;
-                            _entered = '';
-                          }),
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 13),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                          child: Text(
-                            l10n.vaultContinueWith(
-                              _methodName(l10n, _chosenMethod),
-                            ),
-                            style: const TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(
-                        l10n.vaultNextEnterConfirm,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: ThalabPalette.muted(context),
-                        ),
-                      ),
-                    ],
+                      shape: BoxShape.circle,
+                      border: Border.all(color: ThalabPalette.border(context)),
+                    ),
+                    child: Icon(
+                      Icons.shield_outlined,
+                      size: 27,
+                      color: ThalabPalette.accentIcon(context),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 9),
+                  Text(
+                    l10n.vaultChooseMethodTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: ThalabPalette.text(context),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    l10n.vaultChooseMethodSub,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.65,
+                      color: ThalabPalette.muted(context),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        for (final o in options) ...[
+                          Expanded(child: _methodOption(context, o)),
+                          if (o != options.last) const SizedBox(height: 8),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (!_changing) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 9,
+                      ),
+                      decoration: _vaultCardDecoration(context),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(
+                                alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+                              ),
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: Icon(
+                              Icons.fingerprint,
+                              size: 21,
+                              color: ThalabPalette.accentIcon(context),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.vaultUnlockBiometric,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: ThalabPalette.text(context),
+                                  ),
+                                ),
+                                Text(
+                                  l10n.vaultBioOptionalAfter,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: ThalabPalette.muted(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Switch(
+                            value: _bioWanted,
+                            onChanged: (v) => _setState(() => _bioWanted = v),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  _vaultNotice(
+                    context,
+                    icon: Icons.warning_amber_rounded,
+                    text: l10n.vaultForgotFinalWarn,
+                    warning: true,
+                  ),
+                ],
               ),
             ),
           ),
@@ -337,15 +246,15 @@ extension _Vault2SetupPart on _Vault2ScreenState {
       color: selected
           ? accent.withValues(alpha: 0.14)
           : ThalabPalette.card(context),
-      borderRadius: BorderRadius.circular(19),
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
-        borderRadius: BorderRadius.circular(19),
+        borderRadius: BorderRadius.circular(20),
         onTap: () => _setState(() => _chosenMethod = o.$1),
         child: Container(
           constraints: const BoxConstraints(minHeight: 72),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(19),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: selected ? accent : ThalabPalette.border(context),
               width: 1.5,
@@ -584,106 +493,175 @@ extension _Vault2SetupPart on _Vault2ScreenState {
               ? l10n.vaultEnterCodeTitle
               : l10n.vaultConfirmCodeTitle)
         : l10n.vaultEnterCodeTitle;
-    return Scaffold(
-      backgroundColor: ThalabPalette.background(context),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-          child: Column(
-            children: [
-              _vaultTopBar(
+    final locked = _lockUntil != null;
+    final remain = locked
+        ? _lockUntil!.difference(DateTime.now()).inSeconds.clamp(0, 9999)
+        : 0;
+    return _vaultShell(
+      context,
+      subtitle: settingUp ? l10n.vaultSetupSubtitle : _methodName(l10n, method),
+      actions: [if (settingUp) _stepIndicator(context, 1)],
+      bottomBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (settingUp && _first == null)
+            _vaultGhostButton(
+              context,
+              label: l10n.vaultChooseMethodTitle,
+              icon: Icons.swap_horiz_rounded,
+              onPressed: () => _setState(() {
+                _choosingMethod = true;
+                _entered = '';
+              }),
+            ),
+          if (_changing || _verifyingCurrent)
+            _vaultGhostButton(
+              context,
+              label: l10n.vaultCancelPinChange,
+              icon: Icons.close_rounded,
+              onPressed: () => _setState(() {
+                // المتجر ما زال مفتوحًا في الذاكرة أثناء التغيير:
+                // الإلغاء يعود للداخل بلا إعادة إدخال وبلا مسح.
+                _changing = false;
+                _verifyingCurrent = false;
+                _choosingMethod = false;
+                _first = null;
+                _entered = '';
+                _unlocked = _store.unlocked;
+              }),
+            ),
+          if (!settingUp && !_verifyingCurrent) ...[
+            if (_bioEnabled) ...[
+              _vaultPrimaryButton(
                 context,
-                subtitle: settingUp
-                    ? l10n.vaultSetupSubtitle
-                    : _methodName(l10n, method),
-                step: 1,
+                label: l10n.vaultUnlockBiometric,
+                icon: Icons.fingerprint,
+                onPressed: locked ? null : _biometric,
               ),
-              const SizedBox(height: 18),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: ThalabPalette.text(context),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _methodName(l10n, method),
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: ThalabPalette.muted(context),
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: _busy
-                      ? const CircularProgressIndicator()
-                      : switch (method) {
-                          Vault2CredentialMethod.pattern => _PatternPad(
-                            hint: l10n.vaultDrawPatternHint,
-                            onDone: _submitCredential,
-                          ),
-                          Vault2CredentialMethod.text => _TextCodeField(
-                            hint: l10n.vaultTextCodeHint,
-                            confirmLabel: l10n.vaultConfirm,
-                            onDone: _submitCredential,
-                          ),
-                          _ => _pinPad(context, method),
-                        },
-                ),
-              ),
-              if (settingUp && _first == null)
-                TextButton(
-                  onPressed: () => _setState(() {
-                    _choosingMethod = true;
-                    _entered = '';
-                  }),
-                  child: Text(l10n.vaultChooseMethodTitle),
-                ),
-              if (!settingUp && !_verifyingCurrent) ...[
-                if (_bioEnabled)
-                  TextButton.icon(
-                    onPressed: _biometric,
-                    icon: const Icon(Icons.fingerprint),
-                    label: Text(l10n.vaultUnlockBiometric),
-                  ),
-                TextButton(
-                  onPressed: _forgotPinFlow,
-                  child: Text(l10n.vaultForgotPin),
-                ),
-              ],
+              const SizedBox(height: 8),
             ],
+            TextButton(
+              onPressed: _forgotPinFlow,
+              child: Text(l10n.vaultForgotPin),
+            ),
+          ],
+        ],
+      ),
+      body: Column(
+        children: [
+          if (locked) ...[
+            _vaultNotice(
+              context,
+              icon: Icons.timer_outlined,
+              text: l10n.vaultLockedRetryIn(remain),
+              warning: true,
+            ),
+            const SizedBox(height: 10),
+          ] else if (_fails > 0 && !settingUp) ...[
+            _vaultNotice(
+              context,
+              icon: Icons.info_outline_rounded,
+              text: l10n.vaultFailedAttempts(_fails, Vault2Store.maxFails),
+            ),
+            const SizedBox(height: 10),
+          ],
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: ThalabPalette.accent(context).withValues(
+                          alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+                        ),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: ThalabPalette.border(context)),
+                      ),
+                      child: Icon(
+                        settingUp
+                            ? Icons.shield_outlined
+                            : Icons.lock_outline_rounded,
+                        size: 28,
+                        color: ThalabPalette.accentIcon(context),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: ThalabPalette.text(context),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _vaultPill(context, label: _methodName(l10n, method)),
+                    const SizedBox(height: 20),
+                    if (_busy)
+                      _vaultLoading(context, l10n.vaultVerifying)
+                    else
+                      switch (method) {
+                        Vault2CredentialMethod.pattern => _PatternPad(
+                          hint: l10n.vaultDrawPatternHint,
+                          onDone: locked ? (_) {} : _submitCredential,
+                        ),
+                        Vault2CredentialMethod.text => _TextCodeField(
+                          hint: l10n.vaultTextCodeHint,
+                          confirmLabel: l10n.vaultConfirm,
+                          enabled: !locked,
+                          onDone: _submitCredential,
+                        ),
+                        _ => _pinPad(context, method),
+                      },
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
+  /// لوحة أرقام الخزنة الواحدة: نقاط في شريط بطاقة ومفاتيح
+  /// بطاقات بنفس زاوية النظام، في الإعداد والقفل معًا.
   Widget _pinPad(BuildContext context, Vault2CredentialMethod method) {
+    final l10n = AppLocalizations.of(context);
     final accent = ThalabPalette.accent(context);
+    final locked = _lockUntil != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < method.pinLength; i++) ...[
-              Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i < _entered.length
-                      ? accent
-                      : accent.withValues(alpha: 0.18),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: _vaultCardDecoration(context),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < method.pinLength; i++) ...[
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  width: i < _entered.length ? 15 : 12,
+                  height: i < _entered.length ? 15 : 12,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i < _entered.length
+                        ? accent
+                        : accent.withValues(alpha: 0.18),
+                  ),
                 ),
-              ),
-              if (i < method.pinLength - 1) const SizedBox(width: 12),
+                if (i < method.pinLength - 1) const SizedBox(width: 12),
+              ],
             ],
-          ],
+          ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 18),
         for (final row in const [
           ['1', '2', '3'],
           ['4', '5', '6'],
@@ -695,35 +673,57 @@ extension _Vault2SetupPart on _Vault2ScreenState {
             children: [
               for (final d in row)
                 Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(5),
                   child: SizedBox(
-                    width: 72,
+                    width: 74,
                     height: 56,
                     child: d.isEmpty
                         ? null
-                        : OutlinedButton(
-                            onPressed: d == '⌫'
-                                ? () {
-                                    if (_entered.isNotEmpty) {
-                                      _setState(
-                                        () => _entered = _entered.substring(
-                                          0,
-                                          _entered.length - 1,
-                                        ),
-                                      );
+                        : Material(
+                            color: ThalabPalette.card(context),
+                            borderRadius: BorderRadius.circular(18),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: locked || _busy
+                                  ? null
+                                  : d == '⌫'
+                                  ? () {
+                                      if (_entered.isNotEmpty) {
+                                        _setState(
+                                          () => _entered = _entered.substring(
+                                            0,
+                                            _entered.length - 1,
+                                          ),
+                                        );
+                                      }
                                     }
-                                  }
-                                : () => _onDigit(d),
-                            style: OutlinedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                            ),
-                            child: Text(
-                              d,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
+                                  : () => _onDigit(d),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: ThalabPalette.border(context),
+                                  ),
+                                ),
+                                child: Center(
+                                  child: d == '⌫'
+                                      ? Semantics(
+                                          label: l10n.vaultDeleteDigit,
+                                          child: Icon(
+                                            Icons.backspace_outlined,
+                                            size: 22,
+                                            color: ThalabPalette.muted(context),
+                                          ),
+                                        )
+                                      : Text(
+                                          d,
+                                          style: TextStyle(
+                                            fontSize: 21,
+                                            fontWeight: FontWeight.w800,
+                                            color: ThalabPalette.text(context),
+                                          ),
+                                        ),
+                                ),
                               ),
                             ),
                           ),
@@ -772,8 +772,15 @@ class _PatternPadState extends State<_PatternPad> {
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
-            final size = constraints.maxWidth.clamp(0.0, 300.0);
-            return GestureDetector(
+            final size = (constraints.maxWidth - 20).clamp(0.0, 300.0);
+            return Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: ThalabPalette.card(context),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: ThalabPalette.border(context)),
+              ),
+              child: GestureDetector(
               onPanStart: (d) {
                 _points.clear();
                 _hit(d.localPosition, size);
@@ -795,6 +802,7 @@ class _PatternPadState extends State<_PatternPad> {
                     border: ThalabPalette.border(context),
                   ),
                 ),
+              ),
               ),
             );
           },
@@ -855,11 +863,13 @@ class _TextCodeField extends StatefulWidget {
     required this.hint,
     required this.confirmLabel,
     required this.onDone,
+    this.enabled = true,
   });
 
   final String hint;
   final String confirmLabel;
   final ValueChanged<String> onDone;
+  final bool enabled;
 
   @override
   State<_TextCodeField> createState() => _TextCodeFieldState();
@@ -884,29 +894,62 @@ class _TextCodeFieldState extends State<_TextCodeField> {
           controller: _controller,
           obscureText: _obscure,
           autofocus: true,
+          enabled: widget.enabled,
           textInputAction: TextInputAction.done,
           onSubmitted: (v) => widget.onDone(v.trim()),
           decoration: InputDecoration(
             hintText: widget.hint,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
+            prefixIcon: Icon(
+              Icons.password_rounded,
+              size: 19,
+              color: ThalabPalette.accentIcon(context),
+            ),
+            filled: true,
+            fillColor: ThalabPalette.card(context),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: ThalabPalette.border(context)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: ThalabPalette.border(context)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: ThalabPalette.accent(context),
+                width: 1.6,
+              ),
+            ),
             suffixIcon: IconButton(
               onPressed: () => setState(() => _obscure = !_obscure),
-              icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+              icon: Icon(
+                _obscure
+                    ? Icons.visibility_rounded
+                    : Icons.visibility_off_rounded,
+              ),
             ),
           ),
         ),
         const SizedBox(height: 14),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
-            onPressed: () => widget.onDone(_controller.text.trim()),
+          child: FilledButton.icon(
+            onPressed: widget.enabled
+                ? () => widget.onDone(_controller.text.trim())
+                : null,
             style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 13),
+              padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
+              textStyle: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-            child: Text(widget.confirmLabel),
+            icon: const Icon(Icons.lock_open_rounded, size: 19),
+            label: Text(widget.confirmLabel),
           ),
         ),
       ],

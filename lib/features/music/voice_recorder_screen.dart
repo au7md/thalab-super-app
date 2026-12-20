@@ -6,6 +6,7 @@ import 'dart:io';
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../core/transitions.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
@@ -193,7 +194,13 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           ));
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      // فشل إذن/قناة الجهاز لا يختفي صامتًا في التطوير،
+      // والقائمة الخاصة أسفل ما زالت تُعرض للمستخدم.
+      if (kDebugMode) {
+        debugPrint('voice_recorder_screen.dart: device list failed: $e');
+      }
+    }
     // تسجيلات قديمة محفوظة داخل التطبيق فقط (بدون نسخة في Music)
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -214,7 +221,11 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           ));
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('voice_recorder_screen.dart: private list failed: $e');
+      }
+    }
     list.sort((a, b) => b.dateMs.compareTo(a.dateMs));
     if (!mounted) return;
     setState(() {
@@ -316,7 +327,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 .invokeMethod<double>('getAmplitude') ??
             0.2;
       } catch (e) {
-        debugPrint('voice_recorder_screen.dart: getAmplitude failed: $e');
+        if (kDebugMode) debugPrint('voice_recorder_screen.dart: getAmplitude failed: $e');
       }
       if (mounted && _isRecording && !_isPaused) {
         setState(() {
@@ -369,7 +380,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           await AudioChannelHub.channel.invokeMethod<String>('stopRecord') ??
               '';
     } catch (e) {
-      debugPrint('voice_recorder_screen.dart: stopRecord failed: $e');
+      if (kDebugMode) debugPrint('voice_recorder_screen.dart: stopRecord failed: $e');
     }
     _stopwatch.reset();
     if (!mounted) return;
@@ -389,8 +400,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       try {
         await MusicController.instance.loadLibrary(silent: true);
       } catch (e) {
-        debugPrint(
-            'voice_recorder_screen.dart: loadLibrary after stop failed: $e');
+        if (kDebugMode) {
+          debugPrint(
+              'voice_recorder_screen.dart: loadLibrary after stop failed: $e');
+        }
       }
     }
   }
@@ -539,8 +552,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     try {
       await MusicController.instance.loadLibrary(silent: true);
     } catch (e) {
-      debugPrint(
-          'voice_recorder_screen.dart: loadLibrary after delete failed: $e');
+      if (kDebugMode) {
+        debugPrint(
+            'voice_recorder_screen.dart: loadLibrary after delete failed: $e');
+      }
     }
   }
 
@@ -604,8 +619,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         await File(r.path).delete();
         done = true;
       } catch (e) {
-        debugPrint(
-            'voice_recorder_screen.dart: delete recording file failed: $e');
+        if (kDebugMode) {
+          debugPrint(
+              'voice_recorder_screen.dart: delete recording file failed: $e');
+        }
       }
     } else {
       try {
@@ -617,8 +634,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         done =
             removed != null && removed.map((e) => e.toString()).contains(r.id);
       } catch (e) {
-        debugPrint(
-            'voice_recorder_screen.dart: delete device recording failed: $e');
+        if (kDebugMode) {
+          debugPrint(
+              'voice_recorder_screen.dart: delete device recording failed: $e');
+        }
       }
     }
     if (done && !r.isPrivate) {
@@ -627,7 +646,11 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         final twin =
             File('${dir.path}/voice_recordings/${r.path.split('/').last}');
         if (await twin.exists()) await twin.delete();
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('voice_recorder_screen.dart: twin delete failed: $e');
+        }
+      }
     }
     if (done) await AudioStudioUtils.removeBookmarks(r.path);
     _toast(done ? l10n.recorderDeleted : l10n.recorderDeleteFailed);
@@ -1173,6 +1196,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 onPressed: () => _openTrimmer(r),
               ),
               PopupMenuButton<String>(
+                tooltip: l10n.musicMoreOptions,
                 icon: Icon(Icons.more_vert_rounded,
                     color: MusicSunny.muted(context)),
                 onSelected: (v) {

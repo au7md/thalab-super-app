@@ -4559,6 +4559,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultDrawerFilesDesc => 'Important photos and documents';
   String get vaultDrawerCapsulesDesc => 'Messages that open on time';
   String get vaultNextCapsule => 'Next capsule';
+  String get vaultRecentItems => 'Recently saved';
+  String get vaultFilterPinned => 'Pinned';
+  String get vaultFilterLocked => 'Locked';
+  String get vaultFilterOpen => 'Open';
   String get vaultAddToVault => 'Add to the vault';
   String get vaultTabAccounts => 'Accounts';
   String get vaultTabCapsulesFull => 'Time capsules';
@@ -7531,6 +7535,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerWidgetShortcutCalendar => 'Calendar';
+
+  @override
+  String get prayerWidgetStyle => 'Widget style';
+
+  @override
+  String get prayerWidgetStyleBalanced => 'Balanced';
+
+  @override
+  String get prayerWidgetStyleHero => 'Countdown hero';
+
+  @override
+  String get prayerWidgetStyleTimes => 'Times focus';
+
+  @override
+  String get prayerWidgetShowShortcuts => 'Show the two shortcuts';
+
+  @override
+  String get prayerWidgetShowDates => 'Show both dates';
+
+  @override
+  String get prayerWidgetShowAdhkar => 'Show adhkar pill';
 
   @override
   String get prayerMadhabMajorityShort => 'Shafi\'i, Maliki & Hanbali';

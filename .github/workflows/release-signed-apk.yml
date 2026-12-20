@@ -247,7 +247,7 @@ jobs:
           done
           [ -n "$FILES" ] || { echo "::error::مفيش ملفات APK للرفع"; exit 1; }
           # shellcheck disable=SC2086
-          gh release create "$TAG" --draft --title "$NAME" \
+          gh release create "$TAG" --draft --title "$NAME" --target "$GITHUB_SHA" \
             --notes "نسخة $VERSION_NAME — APK لكل معمارية. مسودة غير منشورة، للتجربة فقط." \
             $FILES
 

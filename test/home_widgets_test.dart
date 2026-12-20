@@ -38,6 +38,11 @@ void main() {
       expect(normalizePrayerWidgetShortcuts('bogus', 'bogus'),
           ('mushaf', 'tasbih'));
       expect(prayerWidgetShortcutOptions.length, 6);
+      expect(normalizePrayerWidgetStyle(null), 'balanced');
+      expect(normalizePrayerWidgetStyle('hero'), 'hero');
+      expect(normalizePrayerWidgetStyle('times'), 'times');
+      expect(normalizePrayerWidgetStyle('bogus'), 'balanced');
+      expect(prayerWidgetStyleOptions.length, 3);
     });
 
     test('ذكر الوقت بنفس حدود بانر الأذكار', () {
@@ -212,7 +217,14 @@ void main() {
         expect(xml, contains('android:minWidth="250dp"'), reason: name);
         expect(xml, contains('android:minHeight="110dp"'), reason: name);
         expect(xml, contains('android:minResizeWidth="150dp"'), reason: name);
-        expect(xml, contains('android:minResizeHeight="150dp"'), reason: name);
+        // الصلاة وحدها تُصغَّر حتى ١١٠ ارتفاعًا (درجتها القصيرة
+        // مصممة له)، والباقية أدنى تصغيرها ١٥٠ حتى لا تُقص.
+        expect(
+            xml,
+            contains(name == 'prayer'
+                ? 'android:minResizeHeight="110dp"'
+                : 'android:minResizeHeight="150dp"'),
+            reason: name);
         expect(xml, contains('android:resizeMode="horizontal|vertical"'),
             reason: name);
         expect(xml,
@@ -293,9 +305,11 @@ void main() {
         {
           'widget_fallback.xml',
           'widget_prayer_square.xml',
+          'widget_prayer_square_tall.xml',
           'widget_prayer_wide.xml',
           'widget_prayer_wide_short.xml',
           'widget_prayer_wide_tall.xml',
+          'widget_prayer_wide_xl.xml',
           'widget_ramadan_square.xml',
           'widget_ramadan_wide.xml',
           'widget_music_square.xml',
@@ -344,9 +358,11 @@ void main() {
       }
       for (final layout in [
         'widget_prayer_square',
+        'widget_prayer_square_tall',
         'widget_prayer_wide',
         'widget_prayer_wide_short',
         'widget_prayer_wide_tall',
+        'widget_prayer_wide_xl',
       ]) {
         expect(prayer, contains('R.layout.$layout'), reason: layout);
       }
@@ -396,14 +412,14 @@ void main() {
       const budgets = {
         // تذكرة قصيرة ١١٠: ١٠ حشو + رأس ٢٢ + عنوان/عدّاد ٢٤
         // بوزن يتمدد + حبة أذكار، والكعب ثلاث صفوف خلايا بوزن.
-        'widget_prayer_wide_short': ['android:padding="5dp"', '24sp'],
+        'widget_prayer_wide_short': ['android:padding="6dp"', '25sp'],
         // تذكرة واسعة ١٤٠: ١٤ حشو + رأس ٢٦ + عدّاد ٣٠ بوزن.
-        'widget_prayer_wide': ['android:padding="7dp"', '30sp'],
+        'widget_prayer_wide': ['android:padding="8dp"', '33sp'],
         // تذكرة طويلة ١٦٥: ١٦ حشو + رأس ٣٠ + عدّاد ٣٧ بوزن.
-        'widget_prayer_wide_tall': ['android:padding="8dp"', '37sp'],
+        'widget_prayer_wide_tall': ['android:padding="10dp"', '46sp'],
         // تذكرة مربعة عمودية ١٥٠: جسم فوق وخط مقصوص وكعب
         // صفين بوزن تحت، عدّاد ٢٦ بجانب حبة الأذكار.
-        'widget_prayer_square': ['android:padding="7dp"', '26sp'],
+        'widget_prayer_square': ['android:padding="7dp"', '27sp'],
         // رمضان واسعة ١١٠: ١٨ حشو + ٢٤ رأس + ٦ هامش + سطح ٦٢
         'widget_ramadan_wide': ['android:padding="13dp"', '36sp'],
         // رمضان مربعة ١٥٠: ٢٦ حشو + ٢٤ رأس + ٧ هامش + سطح ٩٣
@@ -438,20 +454,34 @@ void main() {
       final widgets = read('$kt/ThalabWidgets.kt');
       final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
       expect(widgets, contains('OPTION_APPWIDGET_MIN_WIDTH) >= 250'));
-      expect(prayer, contains('val wide = minWidth >= 250'));
-      expect(prayer, contains('val shortWide = wide && minHeight < 140'));
-      expect(prayer, contains('val tallWide = wide && minHeight >= 165'));
+      // الصلاة بست درجات: متجاوبة دفعة واحدة على أندرويد ١٢+
+      // فيبدّل النظام عند التحجيم/التدوير بلا إيقاظ التطبيق،
+      // وبالمقاس الفعلي (عرض/ارتفاع حسب الاتجاه) على الأقدم.
+      expect(prayer, contains('RemoteViews(variants)'));
+      expect(prayer, contains('SizeF(bucket.minWidth, bucket.minHeight)'));
+      expect(prayer, contains('OPTION_APPWIDGET_MAX_HEIGHT'));
+      expect(prayer, contains('height < 135'));
+      expect(prayer, contains('height < 195'));
+      expect(prayer, contains('height < 285'));
       expect(prayer, contains('R.layout.widget_prayer_wide_tall'));
+      expect(prayer, contains('R.layout.widget_prayer_wide_xl'));
+      expect(prayer, contains('R.layout.widget_prayer_square_tall'));
     });
 
-    test('ويدجت الصلاة v14: تاريخان ودائرتا اختصار وستة مواقيت', () {
+    test('ويدجت الصلاة المعاد بناؤها: تاريخان وبلاطتان وستة مواقيت وتحكم', () {
       final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
       expect(prayer, contains('class ThalabPrayerNightWidgetReceiver'));
       expect(prayer, contains('"widget_refresh"'));
       expect(prayer, contains('bindCountdown'));
       expect(prayer, contains('locationLabel'));
       expect(prayer, contains('hijriDays'));
-      expect(prayer, contains('datesLine'));
+      expect(prayer, contains('hijriLine'));
+      expect(prayer, contains('gregorianLine'));
+      expect(prayer, contains('progressPermille'));
+      expect(prayer, contains('flutter.prayer_widget_style'));
+      expect(prayer, contains('flutter.prayer_widget_show_shortcuts'));
+      expect(prayer, contains('flutter.prayer_widget_show_dates'));
+      expect(prayer, contains('flutter.prayer_widget_show_adhkar'));
       expect(prayer, contains('bindShortcuts'));
       expect(prayer, contains('flutter.prayer_widget_shortcut_1'));
       expect(prayer, contains('flutter.prayer_widget_shortcut_2'));
@@ -467,19 +497,30 @@ void main() {
         'widget_prayer_wide_short',
         'widget_prayer_wide',
         'widget_prayer_wide_tall',
+        'widget_prayer_wide_xl',
         'widget_prayer_square',
+        'widget_prayer_square_tall',
       ]) {
         final layout = read('android/app/src/main/res/layout/$name.xml');
         expect(layout, contains('<Chronometer'), reason: name);
         expect(layout, contains('w_fox'), reason: name);
         expect(layout, isNot(contains('w_refresh')), reason: name);
         expect(layout, contains('w_next_label'), reason: name);
-        expect(layout, contains('w_dates'), reason: name);
+        // تاريخان سطران منفصلان لا سطر مضغوط، وبلاطتا اختصار
+        // بسطح كامل لا دائرتان صغيرتان، ولوحة هيرو وشريط تقدّم.
+        expect(layout, contains('w_dates_hijri'), reason: name);
+        expect(layout, contains('w_dates_gregorian'), reason: name);
         expect(layout, contains('w_footer_text'), reason: name);
-        expect(layout, contains('w_short1_circle'), reason: name);
-        expect(layout, contains('w_short2_circle'), reason: name);
+        expect(layout, contains('w_hero'), reason: name);
+        expect(layout, contains('w_progress'), reason: name);
+        expect(layout, contains('w_shortcuts'), reason: name);
         expect(layout, contains('w_short1_icon'), reason: name);
         expect(layout, contains('w_short2_label'), reason: name);
+        expect(layout, isNot(contains('w_short1_circle')), reason: name);
+        expect(layout, isNot(contains('w_short1_edit')), reason: name);
+        // الاتجاه من لغة الجهاز لا مفروض RTL في التخطيط الحقيقي.
+        expect(layout, isNot(contains('android:layoutDirection="rtl"')),
+            reason: name);
         expect(layout, isNot(contains('w_ticket')), reason: name);
         expect(layout, isNot(contains('w_hijri')), reason: name);
         final foxElement = layout.substring(
@@ -508,12 +549,15 @@ void main() {
         expect(prayer, contains('widget_ticket_on_$key'), reason: key);
       }
       for (final bg in [
-        'widget_shortcut_circle_gold',
-        'widget_shortcut_circle_blue',
-        'widget_shortcut_circle_gold_dark',
-        'widget_shortcut_circle_blue_dark',
-        'widget_shortcut_edit_gold',
-        'widget_shortcut_edit_blue',
+        'widget_prayer_tile_gold_light',
+        'widget_prayer_tile_blue_light',
+        'widget_prayer_tile_gold_dark',
+        'widget_prayer_tile_blue_dark',
+        'widget_prayer_hero_light',
+        'widget_prayer_hero_dark',
+        'widget_prayer_cell_light',
+        'widget_prayer_cell_dark',
+        'widget_prayer_progress',
         'widget_ic_cal',
       ]) {
         expect(
@@ -528,12 +572,21 @@ void main() {
       expect(settings, contains('prayerWidgetShortcuts'));
       expect(settings, contains('prayerWidgetShortcutOptions'));
       expect(settings, contains('_saveWidgetShortcuts'));
-      // معاينة v14 بنفس الهيكل ونص العينة والتاريخين.
+      // النمط والإظهار من نفس مجموعة إعدادات الويدجت.
+      expect(settings, contains('prayerWidgetStyleOptions'));
+      expect(settings, contains('_saveWidgetPrefs'));
+      expect(settings, contains('prayer-widget-show-shortcuts'));
+      expect(settings, contains('prayer-widget-show-dates'));
+      expect(settings, contains('prayer-widget-show-adhkar'));
+      // معاينة بنفس هيكل الواسعة ونص العينة والتاريخين والبلاطتين.
       final preview = read(
         'android/app/src/main/res/layout/widget_prayer_preview.xml',
       );
-      expect(preview, contains('w_short1_circle'));
-      expect(preview, contains('w_short2_circle'));
+      expect(preview, contains('w_short1'));
+      expect(preview, contains('w_short2'));
+      expect(preview, contains('w_dates_hijri'));
+      expect(preview, contains('w_progress'));
+      expect(preview, isNot(contains('w_short1_circle')));
       expect(preview, contains('الفجر خلال'));
       expect(preview, contains('7:16:21'));
       expect(preview, contains('١٠ رجب ١٤٤٨هـ'));
