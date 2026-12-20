@@ -190,9 +190,9 @@ void main() {
       expect(native, contains('units/final-audit'));
     });
 
-    test('تقليل الحركة يوقف الموجة', () {
+    test('تقليل الحركة يوقف الدخول المتدرج', () {
       expect(screen, contains('disableAnimations'));
-      expect(screen, contains('_waveAnimating'));
+      expect(screen, contains('_reduceMotion'));
     });
 
     test('بلا خطوط صفراء ولا قصّ نص في الشاشة كلها', () {
@@ -201,44 +201,41 @@ void main() {
       expect(screen, contains('MaterialType.transparency'));
       expect(screen, contains('TextDecoration.none'));
       expect(screen, isNot(contains('TextOverflow.ellipsis')));
-      expect(screen, contains("Key('adhan-progress-track')"));
-      expect(screen, contains("Key('adhan-wave')"));
+      expect(screen, isNot(contains("Key('adhan-progress-track')")));
+      expect(screen, isNot(contains("Key('adhan-wave')")));
     });
 
-    test('عبارة النداء حبة مستقلة لا لاصقة في اسم الفرض', () {
-      expect(screen, contains("Key('adhan-call-phrase')"));
-      expect(screen, contains('_callPhrase(p, l10n, d.prayerKey)'));
-      // العبارة تُبنى مرة واحدة فقط داخل الحبة.
-      expect('adhanScreenPhrase'.allMatches(screen).length, 2);
-      // v4: الخطوط والمعينات خارج الحبة، ست خلايا بالشروق،
-      // موجة ١٦ عمودًا، وعدّاد يتبقّى في المنتصف.
-      expect(screen, contains('Expanded(child: line(true))'));
+    test('مدار الشمس: بلا نداء ولا موجة ولا عدّاد وقبلة دائرية', () {
+      expect(screen, contains("Key('adhan-orbit')"));
+      expect(screen, contains("Key('adhan-qibla')"));
+      expect(screen, contains('QiblaScreen'));
+      expect(screen, contains('qiblaDegrees'));
+      expect(screen, isNot(contains('adhanScreenPhrase')));
+      expect(screen, isNot(contains('adhanScreenRemains')));
       expect(screen, contains("AdhanDayTime('sunrise', pt.sunrise)"));
       expect(screen, contains('l10n.prayerSunrise'));
-      expect(screen, contains('i < 16'));
-      expect(screen, contains('adhanScreenRemains'));
+      // خط SA Hazm مسجل ومطبق عامًا وعلى الشاشة.
+      final pubspec = read('pubspec.yaml');
+      expect(pubspec, contains('family: SA Hazm'));
+      expect(pubspec, contains('assets/fonts/SAHazmVF.ttf'));
+      expect(main, contains("_withSaHazm"));
+      expect(screen, contains("fontFamily: 'SA Hazm'"));
     });
 
-    test('إعادة البناء: قياسات متجاوبة وبطاقات مترابطة بلا فراغ', () {
-      // قياسات من الارتفاع والعرض ومقياس الخط معًا، وبطاقة
-      // آية بحجم محتواها لا تتمدد، ومشهد صغير متمركز،
-      // وبطاقة جارٍ الآن واحدة، وشريط مواقيت واحد.
+    test('مدار الشمس: قياسات متجاوبة بلا فراغ ولا تمرير', () {
       for (final k in [
         '_AdhanMetrics.of',
-        "Key('adhan-scene')",
-        "Key('adhan-now-card')",
+        "Key('adhan-orbit')",
         "Key('adhan-verse-card')",
-        "Key('adhan-day-times')",
+        "Key('adhan-qibla')",
         'verseH',
-        'phraseSize',
+        'orbit',
         'AnimatedSwitcher',
         '_reveal(',
         '1.15 : 1.3',
       ]) {
         expect(screen, contains(k), reason: k);
       }
-      // اسم الفرض لم يعد ضخمًا ولا تمرير يخفي الفيض.
-      expect(screen, isNot(contains('fontSize: 50')));
       expect(screen, isNot(contains('SingleChildScrollView')));
       expect(screen, isNot(contains('ListView')));
     });
@@ -294,7 +291,7 @@ void main() {
           home: Scaffold(body: child),
         );
 
-    testWidgets('فجر عربي: عبارة الفجر والمؤذن والأزرار', (tester) async {
+    testWidgets('فجر عربي: مدار الشمس والمؤذن والأزرار', (tester) async {
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -316,7 +313,7 @@ void main() {
       ));
       await tester.pump();
       expect(find.text('الفجر'), findsWidgets);
-      expect(find.text('الصلاة خيرٌ من النوم'), findsOneWidget);
+      expect(find.text('الصلاة خيرٌ من النوم'), findsNothing);
       expect(find.text('٥:١٣'), findsWidgets);
       expect(find.text('إيقاف الأذان'), findsOneWidget);
       expect(find.text('من القرآن الكريم'), findsOneWidget);
@@ -465,27 +462,11 @@ void main() {
           ),
           findsWidgets,
         );
-        // شريط التقدم والموجة بعرض المحتوى كله لا حبة صغيرة.
-        final track =
-            tester.getSize(find.byKey(const Key('adhan-progress-track')));
-        // التقدّم والموجة بعرض بطاقة «جارٍ الآن» الداخلي كله.
-        expect(track.width, greaterThan(size.width - 90));
-        expect(track.height, greaterThanOrEqualTo(6));
-        final wave = tester.getSize(find.byKey(const Key('adhan-wave')));
-        expect(wave.width, greaterThan(size.width - 90));
-        // بطاقة النداء فوق اسم الفرض وبعرض المحتوى،
-        // والمشهد صغير لا يزاحم النص في أي مقاس.
-        expect(find.text('حيّ على الصلاة، حيّ على الفلاح'),
-            findsOneWidget);
-        final phraseRect =
-            tester.getRect(find.byKey(const Key('adhan-call-phrase')));
-        final nameRect =
-            tester.getRect(find.byKey(const Key('adhan-prayer-name')));
-        expect(phraseRect.bottom, lessThanOrEqualTo(nameRect.top));
-        expect(phraseRect.width, greaterThan(size.width - 50));
-        final scene = tester.getSize(find.byKey(const Key('adhan-scene')));
-        expect(scene.height, lessThanOrEqualTo(88));
-        expect(scene.width, lessThanOrEqualTo(260));
+        // مدار الشمس حاضر، وبلا عبارة نداء ولا موجة.
+        expect(find.text('حيّ على الصلاة، حيّ على الفلاح'), findsNothing);
+        final orbit = tester.getSize(find.byKey(const Key('adhan-orbit')));
+        expect(orbit.width, greaterThan(180));
+        expect(find.byKey(const Key('adhan-qibla')), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
     });
@@ -501,7 +482,7 @@ void main() {
       ]) {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
-        // عربي جارٍ (فجر: عبارة الفجر) في كل مقاس.
+        // عربي جارٍ (فجر) في كل مقاس.
         await tester.pumpWidget(app(
           AdhanScreenView(
             data: data('fajr'),
@@ -520,7 +501,7 @@ void main() {
         ));
         await tester.pump(const Duration(milliseconds: 800));
         expect(find.text('إيقاف الأذان'), findsOneWidget, reason: '$size');
-        expect(find.text('الصلاة خيرٌ من النوم'), findsOneWidget);
+        expect(find.text('الصلاة خيرٌ من النوم'), findsNothing);
         // المواقيت الستة كلها حاضرة بخلايا مريحة الارتفاع.
         for (final k in [
           'fajr',
@@ -604,7 +585,7 @@ void main() {
       }
     });
 
-    testWidgets('هرمية طويلة: العبارة تساوي الاسم والأزرار مريحة',
+    testWidgets('هرمية طويلة: الفرض في قلب المدار والأزرار مريحة',
         (tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1;
@@ -626,21 +607,14 @@ void main() {
         const Locale('ar'),
       ));
       await tester.pump(const Duration(milliseconds: 800));
-      final phrase = tester.widget<Text>(
-        find.text('حيّ على الصلاة، حيّ على الفلاح'),
-      );
       final name = tester.widget<Text>(
         find.byKey(const Key('adhan-prayer-name')),
       );
-      expect(phrase.style!.fontSize,
-          greaterThanOrEqualTo(name.style!.fontSize!));
-      expect(name.style!.fontSize, lessThanOrEqualTo(38));
-      // زر الإيقاف بلمس مريح وشريط المواقيت مرتفع الخلايا.
-      final stop = tester.getSize(find.text('إيقاف الأذان'));
-      expect(stop.height, greaterThan(0));
-      final strip =
-          tester.getSize(find.byKey(const Key('adhan-day-times')));
-      expect(strip.height, greaterThanOrEqualTo(66));
+      expect(name.style!.fontSize, greaterThanOrEqualTo(48));
+      expect(find.text('حيّ على الصلاة، حيّ على الفلاح'), findsNothing);
+      expect(find.byKey(const Key('adhan-orbit')), findsOneWidget);
+      expect(find.byKey(const Key('adhan-qibla')), findsOneWidget);
+      expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

@@ -541,7 +541,12 @@ class Vault2Store extends ChangeNotifier {
 
   /// تفعيل البصمة ينجح فقط لو لُفّ DEK فعليًا بمفتاح Keystore؛
   /// فشل اللف يعيد false ولا يُحفظ علم مفعّل بلا مفتاح.
-  Future<bool> setBiometricEnabled(bool on) async {
+  Future<bool> setBiometricEnabled(
+    bool on, {
+    String? promptTitle,
+    String? promptSubtitle,
+    String? promptNegativeButton,
+  }) async {
     final prefs = await _prefs;
     if (on) {
       // لا تفعيل بلا بصمة قوية مسجّلة فعلًا: اللفّ وحده ينجح
@@ -557,7 +562,11 @@ class Vault2Store extends ChangeNotifier {
       if (status == 'none_enrolled' || status == 'no_hardware') {
         return false;
       }
-      final ok = await storeKeyForBiometrics();
+      final ok = await storeKeyForBiometrics(
+        promptTitle: promptTitle,
+        promptSubtitle: promptSubtitle,
+        promptNegativeButton: promptNegativeButton,
+      );
       if (ok) await prefs.setBool(kBio, true);
       return ok;
     }
@@ -1134,7 +1143,11 @@ class Vault2Store extends ChangeNotifier {
   /// لفّ DEK بمفتاح بصمة Keystore وحفظ الملفوف فقط، ثم حذف
   /// DEK الصريح القديم من التخزين الآمن. فشل اللف يبقي القديم
   /// كما هو (لا كسر فتح قائم) ويعيد false.
-  Future<bool> storeKeyForBiometrics() async {
+  Future<bool> storeKeyForBiometrics({
+    String? promptTitle,
+    String? promptSubtitle,
+    String? promptNegativeButton,
+  }) async {
     final key = _key;
     if (key == null) return false;
     final generation = _generation;
@@ -1146,7 +1159,12 @@ class Vault2Store extends ChangeNotifier {
     // بمهلة قصيرة، والفشل الحقيقي يبقى false كما كان.
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
-        wrapped = await Vault2Keystore.wrapDekForBiometric(key);
+        wrapped = await Vault2Keystore.wrapDekForBiometric(
+          key,
+          title: promptTitle,
+          subtitle: promptSubtitle,
+          negativeButton: promptNegativeButton,
+        );
         break;
       } on Vault2KeystoreTimeoutException {
         if (attempt == 2) return false;

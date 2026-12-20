@@ -17,27 +17,14 @@ class VaultVisibility {
   static final ValueNotifier<bool> hidden = ValueNotifier<bool>(false);
 
   static bool _loaded = false;
-  static Future<bool>? _loading;
 
   /// قراءة الإعداد المحفوظ مرة واحدة عند أول حاجة إليه.
-  /// الاستدعاءات المتزامنة (قبل أول إطار + شاشة المزيد + الضغط
-  /// المطوّل) تنضم لقراءة واحدة بدل سباق يكشف البطاقة لحظيًا،
-  /// وفشل التخزين لا يرمي خطأ غير مُمسك: يبقى الظاهر افتراضيًا
-  /// وتُعاد المحاولة عند الاستدعاء التالي.
-  static Future<bool> load() {
-    if (_loaded) return Future<bool>.value(hidden.value);
-    return _loading ??= () async {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        hidden.value = prefs.getBool(prefKey) ?? false;
-        _loaded = true;
-      } catch (_) {
-        // لا إخفاء بالتخمين ولا كسر للفتح: الافتراضي ظاهر.
-      } finally {
-        _loading = null;
-      }
-      return hidden.value;
-    }();
+  static Future<bool> load() async {
+    if (_loaded) return hidden.value;
+    final prefs = await SharedPreferences.getInstance();
+    hidden.value = prefs.getBool(prefKey) ?? false;
+    _loaded = true;
+    return hidden.value;
   }
 
   /// حفظ اختيار المستخدم وتحديث الحالة الحية معًا.
@@ -53,6 +40,5 @@ class VaultVisibility {
   static void resetForTest() {
     hidden.value = false;
     _loaded = false;
-    _loading = null;
   }
 }

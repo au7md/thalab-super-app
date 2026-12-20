@@ -496,12 +496,23 @@ extension _Vault2LockPart on _Vault2ScreenState {
     final l10n = AppLocalizations.of(context);
     final v = !_bioEnabled;
     final bool ok;
+    // موجّه لفّ التفعيل يُخفي النشاط لحظيًا: بلا حارس كان قفل
+    // الخلفية يقفل الخزنة تحت الموجّه ويبطل جيل اللفّ فيفشل
+    // التفعيل رغم نجاح البصمة.
+    _authBusy = true;
     try {
-      ok = await _store.setBiometricEnabled(v);
+      ok = await _store.setBiometricEnabled(
+        v,
+        promptTitle: l10n.vaultTitle,
+        promptSubtitle: l10n.vaultBiometricReason,
+        promptNegativeButton: l10n.commonCancel,
+      );
     } catch (e) {
       debugPrint('pocket toggle biometric: $e');
       if (mounted) _toast(l10n.vaultSetupFailed);
       return;
+    } finally {
+      _authBusy = false;
     }
     if (!mounted) return;
     if (!ok) {

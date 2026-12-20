@@ -312,12 +312,16 @@ void main() {
           'widget_prayer_wide_xl.xml',
           'widget_ramadan_square.xml',
           'widget_ramadan_wide.xml',
+          'widget_ramadan_strip.xml',
           'widget_music_square.xml',
           'widget_music_wide.xml',
+          'widget_music_strip.xml',
           'widget_rafiqi_square.xml',
           'widget_rafiqi_wide.xml',
+          'widget_rafiqi_strip.xml',
           'widget_shortcuts_square.xml',
           'widget_shortcuts_wide.xml',
+          'widget_shortcuts_strip.xml',
           'widget_prayer_preview.xml',
           'widget_ramadan_preview.xml',
           'widget_music_preview.xml',
@@ -325,6 +329,7 @@ void main() {
           'widget_shortcuts_preview.xml',
           'widget_tasbih_square.xml',
           'widget_tasbih_wide.xml',
+          'widget_tasbih_strip.xml',
           'widget_tasbih_preview.xml',
         },
       );
@@ -345,14 +350,19 @@ void main() {
       for (final layout in [
         'widget_ramadan_square',
         'widget_ramadan_wide',
+        'widget_ramadan_strip',
         'widget_music_square',
         'widget_music_wide',
+        'widget_music_strip',
         'widget_rafiqi_square',
         'widget_rafiqi_wide',
+        'widget_rafiqi_strip',
         'widget_shortcuts_square',
         'widget_shortcuts_wide',
+        'widget_shortcuts_strip',
         'widget_tasbih_square',
         'widget_tasbih_wide',
+        'widget_tasbih_strip',
       ]) {
         expect(widgets, contains('R.layout.$layout'), reason: layout);
       }
@@ -367,6 +377,21 @@ void main() {
         expect(prayer, contains('R.layout.$layout'), reason: layout);
       }
       expect(widgets, contains('OPTION_APPWIDGET_MIN_WIDTH'));
+      expect(widgets, contains('OPTION_APPWIDGET_MIN_HEIGHT'));
+      // «زجاج ليلي»: سطح ملوّن لكل ويدجت وخلايا زجاجية.
+      for (final name in [
+        'prayer', 'ramadan', 'music', 'rafiqi', 'shortcuts', 'tasbih'
+      ]) {
+        expect(
+          File('android/app/src/main/res/drawable/widget_glass_$name.xml')
+              .existsSync(),
+          isTrue,
+          reason: name,
+        );
+      }
+      final theme = read('$kt/ThalabWidgetTheme.kt');
+      expect(theme, contains('widget_glass_pill'));
+      expect(theme, contains('0xFFF4F7FC'));
       expect(prayer, contains('OPTION_APPWIDGET_MIN_WIDTH'));
     });
 

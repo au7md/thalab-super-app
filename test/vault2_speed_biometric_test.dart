@@ -163,8 +163,18 @@ void main() {
       expect(kt, contains('activity.applicationContext'));
       expect(kt, contains('security_update_required'));
       // مفتاح بصمة مُبطَل: حذف اسمه وحده وإعادة توليد بنفس القوة.
-      expect(kt, contains('UserNotAuthenticatedException'));
       expect(kt, contains('freshWrap'));
+      // اشتراط المصادقة للتشفير نفسه ليس مفتاحًا تالفًا: لا حذف
+      // مفتاح بسببه، والتفعيل يلفّ بموجّه مربوط بالتشفير.
+      expect(kt, contains('"wrapDekBiometric"'));
+      expect(kt, isNot(contains('error is UserNotAuthenticatedException')));
+      final keystore = File('lib/core/vault2_keystore.dart').readAsStringSync();
+      expect(keystore, contains("'wrapDekBiometric'"));
+      expect(store, contains('promptTitle: promptTitle'));
+      final lock = File(
+        'lib/features/more/vault2/vault2_lock_part.dart',
+      ).readAsStringSync();
+      expect(lock, contains('promptTitle: l10n.vaultTitle'));
       expect(kt, isNot(contains('BIOMETRIC_WEAK')));
     });
   });

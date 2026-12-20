@@ -396,7 +396,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
       onTap: open,
       semanticLabel: l10n.profileTitle,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
         decoration: BoxDecoration(
           gradient: ThalabPalette.heroGradient(context),
           borderRadius: BorderRadius.circular(24),
@@ -444,7 +444,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ],
               )
             else
-              FoxExpressionAvatar(expression: expression, size: 52),
+              FoxExpressionAvatar(expression: expression, size: 44),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -475,17 +475,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      _identityChip(
-                        l10n.profileMoodToday(expression.labelFor(l10n)),
-                      ),
-                      _identityChip(l10n.moreHubIdentityTag),
-                    ],
-                  ),
                 ],
               ),
             ),
@@ -498,25 +487,4 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     );
   }
 
-  Widget _identityChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.38),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: ThalabPalette.onHero(context),
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          height: 1.35,
-        ),
-      ),
-    );
-  }
 }
