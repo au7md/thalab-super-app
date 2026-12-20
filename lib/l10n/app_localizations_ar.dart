@@ -363,10 +363,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAccentTitle => 'لون الثيم';
+  @override
   String get settingsFontTitle => 'خط التطبيق';
+  @override
   String get settingsFontSub => 'Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.';
+  @override
   String get settingsFontOfficial => 'الرسمي';
+  @override
   String get settingsFontPreview => 'الثعلب رفيقك في الصلاة والذكر · 12:30';
+  @override
   String get onboardingPermsRequired => 'فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.';
 
   @override
@@ -4481,59 +4486,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultTimeoutRetry => 'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.';
+  @override
   String get vaultKeystoreUnavailable => 'مفتاح حماية الجهاز غير متاح الآن، ولم يتغيّر شيء في خزنتك. أعد تشغيل الهاتف وحاول، أو افتح بالبصمة إن كانت مفعّلة.';
+  @override
   String get vaultCorruptEnvelope => 'بيانات فتح الخزنة تالفة على هذا الجهاز، ولم تُحذف. جرّب البصمة أو استيراد نسخة الخزنة المشفرة إن وُجدت.';
+  @override
   String get vaultIndexUnreadable => 'رقمك صحيح، لكن فهرس المحتوى لم يُقرأ. دخلت لوضع الاسترداد والمحتوى الخام محفوظ بلا حذف.';
 
   @override
   String get vaultCreated => 'تم إنشاء الخزنة ✓';
+  @override
   String get vaultSetupSubtitle => 'إعداد الخزنة لأول مرة';
+  @override
   String get vaultChooseMethodTitle => 'اختر طريقة قفل خزنتك';
+  @override
   String get vaultChooseMethodSub => 'اختر ما يناسبك، وتقدر تغيّره لاحقًا بعد فتح الخزنة.';
+  @override
   String get vaultMethodPin4 => '٤ أرقام';
+  @override
   String get vaultMethodPin4Desc => 'سريع وسهل التذكّر';
+  @override
   String get vaultMethodPin5 => '٥ أرقام';
+  @override
   String get vaultMethodPin5Desc => 'توازن بين السرعة والأمان';
+  @override
   String get vaultMethodPin6 => '٦ أرقام';
+  @override
   String get vaultMethodPin6Desc => 'الاختيار الأنسب لمعظم الناس';
+  @override
   String get vaultMethodPattern => 'نمط رسم';
+  @override
   String get vaultMethodPatternDesc => 'ارسم شكلًا من ٤ نقاط على الأقل';
+  @override
   String get vaultMethodText => 'نص أو عبارة';
+  @override
   String get vaultMethodTextDesc => 'كلمة أو عبارة من ٨ أحرف على الأقل';
+  @override
   String get vaultRecommended => 'موصى به';
+  @override
   String get vaultStrengthMedium => 'قوة متوسطة';
+  @override
   String get vaultStrengthGood => 'قوة جيدة';
+  @override
   String get vaultStrengthHigh => 'قوة عالية';
+  @override
   String get vaultStrengthStrongest => 'الأقوى';
+  @override
   String get vaultBioOptionalAfter => 'اختياري — بعد إنشاء الرمز';
+  @override
   String get vaultForgotFinalWarn => 'لو نسيت رمزك فلن تستطيع فتح الخزنة أبدًا — لا يوجد استرجاع. احفظه جيدًا، وفعّل التصدير المشفّر بعد الإعداد.';
+  @override
   String vaultContinueWith(String method) => 'متابعة بـ$method';
+  @override
   String get vaultNextEnterConfirm => 'الخطوة التالية: إدخال الرمز ثم تأكيده مرة ثانية';
+  @override
   String get vaultEnterCodeTitle => 'أدخل رمزك';
+  @override
   String get vaultConfirmCodeTitle => 'أكّد رمزك';
+  @override
   String get vaultCodeInvalidExplain => 'الرمز لا يطابق الطريقة المختارة: رقم بطوله المحدد، أو نمط من ٤ نقاط على الأقل، أو نص من ٨ أحرف على الأقل.';
+  @override
   String get vaultCodeWeakExplain => 'هذا الرمز سهل التخمين، فلا يُقبل. اختر رمزًا لا يتكرر كله ولا يكون خطًا مستقيمًا واحدًا.';
+  @override
   String get vaultCodeMismatch => 'الرمزان غير متطابقين، ابدأ من جديد';
+  @override
   String get vaultCodeReenter => 'أعد إدخال الرمز للتأكيد';
+  @override
   String get vaultDrawPatternHint => 'ارسم النمط بتمرير إصبعك على النقاط';
+  @override
   String get vaultTextCodeHint => 'اكتب النص أو العبارة السرية';
+  @override
   String get vaultOpenSubtitle => 'مفتوحة الآن — تُقفل تلقائيًا بعد ٣ دقائق من الخمول';
+  @override
   String get vaultSearchInsideHint => 'ابحث داخل الخزنة…';
+  @override
   String get vaultEncryptedOnDevice => 'مشفّرة على جهازك';
+  @override
   String vaultItemsInDrawers(int count) => '$count عنصرًا محفوظًا في ٤ أدراج';
+  @override
   String get vaultYourDrawers => 'أدراجك الأربعة';
+  @override
   String get vaultEachDrawerPlace => 'كل درج له مكانه';
+  @override
   String get vaultDrawerAccountsDesc => 'كلمات مرور وبيانات دخول';
+  @override
   String get vaultDrawerNotesDesc => 'نصوص وأفكار خاصة';
+  @override
   String get vaultDrawerFilesDesc => 'صور ومستندات مهمة';
+  @override
   String get vaultDrawerCapsulesDesc => 'رسائل تفتح في موعدها';
+  @override
   String get vaultNextCapsule => 'الكبسولة القادمة';
+  @override
   String get vaultRecentItems => 'أحدث ما حفظته';
+  @override
   String get vaultFilterPinned => 'المثبتة';
+  @override
   String get vaultFilterLocked => 'المقفولة';
+  @override
   String get vaultFilterOpen => 'المفتوحة';
+  @override
   String get vaultAddToVault => 'إضافة إلى الخزنة';
+  @override
   String get vaultTabAccounts => 'حسابات';
+  @override
   String get vaultTabCapsulesFull => 'كبسولات زمنية';
 
   @override
