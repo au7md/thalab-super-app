@@ -5429,10 +5429,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhkarSurahIkhlas => 'Al-Ikhlas';
 
+  @override
   String get adhkarSurahFalaq => 'Al-Falaq';
 
+  @override
   String get adhkarSurahNas => 'An-Nas';
 
+  @override
   String get adhkarSearchHint => 'Search adhkar, duas, or chapters…';
 
   @override
