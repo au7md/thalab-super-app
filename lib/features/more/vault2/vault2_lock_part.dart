@@ -165,7 +165,16 @@ extension _Vault2LockPart on _Vault2ScreenState {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          margin: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+        ),
+      );
   }
 
   // ------------------------------------------------------------- الرقم السري
@@ -431,50 +440,26 @@ extension _Vault2LockPart on _Vault2ScreenState {
   /// كل شيء والبدء برقم جديد — لا التفاف ولا استرجاع.
   Future<void> _forgotPinFlow() async {
     final l10n = AppLocalizations.of(context);
-    final wipe = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(l10n.vaultForgotPin),
-        content: Text(l10n.vaultForgotPinBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.vaultWipeAll),
-          ),
-        ],
-      ),
+    final wipe = await _vaultConfirmDialog(
+      context,
+      icon: Icons.lock_reset_rounded,
+      title: l10n.vaultForgotPin,
+      body: l10n.vaultForgotPinBody,
+      confirmLabel: l10n.vaultWipeAll,
+      danger: true,
     );
-    if (wipe == true) await _wipeFlow();
+    if (wipe) await _wipeFlow();
   }
 
   Future<void> _wipeFlow() async {
     final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(l10n.vaultWipeTitle),
-        content: Text(l10n.vaultWipeBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.vaultWipeConfirm),
-          ),
-        ],
-      ),
+    final ok = await _vaultConfirmDialog(
+      context,
+      icon: Icons.delete_forever_outlined,
+      title: l10n.vaultWipeTitle,
+      body: l10n.vaultWipeBody,
+      confirmLabel: l10n.vaultWipeConfirm,
+      danger: true,
     );
     if (ok != true) return;
     _autoLockTimer?.cancel();
@@ -530,25 +515,13 @@ extension _Vault2LockPart on _Vault2ScreenState {
 
   Future<void> _deleteOrphanFlow() async {
     final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(l10n.vaultOrphanDeleteTitle),
-        content: Text(l10n.vaultOrphanDeleteBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.vaultOrphanDelete),
-          ),
-        ],
-      ),
+    final ok = await _vaultConfirmDialog(
+      context,
+      icon: Icons.key_off_outlined,
+      title: l10n.vaultOrphanDeleteTitle,
+      body: l10n.vaultOrphanDeleteBody,
+      confirmLabel: l10n.vaultOrphanDelete,
+      danger: true,
     );
     if (ok != true) return;
     await _store.deleteOrphanIndex();
@@ -585,9 +558,11 @@ extension _Vault2LockPart on _Vault2ScreenState {
                 controller: pass,
                 obscureText: true,
                 autofocus: true,
-                decoration: InputDecoration(
-                  labelText: l10n.backupPasswordLabel,
-                  hintText: confirm ? l10n.backupPasswordHint : null,
+                decoration: _vaultFieldDecoration(
+                  ctx,
+                  label: l10n.backupPasswordLabel,
+                  hint: confirm ? l10n.backupPasswordHint : null,
+                  prefixIcon: Icons.password_rounded,
                 ),
               ),
               if (confirm) ...[
@@ -599,32 +574,44 @@ extension _Vault2LockPart on _Vault2ScreenState {
                     labelText: l10n.backupPasswordConfirmLabel,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   l10n.backupPasswordWarning,
-                  style: TextStyle(fontSize: 12, color: thalabMuted(ctx)),
+                  style: TextStyle(fontSize: 12, color: ThalabPalette.muted(ctx)),
                 ),
               ],
             ],
           ),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.commonCancel),
-            ),
-            TextButton(
-              onPressed: () {
-                if (confirm && pass.text.length < 8) {
-                  _toast(l10n.backupPasswordTooShort);
-                  return;
-                }
-                if (confirm && pass.text != again.text) {
-                  _toast(l10n.backupPasswordMismatch);
-                  return;
-                }
-                Navigator.pop(ctx, pass.text);
-              },
-              child: Text(l10n.vaultConfirm),
+            Row(
+              children: [
+                Expanded(
+                  child: _vaultGhostButton(
+                    ctx,
+                    label: l10n.commonCancel,
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _vaultPrimaryButton(
+                    ctx,
+                    label: l10n.vaultConfirm,
+                    onPressed: () {
+                      if (confirm && pass.text.length < 8) {
+                        _toast(l10n.backupPasswordTooShort);
+                        return;
+                      }
+                      if (confirm && pass.text != again.text) {
+                        _toast(l10n.backupPasswordMismatch);
+                        return;
+                      }
+                      Navigator.pop(ctx, pass.text);
+                    },
+                  ),
+                ),
+              ],
             ),
           ],
         ),

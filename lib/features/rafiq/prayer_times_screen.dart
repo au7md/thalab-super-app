@@ -68,6 +68,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   final Map<String, bool> _notifOn = {};
   String _widgetShortcut1 = 'mushaf';
   String _widgetShortcut2 = 'tasbih';
+  String _widgetStyle = 'balanced';
+  bool _widgetShowShortcuts = true;
+  bool _widgetShowDates = true;
+  bool _widgetShowAdhkar = true;
 
   @override
   void initState() {
@@ -129,6 +133,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
     _widgetShortcut1 = shortcuts.$1;
     _widgetShortcut2 = shortcuts.$2;
+    _widgetStyle =
+        normalizePrayerWidgetStyle(prefs.getString(prayerWidgetStyleKey));
+    _widgetShowShortcuts =
+        prefs.getBool(prayerWidgetShowShortcutsKey) ?? true;
+    _widgetShowDates = prefs.getBool(prayerWidgetShowDatesKey) ?? true;
+    _widgetShowAdhkar = prefs.getBool(prayerWidgetShowAdhkarKey) ?? true;
 
     _calculatePrayerTimes();
     if (lat == null || lng == null) {
@@ -1687,6 +1697,81 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                               ),
                             ),
                             const SizedBox(height: 12),
+                            Text(
+                              l10n.prayerWidgetStyle,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w900,
+                                color: _textColor,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SegmentedButton<String>(
+                              key: const ValueKey('prayer-widget-style'),
+                              showSelectedIcon: false,
+                              style: SegmentedButton.styleFrom(
+                                selectedBackgroundColor:
+                                    ThalabPalette.accent(context),
+                                selectedForegroundColor:
+                                    ThalabPalette.onAccent(context),
+                              ),
+                              segments: [
+                                for (final style
+                                    in prayerWidgetStyleOptions)
+                                  ButtonSegment(
+                                    value: style,
+                                    label: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        _widgetStyleLabel(l10n, style),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                              selected: {_widgetStyle},
+                              onSelectionChanged: (selection) async {
+                                _widgetStyle =
+                                    normalizePrayerWidgetStyle(
+                                        selection.first);
+                                await _saveWidgetPrefs();
+                                setSheet(() {});
+                              },
+                            ),
+                            const SizedBox(height: 6),
+                            _widgetShowToggle(
+                              key: const ValueKey(
+                                  'prayer-widget-show-shortcuts'),
+                              title: l10n.prayerWidgetShowShortcuts,
+                              value: _widgetShowShortcuts,
+                              onChanged: (value) async {
+                                _widgetShowShortcuts = value;
+                                await _saveWidgetPrefs();
+                                setSheet(() {});
+                              },
+                            ),
+                            _widgetShowToggle(
+                              key: const ValueKey(
+                                  'prayer-widget-show-dates'),
+                              title: l10n.prayerWidgetShowDates,
+                              value: _widgetShowDates,
+                              onChanged: (value) async {
+                                _widgetShowDates = value;
+                                await _saveWidgetPrefs();
+                                setSheet(() {});
+                              },
+                            ),
+                            _widgetShowToggle(
+                              key: const ValueKey(
+                                  'prayer-widget-show-adhkar'),
+                              title: l10n.prayerWidgetShowAdhkar,
+                              value: _widgetShowAdhkar,
+                              onChanged: (value) async {
+                                _widgetShowAdhkar = value;
+                                await _saveWidgetPrefs();
+                                setSheet(() {});
+                              },
+                            ),
+                            const SizedBox(height: 8),
                             _widgetShortcutPicker(
                               l10n,
                               title: l10n.prayerWidgetShortcutFirst,
@@ -1793,6 +1878,52 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     await prefs.setString(prayerWidgetShortcut2Key, _widgetShortcut2);
   }
 
+  /// حفظ نمط الويدجت وإظهار أقسامه؛ يقرأها Kotlin من نفس
+  /// التفضيلات عند رسمه التالي (نبضة الدقيقة أو لمس الثعلب).
+  Future<void> _saveWidgetPrefs() async {
+    _widgetStyle = normalizePrayerWidgetStyle(_widgetStyle);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(prayerWidgetStyleKey, _widgetStyle);
+    await prefs.setBool(
+        prayerWidgetShowShortcutsKey, _widgetShowShortcuts);
+    await prefs.setBool(prayerWidgetShowDatesKey, _widgetShowDates);
+    await prefs.setBool(prayerWidgetShowAdhkarKey, _widgetShowAdhkar);
+  }
+
+  String _widgetStyleLabel(AppLocalizations l10n, String style) =>
+      switch (style) {
+        'hero' => l10n.prayerWidgetStyleHero,
+        'times' => l10n.prayerWidgetStyleTimes,
+        _ => l10n.prayerWidgetStyleBalanced,
+      };
+
+  Widget _widgetShowToggle({
+    required Key key,
+    required String title,
+    required bool value,
+    required Future<void> Function(bool) onChanged,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: _textColor,
+            ),
+          ),
+        ),
+        Switch(
+          key: key,
+          value: value,
+          onChanged: (next) async => onChanged(next),
+        ),
+      ],
+    );
+  }
+
   String _widgetShortcutLabel(AppLocalizations l10n, String key) =>
       switch (key) {
         'tasbih' => l10n.prayerWidgetShortcutTasbih,
@@ -1812,8 +1943,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         _ => Icons.menu_book_rounded,
       };
 
-  /// منتقي اختصار واحد: ست دوائر كما في المحاكاة، والمختار
-  /// مميّز، واختيار الآخر معطّل حتى لا تتكرر الدائرتان.
+  /// منتقي اختصار واحد: ستة خيارات، والمختار مميّز، واختيار
+  /// الآخر معطّل حتى لا تتكرر البلاطتان في الويدجت.
   Widget _widgetShortcutPicker(
     AppLocalizations l10n, {
     required String title,

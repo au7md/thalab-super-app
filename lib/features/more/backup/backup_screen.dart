@@ -87,8 +87,11 @@ class _BackupScreenState extends State<BackupScreen> {
       // النص الخام يمر مباشرة للاستعادة، لا عبر حقل اللصق:
       // وضع ملف كامل في TextField كان يعيد تخطيطه ورسمه كله.
       await _restore(raw);
-    } catch (e) {
-      if (mounted) _toast('$e');
+    } catch (_) {
+      // لا نعرض نص الاستثناء الخام (مسار/تفاصيل منصة) للمستخدم.
+      if (mounted) {
+        _toast(AppLocalizations.of(context).backupRestoreFailed);
+      }
     } finally {
       await Vault2Picker.cleanup(picked);
     }
@@ -119,6 +122,7 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 
   Future<void> _export({required bool share}) async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
     if (_encrypt) {
       if (_passwordCtrl.text.length < BackupCrypto.minPasswordLength) {
@@ -137,7 +141,9 @@ class _BackupScreenState extends State<BackupScreen> {
       final json = _encrypt
           ? await _hub.exportEncryptedBackupJson(_passwordCtrl.text)
           : await _hub.exportBackupJson();
-      if (_encrypt) {
+      if (_encrypt && mounted) {
+        // الخروج من الشاشة أثناء التشفير يخلّص المتحكمات في
+        // dispose؛ مسحها بعدها يرمي على متحكم منتهٍ.
         _passwordCtrl.clear();
         _passwordConfirmCtrl.clear();
       }
@@ -150,12 +156,14 @@ class _BackupScreenState extends State<BackupScreen> {
       );
       await prefs.setBool('last_backup_encrypted', _encrypt);
       Haptics.mediumImpact();
-      setState(
-        () => _lastInfo = l10n.backupLastInfo(
-          '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}',
-          (json.length / 1024).toStringAsFixed(1),
-        ),
-      );
+      if (mounted) {
+        setState(
+          () => _lastInfo = l10n.backupLastInfo(
+            '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}',
+            (json.length / 1024).toStringAsFixed(1),
+          ),
+        );
+      }
       if (share) {
         // الملف المؤقت بيتكتب بس عند المشاركة، مش عند النسخ للحافظة.
         final dir = await getTemporaryDirectory();
@@ -185,8 +193,7 @@ class _BackupScreenState extends State<BackupScreen> {
     }
   }
 
-  Map<String, int> _summary(String raw) {
-    final decoded = jsonDecodeSafe(raw);
+  Map<String, int> _summary(Object? decoded) {
     final m = decoded is Map ? decoded : <String, dynamic>{};
     int len(String k) => (m[k] is List) ? (m[k] as List).length : 0;
     return {
@@ -272,6 +279,7 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 
   Future<void> _restore([String? rawOverride]) async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
     var raw = (rawOverride ?? _pasteCtrl.text).trim();
     if (raw.isEmpty) {
@@ -312,9 +320,11 @@ class _BackupScreenState extends State<BackupScreen> {
       }
       if (mounted) setState(() => _busy = false);
     }
-    final sum = _summary(raw);
-    if (jsonDecodeSafe(raw) is! Map ||
-        (jsonDecodeSafe(raw) as Map)['app'] != 'Thalab Super App') {
+    // فكّ واحد فقط: النص قد يصل 10MB، وكان يُفك ثلاث مرات
+    // (ملخص + فحصان) فيخنق الذاكرة والواجهة معًا.
+    final decoded = jsonDecodeSafe(raw);
+    final sum = _summary(decoded);
+    if (decoded is! Map || decoded['app'] != 'Thalab Super App') {
       _toast(l10n.backupNotThalab);
       return;
     }
@@ -347,7 +357,7 @@ class _BackupScreenState extends State<BackupScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     setState(() => _busy = true);
     final done =
         await _hub.importBackupJson(originalRaw, password: restorePassword);

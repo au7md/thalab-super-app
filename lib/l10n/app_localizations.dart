@@ -7895,6 +7895,10 @@ abstract class AppLocalizations {
   String get vaultDrawerFilesDesc;
   String get vaultDrawerCapsulesDesc;
   String get vaultNextCapsule;
+  String get vaultRecentItems;
+  String get vaultFilterPinned;
+  String get vaultFilterLocked;
+  String get vaultFilterOpen;
   String get vaultAddToVault;
   String get vaultTabAccounts;
   String get vaultTabCapsulesFull;
@@ -12831,6 +12835,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التقويم'**
   String get prayerWidgetShortcutCalendar;
+
+  /// No description provided for @prayerWidgetStyle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نمط الويدجت'**
+  String get prayerWidgetStyle;
+
+  /// No description provided for @prayerWidgetStyleBalanced.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوازن'**
+  String get prayerWidgetStyleBalanced;
+
+  /// No description provided for @prayerWidgetStyleHero.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّاد بارز'**
+  String get prayerWidgetStyleHero;
+
+  /// No description provided for @prayerWidgetStyleTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت بارزة'**
+  String get prayerWidgetStyleTimes;
+
+  /// No description provided for @prayerWidgetShowShortcuts.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار الاختصارين'**
+  String get prayerWidgetShowShortcuts;
+
+  /// No description provided for @prayerWidgetShowDates.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار التاريخين'**
+  String get prayerWidgetShowDates;
+
+  /// No description provided for @prayerWidgetShowAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار حبة الأذكار'**
+  String get prayerWidgetShowAdhkar;
 
   /// No description provided for @prayerMadhabMajorityShort.
   ///

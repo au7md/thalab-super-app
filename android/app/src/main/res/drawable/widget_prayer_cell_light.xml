@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- سطح ويدجت الصلاة: لون صريح بتباين مقاس مع نصوص اللوحة. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#F7EBD9" />
+    <stroke android:width="1dp" android:color="#EBDCC4" />
+    <corners android:radius="14dp" />
+</shape>

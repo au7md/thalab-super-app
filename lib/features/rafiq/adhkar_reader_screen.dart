@@ -500,19 +500,25 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               children: [
                 Row(
                   children: [
+                    // المساحة المحجوزة 48 أصلًا، لكن حاوية 34 كانت
+                    // تضغط هدف لمس BackButton إليها. الشكل 34 كما
+                    // هو، والزر الشفاف فوقه بكامل 48.
                     SizedBox(
                       width: 48,
                       height: 48,
-                      child: Center(
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(11),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(11),
+                            ),
                           ),
-                          child: const BackButton(color: Colors.white),
-                        ),
+                          const BackButton(color: Colors.white),
+                        ],
                       ),
                     ),
                     Expanded(

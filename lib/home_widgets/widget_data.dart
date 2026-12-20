@@ -191,7 +191,7 @@ const String prayerWidgetShortcut1Key = 'prayer_widget_shortcut_1';
 const String prayerWidgetShortcut2Key = 'prayer_widget_shortcut_2';
 
 /// تطبيع اختيارين محفوظين: غريب أو مكرر يعود لافتراضي آمن،
-/// فلا تنكسر الويدجت ولا تتكرر الدائرتان أبدًا.
+/// فلا تنكسر الويدجت ولا تتكرر البلاطتان أبدًا.
 (String, String) normalizePrayerWidgetShortcuts(
   String? first,
   String? second,
@@ -201,3 +201,22 @@ const String prayerWidgetShortcut2Key = 'prayer_widget_shortcut_2';
   if (b == a) b = a == 'tasbih' ? 'mushaf' : 'tasbih';
   return (a, b);
 }
+
+/// نمط ويدجت الصلاة من إعدادات المواقيت: متوازن (الافتراضي)،
+/// عدّاد بارز (لوحة الهيرو بلون الصلاة القادمة)، مواقيت بارزة
+/// (خلايا وأيقونات أرفع وهيرو أهدأ). قائمة مغلقة يتقاسمها
+/// Dart وKotlin، وقيمة غريبة تعود للمتوازن بلا كسر الويدجت.
+const List<String> prayerWidgetStyleOptions = [
+  'balanced',
+  'hero',
+  'times',
+];
+
+const String prayerWidgetStyleKey = 'prayer_widget_style';
+const String prayerWidgetShowShortcutsKey =
+    'prayer_widget_show_shortcuts';
+const String prayerWidgetShowDatesKey = 'prayer_widget_show_dates';
+const String prayerWidgetShowAdhkarKey = 'prayer_widget_show_adhkar';
+
+String normalizePrayerWidgetStyle(String? style) =>
+    prayerWidgetStyleOptions.contains(style) ? style! : 'balanced';

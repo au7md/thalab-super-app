@@ -15,19 +15,18 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/backup_crypto.dart';
 import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
-import '../../../core/motion.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/screen_secure.dart';
-import '../../../core/ui_kit.dart';
+import '../../../core/transitions.dart';
+import '../../../core/vault_visibility.dart';
 import '../../../core/vault2_models.dart';
-import '../../../core/vault2_search.dart';
 import '../../../core/vault2_store.dart';
 import '../../../core/vault2_keystore.dart';
 import '../../../l10n/app_localizations.dart';
-import '../more_corner_design.dart';
 import 'vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
 
+part 'vault2_design_part.dart';
 part 'vault2_lock_part.dart';
 part 'vault2_actions_part.dart';
 part 'vault2_lock_view_part.dart';
@@ -36,17 +35,16 @@ part 'vault2_lists_part.dart';
 part 'vault2_setup_part.dart';
 part 'vault2_home_part.dart';
 
-/// «جيب الثعلب السري» — جيب واحد مقفول في «المزيد»، لا نسخة ثانية
-/// مخفية ولا أثر للخزنة القديمة المحذوفة بأمر أحمد وبلا ترحيل.
+/// «جيب الثعلب السري» — خزنة واحدة بنظام بصري واحد «رفّ واحد»
+/// (vault2_design_part.dart): هيكل ورفّ أدراج وبطاقات وأزرار
+/// وأوراق وحوارات واحدة عبر الإعداد والقفل والرئيسية والأدراج
+/// والقوائم، بلا أي بقايا لغة «أركان المزيد» القديمة.
 ///
-/// فتح برقم 6 أرقام أو بصمة، وأربعة أدراج فقط: حسابات وملاحظات
-/// وملفات وكبسولات تنبّه في موعدها. بحث بعد الفتح فقط، قفل تلقائي
-/// (خلفية + خمول)، منع لقطات، تصدير مشفر مستقل اختياري، ونسيان
-/// الرقم قفل نهائي لا يفتحه إلا مسح كل شيء.
-///
-/// التصميم بلغة «لوحة حية» المعتمدة (more_corner_design.dart):
-/// كروت مستقلة بأيقونات موحدة وسهم فتح، أدراج أربعة كبطاقات،
-/// وبحث داخل الجيب المفتوح فقط — بلا أي أثر للمحتوى وهو مقفل.
+/// الوظائف كما هي حرفيًا: نفس الرمز يفتح الخزنة الحالية بلا مسح،
+/// طرق ٤/٥/٦/نمط/نص وقوة وبصمة قوية اختيارية وإخفاء من المزيد
+/// وقفل تلقائي/فوري ومنع لقطة، وأربعة أدراج فقط: حسابات
+/// وملاحظات وملفات وكبسولات، بحث بعد الفتح فقط، إضافة/تحرير/
+/// حذف/تصدير مشفر مستقل. التشفير والتخزين لم يُمسّا.
 class Vault2Screen extends StatefulWidget {
   const Vault2Screen({super.key});
 
@@ -102,6 +100,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
   // لما كان يبحث عنه المستخدم بعد إغلاق الجيب.
   final _searchController = TextEditingController();
   String _query = '';
+
+  /// فلتر الدرج الحالي (٠ الكل، ثم خيارات الدرج) واتجاه الفرز.
+  /// عرض فقط: لا يمس التخزين، ويُصفَّر مع القفل وتبديل الدرج.
+  int _vaultFilter = 0;
+  bool _sortNewest = true;
 
   /// جسر setState لأجزاء part (امتدادات على هذه الحالة).
   void _setState(VoidCallback fn) => setState(fn);
@@ -160,6 +163,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
         _choosingMethod = false;
         _verifyingCurrent = false;
         _drawerOpen = false;
+        _vaultFilter = 0;
         _first = null;
         _entered = '';
         _clearSearch();
@@ -204,15 +208,19 @@ class _Vault2ScreenState extends State<Vault2Screen>
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return Scaffold(
-        backgroundColor: ThalabPalette.background(context),
-        body: const Center(child: CircularProgressIndicator()),
+      return _vaultShell(
+        context,
+        subtitle: AppLocalizations.of(context).vaultVerifying,
+        body: _vaultLoading(context, AppLocalizations.of(context).vaultVerifying),
       );
     }
     if (!_unlocked) {
       // أول فتح أو تغيير الطريقة: شاشة الاختيار المعتمدة ثم
-      // الإدخال. خزنة قائمة برقم ٦: شاشة القفل الحالية كما هي.
+      // الإدخال. خزنة قائمة برقم ٦: شاشة قفل بنفس النظام.
       if (_choosingMethod) return _buildMethodChoice(context);
+      // فهرس يتيم بلا مفتاح: شاشة قفل تعرضه صراحة (احتفاظ/حذف)
+      // بدل إدخال إعداد يصطدم به عند الحفظ.
+      if (_orphanIndex && !_hasPin) return _buildLock(context);
       if (!_hasPin || _changing || _verifyingCurrent) {
         return _buildCredentialEntry(context);
       }

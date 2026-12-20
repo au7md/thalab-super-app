@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../core/transitions.dart';
 import 'package:flutter/rendering.dart';
 import '../../core/haptics.dart';
@@ -75,7 +76,7 @@ Future<Map<int, String>?> _readCachedMushafManifest() async {
     if (await file.length() > 256 * 1024) return null;
     return MushafPageIntegrity.parseManifest(await file.readAsString());
   } catch (e) {
-    debugPrint('quran manifest cache read: $e');
+    if (kDebugMode) debugPrint('quran manifest cache read: $e');
     return null;
   }
 }
@@ -90,7 +91,7 @@ Future<void> _cacheMushafManifest(String text) async {
     await tmp.rename(file.path);
   } catch (e) {
     // فشل الحفظ لا يكسر التنزيل؛ البيان الحالي صالح لهذه الجولة.
-    debugPrint('quran manifest cache write: $e');
+    if (kDebugMode) debugPrint('quran manifest cache write: $e');
   }
 }
 
@@ -120,7 +121,7 @@ Future<Map<int, String>?> fetchMushafManifest(HttpClient client) async {
     await _cacheMushafManifest(text);
     return manifest;
   } catch (e) {
-    debugPrint('quran manifest: $e');
+    if (kDebugMode) debugPrint('quran manifest: $e');
     return await _readCachedMushafManifest();
   }
 }
@@ -290,7 +291,7 @@ class _QuranScreenState extends State<QuranScreen>
         if (await isValidMushafPageFile(f)) have++;
       }
     } catch (e) {
-      debugPrint('offline check: $e');
+      if (kDebugMode) debugPrint('offline check: $e');
     }
     final ready = have == 604;
     if (!ready) {
@@ -432,7 +433,7 @@ class _QuranScreenState extends State<QuranScreen>
               await res.drain<void>().timeout(const Duration(seconds: 15));
             }
           } catch (e) {
-            debugPrint('quran download page $p: $e');
+            if (kDebugMode) debugPrint('quran download page $p: $e');
           }
           if (!ok && attempt < 2) {
             await Future.delayed(const Duration(seconds: 1));

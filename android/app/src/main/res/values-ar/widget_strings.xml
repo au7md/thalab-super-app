@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_prayer_desc">الصلاة القادمة وعدّادها والمواقيت الستة مع الثعلب والتحديث</string>
+    <string name="widget_prayer_desc">الصلاة القادمة وعدّادها والتاريخان والمواقيت الستة مع اختصارين قابلين للتخصيص</string>
     <string name="widget_ramadan_desc">الأيام الباقية على رمضان، وإفطار وسحور في الشهر</string>
     <string name="widget_music_desc">الصوتيات: تشغيل وإيقاف وتقديم ١٠ ثوانٍ</string>
     <string name="widget_rafiqi_desc">خطوتك الجاية ووردك وآية اليوم</string>
     <string name="widget_shortcuts_desc">المصحف والأذكار والقبلة وQR</string>
     <string name="widget_tasbih_desc">سبّح من الشاشة الرئيسية بعدّاد وحلقة تقدّم وهدف ١٠٠</string>
-    <string name="widget_shortcut_edit">✎</string>
 </resources>

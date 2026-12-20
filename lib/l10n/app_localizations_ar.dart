@@ -4523,6 +4523,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultDrawerFilesDesc => 'صور ومستندات مهمة';
   String get vaultDrawerCapsulesDesc => 'رسائل تفتح في موعدها';
   String get vaultNextCapsule => 'الكبسولة القادمة';
+  String get vaultRecentItems => 'أحدث ما حفظته';
+  String get vaultFilterPinned => 'المثبتة';
+  String get vaultFilterLocked => 'المقفولة';
+  String get vaultFilterOpen => 'المفتوحة';
   String get vaultAddToVault => 'إضافة إلى الخزنة';
   String get vaultTabAccounts => 'حسابات';
   String get vaultTabCapsulesFull => 'كبسولات زمنية';
@@ -7490,6 +7494,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerWidgetShortcutCalendar => 'التقويم';
+
+  @override
+  String get prayerWidgetStyle => 'نمط الويدجت';
+
+  @override
+  String get prayerWidgetStyleBalanced => 'متوازن';
+
+  @override
+  String get prayerWidgetStyleHero => 'عدّاد بارز';
+
+  @override
+  String get prayerWidgetStyleTimes => 'مواقيت بارزة';
+
+  @override
+  String get prayerWidgetShowShortcuts => 'إظهار الاختصارين';
+
+  @override
+  String get prayerWidgetShowDates => 'إظهار التاريخين';
+
+  @override
+  String get prayerWidgetShowAdhkar => 'إظهار حبة الأذكار';
 
   @override
   String get prayerMadhabMajorityShort => 'شافعي ومالكي وحنبلي';

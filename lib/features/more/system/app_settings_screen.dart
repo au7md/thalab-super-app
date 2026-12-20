@@ -92,20 +92,20 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   Future<void> _setMaster(bool v) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('notif_master_enabled', v);
-    setState(() => _notifMaster = v);
+    if (mounted) setState(() => _notifMaster = v);
     RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   Future<void> _setFollowRinger(bool v) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('adhan_follow_ringer', v);
-    setState(() => _followRinger = v);
+    if (mounted) setState(() => _followRinger = v);
     RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   Future<void> _setVaultSecure(bool v) async {
     await ScreenSecure.setEnabled(v);
-    setState(() => _vaultSecure = v);
+    if (mounted) setState(() => _vaultSecure = v);
   }
 
   Future<void> _setVaultHidden(bool v) async {
@@ -130,7 +130,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
 
   Future<void> _setHaptic(bool v) async {
     await Haptics.setEnabled(v);
-    setState(() => _haptic = v);
+    if (mounted) setState(() => _haptic = v);
     // التفعيل يُسمَع فورًا: اهتزاز فعلي يؤكد أن المفتاح يعمل،
     // والإطفاء صامت كما وعد.
     if (v) await Haptics.mediumImpact();
