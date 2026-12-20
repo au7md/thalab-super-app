@@ -680,7 +680,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         }
       }
       final pageBytes = bytes;
-      if (pageBytes == null || !isMushafWebpHeader(pageBytes)) {
+      if (!isMushafWebpHeader(pageBytes)) {
         throw StateError('mushaf page share not webp');
       }
       final tmp = await getTemporaryDirectory();
