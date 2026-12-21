@@ -1,0 +1,140 @@
+// سياسة الأخطاء — المرحلة ١: التسجيل في مواضع البيانات.
+//
+// السؤال الحاكم: لو الفشل ده حصل، المستخدم هياخد اللي طلبه؟ لو لأ، يتسجل.
+// الاختبارات دي بتغطي: الـdedupe (نفس where في نفس الدقيقة مرة واحدة)،
+// تخزين where/نوع الخطأ منقّحين، وظهورهم في التصدير — وإن التسجيل فعلاً
+// موجود في التسع مواضع بتاعة البيانات بس.
+
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:thalab_app/core/backup_prefs.dart';
+import 'package:thalab_app/core/error_log.dart';
+
+String src(String path) => File(path).readAsStringSync();
+
+void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await ErrorLog.instance.clear();
+  });
+
+  group('سجل الأخطاء: where ونوع الخطأ والـdedupe', () {
+    test('نفس where خلال الدقيقة يتسجل مرة واحدة، وغير كده عادي', () async {
+      await ErrorLog.instance.record('vault write verify failed', null,
+          kind: 'vault',
+          where: 'vault2:write-verify-size',
+          errorType: 'FileSystemException');
+      await ErrorLog.instance.record('vault write verify failed', null,
+          kind: 'vault',
+          where: 'vault2:write-verify-size',
+          errorType: 'FileSystemException');
+
+      var items = await ErrorLog.instance.entries();
+      expect(items.length, 1, reason: 'التكرار في نفس الدقيقة يتسجل مرة');
+      expect(items.single['w'], 'vault2:write-verify-size');
+      expect(items.single['x'], 'FileSystemException');
+      expect(items.single['k'], 'vault');
+
+      await ErrorLog.instance.record('backup apply failed', null,
+          kind: 'backup', where: 'backup:apply-plan');
+      items = await ErrorLog.instance.entries();
+      expect(items.length, 2, reason: 'موضع مختلف بيسجل عادي');
+    });
+
+    test('من غير where: التكرار بنفس الرسالة بيتسجل مرة', () async {
+      await ErrorLog.instance.record('نفس الرسالة', null);
+      await ErrorLog.instance.record('نفس الرسالة', null);
+      expect((await ErrorLog.instance.entries()).length, 1);
+      await ErrorLog.instance.record('رسالة تانية', null);
+      expect((await ErrorLog.instance.entries()).length, 2);
+    });
+
+    test('where ونوع الخطأ بيطلعوا في التصدير ومنقّحين', () async {
+      await ErrorLog.instance.record('failed at /data/user/0/app/x.txt', null,
+          where: 'vault2:write-verify-size', errorType: 'PathException');
+      final text = await ErrorLog.instance.exportText(title: 'Log');
+      expect(text, contains('vault2:write-verify-size'));
+      expect(text, contains('type: PathException'));
+      expect(text, isNot(contains('/data/user')));
+    });
+
+    test('المسح بيرجّع عداد الـdedupe صفر', () async {
+      await ErrorLog.instance.record('x', null, where: 'backup:rollback');
+      await ErrorLog.instance.clear();
+      await ErrorLog.instance.record('x', null, where: 'backup:rollback');
+      expect((await ErrorLog.instance.entries()).length, 1);
+    });
+  });
+
+  group('التسجيل بيحصل فعلاً عند الفشل', () {
+    test('فشل كتابة في خطة الاستيراد بيتسجل ويرمي زي ما هو', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await expectLater(
+        applyPlannedPrefs(prefs, <String, Object>{'k': Object()}),
+        throwsA(isA<StateError>()),
+      );
+      // التسجيل بيتم في طابور غير متزامن؛ نستناه يقفل قبل القراءة.
+      await pumpEventQueue();
+      final items = await ErrorLog.instance.entries();
+      final logged =
+          items.where((e) => e['w'] == 'backup:apply-plan').toList();
+      expect(logged, hasLength(1));
+      expect(logged.single['k'], 'backup');
+      expect(logged.single['x'], 'StateError');
+      expect(prefs.get('k'), isNull, reason: 'التراجع شال أي كتابة');
+    });
+  });
+
+  group('المرحلة ١: التسجيل في مواضع البيانات بس', () {
+    const expected = <String, List<String>>{
+      'lib/core/vault2_store.dart': [
+        'vault2:write-verify-failed',
+        'vault2:write-verify-decrypt',
+        'vault2:write-verify-size',
+        'vault2:cleanup-after-failed-write',
+      ],
+      'lib/core/backup_prefs.dart': [
+        'backup:apply-plan',
+        'backup:rollback',
+        'backup:restore-prefs',
+      ],
+      'lib/core/hub_service_backup.dart': [
+        'backup:import-apply',
+        'backup:import-resync',
+      ],
+      'lib/features/rafiq/quran_khatma.dart': ['khatma:delete-existing'],
+    };
+
+    test('كل موضع بيتسجل برسالة ثابتة + where + نوع الخطأ', () {
+      for (final entry in expected.entries) {
+        final code = src(entry.key);
+        for (final where in entry.value) {
+          expect(code, contains("where: '$where'"), reason: entry.key);
+        }
+        expect(
+          'ErrorLog.instance.record('.allMatches(code).length,
+          entry.value.length,
+          reason: '${entry.key}: تسجيل بعدد المواضع بالظبط',
+        );
+        // ممنوع تسجيل نص الخطأ الكامل: مفيش تمرير لـ e.toString().
+        expect(code, isNot(contains('e.toString()')), reason: entry.key);
+      }
+    });
+
+    test('مفيش تسجيل جديد برة مواضع المرحلة ١', () {
+      for (final path in [
+        'lib/core/rafiq_notifications_service.dart',
+        'lib/features/music/audio_trimmer_screen.dart',
+        'lib/features/more/focus/pomodoro_screen.dart',
+        'lib/core/update_checker.dart',
+        'lib/core/pdf_export.dart',
+      ]) {
+        expect(src(path), isNot(contains('ErrorLog.instance.record(')),
+            reason: '$path لسه من غير تسجيل في المرحلة ١');
+      }
+    });
+  });
+}

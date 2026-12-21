@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thalab_app/core/error_log.dart';
 import 'package:thalab_app/core/vault2_crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/vault2_models.dart';
@@ -293,6 +294,37 @@ void main() {
     tearDown(() async {
       clearPlatformChannels();
       if (await tempDir.exists()) await tempDir.delete(recursive: true);
+    });
+
+    test('فشل التحقق بعد الكتابة بيتسجل في سجل الأخطاء ويرمي زي ما هو',
+        () async {
+      final store = Vault2Store.instance;
+      expect(await store.setup('123456'), isTrue);
+      await ErrorLog.instance.clear();
+      Vault2Store.debugWriteHook = (file, bytes) async {
+        // بايتات مش صالحة: فك التحقق هيرمي، فالموضع هيتسجل.
+        await file.writeAsBytes(Uint8List(64));
+      };
+      try {
+        await expectLater(
+          store.importBytes(
+            bytes: Uint8List.fromList(<int>[1, 2, 3, 4]),
+            name: 'x.bin',
+          ),
+          throwsA(isA<Vault2Exception>()),
+        );
+      } finally {
+        Vault2Store.debugWriteHook = null;
+      }
+      // التسجيل بيتم في طابور غير متزامن؛ نستناه يقفل قبل القراءة.
+      await pumpEventQueue();
+      final items = await ErrorLog.instance.entries();
+      final logged = items
+          .where((e) => e['w'] == 'vault2:write-verify-failed')
+          .toList();
+      expect(logged, hasLength(1), reason: 'التسجيل بيحصل عند الفشل');
+      expect(logged.single['x'], isNotEmpty, reason: 'نوع الخطأ متسجل');
+      expect(store.fileCount, 0, reason: 'مفيش عنصر اتضاف بعد الفشل');
     });
 
     test('حساب وملاحظة وكبسولة في أدراجها بعدّادات صادقة', () async {

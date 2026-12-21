@@ -634,7 +634,15 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
           await prefs.setString('khatma_tasks_v1', jsonEncode(decoded));
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'khatma: delete existing tasks failed',
+        StackTrace.current,
+        kind: 'data',
+        where: 'khatma:delete-existing',
+        errorType: '${e.runtimeType}',
+      );
+    }
     if (mounted) Navigator.pop(context, true);
   }
 

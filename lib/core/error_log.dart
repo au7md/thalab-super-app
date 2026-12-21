@@ -49,15 +49,30 @@ class ErrorLog {
     };
   }
 
+  /// آخر وقت سُجّل فيه كل موضع — للـdedupe: نفس [where] في نفس
+  /// الدقيقة يتسجل مرة واحدة، فما يزيحش الأخطاء المهمة من السجل.
+  final Map<String, DateTime> _lastWhere = <String, DateTime>{};
+
+  /// نافذة الـdedupe: نفس [where] خلال المدة دي يتسجل مرة واحدة.
+  static const Duration dedupeWindow = Duration(minutes: 1);
+
   Future<void> record(String message, StackTrace? stack,
-      {String kind = 'error'}) {
-    final task = _queue.then((_) => _recordNow(message, stack, kind: kind));
+      {String kind = 'error', String? where, String? errorType}) {
+    final key = (where == null || where.isEmpty) ? message : where;
+    final now = DateTime.now();
+    final last = _lastWhere[key];
+    if (last != null && now.difference(last) < dedupeWindow) {
+      return Future<void>.value();
+    }
+    _lastWhere[key] = now;
+    final task = _queue.then((_) => _recordNow(message, stack,
+        kind: kind, where: where, errorType: errorType));
     _queue = task.catchError((_) {});
     return task;
   }
 
   Future<void> _recordNow(String message, StackTrace? stack,
-      {String kind = 'error'}) async {
+      {String kind = 'error', String? where, String? errorType}) async {
     try {
       final clean = redactSensitive(message);
       final entry = <String, String>{
@@ -65,6 +80,8 @@ class ErrorLog {
         'k': kind,
         'm': clean.length > 2000 ? clean.substring(0, 2000) : clean,
         's': redactSensitive(_shortStack(stack)),
+        'w': redactSensitive(where ?? ''),
+        'x': redactSensitive(errorType ?? ''),
       };
       final list = await _read();
       list.add(entry);
@@ -88,11 +105,14 @@ class ErrorLog {
               'k': e['k'] ?? '',
               'm': redactSensitive(e['m'] ?? ''),
               's': redactSensitive(e['s'] ?? ''),
+              'w': redactSensitive(e['w'] ?? ''),
+              'x': redactSensitive(e['x'] ?? ''),
             })
         .toList(growable: false);
   }
 
   Future<void> clear() async {
+    _lastWhere.clear();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);
   }
@@ -107,8 +127,12 @@ class ErrorLog {
         StringBuffer('${title ?? l10n.errorLogExportTitle} (${list.length})\n');
     for (final e in list) {
       b.writeln('');
-      b.writeln('[${e['t']}] (${e['k']})');
+      final where = e['w'] ?? '';
+      b.writeln('[${e['t']}] (${e['k']})${where.isEmpty ? '' : ' $where'}');
       b.writeln(e['m']);
+      if ((e['x'] ?? '').isNotEmpty) {
+        b.writeln('type: ${e['x']}');
+      }
       if ((e['s'] ?? '').isNotEmpty) {
         b.writeln(e['s']);
       }
