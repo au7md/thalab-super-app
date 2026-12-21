@@ -106,14 +106,14 @@ void main() {
           isFirstLaunch: true,
           reducedMotion: false,
         ),
-        const Duration(milliseconds: 1100),
+        const Duration(milliseconds: 1450),
       );
       expect(
         OnboardingState.splashMinShow(
           isFirstLaunch: false,
           reducedMotion: false,
         ),
-        const Duration(milliseconds: 900),
+        const Duration(milliseconds: 450),
       );
       expect(
         OnboardingState.splashMinShow(isFirstLaunch: true, reducedMotion: true),
@@ -354,8 +354,8 @@ void main() {
     expect(find.textContaining('Next prayer'), findsOneWidget);
     // شاشة الفتح: القوس حاضر والثعلب الشفاف داخله.
     expect(find.byKey(const ValueKey('splashArch')), findsOneWidget);
-    // البقاء 1250 ثم تلاشي الخروج 340 ثم دخول الرئيسية:
-    // عند 2100ms وصلنا والانتقال في طريقه للاستقرار.
+    // البقاء 450 ثم تلاشي الخروج 340 ثم دخول الرئيسية 560:
+    // عند 2100ms وصلنا والانتقال مستقر.
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));
     }
@@ -367,7 +367,7 @@ void main() {
   test('إيقاع الافتتاحية: بقاء ممتع وخروج مرحلتين وتقليل حركة أقصر', () {
     expect(
       SplashScreen.holdFor(isFirstLaunch: false, reducedMotion: false),
-      const Duration(milliseconds: 1250),
+      const Duration(milliseconds: 450),
     );
     expect(
       SplashScreen.holdFor(isFirstLaunch: true, reducedMotion: false),
