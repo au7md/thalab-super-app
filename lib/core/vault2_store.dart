@@ -17,6 +17,7 @@ import 'vault2_crypto.dart';
 import 'vault2_envelope.dart';
 import 'vault2_keystore.dart';
 import 'vault2_models.dart';
+import 'error_log.dart';
 
 /// خطأ مفهوم للمستخدم من داخل الجيب.
 class Vault2Exception implements Exception {
@@ -1295,7 +1296,14 @@ class Vault2Store extends ChangeNotifier {
           await file.readAsBytes(),
           key,
         );
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'vault2 write verify: decrypt failed',
+          StackTrace.current,
+          kind: 'vault',
+          where: 'vault2:write-verify-decrypt',
+          errorType: '${e.runtimeType}',
+        );
         check = null;
       }
       verified = check != null && check.length == bytes.length;
@@ -1303,14 +1311,29 @@ class Vault2Store extends ChangeNotifier {
       try {
         final size = await file.length();
         verified = size == bytes.length + Vault2Crypto.nonceLen + 16;
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'vault2 write verify: size check failed',
+          StackTrace.current,
+          kind: 'vault',
+          where: 'vault2:write-verify-size',
+          errorType: '${e.runtimeType}',
+        );
         verified = false;
       }
     }
     if (!verified) {
       try {
         await file.delete();
-      } catch (_) {}
+      } catch (e) {
+        ErrorLog.instance.record(
+          'vault2 cleanup after failed write',
+          StackTrace.current,
+          kind: 'vault',
+          where: 'vault2:cleanup-after-failed-write',
+          errorType: '${e.runtimeType}',
+        );
+      }
       throw Vault2Exception(vaultL10n().vaultFileEncryptVerifyFailed);
     }
 

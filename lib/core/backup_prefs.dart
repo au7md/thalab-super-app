@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fajr_pre_alarm.dart';
+import 'error_log.dart';
 
 /// النسخ الاحتياطي لإعدادات التطبيق — قائمة سماح صريحة.
 ///
@@ -503,7 +504,14 @@ Future<int> applyPlannedPrefs(
       }
       written.add(entry.key);
     }
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'backup apply plan failed',
+      StackTrace.current,
+      kind: 'backup',
+      where: 'backup:apply-plan',
+      errorType: '${e.runtimeType}',
+    );
     for (final key in written.reversed) {
       final old = previous[key];
       try {
@@ -512,8 +520,15 @@ Future<int> applyPlannedPrefs(
         } else {
           await _writeValue(prefs, key, old);
         }
-      } catch (_) {
+      } catch (e) {
         // تراجع أفضل جهد: لا نخفي فشل الاستيراد الأصلي.
+        ErrorLog.instance.record(
+          'backup rollback failed',
+          StackTrace.current,
+          kind: 'backup',
+          where: 'backup:rollback',
+          errorType: '${e.runtimeType}',
+        );
       }
     }
     rethrow;
@@ -555,7 +570,14 @@ Future<int> restoreBackupPrefs(
 ) async {
   try {
     return await applyPlannedPrefs(prefs, planRestoreBackupPrefs(data));
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'backup restore prefs failed',
+      StackTrace.current,
+      kind: 'backup',
+      where: 'backup:restore-prefs',
+      errorType: '${e.runtimeType}',
+    );
     return 0;
   }
 }

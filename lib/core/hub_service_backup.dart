@@ -182,8 +182,15 @@ extension ThalabHubBackup on ThalabHubService {
     final prefs = await SharedPreferences.getInstance();
     try {
       await applyPlannedPrefs(prefs, plan);
-    } catch (_) {
+    } catch (e) {
       // applyPlannedPrefs تراجع عن كل ما كتبه؛ لا شيء تغيّر.
+      ErrorLog.instance.record(
+        'backup import: apply plan failed',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:import-apply',
+        errorType: '${e.runtimeType}',
+      );
       return BackupImportResult.invalidFile;
     }
 
@@ -193,7 +200,15 @@ extension ThalabHubBackup on ThalabHubService {
     try {
       await PrayerSettings.load();
       await RafiqNotificationsService.instance.resyncFromSavedLocation();
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup import: resync after restore failed',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:import-resync',
+        errorType: '${e.runtimeType}',
+      );
+    }
     return BackupImportResult.success;
   }
 }

@@ -13,6 +13,7 @@ import 'prayer_settings.dart';
 import 'rafiq_notifications_service.dart';
 import 'study_habits_logic.dart';
 import 'user_gender.dart';
+import 'error_log.dart';
 
 part 'hub_service_load.dart';
 part 'hub_service_progress.dart';

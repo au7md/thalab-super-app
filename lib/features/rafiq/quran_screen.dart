@@ -26,6 +26,7 @@ import '../../core/screen_awake.dart';
 import '../../l10n/app_localizations.dart';
 import 'mushaf_page_fill.dart';
 import 'quran_search.dart';
+import '../../core/error_log.dart';
 
 part 'quran_mushaf_data.dart';
 part 'quran_khatma.dart';
