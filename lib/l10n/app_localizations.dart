@@ -12372,6 +12372,18 @@ abstract class AppLocalizations {
   /// **'خط Readex Pro'**
   String get licensesFontReadex;
 
+  /// No description provided for @licensesFontCairo.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط Cairo'**
+  String get licensesFontCairo;
+
+  /// No description provided for @licensesFontAlexandria.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط Alexandria'**
+  String get licensesFontAlexandria;
+
   /// No description provided for @licensesQuranTextTitle.
   ///
   /// In ar, this message translates to:
