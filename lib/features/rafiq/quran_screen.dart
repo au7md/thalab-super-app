@@ -37,6 +37,13 @@ import '../../core/error_log.dart';
 part 'quran_mushaf_data.dart';
 part 'quran_khatma.dart';
 part 'quran_reader.dart';
+part 'quran_reader_logic.dart';
+part 'quran_reader_verse_sheet.dart';
+part 'quran_reader_share.dart';
+part 'quran_reader_index.dart';
+part 'quran_reader_settings.dart';
+part 'quran_reader_page.dart';
+part 'quran_reader_search.dart';
 
 /// صور صفحات المصحف تُستضاف على GitHub Pages لمستودع thalab-legal.
 /// حقوق الرسم لمجمع الملك فهد، ورخصة مساهمة quran.ws هي CC BY 4.0
