@@ -13,56 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/error_log.dart';
 
-String src(String path) => path.contains('prayer_times_screen')
-    ? [
-            'prayer_times_screen.dart',
-            'prayer_times_location.dart',
-            'prayer_times_cards.dart',
-            'prayer_times_prayer_card.dart',
-            'prayer_times_settings_sheet.dart',
-            'prayer_times_widget_prefs.dart',
-            'prayer_times_nawafil.dart',
-          ]
-          .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-          .join('\n')
-    : path.contains('pomodoro_screen')
-    ? [
-            'pomodoro_screen.dart',
-            'pomodoro_timer_controller.dart',
-            'pomodoro_hero.dart',
-            'pomodoro_cards.dart',
-            'pomodoro_presets.dart',
-            'pomodoro_stats.dart',
-          ]
-          .map((f) => File('lib/features/more/focus/' + f).readAsStringSync())
-          .join('\n')
-    : path.contains('ramadan_mode_screen')
-    ? [
-            'ramadan_mode_screen.dart',
-            'ramadan_logic.dart',
-            'ramadan_gate.dart',
-            'ramadan_full.dart',
-            'ramadan_crescent.dart',
-            'ramadan_day.dart',
-            'ramadan_khatma.dart',
-            'ramadan_lastten.dart',
-            'ramadan_timetable.dart',
-          ]
-          .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-          .join('\n')
-    : path.contains('hijri_events_screen')
-    ? [
-            'hijri_events_screen.dart',
-            'hijri_logic.dart',
-            'hijri_settings.dart',
-            'hijri_day_details.dart',
-            'hijri_events_list.dart',
-            'hijri_calendar_tab.dart',
-            'hijri_converter.dart',
-          ]
-          .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-          .join('\n')
-    : File(path).readAsStringSync();
+import 'support/lib_source.dart';
+
+String src(String path) => libSource(path);
 
 void main() {
   setUp(() async {

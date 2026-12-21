@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/features/rafiq/adhan_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
+import 'support/lib_source.dart';
+
 /// عقود شاشة الأذان المعتمدة: تصميم لكل فرض، حمولة صارمة،
 /// إشعار كامل الشاشة وقفل، إيقاف عبر القناة الحالية، محتوى
 /// موثّق ثلاثي بمصادره عربيًا وإنجليزيًا يثبت بعد الأذان على
@@ -15,7 +17,7 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 /// صامت/مكالمة/تقليل حركة، وترجمة كاملة. سلوك المنصة الحقيقي
 /// (قفل، إذن أندرويد 14) يُحكم على الهاتف؛ هنا تُثبَّت النقاط.
 void main() {
-  String read(String path) => File(path).readAsStringSync();
+  String read(String path) => libSource(path);
   final screen = read('lib/features/rafiq/adhan_screen.dart');
   final service = read('lib/core/rafiq_notifications_service.dart');
   final main = read('lib/main.dart');
