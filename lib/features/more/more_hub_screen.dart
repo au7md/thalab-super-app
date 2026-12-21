@@ -26,6 +26,7 @@ import 'more_hub_widgets.dart';
 import 'more_registry.dart';
 import 'system/profile_and_settings.dart';
 import 'system/update_banner.dart';
+import '../../core/error_log.dart';
 
 /// رئيسية «المزيد» — «أ · لوحة حية» المعتمدة: بلا AppBar تقليدي،
 /// عنوان وثلاثة اختصارات أعلى اليسار (نهاية الصف في RTL: إعدادات،
@@ -63,7 +64,14 @@ class _MoreHubScreenState extends State<MoreHubScreen>
       _photoB64Seen = b64;
       try {
         _photoBytesSeen = b64.isEmpty ? null : base64Decode(b64);
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'profile: avatar base64 decode failed',
+          StackTrace.current,
+          kind: 'profile',
+          where: 'profile:photo-decode',
+          errorType: '${e.runtimeType}',
+        );
         _photoBytesSeen = null;
       }
     }

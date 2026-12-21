@@ -302,7 +302,14 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     try {
       final f = File(path);
       return await f.exists() && await f.length() > 0;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: video source check failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:video-source-check',
+        errorType: '${e.runtimeType}',
+      );
       return false;
     }
   }
@@ -310,7 +317,15 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   Future<void> _deleteQuietly(File? f) async {
     try {
       if (f != null && await f.exists()) await f.delete();
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: video temp delete failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:video-temp-delete',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   void _beginExport(String label) {

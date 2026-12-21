@@ -101,7 +101,14 @@ extension MusicControllerEq on MusicController {
     await _saveEqSettings();
     try {
       await equalizer.setEnabled(true);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: equalizer enable failed',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:eq-enable',
+        errorType: '${e.runtimeType}',
+      );
       eqAvailable = false;
       _notify();
     }

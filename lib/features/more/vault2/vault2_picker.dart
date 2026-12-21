@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/vault2_models.dart';
+import '../../../core/error_log.dart';
 
 /// ملف اختاره المستخدم من نافذة النظام (نسخة مؤقتة داخل كاش التطبيق).
 class Vault2PickedFile {
@@ -91,7 +92,15 @@ class Vault2Picker {
       if (await cache.exists()) await cache.delete(recursive: true);
       final alt = Directory('${tmp.path}/vault2_import');
       if (await alt.exists()) await alt.delete(recursive: true);
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: temp cache clear failed',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:temp-cache-clear',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   /// حذف النسخ المؤقتة بعد التشفير.
@@ -100,7 +109,14 @@ class Vault2Picker {
       try {
         final file = File(f.path);
         if (await file.exists()) await file.delete();
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'vault: temp file delete failed',
+          StackTrace.current,
+          kind: 'vault',
+          where: 'vault:temp-file-delete',
+          errorType: '${e.runtimeType}',
+        );
         // نسخة مؤقتة في الكاش: تجاهل أي فشل.
       }
     }

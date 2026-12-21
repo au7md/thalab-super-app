@@ -47,7 +47,14 @@ bool jpegHasGps(Uint8List bytes) {
     final gps = exif.gpsIfd;
     // 0x0002 = GPSLatitude، 0x0004 = GPSLongitude
     return gps.containsKey(0x0002) || gps.containsKey(0x0004);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'media: EXIF GPS probe failed',
+      StackTrace.current,
+      kind: 'media',
+      where: 'media:exif-gps-probe',
+      errorType: '${e.runtimeType}',
+    );
     return false;
   }
 }

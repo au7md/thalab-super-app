@@ -195,7 +195,14 @@ QrImage? tryBuildQrImage(String payload, QrErrorLevel level) {
     return QrImage(code);
   } on InputTooLongException {
     return null;
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'qr: code exceeds capacity',
+      StackTrace.current,
+      kind: 'qr',
+      where: 'qr:encode-too-long',
+      errorType: '${e.runtimeType}',
+    );
     // حزمة qr ترمي أيضًا أخطاء عامة عند تجاوز سعة النسخة 40.
     return null;
   }

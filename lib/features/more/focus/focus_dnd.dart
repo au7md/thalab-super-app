@@ -55,7 +55,14 @@ class FocusDnd {
         granted: raw['granted'] == true,
         filter: (raw['filter'] as num?)?.toInt() ?? 0,
       );
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'focus: DND status read failed',
+        StackTrace.current,
+        kind: 'focus',
+        where: 'focus:dnd-status',
+        errorType: '${e.runtimeType}',
+      );
       // منصة بلا قناة (اختبارات/غير أندرويد): غير متاح بصدق.
       return FocusDndStatus.unavailable;
     }
