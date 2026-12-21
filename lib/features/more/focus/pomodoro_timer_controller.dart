@@ -203,7 +203,14 @@ extension _PomodoroController on FocusTimerController {
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return;
       state = Map<String, dynamic>.from(decoded);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'focus: pomodoro state JSON unreadable',
+        StackTrace.current,
+        kind: 'focus',
+        where: 'focus:pomodoro-state-decode',
+        errorType: '${e.runtimeType}',
+      );
       return;
     }
     workMin = ((state['workMin'] as num?)?.toInt() ?? 25).clamp(1, 480);
@@ -444,7 +451,15 @@ extension _PomodoroController on FocusTimerController {
     _notifGeneration++;
     try {
       await _notifications.cancel(FocusTimerController.notificationId);
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'focus: pomodoro notification cancel failed',
+        StackTrace.current,
+        kind: 'focus',
+        where: 'focus:pomodoro-cancel-notification',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   void _tick() {

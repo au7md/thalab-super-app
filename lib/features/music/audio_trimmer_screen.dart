@@ -140,7 +140,15 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     for (final f in _tempFiles) {
       try {
         File(f).delete();
-      } catch (_) {}
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: trim temp delete failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:trim-temp-delete',
+          errorType: '${e.runtimeType}',
+        );
+      }
     }
     super.dispose();
   }
@@ -365,7 +373,15 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     if (!ok || !outFile.existsSync() || outFile.lengthSync() == 0) {
       try {
         if (outFile.existsSync()) outFile.deleteSync();
-      } catch (_) {}
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: trim output delete failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:trim-output-delete',
+          errorType: '${e.runtimeType}',
+        );
+      }
       return null;
     }
     _tempFiles.add(dst);

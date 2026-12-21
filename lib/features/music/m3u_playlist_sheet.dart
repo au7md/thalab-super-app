@@ -14,6 +14,7 @@ import '../more/vault2/vault2_picker.dart';
 import 'm3u_playlist.dart';
 import 'music_controller.dart';
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 
 /// واجهة تصدير/استيراد M3U لقوائم التشغيل. المنطق كله في
 /// m3u_playlist.dart؛ هنا الحوارات فقط، وبقاعدة ثابتة: كل نتيجة
@@ -177,7 +178,14 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
         decodeM3uBytes(bytes),
         suggestedName: baseName.trim().isEmpty ? null : baseName.trim(),
       );
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: playlist file import failed',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:m3u-pick',
+        errorType: '${e.runtimeType}',
+      );
       if (mounted) setState(() => _error = l.musicM3uPickFailed);
     } finally {
       // النسخة المؤقتة في الكاش تُحذف دائمًا بعد القراءة.

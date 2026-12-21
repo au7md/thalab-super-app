@@ -17,6 +17,7 @@ import 'developer_link_policy.dart';
 import 'licenses_screen.dart';
 import 'more_corner_design.dart';
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 
 const MethodChannel _urlChannel = MethodChannel(
   'com.au7md.thalab_app/audio_studio',
@@ -48,7 +49,14 @@ Future<void> _openDeveloperContact(
       'url': '$uri',
     });
     ok = res == true;
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'tools: open external URL failed',
+      StackTrace.current,
+      kind: 'tools',
+      where: 'tools:open-external-url',
+      errorType: '${e.runtimeType}',
+    );
     ok = false;
   }
   if (!ok && context.mounted) {

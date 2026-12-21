@@ -23,6 +23,7 @@ import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../vault2/vault2_picker.dart';
+import '../../../core/error_log.dart';
 
 export 'app_settings_screen.dart';
 
@@ -136,7 +137,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       _photoB64Seen = _photoB64;
       try {
         _photoBytesSeen = _photoB64.isEmpty ? null : base64Decode(_photoB64);
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'profile: avatar base64 decode failed',
+          StackTrace.current,
+          kind: 'profile',
+          where: 'profile:photo-decode',
+          errorType: '${e.runtimeType}',
+        );
         _photoBytesSeen = null;
       }
     }

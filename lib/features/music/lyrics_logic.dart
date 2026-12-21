@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../core/error_log.dart';
+
 /// كلمات يوفرها المستخدم بنفسه لكل مقطع: ملف ‎.lrc‎ متزامن أو نص عادي
 /// يلصقه/يختاره من جهازه. لا جلب من الإنترنت ولا كلمات مولّدة أبدًا —
 /// ما لا يرفقه المستخدم لا يظهر.
@@ -272,7 +274,14 @@ Map<String, TrackLyrics> decodeLyricsStore(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: stored lyrics JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:lyrics-store-decode',
+      errorType: '${e.runtimeType}',
+    );
     return <String, TrackLyrics>{};
   }
   if (decoded is! Map) return <String, TrackLyrics>{};

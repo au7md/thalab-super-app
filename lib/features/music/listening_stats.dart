@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../../core/error_log.dart';
+
 /// إحصاء الاستماع: منطق نقي (بلا مشغّل ولا تخزين) حتى يُختبر وحده.
 ///
 /// تعريف «استماعة» صادق: لا تُحسب لحظة بدء المقطع كما كان يحدث —
@@ -67,7 +69,14 @@ Map<String, TrackListeningStat> decodeListeningStats(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: listening stats JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:listening-stats-decode',
+      errorType: '${e.runtimeType}',
+    );
     return <String, TrackListeningStat>{};
   }
   if (decoded is! Map) return <String, TrackListeningStat>{};
@@ -97,7 +106,14 @@ Map<String, int> decodePlayCounts(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: listening counts JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:listening-counts-decode',
+      errorType: '${e.runtimeType}',
+    );
     return <String, int>{};
   }
   if (decoded is! Map) return <String, int>{};

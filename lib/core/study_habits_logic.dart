@@ -128,7 +128,14 @@ List<Map<String, dynamic>> parseGpaCourses(String? raw) {
     if (!credits.isFinite || !gpa.isFinite) return null;
     if (credits <= 0 || gpa < 0 || gpa > 4) return null;
     return (credits: credits.toDouble(), gpa: gpa.toDouble());
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'study: GPA entry unreadable',
+      StackTrace.current,
+      kind: 'study',
+      where: 'study:gpa-parse',
+      errorType: '${e.runtimeType}',
+    );
     return null;
   }
 }

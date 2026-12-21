@@ -93,7 +93,14 @@ class BackupCrypto {
     try {
       final decoded = jsonDecode(raw);
       return decoded is Map && decoded['format'] == format;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup: value is not an encrypted envelope',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:not-encrypted-probe',
+        errorType: '${e.runtimeType}',
+      );
       return false;
     }
   }

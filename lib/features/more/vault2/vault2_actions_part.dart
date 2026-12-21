@@ -289,7 +289,14 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     // فشل الحافظة لا يرمي خطأ غير مُمسك ولا يدّعي نجاح النسخ.
     try {
       await Clipboard.setData(ClipboardData(text: value));
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: clipboard copy failed',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:copy-clipboard',
+        errorType: '${e.runtimeType}',
+      );
       return;
     }
     _toast(l10n.vaultCopied(label));

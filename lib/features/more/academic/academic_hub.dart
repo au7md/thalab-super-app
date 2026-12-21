@@ -21,6 +21,7 @@ import '../focus/pomodoro_screen.dart';
 import 'academic_logic.dart';
 import '../more_corner_design.dart';
 import '../../../core/design/thalab_design.dart';
+import '../../../core/error_log.dart';
 
 part 'academic_goals_tab.dart';
 part 'academic_schedule_tab.dart';

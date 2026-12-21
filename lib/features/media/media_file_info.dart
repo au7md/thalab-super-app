@@ -15,6 +15,7 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import '../../core/image_guard.dart';
+import '../../core/error_log.dart';
 
 /// نتيجة تجهيز نسخة آمنة: البايتات وامتدادها ونوعها.
 class SafeShareImage {
@@ -46,7 +47,14 @@ bool jpegHasGps(Uint8List bytes) {
     final gps = exif.gpsIfd;
     // 0x0002 = GPSLatitude، 0x0004 = GPSLongitude
     return gps.containsKey(0x0002) || gps.containsKey(0x0004);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'media: EXIF GPS probe failed',
+      StackTrace.current,
+      kind: 'media',
+      where: 'media:exif-gps-probe',
+      errorType: '${e.runtimeType}',
+    );
     return false;
   }
 }
@@ -63,7 +71,14 @@ SafeShareImage? stripImageMetadata(Uint8List bytes) {
   img.Image? decoded;
   try {
     decoded = img.decodeImage(bytes);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'media: image decode failed',
+      StackTrace.current,
+      kind: 'media',
+      where: 'media:file-info-decode',
+      errorType: '${e.runtimeType}',
+    );
     return null;
   }
   if (decoded == null) return null;
@@ -90,7 +105,14 @@ SafeShareImage? stripImageMetadata(Uint8List bytes) {
       'jpg',
       'image/jpeg',
     );
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'media: image resize failed',
+      StackTrace.current,
+      kind: 'media',
+      where: 'media:file-info-resize',
+      errorType: '${e.runtimeType}',
+    );
     return null;
   }
 }

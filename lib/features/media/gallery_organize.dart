@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/arabic_text.dart';
+import '../../core/error_log.dart';
 
 /// تنظيم المعرض: وسوم المستخدم + مكررات محتملة + ذكريات «في مثل هذا اليوم».
 ///
@@ -98,7 +99,14 @@ class GalleryTags {
     Object? decoded;
     try {
       decoded = jsonDecode(raw);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: organizer JSON unreadable',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:organize-decode',
+        errorType: '${e.runtimeType}',
+      );
       return empty;
     }
     if (decoded is! Map) return empty;

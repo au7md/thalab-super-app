@@ -165,18 +165,22 @@ void main() {
     });
 
     test('المواضع اللي اتقرر إنها حالة عادية مالهاش تسجيل', () {
-      for (final path in [
-        'lib/features/rafiq/rafiqi_screen.dart', // خطة تالفة = حالة بدء
-        'lib/home_widgets/widget_snapshot_service.dart', // نفس الحالة
-        'lib/features/media/gallery_screen_load.dart', // غياب مؤقت للأصل
-        'lib/features/media/media_viewer_actions.dart', // حذف ملف مؤقت
-        'lib/features/onboarding/onboarding_screen.dart', // سلسلة بدائل GPS
-      ]) {
-        expect(
-          src(path),
-          isNot(contains('ErrorLog.instance.record(')),
-          reason: path,
-        );
+      // المواضع دي اتقرر إنها حالة عادية: نتأكد إن قرارها لسه موثّق في
+      // الكود بتعليقه، مش إن الملف كله بلا تسجيل (الملف ممكن يكون فيه
+      // مواضع تانية اتقرر تسجيلها في مرحلة لاحقة).
+      const documented = <String, String>{
+        'lib/features/rafiq/rafiqi_screen.dart':
+            'خطة تالفة لا تُمسح ولا تُخترع',
+        'lib/home_widgets/widget_snapshot_service.dart':
+            'خطة تالفة: حالة البدء الصادقة',
+        'lib/features/media/gallery_screen_load.dart':
+            'غياب مؤقت لا يمسح مفضلة',
+        'lib/features/media/media_viewer_actions.dart': 'finally',
+        'lib/features/onboarding/onboarding_screen.dart':
+            'آخر موضع معروف أولًا',
+      };
+      for (final entry in documented.entries) {
+        expect(src(entry.key), contains(entry.value), reason: entry.key);
       }
     });
   });
@@ -184,39 +188,45 @@ void main() {
   group('مواضع السياسة: التسجيل في المواضع المقررة بس', () {
     const expected = <String, List<String>>{
       'lib/core/vault2_store.dart': [
-        'vault2:write-verify-failed',
-        'vault2:write-verify-decrypt',
-        'vault2:write-verify-size',
-        'vault2:cleanup-after-failed-write',
         'vault:legacy-keys-parse',
         'vault:key-test',
+        'vault2:write-verify-decrypt',
+        'vault2:write-verify-size',
+        'vault2:write-verify-failed',
+        'vault2:cleanup-after-failed-write',
         'vault:import-rollback',
       ],
       'lib/core/backup_prefs.dart': [
+        'backup:prefs-revive',
         'backup:apply-plan',
         'backup:rollback',
         'backup:restore-prefs',
-        'backup:prefs-revive',
       ],
       'lib/core/hub_service_backup.dart': [
+        'backup:import-parse',
         'backup:import-apply',
         'backup:import-resync',
-        'backup:import-parse',
       ],
       'lib/features/rafiq/quran_khatma.dart': ['khatma:delete-existing'],
-      // المرحلة ٢: المواضع الغامضة اللي اتقرر تسجيلها.
       'lib/features/rafiq/adhan_screen.dart': ['adhan:screen-load'],
       'lib/features/music/audio_trimmer_screen.dart': [
+        'music:trim-temp-delete',
         'media:audio-trim-load',
+        'music:trim-output-delete',
         'media:audio-trim-edit',
         'media:audio-trim-export',
       ],
       'lib/features/music/music_controller_library.dart': [
-        'music:library-scan',
         'music:init',
+        'music:prefs-list',
+        'music:prefs-string',
+        'music:prefs-shuffle',
+        'music:prefs-repeat',
+        'music:prefs-speed',
+        'music:library-restore-item',
+        'music:library-scan',
       ],
       'lib/features/rafiq/prayer_times_screen.dart': ['prayer:gps-update'],
-      // المرحلة ٣: أفعال المستخدم والإشعارات والشبكة.
       'lib/features/music/music_controller_tracks.dart': [
         'music:export-to-folder',
       ],
@@ -224,23 +234,31 @@ void main() {
         'music:voice-preview',
         'music:voice-preview-seek',
       ],
-      'lib/features/music/music_lyrics_eq_sheet.dart': ['music:lyrics-load'],
-      'lib/features/more/backup/backup_screen.dart': ['backup:import-file'],
+      'lib/features/music/music_lyrics_eq_sheet.dart': [
+        'music:lyrics-sibling-read',
+        'music:lyrics-load',
+      ],
+      'lib/features/more/backup/backup_screen.dart': [
+        'backup:import-file',
+        'backup:clipboard-clear',
+        'backup:json-parse',
+      ],
       'lib/core/pdf_export.dart': ['pdf:save-downloads', 'pdf:external-dir'],
       'lib/features/more/focus/pomodoro_screen.dart': [
+        'focus:pomodoro-state-decode',
         'notify:pomodoro-schedule',
+        'focus:pomodoro-cancel-notification',
         'notify:pomodoro-show',
       ],
       'lib/core/update_checker.dart': ['net:update-check'],
       'lib/core/adhan_sounds.dart': [
-        'adhan:import-rollback',
         'adhan:migrate-delete',
         'adhan:parse-user-sounds',
+        'adhan:import-rollback',
       ],
-
-      // المرحلة ٤: الـcatch(_) الباقية في core.
       'lib/core/adhkar_progress.dart': ['adhkar:khatma-cleanup'],
       'lib/core/backup_crypto.dart': [
+        'backup:not-encrypted-probe',
         'backup:envelope-parse',
         'backup:fields-decode',
         'backup:decrypt-utf8',
@@ -256,6 +274,7 @@ void main() {
       ],
       'lib/core/study_habits_logic.dart': [
         'study:list-decode',
+        'study:gpa-parse',
         'study:tasks-decode',
       ],
       'lib/core/tasbih_stats.dart': ['tasbih:stats-decode'],
@@ -268,6 +287,80 @@ void main() {
       'lib/core/vault2_envelope.dart': ['vault:envelope-parse'],
       'lib/core/vault2_models.dart': ['vault:index-decode'],
       'lib/core/vault_visibility.dart': ['vault:visibility-load'],
+      'lib/features/media/gallery_collage.dart': ['media:collage-decode'],
+      'lib/features/media/gallery_organize.dart': ['media:organize-decode'],
+      'lib/features/media/gallery_trash.dart': ['media:trash-decode'],
+      'lib/features/media/media_file_info.dart': [
+        'media:exif-gps-probe',
+        'media:file-info-decode',
+        'media:file-info-resize',
+      ],
+      'lib/features/media/media_thumb_cache.dart': [
+        'media:thumb-dir',
+        'media:thumb-dir-provider',
+        'media:thumb-touch',
+        'media:thumb-read',
+        'media:thumb-write',
+        'media:thumb-scan',
+        'media:thumb-prune',
+        'media:thumb-clear',
+        'media:thumb-clear-all',
+        'media:thumb-delete',
+      ],
+      'lib/features/media/media_viewer_video_page.dart': ['media:video-prefs'],
+      'lib/features/media/pro_video_studio.dart': [
+        'media:video-source-check',
+        'media:video-temp-delete',
+        'media:video-cancel',
+      ],
+      'lib/features/music/audio_channel_hub.dart': [
+        'music:channel-state-decode',
+      ],
+      'lib/features/music/eq_logic.dart': ['music:eq-settings-decode'],
+      'lib/features/music/library_radio.dart': ['music:radio-stations-decode'],
+      'lib/features/music/listening_stats.dart': [
+        'music:listening-stats-decode',
+        'music:listening-counts-decode',
+      ],
+      'lib/features/music/long_audio_shelf.dart': ['music:shelf-decode'],
+      'lib/features/music/lyrics_logic.dart': ['music:lyrics-store-decode'],
+      'lib/features/music/m3u_playlist_sheet.dart': ['music:m3u-pick'],
+      'lib/features/music/music_controller_playback.dart': [
+        'music:player-stop',
+      ],
+      'lib/features/music/playlist_logic.dart': [
+        'music:playlists-decode',
+        'music:playlist-counts-decode',
+        'music:playlist-titles-decode',
+      ],
+      'lib/features/music/recording_chapters.dart': ['music:chapters-decode'],
+      'lib/features/more/academic/academic_gpa_tab.dart': [
+        'study:gpa-target-decode',
+      ],
+      'lib/features/more/developer_sheet.dart': ['tools:open-external-url'],
+      'lib/features/more/focus/focus_dnd.dart': [
+        'focus:dnd-status',
+        'focus:dnd-policy-settings',
+        'focus:dnd-set-filter',
+      ],
+      'lib/features/more/focus/focus_stats.dart': ['focus:stats-decode'],
+      'lib/features/more/quick_notes_screen.dart': ['notes:decode'],
+      'lib/features/more/system/report_problem.dart': ['support:open-mailto'],
+      'lib/features/more/utilities/qr_payload.dart': [
+        'qr:encode-too-long',
+        'qr:history-decode',
+      ],
+      'lib/features/more/vault2/vault2_actions_part.dart': [
+        'vault:copy-clipboard',
+      ],
+      'lib/features/rafiq/adhkar_reader_screen.dart': ['adhkar:copy-clipboard'],
+      'lib/features/rafiq/quran_mushaf_data.dart': [
+        'quran:recent-decode',
+        'quran:verse-marks-decode',
+        'quran:khatma-plans-decode',
+      ],
+      'lib/home_widgets/widget_snapshot_service.dart': ['widget:take-actions'],
+      'lib/main.dart': ['app:last-page-decode'],
     };
 
     test('كل موضع بيتسجل برسالة ثابتة + where + نوع الخطأ', () {

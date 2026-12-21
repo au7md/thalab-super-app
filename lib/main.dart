@@ -764,7 +764,14 @@ class _WidgetWirdScreenState extends State<_WidgetWirdScreen> {
             break;
           }
         }
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'app: last reading page plan unreadable',
+          StackTrace.current,
+          kind: 'app',
+          where: 'app:last-page-decode',
+          errorType: '${e.runtimeType}',
+        );
         // خطة تالفة: آخر صفحة قراءة هي الوجهة الصادقة.
       }
       setState(() => _page = page);

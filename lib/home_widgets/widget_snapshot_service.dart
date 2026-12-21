@@ -18,6 +18,7 @@ import '../features/rafiq/prayer_times_ui.dart'
     show offlineCityPresets, resolveLocationLabel;
 import '../l10n/app_localizations.dart';
 import 'widget_data.dart';
+import '../core/error_log.dart';
 
 /// دفع لقطة بيانات حقيقية للويدجت الخمس المعتمدة فقط (الصلاة
 /// المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات) عبر
@@ -110,7 +111,14 @@ abstract final class WidgetSnapshotService {
     Map<dynamic, dynamic>? actions;
     try {
       actions = await _channel.invokeMapMethod<dynamic, dynamic>('takeActions');
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'widget: reading pending actions failed',
+        StackTrace.current,
+        kind: 'widget',
+        where: 'widget:take-actions',
+        errorType: '${e.runtimeType}',
+      );
       return;
     }
     if (actions == null || actions.isEmpty) return;

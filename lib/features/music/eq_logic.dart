@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../../core/error_log.dart';
+
 /// منطق المعادل الصوتي النقي (بلا واجهة ولا منصة).
 ///
 /// المعادل نفسه حقيقي من المنصة: AndroidEqualizer المدمج في حزمة
@@ -40,7 +42,14 @@ EqSettings decodeEqSettings(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: EQ settings JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:eq-settings-decode',
+      errorType: '${e.runtimeType}',
+    );
     return const EqSettings();
   }
   if (decoded is! Map) return const EqSettings();

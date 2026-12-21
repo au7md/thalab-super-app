@@ -141,7 +141,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     try {
       prefs = await SharedPreferences.getInstance();
       _prefs = prefs;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: prefs unavailable in video page',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:video-prefs',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
     return prefs;

@@ -19,6 +19,7 @@ import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 import 'quick_tools_math.dart';
 import 'tool_kit.dart';
+import '../../../core/error_log.dart';
 
 part 'quick_tool_bodies.dart';
 part 'quick_tool_bodies_text.dart';

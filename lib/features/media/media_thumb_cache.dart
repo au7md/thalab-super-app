@@ -14,6 +14,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/error_log.dart';
 
 /// جلب مصغّرة واحدة من النظام (قابل للحقن في الاختبارات).
 typedef ThumbFetcher = Future<Uint8List?> Function();
@@ -111,7 +112,14 @@ class ThumbCache {
     try {
       final base = await getApplicationCacheDirectory();
       return Directory('${base.path}/thalab_thumbs');
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: thumbnail cache dir unavailable',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:thumb-dir',
+        errorType: '${e.runtimeType}',
+      );
       return null; // بلا قرص: ذاكرة فقط، ولا فشل للمستخدم.
     }
   }
@@ -313,7 +321,14 @@ class ThumbCache {
     return _diskDirFuture ??= () async {
       try {
         return await _diskDirProvider();
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'media: thumbnail cache dir provider failed',
+          StackTrace.current,
+          kind: 'media',
+          where: 'media:thumb-dir-provider',
+          errorType: '${e.runtimeType}',
+        );
         return null;
       }
     }();
@@ -381,10 +396,25 @@ class ThumbCache {
       _trackDiskOp(() async {
         try {
           await file.setLastModified(_now());
-        } catch (_) {}
+        } catch (e) {
+          ErrorLog.instance.record(
+            'media: thumbnail touch failed',
+            StackTrace.current,
+            kind: 'media',
+            where: 'media:thumb-touch',
+            errorType: '${e.runtimeType}',
+          );
+        }
       }());
       return data;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: thumbnail disk read failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:thumb-read',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
   }
@@ -409,7 +439,14 @@ class ThumbCache {
         _writesSincePrune = 0;
         await pruneDisk();
       }
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: thumbnail cache write failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:thumb-write',
+        errorType: '${e.runtimeType}',
+      );
       // امتلاء/صلاحية: الكاش اختياري، التحميل نفسه نجح أصلًا.
     }
   }
@@ -440,7 +477,14 @@ class ThumbCache {
             continue;
           }
           entries.add((file: e, bytes: stat.size, modified: stat.modified));
-        } catch (_) {
+        } catch (e) {
+          ErrorLog.instance.record(
+            'media: thumbnail scan entry failed',
+            StackTrace.current,
+            kind: 'media',
+            where: 'media:thumb-scan',
+            errorType: '${e.runtimeType}',
+          );
           // ملف اختفى أثناء المسح: تجاهل.
         }
       }
@@ -453,7 +497,14 @@ class ThumbCache {
         await _deleteQuietly(entries[i].file);
         i++;
       }
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: thumbnail prune failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:thumb-prune',
+        errorType: '${e.runtimeType}',
+      );
       // التقليم أفضل جهد فقط.
     }
   }
@@ -468,7 +519,15 @@ class ThumbCache {
           await _deleteQuietly(e);
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: thumbnail clear failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:thumb-clear',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   Future<void> _clearDisk() async {
@@ -478,13 +537,29 @@ class ThumbCache {
       await for (final e in dir.list()) {
         if (e is File) await _deleteQuietly(e);
       }
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: thumbnail clear all failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:thumb-clear-all',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   Future<void> _deleteQuietly(File f) async {
     try {
       await f.delete();
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: thumbnail delete failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:thumb-delete',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   void _trackDiskOp(Future<void> op) {
