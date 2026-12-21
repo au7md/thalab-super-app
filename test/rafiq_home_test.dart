@@ -10,6 +10,7 @@ import 'package:thalab_app/core/fox_mascot.dart';
 import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
+import 'package:thalab_app/features/rafiq/rafiq_tab.dart';
 import 'package:thalab_app/main.dart';
 
 import 'support/screen_harness.dart';
