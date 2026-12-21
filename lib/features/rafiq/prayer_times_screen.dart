@@ -31,6 +31,10 @@ import 'adhkar_hub_screen.dart';
 import 'qibla_screen.dart';
 import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
+import '../../core/error_log.dart';
+
+/// فشل تحديد الموقع بيتسجل مرة واحدة في الجلسة كحد أقصى.
+bool _gpsFailureLogged = false;
 
 class PrayerTimesScreen extends StatefulWidget {
   const PrayerTimesScreen({super.key});
@@ -310,7 +314,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         mode: savedLocModeGps,
       );
       return GpsOutcome.success;
-    } catch (_) {
+    } catch (e) {
+      // فشل تحديد الموقع: مرة واحدة في الجلسة كحد أقصى (قرار أحمد).
+      if (!_gpsFailureLogged) {
+        _gpsFailureLogged = true;
+        ErrorLog.instance.record(
+          'prayer times: gps update failed',
+          StackTrace.current,
+          kind: 'location',
+          where: 'prayer:gps-update',
+          errorType: '${e.runtimeType}',
+        );
+      }
       warn(l10n.locGpsFailed);
       return GpsOutcome.failed;
     } finally {

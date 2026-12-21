@@ -20,6 +20,7 @@ import 'm3u_playlist.dart';
 import 'music_models.dart';
 import '../../home_widgets/widget_snapshot_service.dart';
 import 'playlist_logic.dart';
+import '../../core/error_log.dart';
 
 part 'music_controller_eq.dart';
 part 'music_controller_library.dart';

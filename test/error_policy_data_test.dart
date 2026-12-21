@@ -88,7 +88,29 @@ void main() {
     });
   });
 
-  group('المرحلة ١: التسجيل في مواضع البيانات بس', () {
+  group('قرارات المواضع الغامضة', () {
+    test('فشل تحديد الموقع بيتسجل مرة واحدة في الجلسة', () {
+      final code = src('lib/features/rafiq/prayer_times_screen.dart');
+      expect(code, contains('bool _gpsFailureLogged = false;'));
+      expect(code, contains('if (!_gpsFailureLogged) {'));
+      expect('ErrorLog.instance.record('.allMatches(code).length, 1);
+    });
+
+    test('المواضع اللي اتقرر إنها حالة عادية مالهاش تسجيل', () {
+      for (final path in [
+        'lib/features/rafiq/rafiqi_screen.dart', // خطة تالفة = حالة بدء
+        'lib/home_widgets/widget_snapshot_service.dart', // نفس الحالة
+        'lib/features/media/gallery_screen_load.dart', // غياب مؤقت للأصل
+        'lib/features/media/media_viewer_actions.dart', // حذف ملف مؤقت
+        'lib/features/onboarding/onboarding_screen.dart', // سلسلة بدائل GPS
+      ]) {
+        expect(src(path), isNot(contains('ErrorLog.instance.record(')),
+            reason: path);
+      }
+    });
+  });
+
+  group('مواضع السياسة: التسجيل في المواضع المقررة بس', () {
     const expected = <String, List<String>>{
       'lib/core/vault2_store.dart': [
         'vault2:write-verify-failed',
@@ -106,6 +128,15 @@ void main() {
         'backup:import-resync',
       ],
       'lib/features/rafiq/quran_khatma.dart': ['khatma:delete-existing'],
+      // المرحلة ٢: المواضع الغامضة اللي اتقرر تسجيلها.
+      'lib/features/rafiq/adhan_screen.dart': ['adhan:screen-load'],
+      'lib/features/music/audio_trimmer_screen.dart': [
+        'media:audio-trim-export'
+      ],
+      'lib/features/music/music_controller_library.dart': [
+        'music:library-scan'
+      ],
+      'lib/features/rafiq/prayer_times_screen.dart': ['prayer:gps-update'],
     };
 
     test('كل موضع بيتسجل برسالة ثابتة + where + نوع الخطأ', () {
@@ -119,18 +150,26 @@ void main() {
           entry.value.length,
           reason: '${entry.key}: تسجيل بعدد المواضع بالظبط',
         );
-        // ممنوع تسجيل نص الخطأ الكامل: مفيش تمرير لـ e.toString().
-        expect(code, isNot(contains('e.toString()')), reason: entry.key);
+        // ممنوع تسجيل نص الخطأ الكامل: كل نداء record بيتفحص لوحده.
+        var from = 0;
+        while (true) {
+          final at = code.indexOf('ErrorLog.instance.record(', from);
+          if (at < 0) break;
+          final call = code.substring(at, at + 320 > code.length ? code.length : at + 320);
+          expect(call, isNot(contains('e.toString()')), reason: entry.key);
+          expect(call, isNot(contains(r"'$e'")), reason: entry.key);
+          from = at + 1;
+        }
       }
     });
 
     test('مفيش تسجيل جديد برة مواضع المرحلة ١', () {
       for (final path in [
         'lib/core/rafiq_notifications_service.dart',
-        'lib/features/music/audio_trimmer_screen.dart',
         'lib/features/more/focus/pomodoro_screen.dart',
         'lib/core/update_checker.dart',
         'lib/core/pdf_export.dart',
+        'lib/features/music/voice_recorder_screen.dart',
       ]) {
         expect(src(path), isNot(contains('ErrorLog.instance.record(')),
             reason: '$path لسه من غير تسجيل في المرحلة ١');
