@@ -51,7 +51,14 @@ void main() {
   });
 
   test('الخروج من الأركان عرض وودجت فقط، والمزامنة عند البدء', () {
-    final code = src('lib/features/rafiq/rafiq_tab.dart');
+    // تبويب رفيق اتقسّم لملفات part، فالقراءة بتجمع المكتبة كلها.
+    final code = [
+      'lib/features/rafiq/rafiq_tab.dart',
+      'lib/features/rafiq/rafiq_tab_logic.dart',
+      'lib/features/rafiq/rafiq_tab_doors.dart',
+      'lib/features/rafiq/rafiq_tab_rail.dart',
+      'lib/features/rafiq/rafiq_tab_painters.dart',
+    ].map(src).join('\n');
     expect(code, contains('_refreshWidgets(syncNotifications: true)'));
     expect(code, contains('pushWidgetPrayers'));
     expect(code, isNot(contains('syncAllScheduledNotifications')));
