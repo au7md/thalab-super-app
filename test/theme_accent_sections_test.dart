@@ -39,7 +39,7 @@ void main() {
   test('خلفيات رفيق وتفاعليات الأقسام تتبع الثيم لا ألوانًا ثابتة', () {
     String read(String path) => File(path).readAsStringSync();
     expect(
-      read('lib/features/rafiq/rafiq_tab.dart'),
+      read('lib/features/rafiq/rafiq_tab_doors.dart'),
       contains('ThalabPalette.card(context)'),
     );
     for (final path in [

@@ -56,7 +56,8 @@ void main() {
   });
 
   test('بطاقة رفيقي تفتح شاشة اليوم لا مركز الإشعارات', () {
-    final home = File('lib/features/rafiq/rafiq_tab.dart').readAsStringSync();
+    final home =
+        File('lib/features/rafiq/rafiq_tab_doors.dart').readAsStringSync();
     final card = home.substring(home.indexOf('index: 5,'));
     expect(card, contains('_open(const RafiqiScreen())'));
   });
