@@ -109,8 +109,9 @@ void main() {
     await _pump(tester, 20);
     expect(find.text('آيات الصفحة'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
-    expect(find.text('تحرير للمشاركة'), findsOneWidget);
+    expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('علامة'), findsOneWidget);
+    expect(find.text('تفسير'), findsOneWidget);
     expect(find.byType(FoxMascot), findsNothing);
 
     await tester.tap(find.text('علامة'));
@@ -220,10 +221,10 @@ void main() {
     // بطاقة مضغوطة: سطر مرجع واحد (سورة • آية ٥) وثلاثة أزرار.
     expect(find.textContaining('• آية ٥'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
-    expect(find.text('تحرير للمشاركة'), findsOneWidget);
+    expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('علامة'), findsOneWidget);
 
-    await tester.tap(find.text('تحرير للمشاركة'));
+    await tester.tap(find.text('مشاركة'));
     await _pump(tester, 8);
     expect(find.text('تحرير كارت المشاركة'), findsOneWidget);
     // تذييل البطاقة ثابت بصريًا: «الثعلب ـ رفيق» يسارًا والمرجع يمينًا.
