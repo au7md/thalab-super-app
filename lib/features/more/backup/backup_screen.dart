@@ -19,6 +19,7 @@ import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 import '../vault2/vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
+import '../../../core/error_log.dart';
 
 /// النسخ الاحتياطي بلغة «لوحة حية»: كارت حالة صادق (آخر نسخة
 /// ووقتها وتشفيرها)، تصدير فعلي مشاركةً ملفًا أو نسخًا للحافظة
@@ -87,7 +88,14 @@ class _BackupScreenState extends State<BackupScreen> {
       // النص الخام يمر مباشرة للاستعادة، لا عبر حقل اللصق:
       // وضع ملف كامل في TextField كان يعيد تخطيطه ورسمه كله.
       await _restore(raw);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup import: read picked file failed',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:import-file',
+        errorType: '${e.runtimeType}',
+      );
       // لا نعرض نص الاستثناء الخام (مسار/تفاصيل منصة) للمستخدم.
       if (mounted) {
         _toast(AppLocalizations.of(context).backupRestoreFailed);

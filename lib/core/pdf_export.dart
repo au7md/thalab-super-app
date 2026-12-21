@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
+import 'error_log.dart';
 
 /// نتيجة حفظ ملف PDF على الجهاز.
 class SavedPdf {
@@ -59,7 +60,14 @@ Future<SavedPdf> savePdfToDevice(String fileName, Uint8List bytes) async {
           return SavedPdf(f, inDownloads: true);
         }
       }
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'pdf: save to Downloads failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'pdf:save-downloads',
+        errorType: '${e.runtimeType}',
+      );
       // ممنوع الكتابة في Download: نكمل بمجلد التطبيق.
     }
   }
@@ -68,7 +76,14 @@ Future<SavedPdf> savePdfToDevice(String fileName, Uint8List bytes) async {
   try {
     base = await getExternalStorageDirectory() ??
         await getApplicationDocumentsDirectory();
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'pdf: external dirs unavailable',
+      StackTrace.current,
+      kind: 'media',
+      where: 'pdf:external-dir',
+      errorType: '${e.runtimeType}',
+    );
     base = await getApplicationDocumentsDirectory();
   }
   final dir = Directory('${base.path}/Thalab');

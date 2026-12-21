@@ -14,7 +14,14 @@ extension MusicControllerLibrary on MusicController {
         await _loadPrefs();
         await loadLibrary(restoreLast: true);
         _inited = true;
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: controller init failed',
+          StackTrace.current,
+          kind: 'media',
+          where: 'music:init',
+          errorType: '${e.runtimeType}',
+        );
         _initFuture = null;
         rethrow;
       }

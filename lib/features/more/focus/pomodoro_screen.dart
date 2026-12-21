@@ -20,6 +20,7 @@ import 'focus_dnd.dart';
 import 'focus_stats.dart';
 import '../more_corner_design.dart';
 import '../../../core/design/thalab_design.dart';
+import '../../../core/error_log.dart';
 
 /// متحكم المؤقت: singleton بيفضل شغّال حتى لو خرجت من الشاشة.
 ///
@@ -514,7 +515,14 @@ class FocusTimerController extends ChangeNotifier {
             UILocalNotificationDateInterpretation.absoluteTime,
         payload: notificationPayload,
       );
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'pomodoro: schedule end notification failed',
+        StackTrace.current,
+        kind: 'notify',
+        where: 'notify:pomodoro-schedule',
+        errorType: '${e.runtimeType}',
+      );
       // فشل الجدولة لا يكسر المؤقت: الاهتزاز داخل التطبيق باقٍ،
       // والجلسة تُحسب عند العودة من الموعد النهائي المحفوظ.
     }
@@ -644,7 +652,15 @@ class FocusTimerController extends ChangeNotifier {
         ),
         payload: notificationPayload,
       );
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'pomodoro: show phase done notification failed',
+        StackTrace.current,
+        kind: 'notify',
+        where: 'notify:pomodoro-show',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   /// إنهاء الجلسة الآن (أو تخطي الاستراحة).
