@@ -78,8 +78,7 @@ class SourcesRightsScreen extends StatelessWidget {
         onPressed: () => _openLink(context, url),
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-          minimumSize: const Size(0, 30),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          minimumSize: const Size(0, 48),
           foregroundColor: ThalabPalette.readable(
             context,
             MoreCornerColors.settings,
