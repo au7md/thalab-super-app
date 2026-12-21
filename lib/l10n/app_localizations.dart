@@ -14982,6 +14982,12 @@ abstract class AppLocalizations {
   /// **'صفحات سريعة'**
   String get mushafSearchQuickPages;
 
+  /// No description provided for @mushafSharePageCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الصفحة كصورة'**
+  String get mushafSharePageCard;
+
   /// No description provided for @mushafSettingsTitle.
   ///
   /// In ar, this message translates to:

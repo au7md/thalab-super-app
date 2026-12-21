@@ -8786,6 +8786,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafSearchQuickPages => 'Quick pages';
 
   @override
+  String get mushafSharePageCard => 'Share page as image';
+
+  @override
   String get mushafSettingsTitle => 'Mushaf settings';
 
   @override
