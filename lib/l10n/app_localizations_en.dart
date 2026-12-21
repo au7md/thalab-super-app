@@ -5191,6 +5191,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Started downloading the imaged mushaf pages for offline use';
 
   @override
+  String get mushafDownloadByPart => 'Download a juz or surah';
+
+  @override
+  String get mushafJuzTab => 'Juz';
+
+  @override
+  String get mushafSurahTab => 'Surah';
+
+  @override
+  String mushafPagesRange(int from, int to) {
+    return 'Pages $from – $to';
+  }
+
+  @override
   String get mushafDownloadAllPages =>
       'Download all pages (604) to read without internet';
 
@@ -5282,9 +5296,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafJuzTab => 'Juz';
-
-  @override
   String get mushafFilterFavorites => 'Favorites';
 
   @override
@@ -5306,9 +5317,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafRecentActivities => 'Recent activity';
-
-  @override
-  String get mushafSurahTab => 'Surah';
 
   @override
   String mushafJuzStartPage(int page) {

@@ -5135,6 +5135,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين';
 
   @override
+  String get mushafDownloadByPart => 'تنزيل جزء أو سورة';
+
+  @override
+  String get mushafJuzTab => 'الأجزاء';
+
+  @override
+  String get mushafSurahTab => 'سورة';
+
+  @override
+  String mushafPagesRange(int from, int to) {
+    return 'صفحة $from – $to';
+  }
+
+  @override
   String get mushafDownloadAllPages =>
       'تنزيل كل الصفحات (604) للقراءة بدون إنترنت';
 
@@ -5225,9 +5239,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mushafJuzTab => 'الأجزاء';
-
-  @override
   String get mushafFilterFavorites => 'المفضلة';
 
   @override
@@ -5249,9 +5260,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafRecentActivities => 'الأنشطة الأخيرة';
-
-  @override
-  String get mushafSurahTab => 'سورة';
 
   @override
   String mushafJuzStartPage(int page) {

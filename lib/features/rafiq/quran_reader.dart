@@ -68,6 +68,9 @@ class QuranPageReaderScreen extends StatefulWidget {
   final int? focusVerse;
   final VoidCallback onDownloadAllRequested;
 
+  /// تنزيل نطاق صفحات (جزء أو سورة) — null يعني غير متاح.
+  final void Function(int fromPage, int toPage)? onDownloadRangeRequested;
+
   const QuranPageReaderScreen({
     super.key,
     required this.initialPage,
@@ -76,6 +79,7 @@ class QuranPageReaderScreen extends StatefulWidget {
     this.focusSurah,
     this.focusVerse,
     required this.onDownloadAllRequested,
+    this.onDownloadRangeRequested,
   });
 
   @override
