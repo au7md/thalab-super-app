@@ -16,6 +16,7 @@ import 'package:thalab_app/features/rafiq/qibla_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
+import 'support/lib_source.dart';
 
 Widget _app() => MaterialApp(
   theme: ThalabTheme.lightTheme,
@@ -65,7 +66,7 @@ void main() {
   });
 
   test('عقد v2: سهم 66 وكعبة 88 ولا اختصارات في الأعلى', () {
-    final src = File('lib/features/rafiq/qibla_screen.dart').readAsStringSync();
+    final src = libSource('lib/features/rafiq/qibla_screen.dart');
     expect(src, contains('static const double _needleTipRadius = 66;'));
     expect(src, contains('static const double _kaabaRadius = 88;'));
     expect(src, contains('static const double _compassSize = 288;'));
