@@ -51,6 +51,8 @@ import 'package:adhan/adhan.dart';
 import 'package:thalab_app/core/location_places.dart';
 import 'package:thalab_app/features/rafiq/prayer_times_ui.dart';
 
+import 'support/lib_source.dart';
+
 /// الملفات المستخرجة بالكامل؛ تُضاف إليها ملفات كل
 /// وحدة توطين لاحقة عند استخراجها.
 const _extractedFiles = [
@@ -485,7 +487,15 @@ void main() {
   group('حارس العربية الصلبة في الملفات المستخرجة (U0-U8أ+R2+G1)', () {
     for (final path in _extractedFiles) {
       test(path, () {
-        final src = File(path).readAsStringSync();
+        // المكتبات المقسّمة تُقرأ مع أجزائها؛ الباقي كما هو حتى لا يتغيّر
+        // نطاق الحارس على ملفات خارج هذا التغيير.
+        const _split = {
+          'lib/features/music/voice_recorder_screen.dart',
+          'lib/features/music/audio_trimmer_screen.dart',
+        };
+        final src = _split.contains(path)
+            ? libSource(path)
+            : File(path).readAsStringSync();
         final ranges = _keywordRanges(src);
         bool inKeywords(int offset) =>
             ranges.any((r) => offset >= r.$1 && offset < r.$2);

@@ -5128,12 +5128,6 @@ abstract class AppLocalizations {
   /// **'إعادة تعيين «أعرفها»'**
   String get studentsCardsResetKnown;
 
-  /// No description provided for @vaultSearchHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث في الخزنة: ملاحظة، ملف، صورة، كبسولة…'**
-  String get vaultSearchHint;
-
   /// No description provided for @vaultSearchClear.
   ///
   /// In ar, this message translates to:
@@ -6526,35 +6520,17 @@ abstract class AppLocalizations {
   /// **'ورد اليوم'**
   String get splashWirdTitle;
 
-  /// No description provided for @splashWirdProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنجزت {done} من {total} صفحة'**
-  String splashWirdProgress(Object done, Object total);
-
   /// No description provided for @splashWirdDone.
   ///
   /// In ar, this message translates to:
   /// **'أتممت ورد اليوم ✓'**
   String get splashWirdDone;
 
-  /// No description provided for @splashDhikrDhuhr.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا حول ولا قوة إلا بالله'**
-  String get splashDhikrDhuhr;
-
   /// No description provided for @splashDhikrDhuhrSource.
   ///
   /// In ar, this message translates to:
   /// **'متفق عليه'**
   String get splashDhikrDhuhrSource;
-
-  /// No description provided for @splashContinueTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكمل من حيث توقفت'**
-  String get splashContinueTitle;
 
   /// No description provided for @splashContinueMushaf.
   ///
@@ -7895,12 +7871,6 @@ abstract class AppLocalizations {
   /// **'أعد إدخال الرقم للتأكيد'**
   String get vaultPinReenter;
 
-  /// No description provided for @vaultPinMismatch.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرقمان غير متطابقين، ابدأ من جديد'**
-  String get vaultPinMismatch;
-
   /// No description provided for @vaultPinWeakExplain.
   ///
   /// In ar, this message translates to:
@@ -8398,18 +8368,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الرقم الحالي غير صحيح'**
   String get vaultCurrentPinWrong;
-
-  /// No description provided for @vaultNewPinLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب الرقم الجديد (6 أرقام)'**
-  String get vaultNewPinLabel;
-
-  /// No description provided for @vaultCreatePinTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنشئ رقماً سرياً (6 أرقام)'**
-  String get vaultCreatePinTitle;
 
   /// No description provided for @vaultEnterPinTitle.
   ///
@@ -12492,6 +12450,18 @@ abstract class AppLocalizations {
   /// **'خط Readex Pro'**
   String get licensesFontReadex;
 
+  /// No description provided for @licensesFontCairo.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط Cairo'**
+  String get licensesFontCairo;
+
+  /// No description provided for @licensesFontAlexandria.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط Alexandria'**
+  String get licensesFontAlexandria;
+
   /// No description provided for @licensesQuranTextTitle.
   ///
   /// In ar, this message translates to:
@@ -12971,12 +12941,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسح كل شيء'**
   String get vaultWipeAll;
-
-  /// No description provided for @vaultForgotPinShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسيت الرقم؟'**
-  String get vaultForgotPinShort;
 
   /// No description provided for @vaultEmptyTitle.
   ///

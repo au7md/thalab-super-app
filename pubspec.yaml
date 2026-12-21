@@ -63,6 +63,10 @@ flutter:
     # نص «التفسير الميسر» كاملًا كما نُزِّل من مجمع الملك فهد لطباعة
     # المصحف الشريف، بلا أي تعديل (المصدر والبصمة في assets/tafsir/README.md).
     - assets/tafsir/
+    # نصوص OFL لخطي Cairo وAlexandria (الخطان محزومان كخطوط، والنص
+    # المرافق لهما لازم يدخل الحزمة حتى تعرضه شاشة التراخيص).
+    - assets/fonts/OFL-Cairo.txt
+    - assets/fonts/OFL-Alexandria.txt
     # تسجيلات الأذان المدمجة (14 + 3 قبل الفجر) في android/app/src/main/res/raw
     # لا في assets؛ هنا نقرة السبحة فقط.
   fonts:

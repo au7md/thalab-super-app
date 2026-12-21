@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
+import 'support/lib_source.dart';
+
 final _arabic = RegExp(r'[\u0600-\u06FF]');
 
 /// ملفات Dart الوحيدة المسموح أن تحتوي سلاسل عربية، مع السبب.
@@ -63,7 +65,13 @@ const _knownArabicFiles = <String, String>{
   'lib/features/music/audio_channel_hub.dart': 'recording fallback title',
   'lib/features/music/audio_trim_logic.dart': 'recording fallback title',
   'lib/features/music/audio_trimmer_screen.dart': 'native error matching',
+  'lib/features/music/audio_trimmer_views_part.dart':
+      'trim studio labels kept from the original screen',
+  'lib/features/music/audio_trimmer_painters_part.dart':
+      'trim studio labels kept from the original screen',
   'lib/features/music/voice_recorder_screen.dart': 'recording filename prefix',
+  'lib/features/music/voice_recorder_flow_part.dart':
+      'recording filename prefix',
   // بانتظار مزامنة U7 (المعرض) عند الشحن، لا توطين جديد هنا.
   'lib/features/media/gallery_filter.dart': 'gallery pending U7 sync',
   'lib/features/media/gallery_grid.dart': 'gallery pending U7 sync',
@@ -171,7 +179,7 @@ void main() {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
         final path = entity.path.replaceAll('\\', '/');
         if (path.startsWith('lib/l10n/')) continue;
-        final hasArabic = _dartLiterals(entity.readAsStringSync())
+        final hasArabic = _dartLiterals(libSource(entity.path))
             .any(_arabic.hasMatch);
         if (hasArabic && !_knownArabicFiles.containsKey(path)) {
           unknown.add(path);
