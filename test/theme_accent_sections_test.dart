@@ -37,7 +37,21 @@ void main() {
   }
 
   test('خلفيات رفيق وتفاعليات الأقسام تتبع الثيم لا ألوانًا ثابتة', () {
-    String read(String path) => File(path).readAsStringSync();
+    String read(String path) => path.contains('ramadan_mode_screen')
+        ? [
+                'ramadan_mode_screen.dart',
+                'ramadan_logic.dart',
+                'ramadan_gate.dart',
+                'ramadan_full.dart',
+                'ramadan_crescent.dart',
+                'ramadan_day.dart',
+                'ramadan_khatma.dart',
+                'ramadan_lastten.dart',
+                'ramadan_timetable.dart',
+              ]
+              .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+              .join('\n')
+        : File(path).readAsStringSync();
     expect(
       read('lib/features/rafiq/rafiq_tab_doors.dart'),
       contains('ThalabPalette.card(context)'),
@@ -109,7 +123,21 @@ void main() {
   });
 
   test('ثيمات المكونات كاملة والويدجت الست بهوية داكنة ثابتة', () {
-    String read(String path) => File(path).readAsStringSync();
+    String read(String path) => path.contains('ramadan_mode_screen')
+        ? [
+                'ramadan_mode_screen.dart',
+                'ramadan_logic.dart',
+                'ramadan_gate.dart',
+                'ramadan_full.dart',
+                'ramadan_crescent.dart',
+                'ramadan_day.dart',
+                'ramadan_khatma.dart',
+                'ramadan_lastten.dart',
+                'ramadan_timetable.dart',
+              ]
+              .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+              .join('\n')
+        : File(path).readAsStringSync();
     final theme = read('lib/core/theme.dart');
     for (final name in [
       'popupMenuTheme',

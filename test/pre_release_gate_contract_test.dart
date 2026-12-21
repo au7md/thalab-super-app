@@ -8,7 +8,21 @@ import 'package:flutter_test/flutter_test.dart';
 /// الدفع، سقف لصق الاستيراد، حافظة الجيب محروسة، وعدّادات
 /// معزولة ومسجل مهدّأ وسقف ذاكرة صور.
 void main() {
-  String read(String path) => File(path).readAsStringSync();
+  String read(String path) => path.contains('ramadan_mode_screen')
+      ? [
+              'ramadan_mode_screen.dart',
+              'ramadan_logic.dart',
+              'ramadan_gate.dart',
+              'ramadan_full.dart',
+              'ramadan_crescent.dart',
+              'ramadan_day.dart',
+              'ramadan_khatma.dart',
+              'ramadan_lastten.dart',
+              'ramadan_timetable.dart',
+            ]
+            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .join('\n')
+      : File(path).readAsStringSync();
 
   test('أصل الثعلب webp في pubspec والثابت معًا، لا png', () {
     expect(read('pubspec.yaml'), contains('assets/images/fox_icon.webp'));

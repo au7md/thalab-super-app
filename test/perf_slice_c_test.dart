@@ -24,6 +24,20 @@ void main() {
           'lib/features/rafiq/notifications_hub_reminders.dart',
           'lib/features/rafiq/notifications_hub_quiet.dart',
         ].map((p) => File(p).readAsStringSync()).join('\n')
+      : path.contains('ramadan_mode_screen')
+      ? [
+              'ramadan_mode_screen.dart',
+              'ramadan_logic.dart',
+              'ramadan_gate.dart',
+              'ramadan_full.dart',
+              'ramadan_crescent.dart',
+              'ramadan_day.dart',
+              'ramadan_khatma.dart',
+              'ramadan_lastten.dart',
+              'ramadan_timetable.dart',
+            ]
+            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .join('\n')
       : File(path).readAsStringSync();
 
   test('لا حفظ في رفيق ينتظر المزامنة الكاملة', () {
