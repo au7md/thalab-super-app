@@ -51,7 +51,7 @@ void main() {
   });
 
   test('الخروج من الأركان عرض وودجت فقط، والمزامنة عند البدء', () {
-    final code = src('lib/main_rafiq_tab.dart');
+    final code = src('lib/features/rafiq/rafiq_tab.dart');
     expect(code, contains('_refreshWidgets(syncNotifications: true)'));
     expect(code, contains('pushWidgetPrayers'));
     expect(code, isNot(contains('syncAllScheduledNotifications')));
