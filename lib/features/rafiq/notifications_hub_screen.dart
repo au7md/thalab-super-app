@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/haptics.dart';
+import '../../core/pausable_ticker.dart';
 import '../../core/adhan_sounds.dart';
 import '../../core/fajr_pre_alarm.dart';
 import '../../core/motion.dart';
@@ -72,7 +73,7 @@ class _PrayerSpec {
 }
 
 class _NotificationsHubScreenState extends State<NotificationsHubScreen>
-    with WidgetsBindingObserver {
+    with PausableTicker<NotificationsHubScreen>, WidgetsBindingObserver {
   bool _followRinger = true;
 
   /// قناة صوت الأذان: false قناة الإشعارات كالمعتاد، true قناة
@@ -190,6 +191,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     _load();
     _refreshPermBadge();
     if (_tab == 2) _refreshDiagnostics();
+    startTicker();
+    bindTickerLifecycle();
+  }
+
+  @override
+  void startTicker() {
+    _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
       if (!mounted) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -198,7 +206,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   @override
+  void stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+  }
+
+  @override
   void dispose() {
+    unbindTickerLifecycle();
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     if (_previewing != null) {

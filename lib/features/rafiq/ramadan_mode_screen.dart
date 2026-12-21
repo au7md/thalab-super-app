@@ -8,6 +8,7 @@ import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/transitions.dart';
+import '../../core/pausable_ticker.dart';
 
 import 'package:flutter/services.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -175,7 +176,8 @@ class RamadanModeScreen extends StatefulWidget {
   State<RamadanModeScreen> createState() => _RamadanModeScreenState();
 }
 
-class _RamadanModeScreenState extends State<RamadanModeScreen> {
+class _RamadanModeScreenState extends State<RamadanModeScreen>
+    with PausableTicker<RamadanModeScreen> {
   int _hijriOffset = 0;
   double _lat = 30.0444;
   double _lng = 31.2357;
@@ -223,6 +225,13 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   void initState() {
     super.initState();
     _load();
+    startTicker();
+    bindTickerLifecycle();
+  }
+
+  @override
+  void startTicker() {
+    _ticker?.cancel();
     // عدّ تنازلي حي كل ثانية؛ وعند عبور منتصف الليل تُعاد القراءة
     // كاملة — وهنا بالضبط تختفي بوابة الانتظار مع دخول ١ رمضان.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -239,7 +248,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   }
 
   @override
+  @override
+  void stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+  }
+
+  @override
   void dispose() {
+    unbindTickerLifecycle();
     _ticker?.cancel();
     _tick.dispose();
     super.dispose();
