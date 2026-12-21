@@ -45,6 +45,8 @@ part 'media_viewer_chrome.dart';
 part 'media_viewer_zoom_page.dart';
 part 'media_viewer_video_page.dart';
 part 'media_viewer_crop_frame.dart';
+part 'pro_video_studio_widgets.dart';
+part 'pro_video_studio_views.dart';
 
 class MediaViewerScreen extends StatefulWidget {
   final List<AssetEntity> assets;
