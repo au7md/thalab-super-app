@@ -1065,6 +1065,50 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     );
   }
 
+  /// إتمام ورد اليوم من شاشة الختمة: تُعلَّم صفحات الورد الحالي
+  /// كلها منجزة ويُحسب الورد، بنفس منطق القارئ سابقًا (نفس
+  /// completedPages/completedWards/wardDates) وبلا مسار موازٍ.
+  Future<void> _completeWard(_KhatmaPlan plan) async {
+    final prefs = await SharedPreferences.getInstance();
+    final plans = await _MushafStore.loadKhatmas(prefs);
+    final index = plans.indexWhere((p) => p.id == plan.id);
+    if (index < 0) return;
+    final current = plans[index];
+    final pending = current.currentWardChunkPages
+        .where((page) => !current.completedPages.contains(page))
+        .toList();
+    if (pending.isEmpty) return;
+    final now = DateTime.now();
+    final today =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final updated = current.copyWith(
+      completedPages: {...current.completedPages, ...pending},
+      completedWards: current.completedWards + 1,
+      lastCompletedDate: today,
+      wardDates: current.wardDates.contains(today)
+          ? current.wardDates
+          : [...current.wardDates, today],
+    );
+    final next = [...plans];
+    next[index] = updated;
+    await _MushafStore.saveKhatmas(prefs, next, activeId: updated.id);
+    Haptics.selectionClick();
+    await _load();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            _uiDigits(
+              context,
+              AppLocalizations.of(context).mushafWardCompletedToast,
+            ),
+          ),
+        ),
+      );
+  }
+
   Future<void> _newPlan() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
@@ -1342,6 +1386,27 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
               ),
+              if (!plan.finished) ...[
+                const SizedBox(height: 8),
+                // إتمام الورد مكانه هنا لا في شريط الآيات: الختمة
+                // وحدة مستقلة، والقارئ للقراءة.
+                OutlinedButton.icon(
+                  onPressed: () => _completeWard(plan),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    foregroundColor: ThalabPalette.orange,
+                    side: const BorderSide(color: ThalabPalette.orange),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  icon: const Icon(Icons.done_all_rounded, size: 19),
+                  label: Text(
+                    _uiDigits(context, l10n.mushafCompleteWard),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -20,14 +20,8 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
         prefs.getBool('mushaf_asked_offline_download') ?? false;
     final alreadyDownloaded =
         prefs.getBool('mushaf_offline_downloaded') ?? false;
-    final khatmaPlan = widget.isKhatmahMode
-        ? (await _MushafStore.loadKhatmas(prefs))
-              .where((plan) => plan.id == widget.khatmaPlanId)
-              .firstOrNull
-        : null;
     if (!mounted) return;
     setState(() {
-      _khatmaPlan = khatmaPlan;
       _docsPath = dir?.path ?? '';
       // ترحيل «تلقائي» القديم مرة واحدة: يُحسم الآن بحسب سطوع
       // التطبيق الحالي ثم يبقى فاتحًا أو ليليًا صريحًا بعدها.
@@ -183,78 +177,6 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
 
   /// إتمام الصفحة في وضع الختمة: تُعلَّم منجزة في الخطة فعلًا،
   /// وإذا اكتمل بها ورد اليوم يُسجَّل تاريخه، ثم تنتقل للتالية.
-  Future<void> _completePage() async {
-    if (_completingPage) return;
-    _completingPage = true;
-    try {
-      await _completePageInner();
-    } finally {
-      _completingPage = false;
-    }
-  }
-
-  Future<void> _completePageInner() async {
-    final l10n = AppLocalizations.of(context);
-    final page = _currentPage;
-    var wardDone = false;
-    if (widget.isKhatmahMode) {
-      final prefs = await SharedPreferences.getInstance();
-      final plans = await _MushafStore.loadKhatmas(prefs);
-      // الخطة المحددة فقط: خطة محذوفة لا تُحتسب صفحتها لخطة أخرى.
-      final planIndex = plans.indexWhere(
-        (plan) => plan.id == widget.khatmaPlanId,
-      );
-      if (planIndex >= 0) {
-        final plan = plans[planIndex];
-        final completed = {...plan.completedPages, page};
-        // الورد يكتمل فقط بإتمام آخر صفحة باقية من قطعته
-        // الثابتة؛ nextWardPages تتدحرج فلا تصلح لهذا الحكم.
-        wardDone = plan.completesWardWith(page);
-        final now = DateTime.now();
-        final today =
-            '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-        final updated = plan.copyWith(
-          completedPages: completed,
-          completedWards: plan.completedWards + (wardDone ? 1 : 0),
-          lastCompletedDate: wardDone ? today : plan.lastCompletedDate,
-          wardDates: wardDone && !plan.wardDates.contains(today)
-              ? [...plan.wardDates, today]
-              : plan.wardDates,
-        );
-        final next = [...plans];
-        next[planIndex] = updated;
-        await _MushafStore.saveKhatmas(prefs, next, activeId: updated.id);
-        if (mounted) setState(() => _khatmaPlan = updated);
-      }
-    }
-    if (!mounted) return;
-    Haptics.selectionClick();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            _uiDigits(
-              context,
-              wardDone
-                  ? l10n.mushafWardCompletedToast
-                  : l10n.mushafPageCompleted(page),
-            ),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    if (page < 604) {
-      await _pageController.nextPage(
-        duration: ThalabMotion.effective(
-          context,
-          const Duration(milliseconds: 320),
-        ),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
   Future<bool> _toggleVerseBookmark(int surah, int verse) async {
     final prefs = await SharedPreferences.getInstance();
     final saved = await _MushafStore.toggleVerseBookmark(prefs, surah, verse);
