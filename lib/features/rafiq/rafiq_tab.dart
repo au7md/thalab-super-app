@@ -1,4 +1,35 @@
-part of 'main.dart';
+// تبويب «رفيق»: كان في السابق part داخل main.dart، ونُقل هنا حرفيًا
+// بلا أي تغيير في المنطق أو النص أو التصميم.
+import 'dart:async';
+// material_ui migration is blocked: google_fonts (readexProTextTheme) and
+// flutter_localizations still return package:flutter/material types, so the
+// two TextTheme/localizations classes collide. Revisit when they migrate.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hijri/hijri_calendar.dart';
+import 'package:adhan/adhan.dart';
+import 'package:quran/quran.dart' as quran;
+import '../../main.dart';
+import '../../core/prayer_calc.dart';
+import '../../core/locale_format.dart';
+import '../../l10n/app_localizations.dart';
+import '../../core/theme.dart';
+import '../../core/design/thalab_design.dart';
+import '../../core/rafiq_notifications_service.dart';
+import '../../core/fox_mascot.dart';
+import '../../core/ui_kit.dart';
+import '../onboarding/onboarding_state.dart';
+import 'tasbih_screen.dart';
+import 'prayer_times_screen.dart';
+import 'quran_screen.dart';
+import 'qibla_screen.dart';
+import 'hijri_events_screen.dart';
+import 'prayer_times_ui.dart';
+import 'ramadan_mode_screen.dart';
+import 'adhkar_hub_screen.dart';
+import 'notifications_hub_screen.dart';
+import 'rafiqi_screen.dart';
 
 class RafiqTab extends StatefulWidget {
   const RafiqTab({super.key});
@@ -1783,31 +1814,4 @@ class _QiblaCompassPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_QiblaCompassPainter old) => old.bearing != bearing;
-}
-
-class MediaTab extends StatelessWidget {
-  const MediaTab({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const GalleryScreen();
-  }
-}
-
-class MusicTab extends StatelessWidget {
-  const MusicTab({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MusicStudioScreen();
-  }
-}
-
-class MoreToolsTab extends StatelessWidget {
-  const MoreToolsTab({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MoreHubScreen();
-  }
 }

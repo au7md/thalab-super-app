@@ -109,7 +109,7 @@ const _extractedFiles = [
   'lib/features/rafiq/tasbih_screen.dart',
   'lib/features/rafiq/rafiqi_screen.dart',
   'lib/features/rafiq/adhkar_scene.dart',
-  'lib/main_rafiq_tab.dart',
+  'lib/features/rafiq/rafiq_tab.dart',
   // U7: المعرض كاملًا (شاشة/عارض/محرر صورة/استوديو فيديو/سلة/
   // تجميع/فلترة/تنظيم/مكررات/مصغّرات).
   'lib/features/media/gallery_screen.dart',

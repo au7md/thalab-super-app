@@ -9,7 +9,7 @@ void main() {
     expect(reader.contains('selectedForegroundColor: Colors.white'), isFalse);
     expect(reader.contains('ThalabTheme.onAccent'), isTrue);
     expect(reader.contains('ThalabTouch.min'), isTrue);
-    final home = File('lib/main_rafiq_tab.dart').readAsStringSync();
+    final home = File('lib/features/rafiq/rafiq_tab.dart').readAsStringSync();
     expect(home.contains('width: ThalabTouch.min'), isTrue);
     expect(home.contains('primaryOnSurface'), isTrue);
   });
