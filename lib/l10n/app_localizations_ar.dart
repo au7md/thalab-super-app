@@ -8719,6 +8719,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafSearchQuickPages => 'صفحات سريعة';
 
   @override
+  String get mushafSharePageCard => 'مشاركة الصفحة كصورة';
+
+  @override
   String get mushafSettingsTitle => 'إعدادات المصحف';
 
   @override

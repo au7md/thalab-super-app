@@ -375,7 +375,13 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                 Icons.more_vert_rounded,
                                 color: _readerInk,
                               ),
-                              onSelected: (_) => _openSettings(),
+                              onSelected: (value) {
+                                if (value == 'share_page') {
+                                  unawaited(_shareCurrentPageImage());
+                                  return;
+                                }
+                                _openSettings();
+                              },
                               itemBuilder: (_) => [
                                 PopupMenuItem<String>(
                                   value: 'settings',
@@ -389,6 +395,23 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                       const SizedBox(width: 9),
                                       Text(
                                         l10n.mushafSettingsTitle,
+                                        style: TextStyle(color: _readerInk),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuItem<String>(
+                                  value: 'share_page',
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.ios_share_rounded,
+                                        size: 19,
+                                        color: _readerInk,
+                                      ),
+                                      const SizedBox(width: 9),
+                                      Text(
+                                        l10n.mushafSharePageCard,
                                         style: TextStyle(color: _readerInk),
                                       ),
                                     ],
