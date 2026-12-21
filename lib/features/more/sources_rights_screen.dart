@@ -33,7 +33,8 @@ class SourcesRightsScreen extends StatelessWidget {
       opened =
           await channel.invokeMethod('openUserConfirmedUrl', {'url': url}) ==
           true;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('sources link: $e');
       opened = false;
     }
     if (opened || !context.mounted) return;
