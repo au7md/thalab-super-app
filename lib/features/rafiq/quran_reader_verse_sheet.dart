@@ -420,7 +420,13 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
           }) ==
           true;
     } catch (e) {
-      debugPrint('tafsir rights link: $e');
+      ErrorLog.instance.record(
+        'quran: tafsir rights link failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran:tafsir-rights-link',
+        errorType: '${e.runtimeType}',
+      );
       opened = false;
     }
     if (opened) return;
