@@ -1865,6 +1865,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifStatusUnavailable => 'حالة النظام غير متاحة على هذا الجهاز.';
 
   @override
+  String get notifInitFailedTitle => 'تجهيز الإشعارات';
+
+  @override
+  String get notifInitFailedSub =>
+      'فشل التجهيز في هذا التشغيل — الأذان والتذكيرات ممكن ما يوصلوش. اقفل التطبيق وافتحه تاني، ولو تكرر ابعت تقرير من «بلّغ عن مشكلة».';
+
+  @override
   String get notifPermNotifications => 'إذن الإشعارات';
 
   @override
