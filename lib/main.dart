@@ -106,6 +106,22 @@ Future<void> main() async {
   });
 }
 
+/// سقف تكبير خط النظام على مستوى التطبيق كله.
+const double textScaleCap = 1.6;
+
+/// غلاف جذر التطبيق: خلفية الثعلب + سقف تكبير خط النظام.
+///
+/// بعض الشاشات مبنية على مقاسات ثابتة، وتكبير أندرويد XXL كان
+/// بيفيض فيها. السقف 1.6 هو نفسه سقف شاشة الأذان والقارئ، بيحفظ
+/// التكبير المفيد ويمنع الفيض. الحد الأدنى 1.0 يمنع تصغيرًا يخلّ
+/// بمقاسات الشاشات.
+Widget buildAppShell(BuildContext context, Widget? child) =>
+    MediaQuery.withClampedTextScaling(
+      minScaleFactor: 1.0,
+      maxScaleFactor: textScaleCap,
+      child: ThalabBackground(child: child ?? const SizedBox.shrink()),
+    );
+
 /// تهيئة الخدمات الثقيلة بالتوازي مع شاشة الافتتاح. لا تُرمي أخطاء أبداً.
 Future<void> _bootServices() async {
   try {
@@ -178,9 +194,12 @@ class ThalabApp extends StatelessWidget {
                     theme: lightTheme ?? darkTheme,
                     darkTheme: darkTheme ?? lightTheme,
                     themeMode: currentMode,
-                    builder: (context, child) => ThalabBackground(
-                      child: child ?? const SizedBox.shrink(),
-                    ),
+                    // سقف لتكبير خط النظام: بعض الشاشات مبنية على
+                    // مقاسات ثابتة، وتكبير أندرويد XXL كان بيفيض
+                    // فيها. السقف 1.6 (نفس سقف شاشة الأذان والقارئ)
+                    // بيحفظ التكبير المفيد ويمنع الفيض، والحد الأدنى
+                    // 1.0 يحترم من صغّر الخط.
+                    builder: buildAppShell,
                     locale: currentLocale,
                     supportedLocales: LocaleController.supported,
                     localizationsDelegates: const [
