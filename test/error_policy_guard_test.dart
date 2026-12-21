@@ -17,7 +17,7 @@ const Map<String, int> _silentCatches = <String, int>{
   'lib/features/media/gallery_screen_load.dart': 1,
   'lib/features/media/media_viewer_actions.dart': 1,
   'lib/features/more/vault2/vault2_actions_part.dart': 1,
-  'lib/features/onboarding/onboarding_screen.dart': 1,
+  'lib/features/onboarding/onboarding_flow.dart': 1,
   'lib/features/rafiq/rafiqi_screen.dart': 1,
   'lib/home_widgets/widget_snapshot_service.dart': 2,
 };
