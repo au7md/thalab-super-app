@@ -163,6 +163,15 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
               style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
             )
           else ...[
+            // فشل تجهيز الإشعارات في هذا التشغيل: صف أحمر صريح بدل
+            // أذان صامت بلا سبب معروف.
+            if (diag['initFailed'] == true)
+              _statusRow(
+                icon: Icons.power_settings_new_rounded,
+                title: l10n.notifInitFailedTitle,
+                subtitle: l10n.notifInitFailedSub,
+                ok: false,
+              ),
             _statusRow(
               icon: Icons.notifications_rounded,
               title: l10n.notifPermNotifications,

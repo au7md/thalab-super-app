@@ -738,6 +738,8 @@
   "notifStatusTitle": "Adhan status and permissions",
   "notifStatusChecking": "Checking system status…",
   "notifStatusUnavailable": "System status is not available on this device.",
+  "notifInitFailedTitle": "Notification setup",
+  "notifInitFailedSub": "Setup failed this run — the adhan and reminders may not arrive. Close and reopen the app; if it repeats, send a report from \"Report a problem\".",
   "notifPermNotifications": "Notification permission",
   "notifPermGranted": "On",
   "notifPermDenied": "Off — the adhan and reminders will not arrive",

@@ -195,6 +195,7 @@ extension RafiqNotificationsNative on RafiqNotificationsService {
       'pluginExactAllowed': await canScheduleExactAlarms(),
       'pluginPending': pending,
       'lastError': await lastError(),
+      'initFailed': initFailed,
     };
   }
 

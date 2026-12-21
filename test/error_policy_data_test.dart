@@ -219,6 +219,7 @@ void main() {
       'lib/core/location_places.dart': ['location:saved-places-decode'],
       'lib/core/rafiq_notifications_service.dart': [
         'notifications:last-error-write',
+        'notifications:init',
         'notifications:exact-alarms-check',
         'notifications:enabled-check',
         'notifications:adhan-state',
@@ -313,7 +314,7 @@ void main() {
         'quran:khatma-plans-decode',
       ],
       'lib/home_widgets/widget_snapshot_service.dart': ['widget:take-actions'],
-      'lib/main.dart': ['app:last-page-decode'],
+      'lib/main.dart': ['app:last-page-decode', 'notifications:init-timeout'],
     };
 
     test('كل موضع بيتسجل برسالة ثابتة + where + نوع الخطأ', () {
