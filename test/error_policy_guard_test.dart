@@ -45,7 +45,7 @@ const Map<String, int> _silentCatches = <String, int>{
   'lib/features/more/developer_sheet.dart': 1,
   'lib/features/more/focus/focus_dnd.dart': 3,
   'lib/features/more/focus/focus_stats.dart': 1,
-  'lib/features/more/focus/pomodoro_screen.dart': 2,
+  'lib/features/more/focus/pomodoro_timer_controller.dart': 2,
   'lib/features/more/more_hub_screen.dart': 1,
   'lib/features/more/quick_notes_screen.dart': 1,
   'lib/features/more/system/profile_and_settings.dart': 1,
