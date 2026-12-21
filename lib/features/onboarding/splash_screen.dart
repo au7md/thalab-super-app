@@ -530,9 +530,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduced ? 1 : 0, end: 1),
       // نفس مدة البقاء العادي: المشهد يكتمل قبل بدء الخروج.
-      duration: reduced
-          ? Duration.zero
-          : SplashScreen.holdReturning,
+      duration: reduced ? Duration.zero : SplashScreen.holdReturning,
       curve: ThalabMotion.enter,
       // شجرة القوس الثابتة تُبنى مرة واحدة وتُمرَّر child؛ كل
       // إطار دخول يعيد بناء الشفافية والإزاحة فقط، لا الحاوية
