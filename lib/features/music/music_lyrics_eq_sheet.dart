@@ -91,7 +91,14 @@ class _LyricsSheetState extends State<_LyricsSheet> {
         if (!mounted) return;
         setState(() => _sibling = (name: path.split('/').last, text: text));
         return;
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: sibling lyrics file unreadable',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:lyrics-sibling-read',
+          errorType: '${e.runtimeType}',
+        );
         // غير قابل للقراءة (صلاحيات/ترميز): كأنه غير موجود، بلا وعود.
       }
     }

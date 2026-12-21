@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'listening_stats.dart';
 import 'music_models.dart';
+import '../../core/error_log.dart';
 
 /// «محطة مكتبتي» (Mu4): طابور تشغيل مولّد بقواعد معلنة من مكتبة
 /// المستخدم نفسه — منطق نقي بلا مشغّل ولا واجهة حتى يُختبر وحده.
@@ -122,7 +123,14 @@ List<LibraryRadioStation> decodeLibraryRadioStations(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: radio stations JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:radio-stations-decode',
+      errorType: '${e.runtimeType}',
+    );
     return <LibraryRadioStation>[];
   }
   if (decoded is! List) return <LibraryRadioStation>[];

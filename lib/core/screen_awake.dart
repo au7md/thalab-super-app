@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import './error_log.dart';
+
 /// إبقاء الشاشة مستيقظة أثناء عرض شاشة بعينها (القبلة) عبر
 /// FLAG_KEEP_SCREEN_ON على الناحية الأصلية — بلا أي حزمة إضافية
 /// وبلا إذن WAKE_LOCK. العلم مرتبط بنافذة النشاط، فالمستدعي مسؤول
@@ -13,7 +15,14 @@ class ScreenAwake {
   static Future<void> apply(bool on) async {
     try {
       await _channel.invokeMethod<void>('set', on);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'platform: screen awake channel unavailable',
+        StackTrace.current,
+        kind: 'platform',
+        where: 'platform:screen-awake',
+        errorType: '${e.runtimeType}',
+      );
       // منصة بلا دعم (اختبارات/غير أندرويد): نتجاهل بهدوء.
     }
   }

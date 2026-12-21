@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../core/error_log.dart';
+
 /// تصدير/استيراد قوائم التشغيل بصيغة M3U — منطق نقي بلا واجهة ولا
 /// مشغّل، عشان يبقى قابلًا للاختبار وحده (نفس نمط playlist_logic.dart).
 ///
@@ -123,7 +125,14 @@ String decodeM3uBytes(List<int> bytes) {
   }
   try {
     return utf8.decode(bytes);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: playlist is not UTF-8, used latin1',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:m3u-utf8-fallback',
+      errorType: '${e.runtimeType}',
+    );
     return latin1.decode(bytes);
   }
 }
@@ -230,7 +239,14 @@ String _normalizeLocation(String line) {
   if (loc.toLowerCase().startsWith('file://')) {
     try {
       return Uri.parse(loc).toFilePath();
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: playlist file URI unreadable',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:m3u-file-uri',
+        errorType: '${e.runtimeType}',
+      );
       return loc;
     }
   }
@@ -293,7 +309,15 @@ List<String> _pathSegments(String path) {
   if (p.contains('%')) {
     try {
       p = Uri.decodeComponent(p);
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: playlist path percent-decode failed',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:m3u-percent-decode',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
   final segments = p.split('/').where((s) => s.isNotEmpty && s != '.').toList();
   while (segments.isNotEmpty && segments.first == '..') {

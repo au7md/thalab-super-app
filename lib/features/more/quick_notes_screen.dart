@@ -16,6 +16,7 @@ import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
 import 'more_corner_design.dart';
+import '../../core/error_log.dart';
 
 /// مفتاح حفظ الملاحظات (JSON) وحدود حماية التخزين.
 const quickNotesPrefsKey = 'more_quick_notes_v1';
@@ -85,7 +86,14 @@ List<QuickNote> quickNotesDecode(String? raw) {
       for (final item in decoded)
         if (QuickNote.fromJson(item) case final note?) note,
     ];
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'notes: stored notes JSON unreadable',
+      StackTrace.current,
+      kind: 'notes',
+      where: 'notes:decode',
+      errorType: '${e.runtimeType}',
+    );
     return const [];
   }
 }

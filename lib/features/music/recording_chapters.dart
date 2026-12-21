@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../core/error_log.dart';
+
 /// فصول التسجيل (العلامات المرجعية): منطق نقي بلا واجهة ولا تخزين،
 /// حتى يُختبر وحده ويُستخدم من المسجل وقاصّ الصوت معًا.
 ///
@@ -92,7 +94,14 @@ Map<String, List<int>> decodeChaptersMap(String? raw) {
       if (chapters.isNotEmpty) out[key.toString()] = chapters;
     });
     return out;
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: recording chapters JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:chapters-decode',
+      errorType: '${e.runtimeType}',
+    );
     return <String, List<int>>{};
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../../../core/error_log.dart';
+
 /// كتم إشعارات فعلي أثناء جلسة التركيز عبر «عدم الإزعاج» في
 /// أندرويد (NotificationManager.setInterruptionFilter)، لا وعد
 /// واجهة: يحتاج إذن «الوصول إلى عدم الإزعاج» الذي يمنحه
@@ -53,7 +55,14 @@ class FocusDnd {
         granted: raw['granted'] == true,
         filter: (raw['filter'] as num?)?.toInt() ?? 0,
       );
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'focus: DND status read failed',
+        StackTrace.current,
+        kind: 'focus',
+        where: 'focus:dnd-status',
+        errorType: '${e.runtimeType}',
+      );
       // منصة بلا قناة (اختبارات/غير أندرويد): غير متاح بصدق.
       return FocusDndStatus.unavailable;
     }
@@ -63,7 +72,14 @@ class FocusDnd {
   static Future<bool> openPolicySettings() async {
     try {
       return await _channel.invokeMethod<bool>('openPolicySettings') ?? false;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'focus: DND policy settings failed',
+        StackTrace.current,
+        kind: 'focus',
+        where: 'focus:dnd-policy-settings',
+        errorType: '${e.runtimeType}',
+      );
       return false;
     }
   }
@@ -73,7 +89,14 @@ class FocusDnd {
   static Future<int?> setFilter(int filter) async {
     try {
       return await _channel.invokeMethod<int>('setFilter', filter);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'focus: DND filter set failed',
+        StackTrace.current,
+        kind: 'focus',
+        where: 'focus:dnd-set-filter',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
   }

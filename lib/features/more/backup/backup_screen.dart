@@ -191,7 +191,15 @@ class _BackupScreenState extends State<BackupScreen> {
             if (cur?.text == json) {
               await Clipboard.setData(const ClipboardData(text: ''));
             }
-          } catch (_) {}
+          } catch (e) {
+            ErrorLog.instance.record(
+              'backup: clipboard clear failed',
+              StackTrace.current,
+              kind: 'backup',
+              where: 'backup:clipboard-clear',
+              errorType: '${e.runtimeType}',
+            );
+          }
         });
       }
     } catch (e) {
@@ -212,7 +220,14 @@ class _BackupScreenState extends State<BackupScreen> {
   Object? jsonDecodeSafe(String s) {
     try {
       return jsonDecode(s);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup: pasted JSON unreadable',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:json-parse',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
   }

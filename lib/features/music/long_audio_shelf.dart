@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'music_models.dart';
+import '../../core/error_log.dart';
 
 /// «رفّ الصوتيات الطويلة» (Mu2): رفّ للدروس والكتب الصوتية
 /// والبودكاست المحلي — استئناف من حيث وقفت لكل ملف، علامات
@@ -264,7 +265,14 @@ List<LongShelfItem> decodeLongShelf(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: long audio shelf JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:shelf-decode',
+      errorType: '${e.runtimeType}',
+    );
     return const <LongShelfItem>[];
   }
   if (decoded is! List) return const <LongShelfItem>[];

@@ -69,7 +69,14 @@ extension MusicControllerLibrary on MusicController {
     List<String> stringList(String key) {
       try {
         return prefs.getStringList(key) ?? <String>[];
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: prefs list read failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:prefs-list',
+          errorType: '${e.runtimeType}',
+        );
         return <String>[];
       }
     }
@@ -77,7 +84,14 @@ extension MusicControllerLibrary on MusicController {
     String? stringOrNull(String key) {
       try {
         return prefs.getString(key);
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: prefs string read failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:prefs-string',
+          errorType: '${e.runtimeType}',
+        );
         return null;
       }
     }
@@ -89,19 +103,40 @@ extension MusicControllerLibrary on MusicController {
     if (_playGen == 0 && current == null) {
       try {
         shuffle = prefs.getBool('audio_shuffle') ?? false;
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: prefs shuffle read failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:prefs-shuffle',
+          errorType: '${e.runtimeType}',
+        );
         shuffle = false;
       }
       try {
         repeat = RepeatMode
             .values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: prefs repeat read failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:prefs-repeat',
+          errorType: '${e.runtimeType}',
+        );
         repeat = RepeatMode.off;
       }
       try {
         final rawSpeed = prefs.getDouble('audio_speed') ?? 1.0;
         speed = rawSpeed.isFinite ? rawSpeed.clamp(0.5, 2.5).toDouble() : 1.0;
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: prefs speed read failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:prefs-speed',
+          errorType: '${e.runtimeType}',
+        );
         speed = 1.0;
       }
     }
@@ -224,7 +259,15 @@ extension MusicControllerLibrary on MusicController {
             ),
           );
         }
-      } catch (_) {}
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: library item restore failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:library-restore-item',
+          errorType: '${e.runtimeType}',
+        );
+      }
     }
 
     try {

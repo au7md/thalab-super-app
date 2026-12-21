@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import './error_log.dart';
+
 /// منع لقطات الشاشة وإخفاء الشاشة في قائمة التطبيقات الأخيرة (FLAG_SECURE)
 /// أثناء فتح الخزنة. الإعداد قابل للتغيير من الإعدادات، والافتراضي: مفعّل.
 class ScreenSecure {
@@ -21,7 +23,14 @@ class ScreenSecure {
   static Future<void> apply(bool on) async {
     try {
       await _channel.invokeMethod<void>('set', on);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'platform: screen secure channel unavailable',
+        StackTrace.current,
+        kind: 'platform',
+        where: 'platform:screen-secure',
+        errorType: '${e.runtimeType}',
+      );
       // منصة بلا دعم (اختبارات/آيفون): نتجاهل بهدوء.
     }
   }

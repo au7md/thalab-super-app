@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../../core/error_log.dart';
+
 /// منطق نقي لواحة التركيز: سجل الجلسات اليومي، السلاسل، وحساب المؤقت.
 ///
 /// قبل هذه الوحدة كان المحفوظ فقط: عدّاد جلسات إجمالي، دقائق إجمالية،
@@ -58,7 +60,14 @@ Map<String, FocusDay> decodeFocusHistory(String? raw) {
       out[k] = FocusDay(minutes: m < 0 ? 0 : m, sessions: s < 0 ? 0 : s);
     }
     return out;
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'focus: stats JSON unreadable',
+      StackTrace.current,
+      kind: 'focus',
+      where: 'focus:stats-decode',
+      errorType: '${e.runtimeType}',
+    );
     return {};
   }
 }

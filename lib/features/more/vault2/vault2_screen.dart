@@ -25,6 +25,7 @@ import '../../../core/vault2_keystore.dart';
 import '../../../l10n/app_localizations.dart';
 import 'vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
+import '../../../core/error_log.dart';
 
 part 'vault2_design_part.dart';
 part 'vault2_lock_part.dart';

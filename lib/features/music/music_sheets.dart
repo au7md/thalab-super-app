@@ -19,6 +19,7 @@ import 'music_lyrics_eq_sheet.dart';
 import 'music_models.dart';
 import 'music_stats_view.dart';
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 
 RoundedRectangleBorder _sheetShape([double r = 28]) => RoundedRectangleBorder(
   borderRadius: BorderRadius.vertical(top: Radius.circular(r)),
@@ -371,7 +372,15 @@ Future<void> showTrackInfo(BuildContext context, ThalabAudioTrack t) {
   if (size <= 0) {
     try {
       size = File(t.path).lengthSync();
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: file size probe failed',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:file-size-probe',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
   final sizeText = size <= 0
       ? '—'

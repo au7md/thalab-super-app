@@ -161,7 +161,14 @@ Future<bool> isValidMushafPageFile(
     }
     final head = await file.openRead(0, 12).first;
     return isMushafWebpHeader(head);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'quran: page integrity check failed',
+      StackTrace.current,
+      kind: 'quran',
+      where: 'quran:page-integrity-check',
+      errorType: '${e.runtimeType}',
+    );
     return false;
   }
 }

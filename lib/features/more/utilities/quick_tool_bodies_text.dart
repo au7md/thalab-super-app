@@ -60,7 +60,14 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
         if (current?.text == copied) {
           await Clipboard.setData(const ClipboardData(text: ''));
         }
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'tools: clipboard read failed',
+          StackTrace.current,
+          kind: 'tools',
+          where: 'tools:clipboard-read',
+          errorType: '${e.runtimeType}',
+        );
         // حافظة لا تُقرأ: لا نمسح أعمى ما قد يكون نسخًا أحدث.
       }
     });

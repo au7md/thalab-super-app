@@ -193,7 +193,14 @@ Future<void> showReportProblemSheet(BuildContext context) async {
     opened =
         await channel.invokeMethod('openUserConfirmedUrl', {'url': mailto}) ==
         true;
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'support: opening mail composer failed',
+      StackTrace.current,
+      kind: 'support',
+      where: 'support:open-mailto',
+      errorType: '${e.runtimeType}',
+    );
     opened = false;
   }
   if (!opened) {

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 
 import 'recording_chapters.dart';
+import '../../core/error_log.dart';
 
 /// نقطة واحدة للتعامل مع قناة الصوتيات (Kotlin).
 /// قناة Flutter لا تقبل إلا مستمعاً واحداً، فهذا الصنف يوزّع الأحداث القادمة
@@ -135,7 +136,14 @@ class AudioStudioUtils {
       if (raw == null || raw.isEmpty) return <String, String>{};
       final map = jsonDecode(raw) as Map<String, dynamic>;
       return map.map((k, v) => MapEntry(k, v.toString()));
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: channel state JSON unreadable',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:channel-state-decode',
+        errorType: '${e.runtimeType}',
+      );
       return <String, String>{};
     }
   }
