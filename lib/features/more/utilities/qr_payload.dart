@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:qr/qr.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/error_log.dart';
+
 /// منطق أداة رمز QR: بناء الحمولات (نص/رابط/واي فاي/جهة اتصال)،
 /// التحقق، وسجل/مفضلة محليان.
 ///
@@ -332,7 +334,14 @@ class QrHistoryStore {
           .map(QrHistoryEntry.fromJson)
           .whereType<QrHistoryEntry>()
           .toList();
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'qr: history JSON unreadable',
+        StackTrace.current,
+        kind: 'qr',
+        where: 'qr:history-decode',
+        errorType: '${e.runtimeType}',
+      );
       return const [];
     }
   }

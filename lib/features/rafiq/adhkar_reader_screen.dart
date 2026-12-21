@@ -16,6 +16,7 @@ import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'adhkar_scene.dart';
+import '../../core/error_log.dart';
 
 /// قارئ الذكر بمحاكاة «قارئ الذكر المستقل» المعتمدة حرفيًا:
 /// لا أسهم جانبية أبدًا، بطاقة ذكر بعرض الشاشة (هامش ١٤ وحشو
@@ -231,7 +232,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     var ok = true;
     try {
       await Clipboard.setData(ClipboardData(text: payload));
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'adhkar: clipboard copy failed',
+        StackTrace.current,
+        kind: 'adhkar',
+        where: 'adhkar:copy-clipboard',
+        errorType: '${e.runtimeType}',
+      );
       ok = false;
     }
     if (!mounted) return;

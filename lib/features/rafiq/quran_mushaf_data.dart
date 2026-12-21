@@ -376,7 +376,14 @@ abstract final class _MushafStore {
       }
       out.sort((a, b) => b.updatedAtMs.compareTo(a.updatedAtMs));
       return out.take(5).toList();
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'quran: recent pages JSON unreadable',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran:recent-decode',
+        errorType: '${e.runtimeType}',
+      );
       return const [];
     }
   }
@@ -414,7 +421,14 @@ abstract final class _MushafStore {
         if (mark != null && !mark.isEmpty) out[mark.key] = mark;
       }
       return out;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'quran: verse marks JSON unreadable',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran:verse-marks-decode',
+        errorType: '${e.runtimeType}',
+      );
       return {};
     }
   }
@@ -481,7 +495,14 @@ abstract final class _MushafStore {
           plans.sort((a, b) => a.number.compareTo(b.number));
           return plans;
         }
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'quran: khatma plans JSON unreadable',
+          StackTrace.current,
+          kind: 'quran',
+          where: 'quran:khatma-plans-decode',
+          errorType: '${e.runtimeType}',
+        );
         // قيمة تالفة لا تُمسح هنا؛ الختمة القديمة أدناه تُعرض
         // في الذاكرة، ولا تُكتب فوقها إلا بفعل صريح من المستخدم.
       }

@@ -165,18 +165,22 @@ void main() {
     });
 
     test('المواضع اللي اتقرر إنها حالة عادية مالهاش تسجيل', () {
-      for (final path in [
-        'lib/features/rafiq/rafiqi_screen.dart', // خطة تالفة = حالة بدء
-        'lib/home_widgets/widget_snapshot_service.dart', // نفس الحالة
-        'lib/features/media/gallery_screen_load.dart', // غياب مؤقت للأصل
-        'lib/features/media/media_viewer_actions.dart', // حذف ملف مؤقت
-        'lib/features/onboarding/onboarding_screen.dart', // سلسلة بدائل GPS
-      ]) {
-        expect(
-          src(path),
-          isNot(contains('ErrorLog.instance.record(')),
-          reason: path,
-        );
+      // المواضع دي اتقرر إنها حالة عادية: نتأكد إن قرارها لسه موثّق في
+      // الكود بتعليقه، مش إن الملف كله بلا تسجيل (الملف ممكن يكون فيه
+      // مواضع تانية اتقرر تسجيلها في مرحلة لاحقة).
+      const documented = <String, String>{
+        'lib/features/rafiq/rafiqi_screen.dart':
+            'خطة تالفة لا تُمسح ولا تُخترع',
+        'lib/home_widgets/widget_snapshot_service.dart':
+            'خطة تالفة: حالة البدء الصادقة',
+        'lib/features/media/gallery_screen_load.dart':
+            'غياب مؤقت لا يمسح مفضلة',
+        'lib/features/media/media_viewer_actions.dart': 'finally',
+        'lib/features/onboarding/onboarding_screen.dart':
+            'آخر موضع معروف أولًا',
+      };
+      for (final entry in documented.entries) {
+        expect(src(entry.key), contains(entry.value), reason: entry.key);
       }
     });
   });
@@ -230,6 +234,8 @@ void main() {
       'lib/features/more/focus/pomodoro_screen.dart': [
         'notify:pomodoro-schedule',
         'notify:pomodoro-show',
+        'focus:pomodoro-state-decode',
+        'focus:pomodoro-cancel-notification',
       ],
       'lib/core/update_checker.dart': ['net:update-check'],
       'lib/core/adhan_sounds.dart': [
@@ -301,6 +307,31 @@ void main() {
         'music:playlist-titles-decode',
       ],
       'lib/features/music/recording_chapters.dart': ['music:chapters-decode'],
+
+      // المرحلة ٦: الـcatch(_) الباقية في more و rafiq و app.
+      'lib/features/more/academic/academic_gpa_tab.dart': [
+        'study:gpa-target-decode',
+      ],
+      'lib/features/more/developer_sheet.dart': ['tools:open-external-url'],
+      'lib/features/more/focus/focus_dnd.dart': [
+        'focus:dnd-policy-settings',
+        'focus:dnd-set-filter',
+      ],
+      'lib/features/more/focus/focus_stats.dart': ['focus:stats-decode'],
+      'lib/features/more/quick_notes_screen.dart': ['notes:decode'],
+      'lib/features/more/system/report_problem.dart': ['support:open-mailto'],
+      'lib/features/more/utilities/qr_payload.dart': ['qr:history-decode'],
+      'lib/features/more/vault2/vault2_actions_part.dart': [
+        'vault:copy-clipboard',
+      ],
+      'lib/features/rafiq/adhkar_reader_screen.dart': ['adhkar:copy-clipboard'],
+      'lib/features/rafiq/quran_mushaf_data.dart': [
+        'quran:recent-decode',
+        'quran:verse-marks-decode',
+        'quran:khatma-plans-decode',
+      ],
+      'lib/home_widgets/widget_snapshot_service.dart': ['widget:take-actions'],
+      'lib/main.dart': ['app:last-page-decode'],
     };
 
     test('كل موضع بيتسجل برسالة ثابتة + where + نوع الخطأ', () {

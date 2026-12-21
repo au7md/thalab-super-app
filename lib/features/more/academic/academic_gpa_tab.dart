@@ -70,7 +70,15 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
         final t = (decoded['target'] as num).toDouble();
         if (t > 0 && t <= 4) _targetCtrl.text = _trimNum(t);
       }
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'study: GPA target JSON unreadable',
+        StackTrace.current,
+        kind: 'study',
+        where: 'study:gpa-target-decode',
+        errorType: '${e.runtimeType}',
+      );
+    }
     if (mounted) setState(() => _loaded = true);
   }
 
