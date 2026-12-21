@@ -26,7 +26,10 @@ void main() {
     final visibility = read('lib/core/vault_visibility.dart');
     expect(visibility, contains('static Future<bool>? _loading;'));
     expect(visibility, contains('return _loading ??='));
-    expect(visibility, contains('} catch (_) {'));
+    // فشل التخزين مايرميش: بيتسجّل في سجل الأخطاء ويرجع القيمة الحالية.
+    expect(visibility, contains('} catch (e) {'));
+    expect(visibility, contains("where: 'vault:visibility-load'"));
+    expect(visibility, contains('return hidden.value;'));
   });
 
   test('ويدجت الصلاة بلا خلايا غير مرئية مجوّفة عند غياب البيانات', () {
