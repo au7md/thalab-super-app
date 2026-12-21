@@ -135,7 +135,19 @@ void main() {
   });
 
   group('عقد الويدجت الأصلي', () {
-    String read(String path) => File(path).readAsStringSync();
+    String read(String path) => path.contains('prayer_times_screen')
+        ? [
+                'prayer_times_screen.dart',
+                'prayer_times_location.dart',
+                'prayer_times_cards.dart',
+                'prayer_times_prayer_card.dart',
+                'prayer_times_settings_sheet.dart',
+                'prayer_times_widget_prefs.dart',
+                'prayer_times_nawafil.dart',
+              ]
+              .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+              .join('\n')
+        : File(path).readAsStringSync();
     const kt = 'android/app/src/main/kotlin/com/au7md/thalab_app';
     const visible = [
       'ThalabPrayerNightWidgetReceiver',

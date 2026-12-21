@@ -8,7 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// الدفع، سقف لصق الاستيراد، حافظة الجيب محروسة، وعدّادات
 /// معزولة ومسجل مهدّأ وسقف ذاكرة صور.
 void main() {
-  String read(String path) => File(path).readAsStringSync();
+  String read(String path) => path.contains('prayer_times_screen')
+      ? [
+              'prayer_times_screen.dart',
+              'prayer_times_location.dart',
+              'prayer_times_cards.dart',
+              'prayer_times_prayer_card.dart',
+              'prayer_times_settings_sheet.dart',
+              'prayer_times_widget_prefs.dart',
+              'prayer_times_nawafil.dart',
+            ]
+            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .join('\n')
+      : File(path).readAsStringSync();
 
   test('أصل الثعلب webp في pubspec والثابت معًا، لا png', () {
     expect(read('pubspec.yaml'), contains('assets/images/fox_icon.webp'));

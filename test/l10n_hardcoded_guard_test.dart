@@ -92,6 +92,12 @@ const _extractedFiles = [
   'lib/core/vault2_crypto.dart',
   // U3: مواقيت الصلاة والموقع والمدن.
   'lib/features/rafiq/prayer_times_screen.dart',
+  'lib/features/rafiq/prayer_times_location.dart',
+  'lib/features/rafiq/prayer_times_cards.dart',
+  'lib/features/rafiq/prayer_times_prayer_card.dart',
+  'lib/features/rafiq/prayer_times_settings_sheet.dart',
+  'lib/features/rafiq/prayer_times_widget_prefs.dart',
+  'lib/features/rafiq/prayer_times_nawafil.dart',
   'lib/features/rafiq/prayer_times_ui.dart',
   'lib/features/rafiq/prayer_location_sheet.dart',
   'lib/core/location_places.dart',
