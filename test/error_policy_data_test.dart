@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/error_log.dart';
 
 String src(String path) => File(path).readAsStringSync();
@@ -68,9 +69,29 @@ void main() {
     });
   });
 
+  group('التسجيل بيحصل فعلاً عند الفشل', () {
+    test('فشل كتابة في خطة الاستيراد بيتسجل ويرمي زي ما هو', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await expectLater(
+        applyPlannedPrefs(prefs, <String, Object>{'k': Object()}),
+        throwsA(isA<StateError>()),
+      );
+      // التسجيل بيتم في طابور غير متزامن؛ نستناه يقفل قبل القراءة.
+      await pumpEventQueue();
+      final items = await ErrorLog.instance.entries();
+      final logged =
+          items.where((e) => e['w'] == 'backup:apply-plan').toList();
+      expect(logged, hasLength(1));
+      expect(logged.single['k'], 'backup');
+      expect(logged.single['x'], 'StateError');
+      expect(prefs.get('k'), isNull, reason: 'التراجع شال أي كتابة');
+    });
+  });
+
   group('المرحلة ١: التسجيل في مواضع البيانات بس', () {
     const expected = <String, List<String>>{
       'lib/core/vault2_store.dart': [
+        'vault2:write-verify-failed',
         'vault2:write-verify-decrypt',
         'vault2:write-verify-size',
         'vault2:cleanup-after-failed-write',

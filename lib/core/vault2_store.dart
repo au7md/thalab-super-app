@@ -1268,6 +1268,11 @@ class Vault2Store extends ChangeNotifier {
   }
 
   // ------------------------------------------------------------ العناصر
+  /// خطّاف كتابة الملفات — للاختبارات فقط: بيسمح بمحاكاة فشل الكتابة/التحقق.
+  /// الإنتاج بيسيبها null وبيستخدم [File.writeAsBytes] زي ما هو.
+  @visibleForTesting
+  static Future<void> Function(File file, Uint8List bytes)? debugWriteHook;
+
   Future<Vault2Item> importBytes({
     required Uint8List bytes,
     required String name,
@@ -1282,10 +1287,13 @@ class Vault2Store extends ChangeNotifier {
     }
     final id = _newId('i');
     final file = await _blobFile(id);
-    await file.writeAsBytes(
-      await Vault2Crypto.encryptBytesAsync(bytes, key),
-      flush: true,
-    );
+    final encrypted = await Vault2Crypto.encryptBytesAsync(bytes, key);
+    final writeHook = debugWriteHook;
+    if (writeHook != null) {
+      await writeHook(file, encrypted);
+    } else {
+      await file.writeAsBytes(encrypted, flush: true);
+    }
     // تحقق فعلي بعد الكتابة. للملفات الصغيرة نفكّ ونقارن الحجم فعلياً،
     // وللكبيرة نتحقق من طول المشفّر فقط حتى لا نستهلك ذاكرة مضاعفة.
     var verified = true;
@@ -1323,6 +1331,13 @@ class Vault2Store extends ChangeNotifier {
       }
     }
     if (!verified) {
+      ErrorLog.instance.record(
+        'vault2 write verify failed',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault2:write-verify-failed',
+        errorType: 'verify-mismatch',
+      );
       try {
         await file.delete();
       } catch (e) {
