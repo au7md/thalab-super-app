@@ -113,6 +113,15 @@ Future<void> _bootServices() async {
       const Duration(seconds: 8),
     );
   } catch (e) {
+    // مهلة التجهيز انتهت: الأذان ممكن ما يتجدولش في هذا التشغيل،
+    // فالمستخدم لازم يلاقي السبب مسجّلًا لا مطبوعًا في الـconsole فقط.
+    ErrorLog.instance.record(
+      'notifications: init timed out during boot',
+      StackTrace.current,
+      kind: 'notifications',
+      where: 'notifications:init-timeout',
+      errorType: '${e.runtimeType}',
+    );
     debugPrint('Notifications init failed: $e');
   }
 }

@@ -1877,6 +1877,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'System status is not available on this device.';
 
   @override
+  String get notifInitFailedTitle => 'Notification setup';
+
+  @override
+  String get notifInitFailedSub =>
+      'Setup failed this run — the adhan and reminders may not arrive. Close and reopen the app; if it repeats, send a report from \"Report a problem\".';
+
+  @override
   String get notifPermNotifications => 'Notification permission';
 
   @override
