@@ -26,12 +26,6 @@ String vault2SizeLabel(int bytes) {
   return l10n.vaultSizeMb((bytes / (1024 * 1024)).toStringAsFixed(1));
 }
 
-String vault2DateLabel(int ms) {
-  if (ms <= 0) return '';
-  final d = DateTime.fromMillisecondsSinceEpoch(ms);
-  return '${d.year}/${d.month}/${d.day}';
-}
-
 class Vault2PhotoViewer extends StatelessWidget {
   final Vault2Item item;
   final Uint8List bytes;

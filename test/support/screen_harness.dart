@@ -23,9 +23,9 @@ Future<void> loadFonts() async {
 
   GoogleFonts.config.allowRuntimeFetching = false;
   const readex = [
-    'assets/google_fonts/ReadexPro-Regular.ttf',
-    'assets/google_fonts/ReadexPro-Medium.ttf',
-    'assets/google_fonts/ReadexPro-Bold.ttf',
+    'assets/fonts/ReadexPro-Regular.ttf',
+    'assets/fonts/ReadexPro-Medium.ttf',
+    'assets/fonts/ReadexPro-Bold.ttf',
   ];
   for (final fam in const [
     'Roboto',

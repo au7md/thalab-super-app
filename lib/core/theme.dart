@@ -170,9 +170,6 @@ enum ThalabAccentPreset {
   /// الأساسي الفعلي لوضعٍ ما: خام فاتحًا وهادئ داكنًا.
   Color primaryFor(bool isDark) => isDark ? darkPrimary : primary;
 
-  /// الثانوي الفعلي لوضعٍ ما.
-  Color secondaryFor(bool isDark) => isDark ? darkSecondary : secondary;
-
   /// مقدمة الأساسي الفعلية لوضعٍ ما.
   Color onPrimaryFor(bool isDark) => isDark ? onDarkPrimary : onAccent;
 
