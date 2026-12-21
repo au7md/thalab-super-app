@@ -13,56 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/error_log.dart';
 
-String src(String path) => path.contains('prayer_times_screen')
-    ? [
-            'prayer_times_screen.dart',
-            'prayer_times_location.dart',
-            'prayer_times_cards.dart',
-            'prayer_times_prayer_card.dart',
-            'prayer_times_settings_sheet.dart',
-            'prayer_times_widget_prefs.dart',
-            'prayer_times_nawafil.dart',
-          ]
-          .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-          .join('\n')
-    : path.contains('pomodoro_screen')
-    ? [
-            'pomodoro_screen.dart',
-            'pomodoro_timer_controller.dart',
-            'pomodoro_hero.dart',
-            'pomodoro_cards.dart',
-            'pomodoro_presets.dart',
-            'pomodoro_stats.dart',
-          ]
-          .map((f) => File('lib/features/more/focus/' + f).readAsStringSync())
-          .join('\n')
-    : path.contains('ramadan_mode_screen')
-    ? [
-            'ramadan_mode_screen.dart',
-            'ramadan_logic.dart',
-            'ramadan_gate.dart',
-            'ramadan_full.dart',
-            'ramadan_crescent.dart',
-            'ramadan_day.dart',
-            'ramadan_khatma.dart',
-            'ramadan_lastten.dart',
-            'ramadan_timetable.dart',
-          ]
-          .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-          .join('\n')
-    : path.contains('hijri_events_screen')
-    ? [
-            'hijri_events_screen.dart',
-            'hijri_logic.dart',
-            'hijri_settings.dart',
-            'hijri_day_details.dart',
-            'hijri_events_list.dart',
-            'hijri_calendar_tab.dart',
-            'hijri_converter.dart',
-          ]
-          .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-          .join('\n')
-    : File(path).readAsStringSync();
+import 'support/lib_source.dart';
+
+String src(String path) => libSource(path);
 
 void main() {
   setUp(() async {
@@ -207,7 +160,13 @@ void main() {
         'backup:import-apply',
         'backup:import-resync',
       ],
-      'lib/features/rafiq/quran_khatma.dart': ['khatma:delete-existing'],
+      'lib/features/rafiq/quran_khatma.dart': [
+        'quran:page-integrity-check',
+        'quran:recent-decode',
+        'quran:verse-marks-decode',
+        'quran:khatma-plans-decode',
+        'khatma:delete-existing',
+      ],
       'lib/features/rafiq/adhan_screen.dart': ['adhan:screen-load'],
       'lib/features/music/audio_trimmer_screen.dart': [
         'music:trim-temp-delete',
@@ -217,6 +176,7 @@ void main() {
         'media:audio-trim-export',
       ],
       'lib/features/music/music_controller_library.dart': [
+        'music:eq-enable',
         'music:init',
         'music:prefs-list',
         'music:prefs-string',
@@ -225,9 +185,21 @@ void main() {
         'music:prefs-speed',
         'music:library-restore-item',
         'music:library-scan',
+        'music:player-stop',
+        'music:export-to-folder',
       ],
       'lib/features/rafiq/prayer_times_screen.dart': ['prayer:gps-update'],
       'lib/features/music/music_controller_tracks.dart': [
+        'music:eq-enable',
+        'music:init',
+        'music:prefs-list',
+        'music:prefs-string',
+        'music:prefs-shuffle',
+        'music:prefs-repeat',
+        'music:prefs-speed',
+        'music:library-restore-item',
+        'music:library-scan',
+        'music:player-stop',
         'music:export-to-folder',
       ],
       'lib/features/music/voice_recorder_screen.dart': [
@@ -307,11 +279,17 @@ void main() {
         'media:thumb-clear-all',
         'media:thumb-delete',
       ],
-      'lib/features/media/media_viewer_video_page.dart': ['media:video-prefs'],
+      'lib/features/media/media_viewer_video_page.dart': [
+        'media:video-source-check',
+        'media:video-temp-delete',
+        'media:video-cancel',
+        'media:video-prefs',
+      ],
       'lib/features/media/pro_video_studio.dart': [
         'media:video-source-check',
         'media:video-temp-delete',
         'media:video-cancel',
+        'media:video-prefs',
       ],
       'lib/features/music/audio_channel_hub.dart': [
         'music:channel-state-decode',
@@ -326,7 +304,17 @@ void main() {
       'lib/features/music/lyrics_logic.dart': ['music:lyrics-store-decode'],
       'lib/features/music/m3u_playlist_sheet.dart': ['music:m3u-pick'],
       'lib/features/music/music_controller_playback.dart': [
+        'music:eq-enable',
+        'music:init',
+        'music:prefs-list',
+        'music:prefs-string',
+        'music:prefs-shuffle',
+        'music:prefs-repeat',
+        'music:prefs-speed',
+        'music:library-restore-item',
+        'music:library-scan',
         'music:player-stop',
+        'music:export-to-folder',
       ],
       'lib/features/music/playlist_logic.dart': [
         'music:playlists-decode',
@@ -355,9 +343,11 @@ void main() {
       ],
       'lib/features/rafiq/adhkar_reader_screen.dart': ['adhkar:copy-clipboard'],
       'lib/features/rafiq/quran_mushaf_data.dart': [
+        'quran:page-integrity-check',
         'quran:recent-decode',
         'quran:verse-marks-decode',
         'quran:khatma-plans-decode',
+        'khatma:delete-existing',
       ],
       'lib/home_widgets/widget_snapshot_service.dart': ['widget:take-actions'],
       'lib/main.dart': ['app:last-page-decode'],

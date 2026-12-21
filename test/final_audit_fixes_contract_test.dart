@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/rafiq_notifications_service.dart';
 import 'package:thalab_app/home_widgets/widget_data.dart';
 
+import 'support/lib_source.dart';
+
 /// عقود إصلاحات التدقيق النهائي: H1/H2/M1/M5/M8 + وثائق قديمة.
 /// أغلبها فحص مصدر لأن السلوك (إلغاء جماعي، مؤقّت حافظة، دفع
 /// شاشة) يحتاج منصة حقيقية؛ العقد يثبّت نقطة الإصلاح نفسها.
 void main() {
-  String read(String path) => File(path).readAsStringSync();
+  String read(String path) => libSource(path);
 
   group('H1 مزامنة الإشعارات لا تمسح الكبسولات والتركيز', () {
     final service = read('lib/core/rafiq_notifications_service.dart');

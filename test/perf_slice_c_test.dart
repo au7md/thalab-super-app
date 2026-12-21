@@ -7,75 +7,14 @@ import 'package:thalab_app/core/ui_kit.dart';
 import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
+import 'support/lib_source.dart';
+
 /// شريحة الأداء C: فصل مزامنة الإشعارات عن الحفظ والخروج،
 /// عزل عدّاد الرئيسية، حركة دخول سريعة بسقف تتابع، مصحف أخف،
 /// وتقليص حجم آمن — عقود مصدر وسلوك حتى لا ترجع التهنيجة.
 void main() {
   // مركز الإشعارات مكتبة متقسّمة: أي قراءة لملفه الأم بتجمع أجزاءه.
-  String src(String path) => path.contains('notifications_hub')
-      ? [
-          'lib/features/rafiq/notifications_hub_screen.dart',
-          'lib/features/rafiq/notifications_hub_load.dart',
-          'lib/features/rafiq/notifications_hub_sounds.dart',
-          'lib/features/rafiq/notifications_hub_widgets.dart',
-          'lib/features/rafiq/notifications_hub_status.dart',
-          'lib/features/rafiq/notifications_hub_prayers.dart',
-          'lib/features/rafiq/notifications_hub_prayer_sheet.dart',
-          'lib/features/rafiq/notifications_hub_reminders.dart',
-          'lib/features/rafiq/notifications_hub_quiet.dart',
-        ].map((p) => File(p).readAsStringSync()).join('\n')
-      : path.contains('quran_reader')
-      ? [
-              'quran_reader.dart',
-              'quran_reader_logic.dart',
-              'quran_reader_verse_sheet.dart',
-              'quran_reader_share.dart',
-              'quran_reader_index.dart',
-              'quran_reader_settings.dart',
-              'quran_reader_page.dart',
-              'quran_reader_search.dart',
-            ]
-            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-            .join('\n')
-      : path.contains('prayer_times_screen')
-      ? [
-              'prayer_times_screen.dart',
-              'prayer_times_location.dart',
-              'prayer_times_cards.dart',
-              'prayer_times_prayer_card.dart',
-              'prayer_times_settings_sheet.dart',
-              'prayer_times_widget_prefs.dart',
-              'prayer_times_nawafil.dart',
-            ]
-            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-            .join('\n')
-      : path.contains('ramadan_mode_screen')
-      ? [
-              'ramadan_mode_screen.dart',
-              'ramadan_logic.dart',
-              'ramadan_gate.dart',
-              'ramadan_full.dart',
-              'ramadan_crescent.dart',
-              'ramadan_day.dart',
-              'ramadan_khatma.dart',
-              'ramadan_lastten.dart',
-              'ramadan_timetable.dart',
-            ]
-            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-            .join('\n')
-      : path.contains('hijri_events_screen')
-      ? [
-              'hijri_events_screen.dart',
-              'hijri_logic.dart',
-              'hijri_settings.dart',
-              'hijri_day_details.dart',
-              'hijri_events_list.dart',
-              'hijri_calendar_tab.dart',
-              'hijri_converter.dart',
-            ]
-            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
-            .join('\n')
-      : File(path).readAsStringSync();
+  String src(String path) => libSource(path);
 
   test('لا حفظ في رفيق ينتظر المزامنة الكاملة', () {
     for (final path in [

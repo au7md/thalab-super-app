@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/lib_source.dart';
+
 /// عقود بوابة ما قبل الإصدار: أصل الثعلب webp، لا توقيع debug
 /// صامت، بصمة الشهادة وعدد mp3 مثبّتان في التحقق، صلاحيات
 /// workflow مقلّلة، حمولات الإشعار/الويدجت لا يبتلعها حارس

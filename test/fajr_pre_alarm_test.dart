@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/fajr_pre_alarm.dart';
 
+import 'support/lib_source.dart';
+
 /// منبّه قبل الفجر: إعدادات/خطة/نسخة احتياطية/عقد Dart↔Kotlin.
 /// الأصوات نفسها ملفات fajr_pre_* في res/raw يرفعها مالك
 /// التطبيق لاحقًا؛ هنا يُختبَر أن غيابها لا يكسر شيئًا وأن
@@ -243,8 +245,7 @@ void main() {
   });
 
   test('عقد Dart↔Kotlin: قائمة ديناميكية وتكرار ومستوى وزر إيقاف', () {
-    final service = File('lib/core/rafiq_notifications_service.dart')
-        .readAsStringSync();
+    final service = libSource('lib/core/rafiq_notifications_service.dart');
     final kotlin = File(
       'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt',
     ).readAsStringSync();

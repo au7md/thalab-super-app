@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/lib_source.dart';
+
 /// عقد قناتي الأذان والودجات بين Dart وKotlin، على نفس نمط
 /// audio_channel_contract_test.
 ///
@@ -24,8 +26,7 @@ String hubSource() => [
 ].map((p) => File(p).readAsStringSync()).join('\n');
 
 void main() {
-  final service = File('lib/core/rafiq_notifications_service.dart')
-      .readAsStringSync();
+  final service = libSource('lib/core/rafiq_notifications_service.dart');
   final adhanKotlin = File(
     'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt',
   ).readAsStringSync();

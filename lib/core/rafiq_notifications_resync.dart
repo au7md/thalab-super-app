@@ -1,0 +1,89 @@
+part of 'rafiq_notifications_service.dart';
+
+// جزء من نفس مكتبة rafiq_notifications_service.dart، فالدوال دي أعضاء في
+// RafiqNotificationsService، والنداءات على أعضائه الخاصة مش استخدام خارجي.
+// ignore_for_file: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+
+/// إعادة الجدولة من الموقع المحفوظ، والمنطقة الزمنية، واسم المستخدم.
+/// اتقصّ من rafiq_notifications_service.dart زي ما هو، بلا أي تغيير.
+
+extension RafiqNotificationsResync on RafiqNotificationsService {
+  /// إعادة الجدولة باستخدام الموقع المحفوظ (يُستعمل بعد منح الإذن).
+  Future<void> resyncFromSavedLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+    // نفس سلسلة البدائل في الواجهات (saved ثم prayer القديم ثم القاهرة):
+    // اختلافها كان يعني أن أي تبديل في مركز الإشعارات يعيد الجدولة
+    // للقاهرة بينما الشاشة تعرض موقعًا آخر.
+    final lat =
+        prefs.getDouble('saved_lat') ??
+        prefs.getDouble('prayer_lat') ??
+        30.0444;
+    final lng =
+        prefs.getDouble('saved_lng') ??
+        prefs.getDouble('prayer_lng') ??
+        31.2357;
+    await syncAllScheduledNotifications(
+      lat: lat,
+      lng: lng,
+      params: prayerParamsFor(lat, lng),
+    );
+  }
+
+  /// طلب إعادة جدولة في الخلفية بعد تغيير فعلي من الواجهة: يرجع
+  /// فورًا فلا يعلّق حفظًا ولا إغلاق ورقة ولا تنقّلًا، والمزامنة
+  /// نفسها مجمّعة (طلبات متكررة سريعة = مزامنة واحدة بأحدث
+  /// الإعدادات المحفوظة). النتيجة المجدولة كما هي تمامًا؛ الذي
+  /// تغيّر هو التوقيت فقط، بتأجيل قصير يترك حركة الواجهة تنتهي.
+  void requestResyncFromSavedLocation() {
+    unawaited(_requestResyncFromSavedLocation());
+  }
+
+  Future<void> _requestResyncFromSavedLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lat =
+        prefs.getDouble('saved_lat') ??
+        prefs.getDouble('prayer_lat') ??
+        30.0444;
+    final lng =
+        prefs.getDouble('saved_lng') ??
+        prefs.getDouble('prayer_lng') ??
+        31.2357;
+    requestSyncInBackground(
+      lat: lat,
+      lng: lng,
+      params: prayerParamsFor(lat, lng),
+    );
+  }
+
+  Future<void> _configureLocalTimeZone() async {
+    try {
+      // اسم المنطقة الحقيقي (IANA) — يحترم التوقيت الصيفي تلقائياً.
+      final name = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(name));
+    } catch (e) {
+      debugPrint('Timezone detection failed, falling back by offset: $e');
+      _fallbackTimeZoneByOffset();
+    }
+  }
+
+  void _fallbackTimeZoneByOffset() {
+    final offset = DateTime.now().timeZoneOffset;
+    if (offset.inHours == 2) {
+      tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
+    } else if (offset.inHours == 3) {
+      tz.setLocalLocation(tz.getLocation('Asia/Riyadh'));
+    } else {
+      tz.setLocalLocation(tz.UTC);
+    }
+  }
+
+  Future<String> _getUserName() async {
+    final prefs = await SharedPreferences.getInstance();
+    final name = prefs.getString('user_name')?.trim() ?? '';
+    return name.isEmpty ? _l10n.notifDefaultName : name;
+  }
+
+  // ---------------------------------------------------------------------------
+  // القنوات (Channels) — الصوت وخصائص الصوت تُحدَّد هنا وليس في كل إشعار
+  // ---------------------------------------------------------------------------
+}
