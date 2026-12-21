@@ -45,6 +45,8 @@ const _knownArabicFiles = <String, String>{
       'mushaf reader literals (split)',
   'lib/features/rafiq/quran_tafsir_data.dart':
       'tafsir text and extraction rule (bundled source text)',
+  'lib/features/rafiq/quran_audio_data.dart':
+      'bilingual reciter name for attribution',
   'lib/features/rafiq/quran_reader_share.dart':
       'mushaf reader literals (split)',
   'lib/features/rafiq/quran_reader_index.dart':
