@@ -7212,6 +7212,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get licensesFontReadex => 'خط Readex Pro';
 
   @override
+  String get licensesFontCairo => 'خط Cairo';
+
+  @override
+  String get licensesFontAlexandria => 'خط Alexandria';
+
+  @override
   String get licensesQuranTextTitle => 'نص القرآن الكريم';
 
   @override
