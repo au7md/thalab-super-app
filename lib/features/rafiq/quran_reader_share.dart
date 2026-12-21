@@ -26,6 +26,27 @@ extension _QuranReaderShare on _QuranPageReaderScreenState {
     );
   }
 
+  /// محرر كارت التفسير: نفس محرر الكارت (قالب/مقاس/تنسيق/التقاط)
+  /// لكن المتن نص التفسير بدل نص الآية، ومعه سطر النسبة للمجمع.
+  void _openTafsirShareEditor(int surahNum, int verseNum, String tafsirText) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: _isNight ? ThalabPalette.night : ThalabPalette.ivory,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (_) => _VerseShareEditor(
+        surahNum: surahNum,
+        verseNum: verseNum,
+        verseText: quran.getVerse(surahNum, verseNum, verseEndSymbol: false),
+        tafsirText: tafsirText,
+        isNight: _isNight,
+      ),
+    );
+  }
+
   /// مشاركة الصفحة صورةً كما هي (ملف الصفحة المصوّرة نفسه)،
   /// لا نص «أقرأ الآن...». تُنسخ الصفحة المحلية إلى مجلد مؤقت
   /// قبل المشاركة (مزوّد ملفات المشاركة لا يصل دائمًا لمجلد
@@ -98,6 +119,9 @@ class _VerseShareEditor extends StatefulWidget {
   final int verseNum;
   final String verseText;
 
+  /// لما تكون موجودة، الكارت بيحمل التفسير بدل نص الآية.
+  final String? tafsirText;
+
   /// وضع المصحف الحالي حتى لا يظهر المحرر بثيم التطبيق المخالف.
   final bool isNight;
 
@@ -105,6 +129,7 @@ class _VerseShareEditor extends StatefulWidget {
     required this.surahNum,
     required this.verseNum,
     required this.verseText,
+    this.tafsirText,
     this.isNight = false,
   });
 
@@ -312,23 +337,45 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         child: Column(
           children: [
             Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Text(
-                      widget.verseText,
-                      textAlign: align,
-                      style: GoogleFonts.amiriQuran(
-                        color: ink,
-                        fontSize: _fontSize,
-                        height: _lineHeight,
+              child: widget.tafsirText == null
+                  ? Center(
+                      child: SingleChildScrollView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: Text(
+                            widget.verseText,
+                            textAlign: align,
+                            style: GoogleFonts.amiriQuran(
+                              color: ink,
+                              fontSize: _fontSize,
+                              height: _lineHeight,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  // التفسير أطول من الآية بكتير: النص كاملًا داخل
+                  // حدود الكارت بتصغير متناسب بدل ما يتقصّ بصمت.
+                  : LayoutBuilder(
+                      builder: (boxContext, box) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: box.maxWidth,
+                          child: Text(
+                            widget.tafsirText!,
+                            textAlign: align,
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: _fontSize * 0.62,
+                              height: _lineHeight * 0.95,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ),
             ),
             if (_medallion) ...[
               const SizedBox(height: 10),
@@ -346,6 +393,22 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                     color: accent,
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+            if (widget.tafsirText != null) ...[
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.mushafTafsirRights,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: accent.withValues(alpha: 0.9),
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -631,7 +694,9 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                 children: [
                   Expanded(
                     child: Text(
-                      l10n.mushafShareCardEdit,
+                      widget.tafsirText == null
+                          ? l10n.mushafShareCardEdit
+                          : l10n.mushafTafsirShareTitle,
                       style: TextStyle(
                         color: _editorInk,
                         fontSize: 18,

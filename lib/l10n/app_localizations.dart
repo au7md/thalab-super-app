@@ -7859,23 +7859,59 @@ abstract class AppLocalizations {
   /// **'مشاركة'**
   String get mushafActionShare;
 
+  /// No description provided for @mushafTafsirTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير الميسر'**
+  String get mushafTafsirTitle;
+
+  /// No description provided for @mushafTafsirRights.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.'**
+  String get mushafTafsirRights;
+
+  /// No description provided for @mushafTafsirCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ التفسير'**
+  String get mushafTafsirCopy;
+
   /// No description provided for @mushafTafsir.
   ///
   /// In ar, this message translates to:
   /// **'تفسير'**
   String get mushafTafsir;
 
-  /// No description provided for @mushafTafsirPendingTitle.
+  /// No description provided for @mushafTafsirShare.
   ///
   /// In ar, this message translates to:
-  /// **'التفسير لسه مش متاح'**
-  String get mushafTafsirPendingTitle;
+  /// **'كارت التفسير'**
+  String get mushafTafsirShare;
 
-  /// No description provided for @mushafTafsirPendingBody.
+  /// No description provided for @mushafTafsirShareTitle.
   ///
   /// In ar, this message translates to:
-  /// **'بنختار مصدر تفسير موثّق ومرخّص للاستخدام والتوزيع قبل ما أي نص يظهر. الكارت جاهز، والنص هيظهر أول ما المصدر يتأكد.'**
-  String get mushafTafsirPendingBody;
+  /// **'تحرير كارت التفسير'**
+  String get mushafTafsirShareTitle;
+
+  /// No description provided for @mushafTafsirRightsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيان حقوق المجمع'**
+  String get mushafTafsirRightsLink;
+
+  /// No description provided for @mushafTafsirRightsCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ رابط بيان الحقوق'**
+  String get mushafTafsirRightsCopied;
+
+  /// No description provided for @mushafTafsirLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل التفسير، جرّب تاني'**
+  String get mushafTafsirLoadFailed;
 
   /// No description provided for @verseToolbarCopy.
   ///

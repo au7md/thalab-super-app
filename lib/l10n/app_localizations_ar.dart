@@ -4501,14 +4501,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafActionShare => 'مشاركة';
 
   @override
+  String get mushafTafsirTitle => 'التفسير الميسر';
+
+  @override
+  String get mushafTafsirRights =>
+      'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.';
+
+  @override
+  String get mushafTafsirCopy => 'نسخ التفسير';
+
+  @override
   String get mushafTafsir => 'تفسير';
 
   @override
-  String get mushafTafsirPendingTitle => 'التفسير لسه مش متاح';
+  String get mushafTafsirShare => 'كارت التفسير';
 
   @override
-  String get mushafTafsirPendingBody =>
-      'بنختار مصدر تفسير موثّق ومرخّص للاستخدام والتوزيع قبل ما أي نص يظهر. الكارت جاهز، والنص هيظهر أول ما المصدر يتأكد.';
+  String get mushafTafsirShareTitle => 'تحرير كارت التفسير';
+
+  @override
+  String get mushafTafsirRightsLink => 'بيان حقوق المجمع';
+
+  @override
+  String get mushafTafsirRightsCopied => 'اتنسخ رابط بيان الحقوق';
+
+  @override
+  String get mushafTafsirLoadFailed => 'تعذّر تحميل التفسير، جرّب تاني';
 
   @override
   String get verseToolbarCopy => 'نسخ';

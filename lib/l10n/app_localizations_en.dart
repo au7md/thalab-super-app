@@ -4538,14 +4538,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafActionShare => 'Share';
 
   @override
+  String get mushafTafsirTitle => 'Tafsir al-Muyassar';
+
+  @override
+  String get mushafTafsirRights =>
+      'Source: Tafsir al-Muyassar — King Fahd Glorious Quran Printing Complex, unmodified.';
+
+  @override
+  String get mushafTafsirCopy => 'Copy tafsir';
+
+  @override
   String get mushafTafsir => 'Tafsir';
 
   @override
-  String get mushafTafsirPendingTitle => 'Tafsir is not available yet';
+  String get mushafTafsirShare => 'Tafsir card';
 
   @override
-  String get mushafTafsirPendingBody =>
-      'We are selecting a documented, licensed tafsir source before any text appears. The card is ready; the text arrives once the source is verified.';
+  String get mushafTafsirShareTitle => 'Edit tafsir card';
+
+  @override
+  String get mushafTafsirRightsLink => 'Complex rights statement';
+
+  @override
+  String get mushafTafsirRightsCopied => 'Rights link copied';
+
+  @override
+  String get mushafTafsirLoadFailed => 'Couldn\'t load the tafsir, try again';
 
   @override
   String get verseToolbarCopy => 'Copy';
