@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pointycastle/export.dart';
 
 import 'vault2_crypto.dart';
+import './error_log.dart';
 
 /// ظرف مفاتيح الجيب v3: مقاومة تخمين PIN دون اتصال.
 ///
@@ -82,7 +83,14 @@ class Vault2Envelope {
     final Object? decoded;
     try {
       decoded = jsonDecode(raw);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: envelope JSON unreadable',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:envelope-parse',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
     if (decoded is! Map) return null;

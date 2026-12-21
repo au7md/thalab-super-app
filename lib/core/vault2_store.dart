@@ -303,7 +303,14 @@ class Vault2Store extends ChangeNotifier {
           final wrapped = '${j['wrapped'] ?? ''}';
           if (salt.isNotEmpty && wrapped.isNotEmpty) return (salt, wrapped);
         }
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'vault: legacy key bundle unreadable',
+          StackTrace.current,
+          kind: 'vault',
+          where: 'vault:legacy-keys-parse',
+          errorType: '${e.runtimeType}',
+        );
         // حزمة تالفة: نرجع للمفاتيح المنفصلة بدل القفل النهائي.
       }
     }
@@ -855,7 +862,14 @@ class Vault2Store extends ChangeNotifier {
       } on TimeoutException {
         untested = true;
         v3Timeout ??= TimeoutException('derive');
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'vault: key test decrypt failed',
+          StackTrace.current,
+          kind: 'vault',
+          where: 'vault:key-test',
+          errorType: '${e.runtimeType}',
+        );
         sawCorrupt = true;
         untested = true;
       }
@@ -1749,7 +1763,14 @@ class Vault2Store extends ChangeNotifier {
         throw Vault2Exception(vaultL10n().vaultIndexSaveFailedExplain);
       }
       return imported.length;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: import failed, rolled back',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:import-rollback',
+        errorType: '${e.runtimeType}',
+      );
       items = before;
       for (final id in writtenIds) {
         await _deleteBlobs(id);

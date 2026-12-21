@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import './error_log.dart';
+
 /// إخفاء بطاقة «جيب الثعلب السري» من شاشة «المزيد» فقط.
 ///
 /// الإخفاء لا يمس الخزنة ولا رقمها ولا محتواها: البطاقة تختفي من
@@ -32,7 +34,14 @@ class VaultVisibility {
         final prefs = await SharedPreferences.getInstance();
         // اختيار صريح أثناء التحميل (setHidden) لا يُدهس بنتيجته.
         if (!_loaded) hidden.value = prefs.getBool(prefKey) ?? false;
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'vault: visibility pref load failed',
+          StackTrace.current,
+          kind: 'vault',
+          where: 'vault:visibility-load',
+          errorType: '${e.runtimeType}',
+        );
         _loading = null;
         return hidden.value;
       }

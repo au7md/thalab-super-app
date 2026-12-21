@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'adhkar_data.dart';
+import './error_log.dart';
 
 /// توحيد احتساب تقدّم الأذكار اليومي بين كل المداخل.
 ///
@@ -294,7 +295,14 @@ abstract final class DatedPrefsPrune {
           }
         }
       }
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'adhkar: khatma tasks cleanup failed',
+        StackTrace.current,
+        kind: 'adhkar',
+        where: 'adhkar:khatma-cleanup',
+        errorType: '${e.runtimeType}',
+      );
       // JSON فاسد لا يوقف التنظيف ولا المزامنة.
     }
     return removed;

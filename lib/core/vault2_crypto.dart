@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:pointycastle/export.dart';
 
+import './error_log.dart';
+
 /// تشفير محتوى «جيب الثعلب السري» (حسابات، ملاحظات، ملفات، كبسولات).
 ///
 /// الخزنة القديمة وتشفيرها حُذفا نهائيًا بأمر أحمد وبلا ترحيل، فهذا
@@ -212,7 +214,14 @@ class Vault2Crypto {
     if (plain == null) return null;
     try {
       return utf8.decode(plain);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: decrypted payload is not UTF-8',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:decrypt-utf8',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
   }
@@ -226,7 +235,14 @@ class Vault2Crypto {
     if (plain == null) return null;
     try {
       return utf8.decode(plain);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: decrypted string is not UTF-8',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:decrypt-string',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
   }
@@ -271,7 +287,14 @@ class Vault2Crypto {
           ),
         );
       return cipher.process(ct);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: decrypt failed',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:decrypt-bytes',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
   }
@@ -360,7 +383,14 @@ class Vault2Crypto {
   static Uint8List? b64ToBytes(String s) {
     try {
       return base64Decode(s);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: base64 decode failed',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:b64-decode',
+        errorType: '${e.runtimeType}',
+      );
       return null;
     }
   }

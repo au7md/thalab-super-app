@@ -188,15 +188,20 @@ void main() {
         'vault2:write-verify-decrypt',
         'vault2:write-verify-size',
         'vault2:cleanup-after-failed-write',
+        'vault:legacy-keys-parse',
+        'vault:key-test',
+        'vault:import-rollback',
       ],
       'lib/core/backup_prefs.dart': [
         'backup:apply-plan',
         'backup:rollback',
         'backup:restore-prefs',
+        'backup:prefs-revive',
       ],
       'lib/core/hub_service_backup.dart': [
         'backup:import-apply',
         'backup:import-resync',
+        'backup:import-parse',
       ],
       'lib/features/rafiq/quran_khatma.dart': ['khatma:delete-existing'],
       // المرحلة ٢: المواضع الغامضة اللي اتقرر تسجيلها.
@@ -227,7 +232,42 @@ void main() {
         'notify:pomodoro-show',
       ],
       'lib/core/update_checker.dart': ['net:update-check'],
-      'lib/core/adhan_sounds.dart': ['adhan:import-rollback'],
+      'lib/core/adhan_sounds.dart': [
+        'adhan:import-rollback',
+        'adhan:migrate-delete',
+        'adhan:parse-user-sounds',
+      ],
+
+      // المرحلة ٤: الـcatch(_) الباقية في core.
+      'lib/core/adhkar_progress.dart': ['adhkar:khatma-cleanup'],
+      'lib/core/backup_crypto.dart': [
+        'backup:envelope-parse',
+        'backup:fields-decode',
+        'backup:decrypt-utf8',
+      ],
+      'lib/core/location_places.dart': ['location:saved-places-decode'],
+      'lib/core/rafiq_notifications_service.dart': [
+        'notifications:last-error-write',
+        'notifications:exact-alarms-check',
+        'notifications:enabled-check',
+        'notifications:adhan-state',
+        'notifications:pocket-capsule-decode',
+        'notifications:state-decode',
+      ],
+      'lib/core/study_habits_logic.dart': [
+        'study:list-decode',
+        'study:tasks-decode',
+      ],
+      'lib/core/tasbih_stats.dart': ['tasbih:stats-decode'],
+      'lib/core/vault2_crypto.dart': [
+        'vault:decrypt-utf8',
+        'vault:decrypt-string',
+        'vault:decrypt-bytes',
+        'vault:b64-decode',
+      ],
+      'lib/core/vault2_envelope.dart': ['vault:envelope-parse'],
+      'lib/core/vault2_models.dart': ['vault:index-decode'],
+      'lib/core/vault_visibility.dart': ['vault:visibility-load'],
     };
 
     test('كل موضع بيتسجل برسالة ثابتة + where + نوع الخطأ', () {
@@ -258,11 +298,12 @@ void main() {
     });
 
     test('مفيش تسجيل جديد برة مواضع المرحلة ١', () {
-      for (final path in ['lib/core/rafiq_notifications_service.dart']) {
+      // السجل نفسه مايسجّلش من جواه (تسجيل لا نهائي).
+      for (final path in ['lib/core/error_log.dart']) {
         expect(
           src(path),
           isNot(contains('ErrorLog.instance.record(')),
-          reason: '$path لسه من غير تسجيل في المرحلة ١',
+          reason: '$path: السجل مايسجّلش من جواه',
         );
       }
     });

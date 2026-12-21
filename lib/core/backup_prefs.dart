@@ -300,7 +300,14 @@ Object? sanitizeAudioBackupValue(String key, Object? value) {
   Object? decoded;
   try {
     decoded = jsonDecode(value);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'backup: stored value revive failed',
+      StackTrace.current,
+      kind: 'backup',
+      where: 'backup:prefs-revive',
+      errorType: '${e.runtimeType}',
+    );
     return value;
   }
   if (decoded is! Map) return value;

@@ -6,6 +6,7 @@ import 'package:pointycastle/export.dart';
 
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import './error_log.dart';
 
 /// نسخة احتياطية مشفّرة اختياريًا بكلمة مرور يختارها المستخدم.
 ///
@@ -152,7 +153,14 @@ class BackupCrypto {
     final Object? decoded;
     try {
       decoded = jsonDecode(envelopeJson);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup: envelope is not valid JSON',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:envelope-parse',
+        errorType: '${e.runtimeType}',
+      );
       throw const BackupCryptoException(BackupCryptoError.notEncrypted);
     }
     if (decoded is! Map || decoded['format'] != format) {
@@ -184,7 +192,14 @@ class BackupCrypto {
       salt = base64Decode(saltB64);
       nonce = base64Decode(nonceB64);
       ct = base64Decode(ciphertextB64);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup: envelope fields are not base64',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:fields-decode',
+        errorType: '${e.runtimeType}',
+      );
       throw const BackupCryptoException(BackupCryptoError.malformed);
     }
     if (salt.length < 16 ||
@@ -213,7 +228,14 @@ class BackupCrypto {
       );
     try {
       return utf8.decode(cipher.process(ct));
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup: decrypted payload is not UTF-8',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:decrypt-utf8',
+        errorType: '${e.runtimeType}',
+      );
       throw const BackupCryptoException(
         BackupCryptoError.wrongPasswordOrTampered,
       );

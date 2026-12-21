@@ -83,7 +83,14 @@ extension ThalabHubBackup on ThalabHubService {
     final Object? decodedRaw;
     try {
       decodedRaw = jsonDecode(plain);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup: import file is not valid JSON',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:import-parse',
+        errorType: '${e.runtimeType}',
+      );
       return BackupImportResult.invalidFile;
     }
     if (decodedRaw is! Map<String, dynamic> ||

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import './error_log.dart';
+
 /// منطق السبحة النقي: أهداف وإحصاءات وأذكار مخصصة — بلا واجهة،
 /// حتى يُختبر وحده وتستعمله الشاشة كما هو.
 ///
@@ -44,7 +46,14 @@ class TasbihPhrase {
             ),
           );
         }
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'tasbih: stored stats JSON unreadable',
+          StackTrace.current,
+          kind: 'tasbih',
+          where: 'tasbih:stats-decode',
+          errorType: '${e.runtimeType}',
+        );
         return null;
       }
       return null;
