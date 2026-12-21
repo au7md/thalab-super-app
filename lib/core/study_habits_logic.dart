@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import './error_log.dart';
+
 /// منطق نقي لركن الطلاب (قابل للاختبار بلا واجهة).
 ///
 /// كل قراءة من التخزين تمرّ من هنا: قيمة مشوّهة واحدة (نسخة احتياطية
@@ -67,7 +69,14 @@ List<dynamic> _decodeList(String? raw) {
   try {
     final v = jsonDecode(raw);
     return v is List ? v : const [];
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'study: stored list JSON unreadable',
+      StackTrace.current,
+      kind: 'study',
+      where: 'study:list-decode',
+      errorType: '${e.runtimeType}',
+    );
     return const [];
   }
 }
@@ -262,7 +271,14 @@ Map<String, List<String>> parseSchedule(String? raw) {
           .toList();
       out.putIfAbsent(code, () => []).addAll(tasks);
     }
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'study: stored tasks JSON unreadable',
+      StackTrace.current,
+      kind: 'study',
+      where: 'study:tasks-decode',
+      errorType: '${e.runtimeType}',
+    );
     return out;
   }
   for (final code in out.keys) {

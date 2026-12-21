@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'arabic_text.dart';
+import './error_log.dart';
 
 /// منطق منتقي موقع المواقيت النقي: مصدر الموقع الحالي، نتيجة محاولة
 /// GPS، والأماكن المحفوظة (مفضلة المدن + نقطة GPS يحفظها المستخدم).
@@ -123,7 +124,14 @@ List<SavedPlace> decodeSavedPlaces(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'location: saved places JSON unreadable',
+      StackTrace.current,
+      kind: 'location',
+      where: 'location:saved-places-decode',
+      errorType: '${e.runtimeType}',
+    );
     return const <SavedPlace>[];
   }
   if (decoded is! List) return const <SavedPlace>[];

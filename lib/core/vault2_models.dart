@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import './error_log.dart';
 
 /// «جيب الثعلب السري» — إعادة بناء من الصفر بأمر أحمد (2026-12-17):
 /// الخزنة القديمة حُذفت نهائيًا (شاشتها وتشفيرها وجزء hub_service_vault)
@@ -231,7 +232,14 @@ class Vault2Index {
       if (decoded is Map) {
         return Vault2Index.fromJson(Map<String, dynamic>.from(decoded));
       }
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'vault: index JSON unreadable',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:index-decode',
+        errorType: '${e.runtimeType}',
+      );
       // نتجاهل ونرجع فهرساً فارغاً؛ لا حذف لأي ملف هنا.
     }
     return const Vault2Index();

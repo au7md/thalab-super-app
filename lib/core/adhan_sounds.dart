@@ -237,7 +237,14 @@ class AdhanSounds {
           }
         }
       }
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'adhan: orphan sound file delete failed',
+        StackTrace.current,
+        kind: 'adhan',
+        where: 'adhan:migrate-delete',
+        errorType: '${e.runtimeType}',
+      );
       // فشل الحذف لا يكسر الهجرة ولا الجدولة؛ الملفات اليتيمة لا
       // تُعرض ولا تُشغَّل لأن معرّفاتها خارج الاختيارات أصلًا.
     }
@@ -495,7 +502,14 @@ class UserAdhanSounds {
               .whereType<UserAdhanSound>()
               .toList();
         }
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'adhan: user sounds JSON unreadable',
+          StackTrace.current,
+          kind: 'adhan',
+          where: 'adhan:parse-user-sounds',
+          errorType: '${e.runtimeType}',
+        );
         // بيانات تالفة: قائمة فارغة بدل انهيار؛ الملفات اليتيمة
         // لا تُعرض ولا تُشغَّل لأن لا بيانات تربطها باختيار.
         parsed = [];

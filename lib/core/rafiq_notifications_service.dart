@@ -21,6 +21,7 @@ import 'locale_controller.dart';
 import 'adhkar_progress.dart';
 import 'prayer_calc.dart';
 import 'prayer_settings.dart';
+import './error_log.dart';
 
 /// نصوص الإشعارات بلغة الواجهة المحفوظة (الخدمة بلا BuildContext)؛
 /// تُخبز وقت الجدولة، فتغيير اللغة يعيد الجدولة من الإعدادات.
@@ -371,7 +372,15 @@ class RafiqNotificationsService {
         'notif_last_error',
         '[${DateTime.now().toIso8601String()}] $where: $e',
       );
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'notifications: writing last error failed',
+        StackTrace.current,
+        kind: 'notifications',
+        where: 'notifications:last-error-write',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   /// مزامنة كاملة بلا خطأ جديد: «آخر خطأ» القديم زال سببه فلا
@@ -505,7 +514,14 @@ class RafiqNotificationsService {
   Future<bool> canScheduleExactAlarms() async {
     try {
       return (await _android?.canScheduleExactNotifications()) ?? false;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'notifications: exact alarm check failed',
+        StackTrace.current,
+        kind: 'notifications',
+        where: 'notifications:exact-alarms-check',
+        errorType: '${e.runtimeType}',
+      );
       return false;
     }
   }
@@ -528,7 +544,14 @@ class RafiqNotificationsService {
   Future<bool> notificationsEnabled() async {
     try {
       return (await _android?.areNotificationsEnabled()) ?? false;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'notifications: notifications-enabled check failed',
+        StackTrace.current,
+        kind: 'notifications',
+        where: 'notifications:enabled-check',
+        errorType: '${e.runtimeType}',
+      );
       return false;
     }
   }
@@ -848,7 +871,14 @@ class RafiqNotificationsService {
     try {
       final r = await _adhanChannel.invokeMapMethod<String, dynamic>('state');
       return r ?? const {};
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'notifications: adhan channel state failed',
+        StackTrace.current,
+        kind: 'notifications',
+        where: 'notifications:adhan-state',
+        errorType: '${e.runtimeType}',
+      );
       return const {};
     }
   }
@@ -1693,7 +1723,14 @@ class RafiqNotificationsService {
       try {
         final decoded = _decodePocketCapsuleMap(raw);
         previous.addAll(decoded);
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'notifications: pocket capsule JSON unreadable',
+          StackTrace.current,
+          kind: 'notifications',
+          where: 'notifications:pocket-capsule-decode',
+          errorType: '${e.runtimeType}',
+        );
         // خريطة تالفة: نبدأ من صفر بدل التعطل.
       }
     }
@@ -1850,7 +1887,14 @@ class RafiqNotificationsService {
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return;
       state = Map<String, dynamic>.from(decoded);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'notifications: stored notification state unreadable',
+        StackTrace.current,
+        kind: 'notifications',
+        where: 'notifications:state-decode',
+        errorType: '${e.runtimeType}',
+      );
       return;
     }
     final deadlineMs = (state['deadlineMs'] as num?)?.toInt() ?? 0;
