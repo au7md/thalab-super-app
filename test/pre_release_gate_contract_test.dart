@@ -48,7 +48,7 @@ void main() {
             ]
             .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
             .join('\n')
-      : File(path).readAsStringSync();
+      : libSource(path);
 
   test('أصل الثعلب webp في pubspec والثابت معًا، لا png', () {
     expect(read('pubspec.yaml'), contains('assets/images/fox_icon.webp'));

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/lib_source.dart';
+
 /// عقد قناة audio_studio: كل طريقة يناديها Dart لازم يكون لها معالج
 /// في Kotlin، وإلا الميزة بتفشل بصمت (ده اللي حصل مع deleteAudios
 /// وgetWaveform: حذف التسجيلات مستحيل والموجة عشوائية مزيفة).
@@ -16,7 +18,7 @@ void main() {
           .map((f) => f.path),
       'lib/features/music/voice_recorder_screen.dart',
       'lib/features/music/audio_trimmer_screen.dart',
-    ].map((p) => File(p).readAsStringSync()).join('\n');
+    ].map((p) => libSource(p)).join('\n');
     final kotlin = File(
       'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt',
     ).readAsStringSync();

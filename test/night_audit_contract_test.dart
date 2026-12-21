@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/lib_source.dart';
+
 /// عقود إصلاحات المراجعة الليلية الساكنة (خارج الويدجت/الأذان/الخزنة):
 /// فحص مصدر لأن السلوك (خروج أثناء تشفير، هدف لمس، سجل release)
 /// يحتاج منصة/شاشة حقيقية؛ العقد يثبّت نقطة الإصلاح نفسها.
@@ -83,7 +85,9 @@ void main() {
     });
 
     test('قائمة التسجيل لها تسمية لقارئ الشاشة', () {
-      final recorder = read('lib/features/music/voice_recorder_screen.dart');
+      final recorder = libSource(
+        'lib/features/music/voice_recorder_screen.dart',
+      );
       expect(recorder, contains('tooltip: l10n.musicMoreOptions'));
     });
 
