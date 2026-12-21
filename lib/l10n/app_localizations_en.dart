@@ -7248,6 +7248,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensesFontReadex => 'Readex Pro font';
 
   @override
+  String get licensesFontCairo => 'Cairo font';
+
+  @override
+  String get licensesFontAlexandria => 'Alexandria font';
+
+  @override
   String get licensesQuranTextTitle => 'Quran text';
 
   @override
