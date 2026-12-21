@@ -195,7 +195,14 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         }));
       }
       return true;
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'audio trimmer: load working file failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:audio-trim-load',
+        errorType: '${e.runtimeType}',
+      );
       if (!mounted) return false;
       setState(() {
         _loadError = 'load';
@@ -407,7 +414,14 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               ? l10n.trimmerEditFailed
               : l10n.trimmerEditFailedDetail(detail));
       await _loadWorking(_working, start: _start, end: _end);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'audio trimmer: edit failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:audio-trim-edit',
+        errorType: '${e.runtimeType}',
+      );
       _toast(l10n.trimmerEditFailed);
       await _loadWorking(_working, start: _start, end: _end);
     } finally {

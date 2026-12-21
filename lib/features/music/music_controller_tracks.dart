@@ -103,7 +103,15 @@ extension MusicControllerTracks on MusicController {
             }) ??
             '';
         if (out.isNotEmpty) n++;
-      } catch (_) {}
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: export track to folder failed',
+          StackTrace.current,
+          kind: 'media',
+          where: 'music:export-to-folder',
+          errorType: '${e.runtimeType}',
+        );
+      }
     }
     if (n > 0) await loadLibrary(silent: true);
     return n;

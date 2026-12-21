@@ -89,6 +89,12 @@ void main() {
   });
 
   group('قرارات المواضع الغامضة', () {
+    test('فشل فحص التحديث بيتسجل مرة واحدة في الجلسة', () {
+      final code = src('lib/core/update_checker.dart');
+      expect(code, contains('bool _updateCheckLogged = false;'));
+      expect(code, contains('if (!_updateCheckLogged) {'));
+    });
+
     test('فشل تحديد الموقع بيتسجل مرة واحدة في الجلسة', () {
       final code = src('lib/features/rafiq/prayer_times_screen.dart');
       expect(code, contains('bool _gpsFailureLogged = false;'));
@@ -131,12 +137,32 @@ void main() {
       // المرحلة ٢: المواضع الغامضة اللي اتقرر تسجيلها.
       'lib/features/rafiq/adhan_screen.dart': ['adhan:screen-load'],
       'lib/features/music/audio_trimmer_screen.dart': [
-        'media:audio-trim-export'
+        'media:audio-trim-load',
+        'media:audio-trim-edit',
+        'media:audio-trim-export',
       ],
       'lib/features/music/music_controller_library.dart': [
-        'music:library-scan'
+        'music:library-scan',
+        'music:init',
       ],
       'lib/features/rafiq/prayer_times_screen.dart': ['prayer:gps-update'],
+      // المرحلة ٣: أفعال المستخدم والإشعارات والشبكة.
+      'lib/features/music/music_controller_tracks.dart': [
+        'music:export-to-folder'
+      ],
+      'lib/features/music/voice_recorder_screen.dart': [
+        'music:voice-preview',
+        'music:voice-preview-seek',
+      ],
+      'lib/features/music/music_lyrics_eq_sheet.dart': ['music:lyrics-load'],
+      'lib/features/more/backup/backup_screen.dart': ['backup:import-file'],
+      'lib/core/pdf_export.dart': ['pdf:save-downloads', 'pdf:external-dir'],
+      'lib/features/more/focus/pomodoro_screen.dart': [
+        'notify:pomodoro-schedule',
+        'notify:pomodoro-show',
+      ],
+      'lib/core/update_checker.dart': ['net:update-check'],
+      'lib/core/adhan_sounds.dart': ['adhan:import-rollback'],
     };
 
     test('كل موضع بيتسجل برسالة ثابتة + where + نوع الخطأ', () {
@@ -166,10 +192,6 @@ void main() {
     test('مفيش تسجيل جديد برة مواضع المرحلة ١', () {
       for (final path in [
         'lib/core/rafiq_notifications_service.dart',
-        'lib/features/more/focus/pomodoro_screen.dart',
-        'lib/core/update_checker.dart',
-        'lib/core/pdf_export.dart',
-        'lib/features/music/voice_recorder_screen.dart',
       ]) {
         expect(src(path), isNot(contains('ErrorLog.instance.record(')),
             reason: '$path لسه من غير تسجيل في المرحلة ١');

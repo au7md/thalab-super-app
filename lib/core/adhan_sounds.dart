@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'muezzin_catalog.dart';
+import 'error_log.dart';
 
 /// أصوات الأذان المتاحة أوفلاين: مؤذنون افتراضيون لكل فرض،
 /// وتنبيه النظام، و14 تسجيل مؤذن
@@ -583,7 +584,14 @@ class UserAdhanSounds {
     _cache = [..._cache, sound];
     try {
       await _persist();
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'adhan sounds: import rollback',
+        StackTrace.current,
+        kind: 'data',
+        where: 'adhan:import-rollback',
+        errorType: '${e.runtimeType}',
+      );
       _cache = _cache.where((s) => s.id != id).toList();
       if (await target.exists()) await target.delete();
       throw const UserAdhanException(UserAdhanError.copyFailed);

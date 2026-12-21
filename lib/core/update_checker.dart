@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_info.dart';
 import 'release_notes.dart';
+import 'error_log.dart';
 
 /// حالة فحص التحديث كما تظهر للمستخدم — كل حالة لها نصها الصادق،
 /// ولا حالة تتظاهر بغيرها (الفشل ليس «إنت على أحدث نسخة»).
@@ -74,6 +75,9 @@ UpdateCheckResult resolveUpdateState({
 /// بعد يوم واحد لا بعد عشرة، حتى لا يضيع تحديث بسبب فشل عابر.
 /// الفحص التلقائي يقدر المستخدم يوقفه من الإعدادات
 /// ([setEnabled])، وساعتها مفيش أي طلب شبكة بيحصل من الفحص ده.
+/// فشل فحص التحديث بيتسجل مرة واحدة في الجلسة كحد أقصى.
+bool _updateCheckLogged = false;
+
 class UpdateChecker {
   UpdateChecker._();
 
@@ -131,7 +135,18 @@ class UpdateChecker {
       final tag = '${json['tag_name'] ?? ''}'.trim();
       if (tag.isEmpty) return null;
       return tag.replaceFirst(RegExp('^[vV]'), '');
-    } catch (_) {
+    } catch (e) {
+      // فشل فحص التحديث: مرة واحدة في الجلسة كحد أقصى (قرار أحمد).
+      if (!_updateCheckLogged) {
+        _updateCheckLogged = true;
+        ErrorLog.instance.record(
+          'update check: network failed',
+          StackTrace.current,
+          kind: 'net',
+          where: 'net:update-check',
+          errorType: '${e.runtimeType}',
+        );
+      }
       return null;
     } finally {
       client.close(force: true);

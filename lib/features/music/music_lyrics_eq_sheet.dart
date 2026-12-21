@@ -16,6 +16,7 @@ import 'lyrics_logic.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 
 RoundedRectangleBorder _sheetShape() => const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -122,7 +123,14 @@ class _LyricsSheetState extends State<_LyricsSheet> {
       final String text;
       try {
         text = utf8.decode(await File(file.path).readAsBytes());
-      } catch (_) {
+      } catch (e) {
+        ErrorLog.instance.record(
+          'lyrics: read picked file failed',
+          StackTrace.current,
+          kind: 'media',
+          where: 'music:lyrics-load',
+          errorType: '${e.runtimeType}',
+        );
         if (mounted) _snack(context, l.musicLyricsUnreadable);
         return;
       }

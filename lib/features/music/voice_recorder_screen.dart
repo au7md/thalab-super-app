@@ -25,6 +25,7 @@ import 'audio_trimmer_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'music_controller.dart';
 import 'recording_chapters.dart';
+import '../../core/error_log.dart';
 
 class _Rec {
   final String id;
@@ -532,7 +533,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       setState(() => _playingId = r.id);
       await _loadPreview(r);
       _preview.play();
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'voice recorder: preview play failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'music:voice-preview',
+        errorType: '${e.runtimeType}',
+      );
       _toast(l10n.recorderPlayFailed);
       if (mounted) setState(() => _playingId = null);
     }
@@ -674,7 +682,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       }
       await _preview.seek(Duration(seconds: sec));
       _preview.play();
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'voice recorder: preview seek failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'music:voice-preview-seek',
+        errorType: '${e.runtimeType}',
+      );
       _toast(l10n.recorderPlayFailed);
       if (mounted) setState(() => _playingId = null);
     }
