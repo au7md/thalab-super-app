@@ -16,6 +16,7 @@ import '../../core/rafiq_notifications_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'adhkar_hub_screen.dart';
 import 'qibla_screen.dart';
+import '../../core/error_log.dart';
 
 /// شاشة الأذان كما في محاكاة widgets-adhan-v2 بالضبط:
 /// قرص ملوّن حسب الصلاة حوله مدار منقّط يدور ببطء ونقطة
@@ -352,9 +353,16 @@ class _AdhanScreenState extends State<AdhanScreen>
           qiblaDegrees: Qibla(Coordinates(lat, lng)).direction,
         );
       });
-    } catch (_) {
+    } catch (e) {
       // فشل تحميل المواقيت لا يكسر الشاشة: عرض احتياطي بوقت
       // البدء نفسه وشرائح فارغة تُخفى.
+      ErrorLog.instance.record(
+        'adhan screen: load times failed',
+        StackTrace.current,
+        kind: 'ui',
+        where: 'adhan:screen-load',
+        errorType: '${e.runtimeType}',
+      );
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       setState(() {

@@ -20,6 +20,7 @@ import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trim_logic.dart';
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 
 /// لقطة من حالة التحرير للتراجع (Undo).
 class _EditSnapshot {
@@ -541,7 +542,14 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         SnackBar(content: Text(l10n.trimmerSaved)),
       );
       nav.pop(true);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'audio trim export failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:audio-trim-export',
+        errorType: '${e.runtimeType}',
+      );
       _toast(l10n.trimmerSaveFailed);
       if (mounted) setState(() => _busy = false);
     }

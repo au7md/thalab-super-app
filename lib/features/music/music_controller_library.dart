@@ -255,7 +255,16 @@ extension MusicControllerLibrary on MusicController {
           ));
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      // فشل مسح مجلد: مكتبة ناقصة في العرض، والمستخدم مش هيعرف.
+      ErrorLog.instance.record(
+        'music library scan failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'music:library-scan',
+        errorType: '${e.runtimeType}',
+      );
+    }
 
     collected.sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
     tracks = collected;
