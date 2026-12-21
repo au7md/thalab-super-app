@@ -157,6 +157,9 @@ const _extractedFiles = [
   // U6: إشعارات رفيق ومركزها (أسماء المؤذنين من كتالوج الأذان).
   'lib/core/rafiq_notifications_service.dart',
   'lib/features/rafiq/notifications_hub_screen.dart',
+  'lib/features/rafiq/notifications_hub_load.dart',
+  'lib/features/rafiq/notifications_hub_sounds.dart',
+  'lib/features/rafiq/notifications_hub_widgets.dart',
   // U8أ: أوراق الموسيقى والاستوديو والمشغّل الكامل.
   'lib/features/music/music_sheets.dart',
   'lib/features/music/music_studio_screen.dart',
