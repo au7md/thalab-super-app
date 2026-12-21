@@ -45,7 +45,9 @@ abstract final class OnboardingState {
     if (reducedMotion) {
       return const Duration(milliseconds: 350);
     }
-    return Duration(milliseconds: isFirstLaunch ? 1100 : 900);
+    // أول تشغيل يأخذ وقته (تقديم الترحيب)، وما بعده لمحة قصيرة
+    // تساوي مدة تشكّل المشهد نفسها.
+    return Duration(milliseconds: isFirstLaunch ? 1450 : 450);
   }
 
   /// حفظ إتمام الترحيب (إنهاءً أو تخطيًا).
