@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/vault2_credential.dart';
 
+import 'support/lib_source.dart';
+
 /// محاكاة الخزنة المعتمدة: اختيار ٤/٥/٦/نمط/نص بدقة،
 /// والخزنة القائمة برقم ٦ تفتح كما هي بلا مسح.
 void main() {
@@ -99,7 +101,7 @@ void main() {
   });
 
   group('عقود المصدر', () {
-    String read(String path) => File(path).readAsStringSync();
+    String read(String path) => libSource(path);
 
     test('المخزن يحفظ الطريقة تلميحًا ولا يمس الاشتقاق', () {
       final store = read('lib/core/vault2_store.dart');
@@ -107,7 +109,9 @@ void main() {
       expect(store, contains('Vault2Credential.isValid(method, pin)'));
       expect(
         store,
-        contains('prefs.setString(kCredMethod, method.storageValue)'),
+        contains(
+          'prefs.setString(Vault2Store.kCredMethod, method.storageValue)',
+        ),
       );
       // الفتح كما كان: أي سر يمر للاشتقاق بلا شرط طول جديد،
       // فخزنة ٦ القائمة تفتح برقمها الحالي.

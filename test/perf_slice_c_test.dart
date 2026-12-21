@@ -75,7 +75,7 @@ void main() {
   });
 
   test('المصحف: cacheWidth وبلا existsSync في البناء', () {
-    final code = src('lib/features/rafiq/quran_reader.dart');
+    final code = src('lib/features/rafiq/quran_screen.dart');
     expect(code, contains('cacheWidth: cacheWidth'));
     expect(code, isNot(contains('.existsSync()')));
     expect(code, contains('_scanLocalPages'));

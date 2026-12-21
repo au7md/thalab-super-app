@@ -1,0 +1,63 @@
+part of 'vault2_store.dart';
+
+// جزء من نفس مكتبة vault2_store.dart، فالدوال دي أعضاء في
+// Vault2Store، والنداءات على أعضائه الخاصة مش استخدام خارجي.
+// ignore_for_file: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+
+/// محو الخزنة بالكامل.
+/// اتقصّ من vault2_store.dart زي ما هو، بلا أي تغيير.
+
+extension Vault2StoreWipe on Vault2Store {
+  /// مسح الجيب بالكامل: كل مفاتيحه وبصمته وملفاته ومواعيد إشعارات
+  /// كبسولاته وبقايا القديمة وعلامات الترحيل الميتة — يصفّر كل شيء
+  /// فيبدأ الجيب من إنشاء رقم جديد. إلغاء الإشعارات المجدولة نفسها
+  /// مسؤولية الواجهة عبر خدمة الإشعارات (sync بقائمة فارغة).
+  Future<void> wipe() {
+    // إلغاء فوري لهجرة/لفّ بصمة/إكمال بصمة جارٍ قبل أن يبدأ
+    // المسح المتسلسل، فلا يبعث أيٌّ منها ظرفًا أو ملفوفًا بعده.
+    _maintenanceEpoch++;
+    _generation++;
+    return _serialized(_wipe);
+  }
+
+  Future<void> _wipe() async {
+    final prefs = await _prefs;
+    for (final k in <String>[
+      Vault2Store.kPinHash,
+      Vault2Store.kPinSalt,
+      Vault2Store.kKekSalt,
+      Vault2Store.kWrapped,
+      Vault2Store.kKekBundle,
+      Vault2Store.kKekBundleV3,
+      Vault2Store.kKekBundleV3Pending,
+      Vault2Store.kBioWrapped,
+      Vault2Store.kIndex,
+      Vault2Store.kIndexArchive,
+      Vault2Store.kFails,
+      Vault2Store.kLockUntil,
+      Vault2Store.kBio,
+      Vault2Store.kCredMethod,
+      Vault2Store.kCapsuleNotif,
+      ...Vault2Store._deadMigrationKeys,
+    ]) {
+      await prefs.remove(k);
+    }
+    await Vault2Store.purgeOldVaultRemnants();
+    await clearKeyForBiometrics();
+    await Vault2Keystore.deleteKeys();
+    await clearExportTemp();
+    try {
+      final root = await _rootDir();
+      if (await root.exists()) await root.delete(recursive: true);
+    } catch (e) {
+      debugPrint('pocket wipe dir: $e');
+    }
+    _generation++;
+    _key = null;
+    items = [];
+    _thumbs.clear();
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------ الصور المصغّرة
+}
