@@ -3499,6 +3499,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get releaseNote121Mushaf =>
+      'The Quran reading screen is rebuilt: a cleaner bar, saved zoom, and a verse card with four actions.';
+
+  @override
+  String get releaseNote121Marks =>
+      'Marks and the khatma now live in the reading path, and the khatma is its own unit.';
+
+  @override
+  String get releaseNote121Cards =>
+      'Share cards for the verse and the page, and juz or surah download for offline reading.';
+
+  @override
+  String get releaseNote121Tafsir =>
+      'Verse tafsir from Tafsir al-Muyassar, credited to the Complex, with a tafsir card.';
+
+  @override
+  String get releaseNote121Sources =>
+      'An open-licence fallback muezzin, and a Sources and credits screen naming every source.';
+
+  @override
   String get whatsNewOk => 'Got it';
 
   @override

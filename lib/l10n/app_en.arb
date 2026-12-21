@@ -1311,7 +1311,12 @@
       }
     }
   },
-  "whatsNewOk": "Got it",
+    "releaseNote121Mushaf": "The Quran reading screen is rebuilt: a cleaner bar, saved zoom, and a verse card with four actions.",
+  "releaseNote121Marks": "Marks and the khatma now live in the reading path, and the khatma is its own unit.",
+  "releaseNote121Cards": "Share cards for the verse and the page, and juz or surah download for offline reading.",
+  "releaseNote121Tafsir": "Verse tafsir from Tafsir al-Muyassar, credited to the Complex, with a tafsir card.",
+  "releaseNote121Sources": "An open-licence fallback muezzin, and a Sources and credits screen naming every source.",
+"whatsNewOk": "Got it",
   "updateAvailableTitle": "Version {version} is available",
   "@updateAvailableTitle": {
     "placeholders": {

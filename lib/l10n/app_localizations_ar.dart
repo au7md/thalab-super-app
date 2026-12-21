@@ -3473,6 +3473,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get releaseNote121Mushaf =>
+      'شاشة قراءة المصحف اتعادت: شريط أنيق، تكبير محفوظ، وبطاقة آية بأربع أدوات.';
+
+  @override
+  String get releaseNote121Marks =>
+      '«علاماتي» و«الختمة» بقوا في مسار القراءة، والختمة بقت وحدة مستقلة.';
+
+  @override
+  String get releaseNote121Cards =>
+      'كروت مشاركة للآية والصفحة، وتنزيل جزء أو سورة للقراءة بدون نت.';
+
+  @override
+  String get releaseNote121Tafsir =>
+      'تفسير الآية من «التفسير الميسر» بنسبة صريحة للمجمع، مع كارت تفسير.';
+
+  @override
+  String get releaseNote121Sources =>
+      'مؤذن احتياطي مفتوح الترخيص، وشاشة «المصادر والحقوق» تسمّي كل مصدر.';
+
+  @override
   String get whatsNewOk => 'تمام';
 
   @override
