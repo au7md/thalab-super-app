@@ -30,11 +30,6 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                 _verseMarks['$surahNum:$verseNum']?.bookmarked ?? false;
             final plain =
                 '﴿$verseText﴾\n— ${l10n.mushafVerseRef(quran.getSurahNameArabic(surahNum), verseNum)}';
-            // زر بسطر واحد لا ينكسر أبدًا («تحرير للمشاركة» كاملة).
-            Widget actionLabel(String text) => FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(text, maxLines: 1, softWrap: false),
-            );
             return SafeArea(
               child: Container(
                 margin: const EdgeInsets.fromLTRB(10, 0, 10, 12),
@@ -151,14 +146,10 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                     Row(
                       children: [
                         Expanded(
-                          flex: 10,
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                              ),
-                            ),
-                            onPressed: () async {
+                          child: _verseActionTile(
+                            icon: Icons.copy_rounded,
+                            label: l10n.verseToolbarCopy,
+                            onTap: () async {
                               await Clipboard.setData(
                                 ClipboardData(text: plain),
                               );
@@ -171,39 +162,29 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                                   ),
                                 );
                             },
-                            icon: const Icon(Icons.copy_rounded, size: 17),
-                            label: actionLabel(l10n.verseToolbarCopy),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          flex: 14,
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: ThalabPalette.orange,
-                              foregroundColor: ThalabTheme.onAccent,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                              ),
-                            ),
-                            onPressed: () {
+                          child: _verseActionTile(
+                            icon: Icons.share_rounded,
+                            label: l10n.mushafActionShare,
+                            primary: true,
+                            onTap: () {
                               Navigator.pop(sheetContext);
                               _openShareEditor(surahNum, verseNum, verseText);
                             },
-                            icon: const Icon(Icons.share_rounded, size: 17),
-                            label: actionLabel(l10n.verseToolbarShare),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          flex: 10,
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                              ),
-                            ),
-                            onPressed: () async {
+                          child: _verseActionTile(
+                            icon: bookmarked
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            label: l10n.verseToolbarBookmark,
+                            active: bookmarked,
+                            onTap: () async {
                               final saved = await _toggleVerseBookmark(
                                 surahNum,
                                 verseNum,
@@ -222,14 +203,14 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                                   ),
                                 );
                             },
-                            icon: Icon(
-                              bookmarked
-                                  ? Icons.bookmark_rounded
-                                  : Icons.bookmark_border_rounded,
-                              size: 17,
-                              color: bookmarked ? ThalabPalette.orange : null,
-                            ),
-                            label: actionLabel(l10n.verseToolbarBookmark),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _verseActionTile(
+                            icon: Icons.menu_book_rounded,
+                            label: l10n.mushafTafsir,
+                            onTap: () => _showTafsirPending(sheetContext),
                           ),
                         ),
                       ],
@@ -239,6 +220,100 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  /// زر فعل واحد في شيت الآية: أيقونة فوق النص في مربع هادئ،
+  /// وهدف لمس كامل. الأساسي (مشاركة) بلون الثعلب.
+  Widget _verseActionTile({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    bool primary = false,
+    bool active = false,
+  }) {
+    final bg = primary
+        ? ThalabPalette.orange
+        : (_isNight ? ThalabPalette.nightSoft : const Color(0xFFFFF3E2));
+    final fg = primary
+        ? ThalabTheme.onAccent
+        : (active ? ThalabPalette.orange : _readerInk);
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: ThalabTouch.min),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 20, color: fg),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// التفسير: الكارت جاهز، والنص مستني مصدرًا مرخّصًا موثّقًا.
+  void _showTafsirPending(BuildContext sheetContext) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: sheetContext,
+      backgroundColor: _isNight
+          ? ThalabPalette.nightCard
+          : const Color(0xFFFFFDF8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.mushafTafsirPendingTitle,
+                style: TextStyle(
+                  color: _readerInk,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.mushafTafsirPendingBody,
+                style: TextStyle(
+                  color: _readerMuted,
+                  fontSize: 13.5,
+                  height: 1.8,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
