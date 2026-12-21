@@ -423,6 +423,13 @@ class RafiqNotificationsService {
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
+  /// فشل تجهيز الإشعارات في هذا التشغيل. يُسجَّل ويُعرض في لوحة
+  /// الحالة، فلا يبقى الأذان صامتًا بلا سبب معروف للمستخدم.
+  bool _initFailed = false;
+
+  /// هل فشل التجهيز؟ تُقرأ من لوحة حالة الإشعارات.
+  bool get initFailed => _initFailed;
+
   /// وجهة ضغطة الإشعار: تُسجّلها الواجهة الرئيسية، وما يصل قبل
   /// جاهزيتها (إقلاع بارد) يُحفظ في [RafiqNotificationsService.pendingPayload] لتستهلكه.
   static void Function(String payload)? onNotificationTap;
@@ -510,7 +517,16 @@ class RafiqNotificationsService {
       // إذن الإشعارات فقط (أندرويد 13+). إذن الأذان الدقيق يُطلب من الواجهة
       // عند الحاجة، وليس عند كل تشغيل للتطبيق.
       _initialized = true;
+      _initFailed = false;
     } catch (e) {
+      _initFailed = true;
+      ErrorLog.instance.record(
+        'notifications: init failed',
+        StackTrace.current,
+        kind: 'notifications',
+        where: 'notifications:init',
+        errorType: '${e.runtimeType}',
+      );
       debugPrint('RafiqNotificationsService init error: $e');
     }
   }
