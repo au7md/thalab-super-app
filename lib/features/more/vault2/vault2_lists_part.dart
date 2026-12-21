@@ -42,6 +42,16 @@ extension _Vault2ListsPart on _Vault2ScreenState {
     return l10n.vaultSizeMb((bytes / (1024 * 1024)).toStringAsFixed(1));
   }
 
+  /// شارة نوع العنصر، أو صورة مصغّرة حقيقية لو كان العنصر صورة.
+  /// المصغّرة تُولَّد وتُشفَّر عند الإضافة (vault2_store_items)، وكانت
+  /// مكتوبة بلا قارئ؛ هنا تُقرأ أخيرًا فتظهر الصور في القائمة بدل نص
+  /// «صورة · الحجم» فقط.
+  Widget _vaultLeading(BuildContext context, int tab, Vault2Item item) {
+    final badge = _vaultBadge(context, tab);
+    if (item.kind != Vault2Kind.photo) return badge;
+    return _VaultThumb(itemId: item.id, fallback: badge);
+  }
+
   Widget _itemRow(BuildContext context, Vault2Item item) {
     final l10n = AppLocalizations.of(context);
     final tab = _tabOf(item);
@@ -61,7 +71,7 @@ extension _Vault2ListsPart on _Vault2ScreenState {
               .copyWith(color: Colors.transparent),
           child: Row(
             children: [
-              _vaultBadge(context, tab),
+              _vaultLeading(context, tab, item),
               const SizedBox(width: 11),
               Expanded(
                 child: Column(
@@ -311,6 +321,53 @@ extension _Vault2ListsPart on _Vault2ScreenState {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// مصغّرة صورة داخل صف الخزنة: تُقرأ مرة واحدة عند أول بناء للصف،
+/// وترجع لشارة النوع لو المصغّرة غائبة أو تالفة أو الخزنة مقفولة
+/// (readThumb يرجع null بلا مفتاح). الصف لا يسقط أبدًا بسبب صورة.
+class _VaultThumb extends StatefulWidget {
+  const _VaultThumb({required this.itemId, required this.fallback});
+
+  final String itemId;
+  final Widget fallback;
+
+  @override
+  State<_VaultThumb> createState() => _VaultThumbState();
+}
+
+class _VaultThumbState extends State<_VaultThumb> {
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final bytes = await Vault2Store.instance.readThumb(widget.itemId);
+    if (!mounted || bytes == null || bytes.isEmpty) return;
+    setState(() => _bytes = bytes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (bytes == null) return widget.fallback;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.memory(
+        bytes,
+        width: 40,
+        height: 40,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.low,
+        errorBuilder: (_, __, ___) => widget.fallback,
+      ),
     );
   }
 }
