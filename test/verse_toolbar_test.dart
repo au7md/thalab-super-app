@@ -4,7 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('شريط أرقام الآيات وكارت الآية: نسخ ومشاركة وعلامة فقط', () {
-    final src = File('lib/features/rafiq/quran_reader.dart').readAsStringSync();
+    // قارئ المصحف مكتبة واحدة موزّعة على أجزاء: المدخل + كل ملفات part.
+    final readerParts = RegExp(r"part '([^']+)';")
+        .allMatches(
+          File('lib/features/rafiq/quran_screen.dart').readAsStringSync(),
+        )
+        .map((m) => m.group(1)!)
+        .toList();
+    final src = [
+      'quran_reader.dart',
+      ...readerParts,
+    ].map((f) => File('lib/features/rafiq/$f').readAsStringSync()).join('\n');
     // شريط هادئ تحت الصفحة المصوّرة، وضغط الرقم يفتح كارت الآية.
     expect(src, contains('_buildVerseStrip'));
     expect(src, contains('_openVerseSheet'));

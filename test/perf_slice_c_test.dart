@@ -24,6 +24,19 @@ void main() {
           'lib/features/rafiq/notifications_hub_reminders.dart',
           'lib/features/rafiq/notifications_hub_quiet.dart',
         ].map((p) => File(p).readAsStringSync()).join('\n')
+      : path.contains('quran_reader')
+      ? [
+              'quran_reader.dart',
+              'quran_reader_logic.dart',
+              'quran_reader_verse_sheet.dart',
+              'quran_reader_share.dart',
+              'quran_reader_index.dart',
+              'quran_reader_settings.dart',
+              'quran_reader_page.dart',
+              'quran_reader_search.dart',
+            ]
+            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .join('\n')
       : File(path).readAsStringSync();
 
   test('لا حفظ في رفيق ينتظر المزامنة الكاملة', () {

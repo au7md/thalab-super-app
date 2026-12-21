@@ -13,7 +13,20 @@ import 'package:thalab_app/features/music/music_models.dart';
 /// قوائم بحث كسولة، فرز بتطبيع مرة واحدة، وذاكرة حسابات المعرض —
 /// عقود مصدر وسلوك حتى لا ترجع التهنيجة ولا يتغير أي ترتيب.
 void main() {
-  String src(String path) => File(path).readAsStringSync();
+  String src(String path) => path.contains('quran_reader')
+      ? [
+              'quran_reader.dart',
+              'quran_reader_logic.dart',
+              'quran_reader_verse_sheet.dart',
+              'quran_reader_share.dart',
+              'quran_reader_index.dart',
+              'quran_reader_settings.dart',
+              'quran_reader_page.dart',
+              'quran_reader_search.dart',
+            ]
+            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .join('\n')
+      : File(path).readAsStringSync();
 
   ThalabAudioTrack track(
     String title, {

@@ -35,7 +35,20 @@ const _knownArabicFiles = <String, String>{
   'lib/features/music/music_models.dart': 'normalization letters',
   'lib/features/rafiq/prayer_times_ui.dart': 'canonical offline city names',
   'lib/features/rafiq/qibla_screen.dart': 'canonical quick-city labels',
-  'lib/features/rafiq/quran_reader.dart': 'search normalization letters',
+  'lib/features/rafiq/quran_reader.dart':
+      'mushaf reader literals (split entry)',
+  'lib/features/rafiq/quran_reader_logic.dart':
+      'mushaf reader literals (split)',
+  'lib/features/rafiq/quran_reader_verse_sheet.dart':
+      'mushaf reader literals (split)',
+  'lib/features/rafiq/quran_reader_share.dart':
+      'mushaf reader literals (split)',
+  'lib/features/rafiq/quran_reader_index.dart':
+      'mushaf reader literals (split)',
+  'lib/features/rafiq/quran_reader_settings.dart':
+      'mushaf reader literals (split)',
+  'lib/features/rafiq/quran_reader_page.dart': 'mushaf reader literals (split)',
+  'lib/features/rafiq/quran_reader_search.dart': 'search normalization letters',
   'lib/features/rafiq/quran_search.dart':
       'verse search normalization letters and word cores',
   'lib/features/rafiq/quran_screen.dart':

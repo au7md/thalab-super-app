@@ -98,6 +98,13 @@ const _extractedFiles = [
   // U4: المصحف وقارئه وبحثه.
   'lib/features/rafiq/quran_screen.dart',
   'lib/features/rafiq/quran_reader.dart',
+  'lib/features/rafiq/quran_reader_logic.dart',
+  'lib/features/rafiq/quran_reader_verse_sheet.dart',
+  'lib/features/rafiq/quran_reader_share.dart',
+  'lib/features/rafiq/quran_reader_index.dart',
+  'lib/features/rafiq/quran_reader_settings.dart',
+  'lib/features/rafiq/quran_reader_page.dart',
+  'lib/features/rafiq/quran_reader_search.dart',
   'lib/features/rafiq/quran_khatma.dart',
   'lib/features/rafiq/quran_mushaf_data.dart',
   // U5: الهجري ورمضان والأذكار والقبلة والسبحة ورئيسية رفيق.
