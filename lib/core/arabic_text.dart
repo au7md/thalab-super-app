@@ -19,3 +19,9 @@ String normalizeArabic(String input) {
       .trim()
       .toLowerCase();
 }
+
+/// تحويل الأرقام الغربية (0–9) إلى عربية-هندية (٠–٩) بلا أي نص عربي
+/// مكتوب في الكود: الإزاحة ثابتة في يونيكود (U+0660…U+0669).
+String easternDigits(String value) => String.fromCharCodes(
+  value.codeUnits.map((c) => (c >= 0x30 && c <= 0x39) ? c + 0x660 - 0x30 : c),
+);

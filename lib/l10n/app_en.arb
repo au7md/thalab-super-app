@@ -142,6 +142,35 @@
   "settingsReportSub": "Describe what happened and send the log with it",
   "settingsAboutDeveloperTitle": "About the developer",
   "settingsAboutDeveloperSub": "The developer card, contact options, and app version",
+  "settingsSourcesRightsTitle": "Sources and credits",
+  "settingsSourcesRightsSub": "The muezzins, the tafsir text, and where each comes from",
+  "sourcesSubtitle": "Every piece of content comes from a named source, with its rights",
+  "sourcesAdhanSection": "Adhan recordings",
+  "sourcesAdhanNote": "The app is free and non-profit. Adhan recordings are used to play the adhan inside the app only, and each recording belongs to its owner.",
+  "sourcesAdhanCount": "{count} bundled recordings that work offline",
+  "@sourcesAdhanCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesFallbackSection": "Open-licence fallback muezzin",
+  "sourcesFallbackNote": "A bundled fallback adhan under CC0 1.0, played when the requested file is missing so the alarm is never silent. Author: {author}.",
+  "@sourcesFallbackNote": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesFallbackLink": "The recording and its licence",
+  "sourcesTafsirSection": "Tafsir text",
+  "sourcesTafsirNote": "Tafsir al-Muyassar by the King Fahd Glorious Quran Printing Complex, bundled with no change to its text.",
+  "sourcesTafsirLink": "The Complex rights statement",
+  "sourcesTafsirSourceLink": "The resource page the text came from",
+  "sourcesOpenLicenses": "Full licences and credits",
+  "sourcesLinkCopied": "Link copied",
   "settingsVersionTitle": "App version",
   "settingsHereBadge": "On this screen",
   "prayerFajr": "Fajr",

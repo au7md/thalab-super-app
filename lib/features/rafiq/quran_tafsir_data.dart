@@ -13,8 +13,8 @@ part of 'quran_screen.dart';
 /// مسار النص الكامل داخل حزمة التطبيق.
 const String kTafsirAssetPath = 'assets/tafsir/ar-tafsir-muyassar.json';
 
-/// بيان حقوق مجمع الملك فهد — يُعرض مع أي نص تفسير.
-const String kTafsirRightsUrl = 'https://qurancomplex.gov.sa/';
+/// بيان حقوق مجمع الملك فهد — يُعرض مع أي نص تفسير
+/// ([kQuranComplexRightsUrl] في core/content_sources.dart).
 
 /// عيّنة احتياطية صغيرة (٥ آيات) من نفس النص، تُستخدم فقط لو تعذّر
 /// فكّ الملف المحزَّم. ليست بديلًا عن النص الكامل.

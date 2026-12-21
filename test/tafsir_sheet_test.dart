@@ -45,8 +45,11 @@ void main() {
     expect(ar, contains('مجمع الملك فهد لطباعة المصحف الشريف'));
     expect(ar, contains('mushafTafsirRightsLink'));
     expect(ar, contains('mushafTafsirShare'));
-    final data = libSource('lib/features/rafiq/quran_tafsir_data.dart');
-    expect(data, contains("kTafsirRightsUrl = 'https://qurancomplex.gov.sa/'"));
+    final sources = libSource('lib/core/content_sources.dart');
+    expect(
+      sources,
+      contains("kQuranComplexRightsUrl = 'https://qurancomplex.gov.sa/'"),
+    );
     final sheet = libSource('lib/features/rafiq/quran_reader_verse_sheet.dart');
     expect(sheet, contains('mushafTafsirRights'));
     expect(sheet, contains('mushafTafsirRightsLink'));

@@ -24,6 +24,7 @@ import '../developer_sheet.dart';
 import '../licenses_screen.dart';
 import '../more_corner_design.dart';
 import 'report_problem.dart';
+import '../sources_rights_screen.dart';
 import 'update_banner.dart';
 
 /// إعدادات متكاملة بلغة «لوحة حية»: كارت مستقل لكل إعداد
@@ -903,6 +904,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       l10n.settingsAboutDeveloperTitle,
       l10n.settingsAboutDeveloperSub,
     ),
+    'sources_rights' => (
+      l10n.settingsSourcesRightsTitle,
+      l10n.settingsSourcesRightsSub,
+    ),
     _ => (e.id, ''),
   };
 
@@ -922,6 +927,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     'error_log' => Icons.bug_report_rounded,
     'report_problem' => Icons.support_agent_rounded,
     'about_developer' => Icons.code_rounded,
+    'sources_rights' => Icons.verified_user_rounded,
     _ => Icons.settings_rounded,
   };
 
@@ -963,6 +969,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         showReportProblemSheet(context);
       case SettingsDestination.developer:
         showDeveloperSheet(context);
+      case SettingsDestination.sourcesRights:
+        showSourcesRights(context);
     }
   }
 

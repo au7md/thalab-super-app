@@ -1,0 +1,180 @@
+// material_ui migration is blocked: google_fonts (readexProTextTheme) and
+// flutter_localizations still return package:flutter/material types, so the
+// two TextTheme/localizations classes collide. Revisit when they migrate.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../core/arabic_text.dart';
+import '../../core/content_sources.dart';
+import '../../core/design/thalab_design.dart';
+import '../../core/muezzin_catalog.dart';
+import '../../l10n/app_localizations.dart';
+import 'licenses_screen.dart';
+import 'more_corner_design.dart';
+
+/// شاشة «المصادر والحقوق»: تسمّي المؤذنين المدمجين، وتوضح إن التطبيق
+/// مجاني وغير ربحي، وتذكر المؤذن الاحتياطي برخصة CC0 ونص التفسير
+/// ومصدره، ثم تفتح شاشة التراخيص الكاملة للمكتبات.
+void showSourcesRights(BuildContext context) {
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const SourcesRightsScreen()));
+}
+
+class SourcesRightsScreen extends StatelessWidget {
+  const SourcesRightsScreen({super.key});
+
+  Future<void> _openLink(BuildContext context, String url) async {
+    final l10n = AppLocalizations.of(context);
+    var opened = false;
+    try {
+      const channel = MethodChannel('com.au7md.thalab_app/audio_studio');
+      opened =
+          await channel.invokeMethod('openUserConfirmedUrl', {'url': url}) ==
+          true;
+    } catch (_) {
+      opened = false;
+    }
+    if (opened || !context.mounted) return;
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.sourcesLinkCopied)));
+  }
+
+  Widget _card(BuildContext context, List<Widget> children) {
+    return Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.settings,
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, String text) => Text(
+    text,
+    style: TextStyle(
+      fontSize: ThalabType.bodySm,
+      color: ThalabPalette.muted(context),
+      height: ThalabType.bodyLineHeight,
+    ),
+  );
+
+  Widget _link(
+    BuildContext context, {
+    required String label,
+    required String url,
+  }) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: () => _openLink(context, url),
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          minimumSize: const Size(0, 30),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          foregroundColor: ThalabPalette.readable(
+            context,
+            MoreCornerColors.settings,
+          ),
+        ),
+        icon: const Icon(Icons.open_in_new_rounded, size: 15),
+        label: Text(
+          label,
+          style: const TextStyle(
+            fontSize: ThalabType.bodySm,
+            decoration: TextDecoration.underline,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bundled = MuezzinCatalog.bundled;
+    return MoreCornerScaffold(
+      title: l10n.settingsSourcesRightsTitle,
+      subtitle: l10n.sourcesSubtitle,
+      children: [
+        MoreCornerSectionTitle(
+          title: l10n.sourcesAdhanSection,
+          icon: Icons.volume_up_rounded,
+        ),
+        _card(context, [
+          _body(context, l10n.sourcesAdhanNote),
+          const SizedBox(height: 10),
+          _body(
+            context,
+            l10n.sourcesAdhanCount(_countText(context, bundled.length)),
+          ),
+          const SizedBox(height: 6),
+          for (final entry in bundled)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 4),
+              child: Text(
+                '• ${entry.nameFor(Localizations.localeOf(context).languageCode == 'ar')}'
+                ' — ${entry.countryFor(Localizations.localeOf(context).languageCode == 'ar')}',
+                style: TextStyle(
+                  fontSize: ThalabType.bodySm,
+                  color: ThalabPalette.text(context),
+                  height: ThalabType.bodyLineHeight,
+                ),
+              ),
+            ),
+        ]),
+        MoreCornerSectionTitle(
+          title: l10n.sourcesFallbackSection,
+          icon: Icons.verified_rounded,
+        ),
+        _card(context, [
+          _body(context, l10n.sourcesFallbackNote(kFallbackAdhanAuthor)),
+          _link(
+            context,
+            label: l10n.sourcesFallbackLink,
+            url: kFallbackAdhanSourceUrl,
+          ),
+        ]),
+        MoreCornerSectionTitle(
+          title: l10n.sourcesTafsirSection,
+          icon: Icons.menu_book_rounded,
+        ),
+        _card(context, [
+          _body(context, l10n.sourcesTafsirNote),
+          _link(
+            context,
+            label: l10n.sourcesTafsirLink,
+            url: kQuranComplexRightsUrl,
+          ),
+          _link(
+            context,
+            label: l10n.sourcesTafsirSourceLink,
+            url: kTafsirSourcePageUrl,
+          ),
+        ]),
+        const SizedBox(height: 14),
+        Center(
+          child: OutlinedButton.icon(
+            onPressed: () => showThalabLicenses(context),
+            icon: const Icon(Icons.description_rounded, size: 18),
+            label: Text(l10n.sourcesOpenLicenses),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// عدد التسجيلات بأرقام عربية-هندية لما الواجهة عربية.
+String _countText(BuildContext context, int value) =>
+    Localizations.localeOf(context).languageCode == 'ar'
+    ? easternDigits('$value')
+    : '$value';
