@@ -4538,6 +4538,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafActionShare => 'Share';
 
   @override
+  String get mushafTafsirTitle => 'Tafsir al-Muyassar';
+
+  @override
+  String get mushafTafsirRights =>
+      'Source: Tafsir al-Muyassar — King Fahd Glorious Quran Printing Complex.';
+
+  @override
+  String get mushafTafsirCopy => 'Copy tafsir';
+
+  @override
   String get mushafTafsir => 'Tafsir';
 
   @override

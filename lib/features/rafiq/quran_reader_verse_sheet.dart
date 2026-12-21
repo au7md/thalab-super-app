@@ -210,7 +210,7 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                           child: _verseActionTile(
                             icon: Icons.menu_book_rounded,
                             label: l10n.mushafTafsir,
-                            onTap: () => _showTafsirPending(sheetContext),
+                            onTap: () => _openTafsirSheet(surahNum, verseNum),
                           ),
                         ),
                       ],
@@ -277,41 +277,95 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
     );
   }
 
-  /// التفسير: الكارت جاهز، والنص مستني مصدرًا مرخّصًا موثّقًا.
-  void _showTafsirPending(BuildContext sheetContext) {
+  /// شيت التفسير: نص الآية من التفسير الميسر (ملف محفوظ أو العيّنة)،
+  /// مع سطر حقوق صريح. لو مفيش نص، الحالة بتقول كده بصراحة.
+  Future<void> _openTafsirSheet(int surahNum, int verseNum) async {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
-      context: sheetContext,
+    final text = await loadTafsirText(_docsPath, surahNum, verseNum);
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
       backgroundColor: _isNight
           ? ThalabPalette.nightCard
           : const Color(0xFFFFFDF8),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => SafeArea(
+      builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.mushafTafsirPendingTitle,
+                l10n.mushafTafsirTitle,
                 style: TextStyle(
                   color: _readerInk,
                   fontSize: 17,
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Text(
-                l10n.mushafTafsirPendingBody,
+                l10n.mushafVerseRef(
+                  quran.getSurahNameArabic(surahNum),
+                  verseNum,
+                ),
+                style: TextStyle(color: _readerMuted, fontSize: 12.5),
+              ),
+              const SizedBox(height: 12),
+              if (text == null)
+                Text(
+                  l10n.mushafTafsirPendingBody,
+                  style: TextStyle(
+                    color: _readerMuted,
+                    fontSize: 13.5,
+                    height: 1.9,
+                  ),
+                )
+              else
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+                  ),
+                  child: SingleChildScrollView(
+                    child: Text(
+                      text,
+                      style: TextStyle(
+                        color: _readerInk,
+                        fontSize: 14.5,
+                        height: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.mushafTafsirRights,
                 style: TextStyle(
-                  color: _readerMuted,
-                  fontSize: 13.5,
-                  height: 1.8,
+                  color: _readerMuted.withValues(alpha: 0.9),
+                  fontSize: 11,
+                  height: 1.7,
                 ),
               ),
+              if (text != null) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: text));
+                    if (!sheetContext.mounted) return;
+                    ScaffoldMessenger.of(sheetContext)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(content: Text(l10n.verseCopiedToast)),
+                      );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: Text(l10n.mushafTafsirCopy),
+                ),
+              ],
             ],
           ),
         ),

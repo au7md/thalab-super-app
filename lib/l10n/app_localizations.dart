@@ -7859,6 +7859,24 @@ abstract class AppLocalizations {
   /// **'مشاركة'**
   String get mushafActionShare;
 
+  /// No description provided for @mushafTafsirTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير الميسر'**
+  String get mushafTafsirTitle;
+
+  /// No description provided for @mushafTafsirRights.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.'**
+  String get mushafTafsirRights;
+
+  /// No description provided for @mushafTafsirCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ التفسير'**
+  String get mushafTafsirCopy;
+
   /// No description provided for @mushafTafsir.
   ///
   /// In ar, this message translates to:

@@ -4501,6 +4501,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafActionShare => 'مشاركة';
 
   @override
+  String get mushafTafsirTitle => 'التفسير الميسر';
+
+  @override
+  String get mushafTafsirRights =>
+      'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.';
+
+  @override
+  String get mushafTafsirCopy => 'نسخ التفسير';
+
+  @override
   String get mushafTafsir => 'تفسير';
 
   @override
