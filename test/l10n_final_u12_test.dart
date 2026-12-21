@@ -65,6 +65,10 @@ const _knownArabicFiles = <String, String>{
   'lib/features/music/audio_channel_hub.dart': 'recording fallback title',
   'lib/features/music/audio_trim_logic.dart': 'recording fallback title',
   'lib/features/music/audio_trimmer_screen.dart': 'native error matching',
+  'lib/features/music/audio_trimmer_views_part.dart':
+      'trim studio labels kept from the original screen',
+  'lib/features/music/audio_trimmer_painters_part.dart':
+      'trim studio labels kept from the original screen',
   'lib/features/music/voice_recorder_screen.dart': 'recording filename prefix',
   'lib/features/music/voice_recorder_flow_part.dart':
       'recording filename prefix',
