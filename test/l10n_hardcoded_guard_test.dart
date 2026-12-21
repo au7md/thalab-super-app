@@ -112,6 +112,7 @@ const _extractedFiles = [
   'lib/features/rafiq/quran_reader_page.dart',
   'lib/features/rafiq/quran_reader_search.dart',
   'lib/features/rafiq/quran_khatma.dart',
+  'lib/features/rafiq/quran_reader_marks.dart',
   'lib/features/rafiq/quran_mushaf_data.dart',
   // U5: الهجري ورمضان والأذكار والقبلة والسبحة ورئيسية رفيق.
   'lib/features/rafiq/hijri_events_screen.dart',

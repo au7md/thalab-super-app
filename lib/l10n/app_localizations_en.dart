@@ -4535,10 +4535,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Orphan index deleted. You can now create a new vault.';
 
   @override
-  String get verseToolbarCopy => 'Copy';
+  String get mushafActionShare => 'Share';
 
   @override
-  String get verseToolbarShare => 'Edit to share';
+  String get mushafTafsir => 'Tafsir';
+
+  @override
+  String get mushafTafsirPendingTitle => 'Tafsir is not available yet';
+
+  @override
+  String get mushafTafsirPendingBody =>
+      'We are selecting a documented, licensed tafsir source before any text appears. The card is ready; the text arrives once the source is verified.';
+
+  @override
+  String get verseToolbarCopy => 'Copy';
 
   @override
   String get verseCopiedToast => 'Verse copied';
@@ -5310,6 +5320,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafSavedVerseBadge => 'Saved bookmark';
+
+  @override
+  String get mushafFavoritesTitle => 'My marks and favourites';
 
   @override
   String get mushafFavoritesEmptyTitle => 'Nothing in favorites yet';
