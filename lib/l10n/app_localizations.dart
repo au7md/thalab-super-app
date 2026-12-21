@@ -9191,6 +9191,12 @@ abstract class AppLocalizations {
   /// **'علامة محفوظة'**
   String get mushafSavedVerseBadge;
 
+  /// No description provided for @mushafFavoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'علاماتي والمفضلة'**
+  String get mushafFavoritesTitle;
+
   /// No description provided for @mushafFavoritesEmptyTitle.
   ///
   /// In ar, this message translates to:

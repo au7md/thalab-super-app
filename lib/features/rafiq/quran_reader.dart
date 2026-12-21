@@ -180,6 +180,38 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   /// يتابع التكبير الحالي بلا إعادة بناء: القراءة منه عند تغيير
   /// الصفحة فقط.
+  /// علاماتي والمفضلة من القارئ مباشرة: اختيار علامة أو سورة يقفل
+  /// الشاشة ويفتح صفحتها هنا، بلا رحلة للفهرس.
+  Future<void> _openMarksScreen() async {
+    final nav = Navigator.of(context);
+    await nav.push(
+      ThalabPageRoute(
+        builder: (_) => _MushafFavoritesScreen(
+          onOpenPage:
+              (
+                page, {
+                surah,
+                verse,
+                focusVerse = false,
+                kind = _MushafActivityKind.reading,
+                planId,
+              }) async {
+                nav.pop();
+                if (page >= 1 && page <= 604) {
+                  _pageController.jumpToPage(page - 1);
+                }
+              },
+          onSearchMatch: (match) {
+            nav.pop();
+            if (match.page >= 1 && match.page <= 604) {
+              _pageController.jumpToPage(match.page - 1);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
   void _trackZoom() {
     final scale = _pageTransform.value.getMaxScaleOnAxis();
     if (scale.isFinite && scale > 0) _pageZoom = scale.clamp(1.0, 3.0);
@@ -325,6 +357,14 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                   ),
                                 ),
                               ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.mushafFavoritesTitle,
+                              icon: Icon(
+                                Icons.bookmarks_rounded,
+                                color: _readerInk,
+                              ),
+                              onPressed: _openMarksScreen,
                             ),
                             PopupMenuButton<String>(
                               tooltip: l10n.mushafSettingsTitle,
