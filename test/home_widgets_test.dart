@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/home_widgets/widget_data.dart';
 
+import 'support/lib_source.dart';
+
 /// ويدجت الشاشة الرئيسية الست فقط كما في محاكاة v2 المعتمدة:
 /// الصلاة المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات
 /// (المصحف/الأذكار/القبلة/السبحة) والسبحة. نظام موحّد داكن هادئ
