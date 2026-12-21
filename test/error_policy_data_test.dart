@@ -13,7 +13,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/error_log.dart';
 
-String src(String path) => File(path).readAsStringSync();
+String src(String path) => path.contains('prayer_times_screen')
+    ? [
+            'prayer_times_screen.dart',
+            'prayer_times_location.dart',
+            'prayer_times_cards.dart',
+            'prayer_times_prayer_card.dart',
+            'prayer_times_settings_sheet.dart',
+            'prayer_times_widget_prefs.dart',
+            'prayer_times_nawafil.dart',
+          ]
+          .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+          .join('\n')
+    : File(path).readAsStringSync();
 
 void main() {
   setUp(() async {

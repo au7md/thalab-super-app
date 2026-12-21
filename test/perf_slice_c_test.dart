@@ -37,6 +37,18 @@ void main() {
             ]
             .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
             .join('\n')
+      : path.contains('prayer_times_screen')
+      ? [
+              'prayer_times_screen.dart',
+              'prayer_times_location.dart',
+              'prayer_times_cards.dart',
+              'prayer_times_prayer_card.dart',
+              'prayer_times_settings_sheet.dart',
+              'prayer_times_widget_prefs.dart',
+              'prayer_times_nawafil.dart',
+            ]
+            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .join('\n')
       : File(path).readAsStringSync();
 
   test('لا حفظ في رفيق ينتظر المزامنة الكاملة', () {
