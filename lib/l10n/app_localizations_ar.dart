@@ -5255,6 +5255,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafSavedVerseBadge => 'علامة محفوظة';
 
   @override
+  String get mushafFavoritesTitle => 'علاماتي والمفضلة';
+
+  @override
   String get mushafFavoritesEmptyTitle => 'لا شيء في المفضلة بعد';
 
   @override

@@ -36,6 +36,7 @@ import '../../core/error_log.dart';
 
 part 'quran_mushaf_data.dart';
 part 'quran_khatma.dart';
+part 'quran_reader_marks.dart';
 part 'quran_reader.dart';
 part 'quran_reader_logic.dart';
 part 'quran_reader_verse_sheet.dart';

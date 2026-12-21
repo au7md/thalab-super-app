@@ -5312,6 +5312,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafSavedVerseBadge => 'Saved bookmark';
 
   @override
+  String get mushafFavoritesTitle => 'My marks and favourites';
+
+  @override
   String get mushafFavoritesEmptyTitle => 'Nothing in favorites yet';
 
   @override
