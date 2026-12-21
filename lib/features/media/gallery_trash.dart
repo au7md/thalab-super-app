@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'gallery_organize.dart';
 import 'media_thumb_cache.dart';
+import '../../core/error_log.dart';
 
 /// سلة محذوفات المعرض: نقل لسلة نظام أندرويد (MediaStore trash، أندرويد 11+)
 /// بدل الحذف النهائي الفوري، مع استعادة وحذف نهائي صريح من شاشة السلة.
@@ -160,7 +161,14 @@ List<TrashRecord> decodeTrashRecords(String? raw) {
   Object? parsed;
   try {
     parsed = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'media: trash JSON unreadable',
+      StackTrace.current,
+      kind: 'media',
+      where: 'media:trash-decode',
+      errorType: '${e.runtimeType}',
+    );
     return const [];
   }
   if (parsed is! List) return const [];

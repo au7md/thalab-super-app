@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../core/error_log.dart';
+
 /// منطق نقي لقوائم التشغيل والقوائم الذكية — بلا مشغّل ولا واجهة،
 /// عشان يبقى قابلًا للاختبار وحده. المتحكم يملك الحفظ والإشعار فقط.
 ///
@@ -17,7 +19,14 @@ Map<String, List<String>> decodePlaylists(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: playlists JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:playlists-decode',
+      errorType: '${e.runtimeType}',
+    );
     return out;
   }
   if (decoded is! Map) return out;
@@ -45,7 +54,14 @@ Map<String, int> decodeIdCounts(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: playlist counts JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:playlist-counts-decode',
+      errorType: '${e.runtimeType}',
+    );
     return out;
   }
   if (decoded is! Map) return out;
@@ -63,7 +79,14 @@ Map<String, String> decodeIdTitles(String? raw) {
   Object? decoded;
   try {
     decoded = jsonDecode(raw);
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.instance.record(
+      'music: playlist titles JSON unreadable',
+      StackTrace.current,
+      kind: 'music',
+      where: 'music:playlist-titles-decode',
+      errorType: '${e.runtimeType}',
+    );
     return out;
   }
   if (decoded is! Map) return out;

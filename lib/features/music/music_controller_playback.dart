@@ -169,7 +169,15 @@ extension MusicControllerPlayback on MusicController {
       _sourceLoaded = false;
       try {
         await player.stop();
-      } catch (_) {}
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: player stop failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:player-stop',
+          errorType: '${e.runtimeType}',
+        );
+      }
       position.value = Duration.zero;
       playing.value = false;
       _pushNotification();

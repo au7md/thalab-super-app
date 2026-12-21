@@ -452,7 +452,15 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     setState(() => _cancelRequested = true);
     try {
       await _videoEditChannel.invokeMethod('cancel');
-    } catch (_) {}
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: video cancel channel failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:video-cancel',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   Future<bool> _confirmDiscard() async {

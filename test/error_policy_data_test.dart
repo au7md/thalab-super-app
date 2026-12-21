@@ -268,6 +268,39 @@ void main() {
       'lib/core/vault2_envelope.dart': ['vault:envelope-parse'],
       'lib/core/vault2_models.dart': ['vault:index-decode'],
       'lib/core/vault_visibility.dart': ['vault:visibility-load'],
+
+      // المرحلة ٥: الـcatch(_) الباقية في media و music.
+      'lib/features/media/gallery_collage.dart': ['media:collage-decode'],
+      'lib/features/media/gallery_organize.dart': ['media:organize-decode'],
+      'lib/features/media/gallery_trash.dart': ['media:trash-decode'],
+      'lib/features/media/media_file_info.dart': [
+        'media:file-info-decode',
+        'media:file-info-resize',
+      ],
+      'lib/features/media/media_thumb_cache.dart': ['media:thumb-write'],
+      'lib/features/media/media_viewer_video_page.dart': ['media:video-prefs'],
+      'lib/features/media/pro_video_studio.dart': ['media:video-cancel'],
+      'lib/features/music/audio_channel_hub.dart': [
+        'music:channel-state-decode',
+      ],
+      'lib/features/music/eq_logic.dart': ['music:eq-settings-decode'],
+      'lib/features/music/library_radio.dart': ['music:radio-stations-decode'],
+      'lib/features/music/listening_stats.dart': [
+        'music:listening-stats-decode',
+        'music:listening-counts-decode',
+      ],
+      'lib/features/music/long_audio_shelf.dart': ['music:shelf-decode'],
+      'lib/features/music/lyrics_logic.dart': ['music:lyrics-store-decode'],
+      'lib/features/music/m3u_playlist_sheet.dart': ['music:m3u-pick'],
+      'lib/features/music/music_controller_playback.dart': [
+        'music:player-stop',
+      ],
+      'lib/features/music/playlist_logic.dart': [
+        'music:playlists-decode',
+        'music:playlist-counts-decode',
+        'music:playlist-titles-decode',
+      ],
+      'lib/features/music/recording_chapters.dart': ['music:chapters-decode'],
     };
 
     test('كل موضع بيتسجل برسالة ثابتة + where + نوع الخطأ', () {

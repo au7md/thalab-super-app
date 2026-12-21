@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import '../../core/image_guard.dart';
+import '../../core/error_log.dart';
 
 /// «لوحاتي» (G4): تجميع 2–9 صور في شبكات جاهزة، بحزمة `image`
 /// القائمة فقط. الحفظ بنفس صدق المحرر: صورة جديدة بإعادة ترميز
@@ -115,7 +116,14 @@ List<CollageCell> collageCells(CollageLayout layout) {
       // اتجاه EXIF يُخبز في البكسلات قبل أي قص، وإلا ظهرت صور
       // الهاتف مدوّرة في اللوحة خلاف معاينتها.
       decoded = raw == null ? null : img.bakeOrientation(raw);
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: collage image decode failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:collage-decode',
+        errorType: '${e.runtimeType}',
+      );
       decoded = null;
     }
     if (decoded == null) {

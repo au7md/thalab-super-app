@@ -14,6 +14,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/error_log.dart';
 
 /// جلب مصغّرة واحدة من النظام (قابل للحقن في الاختبارات).
 typedef ThumbFetcher = Future<Uint8List?> Function();
@@ -409,7 +410,14 @@ class ThumbCache {
         _writesSincePrune = 0;
         await pruneDisk();
       }
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.instance.record(
+        'media: thumbnail cache write failed',
+        StackTrace.current,
+        kind: 'media',
+        where: 'media:thumb-write',
+        errorType: '${e.runtimeType}',
+      );
       // امتلاء/صلاحية: الكاش اختياري، التحميل نفسه نجح أصلًا.
     }
   }

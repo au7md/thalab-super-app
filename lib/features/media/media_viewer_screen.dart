@@ -37,6 +37,7 @@ import 'photo_editor_screen.dart';
 import 'system_volume.dart';
 import 'video_playback_logic.dart';
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 
 part 'pro_video_studio.dart';
 part 'media_viewer_actions.dart';
