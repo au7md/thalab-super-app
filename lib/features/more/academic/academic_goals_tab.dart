@@ -730,52 +730,78 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
             label: l10n.studentsAddSubject,
             onPressed: () => _subjectDialog(),
           ),
-          body: ListView(
+          body: ListView.builder(
             padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 96),
-            children: [
-              _summaryCard(context),
-              const SizedBox(height: 14),
-              _examsSection(context),
-              MoreCornerSectionTitle(
-                title: l10n.studentsTabGoals,
-                icon: Icons.track_changes_rounded,
-              ),
-              if (subjects.isEmpty)
-                _cornerPanel(
-                  context,
-                  accent: MoreCornerColors.students,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: FoxEmptyState(
-                    mood: FoxMood.studying,
-                    title: l10n.studentsEmptyTitle,
-                    subtitle: l10n.studentsEmptySubtitle,
-                  ),
-                )
-              else ...[
-                _controlsRow(context),
-                const SizedBox(height: 12),
-                if (visible.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text(
-                      l10n.studentsNoSearchResults,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: ThalabPalette.muted(context)),
-                    ),
-                  ),
-                for (final i in visible) ...[
-                  _subjectCard(context, i, subjects[i]),
-                  moreCornerGap,
-                ],
-              ],
-            ],
+            // عناصر كدوال بناء: بطاقات المواد بتتكوّن لما تظهر بدل
+            // ما كل مواد المستخدم تتبني مرة واحدة مع الأقسام الثابتة.
+            itemCount: _itemCount(visible, subjects),
+            itemBuilder: (context, index) =>
+                _buildItem(context, index, l10n, visible, subjects),
           ),
         );
       },
     );
+  }
+
+  /// عدد عناصر الشاشة: أقسام ثابتة + بطاقات المواد المرئية.
+  int _itemCount(List<int> visible, List<Map<String, dynamic>> subjects) {
+    const header = 3; // الملخص + الفاصل + الامتحانات
+    const title = 1; // عنوان «الأهداف»
+    if (subjects.isEmpty) return header + title + 1;
+    const controls = 2; // صف الترتيب + الفاصل
+    final empty = visible.isEmpty ? 1 : 0;
+    return header + title + controls + empty + visible.length * 2;
+  }
+
+  Widget _buildItem(
+    BuildContext context,
+    int index,
+    AppLocalizations l10n,
+    List<int> visible,
+    List<Map<String, dynamic>> subjects,
+  ) {
+    if (index == 0) return _summaryCard(context);
+    if (index == 1) return const SizedBox(height: 14);
+    if (index == 2) return _examsSection(context);
+    if (index == 3) {
+      return MoreCornerSectionTitle(
+        title: l10n.studentsTabGoals,
+        icon: Icons.track_changes_rounded,
+      );
+    }
+    if (subjects.isEmpty) {
+      return _cornerPanel(
+        context,
+        accent: MoreCornerColors.students,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: FoxEmptyState(
+          mood: FoxMood.studying,
+          title: l10n.studentsEmptyTitle,
+          subtitle: l10n.studentsEmptySubtitle,
+        ),
+      );
+    }
+    if (index == 4) return _controlsRow(context);
+    if (index == 5) return const SizedBox(height: 12);
+    var at = index - 6;
+    if (visible.isEmpty) {
+      if (at == 0) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Text(
+            l10n.studentsNoSearchResults,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: ThalabPalette.muted(context)),
+          ),
+        );
+      }
+      at -= 1;
+    }
+    final subjectPos = at ~/ 2;
+    if (subjectPos >= visible.length) return const SizedBox.shrink();
+    final i = visible[subjectPos];
+    if (at.isEven) return _subjectCard(context, i, subjects[i]);
+    return moreCornerGap;
   }
 
   Widget _subjectCard(BuildContext context, int i, Map<String, dynamic> sub) {
