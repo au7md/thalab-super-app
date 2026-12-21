@@ -1129,6 +1129,8 @@
   "notifStatusTitle": "حالة الأذان والأذونات",
   "notifStatusChecking": "بنفحص حالة النظام…",
   "notifStatusUnavailable": "حالة النظام غير متاحة على هذا الجهاز.",
+  "notifInitFailedTitle": "تجهيز الإشعارات",
+  "notifInitFailedSub": "فشل التجهيز في هذا التشغيل — الأذان والتذكيرات ممكن ما يوصلوش. اقفل التطبيق وافتحه تاني، ولو تكرر ابعت تقرير من «بلّغ عن مشكلة».",
   "notifPermNotifications": "إذن الإشعارات",
   "notifPermGranted": "مفعّل",
   "notifPermDenied": "مقفول — الأذان والتذكيرات مش هيوصلوا",

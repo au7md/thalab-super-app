@@ -3371,6 +3371,18 @@ abstract class AppLocalizations {
   /// **'حالة النظام غير متاحة على هذا الجهاز.'**
   String get notifStatusUnavailable;
 
+  /// No description provided for @notifInitFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيز الإشعارات'**
+  String get notifInitFailedTitle;
+
+  /// No description provided for @notifInitFailedSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل التجهيز في هذا التشغيل — الأذان والتذكيرات ممكن ما يوصلوش. اقفل التطبيق وافتحه تاني، ولو تكرر ابعت تقرير من «بلّغ عن مشكلة».'**
+  String get notifInitFailedSub;
+
   /// No description provided for @notifPermNotifications.
   ///
   /// In ar, this message translates to:
