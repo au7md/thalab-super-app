@@ -110,15 +110,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   bool _offlineReady = false;
 
-  bool _completingPage = false;
-
   /// خطة الختمة الحالية في وضع الختمة، لمعرفة آخر صفحة في
   /// ورد اليوم؛ تُحدَّث بعد كل إتمام صفحة من نفس الشاشة.
-  _KhatmaPlan? _khatmaPlan;
-
-  bool get _isLastWardPage =>
-      widget.isKhatmahMode &&
-      (_khatmaPlan?.isLastWardPage(_currentPage) ?? false);
 
   int _imgRetry = 0;
 
@@ -458,58 +451,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   /// السورة/الجزء ورقم الصفحة وفيّضته على العروض الضيقة.
   /// الحبة المرئية هادئة صغيرة وهدف لمسها ٤٨ كاملة حولها،
   /// كنمر أرقام الآيات تحتها (دائرة ٣٨ بهدف ٤٨).
-  Widget _khatmaCompletePill(AppLocalizations l10n) {
-    // آخر صفحة في ورد اليوم: «إتمام الورد» بدل «إتمام الصفحة».
-    final label = _isLastWardPage
-        ? l10n.mushafCompleteWard
-        : l10n.mushafCompletePage;
-    return Semantics(
-      button: true,
-      label: label,
-      child: ExcludeSemantics(
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(99),
-            onTap: _completePage,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: ThalabTouch.min,
-                minHeight: ThalabTouch.min,
-              ),
-              child: Center(
-                widthFactor: 1,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _isNight
-                        ? ThalabPalette.nightSoft
-                        : const Color(0xFFE8F3DF),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: _isNight
-                          ? const Color(0xFFB7D9A8)
-                          : const Color(0xFF3F6B34),
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// شريط أرقام آيات الصفحة: دوائر ٣٨ مسطحة بحدود رفيعة، بلا
   /// تدرج ولا ظل ولا إشعاع؛ المختار خلفيته عاجية هادئة فقط.
   /// سطر رأسه: العنوان وتلميح الضغط، وحبة إتمام الختمة في
@@ -562,10 +503,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   ),
                 ),
               ),
-              if (widget.isKhatmahMode) ...[
-                const SizedBox(width: 8),
-                _khatmaCompletePill(l10n),
-              ],
             ],
           ),
           const SizedBox(height: 6),
