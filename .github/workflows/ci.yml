@@ -42,7 +42,7 @@ jobs:
         run: flutter analyze
 
       - name: Tests
-        run: flutter test --coverage
+        run: flutter test --concurrency=1
 
       - name: Upload coverage report
         if: always()
