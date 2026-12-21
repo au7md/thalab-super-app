@@ -3,17 +3,14 @@ import 'dart:io';
 /// يقرأ ملف Dart مع أجزائه (`part '...';`) كوحدة واحدة.
 ///
 /// الشاشات الكبيرة اتفكّكت لمكتبة واحدة موزّعة على أجزاء؛ أي اختبار
-/// بيفحص مصدرها لازم يقرأ الأجزاء كلها وإلا هيشوف نص ناقص. ولو الملف
-/// نفسه جزء (`part of`) بيقرأ المكتبة الأم كلها.
+/// بيفحص مصدرها لازم يقرأ الأجزاء كلها وإلا هيشوف نص ناقص.
+///
+/// الملف اللي هو نفسه `part of` بيتقرأ لوحده — الاختبارات اللي بتقصد
+/// جزءًا بعينه ما تتأثرش بباقي المكتبة.
 String libSource(String path) {
+  final src = File(path).readAsStringSync();
+  if (RegExp(r"^part of '", multiLine: true).hasMatch(src)) return src;
   final dir = path.substring(0, path.lastIndexOf('/') + 1);
-  var root = path;
-  var src = File(path).readAsStringSync();
-  final own = RegExp(r"^part of '([^']+)';", multiLine: true).firstMatch(src);
-  if (own != null) {
-    root = dir + own.group(1)!;
-    src = File(root).readAsStringSync();
-  }
   final parts = RegExp(
     r"^part '([^']+)';",
     multiLine: true,

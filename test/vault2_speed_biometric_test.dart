@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/vault2_crypto.dart';
 import 'package:thalab_app/core/vault2_envelope.dart';
 
+import 'support/lib_source.dart';
+
 /// سرعة الفتح وظهور البصمة: اشتقاق أصلي بنفس الخوارزمية
 /// والتكرارات (لا تخفيض أمان)، وموجّه لا يحبسه تطهير ولا
 /// انشغال لحظي ولا غياب بصمة مسجّلة صامت.
@@ -142,7 +144,7 @@ void main() {
     });
 
     test('التفعيل يرفض بلا بصمة مسجلة ولا ترفضه حالة غامضة', () {
-      final store = File('lib/core/vault2_store.dart').readAsStringSync();
+      final store = libSource('lib/core/vault2_store.dart');
       expect(store, contains('Vault2Keystore.biometricStatus()'));
       // رفض قاطع فقط: لا مسجّلة/لا عتاد. «unavailable» الغامضة
       // كانت ترفض تفعيل أحمد السليم، واللفّ القوي هو الحكم.
