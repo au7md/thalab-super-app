@@ -52,10 +52,12 @@ class SplashScreen extends StatefulWidget {
     this.boot,
   });
 
-  /// بقاء الافتتاحية قبل بدء الخروج: يكفي لاستقرار القوس
-  /// (700ms) والتحية المتتابعة ثم لحظة قراءة هادئة، بلا إطالة
-  /// مزعجة. أول مرة أطول قليلًا تقديمًا، وتقليل الحركة يقصّره.
-  static const Duration holdReturning = Duration(milliseconds: 1250);
+  /// بقاء الافتتاحية قبل بدء الخروج: الفتح العادي قصير عمدًا
+  /// (450ms = مدة تشكّل المشهد نفسها، انظر duration رسم القوس
+  /// أدناه) فلا يُقطع نصف المشهد ولا ينتظر المستخدم ثانية كل
+  /// مرة. أول تشغيل يأخذ 1450ms تقديمًا للترحيب، وتقليل الحركة
+  /// يقصّره.
+  static const Duration holdReturning = Duration(milliseconds: 450);
   static const Duration holdFirstLaunch = Duration(milliseconds: 1450);
   static const Duration holdReducedMotion = Duration(milliseconds: 350);
 
@@ -527,7 +529,8 @@ class _SplashScreenState extends State<SplashScreen> {
         .clamp(1, 512);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduced ? 1 : 0, end: 1),
-      duration: reduced ? Duration.zero : const Duration(milliseconds: 700),
+      // نفس مدة البقاء العادي: المشهد يكتمل قبل بدء الخروج.
+      duration: reduced ? Duration.zero : SplashScreen.holdReturning,
       curve: ThalabMotion.enter,
       // شجرة القوس الثابتة تُبنى مرة واحدة وتُمرَّر child؛ كل
       // إطار دخول يعيد بناء الشفافية والإزاحة فقط، لا الحاوية
