@@ -34,6 +34,18 @@ void main() {
             ]
             .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
             .join('\n')
+      : path.contains('hijri_events_screen')
+      ? [
+              'hijri_events_screen.dart',
+              'hijri_logic.dart',
+              'hijri_settings.dart',
+              'hijri_day_details.dart',
+              'hijri_events_list.dart',
+              'hijri_calendar_tab.dart',
+              'hijri_converter.dart',
+            ]
+            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .join('\n')
       : File(path).readAsStringSync();
 
   test('أصل الثعلب webp في pubspec والثابت معًا، لا png', () {
