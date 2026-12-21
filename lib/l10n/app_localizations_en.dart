@@ -4551,9 +4551,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseToolbarCopy => 'Copy';
 
   @override
-  String get verseToolbarShare => 'Edit to share';
-
-  @override
   String get verseCopiedToast => 'Verse copied';
 
   @override

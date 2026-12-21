@@ -7883,12 +7883,6 @@ abstract class AppLocalizations {
   /// **'نسخ'**
   String get verseToolbarCopy;
 
-  /// No description provided for @verseToolbarShare.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحرير للمشاركة'**
-  String get verseToolbarShare;
-
   /// No description provided for @verseCopiedToast.
   ///
   /// In ar, this message translates to:

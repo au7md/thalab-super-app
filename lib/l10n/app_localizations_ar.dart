@@ -4514,9 +4514,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verseToolbarCopy => 'نسخ';
 
   @override
-  String get verseToolbarShare => 'تحرير للمشاركة';
-
-  @override
   String get verseCopiedToast => 'نُسخت الآية';
 
   @override

@@ -2940,7 +2940,6 @@
   "mushafTafsirPendingTitle": "التفسير لسه مش متاح",
   "mushafTafsirPendingBody": "بنختار مصدر تفسير موثّق ومرخّص للاستخدام والتوزيع قبل ما أي نص يظهر. الكارت جاهز، والنص هيظهر أول ما المصدر يتأكد.",
 "verseToolbarCopy": "نسخ",
-  "verseToolbarShare": "تحرير للمشاركة",
   "verseCopiedToast": "نُسخت الآية",
   "vaultSetupFailed": "تعذّر تجهيز الخزنة، حاول مرة أخرى",
   "vaultTimeoutRetry": "الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.",
