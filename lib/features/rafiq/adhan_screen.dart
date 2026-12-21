@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/transitions.dart';
+import '../../core/pausable_ticker.dart';
 
 import 'package:adhan/adhan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -256,7 +257,8 @@ class AdhanScreen extends StatefulWidget {
   State<AdhanScreen> createState() => _AdhanScreenState();
 }
 
-class _AdhanScreenState extends State<AdhanScreen> with WidgetsBindingObserver {
+class _AdhanScreenState extends State<AdhanScreen>
+    with WidgetsBindingObserver, PausableTicker<AdhanScreen> {
   late DateTime _startedAt;
   AdhanScreenData? _data;
   Timer? _ticker;
@@ -281,15 +283,29 @@ class _AdhanScreenState extends State<AdhanScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _load();
     _poll();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _poll());
+    startTicker();
+    bindTickerLifecycle();
   }
 
   @override
   void dispose() {
+    unbindTickerLifecycle();
     _ticker?.cancel();
     _toastTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _poll());
+  }
+
+  @override
+  void stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
   }
 
   @override

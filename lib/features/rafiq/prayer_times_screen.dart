@@ -5,6 +5,7 @@ import 'dart:async';
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import '../../core/app_routes.dart';
+import '../../core/pausable_ticker.dart';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -51,7 +52,8 @@ class PrayerTimesScreen extends StatefulWidget {
   State<PrayerTimesScreen> createState() => _PrayerTimesScreenState();
 }
 
-class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
+class _PrayerTimesScreenState extends State<PrayerTimesScreen>
+    with PausableTicker<PrayerTimesScreen> {
   /// تنبيه "خدمة الموقع غير مفعّلة" يظهر مرة واحدة فقط في كل تشغيل.
   static bool _locationWarned = false;
 
@@ -88,6 +90,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   void initState() {
     super.initState();
     _initAllData();
+    startTicker();
+    bindTickerLifecycle();
+  }
+
+  @override
+  void startTicker() {
+    _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       // مغطاة بشاشة أخرى: لا إعادة بناء كل ثانية بلا مشاهد؛
@@ -107,7 +116,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   @override
+  void stopTicker() {
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+  }
+
+  @override
   void dispose() {
+    unbindTickerLifecycle();
     _countdownTimer?.cancel();
     _tick.dispose();
     super.dispose();

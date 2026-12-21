@@ -14,6 +14,7 @@ import 'package:quran/quran.dart' as quran;
 
 import '../../main.dart';
 import '../../core/prayer_calc.dart';
+import '../../core/pausable_ticker.dart';
 import '../../core/locale_format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/theme.dart';
@@ -45,7 +46,15 @@ class RafiqTab extends StatefulWidget {
   State<RafiqTab> createState() => _RafiqTabState();
 }
 
-class _RafiqTabState extends State<RafiqTab> {
+class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
+  /// بدء/استئناف عدّاد الصلاة القادمة (انظر _startTimer).
+  @override
+  void startTicker() => _startTimer();
+
+  /// إيقاف العدّاد لما التطبيق يغيب عن المقدمة بلا إتلاف حالته.
+  @override
+  void stopTicker() => _liveTimer?.cancel();
+
   int _lastMushafPage = 1;
 
   int _hijriOffset = 0;
@@ -108,6 +117,7 @@ class _RafiqTabState extends State<RafiqTab> {
       }
     });
     _startTimer();
+    bindTickerLifecycle();
     _homeScroll.addListener(_onHomeScroll);
     MainShellScreen.tabIndex.addListener(_onShellTab);
   }
@@ -117,6 +127,7 @@ class _RafiqTabState extends State<RafiqTab> {
     MainShellScreen.tabIndex.removeListener(_onShellTab);
     _homeScroll.removeListener(_onHomeScroll);
     _homeScroll.dispose();
+    unbindTickerLifecycle();
     _liveTimer?.cancel();
     _tick.dispose();
     super.dispose();
