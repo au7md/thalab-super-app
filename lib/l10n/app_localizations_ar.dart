@@ -4498,6 +4498,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'حُذف الفهرس اليتيم. يمكنك الآن إنشاء خزنة جديدة.';
 
   @override
+  String get mushafActionShare => 'مشاركة';
+
+  @override
+  String get mushafTafsir => 'تفسير';
+
+  @override
+  String get mushafTafsirPendingTitle => 'التفسير لسه مش متاح';
+
+  @override
+  String get mushafTafsirPendingBody =>
+      'بنختار مصدر تفسير موثّق ومرخّص للاستخدام والتوزيع قبل ما أي نص يظهر. الكارت جاهز، والنص هيظهر أول ما المصدر يتأكد.';
+
+  @override
   String get verseToolbarCopy => 'نسخ';
 
   @override

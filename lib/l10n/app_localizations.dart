@@ -7853,6 +7853,30 @@ abstract class AppLocalizations {
   /// **'حُذف الفهرس اليتيم. يمكنك الآن إنشاء خزنة جديدة.'**
   String get vaultOrphanDeleted;
 
+  /// No description provided for @mushafActionShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get mushafActionShare;
+
+  /// No description provided for @mushafTafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفسير'**
+  String get mushafTafsir;
+
+  /// No description provided for @mushafTafsirPendingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير لسه مش متاح'**
+  String get mushafTafsirPendingTitle;
+
+  /// No description provided for @mushafTafsirPendingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنختار مصدر تفسير موثّق ومرخّص للاستخدام والتوزيع قبل ما أي نص يظهر. الكارت جاهز، والنص هيظهر أول ما المصدر يتأكد.'**
+  String get mushafTafsirPendingBody;
+
   /// No description provided for @verseToolbarCopy.
   ///
   /// In ar, this message translates to:
