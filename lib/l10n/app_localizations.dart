@@ -8999,6 +8999,30 @@ abstract class AppLocalizations {
   /// **'بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين'**
   String get mushafDownloadStartedOffline;
 
+  /// No description provided for @mushafDownloadByPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل جزء أو سورة'**
+  String get mushafDownloadByPart;
+
+  /// No description provided for @mushafJuzTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء'**
+  String get mushafJuzTab;
+
+  /// No description provided for @mushafSurahTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة'**
+  String get mushafSurahTab;
+
+  /// No description provided for @mushafPagesRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {from} – {to}'**
+  String mushafPagesRange(int from, int to);
+
   /// No description provided for @mushafDownloadAllPages.
   ///
   /// In ar, this message translates to:
@@ -9119,12 +9143,6 @@ abstract class AppLocalizations {
   /// **'جاري التنزيل للقراءة بدون إنترنت: {count} / 604'**
   String mushafDownloadingOffline(int count);
 
-  /// No description provided for @mushafJuzTab.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأجزاء'**
-  String get mushafJuzTab;
-
   /// No description provided for @mushafFilterFavorites.
   ///
   /// In ar, this message translates to:
@@ -9166,12 +9184,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأنشطة الأخيرة'**
   String get mushafRecentActivities;
-
-  /// No description provided for @mushafSurahTab.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة'**
-  String get mushafSurahTab;
 
   /// No description provided for @mushafJuzStartPage.
   ///

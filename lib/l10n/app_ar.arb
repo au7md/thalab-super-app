@@ -3248,7 +3248,17 @@
   "mushafAppearanceLight": "فاتح",
   "mushafAppearanceDark": "ليلي",
   "mushafDownloadStartedOffline": "بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين",
-  "mushafDownloadAllPages": "تنزيل كل الصفحات (604) للقراءة بدون إنترنت",
+    "mushafDownloadByPart": "تنزيل جزء أو سورة",
+  "mushafJuzTab": "الأجزاء",
+  "mushafSurahTab": "السور",
+  "mushafPagesRange": "صفحة {from} – {to}",
+  "@mushafPagesRange": {
+    "placeholders": {
+      "from": {"type": "int"},
+      "to": {"type": "int"}
+    }
+  },
+"mushafDownloadAllPages": "تنزيل كل الصفحات (604) للقراءة بدون إنترنت",
   "mushafSurahTitle": "سورة {name}",
   "@mushafSurahTitle": {
     "placeholders": {

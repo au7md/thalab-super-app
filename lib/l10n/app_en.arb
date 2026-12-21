@@ -2130,7 +2130,17 @@
   "mushafAppearanceLight": "Light",
   "mushafAppearanceDark": "Dark",
   "mushafDownloadStartedOffline": "Started downloading the imaged mushaf pages for offline use",
-  "mushafDownloadAllPages": "Download all pages (604) to read without internet",
+    "mushafDownloadByPart": "Download a juz or surah",
+  "mushafJuzTab": "Juz",
+  "mushafSurahTab": "Surahs",
+  "mushafPagesRange": "Pages {from} – {to}",
+  "@mushafPagesRange": {
+    "placeholders": {
+      "from": {"type": "int"},
+      "to": {"type": "int"}
+    }
+  },
+"mushafDownloadAllPages": "Download all pages (604) to read without internet",
   "mushafSurahTitle": "Surah {name}",
   "@mushafSurahTitle": {
     "placeholders": {

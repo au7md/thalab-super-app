@@ -376,13 +376,23 @@ class _QuranScreenState extends State<QuranScreen>
           focusSurah: focusVerse ? activitySurah : null,
           focusVerse: focusVerse ? activityVerse : null,
           onDownloadAllRequested: _startOfflineDownloadAll,
+          onDownloadRangeRequested: (from, to) =>
+              _startOfflineDownload(fromPage: from, toPage: to),
         ),
       ),
     );
     await _loadProgress();
   }
 
-  Future<void> _startOfflineDownloadAll() async {
+  Future<void> _startOfflineDownloadAll() => _startOfflineDownload();
+
+  /// تنزيل نطاق صفحات (جزء أو سورة) بنفس منطق التنزيل الكامل:
+  /// تحقق بصمة، كتابة مؤقتة ثم إعادة تسمية، وإيقاف عند انقطاع
+  /// متكرر. النطاق الجزئي لا يرفع علم «المصحف كامل أوفلاين».
+  Future<void> _startOfflineDownload({
+    int fromPage = 1,
+    int toPage = 604,
+  }) async {
     if (_isDownloadingOffline) return;
     setState(() {
       _isDownloadingOffline = true;
@@ -406,14 +416,14 @@ class _QuranScreenState extends State<QuranScreen>
       // واعتُمدت): لا يعيد العدّ النهائي قراءتها وبصمتها من
       // جديد، فلا تُحسب بصمة كل صفحة ثلاث مرات في الجولة.
       final verified = <int>{};
-      for (int p = 1; p <= 604; p++) {
+      for (int p = fromPage; p <= toPage; p++) {
         // يكمل التنزيل حتى لو المستخدم خرج من الشاشة (الإشعار بيقول "في الخلفية")،
         // والتحديث على الواجهة بيحصل بس لو الشاشة لسه موجودة.
         final file = File('${quranDir.path}/page_$p.webp');
         if (await isValidMushafPageFile(file, manifest: manifest, page: p)) {
           verified.add(p);
-          if (mounted && (p % 10 == 0 || p == 604)) {
-            setState(() => _downloadedOfflineCount = p);
+          if (mounted && (p % 10 == 0 || p == toPage)) {
+            setState(() => _downloadedOfflineCount = p - fromPage + 1);
           }
           continue;
         }
@@ -477,8 +487,8 @@ class _QuranScreenState extends State<QuranScreen>
           // لو الاتصال مقطوع، لا داعي لتجربة كل الصفحات.
           if (consecutiveFailures >= 5) break;
         }
-        if (mounted && (p % 10 == 0 || p == 604)) {
-          setState(() => _downloadedOfflineCount = p);
+        if (mounted && (p % 10 == 0 || p == toPage)) {
+          setState(() => _downloadedOfflineCount = p - fromPage + 1);
         }
       }
 
@@ -486,16 +496,22 @@ class _QuranScreenState extends State<QuranScreen>
       // تكون موجودة أصلًا، وما بعد كسر الحلقة (انقطاع) لم
       // يُفحص بعد. المتحققة في الجولة لا تُعاد بصمتها.
       var missing = 0;
-      for (int p = 1; p <= 604; p++) {
+      for (int p = fromPage; p <= toPage; p++) {
         if (verified.contains(p)) continue;
         final f = File('${quranDir.path}/page_$p.webp');
         if (!await isValidMushafPageFile(f, manifest: manifest, page: p)) {
           missing++;
         }
       }
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('mushaf_offline_downloaded', missing == 0);
-      if (missing == 0 && mounted) setState(() => _offlineReady = true);
+      final fullRange = fromPage == 1 && toPage == 604;
+      if (fullRange) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('mushaf_offline_downloaded', missing == 0);
+        if (missing == 0 && mounted) setState(() => _offlineReady = true);
+      } else if (missing == 0 && mounted) {
+        // نطاق كامل: أعِد فحص الجاهزية الكلية بلا ادعاء اكتمال.
+        await _checkOfflineReady();
+      }
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       final messenger = ScaffoldMessenger.of(context);
@@ -511,7 +527,8 @@ class _QuranScreenState extends State<QuranScreen>
             content: Text(l10n.mushafDownloadPartial(missing)),
             action: SnackBarAction(
               label: l10n.commonRetry,
-              onPressed: _startOfflineDownloadAll,
+              onPressed: () =>
+                  _startOfflineDownload(fromPage: fromPage, toPage: toPage),
             ),
           ),
         );
