@@ -25,6 +25,17 @@ String src(String path) => path.contains('prayer_times_screen')
           ]
           .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
           .join('\n')
+    : path.contains('pomodoro_screen')
+    ? [
+            'pomodoro_screen.dart',
+            'pomodoro_timer_controller.dart',
+            'pomodoro_hero.dart',
+            'pomodoro_cards.dart',
+            'pomodoro_presets.dart',
+            'pomodoro_stats.dart',
+          ]
+          .map((f) => File('lib/features/more/focus/' + f).readAsStringSync())
+          .join('\n')
     : File(path).readAsStringSync();
 
 void main() {
