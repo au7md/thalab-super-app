@@ -105,72 +105,77 @@ class ListeningStatsView extends StatelessWidget {
       );
     }
     final maxPlays = mostPlayed.isEmpty ? 1 : mostPlayed.first.plays;
-    var stagger = 0;
-    Duration nextDelay() =>
-        Duration(milliseconds: 30 + (stagger++).clamp(0, 8) * 40);
-    return ListView(
+    // العناصر كدوال بناء: القائمة بقت builder فالصفوف خارج الشاشة
+    // ما تتكوّنش أصلًا، وتأخير الظهور بقى من الترتيب (index) لا من
+    // عدّاد بيتقدّم مع البناء — عشان الصفوف اللي تتبني بعد التمرير
+    // تاخد نفس الإيقاع.
+    Duration delayAt(int i) => Duration(milliseconds: 30 + i.clamp(0, 8) * 40);
+    final items = <Widget Function(int)>[
+      (i) =>
+          FadeSlideIn(delay: delayAt(i), child: _summaryCards(context, l10n)),
+      if (mostPlayed.isNotEmpty) ...[
+        (i) => const SizedBox(height: ThalabSpacing.huge),
+        (i) => _SectionTitle(
+          icon: Icons.trending_up_rounded,
+          text: l10n.musicStatsMostPlayed,
+        ),
+        (i) => const SizedBox(height: ThalabSpacing.md),
+        for (var r = 0; r < mostPlayed.length; r++)
+          (i) => FadeSlideIn(
+            delay: delayAt(i),
+            child: _StatRowTile(
+              row: mostPlayed[r],
+              rank: r + 1,
+              fraction: maxPlays == 0 ? 0 : mostPlayed[r].plays / maxPlays,
+              onTap: () => onPlayRow(mostPlayed, r),
+            ),
+          ),
+      ],
+      if (recent.isNotEmpty) ...[
+        (i) => const SizedBox(height: ThalabSpacing.huge),
+        (i) => _SectionTitle(
+          icon: Icons.history_rounded,
+          text: l10n.musicStatsRecent,
+        ),
+        (i) => const SizedBox(height: ThalabSpacing.md),
+        for (var r = 0; r < recent.length; r++)
+          (i) => FadeSlideIn(
+            delay: delayAt(i),
+            child: _StatRowTile(
+              row: recent[r],
+              onTap: () => onPlayRow(recent, r),
+            ),
+          ),
+      ],
+      (i) => const SizedBox(height: ThalabSpacing.huge),
+      (i) => _HowCounted(text: l10n.musicStatsHowCounted),
+      (i) => const SizedBox(height: ThalabSpacing.xl),
+      (i) => OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          foregroundColor: ThalabPalette.readable(context, MusicSunny.ember),
+          side: BorderSide(
+            color: ThalabPalette.readable(context, MusicSunny.ember),
+          ),
+          shape: RoundedRectangleBorder(borderRadius: ThalabRadius.mdAll),
+        ),
+        onPressed: () => _confirmClear(context, l10n),
+        icon: const Icon(Icons.delete_outline_rounded),
+        label: Text(
+          l10n.musicStatsClear,
+          style: const TextStyle(fontWeight: ThalabType.bold),
+        ),
+      ),
+    ];
+    return ListView.builder(
       padding: EdgeInsets.fromLTRB(
         ThalabSpacing.xxxl,
         ThalabSpacing.sm,
         ThalabSpacing.xxxl,
         bottomPadding,
       ),
-      children: [
-        FadeSlideIn(delay: nextDelay(), child: _summaryCards(context, l10n)),
-        if (mostPlayed.isNotEmpty) ...[
-          const SizedBox(height: ThalabSpacing.huge),
-          _SectionTitle(
-            icon: Icons.trending_up_rounded,
-            text: l10n.musicStatsMostPlayed,
-          ),
-          const SizedBox(height: ThalabSpacing.md),
-          for (var i = 0; i < mostPlayed.length; i++)
-            FadeSlideIn(
-              delay: nextDelay(),
-              child: _StatRowTile(
-                row: mostPlayed[i],
-                rank: i + 1,
-                fraction: maxPlays == 0 ? 0 : mostPlayed[i].plays / maxPlays,
-                onTap: () => onPlayRow(mostPlayed, i),
-              ),
-            ),
-        ],
-        if (recent.isNotEmpty) ...[
-          const SizedBox(height: ThalabSpacing.huge),
-          _SectionTitle(
-            icon: Icons.history_rounded,
-            text: l10n.musicStatsRecent,
-          ),
-          const SizedBox(height: ThalabSpacing.md),
-          for (var i = 0; i < recent.length; i++)
-            FadeSlideIn(
-              delay: nextDelay(),
-              child: _StatRowTile(
-                row: recent[i],
-                onTap: () => onPlayRow(recent, i),
-              ),
-            ),
-        ],
-        const SizedBox(height: ThalabSpacing.huge),
-        _HowCounted(text: l10n.musicStatsHowCounted),
-        const SizedBox(height: ThalabSpacing.xl),
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            foregroundColor: ThalabPalette.readable(context, MusicSunny.ember),
-            side: BorderSide(
-              color: ThalabPalette.readable(context, MusicSunny.ember),
-            ),
-            shape: RoundedRectangleBorder(borderRadius: ThalabRadius.mdAll),
-          ),
-          onPressed: () => _confirmClear(context, l10n),
-          icon: const Icon(Icons.delete_outline_rounded),
-          label: Text(
-            l10n.musicStatsClear,
-            style: const TextStyle(fontWeight: ThalabType.bold),
-          ),
-        ),
-      ],
+      itemCount: items.length,
+      itemBuilder: (context, index) => items[index](index),
     );
   }
 
