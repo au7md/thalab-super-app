@@ -1794,7 +1794,6 @@
   "studentsCardsDelete": "حذف البطاقة",
   "studentsCardsKnownBadge": "محفوظة",
   "studentsCardsResetKnown": "إعادة تعيين «أعرفها»",
-  "vaultSearchHint": "ابحث في الخزنة: ملاحظة، ملف، صورة، كبسولة…",
   "vaultSearchClear": "مسح البحث",
   "vaultSearchResultsCount": "{count} نتيجة في الخزنة",
   "@vaultSearchResultsCount": {
@@ -2337,7 +2336,6 @@
     }
   },
   "splashWirdTitle": "ورد اليوم",
-  "splashWirdProgress": "أنجزت {done} من {total} صفحة",
   "@splashWirdProgress": {
     "placeholders": {
       "done": {},
@@ -2345,9 +2343,7 @@
     }
   },
   "splashWirdDone": "أتممت ورد اليوم ✓",
-  "splashDhikrDhuhr": "لا حول ولا قوة إلا بالله",
   "splashDhikrDhuhrSource": "متفق عليه",
-  "splashContinueTitle": "أكمل من حيث توقفت",
   "splashContinueMushaf": "المصحف — صفحة {page}",
   "@splashContinueMushaf": {
     "placeholders": {
@@ -2922,7 +2918,6 @@
   "vaultBiometricReason": "افتح الخزنة",
   "vaultEnterPinToOpen": "اكتب الرقم السري لفتح الخزنة",
   "vaultPinReenter": "أعد إدخال الرقم للتأكيد",
-  "vaultPinMismatch": "الرقمان غير متطابقين، ابدأ من جديد",
   "vaultPinWeakExplain": "هذا الرقم مكرر كله وسهل التخمين، فلا يُقبل. اختر 6 أرقام مختلفة لا تتكرر كلها.",
   "vaultPinInvalidExplain": "الرقم السري يجب أن يكون 6 أرقام بالضبط.",
   "vaultAlreadyExistsExplain": "توجد خزنة مُنشأة أصلًا على هذا الجهاز. افتحها برقمها الحالي، أو امسحها من الإعدادات إن كنت متأكدًا.",
@@ -3015,8 +3010,6 @@
   },
   "vaultCurrentPinLabel": "الرقم الحالي (6 أرقام)",
   "vaultCurrentPinWrong": "الرقم الحالي غير صحيح",
-  "vaultNewPinLabel": "اكتب الرقم الجديد (6 أرقام)",
-  "vaultCreatePinTitle": "أنشئ رقماً سرياً (6 أرقام)",
   "vaultEnterPinTitle": "أدخل الرقم السري",
   "vaultLockedRetryIn": "مقفولة مؤقتاً، حاول بعد {seconds} ث",
   "@vaultLockedRetryIn": {
@@ -4917,7 +4910,6 @@
   "vaultForgotPin": "نسيت الرقم السري؟",
   "vaultForgotPinBody": "لا يمكن استرجاع الرقم، وملاحظاتك مشفّرة به. الخيار الوحيد هو مسح الخزنة بالكامل (كل الملاحظات والكبسولات) ثم البدء برقم جديد. لا يمكن التراجع.",
   "vaultWipeAll": "مسح كل شيء",
-  "vaultForgotPinShort": "نسيت الرقم؟",
   "vaultEmptyTitle": "الخزنة فارغة حالياً",
   "vaultEmptySubtitle": "احفظ ملاحظاتك أو بيانات الحسابات المهمة هنا.",
   "vaultEditAction": "تعديل",

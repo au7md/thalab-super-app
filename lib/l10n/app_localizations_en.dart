@@ -2864,9 +2864,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentsCardsResetKnown => 'Reset known marks';
 
   @override
-  String get vaultSearchHint => 'Search the vault: note, file, photo, capsule…';
-
-  @override
   String get vaultSearchClear => 'Clear search';
 
   @override
@@ -3680,21 +3677,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashWirdTitle => 'Today\'s wird';
 
   @override
-  String splashWirdProgress(Object done, Object total) {
-    return 'You completed $done of $total pages';
-  }
-
-  @override
   String get splashWirdDone => 'Today\'s wird is complete ✓';
 
   @override
-  String get splashDhikrDhuhr => 'La hawla wa la quwwata illa billah';
-
-  @override
   String get splashDhikrDhuhrSource => 'Agreed upon';
-
-  @override
-  String get splashContinueTitle => 'Continue where you left off';
 
   @override
   String splashContinueMushaf(Object page) {
@@ -4489,9 +4475,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultPinReenter => 'Re-enter the PIN to confirm';
 
   @override
-  String get vaultPinMismatch => 'The PINs do not match. Start again';
-
-  @override
   String get vaultPinWeakExplain =>
       'That PIN repeats one digit and is too easy to guess, so it is not accepted. Choose 6 digits that are not all the same.';
 
@@ -4771,12 +4754,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultCurrentPinWrong => 'The current PIN is wrong';
-
-  @override
-  String get vaultNewPinLabel => 'Enter the new PIN (6 digits)';
-
-  @override
-  String get vaultCreatePinTitle => 'Create a PIN (6 digits)';
 
   @override
   String get vaultEnterPinTitle => 'Enter your PIN';
@@ -7539,9 +7516,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultWipeAll => 'Wipe everything';
-
-  @override
-  String get vaultForgotPinShort => 'Forgot the PIN?';
 
   @override
   String get vaultEmptyTitle => 'The vault is empty';

@@ -2847,9 +2847,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentsCardsResetKnown => 'إعادة تعيين «أعرفها»';
 
   @override
-  String get vaultSearchHint => 'ابحث في الخزنة: ملاحظة، ملف، صورة، كبسولة…';
-
-  @override
   String get vaultSearchClear => 'مسح البحث';
 
   @override
@@ -3651,21 +3648,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get splashWirdTitle => 'ورد اليوم';
 
   @override
-  String splashWirdProgress(Object done, Object total) {
-    return 'أنجزت $done من $total صفحة';
-  }
-
-  @override
   String get splashWirdDone => 'أتممت ورد اليوم ✓';
 
   @override
-  String get splashDhikrDhuhr => 'لا حول ولا قوة إلا بالله';
-
-  @override
   String get splashDhikrDhuhrSource => 'متفق عليه';
-
-  @override
-  String get splashContinueTitle => 'أكمل من حيث توقفت';
 
   @override
   String splashContinueMushaf(Object page) {
@@ -4451,9 +4437,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultPinReenter => 'أعد إدخال الرقم للتأكيد';
 
   @override
-  String get vaultPinMismatch => 'الرقمان غير متطابقين، ابدأ من جديد';
-
-  @override
   String get vaultPinWeakExplain =>
       'هذا الرقم مكرر كله وسهل التخمين، فلا يُقبل. اختر 6 أرقام مختلفة لا تتكرر كلها.';
 
@@ -4726,12 +4709,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultCurrentPinWrong => 'الرقم الحالي غير صحيح';
-
-  @override
-  String get vaultNewPinLabel => 'اكتب الرقم الجديد (6 أرقام)';
-
-  @override
-  String get vaultCreatePinTitle => 'أنشئ رقماً سرياً (6 أرقام)';
 
   @override
   String get vaultEnterPinTitle => 'أدخل الرقم السري';
@@ -7498,9 +7475,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultWipeAll => 'مسح كل شيء';
-
-  @override
-  String get vaultForgotPinShort => 'نسيت الرقم؟';
 
   @override
   String get vaultEmptyTitle => 'الخزنة فارغة حالياً';
