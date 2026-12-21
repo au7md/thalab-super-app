@@ -813,7 +813,6 @@
   "notifSleep": "Sleep adhkar",
   "notifWird": "Daily Quran wird",
   "notifDailyAt": "Daily {time}",
-  "notifWirdDaily": "Daily {time} to follow your khatma",
   "notifHijriTitle": "Hijri occasions and white days",
   "notifHijriSub": "Ashura, Ramadan, Arafah, both Eids, and the white days every month",
   "notifChangeTimeTooltip": "Change {title} time",
@@ -1462,26 +1461,6 @@
   },
   "splashWirdDone": "Today's wird is complete ✓",
   "splashDhikrDhuhrSource": "Agreed upon",
-  "splashContinueMushaf": "Mushaf — page {page}",
-  "@splashContinueMushaf": {
-    "placeholders": {
-      "page": {}
-    }
-  },
-  "splashContinueAdhkar": "Adhkar — {done} of {total}",
-  "@splashContinueAdhkar": {
-    "placeholders": {
-      "done": {},
-      "total": {}
-    }
-  },
-  "splashContinueTasbih": "Tasbih — {current} of {target}",
-  "@splashContinueTasbih": {
-    "placeholders": {
-      "current": {},
-      "target": {}
-    }
-  },
   "onboardingStepProgress": "Step {current} of {total}",
   "onboardingLanguageQuestion": "App language",
   "onboardingChoicesNote": "You can change your name, language, and appearance anytime in Settings and your profile.",
@@ -1992,17 +1971,6 @@
   "vaultEmptyCapsulesTitle": "No capsules yet",
   "vaultEmptyCapsulesSub": "Write a message to your future self; it opens on the date you choose",
   "vaultCapsuleOpen": "Open",
-  "vaultCapsuleOpensOn": "Opens on {date} • {when}",
-  "@vaultCapsuleOpensOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
   "vaultCapsuleLockedBody": "This capsule is locked until {date}.\n\nIt cannot be read before then.",
   "@vaultCapsuleLockedBody": {
     "placeholders": {
@@ -5555,7 +5523,6 @@
     }
   },
   "focusStatWeekDeltaSame": "This week matches last week",
-  "moreHubIdentityTag": "Your day at a glance",
   "moreHubShareSubtitle": "Share Thalab with someone you love",
   "moreSadaqahTitle": "Ongoing charity 🌿",
   "moreSadaqahSubtitle": "A good deed whose effect lasts",

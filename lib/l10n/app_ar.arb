@@ -1379,14 +1379,6 @@
       }
     }
   },
-  "notifWirdDaily": "يومياً {time} لمتابعة الختمة",
-  "@notifWirdDaily": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "notifHijriTitle": "المناسبات الهجرية والأيام البيض",
   "notifHijriSub": "عاشوراء، رمضان، عرفة، العيدين، والأيام البيض كل شهر",
   "notifChangeTimeTooltip": "تغيير موعد {title}",
@@ -2344,26 +2336,6 @@
   },
   "splashWirdDone": "أتممت ورد اليوم ✓",
   "splashDhikrDhuhrSource": "متفق عليه",
-  "splashContinueMushaf": "المصحف — صفحة {page}",
-  "@splashContinueMushaf": {
-    "placeholders": {
-      "page": {}
-    }
-  },
-  "splashContinueAdhkar": "الأذكار — {done} من {total}",
-  "@splashContinueAdhkar": {
-    "placeholders": {
-      "done": {},
-      "total": {}
-    }
-  },
-  "splashContinueTasbih": "السبحة — {current} من {target}",
-  "@splashContinueTasbih": {
-    "placeholders": {
-      "current": {},
-      "target": {}
-    }
-  },
   "onboardingStepProgress": "الخطوة {current} من {total}",
   "onboardingLanguageQuestion": "لغة التطبيق",
   "onboardingChoicesNote": "تقدر تغيّر الاسم واللغة والمظهر أي وقت من الإعدادات وملفك الشخصي.",
@@ -3110,17 +3082,6 @@
   "vaultEmptyCapsulesTitle": "لا كبسولات بعد",
   "vaultEmptyCapsulesSub": "اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده",
   "vaultCapsuleOpen": "مفتوحة",
-  "vaultCapsuleOpensOn": "تُفتح في {date} • {when}",
-  "@vaultCapsuleOpensOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
   "vaultCapsuleLockedBody": "الكبسولة دي مقفولة لحد {date}.\n\nمش هينفع تُقرأ قبل الميعاد.",
   "@vaultCapsuleLockedBody": {
     "placeholders": {
@@ -6752,7 +6713,6 @@
     }
   },
   "focusStatWeekDeltaSame": "أسبوعك مساوٍ للأسبوع السابق",
-  "moreHubIdentityTag": "لوحتك الحية ليومك",
   "moreHubShareSubtitle": "شارك الثعلب مع من تحب",
   "moreSadaqahTitle": "صدقة جارية 🌿",
   "moreSadaqahSubtitle": "عمل خير يستمر أثره",

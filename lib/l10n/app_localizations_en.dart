@@ -2167,11 +2167,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String notifWirdDaily(String time) {
-    return 'Daily $time to follow your khatma';
-  }
-
-  @override
   String get notifHijriTitle => 'Hijri occasions and white days';
 
   @override
@@ -3683,21 +3678,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashDhikrDhuhrSource => 'Agreed upon';
 
   @override
-  String splashContinueMushaf(Object page) {
-    return 'Mushaf — page $page';
-  }
-
-  @override
-  String splashContinueAdhkar(Object done, Object total) {
-    return 'Adhkar — $done of $total';
-  }
-
-  @override
-  String splashContinueTasbih(Object current, Object target) {
-    return 'Tasbih — $current of $target';
-  }
-
-  @override
   String onboardingStepProgress(int current, int total) {
     return 'Step $current of $total';
   }
@@ -4962,11 +4942,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultCapsuleOpen => 'Open';
-
-  @override
-  String vaultCapsuleOpensOn(String date, String when) {
-    return 'Opens on $date • $when';
-  }
 
   @override
   String vaultCapsuleLockedBody(String date) {
@@ -10161,9 +10136,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get focusStatWeekDeltaSame => 'This week matches last week';
-
-  @override
-  String get moreHubIdentityTag => 'Your day at a glance';
 
   @override
   String get moreHubShareSubtitle => 'Share Thalab with someone you love';
