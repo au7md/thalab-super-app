@@ -19,12 +19,14 @@ void main() {
     expect(src, contains('_buildVerseStrip'));
     expect(src, contains('_openVerseSheet'));
     expect(src, contains('verseToolbarCopy'));
-    expect(src, contains('verseToolbarShare'));
+    expect(src, contains('mushafActionShare'));
+    expect(src, contains('mushafTafsir'));
     expect(src, contains('verseToolbarBookmark'));
-    // زر المشاركة اسمه «تحرير للمشاركة» بسطر واحد لا ينكسر،
+    // صف الأفعال أربعة مربعات بأسماء قصيرة لا تنكسر،
     // وتذييل بطاقة المشاركة ثابت الاتجاه (العلامة يسارًا والمرجع يمينًا).
     final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
-    expect(arb, contains('"verseToolbarShare": "تحرير للمشاركة"'));
+    expect(arb, contains('"mushafActionShare": "مشاركة"'));
+    expect(arb, contains('"mushafTafsir": "تفسير"'));
     expect(arb, contains('"mushafShareCardBrand": "الثعلب ـ رفيق"'));
     expect(src, contains('softWrap: false'));
     expect(src, contains('TextDirection.ltr'));
