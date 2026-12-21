@@ -218,7 +218,7 @@ void main() {
     final kotlin =
         File('android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt')
             .readAsStringSync();
-    final hub = File('lib/features/rafiq/notifications_hub_screen.dart')
+    final hub = File('lib/features/rafiq/notifications_hub_prayer_sheet.dart')
         .readAsStringSync();
 
     expect(service, contains("'listFajrPreSounds'"));

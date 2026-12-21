@@ -160,6 +160,11 @@ const _extractedFiles = [
   'lib/features/rafiq/notifications_hub_load.dart',
   'lib/features/rafiq/notifications_hub_sounds.dart',
   'lib/features/rafiq/notifications_hub_widgets.dart',
+  'lib/features/rafiq/notifications_hub_status.dart',
+  'lib/features/rafiq/notifications_hub_prayers.dart',
+  'lib/features/rafiq/notifications_hub_prayer_sheet.dart',
+  'lib/features/rafiq/notifications_hub_reminders.dart',
+  'lib/features/rafiq/notifications_hub_quiet.dart',
   // U8أ: أوراق الموسيقى والاستوديو والمشغّل الكامل.
   'lib/features/music/music_sheets.dart',
   'lib/features/music/music_studio_screen.dart',
