@@ -10,6 +10,7 @@ import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_progress.dart';
+import '../../core/pausable_ticker.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../core/prayer_calc.dart';
@@ -35,7 +36,8 @@ class RafiqiScreen extends StatefulWidget {
 
 enum _RafiqiPeriod { fajr, morning, asr, maghrib, night }
 
-class _RafiqiScreenState extends State<RafiqiScreen> {
+class _RafiqiScreenState extends State<RafiqiScreen>
+    with PausableTicker<RafiqiScreen> {
   Timer? _liveTimer;
 
   /// آخر دقيقة/صلاة قادمة رُسمت: الشاشة تعرض عدّادًا بالساعة
@@ -85,6 +87,13 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
   void initState() {
     super.initState();
     _refresh();
+    startTicker();
+    bindTickerLifecycle();
+  }
+
+  @override
+  void startTicker() {
+    _liveTimer?.cancel();
     _liveTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
@@ -109,7 +118,15 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
   }
 
   @override
+  @override
+  void stopTicker() {
+    _liveTimer?.cancel();
+    _liveTimer = null;
+  }
+
+  @override
   void dispose() {
+    unbindTickerLifecycle();
     _liveTimer?.cancel();
     super.dispose();
   }
