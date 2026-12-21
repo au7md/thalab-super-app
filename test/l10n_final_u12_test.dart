@@ -156,9 +156,8 @@ void main() {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
         final path = entity.path.replaceAll('\\', '/');
         if (path.startsWith('lib/l10n/')) continue;
-        final hasArabic = _dartLiterals(
-          entity.readAsStringSync(),
-        ).any(_arabic.hasMatch);
+        final hasArabic = _dartLiterals(entity.readAsStringSync())
+            .any(_arabic.hasMatch);
         if (hasArabic && !_knownArabicFiles.containsKey(path)) {
           unknown.add(path);
         }
@@ -166,7 +165,8 @@ void main() {
       expect(
         unknown,
         isEmpty,
-        reason: 'Hard-coded Arabic outside the documented U12 inventory: '
+        reason:
+            'Hard-coded Arabic outside the documented U12 inventory: '
             '$unknown. Extract it to ARB or document why it stays.',
       );
     });

@@ -26,10 +26,14 @@ void main() {
     expect(AdhanSounds.bundledIds.length, 14);
     expect(AdhanSounds.defaultId, 'default');
     expect(await AdhanSounds.isAvailable(AdhanSounds.defaultId), isTrue);
-    expect(await AdhanSounds.resolvedId(AdhanSounds.defaultId),
-        AdhanSounds.defaultId);
-    expect(await AdhanSounds.available(),
-        {AdhanSounds.defaultId, ...AdhanSounds.bundledIds});
+    expect(
+      await AdhanSounds.resolvedId(AdhanSounds.defaultId),
+      AdhanSounds.defaultId,
+    );
+    expect(await AdhanSounds.available(), {
+      AdhanSounds.defaultId,
+      ...AdhanSounds.bundledIds,
+    });
     for (final id in AdhanSounds.bundledIds) {
       expect(await AdhanSounds.isAvailable(id), isTrue);
       expect(await AdhanSounds.resolvedId(id), id);
@@ -63,51 +67,58 @@ void main() {
       'nope',
       '',
     ]) {
-      expect(await AdhanSounds.resolvedId(old), AdhanSounds.defaultId,
-          reason: old);
+      expect(
+        await AdhanSounds.resolvedId(old),
+        AdhanSounds.defaultId,
+        reason: old,
+      );
       expect(await AdhanSounds.isAvailable(old), isFalse, reason: old);
     }
     expect(AdhanSounds.nameOf('nope'), 'nope');
   });
 
-  test('هجرة الاختيار القديم لمؤذن الفرض الافتراضي مع إشعار وحذف ملفاته فقط',
-      () async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      'prayer_muezzin_fajr': 'old_bundled_1',
-      'prayer_muezzin_dhuhr': 'mishary_afasy',
-      'prayer_muezzin_asr': 'old_bundled_2',
-      'prayer_muezzin_maghrib': 'default',
-      'prayer_muezzin_isha': 'user_123_1',
-    });
-    // ملفات منزَّلة قديمة + ملف مستورد لا يُمسّ.
-    File('${tmp.path}/mishary_afasy.mp3').writeAsBytesSync([1, 2, 3]);
-    File('${tmp.path}/hamza_majali.part').writeAsBytesSync([1]);
-    File('${tmp.path}/user_123_1.mp3').writeAsBytesSync([1, 2, 3, 4]);
+  test(
+    'هجرة الاختيار القديم لمؤذن الفرض الافتراضي مع إشعار وحذف ملفاته فقط',
+    () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'prayer_muezzin_fajr': 'old_bundled_1',
+        'prayer_muezzin_dhuhr': 'mishary_afasy',
+        'prayer_muezzin_asr': 'old_bundled_2',
+        'prayer_muezzin_maghrib': 'default',
+        'prayer_muezzin_isha': 'user_123_1',
+      });
+      // ملفات منزَّلة قديمة + ملف مستورد لا يُمسّ.
+      File('${tmp.path}/mishary_afasy.mp3').writeAsBytesSync([1, 2, 3]);
+      File('${tmp.path}/hamza_majali.part').writeAsBytesSync([1]);
+      File('${tmp.path}/user_123_1.mp3').writeAsBytesSync([1, 2, 3, 4]);
 
-    final migrated = await AdhanSounds.migrateRemovedSelections();
-    await AdhanSounds.deleteLegacyFiles();
-    expect(migrated, 3);
-    final prefs = await SharedPreferences.getInstance();
-    // المهاجَر يروح لمؤذن فرضه الافتراضي حرفيًا لا لتنبيه النظام:
-    // الفجر إسلام صبحي، والظهر والعصر مشاري العفاسي.
-    expect(
-        prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_islam_sobhi');
-    expect(prefs.getString('prayer_muezzin_dhuhr'), 'catalog_afasy');
-    expect(prefs.getString('prayer_muezzin_asr'), 'catalog_afasy');
-    // الافتراضي والمستورد كما هي — المستورد لا يُمسّ أبدًا.
-    expect(prefs.getString('prayer_muezzin_maghrib'), 'default');
-    expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
-    expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isTrue);
-    expect(File('${tmp.path}/mishary_afasy.mp3').existsSync(), isFalse);
-    expect(File('${tmp.path}/hamza_majali.part').existsSync(), isFalse);
-    expect(File('${tmp.path}/user_123_1.mp3').existsSync(), isTrue);
+      final migrated = await AdhanSounds.migrateRemovedSelections();
+      await AdhanSounds.deleteLegacyFiles();
+      expect(migrated, 3);
+      final prefs = await SharedPreferences.getInstance();
+      // المهاجَر يروح لمؤذن فرضه الافتراضي حرفيًا لا لتنبيه النظام:
+      // الفجر إسلام صبحي، والظهر والعصر مشاري العفاسي.
+      expect(
+        prefs.getString('prayer_muezzin_fajr'),
+        'catalog_fajr_islam_sobhi',
+      );
+      expect(prefs.getString('prayer_muezzin_dhuhr'), 'catalog_afasy');
+      expect(prefs.getString('prayer_muezzin_asr'), 'catalog_afasy');
+      // الافتراضي والمستورد كما هي — المستورد لا يُمسّ أبدًا.
+      expect(prefs.getString('prayer_muezzin_maghrib'), 'default');
+      expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
+      expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isTrue);
+      expect(File('${tmp.path}/mishary_afasy.mp3').existsSync(), isFalse);
+      expect(File('${tmp.path}/hamza_majali.part').existsSync(), isFalse);
+      expect(File('${tmp.path}/user_123_1.mp3').existsSync(), isTrue);
 
-    // تكرار الهجرة آمن: صفر، ولا إشعار جديد بعد مسحه.
-    await prefs.setBool(AdhanSounds.migrationNoticeKey, false);
-    expect(await AdhanSounds.migrateRemovedSelections(), 0);
-    expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isFalse);
-    expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
-  });
+      // تكرار الهجرة آمن: صفر، ولا إشعار جديد بعد مسحه.
+      await prefs.setBool(AdhanSounds.migrationNoticeKey, false);
+      expect(await AdhanSounds.migrateRemovedSelections(), 0);
+      expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isFalse);
+      expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
+    },
+  );
 
   test('بلا اختيار قديم أو غير جائز لا هجرة ولا إشعار', () async {
     // جائز كلٌّ لفرضه: عفاسي الفجر للفجر، ورفعت العام للعصر،
@@ -127,8 +138,7 @@ void main() {
     expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isNull);
   });
 
-  test('افتراضيات حرفية: إسلام صبحي وعفاسي وقطامي، 3 مختلفين، قبل 15',
-      () {
+  test('افتراضيات حرفية: إسلام صبحي وعفاسي وقطامي، 3 مختلفين، قبل 15', () {
     // القائمة الحرفية بقرار أحمد: الفجر إسلام صبحي — فجر،
     // الظهر والعصر والعشاء مشاري العفاسي، المغرب ناصر القطامي.
     expect(AdhanSounds.defaultMuezzinByPrayer, {
@@ -152,8 +162,10 @@ void main() {
     expect(defaults.toSet(), hasLength(3));
     expect(defaults, isNot(contains(AdhanSounds.defaultId)));
     expect(defaults, isNot(contains('catalog_abdul_basit')));
-    expect(defaults.map(AdhanSounds.nameOf).join(' '),
-        isNot(contains('عبد الباسط')));
+    expect(
+      defaults.map(AdhanSounds.nameOf).join(' '),
+      isNot(contains('عبد الباسط')),
+    );
     expect(AdhanSounds.nameOf(defaults[0]), contains('إسلام صبحي'));
     expect(AdhanSounds.nameOf(defaults[1]), contains('العفاسي'));
     expect(AdhanSounds.nameOf(defaults[3]), contains('القطامي'));

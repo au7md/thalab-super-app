@@ -61,14 +61,17 @@ Widget _mushafTabs(
               onTap: () => onTap(i),
               child: AnimatedContainer(
                 duration: ThalabMotion.effective(
-                    context, const Duration(milliseconds: 220)),
+                  context,
+                  const Duration(milliseconds: 220),
+                ),
                 // ارتفاع لمس ٤٨ مع حشوة الحاوية (٤+٤٠+٤).
                 constraints: const BoxConstraints(minHeight: 40),
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
-                  color:
-                      selected == i ? _mushafCard(context) : Colors.transparent,
+                  color: selected == i
+                      ? _mushafCard(context)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
@@ -77,8 +80,8 @@ Widget _mushafTabs(
                   style: TextStyle(
                     color: selected == i
                         ? (_mushafIsDark(context)
-                            ? ThalabPalette.peach
-                            : ThalabPalette.ember)
+                              ? ThalabPalette.peach
+                              : ThalabPalette.ember)
                         : _mushafMuted(context),
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
@@ -145,7 +148,9 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
       if (verse > quran.getVerseCount(surah)) continue;
       legacyVerses.add(raw);
       saved.putIfAbsent(
-          raw, () => _VerseMark(surah: surah, verse: verse, bookmarked: true));
+        raw,
+        () => _VerseMark(surah: surah, verse: verse, bookmarked: true),
+      );
     }
     final verses = saved.values.toList()
       ..sort((a, b) => b.updatedAtMs.compareTo(a.updatedAtMs));
@@ -164,7 +169,9 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
     setState(() => _favoriteSurahs = next);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
-        'quran_fav_surahs', next.map((v) => '$v').toList()..sort());
+      'quran_fav_surahs',
+      next.map((v) => '$v').toList()..sort(),
+    );
   }
 
   Future<void> _removeVerse(_VerseMark mark) async {
@@ -218,8 +225,12 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
 
   Future<void> _open(int page, {int? surah, int? verse}) async {
     Navigator.pop(context);
-    await widget.onOpenPage(page,
-        surah: surah, verse: verse, focusVerse: verse != null);
+    await widget.onOpenPage(
+      page,
+      surah: surah,
+      verse: verse,
+      focusVerse: verse != null,
+    );
   }
 
   @override
@@ -294,8 +305,11 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
                       ),
                       isFav: true,
                       onFav: () => _removeFavoriteSurah(surah),
-                      onTap: () => _open(quran.getSurahPages(surah).first,
-                          surah: surah, verse: 1),
+                      onTap: () => _open(
+                        quran.getSurahPages(surah).first,
+                        surah: surah,
+                        verse: 1,
+                      ),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -318,9 +332,14 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-                color: _mushafPeach(context), shape: BoxShape.circle),
-            child: const Icon(Icons.bookmark_border_rounded,
-                color: ThalabPalette.orange, size: 28),
+              color: _mushafPeach(context),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.bookmark_border_rounded,
+              color: ThalabPalette.orange,
+              size: 28,
+            ),
           ),
           const SizedBox(height: 12),
           Text(
@@ -348,8 +367,11 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
     final text = quran.getVerse(mark.surah, mark.verse, verseEndSymbol: false);
     return _MushafCard(
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-      onTap: () => _open(quran.getPageNumber(mark.surah, mark.verse),
-          surah: mark.surah, verse: mark.verse),
+      onTap: () => _open(
+        quran.getPageNumber(mark.surah, mark.verse),
+        surah: mark.surah,
+        verse: mark.verse,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -369,8 +391,10 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
                 Text(
                   '${quran.getSurahNameArabic(mark.surah)} · ${_uiDigits(context, mark.verse)} · ${l10n.mushafSavedVerseBadge}',
                   textAlign: TextAlign.center,
-                  style:
-                      TextStyle(color: _mushafMuted(context), fontSize: 12.5),
+                  style: TextStyle(
+                    color: _mushafMuted(context),
+                    fontSize: 12.5,
+                  ),
                 ),
                 if (mark.note.trim().isNotEmpty) ...[
                   const SizedBox(height: 6),
@@ -378,9 +402,10 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
                     mark.note.trim(),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: _mushafMuted(context),
-                        fontSize: 12,
-                        height: 1.5),
+                      color: _mushafMuted(context),
+                      fontSize: 12,
+                      height: 1.5,
+                    ),
                   ),
                 ],
               ],
@@ -389,8 +414,10 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
           IconButton(
             tooltip: l10n.mushafRemoveBookmark,
             onPressed: () => _removeVerse(mark),
-            icon:
-                const Icon(Icons.bookmark_rounded, color: ThalabPalette.orange),
+            icon: const Icon(
+              Icons.bookmark_rounded,
+              color: ThalabPalette.orange,
+            ),
           ),
         ],
       ),
@@ -468,10 +495,10 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     return switch (_startMode) {
       1 => widget.initialStartPage.clamp(1, 604),
       2 => () {
-          final verses = quran.getSurahAndVersesFromJuz(_startJuz);
-          final firstSurah = verses.keys.first;
-          return quran.getPageNumber(firstSurah, verses[firstSurah]!.first);
-        }(),
+        final verses = quran.getSurahAndVersesFromJuz(_startJuz);
+        final firstSurah = verses.keys.first;
+        return quran.getPageNumber(firstSurah, verses[firstSurah]!.first);
+      }(),
       _ => 1,
     };
   }
@@ -531,19 +558,18 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
         pagesPerDay: _pagesPerDay,
         startPage: _startPage,
       );
-      await _MushafStore.saveKhatmas(
-        prefs,
-        [
-          for (final plan in plans)
-            if (plan.id == saved.id) saved else plan
-        ],
-        activeId: saved.id,
-      );
+      await _MushafStore.saveKhatmas(prefs, [
+        for (final plan in plans)
+          if (plan.id == saved.id) saved else plan,
+      ], activeId: saved.id);
       if (mounted) Navigator.pop(context, true);
       return;
     }
-    final number = plans.fold<int>(
-            0, (max, plan) => plan.number > max ? plan.number : max) +
+    final number =
+        plans.fold<int>(
+          0,
+          (max, plan) => plan.number > max ? plan.number : max,
+        ) +
         1;
     final saved = _KhatmaPlan(
       id: 'khatma-${DateTime.now().millisecondsSinceEpoch}',
@@ -563,8 +589,10 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
       lastCompletedDate: '',
       name: _nameController.text.trim(),
     );
-    await _MushafStore.saveKhatmas(prefs, [...plans, saved],
-        activeId: saved.id);
+    await _MushafStore.saveKhatmas(prefs, [
+      ...plans,
+      saved,
+    ], activeId: saved.id);
     if (!mounted) return;
     if (widget.popOnCreate) {
       Navigator.pop(context, saved.id);
@@ -606,7 +634,9 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     final prefs = await SharedPreferences.getInstance();
     final plans = await _MushafStore.loadKhatmas(prefs);
     await _MushafStore.saveKhatmas(
-        prefs, plans.where((plan) => plan.id != existing.id).toList());
+      prefs,
+      plans.where((plan) => plan.id != existing.id).toList(),
+    );
     // لا أنشطة/مهام معلّقة لخطة محذوفة: النشاط يرجع قراءة عادية.
     final recents = await _MushafStore.loadRecent(prefs);
     await prefs.setString(
@@ -653,16 +683,16 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
   }
 
   Widget _title(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: _mushafInk(context),
-            fontSize: 15,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
+    child: Text(
+      text,
+      style: TextStyle(
+        color: _mushafInk(context),
+        fontSize: 15,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+  );
 
   Widget _startOption(int mode, String title, String subtitle) {
     final selected = _startMode == mode;
@@ -695,15 +725,21 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        style: TextStyle(
-                          color: _mushafInk(context),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 14,
-                        )),
-                    Text(subtitle,
-                        style: TextStyle(
-                            color: _mushafMuted(context), fontSize: 12)),
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: _mushafInk(context),
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: _mushafMuted(context),
+                        fontSize: 12,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -752,14 +788,19 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
               child: Text(
                 l10n.mushafKhatmaNewNote,
                 style: TextStyle(
-                    color: _mushafMuted(context), fontSize: 12.5, height: 1.6),
+                  color: _mushafMuted(context),
+                  fontSize: 12.5,
+                  height: 1.6,
+                ),
               ),
             ),
           _title(l10n.mushafKhatmaName),
           TextField(
             controller: _nameController,
             style: TextStyle(
-                color: _mushafInk(context), fontWeight: FontWeight.w700),
+              color: _mushafInk(context),
+              fontWeight: FontWeight.w700,
+            ),
             decoration: InputDecoration(
               hintText: l10n.mushafKhatmaNameHint,
               filled: true,
@@ -772,7 +813,10 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
           ),
           _title(l10n.mushafKhatmaStartWhere),
           _startOption(
-              0, l10n.mushafKhatmaStartFirst, l10n.mushafKhatmaStartFirstSub),
+            0,
+            l10n.mushafKhatmaStartFirst,
+            l10n.mushafKhatmaStartFirstSub,
+          ),
           const SizedBox(height: 8),
           _startOption(
             1,
@@ -808,10 +852,12 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
                 for (var juz = 1; juz <= 30; juz++)
                   ChoiceChip(
                     // رقم الجزء وصفحة بدايته معًا حتى تختار بمعرفة.
-                    label: Text(_uiDigits(
-                      context,
-                      '$juz · ${l10n.mushafPageShort(_juzStartPageOf(juz))}',
-                    )),
+                    label: Text(
+                      _uiDigits(
+                        context,
+                        '$juz · ${l10n.mushafPageShort(_juzStartPageOf(juz))}',
+                      ),
+                    ),
                     selected: _startJuz == juz,
                     selectedColor: ThalabPalette.orange.withValues(alpha: 0.18),
                     onSelected: (_) => setState(() => _startJuz = juz),
@@ -826,8 +872,12 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
             children: [
               for (final days in _dayOptions)
                 ChoiceChip(
-                  label: Text(_uiDigits(
-                      context, '$days ${l10n.mushafKhatmaDayUnit(days)}')),
+                  label: Text(
+                    _uiDigits(
+                      context,
+                      '$days ${l10n.mushafKhatmaDayUnit(days)}',
+                    ),
+                  ),
                   selected: _days == days,
                   selectedColor: ThalabPalette.orange.withValues(alpha: 0.18),
                   onSelected: (_) => setState(() => _days = days),
@@ -846,7 +896,9 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
               children: [
                 Text(
                   _uiDigits(
-                      context, l10n.mushafKhatmaDailyComputed(_pagesPerDay)),
+                    context,
+                    l10n.mushafKhatmaDailyComputed(_pagesPerDay),
+                  ),
                   style: TextStyle(
                     color: _mushafInk(context),
                     fontWeight: FontWeight.w900,
@@ -862,9 +914,10 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
                     '$_days ${l10n.mushafKhatmaDayUnit(_days)}',
                   ),
                   style: TextStyle(
-                      color: _mushafMuted(context),
-                      fontSize: 12.5,
-                      height: 1.6),
+                    color: _mushafMuted(context),
+                    fontSize: 12.5,
+                    height: 1.6,
+                  ),
                 ),
               ],
             ),
@@ -879,21 +932,27 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.mushafKhatmaReminderDaily),
-                    subtitle:
-                        Text(_uiDigits(context, _reminderTime.format(context))),
+                    subtitle: Text(
+                      _uiDigits(context, _reminderTime.format(context)),
+                    ),
                     value: _reminder,
                     onChanged: (v) => setState(() => _reminder = v),
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.schedule_rounded,
-                        color: ThalabPalette.orange),
-                    title:
-                        Text(_uiDigits(context, _reminderTime.format(context))),
+                    leading: const Icon(
+                      Icons.schedule_rounded,
+                      color: ThalabPalette.orange,
+                    ),
+                    title: Text(
+                      _uiDigits(context, _reminderTime.format(context)),
+                    ),
                     trailing: Icon(thalabForwardChevron(context)),
                     onTap: () async {
                       final picked = await showTimePicker(
-                          context: context, initialTime: _reminderTime);
+                        context: context,
+                        initialTime: _reminderTime,
+                      );
                       if (picked != null) {
                         setState(() => _reminderTime = picked);
                       }
@@ -911,14 +970,17 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
               foregroundColor: ThalabTheme.onAccent,
               minimumSize: const Size.fromHeight(54),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(99)),
+                borderRadius: BorderRadius.circular(99),
+              ),
             ),
             child: Text(
               widget.existingPlan == null
                   ? l10n.mushafKhatmaCreateStart
                   : l10n.mushafKhatmaSaveChanges,
-              style:
-                  const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900),
+              style: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -945,10 +1007,7 @@ class _KhatmaDetailsScreen extends StatefulWidget {
   final _OpenMushafPage onOpenPage;
   final String? initialPlanId;
 
-  const _KhatmaDetailsScreen({
-    required this.onOpenPage,
-    this.initialPlanId,
-  });
+  const _KhatmaDetailsScreen({required this.onOpenPage, this.initialPlanId});
 
   @override
   State<_KhatmaDetailsScreen> createState() => _KhatmaDetailsScreenState();
@@ -1045,8 +1104,7 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     final updated = plan.copyWith(
       mode: 'days',
       goalDays: days,
-      pagesPerDay:
-          (plan.remainingPages / days).ceil().clamp(1, 604),
+      pagesPerDay: (plan.remainingPages / days).ceil().clamp(1, 604),
     );
     final next = [
       for (final item in _plans)
@@ -1082,7 +1140,8 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
               foregroundColor: ThalabTheme.onAccent,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(99)),
+                borderRadius: BorderRadius.circular(99),
+              ),
             ),
             child: Text(
               l10n.mushafKhatmaAddNew,
@@ -1093,7 +1152,8 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
       ),
       body: plan == null
           ? const Center(
-              child: CircularProgressIndicator(color: ThalabPalette.orange))
+              child: CircularProgressIndicator(color: ThalabPalette.orange),
+            )
           : Column(
               children: [
                 Expanded(
@@ -1118,16 +1178,17 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
   }
 
   int _longestStreak(_KhatmaPlan plan) {
-    final dates = {
-      ...plan.wardDates,
-      if (plan.lastCompletedDate.isNotEmpty) plan.lastCompletedDate
-    }
-        .map(DateTime.tryParse)
-        .whereType<DateTime>()
-        .map((d) => DateTime(d.year, d.month, d.day))
-        .toSet()
-        .toList()
-      ..sort();
+    final dates =
+        {
+              ...plan.wardDates,
+              if (plan.lastCompletedDate.isNotEmpty) plan.lastCompletedDate,
+            }
+            .map(DateTime.tryParse)
+            .whereType<DateTime>()
+            .map((d) => DateTime(d.year, d.month, d.day))
+            .toSet()
+            .toList()
+          ..sort();
     var best = 0;
     var run = 0;
     DateTime? previous;
@@ -1149,11 +1210,12 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     final ward = plan.currentWardChunkPages;
     final wardStart = ward.isEmpty ? plan.startPage : ward.first;
     final wardEnd = ward.isEmpty ? plan.startPage : ward.last;
-    final doneToday =
-        ward.where(plan.completedPages.contains).length;
+    final doneToday = ward.where(plan.completedPages.contains).length;
     final currentFirst = quran.getPageData(plan.currentPage).first;
     final currentJuz = quran.getJuzNumber(
-        currentFirst['surah'] as int, currentFirst['start'] as int);
+      currentFirst['surah'] as int,
+      currentFirst['start'] as int,
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
@@ -1177,7 +1239,8 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                             strokeWidth: 9,
                             backgroundColor: _mushafTabBg(context),
                             valueColor: const AlwaysStoppedAnimation<Color>(
-                                ThalabPalette.orange),
+                              ThalabPalette.orange,
+                            ),
                           ),
                         ),
                         Column(
@@ -1185,9 +1248,9 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                           children: [
                             Text(
                               _uiDigits(
-                                  context,
-                                  l10n.percentValue(
-                                      _uiDigits(context, percent))),
+                                context,
+                                l10n.percentValue(_uiDigits(context, percent)),
+                              ),
                               style: TextStyle(
                                 color: _mushafInk(context),
                                 fontSize: 19,
@@ -1197,7 +1260,9 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                             Text(
                               l10n.mushafKhatmaOfTotal,
                               style: TextStyle(
-                                  color: _mushafMuted(context), fontSize: 10.5),
+                                color: _mushafMuted(context),
+                                fontSize: 10.5,
+                              ),
                             ),
                           ],
                         ),
@@ -1215,7 +1280,10 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                               : _uiDigits(
                                   context,
                                   l10n.mushafKhatmaWardRange(
-                                      wardStart, wardEnd)),
+                                    wardStart,
+                                    wardEnd,
+                                  ),
+                                ),
                           style: TextStyle(
                             color: _mushafInk(context),
                             fontSize: 15.5,
@@ -1252,20 +1320,25 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
               const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: () => _startReading(
-                    plan, plan.finished ? plan.startPage : plan.currentPage),
+                  plan,
+                  plan.finished ? plan.startPage : plan.currentPage,
+                ),
                 style: FilledButton.styleFrom(
                   backgroundColor: ThalabPalette.orange,
                   foregroundColor: ThalabTheme.onAccent,
                   minimumSize: const Size.fromHeight(52),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(99)),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
                 ),
                 icon: const Icon(Icons.play_arrow_rounded),
                 label: Text(
                   plan.finished
                       ? l10n.mushafKhatmaStartReading
-                      : _uiDigits(context,
-                          l10n.mushafKhatmaContinueWard(plan.currentPage)),
+                      : _uiDigits(
+                          context,
+                          l10n.mushafKhatmaContinueWard(plan.currentPage),
+                        ),
                   style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
               ),
@@ -1280,7 +1353,10 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
         Text(
           l10n.mushafKhatmaCompensateNote,
           style: TextStyle(
-              color: _mushafMuted(context), fontSize: 12, height: 1.6),
+            color: _mushafMuted(context),
+            fontSize: 12,
+            height: 1.6,
+          ),
         ),
         _sectionTitle(l10n.mushafKhatmaDuration),
         Wrap(
@@ -1289,8 +1365,9 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
           children: [
             for (final days in const [7, 15, 30, 60])
               ChoiceChip(
-                label: Text(_uiDigits(
-                    context, '$days ${l10n.mushafKhatmaDayUnit(days)}')),
+                label: Text(
+                  _uiDigits(context, '$days ${l10n.mushafKhatmaDayUnit(days)}'),
+                ),
                 selected: plan.goalDays == days,
                 selectedColor: ThalabPalette.orange.withValues(alpha: 0.18),
                 onSelected: (_) => _changeDuration(plan, days),
@@ -1306,7 +1383,10 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
         Text(
           l10n.mushafKhatmaJuzLegend,
           style: TextStyle(
-              color: _mushafMuted(context), fontSize: 12, height: 1.6),
+            color: _mushafMuted(context),
+            fontSize: 12,
+            height: 1.6,
+          ),
         ),
         const SizedBox(height: 10),
         _buildJuzGrid(plan, currentJuz),
@@ -1321,16 +1401,16 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
   }
 
   Widget _sectionTitle(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 18, 2, 10),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: _mushafInk(context),
-            fontSize: 15.5,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(2, 18, 2, 10),
+    child: Text(
+      text,
+      style: TextStyle(
+        color: _mushafInk(context),
+        fontSize: 15.5,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+  );
 
   Widget _buildDetailsGrid(_KhatmaPlan plan, int percent) {
     final l10n = AppLocalizations.of(context);
@@ -1338,12 +1418,16 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     final stats = <(String, String)>[
       (
         _uiDigits(
-            context, l10n.mushafKhatmaDonePages(plan.completedPages.length)),
+          context,
+          l10n.mushafKhatmaDonePages(plan.completedPages.length),
+        ),
         _uiDigits(context, l10n.mushafKhatmaDoneOf(604, percent)),
       ),
       (
         _uiDigits(
-            context, l10n.mushafKhatmaRemainingPages(plan.remainingPages)),
+          context,
+          l10n.mushafKhatmaRemainingPages(plan.remainingPages),
+        ),
         l10n.mushafKhatmaRemainingOf,
       ),
       (
@@ -1355,8 +1439,10 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
         _uiDigits(context, l10n.mushafKhatmaDaysLeftSub(plan.ageDays)),
       ),
       (
-        _uiDigits(context,
-            l10n.mushafKhatmaWardsRatio(plan.completedWards, totalDays)),
+        _uiDigits(
+          context,
+          l10n.mushafKhatmaWardsRatio(plan.completedWards, totalDays),
+        ),
         l10n.mushafKhatmaWardsRatioSub,
       ),
       (
@@ -1416,52 +1502,54 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
       children: [
         for (var offset = 6; offset >= 0; offset--)
           Expanded(
-            child: Builder(builder: (context) {
-              final date = today.subtract(Duration(days: offset));
-              final key =
-                  '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-              final done = doneDates.contains(key);
-              final isToday = offset == 0;
-              return Column(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: done
-                          ? const Color(0xFF5F7D4A)
-                          : isToday
-                              ? ThalabPalette.orange
-                              : _mushafTabBg(context),
+            child: Builder(
+              builder: (context) {
+                final date = today.subtract(Duration(days: offset));
+                final key =
+                    '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+                final done = doneDates.contains(key);
+                final isToday = offset == 0;
+                return Column(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: done
+                            ? const Color(0xFF5F7D4A)
+                            : isToday
+                            ? ThalabPalette.orange
+                            : _mushafTabBg(context),
+                      ),
+                      child: Icon(
+                        done
+                            ? Icons.check_rounded
+                            : isToday
+                            ? Icons.circle
+                            : Icons.remove_rounded,
+                        size: done ? 19 : 10,
+                        color: done || isToday
+                            ? Colors.white
+                            : _mushafMuted(context),
+                      ),
                     ),
-                    child: Icon(
-                      done
-                          ? Icons.check_rounded
-                          : isToday
-                              ? Icons.circle
-                              : Icons.remove_rounded,
-                      size: done ? 19 : 10,
-                      color: done || isToday
-                          ? Colors.white
-                          : _mushafMuted(context),
+                    const SizedBox(height: 5),
+                    Text(
+                      isToday
+                          ? l10n.mushafTodayLabel
+                          : weekdays[date.weekday % 7],
+                      style: TextStyle(
+                        color: _mushafMuted(context),
+                        fontSize: 10.5,
+                        fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    isToday
-                        ? l10n.mushafTodayLabel
-                        : weekdays[date.weekday % 7],
-                    style: TextStyle(
-                      color: _mushafMuted(context),
-                      fontSize: 10.5,
-                      fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
-                    ),
-                  ),
-                ],
-              );
-            }),
+                  ],
+                );
+              },
+            ),
           ),
       ],
     );
@@ -1481,15 +1569,17 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
         final juz = index + 1;
         final start = _juzStartPage(juz);
         final end = juz >= 30 ? 604 : _juzStartPage(juz + 1) - 1;
-        final done = List<int>.generate(end - start + 1, (i) => start + i)
-            .every(plan.completedPages.contains);
+        final done = List<int>.generate(
+          end - start + 1,
+          (i) => start + i,
+        ).every(plan.completedPages.contains);
         final current = juz == currentJuz && !plan.finished;
         return Material(
           color: done
               ? const Color(0xFF5F7D4A)
               : current
-                  ? ThalabPalette.orange
-                  : _mushafCard(context),
+              ? ThalabPalette.orange
+              : _mushafCard(context),
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),

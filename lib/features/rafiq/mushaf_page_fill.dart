@@ -49,10 +49,14 @@ MushafPageFill computeMushafPageFill({
   required Size area,
   required double imageAspectRatio,
 }) {
-  final targetWidth =
-      (area.width - kMushafPageMargin * 2).clamp(0.0, area.width);
-  final targetHeight =
-      (area.height - kMushafPageMargin * 2).clamp(0.0, area.height);
+  final targetWidth = (area.width - kMushafPageMargin * 2).clamp(
+    0.0,
+    area.width,
+  );
+  final targetHeight = (area.height - kMushafPageMargin * 2).clamp(
+    0.0,
+    area.height,
+  );
   if (targetWidth <= 0 || targetHeight <= 0 || imageAspectRatio <= 0) {
     return const MushafPageFill(
       width: 0,
@@ -74,8 +78,10 @@ MushafPageFill computeMushafPageFill({
       stretch: 1,
     );
   }
-  final stretchedHeight =
-      (naturalHeight * kMushafPageMaxStretch).clamp(0.0, targetHeight);
+  final stretchedHeight = (naturalHeight * kMushafPageMaxStretch).clamp(
+    0.0,
+    targetHeight,
+  );
   final remainder = targetHeight - stretchedHeight;
   return MushafPageFill(
     width: targetWidth,
@@ -144,7 +150,9 @@ class MushafPageFillView extends StatelessWidget {
                       : BoxDecoration(
                           borderRadius: BorderRadius.circular(3),
                           border: Border.all(
-                              color: frameBorderColor!, width: 1.4),
+                            color: frameBorderColor!,
+                            width: 1.4,
+                          ),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.14),

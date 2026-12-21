@@ -16,7 +16,8 @@ class CumulativeSeek {
     required int durationMs,
     required DateTime now,
   }) {
-    final recent = _lastTapAt != null &&
+    final recent =
+        _lastTapAt != null &&
         now.difference(_lastTapAt!) <= const Duration(milliseconds: 900);
     if (!recent || _targetMs == null) {
       _pendingSeconds = 0;

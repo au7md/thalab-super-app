@@ -43,8 +43,11 @@ class MusicStudioScreen extends StatefulWidget {
   /// عرض فرعي داخل تبويب القوائم عند الفتح (مثل 'radio' لمحطة
   /// مكتبتي من المزيد)؛ null = قائمة القوائم نفسها.
   final String? initialSmart;
-  const MusicStudioScreen(
-      {super.key, this.initialTabIndex = 0, this.initialSmart});
+  const MusicStudioScreen({
+    super.key,
+    this.initialTabIndex = 0,
+    this.initialSmart,
+  });
 
   @override
   State<MusicStudioScreen> createState() => _MusicStudioScreenState();
@@ -95,7 +98,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-            SnackBar(content: Text(m), duration: const Duration(seconds: 2)));
+          SnackBar(content: Text(m), duration: const Duration(seconds: 2)),
+        );
     });
     SharedPreferences.getInstance().then((p) {
       final s = p.getString('audio_sort');
@@ -107,7 +111,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         'shortest',
         'artist',
         'album',
-        'plays'
+        'plays',
       };
       if (s != null && known.contains(s) && mounted) setState(() => _sort = s);
     });
@@ -133,11 +137,12 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       (_tab == 1 && _folder != null) ||
       (_tab == 3 && (_playlist != null || _smart != null));
 
-  bool get _showsTrackList => !((_tab == 1 && _folder == null) ||
-      (_tab == 3 && _playlist == null && _smart == null) ||
-      _smart == 'stats' ||
-      _smart == 'radio' ||
-      _smart == 'shelf');
+  bool get _showsTrackList =>
+      !((_tab == 1 && _folder == null) ||
+          (_tab == 3 && _playlist == null && _smart == null) ||
+          _smart == 'stats' ||
+          _smart == 'radio' ||
+          _smart == 'shelf');
 
   String get _title {
     if (_tab == 1 && _folder != null) return _folder!;
@@ -155,10 +160,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   void _startSearch() => _refresh(() => _searching = true);
 
   void _stopSearch() => _refresh(() {
-        _searching = false;
-        _query = '';
-        _search.clear();
-      });
+    _searching = false;
+    _query = '';
+    _search.clear();
+  });
 
   // ------------------------------------------------------------------
   // الاختيار المتعدد
@@ -172,8 +177,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     return AnimatedBuilder(
       animation: c,
       builder: (context, _) {
-        final tracks =
-            _showsTrackList ? _visibleTracks() : <ThalabAudioTrack>[];
+        final tracks = _showsTrackList
+            ? _visibleTracks()
+            : <ThalabAudioTrack>[];
         final hasMini = c.current != null;
         TabBackGuard.mark(
           2,
@@ -182,7 +188,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
               (_inSubView && Navigator.canPop(context) == false),
         );
         return PopScope(
-          canPop: !_selecting &&
+          canPop:
+              !_selecting &&
               !_searching &&
               !(_inSubView && Navigator.canPop(context) == false),
           onPopInvokedWithResult: (didPop, result) {

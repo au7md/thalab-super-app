@@ -82,17 +82,17 @@ void main() {
     });
 
     test('اختيار «حر» لا يمحو القص الحالي', () {
-      const s =
-          PhotoEditState(aspectIdx: 2, crop: Rect.fromLTWH(0.25, 0, 0.5, 1));
+      const s = PhotoEditState(
+        aspectIdx: 2,
+        crop: Rect.fromLTWH(0.25, 0, 0.5, 1),
+      );
       final free = s.withAspect(0, const Size(400, 200));
       expect(free.crop, s.crop);
       expect(free.aspectIdx, 0);
     });
 
     test('تبديل نسبة القص يحفظ مركز القص الحالي لا يعيد توسيطه', () {
-      const s = PhotoEditState(
-        crop: Rect.fromLTWH(0.05, 0.1, 0.4, 0.4),
-      );
+      const s = PhotoEditState(crop: Rect.fromLTWH(0.05, 0.1, 0.4, 0.4));
       final next = s.withAspect(2, const Size(400, 400)); // 1:1
       expect(next.crop.center.dx, closeTo(0.25, 1e-9));
       expect(next.crop.center.dy, closeTo(0.3, 1e-9));
@@ -106,10 +106,7 @@ void main() {
       for (var i = 0; i < 20; i++) {
         expect(full.matrix[i], closeTo(filterMatrix(4)[i], 1e-9));
       }
-      expect(
-        const PhotoEditState(filterIdx: 4).filterStrength,
-        0.8,
-      );
+      expect(const PhotoEditState(filterIdx: 4).filterStrength, 0.8);
     });
 
     test('التدوير الربعي يحافظ على منطقة القص', () {
@@ -132,18 +129,23 @@ void main() {
       expect(back.crop.right, closeTo(s.crop.right, 1e-9));
       expect(back.crop.bottom, closeTo(s.crop.bottom, 1e-9));
       // وعكس عقارب الساعة يعكس معها
-      final roundTrip =
-          s.rotated(-1, const Size(400, 200)).rotated(1, const Size(400, 200));
+      final roundTrip = s
+          .rotated(-1, const Size(400, 200))
+          .rotated(1, const Size(400, 200));
       expect(roundTrip.quarter, s.quarter);
       expect(roundTrip.crop.left, closeTo(s.crop.left, 1e-9));
       expect(roundTrip.crop.bottom, closeTo(s.crop.bottom, 1e-9));
     });
 
     test('إطار التدوير الفردي يبدّل الأبعاد', () {
-      expect(const PhotoEditState(quarter: 1).frameSize(const Size(400, 200)),
-          const Size(200, 400));
-      expect(const PhotoEditState(quarter: 2).frameSize(const Size(400, 200)),
-          const Size(400, 200));
+      expect(
+        const PhotoEditState(quarter: 1).frameSize(const Size(400, 200)),
+        const Size(200, 400),
+      );
+      expect(
+        const PhotoEditState(quarter: 2).frameSize(const Size(400, 200)),
+        const Size(400, 200),
+      );
     });
   });
 
@@ -187,12 +189,24 @@ void main() {
     const bounds = Size(400, 300);
 
     test('تحجيم حر يحترم الحدود والحد الأدنى', () {
-      final r = resizeCropRect(const Rect.fromLTWH(100, 100, 100, 100), 1, 1,
-          const Offset(500, 500), bounds, null);
+      final r = resizeCropRect(
+        const Rect.fromLTWH(100, 100, 100, 100),
+        1,
+        1,
+        const Offset(500, 500),
+        bounds,
+        null,
+      );
       expect(r.right, 400);
       expect(r.bottom, 300);
-      final tiny = resizeCropRect(const Rect.fromLTWH(100, 100, 100, 100), -1,
-          -1, const Offset(500, 500), bounds, null);
+      final tiny = resizeCropRect(
+        const Rect.fromLTWH(100, 100, 100, 100),
+        -1,
+        -1,
+        const Offset(500, 500),
+        bounds,
+        null,
+      );
       expect(tiny.width, greaterThanOrEqualTo(48));
       expect(tiny.height, greaterThanOrEqualTo(48));
     });
@@ -218,8 +232,14 @@ void main() {
 
     test('نسبة ثابتة: السحب للداخل يقف عند الحد الأدنى لا يعلق', () {
       const start = Rect.fromLTWH(100, 100, 100, 100);
-      final r =
-          resizeCropRect(start, 1, 1, const Offset(-500, -500), bounds, 1);
+      final r = resizeCropRect(
+        start,
+        1,
+        1,
+        const Offset(-500, -500),
+        bounds,
+        1,
+      );
       expect(r, isNot(start));
       expect(r.width, closeTo(48, 1e-9));
       expect(r.height, closeTo(48, 1e-9));
@@ -237,21 +257,28 @@ void main() {
     test('تكبير غطاء التدوير الدقيق: صيغة المحورين', () {
       expect(fineAngleCoverScale(const Size(400, 200), 0), 1);
       // مربع 45° يحتاج √2، وعريض 10° يحكمه محور الارتفاع
-      expect(fineAngleCoverScale(const Size(100, 100), 45),
-          closeTo(1.41421356, 1e-6));
+      expect(
+        fineAngleCoverScale(const Size(100, 100), 45),
+        closeTo(1.41421356, 1e-6),
+      );
       const th = 10 * 3.141592653589793 / 180;
       expect(
         fineAngleCoverScale(const Size(400, 200), 10),
         closeTo(0.98480775 + 2 * 0.17364818, 1e-6),
       );
-      expect(fineAngleCoverScale(const Size(200, 400), -10),
-          closeTo(fineAngleCoverScale(const Size(400, 200), 10), 1e-9));
+      expect(
+        fineAngleCoverScale(const Size(200, 400), -10),
+        closeTo(fineAngleCoverScale(const Size(400, 200), 10), 1e-9),
+      );
       expect(th, greaterThan(0)); // الزاوية بالدرجات لا الراديان
     });
 
     test('التحريك محصور داخل الحدود', () {
-      final r = moveCropRect(const Rect.fromLTWH(100, 100, 100, 100),
-          const Offset(-500, 500), bounds);
+      final r = moveCropRect(
+        const Rect.fromLTWH(100, 100, 100, 100),
+        const Offset(-500, 500),
+        bounds,
+      );
       expect(r.left, 0);
       expect(r.bottom, 300);
     });
@@ -266,10 +293,16 @@ void main() {
   });
 
   group('خطة الحفظ الصادقة', () {
-    PhotoSavePlan plan(String path,
-            {bool dirty = true, Size size = const Size(1000, 800)}) =>
-        PhotoSavePlan.forSave(
-            sourcePath: path, dirty: dirty, originalSize: size, maxSide: 4096);
+    PhotoSavePlan plan(
+      String path, {
+      bool dirty = true,
+      Size size = const Size(1000, 800),
+    }) => PhotoSavePlan.forSave(
+      sourcePath: path,
+      dirty: dirty,
+      originalSize: size,
+      maxSide: 4096,
+    );
 
     test('PNG يبقى PNG بشفافيته', () {
       final p = plan('/x/a.PNG');
@@ -402,9 +435,9 @@ void main() {
         fontSize: 0.07,
       );
       expect(
-          hitTextAnnotation(
-              [under, stroke, top], const Offset(0.52, 0.5), 0.05),
-          2);
+        hitTextAnnotation([under, stroke, top], const Offset(0.52, 0.5), 0.05),
+        2,
+      );
       expect(hitTextAnnotation([under], const Offset(0.9, 0.9), 0.05), isNull);
     });
 
@@ -493,10 +526,9 @@ void main() {
       );
       expect(eraser.kind, PhotoAnnotationKind.eraser);
       expect(eraser.isValid, isTrue);
-      expect(
-        PhotoEditState.initial.withAnnotation(eraser).annotations,
-        [eraser],
-      );
+      expect(PhotoEditState.initial.withAnnotation(eraser).annotations, [
+        eraser,
+      ]);
     });
 
     test('نص مدوّر: الأسلوب في المساواة والإصابة والمقبض بالحدود', () {
@@ -557,26 +589,29 @@ void main() {
     Future<void> _waitLoaded(WidgetTester t) async {
       for (var i = 0; i < 50; i++) {
         await t.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 100)));
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
         await t.pump();
         if (find.byType(CircularProgressIndicator).evaluate().isEmpty) return;
       }
     }
 
     Widget app({Locale locale = const Locale('ar')}) => MaterialApp(
-          locale: locale,
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: ProPhotoEditorScreen(imageFile: png),
-        );
+      locale: locale,
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: ProPhotoEditorScreen(imageFile: png),
+    );
 
-    Future<void> pumpEditor(WidgetTester t,
-        {Locale locale = const Locale('ar')}) async {
+    Future<void> pumpEditor(
+      WidgetTester t, {
+      Locale locale = const Locale('ar'),
+    }) async {
       t.view.physicalSize = const Size(1080, 2340);
       t.view.devicePixelRatio = 2.75;
       addTearDown(t.view.reset);
@@ -585,8 +620,9 @@ void main() {
       await _waitLoaded(t);
     }
 
-    testWidgets('تفتح بالعربية مع تبويبات وملاحظة حفظ صادقة وتراجع معطّل',
-        (t) async {
+    testWidgets('تفتح بالعربية مع تبويبات وملاحظة حفظ صادقة وتراجع معطّل', (
+      t,
+    ) async {
       await pumpEditor(t);
       expect(find.text('استوديو تحرير الصورة'), findsOneWidget);
       expect(find.text('قص وتدوير'), findsOneWidget);
@@ -599,9 +635,12 @@ void main() {
       expect(find.byIcon(Icons.brush_rounded), findsOneWidget);
       expect(find.byIcon(Icons.blur_on_rounded), findsOneWidget);
       expect(find.textContaining('لا يمسّ الأصل'), findsOneWidget);
-      final undo = t.widget<IconButton>(find.ancestor(
+      final undo = t.widget<IconButton>(
+        find.ancestor(
           of: find.byIcon(Icons.undo_rounded),
-          matching: find.byType(IconButton)));
+          matching: find.byType(IconButton),
+        ),
+      );
       expect(undo.onPressed, isNull);
     });
 
@@ -611,8 +650,9 @@ void main() {
       await t.pump();
       await t.tap(find.text('دافئ'));
       await t.pump();
-      IconButton btn(IconData icon) => t.widget<IconButton>(find.ancestor(
-          of: find.byIcon(icon), matching: find.byType(IconButton)));
+      IconButton btn(IconData icon) => t.widget<IconButton>(
+        find.ancestor(of: find.byIcon(icon), matching: find.byType(IconButton)),
+      );
       expect(btn(Icons.undo_rounded).onPressed, isNotNull);
       await t.tap(find.byIcon(Icons.undo_rounded));
       await t.pump();
@@ -632,11 +672,8 @@ void main() {
       expect(find.text('ممحاة'), findsOneWidget);
       expect(find.text('تمويه'), findsOneWidget);
       IconButton btn(IconData icon) => t.widget<IconButton>(
-            find.ancestor(
-              of: find.byIcon(icon),
-              matching: find.byType(IconButton),
-            ),
-          );
+        find.ancestor(of: find.byIcon(icon), matching: find.byType(IconButton)),
+      );
       expect(btn(Icons.undo_rounded).onPressed, isNull);
       final canvas = find.bySemanticsLabel(
         'لوحة الرسم فوق الصورة: اسحب للرسم أو التمويه حسب الأداة المختارة',
@@ -689,8 +726,9 @@ void main() {
       expect(redo.onPressed, isNotNull);
     });
 
-    testWidgets('الحفظ بلا تعديلات يطلب تأكيدًا صريحًا قبل إعادة الترميز',
-        (t) async {
+    testWidgets('الحفظ بلا تعديلات يطلب تأكيدًا صريحًا قبل إعادة الترميز', (
+      t,
+    ) async {
       await pumpEditor(t);
       await t.tap(find.text('حفظ'));
       await t.pumpAndSettle();
@@ -713,17 +751,19 @@ void main() {
       t.view.physicalSize = const Size(1080, 2340);
       t.view.devicePixelRatio = 2.75;
       addTearDown(t.view.reset);
-      await t.pumpWidget(MaterialApp(
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: ProPhotoEditorScreen(imageFile: bad),
-      ));
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: ProPhotoEditorScreen(imageFile: bad),
+        ),
+      );
       await _waitLoaded(t);
       expect(find.text('تعذّر فتح الصورة للتحرير'), findsOneWidget);
       expect(find.text('إعادة المحاولة'), findsOneWidget);

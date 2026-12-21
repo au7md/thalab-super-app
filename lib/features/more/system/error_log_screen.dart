@@ -46,9 +46,9 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
   }
 
   Future<String> _export(AppLocalizations l10n) => ErrorLog.instance.exportText(
-        title: l10n.errorLogExportTitle,
-        emptyText: l10n.errorLogExportEmpty,
-      );
+    title: l10n.errorLogExportTitle,
+    emptyText: l10n.errorLogExportEmpty,
+  );
 
   Future<void> _share(AppLocalizations l10n) async {
     final text = await _export(l10n);
@@ -98,10 +98,10 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
   }
 
   String _kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
-        'flutter' => l10n.errorLogKindUi,
-        'async' => l10n.errorLogKindAsync,
-        _ => l10n.errorLogKindOther,
-      };
+    'flutter' => l10n.errorLogKindUi,
+    'async' => l10n.errorLogKindAsync,
+    _ => l10n.errorLogKindOther,
+  };
 
   String _formatTime(String iso) {
     final parsed = DateTime.tryParse(iso);
@@ -140,25 +140,25 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
       body: _loading
           ? ThalabLoading(label: l10n.errorLogLoading)
           : !hasItems
-              ? FoxEmptyState(
-                  mood: FoxMood.happy,
-                  title: l10n.errorLogEmptyTitle,
-                  subtitle: l10n.errorLogEmptyBody,
-                )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                  children: [
-                    FadeSlideIn(child: _summaryCard(l10n, muted)),
-                    const SizedBox(height: 10),
-                    for (var i = 0; i < _groups.length; i++) ...[
-                      FadeSlideIn(
-                        delay: ThalabMotion.stagger * (i.clamp(0, 4) + 1),
-                        child: _groupCard(l10n, muted, _groups[i]),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                  ],
-                ),
+          ? FoxEmptyState(
+              mood: FoxMood.happy,
+              title: l10n.errorLogEmptyTitle,
+              subtitle: l10n.errorLogEmptyBody,
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              children: [
+                FadeSlideIn(child: _summaryCard(l10n, muted)),
+                const SizedBox(height: 10),
+                for (var i = 0; i < _groups.length; i++) ...[
+                  FadeSlideIn(
+                    delay: ThalabMotion.stagger * (i.clamp(0, 4) + 1),
+                    child: _groupCard(l10n, muted, _groups[i]),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ],
+            ),
     );
   }
 
@@ -179,10 +179,14 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _chip(Icons.bug_report_rounded,
-                    l10n.errorLogTotalCount(_items.length)),
-                _chip(Icons.category_rounded,
-                    l10n.errorLogDistinctCount(_groups.length)),
+                _chip(
+                  Icons.bug_report_rounded,
+                  l10n.errorLogTotalCount(_items.length),
+                ),
+                _chip(
+                  Icons.category_rounded,
+                  l10n.errorLogDistinctCount(_groups.length),
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -224,9 +228,13 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
           children: [
             Icon(icon, size: 15, color: ThalabTheme.foxOrange),
             const SizedBox(width: 6),
-            Text(label,
-                style: const TextStyle(
-                    fontSize: 12.5, fontWeight: FontWeight.w800)),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ],
         ),
       ),
@@ -282,7 +290,10 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
             SelectableText(
               group.stack,
               style: const TextStyle(
-                  fontSize: 11, height: 1.4, fontFamily: 'monospace'),
+                fontSize: 11,
+                height: 1.4,
+                fontFamily: 'monospace',
+              ),
             ),
           ],
           const SizedBox(height: 8),

@@ -3,16 +3,20 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../core/design/thalab_design.dart';
 
 // أنماط ثابتة تُبنى مرة واحدة: التنظيف والتطبيع يعملان على كل
 // عنوان في فلترة وفرز المكتبات الكبيرة.
-final RegExp _audioExtPattern =
-    RegExp(r'\.(mp3|m4a|aac|wav|ogg|opus|flac|mp4)$', caseSensitive: false);
+final RegExp _audioExtPattern = RegExp(
+  r'\.(mp3|m4a|aac|wav|ogg|opus|flac|mp4)$',
+  caseSensitive: false,
+);
 final RegExp _audioSitePattern = RegExp(
-    r'(www\.)?[a-z0-9\-]+\.(com|net|org|io|me|cc|co|app)\b',
-    caseSensitive: false);
+  r'(www\.)?[a-z0-9\-]+\.(com|net|org|io|me|cc|co|app)\b',
+  caseSensitive: false,
+);
 final RegExp _underscoresPattern = RegExp(r'_+');
 final RegExp _multiSpacePattern = RegExp(r'\s{2,}');
 final RegExp _titleEdgePattern = RegExp(r'^[\-–—:|•\s]+|[\-–—:|•\s]+$');
@@ -91,7 +95,10 @@ String sanitizeAudioMeta(Object? raw) {
 /// هل يطابق المقطع استعلام بحث مطبّعًا أصلًا بـ[normalizeArabic]؟
 /// يبحث في العنوان المعروض والفنان والألبوم والمجلد والوصف.
 bool trackMatchesQuery(
-    ThalabAudioTrack t, String displayTitle, String normalizedQuery) {
+  ThalabAudioTrack t,
+  String displayTitle,
+  String normalizedQuery,
+) {
   if (normalizedQuery.isEmpty) return true;
   return normalizeArabic(displayTitle).contains(normalizedQuery) ||
       normalizeArabic(t.artist).contains(normalizedQuery) ||

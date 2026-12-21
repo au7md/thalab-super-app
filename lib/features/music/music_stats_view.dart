@@ -87,8 +87,12 @@ class ListeningStatsView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     if (_empty) {
       return ListView(
-        padding: EdgeInsets.fromLTRB(ThalabSpacing.xxxl, ThalabSpacing.xxxl,
-            ThalabSpacing.xxxl, bottomPadding),
+        padding: EdgeInsets.fromLTRB(
+          ThalabSpacing.xxxl,
+          ThalabSpacing.xxxl,
+          ThalabSpacing.xxxl,
+          bottomPadding,
+        ),
         children: [
           FoxEmptyState(
             mood: FoxMood.listening,
@@ -105,14 +109,20 @@ class ListeningStatsView extends StatelessWidget {
     Duration nextDelay() =>
         Duration(milliseconds: 30 + (stagger++).clamp(0, 8) * 40);
     return ListView(
-      padding: EdgeInsets.fromLTRB(ThalabSpacing.xxxl, ThalabSpacing.sm,
-          ThalabSpacing.xxxl, bottomPadding),
+      padding: EdgeInsets.fromLTRB(
+        ThalabSpacing.xxxl,
+        ThalabSpacing.sm,
+        ThalabSpacing.xxxl,
+        bottomPadding,
+      ),
       children: [
         FadeSlideIn(delay: nextDelay(), child: _summaryCards(context, l10n)),
         if (mostPlayed.isNotEmpty) ...[
           const SizedBox(height: ThalabSpacing.huge),
           _SectionTitle(
-              icon: Icons.trending_up_rounded, text: l10n.musicStatsMostPlayed),
+            icon: Icons.trending_up_rounded,
+            text: l10n.musicStatsMostPlayed,
+          ),
           const SizedBox(height: ThalabSpacing.md),
           for (var i = 0; i < mostPlayed.length; i++)
             FadeSlideIn(
@@ -128,7 +138,9 @@ class ListeningStatsView extends StatelessWidget {
         if (recent.isNotEmpty) ...[
           const SizedBox(height: ThalabSpacing.huge),
           _SectionTitle(
-              icon: Icons.history_rounded, text: l10n.musicStatsRecent),
+            icon: Icons.history_rounded,
+            text: l10n.musicStatsRecent,
+          ),
           const SizedBox(height: ThalabSpacing.md),
           for (var i = 0; i < recent.length; i++)
             FadeSlideIn(
@@ -147,20 +159,25 @@ class ListeningStatsView extends StatelessWidget {
             minimumSize: const Size(0, 48),
             foregroundColor: ThalabPalette.readable(context, MusicSunny.ember),
             side: BorderSide(
-                color: ThalabPalette.readable(context, MusicSunny.ember)),
+              color: ThalabPalette.readable(context, MusicSunny.ember),
+            ),
             shape: RoundedRectangleBorder(borderRadius: ThalabRadius.mdAll),
           ),
           onPressed: () => _confirmClear(context, l10n),
           icon: const Icon(Icons.delete_outline_rounded),
-          label: Text(l10n.musicStatsClear,
-              style: const TextStyle(fontWeight: ThalabType.bold)),
+          label: Text(
+            l10n.musicStatsClear,
+            style: const TextStyle(fontWeight: ThalabType.bold),
+          ),
         ),
       ],
     );
   }
 
   Future<void> _confirmClear(
-      BuildContext context, AppLocalizations l10n) async {
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -173,8 +190,9 @@ class ListeningStatsView extends StatelessWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: ThalabPalette.accent(context),
-                foregroundColor: ThalabPalette.onAccent(context)),
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context),
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.musicStatsClear),
           ),
@@ -184,9 +202,8 @@ class ListeningStatsView extends StatelessWidget {
     if (ok != true || !context.mounted) return;
     await onClear();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.musicStatsCleared)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.musicStatsCleared)));
   }
 
   Widget _summaryCards(BuildContext context, AppLocalizations l10n) {
@@ -221,15 +238,17 @@ class ListeningStatsView extends StatelessWidget {
         final rows = <Widget>[];
         for (var i = 0; i < cards.length; i += perRow) {
           final slice = cards.sublist(i, (i + perRow).clamp(0, cards.length));
-          rows.add(Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var j = 0; j < slice.length; j++) ...[
-                if (j > 0) const SizedBox(width: ThalabSpacing.lg),
-                Expanded(child: slice[j]),
+          rows.add(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var j = 0; j < slice.length; j++) ...[
+                  if (j > 0) const SizedBox(width: ThalabSpacing.lg),
+                  Expanded(child: slice[j]),
+                ],
               ],
-            ],
-          ));
+            ),
+          );
           if (i + perRow < cards.length) {
             rows.add(const SizedBox(height: ThalabSpacing.lg));
           }
@@ -273,29 +292,41 @@ class _SummaryCard extends StatelessWidget {
             ),
             borderRadius: ThalabRadius.lgAll,
             border: Border.all(
-                color: ThalabPalette.accent(context).withValues(alpha: 0.25)),
+              color: ThalabPalette.accent(context).withValues(alpha: 0.25),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon,
-                  color: ThalabPalette.accent(context),
-                  size: ThalabIconSize.md),
+              Icon(
+                icon,
+                color: ThalabPalette.accent(context),
+                size: ThalabIconSize.md,
+              ),
               const SizedBox(height: ThalabSpacing.md),
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: ThalabType.headline,
-                      fontWeight: ThalabType.heavy)),
-              Text(label,
-                  style: TextStyle(
-                      fontSize: ThalabType.bodySm,
-                      color: MusicSunny.muted(context))),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: ThalabType.headline,
+                  fontWeight: ThalabType.heavy,
+                ),
+              ),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: ThalabType.bodySm,
+                  color: MusicSunny.muted(context),
+                ),
+              ),
               if (sub != null)
-                Text(sub!,
-                    style: TextStyle(
-                        fontSize: ThalabType.caption,
-                        color: MusicSunny.muted(context))),
+                Text(
+                  sub!,
+                  style: TextStyle(
+                    fontSize: ThalabType.caption,
+                    color: MusicSunny.muted(context),
+                  ),
+                ),
             ],
           ),
         ),
@@ -315,14 +346,20 @@ class _SectionTitle extends StatelessWidget {
       header: true,
       child: Row(
         children: [
-          Icon(icon,
-              color: ThalabPalette.accentIcon(context),
-              size: ThalabIconSize.md),
+          Icon(
+            icon,
+            color: ThalabPalette.accentIcon(context),
+            size: ThalabIconSize.md,
+          ),
           const SizedBox(width: ThalabSpacing.md),
           Expanded(
-            child: Text(text,
-                style: const TextStyle(
-                    fontSize: ThalabType.bodyLg, fontWeight: ThalabType.heavy)),
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: ThalabType.bodyLg,
+                fontWeight: ThalabType.heavy,
+              ),
+            ),
           ),
         ],
       ),
@@ -364,13 +401,16 @@ class _StatRowTile extends StatelessWidget {
             onTap: onTap,
             child: Container(
               padding: const EdgeInsets.symmetric(
-                  horizontal: ThalabSpacing.xl, vertical: ThalabSpacing.lg),
+                horizontal: ThalabSpacing.xl,
+                vertical: ThalabSpacing.lg,
+              ),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardColor,
                 borderRadius: ThalabRadius.lgAll,
                 border: Border.all(
-                  color:
-                      isDark ? MusicSunny.borderDark : MusicSunny.borderLight,
+                  color: isDark
+                      ? MusicSunny.borderDark
+                      : MusicSunny.borderLight,
                 ),
               ),
               child: Column(
@@ -379,11 +419,14 @@ class _StatRowTile extends StatelessWidget {
                   Row(
                     children: [
                       if (rank != null) ...[
-                        Text('$rank',
-                            style: TextStyle(
-                                fontSize: ThalabType.bodyLg,
-                                fontWeight: ThalabType.heavy,
-                                color: ThalabPalette.accent(context))),
+                        Text(
+                          '$rank',
+                          style: TextStyle(
+                            fontSize: ThalabType.bodyLg,
+                            fontWeight: ThalabType.heavy,
+                            color: ThalabPalette.accent(context),
+                          ),
+                        ),
                         const SizedBox(width: ThalabSpacing.lg),
                       ],
                       Container(
@@ -391,39 +434,49 @@ class _StatRowTile extends StatelessWidget {
                         height: 44,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                              colors: colors,
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight),
+                            colors: colors,
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
                           borderRadius: ThalabRadius.smAll,
                         ),
-                        child: const Icon(Icons.music_note_rounded,
-                            color: MusicSunny.ivory, size: ThalabIconSize.md),
+                        child: const Icon(
+                          Icons.music_note_rounded,
+                          color: MusicSunny.ivory,
+                          size: ThalabIconSize.md,
+                        ),
                       ),
                       const SizedBox(width: ThalabSpacing.xl),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(row.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontSize: ThalabType.body,
-                                    fontWeight: ThalabType.bold)),
+                            Text(
+                              row.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: ThalabType.body,
+                                fontWeight: ThalabType.bold,
+                              ),
+                            ),
                             const SizedBox(height: ThalabSpacing.xxs),
                             Text(
                               '$plays • $time • ${l10n.musicStatsLastPlayed}: $last',
                               maxLines: 2,
                               style: TextStyle(
-                                  fontSize: ThalabType.captionLg,
-                                  color: MusicSunny.muted(context)),
+                                fontSize: ThalabType.captionLg,
+                                color: MusicSunny.muted(context),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      Icon(Icons.play_circle_fill_rounded,
-                          color: ThalabPalette.accent(context),
-                          size: ThalabIconSize.lg + 6),
+                      Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: ThalabPalette.accent(context),
+                        size: ThalabIconSize.lg + 6,
+                      ),
                     ],
                   ),
                   if (fraction != null) ...[
@@ -432,9 +485,13 @@ class _StatRowTile extends StatelessWidget {
                       borderRadius: ThalabRadius.pillAll,
                       child: TweenAnimationBuilder<double>(
                         tween: Tween<double>(
-                            begin: 0, end: fraction!.clamp(0.0, 1.0)),
+                          begin: 0,
+                          end: fraction!.clamp(0.0, 1.0),
+                        ),
                         duration: ThalabMotion.effective(
-                            context, ThalabMotion.entrance),
+                          context,
+                          ThalabMotion.entrance,
+                        ),
                         curve: ThalabMotion.enter,
                         builder: (context, value, _) => LinearProgressIndicator(
                           value: value,
@@ -442,7 +499,8 @@ class _StatRowTile extends StatelessWidget {
                           backgroundColor: ThalabPalette.accent(context)
                               .withValues(alpha: 0.15),
                           valueColor: AlwaysStoppedAnimation<Color>(
-                              ThalabPalette.accent(context)),
+                            ThalabPalette.accent(context),
+                          ),
                         ),
                       ),
                     ),
@@ -469,21 +527,27 @@ class _HowCounted extends StatelessWidget {
         color: ThalabPalette.accent(context).withValues(alpha: 0.08),
         borderRadius: ThalabRadius.lgAll,
         border: Border.all(
-            color: ThalabPalette.accent(context).withValues(alpha: 0.25)),
+          color: ThalabPalette.accent(context).withValues(alpha: 0.25),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded,
-              color: ThalabPalette.accentIcon(context),
-              size: ThalabIconSize.sm),
+          Icon(
+            Icons.info_outline_rounded,
+            color: ThalabPalette.accentIcon(context),
+            size: ThalabIconSize.sm,
+          ),
           const SizedBox(width: ThalabSpacing.md),
           Expanded(
-            child: Text(text,
-                style: TextStyle(
-                    fontSize: ThalabType.bodySm,
-                    height: 1.5,
-                    color: MusicSunny.muted(context))),
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: ThalabType.bodySm,
+                height: 1.5,
+                color: MusicSunny.muted(context),
+              ),
+            ),
           ),
         ],
       ),

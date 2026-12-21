@@ -67,7 +67,7 @@ class _BackupScreenState extends State<BackupScreen> {
     setState(
       () => _lastInfo =
           '${at.year}/${p(at.month)}/${p(at.day)} ${p(at.hour)}:${p(at.minute)}'
-              '${encrypted ? ' • ${l10n.backupEncryptTitle}' : ''}',
+          '${encrypted ? ' • ${l10n.backupEncryptTitle}' : ''}',
     );
   }
 
@@ -321,8 +321,8 @@ class _BackupScreenState extends State<BackupScreen> {
           e.error == BackupCryptoError.unsupported
               ? l10n.backupUnsupportedEncrypted
               : e.error == BackupCryptoError.wrongPasswordOrTampered
-                  ? l10n.backupWrongPassword
-                  : l10n.backupNotThalab,
+              ? l10n.backupWrongPassword
+              : l10n.backupNotThalab,
         );
         return;
       }
@@ -341,9 +341,7 @@ class _BackupScreenState extends State<BackupScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.card(ctx),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(l10n.backupRestoreTitle),
         content: Text(
           l10n.backupRestoreBody(
@@ -367,8 +365,10 @@ class _BackupScreenState extends State<BackupScreen> {
     );
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
-    final done =
-        await _hub.importBackupJson(originalRaw, password: restorePassword);
+    final done = await _hub.importBackupJson(
+      originalRaw,
+      password: restorePassword,
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     if (done) {
@@ -489,23 +489,23 @@ class _BackupScreenState extends State<BackupScreen> {
           onTap: _busy
               ? null
               : () => setState(() {
-                    _encrypt = !_encrypt;
-                    if (!_encrypt) {
-                      _passwordCtrl.clear();
-                      _passwordConfirmCtrl.clear();
-                    }
-                  }),
+                  _encrypt = !_encrypt;
+                  if (!_encrypt) {
+                    _passwordCtrl.clear();
+                    _passwordConfirmCtrl.clear();
+                  }
+                }),
           trailing: Switch(
             value: _encrypt,
             onChanged: _busy
                 ? null
                 : (v) => setState(() {
-                      _encrypt = v;
-                      if (!v) {
-                        _passwordCtrl.clear();
-                        _passwordConfirmCtrl.clear();
-                      }
-                    }),
+                    _encrypt = v;
+                    if (!v) {
+                      _passwordCtrl.clear();
+                      _passwordConfirmCtrl.clear();
+                    }
+                  }),
           ),
         ),
         if (_encrypt) ...[
@@ -557,8 +557,9 @@ class _BackupScreenState extends State<BackupScreen> {
                   obscureText: !_showPassword,
                   autofillHints: const [AutofillHints.newPassword],
                   textInputAction: TextInputAction.done,
-                  decoration:
-                      _passwordDecoration(l10n.backupPasswordConfirmLabel),
+                  decoration: _passwordDecoration(
+                    l10n.backupPasswordConfirmLabel,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Semantics(

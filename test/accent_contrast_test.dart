@@ -46,7 +46,8 @@ void main() {
         expect(
           ratio,
           greaterThanOrEqualTo(4.5),
-          reason: '${preset.name}: onAccentSecondary فوق secondary = '
+          reason:
+              '${preset.name}: onAccentSecondary فوق secondary = '
               '${ratio.toStringAsFixed(2)}:1',
         );
       });
@@ -112,21 +113,30 @@ void main() {
   group('الداكن الهادئ: مقدمات النشط واللمسة AA', () {
     for (final preset in ThalabAccentPreset.values) {
       test('${preset.name}: onDarkPrimary/onDarkSecondary فوق لونيهما', () {
-        expect(contrastRatio(preset.onDarkPrimary, preset.darkPrimary),
-            greaterThanOrEqualTo(4.5),
-            reason: preset.name);
-        expect(contrastRatio(preset.onDarkPrimary, preset.darkGradientEnd),
-            greaterThanOrEqualTo(4.5),
-            reason: preset.name);
-        expect(contrastRatio(preset.onDarkSecondary, preset.darkSecondary),
-            greaterThanOrEqualTo(4.5),
-            reason: preset.name);
+        expect(
+          contrastRatio(preset.onDarkPrimary, preset.darkPrimary),
+          greaterThanOrEqualTo(4.5),
+          reason: preset.name,
+        );
+        expect(
+          contrastRatio(preset.onDarkPrimary, preset.darkGradientEnd),
+          greaterThanOrEqualTo(4.5),
+          reason: preset.name,
+        );
+        expect(
+          contrastRatio(preset.onDarkSecondary, preset.darkSecondary),
+          greaterThanOrEqualTo(4.5),
+          reason: preset.name,
+        );
         // اللمسة كنص فوق بطاقة الداكن الهادئ AA أيضًا.
         expect(
-            contrastRatio(
-                preset.primaryOnSurface(true), preset.surfaces(true).card),
-            greaterThanOrEqualTo(4.5),
-            reason: preset.name);
+          contrastRatio(
+            preset.primaryOnSurface(true),
+            preset.surfaces(true).card,
+          ),
+          greaterThanOrEqualTo(4.5),
+          reason: preset.name,
+        );
       });
     }
 

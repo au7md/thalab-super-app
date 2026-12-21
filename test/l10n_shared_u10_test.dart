@@ -11,13 +11,14 @@ void main() {
   final arabic = RegExp(r'[\u0600-\u06FF]');
 
   test('ملاحظات الإصدار باللغتين والعربية كما كانت', () {
-    expect(releaseNotesFor('1.1.1', ar)!.first,
-        'نسخة مقسومة حسب نوع المعالج، فحجم التحميل أصغر لكل جهاز.');
+    expect(
+      releaseNotesFor('1.1.1', ar)!.first,
+      'نسخة مقسومة حسب نوع المعالج، فحجم التحميل أصغر لكل جهاز.',
+    );
     expect(releaseNotesFor('1.1.0', ar), hasLength(3));
     expect(releaseNotesFor('99.0.0', ar), isNull);
     for (final line in releaseNotesFor('1.1.1', en)!) {
       expect(arabic.hasMatch(line), isFalse, reason: line);
     }
   });
-
 }

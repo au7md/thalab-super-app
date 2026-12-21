@@ -97,19 +97,22 @@ void main() {
     test('العنوان يحمل النطاق فقط عند قصّ فعلي', () {
       expect(
         exportTitle(
-            base: 'درس',
-            suffix: 'مقصوص',
-            extension: 'm4a',
-            rangeStart: 5,
-            rangeEnd: 72),
+          base: 'درس',
+          suffix: 'مقصوص',
+          extension: 'm4a',
+          rangeStart: 5,
+          rangeEnd: 72,
+        ),
         'درس - مقصوص 00-05_01-12.m4a',
       );
       expect(
         exportTitle(base: 'درس', suffix: 'نسخة', extension: 'mp3'),
         'درس - نسخة.mp3',
       );
-      expect(exportTitle(base: '  ', suffix: 'نسخة', extension: 'm4a'),
-          'تسجيل - نسخة.m4a');
+      expect(
+        exportTitle(base: '  ', suffix: 'نسخة', extension: 'm4a'),
+        'تسجيل - نسخة.m4a',
+      );
     });
   });
 

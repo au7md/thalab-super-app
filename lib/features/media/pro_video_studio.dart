@@ -34,8 +34,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   double _progress = 0;
   String _exportLabel = '';
 
-  static const _videoEditChannel =
-      MethodChannel('com.au7md.thalab_app/video_edit');
+  static const _videoEditChannel = MethodChannel(
+    'com.au7md.thalab_app/video_edit',
+  );
 
   @override
   void initState() {
@@ -43,8 +44,12 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     WidgetsBinding.instance.addObserver(this);
     _videoEditChannel.setMethodCallHandler((call) async {
       if (call.method == 'progress' && mounted && call.arguments is num) {
-        setState(() => _progress = VideoStudioLogic.monotonicProgress(
-            _progress, call.arguments as num));
+        setState(
+          () => _progress = VideoStudioLogic.monotonicProgress(
+            _progress,
+            call.arguments as num,
+          ),
+        );
       }
     });
     _init();
@@ -212,11 +217,11 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   }
 
   bool get _cropIsFull => VideoStudioLogic.isFullCrop(
-        left: _videoCropRect.left,
-        top: _videoCropRect.top,
-        right: _videoCropRect.right,
-        bottom: _videoCropRect.bottom,
-      );
+    left: _videoCropRect.left,
+    top: _videoCropRect.top,
+    right: _videoCropRect.right,
+    bottom: _videoCropRect.bottom,
+  );
 
   bool get _hasTrim => _startSec > 0.05 || _endSec < _totalSec - 0.05;
   bool get _hasEdits =>
@@ -241,7 +246,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
               _videoCropRect.left,
               _videoCropRect.top,
               _videoCropRect.right,
-              _videoCropRect.bottom
+              _videoCropRect.bottom,
             ]
           : null;
       final path = await _videoEditChannel.invokeMethod<String>('trim', {
@@ -259,17 +264,17 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
       if (e.code == 'cancelled') return (path: null, cancelled: true);
       debugPrint('studio native trim: ${e.code} ${e.message}');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.videoStudioExportFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.videoStudioExportFailed)));
       }
       return (path: null, cancelled: false);
     } catch (e) {
       debugPrint('studio native trim: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.videoStudioExportFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.videoStudioExportFailed)));
       }
       return (path: null, cancelled: false);
     }
@@ -284,7 +289,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context).videoStudioTooShort)),
+          content: Text(AppLocalizations.of(context).videoStudioTooShort),
+        ),
       );
     }
     return ok;
@@ -348,7 +354,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         taken: existing,
       );
       final result = await _runNativeTrim(
-          outputPath: '${dir.path}/$name', audioOnly: false);
+        outputPath: '${dir.path}/$name',
+        audioOnly: false,
+      );
       if (result.path != null) tmpFile = File(result.path!);
       if (result.cancelled || _cancelRequested) {
         // إلغاء أثناء المعالجة: لا حفظ حتى لو رجع مسار جاهز.
@@ -405,8 +413,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
       );
       outFile = File('${audioDir.path}/$name');
       // يحترم الجزء المحدد من الفيديو (البداية/النهاية)
-      final result =
-          await _runNativeTrim(outputPath: outFile.path, audioOnly: true);
+      final result = await _runNativeTrim(
+        outputPath: outFile.path,
+        audioOnly: true,
+      );
       if (result.cancelled || _cancelRequested) {
         _showSnack(l10n.videoStudioExportCancelled);
         return;
@@ -454,20 +464,31 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: GallerySunny.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(l10n.videoStudioDiscardTitle,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.w900)),
-        content: Text(l10n.videoStudioDiscardBody,
-            style: const TextStyle(color: Colors.white70)),
+        title: Text(
+          l10n.videoStudioDiscardTitle,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        content: Text(
+          l10n.videoStudioDiscardBody,
+          style: const TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.videoStudioKeepEditing)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.videoStudioKeepEditing),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.videoStudioDiscard,
-                style: const TextStyle(
-                    color: GallerySunny.ember, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.videoStudioDiscard,
+              style: const TextStyle(
+                color: GallerySunny.ember,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -483,7 +504,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         alignment: Alignment.center,
         transform: Matrix4.diagonal3Values(_flipVideoH ? -1.0 : 1.0, 1.0, 1.0),
         child: AspectRatio(
-            aspectRatio: _srcAspect, child: VideoPlayer(_controller)),
+          aspectRatio: _srcAspect,
+          child: VideoPlayer(_controller),
+        ),
       ),
     );
   }
@@ -492,8 +515,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final currentPosSec = _ready
-        ? (_controller.value.position.inMilliseconds / 1000.0)
-            .clamp(0.0, _totalSec)
+        ? (_controller.value.position.inMilliseconds / 1000.0).clamp(
+            0.0,
+            _totalSec,
+          )
         : 0.0;
 
     return PopScope(
@@ -509,8 +534,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         appBar: AppBar(
           backgroundColor: GallerySunny.night,
           iconTheme: const IconThemeData(color: Colors.white),
-          title: Text(l10n.videoStudioTitle,
-              style: const TextStyle(color: Colors.white, fontSize: 16)),
+          title: Text(
+            l10n.videoStudioTitle,
+            style: const TextStyle(color: Colors.white, fontSize: 16),
+          ),
           actions: [
             TextButton.icon(
               onPressed: (_ready && !_exporting) ? _exportVideo : null,
@@ -531,34 +558,43 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
             _initFailed
                 ? Center(
                     child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.videocam_off_outlined,
-                          color: Colors.white38, size: 52),
-                      const SizedBox(height: 12),
-                      Text(l10n.videoStudioOpenFailed,
-                          style: const TextStyle(color: Colors.white70)),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: _retryInit,
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: Text(l10n.commonRetry),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: GallerySunny.orange,
-                          side: BorderSide(
-                              color:
-                                  GallerySunny.orange.withValues(alpha: 0.6)),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.videocam_off_outlined,
+                          color: Colors.white38,
+                          size: 52,
                         ),
-                      ),
-                    ],
-                  ))
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.videoStudioOpenFailed,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: _retryInit,
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(l10n.commonRetry),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: GallerySunny.orange,
+                            side: BorderSide(
+                              color: GallerySunny.orange.withValues(alpha: 0.6),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
                 : !_ready
-                    ? Center(
-                        child: CircularProgressIndicator(
-                            color: GallerySunny.orange))
-                    : _buildEditor(currentPosSec),
+                ? Center(
+                    child: CircularProgressIndicator(
+                      color: GallerySunny.orange,
+                    ),
+                  )
+                : _buildEditor(currentPosSec),
             if (_ready && _controllerCreated && _controller.value.isBuffering)
               Center(
                 child: Container(
@@ -572,7 +608,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
                     width: 26,
                     height: 26,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2.5, color: GallerySunny.orange),
+                      strokeWidth: 2.5,
+                      color: GallerySunny.orange,
+                    ),
                   ),
                 ),
               ),
@@ -595,27 +633,35 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
           decoration: BoxDecoration(
             color: GallerySunny.night,
             borderRadius: BorderRadius.circular(24),
-            border:
-                Border.all(color: GallerySunny.orange.withValues(alpha: 0.4)),
+            border: Border.all(
+              color: GallerySunny.orange.withValues(alpha: 0.4),
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const FoxMascot(
-                  size: 64, mood: FoxMood.listening, showBadge: false),
+                size: 64,
+                mood: FoxMood.listening,
+                showBadge: false,
+              ),
               const SizedBox(height: 14),
-              Text(_exportLabel,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15)),
+              Text(
+                _exportLabel,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
               const SizedBox(height: 14),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
                   semanticsLabel: l10n.videoStudioExportProgress,
-                  semanticsValue:
-                      _progress > 0 ? '${(_progress * 100).round()}%' : null,
+                  semanticsValue: _progress > 0
+                      ? '${(_progress * 100).round()}%'
+                      : null,
                   value: _progress > 0 ? _progress : null,
                   minHeight: 8,
                   backgroundColor: Colors.white12,
@@ -624,15 +670,18 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
               ),
               const SizedBox(height: 8),
               Text(
-                  _progress > 0
-                      ? '\u200E${(_progress * 100).round()}%'
-                      : l10n.videoStudioPreparing,
-                  style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                _progress > 0
+                    ? '\u200E${(_progress * 100).round()}%'
+                    : l10n.videoStudioPreparing,
+                style: const TextStyle(color: Colors.white60, fontSize: 12),
+              ),
               const SizedBox(height: 10),
               TextButton(
                 onPressed: _cancelRequested ? null : _cancelExport,
-                child: Text(l10n.commonCancel,
-                    style: const TextStyle(color: GallerySunny.ember)),
+                child: Text(
+                  l10n.commonCancel,
+                  style: const TextStyle(color: GallerySunny.ember),
+                ),
               ),
             ],
           ),
@@ -718,12 +767,16 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
               ),
               IconButton(
                 tooltip: l10n.videoStudioRestartSelection,
-                icon: const Icon(Icons.replay_rounded,
-                    color: Colors.white70, size: 22),
+                icon: const Icon(
+                  Icons.replay_rounded,
+                  color: Colors.white70,
+                  size: 22,
+                ),
                 onPressed: () {
                   _userPaused = false;
                   _controller.seekTo(
-                      Duration(milliseconds: (_startSec * 1000).toInt()));
+                    Duration(milliseconds: (_startSec * 1000).toInt()),
+                  );
                   _controller.play();
                 },
               ),
@@ -732,7 +785,11 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         ),
         Container(
           padding: EdgeInsets.fromLTRB(
-              18, 14, 18, 18 + MediaQuery.of(context).padding.bottom),
+            18,
+            14,
+            18,
+            18 + MediaQuery.of(context).padding.bottom,
+          ),
           decoration: const BoxDecoration(
             color: GallerySunny.night,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -813,13 +870,15 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
             _userPaused = true;
             _controller.pause();
           }
-          final target =
-              endHandle ? (newEnd - 0.05).clamp(newStart, _totalSec) : newStart;
+          final target = endHandle
+              ? (newEnd - 0.05).clamp(newStart, _totalSec)
+              : newStart;
           void seek() {
             _lastTrimSeek = DateTime.now();
             if (mounted && _controllerCreated) {
-              _controller
-                  .seekTo(Duration(milliseconds: (target * 1000).round()));
+              _controller.seekTo(
+                Duration(milliseconds: (target * 1000).round()),
+              );
             }
           }
 
@@ -840,12 +899,16 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
             foregroundColor: Colors.white,
             side: const BorderSide(color: Colors.white24),
             minimumSize: const Size(0, 48),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
           onPressed: _exporting ? null : _exportAudio,
-          icon: Icon(Icons.audiotrack_rounded,
-              color: GallerySunny.orange, size: 19),
+          icon: Icon(
+            Icons.audiotrack_rounded,
+            color: GallerySunny.orange,
+            size: 19,
+          ),
           label: Text(l10n.videoStudioExtractAudio),
         ),
       ),
@@ -886,8 +949,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
             toggled: _flipVideoH,
             child: IconButton(
               tooltip: l10n.videoStudioFlipHorizontal,
-              icon: Icon(Icons.flip_rounded,
-                  color: _flipVideoH ? GallerySunny.orange : Colors.white),
+              icon: Icon(
+                Icons.flip_rounded,
+                color: _flipVideoH ? GallerySunny.orange : Colors.white,
+              ),
               onPressed: _toggleFlip,
             ),
           ),
@@ -977,7 +1042,10 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                   children: List.generate(
                     18,
                     (_) => Container(
-                        width: 1.5, height: 22, color: Colors.white12),
+                      width: 1.5,
+                      height: 22,
+                      color: Colors.white12,
+                    ),
                   ),
                 ),
               ),
@@ -1002,7 +1070,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(2),
                     boxShadow: const [
-                      BoxShadow(color: Colors.black54, blurRadius: 3)
+                      BoxShadow(color: Colors.black54, blurRadius: 3),
                     ],
                   ),
                 ),
@@ -1015,44 +1083,53 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                   slider: true,
                   label: startHandleLabel,
                   value: VideoStudioLogic.formatClock(startSeconds),
-                  increasedValue:
-                      VideoStudioLogic.formatClock(startSeconds + 1),
-                  decreasedValue:
-                      VideoStudioLogic.formatClock(startSeconds - 1),
+                  increasedValue: VideoStudioLogic.formatClock(
+                    startSeconds + 1,
+                  ),
+                  decreasedValue: VideoStudioLogic.formatClock(
+                    startSeconds - 1,
+                  ),
                   onIncrease: () {
                     final r = VideoStudioLogic.dragTrimStart(
-                        start: startSeconds,
-                        end: endSeconds,
-                        total: totalSeconds,
-                        deltaSeconds: 1);
+                      start: startSeconds,
+                      end: endSeconds,
+                      total: totalSeconds,
+                      deltaSeconds: 1,
+                    );
                     onChanged(r.start, r.end);
                   },
                   onDecrease: () {
                     final r = VideoStudioLogic.dragTrimStart(
-                        start: startSeconds,
-                        end: endSeconds,
-                        total: totalSeconds,
-                        deltaSeconds: -1);
+                      start: startSeconds,
+                      end: endSeconds,
+                      total: totalSeconds,
+                      deltaSeconds: -1,
+                    );
                     onChanged(r.start, r.end, endHandle: true);
                   },
                   child: GestureDetector(
                     onHorizontalDragUpdate: (d) {
                       final deltaSec = (d.delta.dx / usableW) * totalSeconds;
                       final r = VideoStudioLogic.dragTrimStart(
-                          start: startSeconds,
-                          end: endSeconds,
-                          total: totalSeconds,
-                          deltaSeconds: deltaSec);
+                        start: startSeconds,
+                        end: endSeconds,
+                        total: totalSeconds,
+                        deltaSeconds: deltaSec,
+                      );
                       onChanged(r.start, r.end);
                     },
                     child: Container(
                       decoration: BoxDecoration(
                         color: GallerySunny.orange,
-                        borderRadius:
-                            BorderRadius.horizontal(left: Radius.circular(10)),
+                        borderRadius: BorderRadius.horizontal(
+                          left: Radius.circular(10),
+                        ),
                       ),
-                      child: const Icon(Icons.drag_indicator_rounded,
-                          color: Colors.white, size: 15),
+                      child: const Icon(
+                        Icons.drag_indicator_rounded,
+                        color: Colors.white,
+                        size: 15,
+                      ),
                     ),
                   ),
                 ),
@@ -1069,38 +1146,45 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                   decreasedValue: VideoStudioLogic.formatClock(endSeconds - 1),
                   onIncrease: () {
                     final r = VideoStudioLogic.dragTrimEnd(
-                        start: startSeconds,
-                        end: endSeconds,
-                        total: totalSeconds,
-                        deltaSeconds: 1);
+                      start: startSeconds,
+                      end: endSeconds,
+                      total: totalSeconds,
+                      deltaSeconds: 1,
+                    );
                     onChanged(r.start, r.end, endHandle: true);
                   },
                   onDecrease: () {
                     final r = VideoStudioLogic.dragTrimEnd(
-                        start: startSeconds,
-                        end: endSeconds,
-                        total: totalSeconds,
-                        deltaSeconds: -1);
+                      start: startSeconds,
+                      end: endSeconds,
+                      total: totalSeconds,
+                      deltaSeconds: -1,
+                    );
                     onChanged(r.start, r.end, endHandle: true);
                   },
                   child: GestureDetector(
                     onHorizontalDragUpdate: (d) {
                       final deltaSec = (d.delta.dx / usableW) * totalSeconds;
                       final r = VideoStudioLogic.dragTrimEnd(
-                          start: startSeconds,
-                          end: endSeconds,
-                          total: totalSeconds,
-                          deltaSeconds: deltaSec);
+                        start: startSeconds,
+                        end: endSeconds,
+                        total: totalSeconds,
+                        deltaSeconds: deltaSec,
+                      );
                       onChanged(r.start, r.end, endHandle: true);
                     },
                     child: Container(
                       decoration: BoxDecoration(
                         color: GallerySunny.orange,
-                        borderRadius:
-                            BorderRadius.horizontal(right: Radius.circular(10)),
+                        borderRadius: BorderRadius.horizontal(
+                          right: Radius.circular(10),
+                        ),
                       ),
-                      child: const Icon(Icons.drag_indicator_rounded,
-                          color: Colors.white, size: 15),
+                      child: const Icon(
+                        Icons.drag_indicator_rounded,
+                        color: Colors.white,
+                        size: 15,
+                      ),
                     ),
                   ),
                 ),
@@ -1122,13 +1206,18 @@ class _TimeBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text('$label: ',
-            style: const TextStyle(color: Colors.white60, fontSize: 12)),
-        Text(time,
-            style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 13)),
+        Text(
+          '$label: ',
+          style: const TextStyle(color: Colors.white60, fontSize: 12),
+        ),
+        Text(
+          time,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+          ),
+        ),
       ],
     );
   }
@@ -1186,9 +1275,14 @@ class _ToolTabBtn extends StatelessWidget {
             children: [
               Icon(icon, color: c, size: 22),
               const SizedBox(height: 4),
-              Text(label,
-                  style: TextStyle(
-                      color: c, fontSize: 11.5, fontWeight: FontWeight.w800)),
+              Text(
+                label,
+                style: TextStyle(
+                  color: c,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ],
           ),
         ),
@@ -1222,8 +1316,10 @@ class _InfoLine extends StatelessWidget {
             width: 105,
             child: Text(
               '$label:',
-              style:
-                  const TextStyle(color: GallerySunny.mutedDark, fontSize: 13),
+              style: const TextStyle(
+                color: GallerySunny.mutedDark,
+                fontSize: 13,
+              ),
             ),
           ),
           Expanded(

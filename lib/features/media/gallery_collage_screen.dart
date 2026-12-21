@@ -63,9 +63,8 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
       }
       if (sources.every((b) => b.isEmpty)) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.collageSaveFailed)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.collageSaveFailed)));
         }
         return;
       }
@@ -148,20 +147,24 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
                             borderRadius: BorderRadius.circular(size * _radius),
                             child: FutureBuilder<Uint8List?>(
                               future: widget.assets[i].thumbnailDataWithSize(
-                                  const ThumbnailSize.square(400)),
+                                const ThumbnailSize.square(400),
+                              ),
                               builder: (context, snap) => snap.data == null
                                   ? ColoredBox(
-                                      color: GallerySunny.border(context))
+                                      color: GallerySunny.border(context),
+                                    )
                                   : Image.memory(
                                       snap.data!,
                                       fit: BoxFit.cover,
                                       // مصغّرة ٤٠٠px في خلية أصغر غالبًا:
                                       // فكّ بعرض الخلية الفعلي (بلا تجاوز ٤٠٠).
-                                      cacheWidth: ((cells[i].w * size) *
-                                              MediaQuery.devicePixelRatioOf(
-                                                  context))
-                                          .ceil()
-                                          .clamp(1, 400),
+                                      cacheWidth:
+                                          ((cells[i].w * size) *
+                                                  MediaQuery.devicePixelRatioOf(
+                                                    context,
+                                                  ))
+                                              .ceil()
+                                              .clamp(1, 400),
                                     ),
                             ),
                           ),

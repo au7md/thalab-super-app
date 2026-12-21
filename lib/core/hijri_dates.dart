@@ -32,10 +32,11 @@ abstract final class HijriDates {
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
   /// فرق أيام تقويمي صرف، بلا تأثير توقيت صيفي.
-  static int _daysBetween(DateTime from, DateTime to) =>
-      DateTime.utc(to.year, to.month, to.day)
-          .difference(DateTime.utc(from.year, from.month, from.day))
-          .inDays;
+  static int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
   /// ميلادي ← هجري، أو `null` خارج نطاق الجدول.
   static ({int year, int month, int day})? gregorianToHijri(DateTime date) {

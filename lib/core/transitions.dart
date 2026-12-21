@@ -74,21 +74,20 @@ class ThalabPageRoute<T> extends PageRouteBuilder<T> {
     SharedAxisTransitionType type = SharedAxisTransitionType.horizontal,
     super.settings,
   }) : super(
-          pageBuilder: (context, _, __) => builder(context),
-          transitionDuration: ThalabTransitions.page,
-          reverseTransitionDuration: ThalabTransitions.pageReverse,
-          transitionsBuilder: (context, animation, secondary, child) {
-            if (ThalabTransitions.reduced(context)) return child;
-            return SharedAxisTransition(
-              animation: animation,
-              secondaryAnimation: secondary,
-              transitionType: type,
-              fillColor: Colors.transparent,
-              child: child,
-            );
-          },
-        );
-
+         pageBuilder: (context, _, __) => builder(context),
+         transitionDuration: ThalabTransitions.page,
+         reverseTransitionDuration: ThalabTransitions.pageReverse,
+         transitionsBuilder: (context, animation, secondary, child) {
+           if (ThalabTransitions.reduced(context)) return child;
+           return SharedAxisTransition(
+             animation: animation,
+             secondaryAnimation: secondary,
+             transitionType: type,
+             fillColor: Colors.transparent,
+             child: child,
+           );
+         },
+       );
 }
 
 /// بطاقة تتمدد لتصبح شاشة (OpenContainer) بشكل البطاقة نفسه:
@@ -113,9 +112,8 @@ class ThalabOpenCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (ThalabTransitions.reduced(context)) {
       return closedBuilder(context, () async {
-        await Navigator.of(context).push(
-          ThalabPageRoute<void>(builder: openBuilder),
-        );
+        await Navigator.of(context)
+            .push(ThalabPageRoute<void>(builder: openBuilder));
         onClosed?.call();
       });
     }

@@ -39,10 +39,11 @@ extension _GalleryScreenSections on _GalleryScreenState {
               msg,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color: thalabMuted(context),
-                  fontSize: 14,
-                  height: 1.6,
-                  fontWeight: FontWeight.w600),
+                color: thalabMuted(context),
+                fontSize: 14,
+                height: 1.6,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -62,8 +63,9 @@ extension _GalleryScreenSections on _GalleryScreenState {
           backgroundColor: ThalabPalette.accent(context),
           foregroundColor: ThalabPalette.onAccent(context),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
         onPressed: () async {
           final ps = await PhotoManager.requestPermissionExtend();
@@ -73,8 +75,10 @@ extension _GalleryScreenSections on _GalleryScreenState {
           _loadAssets();
         },
         icon: const Icon(Icons.lock_open_rounded),
-        label: Text(l10n.galleryPermissionGrant,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        label: Text(
+          l10n.galleryPermissionGrant,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }
@@ -91,12 +95,14 @@ extension _GalleryScreenSections on _GalleryScreenState {
     // ترتيب العرض فقط؛ _albums تبقى كما حُمّلت حتى لا يضيع الغلاف/العدد
     final order = sortedAlbumIndices(
       _albums
-          .map((m) => GalleryAlbumSortKey(
-                name: galleryAlbumTitle(AppLocalizations.of(context), m),
-                isAll: m.path.isAll,
-                count: m.count,
-                latest: m.cover?.createDateTime,
-              ))
+          .map(
+            (m) => GalleryAlbumSortKey(
+              name: galleryAlbumTitle(AppLocalizations.of(context), m),
+              isAll: m.path.isAll,
+              count: m.count,
+              latest: m.cover?.createDateTime,
+            ),
+          )
           .toList(),
       _albumSort,
     );
@@ -110,112 +116,125 @@ extension _GalleryScreenSections on _GalleryScreenState {
           crossAxisSpacing: 12,
           childAspectRatio: 0.92,
         ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final meta = albums[index];
-            return FadeSlideIn(
-              delay: Duration(milliseconds: (index % 8) * 45),
-              child: PressableScale(
-                semanticLabel:
-                    AppLocalizations.of(context).galleryAlbumCardSemantic(
-                  galleryAlbumTitle(AppLocalizations.of(context), meta),
-                  galleryCountLabel(AppLocalizations.of(context), meta.count),
-                ),
-                onTap: () => _openAlbum(meta),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: _cardBg,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: _borderColor),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final meta = albums[index];
+          return FadeSlideIn(
+            delay: Duration(milliseconds: (index % 8) * 45),
+            child: PressableScale(
+              semanticLabel: AppLocalizations.of(context)
+                  .galleryAlbumCardSemantic(
+                    galleryAlbumTitle(AppLocalizations.of(context), meta),
+                    galleryCountLabel(AppLocalizations.of(context), meta.count),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(21)),
-                          child: meta.cover == null
-                              ? Container(
-                                  decoration: BoxDecoration(
-                                    gradient:
-                                        ThalabPalette.heroGradient(context),
-                                  ),
-                                  child: Icon(Icons.folder_rounded,
-                                      size: 42,
-                                      color: ThalabPalette.onHero(context)),
-                                )
-                              : AssetThumb(asset: meta.cover!, size: 360),
+              onTap: () => _openAlbum(meta),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _cardBg,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: _borderColor),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(21),
                         ),
+                        child: meta.cover == null
+                            ? Container(
+                                decoration: BoxDecoration(
+                                  gradient: ThalabPalette.heroGradient(context),
+                                ),
+                                child: Icon(
+                                  Icons.folder_rounded,
+                                  size: 42,
+                                  color: ThalabPalette.onHero(context),
+                                ),
+                              )
+                            : AssetThumb(asset: meta.cover!, size: 360),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            galleryAlbumTitle(
+                              AppLocalizations.of(context),
+                              meta,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ThalabPalette.accent(context)
+                                  .withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              galleryCountLabel(
+                                AppLocalizations.of(context),
+                                meta.count,
+                              ),
+                              style: TextStyle(
+                                color: thalabReadableOnSurface(
+                                  ThalabPalette.accent(context),
+                                  isDark: _isDark,
+                                ),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          if (meta.cover != null) ...[
+                            const SizedBox(height: 5),
                             Text(
-                              galleryAlbumTitle(
-                                  AppLocalizations.of(context), meta),
+                              AppLocalizations.of(context).galleryAlbumLatest(
+                                galleryDayMonthLabel(
+                                  AppLocalizations.of(context),
+                                  meta.cover!.createDateTime,
+                                  now: DateTime.now(),
+                                ),
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 13.5),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: ThalabPalette.accent(context)
-                                    .withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                galleryCountLabel(
-                                    AppLocalizations.of(context), meta.count),
-                                style: TextStyle(
-                                    color: thalabReadableOnSurface(
-                                        ThalabPalette.accent(context),
-                                        isDark: _isDark),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700),
+                              style: TextStyle(
+                                color: thalabMuted(context),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            if (meta.cover != null) ...[
-                              const SizedBox(height: 5),
-                              Text(
-                                AppLocalizations.of(context).galleryAlbumLatest(
-                                  galleryDayMonthLabel(
-                                    AppLocalizations.of(context),
-                                    meta.cover!.createDateTime,
-                                    now: DateTime.now(),
-                                  ),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    color: thalabMuted(context),
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w600),
-                              ),
-                            ],
                           ],
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            );
-          },
-          childCount: albums.length,
-        ),
+            ),
+          );
+        }, childCount: albums.length),
       ),
     );
   }
 
-  Widget _gridSliver(List<AssetEntity> list, List<int> indices,
-      {Object? positionCacheKey}) {
+  Widget _gridSliver(
+    List<AssetEntity> list,
+    List<int> indices, {
+    Object? positionCacheKey,
+  }) {
     // مفتاح بالمعرّف: حالة البلاطة (مصغّرة/فشل) تتبع الأصل عند
     // إعادة الترتيب أو الحذف، لا موضعها في الشبكة. الخريطة
     // مخزَّنة بهوية مفتاحها وقائمتها وطول مؤشراتها: بناؤها من
@@ -266,8 +285,11 @@ class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
   final double height;
   final Color background;
   final Widget child;
-  _PinnedBarDelegate(
-      {required this.height, required this.background, required this.child});
+  _PinnedBarDelegate({
+    required this.height,
+    required this.background,
+    required this.child,
+  });
 
   @override
   double get minExtent => height;
@@ -276,7 +298,10 @@ class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return Container(
       color: overlapsContent
           ? background.withValues(alpha: 0.96)
@@ -312,7 +337,9 @@ class _MiniStatChip extends StatelessWidget {
       child: ConstrainedBox(
         // هدف لمس لا يقل عن 48×48 رغم صغر المحتوى البصري
         constraints: const BoxConstraints(
-            minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
+          minWidth: ThalabTouch.min,
+          minHeight: ThalabTouch.min,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           child: Column(
@@ -324,18 +351,24 @@ class _MiniStatChip extends StatelessWidget {
                 children: [
                   Icon(icon, size: 16, color: ThalabPalette.onHero(context)),
                   const SizedBox(width: 4),
-                  Text(count,
-                      style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                          color: ThalabPalette.onHero(context))),
+                  Text(
+                    count,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: ThalabPalette.onHero(context),
+                    ),
+                  ),
                 ],
               ),
-              Text(label,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: ThalabPalette.onHero(context))),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: ThalabPalette.onHero(context),
+                ),
+              ),
             ],
           ),
         ),

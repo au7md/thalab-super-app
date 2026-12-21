@@ -19,9 +19,9 @@ class FocusDay {
   const FocusDay({this.minutes = 0, this.sessions = 0});
 
   FocusDay plus({int minutes = 0, int sessions = 0}) => FocusDay(
-        minutes: this.minutes + minutes,
-        sessions: this.sessions + sessions,
-      );
+    minutes: this.minutes + minutes,
+    sessions: this.sessions + sessions,
+  );
 
   Map<String, int> toJson() => {'m': minutes, 's': sessions};
 }
@@ -111,23 +111,21 @@ int focusMinutesLastDays(
   Map<String, FocusDay> history,
   DateTime today,
   int days,
-) =>
-    focusLastDays(
-      history,
-      today,
-      days,
-    ).fold(0, (sum, e) => sum + e.value.minutes);
+) => focusLastDays(
+  history,
+  today,
+  days,
+).fold(0, (sum, e) => sum + e.value.minutes);
 
 int focusSessionsLastDays(
   Map<String, FocusDay> history,
   DateTime today,
   int days,
-) =>
-    focusLastDays(
-      history,
-      today,
-      days,
-    ).fold(0, (sum, e) => sum + e.value.sessions);
+) => focusLastDays(
+  history,
+  today,
+  days,
+).fold(0, (sum, e) => sum + e.value.sessions);
 
 int focusBestDayMinutes(Map<String, FocusDay> history) =>
     history.values.fold(0, (best, d) => d.minutes > best ? d.minutes : best);
@@ -151,11 +149,12 @@ int focusCurrentStreak(Map<String, FocusDay> history, DateTime today) {
 
 /// أطول سلسلة في السجل المحفوظ كله.
 int focusLongestStreak(Map<String, FocusDay> history) {
-  final keys = history.entries
-      .where((e) => e.value.minutes > 0)
-      .map((e) => e.key)
-      .toList()
-    ..sort();
+  final keys =
+      history.entries
+          .where((e) => e.value.minutes > 0)
+          .map((e) => e.key)
+          .toList()
+        ..sort();
   var best = 0;
   var run = 0;
   DateTime? prev;
@@ -165,8 +164,9 @@ int focusLongestStreak(Map<String, FocusDay> history) {
       int.parse(k.substring(5, 7)),
       int.parse(k.substring(8, 10)),
     );
-    final expectedNext =
-        prev == null ? null : DateTime(prev.year, prev.month, prev.day + 1);
+    final expectedNext = prev == null
+        ? null
+        : DateTime(prev.year, prev.month, prev.day + 1);
     run = (expectedNext != null && d == expectedNext) ? run + 1 : 1;
     if (run > best) best = run;
     prev = d;
@@ -229,10 +229,11 @@ int focusActiveDaysLastDays(
   Map<String, FocusDay> history,
   DateTime today,
   int days,
-) =>
-    focusLastDays(history, today, days)
-        .where((e) => e.value.minutes > 0)
-        .length;
+) => focusLastDays(
+  history,
+  today,
+  days,
+).where((e) => e.value.minutes > 0).length;
 
 /// متوسط دقائق اليوم النشط ضمن آخر [days] يوم، أو null إن لا
 /// يوم نشط (لا «0» مضللة).
@@ -254,9 +255,11 @@ int focusGoalHitDaysLastDays(
   int goalMinutes,
 ) {
   if (goalMinutes <= 0) return 0;
-  return focusLastDays(history, today, days)
-      .where((e) => e.value.minutes >= goalMinutes)
-      .length;
+  return focusLastDays(
+    history,
+    today,
+    days,
+  ).where((e) => e.value.minutes >= goalMinutes).length;
 }
 
 /// فرق دقائق آخر 7 أيام عن الـ7 التي قبلها (موجب = تحسّن).

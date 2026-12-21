@@ -216,7 +216,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
       return _vaultShell(
         context,
         subtitle: AppLocalizations.of(context).vaultVerifying,
-        body: _vaultLoading(context, AppLocalizations.of(context).vaultVerifying),
+        body: _vaultLoading(
+          context,
+          AppLocalizations.of(context).vaultVerifying,
+        ),
       );
     }
     if (!_unlocked) {

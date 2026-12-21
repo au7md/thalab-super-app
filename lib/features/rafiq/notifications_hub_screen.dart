@@ -28,16 +28,16 @@ part 'notifications_hub_prayer_sheet.dart';
 part 'notifications_hub_reminders.dart';
 part 'notifications_hub_quiet.dart';
 
-  final List<_PrayerSpec> _prayers = [
-    _PrayerSpec('fajr', Icons.wb_twilight_rounded, Color(0xFF5B4A8A)),
-    _PrayerSpec('dhuhr', Icons.wb_sunny_rounded, Color(0xFFD59A2A)),
-    _PrayerSpec('asr', Icons.wb_sunny_outlined, Color(0xFFF36B21)),
-    _PrayerSpec('maghrib', Icons.nights_stay_outlined, Color(0xFFB83A18)),
-    _PrayerSpec('isha', Icons.dark_mode_rounded, Color(0xFF78836A)),
-  ];
-  const List<int> _beforeOptions = [0, 5, 10, 15, 30];
-  const List<int> _afterOptions = [0, 5, 10, 15, 20, 25, 30];
-  const List<int> _afterPrayerOptions = [5, 10, 15, 30];
+final List<_PrayerSpec> _prayers = [
+  _PrayerSpec('fajr', Icons.wb_twilight_rounded, Color(0xFF5B4A8A)),
+  _PrayerSpec('dhuhr', Icons.wb_sunny_rounded, Color(0xFFD59A2A)),
+  _PrayerSpec('asr', Icons.wb_sunny_outlined, Color(0xFFF36B21)),
+  _PrayerSpec('maghrib', Icons.nights_stay_outlined, Color(0xFFB83A18)),
+  _PrayerSpec('isha', Icons.dark_mode_rounded, Color(0xFF78836A)),
+];
+const List<int> _beforeOptions = [0, 5, 10, 15, 30];
+const List<int> _afterOptions = [0, 5, 10, 15, 20, 25, 30];
+const List<int> _afterPrayerOptions = [5, 10, 15, 30];
 
 /// مركز الإشعارات الموحد: كل تنبيهات رفيق في مكان واحد.
 /// يقرأ ويكتب نفس مفاتيح SharedPreferences اللي بتقراها الجدولة، فمفيش نسخ متكررة.
@@ -242,8 +242,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         ),
         child: Row(
           children: [
-            const Icon(Icons.nightlight_round,
-                color: Color(0xFFF2C66D), size: 30),
+            const Icon(
+              Icons.nightlight_round,
+              color: Color(0xFFF2C66D),
+              size: 30,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -252,33 +255,39 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   Text(
                     l10n.notifHeroNext,
                     style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700),
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     nextKey == null
                         ? _nextAdhanLine(l10n)
                         : '${_prayerName(l10n, nextKey)}'
-                            '${nextTime == null ? '' : ' • ${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}',
+                              '${nextTime == null ? '' : ' • ${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900),
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     _nextAdhanLine(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        const TextStyle(color: Colors.white70, fontSize: 11.5),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(20),
@@ -288,9 +297,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           ? l10n.notifPermOkOffline
                           : l10n.notifPermCheckOffline,
                       style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800),
+                        color: Colors.white,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -307,7 +317,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final labels = [
       l10n.notifTabPrayers,
       l10n.notifTabAdhkar,
-      l10n.notifTabQuiet
+      l10n.notifTabQuiet,
     ];
     return Container(
       padding: const EdgeInsets.all(4),
@@ -369,10 +379,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       appBar: AppBar(
         title: Column(
           children: [
-            Text(l10n.notifHubTitle,
-                style: const TextStyle(fontWeight: FontWeight.w900)),
-            Text(l10n.notifHubSubtitle,
-                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+            Text(
+              l10n.notifHubTitle,
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
+            Text(
+              l10n.notifHubSubtitle,
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
           ],
         ),
         centerTitle: true,

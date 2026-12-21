@@ -17,8 +17,10 @@ void main() {
     expect(ar.licensesAdhanBody, contains('تنبيه النظام القياسي'));
     expect(ar.backupTitle, 'النسخ الاحتياطي');
     expect(ar.backupIncludes, contains('لا يشمل جيب الثعلب السري'));
-    expect(ar.backupRestoreBody('العادات: 3'),
-        'ستُستبدل بياناتك الحالية بالنسخة:\nالعادات: 3\n\nلا يمكن التراجع.');
+    expect(
+      ar.backupRestoreBody('العادات: 3'),
+      'ستُستبدل بياناتك الحالية بالنسخة:\nالعادات: 3\n\nلا يمكن التراجع.',
+    );
   });
 
   test('الإنجليزية بلا عربية مع بقاء الإسناد الصادق', () {

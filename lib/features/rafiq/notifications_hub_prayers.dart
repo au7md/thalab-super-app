@@ -64,7 +64,7 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                               time == null
                                   ? _prayerName(l10n, p.key)
                                   : '${_prayerName(l10n, p.key)} • '
-                                      '${_timeLabel(l10n, time.hour, time.minute)}',
+                                        '${_timeLabel(l10n, time.hour, time.minute)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -99,7 +99,11 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                       const SizedBox(height: 2),
                       Text(
                         '${_nameOf(currentMuezzin)} • '
-                        '${isFajr ? '' : before > 0 ? '${l10n.notifChipBefore('$before')} • ' : '${l10n.notifChipBeforeOff} • '}'
+                        '${isFajr
+                            ? ''
+                            : before > 0
+                            ? '${l10n.notifChipBefore('$before')} • '
+                            : '${l10n.notifChipBeforeOff} • '}'
                         '${after > 0 ? l10n.notifChipAfter('$after') : l10n.notifChipAfterOff}',
                         // سطران عند الحاجة بدل قصّ اسم المؤذن الطويل.
                         maxLines: 2,
@@ -114,26 +118,29 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                         const SizedBox(height: 3),
                         Row(
                           children: [
-                            Icon(Icons.alarm_rounded,
-                                size: 14,
-                                color: _fajrPre.enabled
-                                    ? p.color
-                                    : thalabMuted(context)),
+                            Icon(
+                              Icons.alarm_rounded,
+                              size: 14,
+                              color: _fajrPre.enabled
+                                  ? p.color
+                                  : thalabMuted(context),
+                            ),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
                                 !_fajrPre.enabled
                                     ? l10n.notifFajrPreSummaryOff
                                     : _fajrPre.sound.isEmpty
-                                        ? l10n.notifFajrPreSummaryNoSound
-                                        : l10n.notifFajrPreSummaryOn(
-                                            '${_fajrPre.minutesBefore}',
-                                            FajrPreAlarmSettings.displayNameFor(
-                                              _fajrPre.sound,
-                                              arabic: l10n.localeName
-                                                  .startsWith('ar'),
-                                            ),
+                                    ? l10n.notifFajrPreSummaryNoSound
+                                    : l10n.notifFajrPreSummaryOn(
+                                        '${_fajrPre.minutesBefore}',
+                                        FajrPreAlarmSettings.displayNameFor(
+                                          _fajrPre.sound,
+                                          arabic: l10n.localeName.startsWith(
+                                            'ar',
                                           ),
+                                        ),
+                                      ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -153,8 +160,9 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                 ),
                 const SizedBox(width: 4),
                 _labelledSwitch(
-                  label:
-                      l10n.notifPrayerAdhanSemantics(_prayerName(l10n, p.key)),
+                  label: l10n.notifPrayerAdhanSemantics(
+                    _prayerName(l10n, p.key),
+                  ),
                   value: on,
                   onChanged: (v) {
                     setState(() => _adhan[p.key] = v);
@@ -186,8 +194,11 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
       _before[p.key] = p.key == 'fajr' ? 0 : (_before[source.key] ?? 0);
       _after[p.key] = _after[source.key] ?? 0;
       await _save('prayer_muezzin_${p.key}', _muezzin[p.key]!, resync: false);
-      await _save('prayer_notif_${p.key}_before', _before[p.key]!,
-          resync: false);
+      await _save(
+        'prayer_notif_${p.key}_before',
+        _before[p.key]!,
+        resync: false,
+      );
       await _save('prayer_notif_${p.key}_after', _after[p.key]!, resync: false);
     }
     RafiqNotificationsService.instance.requestResyncFromSavedLocation();
@@ -200,7 +211,9 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _sectionTitle(
-            l10n.notifPrayersSection, l10n.notifSummaryMuezzinBeforeAfter),
+          l10n.notifPrayersSection,
+          l10n.notifSummaryMuezzinBeforeAfter,
+        ),
         // الخمس في بطاقة واحدة بسطور متساوية مفصولة بخطوط خفيفة.
         _groupedCard([
           for (var i = 0; i < _prayers.length; i++)
@@ -211,7 +224,9 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
               foregroundColor: ThalabPalette.readable(
-                  context, ThalabPalette.accent(context)),
+                context,
+                ThalabPalette.accent(context),
+              ),
               side: const BorderSide(color: Color(0xFFB83A18)),
               minimumSize: const Size(0, 52),
               shape: RoundedRectangleBorder(
@@ -219,7 +234,8 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
               ),
             ),
             onPressed: () => _applyPrayerToAll(
-                _prayers.firstWhere((p) => p.key == 'maghrib')),
+              _prayers.firstWhere((p) => p.key == 'maghrib'),
+            ),
             child: Text(
               l10n.notifApplyMaghrib,
               style: const TextStyle(fontWeight: FontWeight.w900),

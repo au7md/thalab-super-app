@@ -38,22 +38,22 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
     return switch (tab) {
       0 => [(0, l10n.galleryFilterAll), (1, l10n.vaultFilterPinned)],
       1 => [
-          (0, l10n.galleryFilterAll),
-          (1, l10n.vaultFilterPinned),
-          (2, vaultTagLabel(l10n, vaultTagPersonalCode)),
-          (3, vaultTagLabel(l10n, vaultTagAccountsCode)),
-          (4, vaultTagLabel(l10n, vaultTagStudyCode)),
-        ],
+        (0, l10n.galleryFilterAll),
+        (1, l10n.vaultFilterPinned),
+        (2, vaultTagLabel(l10n, vaultTagPersonalCode)),
+        (3, vaultTagLabel(l10n, vaultTagAccountsCode)),
+        (4, vaultTagLabel(l10n, vaultTagStudyCode)),
+      ],
       2 => [
-          (0, l10n.galleryFilterAll),
-          (1, l10n.vaultKindPhoto),
-          (2, l10n.vaultKindFile),
-        ],
+        (0, l10n.galleryFilterAll),
+        (1, l10n.vaultKindPhoto),
+        (2, l10n.vaultKindFile),
+      ],
       _ => [
-          (0, l10n.galleryFilterAll),
-          (1, l10n.vaultFilterLocked),
-          (2, l10n.vaultFilterOpen),
-        ],
+        (0, l10n.galleryFilterAll),
+        (1, l10n.vaultFilterLocked),
+        (2, l10n.vaultFilterOpen),
+      ],
     };
   }
 
@@ -77,9 +77,10 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
     final l10n = AppLocalizations.of(context);
     final tab = _tab;
     final searching = _query.trim().isNotEmpty;
-    var visible = _searchItems(_query, onlyTab: tab)
-        .where((i) => _passesFilter(i, tab, _vaultFilter))
-        .toList();
+    var visible = _searchItems(
+      _query,
+      onlyTab: tab,
+    ).where((i) => _passesFilter(i, tab, _vaultFilter)).toList();
     visible.sort((a, b) {
       // المثبت أولًا دائمًا، ثم الأحدث/الأقدم حسب اختيار الفرز،
       // والكبسولات القادمة بأقرب موعد فتح أولًا.

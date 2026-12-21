@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:io' show File, Platform;
+
 import '../../core/pdf_export.dart';
+
 import 'dart:math' as math;
+
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
@@ -13,6 +16,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
@@ -46,12 +50,8 @@ part 'gallery_screen_data.dart';
 part 'gallery_screen_chrome.dart';
 
 class GalleryScreen extends StatefulWidget {
-  final int
-      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
-  const GalleryScreen({
-    super.key,
-    this.initialCategoryIndex = 0,
-  });
+  final int initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
+  const GalleryScreen({super.key, this.initialCategoryIndex = 0});
 
   @override
   State<GalleryScreen> createState() => _GalleryScreenState();
@@ -122,10 +122,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
       {};
 
   (int, String, String) _fingerprint(List<AssetEntity> list) => (
-        list.length,
-        list.isEmpty ? '' : list.first.id,
-        list.isEmpty ? '' : list.last.id,
-      );
+    list.length,
+    list.isEmpty ? '' : list.first.id,
+    list.isEmpty ? '' : list.last.id,
+  );
 
   // التحديد
   bool _isSelectionMode = false;
@@ -161,17 +161,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
   // getter لا static final: لونا التمييز يتبعان اختيار المستخدم
   // الحالي بدل تجميد أول قيمة قُرئت.
   static List<Color> get _categoryColors => [
-        GallerySunny.orange,
-        GallerySunny.sageDeep,
-        GallerySunny.ember,
-        GallerySunny.sageDeep,
-        GallerySunny.ember,
-        GallerySunny.sageDeep,
-        GallerySunny.orange,
-        GallerySunny.goldDeep,
-        GallerySunny.goldDeep,
-        GallerySunny.sageDeep,
-      ];
+    GallerySunny.orange,
+    GallerySunny.sageDeep,
+    GallerySunny.ember,
+    GallerySunny.sageDeep,
+    GallerySunny.ember,
+    GallerySunny.sageDeep,
+    GallerySunny.orange,
+    GallerySunny.goldDeep,
+    GallerySunny.goldDeep,
+    GallerySunny.sageDeep,
+  ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
     Icons.photo_rounded,
@@ -247,9 +247,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final key = (_allAssets, _fingerprint(_allAssets));
     final cached = _dupCache;
     if (cached != null && key == _dupKey) return cached;
-    final groups = findGalleryDuplicates(
-      _allAssets.map(_assetMetaOf).toList(),
-    );
+    final groups = findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
     _dupKey = key;
     _dupCache = groups;
     return groups;
@@ -287,7 +285,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   List<AssetEntity> _computeDisplayedAssets(
-      List<GalleryDuplicateGroup> dupGroups) {
+    List<GalleryDuplicateGroup> dupGroups,
+  ) {
     List<AssetEntity> base;
     if (_inAlbumView) {
       base = List<AssetEntity>.from(_albumAssets);
@@ -316,12 +315,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
               .toList();
           break;
         case 7:
-          final ids =
-              _selectedTag == null ? null : _tags.assetIdsForTag(_selectedTag!);
+          final ids = _selectedTag == null
+              ? null
+              : _tags.assetIdsForTag(_selectedTag!);
           base = _allAssets
-              .where((a) => ids == null
-                  ? _tags.tagsFor(a.id).isNotEmpty
-                  : ids.contains(a.id))
+              .where(
+                (a) => ids == null
+                    ? _tags.tagsFor(a.id).isNotEmpty
+                    : ids.contains(a.id),
+              )
               .toList();
           break;
         case 8:
@@ -367,9 +369,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
     // بدل إلحاقها في الآخر بلا فلترة ولا ترتيب.
     final tagMatched = applyGallery(
       base
-          .where((a) =>
-              !seen.contains(a.id) &&
-              _tags.tagsFor(a.id).any((t) => galleryTagKey(t).contains(q)))
+          .where(
+            (a) =>
+                !seen.contains(a.id) &&
+                _tags.tagsFor(a.id).any((t) => galleryTagKey(t).contains(q)),
+          )
           .toList(),
       _metaOf,
       filter: _filter,
@@ -377,8 +381,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
     final merged = [...result, ...tagMatched];
     final metas = {for (final a in merged) a.id: _metaOf(a)};
-    merged
-        .sort((a, b) => compareGallery(_sortType, metas[a.id]!, metas[b.id]!));
+    merged.sort(
+      (a, b) => compareGallery(_sortType, metas[a.id]!, metas[b.id]!),
+    );
     return merged;
   }
 
@@ -434,10 +439,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
         body: _isLoading
             ? Center(
                 child: CircularProgressIndicator(
-                    color: ThalabPalette.accent(context)))
+                  color: ThalabPalette.accent(context),
+                ),
+              )
             : !_hasPermission
-                ? _buildPermissionPlaceholder()
-                : _buildBody(list, dupGroups),
+            ? _buildPermissionPlaceholder()
+            : _buildBody(list, dupGroups),
       ),
     );
   }
@@ -503,8 +510,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
         // مقدمة الشريحة المحددة: أبيض أو أسود أيهما أعلى تباينًا
         // فوق لون الفئة الصلب — الأعلى منهما ≥4.58:1 دائمًا،
         // بخلاف الأبيض فوق تدرّج مخفف (كان يهبط تحت 3.5:1).
-        final onSelected =
-            color.computeLuminance() > 0.179 ? Colors.black : Colors.white;
+        final onSelected = color.computeLuminance() > 0.179
+            ? Colors.black
+            : Colors.white;
         return Semantics(
           button: true,
           selected: selected,
@@ -522,31 +530,36 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   color: selected ? color : _cardBg,
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(
-                      color: selected ? Colors.transparent : _borderColor),
+                    color: selected ? Colors.transparent : _borderColor,
+                  ),
                   boxShadow: selected
                       ? [
                           BoxShadow(
-                              color: color.withValues(alpha: 0.35),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3))
+                            color: color.withValues(alpha: 0.35),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
                         ]
                       : null,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(_categoryIcons[idx],
-                        size: 18,
-                        color: selected
-                            ? onSelected
-                            : thalabReadableOnSurface(color, isDark: _isDark)),
+                    Icon(
+                      _categoryIcons[idx],
+                      size: 18,
+                      color: selected
+                          ? onSelected
+                          : thalabReadableOnSurface(color, isDark: _isDark),
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       label,
                       style: TextStyle(
                         fontSize: 12.5,
-                        fontWeight:
-                            selected ? FontWeight.w900 : FontWeight.w700,
+                        fontWeight: selected
+                            ? FontWeight.w900
+                            : FontWeight.w700,
                         color: selected ? onSelected : _textColor,
                       ),
                     ),
@@ -564,25 +577,25 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Widget _filterBar(int resultCount) {
     final l10n = AppLocalizations.of(context);
     Widget chip(String label, bool selected, VoidCallback onTap) => Padding(
-          padding: const EdgeInsetsDirectional.only(end: ThalabSpacing.md),
-          child: ChoiceChip(
-            label: Text(label),
-            selected: selected,
-            showCheckmark: false,
-            labelStyle: TextStyle(
-              fontSize: ThalabType.bodySm,
-              fontWeight: ThalabType.bold,
-              color: selected ? ThalabPalette.onAccent(context) : _textColor,
-            ),
-            selectedColor: ThalabPalette.accent(context),
-            backgroundColor: _cardBg,
-            side:
-                BorderSide(color: selected ? Colors.transparent : _borderColor),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(ThalabRadius.pill)),
-            onSelected: (_) => onTap(),
-          ),
-        );
+      padding: const EdgeInsetsDirectional.only(end: ThalabSpacing.md),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        labelStyle: TextStyle(
+          fontSize: ThalabType.bodySm,
+          fontWeight: ThalabType.bold,
+          color: selected ? ThalabPalette.onAccent(context) : _textColor,
+        ),
+        selectedColor: ThalabPalette.accent(context),
+        backgroundColor: _cardBg,
+        side: BorderSide(color: selected ? Colors.transparent : _borderColor),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.pill),
+        ),
+        onSelected: (_) => onTap(),
+      ),
+    );
     // ضغطة ثانية على شريحة فترة/اتجاه مفعّلة تلغيها
     GalleryPeriodFilter togglePeriod(GalleryPeriodFilter v) =>
         _filter.period == v ? GalleryPeriodFilter.all : v;
@@ -591,76 +604,123 @@ class _GalleryScreenState extends State<GalleryScreen> {
     return AnimatedContainer(
       duration: ThalabMotion.effective(context, ThalabMotion.navItem),
       curve: ThalabMotion.enter,
-      padding: const EdgeInsets.fromLTRB(ThalabSpacing.xxxl, ThalabSpacing.xs,
-          ThalabSpacing.xxxl, ThalabSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        ThalabSpacing.xxxl,
+        ThalabSpacing.xs,
+        ThalabSpacing.xxxl,
+        ThalabSpacing.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Row(children: [
-              chip(
+            child: Row(
+              children: [
+                chip(
                   l10n.galleryFilterAll,
                   _filter.type == GalleryTypeFilter.all,
-                  () => _setFilter(
-                      _filter.copyWith(type: GalleryTypeFilter.all))),
-              chip(
+                  () =>
+                      _setFilter(_filter.copyWith(type: GalleryTypeFilter.all)),
+                ),
+                chip(
                   l10n.galleryFilterImages,
                   _filter.type == GalleryTypeFilter.image,
                   () => _setFilter(
-                      _filter.copyWith(type: GalleryTypeFilter.image))),
-              chip(
+                    _filter.copyWith(type: GalleryTypeFilter.image),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterVideos,
                   _filter.type == GalleryTypeFilter.video,
                   () => _setFilter(
-                      _filter.copyWith(type: GalleryTypeFilter.video))),
-              chip(
+                    _filter.copyWith(type: GalleryTypeFilter.video),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterToday,
                   _filter.period == GalleryPeriodFilter.today,
-                  () => _setFilter(_filter.copyWith(
-                      period: togglePeriod(GalleryPeriodFilter.today)))),
-              chip(
+                  () => _setFilter(
+                    _filter.copyWith(
+                      period: togglePeriod(GalleryPeriodFilter.today),
+                    ),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterLastWeek,
                   _filter.period == GalleryPeriodFilter.lastWeek,
-                  () => _setFilter(_filter.copyWith(
-                      period: togglePeriod(GalleryPeriodFilter.lastWeek)))),
-              chip(
+                  () => _setFilter(
+                    _filter.copyWith(
+                      period: togglePeriod(GalleryPeriodFilter.lastWeek),
+                    ),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterThisMonth,
                   _filter.period == GalleryPeriodFilter.thisMonth,
-                  () => _setFilter(_filter.copyWith(
-                      period: togglePeriod(GalleryPeriodFilter.thisMonth)))),
-              chip(
+                  () => _setFilter(
+                    _filter.copyWith(
+                      period: togglePeriod(GalleryPeriodFilter.thisMonth),
+                    ),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterThisYear,
                   _filter.period == GalleryPeriodFilter.thisYear,
-                  () => _setFilter(_filter.copyWith(
-                      period: togglePeriod(GalleryPeriodFilter.thisYear)))),
-              chip(
+                  () => _setFilter(
+                    _filter.copyWith(
+                      period: togglePeriod(GalleryPeriodFilter.thisYear),
+                    ),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterPortrait,
                   _filter.orientation == GalleryOrientationFilter.portrait,
-                  () => _setFilter(_filter.copyWith(
+                  () => _setFilter(
+                    _filter.copyWith(
                       orientation: toggleOrientation(
-                          GalleryOrientationFilter.portrait)))),
-              chip(
+                        GalleryOrientationFilter.portrait,
+                      ),
+                    ),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterLandscape,
                   _filter.orientation == GalleryOrientationFilter.landscape,
-                  () => _setFilter(_filter.copyWith(
+                  () => _setFilter(
+                    _filter.copyWith(
                       orientation: toggleOrientation(
-                          GalleryOrientationFilter.landscape)))),
-              chip(
+                        GalleryOrientationFilter.landscape,
+                      ),
+                    ),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterSquare,
                   _filter.orientation == GalleryOrientationFilter.square,
-                  () => _setFilter(_filter.copyWith(
-                      orientation:
-                          toggleOrientation(GalleryOrientationFilter.square)))),
-              chip(
+                  () => _setFilter(
+                    _filter.copyWith(
+                      orientation: toggleOrientation(
+                        GalleryOrientationFilter.square,
+                      ),
+                    ),
+                  ),
+                ),
+                chip(
                   l10n.galleryFilterFavorites,
                   _filter.favoritesOnly,
                   () => _setFilter(
-                      _filter.copyWith(favoritesOnly: !_filter.favoritesOnly))),
-              if (_filter.isActive)
-                chip(l10n.galleryFilterClear, false,
-                    () => _setFilter(const GalleryFilter())),
-            ]),
+                    _filter.copyWith(favoritesOnly: !_filter.favoritesOnly),
+                  ),
+                ),
+                if (_filter.isActive)
+                  chip(
+                    l10n.galleryFilterClear,
+                    false,
+                    () => _setFilter(const GalleryFilter()),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: ThalabSpacing.sm),
           Semantics(
@@ -668,9 +728,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
             child: Text(
               l10n.gallerySearchResults(resultCount),
               style: TextStyle(
-                  fontSize: ThalabType.captionLg,
-                  fontWeight: ThalabType.semibold,
-                  color: thalabMuted(context)),
+                fontSize: ThalabType.captionLg,
+                fontWeight: ThalabType.semibold,
+                color: thalabMuted(context),
+              ),
             ),
           ),
         ],

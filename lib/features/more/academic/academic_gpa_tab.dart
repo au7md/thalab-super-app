@@ -99,10 +99,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          action: SnackBarAction(
-            label: l10n.studentsUndo,
-            onPressed: onUndo,
-          ),
+          action: SnackBarAction(label: l10n.studentsUndo, onPressed: onUndo),
         ),
       );
   }
@@ -219,7 +216,8 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
       semesterGpaValue: s.gpa,
     );
     // تنبيه صادق بدل رقم مستحيل: كتب شيئًا في السابق ولا يصلح للحساب.
-    final prevInvalid = (_prevCreditsCtrl.text.trim().isNotEmpty ||
+    final prevInvalid =
+        (_prevCreditsCtrl.text.trim().isNotEmpty ||
             _prevGpaCtrl.text.trim().isNotEmpty) &&
         cum == null;
     final shown = cum ?? s.gpa;
@@ -234,9 +232,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
             borderRadius: BorderRadius.circular(ThalabRadius.card),
             boxShadow: [
               BoxShadow(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
+                color: Theme.of(context).colorScheme.primary
                     .withValues(alpha: 0.28),
                 blurRadius: 22,
                 offset: const Offset(0, 8),
@@ -437,9 +433,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
             backgroundColor: ThalabPalette.clay.withValues(
               alpha: ThalabPalette.isDark(context) ? 0.16 : 0.08,
             ),
-            side: BorderSide(
-              color: ThalabPalette.clay.withValues(alpha: 0.5),
-            ),
+            side: BorderSide(color: ThalabPalette.clay.withValues(alpha: 0.5)),
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(ThalabRadius.lg),
@@ -459,10 +453,11 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
           const SizedBox(height: 8),
           TextButton.icon(
             style: TextButton.styleFrom(
-                foregroundColor: ThalabPalette.readable(
-              context,
-              ThalabPalette.ember,
-            )),
+              foregroundColor: ThalabPalette.readable(
+                context,
+                ThalabPalette.ember,
+              ),
+            ),
             onPressed: () {
               final removed = List<Map<String, dynamic>>.from(_courses);
               _change(() => _courses = []);
@@ -545,10 +540,8 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                 accent: accent,
                 tooltip: l10n.studentsGpaDuplicateCourse,
                 onPressed: () => _change(
-                  () => _courses.insert(
-                    i + 1,
-                    Map<String, dynamic>.from(course),
-                  ),
+                  () =>
+                      _courses.insert(i + 1, Map<String, dynamic>.from(course)),
                 ),
               ),
               const SizedBox(width: 6),
@@ -593,7 +586,9 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                   items: gradeItems
                       .map(
                         (e) => DropdownMenuItem(
-                            value: e.value, child: Text(e.key)),
+                          value: e.value,
+                          child: Text(e.key),
+                        ),
                       )
                       .toList(),
                   onChanged: (v) {

@@ -8,8 +8,8 @@ import 'package:thalab_app/core/adhan_sounds.dart';
 /// والأجواء حُذفت نهائيًا فلا روابط بث ولا ذكر لها.
 void main() {
   final notice = File('NOTICE.md').readAsStringSync();
-  final pomodoro =
-      File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
+  final pomodoro = File('lib/features/more/focus/pomodoro_screen.dart')
+      .readAsStringSync();
 
   test('14 مؤذنًا مدمجًا باعتماد المالك، والهجرة موثقة', () {
     expect(notice, contains('17 ملف صوت مدمجًا (14 أذان + 3 منبّه قبل الفجر)'));
@@ -34,13 +34,17 @@ void main() {
         .toList();
     // الجرد الكامل: نقرة سبحة مولّدة داخل المشروع فقط، لا أصوات
     // أذان ولا أجواء محزومة في assets.
-    expect(files, ['assets/audio/tasbih_click.wav'],
-        reason: 'ملفات صوت محزومة بلا جرد؟ $files');
+    expect(files, [
+      'assets/audio/tasbih_click.wav',
+    ], reason: 'ملفات صوت محزومة بلا جرد؟ $files');
     expect(Directory('assets/audio/adhan').existsSync(), isFalse);
     expect(Directory('adhan_remote').existsSync(), isFalse);
     for (final legacy in AdhanSounds.legacyIds) {
-      expect(File('assets/audio/adhan/$legacy.mp3').existsSync(), isFalse,
-          reason: legacy);
+      expect(
+        File('assets/audio/adhan/$legacy.mp3').existsSync(),
+        isFalse,
+        reason: legacy,
+      );
     }
   });
 

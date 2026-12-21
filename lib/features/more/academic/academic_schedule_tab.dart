@@ -220,9 +220,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab>
       added++;
     }
     if (!mounted) return;
-    _snack(
-      l10n.studentsCopiedTasks('$added', scheduleDayLabel(l10n, target)),
-    );
+    _snack(l10n.studentsCopiedTasks('$added', scheduleDayLabel(l10n, target)));
   }
 
   Widget _overviewCard(BuildContext context) {
@@ -283,10 +281,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab>
             ),
             const SizedBox(height: 6),
             Text(
-              l10n.studentsTodayProgress(
-                '$doneCount',
-                '${todayTasks.length}',
-              ),
+              l10n.studentsTodayProgress('$doneCount', '${todayTasks.length}'),
               style: TextStyle(
                 color: ThalabPalette.muted(context),
                 fontSize: ThalabType.bodySm,
@@ -514,8 +509,9 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab>
                       softWrap: false,
                       style: TextStyle(
                         fontSize: 12.5,
-                        fontWeight:
-                            active ? ThalabType.heavy : ThalabType.semibold,
+                        fontWeight: active
+                            ? ThalabType.heavy
+                            : ThalabType.semibold,
                         color: active
                             ? ThalabPalette.text(context)
                             : ThalabPalette.muted(context),

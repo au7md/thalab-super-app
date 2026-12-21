@@ -34,7 +34,9 @@ void main() {
           final birth = DateTime(1999, m, math.min(d, 28));
           for (var add = 0; add < 800; add += 37) {
             final age = ageParts(
-                birth, DateTime(birth.year, birth.month, birth.day + add));
+              birth,
+              DateTime(birth.year, birth.month, birth.day + add),
+            );
             expect(age.years, greaterThanOrEqualTo(0));
             expect(age.months, inInclusiveRange(0, 11));
             expect(age.days, inInclusiveRange(0, 31));

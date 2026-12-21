@@ -61,11 +61,7 @@ class _AlivePulse extends StatefulWidget {
   final Widget child;
   final double phase;
   final double float;
-  const _AlivePulse({
-    required this.child,
-    this.phase = 0,
-    this.float = 1.2,
-  });
+  const _AlivePulse({required this.child, this.phase = 0, this.float = 1.2});
   @override
   State<_AlivePulse> createState() => _AlivePulseState();
 }
@@ -168,7 +164,9 @@ class _QiblaCompassPainter extends CustomPainter {
     final dir = Offset(_cos(rad), _sin(rad));
     final needle = Path()
       ..moveTo(
-          center.dx + dir.dx * (radius - 6), center.dy + dir.dy * (radius - 6))
+        center.dx + dir.dx * (radius - 6),
+        center.dy + dir.dy * (radius - 6),
+      )
       ..lineTo(center.dx - dir.dy * 4, center.dy + dir.dx * 4)
       ..lineTo(center.dx - dir.dx * 7, center.dy - dir.dy * 7)
       ..lineTo(center.dx + dir.dy * 4, center.dy - dir.dx * 4)

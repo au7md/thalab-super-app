@@ -24,7 +24,8 @@ void main() {
     // ذكر مسائي مختلف النص عن الصباحي: المشترك بين الأقسام يظهر
     // مرة واحدة في المفضلة (إزالة تكرار المراجعة النهائية).
     final evening = AdhkarRepository.eveningAdhkar.firstWhere(
-        (e) => !AdhkarRepository.morningAdhkar.any((m) => m.text == e.text));
+      (e) => !AdhkarRepository.morningAdhkar.any((m) => m.text == e.text),
+    );
     final items = favoriteAdhkarItems({
       evening.text.hashCode.toString(),
       morning.text.hashCode.toString(),
@@ -39,9 +40,7 @@ void main() {
     expect(adhkarCategories().map((c) => c.key), isNot(contains('favorites')));
   });
 
-  testWidgets('فتح قسم بعينه داخل المركز والرجوع يعود للمركز', (
-    t,
-  ) async {
+  testWidgets('فتح قسم بعينه داخل المركز والرجوع يعود للمركز', (t) async {
     seedPreferences();
     await renderScreen(t, const AdhkarHubScreen(initialCategoryKey: 'sabah'));
     expect(find.byType(AdhkarReaderScreen), findsOneWidget);
@@ -68,8 +67,9 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('قلب القارئ يحفظ بالمفتاح الثابت في قائمة المفضلة نفسها',
-      (t) async {
+  testWidgets('قلب القارئ يحفظ بالمفتاح الثابت في قائمة المفضلة نفسها', (
+    t,
+  ) async {
     seedPreferences();
     final item = AdhkarRepository.morningAdhkar.first;
     await renderScreen(

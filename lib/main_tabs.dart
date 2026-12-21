@@ -5,6 +5,7 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import 'features/more/more_hub_screen.dart';
 import 'features/media/gallery_screen.dart';
 import 'features/music/music_studio_screen.dart';

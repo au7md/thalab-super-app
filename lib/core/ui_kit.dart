@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import 'design/thalab_design.dart';
 
 export 'design/thalab_design.dart' show ThalabPalette;
@@ -35,14 +36,16 @@ Color thalabMuted(BuildContext context) => ThalabPalette.muted(context);
 /// فيبقى فوق 4.5 هناك أيضًا. نفس فكرة `primaryOnSurface` في الثيم لكن
 /// لألوان ثابتة خارج ألوان التمييز (فئات المعرض، أحكام المكررات).
 Color thalabReadableOnSurface(Color color, {required bool isDark}) {
-  final surface =
-      isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
+  final surface = isDark
+      ? ThalabTheme.darkBackground
+      : ThalabTheme.creamBackground;
   var result = color;
   for (var i = 0; i < 24; i++) {
     final l1 = result.computeLuminance();
     final l2 = surface.computeLuminance();
-    final ratio =
-        (l1 > l2 ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05));
+    final ratio = (l1 > l2
+        ? (l1 + 0.05) / (l2 + 0.05)
+        : (l2 + 0.05) / (l1 + 0.05));
     if (ratio >= 5.0) return result;
     result = Color.lerp(result, isDark ? Colors.white : Colors.black, 0.08)!;
   }
@@ -81,15 +84,16 @@ class ThalabGlassBar extends StatelessWidget {
   /// عتامة الصبغة؛ التباين العالي يعني معتمًا كاملًا.
   static double glassAlpha(bool isDark, {bool highContrast = false}) =>
       highContrast
-          ? 1.0
-          : (isDark ? ThalabGlass.tintAlphaDark : ThalabGlass.tintAlphaLight);
+      ? 1.0
+      : (isDark ? ThalabGlass.tintAlphaDark : ThalabGlass.tintAlphaLight);
 
   @override
   Widget build(BuildContext context) {
     final themeDark = Theme.of(context).brightness == Brightness.dark;
     final highContrast = MediaQuery.of(context).highContrast;
-    final base =
-        dark ? ThalabTheme.darkCardSurface : ThalabPalette.card(context);
+    final base = dark
+        ? ThalabTheme.darkCardSurface
+        : ThalabPalette.card(context);
     final alpha = glassAlpha(dark || themeDark, highContrast: highContrast);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -432,8 +436,9 @@ class ThalabLoading extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(
-              color: ThemeController.instance.accent.value
-                  .primaryIconOnSurface(isDark),
+              color: ThemeController.instance.accent.value.primaryIconOnSurface(
+                isDark,
+              ),
             ),
             if (label != null) ...[
               const SizedBox(height: ThalabSpacing.xxxl),
@@ -475,7 +480,7 @@ class FoxErrorState extends StatelessWidget {
     // تعرض الحالة وحدها) بدل نص عربي صلب.
     final l10n =
         Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(LocaleController.instance.locale.value);
+        lookupAppLocalizations(LocaleController.instance.locale.value);
     return FoxEmptyState(
       mood: FoxMood.sleepy,
       title: title ?? l10n.commonErrorTitle,

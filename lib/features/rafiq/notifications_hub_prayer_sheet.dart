@@ -49,18 +49,17 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
     }
 
     Widget label(String text) => Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 8),
-          child: Text(
-            text,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
-          ),
-        );
+      padding: const EdgeInsets.only(top: 14, bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+      ),
+    );
 
     final minuteOptions = <int>{
       ...FajrPreAlarmSettings.minuteOptions,
       draft.minutesBefore,
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     return Container(
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.all(16),
@@ -68,9 +67,11 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
         gradient: LinearGradient(
           colors: [
             const Color(0xFF5B4A8A).withValues(
-                alpha: theme.brightness == Brightness.dark ? 0.32 : 0.12),
+              alpha: theme.brightness == Brightness.dark ? 0.32 : 0.12,
+            ),
             const Color(0xFFF18A3C).withValues(
-                alpha: theme.brightness == Brightness.dark ? 0.20 : 0.10),
+              alpha: theme.brightness == Brightness.dark ? 0.20 : 0.10,
+            ),
           ],
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
@@ -93,8 +94,11 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                   color: const Color(0xFF5B4A8A).withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.alarm_rounded,
-                    color: Color(0xFF5B4A8A), size: 22),
+                child: const Icon(
+                  Icons.alarm_rounded,
+                  color: Color(0xFF5B4A8A),
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -104,12 +108,16 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                     Text(
                       l10n.notifFajrPreTitle,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w900),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     Text(
                       l10n.notifFajrPreSub,
                       style: TextStyle(
-                          fontSize: 11.5, color: thalabMuted(context)),
+                        fontSize: 11.5,
+                        color: thalabMuted(context),
+                      ),
                     ),
                   ],
                 ),
@@ -126,8 +134,11 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.library_music_outlined,
-                    size: 18, color: thalabMuted(context)),
+                Icon(
+                  Icons.library_music_outlined,
+                  size: 18,
+                  color: thalabMuted(context),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -141,9 +152,10 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                       Text(
                         l10n.notifFajrPreEmpty,
                         style: TextStyle(
-                            fontSize: 11.5,
-                            height: 1.5,
-                            color: thalabMuted(context)),
+                          fontSize: 11.5,
+                          height: 1.5,
+                          color: thalabMuted(context),
+                        ),
                       ),
                     ],
                   ),
@@ -155,8 +167,10 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
               label: l10n.notifFajrPreSound,
               value: draft.sound.isEmpty
                   ? l10n.notifFajrPreNoSound
-                  : FajrPreAlarmSettings.displayNameFor(draft.sound,
-                      arabic: l10n.localeName.startsWith('ar')),
+                  : FajrPreAlarmSettings.displayNameFor(
+                      draft.sound,
+                      arabic: l10n.localeName.startsWith('ar'),
+                    ),
               onTap: () async {
                 final chosen = await _popupChoice<String>(
                   title: l10n.notifFajrPreChooseSound,
@@ -165,9 +179,11 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                     for (final name in sounds)
                       (
                         name,
-                        FajrPreAlarmSettings.displayNameFor(name,
-                            arabic: l10n.localeName.startsWith('ar')),
-                        ''
+                        FajrPreAlarmSettings.displayNameFor(
+                          name,
+                          arabic: l10n.localeName.startsWith('ar'),
+                        ),
+                        '',
                       ),
                   ],
                   selected: draft.sound,
@@ -244,7 +260,8 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
     if (!MuezzinCatalog.allowedFor(draftMuezzin, p.key)) {
       draftMuezzin = AdhanSounds.defaultMuezzinFor(p.key);
     }
-    var draftBefore = _before[p.key] ??
+    var draftBefore =
+        _before[p.key] ??
         (p.key == 'fajr'
             ? 0
             : RafiqNotificationsService.beforePrayerDefaultMins);
@@ -281,14 +298,18 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                     Text(
                       l10n.notifSheetTitle(_prayerName(l10n, p.key)),
                       style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w900),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${time == null ? '' : '${_timeLabel(l10n, time.hour, time.minute)} • '}'
                       '${l10n.notifPrayersHint}',
                       style: TextStyle(
-                          fontSize: 11.5, color: thalabMuted(context)),
+                        fontSize: 11.5,
+                        color: thalabMuted(context),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     _choiceRow(
@@ -296,8 +317,9 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                       value: _nameOf(draftMuezzin),
                       onTap: () async {
                         final bundled = MuezzinCatalog.bundledForPrayer(p.key);
-                        final general =
-                            bundled.where((e) => !e.fajrOnly).toList();
+                        final general = bundled
+                            .where((e) => !e.fajrOnly)
+                            .toList();
                         final fajr = bundled.where((e) => e.fajrOnly).toList();
                         final chosen = await _popupChoice<String>(
                           title: l10n.notifChooseMuezzin,
@@ -361,7 +383,8 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                                     u.id,
                                     u.name,
                                     l10n.notifUserSoundOptionNote(
-                                        _formatSize(l10n, u.bytes)),
+                                      _formatSize(l10n, u.bytes),
+                                    ),
                                   ),
                               ],
                             ),
@@ -463,13 +486,21 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                           _fajrSpecial = draftFajrSpecial;
                           if (p.key == 'fajr') _fajrPre = draftFajrPre;
                         });
-                        await _save('prayer_muezzin_${p.key}', draftMuezzin,
-                            resync: false);
-                        await _save('prayer_notif_${p.key}_before',
-                            p.key == 'fajr' ? 0 : draftBefore,
-                            resync: false);
-                        await _save('prayer_notif_${p.key}_after', draftAfter,
-                            resync: false);
+                        await _save(
+                          'prayer_muezzin_${p.key}',
+                          draftMuezzin,
+                          resync: false,
+                        );
+                        await _save(
+                          'prayer_notif_${p.key}_before',
+                          p.key == 'fajr' ? 0 : draftBefore,
+                          resync: false,
+                        );
+                        await _save(
+                          'prayer_notif_${p.key}_after',
+                          draftAfter,
+                          resync: false,
+                        );
                         if (p.key == 'fajr') {
                           // حفظ فعلي كامل ثم إعادة جدولة واحدة في
                           // الحفظ الأخير أدناه (resync).

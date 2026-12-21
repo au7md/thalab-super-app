@@ -38,7 +38,8 @@ extension _PhotoEditorText on _ProPhotoEditorScreenState {
         _syncTextControls(index);
       } else if (_selectedTextAnnotation == null) {
         _selectedText = null;
-        _pendingTextCenter = at ??
+        _pendingTextCenter =
+            at ??
             Offset(
               _state.crop.left + _state.crop.width / 2,
               _state.crop.top + _state.crop.height / 2,
@@ -84,7 +85,8 @@ extension _PhotoEditorText on _ProPhotoEditorScreenState {
           _selectedTextAnnotation!.copyWith(text: text),
         );
       } else {
-        final center = _pendingTextCenter ??
+        final center =
+            _pendingTextCenter ??
             Offset(
               _state.crop.left + _state.crop.width / 2,
               _state.crop.top + _state.crop.height / 2,

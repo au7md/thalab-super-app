@@ -64,10 +64,13 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
+      ..showSnackBar(
+        SnackBar(
           content: Text(msg),
           action: action,
-          duration: const Duration(seconds: 3)));
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   Future<void> _toggleFavoriteSelected() async {
@@ -86,9 +89,9 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     await _loadFavAssets();
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    _snack(removing
-        ? l10n.galleryFavRemovedCount(n)
-        : l10n.galleryFavAddedCount(n));
+    _snack(
+      removing ? l10n.galleryFavRemovedCount(n) : l10n.galleryFavAddedCount(n),
+    );
   }
 
   Future<void> _shareSelected() async {
@@ -132,8 +135,10 @@ extension _GalleryScreenSelection on _GalleryScreenState {
       builder: (ctx) => AlertDialog(
         backgroundColor: _cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(l10n.galleryDeleteOptionsTitle(items.length),
-            style: const TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(
+          l10n.galleryDeleteOptionsTitle(items.length),
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,27 +151,43 @@ extension _GalleryScreenSelection on _GalleryScreenState {
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 6, bottom: 14),
-                child: Text(l10n.galleryMoveToTrashHint,
-                    style: TextStyle(
-                        color: thalabMuted(ctx), fontSize: 12.5, height: 1.5)),
+                child: Text(
+                  l10n.galleryMoveToTrashHint,
+                  style: TextStyle(
+                    color: thalabMuted(ctx),
+                    fontSize: 12.5,
+                    height: 1.5,
+                  ),
+                ),
               ),
             ],
             OutlinedButton.icon(
               onPressed: () => Navigator.pop(ctx, 'forever'),
-              icon: Icon(Icons.delete_forever_rounded,
+              icon: Icon(
+                Icons.delete_forever_rounded,
+                color: thalabDangerOnSurface(
+                  isDark: Theme.of(ctx).brightness == Brightness.dark,
+                ),
+              ),
+              label: Text(
+                l10n.galleryTrashDeleteForever,
+                style: TextStyle(
                   color: thalabDangerOnSurface(
-                      isDark: Theme.of(ctx).brightness == Brightness.dark)),
-              label: Text(l10n.galleryTrashDeleteForever,
-                  style: TextStyle(
-                      color: thalabDangerOnSurface(
-                          isDark:
-                              Theme.of(ctx).brightness == Brightness.dark))),
+                    isDark: Theme.of(ctx).brightness == Brightness.dark,
+                  ),
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(l10n.galleryDeleteForeverHint,
-                  style: TextStyle(
-                      color: thalabMuted(ctx), fontSize: 12.5, height: 1.5)),
+              child: Text(
+                l10n.galleryDeleteForeverHint,
+                style: TextStyle(
+                  color: thalabMuted(ctx),
+                  fontSize: 12.5,
+                  height: 1.5,
+                ),
+              ),
             ),
           ],
         ),
@@ -204,10 +225,12 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     }
     // نسجل فقط ما نقله النظام فعلًا، وإلا صارت الاستعادة وهمًا.
     final now = DateTime.now();
-    await const GalleryTrashStore().add(items
-        .where((a) => outcome.doneIds.contains(a.id))
-        .map((a) => TrashRecord.fromAsset(a, now))
-        .toList());
+    await const GalleryTrashStore().add(
+      items
+          .where((a) => outcome.doneIds.contains(a.id))
+          .map((a) => TrashRecord.fromAsset(a, now))
+          .toList(),
+    );
     // مصغّرات المنقولات للسلة لا تبقى في كاش الذاكرة/القرص.
     for (final id in outcome.doneIds) {
       ThumbCache.instance.invalidate(id);
@@ -215,9 +238,11 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     // الوسوم والمفضلة تبقى حتى الحذف النهائي: الاستعادة من
     // السلة يجب أن تعيد العنصر كما كان، لا مجردًا من تنظيمه.
     _applyRemovedFromGallery(outcome, forever: false);
-    _snack(outcome.allDone
-        ? l10n.galleryTrashedDone(outcome.done)
-        : l10n.galleryTrashedPartial(outcome.done, outcome.remaining));
+    _snack(
+      outcome.allDone
+          ? l10n.galleryTrashedDone(outcome.done)
+          : l10n.galleryTrashedPartial(outcome.done, outcome.remaining),
+    );
     _loadAssets(silent: true);
     return outcome.doneIds;
   }
@@ -226,8 +251,9 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     final l10n = AppLocalizations.of(context);
     List<String> deleted;
     try {
-      deleted = await PhotoManager.editor
-          .deleteWithIds(items.map((a) => a.id).toList());
+      deleted = await PhotoManager.editor.deleteWithIds(
+        items.map((a) => a.id).toList(),
+      );
     } catch (e) {
       _snack('${l10n.galleryDeletedNone} ($e)');
       return;
@@ -243,9 +269,11 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     if (!mounted) return;
     _tags = _tags.forgetAssets(outcome.doneIds);
     _applyRemovedFromGallery(outcome, forever: true);
-    _snack(outcome.allDone
-        ? l10n.galleryDeletedDone(outcome.done)
-        : l10n.galleryDeletedPartial(outcome.done, outcome.remaining));
+    _snack(
+      outcome.allDone
+          ? l10n.galleryDeletedDone(outcome.done)
+          : l10n.galleryDeletedPartial(outcome.done, outcome.remaining),
+    );
     _loadAssets(silent: true);
   }
 
@@ -268,10 +296,9 @@ extension _GalleryScreenSelection on _GalleryScreenState {
 
   Future<void> _exportSelectedImagesToPdf() async {
     if (_isExportingPdf) return;
-    final selected = _selected.values
-        .where((a) => a.type == AssetType.image)
-        .toList()
-      ..sort((a, b) => a.createDateTime.compareTo(b.createDateTime));
+    final selected =
+        _selected.values.where((a) => a.type == AssetType.image).toList()
+          ..sort((a, b) => a.createDateTime.compareTo(b.createDateTime));
     if (selected.isEmpty) return;
     const maxPdfImages = 60;
     final l10n = AppLocalizations.of(context);
@@ -294,8 +321,10 @@ extension _GalleryScreenSelection on _GalleryScreenState {
           final scale = longest > maxSide ? maxSide / longest : 1.0;
           final tw = (w * scale).round().clamp(1, maxSide).toInt();
           final th = (h * scale).round().clamp(1, maxSide).toInt();
-          final bytes = await asset.thumbnailDataWithSize(ThumbnailSize(tw, th),
-              quality: 85);
+          final bytes = await asset.thumbnailDataWithSize(
+            ThumbnailSize(tw, th),
+            quality: 85,
+          );
           if (bytes != null && bytes.isNotEmpty) {
             added++;
             final image = pw.MemoryImage(bytes);

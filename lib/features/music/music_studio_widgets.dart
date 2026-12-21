@@ -36,8 +36,9 @@ class _TrackTile extends StatelessWidget {
     final colors = track.sourceType == 'recording'
         ? <Color>[ThalabPalette.accent(context), MusicSunny.peach]
         : audioCoverColors(track.coverSeed);
-    final dur =
-        track.durationSeconds > 0 ? fmtClockSeconds(track.durationSeconds) : '';
+    final dur = track.durationSeconds > 0
+        ? fmtClockSeconds(track.durationSeconds)
+        : '';
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: onTap,
@@ -48,13 +49,14 @@ class _TrackTile extends StatelessWidget {
           color: selected
               ? ThalabPalette.accent(context).withValues(alpha: 0.18)
               : isCurrent
-                  ? ThalabPalette.accent(context).withValues(alpha: 0.1)
-                  : Theme.of(context).cardColor,
+              ? ThalabPalette.accent(context).withValues(alpha: 0.1)
+              : Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-              color: (selected || isCurrent)
-                  ? ThalabPalette.accent(context)
-                  : border),
+            color: (selected || isCurrent)
+                ? ThalabPalette.accent(context)
+                : border,
+          ),
         ),
         child: Row(
           children: [
@@ -63,15 +65,17 @@ class _TrackTile extends StatelessWidget {
               height: 46,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                    colors: colors,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight),
+                  colors: colors,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
-                      color: colors[0].withValues(alpha: 0.28),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3))
+                    color: colors[0].withValues(alpha: 0.28),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
                 ],
               ),
               // غلاف مولّد بصدق (لا صورة وسم متاحة): تدرّج ثابت للألبوم
@@ -83,21 +87,27 @@ class _TrackTile extends StatelessWidget {
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2.4, color: MusicSunny.ivory),
+                            strokeWidth: 2.4,
+                            color: MusicSunny.ivory,
+                          ),
                         )
                       : (!selected && isCurrent && isPlaying)
-                          ? const _EqualizerBars()
-                          : selected
-                              ? const Icon(Icons.check_circle_rounded,
-                                  color: MusicSunny.ivory)
-                              : track.sourceType == 'recording'
-                                  ? const Icon(Icons.mic_rounded,
-                                      color: MusicSunny.ivory)
-                                  : Text(track.coverInitial,
-                                      style: const TextStyle(
-                                          color: MusicSunny.ivory,
-                                          fontSize: 19,
-                                          fontWeight: FontWeight.w900)),
+                      ? const _EqualizerBars()
+                      : selected
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: MusicSunny.ivory,
+                        )
+                      : track.sourceType == 'recording'
+                      ? const Icon(Icons.mic_rounded, color: MusicSunny.ivory)
+                      : Text(
+                          track.coverInitial,
+                          style: const TextStyle(
+                            color: MusicSunny.ivory,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -106,24 +116,31 @@ class _TrackTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13.5,
-                        color: isCurrent
-                            ? MusicSunny.readable(
-                                context, ThalabPalette.accent(context))
-                            : null,
-                      )),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: isCurrent
+                          ? MusicSunny.readable(
+                              context,
+                              ThalabPalette.accent(context),
+                            )
+                          : null,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text('${track.metadataLine}${dur.isEmpty ? '' : ' • $dur'}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: ThalabType.captionLg,
-                          color: MusicSunny.muted(context))),
+                  Text(
+                    '${track.metadataLine}${dur.isEmpty ? '' : ' • $dur'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: ThalabType.captionLg,
+                      color: MusicSunny.muted(context),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -131,23 +148,31 @@ class _TrackTile extends StatelessWidget {
               IconButton(
                 tooltip: AppLocalizations.of(context).musicTabFavorites,
                 constraints: const BoxConstraints(
-                    minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
+                  minWidth: ThalabTouch.min,
+                  minHeight: ThalabTouch.min,
+                ),
                 icon: Icon(
-                    isFav
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    size: 20,
-                    color: isFav
-                        ? ThalabPalette.readable(context, MusicSunny.ember)
-                        : MusicSunny.muted(context)),
+                  isFav
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  size: 20,
+                  color: isFav
+                      ? ThalabPalette.readable(context, MusicSunny.ember)
+                      : MusicSunny.muted(context),
+                ),
                 onPressed: onFav,
               ),
               IconButton(
                 tooltip: AppLocalizations.of(context).musicMoreOptions,
                 constraints: const BoxConstraints(
-                    minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
-                icon: Icon(Icons.more_vert_rounded,
-                    size: 20, color: MusicSunny.muted(context)),
+                  minWidth: ThalabTouch.min,
+                  minHeight: ThalabTouch.min,
+                ),
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  size: 20,
+                  color: MusicSunny.muted(context),
+                ),
                 onPressed: onMenu,
               ),
             ] else
@@ -187,14 +212,15 @@ class _TopActionCard extends StatelessWidget {
           gradient: LinearGradient(
             colors: [
               accent.withValues(alpha: isDark ? 0.24 : 0.14),
-              theme.cardColor
+              theme.cardColor,
             ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(22),
-          border:
-              Border.all(color: accent.withValues(alpha: isDark ? 0.34 : 0.28)),
+          border: Border.all(
+            color: accent.withValues(alpha: isDark ? 0.34 : 0.28),
+          ),
         ),
         child: Stack(
           children: [
@@ -202,7 +228,9 @@ class _TopActionCard extends StatelessWidget {
               start: -6,
               bottom: -12,
               child: Opacity(
-                  opacity: 0.16, child: Icon(icon, size: 58, color: accent)),
+                opacity: 0.16,
+                child: Icon(icon, size: 58, color: accent),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
@@ -212,22 +240,30 @@ class _TopActionCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.18),
-                        shape: BoxShape.circle),
+                      color: accent.withValues(alpha: 0.18),
+                      shape: BoxShape.circle,
+                    ),
                     child: Icon(icon, color: accent, size: 18),
                   ),
                   const Spacer(),
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 13.5)),
-                  Text(subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: MusicSunny.muted(context),
-                          fontSize: ThalabType.captionLg)),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: MusicSunny.muted(context),
+                      fontSize: ThalabType.captionLg,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -242,8 +278,11 @@ class _PillButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  const _PillButton(
-      {required this.icon, required this.label, required this.onTap});
+  const _PillButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -261,22 +300,32 @@ class _PillButton extends StatelessWidget {
           color: ThalabPalette.accent(context).withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-              color: ThalabPalette.accent(context).withValues(alpha: 0.5)),
+            color: ThalabPalette.accent(context).withValues(alpha: 0.5),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 15,
-                color: MusicSunny.readable(
-                    context, ThalabPalette.accent(context))),
+            Icon(
+              icon,
+              size: 15,
+              color: MusicSunny.readable(
+                context,
+                ThalabPalette.accent(context),
+              ),
+            ),
             const SizedBox(width: 3),
-            Text(label,
-                style: TextStyle(
-                    color: MusicSunny.readable(
-                        context, ThalabPalette.accent(context)),
-                    fontWeight: FontWeight.w800,
-                    fontSize: ThalabType.bodySm)),
+            Text(
+              label,
+              style: TextStyle(
+                color: MusicSunny.readable(
+                  context,
+                  ThalabPalette.accent(context),
+                ),
+                fontWeight: FontWeight.w800,
+                fontSize: ThalabType.bodySm,
+              ),
+            ),
           ],
         ),
       ),
@@ -318,17 +367,24 @@ class _SmartCard extends StatelessWidget {
           children: [
             Icon(icon, color: MusicSunny.ivory, size: 24),
             const SizedBox(height: 10),
-            Text(title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: MusicSunny.ivory,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13)),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: MusicSunny.ivory,
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(tracksCountLocalized(AppLocalizations.of(context), count),
-                style: const TextStyle(
-                    color: MusicSunny.ivory, fontSize: ThalabType.captionLg)),
+            Text(
+              tracksCountLocalized(AppLocalizations.of(context), count),
+              style: const TextStyle(
+                color: MusicSunny.ivory,
+                fontSize: ThalabType.captionLg,
+              ),
+            ),
           ],
         ),
       ),
@@ -346,43 +402,51 @@ class _FolderMosaic extends StatelessWidget {
   Widget build(BuildContext context) {
     final picks = tracks.take(4).map((t) => audioCoverColors(t.title)).toList();
     Widget tile(List<Color> c) => Expanded(
-          child: Container(
-            margin: const EdgeInsets.all(1.5),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                  colors: c,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight),
-              borderRadius: BorderRadius.circular(5),
-            ),
+      child: Container(
+        margin: const EdgeInsets.all(1.5),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: c,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-        );
+          borderRadius: BorderRadius.circular(5),
+        ),
+      ),
+    );
     List<Color> at(int i) => picks.length > i ? picks[i] : picks.first;
     return Container(
       width: size,
       height: size,
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-          color: MusicSunny.ivory.withValues(alpha: 0.18),
-          borderRadius: BorderRadius.circular(12)),
+        color: MusicSunny.ivory.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: picks.isEmpty
-          ? Icon(Icons.folder_rounded,
-              color: ThalabPalette.accentIcon(context), size: 22)
+          ? Icon(
+              Icons.folder_rounded,
+              color: ThalabPalette.accentIcon(context),
+              size: 22,
+            )
           : picks.length == 1
-              ? Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: picks.first),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.music_note_rounded,
-                      color: MusicSunny.ivory, size: 20),
-                )
-              : Column(
-                  children: [
-                    Expanded(child: Row(children: [tile(at(0)), tile(at(1))])),
-                    Expanded(child: Row(children: [tile(at(2)), tile(at(3))])),
-                  ],
-                ),
+          ? Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: picks.first),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.music_note_rounded,
+                color: MusicSunny.ivory,
+                size: 20,
+              ),
+            )
+          : Column(
+              children: [
+                Expanded(child: Row(children: [tile(at(0)), tile(at(1))])),
+                Expanded(child: Row(children: [tile(at(2)), tile(at(3))])),
+              ],
+            ),
     );
   }
 }
@@ -403,7 +467,9 @@ class _EqualizerBarsState extends State<_EqualizerBars>
   void initState() {
     super.initState();
     _c = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
   }
 
   @override
@@ -437,8 +503,9 @@ class _EqualizerBarsState extends State<_EqualizerBars>
             height: 8.0 + i * 3,
             margin: const EdgeInsets.symmetric(horizontal: 1.5),
             decoration: BoxDecoration(
-                color: MusicSunny.ivory,
-                borderRadius: BorderRadius.circular(2)),
+              color: MusicSunny.ivory,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
         ),
       );
@@ -450,7 +517,8 @@ class _EqualizerBarsState extends State<_EqualizerBars>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: List<Widget>.generate(4, (i) {
-            final h = 6 +
+            final h =
+                6 +
                 16 *
                     (0.5 + 0.5 * math.sin(2 * math.pi * (_c.value + i * 0.23)));
             return Container(
@@ -458,8 +526,9 @@ class _EqualizerBarsState extends State<_EqualizerBars>
               height: h,
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               decoration: BoxDecoration(
-                  color: MusicSunny.ivory,
-                  borderRadius: BorderRadius.circular(2)),
+                color: MusicSunny.ivory,
+                borderRadius: BorderRadius.circular(2),
+              ),
             );
           }),
         );

@@ -62,8 +62,11 @@ void main() {
       final colors = audioCoverColors('مقطع $i');
       seen.add(colors.toString());
       for (final c in colors) {
-        expect(_ratio(ThalabPalette.ivory, c), greaterThanOrEqualTo(4.5),
-            reason: 'عاجي فوق $c');
+        expect(
+          _ratio(ThalabPalette.ivory, c),
+          greaterThanOrEqualTo(4.5),
+          reason: 'عاجي فوق $c',
+        );
       }
     }
     expect(seen.length, 6);
@@ -84,9 +87,7 @@ void main() {
 
   testWidgets('الدخول المتتابع يعمل بلا تقليل حركة', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: ThalabEntrance(index: 2, child: Text('ثعلب')),
-      ),
+      const MaterialApp(home: ThalabEntrance(index: 2, child: Text('ثعلب'))),
     );
     expect(find.byType(TweenAnimationBuilder<double>), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
@@ -107,11 +108,16 @@ void main() {
   test('نصوص الأقسام تحقق تباين AA على أسطحها', () {
     for (final section in FoxSection.values) {
       final palette = FoxBrand.forSection(section);
-      expect(_ratio(palette.ink, palette.surface), greaterThanOrEqualTo(4.5),
-          reason: section.name);
-      expect(_ratio(palette.inkNight, palette.surfaceNight),
-          greaterThanOrEqualTo(4.5),
-          reason: section.name);
+      expect(
+        _ratio(palette.ink, palette.surface),
+        greaterThanOrEqualTo(4.5),
+        reason: section.name,
+      );
+      expect(
+        _ratio(palette.inkNight, palette.surfaceNight),
+        greaterThanOrEqualTo(4.5),
+        reason: section.name,
+      );
     }
   });
 

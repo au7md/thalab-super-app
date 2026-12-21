@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// اسم التطبيق
@@ -4036,7 +4036,11 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last);
+    String title,
+    String plays,
+    String time,
+    String last,
+  );
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -5103,7 +5107,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupEncryptSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'حماية إضافية لو هتحفظ النسخة أو تبعتها بره جهازك'**
+  /// **'مفعّل افتراضيًا لحماية النسخة؛ إيقافه يجعلها ملفًا عاديًا'**
   String get backupEncryptSubtitle;
 
   /// No description provided for @backupPasswordLabel.
@@ -7528,8 +7532,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear);
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  );
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -7863,20 +7873,20 @@ abstract class AppLocalizations {
 
   /// No description provided for @vaultKeystoreUnavailable.
   ///
-  /// In en, this message translates to:
-  /// **'This device's protection key is unavailable and nothing in your vault changed. Restart the phone and try again, or use fingerprint if enabled.'**
+  /// In ar, this message translates to:
+  /// **'مفتاح حماية الجهاز غير متاح الآن، ولم يتغيّر شيء في خزنتك. أعد تشغيل الهاتف وحاول، أو افتح بالبصمة إن كانت مفعّلة.'**
   String get vaultKeystoreUnavailable;
 
   /// No description provided for @vaultCorruptEnvelope.
   ///
-  /// In en, this message translates to:
-  /// **'The vault unlock data on this device is damaged and was not deleted. Try fingerprint, or import an encrypted vault export if you have one.'**
+  /// In ar, this message translates to:
+  /// **'بيانات فتح الخزنة تالفة على هذا الجهاز، ولم تُحذف. جرّب البصمة أو استيراد نسخة الخزنة المشفرة إن وُجدت.'**
   String get vaultCorruptEnvelope;
 
   /// No description provided for @vaultIndexUnreadable.
   ///
-  /// In en, this message translates to:
-  /// **'Your PIN is correct, but the content index could not be read. You are in recovery mode and the raw content is preserved, not deleted.'**
+  /// In ar, this message translates to:
+  /// **'رقمك صحيح، لكن فهرس المحتوى لم يُقرأ. دخلت لوضع الاسترداد والمحتوى الخام محفوظ بلا حذف.'**
   String get vaultIndexUnreadable;
 
   /// No description provided for @vaultCreated.
@@ -7884,53 +7894,293 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم إنشاء الخزنة ✓'**
   String get vaultCreated;
+
+  /// No description provided for @vaultSetupSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعداد الخزنة لأول مرة'**
   String get vaultSetupSubtitle;
+
+  /// No description provided for @vaultChooseMethodTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر طريقة قفل خزنتك'**
   String get vaultChooseMethodTitle;
+
+  /// No description provided for @vaultChooseMethodSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ما يناسبك، وتقدر تغيّره لاحقًا بعد فتح الخزنة.'**
   String get vaultChooseMethodSub;
+
+  /// No description provided for @vaultMethodPin4.
+  ///
+  /// In ar, this message translates to:
+  /// **'٤ أرقام'**
   String get vaultMethodPin4;
+
+  /// No description provided for @vaultMethodPin4Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'سريع وسهل التذكّر'**
   String get vaultMethodPin4Desc;
+
+  /// No description provided for @vaultMethodPin5.
+  ///
+  /// In ar, this message translates to:
+  /// **'٥ أرقام'**
   String get vaultMethodPin5;
+
+  /// No description provided for @vaultMethodPin5Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'توازن بين السرعة والأمان'**
   String get vaultMethodPin5Desc;
+
+  /// No description provided for @vaultMethodPin6.
+  ///
+  /// In ar, this message translates to:
+  /// **'٦ أرقام'**
   String get vaultMethodPin6;
+
+  /// No description provided for @vaultMethodPin6Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختيار الأنسب لمعظم الناس'**
   String get vaultMethodPin6Desc;
+
+  /// No description provided for @vaultMethodPattern.
+  ///
+  /// In ar, this message translates to:
+  /// **'نمط رسم'**
   String get vaultMethodPattern;
+
+  /// No description provided for @vaultMethodPatternDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارسم شكلًا من ٤ نقاط على الأقل'**
   String get vaultMethodPatternDesc;
+
+  /// No description provided for @vaultMethodText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص أو عبارة'**
   String get vaultMethodText;
+
+  /// No description provided for @vaultMethodTextDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة أو عبارة من ٨ أحرف على الأقل'**
   String get vaultMethodTextDesc;
+
+  /// No description provided for @vaultRecommended.
+  ///
+  /// In ar, this message translates to:
+  /// **'موصى به'**
   String get vaultRecommended;
+
+  /// No description provided for @vaultStrengthMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة متوسطة'**
   String get vaultStrengthMedium;
+
+  /// No description provided for @vaultStrengthGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة جيدة'**
   String get vaultStrengthGood;
+
+  /// No description provided for @vaultStrengthHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة عالية'**
   String get vaultStrengthHigh;
+
+  /// No description provided for @vaultStrengthStrongest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقوى'**
   String get vaultStrengthStrongest;
+
+  /// No description provided for @vaultBioOptionalAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري — بعد إنشاء الرمز'**
   String get vaultBioOptionalAfter;
+
+  /// No description provided for @vaultForgotFinalWarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو نسيت رمزك فلن تستطيع فتح الخزنة أبدًا — لا يوجد استرجاع. احفظه جيدًا، وفعّل التصدير المشفّر بعد الإعداد.'**
   String get vaultForgotFinalWarn;
+
+  /// No description provided for @vaultContinueWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة بـ{method}'**
   String vaultContinueWith(String method);
+
+  /// No description provided for @vaultNextEnterConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة التالية: إدخال الرمز ثم تأكيده مرة ثانية'**
   String get vaultNextEnterConfirm;
+
+  /// No description provided for @vaultEnterCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمزك'**
   String get vaultEnterCodeTitle;
+
+  /// No description provided for @vaultConfirmCodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد رمزك'**
   String get vaultConfirmCodeTitle;
+
+  /// No description provided for @vaultCodeInvalidExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز لا يطابق الطريقة المختارة: رقم بطوله المحدد، أو نمط من ٤ نقاط على الأقل، أو نص من ٨ أحرف على الأقل.'**
   String get vaultCodeInvalidExplain;
+
+  /// No description provided for @vaultCodeWeakExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرمز سهل التخمين، فلا يُقبل. اختر رمزًا لا يتكرر كله ولا يكون خطًا مستقيمًا واحدًا.'**
   String get vaultCodeWeakExplain;
+
+  /// No description provided for @vaultCodeMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمزان غير متطابقين، ابدأ من جديد'**
   String get vaultCodeMismatch;
+
+  /// No description provided for @vaultCodeReenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد إدخال الرمز للتأكيد'**
   String get vaultCodeReenter;
+
+  /// No description provided for @vaultDrawPatternHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارسم النمط بتمرير إصبعك على النقاط'**
   String get vaultDrawPatternHint;
+
+  /// No description provided for @vaultTextCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب النص أو العبارة السرية'**
   String get vaultTextCodeHint;
+
+  /// No description provided for @vaultOpenSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة الآن — تُقفل تلقائيًا بعد ٣ دقائق من الخمول'**
   String get vaultOpenSubtitle;
+
+  /// No description provided for @vaultSearchInsideHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث داخل الخزنة…'**
   String get vaultSearchInsideHint;
+
+  /// No description provided for @vaultEncryptedOnDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشفّرة على جهازك'**
   String get vaultEncryptedOnDevice;
+
+  /// No description provided for @vaultItemsInDrawers.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عنصرًا محفوظًا في ٤ أدراج'**
   String vaultItemsInDrawers(int count);
+
+  /// No description provided for @vaultYourDrawers.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدراجك الأربعة'**
   String get vaultYourDrawers;
+
+  /// No description provided for @vaultEachDrawerPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل درج له مكانه'**
   String get vaultEachDrawerPlace;
+
+  /// No description provided for @vaultDrawerAccountsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمات مرور وبيانات دخول'**
   String get vaultDrawerAccountsDesc;
+
+  /// No description provided for @vaultDrawerNotesDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصوص وأفكار خاصة'**
   String get vaultDrawerNotesDesc;
+
+  /// No description provided for @vaultDrawerFilesDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور ومستندات مهمة'**
   String get vaultDrawerFilesDesc;
+
+  /// No description provided for @vaultDrawerCapsulesDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسائل تفتح في موعدها'**
   String get vaultDrawerCapsulesDesc;
+
+  /// No description provided for @vaultNextCapsule.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكبسولة القادمة'**
   String get vaultNextCapsule;
+
+  /// No description provided for @vaultRecentItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدث ما حفظته'**
   String get vaultRecentItems;
+
+  /// No description provided for @vaultFilterPinned.
+  ///
+  /// In ar, this message translates to:
+  /// **'المثبتة'**
   String get vaultFilterPinned;
+
+  /// No description provided for @vaultFilterLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقفولة'**
   String get vaultFilterLocked;
+
+  /// No description provided for @vaultFilterOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتوحة'**
   String get vaultFilterOpen;
+
+  /// No description provided for @vaultAddToVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة إلى الخزنة'**
   String get vaultAddToVault;
+
+  /// No description provided for @vaultTabAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات'**
   String get vaultTabAccounts;
+
+  /// No description provided for @vaultTabCapsulesFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبسولات زمنية'**
   String get vaultTabCapsulesFull;
 
   /// No description provided for @vaultPinChanged.
@@ -9307,10 +9557,6 @@ abstract class AppLocalizations {
   /// **'{sections} أقسام · {total} ذكرًا'**
   String adhkarHubStats(int sections, int total);
 
-  /// No description provided for @adhkarSearchHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث في الأذكار أو الأدعية أو الأبواب...'**
   /// No description provided for @adhkarSurahIkhlas.
   ///
   /// In ar, this message translates to:
@@ -9329,6 +9575,10 @@ abstract class AppLocalizations {
   /// **'الناس'**
   String get adhkarSurahNas;
 
+  /// No description provided for @adhkarSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الأذكار أو الأدعية أو الأبواب...'**
   String get adhkarSearchHint;
 
   /// No description provided for @adhkarFavoritesEmpty.
@@ -11861,8 +12111,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime);
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  );
 
   /// No description provided for @textInputLabel.
   ///
@@ -12203,7 +12459,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupIncludes.
   ///
   /// In ar, this message translates to:
-  /// **'يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة ملف نصي عادي. للجيب تصديره المشفر المستقل.'**
+  /// **'يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للجيب تصديره المشفر المستقل.'**
   String get backupIncludes;
 
   /// No description provided for @backupUnencryptedWarning.
@@ -12833,7 +13089,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerWidgetShortcutsHint.
   ///
   /// In ar, this message translates to:
-  /// **'اختر اختصارين يظهران في دائرتي الويدجت على الشاشة الرئيسية.'**
+  /// **'اختر نمط الويدجت واختصاريه وما يظهر فيه على الشاشة الرئيسية.'**
   String get prayerWidgetShortcutsHint;
 
   /// No description provided for @prayerWidgetShortcutFirst.
@@ -17552,24 +17808,17 @@ abstract class AppLocalizations {
   /// **'إيقاف الأذان'**
   String get adhanScreenStop;
 
-
-
-
-
-
   /// No description provided for @adhanScreenStoppedToast.
   ///
   /// In ar, this message translates to:
   /// **'توقف الأذان'**
   String get adhanScreenStoppedToast;
 
-
   /// No description provided for @adhanScreenPlayingToast.
   ///
   /// In ar, this message translates to:
   /// **'جارٍ تشغيل الأذان'**
   String get adhanScreenPlayingToast;
-
 
   /// No description provided for @adhanScreenDefaultLocation.
   ///
@@ -17604,7 +17853,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanScreenVerseFajrSource.
   ///
   /// In ar, this message translates to:
-  /// **'سورة الإسراء ـ ٧٨'**
+  /// **'سورة الإسراء · الآية ٧٨'**
   String get adhanScreenVerseFajrSource;
 
   /// No description provided for @adhanScreenVerseDhuhr.
@@ -17616,7 +17865,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanScreenVerseDhuhrSource.
   ///
   /// In ar, this message translates to:
-  /// **'سورة الروم ـ ١٧'**
+  /// **'سورة الروم · الآية ١٧'**
   String get adhanScreenVerseDhuhrSource;
 
   /// No description provided for @adhanScreenVerseAsr.
@@ -17628,7 +17877,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanScreenVerseAsrSource.
   ///
   /// In ar, this message translates to:
-  /// **'سورة العصر ـ ١-٢'**
+  /// **'سورة العصر · الآيتان ١-٢'**
   String get adhanScreenVerseAsrSource;
 
   /// No description provided for @adhanScreenVerseMaghrib.
@@ -17640,7 +17889,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanScreenVerseMaghribSource.
   ///
   /// In ar, this message translates to:
-  /// **'سورة طه ـ ١٣٠'**
+  /// **'سورة طه · الآية ١٣٠'**
   String get adhanScreenVerseMaghribSource;
 
   /// No description provided for @adhanScreenVerseIsha.
@@ -17652,7 +17901,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanScreenVerseIshaSource.
   ///
   /// In ar, this message translates to:
-  /// **'سورة الإسراء ـ ٧٩'**
+  /// **'سورة الإسراء · الآية ٧٩'**
   String get adhanScreenVerseIshaSource;
 
   /// No description provided for @adhanScreenAfterDuaLabel.
@@ -17684,7 +17933,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إغلاق'**
   String get adhanScreenCloseShort;
-
 
   /// No description provided for @adhanPeriodMorning.
   ///
@@ -17750,8 +17998,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

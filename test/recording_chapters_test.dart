@@ -114,10 +114,7 @@ void main() {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'audio_bookmarks': '{"تسجيل":["x",null,45]}',
       });
-      expect(
-        await AudioStudioUtils.loadBookmarks('/a/تسجيل.m4a'),
-        <int>[45],
-      );
+      expect(await AudioStudioUtils.loadBookmarks('/a/تسجيل.m4a'), <int>[45]);
     });
   });
 }

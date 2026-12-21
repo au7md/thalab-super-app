@@ -12,7 +12,10 @@ void main() {
   PrayerTimes cairoOn(DateTime date) {
     final coords = Coordinates(30.0444, 31.2357);
     return PrayerTimes(
-        coords, DateComponents.from(date), prayerParamsFor(30.0444, 31.2357));
+      coords,
+      DateComponents.from(date),
+      prayerParamsFor(30.0444, 31.2357),
+    );
   }
 
   test('فجر الغد يساوي حساب الغد الفعلي لا فجر اليوم + 24 ساعة', () {

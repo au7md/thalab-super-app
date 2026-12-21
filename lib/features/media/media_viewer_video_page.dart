@@ -108,8 +108,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     try {
       _prefs = await SharedPreferences.getInstance();
       final prefs = _prefs!;
-      _playbackSpeed =
-          (prefs.getDouble('video_player_speed') ?? 1.0).clamp(0.25, 3.0);
+      _playbackSpeed = (prefs.getDouble('video_player_speed') ?? 1.0).clamp(
+        0.25,
+        3.0,
+      );
       _isLooping = prefs.getBool('video_player_loop') ?? false;
       _isZoomFill = prefs.getBool('video_player_fill') ?? false;
       // حذف كسب المشغل القديم حتى لا يعود بأي مسار.
@@ -220,7 +222,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   void didUpdateWidget(covariant _CinematicVideoPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_controller != null && _isReady) {
-      final shouldPlay = widget.isActivePage &&
+      final shouldPlay =
+          widget.isActivePage &&
           !widget.suspended &&
           !_userPaused &&
           !_completed;
@@ -283,7 +286,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     if (ctrl == null || !mounted) return;
     final v = ctrl.value;
     final total = v.duration.inMilliseconds;
-    final done = total > 0 &&
+    final done =
+        total > 0 &&
         v.position.inMilliseconds >= total - 300 &&
         !v.isPlaying &&
         !_isLooping;
@@ -381,9 +385,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     _controller!.seekTo(Duration(milliseconds: result.targetMs));
     final total = result.totalSeconds;
     setState(() {
-      _seekHudText = AppLocalizations.of(context).galleryViewerSeekSeconds(
-        total > 0 ? '+$total' : '$total',
-      );
+      _seekHudText = AppLocalizations.of(context)
+          .galleryViewerSeekSeconds(total > 0 ? '+$total' : '$total');
     });
     _seekHudTimer?.cancel();
     _seekHudTimer = Timer(const Duration(milliseconds: 900), () {
@@ -399,9 +402,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
         DeviceOrientation.landscapeRight,
       ]);
     } else {
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-      ]);
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     }
   }
 
@@ -464,10 +465,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     _volumeDragFractional ??= volume.index.toDouble();
     final screenH = MediaQuery.of(context).size.height;
     // سحب بطول 55% من الشاشة يغطي مدى صوت الجهاز كاملًا.
-    _volumeDragFractional = (_volumeDragFractional! -
-            details.delta.dy / (screenH * 0.55) * volume.maxIndex)
-        .clamp(0.0, volume.maxIndex.toDouble())
-        .toDouble();
+    _volumeDragFractional =
+        (_volumeDragFractional! -
+                details.delta.dy / (screenH * 0.55) * volume.maxIndex)
+            .clamp(0.0, volume.maxIndex.toDouble())
+            .toDouble();
     final target = systemVolumeIndexForDrag(
       fractionalIndex: _volumeDragFractional!,
       maxIndex: volume.maxIndex,
@@ -497,11 +499,16 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.videocam_off_outlined,
-                color: Colors.white38, size: 52),
+            const Icon(
+              Icons.videocam_off_outlined,
+              color: Colors.white38,
+              size: 52,
+            ),
             const SizedBox(height: 12),
-            Text(l10n.galleryViewerVideoPlayFailed,
-                style: const TextStyle(color: Colors.white70)),
+            Text(
+              l10n.galleryViewerVideoPlayFailed,
+              style: const TextStyle(color: Colors.white70),
+            ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _retryInit,
@@ -510,9 +517,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
               style: OutlinedButton.styleFrom(
                 foregroundColor: GallerySunny.orange,
                 side: BorderSide(
-                    color: GallerySunny.orange.withValues(alpha: 0.6)),
+                  color: GallerySunny.orange.withValues(alpha: 0.6),
+                ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
           ],
@@ -533,7 +542,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
         final now = DateTime.now();
         final lastAt = _lastTapAt;
         final lastPos = _lastTapPosition;
-        final isDouble = lastAt != null &&
+        final isDouble =
+            lastAt != null &&
             lastPos != null &&
             now.difference(lastAt) <= const Duration(milliseconds: 320) &&
             (details.localPosition - lastPos).distance < size.width * 0.35;
@@ -558,7 +568,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
             widget.onShowChrome();
             return;
           }
-          final centerZone = details.localPosition.dx > size.width * 0.35 &&
+          final centerZone =
+              details.localPosition.dx > size.width * 0.35 &&
               details.localPosition.dx < size.width * 0.65 &&
               details.localPosition.dy > size.height * 0.28 &&
               details.localPosition.dy < size.height * 0.72;
@@ -576,11 +587,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
       child: ValueListenableBuilder<VideoPlayerValue>(
         valueListenable: _controller!,
         builder: (context, val, _) {
-          final maxMs = val.duration.inMilliseconds
-              .toDouble()
-              .clamp(1.0, double.infinity);
-          final posMs =
-              val.position.inMilliseconds.toDouble().clamp(0.0, maxMs);
+          final maxMs = val.duration.inMilliseconds.toDouble().clamp(
+            1.0,
+            double.infinity,
+          );
+          final posMs = val.position.inMilliseconds.toDouble().clamp(
+            0.0,
+            maxMs,
+          );
           return Stack(
             alignment: Alignment.center,
             children: [
@@ -613,8 +627,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ),
               if (_showVolumeHud && _deviceVolume != null)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(20),
@@ -627,8 +643,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         _deviceVolume!.isMuted
                             ? Icons.volume_off_rounded
                             : _deviceVolume!.fraction < 0.5
-                                ? Icons.volume_down_rounded
-                                : Icons.volume_up_rounded,
+                            ? Icons.volume_down_rounded
+                            : Icons.volume_up_rounded,
                         color: GallerySunny.orange,
                         size: 32,
                       ),
@@ -641,8 +657,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             value: _deviceVolume!.fraction,
                             minHeight: 6,
                             backgroundColor: Colors.white24,
-                            valueColor:
-                                AlwaysStoppedAnimation(GallerySunny.orange),
+                            valueColor: AlwaysStoppedAnimation(
+                              GallerySunny.orange,
+                            ),
                           ),
                         ),
                       ),
@@ -662,8 +679,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ),
               if (_seekHudText.isNotEmpty)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(18),
@@ -689,7 +708,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                     width: 26,
                     height: 26,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2.5, color: GallerySunny.orange),
+                      strokeWidth: 2.5,
+                      color: GallerySunny.orange,
+                    ),
                   ),
                 ),
               if (_completed && !val.isPlaying && !val.isBuffering)
@@ -709,8 +730,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                           colors: [GallerySunny.orange, GallerySunny.peach],
                         ),
                       ),
-                      child: Icon(Icons.replay_rounded,
-                          color: GallerySunny.ink, size: 40),
+                      child: Icon(
+                        Icons.replay_rounded,
+                        color: GallerySunny.ink,
+                        size: 40,
+                      ),
                     ),
                   ),
                 ),
@@ -725,21 +749,27 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                       Row(
                         children: [
                           Text(
-                              _fmt(_scrubMs == null
+                            _fmt(
+                              _scrubMs == null
                                   ? val.position
-                                  : Duration(milliseconds: _scrubMs!.toInt())),
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold)),
+                                  : Duration(milliseconds: _scrubMs!.toInt()),
+                            ),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           Expanded(
                             child: SliderTheme(
                               data: SliderTheme.of(context).copyWith(
                                 trackHeight: 2.5,
                                 thumbShape: const RoundSliderThumbShape(
-                                    enabledThumbRadius: 6.5),
+                                  enabledThumbRadius: 6.5,
+                                ),
                                 overlayShape: const RoundSliderOverlayShape(
-                                    overlayRadius: 15),
+                                  overlayRadius: 15,
+                                ),
                                 activeTrackColor: GallerySunny.orange,
                                 inactiveTrackColor: Colors.white24,
                                 thumbColor: Colors.white,
@@ -758,23 +788,27 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                                   setState(() => _scrubMs = null);
                                   if (v < maxMs - 1000) _completed = false;
                                   _controller!.seekTo(
-                                      Duration(milliseconds: v.toInt()));
+                                    Duration(milliseconds: v.toInt()),
+                                  );
                                 },
                               ),
                             ),
                           ),
-                          Text(_fmt(val.duration),
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold)),
+                          Text(
+                            _fmt(val.duration),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           const SizedBox(width: 2),
                           IconButton(
                             tooltip: _isLandscape
                                 ? AppLocalizations.of(context)
-                                    .galleryViewerPortraitView
+                                      .galleryViewerPortraitView
                                 : AppLocalizations.of(context)
-                                    .galleryViewerRotateScreen,
+                                      .galleryViewerRotateScreen,
                             icon: Icon(
                               _isLandscape
                                   ? Icons.stay_current_portrait_rounded
@@ -787,8 +821,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                           IconButton(
                             tooltip: AppLocalizations.of(context)
                                 .galleryViewerPlaybackOptions,
-                            icon: const Icon(Icons.tune_rounded,
-                                color: Colors.white, size: 22),
+                            icon: const Icon(
+                              Icons.tune_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
                             onPressed: _showPlayerOptions,
                           ),
                         ],
@@ -804,8 +841,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                                 ? Colors.white
                                 : Colors.white30,
                             icon: const Icon(Icons.skip_previous_rounded),
-                            onPressed:
-                                widget.hasPrevious ? widget.onPrevious : null,
+                            onPressed: widget.hasPrevious
+                                ? widget.onPrevious
+                                : null,
                           ),
                           IconButton(
                             tooltip: AppLocalizations.of(context)
@@ -819,16 +857,17 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             button: true,
                             label: val.isPlaying
                                 ? AppLocalizations.of(context)
-                                    .galleryViewerPause
+                                      .galleryViewerPause
                                 : AppLocalizations.of(context)
-                                    .galleryViewerPlay,
+                                      .galleryViewerPlay,
                             child: GestureDetector(
                               onTap: _togglePlay,
                               child: Container(
                                 width: 60,
                                 height: 60,
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 8),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   gradient: LinearGradient(
@@ -838,7 +877,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                                     // فوق AA عند طرفي التدرّج معًا.
                                     colors: [
                                       GallerySunny.orange,
-                                      GallerySunny.peach
+                                      GallerySunny.peach,
                                     ],
                                   ),
                                 ),
@@ -846,8 +885,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                                   val.isPlaying
                                       ? Icons.pause_rounded
                                       : _completed
-                                          ? Icons.replay_rounded
-                                          : Icons.play_arrow_rounded,
+                                      ? Icons.replay_rounded
+                                      : Icons.play_arrow_rounded,
                                   color: GallerySunny.ink,
                                   size: 36,
                                 ),
@@ -865,8 +904,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                           IconButton(
                             tooltip: AppLocalizations.of(context).commonNext,
                             iconSize: 26,
-                            color:
-                                widget.hasNext ? Colors.white : Colors.white30,
+                            color: widget.hasNext
+                                ? Colors.white
+                                : Colors.white30,
                             icon: const Icon(Icons.skip_next_rounded),
                             onPressed: widget.hasNext ? widget.onNext : null,
                           ),
@@ -886,7 +926,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     final l10n = AppLocalizations.of(context);
     // قد تكون القائمة علّقت التشغيل قبل طلب الخيارات؛ النية ما زالت
     // تشغيلًا ما لم يوقف المستخدم صراحة أو اكتمل الفيديو.
-    final wasPlaying = (_controller?.value.isPlaying ?? false) ||
+    final wasPlaying =
+        (_controller?.value.isPlaying ?? false) ||
         (widget.suspended && !_userPaused && !_completed);
     await _ensureDeviceVolume();
     await _controller?.pause();
@@ -896,7 +937,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
       backgroundColor: GallerySunny.night,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => SafeArea(
           // بالارتفاع الكامل المقيّد + تمرير: كل الخيارات تفضل متاحة في الوضع الأفقي
@@ -910,11 +952,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.galleryViewerPlaybackOptions,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold)),
+                  Text(
+                    l10n.galleryViewerPlaybackOptions,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 14),
                   if (_deviceVolume != null) ...[
                     Row(
@@ -923,16 +968,21 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(l10n.galleryViewerDeviceVolume,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700)),
+                              Text(
+                                l10n.galleryViewerDeviceVolume,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                               Text(
                                 _deviceVolume!.isMuted
                                     ? l10n.galleryViewerMuted
                                     : '${_deviceVolume!.index}/${_deviceVolume!.maxIndex} — ${l10n.galleryViewerDeviceVolumeSub}',
                                 style: const TextStyle(
-                                    color: Colors.white54, fontSize: 12),
+                                  color: Colors.white54,
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),
@@ -961,21 +1011,28 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                     ),
                     const SizedBox(height: 6),
                   ],
-                  Text(l10n.galleryViewerPlaybackSpeed,
-                      style: const TextStyle(
-                          color: Colors.white60, fontSize: 12.5)),
+                  Text(
+                    l10n.galleryViewerPlaybackSpeed,
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 12.5,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     children: [
                       for (final sp in const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0])
                         ChoiceChip(
-                          label: Text('${sp}x',
-                              style: TextStyle(
-                                  color: _playbackSpeed == sp
-                                      ? GallerySunny.ink
-                                      : Colors.white70,
-                                  fontWeight: FontWeight.bold)),
+                          label: Text(
+                            '${sp}x',
+                            style: TextStyle(
+                              color: _playbackSpeed == sp
+                                  ? GallerySunny.ink
+                                  : Colors.white70,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           selected: _playbackSpeed == sp,
                           selectedColor: GallerySunny.orange,
                           backgroundColor: GallerySunny.nightCard,
@@ -992,8 +1049,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     activeThumbColor: GallerySunny.orange,
-                    title: Text(l10n.galleryViewerLoopVideo,
-                        style: const TextStyle(color: Colors.white)),
+                    title: Text(
+                      l10n.galleryViewerLoopVideo,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                     value: _isLooping,
                     onChanged: (v) {
                       setState(() => _isLooping = v);
@@ -1006,8 +1065,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     activeThumbColor: GallerySunny.orange,
-                    title: Text(l10n.galleryViewerFillScreen,
-                        style: const TextStyle(color: Colors.white)),
+                    title: Text(
+                      l10n.galleryViewerFillScreen,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                     value: _isZoomFill,
                     onChanged: (v) {
                       setState(() => _isZoomFill = v);
@@ -1017,10 +1078,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.lock_outline_rounded,
-                        color: Colors.white70),
-                    title: Text(l10n.galleryViewerTouchLock,
-                        style: const TextStyle(color: Colors.white)),
+                    leading: const Icon(
+                      Icons.lock_outline_rounded,
+                      color: Colors.white70,
+                    ),
+                    title: Text(
+                      l10n.galleryViewerTouchLock,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                     onTap: () {
                       Navigator.pop(ctx);
                       widget.onToggleLock();

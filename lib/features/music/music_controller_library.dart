@@ -115,8 +115,9 @@ extension MusicControllerLibrary on MusicController {
       ..clear()
       ..addAll(decodeIdCounts(stringOrNull('audio_resume_positions')));
     listeningStats = decodeListeningStats(stringOrNull(listeningStatsPrefsKey));
-    radioStations =
-        decodeLibraryRadioStations(stringOrNull(libraryRadioStationsPrefsKey));
+    radioStations = decodeLibraryRadioStations(
+      stringOrNull(libraryRadioStationsPrefsKey),
+    );
     longShelf = decodeLongShelf(stringOrNull(longShelfPrefsKey));
     lyrics = decodeLyricsStore(stringOrNull(lyricsPrefsKey));
     eqSettings = decodeEqSettings(stringOrNull(eqPrefsKey));
@@ -159,8 +160,10 @@ extension MusicControllerLibrary on MusicController {
     await _saveLyrics();
   }
 
-  Future<void> loadLibrary(
-      {bool restoreLast = false, bool silent = false}) async {
+  Future<void> loadLibrary({
+    bool restoreLast = false,
+    bool silent = false,
+  }) async {
     if (!silent) {
       isLoading = true;
       _notify();
@@ -182,8 +185,9 @@ extension MusicControllerLibrary on MusicController {
 
     if (granted) {
       try {
-        final raw = await AudioChannelHub.channel
-            .invokeMethod<List<dynamic>>('getDeviceAudios');
+        final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>(
+          'getDeviceAudios',
+        );
         for (final item in raw ?? <dynamic>[]) {
           if (item is! Map) continue;
           final path = item['path']?.toString() ?? '';
@@ -199,23 +203,26 @@ extension MusicControllerLibrary on MusicController {
           // الفنان/الألبوم من وسوم الملف نفسه؛ التسجيلات بلا وسوم صادقة.
           final artist = isRec ? '' : sanitizeAudioMeta(item['artist']);
           final album = isRec ? '' : sanitizeAudioMeta(item['album']);
-          collected.add(ThalabAudioTrack(
-            id: item['id']?.toString() ?? path,
-            title: cleanAudioTitle(
-                item['title']?.toString() ?? _l10n.musicFallbackTrackTitle),
-            subtitle: isRec
-                ? _l10n.musicRecordingsSubtitle
-                : (artist.isEmpty ? folder : artist),
-            folder: folder,
-            path: path,
-            uri: uri,
-            durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
-            dateAdded: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
-            sourceType: isRec ? 'recording' : 'device',
-            sizeBytes: (item['size'] as num?)?.toInt() ?? 0,
-            artist: artist,
-            album: album,
-          ));
+          collected.add(
+            ThalabAudioTrack(
+              id: item['id']?.toString() ?? path,
+              title: cleanAudioTitle(
+                item['title']?.toString() ?? _l10n.musicFallbackTrackTitle,
+              ),
+              subtitle: isRec
+                  ? _l10n.musicRecordingsSubtitle
+                  : (artist.isEmpty ? folder : artist),
+              folder: folder,
+              path: path,
+              uri: uri,
+              durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
+              dateAdded: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
+              sourceType: isRec ? 'recording' : 'device',
+              sizeBytes: (item['size'] as num?)?.toInt() ?? 0,
+              artist: artist,
+              album: album,
+            ),
+          );
         }
       } catch (_) {}
     }
@@ -230,17 +237,19 @@ extension MusicControllerLibrary on MusicController {
           final key = AudioStudioUtils.bookmarkKey(f.path);
           if (deviceRecNames.contains(key)) continue;
           final st = f.statSync();
-          collected.add(ThalabAudioTrack(
-            id: f.path,
-            title: key,
-            subtitle: _l10n.musicRecordingsSubtitle,
-            folder: 'Thalab Recordings',
-            path: f.path,
-            durationSeconds: 0,
-            dateAdded: st.modified.millisecondsSinceEpoch,
-            sourceType: 'recording',
-            sizeBytes: st.size,
-          ));
+          collected.add(
+            ThalabAudioTrack(
+              id: f.path,
+              title: key,
+              subtitle: _l10n.musicRecordingsSubtitle,
+              folder: 'Thalab Recordings',
+              path: f.path,
+              durationSeconds: 0,
+              dateAdded: st.modified.millisecondsSinceEpoch,
+              sourceType: 'recording',
+              sizeBytes: st.size,
+            ),
+          );
         }
       }
       // مقاطع صوت مستخرجة من الفيديو (من المعرض)
@@ -249,17 +258,19 @@ extension MusicControllerLibrary on MusicController {
         for (final f in extDir.listSync().whereType<File>()) {
           if (!seenPaths.add(f.path)) continue;
           final st = f.statSync();
-          collected.add(ThalabAudioTrack(
-            id: f.path,
-            title: AudioStudioUtils.bookmarkKey(f.path),
-            subtitle: _l10n.musicExtractedSubtitle,
-            folder: 'Thalab Extracted',
-            path: f.path,
-            durationSeconds: 0,
-            dateAdded: st.modified.millisecondsSinceEpoch,
-            sourceType: 'extracted',
-            sizeBytes: st.size,
-          ));
+          collected.add(
+            ThalabAudioTrack(
+              id: f.path,
+              title: AudioStudioUtils.bookmarkKey(f.path),
+              subtitle: _l10n.musicExtractedSubtitle,
+              folder: 'Thalab Extracted',
+              path: f.path,
+              durationSeconds: 0,
+              dateAdded: st.modified.millisecondsSinceEpoch,
+              sourceType: 'extracted',
+              sizeBytes: st.size,
+            ),
+          );
         }
       }
     } catch (e) {

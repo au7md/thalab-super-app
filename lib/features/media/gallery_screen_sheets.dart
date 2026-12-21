@@ -12,8 +12,9 @@ extension _GalleryScreenSheets on _GalleryScreenState {
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(ThalabRadius.sheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(ThalabRadius.sheet),
+        ),
       ),
       builder: (sheetCtx) => StatefulBuilder(
         builder: (sheetCtx, setSheet) {
@@ -39,14 +40,17 @@ extension _GalleryScreenSheets on _GalleryScreenState {
                   child: Text(
                     l10n.galleryTagsSheetTitle('${ids.length}'),
                     style: const TextStyle(
-                        fontSize: ThalabType.title,
-                        fontWeight: ThalabType.heavy),
+                      fontSize: ThalabType.title,
+                      fontWeight: ThalabType.heavy,
+                    ),
                   ),
                 ),
                 const SizedBox(height: ThalabSpacing.xl),
                 if (_tags.allTags.isEmpty)
-                  Text(l10n.galleryTagsEmptySheet,
-                      style: TextStyle(color: thalabMuted(sheetCtx)))
+                  Text(
+                    l10n.galleryTagsEmptySheet,
+                    style: TextStyle(color: thalabMuted(sheetCtx)),
+                  )
                 else
                   Wrap(
                     spacing: ThalabSpacing.md,
@@ -55,13 +59,17 @@ extension _GalleryScreenSheets on _GalleryScreenState {
                       for (final entry in _tags.allTags)
                         Semantics(
                           label: l10n.galleryTagChipSemantics(
-                              entry.tag, '${entry.count}'),
+                            entry.tag,
+                            '${entry.count}',
+                          ),
                           child: FilterChip(
                             label: Text(entry.tag),
                             selected: _tags.allHaveTag(ids, entry.tag),
-                            onSelected: (on) => apply(on
-                                ? _tags.addTags(ids, [entry.tag])
-                                : _tags.removeTag(ids, entry.tag)),
+                            onSelected: (on) => apply(
+                              on
+                                  ? _tags.addTags(ids, [entry.tag])
+                                  : _tags.removeTag(ids, entry.tag),
+                            ),
                           ),
                         ),
                     ],

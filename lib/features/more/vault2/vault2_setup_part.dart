@@ -176,7 +176,9 @@ extension _Vault2SetupPart on _Vault2ScreenState {
                             height: 40,
                             decoration: BoxDecoration(
                               color: accent.withValues(
-                                alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+                                alpha: ThalabPalette.isDark(context)
+                                    ? 0.18
+                                    : 0.12,
                               ),
                               borderRadius: BorderRadius.circular(13),
                             ),
@@ -579,7 +581,9 @@ extension _Vault2SetupPart on _Vault2ScreenState {
                           alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
                         ),
                         shape: BoxShape.circle,
-                        border: Border.all(color: ThalabPalette.border(context)),
+                        border: Border.all(
+                          color: ThalabPalette.border(context),
+                        ),
                       ),
                       child: Icon(
                         settingUp
@@ -781,28 +785,28 @@ class _PatternPadState extends State<_PatternPad> {
                 border: Border.all(color: ThalabPalette.border(context)),
               ),
               child: GestureDetector(
-              onPanStart: (d) {
-                _points.clear();
-                _hit(d.localPosition, size);
-              },
-              onPanUpdate: (d) => _hit(d.localPosition, size),
-              onPanEnd: (_) {
-                if (_points.length >= Vault2Credential.patternMinPoints) {
-                  widget.onDone(_points.join());
-                }
-                setState(_points.clear);
-              },
-              child: SizedBox(
-                width: size,
-                height: size,
-                child: CustomPaint(
-                  painter: _PatternPainter(
-                    points: List.of(_points),
-                    accent: accent,
-                    border: ThalabPalette.border(context),
+                onPanStart: (d) {
+                  _points.clear();
+                  _hit(d.localPosition, size);
+                },
+                onPanUpdate: (d) => _hit(d.localPosition, size),
+                onPanEnd: (_) {
+                  if (_points.length >= Vault2Credential.patternMinPoints) {
+                    widget.onDone(_points.join());
+                  }
+                  setState(_points.clear);
+                },
+                child: SizedBox(
+                  width: size,
+                  height: size,
+                  child: CustomPaint(
+                    painter: _PatternPainter(
+                      points: List.of(_points),
+                      accent: accent,
+                      border: ThalabPalette.border(context),
+                    ),
                   ),
                 ),
-              ),
               ),
             );
           },

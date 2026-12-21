@@ -158,14 +158,10 @@ GalleryDupKeepPlan galleryDupKeepPlan(
     (a) => favoriteIds.contains(a.id),
     orElse: () => sorted.first,
   );
-  return GalleryDupKeepPlan(
-    keep.id,
-    favoriteIds.contains(keep.id),
-    [
-      for (final a in sorted)
-        if (a.id != keep.id && !favoriteIds.contains(a.id)) a.id,
-    ],
-  );
+  return GalleryDupKeepPlan(keep.id, favoriteIds.contains(keep.id), [
+    for (final a in sorted)
+      if (a.id != keep.id && !favoriteIds.contains(a.id)) a.id,
+  ]);
 }
 
 /// تقدير ما يتحرر لو نُقل زائد المجموعات المتحقق منها للسلة —

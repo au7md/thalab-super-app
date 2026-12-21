@@ -18,7 +18,9 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               Icon(
                 Icons.volume_up_rounded,
                 color: ThalabPalette.readable(
-                    context, ThalabPalette.accent(context)),
+                  context,
+                  ThalabPalette.accent(context),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -35,7 +37,9 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
                 ),
               ),
             ],
@@ -48,7 +52,9 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               max: 100,
               divisions: 20,
               activeColor: ThalabPalette.readable(
-                  context, ThalabPalette.accent(context)),
+                context,
+                ThalabPalette.accent(context),
+              ),
               label: '$_volumePct%',
               onChanged: (v) => setState(() => _volumePct = v.round()),
               onChangeEnd: (v) =>
@@ -89,27 +95,35 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon,
-                  color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
-                  size: 20),
+              child: Icon(
+                icon,
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accent(context),
+                ),
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                          height: 1.35)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      height: 1.35,
+                    ),
+                  ),
                   Text(
                     subtitle,
                     style: TextStyle(
-                        fontSize: 11.5,
-                        height: 1.5,
-                        color: thalabMuted(context)),
+                      fontSize: 11.5,
+                      height: 1.5,
+                      color: thalabMuted(context),
+                    ),
                   ),
                 ],
               ),
@@ -164,8 +178,9 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                 minimumSize: const Size(0, 48),
               ),
               onPressed: () async {
-                await RafiqNotificationsService.instance
-                    .sendTestScheduledAdhan(delaySeconds: 5);
+                await RafiqNotificationsService.instance.sendTestScheduledAdhan(
+                  delaySeconds: 5,
+                );
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(l10n.notifTestAdhanHint)),
@@ -184,10 +199,15 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: ThalabPalette.readable(
-                    context, ThalabPalette.accent(context)),
+                  context,
+                  ThalabPalette.accent(context),
+                ),
                 side: BorderSide(
-                    color: ThalabPalette.readable(
-                        context, ThalabPalette.accent(context))),
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
+                ),
                 minimumSize: const Size(0, 48),
               ),
               onPressed: () async {
@@ -195,9 +215,9 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                     .resyncFromSavedLocation();
                 await _refreshDiagnostics();
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.notifResyncDone)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(l10n.notifResyncDone)));
               },
               icon: const Icon(Icons.sync_rounded),
               label: Text(
@@ -267,11 +287,15 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               _save('notif_rafiqi_daily', v);
             },
             onTimeTap: () => _pickTime(
-                'notif_rafiqi_hour', 'notif_rafiqi_min', _rafiqiH, _rafiqiM,
-                (h, m) {
-              _rafiqiH = h;
-              _rafiqiM = m;
-            }),
+              'notif_rafiqi_hour',
+              'notif_rafiqi_min',
+              _rafiqiH,
+              _rafiqiM,
+              (h, m) {
+                _rafiqiH = h;
+                _rafiqiM = m;
+              },
+            ),
           ),
         ]),
         _sectionTitle(l10n.notifQuietSection, l10n.notifQuietSub),
@@ -291,11 +315,15 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               _save('notif_quiet_hours', v);
             },
             onTimeTap: () => _pickTime(
-                'notif_quiet_hour', 'notif_quiet_min', _quietH, _quietM,
-                (h, m) {
-              _quietH = h;
-              _quietM = m;
-            }),
+              'notif_quiet_hour',
+              'notif_quiet_min',
+              _quietH,
+              _quietM,
+              (h, m) {
+                _quietH = h;
+                _quietM = m;
+              },
+            ),
             reminderSemantics: false,
           ),
           _reminderTile(
@@ -320,20 +348,25 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.notifUserSoundsIntro,
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      height: 1.6,
-                      color: thalabMuted(context))),
+              Text(
+                l10n.notifUserSoundsIntro,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.6,
+                  color: thalabMuted(context),
+                ),
+              ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-                onPressed:
-                    _importingUserSound ? null : () => _importUserSound(),
+                onPressed: _importingUserSound
+                    ? null
+                    : () => _importUserSound(),
                 icon: _importingUserSound
                     ? const SizedBox(
                         width: 18,
@@ -341,20 +374,27 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.audio_file_rounded),
-                label: Text(l10n.notifUserSoundImport,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                label: Text(
+                  l10n.notifUserSoundImport,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ),
               for (final u in _userSounds)
                 // بلا قلم تعديل: الضغط على سطر الصوت نفسه يعيد
                 // تسميته، كباقي سطور المركز (الضغط يفتح تخصيصه).
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.person_rounded,
-                      color: Color(0xFFB83A18)),
-                  title: Text(u.name,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
-                  subtitle:
-                      Text(l10n.notifUserSoundNote(_formatSize(l10n, u.bytes))),
+                  leading: const Icon(
+                    Icons.person_rounded,
+                    color: Color(0xFFB83A18),
+                  ),
+                  title: Text(
+                    u.name,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: Text(
+                    l10n.notifUserSoundNote(_formatSize(l10n, u.bytes)),
+                  ),
                   onTap: () => _renameUserSound(u),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -364,22 +404,27 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                             ? l10n.notifPreviewStop
                             : l10n.notifUserSoundPreviewTooltip(u.name),
                         onPressed: () => _previewMuezzin('', u.id),
-                        icon: Icon(_previewing == u.id
-                            ? Icons.stop_circle_rounded
-                            : Icons.play_circle_outline_rounded),
+                        icon: Icon(
+                          _previewing == u.id
+                              ? Icons.stop_circle_rounded
+                              : Icons.play_circle_outline_rounded,
+                        ),
                       ),
                       IconButton(
                         tooltip: l10n.notifSoundDeleteTooltip(u.name),
                         onPressed: () => _deleteUserSound(u),
-                        icon:
-                            const Icon(Icons.delete_outline_rounded, size: 20),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 20,
+                        ),
                       ),
                     ],
                   ),
                 ),
               Text(
                 l10n.notifSoundsStorageTotal(
-                    _formatSize(l10n, _soundsStorageBytes)),
+                  _formatSize(l10n, _soundsStorageBytes),
+                ),
                 style: TextStyle(fontSize: 11, color: thalabMuted(context)),
               ),
             ],

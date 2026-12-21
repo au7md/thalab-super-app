@@ -99,7 +99,8 @@ abstract final class VideoStudioLogic {
     final safePrefix = prefix.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
     final safeExt = extension.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
     String two(int v) => v.toString().padLeft(2, '0');
-    final stamp = '${at.year.toString().padLeft(4, '0')}${two(at.month)}'
+    final stamp =
+        '${at.year.toString().padLeft(4, '0')}${two(at.month)}'
         '${two(at.day)}_${two(at.hour)}${two(at.minute)}${two(at.second)}';
     final base = '${safePrefix}_$stamp';
     var candidate = safeExt.isEmpty ? base : '$base.$safeExt';
@@ -124,7 +125,7 @@ abstract final class VideoStudioLogic {
   /// مستطيل قص مقيّس (0..1) متمركز بنسبة عرض/ارتفاع مقيّسة [normRatio].
   /// نسبة غير صالحة تعيد الإطار الكامل.
   static ({double left, double top, double right, double bottom})
-      centeredCropRect(double? normRatio) {
+  centeredCropRect(double? normRatio) {
     if (normRatio == null || !normRatio.isFinite || normRatio <= 0) {
       return (left: 0, top: 0, right: 1, bottom: 1);
     }
@@ -151,8 +152,7 @@ abstract final class VideoStudioLogic {
     required double top,
     required double right,
     required double bottom,
-  }) =>
-      left <= 0.001 && top <= 0.001 && right >= 0.999 && bottom >= 0.999;
+  }) => left <= 0.001 && top <= 0.001 && right >= 0.999 && bottom >= 0.999;
 
   /// اسم ملف غير متصادم: عند وجود الاسم يُضاف _2، _3... قبل الامتداد
   /// بدل الكتابة فوق ملف قائم في ألبوم الوجهة.

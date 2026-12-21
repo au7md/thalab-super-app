@@ -41,13 +41,16 @@ void main() {
     test('قيم غير منتهية ومدة غير صالحة تعود لنطاق آمن', () {
       expect(
         VideoStudioLogic.normalizeTrim(
-            start: double.nan, end: double.infinity, total: 10),
+          start: double.nan,
+          end: double.infinity,
+          total: 10,
+        ),
         (start: 0.0, end: 10.0),
       );
-      expect(
-        VideoStudioLogic.normalizeTrim(start: 1, end: 2, total: 0),
-        (start: 0.0, end: 0.0),
-      );
+      expect(VideoStudioLogic.normalizeTrim(start: 1, end: 2, total: 0), (
+        start: 0.0,
+        end: 0.0,
+      ));
       expect(
         VideoStudioLogic.normalizeTrim(start: 1, end: 2, total: double.nan),
         (start: 0.0, end: 0.0),
@@ -58,55 +61,87 @@ void main() {
   group('dragTrim', () {
     test('سحب البداية لا يتجاوز النهاية ناقص الحد الأدنى', () {
       final r = VideoStudioLogic.dragTrimStart(
-          start: 0, end: 10, total: 20, deltaSeconds: 50);
+        start: 0,
+        end: 10,
+        total: 20,
+        deltaSeconds: 50,
+      );
       expect(r.start, 9);
       expect(r.end, 10);
     });
 
     test('سحب النهاية لا ينزل تحت البداية زائد الحد الأدنى', () {
       final r = VideoStudioLogic.dragTrimEnd(
-          start: 5, end: 15, total: 20, deltaSeconds: -50);
+        start: 5,
+        end: 15,
+        total: 20,
+        deltaSeconds: -50,
+      );
       expect(r.start, 5);
       expect(r.end, 6);
     });
 
     test('فيديو 0.4 ثانية: السحب لا ينهار (clamp مقلوب قديمًا)', () {
       final a = VideoStudioLogic.dragTrimStart(
-          start: 0, end: 0.4, total: 0.4, deltaSeconds: 0.1);
+        start: 0,
+        end: 0.4,
+        total: 0.4,
+        deltaSeconds: 0.1,
+      );
       final b = VideoStudioLogic.dragTrimEnd(
-          start: 0, end: 0.4, total: 0.4, deltaSeconds: -0.1);
+        start: 0,
+        end: 0.4,
+        total: 0.4,
+        deltaSeconds: -0.1,
+      );
       expect(a.start, 0);
       expect(b.end, 0.4);
     });
 
     test('دلتا غير منتهية لا تغيّر شيئًا', () {
       final r = VideoStudioLogic.dragTrimStart(
-          start: 2, end: 9, total: 20, deltaSeconds: double.nan);
+        start: 2,
+        end: 9,
+        total: 20,
+        deltaSeconds: double.nan,
+      );
       expect(r, (start: 2.0, end: 9.0));
     });
   });
 
   group('isExportableTrim', () {
     test('يقبل نطاقًا سليمًا وفيديو قصيرًا كاملًا', () {
-      expect(VideoStudioLogic.isExportableTrim(start: 1, end: 5, total: 20),
-          isTrue);
-      expect(VideoStudioLogic.isExportableTrim(start: 0, end: 0.4, total: 0.4),
-          isTrue);
+      expect(
+        VideoStudioLogic.isExportableTrim(start: 1, end: 5, total: 20),
+        isTrue,
+      );
+      expect(
+        VideoStudioLogic.isExportableTrim(start: 0, end: 0.4, total: 0.4),
+        isTrue,
+      );
     });
 
     test('يرفض القصير جدًا وخارج الحدود وغير المنتهي', () {
-      expect(VideoStudioLogic.isExportableTrim(start: 1, end: 1.5, total: 20),
-          isFalse);
-      expect(VideoStudioLogic.isExportableTrim(start: -1, end: 5, total: 20),
-          isFalse);
-      expect(VideoStudioLogic.isExportableTrim(start: 1, end: 25, total: 20),
-          isFalse);
       expect(
-          VideoStudioLogic.isExportableTrim(
-              start: double.nan, end: 5, total: 20),
-          isFalse);
-      expect(VideoStudioLogic.isExportableTrim(start: 0, end: 1, total: 0),
-          isFalse);
+        VideoStudioLogic.isExportableTrim(start: 1, end: 1.5, total: 20),
+        isFalse,
+      );
+      expect(
+        VideoStudioLogic.isExportableTrim(start: -1, end: 5, total: 20),
+        isFalse,
+      );
+      expect(
+        VideoStudioLogic.isExportableTrim(start: 1, end: 25, total: 20),
+        isFalse,
+      );
+      expect(
+        VideoStudioLogic.isExportableTrim(start: double.nan, end: 5, total: 20),
+        isFalse,
+      );
+      expect(
+        VideoStudioLogic.isExportableTrim(start: 0, end: 1, total: 0),
+        isFalse,
+      );
     });
   });
 
@@ -132,7 +167,10 @@ void main() {
     test('اسم مقروء بطابع زمني', () {
       expect(
         VideoStudioLogic.exportFileName(
-            prefix: 'Thalab_Clip', extension: 'mp4', at: at),
+          prefix: 'Thalab_Clip',
+          extension: 'mp4',
+          at: at,
+        ),
         'Thalab_Clip_20261213_064705.mp4',
       );
     });
@@ -154,7 +192,10 @@ void main() {
 
     test('ينظّف البادئة والامتداد من رموز المسارات', () {
       final name = VideoStudioLogic.exportFileName(
-          prefix: '../evil name', extension: '.mp4/x', at: at);
+        prefix: '../evil name',
+        extension: '.mp4/x',
+        at: at,
+      );
       expect(name.contains('/'), isFalse);
       expect(name.contains(' '), isFalse);
       expect(name.endsWith('.mp4x'), isTrue);
@@ -192,13 +233,19 @@ void main() {
       for (final bad in <double?>[null, 0, -1, double.nan]) {
         final r = VideoStudioLogic.centeredCropRect(bad);
         expect(
-            VideoStudioLogic.isFullCrop(
-                left: r.left, top: r.top, right: r.right, bottom: r.bottom),
-            isTrue);
+          VideoStudioLogic.isFullCrop(
+            left: r.left,
+            top: r.top,
+            right: r.right,
+            bottom: r.bottom,
+          ),
+          isTrue,
+        );
       }
       expect(
-          VideoStudioLogic.isFullCrop(left: 0.1, top: 0, right: 1, bottom: 1),
-          isFalse);
+        VideoStudioLogic.isFullCrop(left: 0.1, top: 0, right: 1, bottom: 1),
+        isFalse,
+      );
     });
   });
 
@@ -219,8 +266,10 @@ void main() {
     test('تفريد اسم متصادم', () {
       expect(VideoStudioLogic.uniqueFileName('a.jpg', {}), 'a.jpg');
       expect(VideoStudioLogic.uniqueFileName('a.jpg', {'a.jpg'}), 'a_2.jpg');
-      expect(VideoStudioLogic.uniqueFileName('a.jpg', {'a.jpg', 'a_2.jpg'}),
-          'a_3.jpg');
+      expect(
+        VideoStudioLogic.uniqueFileName('a.jpg', {'a.jpg', 'a_2.jpg'}),
+        'a_3.jpg',
+      );
     });
     test('رفض أسماء ألبوم خطرة', () {
       expect(VideoStudioLogic.sanitizeAlbumName('..'), isNull);
@@ -228,10 +277,14 @@ void main() {
       expect(VideoStudioLogic.sanitizeAlbumName(' سفر '), 'سفر');
     });
     test('تطبيع جذر الوجهة حسب النوع', () {
-      expect(VideoStudioLogic.normalizeAlbumDir('Pictures/x', isVideo: true),
-          'Movies/x');
-      expect(VideoStudioLogic.normalizeAlbumDir('DCIM/Camera', isVideo: true),
-          'DCIM/Camera');
+      expect(
+        VideoStudioLogic.normalizeAlbumDir('Pictures/x', isVideo: true),
+        'Movies/x',
+      );
+      expect(
+        VideoStudioLogic.normalizeAlbumDir('DCIM/Camera', isVideo: true),
+        'DCIM/Camera',
+      );
       expect(VideoStudioLogic.normalizeAlbumDir('../x', isVideo: false), 'x');
     });
   });

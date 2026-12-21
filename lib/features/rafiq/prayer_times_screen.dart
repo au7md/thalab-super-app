@@ -8,7 +8,9 @@ import '../../core/app_routes.dart';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import '../../core/transitions.dart';
+
 import 'package:adhan/adhan.dart';
 
 import '../../core/locale_format.dart';
@@ -64,9 +66,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   /// نبضة العدّاد معزولة: كل ثانية تُبنى بطاقات الصلوات فقط،
   /// لا الشاشة كلها (موقع/تواريخ/رواتب/نوافل).
-  final ValueNotifier<DateTime> _tick = ValueNotifier<DateTime>(
-    DateTime.now(),
-  );
+  final ValueNotifier<DateTime> _tick = ValueNotifier<DateTime>(DateTime.now());
   final Map<String, String> _notifMuezzin = {};
   final Map<String, int> _notifBefore = {};
   final Map<String, int> _notifAfter = {};
@@ -138,10 +138,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
     _widgetShortcut1 = shortcuts.$1;
     _widgetShortcut2 = shortcuts.$2;
-    _widgetStyle =
-        normalizePrayerWidgetStyle(prefs.getString(prayerWidgetStyleKey));
-    _widgetShowShortcuts =
-        prefs.getBool(prayerWidgetShowShortcutsKey) ?? true;
+    _widgetStyle = normalizePrayerWidgetStyle(
+      prefs.getString(prayerWidgetStyleKey),
+    );
+    _widgetShowShortcuts = prefs.getBool(prayerWidgetShowShortcutsKey) ?? true;
     _widgetShowDates = prefs.getBool(prayerWidgetShowDatesKey) ?? true;
     _widgetShowAdhkar = prefs.getBool(prayerWidgetShowAdhkarKey) ?? true;
 
@@ -163,7 +163,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       // هنا أصلًا: الملخص يعرض افتراضي الفرض كما ستجدوله
       // الخدمة، والهجرة تحفظه عند أول فتح للمركز/جدولة.
       // تنبيه النظام والصوت الخاص جائزان لكل فرض ويبقيان.
-      final savedMuezzin = prefs.getString('prayer_muezzin_$key') ??
+      final savedMuezzin =
+          prefs.getString('prayer_muezzin_$key') ??
           AdhanSounds.defaultMuezzinFor(key);
       _notifMuezzin[key] = MuezzinCatalog.allowedFor(savedMuezzin, key)
           ? savedMuezzin
@@ -174,11 +175,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       _notifBefore[key] = key == 'fajr'
           ? 0
           : (prefs.getInt('prayer_notif_${key}_before') ??
-                  RafiqNotificationsService.beforePrayerDefaultMins)
+                    RafiqNotificationsService.beforePrayerDefaultMins)
+                .clamp(0, 120);
+      _notifAfter[key] =
+          (prefs.getInt('prayer_notif_${key}_after') ??
+                  (key == 'fajr' ? 20 : 15))
               .clamp(0, 120);
-      _notifAfter[key] = (prefs.getInt('prayer_notif_${key}_after') ??
-              (key == 'fajr' ? 20 : 15))
-          .clamp(0, 120);
       _notifOn[key] = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
     }
   }
@@ -567,10 +569,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       ),
       child: Row(
         children: [
-          Icon(icon,
-              size: 16,
-              color: ThalabPalette.readable(
-                  context, ThalabPalette.accent(context))),
+          Icon(
+            icon,
+            size: 16,
+            color: ThalabPalette.readable(
+              context,
+              ThalabPalette.accent(context),
+            ),
+          ),
           const SizedBox(width: 7),
           Expanded(
             child: Text(
@@ -654,8 +660,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         height: 9,
                         decoration: BoxDecoration(
                           color: ThalabPalette.readable(
-                                  context, ThalabPalette.accent(context))
-                              .withValues(alpha: 0.35 + (i % 4) * 0.15),
+                            context,
+                            ThalabPalette.accent(context),
+                          ).withValues(alpha: 0.35 + (i % 4) * 0.15),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -684,10 +691,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
       child: Row(
         children: [
-          Icon(icon,
-              color: ThalabPalette.readable(
-                  context, ThalabPalette.accent(context)),
-              size: 18),
+          Icon(
+            icon,
+            color: ThalabPalette.readable(
+              context,
+              ThalabPalette.accent(context),
+            ),
+            size: 18,
+          ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -843,11 +854,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         // استثناء الفجر: فجرٌ بثلاث درجات (ليل بنفسجي عميق →
         // بنفسج → توهّج أفق كهرماني) لا درجتين كباقي الصلوات.
         return (
-          bg: const [
-            Color(0xFF1E1B3D),
-            Color(0xFF4A2E5C),
-            Color(0xFF9A5638),
-          ],
+          bg: const [Color(0xFF1E1B3D), Color(0xFF4A2E5C), Color(0xFF9A5638)],
           accent: const Color(0xFFE8CF8F),
           dark: true,
         );
@@ -900,15 +907,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     var bg = base.bg;
     var dark = base.dark;
     if (_isDark && !dark) {
-      bg = [
-        for (final c in bg) Color.lerp(c, const Color(0xFF171310), 0.72)!,
-      ];
+      bg = [for (final c in bg) Color.lerp(c, const Color(0xFF171310), 0.72)!];
       dark = true;
     }
     if (ended) {
-      bg = [
-        for (final c in bg) Color.lerp(c, const Color(0xFF8A8178), 0.38)!,
-      ];
+      bg = [for (final c in bg) Color.lerp(c, const Color(0xFF8A8178), 0.38)!];
     } else if (isNext || current) {
       bg = [
         for (var i = 0; i < bg.length; i++)
@@ -919,13 +922,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   String _windowEndLabel(AppLocalizations l10n, String key) => switch (key) {
-        'fajr' => l10n.prayerWindowUntilSunrise,
-        'sunrise' => l10n.prayerWindowUntil(l10n.prayerDhuhr),
-        'dhuhr' => l10n.prayerWindowUntil(l10n.prayerAsr),
-        'asr' => l10n.prayerWindowUntil(l10n.prayerMaghrib),
-        'maghrib' => l10n.prayerWindowUntil(l10n.prayerIsha),
-        _ => l10n.prayerWindowUntil(l10n.prayerFajr),
-      };
+    'fajr' => l10n.prayerWindowUntilSunrise,
+    'sunrise' => l10n.prayerWindowUntil(l10n.prayerDhuhr),
+    'dhuhr' => l10n.prayerWindowUntil(l10n.prayerAsr),
+    'asr' => l10n.prayerWindowUntil(l10n.prayerMaghrib),
+    'maghrib' => l10n.prayerWindowUntil(l10n.prayerIsha),
+    _ => l10n.prayerWindowUntil(l10n.prayerFajr),
+  };
 
   DateTime? _windowEnd(String key, PrayerTimes? pt) {
     if (pt == null) return null;
@@ -946,22 +949,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   List<String> _sunnahChips(AppLocalizations l10n, String key) => switch (key) {
-        'fajr' => [l10n.prayerSunnahBefore2],
-        'dhuhr' => [l10n.prayerSunnahBefore4, l10n.prayerSunnahAfter2],
-        'asr' => [l10n.prayerSunnahDetailAsr],
-        'sunrise' => [l10n.prayerSunriseSub],
-        'maghrib' => [l10n.prayerSunnahAfter2],
-        _ => [l10n.prayerSunnahAfter2],
-      };
+    'fajr' => [l10n.prayerSunnahBefore2],
+    'dhuhr' => [l10n.prayerSunnahBefore4, l10n.prayerSunnahAfter2],
+    'asr' => [l10n.prayerSunnahDetailAsr],
+    'sunrise' => [l10n.prayerSunriseSub],
+    'maghrib' => [l10n.prayerSunnahAfter2],
+    _ => [l10n.prayerSunnahAfter2],
+  };
 
   String _prayerDescription(AppLocalizations l10n, String key) => switch (key) {
-        'fajr' => l10n.prayerDescFajr,
-        'sunrise' => l10n.prayerSunriseSub,
-        'dhuhr' => l10n.prayerDescDhuhr,
-        'asr' => l10n.prayerDescAsr,
-        'maghrib' => l10n.prayerDescMaghrib,
-        _ => l10n.prayerDescIsha,
-      };
+    'fajr' => l10n.prayerDescFajr,
+    'sunrise' => l10n.prayerSunriseSub,
+    'dhuhr' => l10n.prayerDescDhuhr,
+    'asr' => l10n.prayerDescAsr,
+    'maghrib' => l10n.prayerDescMaghrib,
+    _ => l10n.prayerDescIsha,
+  };
 
   Widget _pill(String text, Color accent, bool onDark, {IconData? icon}) {
     return Container(
@@ -970,8 +973,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         color: onDark
             ? Colors.white.withValues(alpha: 0.2)
             : (_isDark
-                ? Colors.white.withValues(alpha: 0.10)
-                : Colors.white.withValues(alpha: 0.7)),
+                  ? Colors.white.withValues(alpha: 0.10)
+                  : Colors.white.withValues(alpha: 0.7)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -1023,7 +1026,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final end = _windowEnd(d.key, pt);
     final now = DateTime.now();
     final ended = end != null && !end.isAfter(now) && !isNext;
-    final current = d.time != null &&
+    final current =
+        d.time != null &&
         !d.time!.isAfter(now) &&
         end != null &&
         end.isAfter(now);
@@ -1040,10 +1044,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final status = isNext
         ? l10n.prayerNextIn(formatCountdown(remaining))
         : current
-            ? l10n.prayerCurrentWindow
-            : ended
-                ? l10n.prayerEndedWindow
-                : '';
+        ? l10n.prayerCurrentWindow
+        : ended
+        ? l10n.prayerEndedWindow
+        : '';
 
     return FadeSlideIn(
       delay: Duration(milliseconds: 60 + index * 60),
@@ -1062,8 +1066,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             color: isNext
                 ? ThalabPalette.readable(context, ThalabPalette.accent(context))
                 : isFajr
-                    ? pal.accent.withValues(alpha: 0.75)
-                    : _borderColor,
+                ? pal.accent.withValues(alpha: 0.75)
+                : _borderColor,
             width: isNext ? 2 : (isFajr ? 1.6 : 1),
           ),
           boxShadow: [
@@ -1123,12 +1127,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       width: isFajr ? 46 : 38,
                       height: isFajr ? 46 : 38,
                       decoration: BoxDecoration(
-                        color: Colors.white
-                            .withValues(alpha: pal.dark ? 0.16 : 0.55),
+                        color: Colors.white.withValues(
+                          alpha: pal.dark ? 0.16 : 0.55,
+                        ),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(d.icon,
-                          color: pal.accent, size: isFajr ? 23 : 20),
+                      child: Icon(
+                        d.icon,
+                        color: pal.accent,
+                        size: isFajr ? 23 : 20,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1175,7 +1183,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 Text(
                   _prayerDescription(l10n, d.key),
                   style: TextStyle(
-                      fontSize: isFajr ? 13 : 12.5, height: 1.6, color: muted),
+                    fontSize: isFajr ? 13 : 12.5,
+                    height: 1.6,
+                    color: muted,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -1192,8 +1203,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       pal.dark,
                     ),
                     for (final c in _sunnahChips(l10n, d.key))
-                      _pill(c, pal.accent, pal.dark,
-                          icon: Icons.add_circle_outline_rounded),
+                      _pill(
+                        c,
+                        pal.accent,
+                        pal.dark,
+                        icon: Icons.add_circle_outline_rounded,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -1247,8 +1262,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final bearing = Qibla(_coords).direction;
     final rows = _prayerRows(l10n, pt);
     final idx = rows.indexWhere((r) => r.key == d.key);
-    final rest =
-        idx < 0 ? const <PrayerRowData>[] : rows.skip(idx + 1).toList();
+    final rest = idx < 0
+        ? const <PrayerRowData>[]
+        : rows.skip(idx + 1).toList();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1292,16 +1308,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       style: TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.w900,
-                        color:
-                            pal.dark ? Colors.white : const Color(0xFF241A12),
+                        color: pal.dark
+                            ? Colors.white
+                            : const Color(0xFF241A12),
                       ),
                     ),
                     Text(
                       '${_windowEndLabel(l10n, d.key)} '
                       '${formatPrayerTime(l10n, _windowEnd(d.key, pt))}',
                       style: TextStyle(
-                        color:
-                            pal.dark ? Colors.white70 : const Color(0xFF6B5540),
+                        color: pal.dark
+                            ? Colors.white70
+                            : const Color(0xFF6B5540),
                       ),
                     ),
                   ],
@@ -1322,8 +1340,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     context,
                     ThalabPageRoute<void>(
                       builder: (_) => AdhkarHubScreen(
-                        initialCategoryKey:
-                            d.key == 'maghrib' ? 'masaa' : 'salah',
+                        initialCategoryKey: d.key == 'maghrib'
+                            ? 'masaa'
+                            : 'salah',
                       ),
                     ),
                   );
@@ -1348,9 +1367,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    ThalabPageRoute<void>(
-                      builder: (_) => const QiblaScreen(),
-                    ),
+                    ThalabPageRoute<void>(builder: (_) => const QiblaScreen()),
                   );
                 },
               ),
@@ -1450,400 +1467,446 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                        _settingsGroup(
-                          key: const ValueKey('prayer-settings-method'),
-                          icon: Icons.calculate_rounded,
-                          title: l10n.prayerSettingsMethod,
-                          children: [
-                            // شبكة ثابتة عمودين بخانات متساوية الحجم
-                            // والارتفاع — لا التفاف عشوائي.
-                            GridView.builder(
-                              key: const ValueKey('prayer-method-grid'),
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 8,
-                                mainAxisSpacing: 8,
-                                mainAxisExtent: 84,
-                              ),
-                              itemCount: PrayerSettings.methods.length,
-                              itemBuilder: (context, index) {
-                                final method = PrayerSettings.methods[index];
-                                final selected =
-                                    PrayerSettings.methodOverride == method;
-                                return Semantics(
-                                  button: true,
-                                  selected: selected,
-                                  label: PrayerSettings.methodLabelFor(
-                                      l10n, method),
-                                  child: Material(
-                                    color: selected
-                                        ? ThalabPalette.readable(context,
-                                                ThalabPalette.accent(context))
-                                            .withValues(alpha: 0.12)
-                                        : _innerBg,
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: InkWell(
-                                      key: ValueKey('prayer-method-$method'),
-                                      borderRadius: BorderRadius.circular(16),
-                                      onTap: () async {
-                                        await PrayerSettings.setMethod(method);
-                                        await refresh();
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 10),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(16),
-                                          border: Border.all(
-                                            color: selected
-                                                ? ThalabPalette.readable(
-                                                    context,
-                                                    ThalabPalette.accent(
-                                                        context))
-                                                : _borderColor,
-                                            width: selected ? 1.6 : 1,
+                            _settingsGroup(
+                              key: const ValueKey('prayer-settings-method'),
+                              icon: Icons.calculate_rounded,
+                              title: l10n.prayerSettingsMethod,
+                              children: [
+                                // شبكة ثابتة عمودين بخانات متساوية الحجم
+                                // والارتفاع — لا التفاف عشوائي.
+                                GridView.builder(
+                                  key: const ValueKey('prayer-method-grid'),
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        crossAxisSpacing: 8,
+                                        mainAxisSpacing: 8,
+                                        mainAxisExtent: 84,
+                                      ),
+                                  itemCount: PrayerSettings.methods.length,
+                                  itemBuilder: (context, index) {
+                                    final method =
+                                        PrayerSettings.methods[index];
+                                    final selected =
+                                        PrayerSettings.methodOverride == method;
+                                    return Semantics(
+                                      button: true,
+                                      selected: selected,
+                                      label: PrayerSettings.methodLabelFor(
+                                        l10n,
+                                        method,
+                                      ),
+                                      child: Material(
+                                        color: selected
+                                            ? ThalabPalette.readable(
+                                                context,
+                                                ThalabPalette.accent(context),
+                                              ).withValues(alpha: 0.12)
+                                            : _innerBg,
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: InkWell(
+                                          key: ValueKey(
+                                            'prayer-method-$method',
                                           ),
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    PrayerSettings
-                                                        .methodLabelFor(
-                                                            l10n, method),
-                                                    maxLines: 2,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: 13,
-                                                      height: 1.25,
-                                                      fontWeight:
-                                                          FontWeight.w900,
-                                                      color: _textColor,
-                                                    ),
-                                                  ),
-                                                ),
-                                                if (selected)
-                                                  const Icon(
-                                                    Icons.check_circle_rounded,
-                                                    size: 17,
-                                                    color: Color(0xFFB83A18),
-                                                  ),
-                                              ],
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                          onTap: () async {
+                                            await PrayerSettings.setMethod(
+                                              method,
+                                            );
+                                            await refresh();
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 10,
                                             ),
-                                            const SizedBox(height: 3),
-                                            Text(
-                                              _methodAnglesLabel(l10n, method),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                color: thalabMuted(context),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              border: Border.all(
+                                                color: selected
+                                                    ? ThalabPalette.readable(
+                                                        context,
+                                                        ThalabPalette.accent(
+                                                          context,
+                                                        ),
+                                                      )
+                                                    : _borderColor,
+                                                width: selected ? 1.6 : 1,
                                               ),
                                             ),
-                                          ],
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        PrayerSettings.methodLabelFor(
+                                                          l10n,
+                                                          method,
+                                                        ),
+                                                        maxLines: 2,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: TextStyle(
+                                                          fontSize: 13,
+                                                          height: 1.25,
+                                                          fontWeight:
+                                                              FontWeight.w900,
+                                                          color: _textColor,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    if (selected)
+                                                      const Icon(
+                                                        Icons
+                                                            .check_circle_rounded,
+                                                        size: 17,
+                                                        color: Color(
+                                                          0xFFB83A18,
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 3),
+                                                Text(
+                                                  _methodAnglesLabel(
+                                                    l10n,
+                                                    method,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    color: thalabMuted(context),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                            _settingsGroup(
+                              key: const ValueKey('prayer-settings-madhab'),
+                              icon: Icons.nightlight_round,
+                              title: l10n.prayerSettingsMadhab,
+                              children: [
+                                SegmentedButton<String>(
+                                  key: const ValueKey('prayer-madhab-toggle'),
+                                  showSelectedIcon: false,
+                                  style: SegmentedButton.styleFrom(
+                                    selectedBackgroundColor:
+                                        ThalabPalette.accent(context),
+                                    selectedForegroundColor:
+                                        ThalabPalette.onAccent(context),
+                                  ),
+                                  segments: [
+                                    ButtonSegment(
+                                      value: 'shafi',
+                                      label: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          l10n.prayerMadhabMajorityShort,
                                         ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                        _settingsGroup(
-                          key: const ValueKey('prayer-settings-madhab'),
-                          icon: Icons.nightlight_round,
-                          title: l10n.prayerSettingsMadhab,
-                          children: [
-                            SegmentedButton<String>(
-                              key: const ValueKey('prayer-madhab-toggle'),
-                              showSelectedIcon: false,
-                              style: SegmentedButton.styleFrom(
-                                selectedBackgroundColor:
-                                    ThalabPalette.accent(context),
-                                selectedForegroundColor:
-                                    ThalabPalette.onAccent(context),
-                              ),
-                              segments: [
-                                ButtonSegment(
-                                  value: 'shafi',
-                                  label: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(l10n.prayerMadhabMajorityShort),
-                                  ),
-                                ),
-                                ButtonSegment(
-                                  value: 'hanafi',
-                                  label: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(l10n.prayerMadhabHanafiShort),
-                                  ),
-                                ),
-                              ],
-                              selected: {PrayerSettings.asrMadhab},
-                              onSelectionChanged: (selection) async {
-                                await PrayerSettings.setAsrMadhab(
-                                    selection.first);
-                                await refresh();
-                              },
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              l10n.prayerMadhabEffect,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                height: 1.55,
-                                color: thalabMuted(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                        _settingsGroup(
-                          key: const ValueKey('prayer-settings-adjust'),
-                          icon: Icons.tune_rounded,
-                          title: l10n.prayerManualAdjust,
-                          children: [
-                            for (final key in PrayerSettings.offsetKeys)
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                        PrayerSettings.labelFor(l10n, key)),
-                                  ),
-                                  IconButton(
-                                    tooltip: l10n.prayerOffsetDecrease(
-                                        PrayerSettings.labelFor(l10n, key)),
-                                    icon: const Icon(Icons.remove_rounded),
-                                    onPressed: () async {
-                                      await PrayerSettings.setOffset(
-                                        key,
-                                        PrayerSettings.offsetFor(key) - 1,
-                                      );
-                                      await refresh();
-                                    },
-                                  ),
-                                  SizedBox(
-                                    width: 64,
-                                    child: Text(
-                                      l10n.prayerOffsetMinutes(
-                                          '${PrayerSettings.offsetFor(key)}'),
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w900),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: l10n.prayerOffsetIncrease(
-                                        PrayerSettings.labelFor(l10n, key)),
-                                    icon: const Icon(Icons.add_rounded),
-                                    onPressed: () async {
-                                      await PrayerSettings.setOffset(
-                                        key,
-                                        PrayerSettings.offsetFor(key) + 1,
-                                      );
-                                      await refresh();
-                                    },
-                                  ),
-                                ],
-                              ),
-                            const SizedBox(height: 6),
-                            Text(
-                              l10n.prayerManualAdjustHint,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                height: 1.55,
-                                color: thalabMuted(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                        _settingsGroup(
-                          key: const ValueKey('prayer-settings-crescent'),
-                          icon: Icons.dark_mode_rounded,
-                          title: l10n.prayerSettingsCrescent,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(child: Text(l10n.prayerHijriAdjust)),
-                                IconButton(
-                                  tooltip: l10n.hijriOffsetDecrease,
-                                  icon: const Icon(Icons.remove_rounded),
-                                  onPressed: () async {
-                                    final prefs =
-                                        await SharedPreferences.getInstance();
-                                    _hijriOffset =
-                                        (_hijriOffset - 1).clamp(-2, 2);
-                                    await prefs.setInt(
-                                        'hijri_day_offset', _hijriOffset);
-                                    setSheet(() {});
-                                    if (mounted) setState(() {});
-                                    RafiqNotificationsService.instance
-                                        .requestResyncFromSavedLocation();
-                                  },
-                                ),
-                                SizedBox(
-                                  width: 52,
-                                  child: Text(
-                                    '$_hijriOffset',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w900),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: l10n.hijriOffsetIncrease,
-                                  icon: const Icon(Icons.add_rounded),
-                                  onPressed: () async {
-                                    final prefs =
-                                        await SharedPreferences.getInstance();
-                                    _hijriOffset =
-                                        (_hijriOffset + 1).clamp(-2, 2);
-                                    await prefs.setInt(
-                                        'hijri_day_offset', _hijriOffset);
-                                    setSheet(() {});
-                                    if (mounted) setState(() {});
-                                    RafiqNotificationsService.instance
-                                        .requestResyncFromSavedLocation();
-                                  },
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              l10n.prayerCrescentHint,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                height: 1.55,
-                                color: thalabMuted(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                        _settingsGroup(
-                          key: const ValueKey('prayer-settings-widget'),
-                          icon: Icons.widgets_rounded,
-                          title: l10n.prayerWidgetShortcuts,
-                          children: [
-                            Text(
-                              l10n.prayerWidgetShortcutsHint,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                height: 1.55,
-                                color: thalabMuted(context),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.prayerWidgetStyle,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w900,
-                                color: _textColor,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            SegmentedButton<String>(
-                              key: const ValueKey('prayer-widget-style'),
-                              showSelectedIcon: false,
-                              style: SegmentedButton.styleFrom(
-                                selectedBackgroundColor:
-                                    ThalabPalette.accent(context),
-                                selectedForegroundColor:
-                                    ThalabPalette.onAccent(context),
-                              ),
-                              segments: [
-                                for (final style
-                                    in prayerWidgetStyleOptions)
-                                  ButtonSegment(
-                                    value: style,
-                                    label: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        _widgetStyleLabel(l10n, style),
+                                    ButtonSegment(
+                                      value: 'hanafi',
+                                      label: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          l10n.prayerMadhabHanafiShort,
+                                        ),
                                       ),
                                     ),
+                                  ],
+                                  selected: {PrayerSettings.asrMadhab},
+                                  onSelectionChanged: (selection) async {
+                                    await PrayerSettings.setAsrMadhab(
+                                      selection.first,
+                                    );
+                                    await refresh();
+                                  },
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  l10n.prayerMadhabEffect,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    height: 1.55,
+                                    color: thalabMuted(context),
                                   ),
+                                ),
                               ],
-                              selected: {_widgetStyle},
-                              onSelectionChanged: (selection) async {
-                                _widgetStyle =
-                                    normalizePrayerWidgetStyle(
-                                        selection.first);
-                                await _saveWidgetPrefs();
-                                setSheet(() {});
-                              },
                             ),
-                            const SizedBox(height: 6),
-                            _widgetShowToggle(
-                              key: const ValueKey(
-                                  'prayer-widget-show-shortcuts'),
-                              title: l10n.prayerWidgetShowShortcuts,
-                              value: _widgetShowShortcuts,
-                              onChanged: (value) async {
-                                _widgetShowShortcuts = value;
-                                await _saveWidgetPrefs();
-                                setSheet(() {});
-                              },
+                            _settingsGroup(
+                              key: const ValueKey('prayer-settings-adjust'),
+                              icon: Icons.tune_rounded,
+                              title: l10n.prayerManualAdjust,
+                              children: [
+                                for (final key in PrayerSettings.offsetKeys)
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          PrayerSettings.labelFor(l10n, key),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: l10n.prayerOffsetDecrease(
+                                          PrayerSettings.labelFor(l10n, key),
+                                        ),
+                                        icon: const Icon(Icons.remove_rounded),
+                                        onPressed: () async {
+                                          await PrayerSettings.setOffset(
+                                            key,
+                                            PrayerSettings.offsetFor(key) - 1,
+                                          );
+                                          await refresh();
+                                        },
+                                      ),
+                                      SizedBox(
+                                        width: 64,
+                                        child: Text(
+                                          l10n.prayerOffsetMinutes(
+                                            '${PrayerSettings.offsetFor(key)}',
+                                          ),
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: l10n.prayerOffsetIncrease(
+                                          PrayerSettings.labelFor(l10n, key),
+                                        ),
+                                        icon: const Icon(Icons.add_rounded),
+                                        onPressed: () async {
+                                          await PrayerSettings.setOffset(
+                                            key,
+                                            PrayerSettings.offsetFor(key) + 1,
+                                          );
+                                          await refresh();
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  l10n.prayerManualAdjustHint,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    height: 1.55,
+                                    color: thalabMuted(context),
+                                  ),
+                                ),
+                              ],
                             ),
-                            _widgetShowToggle(
-                              key: const ValueKey(
-                                  'prayer-widget-show-dates'),
-                              title: l10n.prayerWidgetShowDates,
-                              value: _widgetShowDates,
-                              onChanged: (value) async {
-                                _widgetShowDates = value;
-                                await _saveWidgetPrefs();
-                                setSheet(() {});
-                              },
+                            _settingsGroup(
+                              key: const ValueKey('prayer-settings-crescent'),
+                              icon: Icons.dark_mode_rounded,
+                              title: l10n.prayerSettingsCrescent,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(l10n.prayerHijriAdjust),
+                                    ),
+                                    IconButton(
+                                      tooltip: l10n.hijriOffsetDecrease,
+                                      icon: const Icon(Icons.remove_rounded),
+                                      onPressed: () async {
+                                        final prefs =
+                                            await SharedPreferences.getInstance();
+                                        _hijriOffset = (_hijriOffset - 1).clamp(
+                                          -2,
+                                          2,
+                                        );
+                                        await prefs.setInt(
+                                          'hijri_day_offset',
+                                          _hijriOffset,
+                                        );
+                                        setSheet(() {});
+                                        if (mounted) setState(() {});
+                                        RafiqNotificationsService.instance
+                                            .requestResyncFromSavedLocation();
+                                      },
+                                    ),
+                                    SizedBox(
+                                      width: 52,
+                                      child: Text(
+                                        '$_hijriOffset',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: l10n.hijriOffsetIncrease,
+                                      icon: const Icon(Icons.add_rounded),
+                                      onPressed: () async {
+                                        final prefs =
+                                            await SharedPreferences.getInstance();
+                                        _hijriOffset = (_hijriOffset + 1).clamp(
+                                          -2,
+                                          2,
+                                        );
+                                        await prefs.setInt(
+                                          'hijri_day_offset',
+                                          _hijriOffset,
+                                        );
+                                        setSheet(() {});
+                                        if (mounted) setState(() {});
+                                        RafiqNotificationsService.instance
+                                            .requestResyncFromSavedLocation();
+                                      },
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  l10n.prayerCrescentHint,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    height: 1.55,
+                                    color: thalabMuted(context),
+                                  ),
+                                ),
+                              ],
                             ),
-                            _widgetShowToggle(
-                              key: const ValueKey(
-                                  'prayer-widget-show-adhkar'),
-                              title: l10n.prayerWidgetShowAdhkar,
-                              value: _widgetShowAdhkar,
-                              onChanged: (value) async {
-                                _widgetShowAdhkar = value;
-                                await _saveWidgetPrefs();
-                                setSheet(() {});
-                              },
+                            _settingsGroup(
+                              key: const ValueKey('prayer-settings-widget'),
+                              icon: Icons.widgets_rounded,
+                              title: l10n.prayerWidgetShortcuts,
+                              children: [
+                                Text(
+                                  l10n.prayerWidgetShortcutsHint,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    height: 1.55,
+                                    color: thalabMuted(context),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  l10n.prayerWidgetStyle,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: _textColor,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                SegmentedButton<String>(
+                                  key: const ValueKey('prayer-widget-style'),
+                                  showSelectedIcon: false,
+                                  style: SegmentedButton.styleFrom(
+                                    selectedBackgroundColor:
+                                        ThalabPalette.accent(context),
+                                    selectedForegroundColor:
+                                        ThalabPalette.onAccent(context),
+                                  ),
+                                  segments: [
+                                    for (final style
+                                        in prayerWidgetStyleOptions)
+                                      ButtonSegment(
+                                        value: style,
+                                        label: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            _widgetStyleLabel(l10n, style),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                  selected: {_widgetStyle},
+                                  onSelectionChanged: (selection) async {
+                                    _widgetStyle = normalizePrayerWidgetStyle(
+                                      selection.first,
+                                    );
+                                    await _saveWidgetPrefs();
+                                    setSheet(() {});
+                                  },
+                                ),
+                                const SizedBox(height: 6),
+                                _widgetShowToggle(
+                                  key: const ValueKey(
+                                    'prayer-widget-show-shortcuts',
+                                  ),
+                                  title: l10n.prayerWidgetShowShortcuts,
+                                  value: _widgetShowShortcuts,
+                                  onChanged: (value) async {
+                                    _widgetShowShortcuts = value;
+                                    await _saveWidgetPrefs();
+                                    setSheet(() {});
+                                  },
+                                ),
+                                _widgetShowToggle(
+                                  key: const ValueKey(
+                                    'prayer-widget-show-dates',
+                                  ),
+                                  title: l10n.prayerWidgetShowDates,
+                                  value: _widgetShowDates,
+                                  onChanged: (value) async {
+                                    _widgetShowDates = value;
+                                    await _saveWidgetPrefs();
+                                    setSheet(() {});
+                                  },
+                                ),
+                                _widgetShowToggle(
+                                  key: const ValueKey(
+                                    'prayer-widget-show-adhkar',
+                                  ),
+                                  title: l10n.prayerWidgetShowAdhkar,
+                                  value: _widgetShowAdhkar,
+                                  onChanged: (value) async {
+                                    _widgetShowAdhkar = value;
+                                    await _saveWidgetPrefs();
+                                    setSheet(() {});
+                                  },
+                                ),
+                                const SizedBox(height: 8),
+                                _widgetShortcutPicker(
+                                  l10n,
+                                  title: l10n.prayerWidgetShortcutFirst,
+                                  selected: _widgetShortcut1,
+                                  other: _widgetShortcut2,
+                                  onPick: (value) async {
+                                    _widgetShortcut1 = value;
+                                    await _saveWidgetShortcuts();
+                                    setSheet(() {});
+                                  },
+                                ),
+                                const SizedBox(height: 14),
+                                _widgetShortcutPicker(
+                                  l10n,
+                                  title: l10n.prayerWidgetShortcutSecond,
+                                  selected: _widgetShortcut2,
+                                  other: _widgetShortcut1,
+                                  onPick: (value) async {
+                                    _widgetShortcut2 = value;
+                                    await _saveWidgetShortcuts();
+                                    setSheet(() {});
+                                  },
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 8),
-                            _widgetShortcutPicker(
-                              l10n,
-                              title: l10n.prayerWidgetShortcutFirst,
-                              selected: _widgetShortcut1,
-                              other: _widgetShortcut2,
-                              onPick: (value) async {
-                                _widgetShortcut1 = value;
-                                await _saveWidgetShortcuts();
-                                setSheet(() {});
-                              },
-                            ),
-                            const SizedBox(height: 14),
-                            _widgetShortcutPicker(
-                              l10n,
-                              title: l10n.prayerWidgetShortcutSecond,
-                              selected: _widgetShortcut2,
-                              other: _widgetShortcut1,
-                              onPick: (value) async {
-                                _widgetShortcut2 = value;
-                                await _saveWidgetShortcuts();
-                                setSheet(() {});
-                              },
-                            ),
-                          ],
-                        ),
                           ],
                         ),
                       ],
@@ -1882,15 +1945,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                             Expanded(
                               child: FilledButton(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor:
-                                      ThalabPalette.accent(context),
+                                  backgroundColor: ThalabPalette.accent(
+                                    context,
+                                  ),
                                   minimumSize: const Size(0, 50),
                                 ),
                                 onPressed: () => Navigator.pop(ctx),
                                 child: Text(
                                   l10n.prayerSaveApply,
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w900),
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1914,7 +1979,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     if (mounted) setState(() {});
   }
 
-
   Future<void> _saveWidgetShortcuts() async {
     final normalized = normalizePrayerWidgetShortcuts(
       _widgetShortcut1,
@@ -1933,8 +1997,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     _widgetStyle = normalizePrayerWidgetStyle(_widgetStyle);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(prayerWidgetStyleKey, _widgetStyle);
-    await prefs.setBool(
-        prayerWidgetShowShortcutsKey, _widgetShowShortcuts);
+    await prefs.setBool(prayerWidgetShowShortcutsKey, _widgetShowShortcuts);
     await prefs.setBool(prayerWidgetShowDatesKey, _widgetShowDates);
     await prefs.setBool(prayerWidgetShowAdhkarKey, _widgetShowAdhkar);
   }
@@ -1984,13 +2047,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       };
 
   IconData _widgetShortcutIcon(String key) => switch (key) {
-        'tasbih' => Icons.circle_outlined,
-        'qibla' => Icons.explore_rounded,
-        'adhkar' => Icons.nightlight_round,
-        'qr' => Icons.qr_code_2_rounded,
-        'calendar' => Icons.calendar_month_rounded,
-        _ => Icons.menu_book_rounded,
-      };
+    'tasbih' => Icons.circle_outlined,
+    'qibla' => Icons.explore_rounded,
+    'adhkar' => Icons.nightlight_round,
+    'qr' => Icons.qr_code_2_rounded,
+    'calendar' => Icons.calendar_month_rounded,
+    _ => Icons.menu_book_rounded,
+  };
 
   /// منتقي اختصار واحد: ستة خيارات، والمختار مميّز، واختيار
   /// الآخر معطّل حتى لا تتكرر البلاطتان في الويدجت.
@@ -2025,9 +2088,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   child: InkWell(
                     key: ValueKey('prayer-widget-$title-$option'),
                     customBorder: const CircleBorder(),
-                    onTap: option == other
-                        ? null
-                        : () async => onPick(option),
+                    onTap: option == other ? null : () async => onPick(option),
                     child: Opacity(
                       opacity: option == other ? 0.35 : 1,
                       child: Column(
@@ -2039,15 +2100,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                               shape: BoxShape.circle,
                               color: option == selected
                                   ? ThalabPalette.readable(
-                                          context,
-                                          ThalabPalette.accent(context))
-                                      .withValues(alpha: 0.14)
+                                      context,
+                                      ThalabPalette.accent(context),
+                                    ).withValues(alpha: 0.14)
                                   : _innerBg,
                               border: Border.all(
                                 color: option == selected
                                     ? ThalabPalette.readable(
                                         context,
-                                        ThalabPalette.accent(context))
+                                        ThalabPalette.accent(context),
+                                      )
                                     : _borderColor,
                                 width: option == selected ? 1.8 : 1,
                               ),
@@ -2056,7 +2118,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                               _widgetShortcutIcon(option),
                               size: 22,
                               color: ThalabPalette.readable(
-                                  context, ThalabPalette.accent(context)),
+                                context,
+                                ThalabPalette.accent(context),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -2115,10 +2179,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   color: ThalabPalette.accent(context).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon,
-                    size: 18,
-                    color: ThalabPalette.readable(
-                        context, ThalabPalette.accent(context))),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(

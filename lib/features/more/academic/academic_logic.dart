@@ -12,17 +12,19 @@ List<int> sortSubjectIndexes(List<Map<String, dynamic>> subjects, int mode) {
   double ratio(int i) {
     final targetMin =
         (((subjects[i]['target'] as num?)?.toInt() ?? 10).clamp(1, 300)) * 60;
-    final done = ((subjects[i]['doneMinutes'] as num?)?.toInt() ?? 0)
-        .clamp(0, targetMin);
+    final done = ((subjects[i]['doneMinutes'] as num?)?.toInt() ?? 0).clamp(
+      0,
+      targetMin,
+    );
     return targetMin == 0 ? 0 : done / targetMin;
   }
 
   indexes.sort((a, b) {
     final c = switch (mode) {
       1 => ratio(a).compareTo(ratio(b)),
-      2 => '${subjects[a]['name'] ?? ''}'
-          .toLowerCase()
-          .compareTo('${subjects[b]['name'] ?? ''}'.toLowerCase()),
+      2 => '${subjects[a]['name'] ?? ''}'.toLowerCase().compareTo(
+        '${subjects[b]['name'] ?? ''}'.toLowerCase(),
+      ),
       _ => 0,
     };
     return c != 0 ? c : a.compareTo(b);
@@ -120,8 +122,9 @@ List<Map<String, dynamic>> parseBulkFlashcards(String text) {
   for (final line in text.split('\n')) {
     final trimmed = line.trim();
     if (trimmed.isEmpty) continue;
-    final sep =
-        trimmed.contains('|') ? trimmed.indexOf('|') : trimmed.indexOf('\t');
+    final sep = trimmed.contains('|')
+        ? trimmed.indexOf('|')
+        : trimmed.indexOf('\t');
     if (sep <= 0) continue;
     final front = trimmed.substring(0, sep).trim();
     final back = trimmed.substring(sep + 1).trim();

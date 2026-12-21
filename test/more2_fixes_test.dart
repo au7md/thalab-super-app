@@ -113,8 +113,9 @@ void main() {
 
   test('فحص التحديث: الاستحقاق كل ١٠ أيام وكاش ناجح لا شبكة', () async {
     expect(UpdateChecker.checkInterval, const Duration(days: 10));
-    final nineDaysAgo =
-        DateTime.now().subtract(const Duration(days: 9)).millisecondsSinceEpoch;
+    final nineDaysAgo = DateTime.now()
+        .subtract(const Duration(days: 9))
+        .millisecondsSinceEpoch;
     SharedPreferences.setMockInitialValues({
       'update_last_check_v1': '$nineDaysAgo',
       'update_latest_v1': '1.1.1',
@@ -135,8 +136,9 @@ void main() {
       calls.add(call.method);
       return null;
     });
-    addTearDown(() =>
-        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
 
     await Haptics.selectionClick();
     expect(calls, contains('HapticFeedback.vibrate'));

@@ -69,7 +69,8 @@ void main() {
     });
 
     test('يحافظ على رسالة خطأ عادية وتتبّع package:', () {
-      const msg = 'Null check operator used on a null value\n'
+      const msg =
+          'Null check operator used on a null value\n'
           '#0 Home.build (package:thalab_app/features/home.dart:42:7)';
       expect(ErrorLog.redactSensitive(msg), msg);
     });
@@ -82,14 +83,14 @@ void main() {
           't': '2026-12-13T10:00:00',
           'k': 'flutter',
           'm': 'Boom\nتفاصيل',
-          's': 'stack-new'
+          's': 'stack-new',
         },
         {'t': '2026-12-13T09:00:00', 'k': 'async', 'm': 'Other', 's': ''},
         {
           't': '2026-12-13T08:00:00',
           'k': 'flutter',
           'm': 'Boom\nأقدم',
-          's': 'stack-old'
+          's': 'stack-old',
         },
       ]);
       expect(groups.length, 2);
@@ -166,23 +167,27 @@ void main() {
   group('ErrorLogScreen', () {
     setUpAll(loadFonts);
 
-    Future<void> pump(WidgetTester t,
-        {Locale locale = const Locale('ar')}) async {
+    Future<void> pump(
+      WidgetTester t, {
+      Locale locale = const Locale('ar'),
+    }) async {
       t.view.physicalSize = const Size(1080, 2340);
       t.view.devicePixelRatio = 2.75;
       addTearDown(t.view.reset);
-      await t.pumpWidget(MaterialApp(
-        theme: ThalabTheme.lightTheme,
-        locale: locale,
-        supportedLocales: const [Locale('ar'), Locale('en')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: const ErrorLogScreen(),
-      ));
+      await t.pumpWidget(
+        MaterialApp(
+          theme: ThalabTheme.lightTheme,
+          locale: locale,
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const ErrorLogScreen(),
+        ),
+      );
       for (var i = 0; i < 12; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
@@ -194,7 +199,8 @@ void main() {
       // رسالة خطوط النظام بتوصل async حقيقي وبتحجز frame callback؛
       // بندّيها فرصة توصل وبعدين نفرّغها قبل إغلاق الاختبار.
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await t.pump();
       await t.pumpWidget(const SizedBox());
       await t.pump();
@@ -204,9 +210,12 @@ void main() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       await pump(t);
       expect(find.text('مفيش أخطاء مسجلة'), findsOneWidget);
-      final share = t.widget<IconButton>(find.ancestor(
+      final share = t.widget<IconButton>(
+        find.ancestor(
           of: find.byIcon(Icons.ios_share_rounded),
-          matching: find.byType(IconButton)));
+          matching: find.byType(IconButton),
+        ),
+      );
       expect(share.onPressed, isNull);
       await finish(t);
     });
@@ -218,13 +227,13 @@ void main() {
             't': '2026-12-13T10:00:00',
             'k': 'flutter',
             'm': 'Boom /data/user/0/vault.txt',
-            's': '#0 f'
+            's': '#0 f',
           },
           {
             't': '2026-12-13T09:00:00',
             'k': 'flutter',
             'm': 'Boom /data/user/0/vault.txt',
-            's': '#0 f'
+            's': '#0 f',
           },
           {'t': '2026-12-13T08:00:00', 'k': 'async', 'm': 'Other', 's': ''},
         ]),
