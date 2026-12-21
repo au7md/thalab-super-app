@@ -154,7 +154,10 @@ class _MushafPageImageState extends State<_MushafPageImage> {
       semanticLabel: l10n.mushafPageOf(widget.pageNum),
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
-        return Center(child: CircularProgressIndicator(color: widget.accent));
+        // هيكل عظمي بلون الورق بدل دائرة دوّارة في ورقة فاضية:
+        // العين تستقر على شكل الصفحة قبل ما تظهر، ومافيش قفزة
+        // تخطيط لما تحل الصورة.
+        return _MushafPageSkeleton(isNight: widget.isNight);
       },
       errorBuilder: (_, __, ___) => Center(
         child: Padding(
@@ -248,6 +251,46 @@ class _MushafPageImageState extends State<_MushafPageImage> {
           ? const Color(0xFF9A7B45)
           : const Color(0xFFB9975B),
       child: imageWidget,
+    );
+  }
+}
+
+/// هيكل عظمي لصفحة قيد التحميل: إطار الورق نفسه بأسطر رمادية
+/// هادئة، بلا حركة مستمرة (الصفحة بتوصل عادة في أقل من ثانية).
+class _MushafPageSkeleton extends StatelessWidget {
+  final bool isNight;
+
+  const _MushafPageSkeleton({required this.isNight});
+
+  @override
+  Widget build(BuildContext context) {
+    final paper = isNight ? const Color(0xFF211912) : const Color(0xFFF3E9D2);
+    final line = isNight ? const Color(0xFF3A2C1E) : const Color(0xFFE7D9BE);
+    // أطوال غير متساوية حتى يُقرأ كهيئة أسطر لا كشبكة.
+    const widths = <double>[0.92, 0.86, 0.95, 0.78, 0.9, 0.88, 0.94, 0.72];
+    return Container(
+      color: paper,
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final w in widths)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: FractionallySizedBox(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: w,
+                child: Container(
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: line,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

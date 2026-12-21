@@ -122,6 +122,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   int _imgRetry = 0;
 
+  /// الأدوات ظاهرة افتراضيًا، وأول ضغطة على الصفحة تخفيها.
+  /// الاختيار يُحفظ ويتفضّل في المرات الجاية.
+  bool _chromeVisible = true;
+
+  /// آخر تكبير استخدمه القارئ، عشان الصفحة الجديدة تفتح بنفس
+  /// التكبير بدل ما المستخدم يكبّر من الأول كل صفحة.
+  double _pageZoom = 1;
+
+  /// مقاس منطقة الصفحة (بلا الشريطين) — مركزة التكبير تحتاجه.
+  Size _pageViewport = Size.zero;
+
   final TransformationController _pageTransform = TransformationController();
 
   bool get _isNight => _readerTheme == 'dark';
@@ -154,6 +165,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         ),
       );
     }
+    _pageTransform.addListener(_trackZoom);
     _initReaderPrefs();
     if (_selectedVerse != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -168,8 +180,43 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   void dispose() {
     unawaited(ScreenAwake.apply(false));
     _pageController.dispose();
+    _pageTransform.removeListener(_trackZoom);
     _pageTransform.dispose();
     super.dispose();
+  }
+
+  /// يتابع التكبير الحالي بلا إعادة بناء: القراءة منه عند تغيير
+  /// الصفحة فقط.
+  void _trackZoom() {
+    final scale = _pageTransform.value.getMaxScaleOnAxis();
+    if (scale.isFinite && scale > 0) _pageZoom = scale.clamp(1.0, 3.0);
+  }
+
+  /// يطبّق تكبيرًا حول مركز منطقة الصفحة (لا حول أعلى يسارها).
+  void _applyZoom(double scale) {
+    final vp = _pageViewport;
+    if (scale <= 1.001 || vp.isEmpty) {
+      _pageTransform.value = Matrix4.identity();
+      return;
+    }
+    final dx = (vp.width - vp.width * scale) / 2;
+    final dy = (vp.height - vp.height * scale) / 2;
+    _pageTransform.value = Matrix4.identity()
+      ..translateByDouble(dx, dy, 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
+
+  /// ضغطة على الصفحة: تُظهر/تخفي الأدوات، والاختيار يُحفظ.
+  Future<void> _toggleChrome() async {
+    final next = !_chromeVisible;
+    setState(() => _chromeVisible = next);
+    unawaited(Haptics.selectionClick());
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('mushaf_chrome_visible', next);
+    } catch (e) {
+      debugPrint('mushaf chrome pref: $e');
+    }
   }
 
   @override
@@ -191,77 +238,93 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               // الشريط العلوي الصغير بالمحاكاة: سورة يمينًا وتحتها
               // الجزء، رقم صفحة هادئ صغير قرب المنتصف، ثلاث نقط
               // شمالًا فيها إعدادات المصحف فقط. لا حزب ولا لوجو.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 4, 14, 2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // كبسولتان اسطوانيتان هادئتان منفصلتان: اسم
-                    // السورة واسم الجزء، وبجانب كلٍّ ⌄؛ الضغط على
-                    // الاسم أو العلامة يفتح قائمته في كارت طويل،
-                    // وارتفاع الشريط ثابت فلا تنقص مساحة القراءة.
-                    Flexible(
-                      flex: 5,
-                      child: _ReaderCapsule(
-                        label: l10n.mushafSurahTitle(
-                          quran.getSurahNameArabic(firstSurah),
-                        ),
-                        isNight: _isNight,
-                        onTap: () => _openIndexSheet(juz: false),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      flex: 4,
-                      child: _ReaderCapsule(
-                        label: _uiDigits(
-                          context,
-                          l10n.mushafJuzTitle(juzNumber),
-                        ),
-                        isNight: _isNight,
-                        onTap: () => _openIndexSheet(juz: true),
-                      ),
-                    ),
-                    Expanded(
-                      child: Center(
-                        // رقم الصفحة نفسه زر هادئ بلا صندوق: ضغطه
-                        // يفتح كارت الانتقال لصفحة، وهدف لمسه ٤٨
-                        // كاملة داخل الشريط الحالي. حبة إتمام
-                        // الختمة ليست هنا: مكانها سطر رأس شريط
-                        // الآيات أسفل الصفحة حتى لا تفيّض هذا
-                        // الشريط على العروض الضيقة.
-                        child: Tooltip(
-                          message: l10n.mushafGoToPageTitle,
-                          child: Semantics(
-                            button: true,
-                            label:
-                                '${l10n.mushafGoToPageTitle}: ${_uiDigits(context, l10n.mushafPageShort(_currentPage))}',
-                            child: ExcludeSemantics(
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(99),
-                                  onTap: _openGoToPage,
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      minWidth: ThalabTouch.min,
-                                      minHeight: ThalabTouch.min,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                      ),
-                                      child: Center(
-                                        widthFactor: 1,
-                                        child: Text(
-                                          _uiDigits(
-                                            context,
-                                            l10n.mushafPageShort(_currentPage),
+              // يختفي مع شريط الآيات في وضع القراءة الغامر (ضغطة
+              // على الصفحة)، بالانزلاق لا بالقفز.
+              AnimatedSize(
+                duration: ThalabMotion.navItem,
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: _chromeVisible
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 2),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // كبسولتان اسطوانيتان هادئتان منفصلتان: اسم
+                            // السورة واسم الجزء، وبجانب كلٍّ ⌄؛ الضغط على
+                            // الاسم أو العلامة يفتح قائمته في كارت طويل،
+                            // وارتفاع الشريط ثابت فلا تنقص مساحة القراءة.
+                            Flexible(
+                              flex: 5,
+                              child: _ReaderCapsule(
+                                label: l10n.mushafSurahTitle(
+                                  quran.getSurahNameArabic(firstSurah),
+                                ),
+                                isNight: _isNight,
+                                onTap: () => _openIndexSheet(juz: false),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              flex: 4,
+                              child: _ReaderCapsule(
+                                label: _uiDigits(
+                                  context,
+                                  l10n.mushafJuzTitle(juzNumber),
+                                ),
+                                isNight: _isNight,
+                                onTap: () => _openIndexSheet(juz: true),
+                              ),
+                            ),
+                            Expanded(
+                              child: Center(
+                                // رقم الصفحة نفسه زر هادئ بلا صندوق: ضغطه
+                                // يفتح كارت الانتقال لصفحة، وهدف لمسه ٤٨
+                                // كاملة داخل الشريط الحالي. حبة إتمام
+                                // الختمة ليست هنا: مكانها سطر رأس شريط
+                                // الآيات أسفل الصفحة حتى لا تفيّض هذا
+                                // الشريط على العروض الضيقة.
+                                child: Tooltip(
+                                  message: l10n.mushafGoToPageTitle,
+                                  child: Semantics(
+                                    button: true,
+                                    label:
+                                        '${l10n.mushafGoToPageTitle}: ${_uiDigits(context, l10n.mushafPageShort(_currentPage))}',
+                                    child: ExcludeSemantics(
+                                      child: Material(
+                                        color: Colors.transparent,
+                                        child: InkWell(
+                                          borderRadius: BorderRadius.circular(
+                                            99,
                                           ),
-                                          style: TextStyle(
-                                            color: _readerMuted,
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w800,
+                                          onTap: _openGoToPage,
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              minWidth: ThalabTouch.min,
+                                              minHeight: ThalabTouch.min,
+                                            ),
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                  ),
+                                              child: Center(
+                                                widthFactor: 1,
+                                                child: Text(
+                                                  _uiDigits(
+                                                    context,
+                                                    l10n.mushafPageShort(
+                                                      _currentPage,
+                                                    ),
+                                                  ),
+                                                  style: TextStyle(
+                                                    color: _readerMuted,
+                                                    fontSize: 12.5,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -270,56 +333,79 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    PopupMenuButton<String>(
-                      tooltip: l10n.mushafSettingsTitle,
-                      color: _isNight
-                          ? ThalabPalette.nightCard
-                          : const Color(0xFFFFFDF8),
-                      icon: Icon(Icons.more_vert_rounded, color: _readerInk),
-                      onSelected: (_) => _openSettings(),
-                      itemBuilder: (_) => [
-                        PopupMenuItem<String>(
-                          value: 'settings',
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.settings_rounded,
-                                size: 19,
+                            PopupMenuButton<String>(
+                              tooltip: l10n.mushafSettingsTitle,
+                              color: _isNight
+                                  ? ThalabPalette.nightCard
+                                  : const Color(0xFFFFFDF8),
+                              icon: Icon(
+                                Icons.more_vert_rounded,
                                 color: _readerInk,
                               ),
-                              const SizedBox(width: 9),
-                              Text(
-                                l10n.mushafSettingsTitle,
-                                style: TextStyle(color: _readerInk),
-                              ),
-                            ],
-                          ),
+                              onSelected: (_) => _openSettings(),
+                              itemBuilder: (_) => [
+                                PopupMenuItem<String>(
+                                  value: 'settings',
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.settings_rounded,
+                                        size: 19,
+                                        color: _readerInk,
+                                      ),
+                                      const SizedBox(width: 9),
+                                      Text(
+                                        l10n.mushafSettingsTitle,
+                                        style: TextStyle(color: _readerInk),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      )
+                    : const SizedBox(width: double.infinity),
               ),
               Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: 604,
-                  onPageChanged: (index) {
-                    _pageTransform.value = Matrix4.identity();
-                    setState(() {
-                      _currentPage = index + 1;
-                      _selectedVerse = null;
-                    });
-                    _savePageVisit(index + 1);
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    _pageViewport = constraints.biggest;
+                    return GestureDetector(
+                      // ضغطة واحدة على الصفحة تبدّل الأدوات. لا
+                      // double-tap هنا: كان بيأخّر الضغطة الواحدة
+                      // ~300ms والقراءة محتاجة استجابة فورية.
+                      behavior: HitTestBehavior.translucent,
+                      onTap: _toggleChrome,
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: 604,
+                        onPageChanged: (index) {
+                          // التكبير يُحفظ بين الصفحات: الصفحة
+                          // الجديدة تفتح بنفس التكبير حول مركزها.
+                          _applyZoom(_pageZoom);
+                          setState(() {
+                            _currentPage = index + 1;
+                            _selectedVerse = null;
+                          });
+                          _savePageVisit(index + 1);
+                        },
+                        itemBuilder: (_, index) =>
+                            _buildImageMushafPage(index + 1),
+                      ),
+                    );
                   },
-                  itemBuilder: (_, index) => _buildImageMushafPage(index + 1),
                 ),
               ),
-              _buildVerseStrip(pageData),
+              AnimatedSize(
+                duration: ThalabMotion.navItem,
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.bottomCenter,
+                child: _chromeVisible
+                    ? _buildVerseStrip(pageData)
+                    : const SizedBox(width: double.infinity),
+              ),
             ],
           ),
         ),
