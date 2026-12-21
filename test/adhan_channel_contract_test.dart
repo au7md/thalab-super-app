@@ -10,6 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// فالأذان يقف من غير ما المستخدم يعرف. ونفس الكلام لو اسم القناة
 /// أو مفتاح في خريطة الجدولة اتغيّر في طرف واحد: Kotlin بيقرأ
 /// (m["whenMs"] as Number) فالمفتاح الناقص يكسر الجدولة كلها.
+/// مركز الإشعارات اتقسّم لملفات part؛ القراءة بتجمع المكتبة كلها.
+String hubSource() => [
+      'lib/features/rafiq/notifications_hub_screen.dart',
+      'lib/features/rafiq/notifications_hub_load.dart',
+      'lib/features/rafiq/notifications_hub_sounds.dart',
+      'lib/features/rafiq/notifications_hub_widgets.dart',
+    ].map((p) => File(p).readAsStringSync()).join('\n');
+
 void main() {
   final service =
       File('lib/core/rafiq_notifications_service.dart').readAsStringSync();
@@ -111,8 +119,7 @@ void main() {
     expect(adhanKotlin, contains('DEFAULT_SOUND = "__default__"'));
     expect(adhanKotlin, contains('muezzin == DEFAULT_SOUND'));
     // والمعاينة في مركز الإشعارات تمر بنفس التحويل لا بقيمة فارغة.
-    final hub = File('lib/features/rafiq/notifications_hub_screen.dart')
-        .readAsStringSync();
+    final hub = hubSource();
     expect(hub, contains('nativeMuezzinArg(muezzinId, playId)'));
   });
 
@@ -144,8 +151,7 @@ void main() {
     expect(adhanKotlin, contains('adhanFileOnDevice'));
     expect(adhanKotlin, contains("muezzin.contains('/')"));
     // منتقي الاستيراد يطلب صوتًا فقط عبر قناة SAF الموجودة.
-    final hub = File('lib/features/rafiq/notifications_hub_screen.dart')
-        .readAsStringSync();
+    final hub = hubSource();
     expect(hub, contains("mimeType: 'audio/*'"));
     expect(hub, contains('Vault2Picker.pick'));
     // سقف الحجم يُفرض في الطرف الأصلي قبل النسخ للكاش وأثناءه.
@@ -179,8 +185,7 @@ void main() {
     expect(adhanKotlin, contains('"flutter.adhan_media_channel"'));
     expect(adhanKotlin, contains('"flutter.adhan_volume_key_stop"'));
     expect(adhanKotlin, contains('AudioManager.STREAM_MUSIC'));
-    final hub = File('lib/features/rafiq/notifications_hub_screen.dart')
-        .readAsStringSync();
+    final hub = hubSource();
     expect(hub, contains("'adhan_media_channel'"));
     expect(hub, contains("'adhan_volume_key_stop'"));
     final backup = File('lib/core/backup_prefs.dart').readAsStringSync();
