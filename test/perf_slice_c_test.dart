@@ -11,7 +11,20 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 /// عزل عدّاد الرئيسية، حركة دخول سريعة بسقف تتابع، مصحف أخف،
 /// وتقليص حجم آمن — عقود مصدر وسلوك حتى لا ترجع التهنيجة.
 void main() {
-  String src(String path) => File(path).readAsStringSync();
+  // مركز الإشعارات مكتبة متقسّمة: أي قراءة لملفه الأم بتجمع أجزاءه.
+  String src(String path) => path.contains('notifications_hub')
+      ? [
+          'lib/features/rafiq/notifications_hub_screen.dart',
+          'lib/features/rafiq/notifications_hub_load.dart',
+          'lib/features/rafiq/notifications_hub_sounds.dart',
+          'lib/features/rafiq/notifications_hub_widgets.dart',
+          'lib/features/rafiq/notifications_hub_status.dart',
+          'lib/features/rafiq/notifications_hub_prayers.dart',
+          'lib/features/rafiq/notifications_hub_prayer_sheet.dart',
+          'lib/features/rafiq/notifications_hub_reminders.dart',
+          'lib/features/rafiq/notifications_hub_quiet.dart',
+        ].map((p) => File(p).readAsStringSync()).join('\n')
+      : File(path).readAsStringSync();
 
   test('لا حفظ في رفيق ينتظر المزامنة الكاملة', () {
     for (final path in [

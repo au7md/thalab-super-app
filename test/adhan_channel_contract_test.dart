@@ -16,6 +16,11 @@ String hubSource() => [
       'lib/features/rafiq/notifications_hub_load.dart',
       'lib/features/rafiq/notifications_hub_sounds.dart',
       'lib/features/rafiq/notifications_hub_widgets.dart',
+      'lib/features/rafiq/notifications_hub_status.dart',
+      'lib/features/rafiq/notifications_hub_prayers.dart',
+      'lib/features/rafiq/notifications_hub_prayer_sheet.dart',
+      'lib/features/rafiq/notifications_hub_reminders.dart',
+      'lib/features/rafiq/notifications_hub_quiet.dart',
     ].map((p) => File(p).readAsStringSync()).join('\n');
 
 void main() {
