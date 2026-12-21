@@ -133,17 +133,19 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
   }
 
   String _adhkarKeyFor(_RafiqiPeriod period) => switch (period) {
-        _RafiqiPeriod.fajr || _RafiqiPeriod.morning => 'sabah',
-        _RafiqiPeriod.asr || _RafiqiPeriod.maghrib => 'masaa',
-        _RafiqiPeriod.night => 'nawm',
-      };
+    _RafiqiPeriod.fajr || _RafiqiPeriod.morning => 'sabah',
+    _RafiqiPeriod.asr || _RafiqiPeriod.maghrib => 'masaa',
+    _RafiqiPeriod.night => 'nawm',
+  };
 
   Future<void> _refresh() async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('saved_lat') ??
+    final lat =
+        prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
         30.0444;
-    final lng = prefs.getDouble('saved_lng') ??
+    final lng =
+        prefs.getDouble('saved_lng') ??
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final pt = PrayerTimes(
@@ -162,8 +164,10 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
     for (final key in const ['sabah', 'masaa', 'nawm']) {
       final category = categories.where((c) => c.key == key).firstOrNull;
       adhkarTotal[key] = category?.items.length ?? 0;
-      adhkarDone[key] = (prefs.getInt('adhkar_v2_${key}_$_dateKey') ?? 0)
-          .clamp(0, adhkarTotal[key]!);
+      adhkarDone[key] = (prefs.getInt('adhkar_v2_${key}_$_dateKey') ?? 0).clamp(
+        0,
+        adhkarTotal[key]!,
+      );
     }
 
     // الختمة النشطة من خطط المصحف نفسها، بلا اختراع تقدم.
@@ -181,11 +185,14 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
         final list = decoded is List
             ? decoded
             : decoded is Map && decoded['plans'] is List
-                ? decoded['plans'] as List
-                : const [];
+            ? decoded['plans'] as List
+            : const [];
         final plans = list.whereType<Map>().toList()
-          ..sort((a, b) => ((a['number'] as num?)?.toInt() ?? 1)
-              .compareTo((b['number'] as num?)?.toInt() ?? 1));
+          ..sort(
+            (a, b) => ((a['number'] as num?)?.toInt() ?? 1).compareTo(
+              (b['number'] as num?)?.toInt() ?? 1,
+            ),
+          );
         Map? active;
         for (final plan in plans) {
           final completed = plan['completedPages'];
@@ -198,8 +205,10 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
         active ??= plans.isEmpty ? null : plans.last;
         if (active != null) {
           hasKhatma = true;
-          wirdTotal =
-              ((active['pagesPerDay'] as num?)?.toInt() ?? 20).clamp(1, 604);
+          wirdTotal = ((active['pagesPerDay'] as num?)?.toInt() ?? 20).clamp(
+            1,
+            604,
+          );
           final completedRaw = active['completedPages'];
           final completed = <int>{
             if (completedRaw is List)
@@ -207,14 +216,17 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                 if (value is num && value >= 1 && value <= 604) value.toInt(),
           };
           final wardDates = active['wardDates'];
-          wardDoneToday = active['lastCompletedDate'] == _isoDateKey ||
+          wardDoneToday =
+              active['lastCompletedDate'] == _isoDateKey ||
               (wardDates is List && wardDates.contains(_isoDateKey));
           wirdDone = wardDoneToday
               ? wirdTotal
               : (wirdTotal == 0 ? 0 : completed.length % wirdTotal);
           khatmaPercent = (completed.length / 604 * 100).round();
-          final startPage =
-              ((active['startPage'] as num?)?.toInt() ?? 1).clamp(1, 604);
+          final startPage = ((active['startPage'] as num?)?.toInt() ?? 1).clamp(
+            1,
+            604,
+          );
           for (var i = 0; i < 604; i++) {
             final page = ((startPage - 1 + i) % 604) + 1;
             if (!completed.contains(page)) {
@@ -263,15 +275,16 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
     final selectedPhrase = phrases.isEmpty
         ? 0
         : (prefs.getInt('tasbih_phrase_idx') ?? 0).clamp(0, phrases.length - 1);
-    final tasbihTarget =
-        TasbihPhrase.sanitizeTarget(prefs.getInt('tasbih_custom_target'));
+    final tasbihTarget = TasbihPhrase.sanitizeTarget(
+      prefs.getInt('tasbih_custom_target'),
+    );
     final tasbihOpen = prefs.getBool('tasbih_open_target') ?? false;
     final savedCurrent = prefs.getInt('tasbih_current') ?? 0;
     final tasbihCurrent = savedCurrent < 0
         ? 0
         : (!tasbihOpen && savedCurrent >= tasbihTarget)
-            ? 0
-            : savedCurrent;
+        ? 0
+        : savedCurrent;
     final tasbihToday = (prefs.getInt(TasbihStats.dayKey(DateTime.now())) ?? 0)
         .clamp(0, 1 << 62);
 
@@ -331,8 +344,10 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
       _tasbihCurrent = tasbihCurrent;
       _tasbihTarget = tasbihTarget;
       _tasbihToday = tasbihToday;
-      _tasbihLifetime =
-          (prefs.getInt('tasbih_lifetime') ?? 0).clamp(0, 1 << 62);
+      _tasbihLifetime = (prefs.getInt('tasbih_lifetime') ?? 0).clamp(
+        0,
+        1 << 62,
+      );
       _tasbihRounds = (prefs.getInt('tasbih_rounds') ?? 0).clamp(0, 1 << 62);
       _tasbihOpenTarget = tasbihOpen;
       _tasbihPhrase = phrases.isEmpty ? '' : phrases[selectedPhrase];
@@ -340,8 +355,10 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
       _steps = steps;
       for (final period in _RafiqiPeriod.values) {
         _dhikrCounts[period] =
-            (prefs.getInt('rafiqi_dhikr_${period.name}_$_dateKey') ?? 0)
-                .clamp(0, 100);
+            (prefs.getInt('rafiqi_dhikr_${period.name}_$_dateKey') ?? 0).clamp(
+              0,
+              100,
+            );
       }
     });
   }
@@ -414,10 +431,7 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
     });
     Haptics.lightImpact();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(
-      TasbihStats.dayKey(DateTime.now()),
-      _tasbihToday,
-    );
+    await prefs.setInt(TasbihStats.dayKey(DateTime.now()), _tasbihToday);
     await prefs.setInt('tasbih_current', _tasbihCurrent);
     await prefs.setInt('tasbih_rounds', _tasbihRounds);
     await prefs.setInt('tasbih_lifetime', _tasbihLifetime);
@@ -454,8 +468,9 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
 
   String _formatTime(DateTime? value) {
     if (value == null) return '--:--';
-    final hour =
-        value.hour > 12 ? value.hour - 12 : (value.hour == 0 ? 12 : value.hour);
+    final hour = value.hour > 12
+        ? value.hour - 12
+        : (value.hour == 0 ? 12 : value.hour);
     final minute = value.minute.toString().padLeft(2, '0');
     final l10n = AppLocalizations.of(context);
     final period = value.hour >= 12 ? l10n.rafiqHomePm : l10n.rafiqHomeAm;
@@ -490,8 +505,8 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
     final remaining = nextTime == null
         ? Duration.zero
         : nextTime.difference(now).isNegative
-            ? Duration.zero
-            : nextTime.difference(now);
+        ? Duration.zero
+        : nextTime.difference(now);
     final countdown = _digits(
       '${remaining.inHours}:${(remaining.inMinutes % 60).toString().padLeft(2, '0')}',
     );
@@ -689,8 +704,9 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                                     height: 44,
                                     decoration: BoxDecoration(
                                       color: isDark
-                                          ? ThalabPalette.orange
-                                              .withValues(alpha: 0.18)
+                                          ? ThalabPalette.orange.withValues(
+                                              alpha: 0.18,
+                                            )
                                           : const Color(0xFFFFF1DE),
                                       borderRadius: BorderRadius.circular(14),
                                     ),
@@ -864,10 +880,10 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                                   dhikrCount >= 100
                                       ? l10n.rafiqiDhikrDone
                                       : dhikrCount == 0
-                                          ? l10n.rafiqiDhikrTap(_digits(100))
-                                          : l10n.rafiqiDhikrLeft(
-                                              _digits(100 - dhikrCount),
-                                            ),
+                                      ? l10n.rafiqiDhikrTap(_digits(100))
+                                      : l10n.rafiqiDhikrLeft(
+                                          _digits(100 - dhikrCount),
+                                        ),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     color: Color(0xFFBFE8CF),
@@ -902,16 +918,17 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                                           ),
                                     progress: _hasKhatma
                                         ? (_wirdTotal == 0
-                                            ? 0
-                                            : _wirdDone / _wirdTotal)
+                                              ? 0
+                                              : _wirdDone / _wirdTotal)
                                         : _lastMushafPage / 604,
                                     buttonLabel: l10n.rafiqiCompletePage,
                                     card: card,
                                     border: border,
                                     ink: pageInk,
                                     muted: muted,
-                                    onTap: () => _open(QuranScreen(
-                                        initialPage: _lastMushafPage)),
+                                    onTap: () => _open(
+                                      QuranScreen(initialPage: _lastMushafPage),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 11),
@@ -934,7 +951,8 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                                     ink: pageInk,
                                     muted: muted,
                                     onTap: () => _open(
-                                        const QuranScreen(openKhatma: true)),
+                                      const QuranScreen(openKhatma: true),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1029,67 +1047,68 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
     final named = _userName.isNotEmpty;
     return switch (period) {
       _RafiqiPeriod.fajr => _PeriodCopy(
-          greeting: named
-              ? l10n.rafiqiGreetFajrNamed(_userName)
-              : l10n.rafiqiGreetFajr,
-          sub: l10n.rafiqiSubFajr,
-          heroTitle: l10n.rafiqiHeroFajrTitle,
-          heroBody: l10n.rafiqiHeroFajrBody,
-          goLabel: l10n.rafiqiHeroFajrGo,
-          dhikr: l10n.rafiqiDhikrFajr,
-          dhikrSource: l10n.rafiqiDhikrFajrSource,
-          destination: const AdhkarHubScreen(initialCategoryKey: 'sabah'),
-        ),
+        greeting: named
+            ? l10n.rafiqiGreetFajrNamed(_userName)
+            : l10n.rafiqiGreetFajr,
+        sub: l10n.rafiqiSubFajr,
+        heroTitle: l10n.rafiqiHeroFajrTitle,
+        heroBody: l10n.rafiqiHeroFajrBody,
+        goLabel: l10n.rafiqiHeroFajrGo,
+        dhikr: l10n.rafiqiDhikrFajr,
+        dhikrSource: l10n.rafiqiDhikrFajrSource,
+        destination: const AdhkarHubScreen(initialCategoryKey: 'sabah'),
+      ),
       _RafiqiPeriod.morning => _PeriodCopy(
-          greeting: named
-              ? l10n.rafiqiGreetMorningNamed(_userName)
-              : l10n.rafiqiGreetMorning,
-          sub: l10n.rafiqiSubMorning,
-          heroTitle: l10n.rafiqiHeroMorningTitle,
-          heroBody: l10n.rafiqiHeroMorningBody(
-            _digits(_wirdDone),
-            _digits(_wirdTotal),
-          ),
-          goLabel: l10n.rafiqiHeroMorningGo,
-          dhikr: l10n.rafiqiDhikrMorning,
-          dhikrSource: l10n.rafiqiDhikrMorningSource,
-          destination: QuranScreen(initialPage: _lastMushafPage),
+        greeting: named
+            ? l10n.rafiqiGreetMorningNamed(_userName)
+            : l10n.rafiqiGreetMorning,
+        sub: l10n.rafiqiSubMorning,
+        heroTitle: l10n.rafiqiHeroMorningTitle,
+        heroBody: l10n.rafiqiHeroMorningBody(
+          _digits(_wirdDone),
+          _digits(_wirdTotal),
         ),
+        goLabel: l10n.rafiqiHeroMorningGo,
+        dhikr: l10n.rafiqiDhikrMorning,
+        dhikrSource: l10n.rafiqiDhikrMorningSource,
+        destination: QuranScreen(initialPage: _lastMushafPage),
+      ),
       _RafiqiPeriod.asr => _PeriodCopy(
-          greeting:
-              named ? l10n.rafiqiGreetAsrNamed(_userName) : l10n.rafiqiGreetAsr,
-          sub: l10n.rafiqiSubAsr,
-          heroTitle: l10n.rafiqiHeroAsrTitle,
-          heroBody: l10n.rafiqiHeroAsrBody,
-          goLabel: l10n.rafiqiHeroAsrGo,
-          dhikr: l10n.rafiqiDhikrAsr,
-          dhikrSource: l10n.rafiqiDhikrAsrSource,
-          destination: const AdhkarHubScreen(initialCategoryKey: 'masaa'),
-        ),
+        greeting: named
+            ? l10n.rafiqiGreetAsrNamed(_userName)
+            : l10n.rafiqiGreetAsr,
+        sub: l10n.rafiqiSubAsr,
+        heroTitle: l10n.rafiqiHeroAsrTitle,
+        heroBody: l10n.rafiqiHeroAsrBody,
+        goLabel: l10n.rafiqiHeroAsrGo,
+        dhikr: l10n.rafiqiDhikrAsr,
+        dhikrSource: l10n.rafiqiDhikrAsrSource,
+        destination: const AdhkarHubScreen(initialCategoryKey: 'masaa'),
+      ),
       _RafiqiPeriod.maghrib => _PeriodCopy(
-          greeting: named
-              ? l10n.rafiqiGreetMaghribNamed(_userName)
-              : l10n.rafiqiGreetMaghrib,
-          sub: l10n.rafiqiSubMaghrib,
-          heroTitle: l10n.rafiqiHeroMaghribTitle,
-          heroBody: l10n.rafiqiHeroMaghribBody,
-          goLabel: l10n.rafiqiHeroMaghribGo,
-          dhikr: l10n.rafiqiDhikrMaghrib,
-          dhikrSource: l10n.rafiqiDhikrMaghribSource,
-          destination: QuranScreen(initialPage: _lastMushafPage),
-        ),
+        greeting: named
+            ? l10n.rafiqiGreetMaghribNamed(_userName)
+            : l10n.rafiqiGreetMaghrib,
+        sub: l10n.rafiqiSubMaghrib,
+        heroTitle: l10n.rafiqiHeroMaghribTitle,
+        heroBody: l10n.rafiqiHeroMaghribBody,
+        goLabel: l10n.rafiqiHeroMaghribGo,
+        dhikr: l10n.rafiqiDhikrMaghrib,
+        dhikrSource: l10n.rafiqiDhikrMaghribSource,
+        destination: QuranScreen(initialPage: _lastMushafPage),
+      ),
       _RafiqiPeriod.night => _PeriodCopy(
-          greeting: named
-              ? l10n.rafiqiGreetNightNamed(_userName)
-              : l10n.rafiqiGreetNight,
-          sub: l10n.rafiqiSubNight,
-          heroTitle: l10n.rafiqiHeroNightTitle,
-          heroBody: l10n.rafiqiHeroNightBody,
-          goLabel: l10n.rafiqiHeroNightGo,
-          dhikr: l10n.rafiqiDhikrNight,
-          dhikrSource: l10n.rafiqiDhikrNightSource,
-          destination: const AdhkarHubScreen(initialCategoryKey: 'nawm'),
-        ),
+        greeting: named
+            ? l10n.rafiqiGreetNightNamed(_userName)
+            : l10n.rafiqiGreetNight,
+        sub: l10n.rafiqiSubNight,
+        heroTitle: l10n.rafiqiHeroNightTitle,
+        heroBody: l10n.rafiqiHeroNightBody,
+        goLabel: l10n.rafiqiHeroNightGo,
+        dhikr: l10n.rafiqiDhikrNight,
+        dhikrSource: l10n.rafiqiDhikrNightSource,
+        destination: const AdhkarHubScreen(initialCategoryKey: 'nawm'),
+      ),
     };
   }
 }
@@ -1141,8 +1160,8 @@ class _PeriodChip extends StatelessWidget {
         child: Material(
           color: selected ? ThalabPalette.orange : card,
           shape: StadiumBorder(
-              side:
-                  BorderSide(color: selected ? ThalabPalette.orange : border)),
+            side: BorderSide(color: selected ? ThalabPalette.orange : border),
+          ),
           child: InkWell(
             customBorder: const StadiumBorder(),
             onTap: onTap,
@@ -1405,10 +1424,7 @@ class _PathStep extends StatelessWidget {
             border: last
                 ? null
                 : Border(
-                    bottom: BorderSide(
-                      color: border,
-                      style: BorderStyle.solid,
-                    ),
+                    bottom: BorderSide(color: border, style: BorderStyle.solid),
                   ),
           ),
           child: Row(
@@ -1423,8 +1439,8 @@ class _PathStep extends StatelessWidget {
                     color: done
                         ? const Color(0xFF2E9E6B)
                         : now
-                            ? ThalabPalette.orange
-                            : const Color(0xFFE5D3AE),
+                        ? ThalabPalette.orange
+                        : const Color(0xFFE5D3AE),
                     width: 2,
                   ),
                   boxShadow: now
@@ -1438,8 +1454,11 @@ class _PathStep extends StatelessWidget {
                       : null,
                 ),
                 child: done
-                    ? const Icon(Icons.check_rounded,
-                        color: Colors.white, size: 17)
+                    ? const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 17,
+                      )
                     : null,
               ),
               const SizedBox(width: 12),
@@ -1472,15 +1491,17 @@ class _PathStep extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color:
-                        ThalabPalette.accent(context).withValues(alpha: 0.16),
+                    color: ThalabPalette.accent(context)
+                        .withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     nowLabel,
                     style: TextStyle(
                       color: ThalabPalette.readable(
-                          context, ThalabPalette.accent(context)),
+                        context,
+                        ThalabPalette.accent(context),
+                      ),
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
                     ),
@@ -1567,10 +1588,12 @@ class _ProgressCard extends StatelessWidget {
           FilledButton(
             onPressed: onTap,
             style: FilledButton.styleFrom(
-              backgroundColor:
-                  ThalabPalette.accent(context).withValues(alpha: 0.16),
+              backgroundColor: ThalabPalette.accent(context)
+                  .withValues(alpha: 0.16),
               foregroundColor: ThalabPalette.readable(
-                  context, ThalabPalette.accent(context)),
+                context,
+                ThalabPalette.accent(context),
+              ),
               minimumSize: const Size(0, ThalabTouch.min),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               shape: RoundedRectangleBorder(

@@ -27,8 +27,9 @@ Widget _app(Locale locale) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('رفيقي بالمحاكاة: فترة ومسار وذكر وبطاقات حية على 360x800',
-      (tester) async {
+  testWidgets('رفيقي بالمحاكاة: فترة ومسار وذكر وبطاقات حية على 360x800', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

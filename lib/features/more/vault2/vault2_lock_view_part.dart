@@ -67,7 +67,9 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                           alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
                         ),
                         shape: BoxShape.circle,
-                        border: Border.all(color: ThalabPalette.border(context)),
+                        border: Border.all(
+                          color: ThalabPalette.border(context),
+                        ),
                       ),
                       child: Icon(
                         Icons.lock_outline_rounded,
@@ -148,12 +150,15 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                         width: 56,
                         height: 56,
                         decoration: BoxDecoration(
-                          color: ThalabPalette.readable(
-                            context,
-                            ThalabPalette.gold,
-                          ).withValues(
-                            alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
-                          ),
+                          color:
+                              ThalabPalette.readable(
+                                context,
+                                ThalabPalette.gold,
+                              ).withValues(
+                                alpha: ThalabPalette.isDark(context)
+                                    ? 0.18
+                                    : 0.12,
+                              ),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(

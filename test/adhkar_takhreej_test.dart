@@ -2,6 +2,7 @@
 // والموثّق فقط يحمل عزوًا (كتاب + رقم أو سورة/آية)، وغير الموثّق
 // يُعرض صراحة «لم يُوثق مصدره بعد» بلا أي رقم مختلق.
 import 'dart:ui' show Color;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/adhkar_data.dart';
 import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
@@ -16,15 +17,21 @@ void main() {
     final all = AdhkarRepository.allAdhkar;
     expect(all.length, 118); // 72 أصلية + 46 أذكار متنوعة موثقة
     for (final d in all) {
-      expect(d.sourceStatus, isNot(DhikrSourceStatus.notApplicable),
-          reason: d.text);
+      expect(
+        d.sourceStatus,
+        isNot(DhikrSourceStatus.notApplicable),
+        reason: d.text,
+      );
       if (d.sourceStatus == DhikrSourceStatus.verified) {
         expect(d.source, isNotEmpty, reason: d.text);
         // عزو موثّق = رقم حديث/حصن أو موضع قرآني، لا اسم كتاب مجرد.
         expect(d.source, matches(RegExp(r'\d')), reason: d.source);
       } else {
-        expect(d.source, isEmpty,
-            reason: 'غير الموثّق لا يحمل عزوًا: ${d.text}');
+        expect(
+          d.source,
+          isEmpty,
+          reason: 'غير الموثّق لا يحمل عزوًا: ${d.text}',
+        );
       }
     }
     expect(AdhkarRepository.verifiedSourceCount, 89);
@@ -70,8 +77,9 @@ void main() {
 
   testWidgets('القارئ يصرّح بغير الموثّق ولا يختلق عزوًا', (t) async {
     seedPreferences();
-    final item = AdhkarRepository.morningAdhkar
-        .firstWhere((d) => d.sourceStatus == DhikrSourceStatus.unverified);
+    final item = AdhkarRepository.morningAdhkar.firstWhere(
+      (d) => d.sourceStatus == DhikrSourceStatus.unverified,
+    );
     await renderScreen(
       t,
       AdhkarReaderScreen(

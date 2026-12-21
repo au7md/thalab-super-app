@@ -96,12 +96,10 @@ abstract final class AdhkarProgress {
     SharedPreferences prefs, {
     required Iterable<String> knownTexts,
   }) async {
-    final saved =
-        prefs.getStringList(favoritesPrefsKey) ?? const <String>[];
+    final saved = prefs.getStringList(favoritesPrefsKey) ?? const <String>[];
     if (saved.isEmpty) return saved;
     final legacyToStable = <String, String>{
-      for (final text in knownTexts)
-        legacyDhikrKey(text): stableDhikrKey(text),
+      for (final text in knownTexts) legacyDhikrKey(text): stableDhikrKey(text),
     };
     final migrated = <String>[];
     final seen = <String>{};
@@ -147,12 +145,14 @@ abstract final class AdhkarProgress {
       total += prefs.getInt(categoryStoreKey(key, today)) ?? 0;
     }
     final sameDay = prefs.getString('adhkar_progress_date') == today;
-    final previous =
-        sameDay ? (prefs.getInt('adhkar_completed_today') ?? 0) : 0;
+    final previous = sameDay
+        ? (prefs.getInt('adhkar_completed_today') ?? 0)
+        : 0;
     // إعادة تعيين صريحة لقسم (doneCount=0) تُنقص الموحّد لمجموع
     // الأقسام الفعلي؛ غيرها لا يُنقص ما سجّلته الشاشة القديمة.
-    final unified =
-        doneCount == 0 ? total : (total > previous ? total : previous);
+    final unified = doneCount == 0
+        ? total
+        : (total > previous ? total : previous);
     await prefs.setString('adhkar_progress_date', today);
     await prefs.setInt('adhkar_completed_today', unified);
     return unified;
@@ -213,14 +213,18 @@ abstract final class AdhkarProgress {
 abstract final class DatedPrefsPrune {
   static const int keepDays = 60;
 
-  static final RegExp _adhkarKey =
-      RegExp(r'^adhkar_v2_[a-z]+_(\d{4})-(\d{1,2})-(\d{1,2})$');
-  static final RegExp _tasbihKey =
-      RegExp(r'^tasbih_daily_(\d{4})_(\d{1,2})_(\d{1,2})$');
+  static final RegExp _adhkarKey = RegExp(
+    r'^adhkar_v2_[a-z]+_(\d{4})-(\d{1,2})-(\d{1,2})$',
+  );
+  static final RegExp _tasbihKey = RegExp(
+    r'^tasbih_daily_(\d{4})_(\d{1,2})_(\d{1,2})$',
+  );
   static final RegExp _rafiqiKey = RegExp(
-      r'^rafiqi_(?:steps|step_overrides|dhikr_[a-z]+)_(\d{4})-(\d{1,2})-(\d{1,2})$');
-  static final RegExp _khatmaTaskKey =
-      RegExp(r'^[^:]+:(\d{4})-(\d{2})-(\d{2})$');
+    r'^rafiqi_(?:steps|step_overrides|dhikr_[a-z]+)_(\d{4})-(\d{1,2})-(\d{1,2})$',
+  );
+  static final RegExp _khatmaTaskKey = RegExp(
+    r'^[^:]+:(\d{4})-(\d{2})-(\d{2})$',
+  );
 
   static DateTime? _validDate(String y, String m, String d) {
     final year = int.parse(y);
@@ -246,8 +250,9 @@ abstract final class DatedPrefsPrune {
       final match = pattern.firstMatch(key);
       if (match != null) {
         return _isStale(
-            _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
-            cutoff);
+          _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
+          cutoff,
+        );
       }
     }
     return false;
@@ -269,15 +274,19 @@ abstract final class DatedPrefsPrune {
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         if (decoded is Map) {
-          final cutoff =
-              DateTime(today.year, today.month, today.day - keepDays);
+          final cutoff = DateTime(
+            today.year,
+            today.month,
+            today.day - keepDays,
+          );
           final before = decoded.length;
           decoded.removeWhere((key, _) {
             final match = _khatmaTaskKey.firstMatch('$key');
             if (match == null) return false;
             return _isStale(
-                _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
-                cutoff);
+              _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
+              cutoff,
+            );
           });
           if (decoded.length != before) {
             removed += before - decoded.length;

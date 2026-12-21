@@ -55,23 +55,23 @@ void main() {
   ];
 
   test('السجل للباقي فقط: طلاب/تركيز/جيب/صدقة/أدوات/نسخ/ملاحظات', () {
-    expect(
-      MoreRegistry.all.map((t) => t.id),
-      [
-        'student_hub',
-        'focus',
-        'vault',
-        'sadaqah',
-        'age',
-        'password',
-        'text',
-        'qr',
-        'backup',
-        'notes',
-      ],
-    );
-    expect(
-        MoreRegistry.smallTools.map((t) => t.id), ['age', 'password', 'text']);
+    expect(MoreRegistry.all.map((t) => t.id), [
+      'student_hub',
+      'focus',
+      'vault',
+      'sadaqah',
+      'age',
+      'password',
+      'text',
+      'qr',
+      'backup',
+      'notes',
+    ]);
+    expect(MoreRegistry.smallTools.map((t) => t.id), [
+      'age',
+      'password',
+      'text',
+    ]);
     for (final id in removedIds) {
       expect(MoreRegistry.byId(id), isNull, reason: id);
     }
@@ -260,7 +260,9 @@ void main() {
     expect(decoded.containsKey('habitHistory'), isFalse);
     expect(decoded.containsKey('favoriteTools'), isFalse);
     expect(
-        (decoded['stats'] as Map).containsKey('lifetimeHabitsDone'), isFalse);
+      (decoded['stats'] as Map).containsKey('lifetimeHabitsDone'),
+      isFalse,
+    );
     expect(json.contains('expenses_v1'), isFalse);
     expect(json.contains('vault2_index_v1'), isFalse);
     expect(json.contains('thalab_habits_v2_json'), isFalse);

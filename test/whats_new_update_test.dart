@@ -91,20 +91,33 @@ void main() {
       final en = lookupAppLocalizations(const Locale('en'));
       expect(releaseNotesFor(AppInfo.version, ar), isNotEmpty);
       expect(releaseNotesFor(AppInfo.version, en), isNotEmpty);
-      expect(releaseNotesFor(AppInfo.version, en)!.first,
-          isNot(releaseNotesFor(AppInfo.version, ar)!.first));
+      expect(
+        releaseNotesFor(AppInfo.version, en)!.first,
+        isNot(releaseNotesFor(AppInfo.version, ar)!.first),
+      );
     });
 
     test('إصدار غير مسجل: null لا نصوص مخترعة', () {
-      expect(releaseNotesFor('99.0.0', lookupAppLocalizations(const Locale('ar'))), isNull);
-      expect(releaseNotesFor('', lookupAppLocalizations(const Locale('ar'))), isNull);
+      expect(
+        releaseNotesFor('99.0.0', lookupAppLocalizations(const Locale('ar'))),
+        isNull,
+      );
+      expect(
+        releaseNotesFor('', lookupAppLocalizations(const Locale('ar'))),
+        isNull,
+      );
     });
 
     test('لا نصوص لإصدارات مستقبلية لم تُبنَ بعد', () {
       // الصدق: الخريطة لا تحمل إلا إصدارات وُجدت فعلًا (<= الجاري).
-      for (final v in kWhatIsNew(lookupAppLocalizations(const Locale('ar'))).keys) {
-        expect(compareVersions(v, AppInfo.version), lessThanOrEqualTo(0),
-            reason: 'نصوص $v سابقة لأوانها: الإصدار الجاري ${AppInfo.version}');
+      for (final v in kWhatIsNew(
+        lookupAppLocalizations(const Locale('ar')),
+      ).keys) {
+        expect(
+          compareVersions(v, AppInfo.version),
+          lessThanOrEqualTo(0),
+          reason: 'نصوص $v سابقة لأوانها: الإصدار الجاري ${AppInfo.version}',
+        );
       }
     });
   });
@@ -115,14 +128,13 @@ void main() {
       String? latest = '1.1.1',
       bool failed = false,
       String? dismissed,
-    }) =>
-        resolveUpdateState(
-          enabled: enabled,
-          latest: latest,
-          fetchFailed: failed,
-          current: '1.1.1',
-          dismissedVersion: dismissed,
-        );
+    }) => resolveUpdateState(
+      enabled: enabled,
+      latest: latest,
+      fetchFailed: failed,
+      current: '1.1.1',
+      dismissedVersion: dismissed,
+    );
 
     test('الإيقاف يلغي كل شيء', () {
       final r = resolve(enabled: false, latest: '99.0.0');
@@ -185,14 +197,14 @@ void main() {
   group('شريط التحديث', () {
     testWidgets('حالة المتاح بالعربية مع نسخ وإخفاء', (t) async {
       var dismissed = false;
-      await t.pumpWidget(_app(UpdateBanner(
-        version: '1.2.0',
-        onDismiss: () => dismissed = true,
-      )));
+      await t.pumpWidget(
+        _app(UpdateBanner(version: '1.2.0', onDismiss: () => dismissed = true)),
+      );
       // إشعار خطوط النظام بعد loadFonts يصل بزمن حقيقي؛ نفرّغه
       // والشجرة حية حتى لا يبقى transient callback بعد الإغلاق.
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await t.pump();
       expect(find.text('نسخة 1.2.0 متاحة'), findsOneWidget);
       expect(find.byTooltip('انسخ رابط التحميل'), findsOneWidget);
@@ -203,10 +215,12 @@ void main() {
 
     testWidgets('حالات الفحص/المحدّث/الخطأ/الإيقاف بالإنجليزية', (t) async {
       Future<void> pumpState(UpdateCheckState s, String text) async {
-        await t.pumpWidget(_app(
-          UpdateBanner.status(state: s, onRetry: () {}, onDismiss: () {}),
-          locale: LocaleController.english,
-        ));
+        await t.pumpWidget(
+          _app(
+            UpdateBanner.status(state: s, onRetry: () {}, onDismiss: () {}),
+            locale: LocaleController.english,
+          ),
+        );
         await t.pump();
         await t.pump(const Duration(milliseconds: 400));
         expect(find.textContaining(text), findsOneWidget, reason: '$s');
@@ -214,17 +228,23 @@ void main() {
 
       await pumpState(UpdateCheckState.checking, 'Checking for updates');
       await pumpState(
-          UpdateCheckState.upToDate, "You're on the latest version");
+        UpdateCheckState.upToDate,
+        "You're on the latest version",
+      );
       await pumpState(UpdateCheckState.error, "Couldn't check");
       expect(find.text('Try again'), findsOneWidget);
       await pumpState(UpdateCheckState.disabled, 'Automatic update checks');
     });
 
     testWidgets('تقليل الحركة: لا مؤشر دوّار أثناء الفحص', (t) async {
-      await t.pumpWidget(_app(MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: const UpdateBanner.status(state: UpdateCheckState.checking),
-      )));
+      await t.pumpWidget(
+        _app(
+          MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: const UpdateBanner.status(state: UpdateCheckState.checking),
+          ),
+        ),
+      );
       await t.pump();
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('بندور على تحديث…'), findsOneWidget);
@@ -233,13 +253,22 @@ void main() {
   });
 
   group('حوار «الجديد» مرة واحدة', () {
-    Future<BuildContext> pumpHost(WidgetTester t,
-        {Locale locale = LocaleController.arabic}) async {
+    Future<BuildContext> pumpHost(
+      WidgetTester t, {
+      Locale locale = LocaleController.arabic,
+    }) async {
       late BuildContext ctx;
-      await t.pumpWidget(_app(Builder(builder: (c) {
-        ctx = c;
-        return const SizedBox.expand();
-      }), locale: locale));
+      await t.pumpWidget(
+        _app(
+          Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox.expand();
+            },
+          ),
+          locale: locale,
+        ),
+      );
       await t.pump();
       return ctx;
     }

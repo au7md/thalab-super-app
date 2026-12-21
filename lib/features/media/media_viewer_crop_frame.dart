@@ -52,8 +52,9 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
       // ركن: البعد الأكبر حركةً يقود، والآخر يتبعه.
       final wFromH = r.width + dRight - dLeft;
       final wFromV = (r.height + dBottom - dTop) * target;
-      candW =
-          (dRight - dLeft).abs() >= (dBottom - dTop).abs() ? wFromH : wFromV;
+      candW = (dRight - dLeft).abs() >= (dBottom - dTop).abs()
+          ? wFromH
+          : wFromV;
     } else if (dragL || dragR) {
       candW = r.width + dRight - dLeft;
     } else {
@@ -64,13 +65,13 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
     final availW = dragL
         ? r.right
         : dragR
-            ? 1.0 - r.left
-            : 1.0;
+        ? 1.0 - r.left
+        : 1.0;
     final availH = dragT
         ? r.bottom
         : dragB
-            ? 1.0 - r.top
-            : 1.0;
+        ? 1.0 - r.top
+        : 1.0;
     var maxW = availW < availH * target ? availW : availH * target;
     if (maxW < minW) maxW = minW;
     final w = candW.clamp(minW, maxW);
@@ -93,12 +94,9 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
     } else {
       t = (r.center.dy - h / 2).clamp(0.0, 1.0 - h);
     }
-    widget.onRectChanged(Rect.fromLTWH(
-      l.clamp(0.0, 1.0 - w),
-      t.clamp(0.0, 1.0 - h),
-      w,
-      h,
-    ));
+    widget.onRectChanged(
+      Rect.fromLTWH(l.clamp(0.0, 1.0 - w), t.clamp(0.0, 1.0 - h), w, h),
+    );
   }
 
   @override
@@ -120,9 +118,7 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
             Positioned.fill(child: widget.child),
             Positioned.fill(
               child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _CropMaskPainter(cropRect: rect),
-                ),
+                child: CustomPaint(painter: _CropMaskPainter(cropRect: rect)),
               ),
             ),
             Positioned.fromRect(
@@ -141,22 +137,46 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
                 child: Container(color: Colors.transparent),
               ),
             ),
-            _buildHandle(rect.left, rect.top,
-                (d) => _updateEdge(dLeft: d.dx / w, dTop: d.dy / h)),
-            _buildHandle(rect.right, rect.top,
-                (d) => _updateEdge(dRight: d.dx / w, dTop: d.dy / h)),
-            _buildHandle(rect.left, rect.bottom,
-                (d) => _updateEdge(dLeft: d.dx / w, dBottom: d.dy / h)),
-            _buildHandle(rect.right, rect.bottom,
-                (d) => _updateEdge(dRight: d.dx / w, dBottom: d.dy / h)),
             _buildHandle(
-                rect.center.dx, rect.top, (d) => _updateEdge(dTop: d.dy / h)),
-            _buildHandle(rect.center.dx, rect.bottom,
-                (d) => _updateEdge(dBottom: d.dy / h)),
+              rect.left,
+              rect.top,
+              (d) => _updateEdge(dLeft: d.dx / w, dTop: d.dy / h),
+            ),
             _buildHandle(
-                rect.left, rect.center.dy, (d) => _updateEdge(dLeft: d.dx / w)),
-            _buildHandle(rect.right, rect.center.dy,
-                (d) => _updateEdge(dRight: d.dx / w)),
+              rect.right,
+              rect.top,
+              (d) => _updateEdge(dRight: d.dx / w, dTop: d.dy / h),
+            ),
+            _buildHandle(
+              rect.left,
+              rect.bottom,
+              (d) => _updateEdge(dLeft: d.dx / w, dBottom: d.dy / h),
+            ),
+            _buildHandle(
+              rect.right,
+              rect.bottom,
+              (d) => _updateEdge(dRight: d.dx / w, dBottom: d.dy / h),
+            ),
+            _buildHandle(
+              rect.center.dx,
+              rect.top,
+              (d) => _updateEdge(dTop: d.dy / h),
+            ),
+            _buildHandle(
+              rect.center.dx,
+              rect.bottom,
+              (d) => _updateEdge(dBottom: d.dy / h),
+            ),
+            _buildHandle(
+              rect.left,
+              rect.center.dy,
+              (d) => _updateEdge(dLeft: d.dx / w),
+            ),
+            _buildHandle(
+              rect.right,
+              rect.center.dy,
+              (d) => _updateEdge(dRight: d.dx / w),
+            ),
           ],
         );
       },
@@ -180,7 +200,7 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
               shape: BoxShape.circle,
               border: Border.all(color: GallerySunny.orange, width: 2.5),
               boxShadow: const [
-                BoxShadow(color: Colors.black54, blurRadius: 4)
+                BoxShadow(color: Colors.black54, blurRadius: 4),
               ],
             ),
           ),

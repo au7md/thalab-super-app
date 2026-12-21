@@ -113,9 +113,11 @@ String decodeM3uBytes(List<int> bytes) {
     final littleEndian = bytes[0] == 0xFF;
     final units = <int>[];
     for (var i = 2; i + 1 < bytes.length; i += 2) {
-      units.add(littleEndian
-          ? bytes[i] | (bytes[i + 1] << 8)
-          : (bytes[i] << 8) | bytes[i + 1]);
+      units.add(
+        littleEndian
+            ? bytes[i] | (bytes[i + 1] << 8)
+            : (bytes[i] << 8) | bytes[i + 1],
+      );
     }
     return String.fromCharCodes(units);
   }
@@ -170,11 +172,13 @@ M3uParseResult parseM3u(String raw, {int maxEntries = 10000}) {
     if (entries.length >= maxEntries) {
       truncated++;
     } else {
-      entries.add(M3uEntry(
-        _normalizeLocation(line),
-        title: pendingTitle,
-        durationSeconds: pendingDuration,
-      ));
+      entries.add(
+        M3uEntry(
+          _normalizeLocation(line),
+          title: pendingTitle,
+          durationSeconds: pendingDuration,
+        ),
+      );
     }
     pendingTitle = null;
     pendingDuration = null;
@@ -267,8 +271,8 @@ M3uExportResult buildM3uExport({
     final label = title.isEmpty
         ? _basename(track.path)
         : (artist.isNotEmpty && !title.startsWith(artist)
-            ? '$artist - $title'
-            : title);
+              ? '$artist - $title'
+              : title);
     final duration = track.durationSeconds > 0 ? track.durationSeconds : -1;
     buf.writeln('#EXTINF:$duration,${_oneLine(label)}');
     buf.writeln(track.path.trim());
@@ -438,7 +442,8 @@ Set<String> _titleCandidates(String title, Map<String, Set<String>> byTitle) {
   final dash = title.lastIndexOf(' - ');
   if (dash > 0) {
     out.addAll(
-        byTitle[_normTitle(title.substring(dash + 3))] ?? const <String>{});
+      byTitle[_normTitle(title.substring(dash + 3))] ?? const <String>{},
+    );
   }
   return out;
 }

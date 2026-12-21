@@ -52,14 +52,21 @@ Future<void> showReportProblemSheet(BuildContext context) async {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.reportTitle,
-                  style: const TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.w900)),
+              Text(
+                l10n.reportTitle,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
               const SizedBox(height: 6),
               Text(
                 l10n.reportIntro,
                 style: TextStyle(
-                    fontSize: 12.5, color: thalabMuted(ctx), height: 1.5),
+                  fontSize: 12.5,
+                  color: thalabMuted(ctx),
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 14),
               TextField(
@@ -113,7 +120,8 @@ Future<void> showReportProblemSheet(BuildContext context) async {
                   Expanded(
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                          backgroundColor: ThalabTheme.foxOrange),
+                        backgroundColor: ThalabTheme.foxOrange,
+                      ),
                       onPressed: () =>
                           Navigator.pop(ctx, _ReportAction.prepare),
                       icon: Icon(
@@ -157,10 +165,12 @@ Future<void> showReportProblemSheet(BuildContext context) async {
     ..writeln(l10n.reportLocale(locale))
     ..writeln('');
   if (includeLog) {
-    body.writeln(await ErrorLog.instance.exportText(
-      title: l10n.errorLogExportTitle,
-      emptyText: l10n.errorLogExportEmpty,
-    ));
+    body.writeln(
+      await ErrorLog.instance.exportText(
+        title: l10n.errorLogExportTitle,
+        emptyText: l10n.errorLogExportEmpty,
+      ),
+    );
   } else {
     body.writeln(l10n.reportLogNotIncluded);
   }
@@ -173,7 +183,8 @@ Future<void> showReportProblemSheet(BuildContext context) async {
   // فتح البريد موجهًا للمطوّر عبر قناة الروابط القائمة نفسها
   // (مسار user-confirmed يسمح mailto أصلًا في السياسة الأصلية).
   // الموضوع والجسم مرمّزان، فلا مسافات ولا تحكم في الرابط.
-  final mailto = 'mailto:$email'
+  final mailto =
+      'mailto:$email'
       '?subject=${Uri.encodeComponent(l10n.reportSubject)}'
       '&body=${Uri.encodeComponent(body.toString())}';
   var opened = false;
@@ -181,7 +192,7 @@ Future<void> showReportProblemSheet(BuildContext context) async {
     const channel = MethodChannel('com.au7md.thalab_app/audio_studio');
     opened =
         await channel.invokeMethod('openUserConfirmedUrl', {'url': mailto}) ==
-            true;
+        true;
   } catch (_) {
     opened = false;
   }

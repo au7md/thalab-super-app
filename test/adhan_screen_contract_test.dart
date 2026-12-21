@@ -20,9 +20,11 @@ void main() {
   final service = read('lib/core/rafiq_notifications_service.dart');
   final main = read('lib/main.dart');
   final native = read(
-      'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt');
+    'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt',
+  );
   final activity = read(
-      'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt');
+    'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt',
+  );
   final manifest = read('android/app/src/main/AndroidManifest.xml');
 
   group('حمولة ولوحات', () {
@@ -96,8 +98,9 @@ void main() {
           0xFFE6DDFB,
         ],
       };
-      List<Color> colors(Object v) =>
-          [for (final c in v as List<int>) Color(c)];
+      List<Color> colors(Object v) => [
+        for (final c in v as List<int>) Color(c),
+      ];
       for (final e in expected.entries) {
         final p = AdhanPalette.forKey(e.key);
         final v = e.value;
@@ -107,11 +110,13 @@ void main() {
         expect(p.glow, Color(v[2] as int), reason: '${e.key} glow');
         expect(p.glowAlignment, v[3], reason: '${e.key} glowAlign');
         expect(p.accent, Color(v[4] as int), reason: '${e.key} accent');
-        expect(p.accentLight, Color(v[5] as int),
-            reason: '${e.key} accentLight');
+        expect(
+          p.accentLight,
+          Color(v[5] as int),
+          reason: '${e.key} accentLight',
+        );
         expect(p.discInk, Color(v[6] as int), reason: '${e.key} discInk');
-        expect(p.discSoft, Color(v[7] as int),
-            reason: '${e.key} discSoft');
+        expect(p.discSoft, Color(v[7] as int), reason: '${e.key} discSoft');
         // الحبر والبطاقة والخط مشتركة بين الفروض الخمسة.
         expect(p.ink, const Color(0xFFF6ECDB), reason: '${e.key} ink');
         expect(p.muted, const Color(0xFFB9AC97), reason: '${e.key} muted');
@@ -121,14 +126,10 @@ void main() {
     });
 
     test('ساعة وعدّاد بأرقام مشرقية عربيًا وغربية إنجليزيًا', () {
-      expect(adhanClock(DateTime(2026, 1, 1, 5, 13), arabic: true),
-          '٥:١٣');
-      expect(adhanClock(DateTime(2026, 1, 1, 18, 22), arabic: true),
-          '٦:٢٢');
-      expect(adhanClock(DateTime(2026, 1, 1, 12, 0), arabic: false),
-          '12:00');
-      expect(adhanElapsed(const Duration(seconds: 150), arabic: true),
-          '٢:٣٠');
+      expect(adhanClock(DateTime(2026, 1, 1, 5, 13), arabic: true), '٥:١٣');
+      expect(adhanClock(DateTime(2026, 1, 1, 18, 22), arabic: true), '٦:٢٢');
+      expect(adhanClock(DateTime(2026, 1, 1, 12, 0), arabic: false), '12:00');
+      expect(adhanElapsed(const Duration(seconds: 150), arabic: true), '٢:٣٠');
       expect(adhanElapsed(Duration.zero, arabic: true), '٠:٠٠');
     });
   });
@@ -138,8 +139,7 @@ void main() {
       expect(native, contains('setFullScreenIntent(open, true)'));
       expect(native, contains('ADHAN_SCREEN_PRAYERS'));
       expect(native, contains('CATEGORY_ALARM'));
-      expect(manifest,
-          contains('android.permission.USE_FULL_SCREEN_INTENT'));
+      expect(manifest, contains('android.permission.USE_FULL_SCREEN_INTENT'));
       // حارس أندرويد 14 وتشخيصه وفتح إعداداته.
       expect(native, contains('canUseFullScreenIntent'));
       expect(native, contains('MANAGE_APP_USE_FULL_SCREEN_INTENT'));
@@ -160,15 +160,17 @@ void main() {
       }
       // الإشعار الرئيسي والاحتياطي معًا خلف القرار المثبّت،
       // فلا مسار يفلت ويقتحم تطبيقًا آخر.
+      expect(native, contains('if (withStop && showScreenAutomatically &&'));
       expect(
-          native,
-          contains(
-              'if (withStop && showScreenAutomatically &&'));
+        native,
+        contains(
+          'if (showScreenAutomatically && prayerKey in ADHAN_SCREEN_PRAYERS)',
+        ),
+      );
       expect(
-          native,
-          contains(
-              'if (showScreenAutomatically && prayerKey in ADHAN_SCREEN_PRAYERS)'));
-      expect(native, contains('val visibility = AdhanScreenVisibility.current(this)'));
+        native,
+        contains('val visibility = AdhanScreenVisibility.current(this)'),
+      );
       // الصوت والإشعار لا يتوقفان على القرار: محتوى الإشعار
       // وزر الإيقاف خارج شرط fullScreen.
       expect(native, contains('.setContentIntent(open)'));
@@ -176,8 +178,14 @@ void main() {
       // تركيز نافذة الثعلب نفسه يمنع الظهور داخله ويُطفأ
       // عند الإيقاف المؤقت/التدمير فلا علم قديم.
       expect(activity, contains('onWindowFocusChanged'));
-      expect(activity, contains('AdhanScreenVisibility.appWindowFocused = hasFocus'));
-      expect(activity, contains('AdhanScreenVisibility.appWindowFocused = false'));
+      expect(
+        activity,
+        contains('AdhanScreenVisibility.appWindowFocused = hasFocus'),
+      );
+      expect(
+        activity,
+        contains('AdhanScreenVisibility.appWindowFocused = false'),
+      );
       expect(activity, contains('appActivityResumed = true'));
       expect(activity, contains('onPictureInPictureModeChanged'));
       // كشف اللانشر بوصول استخدام ممنوح يدويًا فقط، بلا
@@ -335,7 +343,7 @@ void main() {
       }
       // سقف بطاقة المحتوى ١٩٠ وخلايا القصير جدًا ٤٨ بالضبط.
       expect(screen, contains('math.min(190.0, remaining - orbit)'));
-      expect(screen, contains('veryCompact ? 48.0'));
+      expect(screen, matches(RegExp(r'veryCompact\s*\?\s*48\.0')));
       expect(screen, isNot(contains('verseH')));
       expect(screen, isNot(contains('SingleChildScrollView')));
       expect(screen, isNot(contains('ListView')));
@@ -346,8 +354,7 @@ void main() {
     test('مفاتيح الشاشة موجودة عربيًا وإنجليزيًا', () {
       final ar = jsonDecode(read('lib/l10n/app_ar.arb')) as Map;
       final en = jsonDecode(read('lib/l10n/app_en.arb')) as Map;
-      final keys =
-          ar.keys.where((k) => '$k'.startsWith('adhan')).toList();
+      final keys = ar.keys.where((k) => '$k'.startsWith('adhan')).toList();
       expect(keys.length, greaterThanOrEqualTo(40));
       for (final k in keys) {
         expect(en.containsKey(k), isTrue, reason: '$k missing in en');
@@ -361,26 +368,25 @@ void main() {
     // آية العنكبوت (٠) والظهر على الدعاء (١) والعصر على
     // الحديث (٢)، فيُختبر الثلاثي كله بلا تخمين.
     AdhanScreenData data(String key) => AdhanScreenData(
-          prayerKey: key,
-          prayerTime: DateTime(2026, 1, 2, 5, 13),
-          muezzinName: 'إسلام صبحي',
-          locationLabel: 'القاهرة، مصر',
-          dayTimes: [
-            AdhanDayTime('fajr', DateTime(2026, 1, 2, 5, 13)),
-            AdhanDayTime('sunrise', DateTime(2026, 1, 2, 6, 42)),
-            for (final k in adhanScreenPrayerKeys.skip(1))
-              AdhanDayTime(k, DateTime(2026, 1, 2, 5, 13)),
-          ],
-          nextKey: 'dhuhr',
-          nextTime: DateTime(2026, 1, 2, 11, 53),
-        );
+      prayerKey: key,
+      prayerTime: DateTime(2026, 1, 2, 5, 13),
+      muezzinName: 'إسلام صبحي',
+      locationLabel: 'القاهرة، مصر',
+      dayTimes: [
+        AdhanDayTime('fajr', DateTime(2026, 1, 2, 5, 13)),
+        AdhanDayTime('sunrise', DateTime(2026, 1, 2, 6, 42)),
+        for (final k in adhanScreenPrayerKeys.skip(1))
+          AdhanDayTime(k, DateTime(2026, 1, 2, 5, 13)),
+      ],
+      nextKey: 'dhuhr',
+      nextTime: DateTime(2026, 1, 2, 11, 53),
+    );
 
     Widget app(Widget child, Locale locale, {double textScale = 1}) =>
         MaterialApp(
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
           locale: locale,
@@ -400,22 +406,24 @@ void main() {
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(app(
-        AdhanScreenView(
-          data: data('fajr'),
-          elapsed: const Duration(seconds: 30),
-          total: const Duration(seconds: 150),
-          running: true,
-          finished: false,
-          muted: false,
-          silent: false,
-          callMuted: false,
-          onStopReplay: () {},
-          onAdhkar: () {},
-          onClose: () {},
+      await tester.pumpWidget(
+        app(
+          AdhanScreenView(
+            data: data('fajr'),
+            elapsed: const Duration(seconds: 30),
+            total: const Duration(seconds: 150),
+            running: true,
+            finished: false,
+            muted: false,
+            silent: false,
+            callMuted: false,
+            onStopReplay: () {},
+            onAdhkar: () {},
+            onClose: () {},
+          ),
+          const Locale('ar'),
         ),
-        const Locale('ar'),
-      ));
+      );
       await tester.pump();
       expect(find.text('الفجر'), findsWidgets);
       // فترة الفجر تحمل العبارة داخل نصّها الكامل.
@@ -425,44 +433,46 @@ void main() {
       // محتوى هذا التاريخ للفجر: آية العنكبوت ٤٥ بمصدرها.
       expect(find.text('آية تتغير كل أذان'), findsOneWidget);
       expect(
-          find.textContaining(
-              'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ'),
-          findsOneWidget);
+        find.textContaining(
+          'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('سورة العنكبوت · الآية ٤٥'), findsOneWidget);
       expect(find.text('كتم الصوت'), findsNothing);
       expect(find.text('ذكّرني لاحقًا'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('عشاء إنجليزي صامت بلا فيض على شاشة صغيرة',
-        (tester) async {
+    testWidgets('عشاء إنجليزي صامت بلا فيض على شاشة صغيرة', (tester) async {
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(app(
-        AdhanScreenView(
-          data: data('isha'),
-          elapsed: const Duration(seconds: 10),
-          total: const Duration(seconds: 150),
-          running: true,
-          finished: false,
-          muted: false,
-          silent: true,
-          callMuted: false,
-          onStopReplay: () {},
-          onAdhkar: () {},
-          onClose: () {},
+      await tester.pumpWidget(
+        app(
+          AdhanScreenView(
+            data: data('isha'),
+            elapsed: const Duration(seconds: 10),
+            total: const Duration(seconds: 150),
+            running: true,
+            finished: false,
+            muted: false,
+            silent: true,
+            callMuted: false,
+            onStopReplay: () {},
+            onAdhkar: () {},
+            onClose: () {},
+          ),
+          const Locale('en'),
         ),
-        const Locale('en'),
-      ));
+      );
       await tester.pump();
       expect(find.text('Stop adhan'), findsOneWidget);
       expect(find.textContaining('silent'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('إنجليزي: المحتوى الثلاثي كله بشاراته ومصادره',
-        (tester) async {
+    testWidgets('إنجليزي: المحتوى الثلاثي كله بشاراته ومصادره', (tester) async {
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -488,22 +498,24 @@ void main() {
           'Agreed upon · Al-Bukhari 527 and Muslim 85',
         ),
       ]) {
-        await tester.pumpWidget(app(
-          AdhanScreenView(
-            data: data(key),
-            elapsed: const Duration(seconds: 30),
-            total: const Duration(seconds: 150),
-            running: true,
-            finished: false,
-            muted: false,
-            silent: false,
-            callMuted: false,
-            onStopReplay: () {},
-            onAdhkar: () {},
-            onClose: () {},
+        await tester.pumpWidget(
+          app(
+            AdhanScreenView(
+              data: data(key),
+              elapsed: const Duration(seconds: 30),
+              total: const Duration(seconds: 150),
+              running: true,
+              finished: false,
+              muted: false,
+              silent: false,
+              callMuted: false,
+              onStopReplay: () {},
+              onAdhkar: () {},
+              onClose: () {},
+            ),
+            const Locale('en'),
           ),
-          const Locale('en'),
-        ));
+        );
         // إتمام تبديل البطاقة (٣٥٠ms) حتى لا يبقى المحتوى السابق.
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.text(badge), findsOneWidget, reason: key);
@@ -511,8 +523,11 @@ void main() {
         expect(find.text(source), findsOneWidget, reason: key);
         // لا شارة ولا مصدر عربي يتسرّب للواجهة الإنجليزية.
         expect(find.text('آية تتغير كل أذان'), findsNothing, reason: key);
-        expect(find.text('سورة العنكبوت · الآية ٤٥'), findsNothing,
-            reason: key);
+        expect(
+          find.text('سورة العنكبوت · الآية ٤٥'),
+          findsNothing,
+          reason: key,
+        );
         expect(tester.takeException(), isNull, reason: key);
       }
     });
@@ -522,29 +537,33 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       var adhkar = 0;
-      await tester.pumpWidget(app(
-        AdhanScreenView(
-          data: data('maghrib'),
-          elapsed: const Duration(seconds: 150),
-          total: const Duration(seconds: 150),
-          running: false,
-          finished: true,
-          muted: false,
-          silent: false,
-          callMuted: false,
-          onStopReplay: () {},
-          onAdhkar: () => adhkar++,
-          onClose: () {},
+      await tester.pumpWidget(
+        app(
+          AdhanScreenView(
+            data: data('maghrib'),
+            elapsed: const Duration(seconds: 150),
+            total: const Duration(seconds: 150),
+            running: false,
+            finished: true,
+            muted: false,
+            silent: false,
+            callMuted: false,
+            onStopReplay: () {},
+            onAdhkar: () => adhkar++,
+            onClose: () {},
+          ),
+          const Locale('ar'),
         ),
-        const Locale('ar'),
-      ));
+      );
       await tester.pump();
       // النص الفعلي بعد الانتهاء: حالة الاكتمال بجانب المؤذن،
       // والبطاقة ثابتة على دعاء بعد الأذان بشارته ومصدره.
       expect(find.text('اكتمل الأذان'), findsOneWidget);
       expect(find.text('دعاء بعد الأذان'), findsOneWidget);
-      expect(find.textContaining('اللهم ربَّ هذه الدعوة التامة'),
-          findsOneWidget);
+      expect(
+        find.textContaining('اللهم ربَّ هذه الدعوة التامة'),
+        findsOneWidget,
+      );
       expect(find.text('رواه البخاري · ٦١٤'), findsOneWidget);
       expect(find.text('إيقاف الأذان'), findsNothing);
       expect(find.text('إغلاق'), findsOneWidget);
@@ -556,8 +575,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('بلا Scaffold: لا خطوط ولا قصّ وشريط كامل العرض',
-        (tester) async {
+    testWidgets('بلا Scaffold: لا خطوط ولا قصّ وشريط كامل العرض', (
+      tester,
+    ) async {
       // كما على الهاتف فعلًا: الشاشة مدفوعة فوق غيرها بلا
       // Scaffold حولها، وبأسماء طويلة كانت تُقصّ بنقاط.
       final longData = AdhanScreenData(
@@ -575,30 +595,30 @@ void main() {
         nextTime: DateTime(2026, 1, 1, 14, 40),
       );
       Widget bare() => MaterialApp(
-            locale: const Locale('ar'),
-            supportedLocales: const [Locale('ar'), Locale('en')],
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              // ignore: deprecated_member_use
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              // ignore: deprecated_member_use
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            home: AdhanScreenView(
-              data: longData,
-              elapsed: const Duration(seconds: 11),
-              total: const Duration(seconds: 244),
-              running: true,
-              finished: false,
-              muted: false,
-              silent: true,
-              callMuted: false,
-              onStopReplay: () {},
-              onAdhkar: () {},
-              onClose: () {},
-            ),
-          );
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          // ignore: deprecated_member_use
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          // ignore: deprecated_member_use
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: AdhanScreenView(
+          data: longData,
+          elapsed: const Duration(seconds: 11),
+          total: const Duration(seconds: 244),
+          running: true,
+          finished: false,
+          muted: false,
+          silent: true,
+          callMuted: false,
+          onStopReplay: () {},
+          onAdhkar: () {},
+          onClose: () {},
+        ),
+      );
       for (final size in [const Size(375, 812), const Size(320, 568)]) {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
@@ -611,8 +631,7 @@ void main() {
         expect(find.text('الشروق'), findsOneWidget);
         // لا نص مقصوص بنقاط في أي مكان بالشاشة.
         for (final t in tester.widgetList<Text>(find.byType(Text))) {
-          expect(t.overflow, isNot(TextOverflow.ellipsis),
-              reason: t.data);
+          expect(t.overflow, isNot(TextOverflow.ellipsis), reason: t.data);
         }
         // زخرفة النص ملغاة فوق الشاشة كلها (لا خط أصفر).
         final styles = tester.widgetList<DefaultTextStyle>(
@@ -655,8 +674,9 @@ void main() {
       }
     });
 
-    testWidgets('مصفوفة مقاسات: قصير وطويل عربي جارٍ وإنجليزي منتهٍ',
-        (tester) async {
+    testWidgets('مصفوفة مقاسات: قصير وطويل عربي جارٍ وإنجليزي منتهٍ', (
+      tester,
+    ) async {
       addTearDown(tester.view.reset);
       for (final size in [
         const Size(320, 568),
@@ -667,26 +687,31 @@ void main() {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         // عربي جارٍ (فجر) في كل مقاس.
-        await tester.pumpWidget(app(
-          AdhanScreenView(
-            data: data('fajr'),
-            elapsed: const Duration(seconds: 30),
-            total: const Duration(seconds: 150),
-            running: true,
-            finished: false,
-            muted: false,
-            silent: false,
-            callMuted: false,
-            onStopReplay: () {},
-            onAdhkar: () {},
-            onClose: () {},
+        await tester.pumpWidget(
+          app(
+            AdhanScreenView(
+              data: data('fajr'),
+              elapsed: const Duration(seconds: 30),
+              total: const Duration(seconds: 150),
+              running: true,
+              finished: false,
+              muted: false,
+              silent: false,
+              callMuted: false,
+              onStopReplay: () {},
+              onAdhkar: () {},
+              onClose: () {},
+            ),
+            const Locale('ar'),
           ),
-          const Locale('ar'),
-        ));
+        );
         await tester.pump(const Duration(milliseconds: 800));
         expect(find.text('إيقاف الأذان'), findsOneWidget, reason: '$size');
-        expect(find.textContaining('الصلاة خير من النوم'), findsOneWidget,
-            reason: '$size');
+        expect(
+          find.textContaining('الصلاة خير من النوم'),
+          findsOneWidget,
+          reason: '$size',
+        );
         // المواقيت الستة كلها حاضرة بخلايا مريحة الارتفاع.
         for (final k in [
           'fajr',
@@ -701,39 +726,44 @@ void main() {
           expect(tester.getSize(cell).height, greaterThanOrEqualTo(48));
         }
         // بطاقة الآية بحجم محتواها حتى على أطول شاشة.
-        final verse =
-            tester.getSize(find.byKey(const Key('adhan-verse-card')));
+        final verse = tester.getSize(find.byKey(const Key('adhan-verse-card')));
         expect(verse.height, lessThanOrEqualTo(190), reason: '$size');
         expect(tester.takeException(), isNull, reason: '$size ar');
 
         // إنجليزي منتهٍ (دعاء طويل وزرّان) في المقاس نفسه.
-        await tester.pumpWidget(app(
-          AdhanScreenView(
-            data: data('isha'),
-            elapsed: const Duration(seconds: 150),
-            total: const Duration(seconds: 150),
-            running: false,
-            finished: true,
-            muted: false,
-            silent: false,
-            callMuted: false,
-            onStopReplay: () {},
-            onAdhkar: () {},
-            onClose: () {},
+        await tester.pumpWidget(
+          app(
+            AdhanScreenView(
+              data: data('isha'),
+              elapsed: const Duration(seconds: 150),
+              total: const Duration(seconds: 150),
+              running: false,
+              finished: true,
+              muted: false,
+              silent: false,
+              callMuted: false,
+              onStopReplay: () {},
+              onAdhkar: () {},
+              onClose: () {},
+            ),
+            const Locale('en'),
           ),
-          const Locale('en'),
-        ));
+        );
         await tester.pump(const Duration(milliseconds: 800));
-        expect(find.text('Adhkar after prayer'), findsOneWidget,
-            reason: '$size');
+        expect(
+          find.text('Adhkar after prayer'),
+          findsOneWidget,
+          reason: '$size',
+        );
         expect(find.text('Close'), findsWidgets);
         expect(find.textContaining('perfect call'), findsOneWidget);
         expect(tester.takeException(), isNull, reason: '$size en');
       }
     });
 
-    testWidgets('خط كبير: ١٫٣ مريح و٢٫٠ قصير بلا فيض ولا تمرير',
-        (tester) async {
+    testWidgets('خط كبير: ١٫٣ مريح و٢٫٠ قصير بلا فيض ولا تمرير', (
+      tester,
+    ) async {
       addTearDown(tester.view.reset);
       for (final (size, scale) in [
         (const Size(375, 812), 1.3),
@@ -762,35 +792,41 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 800));
-        expect(find.text('إيقاف الأذان'), findsOneWidget,
-            reason: '$size x$scale');
+        expect(
+          find.text('إيقاف الأذان'),
+          findsOneWidget,
+          reason: '$size x$scale',
+        );
         expect(find.textContaining('الهاتف صامت'), findsOneWidget);
         expect(find.byType(Scrollable), findsNothing);
         expect(tester.takeException(), isNull, reason: '$size x$scale');
       }
     });
 
-    testWidgets('هرمية طويلة: الوقت ٤٨ فأكثر والاسم ١٦ في قلب المدار',
-        (tester) async {
+    testWidgets('هرمية طويلة: الوقت ٤٨ فأكثر والاسم ١٦ في قلب المدار', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(app(
-        AdhanScreenView(
-          data: data('dhuhr'),
-          elapsed: const Duration(seconds: 20),
-          total: const Duration(seconds: 150),
-          running: true,
-          finished: false,
-          muted: false,
-          silent: false,
-          callMuted: false,
-          onStopReplay: () {},
-          onAdhkar: () {},
-          onClose: () {},
+      await tester.pumpWidget(
+        app(
+          AdhanScreenView(
+            data: data('dhuhr'),
+            elapsed: const Duration(seconds: 20),
+            total: const Duration(seconds: 150),
+            running: true,
+            finished: false,
+            muted: false,
+            silent: false,
+            callMuted: false,
+            onStopReplay: () {},
+            onAdhkar: () {},
+            onClose: () {},
+          ),
+          const Locale('ar'),
         ),
-        const Locale('ar'),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 800));
       // الهرمية المعتمدة: الوقت هو البطل (٤٨ فأكثر) واسم
       // الفرض فوقه هادئ بحجم ١٦ بالضبط.

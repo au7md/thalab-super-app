@@ -60,11 +60,16 @@ extension MusicControllerPlaylists on MusicController {
   }
 
   int playlistUnavailable(String name) => playlistUnavailableCount(
-      playlists[name] ?? const <String>[], tracks.map((t) => t.id).toSet());
+    playlists[name] ?? const <String>[],
+    tracks.map((t) => t.id).toSet(),
+  );
 
   Future<int> prunePlaylist(String name) async {
-    final removed =
-        playlistPrune(playlists, name, tracks.map((t) => t.id).toSet());
+    final removed = playlistPrune(
+      playlists,
+      name,
+      tracks.map((t) => t.id).toSet(),
+    );
     if (removed > 0) {
       _notify();
       await _saveJson('audio_custom_playlists', playlists);
@@ -81,10 +86,10 @@ extension MusicControllerPlaylists on MusicController {
   }
 
   M3uExportResult exportPlaylistM3u(String name) => buildM3uExport(
-        playlistName: name,
-        ids: playlists[name] ?? const <String>[],
-        library: _m3uLibrary,
-      );
+    playlistName: name,
+    ids: playlists[name] ?? const <String>[],
+    library: _m3uLibrary,
+  );
 
   Future<bool> saveRadioStation(LibraryRadioStation station) async {
     final name = station.name.trim();
@@ -98,12 +103,13 @@ extension MusicControllerPlaylists on MusicController {
     radioStations = <LibraryRadioStation>[
       ...radioStations,
       LibraryRadioStation(
-          name: name,
-          mode: station.mode,
-          shuffle: station.shuffle,
-          param: station.mode == LibraryRadioMode.artist
-              ? station.param.trim()
-              : ''),
+        name: name,
+        mode: station.mode,
+        shuffle: station.shuffle,
+        param: station.mode == LibraryRadioMode.artist
+            ? station.param.trim()
+            : '',
+      ),
     ];
     _notify();
     await _saveRadioStations();
@@ -121,8 +127,10 @@ extension MusicControllerPlaylists on MusicController {
     if (radioStations.isEmpty) {
       await prefs.remove(libraryRadioStationsPrefsKey);
     } else {
-      await prefs.setString(libraryRadioStationsPrefsKey,
-          encodeLibraryRadioStations(radioStations));
+      await prefs.setString(
+        libraryRadioStationsPrefsKey,
+        encodeLibraryRadioStations(radioStations),
+      );
     }
   }
 }

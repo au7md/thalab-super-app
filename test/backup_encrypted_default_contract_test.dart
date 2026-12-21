@@ -4,9 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('النسخ الاحتياطي مشفر افتراضيًا مع تحذير نسيان كلمة السر', () {
-    final screen = File(
-      'lib/features/more/backup/backup_screen.dart',
-    ).readAsStringSync();
+    final screen = File('lib/features/more/backup/backup_screen.dart')
+        .readAsStringSync();
     final ar = File('lib/l10n/app_ar.arb').readAsStringSync();
     final en = File('lib/l10n/app_en.arb').readAsStringSync();
 

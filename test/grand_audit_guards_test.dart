@@ -39,7 +39,10 @@ void main() {
     test('ترويسة WebP حقيقية', () {
       final head = <int>[
         ...'RIFF'.codeUnits,
-        0x24, 0x00, 0x00, 0x00,
+        0x24,
+        0x00,
+        0x00,
+        0x00,
         ...'WEBP'.codeUnits,
         ...'VP8 '.codeUnits,
       ];

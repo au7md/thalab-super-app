@@ -53,7 +53,8 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
         // ما دام جائزًا لفرضه. الهجرة في أول _load حوّلت أي
         // اختيار من مجموعة الفرض الآخر لافتراضيه أصلًا، وهذا
         // الحارس يغطي أي قيمة وصلت بعدها (استعادة مثلًا).
-        final savedMuezzin = prefs.getString('prayer_muezzin_$k') ??
+        final savedMuezzin =
+            prefs.getString('prayer_muezzin_$k') ??
             AdhanSounds.defaultMuezzinFor(k);
         _muezzin[k] = MuezzinCatalog.allowedFor(savedMuezzin, k)
             ? savedMuezzin
@@ -64,8 +65,8 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
         _before[k] = k == 'fajr'
             ? 0
             : (prefs.getInt('prayer_notif_${k}_before') ??
-                    RafiqNotificationsService.beforePrayerDefaultMins)
-                .clamp(0, 120);
+                      RafiqNotificationsService.beforePrayerDefaultMins)
+                  .clamp(0, 120);
         _after[k] =
             (prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15))
                 .clamp(0, 120);
@@ -87,9 +88,10 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
       _fajrPre = FajrPreAlarmSettings.load(prefs);
       _afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
       // الافتراضي 30 دقيقة بعد الأذان لمن لم يغيّرها.
-      _afterPrayerMins = (prefs.getInt('notif_after_prayer_mins') ??
-              RafiqNotificationsService.afterPrayerDefaultMins)
-          .clamp(0, 120);
+      _afterPrayerMins =
+          (prefs.getInt('notif_after_prayer_mins') ??
+                  RafiqNotificationsService.afterPrayerDefaultMins)
+              .clamp(0, 120);
       _dailyDhikr = prefs.getBool('notif_daily_dhikr') ?? true;
       _dhikrH = (prefs.getInt('notif_daily_dhikr_hour') ?? 9).clamp(0, 23);
       _dhikrM = (prefs.getInt('notif_daily_dhikr_min') ?? 0).clamp(0, 59);
@@ -104,7 +106,8 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
       // منزلق الصوت ٠..١٠٠: قيمة مستعادة خارجه كانت تكسره.
       _volumePct = (prefs.getInt('adhan_volume_pct') ?? 100).clamp(0, 100);
       _locName = prefs.getString('saved_loc_name');
-      _locIsDefault = prefs.getDouble('saved_lat') == null &&
+      _locIsDefault =
+          prefs.getDouble('saved_lat') == null &&
           prefs.getDouble('prayer_lat') == null;
     });
     _recalcTimes(prefs);
@@ -116,10 +119,12 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
   void _recalcTimes(SharedPreferences prefs) {
     // نفس سلسلة البدائل في خدمة الجدولة، حتى لا تعرض الشاشة مواقيت
     // موقع بينما الأذان مجدول على موقع آخر.
-    final lat = prefs.getDouble('saved_lat') ??
+    final lat =
+        prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
         30.0444;
-    final lng = prefs.getDouble('saved_lng') ??
+    final lng =
+        prefs.getDouble('saved_lng') ??
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final params = prayerParamsFor(lat, lng);
@@ -166,13 +171,13 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
   }
 
   String _prayerName(AppLocalizations l10n, String key) => switch (key) {
-        'fajr' => l10n.prayerFajr,
-        'dhuhr' => l10n.prayerDhuhr,
-        'asr' => l10n.prayerAsr,
-        'maghrib' => l10n.prayerMaghrib,
-        'isha' => l10n.prayerIsha,
-        _ => key,
-      };
+    'fajr' => l10n.prayerFajr,
+    'dhuhr' => l10n.prayerDhuhr,
+    'asr' => l10n.prayerAsr,
+    'maghrib' => l10n.prayerMaghrib,
+    'isha' => l10n.prayerIsha,
+    _ => key,
+  };
 
   String _nextAdhanLine(AppLocalizations l10n) {
     final times = _timesMap();
@@ -299,16 +304,15 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
       return switch (e.error) {
         UserAdhanError.unsupportedType => l10n.notifUserSoundErrUnsupported,
         UserAdhanError.tooLarge => l10n.notifUserSoundErrTooLarge(
-            '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
-          ),
+          '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
+        ),
         UserAdhanError.tooSmall => l10n.notifUserSoundErrTooSmall,
         UserAdhanError.tooMany => l10n.notifUserSoundErrTooMany(
-            '${UserAdhanSounds.maxCount}',
-          ),
+          '${UserAdhanSounds.maxCount}',
+        ),
         UserAdhanError.emptyName => l10n.notifUserSoundErrEmptyName,
         UserAdhanError.notFound ||
-        UserAdhanError.copyFailed =>
-          l10n.notifUserSoundErrFailed,
+        UserAdhanError.copyFailed => l10n.notifUserSoundErrFailed,
       };
     }
     return l10n.notifUserSoundErrFailed;

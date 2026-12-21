@@ -229,9 +229,8 @@ extension _Vault2HomePart on _Vault2ScreenState {
         onTap: () => _openDrawer(tab),
         child: Container(
           padding: const EdgeInsets.all(13),
-          decoration: _vaultCardDecoration(context).copyWith(
-            color: Colors.transparent,
-          ),
+          decoration: _vaultCardDecoration(context)
+              .copyWith(color: Colors.transparent),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -277,11 +276,7 @@ extension _Vault2HomePart on _Vault2ScreenState {
 
   /// أقرب كبسولة: موعد حقيقي وعدّ تنازلي بالأيام، بلا شريط
   /// تقدّم مفتعل لا يعرف تاريخ الإنشاء.
-  Widget _nextCapsuleCard(
-    BuildContext context,
-    Vault2Item capsule,
-    int nowMs,
-  ) {
+  Widget _nextCapsuleCard(BuildContext context, Vault2Item capsule, int nowMs) {
     final l10n = AppLocalizations.of(context);
     final openAt = DateTime.fromMillisecondsSinceEpoch(capsule.openAtMs);
     final days = (capsule.openAtMs - nowMs) / Duration.millisecondsPerDay;
@@ -297,9 +292,8 @@ extension _Vault2HomePart on _Vault2ScreenState {
         onTap: () => _openDrawer(3),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: _vaultCardDecoration(context).copyWith(
-            color: Colors.transparent,
-          ),
+          decoration: _vaultCardDecoration(context)
+              .copyWith(color: Colors.transparent),
           child: Row(
             children: [
               _vaultBadge(context, 3),

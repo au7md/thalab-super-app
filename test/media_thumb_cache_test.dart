@@ -17,8 +17,11 @@ Uint8List jpeg(int bytes, [int fill = 0x11]) {
 /// flutter_test يشغّل test() في منطقة FakeAsync تعلّق المؤقّتات وقرصًا
 /// حقيقيًا؛ هذه الاختبارات تحتاج زمنًا وملفات حقيقية فتمر عبر runAsync.
 void realTest(String name, Future<void> Function() body) {
-  testWidgets(name, (tester) async => tester.runAsync(body),
-      timeout: const Timeout(Duration(seconds: 20)));
+  testWidgets(
+    name,
+    (tester) async => tester.runAsync(body),
+    timeout: const Timeout(Duration(seconds: 20)),
+  );
 }
 
 void main() {
@@ -26,11 +29,11 @@ void main() {
     realTest('سقف البايتات يطرد الأقل استخدامًا لا الأحدث', () async {
       final cache = ThumbCache.testable(maxMemoryBytes: 100);
       Future<Uint8List?> load(String id) => cache.loadByKey(
-            id: id,
-            modifiedSecond: 1,
-            size: 300,
-            fetch: () async => jpeg(60),
-          );
+        id: id,
+        modifiedSecond: 1,
+        size: 300,
+        fetch: () async => jpeg(60),
+      );
       await load('a');
       await load('b'); // 120 > 100 → تُطرد a
       expect(cache.memoryBytes, lessThanOrEqualTo(100));
@@ -75,14 +78,14 @@ void main() {
       final cache = ThumbCache.testable();
       var fetches = 0;
       Future<Uint8List?> load(int mod) => cache.loadByKey(
-            id: 'a',
-            modifiedSecond: mod,
-            size: 300,
-            fetch: () async {
-              fetches++;
-              return jpeg(20, mod);
-            },
-          );
+        id: 'a',
+        modifiedSecond: mod,
+        size: 300,
+        fetch: () async {
+          fetches++;
+          return jpeg(20, mod);
+        },
+      );
       expect((await load(1))![10], 1);
       expect((await load(2))![10], 2);
       expect(fetches, 2);
@@ -95,14 +98,14 @@ void main() {
       var fetches = 0;
       final gate = Completer<Uint8List?>();
       Future<Uint8List?> load() => cache.loadByKey(
-            id: 'a',
-            modifiedSecond: 1,
-            size: 300,
-            fetch: () {
-              fetches++;
-              return gate.future;
-            },
-          );
+        id: 'a',
+        modifiedSecond: 1,
+        size: 300,
+        fetch: () {
+          fetches++;
+          return gate.future;
+        },
+      );
       final f1 = load();
       final f2 = load();
       gate.complete(jpeg(20));
@@ -116,17 +119,17 @@ void main() {
       var active = 0;
       var peak = 0;
       Future<Uint8List?> load(String id) => cache.loadByKey(
-            id: id,
-            modifiedSecond: 1,
-            size: 300,
-            fetch: () async {
-              active++;
-              peak = active > peak ? active : peak;
-              await Future<void>.delayed(const Duration(milliseconds: 30));
-              active--;
-              return jpeg(20);
-            },
-          );
+        id: id,
+        modifiedSecond: 1,
+        size: 300,
+        fetch: () async {
+          active++;
+          peak = active > peak ? active : peak;
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          active--;
+          return jpeg(20);
+        },
+      );
       await Future.wait([for (var i = 0; i < 8; i++) load('a$i')]);
       expect(peak, 2);
     });
@@ -139,14 +142,14 @@ void main() {
       );
       var fetches = 0;
       Future<Uint8List?> load() => cache.loadByKey(
-            id: 'a',
-            modifiedSecond: 1,
-            size: 300,
-            fetch: () async {
-              fetches++;
-              return null;
-            },
-          );
+        id: 'a',
+        modifiedSecond: 1,
+        size: 300,
+        fetch: () async {
+          fetches++;
+          return null;
+        },
+      );
       expect(await load(), isNull);
       final afterFirst = fetches; // محاولتان داخل الجلب الواحد
       expect(await load(), isNull);
@@ -161,11 +164,11 @@ void main() {
       final cache = ThumbCache.testable();
       var ok = false;
       Future<Uint8List?> load() => cache.loadByKey(
-            id: 'a',
-            modifiedSecond: 1,
-            size: 300,
-            fetch: () async => ok ? jpeg(20) : null,
-          );
+        id: 'a',
+        modifiedSecond: 1,
+        size: 300,
+        fetch: () async => ok ? jpeg(20) : null,
+      );
       expect(await load(), isNull);
       ok = true;
       expect(await load(), isNull, reason: 'ما زال في ذاكرة الفشل');
@@ -179,12 +182,11 @@ void main() {
       Directory dir, {
       int maxDiskBytes = 100000,
       int maxDiskEntries = 4000,
-    }) =>
-        ThumbCache.testable(
-          maxDiskBytes: maxDiskBytes,
-          maxDiskEntries: maxDiskEntries,
-          diskDirProvider: () async => dir,
-        );
+    }) => ThumbCache.testable(
+      maxDiskBytes: maxDiskBytes,
+      maxDiskEntries: maxDiskEntries,
+      diskDirProvider: () async => dir,
+    );
 
     void diskTest(String name, Future<void> Function(Directory dir) body) {
       realTest(name, () async {
@@ -265,8 +267,9 @@ void main() {
       );
     });
 
-    diskTest('invalidate يمسح كل أحجام الوسيط من الذاكرة والقرص فقط',
-        (dir) async {
+    diskTest('invalidate يمسح كل أحجام الوسيط من الذاكرة والقرص فقط', (
+      dir,
+    ) async {
       final cache = diskCache(dir);
       for (final size in [240, 480]) {
         await cache.loadByKey(
@@ -289,8 +292,8 @@ void main() {
       await cache.flushDiskOps();
       expect(cache.memoryEntryCount, 1);
       final names = dir.listSync().whereType<File>().map(
-            (f) => f.uri.pathSegments.last,
-          );
+        (f) => f.uri.pathSegments.last,
+      );
       expect(names.length, 1);
       expect(names.single, ThumbCache.diskFileName('kept', 1, 240));
     });

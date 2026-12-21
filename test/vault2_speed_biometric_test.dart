@@ -53,11 +53,7 @@ void main() {
         if (call.method == 'derivePinKey') {
           seen = call.arguments as Map<dynamic, dynamic>;
           return base64Encode(
-            Vault2Crypto.deriveKey(
-              '135790',
-              saltB64,
-              iterationCount: 1000,
-            ),
+            Vault2Crypto.deriveKey('135790', saltB64, iterationCount: 1000),
           );
         }
         return null;
@@ -129,9 +125,8 @@ void main() {
     });
 
     test('التهيئة: البصمة قبل التطهير الخلفي لا بعده', () {
-      final lock = File(
-        'lib/features/more/vault2/vault2_lock_part.dart',
-      ).readAsStringSync();
+      final lock = File('lib/features/more/vault2/vault2_lock_part.dart')
+          .readAsStringSync();
       final init = lock.substring(
         lock.indexOf('Future<void> _init()'),
         lock.indexOf('void _startTicker()'),
@@ -169,10 +164,7 @@ void main() {
       // ولا ملفوف قائم بسببه، وisStaleKey لا يشمله أصلًا؛
       // والتفعيل يلفّ بموجّه مربوط بالتشفير.
       expect(kt, contains('"wrapDekBiometric"'));
-      expect(
-        kt,
-        contains('if (first.error is UserNotAuthenticatedException)'),
-      );
+      expect(kt, contains('if (first.error is UserNotAuthenticatedException)'));
       expect(
         kt.indexOf('first.error is UserNotAuthenticatedException'),
         lessThan(
@@ -188,9 +180,8 @@ void main() {
       final keystore = File('lib/core/vault2_keystore.dart').readAsStringSync();
       expect(keystore, contains("'wrapDekBiometric'"));
       expect(store, contains('promptTitle: promptTitle'));
-      final lock = File(
-        'lib/features/more/vault2/vault2_lock_part.dart',
-      ).readAsStringSync();
+      final lock = File('lib/features/more/vault2/vault2_lock_part.dart')
+          .readAsStringSync();
       expect(lock, contains('promptTitle: l10n.vaultTitle'));
       expect(kt, isNot(contains('BIOMETRIC_WEAK')));
     });

@@ -17,17 +17,17 @@ import 'support/screen_harness.dart';
 
 Widget _app(Widget home, {Locale? locale}) {
   Widget buildApp(Locale current) => MaterialApp(
-        theme: ThalabTheme.lightTheme,
-        locale: current,
-        supportedLocales: LocaleController.supported,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: home,
-      );
+    theme: ThalabTheme.lightTheme,
+    locale: current,
+    supportedLocales: LocaleController.supported,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: home,
+  );
   if (locale != null) return buildApp(locale);
   // بلا لغة صريحة: نفس توصيل main.dart (المتحكم هو مصدر اللغة).
   return ValueListenableBuilder<Locale>(
@@ -57,10 +57,7 @@ void main() {
   });
 
   testWidgets('الترحيب بالعربية افتراضيًا وبنفس النصوص', (t) async {
-    await _pump(
-      t,
-      OnboardingScreen(homeBuilder: (_) => const SizedBox()),
-    );
+    await _pump(t, OnboardingScreen(homeBuilder: (_) => const SizedBox()));
     expect(find.text('أهلًا بك في بيتك الجديد'), findsOneWidget);
     expect(find.text('التالي'), findsOneWidget);
     expect(find.text('تخطي'), findsOneWidget);

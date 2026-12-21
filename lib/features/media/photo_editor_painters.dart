@@ -107,18 +107,18 @@ class _CropOverlay extends StatelessWidget {
   });
 
   Rect get _px => Rect.fromLTRB(
-        norm.left * size.width,
-        norm.top * size.height,
-        norm.right * size.width,
-        norm.bottom * size.height,
-      );
+    norm.left * size.width,
+    norm.top * size.height,
+    norm.right * size.width,
+    norm.bottom * size.height,
+  );
 
   Rect _toNorm(Rect r) => Rect.fromLTRB(
-        r.left / size.width,
-        r.top / size.height,
-        r.right / size.width,
-        r.bottom / size.height,
-      );
+    r.left / size.width,
+    r.top / size.height,
+    r.right / size.width,
+    r.bottom / size.height,
+  );
 
   @override
   Widget build(BuildContext context) {

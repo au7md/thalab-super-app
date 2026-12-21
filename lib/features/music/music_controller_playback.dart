@@ -2,10 +2,13 @@ part of 'music_controller.dart';
 
 /// التشغيل والتنقّل والوضع — اتقصّت من music_controller.dart زي ما هي.
 extension MusicControllerPlayback on MusicController {
-  Future<void> playList(List<ThalabAudioTrack> list, int index,
-      {bool forceShuffle = false,
-      bool exactOrder = false,
-      Duration? startAt}) async {
+  Future<void> playList(
+    List<ThalabAudioTrack> list,
+    int index, {
+    bool forceShuffle = false,
+    bool exactOrder = false,
+    Duration? startAt,
+  }) async {
     if (list.isEmpty) return;
     // ربط المشغّل/القناة فورًا حتى لو جاءت أول ضغطة قبل دخول قسم
     // الصوتيات (ويدجت/إشعار): بلا ربط لا تتحدث حالة playing ولا
@@ -34,8 +37,11 @@ extension MusicControllerPlayback on MusicController {
 
   Future<void> playShuffled(List<ThalabAudioTrack> list) async {
     if (list.isEmpty) return;
-    await playList(list, math.Random().nextInt(list.length),
-        forceShuffle: true);
+    await playList(
+      list,
+      math.Random().nextInt(list.length),
+      forceShuffle: true,
+    );
   }
 
   void _buildShuffle(int firstQueueIndex) {
@@ -53,15 +59,20 @@ extension MusicControllerPlayback on MusicController {
   /// كان يفشل لمقاطع مدرجة في المكتبة بمدة وعنوان لكن نظام
   /// التخزين المقيّد يمنع فتح مسارها مباشرة، بينما مقاطع يملكها
   /// التطبيق تعمل وتظهر في الإشعارات.
-  Future<void> _loadTrackSource(ThalabAudioTrack t,
-      {Duration? initialPosition, required int gen}) async {
+  Future<void> _loadTrackSource(
+    ThalabAudioTrack t, {
+    Duration? initialPosition,
+    required int gen,
+  }) async {
     Object? lastError;
     for (final uri in trackLoadUris(t)) {
       try {
         // موضع الاستئناف يصل مع التحميل نفسه بدل seek منفصل بعده:
         // رحلة قناة أقل قبل أول صوت، ولا ومضة من بداية المقطع.
-        await player.setAudioSource(AudioSource.uri(uri),
-            initialPosition: initialPosition);
+        await player.setAudioSource(
+          AudioSource.uri(uri),
+          initialPosition: initialPosition,
+        );
         return;
       } catch (e) {
         // تحميل تجاوزه تحميل أحدث (أول ضغطة أثناء استعادة
@@ -75,8 +86,12 @@ extension MusicControllerPlayback on MusicController {
     throw lastError ?? StateError('track has no playable source');
   }
 
-  Future<void> _playOrderPos(int pos,
-      {bool autoplay = true, Duration? startAt, int skipBudget = 5}) async {
+  Future<void> _playOrderPos(
+    int pos, {
+    bool autoplay = true,
+    Duration? startAt,
+    int skipBudget = 5,
+  }) async {
     if (pos < 0 || pos >= _order.length) return;
     _orderPos = pos;
     final gen = ++_playGen;
@@ -98,8 +113,11 @@ extension MusicControllerPlayback on MusicController {
     final canEarlyPlay =
         autoplay && player.speed == targetSpeed && player.volume == _fadeVol;
     try {
-      final loadFuture =
-          _loadTrackSource(t, initialPosition: resumeAt, gen: gen);
+      final loadFuture = _loadTrackSource(
+        t,
+        initialPosition: resumeAt,
+        gen: gen,
+      );
       if (canEarlyPlay) {
         unawaited(player.play().catchError((_) {}));
       }
@@ -158,8 +176,9 @@ extension MusicControllerPlayback on MusicController {
       _notify();
       final pathExists = t.path.isNotEmpty && await File(t.path).exists();
       _say(switch (classifyTrackLoadFailure(t, pathExists: pathExists)) {
-        TrackLoadFailureKind.missing =>
-          _l10n.musicPlayFailedMissingTitle(titleOf(t)),
+        TrackLoadFailureKind.missing => _l10n.musicPlayFailedMissingTitle(
+          titleOf(t),
+        ),
         TrackLoadFailureKind.unsupported =>
           _l10n.musicPlayFailedUnsupportedTitle(titleOf(t)),
       });
@@ -297,10 +316,12 @@ extension MusicControllerPlayback on MusicController {
       // «من البداية» قرار صريح في الرف، لا أثر جانبي للإنهاء.
       final shelfItem = longShelfItemForTrack(t);
       if (shelfItem != null && repeat != RepeatMode.one) {
-        _updateLongShelfItem(shelfItem.copyWith(
-          positionSeconds: t.durationSeconds,
-          lastPlayedMs: DateTime.now().millisecondsSinceEpoch,
-        ));
+        _updateLongShelfItem(
+          shelfItem.copyWith(
+            positionSeconds: t.durationSeconds,
+            lastPlayedMs: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
       }
     }
     if (sleepAtTrackEnd) {

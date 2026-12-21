@@ -17,8 +17,10 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
   AppLocalizations get l10n => AppLocalizations.of(context);
   DateTime? _birth;
   bool _reminder = false;
-  TimeOfDay _reminderTime =
-      const TimeOfDay(hour: BirthdayReminder.defaultHour, minute: 0);
+  TimeOfDay _reminderTime = const TimeOfDay(
+    hour: BirthdayReminder.defaultHour,
+    minute: 0,
+  );
 
   @override
   void initState() {

@@ -48,8 +48,11 @@ double? trimTotalFromMs(int? ms) {
 
 /// يقيّد بداية التحديد داخل [0, end - minSelection]، مع تحمّل
 /// ملف أقصر من الحد الأدنى (عندها البداية صفر حتمًا).
-double clampTrimStart(double value,
-    {required double total, required double end}) {
+double clampTrimStart(
+  double value, {
+  required double total,
+  required double end,
+}) {
   if (!_finite(total) || total <= 0) return 0;
   final hi = (end - trimMinSelectionSec).clamp(0.0, total).toDouble();
   if (!_finite(value)) return 0;
@@ -58,8 +61,11 @@ double clampTrimStart(double value,
 
 /// يقيّد نهاية التحديد داخل [start + minSelection, total]، مع تحمّل
 /// ملف أقصر من الحد الأدنى (عندها النهاية هي آخر الملف).
-double clampTrimEnd(double value,
-    {required double total, required double start}) {
+double clampTrimEnd(
+  double value, {
+  required double total,
+  required double start,
+}) {
   if (!_finite(total) || total <= 0) return 0;
   final lo = (start + trimMinSelectionSec).clamp(0.0, total).toDouble();
   if (!_finite(value)) return total;
@@ -202,8 +208,11 @@ String exportTitle({
 const double trimWaveInset = 18;
 
 /// زمن إلى إحداثي داخل بطاقة موجة بعرض [width] مع الهامش الداخلي.
-double trimWaveX(double seconds,
-    {required double total, required double width}) {
+double trimWaveX(
+  double seconds, {
+  required double total,
+  required double width,
+}) {
   if (!seconds.isFinite ||
       !total.isFinite ||
       total <= 0 ||
@@ -216,8 +225,11 @@ double trimWaveX(double seconds,
 
 /// إحداثي لمس إلى زمن، عكس [trimWaveX] تمامًا حتى لا ينفصل
 /// موضع الإصبع عن المقبض المرسوم.
-double trimWaveSeconds(double x,
-    {required double total, required double width}) {
+double trimWaveSeconds(
+  double x, {
+  required double total,
+  required double width,
+}) {
   if (!x.isFinite ||
       !total.isFinite ||
       total <= 0 ||

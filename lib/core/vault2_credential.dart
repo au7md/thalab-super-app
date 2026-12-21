@@ -24,11 +24,10 @@ enum Vault2CredentialMethod {
   bool get isPin => pinLength > 0;
 
   /// غياب القيمة أو قيمة غير معروفة = خزنة قائمة برقم ٦.
-  static Vault2CredentialMethod fromStorage(String? value) =>
-      values.firstWhere(
-        (m) => m.storageValue == value,
-        orElse: () => Vault2CredentialMethod.pin6,
-      );
+  static Vault2CredentialMethod fromStorage(String? value) => values.firstWhere(
+    (m) => m.storageValue == value,
+    orElse: () => Vault2CredentialMethod.pin6,
+  );
 }
 
 /// قواعد قبول السر لكل طريقة، بدقة المحاكاة: نمط من ٤ نقاط
@@ -66,9 +65,22 @@ abstract final class Vault2Credential {
     if (chars.toSet().length == 1) return true;
     if (method == Vault2CredentialMethod.pattern) {
       const straight = {
-        '012', '210', '345', '543', '678', '876',
-        '036', '630', '147', '741', '258', '852',
-        '048', '840', '246', '642',
+        '012',
+        '210',
+        '345',
+        '543',
+        '678',
+        '876',
+        '036',
+        '630',
+        '147',
+        '741',
+        '258',
+        '852',
+        '048',
+        '840',
+        '246',
+        '642',
       };
       return straight.contains(secret);
     }

@@ -131,7 +131,10 @@ void main() {
   group('توافق بلا مساس', () {
     test('القفل برقم ٦ والإعداد بطرقه الخمس كما هما', () {
       final lockView = read('$dir/vault2_lock_view_part.dart');
-      expect(lockView, contains('_pinPad(context, Vault2CredentialMethod.pin6)'));
+      expect(
+        lockView,
+        contains('_pinPad(context, Vault2CredentialMethod.pin6)'),
+      );
       expect(lockView, contains('_buildOrphanLock'));
       final screen = read('$dir/vault2_screen.dart');
       expect(screen, contains('if (_orphanIndex && !_hasPin)'));

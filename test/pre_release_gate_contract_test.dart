@@ -25,8 +25,10 @@ void main() {
     expect(gradle, contains('throw GradleException'));
     expect(gradle, contains('assembleRelease'));
     // بوابة R8 في CI تمرّر العلم صراحة، لا تعتمد على صمت.
-    expect(read('.github/workflows/ci.yml'),
-        contains("THALAB_ALLOW_DEBUG_SIGNED_RELEASE: '1'"));
+    expect(
+      read('.github/workflows/ci.yml'),
+      contains("THALAB_ALLOW_DEBUG_SIGNED_RELEASE: '1'"),
+    );
   });
 
   test('verify_apk يثبّت بصمة الشهادة و17 ملف mp3', () {
@@ -34,7 +36,8 @@ void main() {
     expect(
       verify,
       contains(
-          '8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49'),
+        '8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49',
+      ),
     );
     expect(verify, contains('-eq 17'));
     expect(verify, isNot(contains('-eq 21')));
@@ -89,8 +92,9 @@ void main() {
     expect(ramadan, contains('_tick.value = _now()'));
     // بوابة الانتظار والبطلان والمحطات كلها على النبضة.
     expect(
-        'valueListenable: _tick'.allMatches(ramadan).length,
-        greaterThanOrEqualTo(4));
+      'valueListenable: _tick'.allMatches(ramadan).length,
+      greaterThanOrEqualTo(4),
+    );
   });
 
   test('المسجل بمؤقّت واحد مهدّأ لا مؤقّتين', () {

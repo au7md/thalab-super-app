@@ -50,8 +50,9 @@ void main() {
     final sabr = index.search('الصبر', cap: 200);
     expect(sabr.total, greaterThan(50));
     expect((sabr.hits.first.surah, sabr.hits.first.verse), (2, 45));
-    final baqara153 =
-        sabr.hits.firstWhere((h) => h.surah == 2 && h.verse == 153);
+    final baqara153 = sabr.hits.firstWhere(
+      (h) => h.surah == 2 && h.verse == 153,
+    );
     expect(baqara153.page, 23);
     expect(sabr.hits.any((h) => h.surah == 39 && h.verse == 10), isTrue);
 
@@ -78,7 +79,9 @@ void main() {
 
     final fullPhrase = index.search('إن الله مع الصابرين');
     expect(
-        (fullPhrase.hits.first.surah, fullPhrase.hits.first.verse), (2, 153));
+      (fullPhrase.hits.first.surah, fullPhrase.hits.first.verse),
+      (2, 153),
+    );
 
     // ة/ه وى/ي في البحث يصلان للنص المشكّل.
     expect(index.search('رحمه').hits.first.verseText, contains('رَحۡمَة'));
@@ -143,8 +146,9 @@ void main() {
     expect(exact.stretch, closeTo(1, 0.01));
   });
 
-  testWidgets('ويدجت ملء الصفحة: صندوق الصورة والإطاران بمقاسات محسوبة',
-      (t) async {
+  testWidgets('ويدجت ملء الصفحة: صندوق الصورة والإطاران بمقاسات محسوبة', (
+    t,
+  ) async {
     t.view.physicalSize = const Size(720, 1500);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
@@ -174,8 +178,9 @@ void main() {
     expect(find.byKey(const ValueKey('mushaf-frame-bottom')), findsOneWidget);
   });
 
-  testWidgets('بحث الآيات في الواجهة: تبويبات ونتيجة تفتح الصفحة وبطاقتها',
-      (t) async {
+  testWidgets('بحث الآيات في الواجهة: تبويبات ونتيجة تفتح الصفحة وبطاقتها', (
+    t,
+  ) async {
     seedPreferences();
     await renderScreen(t, const QuranScreen());
     await t.tap(find.byTooltip('بحث في المصحف'));
@@ -246,83 +251,104 @@ void main() {
   }
 
   testWidgets(
-      'إعدادات المواقيت: بطاقات بلا قسم موقع وشبكة ثابتة وحفظ ثابت بملخص',
-      (t) async {
-    seedPrayer();
-    await renderScreen(t, const PrayerTimesScreen());
+    'إعدادات المواقيت: بطاقات بلا قسم موقع وشبكة ثابتة وحفظ ثابت بملخص',
+    (t) async {
+      seedPrayer();
+      await renderScreen(t, const PrayerTimesScreen());
 
-    // الترس موجود ويفتح الإعدادات.
-    expect(find.byTooltip('الإعدادات'), findsOneWidget);
-    await t.tap(find.byTooltip('الإعدادات'));
-    await _pump(t);
-    expect(find.text('إعدادات المواقيت'), findsOneWidget);
-    // قسم الموقع محذوف من الإعدادات: تعيينه من شريط الصفحة.
-    expect(
-        find.byKey(const ValueKey('prayer-settings-location')), findsNothing);
-    expect(
-        find.byKey(const ValueKey('prayer-settings-method')), findsOneWidget);
-    // زر الحفظ ثابت ظاهر بملخصه دون تمرير.
-    expect(
-        find.byKey(const ValueKey('prayer-settings-save-bar')), findsOneWidget);
-    expect(find.text('حفظ وتطبيق'), findsOneWidget);
-    expect(find.textContaining('القاهرة'), findsWidgets);
+      // الترس موجود ويفتح الإعدادات.
+      expect(find.byTooltip('الإعدادات'), findsOneWidget);
+      await t.tap(find.byTooltip('الإعدادات'));
+      await _pump(t);
+      expect(find.text('إعدادات المواقيت'), findsOneWidget);
+      // قسم الموقع محذوف من الإعدادات: تعيينه من شريط الصفحة.
+      expect(
+        find.byKey(const ValueKey('prayer-settings-location')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('prayer-settings-method')),
+        findsOneWidget,
+      );
+      // زر الحفظ ثابت ظاهر بملخصه دون تمرير.
+      expect(
+        find.byKey(const ValueKey('prayer-settings-save-bar')),
+        findsOneWidget,
+      );
+      expect(find.text('حفظ وتطبيق'), findsOneWidget);
+      expect(find.textContaining('القاهرة'), findsWidgets);
 
-    // شبكة الطرق: خانات متساوية الحجم والارتفاع.
-    final egyptian = find.byKey(const ValueKey('prayer-method-egyptian'));
-    final kuwait = find.byKey(const ValueKey('prayer-method-kuwait'));
-    await t.scrollUntilVisible(kuwait, 200,
+      // شبكة الطرق: خانات متساوية الحجم والارتفاع.
+      final egyptian = find.byKey(const ValueKey('prayer-method-egyptian'));
+      final kuwait = find.byKey(const ValueKey('prayer-method-kuwait'));
+      await t.scrollUntilVisible(
+        kuwait,
+        200,
         scrollable: find
             .descendant(
               of: find.byType(ListView).last,
               matching: find.byType(Scrollable),
             )
-            .first);
-    await _pump(t, 3);
-    expect(t.getSize(egyptian), t.getSize(kuwait));
+            .first,
+      );
+      await _pump(t, 3);
+      expect(t.getSize(egyptian), t.getSize(kuwait));
 
-    // اختيار طريقة يحدّث الملخص فورًا كما كان الحفظ فوريًّا.
-    await t.tap(kuwait);
-    await _pump(t, 3);
-    expect(PrayerSettings.methodOverride, 'kuwait');
-    expect(find.textContaining('الكويت'), findsWidgets);
+      // اختيار طريقة يحدّث الملخص فورًا كما كان الحفظ فوريًّا.
+      await t.tap(kuwait);
+      await _pump(t, 3);
+      expect(PrayerSettings.methodOverride, 'kuwait');
+      expect(find.textContaining('الكويت'), findsWidgets);
 
-    // المذهب مبدّل ثنائي بشرح أثره، ويحدّث الإعداد فورًا.
-    await t.scrollUntilVisible(
-        find.byKey(const ValueKey('prayer-madhab-toggle')), 300,
+      // المذهب مبدّل ثنائي بشرح أثره، ويحدّث الإعداد فورًا.
+      await t.scrollUntilVisible(
+        find.byKey(const ValueKey('prayer-madhab-toggle')),
+        300,
         scrollable: find
             .descendant(
               of: find.byType(ListView).last,
               matching: find.byType(Scrollable),
             )
-            .first);
-    await _pump(t, 3);
-    expect(
-        find.byKey(const ValueKey('prayer-settings-madhab')), findsOneWidget);
-    await t.tap(find.text('حنفي'));
-    await _pump(t, 3);
-    expect(PrayerSettings.asrMadhab, 'hanafi');
-    expect(find.textContaining('يؤثر في وقت العصر فقط'), findsOneWidget);
+            .first,
+      );
+      await _pump(t, 3);
+      expect(
+        find.byKey(const ValueKey('prayer-settings-madhab')),
+        findsOneWidget,
+      );
+      await t.tap(find.text('حنفي'));
+      await _pump(t, 3);
+      expect(PrayerSettings.asrMadhab, 'hanafi');
+      expect(find.textContaining('يؤثر في وقت العصر فقط'), findsOneWidget);
 
-    // بطاقتا التعديل اليدوي ورؤية الهلال عند التمرير لنهايتها.
-    await t.scrollUntilVisible(
-        find.byKey(const ValueKey('prayer-settings-crescent')), 300,
+      // بطاقتا التعديل اليدوي ورؤية الهلال عند التمرير لنهايتها.
+      await t.scrollUntilVisible(
+        find.byKey(const ValueKey('prayer-settings-crescent')),
+        300,
         scrollable: find
             .descendant(
               of: find.byType(ListView).last,
               matching: find.byType(Scrollable),
             )
-            .first);
-    await _pump(t, 3);
-    expect(
-        find.byKey(const ValueKey('prayer-settings-adjust')), findsOneWidget);
-    expect(
-        find.byKey(const ValueKey('prayer-settings-crescent')), findsOneWidget);
-    expect(t.takeException(), isNull);
-    await unmountScreen(t);
-  });
+            .first,
+      );
+      await _pump(t, 3);
+      expect(
+        find.byKey(const ValueKey('prayer-settings-adjust')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('prayer-settings-crescent')),
+        findsOneWidget,
+      );
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    },
+  );
 
-  testWidgets('أسفل المواقيت: لا بطاقة مكررة والمصادر باقية والترس يعمل',
-      (t) async {
+  testWidgets('أسفل المواقيت: لا بطاقة مكررة والمصادر باقية والترس يعمل', (
+    t,
+  ) async {
     seedPrayer();
     await renderScreen(t, const PrayerTimesScreen());
     expect(find.byTooltip('الإعدادات'), findsOneWidget);

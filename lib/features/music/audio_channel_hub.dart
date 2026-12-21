@@ -14,8 +14,9 @@ class AudioChannelHub {
   AudioChannelHub._();
   static final AudioChannelHub instance = AudioChannelHub._();
 
-  static const MethodChannel channel =
-      MethodChannel('com.au7md.thalab_app/audio_studio');
+  static const MethodChannel channel = MethodChannel(
+    'com.au7md.thalab_app/audio_studio',
+  );
 
   final StreamController<Map<String, dynamic>> _media =
       StreamController<Map<String, dynamic>>.broadcast();
@@ -99,7 +100,9 @@ class AudioStudioUtils {
     try {
       final prefs = await SharedPreferences.getInstance();
       return decodeChaptersMap(prefs.getString('audio_bookmarks'));
-    } catch (e) { debugPrint('audio_channel_hub.dart: read audio bookmarks failed: $e'); }
+    } catch (e) {
+      debugPrint('audio_channel_hub.dart: read audio bookmarks failed: $e');
+    }
     return <String, List<int>>{};
   }
 
@@ -116,7 +119,9 @@ class AudioStudioUtils {
         map[bookmarkKey(path)] = chapters;
       }
       await prefs.setString('audio_bookmarks', encodeChaptersMap(map));
-    } catch (e) { debugPrint('audio_channel_hub.dart: save audio bookmark failed: $e'); }
+    } catch (e) {
+      debugPrint('audio_channel_hub.dart: save audio bookmark failed: $e');
+    }
   }
 
   /// يحذف فصول ملف (عند حذف التسجيل نفسه) حتى لا تبقى يتيمة.
@@ -139,6 +144,8 @@ class AudioStudioUtils {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('audio_custom_titles', jsonEncode(titles));
-    } catch (e) { debugPrint('audio_channel_hub.dart: save custom titles failed: $e'); }
+    } catch (e) {
+      debugPrint('audio_channel_hub.dart: save custom titles failed: $e');
+    }
   }
 }

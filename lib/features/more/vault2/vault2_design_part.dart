@@ -38,32 +38,32 @@ extension _Vault2DesignPart on _Vault2ScreenState {
   }
 
   IconData _drawerIcon(int tab) => switch (tab) {
-        0 => Icons.key_rounded,
-        1 => Icons.sticky_note_2_rounded,
-        2 => Icons.folder_rounded,
-        _ => Icons.hourglass_empty_rounded,
-      };
+    0 => Icons.key_rounded,
+    1 => Icons.sticky_note_2_rounded,
+    2 => Icons.folder_rounded,
+    _ => Icons.hourglass_empty_rounded,
+  };
 
   String _drawerName(AppLocalizations l10n, int tab) => switch (tab) {
-        0 => l10n.vaultTabAccounts,
-        1 => l10n.vaultTabNotes,
-        2 => l10n.vaultTabFiles,
-        _ => l10n.vaultTabCapsulesFull,
-      };
+    0 => l10n.vaultTabAccounts,
+    1 => l10n.vaultTabNotes,
+    2 => l10n.vaultTabFiles,
+    _ => l10n.vaultTabCapsulesFull,
+  };
 
   String _drawerDesc(AppLocalizations l10n, int tab) => switch (tab) {
-        0 => l10n.vaultDrawerAccountsDesc,
-        1 => l10n.vaultDrawerNotesDesc,
-        2 => l10n.vaultDrawerFilesDesc,
-        _ => l10n.vaultDrawerCapsulesDesc,
-      };
+    0 => l10n.vaultDrawerAccountsDesc,
+    1 => l10n.vaultDrawerNotesDesc,
+    2 => l10n.vaultDrawerFilesDesc,
+    _ => l10n.vaultDrawerCapsulesDesc,
+  };
 
   Set<Vault2Kind> _drawerKinds(int tab) => switch (tab) {
-        0 => const {Vault2Kind.account},
-        1 => const {Vault2Kind.note},
-        2 => const {Vault2Kind.file, Vault2Kind.photo},
-        _ => const {Vault2Kind.capsule},
-      };
+    0 => const {Vault2Kind.account},
+    1 => const {Vault2Kind.note},
+    2 => const {Vault2Kind.file, Vault2Kind.photo},
+    _ => const {Vault2Kind.capsule},
+  };
 
   int _drawerCount(int tab) =>
       _store.items.where((i) => _drawerKinds(tab).contains(i.kind)).length;
@@ -138,10 +138,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
                       ],
                     ),
                   ),
-                  for (final a in actions) ...[
-                    const SizedBox(width: 8),
-                    a,
-                  ],
+                  for (final a in actions) ...[const SizedBox(width: 8), a],
                 ],
               ),
             ),
@@ -261,7 +258,9 @@ extension _Vault2DesignPart on _Vault2ScreenState {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12),
+        color: tint.withValues(
+          alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+        ),
         borderRadius: BorderRadius.circular(13),
       ),
       child: Icon(_drawerIcon(tab), size: size * 0.52, color: tint),
@@ -291,7 +290,11 @@ extension _Vault2DesignPart on _Vault2ScreenState {
           ],
           Text(
             label,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: c),
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: c,
+            ),
           ),
         ],
       ),
@@ -315,7 +318,11 @@ extension _Vault2DesignPart on _Vault2ScreenState {
       hintText: hint,
       prefixIcon: prefixIcon == null
           ? null
-          : Icon(prefixIcon, size: 19, color: ThalabPalette.accentIcon(context)),
+          : Icon(
+              prefixIcon,
+              size: 19,
+              color: ThalabPalette.accentIcon(context),
+            ),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: ThalabPalette.card(context),
@@ -323,7 +330,10 @@ extension _Vault2DesignPart on _Vault2ScreenState {
       enabledBorder: border,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: ThalabPalette.accent(context), width: 1.6),
+        borderSide: BorderSide(
+          color: ThalabPalette.accent(context),
+          width: 1.6,
+        ),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
     );
@@ -417,7 +427,9 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     final accent = ThalabPalette.accent(context);
     return Material(
       color: selected
-          ? accent.withValues(alpha: ThalabPalette.isDark(context) ? 0.20 : 0.13)
+          ? accent.withValues(
+              alpha: ThalabPalette.isDark(context) ? 0.20 : 0.13,
+            )
           : ThalabPalette.card(context),
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
@@ -496,11 +508,16 @@ extension _Vault2DesignPart on _Vault2ScreenState {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: ThalabPalette.accent(context)
-                    .withValues(alpha: ThalabPalette.isDark(context) ? 0.16 : 0.10),
+                color: ThalabPalette.accent(context).withValues(
+                  alpha: ThalabPalette.isDark(context) ? 0.16 : 0.10,
+                ),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 30, color: ThalabPalette.accentIcon(context)),
+              child: Icon(
+                icon,
+                size: 30,
+                color: ThalabPalette.accentIcon(context),
+              ),
             ),
             const SizedBox(height: 14),
             Text(
@@ -571,7 +588,9 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: ThalabPalette.isDark(context) ? 0.14 : 0.10),
+        color: color.withValues(
+          alpha: ThalabPalette.isDark(context) ? 0.14 : 0.10,
+        ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
@@ -693,8 +712,8 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     final color = danger
         ? ThalabPalette.readable(context, ThalabPalette.ember)
         : (drawerTab != null
-            ? _drawerTint(context, drawerTab)
-            : ThalabPalette.accentIcon(context));
+              ? _drawerTint(context, drawerTab)
+              : ThalabPalette.accentIcon(context));
     return Material(
       color: ThalabPalette.card(context),
       borderRadius: BorderRadius.circular(_cardRadius),
@@ -703,7 +722,8 @@ extension _Vault2DesignPart on _Vault2ScreenState {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-          decoration: _vaultCardDecoration(context).copyWith(color: Colors.transparent),
+          decoration: _vaultCardDecoration(context)
+              .copyWith(color: Colors.transparent),
           child: Row(
             children: [
               Container(
@@ -788,7 +808,9 @@ extension _Vault2DesignPart on _Vault2ScreenState {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: ThalabPalette.isDark(ctx) ? 0.18 : 0.12),
+                color: color.withValues(
+                  alpha: ThalabPalette.isDark(ctx) ? 0.18 : 0.12,
+                ),
                 borderRadius: BorderRadius.circular(13),
               ),
               child: Icon(icon, size: 21, color: color),

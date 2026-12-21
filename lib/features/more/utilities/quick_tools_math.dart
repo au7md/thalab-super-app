@@ -170,14 +170,18 @@ TextStats analyzeText(String raw) {
   }
   // كلمة = مقطع فيه حرف أو رقم؛ علامة ترقيم وحدها ليست كلمة.
   final wordRe = RegExp(r'[\p{L}\p{N}]', unicode: true);
-  final words =
-      text.split(RegExp(r'\s+')).where((t) => wordRe.hasMatch(t)).length;
+  final words = text
+      .split(RegExp(r'\s+'))
+      .where((t) => wordRe.hasMatch(t))
+      .length;
   final sentences = text
       .split(RegExp(r'[.!؟?!۔\n]+'))
       .where((s) => s.trim().isNotEmpty)
       .length;
-  final paragraphs =
-      text.split(RegExp(r'\n\s*\n')).where((s) => s.trim().isNotEmpty).length;
+  final paragraphs = text
+      .split(RegExp(r'\n\s*\n'))
+      .where((s) => s.trim().isNotEmpty)
+      .length;
   final lines = text.split('\n').where((s) => s.trim().isNotEmpty).length;
   return TextStats(
     words: words,

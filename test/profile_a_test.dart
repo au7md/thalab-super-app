@@ -14,16 +14,16 @@ import 'package:thalab_app/features/more/system/profile_and_settings.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 Widget _app() => const MaterialApp(
-      locale: Locale('ar'),
-      localizationsDelegates: [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: [Locale('ar'), Locale('en')],
-      home: UserProfileScreen(),
-    );
+  locale: Locale('ar'),
+  localizationsDelegates: [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  supportedLocales: [Locale('ar'), Locale('en')],
+  home: UserProfileScreen(),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,8 +38,9 @@ void main() {
     await ThalabHubService.instance.init(force: true);
   });
 
-  testWidgets('ثمانية تعبيرات وذكر/أنثى فقط وحفظ ينعكس في التخزين',
-      (tester) async {
+  testWidgets('ثمانية تعبيرات وذكر/أنثى فقط وحفظ ينعكس في التخزين', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

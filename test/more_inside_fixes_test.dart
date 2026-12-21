@@ -199,9 +199,8 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, c) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: const TextScaler.linear(1.3),
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
             child: c!,
           ),
           home: child,
@@ -211,8 +210,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    testWidgets('تبويبات الطلاب الأربعة ظاهرة بلا قصّ أو تجاوز',
-        (tester) async {
+    testWidgets('تبويبات الطلاب الأربعة ظاهرة بلا قصّ أو تجاوز', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       await pumpPhone(tester, const StudentHubScreen());
       final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -228,8 +228,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('بطاقة دعاء آمين في الصدقة الموحّدة تزيد العدّاد المحلي',
-        (tester) async {
+    testWidgets('بطاقة دعاء آمين في الصدقة الموحّدة تزيد العدّاد المحلي', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         SadaqahPrefs.duaCount: 5,
       });
@@ -244,8 +245,11 @@ void main() {
       }
       final l10n = lookupAppLocalizations(const Locale('ar'));
       final button = find.text(l10n.developerDuaButton(5));
-      await tester.scrollUntilVisible(button, 300,
-          scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        button,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text(l10n.developerDuaTitle), findsOneWidget);
       expect(find.text(l10n.sadaqahLocalNote), findsOneWidget);

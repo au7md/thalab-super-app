@@ -34,8 +34,9 @@ import 'widget_data.dart';
 /// اللقطة تحمل فقط ما ترسمه الخمس: موقع وهجري 14 يومًا للصلاة
 /// المجمعة، ورد وآيات ورفيقي، رمضان، وصوتيات.
 abstract final class WidgetSnapshotService {
-  static const MethodChannel _channel =
-      MethodChannel('com.au7md.thalab_app/widgets');
+  static const MethodChannel _channel = MethodChannel(
+    'com.au7md.thalab_app/widgets',
+  );
 
   static bool _pushing = false;
   static bool _dirty = false;
@@ -108,9 +109,7 @@ abstract final class WidgetSnapshotService {
   static Future<void> _applyPendingActions() async {
     Map<dynamic, dynamic>? actions;
     try {
-      actions = await _channel.invokeMapMethod<dynamic, dynamic>(
-        'takeActions',
-      );
+      actions = await _channel.invokeMapMethod<dynamic, dynamic>('takeActions');
     } catch (_) {
       return;
     }
@@ -211,12 +210,12 @@ abstract final class WidgetSnapshotService {
   }
 
   static List<DhikrItem> _adhkarItems(String key) => switch (key) {
-        'sabah' => AdhkarRepository.morningAdhkar,
-        'masaa' => AdhkarRepository.eveningAdhkar,
-        'istiqaz' => AdhkarRepository.wakingUpAdhkar,
-        'nawm' => AdhkarRepository.sleepAdhkar,
-        _ => const [],
-      };
+    'sabah' => AdhkarRepository.morningAdhkar,
+    'masaa' => AdhkarRepository.eveningAdhkar,
+    'istiqaz' => AdhkarRepository.wakingUpAdhkar,
+    'nawm' => AdhkarRepository.sleepAdhkar,
+    _ => const [],
+  };
 
   // ---------------------------------------------------------------------
   // بناء اللقطة
@@ -261,8 +260,8 @@ abstract final class WidgetSnapshotService {
         final list = decoded is List
             ? decoded
             : decoded is Map && decoded['plans'] is List
-                ? decoded['plans'] as List
-                : const [];
+            ? decoded['plans'] as List
+            : const [];
         final plans = list.whereType<Map>().toList()
           ..sort(
             (a, b) => ((a['number'] as num?)?.toInt() ?? 1).compareTo(
@@ -291,12 +290,15 @@ abstract final class WidgetSnapshotService {
                 if (v is num && v >= 1 && v <= 604) v.toInt(),
           };
           final wardDates = active['wardDates'];
-          wardDoneToday = active['lastCompletedDate'] == _dayKey(now) ||
+          wardDoneToday =
+              active['lastCompletedDate'] == _dayKey(now) ||
               (wardDates is List && wardDates.contains(_dayKey(now)));
           wirdDone = wardDoneToday ? wirdTotal : completed.length % wirdTotal;
           khatmaPercent = (completed.length / 604 * 100).round();
-          final startPage =
-              ((active['startPage'] as num?)?.toInt() ?? 1).clamp(1, 604);
+          final startPage = ((active['startPage'] as num?)?.toInt() ?? 1).clamp(
+            1,
+            604,
+          );
           for (var i = 0; i < 604; i++) {
             final page = ((startPage - 1 + i) % 604) + 1;
             if (!completed.contains(page)) {
@@ -336,17 +338,16 @@ abstract final class WidgetSnapshotService {
       categoryComplete('nawm'),
     ];
     final overrides = <int, bool>{};
-    for (final entry in prefs.getStringList('rafiqi_step_overrides_$dateKey') ??
-        const <String>[]) {
+    for (final entry
+        in prefs.getStringList('rafiqi_step_overrides_$dateKey') ??
+            const <String>[]) {
       final parts = entry.split('=');
       final index = parts.length == 2 ? int.tryParse(parts[0]) : null;
       if (index != null && index >= 0 && index < 5) {
         overrides[index] = parts[1] == '1';
       }
     }
-    final steps = [
-      for (var i = 0; i < 5; i++) overrides[i] ?? inferred[i],
-    ];
+    final steps = [for (var i = 0; i < 5; i++) overrides[i] ?? inferred[i]];
     final stepTitles = [
       l10n.adhkarCatSabahTitle,
       l10n.rafiqiStepWirdTitle,
@@ -371,8 +372,8 @@ abstract final class WidgetSnapshotService {
     final musicTitle = track != null
         ? music.titleOf(track)
         : lastAudioPath.isEmpty
-            ? ''
-            : lastAudioPath.split('/').last.replaceAll(RegExp(r'\.[^.]+$'), '');
+        ? ''
+        : lastAudioPath.split('/').last.replaceAll(RegExp(r'\.[^.]+$'), '');
 
     final ramadan = widgetRamadanState(now, hijriOffset);
 
@@ -404,9 +405,7 @@ abstract final class WidgetSnapshotService {
         'playing': track != null && music.playing.value,
         'hasTrack': track != null || lastAudioPath.isNotEmpty,
       },
-      'verses': [
-        for (var i = 0; i < 14; i++) _verseEntry(now, i),
-      ],
+      'verses': [for (var i = 0; i < 14; i++) _verseEntry(now, i)],
       // تواريخ هجرية 14 يومًا: سطر هجري الصلاة المجمعة يبقى
       // صحيحًا بعد منتصف الليل بلا فتح التطبيق، بإزاحة الهلال.
       'hijriDays': [
@@ -454,5 +453,4 @@ abstract final class WidgetSnapshotService {
       'verse': verse,
     };
   }
-
 }

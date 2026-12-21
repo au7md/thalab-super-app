@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -363,16 +364,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAccentTitle => 'لون الثيم';
+
   @override
   String get settingsFontTitle => 'خط التطبيق';
+
   @override
-  String get settingsFontSub => 'Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.';
+  String get settingsFontSub =>
+      'Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.';
+
   @override
   String get settingsFontOfficial => 'الرسمي';
+
   @override
   String get settingsFontPreview => 'الثعلب رفيقك في الصلاة والذكر · 12:30';
+
   @override
-  String get onboardingPermsRequired => 'فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.';
+  String get onboardingPermsRequired =>
+      'فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.';
 
   @override
   String get settingsAccentSub => 'لون التمييز المستخدم في التطبيق كله';
@@ -2279,7 +2287,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -4301,8 +4313,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -4485,110 +4503,175 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultSetupFailed => 'تعذّر تجهيز الخزنة، حاول مرة أخرى';
 
   @override
-  String get vaultTimeoutRetry => 'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.';
+  String get vaultTimeoutRetry =>
+      'الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.';
+
   @override
-  String get vaultKeystoreUnavailable => 'مفتاح حماية الجهاز غير متاح الآن، ولم يتغيّر شيء في خزنتك. أعد تشغيل الهاتف وحاول، أو افتح بالبصمة إن كانت مفعّلة.';
+  String get vaultKeystoreUnavailable =>
+      'مفتاح حماية الجهاز غير متاح الآن، ولم يتغيّر شيء في خزنتك. أعد تشغيل الهاتف وحاول، أو افتح بالبصمة إن كانت مفعّلة.';
+
   @override
-  String get vaultCorruptEnvelope => 'بيانات فتح الخزنة تالفة على هذا الجهاز، ولم تُحذف. جرّب البصمة أو استيراد نسخة الخزنة المشفرة إن وُجدت.';
+  String get vaultCorruptEnvelope =>
+      'بيانات فتح الخزنة تالفة على هذا الجهاز، ولم تُحذف. جرّب البصمة أو استيراد نسخة الخزنة المشفرة إن وُجدت.';
+
   @override
-  String get vaultIndexUnreadable => 'رقمك صحيح، لكن فهرس المحتوى لم يُقرأ. دخلت لوضع الاسترداد والمحتوى الخام محفوظ بلا حذف.';
+  String get vaultIndexUnreadable =>
+      'رقمك صحيح، لكن فهرس المحتوى لم يُقرأ. دخلت لوضع الاسترداد والمحتوى الخام محفوظ بلا حذف.';
 
   @override
   String get vaultCreated => 'تم إنشاء الخزنة ✓';
+
   @override
   String get vaultSetupSubtitle => 'إعداد الخزنة لأول مرة';
+
   @override
   String get vaultChooseMethodTitle => 'اختر طريقة قفل خزنتك';
+
   @override
-  String get vaultChooseMethodSub => 'اختر ما يناسبك، وتقدر تغيّره لاحقًا بعد فتح الخزنة.';
+  String get vaultChooseMethodSub =>
+      'اختر ما يناسبك، وتقدر تغيّره لاحقًا بعد فتح الخزنة.';
+
   @override
   String get vaultMethodPin4 => '٤ أرقام';
+
   @override
   String get vaultMethodPin4Desc => 'سريع وسهل التذكّر';
+
   @override
   String get vaultMethodPin5 => '٥ أرقام';
+
   @override
   String get vaultMethodPin5Desc => 'توازن بين السرعة والأمان';
+
   @override
   String get vaultMethodPin6 => '٦ أرقام';
+
   @override
   String get vaultMethodPin6Desc => 'الاختيار الأنسب لمعظم الناس';
+
   @override
   String get vaultMethodPattern => 'نمط رسم';
+
   @override
   String get vaultMethodPatternDesc => 'ارسم شكلًا من ٤ نقاط على الأقل';
+
   @override
   String get vaultMethodText => 'نص أو عبارة';
+
   @override
   String get vaultMethodTextDesc => 'كلمة أو عبارة من ٨ أحرف على الأقل';
+
   @override
   String get vaultRecommended => 'موصى به';
+
   @override
   String get vaultStrengthMedium => 'قوة متوسطة';
+
   @override
   String get vaultStrengthGood => 'قوة جيدة';
+
   @override
   String get vaultStrengthHigh => 'قوة عالية';
+
   @override
   String get vaultStrengthStrongest => 'الأقوى';
+
   @override
   String get vaultBioOptionalAfter => 'اختياري — بعد إنشاء الرمز';
+
   @override
-  String get vaultForgotFinalWarn => 'لو نسيت رمزك فلن تستطيع فتح الخزنة أبدًا — لا يوجد استرجاع. احفظه جيدًا، وفعّل التصدير المشفّر بعد الإعداد.';
+  String get vaultForgotFinalWarn =>
+      'لو نسيت رمزك فلن تستطيع فتح الخزنة أبدًا — لا يوجد استرجاع. احفظه جيدًا، وفعّل التصدير المشفّر بعد الإعداد.';
+
   @override
-  String vaultContinueWith(String method) => 'متابعة بـ$method';
+  String vaultContinueWith(String method) {
+    return 'متابعة بـ$method';
+  }
+
   @override
-  String get vaultNextEnterConfirm => 'الخطوة التالية: إدخال الرمز ثم تأكيده مرة ثانية';
+  String get vaultNextEnterConfirm =>
+      'الخطوة التالية: إدخال الرمز ثم تأكيده مرة ثانية';
+
   @override
   String get vaultEnterCodeTitle => 'أدخل رمزك';
+
   @override
   String get vaultConfirmCodeTitle => 'أكّد رمزك';
+
   @override
-  String get vaultCodeInvalidExplain => 'الرمز لا يطابق الطريقة المختارة: رقم بطوله المحدد، أو نمط من ٤ نقاط على الأقل، أو نص من ٨ أحرف على الأقل.';
+  String get vaultCodeInvalidExplain =>
+      'الرمز لا يطابق الطريقة المختارة: رقم بطوله المحدد، أو نمط من ٤ نقاط على الأقل، أو نص من ٨ أحرف على الأقل.';
+
   @override
-  String get vaultCodeWeakExplain => 'هذا الرمز سهل التخمين، فلا يُقبل. اختر رمزًا لا يتكرر كله ولا يكون خطًا مستقيمًا واحدًا.';
+  String get vaultCodeWeakExplain =>
+      'هذا الرمز سهل التخمين، فلا يُقبل. اختر رمزًا لا يتكرر كله ولا يكون خطًا مستقيمًا واحدًا.';
+
   @override
   String get vaultCodeMismatch => 'الرمزان غير متطابقين، ابدأ من جديد';
+
   @override
   String get vaultCodeReenter => 'أعد إدخال الرمز للتأكيد';
+
   @override
   String get vaultDrawPatternHint => 'ارسم النمط بتمرير إصبعك على النقاط';
+
   @override
   String get vaultTextCodeHint => 'اكتب النص أو العبارة السرية';
+
   @override
-  String get vaultOpenSubtitle => 'مفتوحة الآن — تُقفل تلقائيًا بعد ٣ دقائق من الخمول';
+  String get vaultOpenSubtitle =>
+      'مفتوحة الآن — تُقفل تلقائيًا بعد ٣ دقائق من الخمول';
+
   @override
   String get vaultSearchInsideHint => 'ابحث داخل الخزنة…';
+
   @override
   String get vaultEncryptedOnDevice => 'مشفّرة على جهازك';
+
   @override
-  String vaultItemsInDrawers(int count) => '$count عنصرًا محفوظًا في ٤ أدراج';
+  String vaultItemsInDrawers(int count) {
+    return '$count عنصرًا محفوظًا في ٤ أدراج';
+  }
+
   @override
   String get vaultYourDrawers => 'أدراجك الأربعة';
+
   @override
   String get vaultEachDrawerPlace => 'كل درج له مكانه';
+
   @override
   String get vaultDrawerAccountsDesc => 'كلمات مرور وبيانات دخول';
+
   @override
   String get vaultDrawerNotesDesc => 'نصوص وأفكار خاصة';
+
   @override
   String get vaultDrawerFilesDesc => 'صور ومستندات مهمة';
+
   @override
   String get vaultDrawerCapsulesDesc => 'رسائل تفتح في موعدها';
+
   @override
   String get vaultNextCapsule => 'الكبسولة القادمة';
+
   @override
   String get vaultRecentItems => 'أحدث ما حفظته';
+
   @override
   String get vaultFilterPinned => 'المثبتة';
+
   @override
   String get vaultFilterLocked => 'المقفولة';
+
   @override
   String get vaultFilterOpen => 'المفتوحة';
+
   @override
   String get vaultAddToVault => 'إضافة إلى الخزنة';
+
   @override
   String get vaultTabAccounts => 'حسابات';
+
   @override
   String get vaultTabCapsulesFull => 'كبسولات زمنية';
 
@@ -5230,42 +5313,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mushafJuzOrdinal(String juz) {
-    String _temp0 = intl.Intl.selectLogic(
-      juz,
-      {
-        '1': 'الجزء الأول',
-        '2': 'الجزء الثاني',
-        '3': 'الجزء الثالث',
-        '4': 'الجزء الرابع',
-        '5': 'الجزء الخامس',
-        '6': 'الجزء السادس',
-        '7': 'الجزء السابع',
-        '8': 'الجزء الثامن',
-        '9': 'الجزء التاسع',
-        '10': 'الجزء العاشر',
-        '11': 'الجزء الحادي عشر',
-        '12': 'الجزء الثاني عشر',
-        '13': 'الجزء الثالث عشر',
-        '14': 'الجزء الرابع عشر',
-        '15': 'الجزء الخامس عشر',
-        '16': 'الجزء السادس عشر',
-        '17': 'الجزء السابع عشر',
-        '18': 'الجزء الثامن عشر',
-        '19': 'الجزء التاسع عشر',
-        '20': 'الجزء العشرون',
-        '21': 'الجزء الحادي والعشرون',
-        '22': 'الجزء الثاني والعشرون',
-        '23': 'الجزء الثالث والعشرون',
-        '24': 'الجزء الرابع والعشرون',
-        '25': 'الجزء الخامس والعشرون',
-        '26': 'الجزء السادس والعشرون',
-        '27': 'الجزء السابع والعشرون',
-        '28': 'الجزء الثامن والعشرون',
-        '29': 'الجزء التاسع والعشرون',
-        '30': 'الجزء الثلاثون',
-        'other': 'الجزء $juz',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(juz, {
+      '1': 'الجزء الأول',
+      '2': 'الجزء الثاني',
+      '3': 'الجزء الثالث',
+      '4': 'الجزء الرابع',
+      '5': 'الجزء الخامس',
+      '6': 'الجزء السادس',
+      '7': 'الجزء السابع',
+      '8': 'الجزء الثامن',
+      '9': 'الجزء التاسع',
+      '10': 'الجزء العاشر',
+      '11': 'الجزء الحادي عشر',
+      '12': 'الجزء الثاني عشر',
+      '13': 'الجزء الثالث عشر',
+      '14': 'الجزء الرابع عشر',
+      '15': 'الجزء الخامس عشر',
+      '16': 'الجزء السادس عشر',
+      '17': 'الجزء السابع عشر',
+      '18': 'الجزء الثامن عشر',
+      '19': 'الجزء التاسع عشر',
+      '20': 'الجزء العشرون',
+      '21': 'الجزء الحادي والعشرون',
+      '22': 'الجزء الثاني والعشرون',
+      '23': 'الجزء الثالث والعشرون',
+      '24': 'الجزء الرابع والعشرون',
+      '25': 'الجزء الخامس والعشرون',
+      '26': 'الجزء السادس والعشرون',
+      '27': 'الجزء السابع والعشرون',
+      '28': 'الجزء الثامن والعشرون',
+      '29': 'الجزء التاسع والعشرون',
+      '30': 'الجزء الثلاثون',
+      'other': 'الجزء $juz',
+    });
     return '$_temp0';
   }
 
@@ -6985,8 +7065,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime) {
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  ) {
     return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
@@ -7539,7 +7625,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerWidgetShortcuts => 'اختصارا ويدجت الصلاة';
 
   @override
-  String get prayerWidgetShortcutsHint => 'اختر اختصارين يظهران في دائرتي الويدجت على الشاشة الرئيسية.';
+  String get prayerWidgetShortcutsHint =>
+      'اختر نمط الويدجت واختصاريه وما يظهر فيه على الشاشة الرئيسية.';
 
   @override
   String get prayerWidgetShortcutFirst => 'الاختصار الأول';
@@ -10206,7 +10293,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get licensesFoxBody =>
       'أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها.';
 
-
   @override
   String get adhanScreenBrand => 'الثعلب ـ رفيق';
 
@@ -10247,18 +10333,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adhanScreenStop => 'إيقاف الأذان';
 
-
-
-
-
-
   @override
   String get adhanScreenStoppedToast => 'توقف الأذان';
 
-
   @override
   String get adhanScreenPlayingToast => 'جارٍ تشغيل الأذان';
-
 
   @override
   String get adhanScreenDefaultLocation => 'القاهرة، مصر';
@@ -10273,31 +10352,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanScreenVerseLabel => 'من القرآن الكريم';
 
   @override
-  String get adhanScreenVerseFajr => '﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾';
+  String get adhanScreenVerseFajr =>
+      '﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾';
 
   @override
   String get adhanScreenVerseFajrSource => 'سورة الإسراء · الآية ٧٨';
 
   @override
-  String get adhanScreenVerseDhuhr => '﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾';
+  String get adhanScreenVerseDhuhr =>
+      '﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾';
 
   @override
   String get adhanScreenVerseDhuhrSource => 'سورة الروم · الآية ١٧';
 
   @override
-  String get adhanScreenVerseAsr => '﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾';
+  String get adhanScreenVerseAsr =>
+      '﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾';
 
   @override
   String get adhanScreenVerseAsrSource => 'سورة العصر · الآيتان ١-٢';
 
   @override
-  String get adhanScreenVerseMaghrib => '﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾';
+  String get adhanScreenVerseMaghrib =>
+      '﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾';
 
   @override
   String get adhanScreenVerseMaghribSource => 'سورة طه · الآية ١٣٠';
 
   @override
-  String get adhanScreenVerseIsha => '﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾';
+  String get adhanScreenVerseIsha =>
+      '﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾';
 
   @override
   String get adhanScreenVerseIshaSource => 'سورة الإسراء · الآية ٧٩';
@@ -10306,7 +10390,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanScreenAfterDuaLabel => 'دعاء بعد الأذان';
 
   @override
-  String get adhanScreenAfterDua => 'اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه';
+  String get adhanScreenAfterDua =>
+      'اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه';
 
   @override
   String get adhanScreenAfterDuaSource => 'رواه البخاري';
@@ -10316,7 +10401,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhanScreenCloseShort => 'إغلاق';
-
 
   @override
   String get adhanPeriodMorning => 'صباحًا';

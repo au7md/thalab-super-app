@@ -304,8 +304,8 @@ class FocusTimerController extends ChangeNotifier {
     }
     workMin = ((state['workMin'] as num?)?.toInt() ?? 25).clamp(1, 480);
     breakMin = ((state['breakMin'] as num?)?.toInt() ?? 5).clamp(1, 120);
-    breakPhaseMin =
-        ((state['breakPhaseMin'] as num?)?.toInt() ?? breakMin).clamp(1, 120);
+    breakPhaseMin = ((state['breakPhaseMin'] as num?)?.toInt() ?? breakMin)
+        .clamp(1, 120);
     isWork = state['isWork'] != false;
     isLongBreak = state['isLongBreak'] == true;
     subject = state['subject'] as String?;
@@ -403,10 +403,12 @@ class FocusTimerController extends ChangeNotifier {
       'dndActiveNow': dndActiveNow,
       'dndPreviousFilter': _dndPreviousFilter,
     });
-    _persistChain = _persistChain.then((_) async {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(stateKey, snapshot);
-    }).catchError((_) {});
+    _persistChain = _persistChain
+        .then((_) async {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(stateKey, snapshot);
+        })
+        .catchError((_) {});
     return _persistChain;
   }
 
@@ -448,9 +450,7 @@ class FocusTimerController extends ChangeNotifier {
     notifyListeners();
     _persist();
     _startTicker();
-    unawaited(
-      _scheduleEndNotification(requestPermission: freshPhase),
-    );
+    unawaited(_scheduleEndNotification(requestPermission: freshPhase));
     unawaited(_applyDndIfNeeded());
   }
 
@@ -466,8 +466,10 @@ class FocusTimerController extends ChangeNotifier {
     final generation = ++_notifGeneration;
     final work = isWork;
     try {
-      final android = _notifications.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (requestPermission) {
         await android?.requestNotificationsPermission();
       }
@@ -498,8 +500,9 @@ class FocusTimerController extends ChangeNotifier {
             priority: Priority.max,
             category: AndroidNotificationCategory.reminder,
             enableVibration: finishVibration,
-            vibrationPattern:
-                finishVibration ? Int64List.fromList([0, 400, 200, 400]) : null,
+            vibrationPattern: finishVibration
+                ? Int64List.fromList([0, 400, 200, 400])
+                : null,
             playSound: finishSound,
             autoCancel: true,
           ),
@@ -608,7 +611,8 @@ class FocusTimerController extends ChangeNotifier {
       // بدء تلقائي اختياري عند الانتهاء الطبيعي فقط (لا المبكر):
       // تنبيه انتهاء المرحلة يظهر فورًا بمعرّف مستقل حتى لا
       // تمسحه جدولة المرحلة التالية بنفس المعرّف.
-      final autoStart = !early &&
+      final autoStart =
+          !early &&
           ((wasWork && autoStartBreak) || (!wasWork && autoStartWork));
       if (autoStart) {
         unawaited(_showPhaseDoneNotification(workDone: wasWork));
@@ -853,14 +857,14 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
       '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 
   String _weekday(AppLocalizations l10n, int weekday) => switch (weekday) {
-        DateTime.monday => l10n.focusWeekdayMon,
-        DateTime.tuesday => l10n.focusWeekdayTue,
-        DateTime.wednesday => l10n.focusWeekdayWed,
-        DateTime.thursday => l10n.focusWeekdayThu,
-        DateTime.friday => l10n.focusWeekdayFri,
-        DateTime.saturday => l10n.focusWeekdaySat,
-        _ => l10n.focusWeekdaySun,
-      };
+    DateTime.monday => l10n.focusWeekdayMon,
+    DateTime.tuesday => l10n.focusWeekdayTue,
+    DateTime.wednesday => l10n.focusWeekdayWed,
+    DateTime.thursday => l10n.focusWeekdayThu,
+    DateTime.friday => l10n.focusWeekdayFri,
+    DateTime.saturday => l10n.focusWeekdaySat,
+    _ => l10n.focusWeekdaySun,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -878,8 +882,8 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
         final phaseLabel = _c.isWork
             ? l10n.focusPhaseWork
             : (_c.isLongBreak
-                ? l10n.focusPhaseLongBreak
-                : l10n.focusPhaseBreak);
+                  ? l10n.focusPhaseLongBreak
+                  : l10n.focusPhaseBreak);
 
         return MoreCornerScaffold(
           title: l10n.focusTitle,
@@ -949,10 +953,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
       child: Center(
         child: Semantics(
           container: true,
-          label: l10n.focusTimerSemantics(
-            phaseLabel,
-            _mmss(_c.secondsLeft),
-          ),
+          label: l10n.focusTimerSemantics(phaseLabel, _mmss(_c.secondsLeft)),
           child: ExcludeSemantics(
             child: SizedBox(
               width: 238,
@@ -981,8 +982,9 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                         ),
                         decoration: BoxDecoration(
                           color: active.withValues(alpha: dark ? 0.26 : 0.16),
-                          borderRadius:
-                              BorderRadius.circular(ThalabRadius.pill),
+                          borderRadius: BorderRadius.circular(
+                            ThalabRadius.pill,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1019,9 +1021,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                       if (_c.sessionsThisRun > 0) ...[
                         const SizedBox(height: 2),
                         Text(
-                          l10n.focusSessionsThisRun(
-                            '${_c.sessionsThisRun}',
-                          ),
+                          l10n.focusSessionsThisRun('${_c.sessionsThisRun}'),
                           style: TextStyle(
                             fontSize: ThalabType.captionLg,
                             color: ThalabPalette.muted(context),
@@ -1037,8 +1037,9 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                             Container(
                               width: 10,
                               height: 10,
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 3.5),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 3.5,
+                              ),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: i < _c.cycleFilled
@@ -1112,11 +1113,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
     );
   }
 
-  Widget _controls(
-    BuildContext context,
-    AppLocalizations l10n,
-    Color active,
-  ) {
+  Widget _controls(BuildContext context, AppLocalizations l10n, Color active) {
     final readable = ThalabPalette.readable(context, active);
     return Column(
       children: [
@@ -1154,8 +1151,10 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
               style: OutlinedButton.styleFrom(
                 foregroundColor: readable,
                 side: BorderSide(color: active.withValues(alpha: 0.55)),
-                padding:
-                    const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 16,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(ThalabRadius.lg),
                 ),
@@ -1233,8 +1232,10 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: dark ? 0.26 : 0.16),
                   borderRadius: BorderRadius.circular(ThalabRadius.pill),
@@ -1264,11 +1265,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(
-                  Icons.check_circle_rounded,
-                  size: 17,
-                  color: readable,
-                ),
+                Icon(Icons.check_circle_rounded, size: 17, color: readable),
                 const SizedBox(width: 7),
                 Expanded(
                   child: Text(
@@ -1371,12 +1368,12 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
             onCustom: (_c.isWork && _c.phaseStarted)
                 ? null
                 : () => _customMinutesDialog(
-                      title: l10n.focusCustomWorkTitle,
-                      current: _c.workMin,
-                      min: 1,
-                      max: 240,
-                      onPick: _c.setWork,
-                    ),
+                    title: l10n.focusCustomWorkTitle,
+                    current: _c.workMin,
+                    min: 1,
+                    max: 240,
+                    onPick: _c.setWork,
+                  ),
           ),
           const SizedBox(height: 18),
           _durationLabel(
@@ -1397,12 +1394,12 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
             onCustom: (!_c.isWork && _c.phaseStarted)
                 ? null
                 : () => _customMinutesDialog(
-                      title: l10n.focusCustomBreakTitle,
-                      current: _c.breakMin,
-                      min: 1,
-                      max: 90,
-                      onPick: _c.setBreak,
-                    ),
+                    title: l10n.focusCustomBreakTitle,
+                    current: _c.breakMin,
+                    min: 1,
+                    max: 90,
+                    onPick: _c.setBreak,
+                  ),
           ),
         ],
       ),
@@ -1417,11 +1414,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
   }) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 19,
-          color: ThalabPalette.readable(context, accent),
-        ),
+        Icon(icon, size: 19, color: ThalabPalette.readable(context, accent)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -1482,8 +1475,10 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                     ? Duration.zero
                     : const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: active
                       ? color.withValues(alpha: dark ? 0.28 : 0.18)
@@ -1504,15 +1499,16 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                       maxLines: 1,
                       softWrap: false,
                       style: TextStyle(
-                        fontWeight:
-                            active ? ThalabType.heavy : ThalabType.semibold,
+                        fontWeight: active
+                            ? ThalabType.heavy
+                            : ThalabType.semibold,
                         fontSize: ThalabType.bodyLg,
                         height: 1.35,
                         color: !enabled
                             ? ThalabPalette.muted(context)
                             : active
-                                ? ThalabPalette.readable(context, color)
-                                : ThalabPalette.text(context),
+                            ? ThalabPalette.readable(context, color)
+                            : ThalabPalette.text(context),
                       ),
                     ),
                   ),
@@ -1602,12 +1598,12 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
             onCustom: (!_c.isWork && _c.isLongBreak && _c.phaseStarted)
                 ? null
                 : () => _customMinutesDialog(
-                      title: l10n.focusLongBreak,
-                      current: _c.longBreakMin,
-                      min: 1,
-                      max: 120,
-                      onPick: _c.setLongBreak,
-                    ),
+                    title: l10n.focusLongBreak,
+                    current: _c.longBreakMin,
+                    min: 1,
+                    max: 120,
+                    onPick: _c.setLongBreak,
+                  ),
           ),
           const SizedBox(height: 18),
           _durationLabel(
@@ -1704,8 +1700,8 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
             subtitle: !_dndStatus.available
                 ? l10n.focusDndUnavailable
                 : _c.dndActiveNow
-                    ? l10n.focusDndActiveNow
-                    : l10n.focusDndNote,
+                ? l10n.focusDndActiveNow
+                : l10n.focusDndNote,
           ),
           if (_dndStatus.available && !dndGranted)
             Align(
@@ -1793,8 +1789,10 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                         ? Duration.zero
                         : const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: selected == values[i]
                           ? color.withValues(alpha: dark ? 0.28 : 0.18)
@@ -1948,7 +1946,8 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                 icon: Icons.timer_outlined,
                 accent: ThalabPalette.gold,
                 label: l10n.focusStatAvgSession,
-                value: focusAverageSessionMinutes(
+                value:
+                    focusAverageSessionMinutes(
                           _hub.totalFocusMinutes,
                           _hub.pomodoroCount,
                         ) ==
@@ -1957,8 +1956,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                     : focusAverageSessionMinutes(
                         _hub.totalFocusMinutes,
                         _hub.pomodoroCount,
-                      )!
-                        .toStringAsFixed(0),
+                      )!.toStringAsFixed(0),
               ),
               const SizedBox(width: 8),
               _statTile(
@@ -1966,7 +1964,8 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                 icon: Icons.insights_rounded,
                 accent: ThalabPalette.clay,
                 label: l10n.focusStatAvgActiveDay,
-                value: focusAveragePerActiveDayLastDays(
+                value:
+                    focusAveragePerActiveDayLastDays(
                           _hub.focusHistory,
                           DateTime.now(),
                           30,
@@ -1977,8 +1976,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                         _hub.focusHistory,
                         DateTime.now(),
                         30,
-                      )!
-                        .toStringAsFixed(0),
+                      )!.toStringAsFixed(0),
               ),
             ],
           ),
@@ -2002,7 +2000,9 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                   child: Text(
                     () {
                       final delta = focusWeekDeltaMinutes(
-                          _hub.focusHistory, DateTime.now());
+                        _hub.focusHistory,
+                        DateTime.now(),
+                      );
                       if (delta > 0) {
                         return l10n.focusStatWeekDeltaUp('$delta');
                       }
@@ -2083,14 +2083,15 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
                                 height: maxMinutes <= 0
                                     ? 4
                                     : 4 +
-                                        54 *
-                                            (days[i].value.minutes /
-                                                maxMinutes),
+                                          54 *
+                                              (days[i].value.minutes /
+                                                  maxMinutes),
                                 decoration: BoxDecoration(
                                   color: i == days.length - 1
                                       ? ThalabPalette.gold
-                                      : MoreCornerColors.focus
-                                          .withValues(alpha: 0.45),
+                                      : MoreCornerColors.focus.withValues(
+                                          alpha: 0.45,
+                                        ),
                                   borderRadius: BorderRadius.circular(7),
                                 ),
                               ),

@@ -73,20 +73,20 @@ class SavedPlace {
     required double lat,
     required double lng,
     this.fromGps = false,
-  })  : label = label.trim(),
-        lat = roundCoord3(lat),
-        lng = roundCoord3(lng);
+  }) : label = label.trim(),
+       lat = roundCoord3(lat),
+       lng = roundCoord3(lng);
 
   /// هوية المكان: إحداثياته المدوّرة، فمدينة جاهزة ونقطة GPS قربها
   /// بنفس التدوير مكان واحد لا مكرر.
   String get id => '${lat.toStringAsFixed(3)},${lng.toStringAsFixed(3)}';
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'label': label,
-        'lat': lat,
-        'lng': lng,
-        'gps': fromGps,
-      };
+    'label': label,
+    'lat': lat,
+    'lng': lng,
+    'gps': fromGps,
+  };
 
   /// فكّ متسامح: أي عنصر مشوّه يُتخطى بدل إسقاط القائمة كلها.
   static SavedPlace? fromJson(Object? raw) {
@@ -147,7 +147,9 @@ bool isPlaceSaved(List<SavedPlace> places, double lat, double lng) {
 /// إضافة مكان (الأحدث أولًا). يرجع القائمة الجديدة وهل أُضيف فعلًا —
 /// `false` عند التكرار أو بلوغ السقف، حتى تُعلم الواجهة المستخدم.
 (List<SavedPlace>, bool) addSavedPlace(
-    List<SavedPlace> places, SavedPlace place) {
+  List<SavedPlace> places,
+  SavedPlace place,
+) {
   if (places.any((p) => p.id == place.id)) return (places, false);
   if (places.length >= maxSavedPlaces) return (places, false);
   return (<SavedPlace>[place, ...places], true);
@@ -159,7 +161,9 @@ List<SavedPlace> removeSavedPlace(List<SavedPlace> places, SavedPlace place) =>
 /// نجمة المدينة: حفظ إن لم تكن محفوظة، إزالة إن كانت. يرجع القائمة
 /// وهل صارت محفوظة بعد التبديل (`null` = رُفضت الإضافة لبلوغ السقف).
 (List<SavedPlace>, bool?) toggleSavedPlace(
-    List<SavedPlace> places, SavedPlace place) {
+  List<SavedPlace> places,
+  SavedPlace place,
+) {
   if (places.any((p) => p.id == place.id)) {
     return (removeSavedPlace(places, place), false);
   }
@@ -171,8 +175,13 @@ List<SavedPlace> removeSavedPlace(List<SavedPlace> places, SavedPlace place) =>
 /// «الإسكندرية»، «عمان» تجد «عمّان»، «مكه» تجد «مكة المكرمة») ويبحث في
 /// الاسم والبلد معًا، وبالإنجليزية إن مُرّرت أسماؤها — كان البحث
 /// `contains` خامًا فتفشل كل هذه.
-bool cityMatchesQuery(String name, String country, String query,
-    {String nameEn = '', String countryEn = ''}) {
+bool cityMatchesQuery(
+  String name,
+  String country,
+  String query, {
+  String nameEn = '',
+  String countryEn = '',
+}) {
   final q = normalizeArabic(query);
   if (q.isEmpty) return true;
   if (normalizeArabic(name).contains(q) ||
@@ -190,8 +199,8 @@ bool cityMatchesQuery(String name, String country, String query,
 /// ينزع لاحقة الإحداثيات من تسمية GPS («القاهرة، مصر (30.04, 31.24)»
 /// ← «القاهرة، مصر») حتى تُحفظ التسمية نظيفة كمكان محفوظ.
 String stripCoordsSuffix(String label) {
-  final match =
-      RegExp(r'\s*\(-?\d+\.\d+,\s*-?\d+\.\d+\)\s*$').firstMatch(label);
+  final match = RegExp(r'\s*\(-?\d+\.\d+,\s*-?\d+\.\d+\)\s*$')
+      .firstMatch(label);
   if (match == null) return label.trim();
   return label.substring(0, match.start).trim();
 }

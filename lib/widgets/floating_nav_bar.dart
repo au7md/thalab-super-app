@@ -60,7 +60,7 @@ class ThalabFloatingNavBar extends StatelessWidget {
   static List<String> labelsOf(BuildContext context) {
     final l10n =
         Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-            lookupAppLocalizations(LocaleController.instance.locale.value);
+        lookupAppLocalizations(LocaleController.instance.locale.value);
     return [l10n.navRafiq, l10n.navGallery, l10n.navMusic, l10n.navMore];
   }
 
@@ -184,10 +184,12 @@ class ThalabFloatingNavBar extends StatelessWidget {
     List<String> labels,
   ) {
     final active = i == currentIndex;
-    final iconColor =
-        active ? preset.primaryIconOnSurface(isDark) : inactiveColor(isDark);
-    final labelColor =
-        active ? preset.primaryOnSurface(isDark) : inactiveColor(isDark);
+    final iconColor = active
+        ? preset.primaryIconOnSurface(isDark)
+        : inactiveColor(isDark);
+    final labelColor = active
+        ? preset.primaryOnSurface(isDark)
+        : inactiveColor(isDark);
     final reduced = ThalabMotion.reduced(context);
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
 
@@ -226,8 +228,8 @@ class ThalabFloatingNavBar extends StatelessWidget {
         hint: onLongPress == null
             ? null
             : (l10n?.navLongPressHint ??
-                lookupAppLocalizations(LocaleController.instance.locale.value)
-                    .navLongPressHint),
+                  lookupAppLocalizations(LocaleController.instance.locale.value)
+                      .navLongPressHint),
         onTap: handleTap,
         onLongPress: onLongPress == null ? null : handleLongPress,
         child: GestureDetector(

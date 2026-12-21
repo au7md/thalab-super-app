@@ -83,12 +83,12 @@ class QrCodePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => paintQrModules(
-        canvas,
-        size,
-        image,
-        foreground: foreground,
-        rounded: rounded,
-      );
+    canvas,
+    size,
+    image,
+    foreground: foreground,
+    rounded: rounded,
+  );
 
   @override
   bool shouldRepaint(QrCodePainter old) =>
@@ -252,8 +252,9 @@ class QrCornerSelectCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: ThalabType.body,
-                      fontWeight:
-                          selected ? ThalabType.heavy : ThalabType.semibold,
+                      fontWeight: selected
+                          ? ThalabType.heavy
+                          : ThalabType.semibold,
                       color: ThalabPalette.text(context),
                     ),
                   ),
@@ -307,16 +308,16 @@ class _QrCreateTabState extends State<QrCreateTab> {
   List<QrHistoryEntry> _history = const [];
 
   List<TextEditingController> get _controllers => [
-        _text,
-        _url,
-        _ssid,
-        _wifiPassword,
-        _name,
-        _phone,
-        _email,
-        _org,
-        _contactUrl,
-      ];
+    _text,
+    _url,
+    _ssid,
+    _wifiPassword,
+    _name,
+    _phone,
+    _email,
+    _org,
+    _contactUrl,
+  ];
 
   @override
   void initState() {
@@ -346,31 +347,30 @@ class _QrCreateTabState extends State<QrCreateTab> {
   }
 
   QrPayloadResult get _result => switch (_kind) {
-        QrKind.text => buildTextPayload(_text.text),
-        QrKind.url => buildUrlPayload(_url.text),
-        QrKind.wifi => buildWifiPayload(
-            ssid: _ssid.text,
-            password: _wifiPassword.text,
-            security: _security,
-            hidden: _hidden,
-          ),
-        QrKind.contact => buildContactPayload(
-            name: _name.text,
-            phone: _phone.text,
-            email: _email.text,
-            org: _org.text,
-            url: _contactUrl.text,
-          ),
-      };
+    QrKind.text => buildTextPayload(_text.text),
+    QrKind.url => buildUrlPayload(_url.text),
+    QrKind.wifi => buildWifiPayload(
+      ssid: _ssid.text,
+      password: _wifiPassword.text,
+      security: _security,
+      hidden: _hidden,
+    ),
+    QrKind.contact => buildContactPayload(
+      name: _name.text,
+      phone: _phone.text,
+      email: _email.text,
+      org: _org.text,
+      url: _contactUrl.text,
+    ),
+  };
 
   bool get _hasInput => switch (_kind) {
-        QrKind.text => _text.text.trim().isNotEmpty,
-        QrKind.url => _url.text.trim().isNotEmpty,
-        QrKind.wifi =>
-          _ssid.text.trim().isNotEmpty || _wifiPassword.text.isNotEmpty,
-        QrKind.contact =>
-          _controllers.skip(4).any((c) => c.text.trim().isNotEmpty),
-      };
+    QrKind.text => _text.text.trim().isNotEmpty,
+    QrKind.url => _url.text.trim().isNotEmpty,
+    QrKind.wifi =>
+      _ssid.text.trim().isNotEmpty || _wifiPassword.text.isNotEmpty,
+    QrKind.contact => _controllers.skip(4).any((c) => c.text.trim().isNotEmpty),
+  };
 
   String _errorText(AppLocalizations l10n, QrPayloadError error) =>
       switch (error) {
@@ -384,11 +384,11 @@ class _QrCreateTabState extends State<QrCreateTab> {
       };
 
   String _kindLabel(AppLocalizations l10n, QrKind kind) => switch (kind) {
-        QrKind.text => l10n.qrKindText,
-        QrKind.url => l10n.qrKindUrl,
-        QrKind.wifi => l10n.qrKindWifi,
-        QrKind.contact => l10n.qrKindContact,
-      };
+    QrKind.text => l10n.qrKindText,
+    QrKind.url => l10n.qrKindUrl,
+    QrKind.wifi => l10n.qrKindWifi,
+    QrKind.contact => l10n.qrKindContact,
+  };
 
   void _snack(String message) {
     if (!mounted) return;
@@ -454,10 +454,9 @@ class _QrCreateTabState extends State<QrCreateTab> {
       await _record();
       // العنوان فقط كنص مرافق — لا الحمولة، فقد تحمل كلمة سر واي فاي.
       final entry = _currentEntry();
-      await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'image/png')],
-        text: entry?.title,
-      );
+      await Share.shareXFiles([
+        XFile(file.path, mimeType: 'image/png'),
+      ], text: entry?.title);
     } catch (e) {
       debugPrint('qr share failed: $e');
       _snack(l10n.qrShareFailed);
@@ -561,9 +560,7 @@ class _QrCreateTabState extends State<QrCreateTab> {
 
   Future<void> _toggleEntryFavorite(QrHistoryEntry entry) async {
     final next = _history
-        .map(
-          (e) => e.id == entry.id ? e.copyWith(favorite: !e.favorite) : e,
-        )
+        .map((e) => e.id == entry.id ? e.copyWith(favorite: !e.favorite) : e)
         .toList();
     await QrHistoryStore.save(next);
     if (mounted) setState(() => _history = next);
@@ -606,10 +603,7 @@ class _QrCreateTabState extends State<QrCreateTab> {
       children: [
         FadeSlideIn(child: _kindSelector(l10n)),
         const SizedBox(height: ThalabSpacing.xxxl),
-        FadeSlideIn(
-          delay: ThalabMotion.stagger,
-          child: _fields(l10n),
-        ),
+        FadeSlideIn(delay: ThalabMotion.stagger, child: _fields(l10n)),
         const SizedBox(height: ThalabSpacing.xxxl),
         FadeSlideIn(
           delay: ThalabMotion.stagger * 2,
@@ -762,134 +756,134 @@ class _QrCreateTabState extends State<QrCreateTab> {
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4),
       child: switch (_kind) {
         QrKind.text => _field(
-            _text,
-            l10n.qrTextLabel,
-            hint: l10n.qrTextHint,
-            maxLines: 4,
-            keyboardType: TextInputType.multiline,
-          ),
+          _text,
+          l10n.qrTextLabel,
+          hint: l10n.qrTextHint,
+          maxLines: 4,
+          keyboardType: TextInputType.multiline,
+        ),
         QrKind.url => _field(
-            _url,
-            l10n.qrUrlLabel,
-            hint: l10n.qrUrlHint,
-            keyboardType: TextInputType.url,
-            textDirection: TextDirection.ltr,
-          ),
+          _url,
+          l10n.qrUrlLabel,
+          hint: l10n.qrUrlHint,
+          keyboardType: TextInputType.url,
+          textDirection: TextDirection.ltr,
+        ),
         QrKind.wifi => Column(
-            children: [
-              _field(_ssid, l10n.qrWifiSsid),
-              if (_security != QrWifiSecurity.none)
-                _field(
-                  _wifiPassword,
-                  l10n.qrWifiPassword,
-                  obscure: !_showWifiPassword,
-                  suffixIcon: IconButton(
-                    tooltip: _showWifiPassword
-                        ? l10n.commonClose
-                        : l10n.qrWifiPassword,
-                    icon: Icon(
-                      _showWifiPassword
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
-                    ),
-                    onPressed: () =>
-                        setState(() => _showWifiPassword = !_showWifiPassword),
+          children: [
+            _field(_ssid, l10n.qrWifiSsid),
+            if (_security != QrWifiSecurity.none)
+              _field(
+                _wifiPassword,
+                l10n.qrWifiPassword,
+                obscure: !_showWifiPassword,
+                suffixIcon: IconButton(
+                  tooltip: _showWifiPassword
+                      ? l10n.commonClose
+                      : l10n.qrWifiPassword,
+                  icon: Icon(
+                    _showWifiPassword
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
                   ),
-                ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  l10n.qrWifiSecurity,
-                  style: const TextStyle(
-                    fontSize: ThalabType.body,
-                    fontWeight: ThalabType.semibold,
-                  ),
+                  onPressed: () =>
+                      setState(() => _showWifiPassword = !_showWifiPassword),
                 ),
               ),
-              const SizedBox(height: ThalabSpacing.md),
-              Wrap(
-                spacing: ThalabSpacing.md,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                l10n.qrWifiSecurity,
+                style: const TextStyle(
+                  fontSize: ThalabType.body,
+                  fontWeight: ThalabType.semibold,
+                ),
+              ),
+            ),
+            const SizedBox(height: ThalabSpacing.md),
+            Wrap(
+              spacing: ThalabSpacing.md,
+              children: [
+                ChoiceChip(
+                  label: Text(l10n.qrWifiWpa),
+                  selected: _security == QrWifiSecurity.wpa,
+                  onSelected: (_) =>
+                      setState(() => _security = QrWifiSecurity.wpa),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.qrWifiWep),
+                  selected: _security == QrWifiSecurity.wep,
+                  onSelected: (_) =>
+                      setState(() => _security = QrWifiSecurity.wep),
+                ),
+                ChoiceChip(
+                  label: Text(l10n.qrWifiNone),
+                  selected: _security == QrWifiSecurity.none,
+                  onSelected: (_) =>
+                      setState(() => _security = QrWifiSecurity.none),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: ThalabSpacing.xl),
+              child: Row(
                 children: [
-                  ChoiceChip(
-                    label: Text(l10n.qrWifiWpa),
-                    selected: _security == QrWifiSecurity.wpa,
-                    onSelected: (_) =>
-                        setState(() => _security = QrWifiSecurity.wpa),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.qrWifiHidden,
+                          style: TextStyle(
+                            fontSize: ThalabType.body,
+                            fontWeight: ThalabType.semibold,
+                            color: ThalabPalette.text(context),
+                          ),
+                        ),
+                        Text(
+                          l10n.qrWifiHiddenSub,
+                          style: TextStyle(
+                            fontSize: ThalabType.bodySm,
+                            color: ThalabPalette.muted(context),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  ChoiceChip(
-                    label: Text(l10n.qrWifiWep),
-                    selected: _security == QrWifiSecurity.wep,
-                    onSelected: (_) =>
-                        setState(() => _security = QrWifiSecurity.wep),
-                  ),
-                  ChoiceChip(
-                    label: Text(l10n.qrWifiNone),
-                    selected: _security == QrWifiSecurity.none,
-                    onSelected: (_) =>
-                        setState(() => _security = QrWifiSecurity.none),
+                  Switch(
+                    value: _hidden,
+                    onChanged: (v) => setState(() => _hidden = v),
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: ThalabSpacing.xl),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.qrWifiHidden,
-                            style: TextStyle(
-                              fontSize: ThalabType.body,
-                              fontWeight: ThalabType.semibold,
-                              color: ThalabPalette.text(context),
-                            ),
-                          ),
-                          Text(
-                            l10n.qrWifiHiddenSub,
-                            style: TextStyle(
-                              fontSize: ThalabType.bodySm,
-                              color: ThalabPalette.muted(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Switch(
-                      value: _hidden,
-                      onChanged: (v) => setState(() => _hidden = v),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
+        ),
         QrKind.contact => Column(
-            children: [
-              _field(_name, l10n.qrContactName),
-              _field(
-                _phone,
-                l10n.qrContactPhone,
-                keyboardType: TextInputType.phone,
-                textDirection: TextDirection.ltr,
-              ),
-              _field(
-                _email,
-                l10n.qrContactEmail,
-                keyboardType: TextInputType.emailAddress,
-                textDirection: TextDirection.ltr,
-              ),
-              _field(_org, l10n.qrContactOrg),
-              _field(
-                _contactUrl,
-                l10n.qrContactUrl,
-                hint: l10n.qrUrlHint,
-                keyboardType: TextInputType.url,
-                textDirection: TextDirection.ltr,
-              ),
-            ],
-          ),
+          children: [
+            _field(_name, l10n.qrContactName),
+            _field(
+              _phone,
+              l10n.qrContactPhone,
+              keyboardType: TextInputType.phone,
+              textDirection: TextDirection.ltr,
+            ),
+            _field(
+              _email,
+              l10n.qrContactEmail,
+              keyboardType: TextInputType.emailAddress,
+              textDirection: TextDirection.ltr,
+            ),
+            _field(_org, l10n.qrContactOrg),
+            _field(
+              _contactUrl,
+              l10n.qrContactUrl,
+              hint: l10n.qrUrlHint,
+              keyboardType: TextInputType.url,
+              textDirection: TextDirection.ltr,
+            ),
+          ],
+        ),
       },
     );
   }
@@ -933,8 +927,9 @@ class _QrCreateTabState extends State<QrCreateTab> {
                   ],
                 )
               : Semantics(
-                  key:
-                      ValueKey('qr-${payload.hashCode}-$_colorIndex-$_rounded'),
+                  key: ValueKey(
+                    'qr-${payload.hashCode}-$_colorIndex-$_rounded',
+                  ),
                   label: l10n.qrPreviewSemantics(
                     qrDefaultTitle(_kind, payload!),
                   ),
@@ -1008,8 +1003,9 @@ class _QrCreateTabState extends State<QrCreateTab> {
                 color: moreCornerReadable(context, MoreCornerColors.qr),
               ),
               IconButton(
-                tooltip:
-                    _currentIsFavorite ? l10n.qrUnfavorite : l10n.qrFavorite,
+                tooltip: _currentIsFavorite
+                    ? l10n.qrUnfavorite
+                    : l10n.qrFavorite,
                 onPressed: canAct ? _toggleFavorite : null,
                 icon: Icon(
                   _currentIsFavorite
@@ -1028,9 +1024,7 @@ class _QrCreateTabState extends State<QrCreateTab> {
   Widget _sectionTitle(String title, {Widget? trailing}) {
     return Row(
       children: [
-        Expanded(
-          child: MoreCornerSectionTitle(title: title),
-        ),
+        Expanded(child: MoreCornerSectionTitle(title: title)),
         if (trailing != null) trailing,
       ],
     );
@@ -1100,7 +1094,9 @@ class _QrCreateTabState extends State<QrCreateTab> {
                           border: Border.all(
                             color: _colorIndex == i
                                 ? moreCornerReadable(
-                                    context, MoreCornerColors.qr)
+                                    context,
+                                    MoreCornerColors.qr,
+                                  )
                                 : Colors.transparent,
                             width: 3,
                           ),
@@ -1251,9 +1247,7 @@ class _QrCreateTabState extends State<QrCreateTab> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: ThalabPalette.border(context),
-                      ),
+                      border: Border.all(color: ThalabPalette.border(context)),
                     ),
                     child: image == null
                         ? const Icon(
@@ -1294,8 +1288,9 @@ class _QrCreateTabState extends State<QrCreateTab> {
                     ),
                   ),
                   IconButton(
-                    tooltip:
-                        entry.favorite ? l10n.qrUnfavorite : l10n.qrFavorite,
+                    tooltip: entry.favorite
+                        ? l10n.qrUnfavorite
+                        : l10n.qrFavorite,
                     onPressed: () => _toggleEntryFavorite(entry),
                     icon: Icon(
                       entry.favorite

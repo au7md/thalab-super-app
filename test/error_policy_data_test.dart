@@ -23,14 +23,20 @@ void main() {
 
   group('سجل الأخطاء: where ونوع الخطأ والـdedupe', () {
     test('نفس where خلال الدقيقة يتسجل مرة واحدة، وغير كده عادي', () async {
-      await ErrorLog.instance.record('vault write verify failed', null,
-          kind: 'vault',
-          where: 'vault2:write-verify-size',
-          errorType: 'FileSystemException');
-      await ErrorLog.instance.record('vault write verify failed', null,
-          kind: 'vault',
-          where: 'vault2:write-verify-size',
-          errorType: 'FileSystemException');
+      await ErrorLog.instance.record(
+        'vault write verify failed',
+        null,
+        kind: 'vault',
+        where: 'vault2:write-verify-size',
+        errorType: 'FileSystemException',
+      );
+      await ErrorLog.instance.record(
+        'vault write verify failed',
+        null,
+        kind: 'vault',
+        where: 'vault2:write-verify-size',
+        errorType: 'FileSystemException',
+      );
 
       var items = await ErrorLog.instance.entries();
       expect(items.length, 1, reason: 'التكرار في نفس الدقيقة يتسجل مرة');
@@ -38,8 +44,12 @@ void main() {
       expect(items.single['x'], 'FileSystemException');
       expect(items.single['k'], 'vault');
 
-      await ErrorLog.instance.record('backup apply failed', null,
-          kind: 'backup', where: 'backup:apply-plan');
+      await ErrorLog.instance.record(
+        'backup apply failed',
+        null,
+        kind: 'backup',
+        where: 'backup:apply-plan',
+      );
       items = await ErrorLog.instance.entries();
       expect(items.length, 2, reason: 'موضع مختلف بيسجل عادي');
     });
@@ -53,8 +63,12 @@ void main() {
     });
 
     test('where ونوع الخطأ بيطلعوا في التصدير ومنقّحين', () async {
-      await ErrorLog.instance.record('failed at /data/user/0/app/x.txt', null,
-          where: 'vault2:write-verify-size', errorType: 'PathException');
+      await ErrorLog.instance.record(
+        'failed at /data/user/0/app/x.txt',
+        null,
+        where: 'vault2:write-verify-size',
+        errorType: 'PathException',
+      );
       final text = await ErrorLog.instance.exportText(title: 'Log');
       expect(text, contains('vault2:write-verify-size'));
       expect(text, contains('type: PathException'));
@@ -79,8 +93,7 @@ void main() {
       // التسجيل بيتم في طابور غير متزامن؛ نستناه يقفل قبل القراءة.
       await pumpEventQueue();
       final items = await ErrorLog.instance.entries();
-      final logged =
-          items.where((e) => e['w'] == 'backup:apply-plan').toList();
+      final logged = items.where((e) => e['w'] == 'backup:apply-plan').toList();
       expect(logged, hasLength(1));
       expect(logged.single['k'], 'backup');
       expect(logged.single['x'], 'StateError');
@@ -110,8 +123,11 @@ void main() {
         'lib/features/media/media_viewer_actions.dart', // حذف ملف مؤقت
         'lib/features/onboarding/onboarding_screen.dart', // سلسلة بدائل GPS
       ]) {
-        expect(src(path), isNot(contains('ErrorLog.instance.record(')),
-            reason: path);
+        expect(
+          src(path),
+          isNot(contains('ErrorLog.instance.record(')),
+          reason: path,
+        );
       }
     });
   });
@@ -148,7 +164,7 @@ void main() {
       'lib/features/rafiq/prayer_times_screen.dart': ['prayer:gps-update'],
       // المرحلة ٣: أفعال المستخدم والإشعارات والشبكة.
       'lib/features/music/music_controller_tracks.dart': [
-        'music:export-to-folder'
+        'music:export-to-folder',
       ],
       'lib/features/music/voice_recorder_screen.dart': [
         'music:voice-preview',
@@ -181,7 +197,10 @@ void main() {
         while (true) {
           final at = code.indexOf('ErrorLog.instance.record(', from);
           if (at < 0) break;
-          final call = code.substring(at, at + 320 > code.length ? code.length : at + 320);
+          final call = code.substring(
+            at,
+            at + 320 > code.length ? code.length : at + 320,
+          );
           expect(call, isNot(contains('e.toString()')), reason: entry.key);
           expect(call, isNot(contains(r"'$e'")), reason: entry.key);
           from = at + 1;
@@ -190,11 +209,12 @@ void main() {
     });
 
     test('مفيش تسجيل جديد برة مواضع المرحلة ١', () {
-      for (final path in [
-        'lib/core/rafiq_notifications_service.dart',
-      ]) {
-        expect(src(path), isNot(contains('ErrorLog.instance.record(')),
-            reason: '$path لسه من غير تسجيل في المرحلة ١');
+      for (final path in ['lib/core/rafiq_notifications_service.dart']) {
+        expect(
+          src(path),
+          isNot(contains('ErrorLog.instance.record(')),
+          reason: '$path لسه من غير تسجيل في المرحلة ١',
+        );
       }
     });
   });

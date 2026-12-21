@@ -41,7 +41,9 @@ void main() {
   group('إحصاء الأيام', () {
     test('مفتاح اليوم بنفس صيغة الحفظ القديمة', () {
       expect(
-          TasbihStats.dayKey(DateTime(2026, 12, 5)), 'tasbih_daily_2026_12_5');
+        TasbihStats.dayKey(DateTime(2026, 12, 5)),
+        'tasbih_daily_2026_12_5',
+      );
     });
 
     test('آخر سبعة أيام عبر حد الشهر، الأقدم أولًا واليوم أخيرًا', () {
@@ -86,15 +88,19 @@ void main() {
     });
 
     test('القائمة تتخطى الفاسد وتبقي السليم', () {
-      final list = TasbihPhrase.decodeCustomList(
-          ['سليم::33', 'فاسد بلا فاصل', '{"text":"جديد","target":99}']);
+      final list = TasbihPhrase.decodeCustomList([
+        'سليم::33',
+        'فاسد بلا فاصل',
+        '{"text":"جديد","target":99}',
+      ]);
       expect(list.map((e) => e.text), ['سليم', 'جديد']);
       expect(list.map((e) => e.target), [33, 99]);
     });
   });
 
-  testWidgets('إتمام حلقة يزيد الدورات تراكميًا ويحفظ اليوم والإجمالي',
-      (t) async {
+  testWidgets('إتمام حلقة يزيد الدورات تراكميًا ويحفظ اليوم والإجمالي', (
+    t,
+  ) async {
     await loadFonts();
     final now = DateTime.now();
     SharedPreferences.setMockInitialValues(<String, Object>{
@@ -108,18 +114,20 @@ void main() {
     t.view.physicalSize = const Size(1080, 2340);
     t.view.devicePixelRatio = 2.75;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(
-      theme: ThalabTheme.lightTheme,
-      locale: const Locale('ar', 'EG'),
-      supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const TasbihScreen(),
-    ));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThalabTheme.lightTheme,
+        locale: const Locale('ar', 'EG'),
+        supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const TasbihScreen(),
+      ),
+    );
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }

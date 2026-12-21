@@ -156,7 +156,10 @@ abstract final class ThalabPalette {
     var adjusted = sunny;
     for (var i = 0; i < 40 && ratio(adjusted, bg) < 4.5; i++) {
       adjusted = Color.lerp(
-          adjusted, isDark(context) ? Colors.white : Colors.black, 0.08)!;
+        adjusted,
+        isDark(context) ? Colors.white : Colors.black,
+        0.08,
+      )!;
     }
     return adjusted;
   }
@@ -195,16 +198,15 @@ class ThalabSurfaces extends ThemeExtension<ThalabSurfaces> {
     Color? muted,
     LinearGradient? heroGradient,
     Color? onHero,
-  }) =>
-      ThalabSurfaces(
-        background: background ?? this.background,
-        card: card ?? this.card,
-        border: border ?? this.border,
-        text: text ?? this.text,
-        muted: muted ?? this.muted,
-        heroGradient: heroGradient ?? this.heroGradient,
-        onHero: onHero ?? this.onHero,
-      );
+  }) => ThalabSurfaces(
+    background: background ?? this.background,
+    card: card ?? this.card,
+    border: border ?? this.border,
+    text: text ?? this.text,
+    muted: muted ?? this.muted,
+    heroGradient: heroGradient ?? this.heroGradient,
+    onHero: onHero ?? this.onHero,
+  );
 
   @override
   ThalabSurfaces lerp(ThalabSurfaces? other, double t) {
@@ -417,14 +419,14 @@ abstract final class ThalabIconSize {
 abstract final class ThalabElevation {
   /// ظل بطاقة ناعم؛ ليلًا أسود هادئ بدل صبغة اللون.
   static List<BoxShadow> card(Color color, {bool dark = false}) => [
-        BoxShadow(
-          color: dark
-              ? Colors.black.withValues(alpha: 0.34)
-              : color.withValues(alpha: 0.10),
-          blurRadius: dark ? 20 : 16,
-          offset: Offset(0, dark ? 7 : 4),
-        ),
-      ];
+    BoxShadow(
+      color: dark
+          ? Colors.black.withValues(alpha: 0.34)
+          : color.withValues(alpha: 0.10),
+      blurRadius: dark ? 20 : 16,
+      offset: Offset(0, dark ? 7 : 4),
+    ),
+  ];
 
   /// توهّج بلون التمييز (مؤشر التنقل والأزرار البارزة) فاتحًا؛
   /// ليلًا ظل أسود هادئ فقط — لا توهّج ملوّن في الداكن المعتمد.

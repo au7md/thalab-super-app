@@ -77,10 +77,12 @@ extension _RafiqTabLogic on _RafiqTabState {
   /// الأركان تطلب مزامنتها الخلفية المجمّعة بنفسها.
   Future<void> _refreshWidgets({bool syncNotifications = false}) async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('saved_lat') ??
+    final lat =
+        prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
         30.0444;
-    final lng = prefs.getDouble('saved_lng') ??
+    final lng =
+        prefs.getDouble('saved_lng') ??
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final locLabel =
@@ -100,13 +102,15 @@ extension _RafiqTabLogic on _RafiqTabState {
         params: params,
       );
     } else {
-      unawaited(RafiqNotificationsService.instance
-          .pushWidgetPrayers(lat, lng, params));
+      unawaited(
+        RafiqNotificationsService.instance.pushWidgetPrayers(lat, lng, params),
+      );
     }
 
     final timelyKey = _timelyCategoryKey(pt);
-    final timelyCat =
-        adhkarCategories().where((c) => c.key == timelyKey).firstOrNull;
+    final timelyCat = adhkarCategories()
+        .where((c) => c.key == timelyKey)
+        .firstOrNull;
     final now = DateTime.now();
     final dateKey = '${now.year}-${now.month}-${now.day}';
     if (!mounted) return;
@@ -115,8 +119,10 @@ extension _RafiqTabLogic on _RafiqTabState {
       // كان لا يظهر إلا بإعادة تشغيل التطبيق).
       _userName = (prefs.getString('user_name') ?? '').trim();
       _lastMushafPage = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
-      _tasbihTarget =
-          (prefs.getInt('tasbih_custom_target') ?? 33).clamp(1, 100000);
+      _tasbihTarget = (prefs.getInt('tasbih_custom_target') ?? 33).clamp(
+        1,
+        100000,
+      );
       _tasbihOpenTarget = prefs.getBool('tasbih_open_target') ?? false;
       final savedCurrent = prefs.getInt('tasbih_current') ?? 0;
       // الهدف المفتوح عدّه يتجاوز الهدف عمدًا فلا يُصفَّر هنا؛
@@ -124,8 +130,8 @@ extension _RafiqTabLogic on _RafiqTabState {
       _tasbihCurrent = savedCurrent < 0
           ? 0
           : (!_tasbihOpenTarget && savedCurrent >= _tasbihTarget)
-              ? 0
-              : savedCurrent;
+          ? 0
+          : savedCurrent;
       _adhkarTotal = timelyCat?.items.length ?? 0;
       _adhkarDoneCount = (prefs.getInt('adhkar_v2_${timelyKey}_$dateKey') ?? 0)
           .clamp(0, _adhkarTotal);
@@ -163,7 +169,8 @@ extension _RafiqTabLogic on _RafiqTabState {
     IconData icon,
     String categoryKey,
     List<Color> gradient,
-  }) _getTimelyDhikrVisual() {
+  })
+  _getTimelyDhikrVisual() {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final pt = _prayerTimes;
@@ -304,13 +311,18 @@ extension _RafiqTabLogic on _RafiqTabState {
       // _prayerName(none) كما كان، بلا تمييز في شريط المواقيت.
       nextTime = tomorrowFajr(pt, now);
     }
-    final remaining =
-        nextTime != null ? nextTime.difference(now) : Duration.zero;
+    final remaining = nextTime != null
+        ? nextTime.difference(now)
+        : Duration.zero;
     final h = remaining.inHours.clamp(0, 23).toString();
-    final m =
-        (remaining.inMinutes % 60).clamp(0, 59).toString().padLeft(2, '0');
-    final sec =
-        (remaining.inSeconds % 60).clamp(0, 59).toString().padLeft(2, '0');
+    final m = (remaining.inMinutes % 60)
+        .clamp(0, 59)
+        .toString()
+        .padLeft(2, '0');
+    final sec = (remaining.inSeconds % 60)
+        .clamp(0, 59)
+        .toString()
+        .padLeft(2, '0');
     return (next, nextTime, '$h:$m:$sec');
   }
 

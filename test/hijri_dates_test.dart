@@ -22,8 +22,11 @@ void main() {
   group('تواريخ معروفة — جدول أم القرى', () {
     test('أمثلة توثيق حزمة hijri', () {
       // README: 2018-11-12 ← 04/03/1440هـ
-      expect(HijriDates.gregorianToHijri(DateTime(2018, 11, 12)),
-          (year: 1440, month: 3, day: 4));
+      expect(HijriDates.gregorianToHijri(DateTime(2018, 11, 12)), (
+        year: 1440,
+        month: 3,
+        day: 4,
+      ));
       // README: 1415/07/27هـ ← 1994-12-29م
       expect(HijriDates.hijriToGregorian(1415, 7, 27), DateTime(1994, 12, 29));
     });
@@ -34,17 +37,26 @@ void main() {
       expect(HijriDates.hijriToGregorian(1446, 12, 9), DateTime(2025, 6, 5));
       expect(HijriDates.hijriToGregorian(1446, 12, 10), DateTime(2025, 6, 6));
       expect(HijriDates.hijriToGregorian(1447, 1, 1), DateTime(2025, 6, 26));
-      expect(HijriDates.gregorianToHijri(DateTime(2025, 3, 1)),
-          (year: 1446, month: 9, day: 1));
+      expect(HijriDates.gregorianToHijri(DateTime(2025, 3, 1)), (
+        year: 1446,
+        month: 9,
+        day: 1,
+      ));
     });
 
     test('طرفا نطاق الجدول', () {
       expect(HijriDates.hijriToGregorian(1356, 1, 1), DateTime(1937, 3, 14));
       expect(HijriDates.hijriToGregorian(1500, 12, 30), DateTime(2077, 11, 16));
-      expect(HijriDates.gregorianToHijri(HijriDates.minGregorian),
-          (year: 1356, month: 1, day: 1));
-      expect(HijriDates.gregorianToHijri(HijriDates.maxGregorian),
-          (year: 1500, month: 12, day: 30));
+      expect(HijriDates.gregorianToHijri(HijriDates.minGregorian), (
+        year: 1356,
+        month: 1,
+        day: 1,
+      ));
+      expect(HijriDates.gregorianToHijri(HijriDates.maxGregorian), (
+        year: 1500,
+        month: 12,
+        day: 30,
+      ));
     });
   });
 
@@ -54,8 +66,11 @@ void main() {
       while (!d.isAfter(HijriDates.maxGregorian)) {
         final h = HijriDates.gregorianToHijri(d);
         expect(h, isNotNull, reason: '$d');
-        expect(HijriDates.hijriToGregorian(h!.year, h.month, h.day), d,
-            reason: '$d ← $h');
+        expect(
+          HijriDates.hijriToGregorian(h!.year, h.month, h.day),
+          d,
+          reason: '$d ← $h',
+        );
         d = d.add(const Duration(days: 37));
       }
     });
@@ -67,9 +82,11 @@ void main() {
           expect(length, anyOf(29, 30));
           for (final day in [1, length]) {
             final g = HijriDates.hijriToGregorian(year, month, day)!;
-            expect(HijriDates.gregorianToHijri(g),
-                (year: year, month: month, day: day),
-                reason: '$year/$month/$day');
+            expect(HijriDates.gregorianToHijri(g), (
+              year: year,
+              month: month,
+              day: day,
+            ), reason: '$year/$month/$day');
           }
         }
       }
@@ -156,8 +173,11 @@ void main() {
   group('الأيام البيض', () {
     test('داخلها الآن', () {
       for (final day in [13, 14, 15]) {
-        final w =
-            HijriDates.whiteDays(hijriYear: 1446, hijriMonth: 9, hijriDay: day);
+        final w = HijriDates.whiteDays(
+          hijriYear: 1446,
+          hijriMonth: 9,
+          hijriDay: day,
+        );
         expect(w.isNow, isTrue);
         expect(w.daysUntilStart, 0);
         expect(w.startMonth, 9);
@@ -165,8 +185,11 @@ void main() {
     });
 
     test('قبلها في نفس الشهر', () {
-      final w =
-          HijriDates.whiteDays(hijriYear: 1446, hijriMonth: 9, hijriDay: 1);
+      final w = HijriDates.whiteDays(
+        hijriYear: 1446,
+        hijriMonth: 9,
+        hijriDay: 1,
+      );
       expect(w.isNow, isFalse);
       expect(w.daysUntilStart, 12);
       expect(w.startMonth, 9);
@@ -175,39 +198,46 @@ void main() {
     test('بعدها في شهر ناقص: العدّاد بطول الشهر الفعلي والشهر التالي', () {
       // رمضان 1446 = 29 يومًا. الصيغة القديمة (30-20)+13 = 23 خطأ،
       // والصح (29-20)+13 = 22، والبداية في شوال لا رمضان.
-      final w =
-          HijriDates.whiteDays(hijriYear: 1446, hijriMonth: 9, hijriDay: 20);
+      final w = HijriDates.whiteDays(
+        hijriYear: 1446,
+        hijriMonth: 9,
+        hijriDay: 20,
+      );
       expect(w.daysUntilStart, 22);
       expect(w.startMonth, 10);
     });
 
     test('بعدها في ذي الحجة تلفّ لمحرم', () {
-      final w =
-          HijriDates.whiteDays(hijriYear: 1446, hijriMonth: 12, hijriDay: 29);
+      final w = HijriDates.whiteDays(
+        hijriYear: 1446,
+        hijriMonth: 12,
+        hijriDay: 29,
+      );
       expect(w.startMonth, 1);
     });
   });
 
   group('واجهة المحوّل', () {
     Widget app(Locale locale) => MaterialApp(
-          theme: ThalabTheme.lightTheme,
-          locale: locale,
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: const HijriEventsScreen(initialTab: 2),
-        );
+      theme: ThalabTheme.lightTheme,
+      locale: locale,
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const HijriEventsScreen(initialTab: 2),
+    );
 
     setUp(() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
     });
 
-    testWidgets('عربي: تبويب المحوّل وملحوظة المصدر واتجاها التحويل',
-        (tester) async {
+    testWidgets('عربي: تبويب المحوّل وملحوظة المصدر واتجاها التحويل', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -223,8 +253,10 @@ void main() {
       expect(find.byType(TextField), findsNWidgets(3));
       expect(find.text('السنة الهجرية'), findsOneWidget);
       final fields = find.byType(TextField);
-      expect(tester.getSize(fields.at(2)).width,
-          greaterThan(tester.getSize(fields.at(0)).width));
+      expect(
+        tester.getSize(fields.at(2)).width,
+        greaterThan(tester.getSize(fields.at(0)).width),
+      );
       await tester.tap(find.text('من ميلادي إلى هجري'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));

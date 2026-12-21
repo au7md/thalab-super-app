@@ -25,41 +25,41 @@ class CollageLayout {
 
 /// الشبكات المتاحة لكل عدد صور؛ أولها الافتراضي.
 List<CollageLayout> collageLayoutsFor(int count) => switch (count) {
-      2 => const [
-          CollageLayout('2-side', [2]),
-          CollageLayout('2-stack', [1, 1]),
-        ],
-      3 => const [
-          CollageLayout('3-row', [3]),
-          CollageLayout('3-top', [1, 2]),
-          CollageLayout('3-bottom', [2, 1]),
-        ],
-      4 => const [
-          CollageLayout('4-grid', [2, 2]),
-          CollageLayout('4-row', [4]),
-          CollageLayout('4-top', [1, 3]),
-        ],
-      5 => const [
-          CollageLayout('5-top', [2, 3]),
-          CollageLayout('5-bottom', [3, 2]),
-        ],
-      6 => const [
-          CollageLayout('6-grid', [3, 3]),
-          CollageLayout('6-cols', [2, 2, 2]),
-        ],
-      7 => const [
-          CollageLayout('7-top', [3, 4]),
-          CollageLayout('7-bottom', [4, 3]),
-        ],
-      8 => const [
-          CollageLayout('8-grid', [4, 4]),
-          CollageLayout('8-cols', [2, 3, 3]),
-        ],
-      9 => const [
-          CollageLayout('9-grid', [3, 3, 3]),
-        ],
-      _ => const [],
-    };
+  2 => const [
+    CollageLayout('2-side', [2]),
+    CollageLayout('2-stack', [1, 1]),
+  ],
+  3 => const [
+    CollageLayout('3-row', [3]),
+    CollageLayout('3-top', [1, 2]),
+    CollageLayout('3-bottom', [2, 1]),
+  ],
+  4 => const [
+    CollageLayout('4-grid', [2, 2]),
+    CollageLayout('4-row', [4]),
+    CollageLayout('4-top', [1, 3]),
+  ],
+  5 => const [
+    CollageLayout('5-top', [2, 3]),
+    CollageLayout('5-bottom', [3, 2]),
+  ],
+  6 => const [
+    CollageLayout('6-grid', [3, 3]),
+    CollageLayout('6-cols', [2, 2, 2]),
+  ],
+  7 => const [
+    CollageLayout('7-top', [3, 4]),
+    CollageLayout('7-bottom', [4, 3]),
+  ],
+  8 => const [
+    CollageLayout('8-grid', [4, 4]),
+    CollageLayout('8-cols', [2, 3, 3]),
+  ],
+  9 => const [
+    CollageLayout('9-grid', [3, 3, 3]),
+  ],
+  _ => const [],
+};
 
 /// مستطيل خلية بنسب 0..1 من اللوحة، بترتيب الصور نفسه.
 typedef CollageCell = ({double x, double y, double w, double h});

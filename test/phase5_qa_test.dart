@@ -40,13 +40,19 @@ void main() {
         for (final isDark in [false, true]) {
           final fg = preset.primaryOnSurface(isDark);
           for (final bg in surfaces(isDark, preset.primary)) {
-            expect(ratio(fg, bg), greaterThanOrEqualTo(4.5),
-                reason: '${preset.name} dark=$isDark');
+            expect(
+              ratio(fg, bg),
+              greaterThanOrEqualTo(4.5),
+              reason: '${preset.name} dark=$isDark',
+            );
           }
           final icon = preset.primaryIconOnSurface(isDark);
           for (final bg in surfaces(isDark, preset.primary)) {
-            expect(ratio(icon, bg), greaterThanOrEqualTo(3.0),
-                reason: 'icon ${preset.name} dark=$isDark');
+            expect(
+              ratio(icon, bg),
+              greaterThanOrEqualTo(3.0),
+              reason: 'icon ${preset.name} dark=$isDark',
+            );
           }
         }
       }
@@ -57,8 +63,11 @@ void main() {
         for (final isDark in [false, true]) {
           final fg = thalabColorOnSurface(tool.color, isDark, 3.2);
           for (final bg in surfaces(isDark, tool.color)) {
-            expect(ratio(fg, bg), greaterThanOrEqualTo(3.0),
-                reason: '${tool.id} dark=$isDark');
+            expect(
+              ratio(fg, bg),
+              greaterThanOrEqualTo(3.0),
+              reason: '${tool.id} dark=$isDark',
+            );
           }
         }
       }
@@ -70,55 +79,85 @@ void main() {
           final icon = thalabColorOnSurface(cat.color, isDark, 3.2);
           final text = thalabColorOnSurface(cat.color, isDark, 4.5);
           for (final bg in surfaces(isDark, cat.color)) {
-            expect(ratio(icon, bg), greaterThanOrEqualTo(3.0),
-                reason: '${cat.key} icon dark=$isDark');
-            expect(ratio(text, bg), greaterThanOrEqualTo(4.5),
-                reason: '${cat.key} text dark=$isDark');
+            expect(
+              ratio(icon, bg),
+              greaterThanOrEqualTo(3.0),
+              reason: '${cat.key} icon dark=$isDark',
+            );
+            expect(
+              ratio(text, bg),
+              greaterThanOrEqualTo(4.5),
+              reason: '${cat.key} text dark=$isDark',
+            );
           }
         }
         // بطاقة الإنهاء: أبيض فوق التدرّج المُغمَّق ≥4.5 عند الطرفين.
         final start = thalabColorOnSurface(cat.color, false, 4.5);
         final end = Color.lerp(start, Colors.black, 0.25)!;
-        expect(ratio(Colors.white, start), greaterThanOrEqualTo(4.5),
-            reason: cat.key);
-        expect(ratio(Colors.white, end), greaterThanOrEqualTo(4.5),
-            reason: cat.key);
+        expect(
+          ratio(Colors.white, start),
+          greaterThanOrEqualTo(4.5),
+          reason: cat.key,
+        );
+        expect(
+          ratio(Colors.white, end),
+          greaterThanOrEqualTo(4.5),
+          reason: cat.key,
+        );
       }
     });
 
     test('نص الجسم والخافت والتنبيه AA فاتحًا وداكنًا', () {
-      expect(ratio(ThalabTheme.mutedSlate, ThalabTheme.creamBackground),
-          greaterThanOrEqualTo(4.5));
-      expect(ratio(ThalabTheme.mutedSlate, ThalabTheme.cardSurface),
-          greaterThanOrEqualTo(4.5));
-      expect(ratio(ThalabTheme.darkTextMuted, ThalabTheme.darkCardSurface),
-          greaterThanOrEqualTo(4.5));
-      expect(ratio(Colors.white, ThalabTheme.darkSlate),
-          greaterThanOrEqualTo(4.5));
+      expect(
+        ratio(ThalabTheme.mutedSlate, ThalabTheme.creamBackground),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        ratio(ThalabTheme.mutedSlate, ThalabTheme.cardSurface),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        ratio(ThalabTheme.darkTextMuted, ThalabTheme.darkCardSurface),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        ratio(Colors.white, ThalabTheme.darkSlate),
+        greaterThanOrEqualTo(4.5),
+      );
     });
   });
 
   group('أهداف لمس', () {
     testWidgets('مكونات الثيم كلها ≥48 فعليًا بالقياس', (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        theme: ThalabTheme.buildLightTheme(ThalabAccentPreset.foxOrange),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: Column(children: [
-              OutlinedButton(onPressed: () {}, child: const Text('o')),
-              ElevatedButton(onPressed: () {}, child: const Text('e')),
-              TextButton(onPressed: () {}, child: const Text('t')),
-              IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
-              ChoiceChip(
-                  label: const Text('c'), selected: false, onSelected: (_) {}),
-              FilterChip(
-                  label: const Text('f'), selected: false, onSelected: (_) {}),
-              Switch(value: true, onChanged: (_) {}),
-              Checkbox(value: true, onChanged: (_) {}),
-            ]),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThalabTheme.buildLightTheme(ThalabAccentPreset.foxOrange),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  OutlinedButton(onPressed: () {}, child: const Text('o')),
+                  ElevatedButton(onPressed: () {}, child: const Text('e')),
+                  TextButton(onPressed: () {}, child: const Text('t')),
+                  IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
+                  ChoiceChip(
+                    label: const Text('c'),
+                    selected: false,
+                    onSelected: (_) {},
+                  ),
+                  FilterChip(
+                    label: const Text('f'),
+                    selected: false,
+                    onSelected: (_) {},
+                  ),
+                  Switch(value: true, onChanged: (_) {}),
+                  Checkbox(value: true, onChanged: (_) {}),
+                ],
+              ),
+            ),
           ),
         ),
-      ));
+      );
       for (final type in [
         OutlinedButton,
         ElevatedButton,
@@ -147,13 +186,14 @@ void main() {
           if (lines[i].contains('visualDensity: VisualDensity.compact')) {
             final ctx = lines.sublist(math.max(0, i - 14), i).join('\n');
             final widgets = RegExp(
-                    r'\b(IconButton|ActionChip|TextButton|ChoiceChip|FilterChip|Chip)\s*\(')
-                .allMatches(ctx)
-                .map((m) => m.group(1))
-                .toList();
+              r'\b(IconButton|ActionChip|TextButton|ChoiceChip|FilterChip|Chip)\s*\(',
+            ).allMatches(ctx).map((m) => m.group(1)).toList();
             if (widgets.isNotEmpty &&
-                ['IconButton', 'ActionChip', 'TextButton']
-                    .contains(widgets.last)) {
+                [
+                  'IconButton',
+                  'ActionChip',
+                  'TextButton',
+                ].contains(widgets.last)) {
               offenders.add('${f.path}:${i + 1} ${widgets.last}');
             }
           }
@@ -169,28 +209,30 @@ void main() {
   });
 
   group('حالات وشاشة صغيرة', () {
-    testWidgets('حالة فارغة 320×480 بخط 2× بلا فيض وقابلة للتمرير',
-        (tester) async {
+    testWidgets('حالة فارغة 320×480 بخط 2× بلا فيض وقابلة للتمرير', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(320, 480);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        theme: ThalabTheme.buildLightTheme(ThalabAccentPreset.foxOrange),
-        builder: (c, child) => MediaQuery(
-          data:
-              MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(2)),
-          child: child!,
-        ),
-        home: const Scaffold(
-          body: FoxEmptyState(
-            mood: FoxMood.sleepy,
-            title: 'عنوان طويل جدًا لحالة فارغة',
-            subtitle:
-                'وصف طويل يشرح الحالة الفارغة ويحتاج مساحة كبيرة عند تكبير الخط على شاشة صغيرة جدًا',
-            action: ElevatedButton(onPressed: null, child: Text('إجراء')),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThalabTheme.buildLightTheme(ThalabAccentPreset.foxOrange),
+          builder: (c, child) => MediaQuery(
+            data: MediaQuery.of(c)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const Scaffold(
+            body: FoxEmptyState(
+              mood: FoxMood.sleepy,
+              title: 'عنوان طويل جدًا لحالة فارغة',
+              subtitle: 'وصف طويل يشرح الحالة الفارغة ويحتاج مساحة كبيرة عند تكبير الخط على شاشة صغيرة جدًا',
+              action: ElevatedButton(onPressed: null, child: Text('إجراء')),
+            ),
           ),
         ),
-      ));
+      );
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
       expect(find.byType(SingleChildScrollView), findsOneWidget);
@@ -198,9 +240,11 @@ void main() {
 
     testWidgets('تحميل معلن دلاليًا بنصه كمنطقة حية', (tester) async {
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: ThalabLoading(label: 'جارٍ التحميل')),
-      ));
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: ThalabLoading(label: 'جارٍ التحميل')),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       final node = tester.getSemantics(find.byType(ThalabLoading));
       expect(node.label, contains('جارٍ التحميل'));
@@ -209,12 +253,18 @@ void main() {
     });
 
     testWidgets('حالة خطأ بزر إعادة محاولة ≥48', (tester) async {
-      await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: FoxErrorState(subtitle: 'تعذر', onRetry: _noop)),
-      ));
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: FoxErrorState(subtitle: 'تعذر', onRetry: _noop),
+          ),
+        ),
+      );
       await tester.pump(const Duration(seconds: 1));
-      expect(tester.getSize(find.byType(ElevatedButton)).height,
-          greaterThanOrEqualTo(48));
+      expect(
+        tester.getSize(find.byType(ElevatedButton)).height,
+        greaterThanOrEqualTo(48),
+      );
       expect(tester.takeException(), isNull);
     });
   });
@@ -222,39 +272,46 @@ void main() {
   group('حركة واتجاه', () {
     testWidgets('انتقال الصفحات فوري عند تقليل الحركة', (tester) async {
       late Widget built;
-      await tester.pumpWidget(MaterialApp(
-        home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: Builder(builder: (context) {
-            built = const ThalabPageTransitionsBuilder().buildTransitions(
-              _FakeRoute(),
-              context,
-              const AlwaysStoppedAnimation(0.5),
-              const AlwaysStoppedAnimation(0),
-              const Text('صفحة'),
-            );
-            return built;
-          }),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: Builder(
+              builder: (context) {
+                built = const ThalabPageTransitionsBuilder().buildTransitions(
+                  _FakeRoute(),
+                  context,
+                  const AlwaysStoppedAnimation(0.5),
+                  const AlwaysStoppedAnimation(0),
+                  const Text('صفحة'),
+                );
+                return built;
+              },
+            ),
+          ),
         ),
-      ));
+      );
       expect(built, isA<Text>());
       expect(find.text('صفحة'), findsOneWidget);
     });
 
     testWidgets('fadeScaleRoute فوري عند تقليل الحركة', (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        builder: (c, child) => MediaQuery(
-          data: MediaQuery.of(c).copyWith(disableAnimations: true),
-          child: child!,
-        ),
-        home: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () => Navigator.of(context)
-                .push(fadeScaleRoute((_) => const Text('هدف'))),
-            child: const Text('افتح'),
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (c, child) => MediaQuery(
+            data: MediaQuery.of(c).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () =>
+                  Navigator.of(context)
+                      .push(fadeScaleRoute((_) => const Text('هدف'))),
+              child: const Text('افتح'),
+            ),
           ),
         ),
-      ));
+      );
       await tester.tap(find.text('افتح'));
       await tester.pump();
       await tester.pump();
@@ -267,8 +324,9 @@ void main() {
       for (final f in Directory('lib').listSync(recursive: true)) {
         if (f is! File || !f.path.endsWith('.dart')) continue;
         final src = f.readAsStringSync();
-        for (final m in RegExp(r'EdgeInsets\.only\([^)]*\b(left|right):')
-            .allMatches(src)) {
+        for (final m in RegExp(
+          r'EdgeInsets\.only\([^)]*\b(left|right):',
+        ).allMatches(src)) {
           offenders.add('${f.path} ${m.group(0)}');
         }
       }
@@ -290,7 +348,6 @@ void main() {
         expect(tool.subtitleFor(en), isNotEmpty, reason: tool.id);
       }
     });
-
   });
 }
 
@@ -302,9 +359,11 @@ class _FakeRoute extends PageRoute<void> {
   @override
   String? get barrierLabel => null;
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation,
-          Animation<double> secondaryAnimation) =>
-      const SizedBox();
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => const SizedBox();
   @override
   bool get maintainState => true;
   @override

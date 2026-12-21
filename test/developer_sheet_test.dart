@@ -121,10 +121,10 @@ void main() {
           ],
           builder: reduceMotion
               ? (context, child) => MediaQuery(
-                    data: MediaQuery.of(context)
-                        .copyWith(disableAnimations: true),
-                    child: child!,
-                  )
+                  data: MediaQuery.of(context)
+                      .copyWith(disableAnimations: true),
+                  child: child!,
+                )
               : null,
           home: Scaffold(
             body: Builder(

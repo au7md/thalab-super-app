@@ -14,17 +14,17 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 Widget _app(int tab) => MaterialApp(
-      theme: ThalabTheme.lightTheme,
-      locale: const Locale('ar', 'EG'),
-      supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: HijriEventsScreen(initialTab: tab),
-    );
+  theme: ThalabTheme.lightTheme,
+  locale: const Locale('ar', 'EG'),
+  supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: HijriEventsScreen(initialTab: tab),
+);
 
 Future<void> _pump(WidgetTester t, int tab) async {
   t.view.physicalSize = const Size(360, 800);
@@ -52,7 +52,9 @@ void main() {
     expect(find.text('المناسبات الإسلامية القادمة'), findsNothing);
     for (var i = 0; i < 4; i++) {
       await t.drag(
-          find.byType(ListView).hitTestable().first, const Offset(0, -500));
+        find.byType(ListView).hitTestable().first,
+        const Offset(0, -500),
+      );
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(find.text('المناسبات الإسلامية القادمة'), findsNothing);
@@ -63,11 +65,15 @@ void main() {
   testWidgets('المناسبات: التفاصيل والفضل محفوظة كما هي', (t) async {
     await _pump(t, 0);
     expect(find.text('المناسبات الإسلامية القادمة'), findsOneWidget);
-    for (var i = 0;
-        i < 8 && find.textContaining('أول أيام شهر الصيام').evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 8 && find.textContaining('أول أيام شهر الصيام').evaluate().isEmpty;
+      i++
+    ) {
       await t.drag(
-          find.byType(ListView).hitTestable().first, const Offset(0, -500));
+        find.byType(ListView).hitTestable().first,
+        const Offset(0, -500),
+      );
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(find.textContaining('أول أيام شهر الصيام'), findsOneWidget);
@@ -82,8 +88,10 @@ void main() {
     final labelTop = t.getTopLeft(find.text('السنة الهجرية')).dy;
     final fieldTop = t.getTopLeft(find.byType(TextField).at(2)).dy;
     expect(labelTop, lessThan(fieldTop));
-    expect(t.getSize(find.byType(TextField).at(2)).width,
-        greaterThan(t.getSize(find.byType(TextField).at(0)).width));
+    expect(
+      t.getSize(find.byType(TextField).at(2)).width,
+      greaterThan(t.getSize(find.byType(TextField).at(0)).width),
+    );
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });

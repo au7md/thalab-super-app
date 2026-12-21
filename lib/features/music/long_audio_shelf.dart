@@ -28,14 +28,7 @@ const int longShelfCap = 200;
 const int longShelfBookmarksCap = 200;
 
 /// سرعات الرف المسموحة — نفس مدى سرعات المشغّل القائم عمليًا.
-const List<double> longShelfSpeeds = <double>[
-  0.75,
-  1.0,
-  1.25,
-  1.5,
-  1.75,
-  2.0,
-];
+const List<double> longShelfSpeeds = <double>[0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
 double _clampSpeed(double speed) {
   if (!speed.isFinite || speed <= 0) return 1.0;
@@ -54,9 +47,9 @@ class LongShelfBookmark {
   const LongShelfBookmark({required this.positionSeconds, this.note = ''});
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        's': positionSeconds,
-        if (note.isNotEmpty) 'n': note,
-      };
+    's': positionSeconds,
+    if (note.isNotEmpty) 'n': note,
+  };
 
   static LongShelfBookmark? fromJson(Object? raw, int durationSeconds) {
     if (raw is! Map) return null;
@@ -100,13 +93,12 @@ class LongShelfItem {
     ThalabAudioTrack track, {
     required String displayTitle,
     int nowMs = 0,
-  }) =>
-      LongShelfItem(
-        key: longShelfKeyOf(displayTitle, track.durationSeconds),
-        title: displayTitle.trim(),
-        durationSeconds: track.durationSeconds,
-        addedAtMs: nowMs,
-      );
+  }) => LongShelfItem(
+    key: longShelfKeyOf(displayTitle, track.durationSeconds),
+    title: displayTitle.trim(),
+    durationSeconds: track.durationSeconds,
+    addedAtMs: nowMs,
+  );
 
   bool get started => positionSeconds > 0;
   bool get finished =>
@@ -126,17 +118,16 @@ class LongShelfItem {
     double? speed,
     List<LongShelfBookmark>? bookmarks,
     int? lastPlayedMs,
-  }) =>
-      LongShelfItem(
-        key: key,
-        title: title,
-        durationSeconds: durationSeconds,
-        positionSeconds: positionSeconds ?? this.positionSeconds,
-        speed: speed ?? this.speed,
-        bookmarks: bookmarks ?? this.bookmarks,
-        addedAtMs: addedAtMs,
-        lastPlayedMs: lastPlayedMs ?? this.lastPlayedMs,
-      );
+  }) => LongShelfItem(
+    key: key,
+    title: title,
+    durationSeconds: durationSeconds,
+    positionSeconds: positionSeconds ?? this.positionSeconds,
+    speed: speed ?? this.speed,
+    bookmarks: bookmarks ?? this.bookmarks,
+    addedAtMs: addedAtMs,
+    lastPlayedMs: lastPlayedMs ?? this.lastPlayedMs,
+  );
 
   /// علامة جديدة مرتبة بموضعها؛ نفس الثانية تُحدّث ملاحظتها بدل
   /// التكرار، والسقف يحمي من تضخم بلا قصّ صامت لعلامات قديمة.
@@ -157,22 +148,21 @@ class LongShelfItem {
   }
 
   LongShelfItem withoutBookmark(int positionSeconds) => copyWith(
-        bookmarks: bookmarks
-            .where((b) => b.positionSeconds != positionSeconds)
-            .toList(),
-      );
+    bookmarks: bookmarks
+        .where((b) => b.positionSeconds != positionSeconds)
+        .toList(),
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'k': key,
-        't': title,
-        'd': durationSeconds,
-        'p': positionSeconds,
-        'v': speed,
-        if (bookmarks.isNotEmpty)
-          'b': bookmarks.map((b) => b.toJson()).toList(),
-        'a': addedAtMs,
-        'l': lastPlayedMs,
-      };
+    'k': key,
+    't': title,
+    'd': durationSeconds,
+    'p': positionSeconds,
+    'v': speed,
+    if (bookmarks.isNotEmpty) 'b': bookmarks.map((b) => b.toJson()).toList(),
+    'a': addedAtMs,
+    'l': lastPlayedMs,
+  };
 
   static LongShelfItem? fromJson(Object? raw) {
     if (raw is! Map) return null;
@@ -203,8 +193,9 @@ class LongShelfItem {
       key: key,
       title: title.trim(),
       durationSeconds: duration,
-      positionSeconds:
-          duration > 0 ? position.clamp(0, duration).toInt() : position,
+      positionSeconds: duration > 0
+          ? position.clamp(0, duration).toInt()
+          : position,
       speed: _clampSpeed(speedRaw is num ? speedRaw.toDouble() : 1.0),
       bookmarks: bookmarks,
       addedAtMs: nonNeg(raw['a']),
@@ -218,12 +209,12 @@ class LongShelfItem {
 List<LongShelfItem> sortedLongShelf(List<LongShelfItem> items) {
   int rank(LongShelfItem item) => item.finished ? 2 : (item.started ? 0 : 1);
   return [...items]..sort((a, b) {
-      final byRank = rank(a).compareTo(rank(b));
-      if (byRank != 0) return byRank;
-      final byPlayed = b.lastPlayedMs.compareTo(a.lastPlayedMs);
-      if (byPlayed != 0) return byPlayed;
-      return b.addedAtMs.compareTo(a.addedAtMs);
-    });
+    final byRank = rank(a).compareTo(rank(b));
+    if (byRank != 0) return byRank;
+    final byPlayed = b.lastPlayedMs.compareTo(a.lastPlayedMs);
+    if (byPlayed != 0) return byPlayed;
+    return b.addedAtMs.compareTo(a.addedAtMs);
+  });
 }
 
 /// حلّ عنصر الرف إلى مقطع مكتبة هذا الجهاز: مطابقة مفتاح
@@ -257,9 +248,13 @@ List<ThalabAudioTrack> longShelfCandidates(
 }) {
   final keys = shelf.map((item) => item.key).toSet();
   return tracks
-      .where((track) =>
-          track.durationSeconds >= longShelfSuggestSeconds &&
-          !keys.contains(longShelfKeyOf(titleOf(track), track.durationSeconds)))
+      .where(
+        (track) =>
+            track.durationSeconds >= longShelfSuggestSeconds &&
+            !keys.contains(
+              longShelfKeyOf(titleOf(track), track.durationSeconds),
+            ),
+      )
       .toList()
     ..sort((a, b) => b.durationSeconds.compareTo(a.durationSeconds));
 }

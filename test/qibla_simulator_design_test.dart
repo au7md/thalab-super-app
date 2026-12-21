@@ -18,17 +18,17 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 Widget _app() => MaterialApp(
-      theme: ThalabTheme.lightTheme,
-      locale: const Locale('ar', 'EG'),
-      supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const QiblaScreen(),
-    );
+  theme: ThalabTheme.lightTheme,
+  locale: const Locale('ar', 'EG'),
+  supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: const QiblaScreen(),
+);
 
 Future<void> _pump(WidgetTester t) async {
   t.view.physicalSize = const Size(375, 812);
@@ -38,8 +38,9 @@ Future<void> _pump(WidgetTester t) async {
   for (var i = 0; i < 5; i++) {
     await t.pump(const Duration(milliseconds: 200));
   }
-  await t
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+  await t.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 150)),
+  );
   await t.pump();
 }
 
@@ -55,9 +56,12 @@ void main() {
     // بلا قراءة بوصلة: القناة صامتة والشاشة تعرض الزاوية مرجعًا.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockStreamHandler(
-      const EventChannel('hemanthraj/flutter_compass'),
-      MockStreamHandler.inline(onListen: (args, sink) {}, onCancel: (args) {}),
-    );
+          const EventChannel('hemanthraj/flutter_compass'),
+          MockStreamHandler.inline(
+            onListen: (args, sink) {},
+            onCancel: (args) {},
+          ),
+        );
   });
 
   test('عقد v2: سهم 66 وكعبة 88 ولا اختصارات في الأعلى', () {
@@ -77,16 +81,20 @@ void main() {
     expect(src, contains('ScreenAwake.apply(false)'));
   });
 
-  testWidgets('القبلة 375×812: موقع وبوصلة وبطاقتان وصفّان داخل الشاشة',
-      (t) async {
+  testWidgets('القبلة 375×812: موقع وبوصلة وبطاقتان وصفّان داخل الشاشة', (
+    t,
+  ) async {
     await _pump(t);
     expect(find.text('اتجاه القبلة'), findsWidgets);
     expect(find.text('اتجاه الكعبة من مكانك، بهدوء'), findsOneWidget);
     expect(find.text('القاهرة، مصر'), findsOneWidget);
     expect(find.textContaining('تغيير'), findsWidgets);
     expect(find.text('الكعبة'), findsOneWidget);
-    await t.scrollUntilVisible(find.text('معايرة البوصلة'), 200,
-        scrollable: find.byType(Scrollable).first);
+    await t.scrollUntilVisible(
+      find.text('معايرة البوصلة'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('زاوية القبلة'), findsOneWidget);
     expect(find.textContaining('من الشمال الحقيقي'), findsWidgets);
     expect(find.text('المسافة للكعبة'), findsOneWidget);
@@ -97,8 +105,11 @@ void main() {
 
   testWidgets('ورقة المعايرة: خطوات وعملت المعايرة وبديل بلا بوصلة', (t) async {
     await _pump(t);
-    await t.scrollUntilVisible(find.text('معايرة البوصلة'), 200,
-        scrollable: find.byType(Scrollable).first);
+    await t.scrollUntilVisible(
+      find.text('معايرة البوصلة'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.tap(find.text('معايرة البوصلة'));
     await t.pump(const Duration(milliseconds: 450));
     expect(find.text('عملت المعايرة'), findsOneWidget);
@@ -119,11 +130,15 @@ void main() {
     expect(prefs.getInt('qibla_last_calibration_ms'), isNotNull);
   });
 
-  testWidgets('تفاصيل الاتجاه: اهتزاز وشاشة منورة ووحدة وآخر معايرة',
-      (t) async {
+  testWidgets('تفاصيل الاتجاه: اهتزاز وشاشة منورة ووحدة وآخر معايرة', (
+    t,
+  ) async {
     await _pump(t);
-    await t.scrollUntilVisible(find.text('تفاصيل الاتجاه وإعداداته'), 200,
-        scrollable: find.byType(Scrollable).first);
+    await t.scrollUntilVisible(
+      find.text('تفاصيل الاتجاه وإعداداته'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.tap(find.text('تفاصيل الاتجاه وإعداداته'));
     await t.pumpAndSettle();
     expect(find.text('اهتزاز عند الوصول'), findsOneWidget);

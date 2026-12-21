@@ -271,9 +271,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                           expiresAtMs: _expiryMs(expiry),
                         );
                   if (mounted) {
-                    _toast(
-                      ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed,
-                    );
+                    _toast(ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed);
                   }
                 },
               ),
@@ -546,9 +544,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                       expiresAtMs: _expiryMs(expiry),
                     );
                     if (mounted) {
-                      _toast(
-                        ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed,
-                      );
+                      _toast(ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed);
                     }
                   }
                 },
@@ -648,7 +644,8 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     _pauseLock = true;
     try {
       if (item.kind == Vault2Kind.note || item.kind == Vault2Kind.capsule) {
-        final open = item.kind == Vault2Kind.note ||
+        final open =
+            item.kind == Vault2Kind.note ||
             vaultCapsuleIsOpen(item, DateTime.now().millisecondsSinceEpoch);
         if (!open) {
           _toast(l10n.vaultCapsuleLockedUntil(vault2DayLabel(item.openAtMs)));
@@ -695,7 +692,8 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
 
   Future<void> _itemActions(Vault2Item item) async {
     final l10n = AppLocalizations.of(context);
-    final capsuleOpen = item.kind != Vault2Kind.capsule ||
+    final capsuleOpen =
+        item.kind != Vault2Kind.capsule ||
         vaultCapsuleIsOpen(item, DateTime.now().millisecondsSinceEpoch);
     final tab = _tabOf(item);
     final action = await _vaultSheet<String>(

@@ -25,16 +25,13 @@ void main() {
         '[00:05.5]أ\n[00:10.25]ب\n[01:02.125]ج\n[75:00]د\n[1:02:03.5]هـ',
       );
       expect(p.synced, isTrue);
-      expect(
-        p.lines.map((l) => l.time),
-        <Duration>[
-          const Duration(milliseconds: 5500),
-          const Duration(milliseconds: 10250),
-          const Duration(milliseconds: 62125),
-          const Duration(minutes: 75),
-          const Duration(hours: 1, minutes: 2, seconds: 3, milliseconds: 500),
-        ],
-      );
+      expect(p.lines.map((l) => l.time), <Duration>[
+        const Duration(milliseconds: 5500),
+        const Duration(milliseconds: 10250),
+        const Duration(milliseconds: 62125),
+        const Duration(minutes: 75),
+        const Duration(hours: 1, minutes: 2, seconds: 3, milliseconds: 500),
+      ]);
       expect(p.lines.map((l) => l.text), <String>['أ', 'ب', 'ج', 'د', 'هـ']);
     });
 
@@ -45,8 +42,11 @@ void main() {
       );
       expect(p.title, 'عنوان الملف');
       expect(p.artist, 'المؤدي');
-      expect(
-          p.lines.map((l) => l.text), <String>['سطر', '[Chorus]', 'سطر آخر']);
+      expect(p.lines.map((l) => l.text), <String>[
+        'سطر',
+        '[Chorus]',
+        'سطر آخر',
+      ]);
     });
 
     test('offset موجب يقدّم الظهور وسالب يؤخّره، بلا نزول تحت الصفر', () {
@@ -73,8 +73,12 @@ void main() {
     test('نص عادي: فواصل المقاطع تبقى والفراغات تُطوى، وغير متزامن', () {
       final p = parseLyrics('\n\nسطر أول\nسطر ثانٍ\n\n\n\nمقطع جديد\n\n');
       expect(p.synced, isFalse);
-      expect(p.lines.map((l) => l.text),
-          <String>['سطر أول', 'سطر ثانٍ', '', 'مقطع جديد']);
+      expect(p.lines.map((l) => l.text), <String>[
+        'سطر أول',
+        'سطر ثانٍ',
+        '',
+        'مقطع جديد',
+      ]);
       expect(p.lines.every((l) => l.time == null), isTrue);
     });
 
@@ -91,21 +95,26 @@ void main() {
       expect(p.lines.map((l) => l.text), <String>['أ', 'ب']);
     });
 
-    test('السطر النشط: قبل الأول -1، وعند التساوي الأخير، وبلا افتراض ترتيب',
-        () {
-      final lines = parseLyrics('[00:20]ب\n[00:10]أ\n[00:20]ب٢').lines;
-      expect(activeLyricIndex(lines, const Duration(seconds: 5)), -1);
-      expect(activeLyricIndex(lines, const Duration(seconds: 10)), 1);
-      expect(activeLyricIndex(lines, const Duration(seconds: 25)), 2);
-      expect(activeLyricIndex(const <LyricLine>[], Duration.zero), -1);
-    });
+    test(
+      'السطر النشط: قبل الأول -1، وعند التساوي الأخير، وبلا افتراض ترتيب',
+      () {
+        final lines = parseLyrics('[00:20]ب\n[00:10]أ\n[00:20]ب٢').lines;
+        expect(activeLyricIndex(lines, const Duration(seconds: 5)), -1);
+        expect(activeLyricIndex(lines, const Duration(seconds: 10)), 1);
+        expect(activeLyricIndex(lines, const Duration(seconds: 25)), 2);
+        expect(activeLyricIndex(const <LyricLine>[], Duration.zero), -1);
+      },
+    );
   });
 
   group('تخزين الكلمات وقرار النسخة الاحتياطية', () {
     test('ترميز/فكّ أمين، وفكّ متسامح مع التالف والنص الخام', () {
       final store = <String, TrackLyrics>{
         '42': const TrackLyrics(
-            text: '[00:01]أ', sourceName: 'a.lrc', updatedMs: 7),
+          text: '[00:01]أ',
+          sourceName: 'a.lrc',
+          updatedMs: 7,
+        ),
       };
       final back = decodeLyricsStore(encodeLyricsStore(store));
       expect(back['42']!.text, '[00:01]أ');
@@ -114,7 +123,8 @@ void main() {
       expect(decodeLyricsStore('[1]'), isEmpty);
       expect(decodeLyricsStore(null), isEmpty);
       final tolerant = decodeLyricsStore(
-          '{"1":"نص خام","2":{"text":"  "},"3":5,"4":{"text":"صالح"}}');
+        '{"1":"نص خام","2":{"text":"  "},"3":5,"4":{"text":"صالح"}}',
+      );
       expect(tolerant.keys, containsAll(<String>['1', '4']));
       expect(tolerant.length, 2);
     });
@@ -124,8 +134,9 @@ void main() {
       // (معرّف رقمي) تُسترجع، وكلمات تسجيل داخلي (معرّفه مسار) لا تغادر.
       final value = encodeLyricsStore(<String, TrackLyrics>{
         '42': const TrackLyrics(text: 'كلمات مكتبة'),
-        '/data/app/voice_recordings/rec.m4a':
-            const TrackLyrics(text: 'كلمات تسجيل داخلي'),
+        '/data/app/voice_recordings/rec.m4a': const TrackLyrics(
+          text: 'كلمات تسجيل داخلي',
+        ),
       });
       final sanitized = sanitizeAudioBackupValue(lyricsPrefsKey, value);
       final decoded = decodeLyricsStore(sanitized as String);
@@ -142,8 +153,10 @@ void main() {
       expect(isLyricsFileName('Song.LRC'), isTrue);
       expect(isLyricsFileName('notes.txt'), isTrue);
       expect(isLyricsFileName('song.mp3'), isFalse);
-      expect(siblingLyricsPaths('/Music/a.b/song.name.mp3'),
-          <String>['/Music/a.b/song.name.lrc', '/Music/a.b/song.name.txt']);
+      expect(siblingLyricsPaths('/Music/a.b/song.name.mp3'), <String>[
+        '/Music/a.b/song.name.lrc',
+        '/Music/a.b/song.name.txt',
+      ]);
       expect(siblingLyricsPaths('song'), <String>['song.lrc', 'song.txt']);
     });
   });
@@ -156,7 +169,8 @@ void main() {
       expect(s.enabled, isTrue);
       expect(s.gainsDb, <double>[3, -eqGainSanityDb, 0, 0]);
       final round = decodeEqSettings(
-          const EqSettings(enabled: true, gainsDb: <double>[1.5, -2]).encode());
+        const EqSettings(enabled: true, gainsDb: <double>[1.5, -2]).encode(),
+      );
       expect(round.gainsDb, <double>[1.5, -2]);
     });
 
@@ -166,14 +180,20 @@ void main() {
       final bass = eqPresetGains(EqPreset.bass, freqs, minDb: -15, maxDb: 15);
       expect(bass.first, greaterThan(3));
       expect(bass.last, 0);
-      expect(bass,
-          orderedEquals(<double>[...bass]..sort((a, b) => b.compareTo(a))));
+      expect(
+        bass,
+        orderedEquals(<double>[...bass]..sort((a, b) => b.compareTo(a))),
+      );
       final clipped = eqPresetGains(EqPreset.bass, freqs, minDb: -2, maxDb: 2);
       expect(clipped.every((g) => g >= -2 && g <= 2), isTrue);
       final flat = eqPresetGains(EqPreset.flat, freqs, minDb: -15, maxDb: 15);
       expect(flat, everyElement(0.0));
-      final treble =
-          eqPresetGains(EqPreset.treble, freqs, minDb: -15, maxDb: 15);
+      final treble = eqPresetGains(
+        EqPreset.treble,
+        freqs,
+        minDb: -15,
+        maxDb: 15,
+      );
       expect(treble.first, 0);
       expect(treble.last, greaterThan(3));
     });
@@ -181,17 +201,26 @@ void main() {
     test('مطابقة الضبطة بهامش، وتعديل يدوي يكسرها', () {
       final freqs = <double>[60, 230, 910, 3600, 14000];
       final bass = eqPresetGains(EqPreset.bass, freqs, minDb: -15, maxDb: 15);
-      expect(eqMatchesPreset(EqPreset.bass, bass, freqs, minDb: -15, maxDb: 15),
-          isTrue);
+      expect(
+        eqMatchesPreset(EqPreset.bass, bass, freqs, minDb: -15, maxDb: 15),
+        isTrue,
+      );
       final tweaked = <double>[...bass];
       tweaked[2] += 2;
       expect(
-          eqMatchesPreset(EqPreset.bass, tweaked, freqs, minDb: -15, maxDb: 15),
-          isFalse);
+        eqMatchesPreset(EqPreset.bass, tweaked, freqs, minDb: -15, maxDb: 15),
+        isFalse,
+      );
       expect(
-          eqMatchesPreset(EqPreset.bass, const <double>[0], freqs,
-              minDb: -15, maxDb: 15),
-          isFalse);
+        eqMatchesPreset(
+          EqPreset.bass,
+          const <double>[0],
+          freqs,
+          minDb: -15,
+          maxDb: 15,
+        ),
+        isFalse,
+      );
     });
 
     test('تنسيق التردد والكسب', () {
@@ -219,17 +248,17 @@ void main() {
     );
 
     Widget app(Widget home, Locale locale) => MaterialApp(
-          theme: ThalabTheme.lightTheme,
-          locale: locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: Scaffold(body: home),
-        );
+      theme: ThalabTheme.lightTheme,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: Scaffold(body: home),
+    );
 
     setUp(() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -239,23 +268,26 @@ void main() {
       MusicController.instance.lyrics = <String, TrackLyrics>{};
     });
 
-    testWidgets('كلمات متزامنة تظهر مع شارة التزامن ومصدر الملف (عربي)',
-        (t) async {
+    testWidgets('كلمات متزامنة تظهر مع شارة التزامن ومصدر الملف (عربي)', (
+      t,
+    ) async {
       MusicController.instance.lyrics = <String, TrackLyrics>{
         '42': const TrackLyrics(
           text: '[ti:عنوان]\n[00:05]السطر الأول\n[00:10]السطر الثاني',
           sourceName: 'song.lrc',
         ),
       };
-      await t.pumpWidget(app(
-        Builder(
-          builder: (ctx) => TextButton(
-            onPressed: () => showLyricsSheet(ctx, track),
-            child: const Text('افتح'),
+      await t.pumpWidget(
+        app(
+          Builder(
+            builder: (ctx) => TextButton(
+              onPressed: () => showLyricsSheet(ctx, track),
+              child: const Text('افتح'),
+            ),
           ),
+          const Locale('ar'),
         ),
-        const Locale('ar'),
-      ));
+      );
       await t.tap(find.text('افتح'));
       await t.pumpAndSettle();
       expect(find.text('الكلمات'), findsOneWidget);
@@ -267,47 +299,56 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('بلا كلمات: حالة فارغة صادقة وخيارا إرفاق (إنجليزي)',
-        (t) async {
-      await t.pumpWidget(app(
-        Builder(
-          builder: (ctx) => TextButton(
-            onPressed: () => showLyricsSheet(ctx, track),
-            child: const Text('open'),
+    testWidgets('بلا كلمات: حالة فارغة صادقة وخيارا إرفاق (إنجليزي)', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        app(
+          Builder(
+            builder: (ctx) => TextButton(
+              onPressed: () => showLyricsSheet(ctx, track),
+              child: const Text('open'),
+            ),
           ),
+          const Locale('en'),
         ),
-        const Locale('en'),
-      ));
+      );
       await t.tap(find.text('open'));
       await t.pumpAndSettle();
       expect(find.text('No lyrics attached yet'), findsOneWidget);
       expect(
-          find.textContaining('never fetches lyrics online'), findsOneWidget);
+        find.textContaining('never fetches lyrics online'),
+        findsOneWidget,
+      );
       expect(find.text('From a .lrc or .txt file'), findsOneWidget);
       expect(find.text('Paste or write text'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });
 
-    testWidgets('المعادل خارج أندرويد يقول غير متاح بلا منزلقات وهمية',
-        (t) async {
+    testWidgets('المعادل خارج أندرويد يقول غير متاح بلا منزلقات وهمية', (
+      t,
+    ) async {
       // بيئة الاختبار ليست أندرويد: لا نطاقات مخترعة أبدًا.
       expect(MusicController.instance.eqSupported, isFalse);
-      await t.pumpWidget(app(
-        Builder(
-          builder: (ctx) => TextButton(
-            onPressed: () => showEqualizerSheet(ctx),
-            child: const Text('eq'),
+      await t.pumpWidget(
+        app(
+          Builder(
+            builder: (ctx) => TextButton(
+              onPressed: () => showEqualizerSheet(ctx),
+              child: const Text('eq'),
+            ),
           ),
+          const Locale('en'),
         ),
-        const Locale('en'),
-      ));
+      );
       await t.tap(find.text('eq'));
       await t.pumpAndSettle();
       expect(find.text('Equalizer'), findsOneWidget);
       expect(
-          find.text('The equalizer is not available on this device or system.'),
-          findsOneWidget);
+        find.text('The equalizer is not available on this device or system.'),
+        findsOneWidget,
+      );
       expect(find.byType(Slider), findsNothing);
       expect(t.takeException(), isNull);
       await unmountScreen(t);

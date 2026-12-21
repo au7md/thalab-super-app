@@ -6,15 +6,14 @@ GalleryAssetMeta asset(
   String id, {
   String title = 'IMG_1.jpg',
   DateTime? created,
-}) =>
-    GalleryAssetMeta(
-      id: id,
-      title: title,
-      isVideo: false,
-      created: created ?? DateTime(2026, 12, 13, 10),
-      width: 4000,
-      height: 3000,
-    );
+}) => GalleryAssetMeta(
+  id: id,
+  title: title,
+  isVideo: false,
+  created: created ?? DateTime(2026, 12, 13, 10),
+  width: 4000,
+  height: 3000,
+);
 
 GalleryDupEvidence ev(int size, String fp) => GalleryDupEvidence(size, fp);
 
@@ -24,8 +23,9 @@ void main() {
       expect(galleryDupSampleRanges(0), isEmpty);
       expect(galleryDupSampleRanges(-5), isEmpty);
       expect(galleryDupSampleRanges(1000), [(0, 1000)]);
-      expect(galleryDupSampleRanges(galleryDupSampleBytes * 3),
-          [(0, galleryDupSampleBytes * 3)]);
+      expect(galleryDupSampleRanges(galleryDupSampleBytes * 3), [
+        (0, galleryDupSampleBytes * 3),
+      ]);
     });
 
     test('ملف كبير: أول ووسط وآخر بلا تداخل وبحدود صحيحة', () {
@@ -52,30 +52,34 @@ void main() {
         [4, 5],
       ]);
       expect(
-          galleryDupFingerprint(1000, [
-            [1, 2, 3],
-            [4, 5],
-          ]),
-          a);
+        galleryDupFingerprint(1000, [
+          [1, 2, 3],
+          [4, 5],
+        ]),
+        a,
+      );
       expect(
-          galleryDupFingerprint(1000, [
-            [1, 2, 3],
-            [4, 6],
-          ]),
-          isNot(a));
+        galleryDupFingerprint(1000, [
+          [1, 2, 3],
+          [4, 6],
+        ]),
+        isNot(a),
+      );
       expect(
-          galleryDupFingerprint(1001, [
-            [1, 2, 3],
-            [4, 5],
-          ]),
-          isNot(a));
+        galleryDupFingerprint(1001, [
+          [1, 2, 3],
+          [4, 5],
+        ]),
+        isNot(a),
+      );
       // نفس البايتات بحدود نطاقات مختلفة بصمة مختلفة
       expect(
-          galleryDupFingerprint(1000, [
-            [1, 2],
-            [3, 4, 5],
-          ]),
-          isNot(a));
+        galleryDupFingerprint(1000, [
+          [1, 2],
+          [3, 4, 5],
+        ]),
+        isNot(a),
+      );
       expect(a.length, 16);
     });
   });
@@ -83,15 +87,21 @@ void main() {
   group('حكم المجموعة', () {
     test('بلا أدلة أو بدليل واحد: غير متحقق', () {
       expect(
-          assessGalleryDupGroup(['1', '2'], {}), GalleryDupVerdict.unverified);
-      expect(assessGalleryDupGroup(['1', '2'], {'1': ev(10, 'a')}),
-          GalleryDupVerdict.unverified);
+        assessGalleryDupGroup(['1', '2'], {}),
+        GalleryDupVerdict.unverified,
+      );
+      expect(
+        assessGalleryDupGroup(['1', '2'], {'1': ev(10, 'a')}),
+        GalleryDupVerdict.unverified,
+      );
     });
 
     test('حجم وبصمة متطابقان للكل: تطابق على الأرجح', () {
       expect(
-        assessGalleryDupGroup(['1', '2', '3'],
-            {'1': ev(10, 'a'), '2': ev(10, 'a'), '3': ev(10, 'a')}),
+        assessGalleryDupGroup(
+          ['1', '2', '3'],
+          {'1': ev(10, 'a'), '2': ev(10, 'a'), '3': ev(10, 'a')},
+        ),
         GalleryDupVerdict.sameSizeAndSample,
       );
     });
@@ -110,21 +120,28 @@ void main() {
     test('دليل اختلاف مثبت لا يلغيه عضو لم يُقرأ أو تعذّرت قراءته', () {
       expect(
         assessGalleryDupGroup(
-            ['1', '2', '3'], {'1': ev(10, 'a'), '2': ev(11, 'a')},
-            unreadableIds: {'3'}),
+          ['1', '2', '3'],
+          {'1': ev(10, 'a'), '2': ev(11, 'a')},
+          unreadableIds: {'3'},
+        ),
         GalleryDupVerdict.differentSize,
       );
     });
 
     test('تعذر قراءة بلا دليل اختلاف: لا حكم، ونقص بلا تعذر: غير متحقق', () {
       expect(
-        assessGalleryDupGroup(['1', '2'], {'1': ev(10, 'a')},
-            unreadableIds: {'2'}),
+        assessGalleryDupGroup(
+          ['1', '2'],
+          {'1': ev(10, 'a')},
+          unreadableIds: {'2'},
+        ),
         GalleryDupVerdict.unreadable,
       );
       expect(
         assessGalleryDupGroup(
-            ['1', '2', '3'], {'1': ev(10, 'a'), '2': ev(10, 'a')}),
+          ['1', '2', '3'],
+          {'1': ev(10, 'a'), '2': ev(10, 'a')},
+        ),
         GalleryDupVerdict.unverified,
       );
     });
@@ -143,15 +160,15 @@ void main() {
     });
 
     test('المفضلة تُبقى وتُحمى: لا تُقترح زائدة أبدًا ولو تعددت', () {
-      final plan = galleryDupKeepPlan([
-        asset('old', created: DateTime(2026, 1, 1)),
-        asset('fav1', created: DateTime(2026, 6, 1)),
-        asset('fav2', created: DateTime(2026, 7, 1)),
-        asset('new', created: DateTime(2026, 12, 1)),
-      ], {
-        'fav1',
-        'fav2'
-      });
+      final plan = galleryDupKeepPlan(
+        [
+          asset('old', created: DateTime(2026, 1, 1)),
+          asset('fav1', created: DateTime(2026, 6, 1)),
+          asset('fav2', created: DateTime(2026, 7, 1)),
+          asset('new', created: DateTime(2026, 12, 1)),
+        ],
+        {'fav1', 'fav2'},
+      );
       expect(plan.keepId, 'fav1');
       expect(plan.keepIsFavorite, isTrue);
       expect(plan.extraIds, ['old', 'new']); // fav2 محمية لا زائدة
@@ -159,8 +176,9 @@ void main() {
 
     test('كلها مفضلة: لا زائد مقترح أصلًا', () {
       final plan = galleryDupKeepPlan(
-          [asset('1'), asset('2', created: DateTime(2026, 12, 14))],
-          {'1', '2'});
+        [asset('1'), asset('2', created: DateTime(2026, 12, 14))],
+        {'1', '2'},
+      );
       expect(plan.extraIds, isEmpty);
     });
 
@@ -191,9 +209,13 @@ void main() {
         ),
       ];
       expect(
-          galleryDupReclaimableBytes(
-              groups, {'x': ev(100, 'a'), 'z': ev(50, 'b'), 'w': ev(70, 'c')}),
-          100);
+        galleryDupReclaimableBytes(groups, {
+          'x': ev(100, 'a'),
+          'z': ev(50, 'b'),
+          'w': ev(70, 'c'),
+        }),
+        100,
+      );
       expect(galleryDupReclaimableBytes(groups, {}), isNull);
       expect(galleryDupReclaimableBytes(const [], {'x': ev(1, 'a')}), isNull);
     });
@@ -215,8 +237,10 @@ void main() {
     });
 
     test('لا ذكريات: لا أقسام', () {
-      expect(groupGalleryMemoriesByYear([], today: DateTime(2026, 12, 13)),
-          isEmpty);
+      expect(
+        groupGalleryMemoriesByYear([], today: DateTime(2026, 12, 13)),
+        isEmpty,
+      );
     });
   });
 }

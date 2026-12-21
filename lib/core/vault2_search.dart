@@ -21,10 +21,7 @@ bool vaultCapsuleIsOpen(Vault2Item item, int nowMs) =>
     item.openAtMs <= 0 || nowMs >= item.openAtMs;
 
 /// النصوص المسموح البحث فيها لعنصر واحد.
-List<String> vaultSearchFields(
-  Vault2Item item, {
-  required int nowMs,
-}) {
+List<String> vaultSearchFields(Vault2Item item, {required int nowMs}) {
   final fields = <String>[item.name];
   switch (item.kind) {
     case Vault2Kind.account:
@@ -49,20 +46,16 @@ List<String> vaultSearchFields(
 
 /// مطابقة متعددة الكلمات: كل كلمة في الاستعلام لازم توجد في أي حقل،
 /// بالتطبيع العربي الموحّد (بلا تشكيل/همزات).
-bool vaultItemMatches(
-  Vault2Item item,
-  String query, {
-  required int nowMs,
-}) {
+bool vaultItemMatches(Vault2Item item, String query, {required int nowMs}) {
   final tokens = normalizeArabic(query)
       .split(RegExp(r'\s+'))
       .where((t) => t.isNotEmpty)
       .toList();
   if (tokens.isEmpty) return true;
-  final haystacks =
-      vaultSearchFields(item, nowMs: nowMs)
-          .map(normalizeArabic)
-          .toList();
+  final haystacks = vaultSearchFields(
+    item,
+    nowMs: nowMs,
+  ).map(normalizeArabic).toList();
   return tokens.every((t) => haystacks.any((h) => h.contains(t)));
 }
 

@@ -1,16 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
+
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import 'core/transitions.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
+
 import 'core/error_log.dart';
 import 'core/locale_controller.dart';
 import 'l10n/app_localizations.dart';
@@ -50,7 +54,6 @@ import 'features/more/utilities/quick_utilities.dart';
 import 'home_widgets/widget_data.dart';
 import 'home_widgets/widget_snapshot_service.dart';
 import 'main_tabs.dart';
-
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -106,9 +109,9 @@ Future<void> main() async {
 /// تهيئة الخدمات الثقيلة بالتوازي مع شاشة الافتتاح. لا تُرمي أخطاء أبداً.
 Future<void> _bootServices() async {
   try {
-    await RafiqNotificationsService.instance
-        .init()
-        .timeout(const Duration(seconds: 8));
+    await RafiqNotificationsService.instance.init().timeout(
+      const Duration(seconds: 8),
+    );
   } catch (e) {
     debugPrint('Notifications init failed: $e');
   }
@@ -118,11 +121,10 @@ Future<void> _bootServices() async {
 /// عائلة صريحة ترثه من الثيم، وتبقى آيات المصحف والأذكار
 /// على خطها الأميري الصريح كما هي.
 ThemeData _withAppFont(ThemeData theme, ThalabFont font) => theme.copyWith(
-      textTheme: theme.textTheme.apply(fontFamily: font.family),
-      primaryTextTheme:
-          theme.primaryTextTheme.apply(fontFamily: font.family),
-      pageTransitionsTheme: ThalabTransitions.theme,
-    );
+  textTheme: theme.textTheme.apply(fontFamily: font.family),
+  primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: font.family),
+  pageTransitionsTheme: ThalabTransitions.theme,
+);
 
 class ThalabApp extends StatelessWidget {
   /// تنتهي عند اكتمال تهيئة الخدمات في الخلفية (تنتظرها شاشة الافتتاح بحدّ أقصى).
@@ -137,58 +139,65 @@ class ThalabApp extends StatelessWidget {
         return ValueListenableBuilder<ThalabAccentPreset>(
           valueListenable: ThemeController.instance.accent,
           builder: (_, currentAccent, __) => ValueListenableBuilder<ThalabFont>(
-          valueListenable: ThemeController.instance.font,
-          builder: (_, currentFont, __) {
-            return ValueListenableBuilder<Locale>(
-              valueListenable: LocaleController.instance.locale,
-              builder: (_, currentLocale, __) {
-                // الوضع الصريح (فاتح/داكن) يبني ثيمه وحده عند
-                // الفتح بدل بناء الثيمين معًا في أول إطار؛ وحسب
-                // النظام يبنيهما لأنه قد يتبدل. عند تبديل الوضع
-                // لاحقًا يُبنى الثيم الآخر في تلك اللحظة فقط.
-                // انتقال SharedAxis الموحّد يسري من الثيم على كل
-                // مسار في التطبيق، حتى الشاشات التي تدفع بنفسها.
-                final lightTheme = currentMode == ThemeMode.dark
-                    ? null
-                    : _withAppFont(ThalabTheme.buildLightTheme(currentAccent), currentFont);
-                final darkTheme = currentMode == ThemeMode.light
-                    ? null
-                    : _withAppFont(ThalabTheme.buildDarkTheme(currentAccent), currentFont);
-                return MaterialApp(
-                  onGenerateTitle: (context) =>
-                      AppLocalizations.of(context).appTitle,
-                  debugShowCheckedModeBanner: false,
-                  theme: lightTheme ?? darkTheme,
-                  darkTheme: darkTheme ?? lightTheme,
-                  themeMode: currentMode,
-                  builder: (context, child) =>
-                      ThalabBackground(child: child ?? const SizedBox.shrink()),
-                  locale: currentLocale,
-                  supportedLocales: LocaleController.supported,
-                  localizationsDelegates: const [
-                    AppLocalizations.delegate,
-                    // see the material_ui note at the top of this file
-                    // ignore: deprecated_member_use
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                    // ignore: deprecated_member_use
-                    GlobalCupertinoLocalizations.delegate,
-                  ],
-                  home: SplashScreen(
-                    boot: boot,
-                    homeBuilder: (_) => const MainShellScreen(),
-                    onboardingBuilder: (_) => OnboardingScreen(
-                      homeBuilder: (_) => const MainShellScreen(),
+            valueListenable: ThemeController.instance.font,
+            builder: (_, currentFont, __) {
+              return ValueListenableBuilder<Locale>(
+                valueListenable: LocaleController.instance.locale,
+                builder: (_, currentLocale, __) {
+                  // الوضع الصريح (فاتح/داكن) يبني ثيمه وحده عند
+                  // الفتح بدل بناء الثيمين معًا في أول إطار؛ وحسب
+                  // النظام يبنيهما لأنه قد يتبدل. عند تبديل الوضع
+                  // لاحقًا يُبنى الثيم الآخر في تلك اللحظة فقط.
+                  // انتقال SharedAxis الموحّد يسري من الثيم على كل
+                  // مسار في التطبيق، حتى الشاشات التي تدفع بنفسها.
+                  final lightTheme = currentMode == ThemeMode.dark
+                      ? null
+                      : _withAppFont(
+                          ThalabTheme.buildLightTheme(currentAccent),
+                          currentFont,
+                        );
+                  final darkTheme = currentMode == ThemeMode.light
+                      ? null
+                      : _withAppFont(
+                          ThalabTheme.buildDarkTheme(currentAccent),
+                          currentFont,
+                        );
+                  return MaterialApp(
+                    onGenerateTitle: (context) =>
+                        AppLocalizations.of(context).appTitle,
+                    debugShowCheckedModeBanner: false,
+                    theme: lightTheme ?? darkTheme,
+                    darkTheme: darkTheme ?? lightTheme,
+                    themeMode: currentMode,
+                    builder: (context, child) => ThalabBackground(
+                      child: child ?? const SizedBox.shrink(),
                     ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
-      );
-    },
-  );
+                    locale: currentLocale,
+                    supportedLocales: LocaleController.supported,
+                    localizationsDelegates: const [
+                      AppLocalizations.delegate,
+                      // see the material_ui note at the top of this file
+                      // ignore: deprecated_member_use
+                      GlobalMaterialLocalizations.delegate,
+                      GlobalWidgetsLocalizations.delegate,
+                      // ignore: deprecated_member_use
+                      GlobalCupertinoLocalizations.delegate,
+                    ],
+                    home: SplashScreen(
+                      boot: boot,
+                      homeBuilder: (_) => const MainShellScreen(),
+                      onboardingBuilder: (_) => OnboardingScreen(
+                        homeBuilder: (_) => const MainShellScreen(),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -207,8 +216,9 @@ class _MainShellScreenState extends State<MainShellScreen>
   /// قناة حمولة الفتح الأصلية: ضغطة إشعار الأذان الأصلي أو ودجت
   /// المواقيت تصل من MainActivity بحمولة «prayer» فتفتح المواقيت
   /// بدل مجرد فتح التطبيق على آخر شاشة.
-  static const MethodChannel _openPayloadChannel =
-      MethodChannel('com.au7md.thalab_app/open_payload');
+  static const MethodChannel _openPayloadChannel = MethodChannel(
+    'com.au7md.thalab_app/open_payload',
+  );
 
   int _selectedIndex = 0;
   final Set<int> _visited = {0};
@@ -244,8 +254,9 @@ class _MainShellScreenState extends State<MainShellScreen>
     final pending = RafiqNotificationsService.pendingPayload;
     if (pending != null) {
       RafiqNotificationsService.pendingPayload = null;
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _openNotificationPayload(pending));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _openNotificationPayload(pending),
+      );
     }
     // ضغطة أذان أصلي/ودجت: حمولة من MainActivity (باردة أو حية).
     _openPayloadChannel.setMethodCallHandler((call) async {
@@ -257,10 +268,11 @@ class _MainShellScreenState extends State<MainShellScreen>
     _openPayloadChannel
         .invokeMethod<String>('getInitialPayload')
         .then((payload) {
-      if (payload != null && payload.isNotEmpty && mounted) {
-        _openNotificationPayload(payload);
-      }
-    }).catchError((_) {});
+          if (payload != null && payload.isNotEmpty && mounted) {
+            _openNotificationPayload(payload);
+          }
+        })
+        .catchError((_) {});
   }
 
   @override
@@ -298,21 +310,22 @@ class _MainShellScreenState extends State<MainShellScreen>
       if (_adhanScreenOpen) return;
       _adhanScreenOpen = true;
       Navigator.of(context)
-          .push(ThalabPageRoute(
-            builder: (_) => AdhanScreen(
-              prayerKey: adhan.prayerKey,
-              startedAt:
-                  DateTime.fromMillisecondsSinceEpoch(adhan.startedMs),
+          .push(
+            ThalabPageRoute(
+              builder: (_) => AdhanScreen(
+                prayerKey: adhan.prayerKey,
+                startedAt: DateTime.fromMillisecondsSinceEpoch(adhan.startedMs),
+              ),
+              fullscreenDialog: true,
+              type: ThalabAxisType.scaled,
             ),
-            fullscreenDialog: true,
-            type: ThalabAxisType.scaled,
-          ))
+          )
           .whenComplete(() {
-        _adhanScreenOpen = false;
-        _openPayloadChannel
-            .invokeMethod('clearAdhanLock')
-            .catchError((_) => null);
-      });
+            _adhanScreenOpen = false;
+            _openPayloadChannel
+                .invokeMethod('clearAdhanLock')
+                .catchError((_) => null);
+          });
       return;
     }
     // حمولات الويدجت قائمة مغلقة؛ وحمولات الإشعارات التي ليست
@@ -361,8 +374,9 @@ class _MainShellScreenState extends State<MainShellScreen>
       'qr' => const QrCornerScreen(),
       'sadaqah' => const SadaqahScreen(),
       'age' => const AgeCalculatorScreen(),
-      _ when payload.startsWith('adhkar:') =>
-        AdhkarHubScreen(initialCategoryKey: payload.substring(7)),
+      _ when payload.startsWith('adhkar:') => AdhkarHubScreen(
+        initialCategoryKey: payload.substring(7),
+      ),
       _ when payload.startsWith('verse:') => _verseScreen(payload),
       _ => const RafiqiScreen(),
     };
@@ -435,93 +449,123 @@ class _MainShellScreenState extends State<MainShellScreen>
       case 0:
         // رفيق ستة أبواب فقط: مصحف، أذكار، سبحة، قبلة، تقويم، رمضان.
         return [
-          NavQuickAction(l10n.quickMushaf, Icons.menu_book_rounded,
-              const Color(0xFF5F6B52), () => _openScreen(const QuranScreen())),
           NavQuickAction(
-              l10n.quickAdhkar,
-              Icons.wb_sunny_rounded,
-              const Color(0xFFD59A2A),
-              () => _openScreen(const AdhkarHubScreen())),
-          NavQuickAction(l10n.quickTasbih, Icons.radio_button_checked_rounded,
-              ThalabTheme.foxOrange, () => _openScreen(const TasbihScreen())),
-          NavQuickAction(l10n.quickQibla, Icons.explore_rounded,
-              const Color(0xFFC65B3C), () => _openScreen(const QiblaScreen())),
+            l10n.quickMushaf,
+            Icons.menu_book_rounded,
+            const Color(0xFF5F6B52),
+            () => _openScreen(const QuranScreen()),
+          ),
           NavQuickAction(
-              l10n.rafiqHomeTileCalendar,
-              Icons.calendar_month_rounded,
-              const Color(0xFF78836A),
-              () => _openScreen(const HijriEventsScreen())),
+            l10n.quickAdhkar,
+            Icons.wb_sunny_rounded,
+            const Color(0xFFD59A2A),
+            () => _openScreen(const AdhkarHubScreen()),
+          ),
           NavQuickAction(
-              l10n.ramadanTitle,
-              Icons.nightlight_round,
-              const Color(0xFFB83A18),
-              () => _openScreen(const RamadanModeScreen())),
+            l10n.quickTasbih,
+            Icons.radio_button_checked_rounded,
+            ThalabTheme.foxOrange,
+            () => _openScreen(const TasbihScreen()),
+          ),
+          NavQuickAction(
+            l10n.quickQibla,
+            Icons.explore_rounded,
+            const Color(0xFFC65B3C),
+            () => _openScreen(const QiblaScreen()),
+          ),
+          NavQuickAction(
+            l10n.rafiqHomeTileCalendar,
+            Icons.calendar_month_rounded,
+            const Color(0xFF78836A),
+            () => _openScreen(const HijriEventsScreen()),
+          ),
+          NavQuickAction(
+            l10n.ramadanTitle,
+            Icons.nightlight_round,
+            const Color(0xFFB83A18),
+            () => _openScreen(const RamadanModeScreen()),
+          ),
         ];
       case 1:
         return [
           NavQuickAction(
-              l10n.quickPhotos,
-              Icons.photo_library_rounded,
-              const Color(0xFFB83A18),
-              () => _openScreen(const GalleryScreen(initialCategoryIndex: 1))),
+            l10n.quickPhotos,
+            Icons.photo_library_rounded,
+            const Color(0xFFB83A18),
+            () => _openScreen(const GalleryScreen(initialCategoryIndex: 1)),
+          ),
           NavQuickAction(
-              l10n.quickVideos,
-              Icons.movie_rounded,
-              const Color(0xFF9A4A2F),
-              () => _openScreen(const GalleryScreen(initialCategoryIndex: 2))),
+            l10n.quickVideos,
+            Icons.movie_rounded,
+            const Color(0xFF9A4A2F),
+            () => _openScreen(const GalleryScreen(initialCategoryIndex: 2)),
+          ),
           NavQuickAction(
-              l10n.quickAlbums,
-              Icons.folder_special_rounded,
-              const Color(0xFF8A5A12),
-              () => _openScreen(const GalleryScreen(initialCategoryIndex: 3))),
+            l10n.quickAlbums,
+            Icons.folder_special_rounded,
+            const Color(0xFF8A5A12),
+            () => _openScreen(const GalleryScreen(initialCategoryIndex: 3)),
+          ),
           NavQuickAction(
-              l10n.quickFavorites,
-              Icons.favorite_rounded,
-              const Color(0xFFB83A18),
-              () => _openScreen(const GalleryScreen(initialCategoryIndex: 4))),
+            l10n.quickFavorites,
+            Icons.favorite_rounded,
+            const Color(0xFFB83A18),
+            () => _openScreen(const GalleryScreen(initialCategoryIndex: 4)),
+          ),
         ];
       case 2:
         return [
           NavQuickAction(
-              l10n.quickFavorites,
-              Icons.favorite_rounded,
-              const Color(0xFFB83A18),
-              () => _openScreen(const MusicStudioScreen(initialTabIndex: 2))),
+            l10n.quickFavorites,
+            Icons.favorite_rounded,
+            const Color(0xFFB83A18),
+            () => _openScreen(const MusicStudioScreen(initialTabIndex: 2)),
+          ),
           NavQuickAction(
-              l10n.quickPlaylists,
-              Icons.queue_music_rounded,
-              const Color(0xFF9A4A2F),
-              () => _openScreen(const MusicStudioScreen(initialTabIndex: 3))),
+            l10n.quickPlaylists,
+            Icons.queue_music_rounded,
+            const Color(0xFF9A4A2F),
+            () => _openScreen(const MusicStudioScreen(initialTabIndex: 3)),
+          ),
           NavQuickAction(
-              l10n.quickFolders,
-              Icons.folder_rounded,
-              const Color(0xFFC65B3C),
-              () => _openScreen(const MusicStudioScreen(initialTabIndex: 1))),
+            l10n.quickFolders,
+            Icons.folder_rounded,
+            const Color(0xFFC65B3C),
+            () => _openScreen(const MusicStudioScreen(initialTabIndex: 1)),
+          ),
           NavQuickAction(
-              l10n.quickRecordings,
-              Icons.mic_rounded,
-              const Color(0xFF5F6B52),
-              () => _openScreen(const MusicStudioScreen(initialTabIndex: 4))),
+            l10n.quickRecordings,
+            Icons.mic_rounded,
+            const Color(0xFF5F6B52),
+            () => _openScreen(const MusicStudioScreen(initialTabIndex: 4)),
+          ),
         ];
       case 3:
         return [
           NavQuickAction(
-              l10n.quickStudents,
-              Icons.school_rounded,
-              ThalabTheme.foxOrange,
-              () => _openScreen(const StudentHubScreen())),
+            l10n.quickStudents,
+            Icons.school_rounded,
+            ThalabTheme.foxOrange,
+            () => _openScreen(const StudentHubScreen()),
+          ),
           NavQuickAction(
-              l10n.quickFocus,
-              Icons.timer_rounded,
-              const Color(0xFF5F6B52),
-              () => _openScreen(const PomodoroProScreen())),
-          NavQuickAction(l10n.quickVault, Icons.enhanced_encryption_rounded,
-              const Color(0xFF8A2E14), () => _openScreen(const Vault2Screen())),
+            l10n.quickFocus,
+            Icons.timer_rounded,
+            const Color(0xFF5F6B52),
+            () => _openScreen(const PomodoroProScreen()),
+          ),
           NavQuickAction(
-              l10n.commonSettings,
-              Icons.settings_rounded,
-              const Color(0xFF65594D),
-              () => _openScreen(const AppSettingsScreen())),
+            l10n.quickVault,
+            Icons.enhanced_encryption_rounded,
+            const Color(0xFF8A2E14),
+            () => _openScreen(const Vault2Screen()),
+          ),
+          NavQuickAction(
+            l10n.commonSettings,
+            Icons.settings_rounded,
+            const Color(0xFF65594D),
+            () => _openScreen(const AppSettingsScreen()),
+          ),
         ];
       default:
         return const [];
@@ -547,7 +591,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       FoxMood.praying,
       FoxMood.camera,
       FoxMood.listening,
-      FoxMood.studying
+      FoxMood.studying,
     ];
     final reduced = ThalabMotion.reduced(context);
     showModalBottomSheet<void>(
@@ -557,11 +601,14 @@ class _MainShellScreenState extends State<MainShellScreen>
       // تقليل الحركة: الورقة تظهر فورًا بلا انزلاق صاعد.
       sheetAnimationStyle: reduced
           ? const AnimationStyle(
-              duration: Duration.zero, reverseDuration: Duration.zero)
+              duration: Duration.zero,
+              reverseDuration: Duration.zero,
+            )
           : null,
       builder: (sheetCtx) => QuickActionsSheet(
-        title:
-            l10n.navShortcutsTitle(ThalabFloatingNavBar.labelsOf(context)[tab]),
+        title: l10n.navShortcutsTitle(
+          ThalabFloatingNavBar.labelsOf(context)[tab],
+        ),
         mood: moods[tab],
         actions: actions,
         onPick: (a) {
@@ -598,15 +645,20 @@ class _MainShellScreenState extends State<MainShellScreen>
                         child: AnimatedOpacity(
                           opacity: _selectedIndex == i ? 1 : 0,
                           duration: ThalabMotion.effective(
-                              context, const Duration(milliseconds: 280)),
+                            context,
+                            const Duration(milliseconds: 280),
+                          ),
                           curve: ThalabMotion.enter,
                           child: AnimatedSlide(
-                            offset: _selectedIndex == i ||
+                            offset:
+                                _selectedIndex == i ||
                                     ThalabMotion.reduced(context)
                                 ? Offset.zero
                                 : const Offset(0, 0.025),
                             duration: ThalabMotion.effective(
-                                context, const Duration(milliseconds: 320)),
+                              context,
+                              const Duration(milliseconds: 320),
+                            ),
                             curve: ThalabMotion.enter,
                             child: _pages[i],
                           ),
@@ -622,11 +674,15 @@ class _MainShellScreenState extends State<MainShellScreen>
                   child: AnimatedOpacity(
                     opacity: _exitHint ? 1 : 0,
                     duration: ThalabMotion.effective(
-                        context, const Duration(milliseconds: 220)),
+                      context,
+                      const Duration(milliseconds: 220),
+                    ),
                     child: Center(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 9),
+                          horizontal: 16,
+                          vertical: 9,
+                        ),
                         decoration: BoxDecoration(
                           color: theme.brightness == Brightness.dark
                               ? const Color(0xFF2C2F36)
@@ -636,9 +692,10 @@ class _MainShellScreenState extends State<MainShellScreen>
                         child: Text(
                           AppLocalizations.of(context).navExitHint,
                           style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700),
+                            color: Colors.white,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -683,8 +740,8 @@ class _WidgetWirdScreenState extends State<_WidgetWirdScreen> {
           final list = decoded is List
               ? decoded
               : decoded is Map && decoded['plans'] is List
-                  ? decoded['plans'] as List
-                  : const [];
+              ? decoded['plans'] as List
+              : const [];
           for (final plan in list.whereType<Map>()) {
             final completedRaw = plan['completedPages'];
             final completed = <int>{
@@ -693,8 +750,10 @@ class _WidgetWirdScreenState extends State<_WidgetWirdScreen> {
                   if (v is num && v >= 1 && v <= 604) v.toInt(),
             };
             if (completed.length >= 604) continue;
-            final startPage =
-                ((plan['startPage'] as num?)?.toInt() ?? 1).clamp(1, 604);
+            final startPage = ((plan['startPage'] as num?)?.toInt() ?? 1).clamp(
+              1,
+              604,
+            );
             for (var i = 0; i < 604; i++) {
               final candidate = ((startPage - 1 + i) % 604) + 1;
               if (!completed.contains(candidate)) {

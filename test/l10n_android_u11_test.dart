@@ -54,13 +54,10 @@ void main() {
     });
 
     test('manifest and widget layouts reference string resources', () {
-      final manifest =
-          File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
       expect(manifest, contains('android:label="@string/app_name"'));
-      expect(
-        manifest,
-        contains('android:label="@string/widget_prayer_label"'),
-      );
+      expect(manifest, contains('android:label="@string/widget_prayer_label"'));
       expect(
         manifest,
         contains('android:label="@string/widget_shortcuts_label"'),
@@ -77,8 +74,8 @@ void main() {
         'widget_rafiqi_square.xml',
         'widget_shortcuts_square.xml',
       ]) {
-        final xml =
-            File('android/app/src/main/res/layout/$layout').readAsStringSync();
+        final xml = File('android/app/src/main/res/layout/$layout')
+            .readAsStringSync();
         expect(_arabic.hasMatch(xml), isFalse, reason: layout);
       }
     });
@@ -101,9 +98,7 @@ void main() {
     });
 
     test('no hard-coded Arabic Kotlin UI literal bypasses pick', () {
-      final dir = Directory(
-        'android/app/src/main/kotlin/com/au7md/thalab_app',
-      );
+      final dir = Directory('android/app/src/main/kotlin/com/au7md/thalab_app');
       final offenders = <String>[];
       var pickCount = 0;
 

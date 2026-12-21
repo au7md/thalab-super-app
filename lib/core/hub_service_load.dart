@@ -41,8 +41,10 @@ extension ThalabHubLoad on ThalabHubService {
             '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
       }
     }
-    dailyFocusGoalMinutes =
-        (prefs.getInt('daily_focus_goal_min') ?? 60).clamp(15, 480);
+    dailyFocusGoalMinutes = (prefs.getInt('daily_focus_goal_min') ?? 60).clamp(
+      15,
+      480,
+    );
 
     pomodoroCount = prefs.getInt('pomodoro_count') ?? 0;
     totalFocusMinutes =

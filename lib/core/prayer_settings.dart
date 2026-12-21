@@ -49,30 +49,31 @@ class PrayerSettings {
   /// اسم الصلاة بلغة الواجهة (مفاتيح prayer* في ARB)؛ مصدر واحد
   /// للشاشات والإشعارات والودجات بدل أسماء عربية صلبة مكررة.
   static String labelFor(AppLocalizations l10n, String key) => switch (key) {
-        'fajr' => l10n.prayerFajr,
-        'sunrise' => l10n.prayerSunrise,
-        'dhuhr' => l10n.prayerDhuhr,
-        'asr' => l10n.prayerAsr,
-        'maghrib' => l10n.prayerMaghrib,
-        'isha' => l10n.prayerIsha,
-        _ => key,
-      };
+    'fajr' => l10n.prayerFajr,
+    'sunrise' => l10n.prayerSunrise,
+    'dhuhr' => l10n.prayerDhuhr,
+    'asr' => l10n.prayerAsr,
+    'maghrib' => l10n.prayerMaghrib,
+    'isha' => l10n.prayerIsha,
+    _ => key,
+  };
 
   static int offsetFor(String key) => switch (key) {
-        'fajr' => fajrOffset,
-        'sunrise' => sunriseOffset,
-        'dhuhr' => dhuhrOffset,
-        'asr' => asrOffset,
-        'maghrib' => maghribOffset,
-        'isha' => ishaOffset,
-        _ => 0,
-      };
+    'fajr' => fajrOffset,
+    'sunrise' => sunriseOffset,
+    'dhuhr' => dhuhrOffset,
+    'asr' => asrOffset,
+    'maghrib' => maghribOffset,
+    'isha' => ishaOffset,
+    _ => 0,
+  };
 
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     methodOverride = prefs.getString('prayer_method') ?? '';
-    asrMadhab =
-        prefs.getString('prayer_asr_madhab') == 'hanafi' ? 'hanafi' : 'shafi';
+    asrMadhab = prefs.getString('prayer_asr_madhab') == 'hanafi'
+        ? 'hanafi'
+        : 'shafi';
     // نفس نطاق setOffset: قيمة مستعادة خارج ±٣٠ تُحصر عند
     // التحميل لا تُطبَّق كما هي على كل حساب مواقيت.
     fajrOffset = (prefs.getInt('prayer_offset_fajr') ?? 0).clamp(-30, 30);
@@ -129,13 +130,13 @@ class PrayerSettings {
   }
 
   static PrayerAdjustments get adjustments => PrayerAdjustments(
-        fajr: fajrOffset,
-        sunrise: sunriseOffset,
-        dhuhr: dhuhrOffset,
-        asr: asrOffset,
-        maghrib: maghribOffset,
-        isha: ishaOffset,
-      );
+    fajr: fajrOffset,
+    sunrise: sunriseOffset,
+    dhuhr: dhuhrOffset,
+    asr: asrOffset,
+    maghrib: maghribOffset,
+    isha: ishaOffset,
+  );
 
   static bool get hasCustomisation =>
       methodOverride.isNotEmpty ||

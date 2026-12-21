@@ -11,9 +11,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
     // خلفي الآن بأخطائه وحده، والحالة تُقرأ فورًا.
     unawaited(() async {
       try {
-        await Vault2Picker.sweepStale().timeout(
-          const Duration(seconds: 10),
-        );
+        await Vault2Picker.sweepStale().timeout(const Duration(seconds: 10));
       } catch (e) {
         debugPrint('pocket picker sweep: $e');
       }
@@ -96,7 +94,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
         );
         if (opened && mounted) {
           Haptics.mediumImpact();
-          _setState(() { _unlocked = true; _drawerOpen = false; });
+          _setState(() {
+            _unlocked = true;
+            _drawerOpen = false;
+          });
           _armAutoLock();
           unawaited(
             _syncCapsuleReminders()
@@ -129,7 +130,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
         final opened = await _store.unlockWithStoredKey();
         if (opened && mounted) {
           Haptics.mediumImpact();
-          _setState(() { _unlocked = true; _drawerOpen = false; });
+          _setState(() {
+            _unlocked = true;
+            _drawerOpen = false;
+          });
           _armAutoLock();
           unawaited(
             _syncCapsuleReminders()
@@ -310,12 +314,14 @@ extension _Vault2LockPart on _Vault2ScreenState {
         return;
       }
 
-      final unlockResult = await _store.unlockDetailed(pin).timeout(
-        const Duration(seconds: 90),
-        onTimeout: () => _store.unlocked
-            ? Vault2UnlockResult.success
-            : Vault2UnlockResult.timeout,
-      );
+      final unlockResult = await _store
+          .unlockDetailed(pin)
+          .timeout(
+            const Duration(seconds: 90),
+            onTimeout: () => _store.unlocked
+                ? Vault2UnlockResult.success
+                : Vault2UnlockResult.timeout,
+          );
       if (unlockResult == Vault2UnlockResult.success ||
           unlockResult == Vault2UnlockResult.indexUnreadable) {
         if (unlockResult == Vault2UnlockResult.indexUnreadable) {
@@ -379,9 +385,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
           if (has) _hasPin = true;
           if (_store.unlocked) _unlocked = true;
         });
-        _toast(
-          _store.unlocked ? l10n.vaultCreated : l10n.vaultTimeoutRetry,
-        );
+        _toast(_store.unlocked ? l10n.vaultCreated : l10n.vaultTimeoutRetry);
       }
     } catch (e) {
       // أي خطأ غير متوقع: رسالة وحالة قابلة للمحاولة بدل خطأ
@@ -588,7 +592,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
                 const SizedBox(height: 10),
                 Text(
                   l10n.backupPasswordWarning,
-                  style: TextStyle(fontSize: 12, color: ThalabPalette.muted(ctx)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: ThalabPalette.muted(ctx),
+                  ),
                 ),
               ],
             ],

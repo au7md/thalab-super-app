@@ -24,8 +24,8 @@ class UpdateBanner extends StatelessWidget {
     super.key,
     required this.version,
     required this.onDismiss,
-  })  : state = UpdateCheckState.available,
-        onRetry = null;
+  }) : state = UpdateCheckState.available,
+       onRetry = null;
 
   const UpdateBanner.status({
     super.key,
@@ -52,39 +52,45 @@ class UpdateBanner extends StatelessWidget {
 
     final (Widget leading, String title, String? sub) = switch (state) {
       UpdateCheckState.checking => (
-          // تقليل الحركة: أيقونة ثابتة بدل مؤشر دوّار.
-          reduced
-              ? const Icon(Icons.hourglass_top_rounded, size: 20)
-              : const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
-          l10n.updateChecking,
-          null,
-        ),
+        // تقليل الحركة: أيقونة ثابتة بدل مؤشر دوّار.
+        reduced
+            ? const Icon(Icons.hourglass_top_rounded, size: 20)
+            : const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+        l10n.updateChecking,
+        null,
+      ),
       UpdateCheckState.available => (
-          const Icon(Icons.system_update_rounded,
-              size: 20, color: MoreSunny.orange),
-          l10n.updateAvailableTitle(version ?? ''),
-          l10n.updateAvailableSub,
+        const Icon(
+          Icons.system_update_rounded,
+          size: 20,
+          color: MoreSunny.orange,
         ),
+        l10n.updateAvailableTitle(version ?? ''),
+        l10n.updateAvailableSub,
+      ),
       UpdateCheckState.upToDate => (
-          const Icon(Icons.check_circle_rounded,
-              size: 20, color: MoreSunny.sageDeep),
-          l10n.updateUpToDate(AppInfo.version),
-          null,
+        const Icon(
+          Icons.check_circle_rounded,
+          size: 20,
+          color: MoreSunny.sageDeep,
         ),
+        l10n.updateUpToDate(AppInfo.version),
+        null,
+      ),
       UpdateCheckState.error => (
-          const Icon(Icons.cloud_off_rounded, size: 20),
-          l10n.updateError,
-          null,
-        ),
+        const Icon(Icons.cloud_off_rounded, size: 20),
+        l10n.updateError,
+        null,
+      ),
       UpdateCheckState.disabled => (
-          const Icon(Icons.notifications_off_rounded, size: 20),
-          l10n.updateDisabled,
-          null,
-        ),
+        const Icon(Icons.notifications_off_rounded, size: 20),
+        l10n.updateDisabled,
+        null,
+      ),
     };
 
     return Semantics(
@@ -96,8 +102,9 @@ class UpdateBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(18),
-          border:
-              Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35)),
+          border: Border.all(
+            color: ThalabTheme.foxOrange.withValues(alpha: 0.35),
+          ),
         ),
         child: Row(
           children: [
@@ -111,13 +118,12 @@ class UpdateBanner extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w800),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   if (sub != null)
-                    Text(
-                      sub,
-                      style: TextStyle(fontSize: 11, color: muted),
-                    ),
+                    Text(sub, style: TextStyle(fontSize: 11, color: muted)),
                 ],
               ),
             ),
@@ -129,7 +135,8 @@ class UpdateBanner extends StatelessWidget {
                 icon: const Icon(Icons.link_rounded, size: 20),
                 onPressed: () async {
                   await Clipboard.setData(
-                      const ClipboardData(text: UpdateChecker.releasesUrl));
+                    const ClipboardData(text: UpdateChecker.releasesUrl),
+                  );
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(l10n.updateLinkCopied)),
