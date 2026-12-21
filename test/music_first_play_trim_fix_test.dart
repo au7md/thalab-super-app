@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/features/music/audio_trim_logic.dart';
 
-String _read(String path) => File(path).readAsStringSync();
+import 'support/lib_source.dart';
+
+String _read(String path) => libSource(path);
 
 void main() {
   group('أول ضغطة تشغيل', () {
