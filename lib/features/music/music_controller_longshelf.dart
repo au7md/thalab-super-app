@@ -53,10 +53,7 @@ extension MusicControllerLongShelf on MusicController {
     }
   }
 
-  Future<bool> playLongShelfItem(
-    LongShelfItem item, {
-    int? fromSeconds,
-  }) async {
+  Future<bool> playLongShelfItem(LongShelfItem item, {int? fromSeconds}) async {
     final track = resolveLongShelfTrack(item, tracks, titleOf: titleOf);
     if (track == null) return false;
     await setSpeed(item.speed);

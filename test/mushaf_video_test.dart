@@ -33,8 +33,9 @@ Future<void> _pump(WidgetTester tester, [int times = 5]) async {
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('الرئيسية: متابعة هادئة وسورة/أجزاء وبيانات قديمة محفوظة',
-      (tester) async {
+  testWidgets('الرئيسية: متابعة هادئة وسورة/أجزاء وبيانات قديمة محفوظة', (
+    tester,
+  ) async {
     final yusufPage = quran.getPageNumber(12, 53);
     _seed({
       'quran_last_page': yusufPage,
@@ -78,8 +79,9 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('العلامات والمفضلة بتبويبين، وعلامة الآية لا تمس ملاحظتها',
-      (tester) async {
+  testWidgets('العلامات والمفضلة بتبويبين، وعلامة الآية لا تمس ملاحظتها', (
+    tester,
+  ) async {
     _seed({
       'quran_last_page': 1,
       'quran_fav_surahs': ['الكهف'],
@@ -124,8 +126,9 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('الختمة: إضافة كاملة ثم تفاصيل بلا مهام يوم وزر ختمة جديدة',
-      (tester) async {
+  testWidgets('الختمة: إضافة كاملة ثم تفاصيل بلا مهام يوم وزر ختمة جديدة', (
+    tester,
+  ) async {
     _seed({'quran_last_page': 1});
 
     await renderScreen(tester, const QuranScreen());
@@ -136,8 +139,11 @@ void main() {
     expect(find.text('هتبدأ منين؟'), findsOneWidget);
     expect(find.text('من أول المصحف'), findsOneWidget);
     expect(find.textContaining('وردك اليومي:'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('إنشاء الختمة وبدء الورد'), 300,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('إنشاء الختمة وبدء الورد'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('إنشاء الختمة وبدء الورد'));
     await _pump(tester, 8);
     expect(find.text('＋ ختمة جديدة'), findsOneWidget);
@@ -146,9 +152,11 @@ void main() {
     expect(find.textContaining('أكمل ورد اليوم من صفحة'), findsOneWidget);
     expect(find.byIcon(Icons.settings_rounded), findsNothing);
 
-    for (var i = 0;
-        i < 6 && find.text('الأجزاء الثلاثون').evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 6 && find.text('الأجزاء الثلاثون').evaluate().isEmpty;
+      i++
+    ) {
       await tester.drag(find.byType(ListView).last, const Offset(0, -500));
       await _pump(tester, 2);
     }
@@ -164,8 +172,10 @@ void main() {
     await renderScreen(tester, const QuranScreen());
     await tester.tap(find.byTooltip('بحث في المصحف'));
     await _pump(tester);
-    expect(find.textContaining('ابحث بالسورة أو الصفحة أو كلمة من الآية'),
-        findsOneWidget);
+    expect(
+      find.textContaining('ابحث بالسورة أو الصفحة أو كلمة من الآية'),
+      findsOneWidget,
+    );
 
     await tester.enterText(find.byType(TextField), 'الكهف');
     await _pump(tester);
@@ -177,8 +187,9 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('القراءة: شريط آيات هادئ وكارت آية ومحرر مشاركة كامل',
-      (tester) async {
+  testWidgets('القراءة: شريط آيات هادئ وكارت آية ومحرر مشاركة كامل', (
+    tester,
+  ) async {
     _seed({'quran_last_page': 2});
 
     await renderScreen(tester, const QuranScreen());
@@ -225,7 +236,8 @@ void main() {
     // نص الآية هو النص الوحيد بحجم خط البطاقة الافتراضي ٢٥.
     final verseDy = tester
         .getCenter(
-            find.byWidgetPredicate((w) => w is Text && w.style?.fontSize == 25))
+          find.byWidgetPredicate((w) => w is Text && w.style?.fontSize == 25),
+        )
         .dy;
     final medallionDy = tester.getCenter(find.text('٥').last).dy;
     expect(verseDy, lessThan(medallionDy));
@@ -235,8 +247,11 @@ void main() {
     expect(find.text('عريض ١٦:٩'), findsOneWidget);
     expect(find.text('النص'), findsOneWidget);
     // الكارت ثابت ظاهر والعناصر أسفل التمرير: نمرّر لها.
-    await tester.scrollUntilVisible(find.text('العناصر'), 200,
-        scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      find.text('العناصر'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await _pump(tester, 2);
     expect(find.text('العناصر'), findsOneWidget);
     expect(find.text('إظهار اسم التطبيق «الثعلب»'), findsNothing);
@@ -244,9 +259,11 @@ void main() {
     await _pump(tester, 2);
     await tester.tap(find.text('العناصر'));
     await _pump(tester, 3);
-    for (var i = 0;
-        i < 8 && find.text('إظهار اسم التطبيق «الثعلب»').evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 8 && find.text('إظهار اسم التطبيق «الثعلب»').evaluate().isEmpty;
+      i++
+    ) {
       await tester.drag(find.byType(ListView).last, const Offset(0, -500));
       await _pump(tester, 2);
     }

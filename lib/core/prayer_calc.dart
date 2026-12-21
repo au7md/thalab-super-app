@@ -40,8 +40,8 @@ String _methodKeyFor(double lat, double lng) {
 /// مفتاح طريقة الحساب الفعلية المستخدمة (للعرض الموضعي في الواجهة).
 String activeMethodKey(double lat, double lng) =>
     PrayerSettings.methodOverride.isNotEmpty
-        ? PrayerSettings.methodOverride
-        : _methodKeyFor(lat, lng);
+    ? PrayerSettings.methodOverride
+    : _methodKeyFor(lat, lng);
 
 /// اسم طريقة الحساب الفعلية بلغة الواجهة (للعرض في الإعدادات).
 String activeMethodLabel(AppLocalizations l10n, double lat, double lng) =>
@@ -52,7 +52,7 @@ String activeMethodLabel(AppLocalizations l10n, double lat, double lng) =>
 /// بناء تاريخ الغد بالمكوّنات يزيل أيضًا هشاشة الإضافة المطلقة قرب
 /// منتصف ليل الانتقال.
 DateTime tomorrowFajr(PrayerTimes today, DateTime now) => PrayerTimes(
-      today.coordinates,
-      DateComponents.from(DateTime(now.year, now.month, now.day + 1)),
-      today.calculationParameters,
-    ).fajr;
+  today.coordinates,
+  DateComponents.from(DateTime(now.year, now.month, now.day + 1)),
+  today.calculationParameters,
+).fajr;

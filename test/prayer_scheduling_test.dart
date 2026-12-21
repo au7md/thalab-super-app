@@ -35,10 +35,10 @@ void main() {
   const cairo = (30.0444, 31.2357);
 
   PrayerTimes timesAt((double, double) at, DateTime day) => PrayerTimes(
-        Coordinates(at.$1, at.$2),
-        DateComponents.from(day),
-        prayerParamsFor(at.$1, at.$2),
-      );
+    Coordinates(at.$1, at.$2),
+    DateComponents.from(day),
+    prayerParamsFor(at.$1, at.$2),
+  );
 
   group('الصلاة القادمة عند الحالات الحدّية', () {
     final day = DateTime(2026, 1, 15);
@@ -66,7 +66,8 @@ void main() {
       expect(pt.nextPrayerByDateTime(pt.maghrib), Prayer.isha);
       expect(
         pt.nextPrayerByDateTime(
-            pt.maghrib.subtract(const Duration(seconds: 1))),
+          pt.maghrib.subtract(const Duration(seconds: 1)),
+        ),
         Prayer.maghrib,
       );
     });
@@ -129,8 +130,11 @@ void main() {
             pt.isha,
           ];
           for (var i = 1; i < ordered.length; i++) {
-            expect(ordered[i].isAfter(ordered[i - 1]), isTrue,
-                reason: 'الترتيب اتكسر عند العنصر $i: $ordered');
+            expect(
+              ordered[i].isAfter(ordered[i - 1]),
+              isTrue,
+              reason: 'الترتيب اتكسر عند العنصر $i: $ordered',
+            );
           }
         });
       }
@@ -227,7 +231,9 @@ void main() {
         final thisYear = HijriCalendar().hijriToGregorian(year, 9, 1);
         final nextYear = HijriCalendar().hijriToGregorian(year + 1, 9, 1);
         expect(
-            nextYear.difference(thisYear).inDays, inInclusiveRange(354, 355));
+          nextYear.difference(thisYear).inDays,
+          inInclusiveRange(354, 355),
+        );
       }
     });
 
@@ -237,10 +243,16 @@ void main() {
       final base = DateTime(2026, 12, 12);
       final h0 = HijriCalendar.fromDate(base);
       final hPlus = HijriCalendar.fromDate(base.add(const Duration(days: 1)));
-      final backToGregorian = HijriCalendar()
-          .hijriToGregorian(hPlus.hYear, hPlus.hMonth, hPlus.hDay);
-      final h0Gregorian =
-          HijriCalendar().hijriToGregorian(h0.hYear, h0.hMonth, h0.hDay);
+      final backToGregorian = HijriCalendar().hijriToGregorian(
+        hPlus.hYear,
+        hPlus.hMonth,
+        hPlus.hDay,
+      );
+      final h0Gregorian = HijriCalendar().hijriToGregorian(
+        h0.hYear,
+        h0.hMonth,
+        h0.hDay,
+      );
       expect(backToGregorian.difference(h0Gregorian).inDays, 1);
     });
   });

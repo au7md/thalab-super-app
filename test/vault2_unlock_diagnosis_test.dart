@@ -65,10 +65,7 @@ void main() {
     final store = Vault2Store.instance;
     expect(await store.setupDetailed('246801'), Vault2SetupResult.success);
     store.lock();
-    expect(
-      await store.unlockDetailed('246801'),
-      Vault2UnlockResult.success,
-    );
+    expect(await store.unlockDetailed('246801'), Vault2UnlockResult.success);
     expect(store.unlocked, isTrue);
     expect(store.lastUnlockDiagnostic, 'v3_ok');
   });
@@ -77,10 +74,7 @@ void main() {
     final store = Vault2Store.instance;
     await store.setupDetailed('246801');
     store.lock();
-    expect(
-      await store.unlockDetailed('135790'),
-      Vault2UnlockResult.wrongPin,
-    );
+    expect(await store.unlockDetailed('135790'), Vault2UnlockResult.wrongPin);
     expect(store.unlocked, isFalse);
   });
 
@@ -98,10 +92,7 @@ void main() {
     expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull);
     // عودة المفتاح تعيد الفتح بنفس الرقم بلا أي فقدان.
     unwrapFails = false;
-    expect(
-      await store.unlockDetailed('246801'),
-      Vault2UnlockResult.success,
-    );
+    expect(await store.unlockDetailed('246801'), Vault2UnlockResult.success);
   });
 
   test('ظرف تالف سبب مميز لا رقم غلط ولا بناء فوقه', () async {
@@ -156,10 +147,7 @@ void main() {
     final store = Vault2Store.instance;
     expect(await store.setupDetailed('246801'), Vault2SetupResult.success);
     store.lock();
-    expect(
-      await store.unlockDetailed('246801'),
-      Vault2UnlockResult.success,
-    );
+    expect(await store.unlockDetailed('246801'), Vault2UnlockResult.success);
     expect(Vault2Envelope.version, 3);
     expect(Vault2Keystore.operationTimeout.inSeconds, 25);
   });
@@ -168,10 +156,7 @@ void main() {
     final store = Vault2Store.instance;
     await store.setupDetailed('246801');
     store.lock();
-    expect(
-      await store.unlockDetailed('٢٤٦٨٠١'),
-      Vault2UnlockResult.success,
-    );
+    expect(await store.unlockDetailed('٢٤٦٨٠١'), Vault2UnlockResult.success);
   });
 
   test('ظرف غير مختبَر لا يُحسب رقمًا غلطًا', () async {

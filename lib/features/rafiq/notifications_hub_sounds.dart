@@ -188,8 +188,10 @@ extension _NotificationsHubSounds on _NotificationsHubScreenState {
       'playNow',
       {
         'title': l10n.notifFajrPreTitle,
-        'body': FajrPreAlarmSettings.displayNameFor(sound,
-            arabic: l10n.localeName.startsWith('ar')),
+        'body': FajrPreAlarmSettings.displayNameFor(
+          sound,
+          arabic: l10n.localeName.startsWith('ar'),
+        ),
         'muezzin': sound,
         'followRinger': false,
         'strength': 1,

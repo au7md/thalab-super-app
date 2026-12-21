@@ -132,14 +132,14 @@ class ThalabHubService extends ChangeNotifier {
       focusLastDays(focusHistory, DateTime.now(), 7);
 
   int get totalStudyTargetMinutes => subjects.fold<int>(
-        0,
-        (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60),
-      );
+    0,
+    (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60),
+  );
 
   int get totalStudyDoneMinutes => subjects.fold<int>(
-        0,
-        (sum, s) => sum + ((s['doneMinutes'] as num?)?.toInt() ?? 0),
-      );
+    0,
+    (sum, s) => sum + ((s['doneMinutes'] as num?)?.toInt() ?? 0),
+  );
 
   double get studyProgress => totalStudyTargetMinutes == 0
       ? 0.0

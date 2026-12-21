@@ -221,7 +221,8 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
               ),
         )
         .toList();
-    final canSaveCurrent = widget.currentSource == LocationSource.gps &&
+    final canSaveCurrent =
+        widget.currentSource == LocationSource.gps &&
         widget.currentLat != null &&
         widget.currentLng != null &&
         !isPlaceSaved(_savedPlaces, widget.currentLat!, widget.currentLng!);
@@ -307,7 +308,9 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                 prefixIcon: Icon(
                   Icons.search_rounded,
                   color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
                 ),
                 suffixIcon: _query.isEmpty
                     ? null
@@ -337,7 +340,9 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                   style: TextStyle(
                     fontSize: 12.5,
                     color: ThalabPalette.readable(
-                        context, ThalabPalette.accent(context)),
+                      context,
+                      ThalabPalette.accent(context),
+                    ),
                   ),
                 ),
               ),
@@ -379,16 +384,16 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
   }
 
   Widget _sectionTitle(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.bold,
-            color: widget.textColor,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: 13.5,
+        fontWeight: FontWeight.bold,
+        color: widget.textColor,
+      ),
+    ),
+  );
 
   Widget _currentLocationCard(AppLocalizations l10n) {
     final displayLabel = resolveLocationLabel(l10n, widget.currentLabel);
@@ -450,13 +455,13 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
   Widget _gpsErrorBanner(AppLocalizations l10n, GpsOutcome outcome) {
     final settingsAction = switch (outcome) {
       GpsOutcome.serviceDisabled => (
-          label: l10n.locOpenLocationSettings,
-          onPressed: () => Geolocator.openLocationSettings(),
-        ),
+        label: l10n.locOpenLocationSettings,
+        onPressed: () => Geolocator.openLocationSettings(),
+      ),
       GpsOutcome.permissionDeniedForever => (
-          label: l10n.locOpenAppSettings,
-          onPressed: () => Geolocator.openAppSettings(),
-        ),
+        label: l10n.locOpenAppSettings,
+        onPressed: () => Geolocator.openAppSettings(),
+      ),
       _ => null,
     };
     return Semantics(
@@ -523,9 +528,13 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
         ),
         trailing: IconButton(
           tooltip: l10n.locStarRemove(displayLabel),
-          icon: Icon(Icons.star_rounded,
-              color: ThalabPalette.readable(
-                  context, ThalabPalette.accent(context))),
+          icon: Icon(
+            Icons.star_rounded,
+            color: ThalabPalette.readable(
+              context,
+              ThalabPalette.accent(context),
+            ),
+          ),
           onPressed: () async {
             setState(() => _placesFull = false);
             await _persistSavedPlaces(removeSavedPlace(_savedPlaces, place));
@@ -578,9 +587,13 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isSelected)
-              Icon(Icons.check_circle_rounded,
-                  color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context))),
+              Icon(
+                Icons.check_circle_rounded,
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accent(context),
+                ),
+              ),
             IconButton(
               tooltip: isSaved
                   ? l10n.locStarRemove(fullLabel)
@@ -589,7 +602,9 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                 isSaved ? Icons.star_rounded : Icons.star_border_rounded,
                 color: isSaved
                     ? ThalabPalette.readable(
-                        context, ThalabPalette.accent(context))
+                        context,
+                        ThalabPalette.accent(context),
+                      )
                     : thalabMuted(context),
               ),
               onPressed: () => _toggleStar(city),

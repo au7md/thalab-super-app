@@ -112,18 +112,18 @@ class FajrPreAlarmSettings {
     int? volumePct,
     bool? vibrate,
     bool? respectSilent,
-  }) =>
-      FajrPreAlarmSettings(
-        enabled: enabled ?? this.enabled,
-        sound: sound ?? this.sound,
-        minutesBefore:
-            (minutesBefore ?? this.minutesBefore).clamp(minMinutes, maxMinutes),
-        repeatCount:
-            (repeatCount ?? this.repeatCount).clamp(minRepeat, maxRepeat),
-        volumePct: (volumePct ?? this.volumePct).clamp(0, 100),
-        vibrate: vibrate ?? this.vibrate,
-        respectSilent: respectSilent ?? this.respectSilent,
-      );
+  }) => FajrPreAlarmSettings(
+    enabled: enabled ?? this.enabled,
+    sound: sound ?? this.sound,
+    minutesBefore: (minutesBefore ?? this.minutesBefore).clamp(
+      minMinutes,
+      maxMinutes,
+    ),
+    repeatCount: (repeatCount ?? this.repeatCount).clamp(minRepeat, maxRepeat),
+    volumePct: (volumePct ?? this.volumePct).clamp(0, 100),
+    vibrate: vibrate ?? this.vibrate,
+    respectSilent: respectSilent ?? this.respectSilent,
+  );
 
   static FajrPreAlarmSettings load(SharedPreferences prefs) =>
       FajrPreAlarmSettings(
@@ -134,8 +134,10 @@ class FajrPreAlarmSettings {
           // للافتراضي «أجيبوا داعي الله» لا لفراغ.
           return isValidSoundName(s) ? s : defaultSound;
         }(),
-        minutesBefore:
-            (prefs.getInt(minutesKey) ?? 15).clamp(minMinutes, maxMinutes),
+        minutesBefore: (prefs.getInt(minutesKey) ?? 15).clamp(
+          minMinutes,
+          maxMinutes,
+        ),
         repeatCount: (prefs.getInt(repeatKey) ?? 1).clamp(minRepeat, maxRepeat),
         volumePct: (prefs.getInt(volumeKey) ?? 100).clamp(0, 100),
         vibrate: prefs.getBool(vibrateKey) ?? true,
@@ -170,10 +172,14 @@ class FajrPreAlarmSettings {
     final tail = resourceName.startsWith('fajr_pre_')
         ? resourceName.substring('fajr_pre_'.length)
         : resourceName;
-    final words = tail.split('_').where((w) => w.isNotEmpty).map((w) =>
-        w.length == 1
-            ? w.toUpperCase()
-            : '${w[0].toUpperCase()}${w.substring(1)}');
+    final words = tail
+        .split('_')
+        .where((w) => w.isNotEmpty)
+        .map(
+          (w) => w.length == 1
+              ? w.toUpperCase()
+              : '${w[0].toUpperCase()}${w.substring(1)}',
+        );
     final out = words.join(' ');
     return out.isEmpty ? resourceName : out;
   }

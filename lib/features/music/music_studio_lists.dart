@@ -5,10 +5,11 @@ extension _MusicStudioLists on _MusicStudioScreenState {
   Widget _buildFolders(double bottomPad) {
     final groups = _folderGroups();
     final q = normalizeArabic(_query.trim());
-    final names = groups.keys
-        .where((n) => q.isEmpty || normalizeArabic(n).contains(q))
-        .toList()
-      ..sort((a, b) => groups[b]!.length.compareTo(groups[a]!.length));
+    final names =
+        groups.keys
+            .where((n) => q.isEmpty || normalizeArabic(n).contains(q))
+            .toList()
+          ..sort((a, b) => groups[b]!.length.compareTo(groups[a]!.length));
     if (names.isEmpty) {
       return FoxEmptyState(
         mood: FoxMood.listening,
@@ -38,15 +39,17 @@ extension _MusicStudioLists on _MusicStudioScreenState {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                    colors: colors,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight),
+                  colors: colors,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: [
                   BoxShadow(
-                      color: colors[0].withValues(alpha: 0.3),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6))
+                    color: colors[0].withValues(alpha: 0.3),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
                 ],
               ),
               child: Column(
@@ -64,36 +67,47 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                           height: ThalabTouch.min,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                              color: MusicSunny.ivory.withValues(alpha: 0.25),
-                              shape: BoxShape.circle),
-                          child: const Icon(Icons.play_arrow_rounded,
-                              color: MusicSunny.ivory, size: 22),
+                            color: MusicSunny.ivory.withValues(alpha: 0.25),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            color: MusicSunny.ivory,
+                            size: 22,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const Spacer(),
-                  Text(name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: MusicSunny.ivory,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 14.5,
-                          height: 1.3)),
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: MusicSunny.ivory,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14.5,
+                      height: 1.3,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
-                        color: MusicSunny.ivory.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(10)),
+                      color: MusicSunny.ivory.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     child: Text(
                       '${tracksCountLocalized(l10n, list.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l10n, secs)}' : ''}',
                       style: const TextStyle(
-                          color: MusicSunny.ivory,
-                          fontSize: ThalabType.captionLg,
-                          fontWeight: FontWeight.w800),
+                        color: MusicSunny.ivory,
+                        fontSize: ThalabType.captionLg,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -114,12 +128,14 @@ extension _MusicStudioLists on _MusicStudioScreenState {
         content: Text(l.musicPlaylistDeleteBody(name)),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.commonCancel),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: ThalabPalette.accent(context),
-                foregroundColor: ThalabPalette.onAccent(context)),
+              backgroundColor: ThalabPalette.accent(context),
+              foregroundColor: ThalabPalette.onAccent(context),
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l.commonDelete),
           ),
@@ -170,7 +186,9 @@ extension _MusicStudioLists on _MusicStudioScreenState {
         ),
         // مكتبة الموسيقى: الإحصاء والمحطة والرف الطويل مجموعة واحدة.
         _buildCornerSectionHeader(
-            Icons.library_music_rounded, l.musicLibraryTitle),
+          Icons.library_music_rounded,
+          l.musicLibraryTitle,
+        ),
         _buildStatsEntry(),
         const SizedBox(height: 10),
         _buildRadioEntry(),
@@ -185,7 +203,8 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                   minimumSize: const Size(0, 48),
                   side: BorderSide(color: ThalabPalette.accent(context)),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 onPressed: () async {
                   final n = await askPlaylistName(context);
@@ -193,17 +212,27 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                   final ok = await c.createPlaylist(n);
                   if (!ok && mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l.musicPlaylistNameTaken)));
+                      SnackBar(content: Text(l.musicPlaylistNameTaken)),
+                    );
                   }
                 },
-                icon: Icon(Icons.add_rounded,
+                icon: Icon(
+                  Icons.add_rounded,
+                  color: MusicSunny.readable(
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
+                ),
+                label: Text(
+                  l.musicPlaylistCreate,
+                  style: TextStyle(
                     color: MusicSunny.readable(
-                        context, ThalabPalette.accent(context))),
-                label: Text(l.musicPlaylistCreate,
-                    style: TextStyle(
-                        color: MusicSunny.readable(
-                            context, ThalabPalette.accent(context)),
-                        fontWeight: FontWeight.w800)),
+                      context,
+                      ThalabPalette.accent(context),
+                    ),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -213,7 +242,8 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                   minimumSize: const Size(0, 48),
                   side: BorderSide(color: ThalabPalette.accent(context)),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 onPressed: () async {
                   final created = await showM3uImportDialog(context);
@@ -221,14 +251,23 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                     _refresh(() => _playlist = created);
                   }
                 },
-                icon: Icon(Icons.playlist_add_rounded,
+                icon: Icon(
+                  Icons.playlist_add_rounded,
+                  color: MusicSunny.readable(
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
+                ),
+                label: Text(
+                  l.musicM3uImport,
+                  style: TextStyle(
                     color: MusicSunny.readable(
-                        context, ThalabPalette.accent(context))),
-                label: Text(l.musicM3uImport,
-                    style: TextStyle(
-                        color: MusicSunny.readable(
-                            context, ThalabPalette.accent(context)),
-                        fontWeight: FontWeight.w800)),
+                      context,
+                      ThalabPalette.accent(context),
+                    ),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ),
           ],
@@ -257,22 +296,25 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                 onTap: () => _refresh(() => _playlist = name),
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 10),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
                         ThalabPalette.accent(context)
                             .withValues(alpha: _isDark ? 0.18 : 0.09),
-                        _cardBg
+                        _cardBg,
                       ],
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                     ),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                        color: ThalabPalette.accent(context)
-                            .withValues(alpha: 0.25)),
+                      color: ThalabPalette.accent(context)
+                          .withValues(alpha: 0.25),
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -282,30 +324,41 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14.5)),
+                            Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14.5,
+                              ),
+                            ),
                             const SizedBox(height: 2),
                             Text(
-                                '${tracksCountLocalized(l, list.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l, secs)}' : ''}'
-                                '${unavailable > 0 ? ' • ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    color: MusicSunny.muted(context))),
+                              '${tracksCountLocalized(l, list.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l, secs)}' : ''}'
+                              '${unavailable > 0 ? ' • ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: MusicSunny.muted(context),
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       IconButton(
                         tooltip: l.musicPlaylistPlay,
-                        icon: Icon(Icons.play_circle_fill_rounded,
-                            color: ThalabPalette.accentIcon(context), size: 32),
+                        icon: Icon(
+                          Icons.play_circle_fill_rounded,
+                          color: ThalabPalette.accentIcon(context),
+                          size: 32,
+                        ),
                         onPressed: () {
                           if (list.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                content: Text(l.musicPlaylistNoAvailable)));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(l.musicPlaylistNoAvailable),
+                              ),
+                            );
                           } else {
                             c.playList(list, 0);
                           }
@@ -313,9 +366,13 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                       ),
                       IconButton(
                         tooltip: l.musicPlaylistDelete,
-                        icon: Icon(Icons.delete_outline_rounded,
-                            color: ThalabPalette.readable(
-                                context, MusicSunny.ember)),
+                        icon: Icon(
+                          Icons.delete_outline_rounded,
+                          color: ThalabPalette.readable(
+                            context,
+                            MusicSunny.ember,
+                          ),
+                        ),
                         onPressed: () => _confirmDeletePlaylist(name),
                       ),
                     ],
@@ -336,8 +393,9 @@ extension _MusicStudioLists on _MusicStudioScreenState {
       titleOf: c.titleOf,
       query: _query,
       bottomPadding: bottomPad,
-      playingKey:
-          playing == null ? null : c.longShelfItemForTrack(playing)?.key,
+      playingKey: playing == null
+          ? null
+          : c.longShelfItemForTrack(playing)?.key,
       onPlayItem: c.playLongShelfItem,
       onAddTrack: c.addToLongShelf,
       onRemoveItem: c.removeFromLongShelf,

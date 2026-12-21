@@ -20,17 +20,26 @@ void main() {
     test('تبقى إن كان آخر إتمام اليوم أو أمس، وتنقطع بعد يوم فائت', () {
       expect(
         sadaqahEffectiveStreak(
-            storedStreak: 5, lastDoneDate: '2026-12-17', now: now),
+          storedStreak: 5,
+          lastDoneDate: '2026-12-17',
+          now: now,
+        ),
         5,
       );
       expect(
         sadaqahEffectiveStreak(
-            storedStreak: 5, lastDoneDate: '2026-12-16', now: now),
+          storedStreak: 5,
+          lastDoneDate: '2026-12-16',
+          now: now,
+        ),
         5,
       );
       expect(
         sadaqahEffectiveStreak(
-            storedStreak: 5, lastDoneDate: '2026-12-15', now: now),
+          storedStreak: 5,
+          lastDoneDate: '2026-12-15',
+          now: now,
+        ),
         0,
       );
       expect(
@@ -46,12 +55,18 @@ void main() {
     test('إتمام اليوم بعد أمس يزيد، وبعد انقطاع يبدأ من واحد', () {
       expect(
         sadaqahNextStreak(
-            storedStreak: 5, lastDoneDate: '2026-12-16', now: now),
+          storedStreak: 5,
+          lastDoneDate: '2026-12-16',
+          now: now,
+        ),
         6,
       );
       expect(
         sadaqahNextStreak(
-            storedStreak: 5, lastDoneDate: '2026-12-10', now: now),
+          storedStreak: 5,
+          lastDoneDate: '2026-12-10',
+          now: now,
+        ),
         1,
       );
       expect(
@@ -67,15 +82,18 @@ void main() {
   });
 
   group('ملاحظات سريعة: حفظ وترتيب', () {
-    QuickNote note(String id,
-            {bool pinned = false, int updated = 0, String text = 'نص'}) =>
-        QuickNote(
-          id: id,
-          text: text,
-          pinned: pinned,
-          createdAtMs: updated,
-          updatedAtMs: updated,
-        );
+    QuickNote note(
+      String id, {
+      bool pinned = false,
+      int updated = 0,
+      String text = 'نص',
+    }) => QuickNote(
+      id: id,
+      text: text,
+      pinned: pinned,
+      createdAtMs: updated,
+      updatedAtMs: updated,
+    );
 
     test('المثبّتة أولًا ثم الأحدث تعديلًا', () {
       final sorted = quickNotesSorted([
@@ -105,26 +123,30 @@ void main() {
       expect(quickNotesDecode('ليس json'), isEmpty);
       expect(quickNotesDecode('{"a":1}'), isEmpty);
       expect(
-        quickNotesDecode('[{"id":"1","text":"سليمة"},42,{"id":"","text":"x"},'
-                '{"id":"2","text":"  "}]')
-            .map((n) => n.id),
+        quickNotesDecode(
+          '[{"id":"1","text":"سليمة"},42,{"id":"","text":"x"},'
+          '{"id":"2","text":"  "}]',
+        ).map((n) => n.id),
         ['1'],
       );
     });
   });
 
   group('سجل المزيد', () {
-    test('صدقة جارية وملاحظات سريعة موصولتان، والنسبة وفرق التواريخ محذوفان',
-        () {
-      expect(MoreRegistry.byId('sadaqah'), isNotNull);
-      expect(MoreRegistry.byId('notes'), isNotNull);
-      expect(MoreRegistry.byId('percent'), isNull);
-      expect(MoreRegistry.byId('date_diff'), isNull);
-      expect(
-        MoreRegistry.smallTools.map((t) => t.id),
-        ['age', 'password', 'text'],
-      );
-    });
+    test(
+      'صدقة جارية وملاحظات سريعة موصولتان، والنسبة وفرق التواريخ محذوفان',
+      () {
+        expect(MoreRegistry.byId('sadaqah'), isNotNull);
+        expect(MoreRegistry.byId('notes'), isNotNull);
+        expect(MoreRegistry.byId('percent'), isNull);
+        expect(MoreRegistry.byId('date_diff'), isNull);
+        expect(MoreRegistry.smallTools.map((t) => t.id), [
+          'age',
+          'password',
+          'text',
+        ]);
+      },
+    );
 
     test('عنوانا الركنين ووصفاهما بالعربية والإنجليزية', () {
       final ar = lookupAppLocalizations(const Locale('ar'));
@@ -140,40 +162,43 @@ void main() {
 
   group('شاشة صدقة جارية', () {
     testWidgets(
-        'إتمام اليوم يزيد الاستمرارية والإجمالي ويُحفظ، والتراجع يعيدهما',
-        (tester) async {
-      final now = DateTime.now();
-      final yesterday = DateTime(now.year, now.month, now.day - 1);
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        SadaqahPrefs.streakDays: 4,
-        SadaqahPrefs.totalDays: 10,
-        SadaqahPrefs.lastDoneDate: sadaqahDayKey(yesterday),
-        SadaqahPrefs.intention: 'عمل محفوظ',
-      });
-      await renderScreen(tester, const SadaqahScreen());
-      expect(find.text('صدقة جارية 🌿'), findsWidgets);
-      expect(find.text('4 يوم متتالٍ'), findsOneWidget);
-      // فكرة خير اليوم حاضرة بزر إتمامها الوحيد.
-      expect(find.text('فكرة خير اليوم'), findsOneWidget);
+      'إتمام اليوم يزيد الاستمرارية والإجمالي ويُحفظ، والتراجع يعيدهما',
+      (tester) async {
+        final now = DateTime.now();
+        final yesterday = DateTime(now.year, now.month, now.day - 1);
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          SadaqahPrefs.streakDays: 4,
+          SadaqahPrefs.totalDays: 10,
+          SadaqahPrefs.lastDoneDate: sadaqahDayKey(yesterday),
+          SadaqahPrefs.intention: 'عمل محفوظ',
+        });
+        await renderScreen(tester, const SadaqahScreen());
+        expect(find.text('صدقة جارية 🌿'), findsWidgets);
+        expect(find.text('4 يوم متتالٍ'), findsOneWidget);
+        // فكرة خير اليوم حاضرة بزر إتمامها الوحيد.
+        expect(find.text('فكرة خير اليوم'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('فعلت خيرًا اليوم'));
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.tap(find.text('فعلت خيرًا اليوم'));
-      await tester.pump(const Duration(milliseconds: 300));
-      var prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt(SadaqahPrefs.streakDays), 5);
-      expect(prefs.getInt(SadaqahPrefs.totalDays), 11);
-      expect(prefs.getString(SadaqahPrefs.lastDoneDate), sadaqahDayKey(now));
+        await tester.ensureVisible(find.text('فعلت خيرًا اليوم'));
+        await tester.pump(const Duration(milliseconds: 700));
+        await tester.tap(find.text('فعلت خيرًا اليوم'));
+        await tester.pump(const Duration(milliseconds: 300));
+        var prefs = await SharedPreferences.getInstance();
+        expect(prefs.getInt(SadaqahPrefs.streakDays), 5);
+        expect(prefs.getInt(SadaqahPrefs.totalDays), 11);
+        expect(prefs.getString(SadaqahPrefs.lastDoneDate), sadaqahDayKey(now));
 
-      await tester.tap(find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'));
-      await tester.pump(const Duration(milliseconds: 300));
-      prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt(SadaqahPrefs.streakDays), 4);
-      expect(prefs.getInt(SadaqahPrefs.totalDays), 10);
-      expect(
-          prefs.getString(SadaqahPrefs.lastDoneDate), sadaqahDayKey(yesterday));
-      await unmountScreen(tester);
-    });
+        await tester.tap(find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'));
+        await tester.pump(const Duration(milliseconds: 300));
+        prefs = await SharedPreferences.getInstance();
+        expect(prefs.getInt(SadaqahPrefs.streakDays), 4);
+        expect(prefs.getInt(SadaqahPrefs.totalDays), 10);
+        expect(
+          prefs.getString(SadaqahPrefs.lastDoneDate),
+          sadaqahDayKey(yesterday),
+        );
+        await unmountScreen(tester);
+      },
+    );
 
     testWidgets('حفظ النية من الحقل ومن اقتراح جاهز', (tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -200,8 +225,9 @@ void main() {
   });
 
   group('شاشة ملاحظات سريعة', () {
-    testWidgets('إضافة وتثبيت وحذف مع تراجع، وكلها محفوظة محليًا',
-        (tester) async {
+    testWidgets('إضافة وتثبيت وحذف مع تراجع، وكلها محفوظة محليًا', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       await renderScreen(tester, const QuickNotesScreen());
       expect(find.text('لا ملاحظات بعد'), findsOneWidget);
@@ -237,8 +263,9 @@ void main() {
       await unmountScreen(tester);
     });
 
-    testWidgets('الملاحظات المحفوظة تظهر مثبّتتها أولًا عند الفتح',
-        (tester) async {
+    testWidgets('الملاحظات المحفوظة تظهر مثبّتتها أولًا عند الفتح', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         quickNotesPrefsKey: quickNotesEncode([
           const QuickNote(
@@ -264,8 +291,9 @@ void main() {
       await unmountScreen(tester);
     });
 
-    testWidgets('البحث يصفّي الملاحظات ويُظهر غياب النتائج بصدق',
-        (tester) async {
+    testWidgets('البحث يصفّي الملاحظات ويُظهر غياب النتائج بصدق', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         quickNotesPrefsKey: quickNotesEncode([
           const QuickNote(

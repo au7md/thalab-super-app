@@ -14,17 +14,17 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 Widget _app() => MaterialApp(
-      theme: ThalabTheme.lightTheme,
-      locale: const Locale('ar', 'EG'),
-      supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const TasbihScreen(),
-    );
+  theme: ThalabTheme.lightTheme,
+  locale: const Locale('ar', 'EG'),
+  supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: const TasbihScreen(),
+);
 
 void main() {
   setUpAll(loadFonts);

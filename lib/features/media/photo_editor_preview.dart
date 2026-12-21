@@ -226,14 +226,22 @@ extension _PhotoEditorPreview on _ProPhotoEditorScreenState {
               child: Row(
                 children: [
                   Expanded(
-                      child: _tabBtn(
-                          0, Icons.crop_rotate_rounded, l10n.editorTabCrop)),
+                    child: _tabBtn(
+                      0,
+                      Icons.crop_rotate_rounded,
+                      l10n.editorTabCrop,
+                    ),
+                  ),
                   Expanded(
-                      child:
-                          _tabBtn(1, Icons.tune_rounded, l10n.editorTabAdjust)),
+                    child: _tabBtn(1, Icons.tune_rounded, l10n.editorTabAdjust),
+                  ),
                   Expanded(
-                      child: _tabBtn(2, Icons.filter_vintage_rounded,
-                          l10n.editorTabFilters)),
+                    child: _tabBtn(
+                      2,
+                      Icons.filter_vintage_rounded,
+                      l10n.editorTabFilters,
+                    ),
+                  ),
                   // لا تبويب «رسم ونص»: الفرشاة/التمويه اختصاران في
                   // الصف المصغّر تحت العنوان يفتحان لوحة الرسم والنص.
                 ],

@@ -125,8 +125,8 @@ String formatMediaBytes(int bytes, List<String> units) {
   final text = unit == 0
       ? '${value.round()}'
       : value < 10
-          ? value.toStringAsFixed(1)
-          : '${value.round()}';
+      ? value.toStringAsFixed(1)
+      : '${value.round()}';
   return '$text ${units[unit]}';
 }
 

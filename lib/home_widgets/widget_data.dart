@@ -41,7 +41,7 @@ const List<(int, int)> widgetVerseRefs = [
 (int, int) widgetVerseRefFor(DateTime day) {
   final epochDay =
       DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/
-          Duration.millisecondsPerDay;
+      Duration.millisecondsPerDay;
   return widgetVerseRefs[epochDay.abs() % widgetVerseRefs.length];
 }
 
@@ -87,9 +87,11 @@ const List<(String, int, int)> widgetHijriEvents = [
     }
     final g = HijriCalendar().hijriToGregorian(year, e.$2, e.$3);
     final gregorian = DateTime(g.year, g.month, g.day - hijriOffset);
-    final days = DateTime.utc(gregorian.year, gregorian.month, gregorian.day)
-        .difference(DateTime.utc(today.year, today.month, today.day))
-        .inDays;
+    final days = DateTime.utc(
+      gregorian.year,
+      gregorian.month,
+      gregorian.day,
+    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
     if (days >= 0 && days < bestDays) {
       bestDays = days;
       bestId = e.$1;
@@ -112,9 +114,11 @@ const List<(String, int, int)> widgetHijriEvents = [
   final targetYear = h.hMonth > 9 ? h.hYear + 1 : h.hYear;
   final g = HijriCalendar().hijriToGregorian(targetYear, 9, 1);
   final start = DateTime(g.year, g.month, g.day - hijriOffset);
-  final days = DateTime.utc(start.year, start.month, start.day)
-      .difference(DateTime.utc(now.year, now.month, now.day))
-      .inDays;
+  final days = DateTime.utc(
+    start.year,
+    start.month,
+    start.day,
+  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
   return (inRamadan: false, hijriDay: h.hDay, daysUntil: days < 0 ? 0 : days);
 }
 
@@ -147,8 +151,12 @@ bool isWidgetPayload(String payload) {
   };
   if (fixed.contains(payload)) return true;
   if (payload.startsWith('adhkar:')) {
-    return const {'sabah', 'masaa', 'istiqaz', 'nawm'}
-        .contains(payload.substring(7));
+    return const {
+      'sabah',
+      'masaa',
+      'istiqaz',
+      'nawm',
+    }.contains(payload.substring(7));
   }
   if (payload.startsWith('verse:')) {
     final parts = payload.split(':');
@@ -193,10 +201,7 @@ const String prayerWidgetShortcut2Key = 'prayer_widget_shortcut_2';
 
 /// تطبيع اختيارين محفوظين: غريب أو مكرر يعود لافتراضي آمن،
 /// فلا تنكسر الويدجت ولا تتكرر البلاطتان أبدًا.
-(String, String) normalizePrayerWidgetShortcuts(
-  String? first,
-  String? second,
-) {
+(String, String) normalizePrayerWidgetShortcuts(String? first, String? second) {
   var a = prayerWidgetShortcutOptions.contains(first) ? first! : 'mushaf';
   var b = prayerWidgetShortcutOptions.contains(second) ? second! : 'adhkar';
   if (b == a) b = a == 'adhkar' ? 'mushaf' : 'adhkar';
@@ -207,15 +212,10 @@ const String prayerWidgetShortcut2Key = 'prayer_widget_shortcut_2';
 /// نظام موحّد واحد بلا أنماط، فهذه المفاتيح لم تعد تُقرأ في
 /// Kotlin وبقيت هنا فقط حتى لا تنكسر شاشة الإعدادات الحالية
 /// إلى أن تُنظَّف؛ لا تُبنَ عليها واجهة جديدة.
-const List<String> prayerWidgetStyleOptions = [
-  'balanced',
-  'hero',
-  'times',
-];
+const List<String> prayerWidgetStyleOptions = ['balanced', 'hero', 'times'];
 
 const String prayerWidgetStyleKey = 'prayer_widget_style';
-const String prayerWidgetShowShortcutsKey =
-    'prayer_widget_show_shortcuts';
+const String prayerWidgetShowShortcutsKey = 'prayer_widget_show_shortcuts';
 const String prayerWidgetShowDatesKey = 'prayer_widget_show_dates';
 const String prayerWidgetShowAdhkarKey = 'prayer_widget_show_adhkar';
 

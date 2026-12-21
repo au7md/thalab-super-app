@@ -133,15 +133,19 @@ void main() {
     });
 
     test('زوج موقع ناقص أو خارج النطاق يُرفض كاملًا', () async {
-      SharedPreferences.setMockInitialValues(
-          {'saved_lat': 30.044, 'saved_lng': 31.236});
+      SharedPreferences.setMockInitialValues({
+        'saved_lat': 30.044,
+        'saved_lng': 31.236,
+      });
       final prefs = await SharedPreferences.getInstance();
       await restoreBackupPrefs(prefs, {'saved_lat': 29.0});
       expect(prefs.getDouble('saved_lat'), 30.044);
       await restoreBackupPrefs(prefs, {'saved_lat': 999.0, 'saved_lng': 31.0});
       expect(prefs.getDouble('saved_lat'), 30.044);
-      await restoreBackupPrefs(
-          prefs, {'saved_lat': 29.979, 'saved_lng': 31.134});
+      await restoreBackupPrefs(prefs, {
+        'saved_lat': 29.979,
+        'saved_lng': 31.134,
+      });
       expect(prefs.getDouble('saved_lat'), 29.979);
     });
 
@@ -164,18 +168,23 @@ void main() {
   });
 
   group('أسهم الاتجاه', () {
-    testWidgets('تطابق التدوير التلقائي لا انعكاس مزدوج في RTL',
-        (tester) async {
+    testWidgets('تطابق التدوير التلقائي لا انعكاس مزدوج في RTL', (
+      tester,
+    ) async {
       // أيقونات الشيفرون matchTextDirection: في RTL يقلبها فلاتر
       // بنفسه، فالمساعد يرجع الأيقونة نفسها دائمًا.
       late BuildContext ctx;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.rtl,
-        child: Builder(builder: (c) {
-          ctx = c;
-          return const SizedBox();
-        }),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
       expect(thalabForwardChevron(ctx), Icons.chevron_right_rounded);
       expect(thalabBackChevron(ctx), Icons.chevron_left_rounded);
     });

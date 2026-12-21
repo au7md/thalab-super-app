@@ -12,18 +12,9 @@ void main() {
 
   group('صوت الجهاز', () {
     test('فهرس السحب يبدأ من الحالي ويُحصر عند الكتم والأقصى', () {
-      expect(
-        systemVolumeIndexForDrag(fractionalIndex: 10.4, maxIndex: 15),
-        10,
-      );
-      expect(
-        systemVolumeIndexForDrag(fractionalIndex: -2, maxIndex: 15),
-        0,
-      );
-      expect(
-        systemVolumeIndexForDrag(fractionalIndex: 99, maxIndex: 15),
-        15,
-      );
+      expect(systemVolumeIndexForDrag(fractionalIndex: 10.4, maxIndex: 15), 10);
+      expect(systemVolumeIndexForDrag(fractionalIndex: -2, maxIndex: 15), 0);
+      expect(systemVolumeIndexForDrag(fractionalIndex: 99, maxIndex: 15), 15);
       expect(const SystemVolumeState(0, 15).isMuted, isTrue);
       expect(const SystemVolumeState(10, 15).fraction, closeTo(2 / 3, 1e-9));
     });
@@ -32,16 +23,16 @@ void main() {
       final calls = <MethodCall>[];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemVolume.channel, (call) async {
-        calls.add(call);
-        return switch (call.method) {
-          'getState' => {'index': 10, 'maxIndex': 15},
-          'setIndex' => {
-              'index': (call.arguments as Map)['index'],
-              'maxIndex': 15,
-            },
-          _ => null,
-        };
-      });
+            calls.add(call);
+            return switch (call.method) {
+              'getState' => {'index': 10, 'maxIndex': 15},
+              'setIndex' => {
+                'index': (call.arguments as Map)['index'],
+                'maxIndex': 15,
+              },
+              _ => null,
+            };
+          });
       addTearDown(() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(SystemVolume.channel, null);
@@ -114,10 +105,10 @@ void main() {
   });
 
   group('عقد الواجهة v2', () {
-    final chrome =
-        File('lib/features/media/media_viewer_chrome.dart').readAsStringSync();
-    final screen =
-        File('lib/features/media/media_viewer_screen.dart').readAsStringSync();
+    final chrome = File('lib/features/media/media_viewer_chrome.dart')
+        .readAsStringSync();
+    final screen = File('lib/features/media/media_viewer_screen.dart')
+        .readAsStringSync();
     final video = File('lib/features/media/media_viewer_video_page.dart')
         .readAsStringSync();
 

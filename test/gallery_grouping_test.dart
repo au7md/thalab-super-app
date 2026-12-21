@@ -38,8 +38,10 @@ void main() {
         GalleryGrouping.day,
         now: DateTime(2026, 12, 13, 0, 30),
       );
-      expect(groups.map((g) => g.kind),
-          [GalleryGroupKind.today, GalleryGroupKind.yesterday]);
+      expect(groups.map((g) => g.kind), [
+        GalleryGroupKind.today,
+        GalleryGroupKind.yesterday,
+      ]);
     });
 
     test('تاريخ مستقبلي (ساعة جهاز) لا يصير «اليوم» ولا سالبًا', () {
@@ -53,7 +55,11 @@ void main() {
 
     test('ترتيب الأقدم أولًا يجمع تصاعديًا بلا دمج متباعد', () {
       final groups = groupGalleryIndices(
-        [DateTime(2026, 12, 11), DateTime(2026, 12, 12), DateTime(2026, 12, 13)],
+        [
+          DateTime(2026, 12, 11),
+          DateTime(2026, 12, 12),
+          DateTime(2026, 12, 13),
+        ],
         GalleryGrouping.day,
         now: now,
       );
@@ -93,7 +99,10 @@ void main() {
     });
 
     test('بدون تجميع وقائمة فارغة يعيدان لا مجموعات', () {
-      expect(groupGalleryIndices([now], GalleryGrouping.none, now: now), isEmpty);
+      expect(
+        groupGalleryIndices([now], GalleryGrouping.none, now: now),
+        isEmpty,
+      );
       expect(groupGalleryIndices([], GalleryGrouping.day, now: now), isEmpty);
       expect(groupGalleryIndices([], GalleryGrouping.month, now: now), isEmpty);
     });
@@ -121,7 +130,11 @@ void main() {
   group('ترتيب الألبومات', () {
     GalleryAlbumSortKey album(String name, int count, [DateTime? latest]) =>
         GalleryAlbumSortKey(
-            name: name, isAll: name == 'كل الوسائط', count: count, latest: latest);
+          name: name,
+          isAll: name == 'كل الوسائط',
+          count: count,
+          latest: latest,
+        );
 
     final albums = [
       album('واتساب', 50, DateTime(2026, 12, 1)),
@@ -138,8 +151,12 @@ void main() {
 
     test('الأكثر عناصر، والتعادل بالاسم', () {
       // الكاميرا وواتساب ٥٠ لكل منهما: الاسم يحسم (الكاميرا قبل واتساب)
-      expect(sortedAlbumIndices(albums, GalleryAlbumSort.countDesc),
-          [1, 2, 0, 3]);
+      expect(sortedAlbumIndices(albums, GalleryAlbumSort.countDesc), [
+        1,
+        2,
+        0,
+        3,
+      ]);
     });
 
     test('الاسم أبجديًا مع تطبيع عربي', () {
@@ -149,8 +166,12 @@ void main() {
     });
 
     test('الأحدث نشاطًا، وبلا تاريخ في الذيل', () {
-      expect(sortedAlbumIndices(albums, GalleryAlbumSort.recentFirst),
-          [1, 2, 0, 3]);
+      expect(sortedAlbumIndices(albums, GalleryAlbumSort.recentFirst), [
+        1,
+        2,
+        0,
+        3,
+      ]);
     });
 
     test('مؤشرات التفضيل المحفوظة ثابتة', () {

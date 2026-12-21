@@ -4,7 +4,9 @@ import 'dart:math' as math;
 // material_ui migration is blocked: see lib/main.dart note.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import '../../core/transitions.dart';
+
 import 'package:adhan/adhan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -106,90 +108,93 @@ class AdhanPalette {
   static const _line = Color(0x21F6ECDB);
 
   static AdhanPalette forKey(String key) => switch (key) {
-        'dhuhr' => const AdhanPalette(
-            sky: [Color(0xFF34302A), Color(0xFF26231F), Color(0xFF171512)],
-            skyStops: [0, 0.52, 1],
-            disc: [Color(0xFFF7E3A1), Color(0xFFD9A84E), Color(0xFFA9762E)],
-            glow: Color(0x47ECC987),
-            glowAlignment: Alignment(1, -1),
-            accent: Color(0xFFB9852F),
-            accentLight: Color(0xFFECC987),
-            ink: _ink,
-            muted: _muted,
-            card: _card,
-            line: _line,
-            discInk: Color(0xFFFFFBEC),
-            discSoft: Color(0xFFFFF0C4),
-          ),
-        'asr' => const AdhanPalette(
-            sky: [Color(0xFF382E2C), Color(0xFF2A2220), Color(0xFF191414)],
-            skyStops: [0, 0.52, 1],
-            disc: [Color(0xFFF2C9AE), Color(0xFFD18A6B), Color(0xFF9C5F47)],
-            glow: Color(0x42EEBD9F),
-            glowAlignment: Alignment(-1, -1),
-            accent: Color(0xFFB96F4E),
-            accentLight: Color(0xFFEEBD9F),
-            ink: _ink,
-            muted: _muted,
-            card: _card,
-            line: _line,
-            discInk: Color(0xFFFFF8F0),
-            discSoft: Color(0xFFFFE7D2),
-          ),
-        'maghrib' => const AdhanPalette(
-            sky: [Color(0xFF2C3833), Color(0xFF1D2823), Color(0xFF141A17)],
-            skyStops: [0, 0.52, 1],
-            disc: [Color(0xFFF7C98A), Color(0xFFE08A3C), Color(0xFFB85F22)],
-            glow: Color(0x52F0B27A),
-            glowAlignment: Alignment(-1, -1),
-            accent: Color(0xFFE08A3C),
-            accentLight: Color(0xFFF0B27A),
-            ink: _ink,
-            muted: _muted,
-            card: _card,
-            line: _line,
-            discInk: Color(0xFFFFFAF0),
-            discSoft: Color(0xFFFFE9C9),
-          ),
-        'isha' => const AdhanPalette(
-            sky: [Color(0xFF2E2A3D), Color(0xFF211E2E), Color(0xFF15131E)],
-            skyStops: [0, 0.52, 1],
-            disc: [Color(0xFFCFC0EE), Color(0xFF9682C8), Color(0xFF66549C)],
-            glow: Color(0x42C3B2E8),
-            glowAlignment: Alignment(-1, -1),
-            accent: Color(0xFF9682C8),
-            accentLight: Color(0xFFC3B2E8),
-            ink: _ink,
-            muted: _muted,
-            card: _card,
-            line: _line,
-            discInk: Color(0xFFFBF9FF),
-            discSoft: Color(0xFFE6DDFB),
-          ),
-        // الفجر (والافتراضي لأي مفتاح غريب).
-        _ => const AdhanPalette(
-            sky: [Color(0xFF26343A), Color(0xFF1B272C), Color(0xFF12181B)],
-            skyStops: [0, 0.52, 1],
-            disc: [Color(0xFFA8DCC9), Color(0xFF5CA896), Color(0xFF35705F)],
-            glow: Color(0x478FD0BD),
-            glowAlignment: Alignment(1, -1),
-            accent: Color(0xFF5CA896),
-            accentLight: Color(0xFF8FD0BD),
-            ink: _ink,
-            muted: _muted,
-            card: _card,
-            line: _line,
-            discInk: Color(0xFFF4FFFB),
-            discSoft: Color(0xFFD7F3E8),
-          ),
-      };
+    'dhuhr' => const AdhanPalette(
+      sky: [Color(0xFF34302A), Color(0xFF26231F), Color(0xFF171512)],
+      skyStops: [0, 0.52, 1],
+      disc: [Color(0xFFF7E3A1), Color(0xFFD9A84E), Color(0xFFA9762E)],
+      glow: Color(0x47ECC987),
+      glowAlignment: Alignment(1, -1),
+      accent: Color(0xFFB9852F),
+      accentLight: Color(0xFFECC987),
+      ink: _ink,
+      muted: _muted,
+      card: _card,
+      line: _line,
+      discInk: Color(0xFFFFFBEC),
+      discSoft: Color(0xFFFFF0C4),
+    ),
+    'asr' => const AdhanPalette(
+      sky: [Color(0xFF382E2C), Color(0xFF2A2220), Color(0xFF191414)],
+      skyStops: [0, 0.52, 1],
+      disc: [Color(0xFFF2C9AE), Color(0xFFD18A6B), Color(0xFF9C5F47)],
+      glow: Color(0x42EEBD9F),
+      glowAlignment: Alignment(-1, -1),
+      accent: Color(0xFFB96F4E),
+      accentLight: Color(0xFFEEBD9F),
+      ink: _ink,
+      muted: _muted,
+      card: _card,
+      line: _line,
+      discInk: Color(0xFFFFF8F0),
+      discSoft: Color(0xFFFFE7D2),
+    ),
+    'maghrib' => const AdhanPalette(
+      sky: [Color(0xFF2C3833), Color(0xFF1D2823), Color(0xFF141A17)],
+      skyStops: [0, 0.52, 1],
+      disc: [Color(0xFFF7C98A), Color(0xFFE08A3C), Color(0xFFB85F22)],
+      glow: Color(0x52F0B27A),
+      glowAlignment: Alignment(-1, -1),
+      accent: Color(0xFFE08A3C),
+      accentLight: Color(0xFFF0B27A),
+      ink: _ink,
+      muted: _muted,
+      card: _card,
+      line: _line,
+      discInk: Color(0xFFFFFAF0),
+      discSoft: Color(0xFFFFE9C9),
+    ),
+    'isha' => const AdhanPalette(
+      sky: [Color(0xFF2E2A3D), Color(0xFF211E2E), Color(0xFF15131E)],
+      skyStops: [0, 0.52, 1],
+      disc: [Color(0xFFCFC0EE), Color(0xFF9682C8), Color(0xFF66549C)],
+      glow: Color(0x42C3B2E8),
+      glowAlignment: Alignment(-1, -1),
+      accent: Color(0xFF9682C8),
+      accentLight: Color(0xFFC3B2E8),
+      ink: _ink,
+      muted: _muted,
+      card: _card,
+      line: _line,
+      discInk: Color(0xFFFBF9FF),
+      discSoft: Color(0xFFE6DDFB),
+    ),
+    // الفجر (والافتراضي لأي مفتاح غريب).
+    _ => const AdhanPalette(
+      sky: [Color(0xFF26343A), Color(0xFF1B272C), Color(0xFF12181B)],
+      skyStops: [0, 0.52, 1],
+      disc: [Color(0xFFA8DCC9), Color(0xFF5CA896), Color(0xFF35705F)],
+      glow: Color(0x478FD0BD),
+      glowAlignment: Alignment(1, -1),
+      accent: Color(0xFF5CA896),
+      accentLight: Color(0xFF8FD0BD),
+      ink: _ink,
+      muted: _muted,
+      card: _card,
+      line: _line,
+      discInk: Color(0xFFF4FFFB),
+      discSoft: Color(0xFFD7F3E8),
+    ),
+  };
 }
 
 String _digits(String s, bool arabic) {
   if (!arabic) return s;
-  const eastern = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  const eastern =
+      '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
   return s.replaceAllMapped(
-      RegExp(r'\d'), (m) => eastern[int.parse(m.group(0)!)]);
+    RegExp(r'\d'),
+    (m) => eastern[int.parse(m.group(0)!)],
+  );
 }
 
 /// ساعة ١٢ كما في التصميم (٥:١٣)؛ الإنجليزية بأرقام غربية.
@@ -251,8 +256,7 @@ class AdhanScreen extends StatefulWidget {
   State<AdhanScreen> createState() => _AdhanScreenState();
 }
 
-class _AdhanScreenState extends State<AdhanScreen>
-    with WidgetsBindingObserver {
+class _AdhanScreenState extends State<AdhanScreen> with WidgetsBindingObserver {
   late DateTime _startedAt;
   AdhanScreenData? _data;
   Timer? _ticker;
@@ -300,10 +304,12 @@ class _AdhanScreenState extends State<AdhanScreen>
       await PrayerSettings.load();
       // نفس سلسلة بدائل الموقع في باقي الشاشات (saved ثم prayer
       // القديم ثم القاهرة) حتى لا تعرض الشاشة مواقيت مكان آخر.
-      final lat = prefs.getDouble('saved_lat') ??
+      final lat =
+          prefs.getDouble('saved_lat') ??
           prefs.getDouble('prayer_lat') ??
           30.0444;
-      final lng = prefs.getDouble('saved_lng') ??
+      final lng =
+          prefs.getDouble('saved_lng') ??
           prefs.getDouble('prayer_lng') ??
           31.2357;
       final now = DateTime.now();
@@ -320,15 +326,15 @@ class _AdhanScreenState extends State<AdhanScreen>
         'isha': pt.isha,
       };
       final idx = adhanScreenPrayerKeys.indexOf(widget.prayerKey);
-      final nextKey =
-          adhanScreenPrayerKeys[(idx < 0 ? 0 : idx + 1) % 5];
+      final nextKey = adhanScreenPrayerKeys[(idx < 0 ? 0 : idx + 1) % 5];
       final nextTime = nextKey == 'fajr'
           ? tomorrowFajr(pt, now)
           : times[nextKey]!;
       // المؤذن المعروض: اختيار الفرض أو افتراضيه (إسلام صبحي
       // للفجر... إلخ)؛ اسم المجدول فعلًا يصل من لقطة الخدمة
       // في _poll ويتقدّم على هذا إن اختلفا.
-      final selected = prefs.getString('prayer_muezzin_${widget.prayerKey}') ??
+      final selected =
+          prefs.getString('prayer_muezzin_${widget.prayerKey}') ??
           AdhanSounds.defaultMuezzinFor(widget.prayerKey);
       await UserAdhanSounds.load();
       if (!mounted) return;
@@ -340,7 +346,8 @@ class _AdhanScreenState extends State<AdhanScreen>
           muezzinName: selected == AdhanSounds.defaultId
               ? l10n.notifMuezzinDefaultName
               : AdhanSounds.nameOf(selected, l10n),
-          locationLabel: prefs.getString('saved_loc_name') ??
+          locationLabel:
+              prefs.getString('saved_loc_name') ??
               l10n.adhanScreenDefaultLocation,
           dayTimes: [
             AdhanDayTime('fajr', times['fajr']!),
@@ -396,7 +403,8 @@ class _AdhanScreenState extends State<AdhanScreen>
         }
         _muted = state['userMuted'] == true;
         _callMuted = state['focusMuted'] == true;
-        _silent = state['waitingSilent'] == true ||
+        _silent =
+            state['waitingSilent'] == true ||
             (state['followRinger'] == true &&
                 state['ringer'] != null &&
                 state['ringer'] != 'normal');
@@ -421,8 +429,7 @@ class _AdhanScreenState extends State<AdhanScreen>
         _callMuted = false;
       } else if (!_seenActive &&
           !_stopped &&
-          DateTime.now().difference(_openedAt) >
-              const Duration(seconds: 20) &&
+          DateTime.now().difference(_openedAt) > const Duration(seconds: 20) &&
           DateTime.now().difference(_startedAt) > _duration) {
         // فُتحت الشاشة بعد انتهاء الأذان (ضغطة إشعار متأخرة):
         // حالة الدعاء لا شاشة جارية وهمية. مهلة العشرين ثانية
@@ -459,8 +466,9 @@ class _AdhanScreenState extends State<AdhanScreen>
           _showToast(l10n.adhanScreenStoppedToast);
         }
       } else {
-        final ok = await RafiqNotificationsService.instance
-            .replayAdhan(widget.prayerKey);
+        final ok = await RafiqNotificationsService.instance.replayAdhan(
+          widget.prayerKey,
+        );
         if (!mounted) return;
         if (ok) {
           setState(() {
@@ -493,14 +501,10 @@ class _AdhanScreenState extends State<AdhanScreen>
   Widget build(BuildContext context) {
     final d = _data;
     if (d == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final done = _finished || _stopped;
-    final elapsed = done
-        ? _duration
-        : DateTime.now().difference(_startedAt);
+    final elapsed = done ? _duration : DateTime.now().difference(_startedAt);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -515,9 +519,9 @@ class _AdhanScreenState extends State<AdhanScreen>
           callMuted: _callMuted,
           onStopReplay: _onStopReplay,
           onAdhkar: _onAdhkar,
-          onQibla: () => Navigator.of(context).push(
-            ThalabPageRoute(builder: (_) => const QiblaScreen()),
-          ),
+          onQibla: () =>
+              Navigator.of(context)
+                  .push(ThalabPageRoute(builder: (_) => const QiblaScreen())),
           onClose: () => Navigator.of(context).maybePop(),
         ),
         if (_toast != null)
@@ -532,7 +536,9 @@ class _AdhanScreenState extends State<AdhanScreen>
                   borderRadius: BorderRadius.circular(999),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 10),
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
                     child: Text(
                       _toast!,
                       style: const TextStyle(color: Colors.white),
@@ -594,24 +600,63 @@ class _AdhanMetrics {
     final padH = width < 340 ? 16.0 : 24.0;
     final padV = extreme ? 8.0 : 14.0;
     final muezzinH = extreme ? 20.0 : 24.0;
-    final actionH =
-        extreme ? 48.0 : veryCompact ? 52.0 : compact ? 56.0 : 64.0;
+    final actionH = extreme
+        ? 48.0
+        : veryCompact
+        ? 52.0
+        : compact
+        ? 56.0
+        : 64.0;
     final cellsH = hasCells
-        ? (extreme ? 42.0 : veryCompact ? 48.0 : compact ? 50.0 : 54.0)
+        ? (extreme
+              ? 42.0
+              : veryCompact
+              ? 48.0
+              : compact
+              ? 50.0
+              : 54.0)
         : 0.0;
-    final gapOrbit =
-        extreme ? 4.0 : veryCompact ? 8.0 : compact ? 12.0 : 22.0;
-    final gapMuezzin =
-        extreme ? 4.0 : veryCompact ? 6.0 : compact ? 10.0 : 14.0;
+    final gapOrbit = extreme
+        ? 4.0
+        : veryCompact
+        ? 8.0
+        : compact
+        ? 12.0
+        : 22.0;
+    final gapMuezzin = extreme
+        ? 4.0
+        : veryCompact
+        ? 6.0
+        : compact
+        ? 10.0
+        : 14.0;
     final gapCells = hasCells
-        ? (extreme ? 6.0 : veryCompact ? 8.0 : compact ? 12.0 : 20.0)
+        ? (extreme
+              ? 6.0
+              : veryCompact
+              ? 8.0
+              : compact
+              ? 12.0
+              : 20.0)
         : 0.0;
-    final gapContent =
-        extreme ? 4.0 : veryCompact ? 6.0 : compact ? 10.0 : 14.0;
-    final gapStop = extreme ? 2.0 : veryCompact ? 4.0 : compact ? 6.0 : 10.0;
+    final gapContent = extreme
+        ? 4.0
+        : veryCompact
+        ? 6.0
+        : compact
+        ? 10.0
+        : 14.0;
+    final gapStop = extreme
+        ? 2.0
+        : veryCompact
+        ? 4.0
+        : compact
+        ? 6.0
+        : 10.0;
     // الثابت: حشو رأسي ٢٨ + شريط علوي ٤٨ + مؤذن ٢٤ + خلايا
     // + أزرار + إيقاف ٤٨ + الفجوات. الباقي للقرص والمحتوى.
-    final fixed = padV * 2 +
+    final fixed =
+        padV * 2 +
         48 +
         muezzinH +
         cellsH +
@@ -684,7 +729,8 @@ const List<_AdhanContent> _adhanContents = [
     'سورة العنكبوت · الآية ٤٥',
     18.5,
     badgeEn: 'A verse that changes with each adhan',
-    textEn: 'Indeed, prayer prohibits immorality and wrongdoing, '
+    textEn:
+        'Indeed, prayer prohibits immorality and wrongdoing, '
         'and the remembrance of Allah is greater.',
     sourceEn: 'Surah Al-Ankabut · Verse 45',
     textSizeEn: 15.5,
@@ -696,7 +742,8 @@ const List<_AdhanContent> _adhanContents = [
     'رواه البخاري · ٦١٤',
     17,
     badgeEn: 'Dua after the adhan',
-    textEn: 'O Allah, Lord of this perfect call and established '
+    textEn:
+        'O Allah, Lord of this perfect call and established '
         'prayer, grant Muhammad the wasilah and virtue, and raise '
         'him to the praised station You promised him.',
     sourceEn: 'Narrated by Al-Bukhari · 614',
@@ -708,7 +755,8 @@ const List<_AdhanContent> _adhanContents = [
     'متفق عليه · البخاري ٥٢٧ ومسلم ٨٥',
     18.5,
     badgeEn: 'A hadith that changes with each adhan',
-    textEn: 'The Prophet ﷺ said: “The most beloved deeds to Allah '
+    textEn:
+        'The Prophet ﷺ said: “The most beloved deeds to Allah '
         'are prayer at its appointed time.”',
     sourceEn: 'Agreed upon · Al-Bukhari 527 and Muslim 85',
     textSizeEn: 15.5,
@@ -886,8 +934,10 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: p.card,
                   border: Border.all(color: p.line),
@@ -939,9 +989,10 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
 
   String _period(AppLocalizations l10n, bool arabic, String key) =>
       switch (key) {
-        'fajr' => arabic
-            ? '${l10n.adhanPeriodMorning} · الصلاة خير من النوم'
-            : l10n.adhanPeriodMorning,
+        'fajr' =>
+          arabic
+              ? '${l10n.adhanPeriodMorning} · الصلاة خير من النوم'
+              : l10n.adhanPeriodMorning,
         'dhuhr' => l10n.adhanPeriodMidday,
         'asr' => l10n.adhanPeriodAfternoon,
         'isha' => arabic ? 'ليلًا' : l10n.adhanPeriodEvening,
@@ -976,8 +1027,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 children: [
                   Positioned.fill(
                     child: CustomPaint(
-                      painter:
-                          _OrbitRingPainter(p.ink.withValues(alpha: 0.28)),
+                      painter: _OrbitRingPainter(p.ink.withValues(alpha: 0.28)),
                     ),
                   ),
                   Positioned(
@@ -1057,9 +1107,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                             fontSize: (size * 62 / 248).clamp(34.0, 62.0),
                             height: 1.12,
                             fontWeight: FontWeight.w800,
-                            fontFeatures: const [
-                              FontFeature.tabularFigures()
-                            ],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -1221,10 +1269,11 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
   /// وعند الانتهاء يثبت على دعاء بعد الأذان.
   int _contentIndex(AdhanScreenData d) {
     if (widget.finished) return 1;
-    final day = DateTime(d.prayerTime.year, d.prayerTime.month,
-            d.prayerTime.day)
-        .difference(DateTime(2024))
-        .inDays;
+    final day = DateTime(
+      d.prayerTime.year,
+      d.prayerTime.month,
+      d.prayerTime.day,
+    ).difference(DateTime(2024)).inDays;
     final idx = adhanScreenPrayerKeys.indexOf(d.prayerKey);
     return (day * 5 + (idx < 0 ? 0 : idx)) % _adhanContents.length;
   }
@@ -1386,15 +1435,12 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: p.ink.withValues(alpha: 0.09),
-                  border: Border.all(
-                    color: p.ink.withValues(alpha: 0.22),
-                  ),
+                  border: Border.all(color: p.ink.withValues(alpha: 0.22)),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.explore_rounded,
-                        size: 20, color: p.accentLight),
+                    Icon(Icons.explore_rounded, size: 20, color: p.accentLight),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Padding(
@@ -1424,8 +1470,9 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
   /// إيقاف الأذان نصًّا هادئًا بهدف لمس ٤٨، ويصير إغلاقًا
   /// بعد الانتهاء/الإيقاف.
   Widget _stopClose(AdhanPalette p, AppLocalizations l10n) {
-    final label =
-        widget.finished ? l10n.adhanScreenCloseShort : l10n.adhanScreenStop;
+    final label = widget.finished
+        ? l10n.adhanScreenCloseShort
+        : l10n.adhanScreenStop;
     return Semantics(
       button: true,
       label: label,
@@ -1465,9 +1512,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     return Material(
       type: MaterialType.transparency,
       child: DefaultTextStyle.merge(
-        style: const TextStyle(
-          decoration: TextDecoration.none,
-        ),
+        style: const TextStyle(decoration: TextDecoration.none),
         child: Builder(builder: _buildBody),
       ),
     );
@@ -1483,19 +1528,19 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     final statusText = widget.finished
         ? l10n.adhanScreenCompleted
         : widget.callMuted
-            ? l10n.adhanScreenCallMuted
-            : widget.silent
-                ? l10n.adhanScreenSilent
-                : widget.muted
-                    ? l10n.adhanScreenAudioMuted
-                    : null;
+        ? l10n.adhanScreenCallMuted
+        : widget.silent
+        ? l10n.adhanScreenSilent
+        : widget.muted
+        ? l10n.adhanScreenAudioMuted
+        : null;
     final statusIcon = widget.finished
         ? Icons.check_circle_outline
         : widget.callMuted
-            ? Icons.call_outlined
-            : widget.silent
-                ? Icons.notifications_off_outlined
-                : Icons.volume_off_outlined;
+        ? Icons.call_outlined
+        : widget.silent
+        ? Icons.notifications_off_outlined
+        : Icons.volume_off_outlined;
     final maxScale = MediaQuery.sizeOf(context).height < 680 ? 1.15 : 1.3;
     final contentIndex = _contentIndex(d);
 
@@ -1562,8 +1607,10 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                       SizedBox(height: m.gapOrbit),
                       _reveal(_orbit(p, l10n, arabic, d, m, prayerName), 0),
                       SizedBox(height: m.gapMuezzin),
-                      _reveal(_muezzinRow(p, d, statusText, statusIcon, m),
-                          0.10),
+                      _reveal(
+                        _muezzinRow(p, d, statusText, statusIcon, m),
+                        0.10,
+                      ),
                       if (d.dayTimes.isNotEmpty) ...[
                         SizedBox(height: m.gapCells),
                         _reveal(_cells(p, l10n, arabic, d, m), 0.18),
@@ -1576,15 +1623,19 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                               : const Duration(milliseconds: 350),
                           child: KeyedSubtree(
                             key: ValueKey<int>(contentIndex),
-                            child:
-                                _contentCard(p, m, safeW, contentIndex, arabic),
+                            child: _contentCard(
+                              p,
+                              m,
+                              safeW,
+                              contentIndex,
+                              arabic,
+                            ),
                           ),
                         ),
                         0.26,
                       ),
                       const Spacer(),
-                      _reveal(
-                          _adhkarQiblaRow(p, l10n, arabic, d, m), 0.34),
+                      _reveal(_adhkarQiblaRow(p, l10n, arabic, d, m), 0.34),
                       SizedBox(height: m.gapStop),
                       _reveal(_stopClose(p, l10n), 0.42),
                     ],

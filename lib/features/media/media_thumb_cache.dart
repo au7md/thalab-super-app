@@ -38,15 +38,15 @@ typedef ThumbFetcher = Future<Uint8List?> Function();
 ///   يرجع الكاش لطلب النظام مباشرة.
 class ThumbCache {
   ThumbCache._()
-      : maxMemoryBytes = defaultMaxMemoryBytes,
-        maxMemoryEntries = defaultMaxMemoryEntries,
-        maxDiskBytes = defaultMaxDiskBytes,
-        maxDiskEntries = defaultMaxDiskEntries,
-        maxConcurrentFetches = defaultMaxConcurrentFetches,
-        failureTtl = defaultFailureTtl,
-        maxEntryBytes = defaultMaxEntryBytes,
-        _diskDirProvider = _defaultDiskDir,
-        _now = DateTime.now;
+    : maxMemoryBytes = defaultMaxMemoryBytes,
+      maxMemoryEntries = defaultMaxMemoryEntries,
+      maxDiskBytes = defaultMaxDiskBytes,
+      maxDiskEntries = defaultMaxDiskEntries,
+      maxConcurrentFetches = defaultMaxConcurrentFetches,
+      failureTtl = defaultFailureTtl,
+      maxEntryBytes = defaultMaxEntryBytes,
+      _diskDirProvider = _defaultDiskDir,
+      _now = DateTime.now;
 
   /// نسخة للاختبارات بحدود صغيرة ومجلد قرص مؤقت وساعة قابلة للتحكم.
   @visibleForTesting
@@ -60,8 +60,8 @@ class ThumbCache {
     this.maxEntryBytes = defaultMaxEntryBytes,
     Future<Directory?> Function()? diskDirProvider,
     DateTime Function()? now,
-  })  : _diskDirProvider = diskDirProvider ?? (() async => null),
-        _now = now ?? DateTime.now;
+  }) : _diskDirProvider = diskDirProvider ?? (() async => null),
+       _now = now ?? DateTime.now;
 
   static final ThumbCache instance = ThumbCache._();
 
@@ -159,16 +159,11 @@ class ThumbCache {
     final hit = _peekKey(k);
     if (hit != null) return Future.value(hit);
     if (_isFailed(k)) return Future.value(null);
-    return _inflight[k] ??= _load(
-      id,
-      modifiedSecond,
-      size,
-      k,
-      fetch,
-    ).whenComplete(() {
-      // جسم كتلي لا سهمي: remove يعيد الـFuture نفسه فينتظره whenComplete للأبد.
-      _inflight.remove(k);
-    });
+    return _inflight[k] ??= _load(id, modifiedSecond, size, k, fetch)
+        .whenComplete(() {
+          // جسم كتلي لا سهمي: remove يعيد الـFuture نفسه فينتظره whenComplete للأبد.
+          _inflight.remove(k);
+        });
   }
 
   bool _isFailed(String k) {
@@ -352,7 +347,8 @@ class ThumbCache {
     final jpeg = d[0] == 0xFF && d[1] == 0xD8;
     final png = d[0] == 0x89 && d[1] == 0x50 && d[2] == 0x4E && d[3] == 0x47;
     final gif = d[0] == 0x47 && d[1] == 0x49 && d[2] == 0x46;
-    final webp = d[0] == 0x52 &&
+    final webp =
+        d[0] == 0x52 &&
         d[1] == 0x49 &&
         d[2] == 0x46 &&
         d[3] == 0x46 &&
@@ -635,8 +631,8 @@ class _AssetThumbState extends State<AssetThumb> {
             failed
                 ? Icons.broken_image_outlined
                 : (widget.asset.type == AssetType.video
-                    ? Icons.videocam_outlined
-                    : Icons.image_outlined),
+                      ? Icons.videocam_outlined
+                      : Icons.image_outlined),
             color: scheme.onSurfaceVariant,
             size: 20,
           ),

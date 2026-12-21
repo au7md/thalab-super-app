@@ -237,8 +237,9 @@ void showDeveloperSheet(BuildContext context) {
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: MoreCornerColors.sadaqah
-                                      .withValues(alpha: dark ? 0.24 : 0.13),
+                                  color: MoreCornerColors.sadaqah.withValues(
+                                    alpha: dark ? 0.24 : 0.13,
+                                  ),
                                   borderRadius: ThalabRadius.pillAll,
                                   border: Border.all(
                                     color: ThalabPalette.border(ctx),
@@ -438,8 +439,9 @@ void showDeveloperSheet(BuildContext context) {
                   const SizedBox(height: 14),
                   Center(
                     child: TextButton.icon(
-                      style:
-                          TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                      ),
                       onPressed: () => showThalabLicenses(ctx),
                       icon: const Icon(Icons.description_rounded, size: 18),
                       label: Text(l10n.developerLicenses),

@@ -16,17 +16,17 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 Widget _app(Widget home) => MaterialApp(
-      theme: ThalabTheme.lightTheme,
-      locale: LocaleController.arabic,
-      supportedLocales: LocaleController.supported,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: home,
-    );
+  theme: ThalabTheme.lightTheme,
+  locale: LocaleController.arabic,
+  supportedLocales: LocaleController.supported,
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: home,
+);
 
 Future<void> _pump(WidgetTester t, Widget home) async {
   t.view.physicalSize = const Size(1080, 4400);
@@ -109,8 +109,9 @@ void main() {
       ThemeController.instance.mode.value = ThemeMode.light;
     });
 
-    testWidgets('الملف: ثعالب تعبيرية ونبذة وتفاصيل بلا دوائر ألوان',
-        (t) async {
+    testWidgets('الملف: ثعالب تعبيرية ونبذة وتفاصيل بلا دوائر ألوان', (
+      t,
+    ) async {
       await _pump(t, const UserProfileScreen());
       expect(find.byType(FoxExpressionAvatar), findsWidgets);
       expect(find.text('نبذة'), findsOneWidget);

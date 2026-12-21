@@ -24,11 +24,7 @@ class MoreSectionHeader extends StatelessWidget {
   final String title;
   final IconData icon;
 
-  const MoreSectionHeader({
-    super.key,
-    required this.title,
-    required this.icon,
-  });
+  const MoreSectionHeader({super.key, required this.title, required this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -66,8 +62,14 @@ class MoreSectionHeader extends StatelessWidget {
   }
 }
 
-Widget _iconBadge(BuildContext context, IconData icon, Color color,
-    {double size = 38, Color? background, Color? foreground}) {
+Widget _iconBadge(
+  BuildContext context,
+  IconData icon,
+  Color color, {
+  double size = 38,
+  Color? background,
+  Color? foreground,
+}) {
   return Container(
     width: size,
     height: size,
@@ -78,17 +80,21 @@ Widget _iconBadge(BuildContext context, IconData icon, Color color,
     child: Icon(
       icon,
       size: size * 0.52,
-      color: foreground ??
+      color:
+          foreground ??
           thalabColorOnSurface(
-              color, Theme.of(context).brightness == Brightness.dark, 3.2),
+            color,
+            Theme.of(context).brightness == Brightness.dark,
+            3.2,
+          ),
     ),
   );
 }
 
 IconData _chevron(BuildContext context) =>
     Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
+    ? Icons.chevron_left_rounded
+    : Icons.chevron_right_rounded;
 
 /// بطاقة ركن كبيرة (طلاب/تركيز): أيقونة وعنوان ووصف وشارة حالة
 /// حقيقية من مصدرها، بلا نجمة ولا ضغط مطوّل.
@@ -139,7 +145,9 @@ class MoreCornerCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w900),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -151,8 +159,10 @@ class MoreCornerCard extends StatelessWidget {
                 if (badge.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: tool.color.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(999),
@@ -164,8 +174,11 @@ class MoreCornerCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: thalabColorOnSurface(tool.color,
-                            theme.brightness == Brightness.dark, 4.5),
+                        color: thalabColorOnSurface(
+                          tool.color,
+                          theme.brightness == Brightness.dark,
+                          4.5,
+                        ),
                       ),
                     ),
                   ),
@@ -200,7 +213,10 @@ class MoreOpenArrow extends StatelessWidget {
         _chevron(context),
         size: 18,
         color: thalabColorOnSurface(
-            color, theme.brightness == Brightness.dark, 3.2),
+          color,
+          theme.brightness == Brightness.dark,
+          3.2,
+        ),
         textDirection: TextDirection.ltr,
       ),
     );
@@ -261,7 +277,9 @@ class MoreToolCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w900),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -269,9 +287,10 @@ class MoreToolCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: thalabMuted(context),
-                        fontSize: 12.5,
-                        height: 1.45),
+                      color: thalabMuted(context),
+                      fontSize: 12.5,
+                      height: 1.45,
+                    ),
                   ),
                 ],
               ),
@@ -336,7 +355,9 @@ class MoreSadaqahCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w900),
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -344,7 +365,10 @@ class MoreSadaqahCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: thalabMuted(context), fontSize: 13, height: 1.5),
+                      color: thalabMuted(context),
+                      fontSize: 13,
+                      height: 1.5,
+                    ),
                   ),
                 ],
               ),
@@ -365,11 +389,7 @@ class MorePocketCard extends StatelessWidget {
   final MoreTool tool;
   final VoidCallback onTap;
 
-  const MorePocketCard({
-    super.key,
-    required this.tool,
-    required this.onTap,
-  });
+  const MorePocketCard({super.key, required this.tool, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -489,7 +509,10 @@ Future<void> showShareAppSheet(BuildContext context) async {
               child: Column(
                 children: [
                   const FoxMascot(
-                      size: 76, mood: FoxMood.idle, showBadge: false),
+                    size: 76,
+                    mood: FoxMood.idle,
+                    showBadge: false,
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     l10n.moreHubShareSubject,
@@ -507,7 +530,10 @@ Future<void> showShareAppSheet(BuildContext context) async {
             Text(
               l10n.moreHubShareText,
               style: TextStyle(
-                  color: thalabMuted(ctx), fontSize: 12.5, height: 1.7),
+                color: thalabMuted(ctx),
+                fontSize: 12.5,
+                height: 1.7,
+              ),
             ),
             const SizedBox(height: 16),
             Row(

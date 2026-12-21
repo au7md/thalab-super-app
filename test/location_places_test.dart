@@ -14,17 +14,35 @@ void main() {
 
     test('يبحث بالإنجليزية في الاسم والبلد إن مُرّرا', () {
       expect(
-          cityMatchesQuery('القاهرة', 'مصر', 'Cairo',
-              nameEn: 'Cairo', countryEn: 'Egypt'),
-          isTrue);
+        cityMatchesQuery(
+          'القاهرة',
+          'مصر',
+          'Cairo',
+          nameEn: 'Cairo',
+          countryEn: 'Egypt',
+        ),
+        isTrue,
+      );
       expect(
-          cityMatchesQuery('القاهرة', 'مصر', 'egypt',
-              nameEn: 'Cairo', countryEn: 'Egypt'),
-          isTrue);
+        cityMatchesQuery(
+          'القاهرة',
+          'مصر',
+          'egypt',
+          nameEn: 'Cairo',
+          countryEn: 'Egypt',
+        ),
+        isTrue,
+      );
       expect(
-          cityMatchesQuery('القاهرة', 'مصر', 'doha',
-              nameEn: 'Cairo', countryEn: 'Egypt'),
-          isFalse);
+        cityMatchesQuery(
+          'القاهرة',
+          'مصر',
+          'doha',
+          nameEn: 'Cairo',
+          countryEn: 'Egypt',
+        ),
+        isFalse,
+      );
     });
 
     test('يبحث داخل القوسين وفي البلد، والفارغ يطابق الكل', () {
@@ -37,19 +55,29 @@ void main() {
 
   group('مصدر الموقع من الوضع القديم', () {
     test('GPS مباشر = gps، أوفلاين/مجهول مع إحداثيات = manual', () {
-      expect(parseSavedLocMode('GPS مباشر', hasSavedCoords: true),
-          LocationSource.gps);
-      expect(parseSavedLocMode('أوفلاين', hasSavedCoords: true),
-          LocationSource.manual);
       expect(
-          parseSavedLocMode(null, hasSavedCoords: true), LocationSource.manual);
+        parseSavedLocMode('GPS مباشر', hasSavedCoords: true),
+        LocationSource.gps,
+      );
+      expect(
+        parseSavedLocMode('أوفلاين', hasSavedCoords: true),
+        LocationSource.manual,
+      );
+      expect(
+        parseSavedLocMode(null, hasSavedCoords: true),
+        LocationSource.manual,
+      );
     });
 
     test('بلا إحداثيات محفوظة = افتراضي مهما كان الوضع', () {
-      expect(parseSavedLocMode('GPS مباشر', hasSavedCoords: false),
-          LocationSource.fallback);
-      expect(parseSavedLocMode(null, hasSavedCoords: false),
-          LocationSource.fallback);
+      expect(
+        parseSavedLocMode('GPS مباشر', hasSavedCoords: false),
+        LocationSource.fallback,
+      );
+      expect(
+        parseSavedLocMode(null, hasSavedCoords: false),
+        LocationSource.fallback,
+      );
     });
   });
 
@@ -73,18 +101,23 @@ void main() {
       expect(decodeSavedPlaces('not json'), isEmpty);
       expect(decodeSavedPlaces('{"a":1}'), isEmpty);
       final mixed = decodeSavedPlaces(
-          '[{"label":"سليم","lat":30,"lng":31},{"label":"","lat":30,"lng":31},'
-          '{"label":"خارج النطاق","lat":999,"lng":31},42]');
+        '[{"label":"سليم","lat":30,"lng":31},{"label":"","lat":30,"lng":31},'
+        '{"label":"خارج النطاق","lat":999,"lng":31},42]',
+      );
       expect(mixed.map((p) => p.label), ['سليم']);
     });
 
     test('لا تكرار بنفس الإحداثيات المدوّرة، والسقف يُفرض', () {
       var places = <SavedPlace>[];
       final (one, added1) = addSavedPlace(
-          places, SavedPlace(label: 'أ', lat: 30.0444, lng: 31.2357));
+        places,
+        SavedPlace(label: 'أ', lat: 30.0444, lng: 31.2357),
+      );
       places = one;
       final (_, added2) = addSavedPlace(
-          places, SavedPlace(label: 'ب', lat: 30.04441, lng: 31.23571));
+        places,
+        SavedPlace(label: 'ب', lat: 30.04441, lng: 31.23571),
+      );
       expect(added1, isTrue);
       expect(added2, isFalse);
       expect(isPlaceSaved(places, 30.0444, 31.2357), isTrue);
@@ -93,11 +126,17 @@ void main() {
         for (var i = 0; i < maxSavedPlaces; i++)
           SavedPlace(label: 'مكان $i', lat: 20.0 + i, lng: 30),
       ];
-      final (_, addedFull) =
-          addSavedPlace(full, SavedPlace(label: 'زائد', lat: 10, lng: 10));
+      final (_, addedFull) = addSavedPlace(
+        full,
+        SavedPlace(label: 'زائد', lat: 10, lng: 10),
+      );
       expect(addedFull, isFalse);
-      full = decodeSavedPlaces(encodeSavedPlaces(
-          [...full, SavedPlace(label: 'زائد', lat: 10, lng: 10)]));
+      full = decodeSavedPlaces(
+        encodeSavedPlaces([
+          ...full,
+          SavedPlace(label: 'زائد', lat: 10, lng: 10),
+        ]),
+      );
       expect(full.length, maxSavedPlaces);
     });
 
@@ -126,8 +165,9 @@ void main() {
   group('قرار النسخة الاحتياطية', () {
     test('الأماكن المحفوظة تدخل النسخة، والإحداثيات الدقيقة تُدوَّر', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
-        savedPlacesKey: encodeSavedPlaces(
-            [SavedPlace(label: 'القاهرة، مصر', lat: 30.0444, lng: 31.2357)]),
+        savedPlacesKey: encodeSavedPlaces([
+          SavedPlace(label: 'القاهرة، مصر', lat: 30.0444, lng: 31.2357),
+        ]),
         'saved_lat': 30.04441,
         'saved_lng': 31.23571,
         'saved_loc_mode': 'GPS مباشر',

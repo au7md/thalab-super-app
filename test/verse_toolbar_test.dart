@@ -34,8 +34,11 @@ void main() {
       'lib/features/rafiq/quran_khatma.dart',
       'lib/features/rafiq/quran_mushaf_data.dart',
     ]) {
-      expect(File(file).readAsStringSync(), isNot(contains('FoxMascot')),
-          reason: file);
+      expect(
+        File(file).readAsStringSync(),
+        isNot(contains('FoxMascot')),
+        reason: file,
+      );
     }
   });
 

@@ -27,8 +27,10 @@ void main() {
     ]) {
       expect(FajrPreAlarmSettings.isValidSoundName(bad), isFalse, reason: bad);
     }
-    expect(FajrPreAlarmSettings.displayName('fajr_pre_mishary_alafasy'),
-        'Mishary Alafasy');
+    expect(
+      FajrPreAlarmSettings.displayName('fajr_pre_mishary_alafasy'),
+      'Mishary Alafasy',
+    );
   });
 
   test('الحفظ والتحميل فعليان والقيم خارج النطاق تُحصر', () async {
@@ -71,8 +73,10 @@ void main() {
       'fajr_pre_sound': '../secret',
     });
     final prefs2 = await SharedPreferences.getInstance();
-    expect(FajrPreAlarmSettings.load(prefs2).sound,
-        FajrPreAlarmSettings.defaultSound);
+    expect(
+      FajrPreAlarmSettings.load(prefs2).sound,
+      FajrPreAlarmSettings.defaultSound,
+    );
   });
 
   test('الكتالوج: ثلاثة مقاطع بأسمائها والافتراضي أجيبوا داعي الله أولًا', () {
@@ -81,29 +85,48 @@ void main() {
       'fajr_pre_allah_yunadik_suhiran',
       'fajr_pre_alsalat_khayr_min_alnawm',
     ]);
-    expect(FajrPreAlarmSettings.defaultSound,
-        FajrPreAlarmSettings.catalog.first.resourceName);
     expect(
-        const FajrPreAlarmSettings().sound, FajrPreAlarmSettings.defaultSound);
-    expect(const FajrPreAlarmSettings().enabled, isTrue,
-        reason: 'مفعّل افتراضيًا قبل الفجر بـ15 دقيقة بقرار أحمد');
+      FajrPreAlarmSettings.defaultSound,
+      FajrPreAlarmSettings.catalog.first.resourceName,
+    );
+    expect(
+      const FajrPreAlarmSettings().sound,
+      FajrPreAlarmSettings.defaultSound,
+    );
+    expect(
+      const FajrPreAlarmSettings().enabled,
+      isTrue,
+      reason: 'مفعّل افتراضيًا قبل الفجر بـ15 دقيقة بقرار أحمد',
+    );
     expect(const FajrPreAlarmSettings().minutesBefore, 15);
     expect(
-        FajrPreAlarmSettings.displayNameFor('fajr_pre_ajybwa_daei_allah',
-            arabic: true),
-        'أجيبوا داعي الله');
+      FajrPreAlarmSettings.displayNameFor(
+        'fajr_pre_ajybwa_daei_allah',
+        arabic: true,
+      ),
+      'أجيبوا داعي الله',
+    );
     expect(
-        FajrPreAlarmSettings.displayNameFor('fajr_pre_allah_yunadik_suhiran',
-            arabic: true),
-        'الله يناديك سحيرًا');
+      FajrPreAlarmSettings.displayNameFor(
+        'fajr_pre_allah_yunadik_suhiran',
+        arabic: true,
+      ),
+      'الله يناديك سحيرًا',
+    );
     expect(
-        FajrPreAlarmSettings.displayNameFor('fajr_pre_alsalat_khayr_min_alnawm',
-            arabic: true),
-        'الصلاة خير من النوم');
+      FajrPreAlarmSettings.displayNameFor(
+        'fajr_pre_alsalat_khayr_min_alnawm',
+        arabic: true,
+      ),
+      'الصلاة خير من النوم',
+    );
     expect(
-        FajrPreAlarmSettings.displayNameFor('fajr_pre_alsalat_khayr_min_alnawm',
-            arabic: false),
-        'As-Salatu Khayrun Minan-Nawm');
+      FajrPreAlarmSettings.displayNameFor(
+        'fajr_pre_alsalat_khayr_min_alnawm',
+        arabic: false,
+      ),
+      'As-Salatu Khayrun Minan-Nawm',
+    );
     // ملف مستقبلي خارج الكتالوج يظهر باسم مشتق وبعد المعروف.
     final sorted = [
       'fajr_pre_zzz_future',
@@ -125,8 +148,11 @@ void main() {
     for (final e in FajrPreAlarmSettings.catalog) {
       final f = File('android/app/src/main/res/raw/${e.resourceName}.mp3');
       expect(f.existsSync(), isTrue, reason: e.resourceName);
-      expect(f.lengthSync(), expectedSizes[e.resourceName],
-          reason: e.resourceName);
+      expect(
+        f.lengthSync(),
+        expectedSizes[e.resourceName],
+        reason: e.resourceName,
+      );
     }
   });
 
@@ -134,12 +160,15 @@ void main() {
     final now = DateTime(2026, 12, 18, 3);
     final fajrs = [
       DateTime(2026, 12, 18, 5, 10),
-      DateTime(2026, 12, 19, 5, 11)
+      DateTime(2026, 12, 19, 5, 11),
     ];
     expect(
       fajrPreAlarmPlan(
         fajrTimes: fajrs,
-        settings: const FajrPreAlarmSettings(enabled: false, sound: 'fajr_pre_x'),
+        settings: const FajrPreAlarmSettings(
+          enabled: false,
+          sound: 'fajr_pre_x',
+        ),
         now: now,
       ),
       isEmpty,
@@ -206,26 +235,30 @@ void main() {
     expect(plan['fajr_pre_volume_pct'], 100);
     // مسار جهاز متنكّر كصوت يُصفَّر لا يُزرع.
     expect(
-      planRestoreBackupPrefs(
-          {'fajr_pre_sound': '/sdcard/secret.mp3'})['fajr_pre_sound'],
+      planRestoreBackupPrefs({
+        'fajr_pre_sound': '/sdcard/secret.mp3',
+      })['fajr_pre_sound'],
       '',
     );
   });
 
   test('عقد Dart↔Kotlin: قائمة ديناميكية وتكرار ومستوى وزر إيقاف', () {
-    final service =
-        File('lib/core/rafiq_notifications_service.dart').readAsStringSync();
-    final kotlin =
-        File('android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt')
-            .readAsStringSync();
+    final service = File('lib/core/rafiq_notifications_service.dart')
+        .readAsStringSync();
+    final kotlin = File(
+      'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt',
+    ).readAsStringSync();
     final hub = File('lib/features/rafiq/notifications_hub_prayer_sheet.dart')
         .readAsStringSync();
 
     expect(service, contains("'listFajrPreSounds'"));
     expect(kotlin, contains('"listFajrPreSounds" ->'));
     expect(kotlin, contains('FAJR_PRE_PATTERN'));
-    expect(kotlin, contains(r'R\$raw'),
-        reason: 'قراءة موارد raw ديناميكيًا لا قائمة ثابتة');
+    expect(
+      kotlin,
+      contains(r'R\$raw'),
+      reason: 'قراءة موارد raw ديناميكيًا لا قائمة ثابتة',
+    );
     for (final key in ['repeatCount', 'volumePct', 'stopLabel']) {
       expect(service, contains("'$key':"), reason: 'Dart يرسل $key');
       expect(kotlin, contains('m["$key"]'), reason: 'Kotlin يقرأ $key');
@@ -237,8 +270,11 @@ void main() {
     expect(hub, isNot(contains('notifBundledNote')));
     expect(service, isNot(contains('notifBundledNote')));
     for (final arb in ['lib/l10n/app_ar.arb', 'lib/l10n/app_en.arb']) {
-      expect(File(arb).readAsStringSync(), isNot(contains('notifBundledNote')),
-          reason: arb);
+      expect(
+        File(arb).readAsStringSync(),
+        isNot(contains('notifBundledNote')),
+        reason: arb,
+      );
     }
   });
 }

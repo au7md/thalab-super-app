@@ -35,8 +35,8 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
     final color = ok == null
         ? thalabMuted(context)
         : ok
-            ? ThalabPalette.readable(context, ThalabPalette.accent(context))
-            : Theme.of(context).colorScheme.error;
+        ? ThalabPalette.readable(context, ThalabPalette.accent(context))
+        : Theme.of(context).colorScheme.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -52,8 +52,8 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
               ok == null
                   ? icon
                   : ok
-                      ? Icons.check_circle_rounded
-                      : Icons.error_outline_rounded,
+                  ? Icons.check_circle_rounded
+                  : Icons.error_outline_rounded,
               size: 18,
               color: color,
             ),
@@ -83,10 +83,15 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: ThalabPalette.readable(
-                          context, ThalabPalette.accent(context)),
+                        context,
+                        ThalabPalette.accent(context),
+                      ),
                       side: BorderSide(
-                          color: ThalabPalette.readable(
-                              context, ThalabPalette.accent(context))),
+                        color: ThalabPalette.readable(
+                          context,
+                          ThalabPalette.accent(context),
+                        ),
+                      ),
                       minimumSize: const Size(0, 48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -112,8 +117,8 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
     final place = _locIsDefault
         ? l10n.notifLocationDefault
         : (_locName?.trim().isNotEmpty == true
-            ? _locName!
-            : l10n.notifLocationDefault);
+              ? _locName!
+              : l10n.notifLocationDefault);
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,7 +143,9 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                 icon: Icon(
                   Icons.refresh_rounded,
                   color: ThalabPalette.readable(
-                      context, ThalabPalette.accent(context)),
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
                   size: 20,
                 ),
               ),
@@ -186,8 +193,9 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                   ? l10n.notifExactOn
                   : l10n.notifExactOff,
               ok: diag['canExact'] == true,
-              actionLabel:
-                  diag['canExact'] == true ? null : l10n.notifExactButton,
+              actionLabel: diag['canExact'] == true
+                  ? null
+                  : l10n.notifExactButton,
               onAction: diag['canExact'] == true
                   ? null
                   : () async {
@@ -212,8 +220,8 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
               onAction: diag['batteryIgnored'] == true
                   ? null
                   : () => RafiqNotificationsService.instance.nativeAction(
-                        'openBatterySettings',
-                      ),
+                      'openBatterySettings',
+                    ),
             ),
             if (diag['dnd'] == true)
               _statusRow(

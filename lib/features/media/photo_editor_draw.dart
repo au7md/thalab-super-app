@@ -58,11 +58,13 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
       fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
     );
     // مسافة ببكسل العرض لا بالمُطبَّع حتى يبقى الهدف 44 تقريبًا.
-    final dx = (p.dx - handle.dx) *
+    final dx =
+        (p.dx - handle.dx) *
         f.width /
         _state.crop.width *
         (disp.width / f.width);
-    final dy = (p.dy - handle.dy) *
+    final dy =
+        (p.dy - handle.dy) *
         f.height /
         _state.crop.height *
         (disp.height / f.height);
@@ -124,18 +126,24 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
               if (_nearTextHandle(p, disp) && _selectedTextAnnotation != null) {
                 final a = _selectedTextAnnotation!;
                 final f = _state.frameSize(_imgSize);
-                final centerPx =
-                    Offset(a.center.dx * f.width, a.center.dy * f.height);
+                final centerPx = Offset(
+                  a.center.dx * f.width,
+                  a.center.dy * f.height,
+                );
                 final pPx = Offset(p.dx * f.width, p.dy * f.height);
                 _refresh(() {
                   _scalingText = true;
                   _draggingText = false;
                   _textScaleStartFont = a.fontSize;
                   _textScaleStartRotation = a.rotationDeg;
-                  _textScaleStartDistance =
-                      math.max(1.0, (pPx - centerPx).distance);
-                  _textScaleStartAngle =
-                      math.atan2(pPx.dy - centerPx.dy, pPx.dx - centerPx.dx);
+                  _textScaleStartDistance = math.max(
+                    1.0,
+                    (pPx - centerPx).distance,
+                  );
+                  _textScaleStartAngle = math.atan2(
+                    pPx.dy - centerPx.dy,
+                    pPx.dx - centerPx.dx,
+                  );
                 });
                 return;
               }
@@ -185,8 +193,10 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
                 );
                 final pPx = Offset(p.dx * f.width, p.dy * f.height);
                 final distance = math.max(1.0, (pPx - centerPx).distance);
-                final angle =
-                    math.atan2(pPx.dy - centerPx.dy, pPx.dx - centerPx.dx);
+                final angle = math.atan2(
+                  pPx.dy - centerPx.dy,
+                  pPx.dx - centerPx.dx,
+                );
                 final font =
                     (_textScaleStartFont * distance / _textScaleStartDistance)
                         .clamp(annotationMinFont, annotationMaxFont)

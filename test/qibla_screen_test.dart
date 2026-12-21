@@ -17,20 +17,19 @@ import 'support/screen_harness.dart';
 MockStreamHandlerEventSink? _compassSink;
 
 Widget _app(Locale locale) => MaterialApp(
-      theme: ThalabTheme.lightTheme.copyWith(
-        textTheme:
-            ThalabTheme.lightTheme.textTheme.apply(fontFamily: 'ReadexPro'),
-      ),
-      locale: locale,
-      supportedLocales: LocaleController.supported,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const QiblaScreen(),
-    );
+  theme: ThalabTheme.lightTheme.copyWith(
+    textTheme: ThalabTheme.lightTheme.textTheme.apply(fontFamily: 'ReadexPro'),
+  ),
+  locale: locale,
+  supportedLocales: LocaleController.supported,
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: const QiblaScreen(),
+);
 
 Future<void> _pump(WidgetTester t, Locale locale) async {
   t.view.physicalSize = const Size(1080, 2340);
@@ -42,8 +41,9 @@ Future<void> _pump(WidgetTester t, Locale locale) async {
   }
   // Let the one-off system-fonts platform message land and flush its
   // transient callback before the test body ends.
-  await t
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+  await t.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 150)),
+  );
   await t.pump();
   await t.pump(const Duration(milliseconds: 300));
 }
@@ -61,23 +61,24 @@ void main() {
     // serves every test; tests push events through the captured sink.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockStreamHandler(
-      const EventChannel('hemanthraj/flutter_compass'),
-      MockStreamHandler.inline(
-        onListen: (args, sink) {
-          _compassSink = sink;
-        },
-        onCancel: (args) {
-          _compassSink = null;
-        },
-      ),
-    );
+          const EventChannel('hemanthraj/flutter_compass'),
+          MockStreamHandler.inline(
+            onListen: (args, sink) {
+              _compassSink = sink;
+            },
+            onCancel: (args) {
+              _compassSink = null;
+            },
+          ),
+        );
   });
 
   // First: flutter_compass caches its broadcast stream statically and
   // does not re-listen on the channel after a cancel, so the event test
   // must run before the no-compass ones (which get no replayed event).
-  testWidgets('قراءة بوصلة محاذية من القاهرة: حالة محاذاة ودقة معروضة',
-      (t) async {
+  testWidgets('قراءة بوصلة محاذية من القاهرة: حالة محاذاة ودقة معروضة', (
+    t,
+  ) async {
     await _pump(t, LocaleController.arabic);
     // Cairo qibla bearing is ~136°; accuracy 10° is a healthy reading.
     expect(_compassSink, isNotNull);
@@ -85,7 +86,8 @@ void main() {
     // Mock channel events travel through the real messenger; give them
     // real time to land, then pump the rebuild.
     await t.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -94,8 +96,9 @@ void main() {
     expect(find.text('لا توجد بوصلة متاحة'), findsNothing);
   });
 
-  testWidgets('بالعربية بلا بوصلة: زاوية واتجاه جنوب شرقي وبطاقة إرشاد',
-      (t) async {
+  testWidgets('بالعربية بلا بوصلة: زاوية واتجاه جنوب شرقي وبطاقة إرشاد', (
+    t,
+  ) async {
     await _pump(t, LocaleController.arabic);
     expect(find.text('اتجاه القبلة'), findsWidgets);
     expect(find.textContaining('الجنوب الشرقي'), findsWidgets);

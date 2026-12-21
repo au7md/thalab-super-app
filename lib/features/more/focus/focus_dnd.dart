@@ -26,8 +26,11 @@ class FocusDndStatus {
     required this.filter,
   });
 
-  static const unavailable =
-      FocusDndStatus(available: false, granted: false, filter: 0);
+  static const unavailable = FocusDndStatus(
+    available: false,
+    granted: false,
+    filter: 0,
+  );
 }
 
 class FocusDnd {

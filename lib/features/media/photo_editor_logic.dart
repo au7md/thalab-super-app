@@ -11,27 +11,27 @@ import 'dart:math' as math;
 
 // ───────────── مصفوفات الألوان (4×5) ─────────────
 List<double> identityMatrix() => [
-      1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-    ];
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+];
 
 /// نتيجة = تطبيق b أولًا ثم a
 List<double> multiplyMatrix(List<double> a, List<double> b) {
@@ -195,20 +195,16 @@ class PhotoAnnotation {
     required int colorValue,
     required double width,
   }) : this._(
-          kind: PhotoAnnotationKind.stroke,
-          points: points,
-          colorValue: colorValue,
-          width: width,
-        );
+         kind: PhotoAnnotationKind.stroke,
+         points: points,
+         colorValue: colorValue,
+         width: width,
+       );
 
   const PhotoAnnotation.eraser({
     required List<Offset> points,
     required double width,
-  }) : this._(
-          kind: PhotoAnnotationKind.eraser,
-          points: points,
-          width: width,
-        );
+  }) : this._(kind: PhotoAnnotationKind.eraser, points: points, width: width);
 
   const PhotoAnnotation.text({
     required String text,
@@ -221,36 +217,35 @@ class PhotoAnnotation {
     bool border = false,
     bool shadow = true,
   }) : this._(
-          kind: PhotoAnnotationKind.text,
-          text: text,
-          center: center,
-          colorValue: colorValue,
-          fontSize: fontSize,
-          rotationDeg: rotationDeg,
-          align: align,
-          background: background,
-          border: border,
-          shadow: shadow,
-        );
+         kind: PhotoAnnotationKind.text,
+         text: text,
+         center: center,
+         colorValue: colorValue,
+         fontSize: fontSize,
+         rotationDeg: rotationDeg,
+         align: align,
+         background: background,
+         border: border,
+         shadow: shadow,
+       );
 
   const PhotoAnnotation.blur({required Rect rect, double strength = 1})
-      : this._(
-          kind: PhotoAnnotationKind.blur,
-          rect: rect,
-          blurStrength: strength,
-        );
+    : this._(
+        kind: PhotoAnnotationKind.blur,
+        rect: rect,
+        blurStrength: strength,
+      );
 
   /// أصغر ضلع لمستطيل تمويه مُطبَّعًا؛ الأصغر منه لمسة لا قصد.
   static const double minBlurSide = 0.03;
 
   bool get isValid => switch (kind) {
-        PhotoAnnotationKind.stroke ||
-        PhotoAnnotationKind.eraser =>
-          points.isNotEmpty && width > 0,
-        PhotoAnnotationKind.text => text.trim().isNotEmpty && fontSize > 0,
-        PhotoAnnotationKind.blur =>
-          rect.width >= minBlurSide && rect.height >= minBlurSide,
-      };
+    PhotoAnnotationKind.stroke ||
+    PhotoAnnotationKind.eraser => points.isNotEmpty && width > 0,
+    PhotoAnnotationKind.text => text.trim().isNotEmpty && fontSize > 0,
+    PhotoAnnotationKind.blur =>
+      rect.width >= minBlurSide && rect.height >= minBlurSide,
+  };
 
   PhotoAnnotation copyWith({
     List<Offset>? points,
@@ -266,23 +261,22 @@ class PhotoAnnotation {
     bool? border,
     bool? shadow,
     double? blurStrength,
-  }) =>
-      PhotoAnnotation._(
-        kind: kind,
-        points: points ?? this.points,
-        colorValue: colorValue ?? this.colorValue,
-        width: width ?? this.width,
-        text: text ?? this.text,
-        center: center ?? this.center,
-        fontSize: fontSize ?? this.fontSize,
-        rect: rect ?? this.rect,
-        rotationDeg: rotationDeg ?? this.rotationDeg,
-        align: align ?? this.align,
-        background: background ?? this.background,
-        border: border ?? this.border,
-        shadow: shadow ?? this.shadow,
-        blurStrength: blurStrength ?? this.blurStrength,
-      );
+  }) => PhotoAnnotation._(
+    kind: kind,
+    points: points ?? this.points,
+    colorValue: colorValue ?? this.colorValue,
+    width: width ?? this.width,
+    text: text ?? this.text,
+    center: center ?? this.center,
+    fontSize: fontSize ?? this.fontSize,
+    rect: rect ?? this.rect,
+    rotationDeg: rotationDeg ?? this.rotationDeg,
+    align: align ?? this.align,
+    background: background ?? this.background,
+    border: border ?? this.border,
+    shadow: shadow ?? this.shadow,
+    blurStrength: blurStrength ?? this.blurStrength,
+  );
 
   /// نقل كل الإحداثيات بدالة، وضرب الأحجام النسبية في [sizeScale]
   /// (عند تبدّل عرض الإطار بالتدوير الربعي يبقى الحجم بالبكسل ثابتًا).
@@ -338,21 +332,21 @@ class PhotoAnnotation {
 
   @override
   int get hashCode => Object.hash(
-        kind,
-        Object.hashAll(points),
-        colorValue,
-        width,
-        text,
-        center,
-        fontSize,
-        rect,
-        rotationDeg,
-        align,
-        background,
-        border,
-        shadow,
-        blurStrength,
-      );
+    kind,
+    Object.hashAll(points),
+    colorValue,
+    width,
+    text,
+    center,
+    fontSize,
+    rect,
+    rotationDeg,
+    align,
+    background,
+    border,
+    shadow,
+    blurStrength,
+  );
 }
 
 /// لوحة ألوان الرسم/النص (ARGB). الأسماء في ملفات ARB بنفس الترتيب.
@@ -467,8 +461,9 @@ Size textAnnotationSize(
         height: 1.25,
       ),
     ),
-    textDirection:
-        annotationTextIsRtl(a.text) ? TextDirection.rtl : TextDirection.ltr,
+    textDirection: annotationTextIsRtl(a.text)
+        ? TextDirection.rtl
+        : TextDirection.ltr,
     textAlign: switch (a.align) {
       PhotoTextAlign.center => TextAlign.center,
       PhotoTextAlign.right => TextAlign.right,
@@ -514,11 +509,7 @@ int? hitRotatedTextAnnotation(
 
 /// موضع مقبض التكبير/التدوير مُطبَّعًا (ركن الصندوق السفلي الأيمن
 /// بعد تدوير النص)، حتى يتطابق ما يُرسم مع ما يُلمس.
-Offset textHandleNorm(
-  PhotoAnnotation a,
-  Size frameSize, {
-  String? fontFamily,
-}) {
+Offset textHandleNorm(PhotoAnnotation a, Size frameSize, {String? fontFamily}) {
   final size = textAnnotationSize(a, frameSize.width, fontFamily: fontFamily);
   final local = Offset(size.width / 2, size.height / 2);
   final th = a.rotationDeg * math.pi / 180;
@@ -578,22 +569,22 @@ class PhotoEditState {
     int? filterIdx,
     double? filterStrength,
     List<PhotoAnnotation>? annotations,
-  }) =>
-      PhotoEditState(
-        quarter: quarter ?? this.quarter,
-        angleDeg: angleDeg ?? this.angleDeg,
-        flip: flip ?? this.flip,
-        crop: crop ?? this.crop,
-        aspectIdx: aspectIdx ?? this.aspectIdx,
-        brightness: brightness ?? this.brightness,
-        contrast: contrast ?? this.contrast,
-        saturation: saturation ?? this.saturation,
-        warmth: warmth ?? this.warmth,
-        filterIdx: filterIdx ?? this.filterIdx,
-        filterStrength:
-            (filterStrength ?? this.filterStrength).clamp(0.0, 1.0).toDouble(),
-        annotations: annotations ?? this.annotations,
-      );
+  }) => PhotoEditState(
+    quarter: quarter ?? this.quarter,
+    angleDeg: angleDeg ?? this.angleDeg,
+    flip: flip ?? this.flip,
+    crop: crop ?? this.crop,
+    aspectIdx: aspectIdx ?? this.aspectIdx,
+    brightness: brightness ?? this.brightness,
+    contrast: contrast ?? this.contrast,
+    saturation: saturation ?? this.saturation,
+    warmth: warmth ?? this.warmth,
+    filterIdx: filterIdx ?? this.filterIdx,
+    filterStrength: (filterStrength ?? this.filterStrength)
+        .clamp(0.0, 1.0)
+        .toDouble(),
+    annotations: annotations ?? this.annotations,
+  );
 
   /// اختيار نسبة قص وحده لا يغيّر الصورة، فلا يجعلها «معدَّلة».
   bool get isDirty => copyWith(aspectIdx: 0) != initial;
@@ -708,11 +699,7 @@ class PhotoEditState {
       crop: transposed,
       annotations: [
         for (final a in annotations)
-          a.transformed(
-            rotatePoint,
-            sizeScale,
-            rotationDeltaDeg: steps * 90,
-          ),
+          a.transformed(rotatePoint, sizeScale, rotationDeltaDeg: steps * 90),
       ],
     );
     if (aspectIdx == 0) return next;
@@ -722,18 +709,13 @@ class PhotoEditState {
   /// قلب أفقي: الصورة تنعكس، والقص والتعليقات تنعكس إحداثياتهما
   /// لتبقى ملتصقة بالمحتوى، أما النص نفسه فيبقى مقروءًا لا معكوسًا.
   PhotoEditState flipped() => copyWith(
-        flip: !flip,
-        crop:
-            Rect.fromLTRB(1 - crop.right, crop.top, 1 - crop.left, crop.bottom),
-        annotations: [
-          for (final a in annotations)
-            a.transformed(
-              (p) => Offset(1 - p.dx, p.dy),
-              1,
-              mirrorRotation: true,
-            ),
-        ],
-      );
+    flip: !flip,
+    crop: Rect.fromLTRB(1 - crop.right, crop.top, 1 - crop.left, crop.bottom),
+    annotations: [
+      for (final a in annotations)
+        a.transformed((p) => Offset(1 - p.dx, p.dy), 1, mirrorRotation: true),
+    ],
+  );
 
   /// إضافة تعليق صالح؛ غير الصالح (نص فارغ/تمويه ضئيل) لا يغيّر شيئًا.
   PhotoEditState withAnnotation(PhotoAnnotation a) =>
@@ -772,19 +754,19 @@ class PhotoEditState {
 
   @override
   int get hashCode => Object.hash(
-        quarter,
-        angleDeg,
-        flip,
-        crop,
-        aspectIdx,
-        brightness,
-        contrast,
-        saturation,
-        warmth,
-        filterIdx,
-        filterStrength,
-        Object.hashAll(annotations),
-      );
+    quarter,
+    angleDeg,
+    flip,
+    crop,
+    aspectIdx,
+    brightness,
+    contrast,
+    saturation,
+    warmth,
+    filterIdx,
+    filterStrength,
+    Object.hashAll(annotations),
+  );
 }
 
 bool _annotationsEqual(List<PhotoAnnotation> a, List<PhotoAnnotation> b) {
@@ -802,17 +784,14 @@ bool _annotationsEqual(List<PhotoAnnotation> a, List<PhotoAnnotation> b) {
   required double luminanceStdDev,
   required double colorfulness,
 }) {
-  final brightness =
-      ((0.52 - meanLuminance) * 0.45).clamp(-0.18, 0.18).toDouble();
+  final brightness = ((0.52 - meanLuminance) * 0.45)
+      .clamp(-0.18, 0.18)
+      .toDouble();
   final contrast = luminanceStdDev <= 0.01
       ? 1.12
       : (0.24 / luminanceStdDev).clamp(0.88, 1.28).toDouble();
   final saturation = (1.18 - colorfulness * 0.35).clamp(0.92, 1.22).toDouble();
-  return (
-    brightness: brightness,
-    contrast: contrast,
-    saturation: saturation,
-  );
+  return (brightness: brightness, contrast: contrast, saturation: saturation);
 }
 
 /// التصاق المنزلق بمحايده قربَه، حتى يعود «غير معدَّل» فعلًا بدل
@@ -827,7 +806,7 @@ double snapNeutral(double value, double neutral, double epsilon) =>
 /// الإعادة، والسقف يحمي الذاكرة في جلسات طويلة.
 class PhotoEditHistory {
   PhotoEditHistory([PhotoEditState start = PhotoEditState.initial])
-      : _states = [start];
+    : _states = [start];
 
   static const int maxStates = 50;
 

@@ -1,6 +1,7 @@
 // تبويب «رفيق»: كان في السابق part داخل main.dart، ونُقل هنا حرفيًا
 // بلا أي تغيير في المنطق أو النص أو التصميم.
 import 'dart:async';
+
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:adhan/adhan.dart';
 import 'package:quran/quran.dart' as quran;
+
 import '../../main.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/locale_format.dart';
@@ -90,7 +92,8 @@ class _RafiqTabState extends State<RafiqTab> {
       final now = DateTime.now();
       final todayDash = '${now.year}-${now.month}-${now.day}';
       final adhkarDate = p.getString('adhkar_progress_date');
-      final doneToday = adhkarDate == todayDash &&
+      final doneToday =
+          adhkarDate == todayDash &&
           (p.getInt('adhkar_completed_today') ?? 0) > 0;
       setState(() {
         _userName = (p.getString('user_name') ?? '').trim();
@@ -237,8 +240,9 @@ class _RafiqTabState extends State<RafiqTab> {
                                       ? const []
                                       : [
                                           BoxShadow(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.06),
+                                            color: Colors.black.withValues(
+                                              alpha: 0.06,
+                                            ),
                                             blurRadius: 10,
                                             offset: const Offset(0, 3),
                                           ),
@@ -287,8 +291,8 @@ class _RafiqTabState extends State<RafiqTab> {
                         borderRadius: BorderRadius.circular(28),
                         boxShadow: [
                           BoxShadow(
-                            color:
-                                const Color(0xFF231446).withValues(alpha: 0.28),
+                            color: const Color(0xFF231446)
+                                .withValues(alpha: 0.28),
                             blurRadius: 34,
                             offset: const Offset(0, 18),
                           ),
@@ -304,14 +308,23 @@ class _RafiqTabState extends State<RafiqTab> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.star_rounded,
-                                      size: 12, color: Color(0xFFFFD98A)),
+                                  Icon(
+                                    Icons.star_rounded,
+                                    size: 12,
+                                    color: Color(0xFFFFD98A),
+                                  ),
                                   SizedBox(width: 7),
-                                  Icon(Icons.circle,
-                                      size: 3, color: Color(0xFFFFD98A)),
+                                  Icon(
+                                    Icons.circle,
+                                    size: 3,
+                                    color: Color(0xFFFFD98A),
+                                  ),
                                   SizedBox(width: 5),
-                                  Icon(Icons.star_rounded,
-                                      size: 12, color: Color(0xFFFFD98A)),
+                                  Icon(
+                                    Icons.star_rounded,
+                                    size: 12,
+                                    color: Color(0xFFFFD98A),
+                                  ),
                                 ],
                               ),
                             ),
@@ -355,7 +368,9 @@ class _RafiqTabState extends State<RafiqTab> {
                                     Flexible(
                                       child: Text(
                                         resolveLocationLabel(
-                                            l10n, _locationName),
+                                          l10n,
+                                          _locationName,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
@@ -380,7 +395,8 @@ class _RafiqTabState extends State<RafiqTab> {
                                     children: [
                                       Text(
                                         l10n.rafiqHomeNextPrayer(
-                                            _prayerName(np)),
+                                          _prayerName(np),
+                                        ),
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
                                           color: Colors.white,
@@ -402,7 +418,7 @@ class _RafiqTabState extends State<RafiqTab> {
                                             fontWeight: FontWeight.w900,
                                             letterSpacing: 1,
                                             fontFeatures: [
-                                              FontFeature.tabularFigures()
+                                              FontFeature.tabularFigures(),
                                             ],
                                           ),
                                         ),
@@ -485,8 +501,9 @@ class _RafiqTabState extends State<RafiqTab> {
                         l10n.rafiqHomeScrollDown,
                         style: TextStyle(
                           fontSize: 12.5,
-                          color:
-                              isDark ? Colors.white60 : const Color(0xFF8A7A63),
+                          color: isDark
+                              ? Colors.white60
+                              : const Color(0xFF8A7A63),
                         ),
                       ),
                     ),
@@ -515,8 +532,8 @@ class _RafiqTabState extends State<RafiqTab> {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color:
-                              const Color(0xFF231640).withValues(alpha: 0.94),
+                          color: const Color(0xFF231640)
+                              .withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(999),
                           boxShadow: [
                             BoxShadow(
@@ -546,7 +563,7 @@ class _RafiqTabState extends State<RafiqTab> {
                                     style: const TextStyle(
                                       color: Color(0xFFFFB27A),
                                       fontFeatures: [
-                                        FontFeature.tabularFigures()
+                                        FontFeature.tabularFigures(),
                                       ],
                                     ),
                                   ),

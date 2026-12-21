@@ -40,8 +40,9 @@ String vaultTagCode(String raw) {
     vaultTagStudyCode => vaultTagStudyCode,
     _ when raw.trim() == ar.hubTagPersonal || raw.trim() == en.hubTagPersonal =>
       vaultTagPersonalCode,
-    _ when raw.trim() == ar.vaultTagAccounts ||
-          raw.trim() == en.vaultTagAccounts =>
+    _
+        when raw.trim() == ar.vaultTagAccounts ||
+            raw.trim() == en.vaultTagAccounts =>
       vaultTagAccountsCode,
     _ when raw.trim() == ar.vaultTagStudy || raw.trim() == en.vaultTagStudy =>
       vaultTagStudyCode,
@@ -121,20 +122,20 @@ class Vault2Item {
   bool isExpiredAt(int nowMs) => expiresAtMs > 0 && nowMs >= expiresAtMs;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'kind': kind.name,
-        'name': name,
-        'mime': mime,
-        'size': size,
-        'addedAtMs': addedAtMs,
-        'text': text,
-        'tag': tag,
-        'pinned': pinned,
-        'openAtMs': openAtMs,
-        if (secretUser.isNotEmpty) 'secretUser': secretUser,
-        if (secretPass.isNotEmpty) 'secretPass': secretPass,
-        if (expiresAtMs > 0) 'expiresAtMs': expiresAtMs,
-      };
+    'id': id,
+    'kind': kind.name,
+    'name': name,
+    'mime': mime,
+    'size': size,
+    'addedAtMs': addedAtMs,
+    'text': text,
+    'tag': tag,
+    'pinned': pinned,
+    'openAtMs': openAtMs,
+    if (secretUser.isNotEmpty) 'secretUser': secretUser,
+    if (secretPass.isNotEmpty) 'secretPass': secretPass,
+    if (expiresAtMs > 0) 'expiresAtMs': expiresAtMs,
+  };
 
   /// أي نوع غير معروف يُعامَل كملف حتى لا يضيع شيء.
   static Vault2Kind kindFrom(String? raw) {
@@ -153,20 +154,20 @@ class Vault2Item {
   }
 
   factory Vault2Item.fromJson(Map<String, dynamic> j) => Vault2Item(
-        id: '${j['id'] ?? ''}',
-        kind: kindFrom(j['kind'] as String?),
-        name: '${j['name'] ?? ''}',
-        mime: '${j['mime'] ?? ''}',
-        size: (j['size'] as num?)?.toInt() ?? 0,
-        addedAtMs: (j['addedAtMs'] as num?)?.toInt() ?? 0,
-        text: '${j['text'] ?? ''}',
-        tag: '${j['tag'] ?? ''}',
-        pinned: j['pinned'] == true,
-        openAtMs: (j['openAtMs'] as num?)?.toInt() ?? 0,
-        secretUser: '${j['secretUser'] ?? ''}',
-        secretPass: '${j['secretPass'] ?? ''}',
-        expiresAtMs: (j['expiresAtMs'] as num?)?.toInt() ?? 0,
-      );
+    id: '${j['id'] ?? ''}',
+    kind: kindFrom(j['kind'] as String?),
+    name: '${j['name'] ?? ''}',
+    mime: '${j['mime'] ?? ''}',
+    size: (j['size'] as num?)?.toInt() ?? 0,
+    addedAtMs: (j['addedAtMs'] as num?)?.toInt() ?? 0,
+    text: '${j['text'] ?? ''}',
+    tag: '${j['tag'] ?? ''}',
+    pinned: j['pinned'] == true,
+    openAtMs: (j['openAtMs'] as num?)?.toInt() ?? 0,
+    secretUser: '${j['secretUser'] ?? ''}',
+    secretPass: '${j['secretPass'] ?? ''}',
+    expiresAtMs: (j['expiresAtMs'] as num?)?.toInt() ?? 0,
+  );
 
   Vault2Item copyWith({
     String? id,
@@ -178,22 +179,21 @@ class Vault2Item {
     String? secretUser,
     String? secretPass,
     int? expiresAtMs,
-  }) =>
-      Vault2Item(
-        id: id ?? this.id,
-        kind: kind,
-        name: name ?? this.name,
-        mime: mime,
-        size: size,
-        addedAtMs: addedAtMs,
-        text: text ?? this.text,
-        tag: tag ?? this.tag,
-        pinned: pinned ?? this.pinned,
-        openAtMs: openAtMs ?? this.openAtMs,
-        secretUser: secretUser ?? this.secretUser,
-        secretPass: secretPass ?? this.secretPass,
-        expiresAtMs: expiresAtMs ?? this.expiresAtMs,
-      );
+  }) => Vault2Item(
+    id: id ?? this.id,
+    kind: kind,
+    name: name ?? this.name,
+    mime: mime,
+    size: size,
+    addedAtMs: addedAtMs,
+    text: text ?? this.text,
+    tag: tag ?? this.tag,
+    pinned: pinned ?? this.pinned,
+    openAtMs: openAtMs ?? this.openAtMs,
+    secretUser: secretUser ?? this.secretUser,
+    secretPass: secretPass ?? this.secretPass,
+    expiresAtMs: expiresAtMs ?? this.expiresAtMs,
+  );
 }
 
 /// الفهرس الكامل للجيب: عناصره الأربعة الأدراج. يُشفَّر كوحدة واحدة.
@@ -205,9 +205,9 @@ class Vault2Index {
   const Vault2Index({this.items = const []});
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'version': 2,
-        'items': items.map((i) => i.toJson()).toList(),
-      };
+    'version': 2,
+    'items': items.map((i) => i.toJson()).toList(),
+  };
 
   factory Vault2Index.fromJson(Map<String, dynamic> j) {
     final items = <Vault2Item>[];

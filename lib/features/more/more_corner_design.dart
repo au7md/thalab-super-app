@@ -277,10 +277,7 @@ class MoreCornerSectionTitle extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Divider(
-              height: 1,
-              color: ThalabPalette.border(context),
-            ),
+            child: Divider(height: 1, color: ThalabPalette.border(context)),
           ),
         ],
       ),
@@ -382,11 +379,7 @@ class MoreCornerScaffold extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            MoreCornerHeader(
-              title: title,
-              subtitle: subtitle,
-              action: action,
-            ),
+            MoreCornerHeader(title: title, subtitle: subtitle, action: action),
             Expanded(
               child: ListView(
                 padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 28),

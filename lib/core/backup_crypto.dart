@@ -112,10 +112,11 @@ class BackupCrypto {
     if (iterations < minAcceptedIterations ||
         iterations > maxAcceptedIterations) {
       throw ArgumentError.value(
-          iterations,
-          'iterations',
-          lookupAppLocalizations(LocaleController.instance.locale.value)
-              .backupCryptoOutOfRange);
+        iterations,
+        'iterations',
+        lookupAppLocalizations(LocaleController.instance.locale.value)
+            .backupCryptoOutOfRange,
+      );
     }
     final salt = _randomBytes(_saltLen);
     final nonce = _randomBytes(_nonceLen);
@@ -133,12 +134,7 @@ class BackupCrypto {
     final cipher = GCMBlockCipher(AESEngine())
       ..init(
         true,
-        AEADParameters(
-          KeyParameter(key),
-          _tagBits,
-          nonce,
-          _aad(header),
-        ),
+        AEADParameters(KeyParameter(key), _tagBits, nonce, _aad(header)),
       );
     final ct = cipher.process(Uint8List.fromList(utf8.encode(plaintextJson)));
     final envelope = <String, dynamic>{
@@ -229,8 +225,7 @@ class BackupCrypto {
   static Future<String> encryptBackupJsonAsync(
     String plaintextJson,
     String password,
-  ) =>
-      compute(_encryptJob, <String>[plaintextJson, password]);
+  ) => compute(_encryptJob, <String>[plaintextJson, password]);
 
   static String _encryptJob(List<String> args) =>
       encryptBackupJson(args[0], args[1]);

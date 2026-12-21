@@ -61,7 +61,7 @@ void main() {
 
     test('الموجة في الخلفية ومخزنة، والجاهزية لا تنتظرها', () {
       expect(trimmer, contains('_waveCache'));
-      expect(trimmer, contains('unawaited(_fetchWave(path)'));
+      expect(trimmer, matches(RegExp(r'unawaited\(\s*_fetchWave\(path\)')));
       expect(trimmer, isNot(contains('final wave = await _fetchWave(path);')));
     });
 

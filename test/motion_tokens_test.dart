@@ -12,8 +12,9 @@ void main() {
     expect(ThalabMotion.staggerCap, const Duration(milliseconds: 180));
   });
 
-  testWidgets('تقليل الحركة: FadeSlideIn يظهر فورًا بلا انتظار',
-      (tester) async {
+  testWidgets('تقليل الحركة: FadeSlideIn يظهر فورًا بلا انتظار', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: MediaQuery(
@@ -25,8 +26,9 @@ void main() {
         ),
       ),
     );
-    final opacity =
-        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));
+    final opacity = tester.widget<AnimatedOpacity>(
+      find.byType(AnimatedOpacity),
+    );
     expect(opacity.opacity, 1);
     expect(opacity.duration, Duration.zero);
   });

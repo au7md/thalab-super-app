@@ -18,9 +18,9 @@ void main() {
     const channel = MethodChannel(ScreenAwake.channelName);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return null;
-    });
+          calls.add(call);
+          return null;
+        });
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
@@ -34,8 +34,8 @@ void main() {
   });
 
   test('عقد القبلة: يقظة عند الفتح وإطفاء عند المغادرة والخلفية', () {
-    final qibla =
-        File('lib/features/rafiq/qibla_screen.dart').readAsStringSync();
+    final qibla = File('lib/features/rafiq/qibla_screen.dart')
+        .readAsStringSync();
     final mainActivity = File(
       'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt',
     ).readAsStringSync();
@@ -56,14 +56,15 @@ void main() {
   });
 
   test('بطاقة رفيقي تفتح شاشة اليوم لا مركز الإشعارات', () {
-    final home =
-        File('lib/features/rafiq/rafiq_tab_doors.dart').readAsStringSync();
+    final home = File('lib/features/rafiq/rafiq_tab_doors.dart')
+        .readAsStringSync();
     final card = home.substring(home.indexOf('index: 5,'));
     expect(card, contains('_open(const RafiqiScreen())'));
   });
 
-  testWidgets('شاشة رفيقي تعرض رفيق اليوم ببيانات حقيقية محفوظة',
-      (tester) async {
+  testWidgets('شاشة رفيقي تعرض رفيق اليوم ببيانات حقيقية محفوظة', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

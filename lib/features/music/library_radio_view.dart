@@ -90,17 +90,17 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
   }
 
   LibraryRadioQueue _generate() => generateLibraryRadioQueue(
-        tracks: widget.tracks,
-        mode: _mode,
-        favorites: widget.favorites,
-        playCounts: widget.playCounts,
-        stats: widget.stats,
-        recentIds: widget.recentIds,
-        titleOf: widget.titleOf,
-        nowMs: DateTime.now().millisecondsSinceEpoch,
-        shuffle: _shuffle,
-        artist: _artist,
-      );
+    tracks: widget.tracks,
+    mode: _mode,
+    favorites: widget.favorites,
+    playCounts: widget.playCounts,
+    stats: widget.stats,
+    recentIds: widget.recentIds,
+    titleOf: widget.titleOf,
+    nowMs: DateTime.now().millisecondsSinceEpoch,
+    shuffle: _shuffle,
+    artist: _artist,
+  );
 
   void _regenerate() => setState(() => _queue = _generate());
 
@@ -115,15 +115,16 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
       };
 
   String _ruleText(AppLocalizations l) => switch (_mode) {
-        LibraryRadioMode.rediscover => l.musicRadioRuleRediscover,
-        LibraryRadioMode.favorites => l.musicRadioRuleFavorites,
-        LibraryRadioMode.recentlyAdded => l.musicRadioRuleRecentlyAdded,
-        LibraryRadioMode.unplayed => l.musicRadioRuleUnplayed,
-        LibraryRadioMode.mostPlayed => l.musicRadioRuleMostPlayed,
-        LibraryRadioMode.artist => _artist.isEmpty
-            ? l.musicRadioPickArtist
-            : l.musicRadioRuleArtist(_artist),
-      };
+    LibraryRadioMode.rediscover => l.musicRadioRuleRediscover,
+    LibraryRadioMode.favorites => l.musicRadioRuleFavorites,
+    LibraryRadioMode.recentlyAdded => l.musicRadioRuleRecentlyAdded,
+    LibraryRadioMode.unplayed => l.musicRadioRuleUnplayed,
+    LibraryRadioMode.mostPlayed => l.musicRadioRuleMostPlayed,
+    LibraryRadioMode.artist =>
+      _artist.isEmpty
+          ? l.musicRadioPickArtist
+          : l.musicRadioRuleArtist(_artist),
+  };
 
   static const Map<LibraryRadioMode, IconData> _modeIcons = {
     LibraryRadioMode.rediscover: Icons.history_rounded,
@@ -187,9 +188,8 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
     // رسالة صادقة لكل سبب رفض: التكرار غير بلوغ السقف.
     if (widget.stations.length >= libraryRadioStationsCap &&
         !widget.stations.any((s) => s.name == name)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.musicRadioStationCapReached)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.musicRadioStationCapReached)));
       return;
     }
     final ok = await widget.onSaveStation(
@@ -217,8 +217,8 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
     final shown = q.isEmpty
         ? _queue.tracks
         : _queue.tracks
-            .where((t) => trackMatchesQuery(t, widget.titleOf(t), q))
-            .toList();
+              .where((t) => trackMatchesQuery(t, widget.titleOf(t), q))
+              .toList();
     var stagger = 0;
     Duration nextDelay() =>
         Duration(milliseconds: 30 + (stagger++).clamp(0, 8) * 40);
@@ -305,8 +305,11 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.radio_rounded,
-              color: ThalabPalette.accentIcon(context), size: 28),
+          Icon(
+            Icons.radio_rounded,
+            color: ThalabPalette.accentIcon(context),
+            size: 28,
+          ),
           const SizedBox(width: ThalabSpacing.xl),
           Expanded(
             child: Column(
@@ -369,10 +372,10 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
               if (mode == LibraryRadioMode.artist && _artist.isEmpty) {
                 final artists = libraryRadioArtists(widget.tracks);
                 if (artists.isNotEmpty) {
-                  _artist = (artists
-                        ..sort((a, b) => b.count.compareTo(a.count)))
-                      .first
-                      .name;
+                  _artist =
+                      (artists..sort((a, b) => b.count.compareTo(a.count)))
+                          .first
+                          .name;
                 }
               }
               _queue = _generate();
@@ -531,8 +534,10 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
             ),
           ),
           onPressed: _regenerate,
-          icon: Icon(Icons.refresh_rounded,
-              color: ThalabPalette.accentIcon(context)),
+          icon: Icon(
+            Icons.refresh_rounded,
+            color: ThalabPalette.accentIcon(context),
+          ),
           label: Text(
             l.musicRadioRegenerate,
             style: TextStyle(
@@ -554,8 +559,10 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
           onPressed: (_mode == LibraryRadioMode.artist && _artist.isEmpty)
               ? null
               : _askSaveStation,
-          icon: Icon(Icons.bookmark_add_rounded,
-              color: ThalabPalette.accent(context)),
+          icon: Icon(
+            Icons.bookmark_add_rounded,
+            color: ThalabPalette.accent(context),
+          ),
           label: Text(
             l.musicRadioSaveStation,
             style: TextStyle(
@@ -594,8 +601,10 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 minTileHeight: 56,
-                leading: Icon(Icons.radio_rounded,
-                    color: ThalabPalette.accent(context)),
+                leading: Icon(
+                  Icons.radio_rounded,
+                  color: ThalabPalette.accent(context),
+                ),
                 title: Text(
                   station.name,
                   maxLines: 1,
@@ -615,7 +624,9 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                         : l.musicRadioOrderRule,
                   ),
                   style: TextStyle(
-                      fontSize: 11.5, color: MusicSunny.muted(context)),
+                    fontSize: 11.5,
+                    color: MusicSunny.muted(context),
+                  ),
                 ),
                 trailing: IconButton(
                   tooltip: l.musicRadioDeleteStation(station.name),

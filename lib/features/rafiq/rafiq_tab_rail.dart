@@ -9,7 +9,8 @@ extension _RafiqTabRail on _RafiqTabState {
   /// الغد لا وقت فجر اليوم المنقضي (nextPrayer يرجع none حينها).
   Widget _timesRail(PrayerTimes? pt, Prayer nextPrayer) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final afterIsha = pt != null &&
+    final afterIsha =
+        pt != null &&
         nextPrayer == Prayer.none &&
         DateTime.now().isAfter(pt.isha);
     final highlighted = afterIsha ? Prayer.fajr : nextPrayer;
@@ -76,8 +77,8 @@ extension _RafiqTabRail on _RafiqTabState {
                           color: e.$1 == highlighted
                               ? Colors.white
                               : (isDark
-                                  ? FoxBrand.nightInk
-                                  : const Color(0xFF241A12)),
+                                    ? FoxBrand.nightInk
+                                    : const Color(0xFF241A12)),
                         ),
                       ),
                     ),

@@ -19,17 +19,17 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 Widget _app(Widget home, Locale locale) => MaterialApp(
-      theme: ThalabTheme.lightTheme,
-      locale: locale,
-      supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: home,
-    );
+  theme: ThalabTheme.lightTheme,
+  locale: locale,
+  supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: home,
+);
 
 void main() {
   setUpAll(loadFonts);
@@ -47,21 +47,31 @@ void main() {
       expect(ar.hijriOffsetExact, 'مضبوط (0)');
       expect(ar.hijriOffsetValue('+1', 1), '+1 يوم');
       expect(ar.hijriOffsetValue('-2', 2), '-2 يوم');
-      expect(ar.hijriWhiteDaysToday(13, 'رجب'),
-          'اليوم من الأيام البيض المباركة (13 رجب)');
-      expect(ar.hijriWhiteDaysUpcoming('شعبان'),
-          'الأيام البيض القادمة (13، 14، 15 شعبان)');
+      expect(
+        ar.hijriWhiteDaysToday(13, 'رجب'),
+        'اليوم من الأيام البيض المباركة (13 رجب)',
+      );
+      expect(
+        ar.hijriWhiteDaysUpcoming('شعبان'),
+        'الأيام البيض القادمة (13، 14، 15 شعبان)',
+      );
       expect(ar.hijriFastMonThu, 'اليوم يُستحب صيامه (سنة الإثنين والخميس)');
       expect(ar.hijriUpcomingEvents, 'المناسبات الإسلامية القادمة');
-      expect(ar.hijriEventDateLine(10, 'محرم', '25 يونيو 2026 م'),
-          '10 محرم • يوافق 25 يونيو 2026 م');
+      expect(
+        ar.hijriEventDateLine(10, 'محرم', '25 يونيو 2026 م'),
+        '10 محرم • يوافق 25 يونيو 2026 م',
+      );
       expect(ar.hijriMonthYear('رمضان', 1448), 'رمضان 1448 هـ');
       expect(ar.hijriCorrespondsMonth('مارس', 2027), 'يوافق مارس 2027 م');
-      expect(ar.hijriSelectedWhiteDay,
-          'يوم من الأيام البيض المباركة — يُستحب صيامه.');
+      expect(
+        ar.hijriSelectedWhiteDay,
+        'يوم من الأيام البيض المباركة — يُستحب صيامه.',
+      );
       expect(ar.hijriEventAshuraTitle, 'يوم عاشوراء');
-      expect(ar.hijriEventArafahVirtue,
-          'صيامه يكفّر السنة الماضية والباقية لغير الحاج.');
+      expect(
+        ar.hijriEventArafahVirtue,
+        'صيامه يكفّر السنة الماضية والباقية لغير الحاج.',
+      );
     });
 
     test('صيغ «بعد كذا يوم» العربية كما كانت، والإنجليزية سليمة', () {
@@ -121,8 +131,9 @@ void main() {
       expect(fav.titleFor(ar), 'المفضلة');
       expect(fav.subtitleFor(ar), 'أذكارك المحفوظة');
       // مرجع الاسم إطار واجهة؛ نص الاسم ومعناه يبقيان عربيًا.
-      final names =
-          adhkarCategories(l10n: en).firstWhere((c) => c.key == 'asma').items;
+      final names = adhkarCategories(l10n: en)
+          .firstWhere((c) => c.key == 'asma')
+          .items;
       expect(names.first.reference, 'Name 1');
       expect(arabic.hasMatch(names.first.text), isTrue);
     });
@@ -130,13 +141,17 @@ void main() {
     test('نصوص المركز والقارئ العربية كما كانت', () {
       expect(ar.adhkarHubStats(8, 300), '8 أقسام · 300 ذكرًا');
       expect(ar.adhkarSearchHint, 'ابحث في الأذكار أو الأدعية أو الأبواب...');
-      expect(ar.adhkarOpenSemantic('أذكار الصباح', 2, 10),
-          'فتح أذكار الصباح، أُنجز 2 من 10');
+      expect(
+        ar.adhkarOpenSemantic('أذكار الصباح', 2, 10),
+        'فتح أذكار الصباح، أُنجز 2 من 10',
+      );
       expect(ar.adhkarNoSearchResults, 'ما فيش نتيجة للبحث');
       expect(ar.adhkarCopied, 'تم نسخ الذكر بنجاح');
       expect(ar.adhkarItemDone(1), 'الذكر 1 · تمّ');
-      expect(ar.adhkarCounterSemantic(1, 2, 3),
-          'اضغط للتسبيح، الذكر 1، المتبقي 2 من 3');
+      expect(
+        ar.adhkarCounterSemantic(1, 2, 3),
+        'اضغط للتسبيح، الذكر 1، المتبقي 2 من 3',
+      );
       for (final text in [
         en.adhkarHubStats(8, 300),
         en.adhkarSearchHint,
@@ -151,32 +166,48 @@ void main() {
 
   group('القبلة ورئيسية رفيق', () {
     test('حروف البوصلة وتسميات الموقع المحفوظة', () {
-      expect([ar.qiblaDialN, ar.qiblaDialE, ar.qiblaDialS, ar.qiblaDialW],
-          ['ش', 'ق', 'ج', 'غ']);
-      expect([en.qiblaDialN, en.qiblaDialE, en.qiblaDialS, en.qiblaDialW],
-          ['N', 'E', 'S', 'W']);
+      expect(
+        [ar.qiblaDialN, ar.qiblaDialE, ar.qiblaDialS, ar.qiblaDialW],
+        ['ش', 'ق', 'ج', 'غ'],
+      );
+      expect(
+        [en.qiblaDialN, en.qiblaDialE, en.qiblaDialS, en.qiblaDialW],
+        ['N', 'E', 'S', 'W'],
+      );
       // تسمية مدينة قبلة مختصرة وتسمية GPS محفوظة تُعرضان بالإنجليزية.
       expect(resolveLocationLabel(ar, 'المنصورة، مصر'), 'المنصورة، مصر');
       expect(resolveLocationLabel(en, 'المنصورة، مصر'), 'Mansoura, Egypt');
       expect(resolveLocationLabel(en, 'طنطا، مصر'), 'Tanta, Egypt');
-      expect(resolveLocationLabel(ar, 'موقعك الحالي (30.04, 31.24)'),
-          'موقعك الحالي (30.04, 31.24)');
-      expect(resolveLocationLabel(en, 'موقعك الحالي (30.04, 31.24)'),
-          'Your current location (30.04, 31.24)');
-      expect(resolveLocationLabel(ar, 'Your current location (30.04, 31.24)'),
-          'موقعك الحالي (30.04, 31.24)');
+      expect(
+        resolveLocationLabel(ar, 'موقعك الحالي (30.04, 31.24)'),
+        'موقعك الحالي (30.04, 31.24)',
+      );
+      expect(
+        resolveLocationLabel(en, 'موقعك الحالي (30.04, 31.24)'),
+        'Your current location (30.04, 31.24)',
+      );
+      expect(
+        resolveLocationLabel(ar, 'Your current location (30.04, 31.24)'),
+        'موقعك الحالي (30.04, 31.24)',
+      );
     });
 
     test('البانر الوقتي: العربي كما كان والدعاء المقتبس يبقى عربيًا', () {
       expect(ar.rafiqHomeTimelyAfterPrayerTitle, 'أذكار بعد الصلاة');
-      expect(ar.rafiqHomeTimelyAfterPrayerSubtitle('الفجر'),
-          'دُبُر صلاة الفجر — استغفر الله ثلاثاً وسبّح');
+      expect(
+        ar.rafiqHomeTimelyAfterPrayerSubtitle('الفجر'),
+        'دُبُر صلاة الفجر — استغفر الله ثلاثاً وسبّح',
+      );
       expect(ar.rafiqHomeTimelyAfterPrayerBadge, 'وقت الفرض الآن');
       expect(ar.rafiqHomeTimelySleepBadge, 'قبل المنام');
-      expect(en.rafiqHomeTimelyWakingSubtitle,
-          'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور');
-      expect(en.rafiqHomeTimelyMorningSubtitle,
-          contains('fortify your day with dhikr'));
+      expect(
+        en.rafiqHomeTimelyWakingSubtitle,
+        'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور',
+      );
+      expect(
+        en.rafiqHomeTimelyMorningSubtitle,
+        contains('fortify your day with dhikr'),
+      );
       expect(arabic.hasMatch(en.rafiqHomeTimelyAfterPrayerTitle), isFalse);
     });
   });
@@ -205,7 +236,9 @@ void main() {
       expect(find.text("Today's Hijri date"), findsOneWidget);
       for (var i = 0; i < 4; i++) {
         await t.drag(
-            find.byType(ListView).hitTestable().first, const Offset(0, -500));
+          find.byType(ListView).hitTestable().first,
+          const Offset(0, -500),
+        );
         await t.pump(const Duration(milliseconds: 200));
       }
       expect(find.text('Upcoming Islamic occasions'), findsNothing);
@@ -213,8 +246,9 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('مركز الأذكار وقارئه بالإنجليزية، والنص يبقى عربيًا',
-        (t) async {
+    testWidgets('مركز الأذكار وقارئه بالإنجليزية، والنص يبقى عربيًا', (
+      t,
+    ) async {
       t.view.physicalSize = const Size(1080, 2340);
       t.view.devicePixelRatio = 2.75;
       addTearDown(t.view.reset);
@@ -226,15 +260,17 @@ void main() {
       expect(find.text('Morning adhkar'), findsWidgets);
       expect(t.takeException(), isNull);
 
-      await t.pumpWidget(_app(
-        AdhkarReaderScreen(
-          title: 'Morning adhkar',
-          categoryKey: 'sabah',
-          items: AdhkarRepository.morningAdhkar,
-          accent: const Color(0xFFD97706),
+      await t.pumpWidget(
+        _app(
+          AdhkarReaderScreen(
+            title: 'Morning adhkar',
+            categoryKey: 'sabah',
+            items: AdhkarRepository.morningAdhkar,
+            accent: const Color(0xFFD97706),
+          ),
+          const Locale('en'),
         ),
-        const Locale('en'),
-      ));
+      );
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }

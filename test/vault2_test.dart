@@ -159,10 +159,7 @@ void main() {
       );
       expect(Vault2Crypto.decryptBytes(blob, k2), isNull);
       expect(
-        Vault2Crypto.decryptBytes(
-          Uint8List.fromList(blob.sublist(0, 20)),
-          k1,
-        ),
+        Vault2Crypto.decryptBytes(Uint8List.fromList(blob.sublist(0, 20)), k1),
         isNull,
       );
       expect(Vault2Crypto.decryptBytes(Uint8List(4), k1), isNull);
@@ -236,22 +233,24 @@ void main() {
     });
 
     test('الفهرس يُحفظ ويُقرأ، ومجلدات فهرس قديم تُتجاهل بلا فقد عناصر', () {
-      final parsed = Vault2Index.parse(jsonEncode(<String, dynamic>{
-        'version': 1,
-        'folders': [
-          {'id': 'f-1', 'name': 'ملفات', 'createdAtMs': 1},
-        ],
-        'items': [
-          {
-            'id': 'i-1',
-            'kind': 'photo',
-            'name': 'صورة.jpg',
-            'folderId': 'f-1',
-            'size': 1234,
-            'addedAtMs': 2,
-          },
-        ],
-      }));
+      final parsed = Vault2Index.parse(
+        jsonEncode(<String, dynamic>{
+          'version': 1,
+          'folders': [
+            {'id': 'f-1', 'name': 'ملفات', 'createdAtMs': 1},
+          ],
+          'items': [
+            {
+              'id': 'i-1',
+              'kind': 'photo',
+              'name': 'صورة.jpg',
+              'folderId': 'f-1',
+              'size': 1234,
+              'addedAtMs': 2,
+            },
+          ],
+        }),
+      );
       expect(parsed.items.length, 1);
       expect(parsed.items.first.kind, Vault2Kind.photo);
       expect(parsed.items.first.size, 1234);
@@ -296,45 +295,43 @@ void main() {
       if (await tempDir.exists()) await tempDir.delete(recursive: true);
     });
 
-    test('فشل التحقق بعد الكتابة بيتسجل في سجل الأخطاء ويرمي زي ما هو',
-        () async {
-      final store = Vault2Store.instance;
-      expect(await store.setup('123456'), isTrue);
-      await ErrorLog.instance.clear();
-      Vault2Store.debugWriteHook = (file, bytes) async {
-        // بايتات مش صالحة: فك التحقق هيرمي، فالموضع هيتسجل.
-        await file.writeAsBytes(Uint8List(64));
-      };
-      try {
-        await expectLater(
-          store.importBytes(
-            bytes: Uint8List.fromList(<int>[1, 2, 3, 4]),
-            name: 'x.bin',
-          ),
-          throwsA(isA<Vault2Exception>()),
-        );
-      } finally {
-        Vault2Store.debugWriteHook = null;
-      }
-      // التسجيل بيتم في طابور غير متزامن؛ نستناه يقفل قبل القراءة.
-      await pumpEventQueue();
-      final items = await ErrorLog.instance.entries();
-      final logged = items
-          .where((e) => e['w'] == 'vault2:write-verify-failed')
-          .toList();
-      expect(logged, hasLength(1), reason: 'التسجيل بيحصل عند الفشل');
-      expect(logged.single['x'], isNotEmpty, reason: 'نوع الخطأ متسجل');
-      expect(store.fileCount, 0, reason: 'مفيش عنصر اتضاف بعد الفشل');
-    });
+    test(
+      'فشل التحقق بعد الكتابة بيتسجل في سجل الأخطاء ويرمي زي ما هو',
+      () async {
+        final store = Vault2Store.instance;
+        expect(await store.setup('123456'), isTrue);
+        await ErrorLog.instance.clear();
+        Vault2Store.debugWriteHook = (file, bytes) async {
+          // بايتات مش صالحة: فك التحقق هيرمي، فالموضع هيتسجل.
+          await file.writeAsBytes(Uint8List(64));
+        };
+        try {
+          await expectLater(
+            store.importBytes(
+              bytes: Uint8List.fromList(<int>[1, 2, 3, 4]),
+              name: 'x.bin',
+            ),
+            throwsA(isA<Vault2Exception>()),
+          );
+        } finally {
+          Vault2Store.debugWriteHook = null;
+        }
+        // التسجيل بيتم في طابور غير متزامن؛ نستناه يقفل قبل القراءة.
+        await pumpEventQueue();
+        final items = await ErrorLog.instance.entries();
+        final logged = items
+            .where((e) => e['w'] == 'vault2:write-verify-failed')
+            .toList();
+        expect(logged, hasLength(1), reason: 'التسجيل بيحصل عند الفشل');
+        expect(logged.single['x'], isNotEmpty, reason: 'نوع الخطأ متسجل');
+        expect(store.fileCount, 0, reason: 'مفيش عنصر اتضاف بعد الفشل');
+      },
+    );
 
     test('حساب وملاحظة وكبسولة في أدراجها بعدّادات صادقة', () async {
       final store = Vault2Store.instance;
       expect(await store.setup('123456'), isTrue);
-      await store.addAccount(
-        title: 'بنك',
-        user: 'ahmed.bank',
-        pass: 's3cret',
-      );
+      await store.addAccount(title: 'بنك', user: 'ahmed.bank', pass: 's3cret');
       await store.addNote('ملاحظة', 'نص');
       await store.addCapsule(
         'للمستقبل',
@@ -363,8 +360,9 @@ void main() {
       await store.addNote(
         'مؤقتة',
         'تختفي',
-        expiresAtMs:
-            DateTime.now().subtract(const Duration(hours: 1)).millisecondsSinceEpoch,
+        expiresAtMs: DateTime.now()
+            .subtract(const Duration(hours: 1))
+            .millisecondsSinceEpoch,
       );
       await store.addNote('باقية', 'تبقى');
       store.lock();
@@ -405,8 +403,11 @@ void main() {
       expect(await store.unlock('135790'), isFalse);
       expect(await store.unlock('246801'), isTrue);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(Vault2Store.kKekBundleV3), isNotNull,
-          reason: 'الملح والمغلّف لازم يتكتبوا حزمة ذرية واحدة');
+      expect(
+        prefs.getString(Vault2Store.kKekBundleV3),
+        isNotNull,
+        reason: 'الملح والمغلّف لازم يتكتبوا حزمة ذرية واحدة',
+      );
     });
 
     test('نتائج الإنشاء مكتوبة النوع لكل سبب', () async {
@@ -415,9 +416,13 @@ void main() {
       expect(await store.setupDetailed('111111'), Vault2SetupResult.weakPin);
       expect(await store.setupDetailed('135790'), Vault2SetupResult.success);
       expect(
-          await store.setupDetailed('246801'), Vault2SetupResult.alreadyExists);
+        await store.setupDetailed('246801'),
+        Vault2SetupResult.alreadyExists,
+      );
       expect(
-          await store.changePinDetailed('000000'), Vault2SetupResult.weakPin);
+        await store.changePinDetailed('000000'),
+        Vault2SetupResult.weakPin,
+      );
     });
 
     test('إنشاء فوق فهرس موجود بلا مفتاح مرفوض', () async {
@@ -429,43 +434,49 @@ void main() {
       expect(await store.setup('135790'), isFalse);
       final prefs = await SharedPreferences.getInstance();
       expect(
-          prefs.getString(Vault2Store.kIndex), 'v2:existing-encrypted-index');
+        prefs.getString(Vault2Store.kIndex),
+        'v2:existing-encrypted-index',
+      );
       expect(
-          await store.setupDetailed('135790'), Vault2SetupResult.orphanIndex);
+        await store.setupDetailed('135790'),
+        Vault2SetupResult.orphanIndex,
+      );
       expect(await store.hasOrphanIndex(), isTrue);
       await store.deleteOrphanIndex();
       expect(await store.hasOrphanIndex(), isFalse);
       expect(await store.setupDetailed('135790'), Vault2SetupResult.success);
     });
 
-    test('تطهير بقايا القديمة يحذف مفاتيحها بلا قراءة، والمسح يصفّر الكل',
-        () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'thalab_vault_notes_json': 'OLD_NOTES_BLOB',
-        'thalab_time_capsules_json': 'OLD_CAPS_BLOB',
-        'vault_dek_wrapped_v1': 'OLD_WRAPPED',
-        'vault_pin_hash_v2': 'OLD_PIN_HASH',
-        'vault_notes_count': 2,
-        'vault_capsules_count': 1,
-        'vault2_legacy_migrated': true,
-      });
-      await Vault2Store.purgeOldVaultRemnants();
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('thalab_vault_notes_json'), isNull);
-      expect(prefs.getString('thalab_time_capsules_json'), isNull);
-      expect(prefs.getString('vault_dek_wrapped_v1'), isNull);
-      expect(prefs.getString('vault_pin_hash_v2'), isNull);
-      expect(prefs.getInt('vault_notes_count'), isNull);
-      final store = Vault2Store.instance;
-      await store.setup('123456');
-      await store.addNote('ملاحظة', 'نص');
-      await store.wipe();
-      expect(await store.hasPin(), isFalse);
-      expect(prefs.getString(Vault2Store.kIndex), isNull);
-      expect(prefs.getString(Vault2Store.kKekBundleV3), isNull);
-      expect(prefs.getBool('vault2_legacy_migrated'), isNull);
-      expect(store.items, isEmpty);
-      expect(store.unlocked, isFalse);
-    });
+    test(
+      'تطهير بقايا القديمة يحذف مفاتيحها بلا قراءة، والمسح يصفّر الكل',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          'thalab_vault_notes_json': 'OLD_NOTES_BLOB',
+          'thalab_time_capsules_json': 'OLD_CAPS_BLOB',
+          'vault_dek_wrapped_v1': 'OLD_WRAPPED',
+          'vault_pin_hash_v2': 'OLD_PIN_HASH',
+          'vault_notes_count': 2,
+          'vault_capsules_count': 1,
+          'vault2_legacy_migrated': true,
+        });
+        await Vault2Store.purgeOldVaultRemnants();
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('thalab_vault_notes_json'), isNull);
+        expect(prefs.getString('thalab_time_capsules_json'), isNull);
+        expect(prefs.getString('vault_dek_wrapped_v1'), isNull);
+        expect(prefs.getString('vault_pin_hash_v2'), isNull);
+        expect(prefs.getInt('vault_notes_count'), isNull);
+        final store = Vault2Store.instance;
+        await store.setup('123456');
+        await store.addNote('ملاحظة', 'نص');
+        await store.wipe();
+        expect(await store.hasPin(), isFalse);
+        expect(prefs.getString(Vault2Store.kIndex), isNull);
+        expect(prefs.getString(Vault2Store.kKekBundleV3), isNull);
+        expect(prefs.getBool('vault2_legacy_migrated'), isNull);
+        expect(store.items, isEmpty);
+        expect(store.unlocked, isFalse);
+      },
+    );
   });
 }

@@ -10,18 +10,23 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       _refresh(() => _isLoading = true);
     }
     final prefs = await SharedPreferences.getInstance();
-    final savedFavs =
-        (prefs.getStringList(_GalleryScreenState._favKey) ?? []).toSet();
+    final savedFavs = (prefs.getStringList(_GalleryScreenState._favKey) ?? [])
+        .toSet();
     final savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
-    final savedCols =
-        (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
+    final savedCols = (prefs.getInt('gallery_grid_cols') ?? 3)
+        .clamp(2, 6)
+        .toInt();
     final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
-    final savedGrouping = GalleryGrouping.values[
-        (prefs.getInt('gallery_grouping') ?? 0)
-            .clamp(0, GalleryGrouping.values.length - 1)];
-    final savedAlbumSort = GalleryAlbumSort.values[
-        (prefs.getInt('gallery_album_sort') ?? 0)
-            .clamp(0, GalleryAlbumSort.values.length - 1)];
+    final savedGrouping =
+        GalleryGrouping.values[(prefs.getInt('gallery_grouping') ?? 0).clamp(
+          0,
+          GalleryGrouping.values.length - 1,
+        )];
+    final savedAlbumSort =
+        GalleryAlbumSort.values[(prefs.getInt('gallery_album_sort') ?? 0).clamp(
+          0,
+          GalleryAlbumSort.values.length - 1,
+        )];
 
     final ps = await PhotoManager.requestPermissionExtend();
     if (!ps.isAuth && !ps.hasAccess) {
@@ -43,7 +48,7 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     try {
       final filter = FilterOptionGroup(
         orders: [
-          const OrderOption(type: OrderOptionType.createDate, asc: false)
+          const OrderOption(type: OrderOptionType.createDate, asc: false),
         ],
       );
       final paths = await PhotoManager.getAssetPathList(
@@ -72,7 +77,8 @@ extension _GalleryScreenLoad on _GalleryScreenState {
         final ids = loaded.map((a) => a.id).toSet();
         final now = DateTime.now();
         _recentSaves.removeWhere(
-            (_, t) => now.difference(t) > const Duration(minutes: 2));
+          (_, t) => now.difference(t) > const Duration(minutes: 2),
+        );
         final keep = _allAssets
             .where((a) => _recentSaves.containsKey(a.id) && !ids.contains(a.id))
             .toList();
@@ -83,10 +89,16 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       int imgs = 0, vids = 0;
       try {
         final ip = await PhotoManager.getAssetPathList(
-            type: RequestType.image, onlyAll: true, filterOption: filter);
+          type: RequestType.image,
+          onlyAll: true,
+          filterOption: filter,
+        );
         if (ip.isNotEmpty) imgs = await ip.first.assetCountAsync;
         final vp = await PhotoManager.getAssetPathList(
-            type: RequestType.video, onlyAll: true, filterOption: filter);
+          type: RequestType.video,
+          onlyAll: true,
+          filterOption: filter,
+        );
         if (vp.isNotEmpty) vids = await vp.first.assetCountAsync;
       } catch (e) {
         debugPrint('gallery counts: $e');
@@ -132,8 +144,9 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       _refresh(() {
         _albums = metas;
         if (_selectedAlbum != null) {
-          final still =
-              metas.where((m) => m.path.id == _selectedAlbum!.path.id);
+          final still = metas.where(
+            (m) => m.path.id == _selectedAlbum!.path.id,
+          );
           _selectedAlbum = still.isEmpty ? null : still.first;
         }
       });
@@ -249,7 +262,8 @@ extension _GalleryScreenLoad on _GalleryScreenState {
   Future<void> _saveFavs() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
-        _GalleryScreenState._favKey, _favoriteIds.toList());
+      _GalleryScreenState._favKey,
+      _favoriteIds.toList(),
+    );
   }
-
 }

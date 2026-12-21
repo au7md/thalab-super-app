@@ -35,10 +35,14 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
               color: ThalabPalette.accent(context).withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon,
-                color: ThalabPalette.readable(
-                    context, ThalabPalette.accent(context)),
-                size: 18),
+            child: Icon(
+              icon,
+              color: ThalabPalette.readable(
+                context,
+                ThalabPalette.accent(context),
+              ),
+              size: 18,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -81,15 +85,18 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color:
-                        ThalabPalette.accent(context).withValues(alpha: 0.10),
+                    color: ThalabPalette.accent(context)
+                        .withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.schedule_rounded,
-                          size: 15, color: Color(0xFFB83A18)),
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 15,
+                        color: Color(0xFFB83A18),
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         timeLabel,
@@ -105,7 +112,9 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
               ),
             ),
           _labelledSwitch(
-            label: reminderSemantics ? l10n.notifReminderSemantics(title) : title,
+            label: reminderSemantics
+                ? l10n.notifReminderSemantics(title)
+                : title,
             value: value,
             onChanged: onChanged,
           ),
@@ -136,10 +145,15 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
             },
             onTimeTap: () async {
               final picked = await _pickTime(
-                  'notif_morning_hour', 'notif_morning_min', _mH, _mM, (h, m) {
-                _mH = h;
-                _mM = m;
-              });
+                'notif_morning_hour',
+                'notif_morning_min',
+                _mH,
+                _mM,
+                (h, m) {
+                  _mH = h;
+                  _mM = m;
+                },
+              );
               if (picked && !_azkarMorning) {
                 setState(() => _azkarMorning = true);
                 await _save('notif_azkar_morning', true);
@@ -159,10 +173,15 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
             },
             onTimeTap: () async {
               final picked = await _pickTime(
-                  'notif_evening_hour', 'notif_evening_min', _eH, _eM, (h, m) {
-                _eH = h;
-                _eM = m;
-              });
+                'notif_evening_hour',
+                'notif_evening_min',
+                _eH,
+                _eM,
+                (h, m) {
+                  _eH = h;
+                  _eM = m;
+                },
+              );
               if (picked && !_azkarEvening) {
                 setState(() => _azkarEvening = true);
                 await _save('notif_azkar_evening', true);
@@ -213,10 +232,15 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
             },
             onTimeTap: () async {
               final picked = await _pickTime(
-                  'notif_sleep_hour', 'notif_sleep_min', _sH, _sM, (h, m) {
-                _sH = h;
-                _sM = m;
-              });
+                'notif_sleep_hour',
+                'notif_sleep_min',
+                _sH,
+                _sM,
+                (h, m) {
+                  _sH = h;
+                  _sM = m;
+                },
+              );
               if (picked && !_azkarSleep) {
                 setState(() => _azkarSleep = true);
                 await _save('notif_azkar_sleep', true);
@@ -235,11 +259,16 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
               _save('notif_daily_dhikr', v);
             },
             onTimeTap: () async {
-              final picked = await _pickTime('notif_daily_dhikr_hour',
-                  'notif_daily_dhikr_min', _dhikrH, _dhikrM, (h, m) {
-                _dhikrH = h;
-                _dhikrM = m;
-              });
+              final picked = await _pickTime(
+                'notif_daily_dhikr_hour',
+                'notif_daily_dhikr_min',
+                _dhikrH,
+                _dhikrM,
+                (h, m) {
+                  _dhikrH = h;
+                  _dhikrM = m;
+                },
+              );
               if (picked && !_dailyDhikr) {
                 setState(() => _dailyDhikr = true);
                 await _save('notif_daily_dhikr', true);
@@ -259,10 +288,15 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
             },
             onTimeTap: () async {
               final picked = await _pickTime(
-                  'notif_wird_hour', 'notif_wird_min', _wH, _wM, (h, m) {
-                _wH = h;
-                _wM = m;
-              });
+                'notif_wird_hour',
+                'notif_wird_min',
+                _wH,
+                _wM,
+                (h, m) {
+                  _wH = h;
+                  _wM = m;
+                },
+              );
               if (picked && !_wird) {
                 setState(() => _wird = true);
                 await _save('notif_quran_wird', true);
@@ -274,8 +308,11 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
         Text(
           l10n.notifAdhkarHint,
           textAlign: TextAlign.center,
-          style:
-              TextStyle(fontSize: 11, height: 1.6, color: thalabMuted(context)),
+          style: TextStyle(
+            fontSize: 11,
+            height: 1.6,
+            color: thalabMuted(context),
+          ),
         ),
       ],
     );

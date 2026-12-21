@@ -49,12 +49,12 @@ class QuickNote {
   }
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'text': text,
-        'pinned': pinned,
-        'createdAtMs': createdAtMs,
-        'updatedAtMs': updatedAtMs,
-      };
+    'id': id,
+    'text': text,
+    'pinned': pinned,
+    'createdAtMs': createdAtMs,
+    'updatedAtMs': updatedAtMs,
+  };
 
   /// قراءة متسامحة: أي عنصر تالف يُتخطى بدل إسقاط القائمة كلها،
   /// وملاحظات بلا createdAtMs (صيغة أقدم) تُقرأ بصفر لا تُحذف.
@@ -205,7 +205,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
     setState(() {
       _notes = [
         for (final n in _notes)
-          if (n.id != note.id) n
+          if (n.id != note.id) n,
       ];
     });
     await _persist();
@@ -499,8 +499,9 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip:
-                          note.pinned ? l10n.moreNotesUnpin : l10n.moreNotesPin,
+                      tooltip: note.pinned
+                          ? l10n.moreNotesUnpin
+                          : l10n.moreNotesPin,
                       icon: Icon(
                         note.pinned
                             ? Icons.push_pin_rounded

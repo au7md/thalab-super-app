@@ -19,35 +19,40 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(appFor(Builder(
-      builder: (context) => Scaffold(
-        body: Center(
-          child: ElevatedButton(
-            onPressed: () => showPrayerLocationSheet(
-              context: context,
-              currentLabel: 'القاهرة، مصر',
-              currentSource: source,
-              currentLat: 30.0444,
-              currentLng: 31.2357,
-              cardBg: Colors.white,
-              innerBg: Colors.grey.shade100,
-              textColor: Colors.black,
-              onUseGps: () async => gpsOutcome,
-              onPickCity: (_) async {},
-              onPickSavedPlace: (_) async {},
+    await tester.pumpWidget(
+      appFor(
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showPrayerLocationSheet(
+                  context: context,
+                  currentLabel: 'القاهرة، مصر',
+                  currentSource: source,
+                  currentLat: 30.0444,
+                  currentLng: 31.2357,
+                  cardBg: Colors.white,
+                  innerBg: Colors.grey.shade100,
+                  textColor: Colors.black,
+                  onUseGps: () async => gpsOutcome,
+                  onPickCity: (_) async {},
+                  onPickSavedPlace: (_) async {},
+                ),
+                child: const Text('افتح'),
+              ),
             ),
-            child: const Text('افتح'),
           ),
         ),
       ),
-    )));
+    );
     await tester.tap(find.text('افتح'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  testWidgets('إفصاح المصدر اليدوي ظاهر، والبحث بلا همزات يجد الإسكندرية',
-      (tester) async {
+  testWidgets('إفصاح المصدر اليدوي ظاهر، والبحث بلا همزات يجد الإسكندرية', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openSheet(tester);
     expect(find.textContaining('مدينة مختارة يدويًا'), findsOneWidget);
@@ -60,8 +65,9 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('بحث بلا نتائج يعرض حالة فارغة صادقة عن حدود القائمة',
-      (tester) async {
+  testWidgets('بحث بلا نتائج يعرض حالة فارغة صادقة عن حدود القائمة', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openSheet(tester);
     await tester.enterText(find.byType(TextField), 'باريس');
@@ -72,8 +78,9 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('رفض GPS النهائي يظهر داخل الورقة مع زر إعدادات التطبيق',
-      (tester) async {
+  testWidgets('رفض GPS النهائي يظهر داخل الورقة مع زر إعدادات التطبيق', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await openSheet(tester);
     await tester.tap(find.textContaining('عبر GPS'));

@@ -15,20 +15,22 @@ import 'package:thalab_app/features/music/music_models.dart';
 void main() {
   String src(String path) => File(path).readAsStringSync();
 
-  ThalabAudioTrack track(String title,
-          {String artist = '', String album = ''}) =>
-      ThalabAudioTrack(
-        id: title,
-        title: title,
-        subtitle: '',
-        folder: '',
-        path: '/$title',
-        durationSeconds: 60,
-        dateAdded: 0,
-        sourceType: 'library',
-        artist: artist,
-        album: album,
-      );
+  ThalabAudioTrack track(
+    String title, {
+    String artist = '',
+    String album = '',
+  }) => ThalabAudioTrack(
+    id: title,
+    title: title,
+    subtitle: '',
+    folder: '',
+    path: '/$title',
+    durationSeconds: 60,
+    dateAdded: 0,
+    sourceType: 'library',
+    artist: artist,
+    album: album,
+  );
 
   test('فرز المقاطع المزخرف يطابق المقارن الأصلي اسمًا وفنانًا وألبومًا', () {
     final tracks = [
@@ -39,15 +41,32 @@ void main() {
       track('د', artist: '', album: 'آخر'),
     ];
     for (final byAlbum in [true, false]) {
-      final expected = [...tracks]..sort((a, b) =>
-          compareTracksByMeta(a, b, byAlbum: byAlbum, titleOf: (t) => t.title));
-      final actual = sortTracksByNormalizedMeta(tracks,
-          byAlbum: byAlbum, titleOf: (t) => t.title);
-      expect(actual.map((t) => t.title), expected.map((t) => t.title),
-          reason: 'byAlbum=$byAlbum');
+      final expected = [...tracks]
+        ..sort(
+          (a, b) => compareTracksByMeta(
+            a,
+            b,
+            byAlbum: byAlbum,
+            titleOf: (t) => t.title,
+          ),
+        );
+      final actual = sortTracksByNormalizedMeta(
+        tracks,
+        byAlbum: byAlbum,
+        titleOf: (t) => t.title,
+      );
+      expect(
+        actual.map((t) => t.title),
+        expected.map((t) => t.title),
+        reason: 'byAlbum=$byAlbum',
+      );
     }
-    final byName = sortTracksByNormalizedMeta(tracks,
-        byAlbum: false, byName: true, titleOf: (t) => t.title);
+    final byName = sortTracksByNormalizedMeta(
+      tracks,
+      byAlbum: false,
+      byName: true,
+      titleOf: (t) => t.title,
+    );
     expect(byName.map((t) => t.title), ['أ', 'ب', 'ج', 'د', 'ز']);
   });
 
@@ -60,14 +79,26 @@ void main() {
       meta('أ.jpg', sameDay),
       meta('ج.jpg', DateTime(2026, 12, 19)),
     ];
-    final newest =
-        applyGallery(items, (m) => m, sort: GallerySort.newest, now: sameDay);
+    final newest = applyGallery(
+      items,
+      (m) => m,
+      sort: GallerySort.newest,
+      now: sameDay,
+    );
     expect(newest.map((m) => m.title), ['ج.jpg', 'أ.jpg', 'ب.jpg']);
-    final byName =
-        applyGallery(items, (m) => m, sort: GallerySort.nameAsc, now: sameDay);
+    final byName = applyGallery(
+      items,
+      (m) => m,
+      sort: GallerySort.nameAsc,
+      now: sameDay,
+    );
     expect(byName.map((m) => m.title), ['أ.jpg', 'ب.jpg', 'ج.jpg']);
-    final byNameDesc =
-        applyGallery(items, (m) => m, sort: GallerySort.nameDesc, now: sameDay);
+    final byNameDesc = applyGallery(
+      items,
+      (m) => m,
+      sort: GallerySort.nameDesc,
+      now: sameDay,
+    );
     expect(byNameDesc.map((m) => m.title), ['ج.jpg', 'ب.jpg', 'أ.jpg']);
   });
 
@@ -98,8 +129,10 @@ void main() {
     expect(code, contains('_normalizedSurahNames'));
     expect(code, isNot(contains('for (final hit in results.hits)')));
     // بطاقات الطلاب غير المحدودة كسولة أيضًا.
-    expect(src('lib/features/more/academic/academic_flashcards_tab.dart'),
-        contains('ListView.builder'));
+    expect(
+      src('lib/features/more/academic/academic_flashcards_tab.dart'),
+      contains('ListView.builder'),
+    );
   });
 
   test('المعرض يخزّن حسابات البناء الثقيلة بمفاتيح مدخلاتها', () {
@@ -124,17 +157,20 @@ void main() {
       expect(src(path), contains('cacheWidth:'), reason: path);
     }
     // صورة الملف مفكوكة مرة واحدة لا في كل بناء.
-    expect(src('lib/features/more/more_hub_screen.dart'),
-        contains('_profilePhotoBytes'));
-    expect(src('lib/features/more/system/profile_and_settings.dart'),
-        contains('_photoBytesSeen'));
+    expect(
+      src('lib/features/more/more_hub_screen.dart'),
+      contains('_profilePhotoBytes'),
+    );
+    expect(
+      src('lib/features/more/system/profile_and_settings.dart'),
+      contains('_photoBytesSeen'),
+    );
   });
 
-  testWidgets('الثعلب الحي: صورة بحجم العرض وشجرة ثابتة خارج الإطار',
-      (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: FoxMascot(size: 96)),
-    );
+  testWidgets('الثعلب الحي: صورة بحجم العرض وشجرة ثابتة خارج الإطار', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: FoxMascot(size: 96)));
     final image = tester.widget<Image>(find.byType(Image));
     expect(image.image, isA<ResizeImage>());
     expect((image.image as ResizeImage).width, lessThanOrEqualTo(512));
@@ -151,10 +187,7 @@ void main() {
   testWidgets('تعبير الثعلب يُفكّ بحجم عرضه', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: FoxExpressionAvatar(
-          expression: FoxExpression.laughing,
-          size: 52,
-        ),
+        home: FoxExpressionAvatar(expression: FoxExpression.laughing, size: 52),
       ),
     );
     final image = tester.widget<Image>(find.byType(Image));

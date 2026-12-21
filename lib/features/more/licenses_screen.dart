@@ -35,58 +35,51 @@ void registerThalabLicenses() {
   };
   LicenseRegistry.addLicense(() async* {
     for (final font in fonts.entries) {
-      yield LicenseEntryWithLineBreaks(
-        [font.key],
-        await rootBundle.loadString(font.value),
-      );
+      yield LicenseEntryWithLineBreaks([
+        font.key,
+      ], await rootBundle.loadString(font.value));
     }
   });
 
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(
-      [l10n.licensesAppTitle],
-      l10n.licensesAppBody,
-    );
-    yield LicenseEntryWithLineBreaks(
-      [l10n.licensesFoxTitle],
-      l10n.licensesFoxBody,
-    );
+    yield LicenseEntryWithLineBreaks([
+      l10n.licensesAppTitle,
+    ], l10n.licensesAppBody);
+    yield LicenseEntryWithLineBreaks([
+      l10n.licensesFoxTitle,
+    ], l10n.licensesFoxBody);
     // نص الآيات وبيانات السور/الصفحات/الأجزاء: محزومة داخل التطبيق عبر
     // حزمة quran 1.3.3 (رخصتها MIT وتظهر تلقائيًا ضمن تراخيص الحزم).
     // الحزمة نفسها لا توثّق مصدر النص الأصلي، فلا ننسبه لطبعة بعينها؛
     // التفاصيل والتحقق في docs/QURAN_SOURCE.md.
-    yield LicenseEntryWithLineBreaks(
-      [l10n.licensesQuranTextTitle],
-      l10n.licensesQuranTextBody,
-    );
-    yield LicenseEntryWithLineBreaks(
-      [l10n.licensesMushafImagesTitle],
-      l10n.licensesMushafImagesBody,
-    );
-    yield LicenseEntryWithLineBreaks(
-      [l10n.licensesAdhanTitle],
-      l10n.licensesAdhanBody,
-    );
-    yield LicenseEntryWithLineBreaks(
-      [l10n.licensesAdhkarTitle],
-      l10n.licensesAdhkarBody,
-    );
+    yield LicenseEntryWithLineBreaks([
+      l10n.licensesQuranTextTitle,
+    ], l10n.licensesQuranTextBody);
+    yield LicenseEntryWithLineBreaks([
+      l10n.licensesMushafImagesTitle,
+    ], l10n.licensesMushafImagesBody);
+    yield LicenseEntryWithLineBreaks([
+      l10n.licensesAdhanTitle,
+    ], l10n.licensesAdhanBody);
+    yield LicenseEntryWithLineBreaks([
+      l10n.licensesAdhkarTitle,
+    ], l10n.licensesAdhkarBody);
   });
 }
 
 /// أسماء إدخالات المحتوى والأصول اليدوية بترتيب عرضها، بلغة
 /// الواجهة الحالية (تطابق أسماء التسجيل وقت أول فتح).
 List<String> _manualEntryNames(AppLocalizations l10n) => [
-      l10n.licensesAppTitle,
-      l10n.licensesFoxTitle,
-      l10n.licensesQuranTextTitle,
-      l10n.licensesMushafImagesTitle,
-      l10n.licensesAdhanTitle,
-      l10n.licensesAdhkarTitle,
-      l10n.licensesFontAmiri,
-      l10n.licensesFontAmiriQuran,
-      l10n.licensesFontReadex,
-    ];
+  l10n.licensesAppTitle,
+  l10n.licensesFoxTitle,
+  l10n.licensesQuranTextTitle,
+  l10n.licensesMushafImagesTitle,
+  l10n.licensesAdhanTitle,
+  l10n.licensesAdhkarTitle,
+  l10n.licensesFontAmiri,
+  l10n.licensesFontAmiriQuran,
+  l10n.licensesFontReadex,
+];
 
 /// شاشة «التراخيص والإسناد» المنظمة: مقدمة صادقة، ثم المحتوى
 /// والأصول، ثم كل مكتبة مفتوحة المصدر بنص رخصتها كما نشرته
@@ -94,9 +87,9 @@ List<String> _manualEntryNames(AppLocalizations l10n) => [
 /// ولا ادعاء، وكل إدخال يفتح نصه الكامل.
 void showThalabLicenses(BuildContext context) {
   registerThalabLicenses();
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const ThalabLicensesScreen()),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const ThalabLicensesScreen()));
 }
 
 class ThalabLicensesScreen extends StatefulWidget {
@@ -107,8 +100,8 @@ class ThalabLicensesScreen extends StatefulWidget {
 }
 
 class _ThalabLicensesScreenState extends State<ThalabLicensesScreen> {
-  late final Future<List<LicenseEntry>> _entries =
-      LicenseRegistry.licenses.toList();
+  late final Future<List<LicenseEntry>> _entries = LicenseRegistry.licenses
+      .toList();
 
   @override
   Widget build(BuildContext context) {
@@ -248,10 +241,7 @@ class _LicenseTile extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
           childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
-          iconColor: ThalabPalette.readable(
-            context,
-            MoreCornerColors.settings,
-          ),
+          iconColor: ThalabPalette.readable(context, MoreCornerColors.settings),
           title: Text(
             name,
             style: TextStyle(

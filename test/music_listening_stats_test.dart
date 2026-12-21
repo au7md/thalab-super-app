@@ -18,16 +18,22 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 /// تغذية المتتبّع بنبضات موضع كل نصف ثانية كما يفعل المشغّل.
-bool _listen(PlaySessionTracker t, double from, double seconds,
-    {bool playing = true}) {
+bool _listen(
+  PlaySessionTracker t,
+  double from,
+  double seconds, {
+  bool playing = true,
+}) {
   var counted = false;
   var pos = from;
   t.onPosition(Duration(milliseconds: (pos * 1000).round()), playing: playing);
   final steps = (seconds * 2).round();
   for (var i = 0; i < steps; i++) {
     pos += 0.5;
-    if (t.onPosition(Duration(milliseconds: (pos * 1000).round()),
-        playing: playing)) {
+    if (t.onPosition(
+      Duration(milliseconds: (pos * 1000).round()),
+      playing: playing,
+    )) {
       counted = true;
     }
   }
@@ -119,13 +125,15 @@ void main() {
 
   group('فكّ البيانات المشوّهة لا يُسقط القسم', () {
     test('إحصاءات: أنواع خاطئة وسالبة تُتخطّى والصحيح يبقى', () {
-      final stats = decodeListeningStats(jsonEncode(<String, dynamic>{
-        '1': {'s': 120.5, 'last': 1700000000000},
-        '2': {'s': 'كثير', 'last': null},
-        '3': {'s': -50, 'last': -1},
-        '4': 'ليست خريطة',
-        '5': {'s': 30},
-      }));
+      final stats = decodeListeningStats(
+        jsonEncode(<String, dynamic>{
+          '1': {'s': 120.5, 'last': 1700000000000},
+          '2': {'s': 'كثير', 'last': null},
+          '3': {'s': -50, 'last': -1},
+          '4': 'ليست خريطة',
+          '5': {'s': 30},
+        }),
+      );
       expect(stats.keys, containsAll(<String>['1', '5']));
       expect(stats['1']!.listenedSeconds, 120.5);
       expect(stats['5']!.lastPlayedMs, 0);
@@ -149,8 +157,10 @@ void main() {
 
     test('دورة ترميز/فكّ تحفظ القيم', () {
       final encoded = encodeListeningStats(<String, TrackListeningStat>{
-        '9':
-            const TrackListeningStat(listenedSeconds: 61.26, lastPlayedMs: 123),
+        '9': const TrackListeningStat(
+          listenedSeconds: 61.26,
+          lastPlayedMs: 123,
+        ),
       });
       final back = decodeListeningStats(encoded);
       expect(back['9']!.listenedSeconds, closeTo(61.3, 0.001));
@@ -162,14 +172,19 @@ void main() {
     final stats = <String, TrackListeningStat>{
       '1': const TrackListeningStat(listenedSeconds: 600, lastPlayedMs: 2000),
       '2': const TrackListeningStat(listenedSeconds: 60, lastPlayedMs: 3000),
-      'gone':
-          const TrackListeningStat(listenedSeconds: 9999, lastPlayedMs: 9999),
+      'gone': const TrackListeningStat(
+        listenedSeconds: 9999,
+        lastPlayedMs: 9999,
+      ),
     };
     final counts = <String, int>{'1': 5, '2': 5, '3': 1, 'gone': 99};
 
     test('الملخّص فوق مكتبة اليوم فقط، لا مقاطع محذوفة', () {
       final s = summarizeListening(
-          libraryIds: ['1', '2', '3'], playCounts: counts, stats: stats);
+        libraryIds: ['1', '2', '3'],
+        playCounts: counts,
+        stats: stats,
+      );
       expect(s.totalPlays, 11);
       expect(s.totalListenedSeconds, 660);
       expect(s.listenedTrackCount, 3);
@@ -234,15 +249,15 @@ void main() {
     setUpAll(loadFonts);
 
     ThalabAudioTrack track(String id, String title) => ThalabAudioTrack(
-          id: id,
-          title: title,
-          subtitle: 'مجلد',
-          folder: 'مجلد',
-          path: '/music/$id.mp3',
-          durationSeconds: 180,
-          dateAdded: 0,
-          sourceType: 'device',
-        );
+      id: id,
+      title: title,
+      subtitle: 'مجلد',
+      folder: 'مجلد',
+      path: '/music/$id.mp3',
+      durationSeconds: 180,
+      dateAdded: 0,
+      sourceType: 'device',
+    );
 
     ListeningStatRow row(String id, String title, int plays, double secs) =>
         ListeningStatRow(
@@ -262,7 +277,7 @@ void main() {
     Widget app(Locale locale, {bool reducedMotion = false}) {
       final rows = [
         row('1', 'تلاوة الصباح', 12, 3600),
-        row('2', 'نشيد', 3, 240)
+        row('2', 'نشيد', 3, 240),
       ];
       return MaterialApp(
         theme: ThalabTheme.lightTheme,
@@ -307,7 +322,9 @@ void main() {
       expect(find.text('آخر ما استمعت إليه'), findsOneWidget);
       expect(find.text('تلاوة الصباح'), findsWidgets);
       expect(
-          find.textContaining('تُحسب الاستماعة بعد ٣٠ ثانية'), findsOneWidget);
+        find.textContaining('تُحسب الاستماعة بعد ٣٠ ثانية'),
+        findsOneWidget,
+      );
       expect(find.text('مسح الإحصاءات'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
@@ -325,32 +342,34 @@ void main() {
     });
 
     testWidgets('فارغ: حالة فارغة صادقة بلا أرقام صفرية مضللة', (t) async {
-      await t.pumpWidget(MaterialApp(
-        theme: ThalabTheme.lightTheme,
-        locale: LocaleController.arabic,
-        supportedLocales: LocaleController.supported,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: Scaffold(
-          body: ListeningStatsView(
-            summary: const ListeningSummary(
-              totalPlays: 0,
-              totalListenedSeconds: 0,
-              listenedTrackCount: 0,
-              lastPlayedMs: null,
+      await t.pumpWidget(
+        MaterialApp(
+          theme: ThalabTheme.lightTheme,
+          locale: LocaleController.arabic,
+          supportedLocales: LocaleController.supported,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: ListeningStatsView(
+              summary: const ListeningSummary(
+                totalPlays: 0,
+                totalListenedSeconds: 0,
+                listenedTrackCount: 0,
+                lastPlayedMs: null,
+              ),
+              libraryCount: 40,
+              mostPlayed: const [],
+              recent: const [],
+              onPlayRow: (_, __) {},
+              onClear: () async {},
             ),
-            libraryCount: 40,
-            mostPlayed: const [],
-            recent: const [],
-            onPlayRow: (_, __) {},
-            onClear: () async {},
           ),
         ),
-      ));
+      );
       await t.pump(const Duration(milliseconds: 600));
       expect(find.text('لا إحصاءات بعد'), findsOneWidget);
       expect(find.text('مسح الإحصاءات'), findsNothing);

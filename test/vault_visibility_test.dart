@@ -30,9 +30,8 @@ void main() {
   });
 
   test('البطاقة مشروطة بالإعداد والضغط المطوّل يفتح الخزنة', () {
-    final more = File(
-      'lib/features/more/more_hub_screen.dart',
-    ).readAsStringSync();
+    final more = File('lib/features/more/more_hub_screen.dart')
+        .readAsStringSync();
     expect(more, contains('VaultVisibility.hidden'));
     expect(more, contains('vaultHidden'));
     expect(more, contains('MorePocketCard'));
@@ -41,9 +40,8 @@ void main() {
     expect(main, contains('tab == 3 && VaultVisibility.hidden.value'));
     expect(main, contains('_openScreen(const Vault2Screen())'));
 
-    final settings = File(
-      'lib/features/more/system/app_settings_screen.dart',
-    ).readAsStringSync();
+    final settings = File('lib/features/more/system/app_settings_screen.dart')
+        .readAsStringSync();
     expect(settings, contains('settingsVaultHidden'));
     expect(settings, contains('_setVaultHidden'));
 

@@ -64,8 +64,7 @@ class SplashScreen extends StatefulWidget {
   static const Duration fadeOut = Duration(milliseconds: 340);
   static const Duration fadeOutReducedMotion = Duration(milliseconds: 140);
   static const Duration enterRoute = Duration(milliseconds: 560);
-  static const Duration enterRouteReducedMotion =
-      Duration(milliseconds: 200);
+  static const Duration enterRouteReducedMotion = Duration(milliseconds: 200);
 
   /// مهلة إضافية قصوى لتهيئة الخدمات فوق البقاء؛ بعدها ندخل
   /// والتهيئة تكمل في الخلفية (حمولة إشعار بارد لا تضيع: تصل
@@ -111,7 +110,10 @@ class _SplashScreenState extends State<SplashScreen> {
   bool _leaving = false;
 
   bool get _reducedMotion => WidgetsBinding
-      .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+      .instance
+      .platformDispatcher
+      .accessibilityFeatures
+      .disableAnimations;
 
   @override
   void initState() {
@@ -132,8 +134,7 @@ class _SplashScreenState extends State<SplashScreen> {
       final archWidth = math.min(math.min(width, 460.0) - 110, 258.0);
       final cacheWidth = (archWidth * 0.58 * dpr).ceil().clamp(1, 512);
       precacheImage(
-        ResizeImage(const AssetImage(foxTransparentAsset),
-            width: cacheWidth),
+        ResizeImage(const AssetImage(foxTransparentAsset), width: cacheWidth),
         context,
       ).catchError((_) {});
     }
@@ -168,8 +169,10 @@ class _SplashScreenState extends State<SplashScreen> {
     ]);
     if (!bootFinished) {
       boot
-          .then((_) => RafiqNotificationsService.instance
-              .requestResyncFromSavedLocation())
+          .then(
+            (_) => RafiqNotificationsService.instance
+                .requestResyncFromSavedLocation(),
+          )
           .catchError((_) {});
     }
     if (!mounted) return;
@@ -196,10 +199,12 @@ class _SplashScreenState extends State<SplashScreen> {
   /// والتاريخ الهجري بإزاحة المستخدم المحفوظة.
   _SplashData _loadData(SharedPreferences prefs) {
     final now = DateTime.now();
-    final lat = prefs.getDouble('saved_lat') ??
+    final lat =
+        prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
         30.0444;
-    final lng = prefs.getDouble('saved_lng') ??
+    final lng =
+        prefs.getDouble('saved_lng') ??
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final coords = Coordinates(lat, lng);
@@ -219,9 +224,7 @@ class _SplashScreenState extends State<SplashScreen> {
     // إطار فيقفز التخطيط. الكتابة تتم في الخلفية ولا تُقرأ إلا
     // في الفتح التالي.
     final openCount = (prefs.getInt(SplashLogic.openCountKey) ?? 0) + 1;
-    prefs
-        .setInt(SplashLogic.openCountKey, openCount)
-        .catchError((_) => false);
+    prefs.setInt(SplashLogic.openCountKey, openCount).catchError((_) => false);
     final variant = openCount % 3;
 
     final prayers = <(String, DateTime)>[
@@ -236,8 +239,11 @@ class _SplashScreenState extends State<SplashScreen> {
       (p) => p.$2.isAfter(now),
       orElse: () {
         final tomorrow = now.add(const Duration(days: 1));
-        final ptTomorrow =
-            PrayerTimes(coords, DateComponents.from(tomorrow), params);
+        final ptTomorrow = PrayerTimes(
+          coords,
+          DateComponents.from(tomorrow),
+          params,
+        );
         return ('fajr', ptTomorrow.fajr);
       },
     );
@@ -273,39 +279,40 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   (String, String) _greeting(AppLocalizations l10n, _SplashData data) {
-    final name =
-        data.name.isEmpty ? l10n.onboardingReadyDefaultName : data.name;
+    final name = data.name.isEmpty
+        ? l10n.onboardingReadyDefaultName
+        : data.name;
     final greetings = switch (data.period) {
       SplashPeriod.fajr => [
-          l10n.splashGreetFajr1(name),
-          l10n.splashGreetFajr2(name),
-          l10n.splashGreetFajr3(name),
-        ],
+        l10n.splashGreetFajr1(name),
+        l10n.splashGreetFajr2(name),
+        l10n.splashGreetFajr3(name),
+      ],
       SplashPeriod.morning => [
-          l10n.splashGreetMorning1(name),
-          l10n.splashGreetMorning2(name),
-          l10n.splashGreetMorning3(name),
-        ],
+        l10n.splashGreetMorning1(name),
+        l10n.splashGreetMorning2(name),
+        l10n.splashGreetMorning3(name),
+      ],
       SplashPeriod.dhuhr => [
-          l10n.splashGreetDhuhr1(name),
-          l10n.splashGreetDhuhr2(name),
-          l10n.splashGreetDhuhr3(name),
-        ],
+        l10n.splashGreetDhuhr1(name),
+        l10n.splashGreetDhuhr2(name),
+        l10n.splashGreetDhuhr3(name),
+      ],
       SplashPeriod.asr => [
-          l10n.splashGreetAsr1(name),
-          l10n.splashGreetAsr2(name),
-          l10n.splashGreetAsr3(name),
-        ],
+        l10n.splashGreetAsr1(name),
+        l10n.splashGreetAsr2(name),
+        l10n.splashGreetAsr3(name),
+      ],
       SplashPeriod.maghrib => [
-          l10n.splashGreetMaghrib1(name),
-          l10n.splashGreetMaghrib2(name),
-          l10n.splashGreetMaghrib3(name),
-        ],
+        l10n.splashGreetMaghrib1(name),
+        l10n.splashGreetMaghrib2(name),
+        l10n.splashGreetMaghrib3(name),
+      ],
       SplashPeriod.night => [
-          l10n.splashGreetNight1(name),
-          l10n.splashGreetNight2(name),
-          l10n.splashGreetNight3(name),
-        ],
+        l10n.splashGreetNight1(name),
+        l10n.splashGreetNight2(name),
+        l10n.splashGreetNight3(name),
+      ],
     };
     final sub = switch (data.period) {
       SplashPeriod.fajr => l10n.splashSubFajr,
@@ -329,8 +336,9 @@ class _SplashScreenState extends State<SplashScreen> {
         ? _SplashColors.dark
         : _SplashColors.light;
     final greeting = data == null ? null : _greeting(l10n, data);
-    final fadeOutDuration =
-        reduced ? SplashScreen.fadeOutReducedMotion : SplashScreen.fadeOut;
+    final fadeOutDuration = reduced
+        ? SplashScreen.fadeOutReducedMotion
+        : SplashScreen.fadeOut;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // أيقونات شريط الحالة تتبع سطوع الافتتاحية نفسها.
@@ -357,40 +365,48 @@ class _SplashScreenState extends State<SplashScreen> {
                 fit: StackFit.expand,
                 children: [
                   RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _BackdropPainter(colors),
-                    ),
+                    child: CustomPaint(painter: _BackdropPainter(colors)),
                   ),
                   SafeArea(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final contentWidth =
-                            math.min(constraints.maxWidth, 460.0);
+                        final contentWidth = math.min(
+                          constraints.maxWidth,
+                          460.0,
+                        );
                         // قوس المعاينة 250×390 على هاتف 375: يتناسب مع
                         // العرض والطول معًا فلا قصّ على الضيق ولا فيض
                         // على القصير، والمحتوى يتمرر بهدوء عند الحاجة.
                         var archWidth = math.min(contentWidth - 110, 258.0);
                         archWidth = math.min(
                           archWidth,
-                          math.max(
-                              150.0, (constraints.maxHeight - 340) / 1.52),
+                          math.max(150.0, (constraints.maxHeight - 340) / 1.52),
                         );
                         final archHeight = archWidth * 1.52;
                         return SingleChildScrollView(
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight),
+                              minHeight: constraints.maxHeight,
+                            ),
                             child: Center(
                               child: SizedBox(
                                 width: contentWidth,
                                 child: Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(24, 22, 24, 26),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    24,
+                                    22,
+                                    24,
+                                    26,
+                                  ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      _arch(archWidth, archHeight, reduced,
-                                          colors),
+                                      _arch(
+                                        archWidth,
+                                        archHeight,
+                                        reduced,
+                                        colors,
+                                      ),
                                       const SizedBox(height: 20),
                                       Semantics(
                                         header: true,
@@ -411,15 +427,16 @@ class _SplashScreenState extends State<SplashScreen> {
                                       // والعنوان من مكانهما (خضة تخطيط).
                                       ConstrainedBox(
                                         constraints: const BoxConstraints(
-                                            minHeight: 124),
+                                          minHeight: 124,
+                                        ),
                                         child: data != null && greeting != null
                                             ? Column(
-                                                mainAxisSize:
-                                                    MainAxisSize.min,
+                                                mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   FadeSlideIn(
                                                     delay: const Duration(
-                                                        milliseconds: 100),
+                                                      milliseconds: 100,
+                                                    ),
                                                     child: Text(
                                                       greeting.$1,
                                                       textAlign:
@@ -436,7 +453,8 @@ class _SplashScreenState extends State<SplashScreen> {
                                                   const SizedBox(height: 6),
                                                   FadeSlideIn(
                                                     delay: const Duration(
-                                                        milliseconds: 180),
+                                                      milliseconds: 180,
+                                                    ),
                                                     child: Text(
                                                       greeting.$2,
                                                       textAlign:
@@ -451,21 +469,25 @@ class _SplashScreenState extends State<SplashScreen> {
                                                   const SizedBox(height: 18),
                                                   FadeSlideIn(
                                                     delay: const Duration(
-                                                        milliseconds: 260),
+                                                      milliseconds: 260,
+                                                    ),
                                                     child: _details(
-                                                        l10n, data, colors),
+                                                      l10n,
+                                                      data,
+                                                      colors,
+                                                    ),
                                                   ),
                                                 ],
                                               )
                                             : Semantics(
                                                 label: l10n.splashLoading,
                                                 child: const SizedBox(
-                                                    height: 124),
+                                                  height: 124,
+                                                ),
                                               ),
                                       ),
                                       const SizedBox(height: 26),
-                                      ExcludeSemantics(
-                                          child: _Dots(colors)),
+                                      ExcludeSemantics(child: _Dots(colors)),
                                     ],
                                   ),
                                 ),
@@ -490,14 +512,19 @@ class _SplashScreenState extends State<SplashScreen> {
   /// وبريق خافت نهارًا، والثعلب الشفاف في المنتصف بلا صندوق
   /// (الأسود لأيقونة التطبيق فقط).
   Widget _arch(
-      double width, double height, bool reduced, _SplashColors colors) {
+    double width,
+    double height,
+    bool reduced,
+    _SplashColors colors,
+  ) {
     final radius = BorderRadius.vertical(
       top: Radius.circular(width / 2),
       bottom: const Radius.circular(34),
     );
     final foxSize = width * 0.58;
-    final cacheWidth =
-        (foxSize * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1, 512);
+    final cacheWidth = (foxSize * MediaQuery.devicePixelRatioOf(context))
+        .ceil()
+        .clamp(1, 512);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduced ? 1 : 0, end: 1),
       duration: reduced ? Duration.zero : const Duration(milliseconds: 700),
@@ -576,43 +603,46 @@ class _SplashScreenState extends State<SplashScreen> {
   /// هادئة بلمسة مشمشية وحد شفاف كما المعاينة، بألوان السطوع
   /// المفعّل.
   Widget _details(
-      AppLocalizations l10n, _SplashData data, _SplashColors colors) {
+    AppLocalizations l10n,
+    _SplashData data,
+    _SplashColors colors,
+  ) {
     final now = DateTime.now();
     final diff = data.nextPrayerTime.difference(now);
     final countdown = diff.inHours > 0
         ? l10n.splashCountdownHours(diff.inHours, diff.inMinutes % 60)
         : l10n.splashCountdownMinutes(math.max(0, diff.inMinutes));
-    final timeText =
-        intl.DateFormat.jm(Localizations.localeOf(context).toLanguageTag())
-            .format(data.nextPrayerTime);
+    final timeText = intl.DateFormat.jm(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(data.nextPrayerTime);
 
     Widget pill(IconData icon, String text) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            color: colors.pillBackground,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: colors.pillBorder),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 17, color: colors.pillIcon),
-              const SizedBox(width: 7),
-              Flexible(
-                child: Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: colors.pillText,
-                    fontSize: 13.5,
-                    fontWeight: ThalabType.bold,
-                    height: 1.45,
-                  ),
-                ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: colors.pillBackground,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: colors.pillBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17, color: colors.pillIcon),
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.pillText,
+                fontSize: 13.5,
+                fontWeight: ThalabType.bold,
+                height: 1.45,
               ),
-            ],
+            ),
           ),
-        );
+        ],
+      ),
+    );
 
     return Wrap(
       alignment: WrapAlignment.center,
@@ -816,8 +846,7 @@ class _BackdropPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BackdropPainter old) =>
-      old.colors != colors;
+  bool shouldRepaint(covariant _BackdropPainter old) => old.colors != colors;
 }
 
 /// داخل القوس: سطح متدرج هادئ بلمسة مشمشية أعلى المنتصف،
@@ -849,10 +878,7 @@ class _ArchPainter extends CustomPainter {
       rect,
       Paint()
         ..shader = RadialGradient(
-          colors: [
-            colors.archGlow,
-            colors.archGlow.withValues(alpha: 0),
-          ],
+          colors: [colors.archGlow, colors.archGlow.withValues(alpha: 0)],
           stops: const [0, 0.72],
         ).createShader(glowRect),
     );

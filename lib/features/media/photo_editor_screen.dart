@@ -145,8 +145,10 @@ void _paintAnnotations(
           a.rect.bottom * f.height,
         );
         if (rect.width <= 0 || rect.height <= 0) break;
-        final sigma =
-            math.max(2.0, f.width * 0.018 * a.blurStrength.clamp(0.25, 2.0));
+        final sigma = math.max(
+          2.0,
+          f.width * 0.018 * a.blurStrength.clamp(0.25, 2.0),
+        );
         c.save();
         c.clipRect(rect);
         c.saveLayer(
@@ -207,8 +209,10 @@ void _paintAnnotations(
           width: boxSize.width,
           height: boxSize.height,
         );
-        final rrect =
-            RRect.fromRectAndRadius(box, Radius.circular(fontPx * 0.22));
+        final rrect = RRect.fromRectAndRadius(
+          box,
+          Radius.circular(fontPx * 0.22),
+        );
         if (a.background) {
           c.drawRRect(
             rrect,
@@ -224,10 +228,7 @@ void _paintAnnotations(
               ..strokeWidth = math.max(1.5, fontPx * 0.045),
           );
         }
-        tp.paint(
-          c,
-          Offset(-tp.width / 2, -tp.height / 2),
-        );
+        tp.paint(c, Offset(-tp.width / 2, -tp.height / 2));
         if (i == selectedIndex) {
           c.drawRRect(
             rrect.inflate(fontPx * 0.08),
@@ -518,8 +519,10 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                 ),
                 icon: _saving
                     ? const SizedBox(
@@ -535,8 +538,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                   _saving
                       ? l10n.editorSaving
                       : _textEditing
-                          ? l10n.editorTextDone
-                          : l10n.editorSave,
+                      ? l10n.editorTextDone
+                      : l10n.editorSave,
                   style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
               ),
@@ -562,22 +565,21 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                 ),
               )
             : _img == null
-                ? Center(
-                    child:
-                        CircularProgressIndicator(color: GallerySunny.orange),
-                  )
-                : IgnorePointer(
-                    // أثناء الحفظ لا لمس للمعاينة ولا للأدوات: الحالة
-                    // التي تُحفظ هي التي يراها المستخدم حتى النهاية.
-                    ignoring: _saving,
-                    child: Column(
-                      children: [
-                        _shortcutBar(),
-                        Expanded(child: _buildPreview(_img!)),
-                        _buildPanel(_img!),
-                      ],
-                    ),
-                  ),
+            ? Center(
+                child: CircularProgressIndicator(color: GallerySunny.orange),
+              )
+            : IgnorePointer(
+                // أثناء الحفظ لا لمس للمعاينة ولا للأدوات: الحالة
+                // التي تُحفظ هي التي يراها المستخدم حتى النهاية.
+                ignoring: _saving,
+                child: Column(
+                  children: [
+                    _shortcutBar(),
+                    Expanded(child: _buildPreview(_img!)),
+                    _buildPanel(_img!),
+                  ],
+                ),
+              ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -366,16 +367,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAccentTitle => 'Theme color';
+
   @override
   String get settingsFontTitle => 'App font';
+
   @override
-  String get settingsFontSub => 'Cairo is the official font; Alexandria and Readex Pro are options for your comfort. Quran verses and adhkar keep their Quranic font.';
+  String get settingsFontSub =>
+      'Cairo is the official font; Alexandria and Readex Pro are options for your comfort. Quran verses and adhkar keep their Quranic font.';
+
   @override
   String get settingsFontOfficial => 'Official';
+
   @override
-  String get settingsFontPreview => 'Althalab, your companion in prayer and dhikr · 12:30';
+  String get settingsFontPreview =>
+      'Althalab, your companion in prayer and dhikr · 12:30';
+
   @override
-  String get onboardingPermsRequired => 'Enable these permissions so adhan and prayer times work correctly, then continue.';
+  String get onboardingPermsRequired =>
+      'Enable these permissions so adhan and prayer times work correctly, then continue.';
 
   @override
   String get settingsAccentSub => 'The accent color used across the app';
@@ -2291,7 +2300,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -4335,8 +4348,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -4521,110 +4540,176 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultSetupFailed => 'Could not set up the vault. Try again';
 
   @override
-  String get vaultTimeoutRetry => 'The vault did not respond in time and nothing changed. Try again.';
+  String get vaultTimeoutRetry =>
+      'The vault did not respond in time and nothing changed. Try again.';
+
   @override
-  String get vaultKeystoreUnavailable => 'This device\'s protection key is unavailable and nothing in your vault changed. Restart the phone and try again, or use fingerprint if enabled.';
+  String get vaultKeystoreUnavailable =>
+      'This device\'s protection key is unavailable and nothing in your vault changed. Restart the phone and try again, or use fingerprint if enabled.';
+
   @override
-  String get vaultCorruptEnvelope => 'The vault unlock data on this device is damaged and was not deleted. Try fingerprint, or import an encrypted vault export if you have one.';
+  String get vaultCorruptEnvelope =>
+      'The vault unlock data on this device is damaged and was not deleted. Try fingerprint, or import an encrypted vault export if you have one.';
+
   @override
-  String get vaultIndexUnreadable => 'Your PIN is correct, but the content index could not be read. You are in recovery mode and the raw content is preserved, not deleted.';
+  String get vaultIndexUnreadable =>
+      'Your PIN is correct, but the content index could not be read. You are in recovery mode and the raw content is preserved, not deleted.';
 
   @override
   String get vaultCreated => 'Vault created ✓';
+
   @override
   String get vaultSetupSubtitle => 'First-time vault setup';
+
   @override
   String get vaultChooseMethodTitle => 'Choose how to lock your vault';
+
   @override
-  String get vaultChooseMethodSub => 'Pick what suits you; you can change it later after opening the vault.';
+  String get vaultChooseMethodSub =>
+      'Pick what suits you; you can change it later after opening the vault.';
+
   @override
   String get vaultMethodPin4 => '4 digits';
+
   @override
   String get vaultMethodPin4Desc => 'Fast, easy to remember';
+
   @override
   String get vaultMethodPin5 => '5 digits';
+
   @override
   String get vaultMethodPin5Desc => 'Speed and security, balanced';
+
   @override
   String get vaultMethodPin6 => '6 digits';
+
   @override
   String get vaultMethodPin6Desc => 'Best for most people';
+
   @override
   String get vaultMethodPattern => 'Draw pattern';
+
   @override
   String get vaultMethodPatternDesc => 'At least 4 points';
+
   @override
   String get vaultMethodText => 'Text or phrase';
+
   @override
   String get vaultMethodTextDesc => 'At least 8 characters';
+
   @override
   String get vaultRecommended => 'Recommended';
+
   @override
   String get vaultStrengthMedium => 'Medium strength';
+
   @override
   String get vaultStrengthGood => 'Good strength';
+
   @override
   String get vaultStrengthHigh => 'High strength';
+
   @override
   String get vaultStrengthStrongest => 'Strongest';
+
   @override
   String get vaultBioOptionalAfter => 'Optional — after creating your code';
+
   @override
-  String get vaultForgotFinalWarn => 'If you forget your code you will never open the vault — there is no recovery. Keep it safe, and enable encrypted export after setup.';
+  String get vaultForgotFinalWarn =>
+      'If you forget your code you will never open the vault — there is no recovery. Keep it safe, and enable encrypted export after setup.';
+
   @override
-  String vaultContinueWith(String method) => 'Continue with $method';
+  String vaultContinueWith(String method) {
+    return 'Continue with $method';
+  }
+
   @override
-  String get vaultNextEnterConfirm => 'Next: enter your code, then confirm it once more';
+  String get vaultNextEnterConfirm =>
+      'Next: enter your code, then confirm it once more';
+
   @override
   String get vaultEnterCodeTitle => 'Enter your code';
+
   @override
   String get vaultConfirmCodeTitle => 'Confirm your code';
+
   @override
-  String get vaultCodeInvalidExplain => 'The code does not match the chosen method: a PIN of its length, a pattern of at least 4 points, or text of at least 8 characters.';
+  String get vaultCodeInvalidExplain =>
+      'The code does not match the chosen method: a PIN of its length, a pattern of at least 4 points, or text of at least 8 characters.';
+
   @override
-  String get vaultCodeWeakExplain => 'That code is too easy to guess, so it is not accepted. Choose one that is not all repeated and not a single straight line.';
+  String get vaultCodeWeakExplain =>
+      'That code is too easy to guess, so it is not accepted. Choose one that is not all repeated and not a single straight line.';
+
   @override
   String get vaultCodeMismatch => 'The codes do not match. Start again';
+
   @override
   String get vaultCodeReenter => 'Re-enter the code to confirm';
+
   @override
-  String get vaultDrawPatternHint => 'Draw the pattern by sliding your finger over the dots';
+  String get vaultDrawPatternHint =>
+      'Draw the pattern by sliding your finger over the dots';
+
   @override
   String get vaultTextCodeHint => 'Type your secret text or phrase';
+
   @override
-  String get vaultOpenSubtitle => 'Open now — locks automatically after 3 idle minutes';
+  String get vaultOpenSubtitle =>
+      'Open now — locks automatically after 3 idle minutes';
+
   @override
   String get vaultSearchInsideHint => 'Search inside the vault…';
+
   @override
   String get vaultEncryptedOnDevice => 'Encrypted on your device';
+
   @override
-  String vaultItemsInDrawers(int count) => '$count items saved in 4 drawers';
+  String vaultItemsInDrawers(int count) {
+    return '$count items saved in 4 drawers';
+  }
+
   @override
   String get vaultYourDrawers => 'Your four drawers';
+
   @override
   String get vaultEachDrawerPlace => 'Each drawer has its place';
+
   @override
   String get vaultDrawerAccountsDesc => 'Passwords and sign-in details';
+
   @override
   String get vaultDrawerNotesDesc => 'Private texts and ideas';
+
   @override
   String get vaultDrawerFilesDesc => 'Important photos and documents';
+
   @override
   String get vaultDrawerCapsulesDesc => 'Messages that open on time';
+
   @override
   String get vaultNextCapsule => 'Next capsule';
+
   @override
   String get vaultRecentItems => 'Recently saved';
+
   @override
   String get vaultFilterPinned => 'Pinned';
+
   @override
   String get vaultFilterLocked => 'Locked';
+
   @override
   String get vaultFilterOpen => 'Open';
+
   @override
   String get vaultAddToVault => 'Add to the vault';
+
   @override
   String get vaultTabAccounts => 'Accounts';
+
   @override
   String get vaultTabCapsulesFull => 'Time capsules';
 
@@ -7016,8 +7101,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime) {
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  ) {
     return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
   }
 
@@ -7580,7 +7671,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerWidgetShortcuts => 'Prayer widget shortcuts';
 
   @override
-  String get prayerWidgetShortcutsHint => 'Choose two shortcuts shown in the widget circles on your home screen.';
+  String get prayerWidgetShortcutsHint =>
+      'Choose the widget style, its two shortcuts and what it shows on your home screen.';
 
   @override
   String get prayerWidgetShortcutFirst => 'First shortcut';
@@ -10287,7 +10379,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensesFoxBody =>
       'The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source.';
 
-
   @override
   String get adhanScreenBrand => 'Thalab — Rafiq';
 
@@ -10314,32 +10405,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adhanScreenSilent => 'Phone is silent — the adhan continues without sound';
+  String get adhanScreenSilent =>
+      'Phone is silent — the adhan continues without sound';
 
   @override
   String get adhanScreenAudioMuted => 'Muted — the adhan continues';
 
   @override
-  String get adhanScreenCallMuted => 'Call in progress — sound returns after it';
+  String get adhanScreenCallMuted =>
+      'Call in progress — sound returns after it';
 
   @override
-  String get adhanScreenFinished => 'Adhan finished — may Allah accept your prayer';
+  String get adhanScreenFinished =>
+      'Adhan finished — may Allah accept your prayer';
 
   @override
   String get adhanScreenStop => 'Stop adhan';
 
-
-
-
-
-
   @override
   String get adhanScreenStoppedToast => 'Adhan stopped';
 
-
   @override
   String get adhanScreenPlayingToast => 'Playing the adhan';
-
 
   @override
   String get adhanScreenDefaultLocation => 'Cairo, Egypt';
@@ -10351,16 +10438,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanScreenCompleted => 'Adhan complete';
 
   @override
-  String get adhanScreenVerseLabel => 'From the light of the Qur\'an';
+  String get adhanScreenVerseLabel => 'From the Holy Qur\'an';
 
   @override
-  String get adhanScreenVerseFajr => '…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.';
+  String get adhanScreenVerseFajr =>
+      '…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.';
 
   @override
   String get adhanScreenVerseFajrSource => 'Qur\'an 17:78';
 
   @override
-  String get adhanScreenVerseDhuhr => 'So glorify Allah when you reach the evening and when you reach the morning.';
+  String get adhanScreenVerseDhuhr =>
+      'So glorify Allah when you reach the evening and when you reach the morning.';
 
   @override
   String get adhanScreenVerseDhuhrSource => 'Qur\'an 30:17';
@@ -10372,13 +10461,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanScreenVerseAsrSource => 'Qur\'an 103:1-2';
 
   @override
-  String get adhanScreenVerseMaghrib => '…and glorify the praises of your Lord before sunrise and before sunset.';
+  String get adhanScreenVerseMaghrib =>
+      '…and glorify the praises of your Lord before sunrise and before sunset.';
 
   @override
   String get adhanScreenVerseMaghribSource => 'Qur\'an 20:130';
 
   @override
-  String get adhanScreenVerseIsha => 'And during the night, pray Tahajjud with it as an additional prayer for you.';
+  String get adhanScreenVerseIsha =>
+      'And during the night, pray Tahajjud with it as an additional prayer for you.';
 
   @override
   String get adhanScreenVerseIshaSource => 'Qur\'an 17:79';
@@ -10387,7 +10478,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanScreenAfterDuaLabel => 'Dua after the adhan';
 
   @override
-  String get adhanScreenAfterDua => 'O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.';
+  String get adhanScreenAfterDua =>
+      'O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.';
 
   @override
   String get adhanScreenAfterDuaSource => 'Narrated by al-Bukhari';
@@ -10397,7 +10489,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhanScreenCloseShort => 'Close';
-
 
   @override
   String get adhanPeriodMorning => 'AM';

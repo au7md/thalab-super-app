@@ -676,7 +676,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                       offset: Offset(0, 14 * (1 - t)),
                       child: const Padding(
                         padding: EdgeInsets.only(bottom: 18),
-                        child: FoxMascot(size: 150, mood: FoxMood.happy, showBadge: false),
+                        child: FoxMascot(
+                          size: 150,
+                          mood: FoxMood.happy,
+                          showBadge: false,
+                        ),
                       ),
                     ),
                   ),
@@ -1425,10 +1429,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   runSpacing: 10,
                   children: [
                     for (final city in cities)
-                      SizedBox(
-                        width: w,
-                        child: _cityTile(city),
-                      ),
+                      SizedBox(width: w, child: _cityTile(city)),
                   ],
                 );
               },

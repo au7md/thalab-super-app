@@ -88,12 +88,10 @@ void main() {
     });
 
     test('مفتاح الاهتزاز في الإعدادات محروس بـmounted', () {
-      final settings =
-          read('lib/features/more/system/app_settings_screen.dart');
-      expect(
-        settings,
-        contains('if (mounted) setState(() => _haptic = v);'),
+      final settings = read(
+        'lib/features/more/system/app_settings_screen.dart',
       );
+      expect(settings, contains('if (mounted) setState(() => _haptic = v);'));
     });
   });
 }

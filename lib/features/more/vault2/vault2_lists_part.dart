@@ -6,26 +6,31 @@ part of 'vault2_screen.dart';
 /// ملف للإجراءات، وكبسولة مقفولة بموعدها أو مفتوحة لقراءتها.
 extension _Vault2ListsPart on _Vault2ScreenState {
   int _tabOf(Vault2Item item) => switch (item.kind) {
-        Vault2Kind.account => 0,
-        Vault2Kind.note => 1,
-        Vault2Kind.file || Vault2Kind.photo => 2,
-        Vault2Kind.capsule => 3,
-      };
+    Vault2Kind.account => 0,
+    Vault2Kind.note => 1,
+    Vault2Kind.file || Vault2Kind.photo => 2,
+    Vault2Kind.capsule => 3,
+  };
 
   String _itemSubtitle(AppLocalizations l10n, Vault2Item item) {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     return switch (item.kind) {
-      Vault2Kind.account => item.secretUser.trim().isEmpty
-          ? l10n.vaultAccountDataTitle
-          : item.secretUser,
-      Vault2Kind.note => item.text.trim().isEmpty
-          ? vaultTagLabel(l10n, vaultTagCode(item.tag))
-          : item.text.trim().split('\n').first,
-      Vault2Kind.photo => '${l10n.vaultKindPhoto} · ${_sizeLabel(l10n, item.size)}',
-      Vault2Kind.file => '${l10n.vaultKindFile} · ${_sizeLabel(l10n, item.size)}',
-      Vault2Kind.capsule => item.openAtMs > nowMs
-          ? l10n.vaultCapsuleLockedUntil(vault2DayLabel(item.openAtMs))
-          : l10n.vaultCapsuleOpen,
+      Vault2Kind.account =>
+        item.secretUser.trim().isEmpty
+            ? l10n.vaultAccountDataTitle
+            : item.secretUser,
+      Vault2Kind.note =>
+        item.text.trim().isEmpty
+            ? vaultTagLabel(l10n, vaultTagCode(item.tag))
+            : item.text.trim().split('\n').first,
+      Vault2Kind.photo =>
+        '${l10n.vaultKindPhoto} · ${_sizeLabel(l10n, item.size)}',
+      Vault2Kind.file =>
+        '${l10n.vaultKindFile} · ${_sizeLabel(l10n, item.size)}',
+      Vault2Kind.capsule =>
+        item.openAtMs > nowMs
+            ? l10n.vaultCapsuleLockedUntil(vault2DayLabel(item.openAtMs))
+            : l10n.vaultCapsuleOpen,
     };
   }
 
@@ -52,9 +57,8 @@ extension _Vault2ListsPart on _Vault2ScreenState {
         onLongPress: () => _itemActions(item),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-          decoration: _vaultCardDecoration(context).copyWith(
-            color: Colors.transparent,
-          ),
+          decoration: _vaultCardDecoration(context)
+              .copyWith(color: Colors.transparent),
           child: Row(
             children: [
               _vaultBadge(context, tab),

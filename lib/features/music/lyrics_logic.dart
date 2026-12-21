@@ -64,10 +64,10 @@ class TrackLyrics {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'text': text,
-        if (sourceName.isNotEmpty) 'source': sourceName,
-        'updatedMs': updatedMs,
-      };
+    'text': text,
+    if (sourceName.isNotEmpty) 'source': sourceName,
+    'updatedMs': updatedMs,
+  };
 }
 
 final RegExp _stampTag = RegExp(
@@ -104,7 +104,11 @@ Duration _stampDuration(RegExpMatch m) {
   if (c != null) {
     // [hh:mm:ss.xx]
     return Duration(
-        hours: a, minutes: b, seconds: int.parse(c), milliseconds: ms);
+      hours: a,
+      minutes: b,
+      seconds: int.parse(c),
+      milliseconds: ms,
+    );
   }
   // [mm:ss.xx] — الدقائق قد تتجاوز ٥٩ في المقاطع الطويلة.
   return Duration(minutes: a, seconds: b, milliseconds: ms);
@@ -179,8 +183,11 @@ ParsedLyrics parseLyrics(String raw) {
           time: l.time == null
               ? null
               : Duration(
-                  milliseconds:
-                      (l.time!.inMilliseconds - offsetMs).clamp(0, 1 << 62)),
+                  milliseconds: (l.time!.inMilliseconds - offsetMs).clamp(
+                    0,
+                    1 << 62,
+                  ),
+                ),
           text: l.text,
         ),
     ];
@@ -254,10 +261,9 @@ List<String> siblingLyricsPaths(String trackPath) {
 }
 
 /// ترميز خريطة الكلمات للتخزين (JSON في SharedPreferences).
-String encodeLyricsStore(Map<String, TrackLyrics> store) =>
-    jsonEncode(<String, dynamic>{
-      for (final e in store.entries) e.key: e.value.toJson(),
-    });
+String encodeLyricsStore(Map<String, TrackLyrics> store) => jsonEncode(
+  <String, dynamic>{for (final e in store.entries) e.key: e.value.toJson()},
+);
 
 /// فكّ متسامح: JSON مشوّه أو قيمة تالفة تُتخطى وحدها، ولا تُسقط الباقي.
 /// يقبل أيضًا قيمة نصية خام (شكل أبسط/أقدم) كنص كلمات مباشر.
@@ -283,8 +289,9 @@ Map<String, TrackLyrics> decodeLyricsStore(String? raw) {
       out[id] = TrackLyrics(
         text: text,
         sourceName: v['source']?.toString() ?? '',
-        updatedMs:
-            (v['updatedMs'] is num ? (v['updatedMs'] as num).toInt() : 0),
+        updatedMs: (v['updatedMs'] is num
+            ? (v['updatedMs'] as num).toInt()
+            : 0),
       );
     }
   }

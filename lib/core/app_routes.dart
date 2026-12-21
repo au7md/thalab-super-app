@@ -88,6 +88,7 @@ class AppRoutes {
       Navigator.push<void>(
         context,
         MaterialPageRoute<void>(
-            builder: (_) => NotificationsHubScreen(initialTab: tab)),
+          builder: (_) => NotificationsHubScreen(initialTab: tab),
+        ),
       );
 }

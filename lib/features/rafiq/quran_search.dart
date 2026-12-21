@@ -191,15 +191,22 @@ class QuranSearchIndex {
       final entryIndex = entries.length;
       entries.add(
         _VerseEntry(
-            surah, verse, pageOf[surah * 1000 + verse] ?? 1, text, normalized),
+          surah,
+          verse,
+          pageOf[surah * 1000 + verse] ?? 1,
+          text,
+          normalized,
+        ),
       );
       var offset = 0;
       for (final word in normalized.split(' ')) {
         final (core, coreOffset) = _wordCore(word);
         if (core.isNotEmpty) {
-          postings
-              .putIfAbsent(core, () => [])
-              .add((entryIndex, offset + coreOffset, core.length));
+          postings.putIfAbsent(core, () => []).add((
+            entryIndex,
+            offset + coreOffset,
+            core.length,
+          ));
         }
         offset += word.length + 1;
       }
@@ -211,10 +218,7 @@ class QuranSearchIndex {
   /// بحث فوري محلي: عبارة تامة أولًا، ثم كلمات تامة الجوهر، ثم
   /// مطابقة جزئية — وداخل كل مجموعة بترتيب المصحف. يرجع أول
   /// [cap] نتيجة وعدد الكل.
-  ({List<QuranVerseHit> hits, int total}) search(
-    String query, {
-    int cap = 60,
-  }) {
+  ({List<QuranVerseHit> hits, int total}) search(String query, {int cap = 60}) {
     final normalizedQuery = normalizeQuranSearchText(query);
     if (normalizedQuery.isEmpty) return (hits: const [], total: 0);
     final tokens = normalizedQuery.split(' ');
@@ -318,9 +322,9 @@ class QuranSearchIndex {
 
   /// صيغ الكلمة للمطابقة: كما هي، ودون «ال» التعريف إن وجدت.
   List<String> _tokenVariants(String token) => [
-        token,
-        if (token.startsWith('ال') && token.length > 3) token.substring(2),
-      ];
+    token,
+    if (token.startsWith('ال') && token.length > 3) token.substring(2),
+  ];
 
   (int, int)? _substringRange(String text, List<String> variants) {
     (int, int)? best;
@@ -343,7 +347,7 @@ class QuranSearchIndex {
     'هم',
     'هن',
     'كم',
-    'نا'
+    'نا',
   ];
 
   /// جوهر الكلمة بعد نزع سابقة/لاحقة شائعة واحدة، وموضع الجوهر

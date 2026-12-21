@@ -195,7 +195,7 @@ class Vault2Store extends ChangeNotifier {
   /// الأولى مثلًا): يُحفظ ليُعاد بعد انتهائها بدل إهماله،
   /// فلا يبقى الجيب على v1 حتى فتح لاحق غير مضمون.
   ({SharedPreferences prefs, String pin, Uint8List dek, int epoch})?
-      _pendingMigration;
+  _pendingMigration;
 
   /// تنظيف ما بعد فتح جارٍ: فتح متكرر لا يعيد انتظاره ولا
   /// يكدّس نسخة ثانية خلفه.
@@ -480,10 +480,7 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> hasPin() async {
     final prefs = await _prefs;
     // إنشاء اكتمل في الخلفية بعد مهلة واجهة: لا كاش قديم.
-    await prefs.reload().timeout(
-      const Duration(seconds: 5),
-      onTimeout: () {},
-    );
+    await prefs.reload().timeout(const Duration(seconds: 5), onTimeout: () {});
     return _hasAnyBundle(prefs);
   }
 
@@ -724,13 +721,11 @@ class Vault2Store extends ChangeNotifier {
 
   /// تطبيع أرقام عربية مشرقية/فارسية لآسكي: اختلاف لوحة
   /// مفاتيح الإنشاء عن الفتح لا يجعل الرقم الصحيح غلطًا.
-  static String normalizePin(String pin) => pin.replaceAllMapped(
-    RegExp(r'[\u0660-\u0669\u06F0-\u06F9]'),
-    (m) {
-      final c = m.group(0)!.codeUnitAt(0);
-      return '${c >= 0x06F0 ? c - 0x06F0 : c - 0x0660}';
-    },
-  );
+  static String normalizePin(String pin) =>
+      pin.replaceAllMapped(RegExp(r'[\u0660-\u0669\u06F0-\u06F9]'), (m) {
+        final c = m.group(0)!.codeUnitAt(0);
+        return '${c >= 0x06F0 ? c - 0x06F0 : c - 0x0660}';
+      });
 
   /// فتح بنتيجة مميزة. محاولة ثانية أثناء فتح جارٍ تنضم له
   /// بدل أن تصطف خلفه في التسلسل فتتجاوز مهلة الواجهة وتُحسب
@@ -740,10 +735,7 @@ class Vault2Store extends ChangeNotifier {
     final inFlight = _unlockInFlight;
     // انضمام لنفس الرقم فقط: رقم مختلف يصطف ولا يرث نتيجة غيره.
     if (inFlight != null && _unlockInFlightPin == pin) return inFlight;
-    final run = _serialized(
-      () => _unlock(pin),
-      waitMaintenance: false,
-    );
+    final run = _serialized(() => _unlock(pin), waitMaintenance: false);
     _unlockInFlight = run;
     _unlockInFlightPin = pin;
     run.then<void>(
@@ -765,10 +757,7 @@ class Vault2Store extends ChangeNotifier {
 
   Future<Vault2UnlockResult> _unlock(String pin) async {
     final prefs = await _prefs;
-    await prefs.reload().timeout(
-      const Duration(seconds: 5),
-      onTimeout: () {},
-    );
+    await prefs.reload().timeout(const Duration(seconds: 5), onTimeout: () {});
     var sawEnvelope = false;
     var sawCorrupt = false;
     var pepperOk = false;
@@ -853,14 +842,14 @@ class Vault2Store extends ChangeNotifier {
           if (!loaded) {
             recoveryDek ??= dek;
           } else {
-          _key = dek;
-          if (prefs.getString(kKekBundle) == null) {
-            await _writeKekBundle(prefs, salt, wrapped);
-          }
-          // هجرة خلفية بلا انتظار داخل الفتح: الدخول فوري.
-          _startMigration(prefs, pin, dek);
-          await _afterSuccessfulUnlock(prefs);
-          return _diag(Vault2UnlockResult.success, 'v1_ok');
+            _key = dek;
+            if (prefs.getString(kKekBundle) == null) {
+              await _writeKekBundle(prefs, salt, wrapped);
+            }
+            // هجرة خلفية بلا انتظار داخل الفتح: الدخول فوري.
+            _startMigration(prefs, pin, dek);
+            await _afterSuccessfulUnlock(prefs);
+            return _diag(Vault2UnlockResult.success, 'v1_ok');
           }
         }
       } on TimeoutException {

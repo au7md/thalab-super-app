@@ -47,11 +47,14 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Semantics(
                   header: true,
-                  child: Text(l10n.galleryViewerShare,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold)),
+                  child: Text(
+                    l10n.galleryViewerShare,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
               ListTile(
@@ -59,11 +62,17 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                   backgroundColor: GallerySunny.nightSoft,
                   child: Icon(Icons.share_outlined, color: Colors.white70),
                 ),
-                title: Text(l10n.galleryViewerShareOriginal,
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w700)),
-                subtitle: Text(l10n.galleryViewerShareOriginalSub,
-                    style: const TextStyle(color: Colors.white54)),
+                title: Text(
+                  l10n.galleryViewerShareOriginal,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  l10n.galleryViewerShareOriginalSub,
+                  style: const TextStyle(color: Colors.white54),
+                ),
                 onTap: () => Navigator.pop(ctx, 'original'),
               ),
               ListTile(
@@ -72,19 +81,24 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                   backgroundColor: safeAvailable
                       ? GallerySunny.orange
                       : GallerySunny.nightCard,
-                  child: Icon(Icons.shield_outlined,
-                      color: safeAvailable ? GallerySunny.ink : Colors.white54),
+                  child: Icon(
+                    Icons.shield_outlined,
+                    color: safeAvailable ? GallerySunny.ink : Colors.white54,
+                  ),
                 ),
-                title: Text(l10n.galleryViewerShareSafe,
-                    style: TextStyle(
-                        color: safeAvailable ? Colors.white : Colors.white54,
-                        fontWeight: FontWeight.w700)),
+                title: Text(
+                  l10n.galleryViewerShareSafe,
+                  style: TextStyle(
+                    color: safeAvailable ? Colors.white : Colors.white54,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 subtitle: Text(
                   isVideo
                       ? l10n.galleryViewerShareSafeUnavailableVideo
                       : isGif
-                          ? l10n.galleryViewerShareSafeUnavailableGif
-                          : l10n.galleryViewerShareSafeSub,
+                      ? l10n.galleryViewerShareSafeUnavailableGif
+                      : l10n.galleryViewerShareSafeSub,
                   style: const TextStyle(color: Colors.white54),
                 ),
                 onTap: safeAvailable ? () => Navigator.pop(ctx, 'safe') : null,
@@ -129,14 +143,13 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       final safe = await compute(stripImageMetadataIsolate, bytes);
       if (safe == null) throw StateError('strip failed');
       final dir = await getTemporaryDirectory();
-      temp =
-          File('${dir.path}/${safeShareFileName(asset.title, safe.extension)}');
+      temp = File(
+        '${dir.path}/${safeShareFileName(asset.title, safe.extension)}',
+      );
       await temp.writeAsBytes(safe.bytes, flush: true);
       if (!mounted) return;
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      await Share.shareXFiles(
-        [XFile(temp.path, mimeType: safe.mimeType)],
-      );
+      await Share.shareXFiles([XFile(temp.path, mimeType: safe.mimeType)]);
     } catch (e) {
       debugPrint('viewer safe share: $e');
       if (mounted) _toast(l10n.galleryViewerShareSafeFailed);
@@ -155,9 +168,13 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       builder: (ctx) => AlertDialog(
         backgroundColor: GallerySunny.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(l10n.galleryViewerDeleteTitle,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.w900)),
+        title: Text(
+          l10n.galleryViewerDeleteTitle,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
         content: Text(
           isVideo
               ? l10n.galleryViewerDeleteVideoBody
@@ -166,13 +183,18 @@ extension _MediaViewerActions on _MediaViewerScreenState {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.commonCancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.commonDelete,
-                style: const TextStyle(
-                    color: GallerySunny.ember, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.commonDelete,
+              style: const TextStyle(
+                color: GallerySunny.ember,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -187,9 +209,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     }
     if (!mounted) return;
     if (deleted.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.galleryViewerDeleteFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.galleryViewerDeleteFailed)));
       return;
     }
     final i = _items.indexWhere((a) => a.id == asset.id);
@@ -210,8 +232,10 @@ extension _MediaViewerActions on _MediaViewerScreenState {
   void _goToNext() {
     if (_currentIndex + 1 < _items.length) {
       _pageController.nextPage(
-        duration:
-            ThalabMotion.effective(context, const Duration(milliseconds: 280)),
+        duration: ThalabMotion.effective(
+          context,
+          const Duration(milliseconds: 280),
+        ),
         curve: ThalabMotion.enter,
       );
     }
@@ -220,8 +244,10 @@ extension _MediaViewerActions on _MediaViewerScreenState {
   void _goToPrevious() {
     if (_currentIndex > 0) {
       _pageController.previousPage(
-        duration:
-            ThalabMotion.effective(context, const Duration(milliseconds: 280)),
+        duration: ThalabMotion.effective(
+          context,
+          const Duration(milliseconds: 280),
+        ),
         curve: ThalabMotion.enter,
       );
     }
@@ -233,8 +259,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     // الأصل لا نسخة الكاش: الحجم والمسار المعروضان يجب أن يخصّا
     // الملف الحقيقي على الجهاز.
     final file = await asset.originFile ?? await asset.file;
-    final sizeBytes =
-        file != null && await file.exists() ? await file.length() : null;
+    final sizeBytes = file != null && await file.exists()
+        ? await file.length()
+        : null;
     // كشف موقع EXIF من ترويسة JPEG فقط (أول 256KB) دون فكّ الصورة.
     var hasGps = false;
     if (!isVideo && file != null) {
@@ -282,8 +309,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       ),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
-          constraints:
-              BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.82),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.82,
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(22, 20, 22, 30),
             child: Column(
@@ -292,9 +320,13 @@ extension _MediaViewerActions on _MediaViewerScreenState {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(l10n.galleryViewerInfoTitle,
-                      style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    l10n.galleryViewerInfoTitle,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 14),
                 if (hasGps) ...[
@@ -307,13 +339,20 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.location_on_outlined,
-                            color: GallerySunny.orange, size: 20),
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: GallerySunny.orange,
+                          size: 20,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(l10n.galleryViewerInfoLocationWarning,
-                              style: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w600)),
+                          child: Text(
+                            l10n.galleryViewerInfoLocationWarning,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -335,7 +374,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                       : l10n.galleryViewerInfoTypeImage,
                 ),
                 _InfoLine(
-                    label: l10n.galleryViewerInfoDimensions, value: dimensions),
+                  label: l10n.galleryViewerInfoDimensions,
+                  value: dimensions,
+                ),
                 if (sizeBytes != null)
                   _InfoLine(
                     label: l10n.galleryViewerInfoSize,
@@ -349,17 +390,20 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                 if (isVideo)
                   _InfoLine(
                     label: l10n.galleryViewerInfoDuration,
-                    value:
-                        formatMediaDuration(Duration(seconds: asset.duration)),
+                    value: formatMediaDuration(
+                      Duration(seconds: asset.duration),
+                    ),
                   ),
                 _InfoLine(
-                    label: l10n.galleryViewerInfoCreated,
-                    value: dateTimeLabel(created)),
+                  label: l10n.galleryViewerInfoCreated,
+                  value: dateTimeLabel(created),
+                ),
                 if (modified.difference(created).abs() >
                     const Duration(minutes: 1))
                   _InfoLine(
-                      label: l10n.galleryViewerInfoModified,
-                      value: dateTimeLabel(modified)),
+                    label: l10n.galleryViewerInfoModified,
+                    value: dateTimeLabel(modified),
+                  ),
                 if (album != null && album.isNotEmpty)
                   _InfoLine(label: l10n.galleryViewerInfoAlbum, value: album),
                 if (file != null)
@@ -383,9 +427,11 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       final file = await asset.originFile ?? await asset.file;
       if (!mounted) return;
       if (file == null) {
-        _toast(asset.type == AssetType.video
-            ? l10n.videoStudioOpenFailed
-            : l10n.editorLoadFailed);
+        _toast(
+          asset.type == AssetType.video
+              ? l10n.videoStudioOpenFailed
+              : l10n.editorLoadFailed,
+        );
         return;
       }
       if (asset.type == AssetType.image) {
@@ -416,9 +462,11 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     } catch (e) {
       debugPrint('viewer open editor: $e');
       if (mounted) {
-        _toast(asset.type == AssetType.video
-            ? l10n.videoStudioOpenFailed
-            : l10n.editorLoadFailed);
+        _toast(
+          asset.type == AssetType.video
+              ? l10n.videoStudioOpenFailed
+              : l10n.editorLoadFailed,
+        );
       }
     }
   }
@@ -497,7 +545,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
             _pageController.animateToPage(
               idx,
               duration: ThalabMotion.effective(
-                  context, const Duration(milliseconds: 280)),
+                context,
+                const Duration(milliseconds: 280),
+              ),
               curve: ThalabMotion.enter,
             );
           }
@@ -528,8 +578,10 @@ extension _MediaViewerActions on _MediaViewerScreenState {
   Future<void> _openWith(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
     try {
-      await _MediaViewerScreenState._toolsChannel.invokeMethod(
-          'openWith', {'id': asset.id, 'video': asset.type == AssetType.video});
+      await _MediaViewerScreenState._toolsChannel.invokeMethod('openWith', {
+        'id': asset.id,
+        'video': asset.type == AssetType.video,
+      });
     } catch (e) {
       debugPrint('viewer openWith: $e');
       _toast(l10n.galleryViewerOpenWithFailed);
@@ -550,8 +602,10 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       final longest = w > h ? w : h;
       final scale = longest > maxSide ? maxSide / longest : 1.0;
       final bytes = await asset.thumbnailDataWithSize(
-        ThumbnailSize((w * scale).round().clamp(1, maxSide).toInt(),
-            (h * scale).round().clamp(1, maxSide).toInt()),
+        ThumbnailSize(
+          (w * scale).round().clamp(1, maxSide).toInt(),
+          (h * scale).round().clamp(1, maxSide).toInt(),
+        ),
         quality: 88,
       );
       if (bytes == null) {
@@ -560,13 +614,16 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       }
       final pdf = pw.Document();
       final image = pw.MemoryImage(bytes);
-      pdf.addPage(pw.Page(
-        // اتجاه الصفحة يتبع الصورة: العريضة على A4 أفقي لا مضغوطة
-        // في عمودي.
-        pageFormat: w > h ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(16),
-        build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
-      ));
+      pdf.addPage(
+        pw.Page(
+          // اتجاه الصفحة يتبع الصورة: العريضة على A4 أفقي لا مضغوطة
+          // في عمودي.
+          pageFormat: w > h ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.all(16),
+          build: (_) =>
+              pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
+        ),
+      );
       final saved = await savePdfToDevice(
         'Thalab_Image_${DateTime.now().millisecondsSinceEpoch}.pdf',
         await pdf.save(),
@@ -575,16 +632,20 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(saved.inDownloads
-              ? l10n.galleryViewerPdfSavedTo(file.path)
-              : l10n.galleryViewerPdfSavedAppFolder),
-          action: SnackBarAction(
-            label: l10n.commonShare,
-            textColor: GallerySunny.orange,
-            onPressed: () => Share.shareXFiles([XFile(file.path)]),
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              saved.inDownloads
+                  ? l10n.galleryViewerPdfSavedTo(file.path)
+                  : l10n.galleryViewerPdfSavedAppFolder,
+            ),
+            action: SnackBarAction(
+              label: l10n.commonShare,
+              textColor: GallerySunny.orange,
+              onPressed: () => Share.shareXFiles([XFile(file.path)]),
+            ),
           ),
-        ));
+        );
     } catch (e) {
       debugPrint('viewer pdf: $e');
       _toast(l10n.galleryViewerTransferFailed);
@@ -594,14 +655,15 @@ extension _MediaViewerActions on _MediaViewerScreenState {
   Future<_AlbumChoice?> _pickAlbumDir(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
     final isVideo = asset.type == AssetType.video;
-    final paths =
-        (await PhotoManager.getAssetPathList(type: RequestType.common))
-            .where((p) => !p.isAll)
-            .toList();
+    final paths = (await PhotoManager.getAssetPathList(
+      type: RequestType.common,
+    )).where((p) => !p.isAll).toList();
     final currentDir = asset.relativePath == null
         ? null
-        : VideoStudioLogic.normalizeAlbumDir(asset.relativePath!,
-            isVideo: isVideo);
+        : VideoStudioLogic.normalizeAlbumDir(
+            asset.relativePath!,
+            isVideo: isVideo,
+          );
     final choices = <_AlbumChoice>[];
     for (final p in paths) {
       try {
@@ -614,8 +676,15 @@ extension _MediaViewerActions on _MediaViewerScreenState {
         }
         dir ??= '${isVideo ? 'Movies' : 'Pictures'}/${p.name}';
         dir = VideoStudioLogic.normalizeAlbumDir(dir, isVideo: isVideo);
-        choices.add(_AlbumChoice(p.name, dir, c,
-            isCurrent: currentDir != null && dir == currentDir, path: p));
+        choices.add(
+          _AlbumChoice(
+            p.name,
+            dir,
+            c,
+            isCurrent: currentDir != null && dir == currentDir,
+            path: p,
+          ),
+        );
       } catch (e) {
         debugPrint('media_viewer_screen.dart: enumerate albums failed: $e');
       }
@@ -626,31 +695,40 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       backgroundColor: GallerySunny.night,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
-          constraints:
-              BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.7,
+          ),
           child: ListView(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(l10n.galleryViewerPickAlbum,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold)),
+                child: Text(
+                  l10n.galleryViewerPickAlbum,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: GallerySunny.orange,
                   child: Icon(Icons.add_rounded, color: GallerySunny.ink),
                 ),
-                title: Text(l10n.galleryViewerNewAlbum,
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w700)),
+                title: Text(
+                  l10n.galleryViewerNewAlbum,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 onTap: () => Navigator.pop(ctx, '__new__'),
               ),
               for (final c in choices)
@@ -659,18 +737,28 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                   enabled: !c.isCurrent,
                   leading: CircleAvatar(
                     backgroundColor: GallerySunny.nightSoft,
-                    child: Icon(Icons.photo_album_rounded,
-                        color: c.isCurrent ? Colors.white38 : Colors.white70),
+                    child: Icon(
+                      Icons.photo_album_rounded,
+                      color: c.isCurrent ? Colors.white38 : Colors.white70,
+                    ),
                   ),
-                  title: Text(c.name,
-                      style: TextStyle(
-                          color: c.isCurrent ? Colors.white38 : Colors.white)),
+                  title: Text(
+                    c.name,
+                    style: TextStyle(
+                      color: c.isCurrent ? Colors.white38 : Colors.white,
+                    ),
+                  ),
                   // مسار الوجهة الفعلي + العدد (يشمل 0 للفارغ).
-                  subtitle: Text('${c.dir} • ${c.count}',
-                      style: const TextStyle(color: Colors.white54)),
+                  subtitle: Text(
+                    '${c.dir} • ${c.count}',
+                    style: const TextStyle(color: Colors.white54),
+                  ),
                   trailing: c.isCurrent
-                      ? const Icon(Icons.check_rounded,
-                          color: Colors.white38, size: 20)
+                      ? const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white38,
+                          size: 20,
+                        )
                       : null,
                   onTap: c.isCurrent ? null : () => Navigator.pop(ctx, c),
                 ),
@@ -693,23 +781,29 @@ extension _MediaViewerActions on _MediaViewerScreenState {
             builder: (ctx, setDlg) => AlertDialog(
               backgroundColor: GallerySunny.night,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22)),
-              title: Text(l10n.galleryViewerNewAlbumName,
-                  style: const TextStyle(color: Colors.white)),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              title: Text(
+                l10n.galleryViewerNewAlbumName,
+                style: const TextStyle(color: Colors.white),
+              ),
               content: TextField(
                 controller: ctrl,
                 autofocus: true,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                    hintText: l10n.galleryViewerNewAlbumHint, errorText: error),
+                  hintText: l10n.galleryViewerNewAlbumHint,
+                  errorText: error,
+                ),
                 onChanged: (_) {
                   if (error != null) setDlg(() => error = null);
                 },
               ),
               actions: [
                 TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: Text(l10n.commonCancel)),
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(l10n.commonCancel),
+                ),
                 TextButton(
                   onPressed: () {
                     // رفض ../. وفواصل المسارات صراحة داخل الحوار.
@@ -720,8 +814,10 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                     }
                     Navigator.pop(ctx, safe);
                   },
-                  child: Text(l10n.galleryViewerCreate,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    l10n.galleryViewerCreate,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),
@@ -733,8 +829,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     }
     if (name == null || name.isEmpty) return null;
     final dir = VideoStudioLogic.normalizeAlbumDir(
-        '${isVideo ? 'Movies' : 'Pictures'}/$name',
-        isVideo: isVideo);
+      '${isVideo ? 'Movies' : 'Pictures'}/$name',
+      isVideo: isVideo,
+    );
     return _AlbumChoice(name, dir, 0);
   }
 
@@ -749,10 +846,14 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       final path = dest.path;
       if (path != null && dest.count > 0) {
         try {
-          final existing =
-              await path.getAssetListRange(start: 0, end: dest.count);
+          final existing = await path.getAssetListRange(
+            start: 0,
+            end: dest.count,
+          );
           name = VideoStudioLogic.uniqueFileName(
-              name, existing.map((e) => e.title).whereType<String>().toSet());
+            name,
+            existing.map((e) => e.title).whereType<String>().toSet(),
+          );
         } catch (e) {
           debugPrint('copyToDir collision check: $e');
         }
@@ -760,18 +861,28 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       if (isVideo) {
         final f = await a.originFile ?? await a.file;
         if (f == null) return null;
-        return await PhotoManager.editor
-            .saveVideo(f, title: name, relativePath: dest.dir);
+        return await PhotoManager.editor.saveVideo(
+          f,
+          title: name,
+          relativePath: dest.dir,
+        );
       }
       final f = await a.originFile ?? await a.file;
       if (f != null) {
-        return await PhotoManager.editor
-            .saveImageWithPath(f.path, title: name, relativePath: dest.dir);
+        return await PhotoManager.editor.saveImageWithPath(
+          f.path,
+          title: name,
+          relativePath: dest.dir,
+        );
       }
       final bytes = await a.originBytes;
       if (bytes == null) return null;
-      return await PhotoManager.editor.saveImage(bytes,
-          filename: name, title: name, relativePath: dest.dir);
+      return await PhotoManager.editor.saveImage(
+        bytes,
+        filename: name,
+        title: name,
+        relativePath: dest.dir,
+      );
     } catch (e) {
       debugPrint('copyToDir: $e');
       return null;
@@ -805,7 +916,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
           try {
             final prefs = await SharedPreferences.getInstance();
             await prefs.setStringList(
-                'gallery_favorite_ids', _favoriteIds.toList());
+              'gallery_favorite_ids',
+              _favoriteIds.toList(),
+            );
           } catch (e) {
             debugPrint('viewer move favorite: $e');
           }

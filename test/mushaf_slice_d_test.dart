@@ -33,8 +33,7 @@ void main() {
     expect(en.mushafGoToPageError, contains('604'));
   });
 
-  testWidgets(
-      'ورد ٢١: صفحة ٢٠ «إتمام الصفحة» ثم ٢١ «إتمام الورد»، '
+  testWidgets('ورد ٢١: صفحة ٢٠ «إتمام الصفحة» ثم ٢١ «إتمام الورد»، '
       'ورقم الصفحة يفتح كارت انتقال مُتحققًا منه', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'mushaf_offline_downloaded': true,

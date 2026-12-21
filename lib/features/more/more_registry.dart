@@ -39,32 +39,32 @@ class MoreTool {
   });
 
   String titleFor(AppLocalizations l10n) => switch (id) {
-        'student_hub' => l10n.moreToolStudentHubTitle,
-        'focus' => l10n.moreToolFocusTitle,
-        'vault' => l10n.moreToolVaultTitle,
-        'qr' => l10n.moreToolQrTitle,
-        'age' => l10n.moreToolAgeTitle,
-        'password' => l10n.moreToolPasswordTitle,
-        'text' => l10n.moreToolTextTitle,
-        'sadaqah' => l10n.moreSadaqahTitle,
-        'notes' => l10n.moreNotesTitle,
-        'backup' => l10n.moreToolBackupTitle,
-        _ => id,
-      };
+    'student_hub' => l10n.moreToolStudentHubTitle,
+    'focus' => l10n.moreToolFocusTitle,
+    'vault' => l10n.moreToolVaultTitle,
+    'qr' => l10n.moreToolQrTitle,
+    'age' => l10n.moreToolAgeTitle,
+    'password' => l10n.moreToolPasswordTitle,
+    'text' => l10n.moreToolTextTitle,
+    'sadaqah' => l10n.moreSadaqahTitle,
+    'notes' => l10n.moreNotesTitle,
+    'backup' => l10n.moreToolBackupTitle,
+    _ => id,
+  };
 
   String subtitleFor(AppLocalizations l10n) => switch (id) {
-        'student_hub' => l10n.moreToolStudentHubSubtitle,
-        'focus' => l10n.moreToolFocusSubtitle,
-        'vault' => l10n.moreToolVaultSubtitle,
-        'qr' => l10n.moreToolQrSubtitle,
-        'age' => l10n.moreToolAgeSubtitle,
-        'password' => l10n.moreToolPasswordSubtitle,
-        'text' => l10n.moreToolTextSubtitle,
-        'sadaqah' => l10n.moreSadaqahSubtitle,
-        'notes' => l10n.moreNotesSubtitle,
-        'backup' => l10n.moreToolBackupSubtitle,
-        _ => '',
-      };
+    'student_hub' => l10n.moreToolStudentHubSubtitle,
+    'focus' => l10n.moreToolFocusSubtitle,
+    'vault' => l10n.moreToolVaultSubtitle,
+    'qr' => l10n.moreToolQrSubtitle,
+    'age' => l10n.moreToolAgeSubtitle,
+    'password' => l10n.moreToolPasswordSubtitle,
+    'text' => l10n.moreToolTextSubtitle,
+    'sadaqah' => l10n.moreSadaqahSubtitle,
+    'notes' => l10n.moreNotesSubtitle,
+    'backup' => l10n.moreToolBackupSubtitle,
+    _ => '',
+  };
 }
 
 Future<void> _push(BuildContext context, Widget page) async {
@@ -156,15 +156,15 @@ class MoreRegistry {
 
   /// الأركان الثلاثة بترتيب المحاكاة: طلاب، تركيز، جيب.
   static List<MoreTool> get corners => [
-        byId('student_hub')!,
-        byId('focus')!,
-        byId('vault')!,
-      ];
+    byId('student_hub')!,
+    byId('focus')!,
+    byId('vault')!,
+  ];
 
   /// الأدوات الصغيرة الثلاث وحدها.
   static List<MoreTool> get smallTools => [
-        byId('age')!,
-        byId('password')!,
-        byId('text')!,
-      ];
+    byId('age')!,
+    byId('password')!,
+    byId('text')!,
+  ];
 }

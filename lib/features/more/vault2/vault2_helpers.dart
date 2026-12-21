@@ -103,12 +103,7 @@ class Vault2SheetBody extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: media.size.height * 0.92),
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(
-          20,
-          16,
-          20,
-          media.viewInsets.bottom + 20,
-        ),
+        padding: EdgeInsets.fromLTRB(20, 16, 20, media.viewInsets.bottom + 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

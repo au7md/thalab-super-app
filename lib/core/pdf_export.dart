@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
+
 import 'error_log.dart';
 
 /// نتيجة حفظ ملف PDF على الجهاز.
@@ -22,8 +23,9 @@ String safePdfFileName(String fileName) {
   if (cleaned.isEmpty || cleaned == '.' || cleaned == '..') {
     return 'Thalab.pdf';
   }
-  final withExt =
-      cleaned.toLowerCase().endsWith('.pdf') ? cleaned : '$cleaned.pdf';
+  final withExt = cleaned.toLowerCase().endsWith('.pdf')
+      ? cleaned
+      : '$cleaned.pdf';
   // حد اسم الملف الشائع 255 بايت؛ الاسم العربي أطول بايتات من حروفه.
   if (withExt.length <= 100) return withExt;
   return '${withExt.substring(0, 96)}.pdf';
@@ -74,7 +76,8 @@ Future<SavedPdf> savePdfToDevice(String fileName, Uint8List bytes) async {
 
   Directory base;
   try {
-    base = await getExternalStorageDirectory() ??
+    base =
+        await getExternalStorageDirectory() ??
         await getApplicationDocumentsDirectory();
   } catch (e) {
     ErrorLog.instance.record(

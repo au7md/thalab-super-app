@@ -30,11 +30,13 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   @override
   void initState() {
     super.initState();
-    _anim = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 260))
-      ..addListener(() {
-        if (_tween != null) _tc.value = _tween!.value;
-      });
+    _anim =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 260),
+        )..addListener(() {
+          if (_tween != null) _tc.value = _tween!.value;
+        });
     _load();
   }
 
@@ -67,9 +69,10 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
       _tc.value = target;
       return;
     }
-    _tween = Matrix4Tween(begin: _tc.value, end: target)
-        .chain(CurveTween(curve: ThalabMotion.enter))
-        .animate(_anim);
+    _tween = Matrix4Tween(
+      begin: _tc.value,
+      end: target,
+    ).chain(CurveTween(curve: ThalabMotion.enter)).animate(_anim);
     _anim
       ..reset()
       ..forward();
@@ -115,11 +118,16 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.broken_image_outlined,
-                color: Colors.white38, size: 52),
+            const Icon(
+              Icons.broken_image_outlined,
+              color: Colors.white38,
+              size: 52,
+            ),
             const SizedBox(height: 12),
-            Text(l10n.galleryViewerPdfReadFailed,
-                style: const TextStyle(color: Colors.white70)),
+            Text(
+              l10n.galleryViewerPdfReadFailed,
+              style: const TextStyle(color: Colors.white70),
+            ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () {
@@ -131,9 +139,11 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
               style: OutlinedButton.styleFrom(
                 foregroundColor: GallerySunny.orange,
                 side: BorderSide(
-                    color: GallerySunny.orange.withValues(alpha: 0.6)),
+                  color: GallerySunny.orange.withValues(alpha: 0.6),
+                ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
           ],
@@ -167,7 +177,8 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
         child: Center(
           child: Semantics(
             image: true,
-            label: widget.asset.title ??
+            label:
+                widget.asset.title ??
                 AppLocalizations.of(context).galleryViewerPhoto,
             child: Image.file(
               _file!,
@@ -177,8 +188,11 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
               errorBuilder: (_, __, ___) => Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.broken_image_outlined,
-                      color: Colors.white38, size: 64),
+                  const Icon(
+                    Icons.broken_image_outlined,
+                    color: Colors.white38,
+                    size: 64,
+                  ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () {
@@ -190,9 +204,11 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
                     style: OutlinedButton.styleFrom(
                       foregroundColor: GallerySunny.orange,
                       side: BorderSide(
-                          color: GallerySunny.orange.withValues(alpha: 0.6)),
+                        color: GallerySunny.orange.withValues(alpha: 0.6),
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ],

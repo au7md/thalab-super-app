@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/ui_kit.dart';
 
 void main() {
-  testWidgets('ThalabLoading وFoxErrorState يرسمان ويعمل زر إعادة المحاولة',
-      (tester) async {
+  testWidgets('ThalabLoading وFoxErrorState يرسمان ويعمل زر إعادة المحاولة', (
+    tester,
+  ) async {
     var retries = 0;
     await tester.pumpWidget(
       MaterialApp(

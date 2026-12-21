@@ -101,11 +101,7 @@ class _SkyBackdropPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF171412),
-            Color(0xFF12100E),
-            Color(0xFF151210),
-          ],
+          colors: [Color(0xFF171412), Color(0xFF12100E), Color(0xFF151210)],
           stops: [0, 0.55, 1],
         ).createShader(rect),
     );

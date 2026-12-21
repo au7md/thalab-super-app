@@ -24,19 +24,22 @@ import 'support/screen_harness.dart';
 const int _day = Duration.millisecondsPerDay;
 final int _now = DateTime(2026, 12, 13).millisecondsSinceEpoch;
 
-ThalabAudioTrack _track(String id, String title,
-        {int addedDaysAgo = 0, String artist = ''}) =>
-    ThalabAudioTrack(
-      id: id,
-      title: title,
-      subtitle: 'مجلد',
-      folder: 'مجلد',
-      path: '/music/$id.mp3',
-      durationSeconds: 180,
-      dateAdded: _now - addedDaysAgo * _day,
-      sourceType: 'device',
-      artist: artist,
-    );
+ThalabAudioTrack _track(
+  String id,
+  String title, {
+  int addedDaysAgo = 0,
+  String artist = '',
+}) => ThalabAudioTrack(
+  id: id,
+  title: title,
+  subtitle: 'مجلد',
+  folder: 'مجلد',
+  path: '/music/$id.mp3',
+  durationSeconds: 180,
+  dateAdded: _now - addedDaysAgo * _day,
+  sourceType: 'device',
+  artist: artist,
+);
 
 /// مكتبة تغطي كل القواعد:
 /// 1 قديم الاستماع (٩٠ يومًا)، 2 أقدم (٢٠٠)، 3 حديث الاستماع،
@@ -44,69 +47,85 @@ ThalabAudioTrack _track(String id, String title,
 /// 6 لم يُسمع قط (الأقدم إضافة)، 7 لم يُسمع قط (أحدث)،
 /// 8 سمع جزئيًا بلا عدّ، 9 مفضلة كثيرة الاستماع حديثًا.
 List<ThalabAudioTrack> _library() => [
-      _track('1', 'تلاوة قديمة', addedDaysAgo: 300, artist: 'أحمد المنشد'),
-      _track('2', 'نشيد منسي', addedDaysAgo: 400, artist: 'احمد المنشد'),
-      _track('3', 'درس حديث', addedDaysAgo: 10),
-      _track('4', 'محاضرة أخيرة', addedDaysAgo: 500),
-      _track('5', 'صوت بلا وقت', addedDaysAgo: 600),
-      _track('6', 'جديد منسي', addedDaysAgo: 200),
-      _track('7', 'وصل أمس', addedDaysAgo: 1),
-      _track('8', 'بدأته ولم أكمل', addedDaysAgo: 50),
-      _track('9', 'المفضل اليومي', addedDaysAgo: 100, artist: 'منشد آخر'),
-    ];
+  _track('1', 'تلاوة قديمة', addedDaysAgo: 300, artist: 'أحمد المنشد'),
+  _track('2', 'نشيد منسي', addedDaysAgo: 400, artist: 'احمد المنشد'),
+  _track('3', 'درس حديث', addedDaysAgo: 10),
+  _track('4', 'محاضرة أخيرة', addedDaysAgo: 500),
+  _track('5', 'صوت بلا وقت', addedDaysAgo: 600),
+  _track('6', 'جديد منسي', addedDaysAgo: 200),
+  _track('7', 'وصل أمس', addedDaysAgo: 1),
+  _track('8', 'بدأته ولم أكمل', addedDaysAgo: 50),
+  _track('9', 'المفضل اليومي', addedDaysAgo: 100, artist: 'منشد آخر'),
+];
 
 Map<String, int> _plays() => {'1': 2, '2': 5, '3': 1, '4': 3, '5': 1, '9': 9};
 
 Map<String, TrackListeningStat> _stats() => {
-      '1': TrackListeningStat(
-          listenedSeconds: 400, lastPlayedMs: _now - 90 * _day),
-      '2': TrackListeningStat(
-          listenedSeconds: 900, lastPlayedMs: _now - 200 * _day),
-      '3': TrackListeningStat(
-          listenedSeconds: 60, lastPlayedMs: _now - 2 * _day),
-      '4': TrackListeningStat(
-          listenedSeconds: 500, lastPlayedMs: _now - 120 * _day),
-      '5': const TrackListeningStat(listenedSeconds: 120),
-      '8': const TrackListeningStat(listenedSeconds: 20),
-      '9': TrackListeningStat(listenedSeconds: 2000, lastPlayedMs: _now - _day),
-    };
+  '1': TrackListeningStat(listenedSeconds: 400, lastPlayedMs: _now - 90 * _day),
+  '2': TrackListeningStat(
+    listenedSeconds: 900,
+    lastPlayedMs: _now - 200 * _day,
+  ),
+  '3': TrackListeningStat(listenedSeconds: 60, lastPlayedMs: _now - 2 * _day),
+  '4': TrackListeningStat(
+    listenedSeconds: 500,
+    lastPlayedMs: _now - 120 * _day,
+  ),
+  '5': const TrackListeningStat(listenedSeconds: 120),
+  '8': const TrackListeningStat(listenedSeconds: 20),
+  '9': TrackListeningStat(listenedSeconds: 2000, lastPlayedMs: _now - _day),
+};
 
-LibraryRadioQueue _gen(LibraryRadioMode mode,
-        {bool shuffle = false, int? limit, math.Random? random}) =>
-    generateLibraryRadioQueue(
-      tracks: _library(),
-      mode: mode,
-      favorites: const {'9', '1', 'غير-موجود'},
-      playCounts: _plays(),
-      stats: _stats(),
-      recentIds: const ['9', '3', '4'],
-      titleOf: (t) => t.title,
-      nowMs: _now,
-      limit: limit ?? libraryRadioQueueLimit,
-      shuffle: shuffle,
-      random: random,
-    );
+LibraryRadioQueue _gen(
+  LibraryRadioMode mode, {
+  bool shuffle = false,
+  int? limit,
+  math.Random? random,
+}) => generateLibraryRadioQueue(
+  tracks: _library(),
+  mode: mode,
+  favorites: const {'9', '1', 'غير-موجود'},
+  playCounts: _plays(),
+  stats: _stats(),
+  recentIds: const ['9', '3', '4'],
+  titleOf: (t) => t.title,
+  nowMs: _now,
+  limit: limit ?? libraryRadioQueueLimit,
+  shuffle: shuffle,
+  random: random,
+);
 
 List<String> _ids(LibraryRadioQueue q) => q.tracks.map((t) => t.id).toList();
 
 void main() {
   group('قواعد التوليد', () {
-    test('لم أسمعه منذ زمن: الأقدم أولًا، وبلا وقت في الآخر، بلا حديث/أخير',
-        () {
-      final q = _gen(LibraryRadioMode.rediscover);
-      // 2 (٢٠٠ يوم) ثم 1 (٩٠) ثم 5 بلا وقت؛ 3 حديث، 4 في الأخيرة،
-      // 9 حديث وفي الأخيرة، و6/7/8 بلا استماعة محسوبة.
-      expect(_ids(q), ['2', '1', '5']);
-      expect(q.eligibleCount, 3);
-    });
+    test(
+      'لم أسمعه منذ زمن: الأقدم أولًا، وبلا وقت في الآخر، بلا حديث/أخير',
+      () {
+        final q = _gen(LibraryRadioMode.rediscover);
+        // 2 (٢٠٠ يوم) ثم 1 (٩٠) ثم 5 بلا وقت؛ 3 حديث، 4 في الأخيرة،
+        // 9 حديث وفي الأخيرة، و6/7/8 بلا استماعة محسوبة.
+        expect(_ids(q), ['2', '1', '5']);
+        expect(q.eligibleCount, 3);
+      },
+    );
 
     test('مفضلتي: المفضلة الموجودة فقط، الأكثر استماعًا أولًا', () {
       expect(_ids(_gen(LibraryRadioMode.favorites)), ['9', '1']);
     });
 
     test('أحدث ما أُضيف: كل المكتبة من الأحدث إضافة', () {
-      expect(_ids(_gen(LibraryRadioMode.recentlyAdded)),
-          ['7', '3', '8', '9', '6', '1', '2', '4', '5']);
+      expect(_ids(_gen(LibraryRadioMode.recentlyAdded)), [
+        '7',
+        '3',
+        '8',
+        '9',
+        '6',
+        '1',
+        '2',
+        '4',
+        '5',
+      ]);
     });
 
     test('لم أسمعه قط: بلا عدّ وبلا ثانية متراكمة، الأقدم إضافة أولًا', () {
@@ -115,8 +134,14 @@ void main() {
     });
 
     test('الأكثر استماعًا: بالعدّ ثم وقت الاستماع', () {
-      expect(_ids(_gen(LibraryRadioMode.mostPlayed)),
-          ['9', '2', '4', '1', '5', '3']);
+      expect(_ids(_gen(LibraryRadioMode.mostPlayed)), [
+        '9',
+        '2',
+        '4',
+        '1',
+        '5',
+        '3',
+      ]);
     });
 
     test('فنان واحد: مطابقة مطبّعة للاسم، الأكثر استماعًا أولًا', () {
@@ -174,10 +199,18 @@ void main() {
 
     test('الخلط يعيد ترتيب نفس المختارين فقط وببذرة ثابتة يتكرر', () {
       final plain = _gen(LibraryRadioMode.recentlyAdded, limit: 5);
-      final shuffled = _gen(LibraryRadioMode.recentlyAdded,
-          limit: 5, shuffle: true, random: math.Random(42));
-      final again = _gen(LibraryRadioMode.recentlyAdded,
-          limit: 5, shuffle: true, random: math.Random(42));
+      final shuffled = _gen(
+        LibraryRadioMode.recentlyAdded,
+        limit: 5,
+        shuffle: true,
+        random: math.Random(42),
+      );
+      final again = _gen(
+        LibraryRadioMode.recentlyAdded,
+        limit: 5,
+        shuffle: true,
+        random: math.Random(42),
+      );
       expect(_ids(shuffled).toSet(), _ids(plain).toSet());
       expect(_ids(shuffled), _ids(again));
       expect(shuffled.eligibleCount, plain.eligibleCount);
@@ -206,10 +239,16 @@ void main() {
     test('ذهاب وعودة: الاسم والوضع والخلط ومعامل الفنان فقط', () {
       const stations = [
         LibraryRadioStation(
-            name: 'صباحي', mode: LibraryRadioMode.rediscover, shuffle: true),
+          name: 'صباحي',
+          mode: LibraryRadioMode.rediscover,
+          shuffle: true,
+        ),
         LibraryRadioStation(name: 'مفضلتي', mode: LibraryRadioMode.favorites),
         LibraryRadioStation(
-            name: 'منشدي', mode: LibraryRadioMode.artist, param: 'أحمد المنشد'),
+          name: 'منشدي',
+          mode: LibraryRadioMode.artist,
+          param: 'أحمد المنشد',
+        ),
       ];
       final encoded = encodeLibraryRadioStations(stations);
       expect(encoded, isNot(contains('/music')));
@@ -217,7 +256,8 @@ void main() {
     });
 
     test('فكّ متسامح: المشوّه يُتخطى والمكرر يُبقي الأول وبسقف', () {
-      final raw = '[ {"name":"أ","mode":"unplayed","shuffle":true},'
+      final raw =
+          '[ {"name":"أ","mode":"unplayed","shuffle":true},'
           ' {"name":"أ","mode":"favorites"},'
           ' {"name":"","mode":"favorites"},'
           ' {"name":"ب","mode":"وضع-مجهول"},'
@@ -234,7 +274,9 @@ void main() {
       final many = encodeLibraryRadioStations([
         for (var i = 0; i < 30; i++)
           LibraryRadioStation(
-              name: 'محطة $i', mode: LibraryRadioMode.recentlyAdded),
+            name: 'محطة $i',
+            mode: LibraryRadioMode.recentlyAdded,
+          ),
       ]);
       expect(decodeLibraryRadioStations(many).length, libraryRadioStationsCap);
     });
@@ -242,7 +284,10 @@ void main() {
     test('قرار النسخة: القواعد تدخل النسخة كما هي وتُسترجع', () async {
       final encoded = encodeLibraryRadioStations(const [
         LibraryRadioStation(
-            name: 'ليلي', mode: LibraryRadioMode.unplayed, shuffle: true),
+          name: 'ليلي',
+          mode: LibraryRadioMode.unplayed,
+          shuffle: true,
+        ),
       ]);
       SharedPreferences.setMockInitialValues({
         libraryRadioStationsPrefsKey: encoded,
@@ -336,15 +381,20 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('تبديل الوضع يعيد التوليد، والتشغيل بالترتيب المعروض',
-        (t) async {
+    testWidgets('تبديل الوضع يعيد التوليد، والتشغيل بالترتيب المعروض', (
+      t,
+    ) async {
       tallView(t);
       List<String>? playedIds;
       int? playedIndex;
-      await t.pumpWidget(app(onPlay: (queue, index) {
-        playedIds = queue.map((e) => e.id).toList();
-        playedIndex = index;
-      }));
+      await t.pumpWidget(
+        app(
+          onPlay: (queue, index) {
+            playedIds = queue.map((e) => e.id).toList();
+            playedIndex = index;
+          },
+        ),
+      );
       await t.pump(const Duration(milliseconds: 1600));
       await t.tap(find.text('لم أسمعه قط'));
       await t.pump(const Duration(milliseconds: 600));
@@ -361,10 +411,12 @@ void main() {
     testWidgets('البحث داخل المحطة يصفّي المعروض والتشغيل يتبعه', (t) async {
       tallView(t);
       List<String>? playedIds;
-      await t.pumpWidget(app(
-        query: 'منسي',
-        onPlay: (queue, _) => playedIds = queue.map((e) => e.id).toList(),
-      ));
+      await t.pumpWidget(
+        app(
+          query: 'منسي',
+          onPlay: (queue, _) => playedIds = queue.map((e) => e.id).toList(),
+        ),
+      );
       await t.pump(const Duration(milliseconds: 1600));
       expect(find.text('نتائج البحث داخل المحطة: 1'), findsOneWidget);
       expect(find.text('نشيد منسي'), findsOneWidget);
@@ -391,10 +443,14 @@ void main() {
     testWidgets('حفظ محطة بالاسم الحالي ووضعها وخلطها', (t) async {
       tallView(t);
       LibraryRadioStation? saved;
-      await t.pumpWidget(app(onSaveStation: (s) async {
-        saved = s;
-        return true;
-      }));
+      await t.pumpWidget(
+        app(
+          onSaveStation: (s) async {
+            saved = s;
+            return true;
+          },
+        ),
+      );
       await t.pump(const Duration(milliseconds: 1600));
       await t.tap(find.text('حفظ كمحطة'));
       await t.pump(const Duration(milliseconds: 600));
@@ -409,10 +465,17 @@ void main() {
 
     testWidgets('محطة محفوظة تظهر بقاعدتها وتحمّلها عند النقر', (t) async {
       tallView(t);
-      await t.pumpWidget(app(stations: const [
-        LibraryRadioStation(
-            name: 'اكتشافاتي', mode: LibraryRadioMode.unplayed, shuffle: true),
-      ]));
+      await t.pumpWidget(
+        app(
+          stations: const [
+            LibraryRadioStation(
+              name: 'اكتشافاتي',
+              mode: LibraryRadioMode.unplayed,
+              shuffle: true,
+            ),
+          ],
+        ),
+      );
       await t.pump(const Duration(milliseconds: 1600));
       expect(find.text('محطاتي المحفوظة'), findsOneWidget);
       expect(find.text('لم أسمعه قط • بترتيب مخلوط'), findsOneWidget);
@@ -445,7 +508,8 @@ void main() {
     testWidgets('بالإنجليزية وتقليل الحركة: يظهر فورًا بلا استثناء', (t) async {
       tallView(t);
       await t.pumpWidget(
-          app(locale: LocaleController.english, reducedMotion: true));
+        app(locale: LocaleController.english, reducedMotion: true),
+      );
       await t.pump();
       expect(find.text('My library radio'), findsWidgets);
       expect(find.text('Not heard in a while'), findsOneWidget);

@@ -13,12 +13,13 @@ import 'package:thalab_app/core/ui_kit.dart';
 /// موجود في المكتبة، مش في ملف بعينه، عشان التفكيك ما يكسرش الحارس.
 String _library(String path, String prefix) {
   final dir = Directory(path);
-  final files = dir
-      .listSync()
-      .whereType<File>()
-      .where((f) => f.uri.pathSegments.last.startsWith(prefix))
-      .toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
+  final files =
+      dir
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.uri.pathSegments.last.startsWith(prefix))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
   return files.map((f) => f.readAsStringSync()).join('\n');
 }
 
@@ -45,26 +46,35 @@ void main() {
     ];
     for (final c in colors) {
       expect(
-          _ratio(thalabReadableOnSurface(c, isDark: false),
-              ThalabTheme.creamBackground),
-          greaterThanOrEqualTo(4.5),
-          reason: '$c light');
+        _ratio(
+          thalabReadableOnSurface(c, isDark: false),
+          ThalabTheme.creamBackground,
+        ),
+        greaterThanOrEqualTo(4.5),
+        reason: '$c light',
+      );
       expect(
-          _ratio(thalabReadableOnSurface(c, isDark: true),
-              ThalabTheme.darkBackground),
-          greaterThanOrEqualTo(4.5),
-          reason: '$c dark');
+        _ratio(
+          thalabReadableOnSurface(c, isDark: true),
+          ThalabTheme.darkBackground,
+        ),
+        greaterThanOrEqualTo(4.5),
+        reason: '$c dark',
+      );
       // فوق بطاقة داكنة أيضًا (شارات الألبومات)
       expect(
-          _ratio(thalabReadableOnSurface(c, isDark: true),
-              ThalabTheme.darkCardSurface),
-          greaterThanOrEqualTo(4.5),
-          reason: '$c dark card');
+        _ratio(
+          thalabReadableOnSurface(c, isDark: true),
+          ThalabTheme.darkCardSurface,
+        ),
+        greaterThanOrEqualTo(4.5),
+        reason: '$c dark card',
+      );
     }
     expect(
-        _ratio(
-            thalabDangerOnSurface(isDark: false), ThalabTheme.creamBackground),
-        greaterThanOrEqualTo(4.5));
+      _ratio(thalabDangerOnSurface(isDark: false), ThalabTheme.creamBackground),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 
   test('مقدمة شريحة الفئة المحددة (أبيض/أسود) تجتاز 4.5 دائمًا', () {
@@ -99,8 +109,8 @@ void main() {
     expect(sections.contains('minWidth: ThalabTouch.min'), isTrue);
     expect(sections.contains('Colors.redAccent'), isFalse);
 
-    final grid =
-        File('lib/features/media/gallery_grid.dart').readAsStringSync();
+    final grid = File('lib/features/media/gallery_grid.dart')
+        .readAsStringSync();
     expect(grid.contains('semanticLabel:'), isTrue);
     // علامة التحديد فوق لون الثيم بمقدمته الآمنة لكل لون
     // (الحبر الثابت ينهار فوق الأزرق/البنفسجي/القرمزي).
@@ -112,8 +122,8 @@ void main() {
     // زر التشغيل: تدرج برتقالي←خوخي ثابت بدل gradientEnd التمييز.
     expect(viewer.contains('GallerySunny.peach'), isTrue);
 
-    final trash =
-        File('lib/features/media/gallery_trash_screen.dart').readAsStringSync();
+    final trash = File('lib/features/media/gallery_trash_screen.dart')
+        .readAsStringSync();
     expect(trash.contains('Colors.redAccent'), isFalse);
   });
 }

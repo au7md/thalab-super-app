@@ -16,19 +16,18 @@ Vault2Item _item({
   bool pinned = false,
   int addedAtMs = _now,
   int openAtMs = 0,
-}) =>
-    Vault2Item(
-      id: id,
-      kind: kind,
-      name: name,
-      text: text,
-      tag: tag,
-      secretUser: secretUser,
-      secretPass: secretPass,
-      pinned: pinned,
-      addedAtMs: addedAtMs,
-      openAtMs: openAtMs,
-    );
+}) => Vault2Item(
+  id: id,
+  kind: kind,
+  name: name,
+  text: text,
+  tag: tag,
+  secretUser: secretUser,
+  secretPass: secretPass,
+  pinned: pinned,
+  addedAtMs: addedAtMs,
+  openAtMs: openAtMs,
+);
 
 void main() {
   group('بحث الجيب', () {
@@ -39,8 +38,11 @@ void main() {
       text: 'رقم الحساب البنكي وكلمة السر',
       tag: 'حسابات',
     );
-    final photo =
-        _item(id: 'p1', kind: Vault2Kind.photo, name: 'جواز السفر.jpg');
+    final photo = _item(
+      id: 'p1',
+      kind: Vault2Kind.photo,
+      name: 'جواز السفر.jpg',
+    );
     final file = _item(id: 'f1', kind: Vault2Kind.file, name: 'عقد الشقة.pdf');
     final lockedCapsule = _item(
       id: 'c1',
@@ -101,13 +103,11 @@ void main() {
         secretUser: 'ahmed.bank',
         secretPass: 's3cret-pass',
       );
+      expect(searchVaultItems([account], 'بنك', nowMs: _now).map((i) => i.id), [
+        'a1',
+      ]);
       expect(
-        searchVaultItems([account], 'بنك', nowMs: _now).map((i) => i.id),
-        ['a1'],
-      );
-      expect(
-        searchVaultItems([account], 'ahmed.bank', nowMs: _now)
-            .map((i) => i.id),
+        searchVaultItems([account], 'ahmed.bank', nowMs: _now).map((i) => i.id),
         ['a1'],
       );
       expect(searchVaultItems([account], 's3cret', nowMs: _now), isEmpty);
@@ -119,8 +119,12 @@ void main() {
     });
 
     test('المثبّت أولاً ثم الأحدث', () {
-      final a =
-          _item(id: 'a', kind: Vault2Kind.note, name: 'هدف', addedAtMs: _now);
+      final a = _item(
+        id: 'a',
+        kind: Vault2Kind.note,
+        name: 'هدف',
+        addedAtMs: _now,
+      );
       final b = _item(
         id: 'b',
         kind: Vault2Kind.note,
@@ -162,14 +166,20 @@ void main() {
         openAtMs: _now - _day,
       );
       final noLock = _item(id: 'noLock', kind: Vault2Kind.capsule);
-      final sorted = sortCapsulesForDisplay(
-        [later, soon, readyNew, noLock, readyOld],
-        _now,
-      );
-      expect(
-        sorted.map((i) => i.id),
-        ['noLock', 'readyOld', 'readyNew', 'soon', 'later'],
-      );
+      final sorted = sortCapsulesForDisplay([
+        later,
+        soon,
+        readyNew,
+        noLock,
+        readyOld,
+      ], _now);
+      expect(sorted.map((i) => i.id), [
+        'noLock',
+        'readyOld',
+        'readyNew',
+        'soon',
+        'later',
+      ]);
     });
 
     test('الأيام المتبقية بتقريب لأعلى وصفر للمفتوحة', () {

@@ -27,16 +27,16 @@ class SystemVolumeState {
 int systemVolumeIndexForDrag({
   required double fractionalIndex,
   required int maxIndex,
-}) =>
-    fractionalIndex.round().clamp(0, maxIndex).toInt();
+}) => fractionalIndex.round().clamp(0, maxIndex).toInt();
 
 /// قناة صوت الجهاز الأصلية. كل استدعاء يُرجع الحالة الفعلية بعد
 /// التطبيق حتى يعرض المؤشر ما حدث فعلًا على هذا الجهاز/OEM.
 class SystemVolume {
   SystemVolume._();
 
-  static const MethodChannel channel =
-      MethodChannel('com.au7md.thalab_app/system_volume');
+  static const MethodChannel channel = MethodChannel(
+    'com.au7md.thalab_app/system_volume',
+  );
 
   static SystemVolumeState? _parse(Object? raw) {
     if (raw is Map) {

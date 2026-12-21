@@ -25,11 +25,11 @@ enum QrErrorLevel { low, medium, quartile, high }
 
 extension QrErrorLevelValue on QrErrorLevel {
   int get qrValue => switch (this) {
-        QrErrorLevel.low => QrErrorCorrectLevel.L,
-        QrErrorLevel.medium => QrErrorCorrectLevel.M,
-        QrErrorLevel.quartile => QrErrorCorrectLevel.Q,
-        QrErrorLevel.high => QrErrorCorrectLevel.H,
-      };
+    QrErrorLevel.low => QrErrorCorrectLevel.L,
+    QrErrorLevel.medium => QrErrorCorrectLevel.M,
+    QrErrorLevel.quartile => QrErrorCorrectLevel.Q,
+    QrErrorLevel.high => QrErrorCorrectLevel.H,
+  };
 }
 
 /// أخطاء بناء الحمولة — الشاشة تترجمها، والمنطق يبقى بلا نصوص واجهة.
@@ -104,10 +104,8 @@ QrPayloadResult buildUrlPayload(String raw) {
 }
 
 /// هروب صيغة WIFI: كما في مواصفة ZXing — هذه الأحرف لها معنى بنيوي.
-String _escapeWifi(String value) => value.replaceAllMapped(
-      RegExp(r'([\\;,:"])'),
-      (m) => '\\${m[1]}',
-    );
+String _escapeWifi(String value) =>
+    value.replaceAllMapped(RegExp(r'([\\;,:"])'), (m) => '\\${m[1]}');
 
 /// حمولة انضمام لشبكة واي فاي: `WIFI:T:WPA;S:الاسم;P:السر;H:true;;`
 QrPayloadResult buildWifiPayload({
@@ -188,8 +186,10 @@ QrPayloadResult buildContactPayload({
 QrImage? tryBuildQrImage(String payload, QrErrorLevel level) {
   if (payload.isEmpty) return null;
   try {
-    final code =
-        QrCode.fromData(data: payload, errorCorrectLevel: level.qrValue);
+    final code = QrCode.fromData(
+      data: payload,
+      errorCorrectLevel: level.qrValue,
+    );
     return QrImage(code);
   } on InputTooLongException {
     return null;
@@ -253,22 +253,22 @@ class QrHistoryEntry {
   });
 
   QrHistoryEntry copyWith({bool? favorite, int? createdAtMs}) => QrHistoryEntry(
-        id: id,
-        kind: kind,
-        title: title,
-        payload: payload,
-        favorite: favorite ?? this.favorite,
-        createdAtMs: createdAtMs ?? this.createdAtMs,
-      );
+    id: id,
+    kind: kind,
+    title: title,
+    payload: payload,
+    favorite: favorite ?? this.favorite,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'kind': kind.name,
-        'title': title,
-        'payload': payload,
-        'favorite': favorite,
-        'createdAtMs': createdAtMs,
-      };
+    'id': id,
+    'kind': kind.name,
+    'title': title,
+    'payload': payload,
+    'favorite': favorite,
+    'createdAtMs': createdAtMs,
+  };
 
   static QrHistoryEntry? fromJson(Object? raw) {
     if (raw is! Map) return null;
@@ -363,12 +363,13 @@ String _unescapeWifi(String value) =>
 
 /// يفكّ حمولة WIFI: لحقولها، أو null إن لم تكن حمولة واي فاي.
 ({String ssid, String password, QrWifiSecurity security, bool hidden})?
-    parseWifiPayload(String payload) {
+parseWifiPayload(String payload) {
   if (!payload.startsWith('WIFI:')) return null;
   String? field(String key) {
     // الحقل الأول يسبقه ':' من WIFI: نفسها لا ';' — بدونها يضيع
     // نوع التشفير T (أول حقل دائمًا) ويُقرأ WPA دائمًا.
-    final match = RegExp('(?:^|[;:])$key:((?:\\\\.|[^;])*)').firstMatch(payload);
+    final match = RegExp('(?:^|[;:])$key:((?:\\\\.|[^;])*)')
+        .firstMatch(payload);
     final raw = match?.group(1);
     return raw == null ? null : _unescapeWifi(raw);
   }
@@ -396,7 +397,7 @@ String _unescapeVCard(String value) => value
 
 /// يفكّ بطاقة vCard لحقولها، أو null إن لم تكن بطاقة.
 ({String name, String phone, String email, String org, String url})?
-    parseContactPayload(String payload) {
+parseContactPayload(String payload) {
   if (!payload.contains('BEGIN:VCARD')) return null;
   var name = '', phone = '', email = '', org = '', url = '';
   for (final line in payload.split(RegExp(r'\r?\n'))) {

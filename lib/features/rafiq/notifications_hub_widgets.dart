@@ -103,17 +103,24 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
         children: [
           Semantics(
             header: true,
-            child: Text(title,
-                style: const TextStyle(
-                    fontSize: 15.5, fontWeight: FontWeight.w900)),
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
           ),
           if (subtitle.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(subtitle,
-                style: TextStyle(
-                    fontSize: 11.5,
-                    height: 1.5,
-                    color: thalabMuted(context))),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.5,
+                color: thalabMuted(context),
+              ),
+            ),
           ],
         ],
       ),
@@ -155,12 +162,17 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
                 isSel ? Icons.check_circle_rounded : Icons.circle_outlined,
                 color: isSel
                     ? ThalabPalette.readable(
-                        context, ThalabPalette.accent(context))
+                        context,
+                        ThalabPalette.accent(context),
+                      )
                     : thalabMuted(context),
               ),
-              title: Text(o.$2,
-                  style: TextStyle(
-                      fontWeight: isSel ? FontWeight.w900 : FontWeight.w700)),
+              title: Text(
+                o.$2,
+                style: TextStyle(
+                  fontWeight: isSel ? FontWeight.w900 : FontWeight.w700,
+                ),
+              ),
               subtitle: o.$3.isEmpty ? null : Text(o.$3),
               trailing: trailingFor?.call(o.$1),
               onTap: () => Navigator.pop(ctx, o.$1),
@@ -176,12 +188,20 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title,
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w900)),
-                      Text(subtitle,
-                          style: TextStyle(
-                              fontSize: 11.5, color: thalabMuted(context))),
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: thalabMuted(context),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -219,10 +239,13 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
                             if (g.$2.any(matches))
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(8, 10, 8, 2),
-                                child: Text(g.$1,
-                                    style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w900)),
+                                child: Text(
+                                  g.$1,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
                               ),
                             for (final o in g.$2)
                               if (matches(o)) optionTile(o),

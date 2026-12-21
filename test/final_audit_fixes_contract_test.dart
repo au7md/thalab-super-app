@@ -15,13 +15,16 @@ void main() {
 
     test('الاستعادة تُستدعى بعد cancelAll مباشرة', () {
       final cancel = service.indexOf('await _plugin.cancelAll();');
-      final restore =
-          service.indexOf('await _restoreForeignNotificationsAfterCancelAll();');
+      final restore = service.indexOf(
+        'await _restoreForeignNotificationsAfterCancelAll();',
+      );
       expect(cancel, greaterThanOrEqualTo(0));
       expect(restore, greaterThan(cancel));
       // قبل خروج «الإشعارات مقفولة» المبكر حتى لا يضيع التركيز.
       final masterOff = service.indexOf(
-          "if (!(prefs.getBool('notif_master_enabled')", cancel);
+        "if (!(prefs.getBool('notif_master_enabled')",
+        cancel,
+      );
       expect(restore, lessThan(masterOff));
     });
 
@@ -44,16 +47,21 @@ void main() {
     test('الجيب لا يلغي مؤقّت المسح عند الإغلاق', () {
       final vault = read('lib/features/more/vault2/vault2_screen.dart');
       final dispose = vault.substring(vault.indexOf('void dispose()'));
-      expect(dispose.substring(0, dispose.indexOf('super.dispose()')),
-          isNot(contains('_clipTimer?.cancel()')));
+      expect(
+        dispose.substring(0, dispose.indexOf('super.dispose()')),
+        isNot(contains('_clipTimer?.cancel()')),
+      );
     });
 
     test('مولّد كلمات المرور لا يلغي مؤقّت المسح عند الإغلاق', () {
-      final pw =
-          read('lib/features/more/utilities/quick_tool_bodies_text.dart');
+      final pw = read(
+        'lib/features/more/utilities/quick_tool_bodies_text.dart',
+      );
       final dispose = pw.substring(pw.indexOf('void dispose()'));
-      expect(dispose.substring(0, dispose.indexOf('super.dispose()')),
-          isNot(contains('_clipboardClearTimer?.cancel()')));
+      expect(
+        dispose.substring(0, dispose.indexOf('super.dispose()')),
+        isNot(contains('_clipboardClearTimer?.cancel()')),
+      );
       // المؤقّت نفسه ما زال يُسلَّح عند النسخ.
       expect(pw, contains('_clipboardClearTimer = Timer('));
     });
@@ -70,7 +78,7 @@ void main() {
 
     test('أذكار الصلاة تفتح قسمها داخل مركز الأذكار', () {
       expect(RafiqNotificationsService.payloadForId(900), 'adhkar:salah');
-      expect(main, contains('AdhkarHubScreen(initialCategoryKey:'));
+      expect(main, matches(RegExp(r'AdhkarHubScreen\(\s*initialCategoryKey:')));
     });
 
     test('قائمة الويدجت المغلقة لم تتسع بالحمولتين', () {

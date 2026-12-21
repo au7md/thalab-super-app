@@ -78,34 +78,34 @@ extension _RafiqTabDoors on _RafiqTabState {
     }
 
     Text title(String text, {double size = 20}) => Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: size,
-            height: 1.3,
-            fontWeight: FontWeight.w900,
-            color: ink,
-          ),
-        );
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: size,
+        height: 1.3,
+        fontWeight: FontWeight.w900,
+        color: ink,
+      ),
+    );
     Text sub(String text, {double size = 13.5}) => Text(
-          text,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: size, height: 1.55, color: muted),
-        );
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: size, height: 1.55, color: muted),
+    );
     Widget scene(Widget child, Color bg, {double size = 68}) => Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: isDark
-                ? ThalabPalette.accent(context).withValues(alpha: 0.14)
-                : bg,
-            borderRadius: BorderRadius.circular(size * 0.32),
-          ),
-          alignment: Alignment.center,
-          child: child,
-        );
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: isDark
+            ? ThalabPalette.accent(context).withValues(alpha: 0.14)
+            : bg,
+        borderRadius: BorderRadius.circular(size * 0.32),
+      ),
+      alignment: Alignment.center,
+      child: child,
+    );
 
     final mushaf = card(
       index: 0,
@@ -155,10 +155,14 @@ extension _RafiqTabDoors on _RafiqTabState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               scene(
-                Icon(Icons.menu_book_rounded,
-                    size: 36,
-                    color: ThalabPalette.readable(
-                        context, const Color(0xFF41652F))),
+                Icon(
+                  Icons.menu_book_rounded,
+                  size: 36,
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF41652F),
+                  ),
+                ),
                 const Color(0xFFDCEBC9),
               ),
               const SizedBox(height: 6),
@@ -181,11 +185,13 @@ extension _RafiqTabDoors on _RafiqTabState {
                     widthFactor: mushafProgress.clamp(0.02, 1.0),
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [
-                          Color(0xFF7A9952),
-                          Color(0xFFC9A24B),
-                          Color(0xFFF36B21),
-                        ]),
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF7A9952),
+                            Color(0xFFC9A24B),
+                            Color(0xFFF36B21),
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -194,11 +200,15 @@ extension _RafiqTabDoors on _RafiqTabState {
               ),
               const SizedBox(height: 10),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color:
-                      ThalabPalette.readable(context, const Color(0xFF41652F)),
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF41652F),
+                  ),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -252,8 +262,9 @@ extension _RafiqTabDoors on _RafiqTabState {
                       width: 31,
                       height: 31,
                       decoration: BoxDecoration(
-                        color:
-                            isDark ? ThalabPalette.card(context) : Colors.white,
+                        color: isDark
+                            ? ThalabPalette.card(context)
+                            : Colors.white,
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
@@ -265,7 +276,9 @@ extension _RafiqTabDoors on _RafiqTabState {
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                             color: ThalabPalette.readable(
-                                context, const Color(0xFFB83A18)),
+                              context,
+                              const Color(0xFFB83A18),
+                            ),
                           ),
                         ),
                       ),
@@ -309,7 +322,9 @@ extension _RafiqTabDoors on _RafiqTabState {
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
                           color: ThalabPalette.readable(
-                              context, const Color(0xFF5B43B8)),
+                            context,
+                            const Color(0xFF5B43B8),
+                          ),
                         ),
                       ),
                     ),
@@ -345,9 +360,12 @@ extension _RafiqTabDoors on _RafiqTabState {
                 color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                    color: ThalabPalette.readable(
-                        context, const Color(0xFF2E7D6B)),
-                    width: 2),
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF2E7D6B),
+                  ),
+                  width: 2,
+                ),
               ),
               child: CustomPaint(painter: _QiblaCompassPainter(bearing)),
             ),
@@ -376,10 +394,14 @@ extension _RafiqTabDoors on _RafiqTabState {
             Stack(
               alignment: Alignment.center,
               children: [
-                Icon(Icons.calendar_month_rounded,
-                    size: 32,
-                    color: ThalabPalette.readable(
-                        context, const Color(0xFF4A63A8))),
+                Icon(
+                  Icons.calendar_month_rounded,
+                  size: 32,
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF4A63A8),
+                  ),
+                ),
                 Positioned(
                   bottom: 4,
                   child: Container(
@@ -399,7 +421,9 @@ extension _RafiqTabDoors on _RafiqTabState {
           const SizedBox(height: 3),
           title(l10n.rafiqHomeTileCalendar, size: 19),
           const SizedBox(height: 4),
-          sub('${todayH.hDay} $monthName\n${todayH.hYear} ${l10n.rafiqHomeHijriShort}'),
+          sub(
+            '${todayH.hDay} $monthName\n${todayH.hYear} ${l10n.rafiqHomeHijriShort}',
+          ),
         ],
       ),
     );
@@ -407,8 +431,8 @@ extension _RafiqTabDoors on _RafiqTabState {
     final ramadanText = todayH.hMonth == ramadanMonth
         ? l10n.ramadanCardValueDay(todayH.hDay)
         : (ramadanDays == 0
-            ? l10n.ramadanToday
-            : l10n.rafiqHomeRamadanRemainingLong(ramadanDays));
+              ? l10n.ramadanToday
+              : l10n.rafiqHomeRamadanRemainingLong(ramadanDays));
     final ramadan = card(
       index: 5,
       height: 122,
@@ -422,10 +446,11 @@ extension _RafiqTabDoors on _RafiqTabState {
             _AlivePulse(
               phase: 0.15,
               float: 2,
-              child: Icon(Icons.nightlight_round,
-                  size: 36,
-                  color:
-                      ThalabPalette.readable(context, const Color(0xFFB9821E))),
+              child: Icon(
+                Icons.nightlight_round,
+                size: 36,
+                color: ThalabPalette.readable(context, const Color(0xFFB9821E)),
+              ),
             ),
             const Color(0xFFFFE3A3),
             size: 62,
@@ -474,7 +499,9 @@ extension _RafiqTabDoors on _RafiqTabState {
                               width: 5,
                               height: 3,
                               color: ThalabPalette.readable(
-                                  context, const Color(0xFFB7A888)),
+                                context,
+                                const Color(0xFFB7A888),
+                              ),
                             ),
                         ],
                       ),
@@ -514,40 +541,40 @@ extension _RafiqTabDoors on _RafiqTabState {
     );
 
     Widget summaryNum(String value, String label) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.white.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(21),
-          ),
-          child: Column(
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 19,
-                    height: 1.3,
-                    fontWeight: FontWeight.w900,
-                    color: ink,
-                  ),
-                ),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(21),
+      ),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 19,
+                height: 1.3,
+                fontWeight: FontWeight.w900,
+                color: ink,
               ),
-              const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(fontSize: 12, height: 1.3, color: muted),
-                ),
-              ),
-            ],
+            ),
           ),
-        );
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(fontSize: 12, height: 1.3, color: muted),
+            ),
+          ),
+        ],
+      ),
+    );
 
     final summary = card(
       index: 7,
@@ -599,11 +626,7 @@ extension _RafiqTabDoors on _RafiqTabState {
             Expanded(
               flex: 88,
               child: Column(
-                children: [
-                  adhkar,
-                  const SizedBox(height: 10),
-                  tasbih,
-                ],
+                children: [adhkar, const SizedBox(height: 10), tasbih],
               ),
             ),
           ],

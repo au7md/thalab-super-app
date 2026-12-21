@@ -13,17 +13,16 @@ ThalabAudioTrack _track(
   String title,
   int seconds, {
   String path = '/storage/emulated/0/Music/x.mp3',
-}) =>
-    ThalabAudioTrack(
-      id: id,
-      title: title,
-      subtitle: '',
-      folder: 'Music',
-      path: path,
-      durationSeconds: seconds,
-      dateAdded: 0,
-      sourceType: 'media',
-    );
+}) => ThalabAudioTrack(
+  id: id,
+  title: title,
+  subtitle: '',
+  folder: 'Music',
+  path: path,
+  durationSeconds: seconds,
+  dateAdded: 0,
+  sourceType: 'media',
+);
 
 void main() {
   final lesson = _track('42', 'درس الفقه الأول', 3600);
@@ -40,15 +39,9 @@ void main() {
 
     test('حلّ تام، وتقارب مدة وحيد، وغموض = لا حلّ', () {
       final item = LongShelfItem.fromTrack(lesson, displayTitle: lesson.title);
-      expect(
-        resolveLongShelfTrack(item, [lesson], titleOf: titleOf)?.id,
-        '42',
-      );
+      expect(resolveLongShelfTrack(item, [lesson], titleOf: titleOf)?.id, '42');
       final near = _track('7', 'درس الفقه الأول', 3601);
-      expect(
-        resolveLongShelfTrack(item, [near], titleOf: titleOf)?.id,
-        '7',
-      );
+      expect(resolveLongShelfTrack(item, [near], titleOf: titleOf)?.id, '7');
       final near2 = _track('8', 'درس الفقه الأول', 3599);
       expect(
         resolveLongShelfTrack(item, [near, near2], titleOf: titleOf),
@@ -118,8 +111,12 @@ void main() {
         make('جارٍ قديم', 100, 100, 1),
         make('جارٍ حديث', 100, 800, 1),
       ]);
-      expect(sorted.map((i) => i.title),
-          ['جارٍ حديث', 'جارٍ قديم', 'جديد', 'منتهٍ']);
+      expect(sorted.map((i) => i.title), [
+        'جارٍ حديث',
+        'جارٍ قديم',
+        'جديد',
+        'منتهٍ',
+      ]);
     });
   });
 
@@ -139,9 +136,10 @@ void main() {
     });
 
     test('يدخل النسخة بلا مسارات جهاز', () async {
-      final item = LongShelfItem.fromTrack(lesson, displayTitle: lesson.title)
-          .copyWith(positionSeconds: 600)
-          .withBookmark(300, 'وقفت هنا');
+      final item = LongShelfItem.fromTrack(
+        lesson,
+        displayTitle: lesson.title,
+      ).copyWith(positionSeconds: 600).withBookmark(300, 'وقفت هنا');
       SharedPreferences.setMockInitialValues({
         longShelfPrefsKey: encodeLongShelf([item]),
       });
@@ -162,27 +160,30 @@ void main() {
 
   group('عرض بلغتين', () {
     Future<void> pump(WidgetTester tester, Locale locale) async {
-      final item = LongShelfItem.fromTrack(lesson, displayTitle: lesson.title)
-          .copyWith(positionSeconds: 1800)
-          .withBookmark(600, 'باب مهم');
-      await tester.pumpWidget(MaterialApp(
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: LongAudioShelfView(
-            shelf: [item],
-            tracks: [lesson],
-            titleOf: titleOf,
-            onPlayItem: (item, {fromSeconds}) async => true,
-            onAddTrack: (_) async => true,
-            onRemoveItem: (_) async {},
-            onSetSpeed: (_, __) async {},
-            onBookmarkHere: (_, __) async => null,
-            onDeleteBookmark: (_, __) async {},
+      final item = LongShelfItem.fromTrack(
+        lesson,
+        displayTitle: lesson.title,
+      ).copyWith(positionSeconds: 1800).withBookmark(600, 'باب مهم');
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: LongAudioShelfView(
+              shelf: [item],
+              tracks: [lesson],
+              titleOf: titleOf,
+              onPlayItem: (item, {fromSeconds}) async => true,
+              onAddTrack: (_) async => true,
+              onRemoveItem: (_) async {},
+              onSetSpeed: (_, __) async {},
+              onBookmarkHere: (_, __) async => null,
+              onDeleteBookmark: (_, __) async {},
+            ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
     }
 

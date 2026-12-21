@@ -44,8 +44,11 @@ void main() {
         0,
         reason: path,
       );
-      expect(code, isNot(contains('await _syncNotificationsNow')),
-          reason: path);
+      expect(
+        code,
+        isNot(contains('await _syncNotificationsNow')),
+        reason: path,
+      );
       expect(code, contains('request'), reason: path);
     }
     // زر إعادة الجدولة اليدوي وحده ينتظر ويعلن الانتهاء.
@@ -97,10 +100,14 @@ void main() {
   });
 
   test('حجم آمن: لا خطوط res مكررة', () {
-    expect(File('android/app/src/main/res/font/amiri_quran.ttf').existsSync(),
-        isFalse);
-    expect(File('android/app/src/main/res/font/readex_medium.ttf').existsSync(),
-        isFalse);
+    expect(
+      File('android/app/src/main/res/font/amiri_quran.ttf').existsSync(),
+      isFalse,
+    );
+    expect(
+      File('android/app/src/main/res/font/readex_medium.ttf').existsSync(),
+      isFalse,
+    );
     // تكميم صورتي الثعلب والبداية جاهز محليًا لكنه ثنائي لم يُشحن بعد،
     // فلا يُشترط حجمهما هنا حتى يصلا الفرع فعلًا.
   });
@@ -125,10 +132,7 @@ void main() {
   testWidgets('تأخير التتابع الطويل يُسقَّف عند 180ms', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: FadeSlideIn(
-          delay: Duration(seconds: 5),
-          child: Text('مرحبًا'),
-        ),
+        home: FadeSlideIn(delay: Duration(seconds: 5), child: Text('مرحبًا')),
       ),
     );
     var opacity = tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));
