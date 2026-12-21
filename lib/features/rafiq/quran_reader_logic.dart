@@ -43,6 +43,9 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
         unawaited(prefs.setString('quran_reader_theme', _readerTheme));
       }
       _keepAwake = prefs.getBool('mushaf_keep_awake') ?? false;
+      // وضع القراءة الغامر: يُفتح بالأدوات ظاهرة أول مرة، وبعدها
+      // زي ما المستخدم سابه آخر مرة.
+      _chromeVisible = prefs.getBool('mushaf_chrome_visible') ?? true;
       _offlineReady = alreadyDownloaded;
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
     });
