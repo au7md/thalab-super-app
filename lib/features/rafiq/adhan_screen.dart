@@ -917,7 +917,11 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
         children: [
           Image.asset(foxTransparentAsset, width: 38, height: 38),
           const SizedBox(width: 10),
-          Flexible(
+          // Expanded (لا Flexible الرخو) حتى لا تتجمع المساحة
+          // غير المستخدمة عند طرف الموقع والإغلاق وتتركهما
+          // منزاحين عن حافة المحتوى؛ الفراغ يبقى بين العلامة
+          // والموقع، والمجموعة الأخيرة ملاصقة للطرف.
+          Expanded(
             flex: 3,
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -947,13 +951,14 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
             ),
           ),
           const SizedBox(width: 10),
-          Flexible(
+          Expanded(
             flex: 2,
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
               // كبسولة الموقع وزر الإغلاق بارتفاع بصري واحد
               // (٤٠ كما في فكرة ٥) داخل هدف لمس ٤٨ للإغلاق.
               child: Container(
+                key: const Key('adhan-location-capsule'),
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 13),
                 decoration: BoxDecoration(
@@ -999,10 +1004,12 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 onTap: widget.onClose,
                 borderRadius: BorderRadius.circular(999),
                 child: SizedBox(
+                  key: const Key('adhan-close'),
                   width: 48,
                   height: 48,
                   child: Center(
                     child: Container(
+                      key: const Key('adhan-close-circle'),
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
