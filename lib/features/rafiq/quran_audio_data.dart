@@ -65,8 +65,10 @@ const List<QuranReciter> kQuranReciters = [
   ),
 ];
 
-QuranReciter quranReciterByEdition(String edition) => kQuranReciters
-    .firstWhere((r) => r.edition == edition, orElse: () => kQuranReciters.first);
+QuranReciter quranReciterByEdition(String edition) => kQuranReciters.firstWhere(
+  (r) => r.edition == edition,
+  orElse: () => kQuranReciters.first,
+);
 
 /// رابط سورة كاملة (١٢٨ كيلوبت/ث) لقارئ بعينه.
 String quranSurahAudioUrl(int surah, {String edition = kQuranAudioEdition}) =>
@@ -345,9 +347,8 @@ abstract final class QuranAudioStore {
   static Future<File> fileForAyah(
     int globalAyah, {
     String edition = kQuranAudioEdition,
-  }) async => File(
-    '${(await dir()).path}/ayah_${_editionTag(edition)}$globalAyah.mp3',
-  );
+  }) async =>
+      File('${(await dir()).path}/ayah_${_editionTag(edition)}$globalAyah.mp3');
 
   /// الآيات المحفوظة لسورة معيّنة (بالترقيم العام).
   static Future<Set<int>> cachedAyahsOfSurah(
@@ -528,9 +529,8 @@ abstract final class QuranAudioStore {
     await for (final entity in base.list()) {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
-      final match = RegExp(
-        '^surah_${_editionTag(edition)}([0-9]+)[.]mp3$',
-      ).firstMatch(name);
+      final match = RegExp('^surah_${_editionTag(edition)}([0-9]+)[.]mp3\$')
+          .firstMatch(name);
       if (match == null) continue;
       if (await entity.length() < kQuranAudioMinValidBytes) continue;
       final surah = int.tryParse(match.group(1)!);
