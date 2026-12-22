@@ -416,9 +416,4 @@ extension _RafiqTabLogic on _RafiqTabState {
         );
     }
   }
-
-  FoxMood _foxMood() {
-    final h = DateTime.now().hour;
-    return (h >= 22 || h < 4) ? FoxMood.sleepy : FoxMood.idle;
-  }
 }
