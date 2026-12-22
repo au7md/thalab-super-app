@@ -4717,7 +4717,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchTitle => 'Search everything';
 
   @override
-  String get searchHint => 'Search in Rafiq…';
+  String get searchHint => 'Search everything…';
 
   @override
   String get searchGroupAyahs => 'Verses';
@@ -5517,6 +5517,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mushafJuzTitle(int juz) {
     return 'Juz $juz';
+  }
+
+  @override
+  String mushafHizbTitle(int hizb) {
+    return 'Hizb $hizb';
   }
 
   @override
@@ -9070,6 +9075,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafCompleteWard => 'Complete wird ✓';
+
+  @override
+  String get mushafICompletedPage => 'I completed the page';
 
   @override
   String get mushafGoToPageTitle => 'Go to page';

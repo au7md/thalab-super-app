@@ -1,7 +1,8 @@
-// Slice D: إتمام الختمة داخل القارئ نفسه — «إتمام الصفحة»
-// ينقل للتالية و«إتمام الورد» عند آخر صفحة متبقية فقط،
-// وحبة الصفحة في الشريط العلوي تفتح كارت انتقال
-// برقم صفحة مُتحقق منه (١–٦٠٤).
+// Slice D: إتمام الختمة داخل صفحة القراءة نفسها — زر
+// «أكملت الصفحة» بعلامة صح ينقل للتالية و«إتمام الورد» عند
+// آخر صفحة متبقية فقط، والقراءة العادية بلا زر إتمام
+// إطلاقًا. حبة «صفحة/حزب» في الشريط السفلي تفتح كارت
+// انتقال برقم صفحة مُتحقق منه (١–٦٠٤).
 import 'dart:convert';
 
 // ignore: deprecated_member_use
@@ -30,6 +31,10 @@ void main() {
     expect(en.mushafCompleteWard, 'Complete wird ✓');
     expect(ar.mushafCompletePage, 'إتمام الصفحة ✓');
     expect(ar.mushafCompletePageNumber(20), 'إتمام الصفحة 20');
+    expect(ar.mushafICompletedPage, 'أكملت الصفحة');
+    expect(en.mushafICompletedPage, 'I completed the page');
+    expect(ar.mushafHizbTitle(2), 'الحزب 2');
+    expect(en.mushafHizbTitle(2), 'Hizb 2');
     expect(ar.mushafGoToPageTitle, 'الانتقال لصفحة');
     expect(en.mushafGoToPageTitle, 'Go to page');
     expect(ar.mushafGoToPageError, contains('٦٠٤'));
@@ -68,12 +73,19 @@ void main() {
         onDownloadAllRequested: () {},
       ),
     );
-    // وضع الختمة داخل القارئ: حبة الصفحة في الشريط العلوي،
-    // وزر «إتمام الصفحة ٢٠» ظاهر لأنها ليست آخر متبقية في
-    // الورد (٢٠ و٢١ متبقيتان)، فلا «إتمام الورد» بعد.
+    // وضع الختمة داخل صفحة القراءة: حبة «صفحة ٢٠ / ٦٠٤ •
+    // الحزب ٢» في الشريط السفلي، وتقدم الورد صغيرًا بجانب زر
+    // «أكملت الصفحة» بعلامة صح لأنها ليست آخر متبقية في الورد
+    // (٢٠ و٢١ متبقيتان)، فلا «إتمام الورد» بعد. والاختصارات
+    // الدائرية موجودة في وضع الختمة أيضًا.
     expect(find.textContaining('٢٠ / ٦٠٤'), findsOneWidget);
-    expect(find.text('إتمام الصفحة ٢٠'), findsOneWidget);
+    expect(find.textContaining('الحزب ٢'), findsOneWidget);
+    expect(find.text('ورد اليوم: ١٩ من ٢١ • متبقي ٢'), findsOneWidget);
+    expect(find.text('أكملت الصفحة'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     expect(find.text('إتمام الورد ✓'), findsNothing);
+    expect(find.text('تلاوة'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
 
     // وحبة الصفحة تفتح كارت الانتقال.
     await tester.tap(find.textContaining('٢٠ / ٦٠٤'));
@@ -104,7 +116,7 @@ void main() {
     expect(find.text('الانتقال لصفحة'), findsNothing);
     expect(find.textContaining('٢٢ / ٦٠٤'), findsOneWidget);
     expect(find.text('أكمل ورد اليوم من صفحة ٢٠'), findsOneWidget);
-    expect(find.text('إتمام الصفحة ٢٢'), findsNothing);
+    expect(find.text('أكملت الصفحة'), findsNothing);
     expect(find.text('إتمام الورد ✓'), findsNothing);
 
     // الرجوع لصفحة الورد ثم إتمامها ينقل للتالية ٢١، وعندها
@@ -112,12 +124,54 @@ void main() {
     await tester.tap(find.text('أكمل ورد اليوم من صفحة ٢٠'));
     await _pump(tester, 8);
     expect(find.textContaining('٢٠ / ٦٠٤'), findsOneWidget);
-    expect(find.text('إتمام الصفحة ٢٠'), findsOneWidget);
-    await tester.tap(find.text('إتمام الصفحة ٢٠'));
+    expect(find.text('أكملت الصفحة'), findsOneWidget);
+    await tester.tap(find.text('أكملت الصفحة'));
     await _pump(tester, 8);
     expect(find.textContaining('٢١ / ٦٠٤'), findsOneWidget);
     expect(find.text('إتمام الورد ✓'), findsOneWidget);
-    expect(find.text('إتمام الصفحة ٢١'), findsNothing);
+    expect(find.text('أكملت الصفحة'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+  });
+
+  testWidgets('القراءة العادية بلا زر إتمام إطلاقًا حتى مع وجود خطة ختمة', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'mushaf_offline_downloaded': true,
+      'mushaf_asked_offline_download': true,
+      'mushaf_legacy_png_cleared': true,
+      'quran_last_page': 20,
+      'khatma_plan_v1': jsonEncode([
+        {
+          'id': 'khatma-1',
+          'number': 1,
+          'mode': 'pages',
+          'goalDays': 29,
+          'pagesPerDay': 21,
+          'startPage': 1,
+          'completedPages': [for (var page = 1; page <= 19; page++) page],
+          'createdAtMs': 1,
+          'completedWards': 0,
+          'lastCompletedDate': '',
+        },
+      ]),
+    });
+
+    await renderScreen(
+      tester,
+      QuranPageReaderScreen(initialPage: 20, onDownloadAllRequested: () {}),
+    );
+    // نفس الصفحة والخطة، لكن بلا وضع ختمة: لا «أكملت الصفحة»
+    // ولا «إتمام الورد» ولا تقدم ورد، والشريط السفلي الهادئ
+    // بحبة الصفحة/الحزب والاختصارات الدائرية كما هو.
+    expect(find.text('أكملت الصفحة'), findsNothing);
+    expect(find.text('إتمام الورد ✓'), findsNothing);
+    expect(find.textContaining('ورد اليوم'), findsNothing);
+    expect(find.textContaining('٢٠ / ٦٠٤'), findsOneWidget);
+    expect(find.textContaining('الحزب ٢'), findsOneWidget);
+    expect(find.text('تلاوة'), findsOneWidget);
+    expect(find.text('تفسير'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

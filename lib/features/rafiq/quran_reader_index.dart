@@ -80,7 +80,7 @@ class _ReaderCapsule extends StatelessWidget {
               widthFactor: 1,
               child: Container(
                 constraints: const BoxConstraints(minHeight: 40),
-                padding: const EdgeInsetsDirectional.fromSTEB(13, 7, 7, 7),
+                padding: const EdgeInsetsDirectional.fromSTEB(11, 7, 5, 7),
                 decoration: BoxDecoration(
                   color: isNight
                       ? ThalabPalette.nightSoft
@@ -102,7 +102,7 @@ class _ReaderCapsule extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: ink,
-                          fontSize: 13.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w900,
                           height: 1.2,
                         ),
@@ -110,7 +110,7 @@ class _ReaderCapsule extends StatelessWidget {
                     ),
                     Icon(
                       Icons.expand_more_rounded,
-                      size: 19,
+                      size: 17,
                       color: isNight
                           ? const Color(0xFFD8C7B2)
                           : const Color(0xFF8A7557),

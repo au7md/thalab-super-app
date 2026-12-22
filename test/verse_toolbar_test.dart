@@ -5,7 +5,7 @@ import './support/lib_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('شريط أرقام الآيات وكارت الآية: نسخ ومشاركة وعلامة فقط', () {
+  test('صفحة نصية تفاعلية وكارت الآية: نسخ ومشاركة وعلامة فقط', () {
     // قارئ المصحف مكتبة واحدة موزّعة على أجزاء: المدخل + كل ملفات part.
     final readerParts = RegExp(r"part '([^']+)';")
         .allMatches(libSource('lib/features/rafiq/quran_screen.dart'))
@@ -15,8 +15,20 @@ void main() {
       'quran_reader.dart',
       ...readerParts,
     ].map((f) => libSource('lib/features/rafiq/$f')).join('\n');
-    // شريط هادئ تحت الصفحة المصوّرة، وضغط الرقم يفتح كارت الآية.
-    expect(src, contains('_buildVerseStrip'));
+    // صفحة نصية آياتها قابلة للضغط تفتح كارت الآية، وشريط
+    // تنقل سفلي رفيع بدل شريط أرقام الآيات المحذوف.
+    expect(src, contains('_buildTextMushafPage'));
+    expect(src, contains('TapGestureRecognizer'));
+    expect(src, contains('_buildPageNavBar'));
+    // اختصارات دائرية سفلية وحبة صفحة/حزب، وزر «أكملت
+    // الصفحة» لوضع الختمة فقط.
+    expect(src, contains('_readerShortcut'));
+    expect(src, contains('_shortcutVerse'));
+    expect(src, contains('_mushafHizbNumber'));
+    expect(src, contains('mushafHizbTitle'));
+    expect(src, contains('mushafICompletedPage'));
+    expect(src, contains('quranAudioOpen'));
+    expect(src, isNot(contains('_buildVerseStrip')));
     expect(src, contains('_openVerseSheet'));
     expect(src, contains('verseToolbarCopy'));
     expect(src, contains('mushafActionShare'));
@@ -27,10 +39,12 @@ void main() {
     final arb = libSource('lib/l10n/app_ar.arb');
     expect(arb, contains('"mushafActionShare": "مشاركة"'));
     expect(arb, contains('"mushafTafsir": "تفسير"'));
+    expect(arb, contains('"mushafICompletedPage": "أكملت الصفحة"'));
     expect(arb, contains('"mushafShareCardBrand": "الثعلب ـ رفيق"'));
     expect(src, contains('softWrap: false'));
     expect(src, contains('TextDirection.ltr'));
-    // لا مصحف نصي للقراءة ولا إحداثيات/تظليل فوق الصورة.
+    // لا إحداثيات مخمنة ولا تظليل فوق صورة: الضغط على حروف
+    // الآية نفسها في النص.
     for (final gone in [
       '_buildUthmaniTextPage',
       'MushafVerseCoordinates',
