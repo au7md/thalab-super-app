@@ -114,7 +114,9 @@ List<QuickNote> quickNotesSorted(List<QuickNote> notes) {
 }
 
 class QuickNotesScreen extends StatefulWidget {
-  const QuickNotesScreen({super.key});
+  /// ملاحظة بعينها تُفتح للتحرير فور التحميل (نتيجة بحث).
+  final String? initialNoteId;
+  const QuickNotesScreen({super.key, this.initialNoteId});
 
   @override
   State<QuickNotesScreen> createState() => _QuickNotesScreenState();
@@ -160,6 +162,15 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
       );
       _loaded = true;
     });
+    final targetId = widget.initialNoteId;
+    if (targetId != null) {
+      for (final note in _notes) {
+        if (note.id == targetId) {
+          await _editNote(note);
+          break;
+        }
+      }
+    }
   }
 
   Future<void> _persist() async {
