@@ -39,7 +39,6 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
       // زي ما المستخدم سابه آخر مرة.
       // الجاهزية لا تُقرأ من العلم: المسح أدناه يفحص الملفات
       // نفسها ويحسمها، فعلم باقٍ فوق تالف لا يخفي الإصلاح.
-      _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
     });
     if (_keepAwake) unawaited(ScreenAwake.apply(true));
     if (dir != null && !(prefs.getBool('mushaf_legacy_png_cleared') ?? false)) {
@@ -197,19 +196,6 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
       );
     });
     return _recentWriteQueue;
-  }
-
-  Future<void> _toggleBookmark() async {
-    final prefs = await SharedPreferences.getInstance();
-    final key = _currentPage.toString();
-    setState(() {
-      if (_bookmarks.contains(key)) {
-        _bookmarks.remove(key);
-      } else {
-        _bookmarks.add(key);
-      }
-    });
-    await prefs.setStringList('quran_bookmarks', _bookmarks.toList());
   }
 
   /// انتقال داخل القارئ نفسه (أسهم، بحث، عودة لصفحة الورد):

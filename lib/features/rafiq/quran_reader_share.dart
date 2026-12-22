@@ -4,8 +4,7 @@ part of 'quran_screen.dart';
 // _QuranPageReaderScreenState و`setState` عليها مش استخدام خارجي.
 // ignore_for_file: invalid_use_of_protected_member
 
-/// مشاركة الصفحة صورةً ومحرر كارت المشاركة.
-/// اتقصّ من quran_reader.dart زي ما هو، بلا أي تغيير.
+/// محرر كارت مشاركة الآية والتفسير.
 
 extension _QuranReaderShare on _QuranPageReaderScreenState {
   void _openShareEditor(int surahNum, int verseNum, String verseText) {
@@ -45,97 +44,6 @@ extension _QuranReaderShare on _QuranPageReaderScreenState {
         isNight: _isNight,
       ),
     );
-  }
-
-  /// مشاركة الصفحة صورةً كما هي (ملف الصفحة المصوّرة نفسه)،
-  /// لا نص «أقرأ الآن...». تُنسخ الصفحة المحلية إلى مجلد مؤقت
-  /// قبل المشاركة (مزوّد ملفات المشاركة لا يصل دائمًا لمجلد
-  /// مستندات التطبيق)، وإن لم تكن منزّلة تُجلب بايتاتها من
-  /// نفس مصدر الصفحات بفحص ترويسة WebP وسقف الحجم نفسهما.
-  /// فكّ فعلي لإطار الصورة: بنية سليمة ببيانات صورة فاسدة
-  /// تمرّ الفحص البنيوي وتفشل هنا، فلا تُشارك.
-  Future<bool> _isDecodablePageImage(List<int> bytes) async {
-    ui.Codec? codec;
-    try {
-      codec = await ui.instantiateImageCodec(Uint8List.fromList(bytes));
-      final frame = await codec.getNextFrame();
-      frame.image.dispose();
-      return true;
-    } catch (e) {
-      debugPrint('mushaf page share decode check: $e');
-      return false;
-    } finally {
-      codec?.dispose();
-    }
-  }
-
-  Future<void> _shareCurrentPageImage() async {
-    if (_sharingPage) return;
-    _sharingPage = true;
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final page = _currentPage;
-    try {
-      List<int>? bytes;
-      if (_docsPath.isNotEmpty && _localPages.contains(page)) {
-        final local = File('$_docsPath/$kMushafPagesDirName/page_$page.webp');
-        if (await local.exists()) bytes = await local.readAsBytes();
-      }
-      // محلي مقطوع/تالف بنيويًا أو غير قابل للفكّ لا يُشارك
-      // كما هو: يُجلب من الشبكة بدل مشاركة صورة ناقصة.
-      if (bytes == null ||
-          !MushafPageIntegrity.isStructurallyCompleteWebp(
-            bytes,
-            bytes.length,
-          ) ||
-          !await _isDecodablePageImage(bytes)) {
-        final client = HttpClient()
-          ..connectionTimeout = const Duration(seconds: 10);
-        try {
-          final req = await client
-              .getUrl(Uri.parse(_mushafPageUrl(page)))
-              .timeout(const Duration(seconds: 15));
-          final res = await req.close().timeout(const Duration(seconds: 30));
-          if (res.statusCode != 200) {
-            await res.drain<void>().timeout(const Duration(seconds: 15));
-            throw StateError('mushaf page share http ${res.statusCode}');
-          }
-          final data = <int>[];
-          await for (final chunk in res.timeout(const Duration(seconds: 30))) {
-            data.addAll(chunk);
-            if (data.length > kMushafPageMaxBytes) {
-              throw StateError('mushaf page share too large');
-            }
-          }
-          if (res.contentLength > 0 && data.length != res.contentLength) {
-            throw StateError('mushaf page share truncated');
-          }
-          bytes = data;
-        } finally {
-          client.close(force: true);
-        }
-      }
-      final pageBytes = bytes;
-      if (!MushafPageIntegrity.isStructurallyCompleteWebp(
-        pageBytes,
-        pageBytes.length,
-      )) {
-        throw StateError('mushaf page share not webp');
-      }
-      final tmp = await getTemporaryDirectory();
-      final file = File('${tmp.path}/mushaf_page_$page.webp');
-      await file.writeAsBytes(pageBytes, flush: true);
-      await Share.shareXFiles([
-        XFile(file.path, mimeType: 'image/webp'),
-      ], subject: l10n.mushafSharePageTooltip);
-    } catch (e) {
-      debugPrint('mushaf page share: $e');
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.mushafCardSaveFailed)));
-    } finally {
-      _sharingPage = false;
-    }
   }
 }
 

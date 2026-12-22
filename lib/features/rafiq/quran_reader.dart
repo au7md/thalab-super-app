@@ -129,10 +129,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   bool _keepAwake = false;
 
-  bool _sharingPage = false;
-
-  Set<String> _bookmarks = {};
-
   Map<String, _VerseMark> _verseMarks = {};
 
   String _docsPath = '';

@@ -12,46 +12,6 @@ part of 'quran_screen.dart';
 /// وضع التشغيل في شيت التلاوة.
 enum _QuranAudioMode { ayah, surah }
 
-extension _QuranReaderAudioSheet on _QuranPageReaderScreenState {
-  /// يفتح شيت التلاوة للسورة الحالية. [surahNum] سورة الصفحة المفتوحة،
-  /// و[startVerse] الآية اللي الوضع الافتراضي يبدأ منها.
-  Future<void> _openQuranAudioSheet(
-    int surahNum, {
-    int startVerse = 1,
-    bool autoPlay = false,
-  }) async {
-    // شيت التلاوة الكامل لا يزاحم شريط الاستماع الفوري.
-    await _stopInstantListen(clear: true);
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    final surahName = quran.getSurahNameArabic(surahNum);
-    Haptics.selectionClick();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: _isNight
-          ? ThalabPalette.nightCard
-          : const Color(0xFFFFFDF8),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          return _QuranAudioSheetBody(
-            surahNum: surahNum,
-            startVerse: startVerse,
-            surahName: surahName,
-            isNight: _isNight,
-            l10n: l10n,
-            autoPlay: autoPlay,
-            onChanged: () => setSheetState(() {}),
-          );
-        },
-      ),
-    );
-  }
-}
-
 extension _QuranHomeRecitation on _QuranScreenState {
   /// اختصار التلاوة في رئيسية المصحف بجانب الثلاثة: يفتح شيت
   /// التلاوة نفسه من موضع آخر صفحة قرأها المستخدم.
@@ -750,7 +710,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (selected) ...[
-                  const Icon(
+                  Icon(
                     Icons.check_rounded,
                     size: 17,
                     color: ThalabTheme.onAccent,
