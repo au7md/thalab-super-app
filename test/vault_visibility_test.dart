@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import './support/lib_source.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/vault_visibility.dart';
@@ -36,7 +38,7 @@ void main() {
     expect(more, contains('vaultHidden'));
     expect(more, contains('MorePocketCard'));
 
-    final main = File('lib/main.dart').readAsStringSync();
+    final main = libSource('lib/main.dart');
     expect(main, contains('tab == 3 && VaultVisibility.hidden.value'));
     expect(main, contains('_openScreen(const Vault2Screen())'));
 
@@ -45,13 +47,13 @@ void main() {
     expect(settings, contains('settingsVaultHidden'));
     expect(settings, contains('_setVaultHidden'));
 
-    final backup = File('lib/core/backup_prefs.dart').readAsStringSync();
+    final backup = libSource('lib/core/backup_prefs.dart');
     expect(backup, contains("'vault_hidden_from_more'"));
   });
 
   test('الترجمة موجودة بالعربية والإنجليزية', () {
-    final ar = File('lib/l10n/app_ar.arb').readAsStringSync();
-    final en = File('lib/l10n/app_en.arb').readAsStringSync();
+    final ar = libSource('lib/l10n/app_ar.arb');
+    final en = libSource('lib/l10n/app_en.arb');
     expect(ar, contains('"settingsVaultHidden"'));
     expect(ar, contains('"settingsVaultHiddenSub"'));
     expect(en, contains('"settingsVaultHidden"'));

@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import './support/lib_source.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -355,7 +358,7 @@ void main() {
         asyncKey,
         equals(Vault2Crypto.deriveKey('135790', salt, iterationCount: 1000)),
       );
-      final crypto = File('lib/core/vault2_crypto.dart').readAsStringSync();
+      final crypto = libSource('lib/core/vault2_crypto.dart');
       expect(crypto, contains('kill(priority: Isolate.immediate)'));
     });
   });

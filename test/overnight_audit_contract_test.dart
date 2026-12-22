@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import './support/lib_source.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -10,7 +12,7 @@ void main() {
     expect(s.contains('biometricOnly: false'), isFalse);
   });
   test('overnight: mushaf download progress is throttled', () {
-    final s = File('lib/features/rafiq/quran_screen.dart').readAsStringSync();
+    final s = libSource('lib/features/rafiq/quran_screen.dart');
     expect('p % 10 == 0'.allMatches(s).length, greaterThanOrEqualTo(2));
   });
 }
