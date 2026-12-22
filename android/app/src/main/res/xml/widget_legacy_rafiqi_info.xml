@@ -4,5 +4,5 @@
     android:minWidth="110dp" android:minHeight="110dp"
     android:minResizeWidth="110dp" android:minResizeHeight="40dp"
     android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_rafiqi_square" android:previewLayout="@layout/widget_rafiqi_square"
-    android:widgetCategory="keyguard" android:description="@string/widget_rafiqi_desc" />
+    android:initialLayout="@layout/widget_shortcuts_square" android:previewLayout="@layout/widget_shortcuts_square"
+    android:widgetCategory="keyguard" android:description="@string/widget_shortcuts_desc" />

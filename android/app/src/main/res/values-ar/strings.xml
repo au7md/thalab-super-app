@@ -4,15 +4,13 @@
     <string name="widget_prayer_label">الصلاة المجمعة</string>
     <string name="widget_ramadan_label">عدّاد رمضان</string>
     <string name="widget_music_label">الصوتيات</string>
-    <string name="widget_rafiqi_label">رفيقي اليوم</string>
     <string name="widget_shortcuts_label">اختصارات الثعلب</string>
     <string name="widget_tasbih_label">السبحة</string>
     <string name="widget_maghrib">المغرب</string>
     <string name="widget_mushaf">المصحف</string>
     <string name="widget_adhkar">الأذكار</string>
     <string name="widget_ramadan">رمضان</string>
-    <string name="widget_rafiqi">رفيقي</string>
-    <string name="widget_wird_today">ورد اليوم</string>
     <string name="widget_shortcuts">اختصارات</string>
     <string name="widget_qibla">القبلة</string>
+    <string name="widget_remaining">متبقٍّ</string>
 </resources>

@@ -38,12 +38,12 @@ class ThalabQiblaHijriWidgetReceiver : ThalabWidgetBase() {
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
-// صدقة جارية ← رفيقي اليوم
+// صدقة جارية ← اختصارات الثعلب
 class ThalabSadaqahWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabRafiqiWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
 // اختصارات الأقسام ← اختصارات الثعلب
@@ -75,7 +75,7 @@ class ThalabWirdWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabRafiqiWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
 // سبحة قديمة ← اختصارات
@@ -123,7 +123,7 @@ class ThalabVerseWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabRafiqiWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
 // ذكرى محذوفة ← اختصارات
@@ -166,3 +166,12 @@ class ThalabBackupWidgetReceiver : ThalabWidgetBase() {
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+
+// رفيقي اليوم (يومي) ← اختصارات الثعلب: حُذفت نهائيًا بأمر
+// أحمد، والنسخة القديمة على الشاشة ترسم الاختصارات بدل الخطأ.
+class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}

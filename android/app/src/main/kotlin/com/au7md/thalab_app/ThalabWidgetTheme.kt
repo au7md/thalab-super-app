@@ -8,31 +8,21 @@ import android.util.SizeF
 import android.widget.RemoteViews
 
 // =============================================================================
-// نظام الويدجت الست الموحّد كما في محاكاة widgets-adhan-v2.html
-// حرفيًا: سطح داكن هادئ متدرّج (#242C29 ← #1A211E ← #161C1A)
-// بحدّ خفيف وحواف 26dp (المربع 28 والشريط 24)، حبر #F6ECDB
-// وباهت #B9AC97، ولمسة لونية واحدة لكل ويدجت (صلاة برتقالي،
-// رمضان أخضر مائي، صوتيات بنفسجي، رفيقي أخضر، سبحة وردي)،
-// والثعلب شفاف بلا خلفية دائمًا. لا نجوم ولا هلال في أي ويدجت.
-// الهوية ثابتة على الشاشة الرئيسية بصرف النظر عن وضع التطبيق
-// كما في المحاكاة المعتمدة.
+// نظام الويدجت الخمس «اللوح الزجاجي» كما في التصور المعتمد
+// بالضبط: سطح شفاف فوق خلفية هاتف المستخدم نفسها بلا بطاقات
+// صلبة، حدّ أبيض خفيف وحواف 26dp، حبر #F4EFE4 وباهت #C9C2B2،
+// ولمسة برتقالية واحدة #E8A15C/#F0B27A لكل الويدجت، والثعلب
+// شفاف بلا خلفية دائمًا. لا نجوم ولا هلال، ولا ويدجت «يومي».
 // =============================================================================
 object ThalabWidgetTheme {
 
-    // ألوان المحاكاة نفسها؛ الرسومات في res/drawable/widget_v2_*
-    const val INK = 0xFFF6ECDB.toInt()
-    const val MUTED = 0xFFB9AC97.toInt()
-    const val CREAM = 0xFFE9DCC4.toInt()
-    const val ACCENT = 0xFFF0B27A.toInt() // برتقالي الصلاة
-    const val ACCENT_DEEP = 0xFFE08A3C.toInt()
-    const val TEAL = 0xFF8FD0BD.toInt() // رمضان
-    const val TEAL_DEEP = 0xFF5CA896.toInt()
-    const val PURPLE = 0xFFC3B2E8.toInt() // الصوتيات
-    const val PURPLE_DEEP = 0xFF9682C8.toInt()
-    const val GREEN = 0xFFA8D69C.toInt() // رفيقي
-    const val GREEN_DEEP = 0xFF78B46E.toInt()
-    const val PINK = 0xFFE8A8B8.toInt() // السبحة
-    const val PINK_DEEP = 0xFFD696AA.toInt()
+    // ألوان التصور نفسها؛ الرسومات في res/drawable/widget_glass_*
+    const val INK = 0xFFF4EFE4.toInt()
+    const val MUTED = 0xFFC9C2B2.toInt()
+    const val CREAM = 0xFFF4EFE4.toInt()
+    const val ACCENT = 0xFFF0B27A.toInt()
+    const val ACCENT_DEEP = 0xFFE8A15C.toInt()
+    const val ON_ACCENT = 0xFF2B1A08.toInt()
 
     /** درجات المقاس الثلاث لكل ويدجت: واسع ومربع وشريط. */
     enum class Variant { WIDE, SQUARE, STRIP }
