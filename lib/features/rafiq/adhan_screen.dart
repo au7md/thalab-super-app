@@ -625,9 +625,9 @@ class _AdhanMetrics {
     final actionH = extreme
         ? 48.0
         : veryCompact
-        ? 52.0
+        ? 48.0
         : compact
-        ? 56.0
+        ? 52.0
         : 60.0;
     final cellsH = hasCells
         ? (extreme
@@ -641,16 +641,16 @@ class _AdhanMetrics {
     final gapOrbit = extreme
         ? 4.0
         : veryCompact
-        ? 8.0
+        ? 6.0
         : compact
-        ? 12.0
+        ? 8.0
         : 22.0;
     final gapMuezzin = extreme
         ? 4.0
         : veryCompact
         ? 6.0
         : compact
-        ? 10.0
+        ? 6.0
         : 14.0;
     final gapCells = hasCells
         ? (extreme
@@ -658,7 +658,7 @@ class _AdhanMetrics {
               : veryCompact
               ? 8.0
               : compact
-              ? 12.0
+              ? 8.0
               : 20.0)
         : 0.0;
     final gapContent = extreme
