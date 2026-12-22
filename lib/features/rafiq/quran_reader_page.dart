@@ -1,5 +1,9 @@
 part of 'quran_screen.dart';
 
+// جزء من نفس مكتبة quran_screen.dart، فالدوال دي أعضاء في
+// _QuranPageReaderScreenState و`setState` عليها مش استخدام خارجي.
+// ignore_for_file: invalid_use_of_protected_member
+
 // صفحة المصحف المصوّرة العثمانية (مجمع الملك فهد) بكامل منطقة
 // القراءة، وتحديد الآية بمضلعات Quran.ws (CC BY 4.0) من CDN
 // الرسمي: ضغطة الآية تظلّلها في مكانها على الصورة ويظهر شريط
@@ -87,7 +91,12 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
     final l10n = AppLocalizations.of(context);
     final verseText = quran.getVerse(surah, verse, verseEndSymbol: false);
     final bookmarked = _verseMarks['$surah:$verse']?.bookmarked ?? false;
-    Widget action(IconData icon, String label, VoidCallback onTap) {
+    Widget action(
+      IconData icon,
+      String label,
+      VoidCallback onTap, {
+      Color? color,
+    }) {
       return Expanded(
         child: Semantics(
           button: true,
@@ -104,7 +113,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 17, color: _readerInk),
+                    Icon(icon, size: 15, color: color ?? _readerInk),
                     const SizedBox(height: 2),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -114,7 +123,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
                         softWrap: false,
                         style: TextStyle(
                           color: _readerInk,
-                          fontSize: 9.5,
+                          fontSize: 9,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -131,7 +140,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
     return Container(
       decoration: BoxDecoration(
         color: (_isNight ? ThalabPalette.nightCard : Colors.white).withValues(
-          alpha: 0.82,
+          alpha: 0.58,
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
@@ -163,11 +172,14 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
             await Clipboard.setData(
               ClipboardData(text: '﴿$verseText﴾\n— $ref'),
             );
+            if (mounted) thalabToast(context, l10n.verseCopiedToast);
           }),
           action(
             Icons.graphic_eq_rounded,
             l10n.quranAudioOpen,
-            () => unawaited(_openQuranAudioSheet(surah, startVerse: verse)),
+            () => unawaited(
+              _openQuranAudioSheet(surah, startVerse: verse, autoPlay: true),
+            ),
           ),
           action(
             Icons.menu_book_rounded,
@@ -178,9 +190,15 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
             bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
             l10n.verseToolbarBookmark,
             () async {
-              await _toggleVerseBookmark(surah, verse);
-              if (mounted) setState(() {});
+              final saved = await _toggleVerseBookmark(surah, verse);
+              if (!mounted) return;
+              setState(() {});
+              thalabToast(
+                context,
+                saved ? l10n.verseBookmarkSaved : l10n.verseBookmarkRemoved,
+              );
             },
+            color: bookmarked ? ThalabPalette.sageDeep : null,
           ),
         ],
       ),

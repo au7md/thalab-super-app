@@ -38,6 +38,13 @@ void main() {
     expect(src, contains('mushafActionShare'));
     expect(src, contains('mushafTafsir'));
     expect(src, contains('verseToolbarBookmark'));
+    expect(src, contains('autoPlay: true'));
+    expect(src, contains('verseCopiedToast'));
+    expect(src, contains('verseBookmarkSaved'));
+    expect(src, contains('mushaf_more_lines'));
+    expect(src, isNot(contains('more_horiz_rounded')));
+    expect(src, isNot(contains('_ReaderCapsule')));
+    expect(src, isNot(contains('_openReaderSearch')));
     // صف الأفعال أربعة مربعات بأسماء قصيرة لا تنكسر،
     // وتذييل بطاقة المشاركة ثابت الاتجاه (العلامة يسارًا والمرجع يمينًا).
     final arb = libSource('lib/l10n/app_ar.arb');

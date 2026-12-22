@@ -15,7 +15,11 @@ enum _QuranAudioMode { ayah, surah }
 extension _QuranReaderAudioSheet on _QuranPageReaderScreenState {
   /// يفتح شيت التلاوة للسورة الحالية. [surahNum] سورة الصفحة المفتوحة،
   /// و[startVerse] الآية اللي الوضع الافتراضي يبدأ منها.
-  Future<void> _openQuranAudioSheet(int surahNum, {int startVerse = 1}) async {
+  Future<void> _openQuranAudioSheet(
+    int surahNum, {
+    int startVerse = 1,
+    bool autoPlay = false,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final surahName = quran.getSurahNameArabic(surahNum);
     Haptics.selectionClick();
@@ -36,6 +40,7 @@ extension _QuranReaderAudioSheet on _QuranPageReaderScreenState {
             surahName: surahName,
             isNight: _isNight,
             l10n: l10n,
+            autoPlay: autoPlay,
             onChanged: () => setSheetState(() {}),
           );
         },
@@ -85,6 +90,7 @@ class _QuranAudioSheetBody extends StatefulWidget {
   final String surahName;
   final bool isNight;
   final AppLocalizations l10n;
+  final bool autoPlay;
   final VoidCallback onChanged;
 
   const _QuranAudioSheetBody({
@@ -93,6 +99,7 @@ class _QuranAudioSheetBody extends StatefulWidget {
     required this.surahName,
     required this.isNight,
     required this.l10n,
+    this.autoPlay = false,
     required this.onChanged,
   });
 
@@ -211,11 +218,18 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     if (!mounted) return;
     setState(() {
       _settings = loaded;
-      _mode = loaded.ayahMode ? _QuranAudioMode.ayah : _QuranAudioMode.surah;
+      // استماع الآية من شريطها يشتغل على الآية نفسها فورًا،
+      // فلا يفرض وضع السورة المحفوظ نفسه على هذه الضغطة.
+      _mode = widget.autoPlay
+          ? _QuranAudioMode.ayah
+          : loaded.ayahMode
+          ? _QuranAudioMode.ayah
+          : _QuranAudioMode.surah;
       _resetRepeats();
     });
     await _player.setSpeed(loaded.speed);
     _refresh();
+    if (widget.autoPlay && mounted) await _togglePlay();
   }
 
   void _resetRepeats() {

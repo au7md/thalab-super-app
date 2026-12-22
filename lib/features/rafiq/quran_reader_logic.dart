@@ -241,22 +241,6 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
     }
   }
 
-  /// بحث المصحف من شريط القارئ: النتيجة تفتح صفحتها هنا بلا
-  /// مغادرة القراءة، وبطاقة الآية إن كانت نتيجة آية.
-  void _openReaderSearch() {
-    showSearch(
-      context: context,
-      delegate: _QuranSmartSearchDelegate(
-        l10n: AppLocalizations.of(context),
-        onSelectMatch: (match) => _goToReaderPage(
-          match.page,
-          surah: match.verseNum == null ? null : match.surahNum,
-          verse: match.verseNum,
-        ),
-      ),
-    );
-  }
-
   /// خطة الختمة الجارية لهذا القارئ: بالمعرّف الممرَّر إن وُجد،
   /// وإلا أول خطة غير مكتملة — بلا اختراع خطة جديدة هنا.
   Future<_KhatmaPlan?> _resolveKhatmaPlan(SharedPreferences prefs) async {

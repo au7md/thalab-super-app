@@ -301,12 +301,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   /// الشريط الهادئ: يمين اسم السورة تفاعليًا وتحته الجزء بخط
-  /// صغير، ويسار رقم الصفحة ودائرة إتمام الختمة الصغيرة الخفيفة
-  /// بجانبه في وضع الختمة، ثم «المزيد» ثلاث نقط. الصفحة بعدها
-  /// بكامل الشاشة بلا شريط سفلي.
+  /// صغير، ويسار رقم الصفحة فقط ودائرة إتمام الختمة الصغيرة
+  /// الخفيفة بجانبه في وضع الختمة، ثم «المزيد» ثلاث شرط جميلة
+  /// وسطاها أقصر. الصفحة بعدها بكامل الشاشة بلا شريط سفلي.
   Widget _buildReaderHeader(int firstSurah, int firstVerse, int juzNumber) {
     final l10n = AppLocalizations.of(context);
-    final hizb = _mushafHizbNumber(firstSurah, firstVerse);
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
       child: Row(
@@ -369,7 +368,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ],
           Semantics(
             button: true,
-            label: l10n.mushafGoToPageTitle,
+            label:
+                '${l10n.mushafGoToPageTitle} • '
+                '${l10n.mushafHizbTitle(_mushafHizbNumber(firstSurah, firstVerse))}',
             child: InkWell(
               borderRadius: BorderRadius.circular(99),
               onTap: _openGoToPage,
@@ -390,11 +391,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     ),
                   ),
                   child: Text(
-                    _uiDigits(
-                      context,
-                      '${l10n.mushafPageOf(_currentPage)}'
-                      ' • ${l10n.mushafHizbTitle(hizb)}',
-                    ),
+                    _uiDigits(context, '$_currentPage'),
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
@@ -407,15 +404,38 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               ),
             ),
           ),
-          IconButton(
-            tooltip: l10n.navMore,
-            constraints: const BoxConstraints.tightFor(
-              width: ThalabTouch.min,
-              height: ThalabTouch.min,
+          Semantics(
+            button: true,
+            label: l10n.navMore,
+            child: InkWell(
+              key: const Key('mushaf_more_lines'),
+              borderRadius: BorderRadius.circular(99),
+              onTap: _openReaderMore,
+              child: ExcludeSemantics(
+                child: SizedBox(
+                  width: ThalabTouch.min,
+                  height: ThalabTouch.min,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final width in const [20.0, 13.0, 20.0]) ...[
+                          Container(
+                            width: width,
+                            height: 2.6,
+                            decoration: BoxDecoration(
+                              color: _readerInk,
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                          if (width == 20.0) const SizedBox(height: 4),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
-            padding: EdgeInsets.zero,
-            icon: Icon(Icons.more_horiz_rounded, color: _readerInk),
-            onPressed: _openReaderMore,
           ),
         ],
       ),
@@ -473,8 +493,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               height: ThalabTouch.min,
               child: Center(
                 child: Container(
-                  width: 30,
-                  height: 30,
+                  width: 26,
+                  height: 26,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.white.withValues(alpha: 0.55),
@@ -483,7 +503,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     inWard || plan.finished
                         ? Icons.check_rounded
                         : Icons.menu_book_rounded,
-                    size: 17,
+                    size: 14,
                     color: isLastPending
                         ? ThalabPalette.goldDeep
                         : ThalabPalette.sageDeep,
@@ -512,8 +532,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     return (pageData.first['surah'] as int, pageData.first['start'] as int);
   }
 
-  /// «المزيد» مرتب بأسلوب مختلف: بطاقة تلاوة بارزة، ثم بلاطات
-  /// الصفحة، ثم قائمة هادئة — وبلا بحث نهائيًا.
+  /// «المزيد» بلا تلاوة نهائيًا (لها ركنها الخاص): بلاطات
+  /// الصفحة، ثم محتوى إعدادات المصحف ظاهرًا كله في اللوحة
+  /// نفسها مرتبًا — لا صفحة إعدادات منفصلة وبلا بحث.
   void _openReaderMore() {
     final l10n = AppLocalizations.of(context);
     final verse = _shortcutVerse();
@@ -527,133 +548,66 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       ),
       builder: (sheetContext) => Theme(
         data: _mushafReaderThemeData(sheetContext, _isNight),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 42,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: _readerMuted.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(99),
+        child: StatefulBuilder(
+          builder: (context, setSheetState) => SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: _readerMuted.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                _moreSectionLabel(l10n.quranAudioTitle),
-                Material(
-                  color: _isNight
-                      ? ThalabPalette.orange.withValues(alpha: 0.20)
-                      : const Color(0xFFFFE8D6),
-                  borderRadius: BorderRadius.circular(20),
-                  child: ListTile(
-                    minTileHeight: 64,
-                    leading: CircleAvatar(
-                      backgroundColor: ThalabPalette.orange.withValues(
-                        alpha: 0.25,
+                  const SizedBox(height: 14),
+                  _moreSectionLabel(l10n.mushafSharePageCard.split(' ').first),
+                  Row(
+                    children: [
+                      _moreTile(
+                        sheetContext,
+                        Icons.ios_share_rounded,
+                        l10n.mushafSharePageCard,
+                        () => unawaited(_shareCurrentPageImage()),
                       ),
-                      child: Icon(
-                        Icons.graphic_eq_rounded,
-                        color: _isNight
-                            ? const Color(0xFFFFB27A)
-                            : ThalabPalette.ember,
+                      const SizedBox(width: 10),
+                      _moreTile(
+                        sheetContext,
+                        Icons.menu_book_rounded,
+                        l10n.mushafTafsir,
+                        () => unawaited(_openTafsirSheet(verse.$1, verse.$2)),
                       ),
-                    ),
-                    title: Text(
-                      l10n.quranAudioOpen,
-                      style: TextStyle(
-                        color: _readerInk,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.mushafVerseRef(
-                        quran.getSurahNameArabic(verse.$1),
-                        verse.$2,
-                      ),
-                      style: TextStyle(color: _readerMuted, fontSize: 12),
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_left_rounded,
-                      color: _readerMuted,
-                    ),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      unawaited(
-                        _openQuranAudioSheet(verse.$1, startVerse: verse.$2),
-                      );
-                    },
+                    ],
                   ),
-                ),
-                const SizedBox(height: 14),
-                _moreSectionLabel(l10n.mushafSharePageCard.split(' ').first),
-                Row(
-                  children: [
-                    _moreTile(
-                      sheetContext,
-                      Icons.ios_share_rounded,
-                      l10n.mushafSharePageCard,
-                      () => unawaited(_shareCurrentPageImage()),
-                    ),
-                    const SizedBox(width: 10),
-                    _moreTile(
-                      sheetContext,
-                      Icons.menu_book_rounded,
-                      l10n.mushafTafsir,
-                      () => unawaited(_openTafsirSheet(verse.$1, verse.$2)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    _moreTile(
-                      sheetContext,
-                      Icons.bookmarks_rounded,
-                      l10n.mushafBookmarksTab,
-                      () => unawaited(_openMarksScreen()),
-                    ),
-                    const SizedBox(width: 10),
-                    _moreTile(
-                      sheetContext,
-                      Icons.download_rounded,
-                      l10n.mushafDownloadByPart,
-                      _openDownloadRangeSheet,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Material(
-                  color: _isNight
-                      ? ThalabPalette.nightCard
-                      : const Color(0xFFFFFDF8),
-                  borderRadius: BorderRadius.circular(20),
-                  child: ListTile(
-                    minTileHeight: 56,
-                    leading: Icon(Icons.settings_rounded, color: _readerInk),
-                    title: Text(
-                      l10n.mushafSettingsTitle,
-                      style: TextStyle(
-                        color: _readerInk,
-                        fontWeight: FontWeight.w800,
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _moreTile(
+                        sheetContext,
+                        Icons.bookmarks_rounded,
+                        l10n.mushafBookmarksTab,
+                        () => unawaited(_openMarksScreen()),
                       ),
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_left_rounded,
-                      color: _readerMuted,
-                    ),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _openSettings();
-                    },
+                      const SizedBox(width: 10),
+                      _moreTile(
+                        sheetContext,
+                        Icons.download_rounded,
+                        l10n.mushafDownloadByPart,
+                        _openDownloadRangeSheet,
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  _moreSectionLabel(l10n.mushafSettingsTitle),
+                  _readerMoreSettings(sheetContext, () => setSheetState(() {})),
+                ],
+              ),
             ),
           ),
         ),
