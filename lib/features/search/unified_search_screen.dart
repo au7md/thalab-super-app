@@ -144,7 +144,8 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
       _recent = recent;
       _ready = true;
     });
-    _focus.requestFocus();
+    // لا نفتح الكيبورد تلقائيًا: شاشة الدخول نفسها فيها اختصارات
+    // وآخر بحث، والكيبورد كان بيغطيها ويخليها تبان فاضية.
   }
 
   @override
@@ -345,54 +346,84 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 12, 6),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
               child: Row(
                 children: [
-                  IconButton(
-                    tooltip: l10n.commonBack,
-                    onPressed: () => Navigator.maybePop(context),
-                    icon: Icon(
-                      Icons.arrow_back_rounded,
-                      color: ThalabPalette.text(context),
+                  Material(
+                    color: theme.cardColor,
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: l10n.commonBack,
+                      onPressed: () => Navigator.maybePop(context),
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        size: 21,
+                        color: ThalabPalette.text(context),
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: TextField(
-                      controller: _input,
-                      focusNode: _focus,
-                      textInputAction: TextInputAction.search,
-                      onChanged: _onChanged,
-                      onSubmitted: _submit,
-                      style: TextStyle(color: ThalabPalette.text(context)),
-                      decoration: InputDecoration(
-                        hintText: l10n.searchHint,
-                        hintStyle: TextStyle(
-                          color: ThalabPalette.muted(context),
-                        ),
-                        isDense: true,
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          size: 20,
-                          color: ThalabPalette.muted(context),
-                        ),
-                        suffixIcon: query.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: l10n.commonClose,
-                                icon: Icon(
-                                  Icons.close_rounded,
-                                  size: 18,
-                                  color: ThalabPalette.muted(context),
+                    child: SizedBox(
+                      height: 48,
+                      child: TextField(
+                        controller: _input,
+                        focusNode: _focus,
+                        textInputAction: TextInputAction.search,
+                        onChanged: _onChanged,
+                        onSubmitted: _submit,
+                        style: TextStyle(color: ThalabPalette.text(context)),
+                        decoration: InputDecoration(
+                          hintText: l10n.searchHint,
+                          hintStyle: TextStyle(
+                            color: ThalabPalette.muted(context),
+                          ),
+                          isDense: true,
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            size: 20,
+                            color: ThalabPalette.muted(context),
+                          ),
+                          suffixIcon: query.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: l10n.commonClose,
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                    color: ThalabPalette.muted(context),
+                                  ),
+                                  onPressed: () {
+                                    _input.clear();
+                                    _onChanged('');
+                                  },
                                 ),
-                                onPressed: () {
-                                  _input.clear();
-                                  _onChanged('');
-                                },
-                              ),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
+                          filled: true,
+                          fillColor: theme.cardColor,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: ThalabPalette.muted(context)
+                                  .withValues(alpha: 0.18),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: ThalabPalette.muted(context)
+                                  .withValues(alpha: 0.18),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.primary,
+                              width: 1.4,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -404,7 +435,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               child: !_ready
                   ? const Center(child: CircularProgressIndicator())
                   : query.isEmpty
-                  ? _buildRecent(l10n, theme)
+                  ? _buildHome(l10n, theme)
                   : _buildResults(l10n, theme, query),
             ),
           ],
@@ -413,50 +444,191 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     );
   }
 
-  Widget _buildRecent(AppLocalizations l10n, ThemeData theme) {
-    if (_recent.isEmpty) return const SizedBox.shrink();
+  IconData _kindIcon(UnifiedSearchKind kind) => switch (kind) {
+    UnifiedSearchKind.ayah => Icons.menu_book_rounded,
+    UnifiedSearchKind.dhikr => Icons.spa_rounded,
+    UnifiedSearchKind.note => Icons.sticky_note_2_rounded,
+    UnifiedSearchKind.tool => Icons.grid_view_rounded,
+  };
+
+  Future<void> _openKind(UnifiedSearchKind kind) async {
+    switch (kind) {
+      case UnifiedSearchKind.ayah:
+        await AppRoutes.push(context, AppRoute.quran);
+      case UnifiedSearchKind.dhikr:
+        await AppRoutes.push(context, AppRoute.adhkar);
+      case UnifiedSearchKind.note:
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const QuickNotesScreen()),
+        );
+      case UnifiedSearchKind.tool:
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const AppSettingsScreen()),
+        );
+    }
+  }
+
+  /// شاشة دخول كاملة حتى من غير سجل بحث: عنوان واضح، أربع بوابات
+  /// لتصنيفات البحث، آخر بحث إن وجد، وتذكير خصوصية هادئ. لا تعرض
+  /// أي محتوى خزنة؛ ملاحظاتها لا تدخل الفهرس إلا وهي مفتوحة أصلًا.
+  Widget _buildHome(AppLocalizations l10n, ThemeData theme) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
       children: [
-        Row(
+        Text(
+          l10n.searchTitle,
+          style: TextStyle(
+            fontSize: 24,
+            height: 1.25,
+            fontWeight: FontWeight.w900,
+            color: ThalabPalette.text(context),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.searchHint,
+          style: TextStyle(
+            fontSize: 13.5,
+            height: 1.5,
+            color: ThalabPalette.muted(context),
+          ),
+        ),
+        const SizedBox(height: 18),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 1.55,
           children: [
-            Expanded(
-              child: Text(
-                l10n.searchRecentTitle,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: ThalabPalette.muted(context),
+            for (final kind in UnifiedSearchKind.values)
+              Material(
+                color: theme.cardColor,
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => _openKind(kind),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        CircleAvatar(
+                          radius: 19,
+                          backgroundColor: theme.colorScheme.primary.withValues(
+                            alpha: 0.12,
+                          ),
+                          child: Icon(
+                            _kindIcon(kind),
+                            size: 20,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                        Text(
+                          _groupTitle(l10n, kind),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: ThalabPalette.text(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-            TextButton(
-              style: TextButton.styleFrom(
-                textStyle: theme.textTheme.labelLarge,
-              ),
-              onPressed: _clearRecent,
-              child: Text(l10n.searchRecentClear),
-            ),
           ],
         ),
-        for (final entry in _recent)
-          ListTile(
-            dense: true,
-            leading: Icon(
-              Icons.history_rounded,
-              size: 18,
-              color: ThalabPalette.muted(context),
-            ),
-            // خط التطبيق صريحًا: listTileTheme في الثيم بيحدد حجم ووزن
-            // بلا عائلة خط، فالعنوان بياخد خط المنصة.
-            title: Text(
-              entry,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: ThalabPalette.text(context),
+        if (_recent.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.searchRecentTitle,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: ThalabPalette.text(context),
+                  ),
+                ),
               ),
-            ),
-            onTap: () => _useRecent(entry),
+              TextButton(
+                style: TextButton.styleFrom(
+                  textStyle: theme.textTheme.labelLarge,
+                  minimumSize: const Size(48, 48),
+                ),
+                onPressed: _clearRecent,
+                child: Text(l10n.searchRecentClear),
+              ),
+            ],
           ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final entry in _recent)
+                ActionChip(
+                  avatar: Icon(
+                    Icons.history_rounded,
+                    size: 17,
+                    color: ThalabPalette.muted(context),
+                  ),
+                  label: Text(entry),
+                  labelStyle: theme.textTheme.bodyMedium?.copyWith(
+                    color: ThalabPalette.text(context),
+                    fontWeight: FontWeight.w700,
+                  ),
+                  backgroundColor: theme.cardColor,
+                  side: BorderSide(
+                    color: ThalabPalette.muted(context).withValues(alpha: 0.16),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 8,
+                  ),
+                  onPressed: () => _useRecent(entry),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 24),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.lock_rounded,
+                size: 19,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${l10n.onboardingPromiseDataOnDevice} • '
+                  '${l10n.vaultEncryptedOnDevice}',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.5,
+                    fontWeight: FontWeight.w700,
+                    color: ThalabPalette.muted(context),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -516,6 +688,10 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         rows.add((kind, hit));
       }
     }
+    final totalAll = UnifiedSearchKind.values.fold<int>(
+      0,
+      (sum, kind) => sum + results.totalOf(kind),
+    );
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 24),
       itemCount: rows.length,
@@ -524,46 +700,78 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         if (hit != null) return _hitTile(l10n, theme, hit);
         final hits = byKind[kind]!;
         final total = results.totalOf(kind);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
-          child: Row(
-            children: [
-              Expanded(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (i == 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 2),
                 child: Text(
-                  _groupTitle(l10n, kind),
+                  l10n.searchResultsSummary(
+                    _digits(totalAll),
+                    _digits(byKind.length),
+                  ),
                   style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w900,
-                    color: ThalabPalette.text(context),
-                  ),
-                ),
-              ),
-              if (total > hits.length && _expanded != kind)
-                TextButton(
-                  // خط التطبيق صريحًا: زرار النص الافتراضي بياخد خط
-                  // المنصة، والخط ده مش ضامن حروف عربية على كل جهاز.
-                  style: TextButton.styleFrom(
-                    textStyle: theme.textTheme.labelLarge,
-                  ),
-                  onPressed: () {
-                    setState(() => _expanded = kind);
-                    _run(query, remember: false);
-                  },
-                  child: Text(
-                    '${l10n.searchSeeAll} '
-                    '${l10n.searchGroupCount(_digits(total))}',
-                  ),
-                )
-              else if (total > hits.length)
-                Text(
-                  l10n.searchGroupCount(_digits(total)),
-                  style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
                     color: ThalabPalette.muted(context),
                   ),
                 ),
-            ],
-          ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: theme.colorScheme.primary.withValues(
+                      alpha: 0.12,
+                    ),
+                    child: Icon(
+                      _kindIcon(kind),
+                      size: 17,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      _groupTitle(l10n, kind),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        color: ThalabPalette.text(context),
+                      ),
+                    ),
+                  ),
+                  if (total > hits.length && _expanded != kind)
+                    TextButton(
+                      // خط التطبيق صريحًا: زرار النص الافتراضي بياخد خط
+                      // المنصة، والخط ده مش ضامن حروف عربية على كل جهاز.
+                      style: TextButton.styleFrom(
+                        textStyle: theme.textTheme.labelLarge,
+                      ),
+                      onPressed: () {
+                        setState(() => _expanded = kind);
+                        _run(query, remember: false);
+                      },
+                      child: Text(
+                        '${l10n.searchSeeAll} '
+                        '${l10n.searchGroupCount(_digits(total))}',
+                      ),
+                    )
+                  else if (total > hits.length)
+                    Text(
+                      l10n.searchGroupCount(_digits(total)),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: ThalabPalette.muted(context),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );
@@ -578,27 +786,56 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Material(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           onTap: () => _openHit(hit),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            child: Column(
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  hit.doc.title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: ThalabPalette.text(context),
+                CircleAvatar(
+                  radius: 17,
+                  backgroundColor: theme.colorScheme.primary.withValues(
+                    alpha: 0.10,
+                  ),
+                  child: Icon(
+                    _kindIcon(hit.doc.kind),
+                    size: 18,
+                    color: theme.colorScheme.primary,
                   ),
                 ),
-                if (hit.snippet.isNotEmpty) ...[
-                  const SizedBox(height: 5),
-                  _snippet(hit),
-                ],
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hit.doc.title,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          height: 1.4,
+                          fontWeight: FontWeight.w900,
+                          color: ThalabPalette.text(context),
+                        ),
+                      ),
+                      if (hit.snippet.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        _snippet(hit),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                    color: ThalabPalette.muted(context),
+                  ),
+                ),
               ],
             ),
           ),
@@ -644,7 +881,11 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
           TextSpan(text: text.substring(0, match.start)),
           TextSpan(
             text: text.substring(match.start, match.end),
-            style: const TextStyle(fontWeight: FontWeight.w900),
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              backgroundColor: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: 0.16),
+            ),
           ),
           TextSpan(text: text.substring(match.end)),
         ],
