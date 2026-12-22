@@ -753,8 +753,8 @@ class MainActivity : FlutterFragmentActivity() {
                     e.userAction.actionIntent.intentSender,
                     REQ_DELETE_AUDIOS, null, 0, 0, 0
                 )
-            } catch (e: Exception) {
-                android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
+            } catch (e2: Exception) {
+                android.util.Log.w("Thalab", "MainActivity: swallowed failure", e2)
                 pendingDeleteQueue.removeAt(0)
                 requestNextRecoverableDelete()
             }

@@ -59,8 +59,8 @@ object FocusDndChannel {
                                         Intent(Settings.ACTION_SETTINGS)
                                     )
                                     result.success(true)
-                                } catch (e: Exception) {
-                                    android.util.Log.w("Thalab", "FocusDndChannel: swallowed failure", e)
+                                } catch (e2: Exception) {
+                                    android.util.Log.w("Thalab", "FocusDndChannel: swallowed failure", e2)
                                     result.success(false)
                                 }
                             }
