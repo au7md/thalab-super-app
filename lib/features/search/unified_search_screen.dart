@@ -271,7 +271,10 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                   IconButton(
                     tooltip: l10n.commonBack,
                     onPressed: () => Navigator.maybePop(context),
-                    icon: Icon(Icons.arrow_back_rounded, color: ThalabPalette.text(context)),
+                    icon: Icon(
+                      Icons.arrow_back_rounded,
+                      color: ThalabPalette.text(context),
+                    ),
                   ),
                   Expanded(
                     child: TextField(

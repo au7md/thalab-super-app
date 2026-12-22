@@ -78,14 +78,15 @@ class UnifiedMatchRange {
 ///
 /// `ٱ` مش من ضمن قواعد `normalizeArabic` لأنها نادرة في غير نص
 /// المصحف، ونص المصحف مليان بيها؛ فبنطابق «الرحمن» مع «ٱلرَّحۡمَٰنِ».
-String unifiedNormalize(String input) => normalizeArabic(input)
-    .replaceAll(_alefWasla, _alef)
-    // التطويل (ـ) زخرفة كتابة لا حرف: «الرحــمن» و«الرحمن» واحد،
-    // فيُشال من الطرفين (استعلام ونص) حتى لا يكسر المطابقة ولا التظليل.
-    .replaceAll(_tatweel, '')
-    // فراغات متعددة/أسطر في الاستعلام لا تكسر مطابقة العبارة.
-    .replaceAll(_whitespace, ' ')
-    .trim();
+String unifiedNormalize(String input) =>
+    normalizeArabic(input)
+        .replaceAll(_alefWasla, _alef)
+        // التطويل (ـ) زخرفة كتابة لا حرف: «الرحــمن» و«الرحمن» واحد،
+        // فيُشال من الطرفين (استعلام ونص) حتى لا يكسر المطابقة ولا التظليل.
+        .replaceAll(_tatweel, '')
+        // فراغات متعددة/أسطر في الاستعلام لا تكسر مطابقة العبارة.
+        .replaceAll(_whitespace, ' ')
+        .trim();
 
 // بلا حروف عربية مكتوبة في الكود: نفس القيمتين بيونيكود.
 const String _alefWasla = '\u0671';

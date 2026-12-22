@@ -497,8 +497,7 @@ abstract final class _MushafStore {
         }
         // قائمة خطط فارغة صريحة («[]») تعني أن المستخدم حذف آخر
         // ختمة: لا نسقط للختمة القديمة أدناه فتُحيا من جديد.
-        if (decoded is List ||
-            (decoded is Map && decoded['plans'] is List)) {
+        if (decoded is List || (decoded is Map && decoded['plans'] is List)) {
           return const [];
         }
       } catch (e) {

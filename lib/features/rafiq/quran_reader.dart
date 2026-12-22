@@ -231,11 +231,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               _selectedVerse = (
                 match.surahNum,
                 verseNum,
-                quran.getVerse(
-                  match.surahNum,
-                  verseNum,
-                  verseEndSymbol: false,
-                ),
+                quran.getVerse(match.surahNum, verseNum, verseEndSymbol: false),
               );
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted && _selectedVerse != null) {

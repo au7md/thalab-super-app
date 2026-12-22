@@ -335,11 +335,7 @@ extension _Vault2ListsPart on _Vault2ScreenState {
 /// وترجع لشارة النوع لو المصغّرة غائبة أو تالفة أو الخزنة مقفولة
 /// (readThumb يرجع null بلا مفتاح). الصف لا يسقط أبدًا بسبب صورة.
 class _VaultThumb extends StatefulWidget {
-  const _VaultThumb({
-    super.key,
-    required this.itemId,
-    required this.fallback,
-  });
+  const _VaultThumb({super.key, required this.itemId, required this.fallback});
 
   final String itemId;
   final Widget fallback;
