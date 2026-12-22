@@ -4649,6 +4649,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get quranAudioPlay => 'Play';
+
+  @override
+  String get quranAudioPause => 'Pause';
+
+  @override
+  String get quranAudioPlayFailed =>
+      'Couldn\'t play — check your connection or download the surah';
+
+  @override
   String get quranAudioOpen => 'Recitation';
 
   @override

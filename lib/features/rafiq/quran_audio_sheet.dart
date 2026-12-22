@@ -54,6 +54,10 @@ class _QuranAudioSheetBody extends StatefulWidget {
 }
 
 class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
+  final AudioPlayer _player = AudioPlayer();
+  bool _playing = false;
+  Duration _position = Duration.zero;
+  Duration? _duration;
   bool _busy = false;
   int _received = 0;
   int _total = 0;
@@ -69,6 +73,60 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   void initState() {
     super.initState();
     _refresh();
+    _player.positionStream.listen((p) {
+      if (!mounted) return;
+      setState(() => _position = p);
+    });
+    _player.playerStateStream.listen((state) {
+      if (!mounted) return;
+      setState(() {
+        _playing =
+            state.playing && state.processingState != ProcessingState.completed;
+        _duration = _player.duration;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    // الصوت ما يفضلش شغال بعد قفل الشيت.
+    _player.stop();
+    _player.dispose();
+    super.dispose();
+  }
+
+  /// تشغيل/إيقاف: الملف المنزَّل أولًا، وإلا بث من نفس المصدر.
+  Future<void> _togglePlay() async {
+    try {
+      if (_playing) {
+        await _player.pause();
+        return;
+      }
+      if (_player.audioSource == null) {
+        final file = await QuranAudioStore.fileForSurah(widget.surahNum);
+        if (await file.exists()) {
+          await _player.setFilePath(file.path);
+        } else {
+          await _player.setUrl(quranSurahAudioUrl(widget.surahNum));
+        }
+      }
+      await _player.play();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(widget.l10n.quranAudioPlayFailed)),
+        );
+    }
+  }
+
+  String _clock(Duration d) {
+    final m = d.inMinutes;
+    final s = d.inSeconds % 60;
+    final mm = _uiDigits(context, m.toString().padLeft(2, '0'));
+    final ss = _uiDigits(context, s.toString().padLeft(2, '0'));
+    return '$mm:$ss';
   }
 
   Future<void> _refresh() async {
@@ -225,6 +283,32 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
                 label: Text(l10n.quranAudioDownloadSurah),
               ),
             const SizedBox(height: 12),
+            Row(
+              children: [
+                FilledButton.tonalIcon(
+                  onPressed: _togglePlay,
+                  icon: Icon(
+                    _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: 20,
+                  ),
+                  label: Text(
+                    _playing
+                        ? widget.l10n.quranAudioPause
+                        : widget.l10n.quranAudioPlay,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    _duration == null
+                        ? _clock(_position)
+                        : '${_clock(_position)} / ${_clock(_duration!)}',
+                    style: TextStyle(color: _muted, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
