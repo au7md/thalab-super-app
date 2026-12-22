@@ -9,7 +9,6 @@ import '../../core/app_info.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/theme.dart';
-import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_link_policy.dart';
 import 'more_corner_design.dart';
