@@ -290,11 +290,11 @@ void main() {
         findsOneWidget,
       );
       // معاينة وحذف موسومان (tooltip = تسمية قارئ الشاشة)،
-      // وبلا قلم وبلا تلميح إعادة تسمية: الضغط على اسم الصوت
-      // نفسه يفتح إعادة التسمية كباقي سطور المركز.
+      // وبلا تلميح إعادة تسمية في سطر الصوت: الضغط على اسم
+      // الصوت نفسه يفتح إعادة التسمية. قلم التخصيص مكانه
+      // بطاقات الصلوات بجوار مفتاح كل صلاة (يُثبَت تحت).
       expect(find.byTooltip('معاينة أذان مسجدنا'), findsOneWidget);
       expect(find.byTooltip('إعادة تسمية أذان مسجدنا'), findsNothing);
-      expect(find.byIcon(Icons.edit_rounded), findsNothing);
       expect(find.byTooltip('حذف أذان مسجدنا من الجهاز'), findsOneWidget);
       await tester.tap(find.text('أذان مسجدنا'));
       await tester.pump(const Duration(milliseconds: 400));
@@ -316,20 +316,24 @@ void main() {
       }
       await tester.tap(find.text('الصلوات'));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.scrollUntilVisible(find.textContaining('الظهر').first, 200);
+      await tester.scrollUntilVisible(find.text('الظهر'), 200);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('أذان مسجدنا'), findsWidgets);
+      expect(find.text('أذان مسجدنا'), findsWidgets);
+      // قلم تخصيص الظهر بجوار مفتاحها في بطاقتها المستقلة.
+      expect(find.byTooltip('تخصيص أذان الظهر'), findsOneWidget);
+      expect(find.byIcon(Icons.edit_outlined), findsWidgets);
 
       semantics.dispose();
       UserAdhanSounds.resetCacheForTest();
       await unmount(tester);
     });
 
-    testWidgets('بطاقات الصلوات مضغوطة بسطر ملخص واحد بلا تجاوز', (
+    testWidgets('بطاقة مستقلة لكل صلاة بقلم وشرائح ملخص بلا تجاوز', (
       tester,
     ) async {
-      // عرض هاتف ضيق كما في فيديو أحمد: البطاقة صف واحد صغير،
-      // لا عمود نص ضيق ولا شرائح مكررة تضخّمها.
+      // عرض هاتف ضيق كما في فيديو أحمد: كل صلاة بطاقتها
+      // المستقلة الهادئة، قلمها بجوار مفتاحها وشرائحها تعرض
+      // المؤذن وتنبيهَي قبل/بعد، بلا تجاوز ولا قصّ.
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -350,22 +354,39 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
       }
-      await tester.scrollUntilVisible(find.textContaining('الظهر •').last, 200);
+      await tester.scrollUntilVisible(find.text('الظهر'), 200);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      // سطر الصلاة نفسه (InkWell الضغط) لا يتجاوز 84 بكسل
-      // ارتفاعًا ولا يقصر عن هدف لمس 48، وبلا قلم في السطر.
-      final row = find.ancestor(
-        of: find.textContaining('الظهر •').last,
+      // بطاقة الظهر المستقلة (InkWell الضغط) أطول من سطر
+      // الملخص القديم (84): صف الاسم/الوقت/القلم/المفتاح
+      // وتحته شرائح الملخص، وكلها داخل البطاقة نفسها.
+      final card = find.ancestor(
+        of: find.text('الظهر'),
         matching: find.byType(InkWell),
       );
-      expect(tester.getSize(row.first).height, lessThanOrEqualTo(84));
-      expect(tester.getSize(row.first).height, greaterThanOrEqualTo(48));
-      expect(find.byIcon(Icons.edit_rounded), findsNothing);
+      expect(tester.getSize(card.first).height, greaterThan(84));
+      // القلم موجود وموسوم بتخصيص الظهر، وبجواره مفتاحها:
+      // نفس الصف تقريبًا ومسافة أفقية قصيرة بين مركزيهما.
+      final pencil = find.byTooltip('تخصيص أذان الظهر');
+      expect(pencil, findsOneWidget);
+      expect(find.byIcon(Icons.edit_outlined), findsWidgets);
+      final toggle = find.descendant(
+        of: card.first,
+        matching: find.byType(Switch),
+      );
+      expect(toggle, findsOneWidget);
+      final pencilCenter = tester.getCenter(pencil);
+      final toggleCenter = tester.getCenter(toggle);
+      expect((pencilCenter.dy - toggleCenter.dy).abs(), lessThan(24));
+      expect((pencilCenter.dx - toggleCenter.dx).abs(), lessThan(90));
+      // شرائح ملخص الظهر: المؤذن وتنبيه قبل/بعد الافتراضيان.
+      expect(find.text('مشاري راشد العفاسي'), findsWidgets);
+      expect(find.text('قبل 15 دقائق'), findsWidgets);
+      expect(find.text('بعد 15 دقيقة'), findsWidgets);
       await unmount(tester);
     });
 
-    testWidgets('افتراضيات عفاسي/قطامي بلا قلم وضغطة سطر ورمضان بالمزيد', (
+    testWidgets('افتراضيات عفاسي/قطامي بقلم وشرائح ورمضان بالمزيد', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
@@ -379,28 +400,33 @@ void main() {
       expect(find.textContaining('ناصر القطامي'), findsWidgets);
       expect(find.textContaining('عبد الباسط'), findsNothing);
       expect(find.textContaining('تنبيه النظام الافتراضي'), findsNothing);
-      // ملخص غير الفجر فيه تنبيه قبل 15 دقيقة افتراضيًا.
-      expect(
-        find.byWidgetPredicate(
-          (w) =>
-              w is Text &&
-              (w.data ?? '').contains('مشاري راشد العفاسي') &&
-              (w.data ?? '').contains('15'),
-        ),
-        findsWidgets,
-      );
-      // بلا قلم وبلا كلمة «تعديل» ولا تلميحها: الضغط على
-      // السطر نفسه يفتح تخصيص الصلاة.
-      expect(find.byIcon(Icons.edit_rounded), findsNothing);
+      // شرائح ملخص غير الفجر فيها تنبيه قبل 15 دقيقة
+      // افتراضيًا، وشريحة بعد 15 دقيقة كذلك.
+      expect(find.text('قبل 15 دقائق'), findsWidgets);
+      expect(find.text('بعد 15 دقيقة'), findsWidgets);
+      // قلم edit_outlined بجوار مفتاح كل صلاة، موسوم
+      // بتخصيصها، وبلا كلمة «تعديل» ولا تلميحها العام.
+      expect(find.byIcon(Icons.edit_outlined), findsWidgets);
+      expect(find.byTooltip('تخصيص أذان الظهر'), findsOneWidget);
       expect(find.byTooltip('تعديل'), findsNothing);
       expect(find.text('تعديل'), findsNothing);
-      await tester.ensureVisible(find.textContaining('الظهر •').last);
+      // ضغطة القلم نفسه تفتح تخصيص الظهر.
+      await tester.ensureVisible(find.byTooltip('تخصيص أذان الظهر'));
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.textContaining('الظهر •').last);
+      await tester.tap(find.byTooltip('تخصيص أذان الظهر'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.textContaining('مشاري راشد العفاسي'), findsWidgets);
       expect(tester.takeException(), isNull);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(BottomSheet), findsNothing);
+      // وضغطة بطاقة الصلاة نفسها تفتح التخصيص أيضًا كما كان.
+      await tester.ensureVisible(find.text('الظهر'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('الظهر'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(BottomSheet), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(BottomSheet), findsNothing);

@@ -99,6 +99,11 @@ void main() {
       expect(find.text(gone), findsNothing, reason: gone);
     }
     expect(find.bySemanticsLabel(RegExp(r'الصلاة القادمة:')), findsOneWidget);
+    // بانر البحث بجوار الإشعارات، بتسميتَي قارئ شاشة واضحتين.
+    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
+    expect(find.bySemanticsLabel('بحث'), findsOneWidget);
+    expect(find.bySemanticsLabel('مركز الإشعارات'), findsOneWidget);
     expect(find.bySemanticsLabel('الإشعارات والأذان'), findsNothing);
     semantics.dispose();
     await unmountScreen(t);
@@ -129,11 +134,23 @@ void main() {
     expect(find.text('أركانك'), findsOneWidget);
     expect(find.text('السلام عليكم ورحمة الله وبركاته'), findsOneWidget);
     expect(find.text('مرّر لتحت ↓'), findsOneWidget);
-    // الثعلب يمين بخلفية شفافة مندمجًا مع الخلفية، والإشعارات يسارًا.
+    // الثعلب يمين بخلفية شفافة مندمجًا مع الخلفية، والبحث
+    // بجوار الإشعارات يسارًا في سطر البانر نفسه.
     final fox = t.getCenter(find.byType(FoxMascot));
     final bell = t.getCenter(find.byIcon(Icons.notifications_none_rounded));
+    final search = t.getCenter(find.byIcon(Icons.search_rounded));
     expect(fox.dx, greaterThan(bell.dx));
     expect(find.byKey(const ValueKey('fox-white-background')), findsNothing);
+    // البحث والإشعارات متجاوران: نفس الارتفاع، والبحث يمين
+    // الإشعارات (قبلها في RTL) بمسافة زر واحد وفاصل صغير.
+    expect((search.dy - bell.dy).abs(), lessThan(2));
+    expect(search.dx - bell.dx, inInclusiveRange(48, 64));
+    // السلام بعرض كامل تحت سطر البانر، لا مضغوط بجوار
+    // الزرين: يبدأ من حافة البداية ويمتد بعرضه الطبيعي كله.
+    final salam = find.text('السلام عليكم ورحمة الله وبركاته');
+    expect(t.getTopLeft(salam).dy, greaterThan(bell.dy));
+    expect(t.getTopRight(salam).dx, greaterThan(330));
+    expect(t.getSize(salam).width, greaterThan(200));
     // المحتوى أطول من الشاشة عمدًا: رفيقي والملخص تحت،
     // ويظهران بالتمرير بلا قصّ من الجنب.
     expect(t.getTopLeft(find.text('وردك اليوم')).dy, greaterThan(800));

@@ -66,6 +66,92 @@ class QuranAudioException implements Exception {
   String toString() => 'QuranAudioException($code)';
 }
 
+/// وضع تكرار التلاوة: بلا تكرار، تكرار الآية الحالية،
+/// أو إعادة السورة من أولها عند انتهائها.
+enum QuranAudioRepeat { none, ayah, surah }
+
+/// إعدادات التلاوة المحفوظة على الجهاز (SharedPreferences
+/// نفس آلية بقية رفيق): الوضع والسرعة والتكرار ووقفة ما
+/// بين الآيات وإظهار نص الآية، فلا يعيد المستخدم ضبطها
+/// كل مرة يفتح فيها الشيت. القيم الشاذة تُقصّ لحدود آمنة
+/// عند القراءة، فلا يكسر مفتاح قديم/تالف التشغيل.
+class QuranAudioSettings {
+  final bool ayahMode;
+  final double speed;
+  final QuranAudioRepeat repeat;
+
+  /// مرات تكرار الآية قبل الانتقال لما بعدها؛ صفر = بلا حدّ.
+  final int repeatAyahTimes;
+  final bool pauseBetweenAyahs;
+  final int pauseSeconds;
+  final bool showVerseText;
+
+  const QuranAudioSettings({
+    this.ayahMode = true,
+    this.speed = 1.0,
+    this.repeat = QuranAudioRepeat.none,
+    this.repeatAyahTimes = 3,
+    this.pauseBetweenAyahs = false,
+    this.pauseSeconds = 2,
+    this.showVerseText = true,
+  });
+
+  /// السرعات المعروضة في الشيت (من المحاكاة ١١).
+  static const List<double> speeds = [0.75, 1.0, 1.25, 1.5];
+
+  static const String _prefix = 'quran_audio_';
+
+  static Future<QuranAudioSettings> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final speed = prefs.getDouble('${_prefix}speed') ?? 1.0;
+    final repeatIndex = prefs.getInt('${_prefix}repeat') ?? 0;
+    return QuranAudioSettings(
+      ayahMode: prefs.getBool('${_prefix}ayah_mode') ?? true,
+      speed: speeds.contains(speed) ? speed : 1.0,
+      repeat: QuranAudioRepeat.values[
+          repeatIndex.clamp(0, QuranAudioRepeat.values.length - 1)],
+      repeatAyahTimes:
+          (prefs.getInt('${_prefix}repeat_ayah_times') ?? 3).clamp(0, 99),
+      pauseBetweenAyahs:
+          prefs.getBool('${_prefix}pause_between') ?? false,
+      pauseSeconds: (prefs.getInt('${_prefix}pause_seconds') ?? 2)
+          .clamp(1, 10),
+      showVerseText: prefs.getBool('${_prefix}show_text') ?? true,
+    );
+  }
+
+  Future<void> save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('${_prefix}ayah_mode', ayahMode);
+    await prefs.setDouble('${_prefix}speed', speed);
+    await prefs.setInt('${_prefix}repeat', repeat.index);
+    await prefs.setInt('${_prefix}repeat_ayah_times', repeatAyahTimes);
+    await prefs.setBool('${_prefix}pause_between', pauseBetweenAyahs);
+    await prefs.setInt('${_prefix}pause_seconds', pauseSeconds);
+    await prefs.setBool('${_prefix}show_text', showVerseText);
+  }
+
+  QuranAudioSettings copyWith({
+    bool? ayahMode,
+    double? speed,
+    QuranAudioRepeat? repeat,
+    int? repeatAyahTimes,
+    bool? pauseBetweenAyahs,
+    int? pauseSeconds,
+    bool? showVerseText,
+  }) {
+    return QuranAudioSettings(
+      ayahMode: ayahMode ?? this.ayahMode,
+      speed: speed ?? this.speed,
+      repeat: repeat ?? this.repeat,
+      repeatAyahTimes: repeatAyahTimes ?? this.repeatAyahTimes,
+      pauseBetweenAyahs: pauseBetweenAyahs ?? this.pauseBetweenAyahs,
+      pauseSeconds: pauseSeconds ?? this.pauseSeconds,
+      showVerseText: showVerseText ?? this.showVerseText,
+    );
+  }
+}
+
 /// كاش التلاوة: ملف لكل سورة، تنزيل ذرّي (ملف مؤقت ثم إعادة تسمية)،
 /// وحذف فردي أو كلي. كل المسارات هنا تحت مستندات التطبيق وحدها.
 abstract final class QuranAudioStore {
@@ -343,6 +429,14 @@ abstract final class QuranAudioStore {
       unprotect(tmp);
       client.close(force: true);
     }
+  }
+
+  /// حذف آية محفوظة واحدة بالترقيم العام.
+  static Future<void> deleteAyah(int globalAyah) async {
+    final file = await fileForAyah(globalAyah);
+    if (await file.exists()) await file.delete();
+    final part = File('${file.path}.part');
+    if (await part.exists()) await part.delete();
   }
 
   /// حذف كل آيات سورة.

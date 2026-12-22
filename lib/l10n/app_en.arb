@@ -5791,5 +5791,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mushafCompletePageNumber": "Complete page {page}",
+  "@mushafCompletePageNumber": {"placeholders": {"page": {"type": "int"}}},
+  "mushafKhatmaWardProgress": "Today's ward: {done} of {total} • {remaining} left",
+  "@mushafKhatmaWardProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "remaining": {"type": "int"}}},
+  "mushafNextPage": "Next page",
+  "mushafPreviousPage": "Previous page",
+  "mushafKhatmaCompleteInReader": "Complete page by page in the reader: completing a page moves to the next, and the last ward page completes the ward",
+  "mushafKhatmaWardPage": "Page {page}",
+  "@mushafKhatmaWardPage": {"placeholders": {"page": {"type": "int"}}},
+  "mushafKhatmaPageDone": "Done",
+  "mushafKhatmaPageCurrent": "Current",
+  "mushafKhatmaPageNext": "Next",
+  "mushafCardCopyText": "Copy text",
+  "mushafCardFontSmaller": "Smaller text",
+  "mushafCardFontBigger": "Bigger text",
+  "quranAudioSpeed": "Recitation speed",
+  "quranAudioRepeat": "Repeat",
+  "quranAudioRepeatNone": "No repeat",
+  "quranAudioRepeatAyah": "Repeat ayah",
+  "quranAudioRepeatSurah": "Repeat surah",
+  "quranAudioRepeatTimes": "Ayah repeat count",
+  "quranAudioRepeatForever": "Endless",
+  "quranAudioPauseBetween": "Pause after each ayah",
+  "quranAudioPauseSeconds": "{seconds}s",
+  "@quranAudioPauseSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "quranAudioShowText": "Show ayah text while listening",
+  "quranAudioBack": "Back 10 seconds",
+  "quranAudioForward": "Forward 10 seconds",
+  "quranAudioStopDownload": "Stop download",
+  "quranAudioAyahDownloadCurrent": "Download current ayah",
+  "quranAudioAyahDeleteCurrent": "Delete saved current ayah"
 }

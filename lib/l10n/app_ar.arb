@@ -6974,5 +6974,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mushafCompletePageNumber": "إتمام الصفحة {page}",
+  "@mushafCompletePageNumber": {"placeholders": {"page": {"type": "int"}}},
+  "mushafKhatmaWardProgress": "ورد اليوم: {done} من {total} • متبقي {remaining}",
+  "@mushafKhatmaWardProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "remaining": {"type": "int"}}},
+  "mushafNextPage": "الصفحة التالية",
+  "mushafPreviousPage": "الصفحة السابقة",
+  "mushafKhatmaCompleteInReader": "الإتمام صفحةً صفحة من شاشة القراءة: إتمام الصفحة ينقلك للتالية، وآخر صفحة في الورد إتمام الورد",
+  "mushafKhatmaWardPage": "صفحة {page}",
+  "@mushafKhatmaWardPage": {"placeholders": {"page": {"type": "int"}}},
+  "mushafKhatmaPageDone": "تمّت",
+  "mushafKhatmaPageCurrent": "الحالية",
+  "mushafKhatmaPageNext": "بعدها",
+  "mushafCardCopyText": "نسخ النص",
+  "mushafCardFontSmaller": "تصغير الخط",
+  "mushafCardFontBigger": "تكبير الخط",
+  "quranAudioSpeed": "سرعة التلاوة",
+  "quranAudioRepeat": "التكرار",
+  "quranAudioRepeatNone": "بلا تكرار",
+  "quranAudioRepeatAyah": "تكرار الآية",
+  "quranAudioRepeatSurah": "تكرار السورة",
+  "quranAudioRepeatTimes": "عدد مرات تكرار الآية",
+  "quranAudioRepeatForever": "بلا حدّ",
+  "quranAudioPauseBetween": "وقفة بعد كل آية",
+  "quranAudioPauseSeconds": "{seconds} ث",
+  "@quranAudioPauseSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "quranAudioShowText": "إظهار نص الآية أثناء التلاوة",
+  "quranAudioBack": "تأخير ١٠ ثوانٍ",
+  "quranAudioForward": "تقديم ١٠ ثوانٍ",
+  "quranAudioStopDownload": "إيقاف التنزيل",
+  "quranAudioAyahDownloadCurrent": "تنزيل الآية الحالية",
+  "quranAudioAyahDeleteCurrent": "حذف الآية الحالية المحفوظة"
 }

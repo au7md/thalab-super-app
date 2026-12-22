@@ -4,8 +4,9 @@ part of 'notifications_hub_screen.dart';
 // _NotificationsHubScreenState و`setState` عليها مش استخدام خارجي.
 // ignore_for_file: invalid_use_of_protected_member
 
-/// ورقة تخصيص الصلاة (المؤذن/قبل/بعد) وقسم المنبه قبل الفجر.
-/// اتقصّ من notifications_hub_screen.dart زي ما هو، بلا أي تغيير.
+/// ورقة تخصيص الصلاة: رأس بالصلاة ووقتها، ثم المؤذن وقبل
+/// وبعد في بطاقة مجمّعة منظمة، وقسم المنبه قبل الفجر للفجر
+/// وحده. الحفظ يطبّق والإلغاء يرمي؛ المنطق والمفاتيح كما هي.
 
 extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
   /// قسم «منبه قبل الفجر» داخل تحرير الفجر فقط: تفعيل، صوت من
@@ -60,26 +61,18 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
       ...FajrPreAlarmSettings.minuteOptions,
       draft.minutesBefore,
     }.toList()..sort();
+    // سطح هادئ واحد بتدرّج خفيف من لون الفجر، بلا إطار
+    // سميك ينافس بطاقة الأقسام فوقه.
     return Container(
-      margin: const EdgeInsets.only(top: 14),
+      margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFF5B4A8A).withValues(
-              alpha: theme.brightness == Brightness.dark ? 0.32 : 0.12,
-            ),
-            const Color(0xFFF18A3C).withValues(
-              alpha: theme.brightness == Brightness.dark ? 0.20 : 0.10,
-            ),
-          ],
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
+        color: const Color(0xFF5B4A8A).withValues(
+          alpha: theme.brightness == Brightness.dark ? 0.22 : 0.07,
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFF5B4A8A).withValues(alpha: 0.45),
-          width: 1.2,
+          color: const Color(0xFF5B4A8A).withValues(alpha: 0.25),
         ),
       ),
       child: Column(
@@ -165,6 +158,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
             )
           else
             _choiceRow(
+              icon: Icons.library_music_outlined,
               label: l10n.notifFajrPreSound,
               value: draft.sound.isEmpty
                   ? l10n.notifFajrPreNoSound
@@ -234,13 +228,25 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(l10n.notifFajrPreVibrate),
+            title: Text(
+              l10n.notifFajrPreVibrate,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             value: draft.vibrate,
             onChanged: (v) => apply(draft.copyWith(vibrate: v)),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(l10n.notifFajrPreRespectSilent),
+            title: Text(
+              l10n.notifFajrPreRespectSilent,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             subtitle: Text(l10n.notifFajrPreRespectSilentSub),
             value: draft.respectSilent,
             onChanged: (v) => apply(draft.copyWith(respectSilent: v)),
@@ -250,10 +256,10 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
     );
   }
 
-  /// تخصيص صلاة بالمحاكاة v3: ٣ حاجات بس — اختيار المؤذن، تنبيه
-  /// قبل الأذان، تنبيه بعد الأذان — وكل اختيار في كارت منبثق.
-  /// الحفظ يطبّق، والإلغاء يرمي التعديلات. الفجر وحده فيه تكرار
-  /// التنبيه بعد ٥ دقائق.
+  /// تخصيص صلاة واحدة منظم في أقسام واضحة: المؤذن وتنبيه
+  /// قبل وتنبيه بعد في بطاقة مجمّعة، وكل اختيار في كارت
+  /// منبثق. الفجر وحده بلا «قبل» وفيه تنبيهه الخاص وقسم
+  /// منبّه قبل الفجر. الحفظ يطبّق والإلغاء يرمي التعديلات.
   Future<void> _openPrayerSheet(AppLocalizations l10n, _PrayerSpec p) async {
     var draftMuezzin = _muezzin[p.key] ?? AdhanSounds.defaultMuezzinFor(p.key);
     // اختيار من مجموعة الفرض الآخر لا يدخل الورقة أصلًا:
@@ -276,10 +282,17 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
         : const <String>[];
     if (!mounted) return;
     final time = _timesMap()?[p.key];
+    final timeText = time == null
+        ? ''
+        : '${_timeLabel(l10n, time.hour, time.minute)} • ';
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       builder: (sheetCtx) => StatefulBuilder(
         builder: (sheetCtx, setSheet) {
           final arabic = l10n.localeName.startsWith('ar');
@@ -296,249 +309,326 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l10n.notifSheetTitle(_prayerName(l10n, p.key)),
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${time == null ? '' : '${_timeLabel(l10n, time.hour, time.minute)} • '}'
-                      '${l10n.notifPrayersHint}',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: thalabMuted(context),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _choiceRow(
-                      label: l10n.notifMuezzinLabel,
-                      value: _nameOf(draftMuezzin),
-                      onTap: () async {
-                        final bundled = MuezzinCatalog.bundledForPrayer(p.key);
-                        final general = bundled
-                            .where((e) => !e.fajrOnly)
-                            .toList();
-                        final fajr = bundled.where((e) => e.fajrOnly).toList();
-                        final chosen = await _popupChoice<String>(
-                          title: l10n.notifChooseMuezzin,
-                          subtitle: l10n.notifChooseMuezzinSub,
-                          options: const [],
-                          selected: draftMuezzin,
-                          searchable: true,
-                          searchHint: l10n.notifSearchMuezzin,
-                          trailingFor: (id) => IconButton(
-                            tooltip: _previewing == id
-                                ? l10n.notifPreviewStop
-                                : l10n.notifPreviewListen,
-                            onPressed: () async {
-                              await _previewMuezzin(p.key, id);
-                              setSheet(() {});
-                            },
-                            icon: Icon(
-                              _previewing == id
-                                  ? Icons.stop_circle_rounded
-                                  : Icons.play_circle_outline_rounded,
-                            ),
+                    // رأس الورقة: أيقونة الصلاة بلونها، عنوان
+                    // التخصيص، ووقتها وملحوظة الحفظ تحتها.
+                    Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: p.color.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
                           ),
-                          // فصل تام: للفجر مجموعة مؤذنَي الفجر
-                          // فقط (لا مجموعة عامين فارغة ولا
-                          // عام واحد)، ولغيره العامون فقط.
-                          groups: [
-                            if (general.isNotEmpty)
-                              (
-                                l10n.notifBundledSheikhs,
-                                [
-                                  for (final e in general)
-                                    (
-                                      e.id,
-                                      e.nameFor(arabic),
-                                      e.countryFor(arabic),
-                                    ),
-                                ],
-                              ),
-                            if (fajr.isNotEmpty)
-                              (
-                                l10n.notifFajrSheikhs,
-                                [
-                                  for (final e in fajr)
-                                    (
-                                      e.id,
-                                      e.nameFor(arabic),
-                                      e.countryFor(arabic),
-                                    ),
-                                ],
-                              ),
-                            (
-                              l10n.notifOwnSound,
-                              [
-                                (
-                                  AdhanSounds.defaultId,
-                                  l10n.notifMuezzinDefaultName,
-                                  l10n.notifMuezzinDefaultNote,
+                          child: Icon(p.icon, color: p.color, size: 22),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.notifSheetTitle(
+                                  _prayerName(l10n, p.key),
                                 ),
-                                for (final u in _userSounds)
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  height: 1.35,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              Text(
+                                '$timeText${l10n.notifPrayersHint}',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  height: 1.5,
+                                  color: thalabMuted(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    // المؤذن وقبل وبعد أقسام واضحة في بطاقة
+                    // مجمّعة واحدة، كل سطر بأيقونته وقيمته.
+                    _groupedCard([
+                      _choiceRow(
+                        icon: Icons.person_rounded,
+                        label: l10n.notifMuezzinLabel,
+                        value: _nameOf(draftMuezzin),
+                        onTap: () async {
+                          final bundled =
+                              MuezzinCatalog.bundledForPrayer(p.key);
+                          final general = bundled
+                              .where((e) => !e.fajrOnly)
+                              .toList();
+                          final fajr = bundled
+                              .where((e) => e.fajrOnly)
+                              .toList();
+                          final chosen = await _popupChoice<String>(
+                            title: l10n.notifChooseMuezzin,
+                            subtitle: l10n.notifChooseMuezzinSub,
+                            options: const [],
+                            selected: draftMuezzin,
+                            searchable: true,
+                            searchHint: l10n.notifSearchMuezzin,
+                            trailingFor: (id) => IconButton(
+                              tooltip: _previewing == id
+                                  ? l10n.notifPreviewStop
+                                  : l10n.notifPreviewListen,
+                              onPressed: () async {
+                                await _previewMuezzin(p.key, id);
+                                setSheet(() {});
+                              },
+                              icon: Icon(
+                                _previewing == id
+                                    ? Icons.stop_circle_rounded
+                                    : Icons
+                                          .play_circle_outline_rounded,
+                              ),
+                            ),
+                            // فصل تام: للفجر مجموعة مؤذنَي الفجر
+                            // فقط (لا مجموعة عامين فارغة ولا
+                            // عام واحد)، ولغيره العامون فقط.
+                            groups: [
+                              if (general.isNotEmpty)
+                                (
+                                  l10n.notifBundledSheikhs,
+                                  [
+                                    for (final e in general)
+                                      (
+                                        e.id,
+                                        e.nameFor(arabic),
+                                        e.countryFor(arabic),
+                                      ),
+                                  ],
+                                ),
+                              if (fajr.isNotEmpty)
+                                (
+                                  l10n.notifFajrSheikhs,
+                                  [
+                                    for (final e in fajr)
+                                      (
+                                        e.id,
+                                        e.nameFor(arabic),
+                                        e.countryFor(arabic),
+                                      ),
+                                  ],
+                                ),
+                              (
+                                l10n.notifOwnSound,
+                                [
                                   (
-                                    u.id,
-                                    u.name,
-                                    l10n.notifUserSoundOptionNote(
-                                      _formatSize(l10n, u.bytes),
+                                    AdhanSounds.defaultId,
+                                    l10n.notifMuezzinDefaultName,
+                                    l10n.notifMuezzinDefaultNote,
+                                  ),
+                                  for (final u in _userSounds)
+                                    (
+                                      u.id,
+                                      u.name,
+                                      l10n.notifUserSoundOptionNote(
+                                        _formatSize(l10n, u.bytes),
+                                      ),
                                     ),
+                                ],
+                              ),
+                            ],
+                          );
+                          if (chosen != null) {
+                            setSheet(() => draftMuezzin = chosen);
+                          }
+                        },
+                      ),
+                      // الفجر بلا اختيار تنبيه قبل الأذان (قرار
+                      // أحمد)؛ يبقى تنبيه بعد وتنبيه الفجر
+                      // الخاص ومنبّه قبل الفجر.
+                      if (p.key != 'fajr')
+                        _choiceRow(
+                          icon: Icons.notifications_active_rounded,
+                          label: l10n.notifBeforeLabel,
+                          value: draftBefore > 0
+                              ? l10n.notifChipBefore('$draftBefore')
+                              : l10n.notifChipBeforeOff,
+                          onTap: () async {
+                            final chosen = await _popupChoice<int>(
+                              title: l10n.notifBeforeLabel,
+                              subtitle: _prayerName(l10n, p.key),
+                              options: [
+                                for (final v in _beforeOptions)
+                                  (
+                                    v,
+                                    v == 0
+                                        ? l10n.notifChipBeforeOff
+                                        : l10n.notifChipBefore('$v'),
+                                    '',
                                   ),
                               ],
-                            ),
-                          ],
-                        );
-                        if (chosen != null) {
-                          setSheet(() => draftMuezzin = chosen);
-                        }
-                      },
-                    ),
-                    // الفجر بلا اختيار تنبيه قبل الأذان (قرار أحمد)؛
-                    // يبقى تنبيه بعد وتنبيه الفجر الخاص ومنبّه قبل الفجر.
-                    if (p.key != 'fajr') ...[
-                      const Divider(height: 1),
+                              selected: draftBefore,
+                            );
+                            if (chosen != null) {
+                              setSheet(() => draftBefore = chosen);
+                            }
+                          },
+                        ),
                       _choiceRow(
-                        label: l10n.notifBeforeLabel,
-                        value: draftBefore > 0
-                            ? l10n.notifChipBefore('$draftBefore')
-                            : l10n.notifChipBeforeOff,
+                        icon: Icons.timer_rounded,
+                        label: l10n.notifAfterLabel,
+                        value: draftAfter > 0
+                            ? l10n.notifChipAfter('$draftAfter')
+                            : l10n.notifChipAfterOff,
                         onTap: () async {
                           final chosen = await _popupChoice<int>(
-                            title: l10n.notifBeforeLabel,
+                            title: l10n.notifAfterLabel,
                             subtitle: _prayerName(l10n, p.key),
                             options: [
-                              for (final v in _beforeOptions)
+                              for (final v in _afterOptions)
                                 (
                                   v,
                                   v == 0
-                                      ? l10n.notifChipBeforeOff
-                                      : l10n.notifChipBefore('$v'),
+                                      ? l10n.notifChipAfterOff
+                                      : l10n.notifChipAfter('$v'),
                                   '',
                                 ),
                             ],
-                            selected: draftBefore,
+                            selected: draftAfter,
                           );
                           if (chosen != null) {
-                            setSheet(() => draftBefore = chosen);
+                            setSheet(() => draftAfter = chosen);
                           }
                         },
                       ),
-                    ],
-                    const Divider(height: 1),
-                    _choiceRow(
-                      label: l10n.notifAfterLabel,
-                      value: draftAfter > 0
-                          ? l10n.notifChipAfter('$draftAfter')
-                          : l10n.notifChipAfterOff,
-                      onTap: () async {
-                        final chosen = await _popupChoice<int>(
-                          title: l10n.notifAfterLabel,
-                          subtitle: _prayerName(l10n, p.key),
-                          options: [
-                            for (final v in _afterOptions)
-                              (
-                                v,
-                                v == 0
-                                    ? l10n.notifChipAfterOff
-                                    : l10n.notifChipAfter('$v'),
-                                '',
-                              ),
-                          ],
-                          selected: draftAfter,
-                        );
-                        if (chosen != null) {
-                          setSheet(() => draftAfter = chosen);
-                        }
-                      },
-                    ),
-                    if (p.key == 'fajr') ...[
-                      const Divider(height: 1),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(l10n.notifFajrSpecial),
-                        subtitle: Text(l10n.notifFajrSpecialSub),
-                        // كسائر مفاتيح الإشعارات: الظاهر هو التفضيل
-                        // وإذن أندرويد معًا، والتفعيل بلا إذن يطلبه/
-                        // يوجّه للإعدادات ولا يُطبَّق قبل المنح.
-                        value: _effectiveNotifValue(draftFajrSpecial),
-                        onChanged: (v) {
-                          if (!v || (_permChecked && _permOk)) {
-                            setSheet(() => draftFajrSpecial = v);
-                            return;
-                          }
-                          unawaited(() async {
-                            if (await _ensureNotificationPermission()) {
-                              setSheet(() => draftFajrSpecial = true);
+                      if (p.key == 'fajr')
+                        SwitchListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                          ),
+                          title: Text(
+                            l10n.notifFajrSpecial,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          subtitle: Text(l10n.notifFajrSpecialSub),
+                          // كسائر مفاتيح الإشعارات: الظاهر هو
+                          // التفضيل وإذن أندرويد معًا، والتفعيل
+                          // بلا إذن يطلبه/يوجّه للإعدادات ولا
+                          // يُطبَّق قبل المنح.
+                          value: _effectiveNotifValue(
+                            draftFajrSpecial,
+                          ),
+                          onChanged: (v) {
+                            if (!v || (_permChecked && _permOk)) {
+                              setSheet(() => draftFajrSpecial = v);
+                              return;
                             }
-                          }());
-                        },
-                      ),
+                            unawaited(() async {
+                              if (await _ensureNotificationPermission()) {
+                                setSheet(
+                                  () => draftFajrSpecial = true,
+                                );
+                              }
+                            }());
+                          },
+                        ),
+                    ]),
+                    if (p.key == 'fajr')
                       _fajrPreSection(
                         l10n,
                         draft: draftFajrPre,
                         sounds: fajrPreSounds,
-                        apply: (v) => setSheet(() => draftFajrPre = v),
+                        apply: (v) =>
+                            setSheet(() => draftFajrPre = v),
                       ),
-                    ],
-                    const SizedBox(height: 14),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: ThalabPalette.accent(context),
-                        minimumSize: const Size(0, 52),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                    const SizedBox(height: 6),
+                    // الحفظ والإلغاء في سطر واحد: الحفظ أوسع
+                    // لأنه الفعل الأساسي، والإلغاء بجواره واضح.
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor:
+                                  ThalabPalette.accent(context),
+                              minimumSize: const Size(0, 52),
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: () async {
+                              setState(() {
+                                _muezzin[p.key] = draftMuezzin;
+                                _before[p.key] =
+                                    p.key == 'fajr' ? 0 : draftBefore;
+                                _after[p.key] = draftAfter;
+                                _fajrSpecial = draftFajrSpecial;
+                                if (p.key == 'fajr') {
+                                  _fajrPre = draftFajrPre;
+                                }
+                              });
+                              await _save(
+                                'prayer_muezzin_${p.key}',
+                                draftMuezzin,
+                                resync: false,
+                              );
+                              await _save(
+                                'prayer_notif_${p.key}_before',
+                                p.key == 'fajr' ? 0 : draftBefore,
+                                resync: false,
+                              );
+                              await _save(
+                                'prayer_notif_${p.key}_after',
+                                draftAfter,
+                                resync: false,
+                              );
+                              if (p.key == 'fajr') {
+                                // حفظ فعلي كامل ثم إعادة جدولة
+                                // واحدة في الحفظ الأخير أدناه.
+                                final prefs =
+                                    await SharedPreferences
+                                        .getInstance();
+                                await draftFajrPre.save(prefs);
+                              }
+                              await _save(
+                                'notif_fajr_special',
+                                draftFajrSpecial,
+                              );
+                              if (sheetCtx.mounted) {
+                                Navigator.pop(sheetCtx);
+                              }
+                            },
+                            child: Text(
+                              l10n.notifSavePrayer(
+                                _prayerName(l10n, p.key),
+                              ),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      onPressed: () async {
-                        setState(() {
-                          _muezzin[p.key] = draftMuezzin;
-                          _before[p.key] = p.key == 'fajr' ? 0 : draftBefore;
-                          _after[p.key] = draftAfter;
-                          _fajrSpecial = draftFajrSpecial;
-                          if (p.key == 'fajr') _fajrPre = draftFajrPre;
-                        });
-                        await _save(
-                          'prayer_muezzin_${p.key}',
-                          draftMuezzin,
-                          resync: false,
-                        );
-                        await _save(
-                          'prayer_notif_${p.key}_before',
-                          p.key == 'fajr' ? 0 : draftBefore,
-                          resync: false,
-                        );
-                        await _save(
-                          'prayer_notif_${p.key}_after',
-                          draftAfter,
-                          resync: false,
-                        );
-                        if (p.key == 'fajr') {
-                          // حفظ فعلي كامل ثم إعادة جدولة واحدة في
-                          // الحفظ الأخير أدناه (resync).
-                          final prefs = await SharedPreferences.getInstance();
-                          await draftFajrPre.save(prefs);
-                        }
-                        await _save('notif_fajr_special', draftFajrSpecial);
-                        if (sheetCtx.mounted) Navigator.pop(sheetCtx);
-                      },
-                      child: Text(
-                        l10n.notifSavePrayer(_prayerName(l10n, p.key)),
-                        style: const TextStyle(fontWeight: FontWeight.w900),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 52),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 52),
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(16),
+                              ),
+                            ),
+                            onPressed: () =>
+                                Navigator.pop(sheetCtx),
+                            child: Text(l10n.commonCancel),
+                          ),
                         ),
-                      ),
-                      onPressed: () => Navigator.pop(sheetCtx),
-                      child: Text(l10n.commonCancel),
+                      ],
                     ),
                   ],
                 ),

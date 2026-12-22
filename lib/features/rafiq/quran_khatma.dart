@@ -720,50 +720,6 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     );
   }
 
-  /// إتمام ورد اليوم من شاشة الختمة: تُعلَّم صفحات الورد الحالي
-  /// كلها منجزة ويُحسب الورد، بنفس منطق القارئ سابقًا (نفس
-  /// completedPages/completedWards/wardDates) وبلا مسار موازٍ.
-  Future<void> _completeWard(_KhatmaPlan plan) async {
-    final prefs = await SharedPreferences.getInstance();
-    final plans = await _MushafStore.loadKhatmas(prefs);
-    final index = plans.indexWhere((p) => p.id == plan.id);
-    if (index < 0) return;
-    final current = plans[index];
-    final pending = current.currentWardChunkPages
-        .where((page) => !current.completedPages.contains(page))
-        .toList();
-    if (pending.isEmpty) return;
-    final now = DateTime.now();
-    final today =
-        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    final updated = current.copyWith(
-      completedPages: {...current.completedPages, ...pending},
-      completedWards: current.completedWards + 1,
-      lastCompletedDate: today,
-      wardDates: current.wardDates.contains(today)
-          ? current.wardDates
-          : [...current.wardDates, today],
-    );
-    final next = [...plans];
-    next[index] = updated;
-    await _MushafStore.saveKhatmas(prefs, next, activeId: updated.id);
-    Haptics.selectionClick();
-    await _load();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            _uiDigits(
-              context,
-              AppLocalizations.of(context).mushafWardCompletedToast,
-            ),
-          ),
-        ),
-      );
-  }
-
   Future<void> _newPlan() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
@@ -1042,29 +998,32 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                 ),
               ),
               if (!plan.finished) ...[
-                const SizedBox(height: 8),
-                // إتمام الورد مكانه هنا لا في شريط الآيات: الختمة
-                // وحدة مستقلة، والقارئ للقراءة.
-                OutlinedButton.icon(
-                  onPressed: () => _completeWard(plan),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(46),
-                    foregroundColor: ThalabPalette.orange,
-                    side: const BorderSide(color: ThalabPalette.orange),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                  icon: const Icon(Icons.done_all_rounded, size: 19),
-                  label: Text(
-                    _uiDigits(context, l10n.mushafCompleteWard),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                const SizedBox(height: 10),
+                // الإتمام صفحةً صفحة من شاشة القراءة وحدها:
+                // «إتمام الصفحة» ينقل للتالية، وآخر الورد
+                // «إتمام الورد» — لا إتمام جماعي من هنا.
+                Text(
+                  l10n.mushafKhatmaCompleteInReader,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _mushafMuted(context),
+                    fontSize: 12,
+                    height: 1.6,
                   ),
                 ),
               ],
             ],
           ),
         ),
+        if (!plan.finished) ...[
+          _sectionTitle(
+            _uiDigits(
+              context,
+              l10n.mushafKhatmaWardRange(wardStart, wardEnd),
+            ),
+          ),
+          _buildWardPages(plan, ward),
+        ],
         _sectionTitle(l10n.mushafKhatmaPlanDetails),
         _buildDetailsGrid(plan, percent),
         _sectionTitle(l10n.mushafKhatmaLastSeven),
@@ -1117,6 +1076,72 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
           label: Text(l10n.mushafKhatmaEdit),
         ),
       ],
+    );
+  }
+
+  /// صفحات ورد اليوم واحدة واحدة: تمّت/الحالية/بعدها، والضغط
+  /// على أي صفحة يفتحها في القراءة (ختمة مثل القراءة العادية).
+  Widget _buildWardPages(_KhatmaPlan plan, List<int> ward) {
+    final l10n = AppLocalizations.of(context);
+    return _MushafCard(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        children: [
+          for (final page in ward)
+            Builder(
+              builder: (context) {
+                final done = plan.completedPages.contains(page);
+                final current = !done && page == plan.currentPage;
+                final first = quran.getPageData(page).first;
+                return ListTile(
+                  dense: true,
+                  leading: Icon(
+                    done
+                        ? Icons.check_circle_rounded
+                        : current
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: done || current
+                        ? ThalabPalette.orange
+                        : _mushafMuted(context),
+                  ),
+                  title: Text(
+                    _uiDigits(context, l10n.mushafKhatmaWardPage(page)),
+                    style: TextStyle(
+                      color: _mushafInk(context),
+                      fontWeight: current
+                          ? FontWeight.w900
+                          : FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    _uiDigits(
+                      context,
+                      l10n.mushafVerseRef(
+                        quran.getSurahNameArabic(first['surah'] as int),
+                        first['start'] as int,
+                      ),
+                    ),
+                    style: TextStyle(color: _mushafMuted(context)),
+                  ),
+                  trailing: Text(
+                    done
+                        ? l10n.mushafKhatmaPageDone
+                        : current
+                        ? l10n.mushafKhatmaPageCurrent
+                        : l10n.mushafKhatmaPageNext,
+                    style: TextStyle(
+                      color: _mushafMuted(context),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  onTap: () => _startReading(plan, page),
+                );
+              },
+            ),
+        ],
+      ),
     );
   }
 
@@ -1226,7 +1251,9 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
               builder: (context) {
                 final date = today.subtract(Duration(days: offset));
                 final key =
-                    '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+                    '${date.year}-'
+                    '${date.month.toString().padLeft(2, '0')}-'
+                    '${date.day.toString().padLeft(2, '0')}';
                 final done = doneDates.contains(key);
                 final isToday = offset == 0;
                 return Column(

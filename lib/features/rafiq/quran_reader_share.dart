@@ -188,6 +188,62 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   bool _showApp = true;
   bool _busy = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadEditorPrefs();
+  }
+
+  @override
+  void dispose() {
+    // آخر تخصيص هو ما يفتح به المحرر المرة القادمة.
+    _saveEditorPrefs();
+    super.dispose();
+  }
+
+  /// استرجاع آخر قالب/مقاس/تنسيق اختاره المستخدم
+  /// (SharedPreferences نفس آلية بقية رفيق)، بقصّ أي قيمة
+  /// شاذة لحدود المحرر فلا يكسر مفتاح قديم العرض.
+  Future<void> _loadEditorPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _template = (prefs.getInt('mushaf_card_template') ?? 0)
+          .clamp(0, _templates.length - 1);
+      _size = (prefs.getInt('mushaf_card_size') ?? 0)
+          .clamp(0, _ratios.length - 1);
+      _fontSize = (prefs.getDouble('mushaf_card_font') ?? 25)
+          .clamp(18.0, 34.0);
+      _lineHeight = (prefs.getDouble('mushaf_card_line') ?? 2.0)
+          .clamp(1.6, 2.4);
+      _padding = (prefs.getDouble('mushaf_card_padding') ?? 24)
+          .clamp(12.0, 44.0);
+      _align = (prefs.getInt('mushaf_card_align') ?? 0).clamp(0, 2);
+      _frame = prefs.getBool('mushaf_card_frame') ?? true;
+      _medallion = prefs.getBool('mushaf_card_medallion') ?? true;
+      _showRef = prefs.getBool('mushaf_card_show_ref') ?? true;
+      _showApp = prefs.getBool('mushaf_card_show_app') ?? true;
+    });
+  }
+
+  Future<void> _saveEditorPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('mushaf_card_template', _template);
+      await prefs.setInt('mushaf_card_size', _size);
+      await prefs.setDouble('mushaf_card_font', _fontSize);
+      await prefs.setDouble('mushaf_card_line', _lineHeight);
+      await prefs.setDouble('mushaf_card_padding', _padding);
+      await prefs.setInt('mushaf_card_align', _align);
+      await prefs.setBool('mushaf_card_frame', _frame);
+      await prefs.setBool('mushaf_card_medallion', _medallion);
+      await prefs.setBool('mushaf_card_show_ref', _showRef);
+      await prefs.setBool('mushaf_card_show_app', _showApp);
+    } catch (e) {
+      debugPrint('verse card prefs save: $e');
+    }
+  }
+
   static const _ratios = [1.0, 4 / 5, 9 / 16, 16 / 9];
 
   // (background gradient, ink, accent)
@@ -246,24 +302,42 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   /// حتى لا نلتقط حدًّا يحتاج رسمًا بعد تغييرٍ للتوّ، ونقصّ
   /// البايتات بحدود ByteData الصحيحة لا المخزن كله.
   Future<Uint8List?> _capturePngBytes() async {
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) return null;
-    final boundary =
-        _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
-      debugPrint('verse card capture: boundary unavailable');
-      return null;
+    // محاولتان: الثانية بعد إطار إضافي وبدقة أقل قليلًا،
+    // فلا يرى المستخدم «تعذّر» بسبب حدّ كان يحتاج رسمًا
+    // أو ذاكرة صورة كبيرة لحظة الالتقاط الأولى.
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return null;
+      final boundary = _cardKey.currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
+      if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
+        debugPrint('verse card capture: boundary unavailable');
+        continue;
+      }
+      try {
+        final longest = boundary.size.longestSide;
+        final pixelRatio = attempt == 0
+            ? (1440 / longest).clamp(1.5, 3.0)
+            : 2.0;
+        final image = await boundary.toImage(pixelRatio: pixelRatio);
+        try {
+          final data = await image.toByteData(
+            format: ui.ImageByteFormat.png,
+          );
+          if (data != null) {
+            return data.buffer.asUint8List(
+              data.offsetInBytes,
+              data.lengthInBytes,
+            );
+          }
+        } finally {
+          image.dispose();
+        }
+      } catch (e) {
+        debugPrint('verse card capture attempt $attempt: $e');
+      }
     }
-    final longest = boundary.size.longestSide;
-    final pixelRatio = (1440 / longest).clamp(1.5, 3.0);
-    final image = await boundary.toImage(pixelRatio: pixelRatio);
-    try {
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (data == null) return null;
-      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-    } finally {
-      image.dispose();
-    }
+    return null;
   }
 
   /// ملف مؤقت للمشاركة (يصل إليه مزوّد ملفات المشاركة دائمًا).
@@ -273,11 +347,31 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     final base = await getTemporaryDirectory();
     final cards = Directory('${base.path}/verse_cards');
     if (!await cards.exists()) await cards.create(recursive: true);
+    final stamp = DateTime.now().millisecondsSinceEpoch;
     final file = File(
-      '${cards.path}/verse_${widget.surahNum}_${widget.verseNum}_${DateTime.now().millisecondsSinceEpoch}.png',
+      '${cards.path}/verse_${widget.surahNum}'
+      '_${widget.verseNum}_$stamp.png',
     );
     await file.writeAsBytes(bytes, flush: true);
     return file;
+  }
+
+  /// نسخ نص الكارت: الآية بين قوسيها مع مرجعها، أو نص
+  /// التفسير مع مرجعه وسطر نسبته — بلا صورة.
+  Future<void> _copyCardText() async {
+    final l10n = AppLocalizations.of(context);
+    final ref = l10n.mushafVerseRef(
+      quran.getSurahNameArabic(widget.surahNum),
+      widget.verseNum,
+    );
+    final text = widget.tafsirText == null
+        ? '﴿${widget.verseText}﴾\n— $ref'
+        : '${widget.tafsirText}\n— $ref\n${l10n.mushafTafsirRights}';
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.verseCopiedToast)));
   }
 
   void _cardFailedSnack() {
@@ -702,7 +796,8 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
             Semantics(
               button: true,
               selected: _template == i,
-              label: l10n.mushafCardTemplate,
+              label: '${l10n.mushafCardTemplate} '
+                  '${_uiDigits(context, '${i + 1}')}',
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => setState(() => _template = i),
@@ -766,6 +861,32 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
             ),
             const SizedBox(width: 6),
           ],
+          Container(
+            width: 1,
+            height: 26,
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            color: _editorMuted.withValues(alpha: 0.35),
+          ),
+          IconButton(
+            tooltip: l10n.mushafCardFontSmaller,
+            visualDensity: VisualDensity.compact,
+            onPressed: _fontSize > 18
+                ? () => setState(
+                    () => _fontSize = (_fontSize - 1).clamp(18.0, 34.0),
+                  )
+                : null,
+            icon: Icon(Icons.text_decrease_rounded, color: _editorInk),
+          ),
+          IconButton(
+            tooltip: l10n.mushafCardFontBigger,
+            visualDensity: VisualDensity.compact,
+            onPressed: _fontSize < 34
+                ? () => setState(
+                    () => _fontSize = (_fontSize + 1).clamp(18.0, 34.0),
+                  )
+                : null,
+            icon: Icon(Icons.text_increase_rounded, color: _editorInk),
+          ),
         ],
       ),
     );
@@ -876,7 +997,15 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                         minimumSize: const Size.fromHeight(52),
                       ),
                       onPressed: _busy ? null : _shareCard,
-                      icon: const Icon(Icons.share_rounded),
+                      icon: _busy
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.4,
+                              ),
+                            )
+                          : const Icon(Icons.share_rounded),
                       label: Text(
                         l10n.mushafCardShare,
                         style: const TextStyle(fontWeight: FontWeight.w900),
@@ -897,6 +1026,19 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                       icon: const Icon(Icons.save_alt_rounded),
                       label: Text(l10n.mushafCardSaveImage),
                     ),
+                  ),
+                  const SizedBox(width: 10),
+                  IconButton.outlined(
+                    tooltip: l10n.mushafCardCopyText,
+                    style: IconButton.styleFrom(
+                      foregroundColor: _editorInk,
+                      side: BorderSide(
+                        color: ThalabPalette.orange.withValues(alpha: 0.45),
+                      ),
+                      minimumSize: const Size(52, 52),
+                    ),
+                    onPressed: _busy ? null : _copyCardText,
+                    icon: const Icon(Icons.copy_rounded),
                   ),
                 ],
               ),

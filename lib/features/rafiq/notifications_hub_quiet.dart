@@ -4,43 +4,72 @@ part of 'notifications_hub_screen.dart';
 // _NotificationsHubScreenState و`setState` عليها مش استخدام خارجي.
 // ignore_for_file: invalid_use_of_protected_member
 
-/// تبويب الهدوء والصوت: ساعات الهدوء ومستوى الصوت وقناة الصوت وبطاقة الاختبار.
-/// اتقصّ من notifications_hub_screen.dart زي ما هو، بلا أي تغيير.
+/// تبويب «المزيد»: تنبيهات أخرى، ثم الأذان والحالة (الهدوء
+/// والصوت وقناته)، ثم صوتي الخاص، ويُختم بالحالة والاختبار.
+/// نفس لغة بطاقات الصلوات والأذكار: شارة أيقونة دائرية،
+/// وعنوان عريض، وشرائح معلومات، وفواصل مبدوءة من تحت النص.
+/// المنطق والمفاتيح كما هي تمامًا؛ هذا تنظيم بصري فقط.
 
 extension _NotificationsHubQuiet on _NotificationsHubScreenState {
+  /// شارة الأيقونة الدائرية نفسها في سطور التذكير وبطاقات
+  /// الصلوات: تدرّج خفيف من لون الثيم، وتخفت مع الموقوف.
+  Widget _quietBadge(IconData icon, {bool dim = false}) {
+    final accent = ThalabPalette.accent(context);
+    return Opacity(
+      opacity: dim ? 0.55 : 1,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: dim ? 0.06 : 0.12),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          size: 19,
+          color: ThalabPalette.readable(context, accent),
+        ),
+      ),
+    );
+  }
+
   Widget _volumeCard(AppLocalizations l10n) {
+    final accent = ThalabPalette.accent(context);
+    final readable = ThalabPalette.readable(context, accent);
+    final silent = _volumePct == 0;
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.volume_up_rounded,
-                color: ThalabPalette.readable(
-                  context,
-                  ThalabPalette.accent(context),
-                ),
+              _quietBadge(
+                silent
+                    ? Icons.volume_off_rounded
+                    : Icons.volume_up_rounded,
+                dim: silent,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  l10n.notifVolumeLabel,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
+                child: Opacity(
+                  opacity: silent ? 0.6 : 1,
+                  child: Text(
+                    l10n.notifVolumeLabel,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                      height: 1.35,
+                    ),
                   ),
                 ),
               ),
-              Text(
-                '$_volumePct%',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: ThalabPalette.readable(
-                    context,
-                    ThalabPalette.accent(context),
-                  ),
-                ),
+              const SizedBox(width: 8),
+              _infoChip(
+                icon: silent
+                    ? Icons.volume_off_rounded
+                    : Icons.volume_up_rounded,
+                label: '$_volumePct%',
+                muted: silent,
               ),
             ],
           ),
@@ -51,22 +80,25 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               min: 0,
               max: 100,
               divisions: 20,
-              activeColor: ThalabPalette.readable(
-                context,
-                ThalabPalette.accent(context),
-              ),
+              activeColor: readable,
+              inactiveColor: accent.withValues(alpha: 0.18),
               label: '$_volumePct%',
               onChanged: (v) => setState(() => _volumePct = v.round()),
               onChangeEnd: (v) =>
                   _save('adhan_volume_pct', v.round(), resync: false),
             ),
           ),
-          Text(
-            _volumePct == 0 ? l10n.notifVolumeZero : l10n.notifVolumeNote,
-            style: TextStyle(
-              fontSize: 11.5,
-              height: 1.5,
-              color: thalabMuted(context),
+          // الملاحظة تحت عمود النص لا تحت الشارة، كفواصل
+          // البطاقات المجمّعة، فتقرأ البطاقة كوحدة واحدة.
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 52),
+            child: Text(
+              silent ? l10n.notifVolumeZero : l10n.notifVolumeNote,
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.5,
+                color: thalabMuted(context),
+              ),
             ),
           ),
         ],
@@ -88,86 +120,87 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
       required ValueChanged<bool>? onChanged,
     }) {
       final enabled = onChanged != null;
-      return Opacity(
-        opacity: enabled ? 1 : 0.45,
+      // الموقوف أو التابع المعطَّل يخفت بشارته ونصه وحدهما،
+      // كسطور التذكير؛ المفتاح يبقى واضحًا بحالته الفعلية.
+      final dim = !enabled || !value;
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(
-                icon,
-                color: ThalabPalette.readable(
-                  context,
-                  ThalabPalette.accent(context),
-                ),
-                size: 20,
-              ),
-            ),
+            _quietBadge(icon, dim: dim),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                      height: 1.35,
+              child: Opacity(
+                opacity: dim ? 0.6 : 1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        height: 1.35,
+                      ),
                     ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      height: 1.5,
-                      color: thalabMuted(context),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.5,
+                        color: thalabMuted(context),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+            const SizedBox(width: 6),
             _labelledSwitch(label: title, value: value, onChanged: onChanged),
           ],
         ),
       );
     }
 
-    return _card(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Column(
-        children: [
-          row(
-            icon: Icons.speaker_rounded,
-            title: l10n.notifMediaChannel,
-            subtitle: l10n.notifMediaChannelSub,
-            value: _mediaChannel,
-            onChanged: (v) {
-              setState(() => _mediaChannel = v);
-              _save('adhan_media_channel', v, resync: false);
-            },
-          ),
-          const Divider(height: 20),
-          row(
-            icon: Icons.volume_off_rounded,
-            title: l10n.notifVolumeKeyStop,
-            subtitle: l10n.notifVolumeKeyStopSub,
-            value: _volumeKeyStop,
-            onChanged: _mediaChannel
-                ? (v) {
-                    setState(() => _volumeKeyStop = v);
-                    _save('adhan_volume_key_stop', v, resync: false);
-                  }
-                : null,
-          ),
-        ],
+    // بطاقة مجموعة كأقسام «المزيد»: فاصلها مبدوء من تحت
+    // النص لا من تحت الشارة.
+    return _groupedCard([
+      row(
+        icon: Icons.speaker_rounded,
+        title: l10n.notifMediaChannel,
+        subtitle: l10n.notifMediaChannelSub,
+        value: _mediaChannel,
+        onChanged: (v) {
+          setState(() => _mediaChannel = v);
+          _save('adhan_media_channel', v, resync: false);
+        },
       ),
-    );
+      row(
+        icon: Icons.volume_off_rounded,
+        title: l10n.notifVolumeKeyStop,
+        subtitle: l10n.notifVolumeKeyStopSub,
+        value: _volumeKeyStop,
+        onChanged: _mediaChannel
+            ? (v) {
+                setState(() => _volumeKeyStop = v);
+                _save('adhan_volume_key_stop', v, resync: false);
+              }
+            : null,
+      ),
+    ]);
   }
 
+  /// ختام التبويب بعد بطاقة الحالة: اختبار الأذان وإعادة
+  /// الجدولة، بزرّين بنفس انحناء أزرار المركز وارتفاعها.
   Widget _testCard(AppLocalizations l10n) {
+    final readable = ThalabPalette.readable(
+      context,
+      ThalabPalette.accent(context),
+    );
     return _card(
+      bottomMargin: 4,
       child: Column(
         children: [
           SizedBox(
@@ -175,7 +208,10 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: ThalabPalette.accent(context),
-                minimumSize: const Size(0, 48),
+                minimumSize: const Size(0, 52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
               onPressed: () async {
                 await RafiqNotificationsService.instance.sendTestScheduledAdhan(
@@ -198,17 +234,14 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
             width: double.infinity,
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: ThalabPalette.readable(
-                  context,
-                  ThalabPalette.accent(context),
-                ),
+                foregroundColor: readable,
                 side: BorderSide(
-                  color: ThalabPalette.readable(
-                    context,
-                    ThalabPalette.accent(context),
-                  ),
+                  color: readable.withValues(alpha: 0.55),
                 ),
-                minimumSize: const Size(0, 48),
+                minimumSize: const Size(0, 52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
               onPressed: () async {
                 await RafiqNotificationsService.instance
@@ -358,12 +391,22 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                   color: thalabMuted(context),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 48),
+                  foregroundColor: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accent(context),
+                  ),
+                  side: BorderSide(
+                    color: ThalabPalette.readable(
+                      context,
+                      ThalabPalette.accent(context),
+                    ).withValues(alpha: 0.55),
+                  ),
+                  minimumSize: const Size(0, 52),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 onPressed: _importingUserSound
@@ -381,21 +424,38 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
-              for (final u in _userSounds)
-                // بلا قلم تعديل: الضغط على سطر الصوت نفسه يعيد
-                // تسميته، كباقي سطور المركز (الضغط يفتح تخصيصه).
+              // بلا قلم تعديل: الضغط على سطر الصوت نفسه يعيد
+              // تسميته، كباقي سطور المركز (الضغط يفتح تخصيصه).
+              // شارة السطر وفاصله كسطور المجموعة تمامًا.
+              for (final (i, u) in _userSounds.indexed) ...[
+                if (i == 0)
+                  const SizedBox(height: 6)
+                else
+                  const Divider(height: 1, indent: 52, endIndent: 2),
                 ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.person_rounded,
-                    color: Color(0xFFB83A18),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 4,
                   ),
+                  horizontalTitleGap: 12,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  leading: _quietBadge(Icons.person_rounded),
                   title: Text(
                     u.name,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                      height: 1.35,
+                    ),
                   ),
                   subtitle: Text(
                     l10n.notifUserSoundNote(_formatSize(l10n, u.bytes)),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.5,
+                      color: thalabMuted(context),
+                    ),
                   ),
                   onTap: () => _renameUserSound(u),
                   trailing: Row(
@@ -410,29 +470,53 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                           _previewing == u.id
                               ? Icons.stop_circle_rounded
                               : Icons.play_circle_outline_rounded,
+                          color: ThalabPalette.readable(
+                            context,
+                            ThalabPalette.accent(context),
+                          ),
                         ),
                       ),
                       IconButton(
                         tooltip: l10n.notifSoundDeleteTooltip(u.name),
                         onPressed: () => _deleteUserSound(u),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline_rounded,
                           size: 20,
+                          color: thalabMuted(context),
                         ),
                       ),
                     ],
                   ),
                 ),
-              Text(
-                l10n.notifSoundsStorageTotal(
-                  _formatSize(l10n, _soundsStorageBytes),
-                ),
-                style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+              ],
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    Icons.storage_rounded,
+                    size: 15,
+                    color: thalabMuted(context),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.notifSoundsStorageTotal(
+                        _formatSize(l10n, _soundsStorageBytes),
+                      ),
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 1.5,
+                        color: thalabMuted(context),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        // الحالة والاختبار ختام التبويب، بإيقاع البطاقات
+        // نفسه بلا فراغ زائد بينهما وبين ما قبلهما.
         _statusCard(l10n),
         _testCard(l10n),
       ],

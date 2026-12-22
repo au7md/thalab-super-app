@@ -28,8 +28,11 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
           builder: (context, setSheetState) {
             final bookmarked =
                 _verseMarks['$surahNum:$verseNum']?.bookmarked ?? false;
-            final plain =
-                '﴿$verseText﴾\n— ${l10n.mushafVerseRef(quran.getSurahNameArabic(surahNum), verseNum)}';
+            final ref = l10n.mushafVerseRef(
+              quran.getSurahNameArabic(surahNum),
+              verseNum,
+            );
+            final plain = '﴿$verseText﴾\n— $ref';
             return SafeArea(
               child: Container(
                 margin: const EdgeInsets.fromLTRB(10, 0, 10, 12),
@@ -256,13 +259,17 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
         : (active ? ThalabPalette.orange : _readerInk);
     return Semantics(
       button: true,
+      selected: active,
       label: label,
       child: Material(
         color: bg,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
+          onTap: () {
+            Haptics.selectionClick();
+            onTap();
+          },
           child: Container(
             constraints: const BoxConstraints(minHeight: ThalabTouch.min),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
