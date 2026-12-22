@@ -120,7 +120,7 @@ void main() {
     }
   });
 
-  test('ثيمات المكونات كاملة والويدجت الست بهوية داكنة ثابتة', () {
+  test('ثيمات المكونات كاملة والويدجت الأربع بالكحلي العملي', () {
     String read(String path) {
       final src = File(path).readAsStringSync();
       final dir = path.substring(0, path.lastIndexOf('/') + 1);
@@ -151,32 +151,30 @@ void main() {
       'android/app/src/main/kotlin/com/au7md/thalab_app/'
       'ThalabWidgetTheme.kt',
     );
-    // الويدجت الست بهوية داكنة ثابتة كما المحاكاة المعتمدة،
-    // بلا تتبع لوضع التطبيق ولا أسطح أكسنت ملونة.
+    // الويدجت الأربع بالكحلي العملي رقم ١ كما اعتمده أحمد:
+    // افتراضي كحلي ولمسة برتقالية، والتخصيص من قاعدة «المزيد»
+    // لا من وضع التطبيق أو لونه مباشرة.
     expect(widgetTheme, isNot(contains('flutter.app_theme_mode')));
     expect(widgetTheme, isNot(contains('flutter.app_accent_preset')));
-    expect(widgetTheme, contains('0xFFF0B27A'));
-    for (final kind in ['card', 'chip', 'tile', 'cell', 'refresh']) {
-      for (final mode in ['light', 'dark']) {
-        expect(
-          File(
-            'android/app/src/main/res/drawable/'
-            'widget_${kind}_bg_$mode.xml',
-          ).existsSync(),
-          isTrue,
-          reason: '$kind $mode',
-        );
-      }
+    expect(widgetTheme, contains('0xFFF2A65A'));
+    for (final surface in ['navy', 'light', 'dark']) {
+      expect(
+        File(
+          'android/app/src/main/res/drawable/'
+          'widget_navy_surface_${surface}_solid_balanced.xml',
+        ).existsSync(),
+        isTrue,
+        reason: surface,
+      );
     }
-    final darkCard = read(
-      'android/app/src/main/res/drawable/widget_card_bg_dark.xml',
+    final navySurface = read(
+      'android/app/src/main/res/drawable/widget_navy_surface.xml',
     );
-    expect(darkCard, contains('#2A2118'));
-    expect(darkCard, contains('#101827'));
+    expect(navySurface, contains('#1D2C4D'));
+    expect(navySurface, contains('#14213D'));
     final cellOn = read(
-      'android/app/src/main/res/drawable/widget_cell_on_bg.xml',
+      'android/app/src/main/res/drawable/widget_navy_cell_on_navy.xml',
     );
-    expect(cellOn, contains('#FFD9AE'));
-    expect(cellOn, contains('#FFB26B'));
+    expect(cellOn, contains('#0E1830'));
   });
 }
