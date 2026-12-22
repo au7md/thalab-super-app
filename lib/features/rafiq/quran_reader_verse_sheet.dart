@@ -223,10 +223,7 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                             label: l10n.quranAudioOpen,
                             onTap: () {
                               Navigator.of(sheetContext).pop();
-                              _openQuranAudioSheet(
-                                surahNum,
-                                startVerse: verseNum,
-                              );
+                              unawaited(_playVerseInstant(surahNum, verseNum));
                             },
                           ),
                         ),

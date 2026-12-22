@@ -501,13 +501,14 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       _ => TextAlign.center,
     };
     final card = Container(
+      key: const Key('mushaf_share_card_new'),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: colors,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(28),
         border: _frame
             ? Border.all(color: const Color(0xFFC9A24B), width: 2)
             : null,
@@ -529,6 +530,36 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         // اليسار، والسورة ورقم الآية أسفل اليمين.
         child: Column(
           children: [
+            // كارت مشاركة جديد: قوس علوي هادئ يحمل اسم السورة،
+            // والآية تحته في قلب الكارت، وتذييل حبة واحدة.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(90),
+                  bottom: Radius.circular(18),
+                ),
+                border: Border.all(color: accent.withValues(alpha: 0.55)),
+                color: accent.withValues(alpha: 0.08),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.mushafSurahTitle(
+                    quran.getSurahNameArabic(widget.surahNum),
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
             Expanded(
               // آية طويلة أو تفسير طويل: الخط يصغر بالقياس
               // الفعلي حتى يسع النص كاملًا داخل الكارت،
@@ -614,59 +645,72 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
             ],
             if (_showRef || _showApp) ...[
               const SizedBox(height: 10),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: _showApp
-                          ? Align(
-                              alignment: Alignment.centerLeft,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  l10n.mushafShareCardBrand,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: TextStyle(
-                                    color: accent.withValues(alpha: 0.85),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _showRef
-                          ? Align(
-                              alignment: Alignment.centerRight,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  _uiDigits(
-                                    context,
-                                    l10n.mushafVerseRef(
-                                      quran.getSurahNameArabic(widget.surahNum),
-                                      widget.verseNum,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: accent.withValues(alpha: 0.4)),
+                  color: accent.withValues(alpha: 0.07),
+                ),
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: _showApp
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    l10n.mushafShareCardBrand,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: TextStyle(
+                                      color: accent.withValues(alpha: 0.85),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w900,
                                     ),
                                   ),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: TextStyle(
-                                    color: accent,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _showRef
+                            ? Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    _uiDigits(
+                                      context,
+                                      l10n.mushafVerseRef(
+                                        quran.getSurahNameArabic(
+                                          widget.surahNum,
+                                        ),
+                                        widget.verseNum,
+                                      ),
+                                    ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: TextStyle(
+                                      color: accent,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

@@ -20,6 +20,9 @@ extension _QuranReaderAudioSheet on _QuranPageReaderScreenState {
     int startVerse = 1,
     bool autoPlay = false,
   }) async {
+    // شيت التلاوة الكامل لا يزاحم شريط الاستماع الفوري.
+    await _stopInstantListen(clear: true);
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final surahName = quran.getSurahNameArabic(surahNum);
     Haptics.selectionClick();
@@ -262,6 +265,16 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     _playGeneration++;
     _player.stop();
     _protectFile(null);
+    // تبديل الشيخ يفرّغ المصدر المحمَّل تمامًا: قبلًا كان
+    // _loadedAyah/_loadedSurah يبقيان فتستأنف ضغطة التشغيل
+    // صوت الشيخ السابق (العفاسي غالبًا) لكل المشايخ.
+    setState(() {
+      _loadedAyah = null;
+      _loadedSurah = false;
+      _playing = false;
+      _position = Duration.zero;
+      _duration = null;
+    });
     _updateSettings(_settings.copyWith(reciterEdition: edition));
     _refresh();
   }

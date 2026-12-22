@@ -109,12 +109,12 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
             },
             child: ExcludeSemantics(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
+                padding: const EdgeInsets.symmetric(vertical: 7),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 15, color: color ?? _readerInk),
-                    const SizedBox(height: 2),
+                    Icon(icon, size: 19, color: color ?? _accent),
+                    const SizedBox(height: 3),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -123,7 +123,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
                         softWrap: false,
                         style: TextStyle(
                           color: _readerInk,
-                          fontSize: 9,
+                          fontSize: 10.5,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -139,9 +139,9 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
 
     return Container(
       decoration: BoxDecoration(
-        color: (_isNight ? ThalabPalette.nightCard : Colors.white).withValues(
-          alpha: 0.58,
-        ),
+        // شريط يبان بوضوح فوق الصفحة، لا شفاف يضيع فيها.
+        color: (_isNight ? const Color(0xFF2B2118) : const Color(0xFFFFF8EA))
+            .withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _isNight
@@ -151,7 +151,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
+            blurRadius: 16,
             offset: const Offset(0, 6),
           ),
         ],
@@ -177,9 +177,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
           action(
             Icons.graphic_eq_rounded,
             l10n.quranAudioOpen,
-            () => unawaited(
-              _openQuranAudioSheet(surah, startVerse: verse, autoPlay: true),
-            ),
+            () => unawaited(_playVerseInstant(surah, verse)),
           ),
           action(
             Icons.menu_book_rounded,
@@ -325,7 +323,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
   @override
   Widget build(BuildContext context) {
     final paper = widget.isNight
-        ? ThalabPalette.night
+        ? const Color(0xFF211A14)
         : const Color(0xFFF7EEDD);
     final image = widget.isLocal && widget.docsPath.isNotEmpty
         ? Image.file(
@@ -343,11 +341,16 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
         builder: (context, constraints) {
           final space = _space;
           final aspect = space.width / space.height;
-          var width = constraints.maxWidth;
-          var height = width / aspect;
-          if (height > constraints.maxHeight) {
-            height = constraints.maxHeight;
-            width = height * aspect;
+          // الصفحة تملأ العرض والفراغ كله عدا السطرين تحتها
+          // (شريط الاختصارات خارج منطقة الصفحة). التمدد
+          // الرأسي محدود بصفحتي الافتتاح المربعتين حتى لا
+          // تتشوه حروفهما، وباقي الصفحات تملأ الارتفاع.
+          final width = constraints.maxWidth;
+          final naturalHeight = width / aspect;
+          final maxStretch = aspect > 0.9 ? 1.18 : 1.22;
+          var height = constraints.maxHeight;
+          if (height > naturalHeight * maxStretch) {
+            height = naturalHeight * maxStretch;
           }
           final display = Size(width, height);
           final selected = widget.selected;
@@ -372,7 +375,8 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
           }
           final toolbarBelow =
               selectedRect != null && selectedRect.center.dy < height / 2;
-          return Center(
+          return Align(
+            alignment: Alignment.topCenter,
             child: SizedBox(
               width: width,
               height: height,
@@ -393,7 +397,37 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          image,
+                          // ليلًا تُدفأ الصفحة المصورة بفلتر هادئ
+                          // فلا تلمع بيضاء فوق الخلفية الليلية،
+                          // وتبقى حروفها واضحة.
+                          if (widget.isNight)
+                            ColorFiltered(
+                              colorFilter: const ColorFilter.matrix([
+                                0.82,
+                                0.08,
+                                0.02,
+                                0,
+                                18,
+                                0.05,
+                                0.72,
+                                0.02,
+                                0,
+                                10,
+                                0.02,
+                                0.04,
+                                0.52,
+                                0,
+                                2,
+                                0,
+                                0,
+                                0,
+                                1,
+                                0,
+                              ]),
+                              child: image,
+                            )
+                          else
+                            image,
                           if (selectedPolygon != null)
                             CustomPaint(
                               painter: _VerseHighlightPainter(

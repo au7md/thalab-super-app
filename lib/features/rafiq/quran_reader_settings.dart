@@ -74,61 +74,118 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
             unawaited(ScreenAwake.apply(value));
           },
         ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () async {
-                  await _toggleBookmark();
-                  if (mounted) refresh();
-                },
-                icon: Icon(
-                  _bookmarks.contains('$_currentPage')
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  color: _accent,
-                ),
-                label: Text(l10n.mushafBookmarkTooltip),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pop(sheetContext);
-                  unawaited(_shareCurrentPageImage());
-                },
-                icon: Icon(Icons.share_rounded, color: _accent),
-                label: Text(l10n.mushafSharePageTooltip),
-              ),
-            ),
-          ],
-        ),
-        // تنزيل الكل ظاهر دائمًا: عند الاكتمال هو مسار التحقق
-        // والإصلاح، فلا يُحبس المستخدم بلا إصلاح لو فسد ملف.
-        if (!_offlineReady) ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () {
+      ],
+    );
+  }
+
+  /// بطاقة تنزيل مميزة بثلاثة اختيارات واضحة: المصحف كاملًا
+  /// أو جزء أو سورة، كل اختيار بأيقونته ونطاقه، بلا تكرار
+  /// أزرار تنزيل في الإعدادات.
+  Widget _downloadChoicesCard(BuildContext sheetContext) {
+    final l10n = AppLocalizations.of(context);
+    final pageData = quran.getPageData(_currentPage);
+    final firstSurah = pageData.first['surah'] as int;
+    final firstVerse = pageData.first['start'] as int;
+    final juz = quran.getJuzNumber(firstSurah, firstVerse);
+    Widget choice({
+      required Key key,
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap,
+      bool primary = false,
+    }) {
+      return Expanded(
+        child: Material(
+          color: primary
+              ? ThalabPalette.orange
+              : (_isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8)),
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            key: key,
+            borderRadius: BorderRadius.circular(18),
+            onTap: () {
               Navigator.pop(sheetContext);
-              _openDownloadRangeSheet();
+              onTap();
             },
-            icon: Icon(Icons.download_rounded, color: _accent),
-            label: Text(l10n.mushafDownloadByPart),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+              child: Column(
+                children: [
+                  Icon(
+                    icon,
+                    size: 26,
+                    color: primary ? ThalabTheme.onAccent : _accent,
+                  ),
+                  const SizedBox(height: 7),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        color: primary ? ThalabTheme.onAccent : _readerInk,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      subtitle,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        color: primary
+                            ? ThalabTheme.onAccent.withValues(alpha: 0.85)
+                            : _readerMuted,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ],
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.pop(sheetContext);
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        choice(
+          key: const Key('mushaf_download_full'),
+          icon: Icons.auto_stories_rounded,
+          title: l10n.mushafDownloadAllPages.split('(').first.trim(),
+          subtitle: _uiDigits(context, '604'),
+          primary: true,
+          onTap: () {
             widget.onDownloadAllRequested();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(l10n.mushafDownloadStartedOffline)),
             );
           },
-          icon: Icon(Icons.download_for_offline_rounded, color: _accent),
-          label: Text(l10n.mushafDownloadAllPages),
+        ),
+        const SizedBox(width: 8),
+        choice(
+          key: const Key('mushaf_download_juz'),
+          icon: Icons.menu_book_rounded,
+          title: l10n.mushafJuzTab,
+          subtitle: _uiDigits(context, l10n.mushafJuzTitle(juz)),
+          onTap: () => _openDownloadRangeSheet(bySurah: false),
+        ),
+        const SizedBox(width: 8),
+        choice(
+          key: const Key('mushaf_download_surah'),
+          icon: Icons.bookmark_rounded,
+          title: l10n.mushafSurahTab,
+          subtitle: quran.getSurahNameArabic(firstSurah),
+          onTap: () => _openDownloadRangeSheet(bySurah: true),
         ),
       ],
     );
@@ -169,9 +226,8 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
   }
 
   /// تنزيل جزء أو سورة بدل «كل الصفحات»: نفس دالة التنزيل بالنطاق.
-  void _openDownloadRangeSheet() {
+  void _openDownloadRangeSheet({bool bySurah = false}) {
     final l10n = AppLocalizations.of(context);
-    var bySurah = false;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
