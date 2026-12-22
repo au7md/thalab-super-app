@@ -12,7 +12,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../../core/transitions.dart';
 
-import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/rendering.dart';
 
 import '../../core/haptics.dart';

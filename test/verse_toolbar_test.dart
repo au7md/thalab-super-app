@@ -5,7 +5,7 @@ import './support/lib_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('صفحة نصية تفاعلية وكارت الآية: نسخ ومشاركة وعلامة فقط', () {
+  test('صفحة مصورة عثمانية تفاعلية وشريط آية شفاف والمزيد بلا بحث', () {
     // قارئ المصحف مكتبة واحدة موزّعة على أجزاء: المدخل + كل ملفات part.
     final readerParts = RegExp(r"part '([^']+)';")
         .allMatches(libSource('lib/features/rafiq/quran_screen.dart'))
@@ -17,12 +17,16 @@ void main() {
     ].map((f) => libSource('lib/features/rafiq/$f')).join('\n');
     // صفحة نصية آياتها قابلة للضغط تفتح كارت الآية، وشريط
     // تنقل سفلي رفيع بدل شريط أرقام الآيات المحذوف.
-    expect(src, contains('_buildTextMushafPage'));
-    expect(src, contains('TapGestureRecognizer'));
-    expect(src, contains('_buildPageNavBar'));
+    expect(src, contains('_buildScannedMushafPage'));
+    expect(src, contains('cdn.quran.ws/svg/pages'));
+    expect(src, contains('_verseToolbar'));
+    expect(src, contains('_openReaderMore'));
+    expect(src, contains('_khatmaCheckCircle'));
+    expect(src, isNot(contains('_buildTextMushafPage')));
+    expect(src, isNot(contains('_buildPageNavBar')));
+    expect(src, isNot(contains('_readerShortcut')));
     // اختصارات دائرية سفلية وحبة صفحة/حزب، وزر «أكملت
     // الصفحة» لوضع الختمة فقط.
-    expect(src, contains('_readerShortcut'));
     expect(src, contains('_shortcutVerse'));
     expect(src, contains('_mushafHizbNumber'));
     expect(src, contains('mushafHizbTitle'));

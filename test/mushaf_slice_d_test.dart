@@ -80,12 +80,17 @@ void main() {
     // الدائرية موجودة في وضع الختمة أيضًا.
     expect(find.textContaining('٢٠ / ٦٠٤'), findsOneWidget);
     expect(find.textContaining('الحزب ٢'), findsOneWidget);
-    expect(find.text('ورد اليوم: ١٩ من ٢١ • متبقي ٢'), findsOneWidget);
-    expect(find.text('أكملت الصفحة'), findsOneWidget);
+    expect(find.bySemanticsLabel('أكملت الصفحة'), findsOneWidget);
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    expect(find.text('إتمام الورد ✓'), findsNothing);
+    expect(find.bySemanticsLabel('إتمام الورد ✓'), findsNothing);
+    expect(find.text('تلاوة'), findsNothing);
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await _pump(tester);
     expect(find.text('تلاوة'), findsOneWidget);
-    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('إعدادات المصحف'), findsOneWidget);
+    expect(find.textContaining('بحث'), findsNothing);
+    await tester.tapAt(const Offset(20, 20));
+    await _pump(tester);
 
     // وحبة الصفحة تفتح كارت الانتقال.
     await tester.tap(find.textContaining('٢٠ / ٦٠٤'));
@@ -115,21 +120,21 @@ void main() {
     await _pump(tester, 8);
     expect(find.text('الانتقال لصفحة'), findsNothing);
     expect(find.textContaining('٢٢ / ٦٠٤'), findsOneWidget);
-    expect(find.text('أكمل ورد اليوم من صفحة ٢٠'), findsOneWidget);
-    expect(find.text('أكملت الصفحة'), findsNothing);
-    expect(find.text('إتمام الورد ✓'), findsNothing);
+    expect(find.bySemanticsLabel('أكمل ورد اليوم من صفحة ٢٠'), findsOneWidget);
+    expect(find.bySemanticsLabel('أكملت الصفحة'), findsNothing);
+    expect(find.bySemanticsLabel('إتمام الورد ✓'), findsNothing);
 
     // الرجوع لصفحة الورد ثم إتمامها ينقل للتالية ٢١، وعندها
     // فقط يصبح الزر «إتمام الورد» لأنها آخر متبقية.
-    await tester.tap(find.text('أكمل ورد اليوم من صفحة ٢٠'));
+    await tester.tap(find.bySemanticsLabel('أكمل ورد اليوم من صفحة ٢٠'));
     await _pump(tester, 8);
     expect(find.textContaining('٢٠ / ٦٠٤'), findsOneWidget);
-    expect(find.text('أكملت الصفحة'), findsOneWidget);
-    await tester.tap(find.text('أكملت الصفحة'));
+    expect(find.bySemanticsLabel('أكملت الصفحة'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('أكملت الصفحة'));
     await _pump(tester, 8);
     expect(find.textContaining('٢١ / ٦٠٤'), findsOneWidget);
-    expect(find.text('إتمام الورد ✓'), findsOneWidget);
-    expect(find.text('أكملت الصفحة'), findsNothing);
+    expect(find.bySemanticsLabel('إتمام الورد ✓'), findsOneWidget);
+    expect(find.bySemanticsLabel('أكملت الصفحة'), findsNothing);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
@@ -165,13 +170,16 @@ void main() {
     // نفس الصفحة والخطة، لكن بلا وضع ختمة: لا «أكملت الصفحة»
     // ولا «إتمام الورد» ولا تقدم ورد، والشريط السفلي الهادئ
     // بحبة الصفحة/الحزب والاختصارات الدائرية كما هو.
-    expect(find.text('أكملت الصفحة'), findsNothing);
-    expect(find.text('إتمام الورد ✓'), findsNothing);
-    expect(find.textContaining('ورد اليوم'), findsNothing);
+    expect(find.bySemanticsLabel('أكملت الصفحة'), findsNothing);
+    expect(find.bySemanticsLabel('إتمام الورد ✓'), findsNothing);
     expect(find.textContaining('٢٠ / ٦٠٤'), findsOneWidget);
     expect(find.textContaining('الحزب ٢'), findsOneWidget);
+    expect(find.text('تلاوة'), findsNothing);
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await _pump(tester);
     expect(find.text('تلاوة'), findsOneWidget);
     expect(find.text('تفسير'), findsOneWidget);
+    expect(find.textContaining('بحث'), findsNothing);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

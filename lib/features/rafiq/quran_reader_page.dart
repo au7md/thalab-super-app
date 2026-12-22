@@ -1,218 +1,432 @@
 part of 'quran_screen.dart';
 
-// جزء من نفس مكتبة quran_screen.dart، فالدوال دي أعضاء في
-// _QuranPageReaderScreenState و`setState` عليها مش استخدام خارجي.
-// ignore_for_file: invalid_use_of_protected_member
+// صفحة المصحف المصوّرة العثمانية (مجمع الملك فهد) بكامل منطقة
+// القراءة، وتحديد الآية بمضلعات Quran.ws (CC BY 4.0) من CDN
+// الرسمي: ضغطة الآية تظلّلها في مكانها على الصورة ويظهر شريط
+// اختصار شفاف فوقها أو تحتها (مشاركة/نسخ/استماع/تفسير/علامة).
+// المضلعات تُجلب مرة لكل صفحة وتُحفظ على الجهاز.
 
-/// صفحة المصحف النصية التفاعلية: آيات الصفحة نفسها قابلة
-/// للضغط — ضغطة الآية تظلّلها وتفتح بطاقتها (نسخ/مشاركة/
-/// علامة/تفسير/تلاوة)، وترويسة سورة مزخرفة وبسملة عند بداية
-/// كل سورة (عدا الفاتحة بسملتها آيتها الأولى، والتوبة بلا
-/// بسملة). لا إحداثيات مخمنة: النص من بيانات الصفحة نفسها
-/// (quran.getPageData + quran.getVerse) فالضغطة على الحروف
-/// ذاتها. الصفحة الطويلة تُمرَّر رأسيًا داخل إطارها، والسحب
-/// الأفقي يبقى لقلب الصفحات في PageView.
+const String _kMushafPolygonsBaseUrl =
+    'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc';
 
-/// نص الآية مع رمز نهايتها، مخزّنًا: quran.getVerse يمسح
-/// قائمة الآيات كلها عند كل نداء، والصفحة تُبنى مع جارتيها
-/// في PageView فلا يتكرر المسح مع كل إعادة بناء.
-final Map<(int, int), String> _mushafVerseTextCache = {};
+class _VersePolygon {
+  final int surah;
+  final int verse;
+  final List<Rect> rects;
+  const _VersePolygon(this.surah, this.verse, this.rects);
+  Rect get bounds => rects.reduce((a, b) => a.expandToInclude(b));
+}
 
-String _mushafVerseText(int surah, int verse) =>
-    _mushafVerseTextCache.putIfAbsent((
-      surah,
-      verse,
-    ), () => quran.getVerse(surah, verse, verseEndSymbol: true));
+List<Rect> _parsePolygonRects(String polygon) {
+  final rects = <Rect>[];
+  for (final chunk in polygon.split('Z')) {
+    final nums = RegExp(r'-?\d+(?:\.\d+)?')
+        .allMatches(chunk)
+        .map((m) => double.parse(m.group(0)!))
+        .toList();
+    if (nums.length < 4) continue;
+    var minX = nums[0], maxX = nums[0], minY = nums[1], maxY = nums[1];
+    for (var i = 0; i + 1 < nums.length; i += 2) {
+      if (nums[i] < minX) minX = nums[i];
+      if (nums[i] > maxX) maxX = nums[i];
+      if (nums[i + 1] < minY) minY = nums[i + 1];
+      if (nums[i + 1] > maxY) maxY = nums[i + 1];
+    }
+    // مضلع متعدد الأسطر بصيغة نقاط متصلة: مستطيل واحد شامل
+    // يكفي للتظليل واللمس على مستوى الآية.
+    rects.add(Rect.fromLTRB(minX, minY, maxX, maxY));
+  }
+  return rects;
+}
 
-extension _QuranReaderPage on _QuranPageReaderScreenState {
-  Widget _buildTextMushafPage(int pageNum) {
-    return _MushafTextPage(
-      key: ValueKey('mushaf-text-$pageNum'),
+List<_VersePolygon> _parseVersePolygons(String jsonText) {
+  final decoded = jsonDecode(jsonText);
+  if (decoded is! List) return const [];
+  final out = <_VersePolygon>[];
+  for (final item in decoded) {
+    if (item is! Map) continue;
+    final surah = item['surahNumber'];
+    final verse = item['ayahNumber'];
+    final polygon = item['polygon'];
+    if (surah is! int || verse is! int || polygon is! String) continue;
+    final rects = _parsePolygonRects(polygon);
+    if (rects.isNotEmpty) out.add(_VersePolygon(surah, verse, rects));
+  }
+  return out;
+}
+
+extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
+  Widget _buildScannedMushafPage(int pageNum) {
+    return _ScannedMushafPage(
       pageNum: pageNum,
       isNight: _isNight,
-      selectedSurah: _selectedVerse?.$1,
-      selectedVerse: _selectedVerse?.$2,
-      onTapVerse: _openVerseSheet,
-    );
-  }
-}
-
-class _MushafTextPage extends StatefulWidget {
-  final int pageNum;
-  final bool isNight;
-  final int? selectedSurah;
-  final int? selectedVerse;
-  final void Function(int surah, int verse) onTapVerse;
-
-  const _MushafTextPage({
-    super.key,
-    required this.pageNum,
-    required this.isNight,
-    required this.selectedSurah,
-    required this.selectedVerse,
-    required this.onTapVerse,
-  });
-
-  @override
-  State<_MushafTextPage> createState() => _MushafTextPageState();
-}
-
-class _MushafTextPageState extends State<_MushafTextPage> {
-  /// معرّفات ضغط الآيات الحالية: تُبنى مع النص وتُحرَّر عند
-  /// استبداله أو إغلاق الصفحة، فلا تتسرب مع كل إعادة بناء.
-  List<TapGestureRecognizer> _recognizers = const [];
-
-  List<Widget> _children = const [];
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // أول بناء، وأي تغيير لغة يعيد ترويسات السور بلغتها.
-    _rebuildChildren();
-  }
-
-  @override
-  void didUpdateWidget(_MushafTextPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.pageNum != widget.pageNum ||
-        oldWidget.isNight != widget.isNight ||
-        oldWidget.selectedSurah != widget.selectedSurah ||
-        oldWidget.selectedVerse != widget.selectedVerse) {
-      _rebuildChildren();
-    }
-  }
-
-  @override
-  void dispose() {
-    for (final recognizer in _recognizers) {
-      recognizer.dispose();
-    }
-    super.dispose();
-  }
-
-  void _rebuildChildren() {
-    for (final recognizer in _recognizers) {
-      recognizer.dispose();
-    }
-    final recognizers = <TapGestureRecognizer>[];
-    final children = <Widget>[];
-    final l10n = AppLocalizations.of(context);
-    final ink = widget.isNight ? ThalabPalette.nightText : ThalabPalette.ink;
-    final highlight = ThalabPalette.orange.withValues(
-      alpha: widget.isNight ? 0.30 : 0.18,
-    );
-    final verseStyle = GoogleFonts.amiriQuran(
-      color: ink,
-      fontSize: 24,
-      height: 2.05,
-    );
-
-    for (final segment in quran.getPageData(widget.pageNum)) {
-      final surah = segment['surah'] as int;
-      final start = segment['start'] as int;
-      final end = segment['end'] as int;
-      if (start == 1) {
-        if (children.isNotEmpty) children.add(const SizedBox(height: 18));
-        children.add(
-          _SurahHeader(
-            title: l10n.mushafSurahTitle(quran.getSurahNameArabic(surah)),
-            isNight: widget.isNight,
+      docsPath: _docsPath,
+      isLocal: _localPages.contains(pageNum),
+      selected: _selectedVerse == null
+          ? null
+          : (_selectedVerse!.$1, _selectedVerse!.$2),
+      onVerseTap: (surah, verse) {
+        Haptics.selectionClick();
+        setState(
+          () => _selectedVerse = (
+            surah,
+            verse,
+            quran.getVerse(surah, verse, verseEndSymbol: false),
           ),
         );
-        // البسملة قبل كل سورة عدا الفاتحة (بسملتها آيتها
-        // الأولى وتظهر في النص) والتوبة (بلا بسملة).
-        if (surah != 1 && surah != 9) {
-          children.add(const SizedBox(height: 10));
-          children.add(
-            Text(
-              quran.getVerse(1, 1, verseEndSymbol: false),
-              textAlign: TextAlign.center,
-              style: GoogleFonts.amiriQuran(
-                color: ink,
-                fontSize: 23,
-                height: 1.9,
+        _savePageVisit(pageNum, surah: surah, verse: verse);
+      },
+      onClearSelection: () => setState(() => _selectedVerse = null),
+      toolbarBuilder: (surah, verse) => _verseToolbar(surah, verse),
+    );
+  }
+
+  /// شريط اختصار شفاف للآية المظللة: مشاركة ونسخ واستماع
+  /// وتفسير وعلامة، بأيقونة وتسمية صغيرة لكل إجراء.
+  Widget _verseToolbar(int surah, int verse) {
+    final l10n = AppLocalizations.of(context);
+    final verseText = quran.getVerse(surah, verse, verseEndSymbol: false);
+    final bookmarked = _verseMarks['$surah:$verse']?.bookmarked ?? false;
+    Widget action(IconData icon, String label, VoidCallback onTap) {
+      return Expanded(
+        child: Semantics(
+          button: true,
+          label: label,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () {
+              Haptics.selectionClick();
+              onTap();
+            },
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 20, color: _readerInk),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          color: _readerInk,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          );
-        }
-        children.add(const SizedBox(height: 8));
-      } else if (children.isNotEmpty) {
-        children.add(const SizedBox(height: 14));
-      }
-
-      final spans = <InlineSpan>[];
-      for (var verse = start; verse <= end; verse++) {
-        final selected =
-            widget.selectedSurah == surah && widget.selectedVerse == verse;
-        final recognizer = TapGestureRecognizer()
-          ..onTap = () => widget.onTapVerse(surah, verse);
-        recognizers.add(recognizer);
-        spans.add(
-          TextSpan(
-            text: '${_mushafVerseText(surah, verse)} ',
-            style: selected
-                ? verseStyle.copyWith(backgroundColor: highlight)
-                : verseStyle,
-            recognizer: recognizer,
           ),
-        );
-      }
-      children.add(
-        RichText(
-          textAlign: TextAlign.justify,
-          text: TextSpan(children: spans),
         ),
       );
     }
 
-    _recognizers = recognizers;
-    _children = children;
+    return Container(
+      decoration: BoxDecoration(
+        color: (_isNight ? ThalabPalette.nightCard : Colors.white).withValues(
+          alpha: 0.82,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: _isNight
+              ? Colors.white.withValues(alpha: 0.14)
+              : const Color(0xFFE3D5B8).withValues(alpha: 0.9),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.14),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      child: Row(
+        children: [
+          action(
+            Icons.ios_share_rounded,
+            l10n.mushafActionShare,
+            () => _openShareEditor(surah, verse, verseText),
+          ),
+          action(Icons.copy_rounded, l10n.verseToolbarCopy, () async {
+            final ref = l10n.mushafVerseRef(
+              quran.getSurahNameArabic(surah),
+              verse,
+            );
+            await Clipboard.setData(
+              ClipboardData(text: '﴿$verseText﴾\n— $ref'),
+            );
+          }),
+          action(
+            Icons.graphic_eq_rounded,
+            l10n.quranAudioOpen,
+            () => unawaited(_openQuranAudioSheet(surah, startVerse: verse)),
+          ),
+          action(
+            Icons.menu_book_rounded,
+            l10n.mushafTafsir,
+            () => unawaited(_openTafsirSheet(surah, verse)),
+          ),
+          action(
+            bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            l10n.verseToolbarBookmark,
+            () async {
+              await _toggleVerseBookmark(surah, verse);
+              if (mounted) setState(() {});
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScannedMushafPage extends StatefulWidget {
+  final int pageNum;
+  final bool isNight;
+  final String docsPath;
+  final bool isLocal;
+  final (int, int)? selected;
+  final void Function(int surah, int verse) onVerseTap;
+  final VoidCallback onClearSelection;
+  final Widget Function(int surah, int verse) toolbarBuilder;
+
+  const _ScannedMushafPage({
+    required this.pageNum,
+    required this.isNight,
+    required this.docsPath,
+    required this.isLocal,
+    required this.selected,
+    required this.onVerseTap,
+    required this.onClearSelection,
+    required this.toolbarBuilder,
+  });
+
+  @override
+  State<_ScannedMushafPage> createState() => _ScannedMushafPageState();
+}
+
+class _ScannedMushafPageState extends State<_ScannedMushafPage> {
+  static final Map<int, List<_VersePolygon>> _cache = {};
+  List<_VersePolygon> _polygons = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPolygons();
+  }
+
+  Future<void> _loadPolygons() async {
+    final cached = _cache[widget.pageNum];
+    if (cached != null) {
+      _polygons = cached;
+      return;
+    }
+    try {
+      String? text;
+      File? cacheFile;
+      if (widget.docsPath.isNotEmpty) {
+        cacheFile = File(
+          '${widget.docsPath}/mushaf_polygons_v1/page_${widget.pageNum}.json',
+        );
+        if (await cacheFile.exists()) text = await cacheFile.readAsString();
+      }
+      if (text == null) {
+        final client = HttpClient()
+          ..connectionTimeout = const Duration(seconds: 10);
+        try {
+          final name = widget.pageNum.toString().padLeft(3, '0');
+          final req = await client
+              .getUrl(Uri.parse('$_kMushafPolygonsBaseUrl/$name.json'))
+              .timeout(const Duration(seconds: 15));
+          final res = await req.close().timeout(const Duration(seconds: 20));
+          if (res.statusCode != 200) {
+            await res.drain<void>();
+            return;
+          }
+          text = await res.transform(utf8.decoder).join();
+        } finally {
+          client.close(force: true);
+        }
+        if (cacheFile != null && text.length < 512 * 1024) {
+          await cacheFile.parent.create(recursive: true);
+          await cacheFile.writeAsString(text, flush: true);
+        }
+      }
+      final parsed = _parseVersePolygons(text);
+      _cache[widget.pageNum] = parsed;
+      if (mounted) setState(() => _polygons = parsed);
+    } catch (e) {
+      debugPrint('mushaf polygons ${widget.pageNum}: $e');
+    }
+  }
+
+  /// فضاء إحداثيات المضلعات: صفحات عادية 342.5×547.46،
+  /// وصفحتا الافتتاح مربعتان تقريبًا 242×242.
+  Size get _space {
+    var maxX = 0.0, maxY = 0.0;
+    for (final p in _polygons) {
+      final b = p.bounds;
+      if (b.right > maxX) maxX = b.right;
+      if (b.bottom > maxY) maxY = b.bottom;
+    }
+    if (maxX > 300) return const Size(342.5, 547.46);
+    return const Size(242, 242);
+  }
+
+  _VersePolygon? _hitTest(Offset local, Size display) {
+    final space = _space;
+    final point = Offset(
+      local.dx / display.width * space.width,
+      local.dy / display.height * space.height,
+    );
+    _VersePolygon? nearest;
+    var nearestDistance = double.infinity;
+    for (final p in _polygons) {
+      for (final rect in p.rects) {
+        if (rect.contains(point)) return p;
+        final center = rect.center;
+        final d = (center - point).distance;
+        if (d < nearestDistance) {
+          nearestDistance = d;
+          nearest = p;
+        }
+      }
+    }
+    // ضغطة قريبة من آية (هامش/إطار) تختار أقرب آية بدل لا شيء.
+    return nearestDistance < 28 ? nearest : null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final gold = widget.isNight
-        ? const Color(0xFF9A7B45)
-        : const Color(0xFFB9975B);
-    // بطاقة ورقية ناعمة بإطار ذهبي هادئ مزدوج، على خلفية
-    // القارئ العاجية/الليلية نفسها فلا ينكسر لون الصفحة عن
-    // باقي التطبيق. التمرير رأسي داخل الإطار عند الحاجة.
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
-      child: Container(
-        decoration: BoxDecoration(
-          color: widget.isNight
-              ? ThalabPalette.nightCard
-              : const Color(0xFFFFFDF8),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: gold.withValues(alpha: 0.55), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(
-                alpha: widget.isNight ? 0.30 : 0.06,
-              ),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
+    final paper = widget.isNight
+        ? ThalabPalette.night
+        : const Color(0xFFF7EEDD);
+    final image = widget.isLocal && widget.docsPath.isNotEmpty
+        ? Image.file(
+            File(
+              '${widget.docsPath}/$kMushafPagesDirName/'
+              'page_${widget.pageNum}.webp',
             ),
-          ],
-        ),
-        child: Container(
-          margin: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: gold.withValues(alpha: 0.30)),
-          ),
-          child: Directionality(
-            // نص المصحف عربي يمين-ليسار دائمًا، حتى لو واجهة
-            // التطبيق إنجليزية.
-            textDirection: TextDirection.rtl,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _children,
+            fit: BoxFit.fill,
+            errorBuilder: (_, _, _) => _networkImage(),
+          )
+        : _networkImage();
+    return ColoredBox(
+      color: paper,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final space = _space;
+          final aspect = space.width / space.height;
+          var width = constraints.maxWidth;
+          var height = width / aspect;
+          if (height > constraints.maxHeight) {
+            height = constraints.maxHeight;
+            width = height * aspect;
+          }
+          final display = Size(width, height);
+          final selected = widget.selected;
+          _VersePolygon? selectedPolygon;
+          if (selected != null) {
+            for (final p in _polygons) {
+              if (p.surah == selected.$1 && p.verse == selected.$2) {
+                selectedPolygon = p;
+                break;
+              }
+            }
+          }
+          Rect? selectedRect;
+          if (selectedPolygon != null) {
+            final b = selectedPolygon.bounds;
+            selectedRect = Rect.fromLTRB(
+              b.left / space.width * width,
+              b.top / space.height * height,
+              b.right / space.width * width,
+              b.bottom / space.height * height,
+            );
+          }
+          final toolbarBelow =
+              selectedRect != null && selectedRect.center.dy < height / 2;
+          return Center(
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (details) {
+                        final hit = _hitTest(details.localPosition, display);
+                        if (hit == null) {
+                          widget.onClearSelection();
+                        } else {
+                          widget.onVerseTap(hit.surah, hit.verse);
+                        }
+                      },
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          image,
+                          if (selectedPolygon != null)
+                            CustomPaint(
+                              painter: _VerseHighlightPainter(
+                                rects: selectedPolygon.rects,
+                                space: space,
+                                color: ThalabPalette.orange.withValues(
+                                  alpha: widget.isNight ? 0.30 : 0.22,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (selected != null && selectedRect != null)
+                    Positioned(
+                      left: 10,
+                      right: 10,
+                      top: toolbarBelow
+                          ? (selectedRect.bottom + 8).clamp(0, height - 64)
+                          : null,
+                      bottom: toolbarBelow
+                          ? null
+                          : (height - selectedRect.top + 8).clamp(
+                              0,
+                              height - 64,
+                            ),
+                      child: widget.toolbarBuilder(selected.$1, selected.$2),
+                    ),
+                ],
               ),
             ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _networkImage() {
+    return Image.network(
+      _mushafPageUrl(widget.pageNum),
+      fit: BoxFit.fill,
+      loadingBuilder: (_, child, progress) => progress == null
+          ? child
+          : const Center(child: CircularProgressIndicator()),
+      errorBuilder: (_, _, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            AppLocalizations.of(context).mushafPageImageError,
+            textAlign: TextAlign.center,
           ),
         ),
       ),
@@ -220,62 +434,34 @@ class _MushafTextPageState extends State<_MushafTextPage> {
   }
 }
 
-/// ترويسة سورة مزخرفة هادئة: اسم السورة في المنتصف بخط
-/// المصحف، وخطّان ذهبيان ونقطتان على الجانبين — بلا زحمة
-/// ولا رموز فوق النص.
-class _SurahHeader extends StatelessWidget {
-  final String title;
-  final bool isNight;
-
-  const _SurahHeader({required this.title, required this.isNight});
+class _VerseHighlightPainter extends CustomPainter {
+  final List<Rect> rects;
+  final Size space;
+  final Color color;
+  const _VerseHighlightPainter({
+    required this.rects,
+    required this.space,
+    required this.color,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    final gold = isNight ? const Color(0xFF9A7B45) : const Color(0xFFB9975B);
-    final ink = isNight ? const Color(0xFFFFB27A) : ThalabPalette.emberDeep;
-    Widget line() => Expanded(
-      child: Container(height: 1, color: gold.withValues(alpha: 0.65)),
-    );
-    Widget dot() => Container(
-      width: 6,
-      height: 6,
-      decoration: BoxDecoration(color: gold, shape: BoxShape.circle),
-    );
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: isNight
-            ? ThalabPalette.nightSoft
-            : ThalabPalette.orange.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: gold.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        children: [
-          line(),
-          const SizedBox(width: 10),
-          dot(),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.amiriQuran(
-                color: ink,
-                fontSize: 22,
-                height: 1.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          dot(),
-          const SizedBox(width: 10),
-          line(),
-        ],
-      ),
-    );
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (final rect in rects) {
+      final scaled = Rect.fromLTRB(
+        rect.left / space.width * size.width,
+        rect.top / space.height * size.height,
+        rect.right / space.width * size.width,
+        rect.bottom / space.height * size.height,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(scaled, const Radius.circular(4)),
+        paint,
+      );
+    }
   }
+
+  @override
+  bool shouldRepaint(_VerseHighlightPainter old) =>
+      old.rects != rects || old.color != color || old.space != space;
 }

@@ -23,10 +23,15 @@ const String kFallbackAdhanSourceUrl =
 /// اسم مؤلف التسجيل الاحتياطي كما نشره المصدر.
 const String kFallbackAdhanAuthor = 'Adam-synagda';
 
-/// التلاوة الصوتية: القارئ والمصدر والشروط (AlQuran Cloud / islamic.network).
+/// التلاوة الصوتية: القرّاء والمصدر والشروط (AlQuran Cloud /
+/// islamic.network). القائمة الفعلية في kQuranReciters.
 const String kQuranAudioEdition = 'ar.alafasy';
-const String kQuranAudioReciterAr = 'مشاري راشد العفاسي';
-const String kQuranAudioReciterEn = 'Mishary Rashid Alafasy';
+const String kQuranAudioReciterAr =
+    'مشاري راشد العفاسي، ماهر المعيقلي، محمود خليل الحصري، '
+    'عبد الباسط عبد الصمد، عبد الرحمن السديس';
+const String kQuranAudioReciterEn =
+    'Mishary Rashid Alafasy, Maher Al Muaiqly, Mahmoud Khalil '
+    'Al-Husary, Abdul Basit Abdul Samad, Abdul Rahman Al-Sudais';
 const String kQuranAudioSourceUrl = 'https://alquran.cloud/api';
 const String kQuranAudioTermsUrl = 'https://alquran.cloud/terms-and-conditions';
 

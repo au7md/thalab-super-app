@@ -39,15 +39,47 @@ const int kQuranAyahAudioMaxBytes = 5 * 1024 * 1024;
 /// نفسها يفحصها اكتمال الحجم وترويسة MP3، لا هذا الحد وحده.
 const int kQuranAyahAudioMinValidBytes = 1024;
 
-/// رابط سورة كاملة (١٢٨ كيلوبت/ث).
-String quranSurahAudioUrl(int surah) =>
+/// قارئ تلاوة متاح فعليًا من AlQuran Cloud: معرّف الإصدار
+/// واسمه عربيًا وإنجليزيًا. الاختيار يُحفظ ويغيّر روابط الصوت
+/// وملفات الكاش معًا، فلا تختلط تلاوة شيخ بآخر.
+class QuranReciter {
+  final String edition;
+  final String nameAr;
+  final String nameEn;
+  const QuranReciter(this.edition, this.nameAr, this.nameEn);
+}
+
+const List<QuranReciter> kQuranReciters = [
+  QuranReciter('ar.alafasy', 'مشاري راشد العفاسي', 'Mishary Rashid Alafasy'),
+  QuranReciter('ar.mahermuaiqly', 'ماهر المعيقلي', 'Maher Al Muaiqly'),
+  QuranReciter('ar.husary', 'محمود خليل الحصري', 'Mahmoud Khalil Al-Husary'),
+  QuranReciter(
+    'ar.abdulbasitmurattal',
+    'عبد الباسط عبد الصمد',
+    'Abdul Basit Abdul Samad',
+  ),
+  QuranReciter(
+    'ar.abdurrahmaansudais',
+    'عبد الرحمن السديس',
+    'Abdul Rahman Al-Sudais',
+  ),
+];
+
+QuranReciter quranReciterByEdition(String edition) => kQuranReciters
+    .firstWhere((r) => r.edition == edition, orElse: () => kQuranReciters.first);
+
+/// رابط سورة كاملة (١٢٨ كيلوبت/ث) لقارئ بعينه.
+String quranSurahAudioUrl(int surah, {String edition = kQuranAudioEdition}) =>
     'https://cdn.islamic.network/quran/audio-surah/128/'
-    '$kQuranAudioEdition/$surah.mp3';
+    '$edition/$surah.mp3';
 
 /// رابط آية واحدة بالترقيم العام للمصحف (١٢٨ كيلوبت/ث).
-String quranAyahAudioUrl(int ayahNumber) =>
+String quranAyahAudioUrl(
+  int ayahNumber, {
+  String edition = kQuranAudioEdition,
+}) =>
     'https://cdn.islamic.network/quran/audio/128/'
-    '$kQuranAudioEdition/$ayahNumber.mp3';
+    '$edition/$ayahNumber.mp3';
 
 /// رقم الآية العام في المصحف (١…٦٢٣٦) — الـCDN بيستخدم الترقيم العام.
 int quranGlobalAyahNumber(int surah, int verse) {
@@ -85,6 +117,7 @@ class QuranAudioSettings {
   final bool pauseBetweenAyahs;
   final int pauseSeconds;
   final bool showVerseText;
+  final String reciterEdition;
 
   const QuranAudioSettings({
     this.ayahMode = true,
@@ -94,6 +127,7 @@ class QuranAudioSettings {
     this.pauseBetweenAyahs = false,
     this.pauseSeconds = 2,
     this.showVerseText = true,
+    this.reciterEdition = kQuranAudioEdition,
   });
 
   /// السرعات المعروضة في الشيت (من المحاكاة ١١).
@@ -117,6 +151,9 @@ class QuranAudioSettings {
       pauseBetweenAyahs: prefs.getBool('${_prefix}pause_between') ?? false,
       pauseSeconds: (prefs.getInt('${_prefix}pause_seconds') ?? 2).clamp(1, 10),
       showVerseText: prefs.getBool('${_prefix}show_text') ?? true,
+      reciterEdition: quranReciterByEdition(
+        prefs.getString('${_prefix}reciter') ?? kQuranAudioEdition,
+      ).edition,
     );
   }
 
@@ -129,6 +166,7 @@ class QuranAudioSettings {
     await prefs.setBool('${_prefix}pause_between', pauseBetweenAyahs);
     await prefs.setInt('${_prefix}pause_seconds', pauseSeconds);
     await prefs.setBool('${_prefix}show_text', showVerseText);
+    await prefs.setString('${_prefix}reciter', reciterEdition);
   }
 
   QuranAudioSettings copyWith({
@@ -139,6 +177,7 @@ class QuranAudioSettings {
     bool? pauseBetweenAyahs,
     int? pauseSeconds,
     bool? showVerseText,
+    String? reciterEdition,
   }) {
     return QuranAudioSettings(
       ayahMode: ayahMode ?? this.ayahMode,
@@ -148,6 +187,7 @@ class QuranAudioSettings {
       pauseBetweenAyahs: pauseBetweenAyahs ?? this.pauseBetweenAyahs,
       pauseSeconds: pauseSeconds ?? this.pauseSeconds,
       showVerseText: showVerseText ?? this.showVerseText,
+      reciterEdition: reciterEdition ?? this.reciterEdition,
     );
   }
 }
@@ -293,19 +333,32 @@ abstract final class QuranAudioStore {
     return dir;
   }
 
-  static Future<File> fileForSurah(int surah) async =>
-      File('${(await dir()).path}/surah_$surah.mp3');
+  static String _editionTag(String edition) =>
+      edition == kQuranAudioEdition ? '' : '${edition.replaceAll('.', '_')}_';
 
-  static Future<File> fileForAyah(int globalAyah) async =>
-      File('${(await dir()).path}/ayah_$globalAyah.mp3');
+  static Future<File> fileForSurah(
+    int surah, {
+    String edition = kQuranAudioEdition,
+  }) async =>
+      File('${(await dir()).path}/surah_${_editionTag(edition)}$surah.mp3');
+
+  static Future<File> fileForAyah(
+    int globalAyah, {
+    String edition = kQuranAudioEdition,
+  }) async => File(
+    '${(await dir()).path}/ayah_${_editionTag(edition)}$globalAyah.mp3',
+  );
 
   /// الآيات المحفوظة لسورة معيّنة (بالترقيم العام).
-  static Future<Set<int>> cachedAyahsOfSurah(int surah) async {
+  static Future<Set<int>> cachedAyahsOfSurah(
+    int surah, {
+    String edition = kQuranAudioEdition,
+  }) async {
     final first = quranGlobalAyahNumber(surah, 1);
     final last = quranGlobalAyahNumber(surah, quran.getVerseCount(surah));
     final out = <int>{};
     for (var n = first; n <= last; n++) {
-      final file = await fileForAyah(n);
+      final file = await fileForAyah(n, edition: edition);
       if (await file.exists() &&
           await file.length() >= kQuranAyahAudioMinValidBytes) {
         out.add(n);
@@ -370,9 +423,10 @@ abstract final class QuranAudioStore {
   /// تنزيل آية واحدة (نفس القواعد: ملف مؤقت ثم إعادة تسمية).
   static Future<File> downloadAyah(
     int globalAyah, {
+    String edition = kQuranAudioEdition,
     void Function(int received, int total)? onProgress,
   }) async {
-    final file = await fileForAyah(globalAyah);
+    final file = await fileForAyah(globalAyah, edition: edition);
     final tmp = File('${file.path}.part');
     protect(file);
     protect(tmp);
@@ -380,7 +434,7 @@ abstract final class QuranAudioStore {
       ..connectionTimeout = const Duration(seconds: 15);
     try {
       final req = await client
-          .getUrl(Uri.parse(quranAyahAudioUrl(globalAyah)))
+          .getUrl(Uri.parse(quranAyahAudioUrl(globalAyah, edition: edition)))
           .timeout(const Duration(seconds: 20));
       final res = await req.close().timeout(const Duration(seconds: 30));
       if (res.statusCode != 200) {
@@ -432,38 +486,51 @@ abstract final class QuranAudioStore {
   }
 
   /// حذف آية محفوظة واحدة بالترقيم العام.
-  static Future<void> deleteAyah(int globalAyah) async {
-    final file = await fileForAyah(globalAyah);
+  static Future<void> deleteAyah(
+    int globalAyah, {
+    String edition = kQuranAudioEdition,
+  }) async {
+    final file = await fileForAyah(globalAyah, edition: edition);
     if (await file.exists()) await file.delete();
     final part = File('${file.path}.part');
     if (await part.exists()) await part.delete();
   }
 
   /// حذف كل آيات سورة.
-  static Future<void> deleteAyahsOfSurah(int surah) async {
+  static Future<void> deleteAyahsOfSurah(
+    int surah, {
+    String edition = kQuranAudioEdition,
+  }) async {
     final first = quranGlobalAyahNumber(surah, 1);
     final last = quranGlobalAyahNumber(surah, quran.getVerseCount(surah));
     for (var n = first; n <= last; n++) {
-      final file = await fileForAyah(n);
+      final file = await fileForAyah(n, edition: edition);
       if (await file.exists()) await file.delete();
     }
   }
 
   /// هل السورة محفوظة كاملة وصالحة؟
-  static Future<bool> isDownloaded(int surah) async {
-    final file = await fileForSurah(surah);
+  static Future<bool> isDownloaded(
+    int surah, {
+    String edition = kQuranAudioEdition,
+  }) async {
+    final file = await fileForSurah(surah, edition: edition);
     if (!await file.exists()) return false;
     return await file.length() >= kQuranAudioMinValidBytes;
   }
 
   /// السور المحفوظة حاليًا.
-  static Future<Set<int>> downloadedSurahs() async {
+  static Future<Set<int>> downloadedSurahs({
+    String edition = kQuranAudioEdition,
+  }) async {
     final base = await dir();
     final out = <int>{};
     await for (final entity in base.list()) {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
-      final match = RegExp(r'^surah_(\d+)\.mp3$').firstMatch(name);
+      final match = RegExp(
+        '^surah_${_editionTag(edition)}(\d+)\.mp3$',
+      ).firstMatch(name);
       if (match == null) continue;
       if (await entity.length() < kQuranAudioMinValidBytes) continue;
       final surah = int.tryParse(match.group(1)!);
@@ -482,8 +549,11 @@ abstract final class QuranAudioStore {
     return total;
   }
 
-  static Future<void> deleteSurah(int surah) async {
-    final file = await fileForSurah(surah);
+  static Future<void> deleteSurah(
+    int surah, {
+    String edition = kQuranAudioEdition,
+  }) async {
+    final file = await fileForSurah(surah, edition: edition);
     if (await file.exists()) await file.delete();
     final part = File('${file.path}.part');
     if (await part.exists()) await part.delete();
@@ -501,9 +571,10 @@ abstract final class QuranAudioStore {
   /// الحجم؛ ويرمي [QuranAudioException] بالسبب عند الفشل.
   static Future<File> downloadSurah(
     int surah, {
+    String edition = kQuranAudioEdition,
     void Function(int received, int total)? onProgress,
   }) async {
-    final file = await fileForSurah(surah);
+    final file = await fileForSurah(surah, edition: edition);
     final part = File('${file.path}.part');
     protect(file);
     protect(part);
@@ -515,7 +586,7 @@ abstract final class QuranAudioStore {
       for (var attempt = 0; attempt < 3; attempt++) {
         try {
           final req = await client
-              .getUrl(Uri.parse(quranSurahAudioUrl(surah)))
+              .getUrl(Uri.parse(quranSurahAudioUrl(surah, edition: edition)))
               .timeout(const Duration(seconds: 20));
           final res = await req.close().timeout(const Duration(seconds: 30));
           if (res.statusCode != 200) {
