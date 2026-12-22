@@ -706,6 +706,20 @@ void main() {
         );
         expect(adhkar.top, greaterThan(stop.bottom));
         expect(adhkar.width, greaterThan(stop.width));
+        // الموقع وX متطرفان لنهاية الشريط ومحاذيان لحافة
+        // المحتوى نفسها، بلا فراغ متجمع بعدهما، ومركزاهما
+        // على خط واحد.
+        final close = tester.getRect(find.byKey(const Key('adhan-close')));
+        final closeCircle = tester.getRect(
+          find.byKey(const Key('adhan-close-circle')),
+        );
+        final locationCapsule = tester.getRect(
+          find.byKey(const Key('adhan-location-capsule')),
+        );
+        expect(close.left, adhkar.left, reason: '$size');
+        expect(closeCircle.left, close.left + 4, reason: '$size');
+        expect(locationCapsule.left - close.right, 10, reason: '$size');
+        expect(locationCapsule.center.dy, closeCircle.center.dy);
         expect(tester.takeException(), isNull);
       }
     });
