@@ -416,15 +416,21 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
       const channel = MethodChannel('com.au7md.thalab_app/audio_studio');
       opened =
           await channel.invokeMethod('openUserConfirmedUrl', {
-            'url': kTafsirRightsUrl,
+            'url': kQuranComplexRightsUrl,
           }) ==
           true;
     } catch (e) {
-      debugPrint('tafsir rights link: $e');
+      ErrorLog.instance.record(
+        'quran: tafsir rights link failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran:tafsir-rights-link',
+        errorType: '${e.runtimeType}',
+      );
       opened = false;
     }
     if (opened) return;
-    await Clipboard.setData(const ClipboardData(text: kTafsirRightsUrl));
+    await Clipboard.setData(const ClipboardData(text: kQuranComplexRightsUrl));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

@@ -430,6 +430,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'The developer card, contact options, and app version';
 
   @override
+  String get settingsSourcesRightsTitle => 'Sources and credits';
+
+  @override
+  String get settingsSourcesRightsSub =>
+      'The muezzins, the tafsir text, and where each comes from';
+
+  @override
+  String get sourcesSubtitle =>
+      'Every piece of content comes from a named source, with its rights';
+
+  @override
+  String get sourcesAdhanSection => 'Adhan recordings';
+
+  @override
+  String get sourcesAdhanNote =>
+      'The app is free and non-profit. Adhan recordings are used to play the adhan inside the app only, and each recording belongs to its owner.';
+
+  @override
+  String sourcesAdhanCount(String count) {
+    return '$count bundled recordings that work offline';
+  }
+
+  @override
+  String get sourcesFallbackSection => 'Open-licence fallback muezzin';
+
+  @override
+  String sourcesFallbackNote(String author) {
+    return 'A bundled fallback adhan under CC0 1.0, played when the requested file is missing so the alarm is never silent. Author: $author.';
+  }
+
+  @override
+  String get sourcesFallbackLink => 'The recording and its licence';
+
+  @override
+  String get sourcesTafsirSection => 'Tafsir text';
+
+  @override
+  String get sourcesTafsirNote =>
+      'Tafsir al-Muyassar by the King Fahd Glorious Quran Printing Complex, bundled with no change to its text.';
+
+  @override
+  String get sourcesTafsirLink => 'The Complex rights statement';
+
+  @override
+  String get sourcesTafsirSourceLink => 'The resource page the text came from';
+
+  @override
+  String get sourcesOpenLicenses => 'Full licences and credits';
+
+  @override
+  String get sourcesLinkCopied => 'Link copied';
+
+  @override
   String get settingsVersionTitle => 'App version';
 
   @override
@@ -2167,11 +2220,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String notifWirdDaily(String time) {
-    return 'Daily $time to follow your khatma';
-  }
-
-  @override
   String get notifHijriTitle => 'Hijri occasions and white days';
 
   @override
@@ -3443,6 +3491,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get releaseNote121Mushaf =>
+      'The Quran reading screen is rebuilt: a cleaner bar, saved zoom, and a verse card with four actions.';
+
+  @override
+  String get releaseNote121Marks =>
+      'Marks and the khatma now live in the reading path, and the khatma is its own unit.';
+
+  @override
+  String get releaseNote121Cards =>
+      'Share cards for the verse and the page, and juz or surah download for offline reading.';
+
+  @override
+  String get releaseNote121Tafsir =>
+      'Verse tafsir from Tafsir al-Muyassar, credited to the Complex, with a tafsir card.';
+
+  @override
+  String get releaseNote121Sources =>
+      'An open-licence fallback muezzin, and a Sources and credits screen naming every source.';
+
+  @override
   String get whatsNewOk => 'Got it';
 
   @override
@@ -3681,21 +3749,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashDhikrDhuhrSource => 'Agreed upon';
-
-  @override
-  String splashContinueMushaf(Object page) {
-    return 'Mushaf — page $page';
-  }
-
-  @override
-  String splashContinueAdhkar(Object done, Object total) {
-    return 'Adhkar — $done of $total';
-  }
-
-  @override
-  String splashContinueTasbih(Object current, Object target) {
-    return 'Tasbih — $current of $target';
-  }
 
   @override
   String onboardingStepProgress(int current, int total) {
@@ -4962,11 +5015,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultCapsuleOpen => 'Open';
-
-  @override
-  String vaultCapsuleOpensOn(String date, String when) {
-    return 'Opens on $date • $when';
-  }
 
   @override
   String vaultCapsuleLockedBody(String date) {
@@ -10161,9 +10209,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get focusStatWeekDeltaSame => 'This week matches last week';
-
-  @override
-  String get moreHubIdentityTag => 'Your day at a glance';
 
   @override
   String get moreHubShareSubtitle => 'Share Thalab with someone you love';
