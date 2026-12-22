@@ -310,6 +310,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
       );
       return;
     }
+    if (!mounted) return;
     await AppRoutes.push(context, AppRoute.adhkar);
   }
 
