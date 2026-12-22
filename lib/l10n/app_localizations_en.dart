@@ -4717,7 +4717,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchTitle => 'Search everything';
 
   @override
-  String get searchHint => 'Search everything…';
+  String get searchHint => 'Search in Rafiq…';
 
   @override
   String get searchGroupAyahs => 'Verses';
@@ -10852,7 +10852,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quranAudioPauseSeconds(int seconds) {
-    return '$secondss';
+    return '${seconds}s';
   }
 
   @override
@@ -10872,4 +10872,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranAudioAyahDeleteCurrent => 'Delete saved current ayah';
+
+  @override
+  String get mushafKhatmaActive => 'Active';
+
+  @override
+  String get mushafKhatmaCompletedSection => 'Completed';
+
+  @override
+  String get mushafKhatmaLate => 'Late';
+
+  @override
+  String mushafKhatmaNumbered(int number) {
+    return 'Khatma $number';
+  }
+
+  @override
+  String mushafKhatmaJourney(int days) {
+    return '$days-day journey';
+  }
+
+  @override
+  String mushafKhatmaPagesDaily(int count) {
+    return '$count pages a day';
+  }
+
+  @override
+  String mushafKhatmaWardDay(int day) {
+    return 'Day $day ward';
+  }
+
+  @override
+  String mushafKhatmaSinceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mushafKhatmaWardStart => 'Start from';
+
+  @override
+  String get mushafKhatmaWardResume => 'Resume from';
+
+  @override
+  String get mushafKhatmaWardEnd => 'Finish at';
+
+  @override
+  String get mushafKhatmaResume => 'Resume';
+
+  @override
+  String get mushafKhatmaWardDone => 'Completed';
+
+  @override
+  String mushafKhatmaCompleteWardBody(int start, int end) {
+    return 'Today\'s ward pages ($start – $end) will be marked done and your ward moves to the next day.';
+  }
 }
