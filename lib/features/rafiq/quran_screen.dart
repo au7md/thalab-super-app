@@ -683,9 +683,7 @@ class _QuranScreenState extends State<QuranScreen>
         actions: [
           _MushafCircleButton(
             icon: Icons.headphones_rounded,
-            tooltip: Localizations.localeOf(context).languageCode == 'ar'
-                ? 'التلاوة'
-                : 'Recitation',
+            tooltip: l10n.quranAudioTitle,
             onPressed: _openHomeRecitation,
           ),
           _MushafCircleButton(
