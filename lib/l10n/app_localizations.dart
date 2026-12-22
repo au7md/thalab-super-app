@@ -8021,6 +8021,24 @@ abstract class AppLocalizations {
   /// **'التنزيل ما كمّلش ({code})، جرّب تاني'**
   String quranAudioDownloadFailed(String code);
 
+  /// No description provided for @quranAudioPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get quranAudioPlay;
+
+  /// No description provided for @quranAudioPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get quranAudioPause;
+
+  /// No description provided for @quranAudioPlayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التشغيل، اتأكد من الاتصال أو نزّل السورة'**
+  String get quranAudioPlayFailed;
+
   /// No description provided for @quranAudioOpen.
   ///
   /// In ar, this message translates to:
