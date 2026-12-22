@@ -3733,6 +3733,9 @@
     }
   },
   "adhkarCopyTooltip": "نسخ الذكر",
+  "adhkarToolIncrease": "تكبير",
+  "adhkarToolDecrease": "تصغير",
+  "adhkarToolCopy": "نسخ",
   "adhkarCounterSemantic": "اضغط للتسبيح، الذكر {index}، المتبقي {remaining} من {count}",
   "@adhkarCounterSemantic": {
     "placeholders": {

@@ -10271,6 +10271,24 @@ abstract class AppLocalizations {
   /// **'نسخ الذكر'**
   String get adhkarCopyTooltip;
 
+  /// No description provided for @adhkarToolIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير'**
+  String get adhkarToolIncrease;
+
+  /// No description provided for @adhkarToolDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير'**
+  String get adhkarToolDecrease;
+
+  /// No description provided for @adhkarToolCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get adhkarToolCopy;
+
   /// No description provided for @adhkarCounterSemantic.
   ///
   /// In ar, this message translates to:
