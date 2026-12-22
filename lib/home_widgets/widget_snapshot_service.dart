@@ -99,12 +99,8 @@ abstract final class WidgetSnapshotService {
         'subtitle': track?.subtitle ?? '',
         'playing': track != null && music.playing.value,
         'hasTrack': track != null,
-        'positionMs': track == null
-            ? 0
-            : music.position.value.inMilliseconds,
-        'durationMs': track == null
-            ? 0
-            : music.duration.value.inMilliseconds,
+        'positionMs': track == null ? 0 : music.position.value.inMilliseconds,
+        'durationMs': track == null ? 0 : music.duration.value.inMilliseconds,
       });
     } catch (e) {
       debugPrint('widget music push: $e');
@@ -376,12 +372,8 @@ abstract final class WidgetSnapshotService {
         'subtitle': track?.subtitle ?? '',
         'playing': track != null && music.playing.value,
         'hasTrack': track != null || lastAudioPath.isNotEmpty,
-        'positionMs': track == null
-            ? 0
-            : music.position.value.inMilliseconds,
-        'durationMs': track == null
-            ? 0
-            : music.duration.value.inMilliseconds,
+        'positionMs': track == null ? 0 : music.position.value.inMilliseconds,
+        'durationMs': track == null ? 0 : music.duration.value.inMilliseconds,
         'updatedAt': now.millisecondsSinceEpoch,
       },
       'verses': [for (var i = 0; i < 14; i++) _verseEntry(now, i)],

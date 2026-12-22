@@ -437,11 +437,8 @@ extension _PrayerTimesSettingsSheet on _PrayerTimesScreenState {
                                       ),
                                       decoration: BoxDecoration(
                                         color: _innerBg,
-                                        borderRadius:
-                                            BorderRadius.circular(18),
-                                        border: Border.all(
-                                          color: _borderColor,
-                                        ),
+                                        borderRadius: BorderRadius.circular(18),
+                                        border: Border.all(color: _borderColor),
                                       ),
                                       child: Row(
                                         children: [

@@ -24,8 +24,7 @@ class WidgetCustomizationScreen extends StatefulWidget {
       _WidgetCustomizationScreenState();
 }
 
-class _WidgetCustomizationScreenState
-    extends State<WidgetCustomizationScreen> {
+class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
   WidgetCustomization _custom = const WidgetCustomization();
   bool _loaded = false;
 
@@ -108,10 +107,7 @@ class _WidgetCustomizationScreenState
             Icon(
               Icons.check_circle_rounded,
               size: 18,
-              color: ThalabPalette.readable(
-                context,
-                MoreCornerColors.settings,
-              ),
+              color: ThalabPalette.readable(context, MoreCornerColors.settings),
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -224,10 +220,7 @@ class _WidgetCustomizationScreenState
     bool enabled = true,
   }) {
     final dark = ThalabPalette.isDark(context);
-    final accent = moreCornerReadable(
-      context,
-      MoreCornerColors.settings,
-    );
+    final accent = moreCornerReadable(context, MoreCornerColors.settings);
     return Semantics(
       button: true,
       selected: selected,
@@ -242,19 +235,14 @@ class _WidgetCustomizationScreenState
             opacity: enabled ? 1 : 0.38,
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: selected
                     ? accent.withValues(alpha: dark ? 0.28 : 0.16)
                     : ThalabPalette.card(context),
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: selected
-                      ? accent
-                      : ThalabPalette.border(context),
+                  color: selected ? accent : ThalabPalette.border(context),
                   width: selected ? 1.6 : 1,
                 ),
               ),
@@ -516,8 +504,7 @@ class _WidgetCustomizationScreenState
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final option
-                    in WidgetCustomization.shortcutOptions) ...[
+                for (final option in WidgetCustomization.shortcutOptions) ...[
                   _choiceChip(
                     context: context,
                     label: _shortcutLabel(l10n, option),
@@ -597,9 +584,7 @@ class _WidgetCustomizationScreenState
       weight,
       color,
       height: height,
-    ).copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
   }
 
   Widget _previewCard(BuildContext context, AppLocalizations l10n) {
@@ -639,10 +624,7 @@ class _WidgetCustomizationScreenState
     return Container(
       width: 34,
       height: 34,
-      decoration: BoxDecoration(
-        color: palette.tool,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: palette.tool, shape: BoxShape.circle),
       child: Icon(icon, size: 17, color: palette.ink),
     );
   }
@@ -720,10 +702,7 @@ class _WidgetCustomizationScreenState
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _toolButton(
-                        context,
-                        Icons.notifications_none_rounded,
-                      ),
+                      _toolButton(context, Icons.notifications_none_rounded),
                       const SizedBox(width: 8),
                       _toolButton(context, Icons.refresh_rounded),
                     ],
@@ -781,10 +760,7 @@ class _WidgetCustomizationScreenState
                       color: i == 0 ? palette.highlight : palette.cell,
                       borderRadius: BorderRadius.circular(16),
                       border: i == 0
-                          ? Border.all(
-                              color: palette.border,
-                              width: 1.5,
-                            )
+                          ? Border.all(color: palette.border, width: 1.5)
                           : null,
                     ),
                     child: Column(
@@ -794,9 +770,7 @@ class _WidgetCustomizationScreenState
                           Icon(
                             prayers[i].$1,
                             size: 16,
-                            color: i == 0
-                                ? _custom.accentColor
-                                : palette.ink,
+                            color: i == 0 ? _custom.accentColor : palette.ink,
                           ),
                         const SizedBox(height: 2),
                         FittedBox(
@@ -852,11 +826,7 @@ class _WidgetCustomizationScreenState
               color: palette.circle,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
-              Icons.music_note_rounded,
-              size: 20,
-              color: palette.ink,
-            ),
+            child: Icon(Icons.music_note_rounded, size: 20, color: palette.ink),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -905,11 +875,7 @@ class _WidgetCustomizationScreenState
             ),
           ),
           const SizedBox(width: 6),
-          Icon(
-            Icons.skip_previous_rounded,
-            size: 18,
-            color: palette.ink,
-          ),
+          Icon(Icons.skip_previous_rounded, size: 18, color: palette.ink),
           const SizedBox(width: 10),
           Container(
             width: 46,
@@ -931,10 +897,7 @@ class _WidgetCustomizationScreenState
     );
   }
 
-  Widget _shortcutsPreview(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) {
+  Widget _shortcutsPreview(BuildContext context, AppLocalizations l10n) {
     final palette = _custom.palette;
     return Container(
       height: 178,
@@ -961,9 +924,7 @@ class _WidgetCustomizationScreenState
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              _shortcutIcon(
-                                _custom.shortcuts[row * 2 + col],
-                              ),
+                              _shortcutIcon(_custom.shortcuts[row * 2 + col]),
                               size: 20,
                               color: palette.ink,
                             ),
@@ -1009,11 +970,7 @@ class _WidgetCustomizationScreenState
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.nightlight_round,
-            size: 24,
-            color: _custom.accentColor,
-          ),
+          Icon(Icons.nightlight_round, size: 24, color: _custom.accentColor),
           const SizedBox(height: 2),
           Text(
             l10n.widgetPreviewRamadanDays,
@@ -1029,12 +986,7 @@ class _WidgetCustomizationScreenState
           Text(
             l10n.widgetPreviewRamadanLabel,
             maxLines: 1,
-            style: _previewStyle(
-              context,
-              16,
-              FontWeight.w700,
-              palette.ink,
-            ),
+            style: _previewStyle(context, 16, FontWeight.w700, palette.ink),
           ),
           if (_custom.showRamadanDua) ...[
             const SizedBox(height: 3),

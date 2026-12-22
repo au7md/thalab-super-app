@@ -112,12 +112,7 @@ void main() {
       expect(custom.palette.end.toARGB32(), 0xFF14213D);
       expect(custom.palette.ink.toARGB32(), 0xFFFFFFFF);
       expect(custom.palette.muted.toARGB32(), 0xFFC7D2E8);
-      expect(custom.shortcuts, [
-        'mushaf',
-        'adhkar',
-        'gallery',
-        'more',
-      ]);
+      expect(custom.shortcuts, ['mushaf', 'adhkar', 'gallery', 'more']);
       expect(WidgetCustomization.shortcutOptions, [
         'mushaf',
         'adhkar',
@@ -129,10 +124,7 @@ void main() {
         'music',
         'ramadan',
       ]);
-      expect(
-        WidgetCustomization.shortcutOptions,
-        isNot(contains('tasbih')),
-      );
+      expect(WidgetCustomization.shortcutOptions, isNot(contains('tasbih')));
       expect(custom.showFox, isTrue);
       expect(custom.showLocation, isTrue);
       expect(custom.showHijri, isTrue);
@@ -144,11 +136,7 @@ void main() {
     });
 
     test('خيارات التخصيص وتطبيع الاختصارات ولقطتها كاملة', () {
-      expect(WidgetCustomization.surfaceOptions, [
-        'navy',
-        'light',
-        'dark',
-      ]);
+      expect(WidgetCustomization.surfaceOptions, ['navy', 'light', 'dark']);
       expect(WidgetCustomization.opacityOptions, [
         'solid',
         'soft',
@@ -245,30 +233,22 @@ void main() {
         final xml = read('$res/xml/${entry.key}');
         expect(
           xml,
-          contains(
-            'android:targetCellWidth="${entry.value.$1}"',
-          ),
+          contains('android:targetCellWidth="${entry.value.$1}"'),
           reason: entry.key,
         );
         expect(
           xml,
-          contains(
-            'android:targetCellHeight="${entry.value.$2}"',
-          ),
+          contains('android:targetCellHeight="${entry.value.$2}"'),
           reason: entry.key,
         );
         expect(
           xml,
-          contains(
-            'android:initialLayout="${entry.value.$3}"',
-          ),
+          contains('android:initialLayout="${entry.value.$3}"'),
           reason: entry.key,
         );
         expect(
           xml,
-          contains(
-            'android:previewLayout="${entry.value.$4}"',
-          ),
+          contains('android:previewLayout="${entry.value.$4}"'),
           reason: entry.key,
         );
         expect(xml, contains('android:widgetCategory="home_screen"'));
@@ -292,10 +272,7 @@ void main() {
       expect(legacy, contains('@layout/widget_shortcuts_square'));
 
       final tombstones = read('$kt/ThalabWidgetTombstones.kt');
-      expect(
-        tombstones,
-        contains('class ThalabTasbihRingWidgetReceiver'),
-      );
+      expect(tombstones, contains('class ThalabTasbihRingWidgetReceiver'));
       expect(tombstones, contains('class ThalabRafiqiWidgetReceiver'));
       final updater = read('$kt/ThalabWidgetUpdater.kt');
       expect(updater, contains('ThalabTasbihRingWidgetReceiver::class.java'));
@@ -330,10 +307,7 @@ void main() {
       expect(prayer, contains('android:textSize="13sp"'));
       expect(prayer, contains('android:textSize="12.5sp"'));
       expect(prayer, contains('android:fontFamily="sans-serif"'));
-      expect(
-        prayer,
-        contains('android:fontFamily="sans-serif-medium"'),
-      );
+      expect(prayer, contains('android:fontFamily="sans-serif-medium"'));
 
       final music = read('$res/layout/widget_music_strip.xml');
       for (final id in [
@@ -387,15 +361,11 @@ void main() {
       final theme = read('$kt/ThalabWidgetTheme.kt');
       expect(theme, contains('data class ThalabWidgetCustom'));
       expect(theme, contains('val surface: String = "navy"'));
-      expect(
-        theme,
-        contains('listOf("mushaf", "adhkar", "gallery", "more")'),
-      );
+      expect(theme, contains('listOf("mushaf", "adhkar", "gallery", "more")'));
       for (final surface in ['navy', 'light', 'dark']) {
         for (final opacity in ['solid', 'soft', 'translucent']) {
           for (final radius in ['compact', 'balanced', 'round']) {
-            final name =
-                'widget_navy_surface_${surface}_${opacity}_$radius';
+            final name = 'widget_navy_surface_${surface}_${opacity}_$radius';
             expect(theme, contains('R.drawable.$name'), reason: name);
             expect(
               File('$res/drawable/$name.xml').existsSync(),
@@ -405,20 +375,17 @@ void main() {
           }
         }
         expect(
-          File('$res/drawable/widget_navy_cell_$surface.xml')
-              .existsSync(),
+          File('$res/drawable/widget_navy_cell_$surface.xml').existsSync(),
           isTrue,
         );
         expect(
-          File('$res/drawable/widget_navy_cell_on_$surface.xml')
-              .existsSync(),
+          File('$res/drawable/widget_navy_cell_on_$surface.xml').existsSync(),
           isTrue,
         );
       }
       for (final accent in ['orange', 'gold', 'teal', 'blue', 'rose']) {
         expect(
-          File('$res/drawable/widget_navy_play_$accent.xml')
-              .existsSync(),
+          File('$res/drawable/widget_navy_play_$accent.xml').existsSync(),
           isTrue,
         );
       }
@@ -464,9 +431,7 @@ void main() {
       expect(widgets, contains('positionMs'));
       expect(widgets, isNot(contains('tasbih_plus')));
 
-      final snapshot = read(
-        'lib/home_widgets/widget_snapshot_service.dart',
-      );
+      final snapshot = read('lib/home_widgets/widget_snapshot_service.dart');
       expect(snapshot, contains("'custom': custom.toSnapshot()"));
       expect(snapshot, contains("'hijriDays': hijriDays"));
       expect(snapshot, contains("'positionMs':"));
@@ -475,14 +440,9 @@ void main() {
     });
 
     test('قاعدة التخصيص في إعدادات المزيد وقابلة للبحث', () {
-      final entry = kSettingsMap.singleWhere(
-        (e) => e.id == 'home_widgets',
-      );
+      final entry = kSettingsMap.singleWhere((e) => e.id == 'home_widgets');
       expect(entry.section, SettingsSection.appearance);
-      expect(
-        entry.destination,
-        SettingsDestination.widgetCustomization,
-      );
+      expect(entry.destination, SettingsDestination.widgetCustomization);
       List<String> ids(String query) => searchSettingsMap(
         query,
         displayTextOf: (e) => e.id,
@@ -529,15 +489,11 @@ void main() {
       expect(main, contains("'more' => const MoreHubScreen()"));
       expect(
         main,
-        contains(
-          "'notifications' => const NotificationsHubScreen()",
-        ),
+        contains("'notifications' => const NotificationsHubScreen()"),
       );
       expect(
         main,
-        contains(
-          "'music:rw' => const _WidgetMusicScreen(rewind: true)",
-        ),
+        contains("'music:rw' => const _WidgetMusicScreen(rewind: true)"),
       );
       expect(main, contains('music.seekRelative(-10)'));
 

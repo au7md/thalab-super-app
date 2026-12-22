@@ -43,11 +43,7 @@ class WidgetCustomization {
   final List<String> shortcuts;
 
   static const List<String> surfaceOptions = ['navy', 'light', 'dark'];
-  static const List<String> opacityOptions = [
-    'solid',
-    'soft',
-    'translucent',
-  ];
+  static const List<String> opacityOptions = ['solid', 'soft', 'translucent'];
   static const List<String> accentOptions = [
     'orange',
     'gold',
@@ -55,16 +51,8 @@ class WidgetCustomization {
     'blue',
     'rose',
   ];
-  static const List<String> radiusOptions = [
-    'compact',
-    'balanced',
-    'round',
-  ];
-  static const List<String> textSizeOptions = [
-    'compact',
-    'balanced',
-    'large',
-  ];
+  static const List<String> radiusOptions = ['compact', 'balanced', 'round'];
+  static const List<String> textSizeOptions = ['compact', 'balanced', 'large'];
   static const List<String> shortcutOptions = [
     'mushaf',
     'adhkar',
@@ -219,11 +207,8 @@ class WidgetCustomization {
     return out.take(4).toList(growable: false);
   }
 
-  static String _choice(
-    String? value,
-    List<String> options,
-    String fallback,
-  ) => options.contains(value) ? value! : fallback;
+  static String _choice(String? value, List<String> options, String fallback) =>
+      options.contains(value) ? value! : fallback;
 
   static Future<WidgetCustomization> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -256,16 +241,12 @@ class WidgetCustomization {
       showFox: prefs.getBool('${_prefix}show_fox') ?? true,
       showLocation: prefs.getBool('${_prefix}show_location') ?? true,
       showHijri: prefs.getBool('${_prefix}show_hijri') ?? true,
-      showPrayerIcons:
-          prefs.getBool('${_prefix}show_prayer_icons') ?? true,
-      countdownSeconds:
-          prefs.getBool('${_prefix}countdown_seconds') ?? true,
-      showAudioProgress:
-          prefs.getBool('${_prefix}show_audio_progress') ?? true,
+      showPrayerIcons: prefs.getBool('${_prefix}show_prayer_icons') ?? true,
+      countdownSeconds: prefs.getBool('${_prefix}countdown_seconds') ?? true,
+      showAudioProgress: prefs.getBool('${_prefix}show_audio_progress') ?? true,
       showShortcutLabels:
           prefs.getBool('${_prefix}show_shortcut_labels') ?? true,
-      showRamadanDua:
-          prefs.getBool('${_prefix}show_ramadan_dua') ?? true,
+      showRamadanDua: prefs.getBool('${_prefix}show_ramadan_dua') ?? true,
       shortcuts: normalizeShortcuts(
         prefs.getStringList('${_prefix}shortcuts') ?? defaultShortcuts,
       ),
@@ -284,23 +265,15 @@ class WidgetCustomization {
     await prefs.setBool('${_prefix}show_hijri', showHijri);
     await prefs.setBool('${_prefix}show_prayer_icons', showPrayerIcons);
     await prefs.setBool('${_prefix}countdown_seconds', countdownSeconds);
-    await prefs.setBool(
-      '${_prefix}show_audio_progress',
-      showAudioProgress,
-    );
-    await prefs.setBool(
-      '${_prefix}show_shortcut_labels',
-      showShortcutLabels,
-    );
+    await prefs.setBool('${_prefix}show_audio_progress', showAudioProgress);
+    await prefs.setBool('${_prefix}show_shortcut_labels', showShortcutLabels);
     await prefs.setBool('${_prefix}show_ramadan_dua', showRamadanDua);
     await prefs.setStringList('${_prefix}shortcuts', shortcuts);
   }
 
   static Future<WidgetCustomization> reset() async {
     final prefs = await SharedPreferences.getInstance();
-    for (final key in prefs.getKeys().where(
-      (key) => key.startsWith(_prefix),
-    )) {
+    for (final key in prefs.getKeys().where((key) => key.startsWith(_prefix))) {
       await prefs.remove(key);
     }
     return const WidgetCustomization();

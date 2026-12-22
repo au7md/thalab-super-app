@@ -8116,23 +8116,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get prayerSettingsCrescent => 'رؤية الهلال — التاريخ الهجري';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   @override
   String get prayerMadhabMajorityShort => 'شافعي ومالكي وحنبلي';
 

@@ -13998,23 +13998,6 @@ abstract class AppLocalizations {
   /// **'رؤية الهلال — التاريخ الهجري'**
   String get prayerSettingsCrescent;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   /// No description provided for @prayerMadhabMajorityShort.
   ///
   /// In ar, this message translates to:

@@ -8159,23 +8159,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get prayerSettingsCrescent => 'Crescent sighting — Hijri date';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   @override
   String get prayerMadhabMajorityShort => 'Shafi\'i, Maliki & Hanbali';
 
