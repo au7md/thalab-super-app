@@ -214,7 +214,6 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                               final (_, phrase, kind) = _bannerPhrase();
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
                                     phrase,
