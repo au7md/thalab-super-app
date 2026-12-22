@@ -121,7 +121,8 @@ class AudioForegroundService : Service() {
                 startForeground(id, notification)
             }
             activeMode = mode
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "AudioForegroundService: swallowed failure", e)
             activeMode = ""
             stopSelf()
         }

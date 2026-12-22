@@ -7,7 +7,11 @@ extension MusicControllerEq on MusicController {
     _eqRestoreHooked = true;
     if (eqSettings.enabled) {
       // التفعيل قبل التنشيط يُحمل في رسالة إنشاء التأثير نفسها.
-      unawaited(equalizer.setEnabled(true).catchError((_) {}));
+      unawaited(
+        equalizer.setEnabled(true).catchError((Object e) {
+          ErrorLog.recordSwallowed(e, where: 'music:eq-enable');
+        }),
+      );
     }
     unawaited(() async {
       try {

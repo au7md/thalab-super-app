@@ -150,6 +150,7 @@ class MusicController extends ChangeNotifier {
 
   // ---------------- المؤقّت ----------------
   Timer? _sleepTimer;
+  DateTime? _sleepDeadline;
   bool sleepAtTrackEnd = false;
   double _fadeVol = 1.0;
 

@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import 'design/thalab_design.dart';
+import 'error_log.dart';
 import 'haptics.dart';
 
 export 'design/thalab_design.dart' show ThalabGlass, ThalabPalette, ThalabTouch;
@@ -326,7 +327,10 @@ class ThemeController {
     // وإن لم تكن جاهزة تلحقها نبضة الدقيقة.
     const MethodChannel('com.au7md.thalab_app/widgets')
         .invokeMethod('refresh')
-        .catchError((_) => null);
+        .catchError((Object e) {
+          ErrorLog.recordSwallowed(e, where: 'theme:widget-refresh');
+          return null;
+        });
   }
 
   /// يعيد بناء كل العناصر الحالية كي يظهر لون التمييز الجديد فوراً حتى في

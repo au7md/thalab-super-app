@@ -204,6 +204,10 @@ extension _PomodoroController on FocusTimerController {
       if (decoded is! Map) return;
       state = Map<String, dynamic>.from(decoded);
     } catch (e) {
+      CorruptJsonQuarantine.preserve(
+        where: 'focus:pomodoro-state-decode',
+        raw: raw,
+      );
       ErrorLog.instance.record(
         'focus: pomodoro state JSON unreadable',
         StackTrace.current,
@@ -319,7 +323,9 @@ extension _PomodoroController on FocusTimerController {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString(FocusTimerController.stateKey, snapshot);
         })
-        .catchError((_) {});
+        .catchError((Object e) {
+          ErrorLog.recordSwallowed(e, where: 'focus:pomodoro-persist');
+        });
     return _persistChain;
   }
 

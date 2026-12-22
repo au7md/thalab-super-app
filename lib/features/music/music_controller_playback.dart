@@ -15,7 +15,11 @@ extension MusicControllerPlayback on MusicController {
     // يُعالج اكتمال المقطع. التهيئة نفسها لا تُنتظر هنا حتى لا
     // تتأخر أول ضغطة بمسح المكتبة، واستعادة آخر جلسة محروسة
     // بالجيل فلا تدهس تشغيل المستخدم.
-    unawaited(init().catchError((_) {}));
+    unawaited(
+      init().catchError((Object e) {
+        ErrorLog.recordSwallowed(e, where: 'music:init-from-play');
+      }),
+    );
     final i = index.clamp(0, list.length - 1);
     _queue = List<ThalabAudioTrack>.from(list);
     if (exactOrder && shuffle) {
@@ -119,7 +123,11 @@ extension MusicControllerPlayback on MusicController {
         gen: gen,
       );
       if (canEarlyPlay) {
-        unawaited(player.play().catchError((_) {}));
+        unawaited(
+          player.play().catchError((Object e) {
+            ErrorLog.recordSwallowed(e, where: 'music:early-play');
+          }),
+        );
       }
       await loadFuture;
       if (gen != _playGen) return;

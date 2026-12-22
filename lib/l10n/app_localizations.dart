@@ -953,6 +953,30 @@ abstract class AppLocalizations {
   /// **'شروط الاستخدام'**
   String get sourcesAudioTermsLink;
 
+  /// No description provided for @sourcesMushafSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات المصحف والخوادم الخارجية'**
+  String get sourcesMushafSection;
+
+  /// No description provided for @sourcesMushafNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور صفحات المصحف مش محزَّمة كلها في التطبيق: تُنزَّل عند الطلب من خادم GitHub Pages على au7md.github.io وتُحفظ على جهازك، فتقرأ بعدها بدون نت. والتلاوة كمان تُنزَّل عند الطلب من cdn.islamic.network زي ما هو مذكور في قسم التلاوة.'**
+  String get sourcesMushafNote;
+
+  /// No description provided for @sourcesNetworkNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تنزيل من خادم خارجي يعني إن الخادم بيشوف عنوان IP بتاع جهازك ووقت الطلب، زي أي موقع بتفتحه. التطبيق مش بيبعت مع الطلبات دي اسمك ولا موقعك ولا أي بيانات شخصية، ومفيش تتبع ولا حسابات.'**
+  String get sourcesNetworkNote;
+
+  /// No description provided for @sourcesMushafLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة استضافة الصفحات'**
+  String get sourcesMushafLink;
+
   /// No description provided for @sourcesOpenLicenses.
   ///
   /// In ar, this message translates to:

@@ -13,6 +13,7 @@ import 'package:intl/intl.dart' as intl;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/locale_format.dart';
 import '../../core/motion.dart';
@@ -138,7 +139,9 @@ class _SplashScreenState extends State<SplashScreen> {
       precacheImage(
         ResizeImage(const AssetImage(foxTransparentAsset), width: cacheWidth),
         context,
-      ).catchError((_) {});
+      ).catchError((Object e) {
+        ErrorLog.recordSwallowed(e, where: 'splash:precache-fox');
+      });
     }
   }
 
@@ -175,7 +178,9 @@ class _SplashScreenState extends State<SplashScreen> {
             (_) => RafiqNotificationsService.instance
                 .requestResyncFromSavedLocation(),
           )
-          .catchError((_) {});
+          .catchError((Object e) {
+            ErrorLog.recordSwallowed(e, where: 'splash:notification-resync');
+          });
     }
     if (!mounted) return;
     // المرحلة الأولى: تلاشي الافتتاحية فوق خلفية التطبيق نفسها.
@@ -226,7 +231,10 @@ class _SplashScreenState extends State<SplashScreen> {
     // إطار فيقفز التخطيط. الكتابة تتم في الخلفية ولا تُقرأ إلا
     // في الفتح التالي.
     final openCount = (prefs.getInt(SplashLogic.openCountKey) ?? 0) + 1;
-    prefs.setInt(SplashLogic.openCountKey, openCount).catchError((_) => false);
+    prefs.setInt(SplashLogic.openCountKey, openCount).catchError((Object e) {
+      ErrorLog.recordSwallowed(e, where: 'splash:open-count-save');
+      return false;
+    });
     final variant = openCount % 3;
 
     final prayers = <(String, DateTime)>[

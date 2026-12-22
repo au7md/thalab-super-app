@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:qr/qr.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/corrupt_json_quarantine.dart';
 import '../../../core/error_log.dart';
 
 /// منطق أداة رمز QR: بناء الحمولات (نص/رابط/واي فاي/جهة اتصال)،
@@ -342,6 +343,7 @@ class QrHistoryStore {
           .whereType<QrHistoryEntry>()
           .toList();
     } catch (e) {
+      CorruptJsonQuarantine.preserve(where: 'qr:history-decode', raw: raw);
       ErrorLog.instance.record(
         'qr: history JSON unreadable',
         StackTrace.current,

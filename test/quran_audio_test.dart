@@ -122,4 +122,95 @@ void main() {
     expect(await QuranAudioStore.isDownloaded(1), isTrue);
     expect(await QuranAudioStore.totalBytes(), 60 * 1024);
   });
+
+  group('سقف الكاش الإجمالي وإخلاء LRU', () {
+    Future<File> sized(String name, int bytes, DateTime modified) async {
+      final file = File('${tmp.path}/$name');
+      final raf = await file.open(mode: FileMode.write);
+      try {
+        await raf.truncate(bytes);
+      } finally {
+        await raf.close();
+      }
+      await file.setLastModified(modified);
+      return file;
+    }
+
+    setUp(() {
+      QuranAudioStore.debugDirOverride = tmp;
+      addTearDown(() => QuranAudioStore.debugDirOverride = null);
+    });
+
+    test('السقف المعلن ٢٠٠ ميجا', () {
+      expect(kQuranAudioCacheMaxBytes, 200 * 1024 * 1024);
+    });
+
+    test('تحت السقف لا يُحذف شيء', () async {
+      final old = await sized('surah_1.mp3', 400, DateTime(2026, 1, 1));
+      final freed = await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      expect(freed, 0);
+      expect(await old.exists(), isTrue);
+    });
+
+    test('فوق السقف يُخلى الأقدم أولًا حتى الهبوط للسقف', () async {
+      final oldest = await sized('surah_1.mp3', 500, DateTime(2026, 1, 1));
+      final middle = await sized('ayah_8.mp3', 400, DateTime(2026, 1, 2));
+      final newest = await sized('surah_2.mp3', 400, DateTime(2026, 1, 3));
+      final freed = await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      // 1300 ← حذف الأقدم (500) يكفي: 800 ≤ 1000.
+      expect(freed, 500);
+      expect(await oldest.exists(), isFalse);
+      expect(await middle.exists(), isTrue);
+      expect(await newest.exists(), isTrue);
+    });
+
+    test('الأحدث لا يُحذف ولو وحده فوق السقف', () async {
+      final only = await sized('surah_2.mp3', 5000, DateTime(2026, 1, 1));
+      final freed = await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      expect(freed, 0);
+      expect(await only.exists(), isTrue);
+    });
+
+    test('المحمي والـkeep لا يُحذفان ولو الأقدم', () async {
+      final kept = await sized('surah_1.mp3', 600, DateTime(2026, 1, 1));
+      final playing = await sized('surah_36.mp3', 600, DateTime(2026, 1, 2));
+      final victim = await sized('ayah_8.mp3', 600, DateTime(2026, 1, 3));
+      final newest = await sized('surah_2.mp3', 600, DateTime(2026, 1, 4));
+      QuranAudioStore.protect(playing);
+      addTearDown(() => QuranAudioStore.unprotect(playing));
+      await QuranAudioStore.enforceCacheLimit(
+        maxBytes: 1000,
+        keepPaths: {kept.path},
+      );
+      expect(await kept.exists(), isTrue);
+      expect(await playing.exists(), isTrue);
+      expect(await victim.exists(), isFalse);
+      expect(await newest.exists(), isTrue);
+    });
+
+    test('markUsed يقدّم الملف فينجو من الإخلاء', () async {
+      final used = await sized('surah_1.mp3', 600, DateTime(2026, 1, 1));
+      final idle = await sized('surah_36.mp3', 600, DateTime(2026, 1, 2));
+      await QuranAudioStore.markUsed(used);
+      await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      expect(await used.exists(), isTrue);
+      expect(await idle.exists(), isFalse);
+    });
+
+    test('part الجاري يبقى والميت يُحذف والغريب لا يُلمس', () async {
+      final freshPart = await sized('surah_2.mp3.part', 900, DateTime.now());
+      final stalePart = await sized(
+        'surah_3.mp3.part',
+        900,
+        DateTime.now().subtract(const Duration(hours: 2)),
+      );
+      final foreign = await sized('notes.txt', 5000, DateTime(2026, 1, 1));
+      final kept = await sized('surah_1.mp3', 400, DateTime(2026, 1, 2));
+      await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      expect(await freshPart.exists(), isTrue);
+      expect(await stalePart.exists(), isFalse);
+      expect(await foreign.exists(), isTrue);
+      expect(await kept.exists(), isTrue);
+    });
+  });
 }

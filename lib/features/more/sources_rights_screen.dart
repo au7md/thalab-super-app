@@ -17,7 +17,8 @@ import 'more_corner_design.dart';
 /// شاشة «المصادر والحقوق»: تسمّي المؤذنين المدمجين ومقاطع منبّه
 /// قبل الفجر الثلاثة، وتوضح إن التطبيق مجاني وغير ربحي، وتذكر
 /// المؤذن الاحتياطي برخصة CC0 ونص التفسير ومصدره، ثم تفتح شاشة
-/// التراخيص الكاملة للمكتبات.
+/// التراخيص الكاملة للمكتبات. ويُفصح عن جلب صفحات المصحف
+/// والتلاوة من خوادم خارجية عند الطلب وما يعنيه ذلك للخصوصية.
 void showSourcesRights(BuildContext context) {
   Navigator.of(
     context,
@@ -204,6 +205,20 @@ class SourcesRightsScreen extends StatelessWidget {
             context,
             label: l10n.sourcesAudioTermsLink,
             url: kQuranAudioTermsUrl,
+          ),
+        ]),
+        MoreCornerSectionTitle(
+          title: l10n.sourcesMushafSection,
+          icon: Icons.cloud_download_rounded,
+        ),
+        _card(context, [
+          _body(context, l10n.sourcesMushafNote),
+          const SizedBox(height: 8),
+          _body(context, l10n.sourcesNetworkNote),
+          _link(
+            context,
+            label: l10n.sourcesMushafLink,
+            url: kMushafPagesHostUrl,
           ),
         ]),
         const SizedBox(height: 14),

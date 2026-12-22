@@ -135,7 +135,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     _trimSeekTimer?.cancel();
     if (_exporting) {
       // لا نترك تصديرًا يتيمًا يكمل ويحفظ بعد إغلاق الشاشة.
-      _videoEditChannel.invokeMethod('cancel').catchError((_) => null);
+      _videoEditChannel.invokeMethod('cancel').catchError((Object e) {
+        ErrorLog.recordSwallowed(e, where: 'media:video-export-cancel');
+        return null;
+      });
     }
     _videoEditChannel.setMethodCallHandler(null);
     if (_controllerCreated) _controller.dispose();

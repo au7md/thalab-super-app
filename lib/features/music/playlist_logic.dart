@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// منطق نقي لقوائم التشغيل والقوائم الذكية — بلا مشغّل ولا واجهة،
@@ -20,6 +21,7 @@ Map<String, List<String>> decodePlaylists(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'music:playlists-decode', raw: raw);
     ErrorLog.instance.record(
       'music: playlists JSON unreadable',
       StackTrace.current,
@@ -55,6 +57,10 @@ Map<String, int> decodeIdCounts(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'music:playlist-counts-decode',
+      raw: raw,
+    );
     ErrorLog.instance.record(
       'music: playlist counts JSON unreadable',
       StackTrace.current,
@@ -80,6 +86,10 @@ Map<String, String> decodeIdTitles(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'music:playlist-titles-decode',
+      raw: raw,
+    );
     ErrorLog.instance.record(
       'music: playlist titles JSON unreadable',
       StackTrace.current,

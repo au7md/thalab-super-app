@@ -29,3 +29,9 @@ const String kQuranAudioReciterAr = 'مشاري راشد العفاسي';
 const String kQuranAudioReciterEn = 'Mishary Rashid Alafasy';
 const String kQuranAudioSourceUrl = 'https://alquran.cloud/api';
 const String kQuranAudioTermsUrl = 'https://alquran.cloud/terms-and-conditions';
+
+/// استضافة صور صفحات المصحف: تُنزَّل عند الطلب من GitHub Pages
+/// وتُحفظ على الجهاز. لازم يطابق kMushafPagesBaseUrl في
+/// quran_screen.dart — ده رابط الإفصاح في شاشة المصادر.
+const String kMushafPagesHostUrl =
+    'https://au7md.github.io/thalab-legal/mushaf/v1.1.1';

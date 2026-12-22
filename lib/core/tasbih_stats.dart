@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import './corrupt_json_quarantine.dart';
 import './error_log.dart';
 
 /// منطق السبحة النقي: أهداف وإحصاءات وأذكار مخصصة — بلا واجهة،
@@ -47,6 +48,10 @@ class TasbihPhrase {
           );
         }
       } catch (e) {
+        CorruptJsonQuarantine.preserve(
+          where: 'tasbih:stats-decode',
+          raw: trimmed,
+        );
         ErrorLog.instance.record(
           'tasbih: stored stats JSON unreadable',
           StackTrace.current,

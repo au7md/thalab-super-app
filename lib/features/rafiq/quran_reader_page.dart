@@ -32,6 +32,36 @@ extension _QuranReaderPage on _QuranPageReaderScreenState {
           isNight: _isNight,
           accent: _accent,
           onRetry: () => setState(() => _imgRetry++),
+          onLocalPageCorrupt: () {
+            // ملف محلي فشل فكّه رغم سلامة بنيته: يخرج من
+            // المحلي ومن اكتمال الأوفلاين، فتُعرض الصفحة من
+            // الشبكة ويظهر تنزيل الإصلاح في الإعدادات.
+            if (!mounted) return;
+            setState(() {
+              _localPages = {..._localPages}..remove(pageNum);
+              _offlineReady = false;
+            });
+            // عزل التالف بامتداد آخر (لا حذف): بقاؤه باسمه
+            // يجعل فحص التنزيل البنيوي يعدّه سليمًا فلا يُعاد
+            // تنزيله أبدًا، وعزله يجعل الإصلاح يجلب بديلًا.
+            unawaited(() async {
+              try {
+                final corrupt = File(
+                  '$_docsPath/$kMushafPagesDirName/page_$pageNum.webp',
+                );
+                if (await corrupt.exists()) {
+                  await corrupt.rename('${corrupt.path}.corrupt');
+                }
+              } catch (e) {
+                debugPrint('mushaf corrupt page quarantine: $e');
+              }
+            }());
+            unawaited(
+              SharedPreferences.getInstance().then(
+                (prefs) => prefs.setBool('mushaf_offline_downloaded', false),
+              ),
+            );
+          },
           onDownloadAll: () {
             Navigator.pop(context);
             widget.onDownloadAllRequested();
@@ -57,6 +87,10 @@ class _MushafPageImage extends StatefulWidget {
   final VoidCallback onRetry;
   final VoidCallback onDownloadAll;
 
+  /// الملف المحلي موجود بنيويًا لكن فكّ صورته فشل (فساد
+  /// داخل بيانات الصورة): يُبلَّغ الأب لإسقاطه من المحلي.
+  final VoidCallback? onLocalPageCorrupt;
+
   const _MushafPageImage({
     super.key,
     required this.pageNum,
@@ -67,6 +101,7 @@ class _MushafPageImage extends StatefulWidget {
     required this.accent,
     required this.onRetry,
     required this.onDownloadAll,
+    this.onLocalPageCorrupt,
   });
 
   @override
@@ -78,9 +113,13 @@ class _MushafPageImageState extends State<_MushafPageImage> {
   ImageStream? _stream;
   ImageStreamListener? _listener;
 
+  /// المحلي فشل فكّه: هذه الصفحة تُعرض من الشبكة بدل
+  /// إعادة محاولة نفس الملف التالف عند كل إعادة بناء.
+  bool _localFailed = false;
+
   ImageProvider get _provider {
     final ImageProvider<Object> base;
-    if (widget.localFile != null) {
+    if (widget.localFile != null && !_localFailed) {
       base = FileImage(widget.localFile!);
     } else {
       base = NetworkImage(widget.imageUrl);
@@ -97,6 +136,13 @@ class _MushafPageImageState extends State<_MushafPageImage> {
   @override
   void didUpdateWidget(_MushafPageImage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.pageNum != widget.pageNum ||
+        oldWidget.localFile?.path != widget.localFile?.path) {
+      // صفحة/ملف مختلف (منه ملف أُصلح وعاد محليًا): جرّب
+      // المحلي من جديد بدل حمل فشل صفحة سابقة.
+      _localFailed = false;
+      _aspectRatio = null;
+    }
     if (oldWidget.localFile?.path != widget.localFile?.path ||
         oldWidget.imageUrl != widget.imageUrl ||
         oldWidget.cacheWidth != widget.cacheWidth) {
@@ -130,9 +176,21 @@ class _MushafPageImageState extends State<_MushafPageImage> {
           setState(() => _aspectRatio = aspect);
         }
       },
-      // الخطأ تعرضه واجهة الصورة نفسها (errorBuilder)؛ هنا
-      // فقط لا نسبة أبعاد فتبقى المنطقة كما هي.
-      onError: (_, __) {},
+      onError: (_, __) {
+        // خطأ شبكة تعرضه واجهة الصورة (errorBuilder) مع
+        // إعادة محاولة. أما فشل فكّ ملف محلي فهو فساد ملف:
+        // ارجع للشبكة فورًا وأبلغ الأب، بدل خطأ دائم يعيد
+        // تجربة نفس التالف كل مرة.
+        if (widget.localFile != null && !_localFailed && mounted) {
+          _localFailed = true;
+          unawaited(FileImage(widget.localFile!).evict());
+          widget.onLocalPageCorrupt?.call();
+          if (mounted) {
+            setState(() {});
+            _resolveAspect();
+          }
+        }
+      },
     );
     _stream = stream;
     _listener = listener;

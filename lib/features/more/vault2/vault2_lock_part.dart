@@ -102,7 +102,12 @@ extension _Vault2LockPart on _Vault2ScreenState {
           unawaited(
             _syncCapsuleReminders()
                 .timeout(const Duration(seconds: 10), onTimeout: () {})
-                .catchError((Object _) {}),
+                .catchError((Object e) {
+                  ErrorLog.recordSwallowed(
+                    e,
+                    where: 'vault:capsule-reminder-sync',
+                  );
+                }),
           );
         } else if (mounted) {
           _toast(l10n.vaultEnterPinToOpen);
@@ -138,7 +143,12 @@ extension _Vault2LockPart on _Vault2ScreenState {
           unawaited(
             _syncCapsuleReminders()
                 .timeout(const Duration(seconds: 10), onTimeout: () {})
-                .catchError((Object _) {}),
+                .catchError((Object e) {
+                  ErrorLog.recordSwallowed(
+                    e,
+                    where: 'vault:capsule-reminder-sync',
+                  );
+                }),
           );
         } else if (mounted) {
           _toast(l10n.vaultEnterPinToOpen);
@@ -299,7 +309,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
         // فلا يبقى «جارٍ التحقق» خلف Keystore/إشعارات بطيئة.
         if (_bioEnabled) {
           unawaited(
-            _store.storeKeyForBiometrics().catchError((Object _) => false),
+            _store.storeKeyForBiometrics().catchError((Object e) {
+              ErrorLog.recordSwallowed(e, where: 'vault:biometric-key-store');
+              return false;
+            }),
           );
         } else if (created && _bioWanted) {
           // اختيار البصمة في شاشة الإعداد: تفعيل حقيقي بعد
@@ -309,7 +322,12 @@ extension _Vault2LockPart on _Vault2ScreenState {
         unawaited(
           _syncCapsuleReminders()
               .timeout(const Duration(seconds: 10), onTimeout: () {})
-              .catchError((Object _) {}),
+              .catchError((Object e) {
+                ErrorLog.recordSwallowed(
+                  e,
+                  where: 'vault:capsule-reminder-sync',
+                );
+              }),
         );
         return;
       }
@@ -338,7 +356,12 @@ extension _Vault2LockPart on _Vault2ScreenState {
         unawaited(
           _syncCapsuleReminders()
               .timeout(const Duration(seconds: 10), onTimeout: () {})
-              .catchError((Object _) {}),
+              .catchError((Object e) {
+                ErrorLog.recordSwallowed(
+                  e,
+                  where: 'vault:capsule-reminder-sync',
+                );
+              }),
         );
         return;
       }
@@ -378,7 +401,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
     } on TimeoutException {
       // إنشاء/فتح قد يكتمل في الخلفية بعد المهلة: حدّث الحالة
       // فلا تبقى الواجهة في وضع إنشاء فوق خزنة منشأة برقمه.
-      final has = await _store.hasPin().catchError((Object _) => _hasPin);
+      final has = await _store.hasPin().catchError((Object e) {
+        ErrorLog.recordSwallowed(e, where: 'vault:has-pin-recheck');
+        return _hasPin;
+      });
       if (mounted) {
         _setState(() {
           _first = null;

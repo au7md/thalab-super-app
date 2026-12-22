@@ -125,6 +125,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
               _labelledSwitch(
                 label: l10n.notifFajrPreTitle,
                 value: draft.enabled,
+                notification: true,
                 onChanged: (v) => apply(draft.copyWith(enabled: v)),
               ),
             ],
@@ -459,8 +460,21 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.notifFajrSpecial),
                         subtitle: Text(l10n.notifFajrSpecialSub),
-                        value: draftFajrSpecial,
-                        onChanged: (v) => setSheet(() => draftFajrSpecial = v),
+                        // كسائر مفاتيح الإشعارات: الظاهر هو التفضيل
+                        // وإذن أندرويد معًا، والتفعيل بلا إذن يطلبه/
+                        // يوجّه للإعدادات ولا يُطبَّق قبل المنح.
+                        value: _effectiveNotifValue(draftFajrSpecial),
+                        onChanged: (v) {
+                          if (!v || (_permChecked && _permOk)) {
+                            setSheet(() => draftFajrSpecial = v);
+                            return;
+                          }
+                          unawaited(() async {
+                            if (await _ensureNotificationPermission()) {
+                              setSheet(() => draftFajrSpecial = true);
+                            }
+                          }());
+                        },
                       ),
                       _fajrPreSection(
                         l10n,

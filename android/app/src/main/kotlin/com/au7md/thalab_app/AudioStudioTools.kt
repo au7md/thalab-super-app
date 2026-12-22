@@ -35,7 +35,8 @@ object AudioStudioTools {
                 }
             }
             aac
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "AudioStudioTools: swallowed failure", e)
             false
         } finally {
             try { extractor.release() } catch (_: Exception) {}

@@ -1,77 +1,131 @@
-// حارس سياسة الأخطاء: ممنوع `catch (_)` جديد من غير قرار.
+// حارس سياسة الأخطاء: ممنوع ابتلاع صامت جديد من غير قرار، في
+// Dart وKotlin معًا.
 //
-// كل موضع صامت متبقٍ هو قرار موثّق (حالة متوقعة: JSON مخزّن تالف، قناة
-// أصلية مش موجودة، ملف مؤقت، حافظة، فك تشفير بمفتاح غلط…). أي `catch (_)`
-// جديد بيكسر العدّ ويفشل الاختبار، فالقرار لازم يكون واعي.
+// الصور المحروسة:
+// 1. `catch (_)` في Dart.
+// 2. `catchError` بمعامل مهمل `(_) / (Object _)` في Dart — كان
+//    خارج السياسة فابتلع فشل قنوات ومزامنات بلا أي أثر.
+// 3. `catch (_: …)` في Kotlin — كان خارج السياسة بالكامل.
 //
-// لما تحوّل موضع للتسجيل: قلّل الرقم هنا في نفس الكوميت.
-// لما تضيف `catch (_)` جديد بقصد: زوّد الرقم واكتب السبب في وصف الـPR.
+// كل موضع متبقٍ قرار موثّق: تنظيف/تحرير مورد قد يكون محرَّرًا
+// أصلًا (release/stop/unregister/delete مؤقت)، حالة متوقعة
+// (قناة أصلية غائبة، اهتزاز غير متاح، بدء خدمة ممنوع من الخلفية)،
+// أو فشل التسجيل نفسه. المواضع ذات الجسم الحقيقي (قيمة افتراضية،
+// رد للمستخدم، تخطي عمل) تُسجَّل: ErrorLog.recordSwallowed في
+// Dart وLog.w في Kotlin، ولا تدخل خط الأساس.
+//
+// أي موضع صامت جديد بيكسر العدّ ويفشل الاختبار، فالقرار لازم
+// يكون واعيًا. لما تحوّل موضعًا للتسجيل: قلّل الرقم هنا في نفس
+// الكوميت. لما تضيف صامتًا جديدًا بقصد: زوّد الرقم واكتب السبب
+// في وصف الـPR.
 
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// عدد `catch (_)` المتوقع لكل ملف — خط الأساس بعد سياسة الأخطاء.
+/// عدد `catch (_)` المتوقع لكل ملف Dart — خط الأساس الموثّق.
 const Map<String, int> _silentCatches = <String, int>{
+  // فشل التسجيل نفسه + سجل تالف يُحجر قبل الكتابة فوقه.
   'lib/core/error_log.dart': 2,
   'lib/features/media/gallery_screen_load.dart': 1,
   'lib/features/media/media_viewer_actions.dart': 1,
   'lib/features/more/vault2/vault2_actions_part.dart': 1,
   'lib/features/onboarding/onboarding_flow.dart': 1,
-  'lib/features/rafiq/rafiqi_screen.dart': 1,
-  'lib/home_widgets/widget_snapshot_service.dart': 2,
+  // مسح صورة ويدجت محذوفة؛ يُعاد عند الدفع التالي.
+  'lib/home_widgets/widget_snapshot_service.dart': 1,
 };
+
+/// عدد `catchError` الصامت المتوقع لكل ملف Dart.
+const Map<String, int> _silentCatchErrors = <String, int>{
+  // طابور التسجيل: فشل التسجيل لا يُسجَّل (حلقة لا نهائية).
+  'lib/core/error_log.dart': 1,
+};
+
+/// عدد `catch (_: …)` المتوقع لكل ملف Kotlin: أجسام فارغة أو
+/// تعليق فقط (تنظيف/تحرير/حالة متوقعة موثّقة عند كل موضع).
+const Map<String, int> _silentKotlinCatches = <String, int>{
+  'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt': 9,
+  'android/app/src/main/kotlin/com/au7md/thalab_app/AudioForegroundService.kt':
+      5,
+  'android/app/src/main/kotlin/com/au7md/thalab_app/AudioStudioTools.kt': 6,
+  'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt': 18,
+  'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgetUpdater.kt': 1,
+  'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgets.kt': 1,
+  'android/app/src/main/kotlin/com/au7md/thalab_app/Vault2Picker.kt': 3,
+};
+
+Map<String, int> _countIn(String root, String extension, RegExp pattern) {
+  final actual = <String, int>{};
+  for (final entity in Directory(root).listSync(recursive: true)) {
+    if (entity is! File || !entity.path.endsWith(extension)) continue;
+    final n = pattern.allMatches(entity.readAsStringSync()).length;
+    if (n > 0) actual[entity.path] = n;
+  }
+  return actual;
+}
+
+void _expectBaseline(
+  Map<String, int> actual,
+  Map<String, int> baseline,
+  String label,
+) {
+  final added = <String>[];
+  final removed = <String>[];
+  for (final entry in actual.entries) {
+    final expected = baseline[entry.key] ?? 0;
+    if (entry.value > expected) {
+      added.add('${entry.key}: ${entry.value} بدل $expected');
+    } else if (entry.value < expected) {
+      removed.add('${entry.key}: ${entry.value} بدل $expected');
+    }
+  }
+  for (final key in baseline.keys) {
+    if (!actual.containsKey(key)) removed.add('$key: اختفى');
+  }
+  expect(
+    added,
+    isEmpty,
+    reason: '$label جديد من غير قرار:\n${added.join('\n')}',
+  );
+  expect(
+    removed,
+    isEmpty,
+    reason:
+        'عدد $label قل — قلّل الرقم هنا في نفس الكوميت:\n'
+        '${removed.join('\n')}',
+  );
+}
 
 void main() {
   test('مفيش catch (_) جديد برة خط الأساس', () {
-    final actual = <String, int>{};
-    for (final entity in Directory('lib').listSync(recursive: true)) {
-      if (entity is! File || !entity.path.endsWith('.dart')) continue;
-      final n = RegExp(r'catch\s*\(\s*_\s*\)')
-          .allMatches(entity.readAsStringSync())
-          .length;
-      if (n > 0) actual[entity.path] = n;
-    }
-
-    final added = <String>[];
-    final removed = <String>[];
-    for (final entry in actual.entries) {
-      final expected = _silentCatches[entry.key] ?? 0;
-      if (entry.value > expected) {
-        added.add('${entry.key}: ${entry.value} بدل $expected');
-      } else if (entry.value < expected) {
-        removed.add('${entry.key}: ${entry.value} بدل $expected');
-      }
-    }
-    for (final key in _silentCatches.keys) {
-      if (!actual.containsKey(key)) removed.add('$key: اختفى');
-    }
-
-    expect(
-      added,
-      isEmpty,
-      reason: 'catch (_) جديد من غير قرار:\n${added.join('\n')}',
-    );
-    expect(
-      removed,
-      isEmpty,
-      reason:
-          'العدد قل — قلّل الرقم هنا في نفس الكوميت:\n${removed.join('\n')}',
+    _expectBaseline(
+      _countIn('lib', '.dart', RegExp(r'catch\s*\(\s*_\s*\)')),
+      _silentCatches,
+      'catch (_)',
     );
   });
 
-  test('الإجمالي مطابق لخط الأساس', () {
-    var expected = 0;
-    for (final v in _silentCatches.values) {
-      expected += v;
-    }
-    var actual = 0;
-    for (final entity in Directory('lib').listSync(recursive: true)) {
-      if (entity is! File || !entity.path.endsWith('.dart')) continue;
-      actual += RegExp(r'catch\s*\(\s*_\s*\)')
-          .allMatches(entity.readAsStringSync())
-          .length;
-    }
-    expect(actual, expected);
+  test('مفيش catchError صامت جديد برة خط الأساس', () {
+    _expectBaseline(
+      _countIn(
+        'lib',
+        '.dart',
+        RegExp(r'catchError\s*\(\s*\(\s*(Object\s+)?_\s*\)'),
+      ),
+      _silentCatchErrors,
+      'catchError صامت',
+    );
+  });
+
+  test('مفيش catch (_:) صامت جديد في Kotlin برة خط الأساس', () {
+    _expectBaseline(
+      _countIn(
+        'android/app/src/main/kotlin',
+        '.kt',
+        RegExp(r'catch\s*\(\s*_\s*:'),
+      ),
+      _silentKotlinCatches,
+      'catch (_:) في Kotlin',
+    );
   });
 }

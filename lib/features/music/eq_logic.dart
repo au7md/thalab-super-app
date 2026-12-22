@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// منطق المعادل الصوتي النقي (بلا واجهة ولا منصة).
@@ -43,6 +44,7 @@ EqSettings decodeEqSettings(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'music:eq-settings-decode', raw: raw);
     ErrorLog.instance.record(
       'music: EQ settings JSON unreadable',
       StackTrace.current,

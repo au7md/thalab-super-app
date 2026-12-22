@@ -18,6 +18,7 @@ import '../features/rafiq/prayer_times_ui.dart'
     show offlineCityPresets, resolveLocationLabel;
 import '../l10n/app_localizations.dart';
 import 'widget_data.dart';
+import '../core/corrupt_json_quarantine.dart';
 import '../core/error_log.dart';
 
 /// دفع لقطة بيانات حقيقية للويدجت الخمس المعتمدة فقط (الصلاة
@@ -261,8 +262,8 @@ abstract final class WidgetSnapshotService {
     var khatmaPercent = 0;
     var wardDoneToday = false;
     var currentPage = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
+    final raw = prefs.getString('khatma_plan_v1');
     try {
-      final raw = prefs.getString('khatma_plan_v1');
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         final list = decoded is List
@@ -316,8 +317,19 @@ abstract final class WidgetSnapshotService {
           }
         }
       }
-    } catch (_) {
-      // خطة تالفة: حالة البدء الصادقة، بلا اختراع تقدم.
+    } catch (e) {
+      // خطة تالفة: حالة البدء الصادقة، بلا اختراع تقدم، ونسخة
+      // محجورة من النص التالف قبل أي حفظ لاحق يكتب فوقه.
+      if (raw != null && raw.isNotEmpty) {
+        CorruptJsonQuarantine.preserve(where: 'widget:khatma-decode', raw: raw);
+      }
+      ErrorLog.instance.record(
+        'widget: khatma plan JSON unreadable',
+        StackTrace.current,
+        kind: 'widget',
+        where: 'widget:khatma-decode',
+        errorType: '${e.runtimeType}',
+      );
     }
     final pageFirst = quran.getPageData(currentPage).first;
     final juz = quran.getJuzNumber(

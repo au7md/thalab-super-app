@@ -18,8 +18,6 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
     final prefs = await SharedPreferences.getInstance();
     final askedOffline =
         prefs.getBool('mushaf_asked_offline_download') ?? false;
-    final alreadyDownloaded =
-        prefs.getBool('mushaf_offline_downloaded') ?? false;
     if (!mounted) return;
     setState(() {
       _docsPath = dir?.path ?? '';
@@ -40,13 +38,11 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
       // وضع القراءة الغامر: يُفتح بالأدوات ظاهرة أول مرة، وبعدها
       // زي ما المستخدم سابه آخر مرة.
       _chromeVisible = prefs.getBool('mushaf_chrome_visible') ?? true;
-      _offlineReady = alreadyDownloaded;
+      // الجاهزية لا تُقرأ من العلم: المسح أدناه يفحص الملفات
+      // نفسها ويحسمها، فعلم باقٍ فوق تالف لا يخفي الإصلاح.
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
     });
     if (_keepAwake) unawaited(ScreenAwake.apply(true));
-    if (dir != null) unawaited(_scanLocalPages(dir.path));
-    final verseMarks = await _MushafStore.loadVerseMarks(prefs);
-    if (mounted) setState(() => _verseMarks = verseMarks);
     if (dir != null && !(prefs.getBool('mushaf_legacy_png_cleared') ?? false)) {
       final legacy = Directory('${dir.path}/mushaf_pages');
       try {
@@ -57,28 +53,70 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
       await prefs.setBool('mushaf_legacy_png_cleared', true);
       await prefs.setBool('mushaf_offline_downloaded', false);
     }
-    if (!askedOffline && !alreadyDownloaded && mounted) {
+    final scan = dir == null ? Future<void>.value() : _scanLocalPages(dir.path);
+    final verseMarks = await _MushafStore.loadVerseMarks(prefs);
+    if (mounted) setState(() => _verseMarks = verseMarks);
+    await scan;
+    // الحوار بعد فحص الواقع: مكتمل فعليًا بلا علم لا يُسأل،
+    // وناقص/تالف بعلم قديم يُسأل ويُصلح.
+    if (!askedOffline && !_offlineReady && mounted) {
       await prefs.setBool('mushaf_asked_offline_download', true);
       _showOfflineDownloadDialog();
     }
   }
 
+  /// مسح الصفحات المحلية بفحص بنيوي لكل ملف: التالف/المقطوع
+  /// لا يدخل [_localPages] فتُعرض صفحته من الشبكة بدل خطأ
+  /// دائم، ولا يُحسب في اكتمال الأوفلاين. الجاهزية والعلم
+  /// يُزامنان مع نتيجة الفحص في الاتجاهين.
   Future<void> _scanLocalPages(String docsPath) async {
     final pages = <int>{};
     try {
       final dir = Directory('$docsPath/$kMushafPagesDirName');
       if (await dir.exists()) {
+        final candidates = <int, File>{};
         await for (final entry in dir.list()) {
+          if (entry is! File) continue;
           final name = entry.path.split('/').last;
           final match = RegExp(r'^page_(\d+)\.webp$').firstMatch(name);
-          if (match != null) pages.add(int.parse(match.group(1)!));
+          if (match == null) continue;
+          final page = int.parse(match.group(1)!);
+          if (page >= 1 && page <= 604) candidates[page] = entry;
+        }
+        // الصفحة المفتوحة أولًا: تظهر محلية فور تحققها بدل
+        // انتظار مسح ٦٠٤ ملفات أو بدء تحميل شبكة بلا داعٍ.
+        final current = candidates[_currentPage];
+        if (current != null && await isValidMushafPageFile(current)) {
+          pages.add(_currentPage);
+          if (mounted) setState(() => _localPages = {...pages});
+        }
+        final numbers = candidates.keys.toList();
+        for (var from = 0; from < numbers.length; from += 32) {
+          final batch = numbers.sublist(
+            from,
+            (from + 32).clamp(0, numbers.length),
+          );
+          final results = await Future.wait([
+            for (final page in batch) isValidMushafPageFile(candidates[page]!),
+          ]);
+          for (var i = 0; i < batch.length; i++) {
+            if (results[i]) pages.add(batch[i]);
+          }
         }
       }
     } catch (e) {
       debugPrint('mushaf local pages scan: $e');
     }
-    if (mounted && pages.isNotEmpty) {
-      setState(() => _localPages = pages);
+    final ready = pages.length == 604;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('mushaf_offline_downloaded') != ready) {
+      await prefs.setBool('mushaf_offline_downloaded', ready);
+    }
+    if (mounted) {
+      setState(() {
+        _localPages = pages;
+        _offlineReady = ready;
+      });
     }
   }
 

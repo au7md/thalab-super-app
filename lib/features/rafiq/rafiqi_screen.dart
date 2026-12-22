@@ -10,6 +10,8 @@ import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_progress.dart';
+import '../../core/corrupt_json_quarantine.dart';
+import '../../core/error_log.dart';
 import '../../core/pausable_ticker.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
@@ -195,8 +197,8 @@ class _RafiqiScreenState extends State<RafiqiScreen>
     var khatmaJuz = 1;
     var wardDoneToday = false;
     var currentPage = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
+    final raw = prefs.getString('khatma_plan_v1');
     try {
-      final raw = prefs.getString('khatma_plan_v1');
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         final list = decoded is List
@@ -258,8 +260,19 @@ class _RafiqiScreenState extends State<RafiqiScreen>
           );
         }
       }
-    } catch (_) {
-      // خطة تالفة لا تُمسح ولا تُخترع؛ تظهر حالة البدء.
+    } catch (e) {
+      // خطة تالفة لا تُمسح ولا تُخترع؛ تظهر حالة البدء، وتُحجر
+      // نسخة من النص التالف قبل أي حفظ لاحق يكتب فوقه.
+      if (raw != null && raw.isNotEmpty) {
+        CorruptJsonQuarantine.preserve(where: 'rafiqi:khatma-decode', raw: raw);
+      }
+      ErrorLog.instance.record(
+        'rafiqi: khatma plan JSON unreadable',
+        StackTrace.current,
+        kind: 'rafiqi',
+        where: 'rafiqi:khatma-decode',
+        errorType: '${e.runtimeType}',
+      );
     }
 
     // ذكر السبحة المختار بترتيب شاشة السبحة نفسه.

@@ -1,6 +1,10 @@
 part of 'music_controller.dart';
 
-/// مؤقّت النوم — اتقصّت من music_controller.dart زي ما هي.
+/// مؤقّت النوم بموعد نهائي (deadline) لا بعدّ نبضات: المتبقي
+/// يُشتق من `_sleepDeadline` عند كل نبضة، فلو تأخرت نبضة أو
+/// توقفت مؤقتًا (خلفية، سكون الجهاز، ضغط النظام) لا يمتد
+/// المؤقّت — أول نبضة بعد الموعد تُنهيه، والعدّاد المعروض
+/// يقفز لقيمته الصحيحة بدل التأخر المتراكم.
 extension MusicControllerSleep on MusicController {
   void startSleep(int minutes, String label, {bool autoPlay = false}) {
     cancelSleep(silent: true);
@@ -8,7 +12,9 @@ extension MusicControllerSleep on MusicController {
       _notify();
       return;
     }
-    sleepLeft.value = minutes * 60;
+    final total = Duration(minutes: minutes);
+    _sleepDeadline = DateTime.now().add(total);
+    sleepLeft.value = total.inSeconds;
     sleepLabel.value = label;
     if (autoPlay && !player.playing && tracks.isNotEmpty) {
       if (current == null) {
@@ -18,21 +24,35 @@ extension MusicControllerSleep on MusicController {
       }
     }
     _sleepTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      final left = sleepLeft.value - 1;
-      sleepLeft.value = left;
-      if (left > 0 && left <= 20) {
-        _fadeVol = left / 20.0;
-        player.setVolume(_fadeVol);
+      final deadline = _sleepDeadline;
+      if (deadline == null) {
+        t.cancel();
+        return;
       }
-      if (left <= 0) {
+      final remaining = deadline.difference(DateTime.now());
+      if (remaining <= Duration.zero) {
         t.cancel();
         _sleepTimer = null;
+        _sleepDeadline = null;
+        sleepLeft.value = 0;
         sleepLabel.value = '';
         player.pause();
         _fadeVol = 1.0;
         player.setVolume(1.0);
         _say(_l10n.musicSleepTimerDone);
         _notify();
+        return;
+      }
+      // سقف الثواني: يعرض المدة كاملة عند البدء و١ في آخر ثانية،
+      // والإنهاء عند الموعد نفسه لا بعده بثانية.
+      sleepLeft.value =
+          (remaining.inMilliseconds + 999) ~/ Duration.millisecondsPerSecond;
+      if (remaining <= const Duration(seconds: 20)) {
+        _fadeVol =
+            (remaining.inMilliseconds /
+                    const Duration(seconds: 20).inMilliseconds)
+                .clamp(0.0, 1.0);
+        player.setVolume(_fadeVol);
       }
     });
     _say(_l10n.musicSleepTimerActivated(label, minutes));
@@ -50,6 +70,7 @@ extension MusicControllerSleep on MusicController {
   void cancelSleep({bool silent = false}) {
     _sleepTimer?.cancel();
     _sleepTimer = null;
+    _sleepDeadline = null;
     sleepAtTrackEnd = false;
     sleepLeft.value = 0;
     sleepLabel.value = '';

@@ -52,6 +52,23 @@ extension _QuranReaderShare on _QuranPageReaderScreenState {
   /// قبل المشاركة (مزوّد ملفات المشاركة لا يصل دائمًا لمجلد
   /// مستندات التطبيق)، وإن لم تكن منزّلة تُجلب بايتاتها من
   /// نفس مصدر الصفحات بفحص ترويسة WebP وسقف الحجم نفسهما.
+  /// فكّ فعلي لإطار الصورة: بنية سليمة ببيانات صورة فاسدة
+  /// تمرّ الفحص البنيوي وتفشل هنا، فلا تُشارك.
+  Future<bool> _isDecodablePageImage(List<int> bytes) async {
+    ui.Codec? codec;
+    try {
+      codec = await ui.instantiateImageCodec(Uint8List.fromList(bytes));
+      final frame = await codec.getNextFrame();
+      frame.image.dispose();
+      return true;
+    } catch (e) {
+      debugPrint('mushaf page share decode check: $e');
+      return false;
+    } finally {
+      codec?.dispose();
+    }
+  }
+
   Future<void> _shareCurrentPageImage() async {
     if (_sharingPage) return;
     _sharingPage = true;
@@ -64,7 +81,14 @@ extension _QuranReaderShare on _QuranPageReaderScreenState {
         final local = File('$_docsPath/$kMushafPagesDirName/page_$page.webp');
         if (await local.exists()) bytes = await local.readAsBytes();
       }
-      if (bytes == null || !isMushafWebpHeader(bytes)) {
+      // محلي مقطوع/تالف بنيويًا أو غير قابل للفكّ لا يُشارك
+      // كما هو: يُجلب من الشبكة بدل مشاركة صورة ناقصة.
+      if (bytes == null ||
+          !MushafPageIntegrity.isStructurallyCompleteWebp(
+            bytes,
+            bytes.length,
+          ) ||
+          !await _isDecodablePageImage(bytes)) {
         final client = HttpClient()
           ..connectionTimeout = const Duration(seconds: 10);
         try {
@@ -83,13 +107,19 @@ extension _QuranReaderShare on _QuranPageReaderScreenState {
               throw StateError('mushaf page share too large');
             }
           }
+          if (res.contentLength > 0 && data.length != res.contentLength) {
+            throw StateError('mushaf page share truncated');
+          }
           bytes = data;
         } finally {
           client.close(force: true);
         }
       }
       final pageBytes = bytes;
-      if (!isMushafWebpHeader(pageBytes)) {
+      if (!MushafPageIntegrity.isStructurallyCompleteWebp(
+        pageBytes,
+        pageBytes.length,
+      )) {
         throw StateError('mushaf page share not webp');
       }
       final tmp = await getTemporaryDirectory();
@@ -215,7 +245,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   /// حدّها مركّبًا ومرسومًا، وننتظر نهاية الإطار قبل الالتقاط
   /// حتى لا نلتقط حدًّا يحتاج رسمًا بعد تغييرٍ للتوّ، ونقصّ
   /// البايتات بحدود ByteData الصحيحة لا المخزن كله.
-  Future<File?> _capturePng({required bool forShare}) async {
+  Future<Uint8List?> _capturePngBytes() async {
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return null;
     final boundary =
@@ -230,26 +260,24 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     try {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       if (data == null) return null;
-      final bytes = data.buffer.asUint8List(
-        data.offsetInBytes,
-        data.lengthInBytes,
-      );
-      // المشاركة من المؤقت (يصل إليه مزوّد ملفات المشاركة
-      // دائمًا)، والحفظ في مستندات التطبيق كما كان — بلا أي
-      // صلاحية تخزين، فالمساران داخل صندوق التطبيق.
-      final base = forShare
-          ? await getTemporaryDirectory()
-          : await getApplicationDocumentsDirectory();
-      final cards = Directory('${base.path}/verse_cards');
-      if (!await cards.exists()) await cards.create(recursive: true);
-      final file = File(
-        '${cards.path}/verse_${widget.surahNum}_${widget.verseNum}_${DateTime.now().millisecondsSinceEpoch}.png',
-      );
-      await file.writeAsBytes(bytes, flush: true);
-      return file;
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     } finally {
       image.dispose();
     }
+  }
+
+  /// ملف مؤقت للمشاركة (يصل إليه مزوّد ملفات المشاركة دائمًا).
+  Future<File?> _capturePngFile() async {
+    final bytes = await _capturePngBytes();
+    if (bytes == null) return null;
+    final base = await getTemporaryDirectory();
+    final cards = Directory('${base.path}/verse_cards');
+    if (!await cards.exists()) await cards.create(recursive: true);
+    final file = File(
+      '${cards.path}/verse_${widget.surahNum}_${widget.verseNum}_${DateTime.now().millisecondsSinceEpoch}.png',
+    );
+    await file.writeAsBytes(bytes, flush: true);
+    return file;
   }
 
   void _cardFailedSnack() {
@@ -264,7 +292,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final file = await _capturePng(forShare: true);
+      final file = await _capturePngFile();
       if (file == null) {
         _cardFailedSnack();
         return;
@@ -278,14 +306,38 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     }
   }
 
+  /// حفظ فعلي في معرض الجهاز (Pictures/Thalab) بنفس نمط
+  /// حفظ QR ومحرر الصور في التطبيق: photo_manager الموجودة
+  /// أصلًا في pubspec. قبلًا كان «الحفظ» يكتب داخل مستندات
+  /// التطبيق فلا يراه المستخدم في معرضه أبدًا رغم رسالة
+  /// النجاح. رفض الصلاحية أو فشل الإدراج = رسالة فشل صادقة.
   Future<void> _saveCard() async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
-      final file = await _capturePng(forShare: false);
+      final permission = await PhotoManager.requestPermissionExtend();
+      if (!permission.isAuth && !permission.hasAccess) {
+        if (mounted) _cardFailedSnack();
+        return;
+      }
+      final bytes = await _capturePngBytes();
       if (!mounted) return;
-      if (file == null) {
+      if (bytes == null) {
+        _cardFailedSnack();
+        return;
+      }
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final name =
+          'Thalab_Verse_${widget.surahNum}_${widget.verseNum}_$stamp.png';
+      final saved = await PhotoManager.editor.saveImage(
+        bytes,
+        filename: name,
+        title: name,
+        relativePath: 'Pictures/Thalab',
+      );
+      if (!mounted) return;
+      if (saved == null) {
         _cardFailedSnack();
         return;
       }
@@ -298,6 +350,47 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// أكبر حجم خط (حتى [baseSize] الذي اختاره المستخدم) يسع
+  /// به [text] داخل [maxWidth]×[maxHeight] فعلًا، بالقياس
+  /// بنفس الخط والتباعد والمحاذاة المعروضة. آية طويلة
+  /// (الكرسي، أطول آية) أو تفسير طويل كانا يُقصّان بصمت
+  /// داخل الكارت؛ الآن يصغر الخط بقدر الحاجة فقط. الحد
+  /// الأدنى ٩، وما لا يسع حتى عنده يكمّله FittedBox في
+  /// العرض تصغيرًا متناسبًا فلا يُقصّ حرف أبدًا.
+  double _fitFontSize({
+    required String text,
+    required TextStyle Function(double fontSize) styleFor,
+    required double baseSize,
+    required double maxWidth,
+    required double maxHeight,
+    required TextAlign align,
+    required TextDirection direction,
+  }) {
+    bool fits(double fontSize) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: styleFor(fontSize)),
+        textAlign: align,
+        textDirection: direction,
+      )..layout(maxWidth: maxWidth);
+      final ok = painter.height <= maxHeight;
+      painter.dispose();
+      return ok;
+    }
+
+    if (fits(baseSize)) return baseSize;
+    var low = 9.0;
+    var high = baseSize;
+    for (var i = 0; i < 10; i++) {
+      final mid = (low + high) / 2;
+      if (fits(mid)) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    return low;
   }
 
   Widget _preview(AppLocalizations l10n) {
@@ -337,45 +430,51 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         child: Column(
           children: [
             Expanded(
-              child: widget.tafsirText == null
-                  ? Center(
-                      child: SingleChildScrollView(
-                        physics: const NeverScrollableScrollPhysics(),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: Text(
-                            widget.verseText,
-                            textAlign: align,
-                            style: GoogleFonts.amiriQuran(
-                              color: ink,
-                              fontSize: _fontSize,
-                              height: _lineHeight,
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  // التفسير أطول من الآية بكتير: النص كاملًا داخل
-                  // حدود الكارت بتصغير متناسب بدل ما يتقصّ بصمت.
-                  : LayoutBuilder(
-                      builder: (boxContext, box) => FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.topCenter,
-                        child: SizedBox(
-                          width: box.maxWidth,
-                          child: Text(
-                            widget.tafsirText!,
-                            textAlign: align,
-                            style: TextStyle(
-                              color: ink,
-                              fontSize: _fontSize * 0.62,
-                              height: _lineHeight * 0.95,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+              // آية طويلة أو تفسير طويل: الخط يصغر بالقياس
+              // الفعلي حتى يسع النص كاملًا داخل الكارت،
+              // وFittedBox ضمان أخير ضد أي قصّ. قبلًا كانت
+              // الآية داخل تمرير ممنوع الحركة فيُقصّ أعلاها
+              // وأسفلها بصمت في المعاينة والصورة الملتقطة.
+              child: LayoutBuilder(
+                builder: (boxContext, box) {
+                  final isTafsir = widget.tafsirText != null;
+                  final text = isTafsir ? widget.tafsirText! : widget.verseText;
+                  TextStyle styleFor(double fontSize) => isTafsir
+                      ? TextStyle(
+                          color: ink,
+                          fontSize: fontSize,
+                          height: _lineHeight * 0.95,
+                          fontWeight: FontWeight.w600,
+                        )
+                      : GoogleFonts.amiriQuran(
+                          color: ink,
+                          fontSize: fontSize,
+                          height: _lineHeight,
+                        );
+                  final fitted = _fitFontSize(
+                    text: text,
+                    styleFor: styleFor,
+                    baseSize: isTafsir ? _fontSize * 0.62 : _fontSize,
+                    maxWidth: box.maxWidth,
+                    maxHeight: box.maxHeight,
+                    align: align,
+                    direction: Directionality.of(boxContext),
+                  );
+                  return Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: box.maxWidth,
+                        child: Text(
+                          text,
+                          textAlign: align,
+                          style: styleFor(fitted),
                         ),
                       ),
                     ),
+                  );
+                },
+              ),
             ),
             if (_medallion) ...[
               const SizedBox(height: 10),

@@ -327,7 +327,8 @@ internal object AdhanScreenVisibility {
             )
         }
         mode == AppOpsManager.MODE_ALLOWED
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        android.util.Log.w("Thalab", "AdhanSystem: swallowed failure", e)
         false
     }
 
@@ -1102,7 +1103,10 @@ class AdhanService : Service() {
             }
             mp.setOnPreparedListener {
                 if (finished) return@setOnPreparedListener
-                preparedDurationMs = try { it.duration } catch (_: Exception) { -1 }
+                preparedDurationMs = try { it.duration } catch (e: Exception) {
+                    android.util.Log.w("Thalab", "AdhanSystem: swallowed failure", e)
+                    -1
+                }
                 publishState()
                 // وضع الرنين لحظة الجاهزية هو الحكم، لا لحظة
                 // البدء: إلغاء الصمت أثناء التحضير يبدأ من الموضع

@@ -164,6 +164,7 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                     _prayerName(l10n, p.key),
                   ),
                   value: on,
+                  notification: true,
                   onChanged: (v) {
                     setState(() => _adhan[p.key] = v);
                     _save('prayer_notif_${p.key}_adhan', v);

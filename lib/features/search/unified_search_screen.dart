@@ -5,9 +5,11 @@
 // أو زرار في أي شاشة).
 //
 // قواعد ظاهرة للمستخدم:
-// - البحث في: الآيات، الأذكار، الملاحظات، الأدوات والأقسام.
-// - الملاحظات بتظهر بس لو الجيب مفتوح في الذاكرة؛ الشاشة **مابتفتحش**
-//   الجيب ولا بتطلب PIN، فمفيش فك تشفير من ورا المستخدم.
+// - البحث في: الآيات، الأذكار، الملاحظات (خزنة مفتوحة + سريعة)،
+//   الأدوات وأقسام رفيق والإعدادات.
+// - ملاحظات الخزنة بتظهر بس لو الجيب مفتوح في الذاكرة؛ الشاشة
+//   **مابتفتحش** الجيب ولا بتطلب PIN، فمفيش فك تشفير من ورا
+//   المستخدم. الملاحظات السريعة محلية غير مشفّرة فتظهر دائمًا.
 // - «آخر ما بحثت» محلي على الجهاز وبيتمسح بزرار.
 
 import 'dart:async';
@@ -17,6 +19,7 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_routes.dart';
 import '../../core/search_history.dart';
@@ -27,8 +30,12 @@ import '../../core/vault2_store.dart';
 import '../../core/vault_visibility.dart';
 import '../../l10n/app_localizations.dart';
 import '../more/more_registry.dart';
+import '../more/quick_notes_screen.dart';
+import '../more/system/app_settings_screen.dart';
 import '../rafiq/quran_screen.dart';
+import '../rafiq/rafiqi_screen.dart';
 import 'unified_search_controller.dart';
+import 'unified_search_feeds.dart';
 
 class UnifiedSearchScreen extends StatefulWidget {
   const UnifiedSearchScreen({super.key});
@@ -64,14 +71,23 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
   void _onVaultLockChanged() {
     if (Vault2Store.instance.unlocked) return;
     _controller.wipeVaultNotes();
-    _purgeResults((hit) => hit.doc.kind == UnifiedSearchKind.note);
+    // الملاحظات السريعة ليست خزنة: تبقى معروضة بعد قفل الجيب.
+    _purgeResults(
+      (hit) =>
+          hit.doc.kind == UnifiedSearchKind.note &&
+          !hit.doc.id.startsWith(kQuickNoteDocPrefix),
+    );
   }
 
   void _onVaultHiddenChanged() {
     if (!VaultVisibility.hidden.value) return;
     _controller.wipeVaultTool();
     _purgeResults(
-      (hit) => hit.doc.kind == UnifiedSearchKind.tool && hit.doc.id == 'vault',
+      (hit) =>
+          hit.doc.kind == UnifiedSearchKind.tool &&
+          (hit.doc.id == 'vault' ||
+              hit.doc.id == '${kSettingsDocPrefix}vault_secure' ||
+              hit.doc.id == '${kSettingsDocPrefix}vault_hidden'),
     );
   }
 
@@ -109,13 +125,18 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     // تظهر لأن القيمة الحية لسه بافتراضيها قبل أول تحميل.
     final vaultHidden = await VaultVisibility.load();
     if (!mounted) return;
-    // الملاحظات بتروح للبحث بس لو الجيب مفتوح أصلًا — بلا فتح ولا PIN.
+    // ملاحظات الخزنة بتروح للبحث بس لو الجيب مفتوح أصلًا — بلا فتح
+    // ولا PIN. الملاحظات السريعة من تخزينها المحلي المعتمد مباشرة.
     final items = store.unlocked ? store.items : const <Vault2Item>[];
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final quickNotes = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
     _controller.ensureLoaded(
       l10n: l10n,
       vaultItems: items,
       nowMs: DateTime.now().millisecondsSinceEpoch,
       vaultHidden: vaultHidden,
+      quickNotes: [for (final n in quickNotes) (id: n.id, text: n.text)],
     );
     final recent = await SearchHistory.load();
     if (!mounted) return;
@@ -157,9 +178,15 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     // خزنة مقفولة أبدًا.
     if (!Vault2Store.instance.unlocked) _controller.wipeVaultNotes();
     if (VaultVisibility.hidden.value) _controller.wipeVaultTool();
+    // «شوف الكل» يعرض الكل فعلًا لا خمسين: سقف الآيات وحده ١٠٠٠
+    // لأن كل نتيجة آية مقتطف مبني، وباقي التصنيفات محدودة بحجم
+    // فهرسها المحلي أصلًا. العرض كسول (ListView.builder) فلا
+    // تُبنى البطاقات إلا الظاهر منها.
     final limits = _expanded == null
         ? null
-        : <UnifiedSearchKind, int>{_expanded!: 50};
+        : <UnifiedSearchKind, int>{
+            _expanded!: _expanded == UnifiedSearchKind.ayah ? 1000 : 100000,
+          };
     final results = _controller.search(query, limits: limits);
     if (!mounted) return;
     setState(() => _results = results);
@@ -210,7 +237,9 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
       }
     }
     if (hit.doc.kind == UnifiedSearchKind.tool &&
-        !MoreRegistry.all.any((t) => t.id == hit.doc.id)) {
+        !MoreRegistry.all.any((t) => t.id == hit.doc.id) &&
+        !hit.doc.id.startsWith(kRafiqDocPrefix) &&
+        !hit.doc.id.startsWith(kSettingsDocPrefix)) {
       return;
     }
     await _rememberCurrentQuery();
@@ -230,14 +259,65 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
           ),
         );
       case UnifiedSearchKind.tool:
-        final match = MoreRegistry.all.where((t) => t.id == hit.doc.id);
-        if (match.isEmpty) return;
-        await match.first.open(context);
+        await _openToolHit(hit.doc.id);
       case UnifiedSearchKind.note:
-        await AppRoutes.push(context, AppRoute.vault2);
+        if (hit.doc.id.startsWith(kQuickNoteDocPrefix)) {
+          await Navigator.push<void>(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const QuickNotesScreen()),
+          );
+        } else {
+          await AppRoutes.push(context, AppRoute.vault2);
+        }
       case UnifiedSearchKind.dhikr:
         await AppRoutes.push(context, AppRoute.adhkar);
     }
+  }
+
+  /// فتح نتيجة «أدوات وأقسام»: أداة «المزيد» بمسارها، وقسم رفيق
+  /// بشاشته، وإدخال إعدادات بشاشة الإعدادات (أو شاشته الأصلية
+  /// لمركز الإشعارات وسجل الأخطاء). شاشة الإعدادات لا تقبل مرساة
+  /// تمرير من خارجها، فتُفتح من أولها وبحثها الداخلي يكمل.
+  Future<void> _openToolHit(String id) async {
+    if (id.startsWith(kRafiqDocPrefix)) {
+      switch (id.substring(kRafiqDocPrefix.length)) {
+        case 'mushaf':
+          await AppRoutes.push(context, AppRoute.quran);
+        case 'adhkar':
+          await AppRoutes.push(context, AppRoute.adhkar);
+        case 'tasbih':
+          await AppRoutes.push(context, AppRoute.tasbih);
+        case 'qibla':
+          await AppRoutes.push(context, AppRoute.qibla);
+        case 'calendar':
+          await AppRoutes.push(context, AppRoute.hijriEvents);
+        case 'ramadan':
+          await AppRoutes.push(context, AppRoute.ramadanMode);
+        case 'rafiqi':
+          await Navigator.push<void>(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const RafiqiScreen()),
+          );
+      }
+      return;
+    }
+    if (id.startsWith(kSettingsDocPrefix)) {
+      switch (id.substring(kSettingsDocPrefix.length)) {
+        case 'notifications_center':
+          await AppRoutes.push(context, AppRoute.notificationsHub);
+        case 'error_log':
+          await AppRoutes.push(context, AppRoute.errorLog);
+        default:
+          await Navigator.push<void>(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const AppSettingsScreen()),
+          );
+      }
+      return;
+    }
+    final match = MoreRegistry.all.where((t) => t.id == id);
+    if (match.isEmpty) return;
+    await match.first.open(context);
   }
 
   String _groupTitle(AppLocalizations l10n, UnifiedSearchKind kind) =>
@@ -425,13 +505,26 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
       byKind.putIfAbsent(hit.doc.kind, () => <UnifiedSearchHit>[]).add(hit);
     }
 
-    final children = <Widget>[];
+    // صفوف مسطّحة (عنوان تصنيف أو نتيجة) تُبنى كسولًا: «شوف الكل»
+    // قد يعرض مئات النتائج، وبناؤها كلها دفعة واحدة يجمّد الإطار.
+    final rows = <(UnifiedSearchKind, UnifiedSearchHit?)>[];
     for (final kind in UnifiedSearchKind.values) {
       final hits = byKind[kind];
       if (hits == null || hits.isEmpty) continue;
-      final total = results.totalOf(kind);
-      children.add(
-        Padding(
+      rows.add((kind, null));
+      for (final hit in hits) {
+        rows.add((kind, hit));
+      }
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount: rows.length,
+      itemBuilder: (context, i) {
+        final (kind, hit) = rows[i];
+        if (hit != null) return _hitTile(l10n, theme, hit);
+        final hits = byKind[kind]!;
+        final total = results.totalOf(kind);
+        return Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
           child: Row(
             children: [
@@ -471,15 +564,8 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                 ),
             ],
           ),
-        ),
-      );
-      for (final hit in hits) {
-        children.add(_hitTile(l10n, theme, hit));
-      }
-    }
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: children,
+        );
+      },
     );
   }
 

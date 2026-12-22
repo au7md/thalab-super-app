@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'arabic_text.dart';
+import './corrupt_json_quarantine.dart';
 import './error_log.dart';
 
 /// منطق منتقي موقع المواقيت النقي: مصدر الموقع الحالي، نتيجة محاولة
@@ -125,6 +126,10 @@ List<SavedPlace> decodeSavedPlaces(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'location:saved-places-decode',
+      raw: raw,
+    );
     ErrorLog.instance.record(
       'location: saved places JSON unreadable',
       StackTrace.current,

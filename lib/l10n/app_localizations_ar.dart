@@ -485,6 +485,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sourcesAudioTermsLink => 'شروط الاستخدام';
 
   @override
+  String get sourcesMushafSection => 'صفحات المصحف والخوادم الخارجية';
+
+  @override
+  String get sourcesMushafNote =>
+      'صور صفحات المصحف مش محزَّمة كلها في التطبيق: تُنزَّل عند الطلب من خادم GitHub Pages على au7md.github.io وتُحفظ على جهازك، فتقرأ بعدها بدون نت. والتلاوة كمان تُنزَّل عند الطلب من cdn.islamic.network زي ما هو مذكور في قسم التلاوة.';
+
+  @override
+  String get sourcesNetworkNote =>
+      'أي تنزيل من خادم خارجي يعني إن الخادم بيشوف عنوان IP بتاع جهازك ووقت الطلب، زي أي موقع بتفتحه. التطبيق مش بيبعت مع الطلبات دي اسمك ولا موقعك ولا أي بيانات شخصية، ومفيش تتبع ولا حسابات.';
+
+  @override
+  String get sourcesMushafLink => 'صفحة استضافة الصفحات';
+
+  @override
   String get sourcesOpenLicenses => 'التراخيص والإسناد الكاملة';
 
   @override

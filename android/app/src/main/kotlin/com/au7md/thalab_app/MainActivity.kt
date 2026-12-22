@@ -365,7 +365,8 @@ class MainActivity : FlutterFragmentActivity() {
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intent)
                         result.success(true)
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                         result.success(false)
                     }
                 }
@@ -381,7 +382,8 @@ class MainActivity : FlutterFragmentActivity() {
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intent)
                         result.success(true)
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                         result.success(false)
                     }
                 }
@@ -499,7 +501,8 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }
                     runOnUiThread { result.success(list) }
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                         runOnUiThread { result.success(ArrayList<Any>()) }
                     }
                     }.start()
@@ -551,7 +554,8 @@ class MainActivity : FlutterFragmentActivity() {
                     try {
                         val amp = mediaRecorder?.maxAmplitude ?: 0
                         result.success((amp / 32767.0).coerceIn(0.08, 1.0))
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                         result.success(0.15)
                     }
                 }
@@ -574,7 +578,8 @@ class MainActivity : FlutterFragmentActivity() {
                     Thread {
                         val exportedPath = try {
                             saveAudioToPublicMusic(srcPath, title, subFolder)
-                        } catch (_: Exception) {
+                        } catch (e: Exception) {
+                            android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                             ""
                         }
                         runOnUiThread { result.success(exportedPath) }
@@ -641,7 +646,8 @@ class MainActivity : FlutterFragmentActivity() {
                     Thread {
                         val wave = try {
                             AudioStudioTools.computeWaveform(path, bars).toList()
-                        } catch (_: Exception) {
+                        } catch (e: Exception) {
+                            android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                             List(bars) { 0.0 }
                         }
                         runOnUiThread { result.success(wave) }
@@ -678,7 +684,8 @@ class MainActivity : FlutterFragmentActivity() {
             )
             val rows = try {
                 contentResolver.delete(uri, null, null)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                 0
             }
             if (rows > 0) deleted.add(id) else remaining.add(id to uri)
@@ -709,7 +716,8 @@ class MainActivity : FlutterFragmentActivity() {
                     startIntentSenderForResult(
                         pending.intentSender, REQ_DELETE_AUDIOS, null, 0, 0, 0
                     )
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                     pendingDeleteResult = null
                     result.success(deleted)
                 }
@@ -745,11 +753,13 @@ class MainActivity : FlutterFragmentActivity() {
                     e.userAction.actionIntent.intentSender,
                     REQ_DELETE_AUDIOS, null, 0, 0, 0
                 )
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                 pendingDeleteQueue.removeAt(0)
                 requestNextRecoverableDelete()
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
             pendingDeleteQueue.removeAt(0)
             requestNextRecoverableDelete()
         }
@@ -826,7 +836,8 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                 decoded = null
             } finally {
                 try { retriever.release() } catch (_: Exception) {}
@@ -981,7 +992,10 @@ class MainActivity : FlutterFragmentActivity() {
                 return true
             }
             return false
-        } catch (_: Exception) { return false }
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
+            return false
+        }
     }
 
     private fun resumeRecordingInternal(): Boolean {
@@ -994,7 +1008,10 @@ class MainActivity : FlutterFragmentActivity() {
                 return true
             }
             return false
-        } catch (_: Exception) { return false }
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
+            return false
+        }
     }
 
     private fun stopAndExportRecordingInternal(): String {
@@ -1103,7 +1120,8 @@ class MainActivity : FlutterFragmentActivity() {
                 srcFile.copyTo(dst, overwrite = false)
                 dst.absolutePath
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
             ""
         }
     }

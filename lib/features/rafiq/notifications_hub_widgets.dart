@@ -70,10 +70,15 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
     );
   }
 
+  /// [notification]: مفتاح إشعار فعلي — قيمته الظاهرة هي
+  /// التفضيل وإذن أندرويد معًا، وتفعيله والإذن مقفول يطلب
+  /// الإذن/يوجّه للإعدادات ولا يُحفظ مفعَّلًا قبل المنح.
+  /// مفاتيح غير الإشعارات (قناة الوسائط مثلًا) بلا بوابة.
   Widget _labelledSwitch({
     required String label,
     required bool value,
     required ValueChanged<bool>? onChanged,
+    bool notification = false,
   }) {
     // container: حدّ دلالي مستقل، وإلا اندمج المفتاح وتسميته في عقدة
     // البطاقة كلها (نصوصها ومفتاحها عقدة واحدة لقارئ الشاشة).
@@ -81,13 +86,23 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
       container: true,
       label: label,
       child: Switch(
-        value: value,
+        value: notification ? _effectiveNotifValue(value) : value,
         // null = معطَّل فعلًا (سطر تابع لقناة الوسائط وهي مقفولة).
         onChanged: onChanged == null
             ? null
             : (v) {
                 Haptics.selectionClick();
-                onChanged(v);
+                if (!notification || !v || (_permChecked && _permOk)) {
+                  onChanged(v);
+                  return;
+                }
+                // تفعيل وإذن النظام غير ممنوح (أو غير مقروء بعد):
+                // يُطلب/يُوجَّه أولًا، ولا يُطبَّق التفعيل إلا بالمنح.
+                unawaited(() async {
+                  if (await _ensureNotificationPermission() && mounted) {
+                    onChanged(true);
+                  }
+                }());
               },
       ),
     );

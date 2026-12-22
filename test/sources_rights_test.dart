@@ -77,10 +77,40 @@ void main() {
         'sourcesTafsirNote',
         'sourcesTafsirLink',
         'sourcesOpenLicenses',
+        'sourcesMushafSection',
+        'sourcesMushafNote',
+        'sourcesNetworkNote',
+        'sourcesMushafLink',
       ]) {
         expect(arb, contains('"$key"'), reason: '$path → $key');
       }
     }
+  });
+
+  test('إفصاح الخوادم الخارجية: صفحات المصحف والتلاوة بالاسم', () {
+    for (final path in ['lib/l10n/app_ar.arb', 'lib/l10n/app_en.arb']) {
+      final arb = File(path).readAsStringSync();
+      // مضيف صفحات المصحف ومضيف التلاوة مذكوران صراحة، ومعنى
+      // التنزيل للخصوصية (IP) مذكور، لا تلميح غامض.
+      expect(arb, contains('au7md.github.io'), reason: path);
+      expect(arb, contains('cdn.islamic.network'), reason: path);
+      expect(arb, contains('IP'), reason: path);
+    }
+    final ui = libSource('lib/features/more/sources_rights_screen.dart');
+    expect(ui, contains('sourcesMushafNote'));
+    expect(ui, contains('sourcesNetworkNote'));
+    expect(ui, contains('kMushafPagesHostUrl'));
+    // رابط الإفصاح يطابق أصل جلب الصفحات الفعلي.
+    final quran = libSource('lib/features/rafiq/quran_screen.dart');
+    expect(
+      quran,
+      contains('https://au7md.github.io/thalab-legal/mushaf/v1.1.1'),
+    );
+    final sources = libSource('lib/core/content_sources.dart');
+    expect(
+      sources,
+      contains('https://au7md.github.io/thalab-legal/mushaf/v1.1.1'),
+    );
   });
 
   test('عدد التسجيلات بيتعرض بأرقام عربية-هندية في الواجهة العربية', () {
