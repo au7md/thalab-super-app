@@ -4645,6 +4645,49 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get searchTitle => 'البحث الشامل';
+
+  @override
+  String get searchHint => 'ابحث في كل حاجة…';
+
+  @override
+  String get searchGroupAyahs => 'الآيات';
+
+  @override
+  String get searchGroupAdhkar => 'الأذكار';
+
+  @override
+  String get searchGroupNotes => 'الملاحظات';
+
+  @override
+  String get searchGroupTools => 'الأدوات والأقسام';
+
+  @override
+  String get searchSeeAll => 'شوف الكل';
+
+  @override
+  String get searchRecentTitle => 'آخر ما بحثت';
+
+  @override
+  String get searchRecentClear => 'امسح آخر ما بحثت';
+
+  @override
+  String get searchEmptyTitle => 'مفيش نتائج';
+
+  @override
+  String get searchEmptyHint => 'جرّب كلمة أقصر، أو من غير تشكيل';
+
+  @override
+  String searchResultsSummary(String count, String groups) {
+    return '$count نتيجة في $groups تصنيفات';
+  }
+
+  @override
+  String searchGroupCount(String count) {
+    return '$count';
+  }
+
+  @override
   String get quranAudioOpen => 'تلاوة';
 
   @override
