@@ -929,6 +929,36 @@ abstract class AppLocalizations {
   /// **'صفحة المورد اللي نُزِّل منها النص'**
   String get sourcesTafsirSourceLink;
 
+  /// No description provided for @sourcesAudioSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوة الصوتية'**
+  String get sourcesAudioSection;
+
+  /// No description provided for @sourcesAudioNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. الشروط تسمح بالتنزيل للاستخدام الشخصي والتعليمي، والتسجيلات تبقى ملك قرّائها.'**
+  String get sourcesAudioNote;
+
+  /// No description provided for @sourcesAudioReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ: {name}'**
+  String sourcesAudioReciter(String name);
+
+  /// No description provided for @sourcesAudioSourceLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة المصدر'**
+  String get sourcesAudioSourceLink;
+
+  /// No description provided for @sourcesAudioTermsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get sourcesAudioTermsLink;
+
   /// No description provided for @sourcesOpenLicenses.
   ///
   /// In ar, this message translates to:

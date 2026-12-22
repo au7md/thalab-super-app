@@ -172,6 +172,18 @@
   "sourcesTafsirNote": "«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.",
   "sourcesTafsirLink": "بيان حقوق المجمع",
   "sourcesTafsirSourceLink": "صفحة المورد اللي نُزِّل منها النص",
+  "sourcesAudioSection": "التلاوة الصوتية",
+  "sourcesAudioNote": "التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. الشروط تسمح بالتنزيل للاستخدام الشخصي والتعليمي، والتسجيلات تبقى ملك قرّائها.",
+  "sourcesAudioReciter": "القارئ: {name}",
+  "@sourcesAudioReciter": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesAudioSourceLink": "صفحة المصدر",
+  "sourcesAudioTermsLink": "شروط الاستخدام",
   "sourcesOpenLicenses": "التراخيص والإسناد الكاملة",
   "sourcesLinkCopied": "اتنسخ الرابط",
   "settingsVersionTitle": "إصدار التطبيق",

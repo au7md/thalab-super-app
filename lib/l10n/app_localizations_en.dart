@@ -477,6 +477,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourcesTafsirSourceLink => 'The resource page the text came from';
 
   @override
+  String get sourcesAudioSection => 'Recitations';
+
+  @override
+  String get sourcesAudioNote =>
+      'Recitations are downloaded on demand from AlQuran Cloud (an islamic.network service) and kept on your device; no audio is bundled in the app. The terms allow downloading for personal and educational use, and each recitation stays the property of its reciter.';
+
+  @override
+  String sourcesAudioReciter(String name) {
+    return 'Reciter: $name';
+  }
+
+  @override
+  String get sourcesAudioSourceLink => 'The source page';
+
+  @override
+  String get sourcesAudioTermsLink => 'Terms of use';
+
+  @override
   String get sourcesOpenLicenses => 'Full licences and credits';
 
   @override

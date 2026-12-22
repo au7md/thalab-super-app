@@ -9,17 +9,6 @@ part of 'quran_screen.dart';
 // ملك قرّائها. التطبيق مجاني وغير ربحي، فنسبة القارئ والمصدر مطلوبة في
 // شاشة «المصادر والحقوق».
 
-/// نسخة التلاوة المستخدمة (قارئ واحد ثابت الآن).
-const String kQuranAudioEdition = 'ar.alafasy';
-
-/// اسم القارئ بالعربية والإنجليزية كما يُنسب في الشاشات.
-const String kQuranAudioReciterAr = 'مشاري راشد العفاسي';
-const String kQuranAudioReciterEn = 'Mishary Rashid Alafasy';
-
-/// مصدر الصوت وشروطه — يُعرضان في شاشة المصادر والحقوق.
-const String kQuranAudioSourceUrl = 'https://alquran.cloud/api';
-const String kQuranAudioTermsUrl = 'https://alquran.cloud/terms-and-conditions';
-
 /// مجلد الكاش داخل مستندات التطبيق.
 const String kQuranAudioDirName = 'quran_audio';
 

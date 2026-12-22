@@ -469,6 +469,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sourcesTafsirSourceLink => 'صفحة المورد اللي نُزِّل منها النص';
 
   @override
+  String get sourcesAudioSection => 'التلاوة الصوتية';
+
+  @override
+  String get sourcesAudioNote =>
+      'التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. الشروط تسمح بالتنزيل للاستخدام الشخصي والتعليمي، والتسجيلات تبقى ملك قرّائها.';
+
+  @override
+  String sourcesAudioReciter(String name) {
+    return 'القارئ: $name';
+  }
+
+  @override
+  String get sourcesAudioSourceLink => 'صفحة المصدر';
+
+  @override
+  String get sourcesAudioTermsLink => 'شروط الاستخدام';
+
+  @override
   String get sourcesOpenLicenses => 'التراخيص والإسناد الكاملة';
 
   @override

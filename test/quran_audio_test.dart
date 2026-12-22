@@ -20,12 +20,13 @@ void main() {
   });
 
   test('روابط المصدر ثابتة ومطابقة لما نُشر', () {
+    final sources = libSource('lib/core/content_sources.dart');
+    expect(sources, contains("kQuranAudioEdition = 'ar.alafasy'"));
     final src = libSource('lib/features/rafiq/quran_audio_data.dart');
-    expect(src, contains("kQuranAudioEdition = 'ar.alafasy'"));
     expect(src, contains('cdn.islamic.network/quran/audio-surah/128/'));
     expect(src, contains('cdn.islamic.network/quran/audio/128/'));
     expect(src, contains('alquran.cloud/terms-and-conditions'));
-    expect(src, contains('kQuranAudioReciterAr'));
+    expect(sources, contains('kQuranAudioReciterAr'));
   });
 
   test('مفيش صوت تلاوة محزَّم في الـAPK', () {
