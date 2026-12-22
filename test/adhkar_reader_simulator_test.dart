@@ -99,10 +99,10 @@ void main() {
     );
     expect(find.text('يُقال 3 مرات'), findsOneWidget);
 
-    // العدّاد الدائري ١١٠ أسفل البطاقة يمينًا، وكبسولة أدوات
+    // العدّاد الدائري ٩٦ أسفل البطاقة يمينًا، وكبسولة أدوات
     // أفقية (تكبير/تصغير/نسخ) بجانبه لا داخل البطاقة.
     final counter = find.byKey(const ValueKey('adhkar_counter'));
-    expect(t.getSize(counter), const Size(110, 110));
+    expect(t.getSize(counter), const Size(96, 96));
     expect(t.getRect(counter).top, greaterThan(cardRect.bottom));
     final capsule = find.byKey(const ValueKey('adhkar_tools_capsule'));
     expect(capsule, findsOneWidget);

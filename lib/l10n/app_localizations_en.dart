@@ -4717,7 +4717,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchTitle => 'Search everything';
 
   @override
-  String get searchHint => 'Search everything…';
+  String get searchHint => 'Search in Rafiq…';
 
   @override
   String get searchGroupAyahs => 'Verses';

@@ -19,6 +19,7 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_routes.dart';
@@ -32,6 +33,8 @@ import '../../l10n/app_localizations.dart';
 import '../more/more_registry.dart';
 import '../more/quick_notes_screen.dart';
 import '../more/system/app_settings_screen.dart';
+import '../rafiq/adhkar_hub_screen.dart';
+import '../rafiq/adhkar_reader_screen.dart';
 import '../rafiq/quran_screen.dart';
 import '../rafiq/rafiqi_screen.dart';
 import 'unified_search_controller.dart';
@@ -255,8 +258,13 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         await Navigator.push<void>(
           context,
           MaterialPageRoute<void>(
-            builder: (_) =>
-                QuranScreen(initialSurah: surah, initialVerse: verse),
+            // صفحة الآية نفسها تُفتح مباشرة ومركّزة عليها؛
+            // بلا initialPage كانت النتيجة تقف عند بيت المصحف.
+            builder: (_) => QuranScreen(
+              initialPage: quran.getPageNumber(surah, verse),
+              initialSurah: surah,
+              initialVerse: verse,
+            ),
           ),
         );
       case UnifiedSearchKind.tool:
@@ -265,14 +273,44 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         if (hit.doc.id.startsWith(kQuickNoteDocPrefix)) {
           await Navigator.push<void>(
             context,
-            MaterialPageRoute<void>(builder: (_) => const QuickNotesScreen()),
+            MaterialPageRoute<void>(
+              builder: (_) => QuickNotesScreen(
+                initialNoteId: hit.doc.id.substring(kQuickNoteDocPrefix.length),
+              ),
+            ),
           );
         } else {
           await AppRoutes.push(context, AppRoute.vault2);
         }
       case UnifiedSearchKind.dhikr:
-        await AppRoutes.push(context, AppRoute.adhkar);
+        await _openDhikrHit(hit.doc.id);
     }
+  }
+
+  /// فتح الذكر بعينه في قارئ قسمه وموضعه، لا باب الأذكار فقط.
+  /// معرّف غير معروف يرجع للباب بدل شاشة فارغة.
+  Future<void> _openDhikrHit(String id) async {
+    final hash = id.lastIndexOf('#');
+    final index = hash > 0 ? int.tryParse(id.substring(hash + 1)) : null;
+    final key = hash > 0 ? id.substring(0, hash) : '';
+    for (final category in adhkarCategories()) {
+      if (category.key != key || index == null) continue;
+      if (index < 0 || index >= category.items.length) break;
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => AdhkarReaderScreen(
+            title: category.titleFor(AppLocalizations.of(context)),
+            categoryKey: category.key,
+            items: category.items,
+            accent: category.color,
+            initialIndex: index,
+          ),
+        ),
+      );
+      return;
+    }
+    await AppRoutes.push(context, AppRoute.adhkar);
   }
 
   /// فتح نتيجة «أدوات وأقسام»: أداة «المزيد» بمسارها، وقسم رفيق
