@@ -200,15 +200,48 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 kind = _MushafActivityKind.reading,
                 planId,
               }) async {
-                nav.pop();
+                // شاشة العلامات تقفل نفسها قبل هذا النداء
+                // (_open فيها)، فلا إغلاق ثانٍ هنا وإلا انقفل
+                // القارئ نفسه معها.
                 if (page >= 1 && page <= 604) {
                   _pageController.jumpToPage(page - 1);
                 }
+                if (focusVerse && surah != null && verse != null) {
+                  _selectedVerse = (
+                    surah,
+                    verse,
+                    quran.getVerse(surah, verse, verseEndSymbol: false),
+                  );
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted && _selectedVerse != null) {
+                      _openVerseSheet(surah, verse);
+                    }
+                  });
+                }
               },
           onSearchMatch: (match) {
+            // هنا الإغلاق واحد وصحيح: البحث انقفل في شاشة
+            // العلامات، وهذا يقفل شاشة العلامات نفسها.
             nav.pop();
             if (match.page >= 1 && match.page <= 604) {
               _pageController.jumpToPage(match.page - 1);
+            }
+            final verseNum = match.verseNum;
+            if (verseNum != null) {
+              _selectedVerse = (
+                match.surahNum,
+                verseNum,
+                quran.getVerse(
+                  match.surahNum,
+                  verseNum,
+                  verseEndSymbol: false,
+                ),
+              );
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && _selectedVerse != null) {
+                  _openVerseSheet(match.surahNum, verseNum);
+                }
+              });
             }
           },
         ),

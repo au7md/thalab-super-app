@@ -44,16 +44,21 @@ extension Vault2StoreExport on Vault2Store {
 
   /// صورة مصغّرة (مفكوكة) مع كاش في الذاكرة.
   Future<Uint8List?> readThumb(String id) async {
-    final cached = _thumbs[id];
-    if (cached != null) return cached;
+    // فحص المفتاح قبل الكاش: خزنة مقفولة لا تسترجع مصغّرة مفكوكة
+    // من الذاكرة ولو بقيت فيه بسباق قراءة جارية وقت القفل.
     final key = _key;
     if (key == null) return null;
+    final cached = _thumbs[id];
+    if (cached != null) return cached;
     try {
       final f = await _thumbFile(id);
       if (!await f.exists()) return null;
       if (await f.length() > 8 * 1024 * 1024) return null;
       final plain = Vault2Crypto.decryptBytes(await f.readAsBytes(), key);
       if (plain == null) return null;
+      // قُفلت (أو أُعيد فتحها بمفتاح آخر) أثناء القراءة: لا كاش
+      // ولا إرجاع لبايتات مفكوكة بعد القفل.
+      if (!identical(_key, key)) return null;
       if (_thumbs.length >= Vault2Store._thumbCacheMax) {
         _thumbs.remove(_thumbs.keys.first);
       }

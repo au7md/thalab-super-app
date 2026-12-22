@@ -78,12 +78,20 @@ class UnifiedMatchRange {
 ///
 /// `ٱ` مش من ضمن قواعد `normalizeArabic` لأنها نادرة في غير نص
 /// المصحف، ونص المصحف مليان بيها؛ فبنطابق «الرحمن» مع «ٱلرَّحۡمَٰنِ».
-String unifiedNormalize(String input) =>
-    normalizeArabic(input).replaceAll(_alefWasla, _alef);
+String unifiedNormalize(String input) => normalizeArabic(input)
+    .replaceAll(_alefWasla, _alef)
+    // التطويل (ـ) زخرفة كتابة لا حرف: «الرحــمن» و«الرحمن» واحد،
+    // فيُشال من الطرفين (استعلام ونص) حتى لا يكسر المطابقة ولا التظليل.
+    .replaceAll(_tatweel, '')
+    // فراغات متعددة/أسطر في الاستعلام لا تكسر مطابقة العبارة.
+    .replaceAll(_whitespace, ' ')
+    .trim();
 
 // بلا حروف عربية مكتوبة في الكود: نفس القيمتين بيونيكود.
 const String _alefWasla = '\u0671';
 const String _alef = '\u0627';
+const String _tatweel = '\u0640';
+final RegExp _whitespace = RegExp(r'\s+');
 
 /// طول المقتطف الافتراضي حول المطابقة.
 const int kUnifiedSnippetLength = 110;
@@ -94,7 +102,19 @@ const int kUnifiedSnippetLength = 110;
 UnifiedMatchRange? findUnifiedMatch(String raw, String query) {
   final needle = unifiedNormalize(query);
   if (needle.isEmpty || raw.isEmpty) return null;
+  final whole = _findNormalized(raw, needle);
+  if (whole != null) return whole;
+  // استعلام متعدد الكلمات قد يطابق بكلمات متفرقة في النص (لا عبارة
+  // واحدة): التظليل يقع على أول كلمة موجودة فعلًا بدل لا شيء.
+  for (final token in needle.split(' ')) {
+    if (token.isEmpty) continue;
+    final hit = _findNormalized(raw, token);
+    if (hit != null) return hit;
+  }
+  return null;
+}
 
+UnifiedMatchRange? _findNormalized(String raw, String needle) {
   // كل حرف في النص الخام له مقابل مطبّع (أو لا شيء لو اتشال).
   final normalized = StringBuffer();
   final origins = <int>[];
@@ -109,18 +129,27 @@ UnifiedMatchRange? findUnifiedMatch(String raw, String query) {
   if (at < 0) return null;
   final start = origins[at];
   final lastNormalized = at + needle.length - 1;
-  final end = origins[lastNormalized] + 1;
+  var end = origins[lastNormalized] + 1;
+  // تشكيل/تطويل تابع لآخر حرف يدخل داخل التظليل لا خارجه.
+  while (end < raw.length && _normalizeRune(raw.codeUnitAt(end)) == 0) {
+    end++;
+  }
   return UnifiedMatchRange(start, end);
 }
 
 /// تطبيع حرف واحد — لازم يطابق `unifiedNormalize` حرفًا بحرف.
 int _normalizeRune(int c) {
-  // تشكيل وعلامات ضبط قرآنية.
+  // تشكيل وعلامات ضبط قرآنية، والتطويل (ـ U+0640) مثلها: يُشال
+  // حتى يطابق `unifiedNormalize` حرفًا بحرف.
   if ((c >= 0x064B && c <= 0x065F) ||
+      c == 0x0640 ||
       c == 0x0670 ||
       (c >= 0x06D6 && c <= 0x06ED)) {
     return 0;
   }
+  // `normalizeArabic` بيصغّر الحروف اللاتينية في الاستعلام، فلازم
+  // النص الخام يتصغّر هنا كمان وإلا «vault» ما تظلّلش «Vault».
+  if (c >= 0x41 && c <= 0x5A) return c + 0x20;
   if (c == 0x0623 || c == 0x0625 || c == 0x0622 || c == 0x0671) return 0x0627;
   if (c == 0x0649) return 0x064A;
   if (c == 0x0629) return 0x0647;
@@ -151,6 +180,19 @@ class UnifiedSearchIndex {
   void addAll(Iterable<UnifiedSearchDoc> docs) {
     for (final doc in docs) {
       add(doc);
+    }
+  }
+
+  /// مسح مستندات مطابقة من الفهرس نهائيًا (قفل الخزنة يمسح
+  /// الملاحظات، وإخفاء الخزنة يمسح أداتها) — لا إخفاء عند العرض
+  /// فقط، فالنص نفسه لا يبقى في الذاكرة بعد المسح.
+  void removeWhere(bool Function(UnifiedSearchDoc doc) test) {
+    for (var i = _docs.length - 1; i >= 0; i--) {
+      if (!test(_docs[i])) continue;
+      _docs.removeAt(i);
+      _titles.removeAt(i);
+      _bodies.removeAt(i);
+      _keywords.removeAt(i);
     }
   }
 
@@ -219,6 +261,17 @@ class UnifiedSearchIndex {
     if (title.contains(needle)) return _titleContains;
     if (_keywords[i].contains(needle)) return _keywordContains;
     if (_bodies[i].contains(needle)) return _bodyContains;
+    // متعدد الكلمات: العبارة كاملة مش موجودة، لكن كل كلمة موجودة
+    // (متفرقة أو بترتيب مختلف) عبر حقول المستند — مطابقة أضعف من
+    // العبارة الواحدة في نفس الحقل، وأقوى كلما اجتمعت في حقل أعلى.
+    final tokens = needle.split(' ').where((t) => t.isNotEmpty).toList();
+    if (tokens.length < 2) return 0;
+    bool allIn(String field) => tokens.every(field.contains);
+    if (allIn(title)) return _titleContains - 10;
+    if (allIn('$title ${_keywords[i]}')) return _keywordContains - 10;
+    if (allIn('$title ${_keywords[i]} ${_bodies[i]}')) {
+      return _bodyContains - 10;
+    }
     return 0;
   }
 

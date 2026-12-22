@@ -21,6 +21,12 @@ const int kQuranAudioMinValidBytes = 50 * 1024;
 /// سقف أمان لملف آية واحدة (أطول آية عند ١٢٨k أقل من ميجا).
 const int kQuranAyahAudioMaxBytes = 5 * 1024 * 1024;
 
+/// أقل حجم لملف آية واحدة: حدّ واحد لقبول التنزيل وعدّ المحفوظ
+/// معًا. كان القبول ١KB والعدّ ٥٠KB، فآية قصيرة منزّلة بنجاح
+/// لا تُعدّ محفوظة وتُعاد محاولة تنزيلها كل مرة. سلامة المحتوى
+/// نفسها يفحصها اكتمال الحجم وترويسة MP3، لا هذا الحد وحده.
+const int kQuranAyahAudioMinValidBytes = 1024;
+
 /// رابط سورة كاملة (١٢٨ كيلوبت/ث).
 String quranSurahAudioUrl(int surah) =>
     'https://cdn.islamic.network/quran/audio-surah/128/'
@@ -78,11 +84,56 @@ abstract final class QuranAudioStore {
     for (var n = first; n <= last; n++) {
       final file = await fileForAyah(n);
       if (await file.exists() &&
-          await file.length() >= kQuranAudioMinValidBytes) {
+          await file.length() >= kQuranAyahAudioMinValidBytes) {
         out.add(n);
       }
     }
     return out;
+  }
+
+  /// حذف ملف `.part` بهدوء: فشل الحذف لا يخفي خطأ التنزيل الأصلي.
+  static Future<void> _deletePart(File tmp) async {
+    try {
+      if (await tmp.exists()) await tmp.delete();
+    } catch (_) {
+      // يبقى للتنظيف اللاحق؛ الخطأ الأصلي أهم.
+    }
+  }
+
+  /// ترويسة MP3 صالحة؟ إما وسم ID3 أو مزامنة إطار MPEG
+  /// (0xFF ثم ثلاث بتات مزامنة). ردّ خطأ HTML/JSON بحجم مقبول
+  /// كان يُحفظ كأنه صوت قبل هذا الفحص.
+  static Future<bool> _hasMp3Header(File tmp) async {
+    final raf = await tmp.open();
+    try {
+      final head = await raf.read(3);
+      if (head.length < 3) return false;
+      final isId3 = head[0] == 0x49 && head[1] == 0x44 && head[2] == 0x33;
+      final isFrameSync = head[0] == 0xFF && (head[1] & 0xE0) == 0xE0;
+      return isId3 || isFrameSync;
+    } finally {
+      await raf.close();
+    }
+  }
+
+  /// تحقق ما بعد التنزيل قبل اعتماد الملف: اكتمال الحجم المعلن
+  /// (ملف مقطوع عند contentLength معروف يُرفض ولو تجاوز الحد
+  /// الأدنى)، والحد الأدنى، وترويسة MP3.
+  static Future<void> _validateDownloaded(
+    File tmp, {
+    required int received,
+    required int total,
+    required int minBytes,
+  }) async {
+    if (total > 0 && received != total) {
+      throw const QuranAudioException('truncated');
+    }
+    if (received < minBytes) {
+      throw const QuranAudioException('short_body');
+    }
+    if (!await _hasMp3Header(tmp)) {
+      throw const QuranAudioException('invalid_mp3');
+    }
   }
 
   /// تنزيل آية واحدة (نفس القواعد: ملف مؤقت ثم إعادة تسمية).
@@ -91,6 +142,7 @@ abstract final class QuranAudioStore {
     void Function(int received, int total)? onProgress,
   }) async {
     final file = await fileForAyah(globalAyah);
+    final tmp = File('${file.path}.part');
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 15);
     try {
@@ -102,7 +154,6 @@ abstract final class QuranAudioStore {
         throw QuranAudioException('http_${res.statusCode}');
       }
       final total = res.contentLength > 0 ? res.contentLength : 0;
-      final tmp = File('${file.path}.part');
       final sink = tmp.openWrite();
       var received = 0;
       try {
@@ -117,13 +168,19 @@ abstract final class QuranAudioStore {
       } finally {
         await sink.close();
       }
-      if (received < 1024) {
-        if (await tmp.exists()) await tmp.delete();
-        throw const QuranAudioException('short_body');
-      }
+      await _validateDownloaded(
+        tmp,
+        received: received,
+        total: total,
+        minBytes: kQuranAyahAudioMinValidBytes,
+      );
       if (await file.exists()) await file.delete();
       await tmp.rename(file.path);
       return file;
+    } catch (_) {
+      // أي فشل (شبكة/مهلة/حجم/تحقق) لا يترك `.part` وراءه.
+      await _deletePart(tmp);
+      rethrow;
     } finally {
       client.close(force: true);
     }
@@ -198,6 +255,7 @@ abstract final class QuranAudioStore {
       ..connectionTimeout = const Duration(seconds: 15);
     try {
       Object? lastError;
+      File? tmp;
       for (var attempt = 0; attempt < 3; attempt++) {
         try {
           final req = await client
@@ -209,7 +267,7 @@ abstract final class QuranAudioStore {
             continue;
           }
           final total = res.contentLength > 0 ? res.contentLength : 0;
-          final tmp = File('${file.path}.part');
+          tmp = File('${file.path}.part');
           final sink = tmp.openWrite();
           var received = 0;
           var tooBig = false;
@@ -229,19 +287,23 @@ abstract final class QuranAudioStore {
             await sink.close();
           }
           if (tooBig) {
-            if (await tmp.exists()) await tmp.delete();
             throw const QuranAudioException('too_large');
           }
-          if (received < kQuranAudioMinValidBytes) {
-            if (await tmp.exists()) await tmp.delete();
-            lastError = const QuranAudioException('short_body');
-            continue;
-          }
+          // مقطوع/قصير/ليس MP3: يرمي، فيحذف catch ملف `.part`
+          // وتُعاد المحاولة كأي فشل تنزيل آخر.
+          await _validateDownloaded(
+            tmp,
+            received: received,
+            total: total,
+            minBytes: kQuranAudioMinValidBytes,
+          );
           if (await file.exists()) await file.delete();
           await tmp.rename(file.path);
           return file;
         } catch (e) {
           lastError = e;
+          // لا `.part` باقيًا بعد أي محاولة فاشلة، مهما كان السبب.
+          if (tmp != null) await _deletePart(tmp);
         }
       }
       throw lastError is QuranAudioException

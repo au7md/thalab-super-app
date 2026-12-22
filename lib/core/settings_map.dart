@@ -115,6 +115,22 @@ const List<SettingsEntry> kSettingsMap = [
     keywords: ['لون التمييز', 'الألوان', 'accent', 'color', 'colour'],
   ),
   SettingsEntry(
+    id: 'app_font',
+    section: SettingsSection.appearance,
+    destination: SettingsDestination.inPlace,
+    anchor: SettingsAnchor.appearance,
+    keywords: [
+      'الخط',
+      'خط التطبيق',
+      'الخطوط',
+      'font',
+      'typeface',
+      'Cairo',
+      'Alexandria',
+      'Readex Pro',
+    ],
+  ),
+  SettingsEntry(
     id: 'language',
     section: SettingsSection.language,
     destination: SettingsDestination.inPlace,

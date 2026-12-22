@@ -43,6 +43,10 @@ void main() {
     expect(isBackupSecretKey('prayer_method_override'), isFalse);
     expect(isBackupSecretKey('saved_lat'), isFalse);
     expect(isBackupSecretKey('quran_last_page'), isFalse);
+    // خط التطبيق المختار تفضيل مظهر يسافر في النسخة، ومفتاح
+    // إظهار رقم صفحة المصحف ميت (لا قارئ له) فمحجوب كالمجهول.
+    expect(isBackupSecretKey('app_font_family'), isFalse);
+    expect(isBackupSecretKey('mushaf_show_page_number'), isTrue);
     // الختمة وعلامات الآيات عادت جزءًا من المصحف: بياناتها تدخل النسخة.
     for (final key in [
       'quran_verse_marks_json',

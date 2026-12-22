@@ -495,6 +495,12 @@ abstract final class _MushafStore {
           plans.sort((a, b) => a.number.compareTo(b.number));
           return plans;
         }
+        // قائمة خطط فارغة صريحة («[]») تعني أن المستخدم حذف آخر
+        // ختمة: لا نسقط للختمة القديمة أدناه فتُحيا من جديد.
+        if (decoded is List ||
+            (decoded is Map && decoded['plans'] is List)) {
+          return const [];
+        }
       } catch (e) {
         ErrorLog.instance.record(
           'quran: khatma plans JSON unreadable',
@@ -547,11 +553,14 @@ abstract final class _MushafStore {
   }) async {
     final sorted = [...plans]..sort((a, b) => a.number.compareTo(b.number));
     if (sorted.isEmpty) {
+      // حذف آخر ختمة يمسح المفاتيح القديمة نفسها، لا يصفّرها:
+      // وجودها (حتى فارغة/صفرًا) كان يجعل loadKhatmas يعتبرها
+      // ختمة قديمة ويُحيي المحذوفة عند أول فتح تالٍ.
       await prefs.remove(_kKhatmaPlansKey);
       await prefs.remove('khatmah_goal_days');
-      await prefs.setStringList('quran_completed_pages', const []);
-      await prefs.setInt('khatmah_pages_read', 0);
-      await prefs.setBool('quran_is_khatmah_entry', false);
+      await prefs.remove('quran_completed_pages');
+      await prefs.remove('khatmah_pages_read');
+      await prefs.remove('quran_is_khatmah_entry');
       return;
     }
     await prefs.setString(

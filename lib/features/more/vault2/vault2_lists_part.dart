@@ -49,7 +49,13 @@ extension _Vault2ListsPart on _Vault2ScreenState {
   Widget _vaultLeading(BuildContext context, int tab, Vault2Item item) {
     final badge = _vaultBadge(context, tab);
     if (item.kind != Vault2Kind.photo) return badge;
-    return _VaultThumb(itemId: item.id, fallback: badge);
+    // مفتاح بهوية العنصر: صف مُعاد تدويره لصورة أخرى لا يرث حالة
+    // (وبايتات) الصورة السابقة ولو لحظة.
+    return _VaultThumb(
+      key: ValueKey<String>('vault-thumb-${item.id}'),
+      itemId: item.id,
+      fallback: badge,
+    );
   }
 
   Widget _itemRow(BuildContext context, Vault2Item item) {
@@ -329,7 +335,11 @@ extension _Vault2ListsPart on _Vault2ScreenState {
 /// وترجع لشارة النوع لو المصغّرة غائبة أو تالفة أو الخزنة مقفولة
 /// (readThumb يرجع null بلا مفتاح). الصف لا يسقط أبدًا بسبب صورة.
 class _VaultThumb extends StatefulWidget {
-  const _VaultThumb({required this.itemId, required this.fallback});
+  const _VaultThumb({
+    super.key,
+    required this.itemId,
+    required this.fallback,
+  });
 
   final String itemId;
   final Widget fallback;
@@ -347,9 +357,27 @@ class _VaultThumbState extends State<_VaultThumb> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(_VaultThumb oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.itemId == widget.itemId) return;
+    // نفس الموضع لعنصر جديد: امسح القديم فورًا وحمّل الجديد.
+    _bytes = null;
+    _load();
+  }
+
   Future<void> _load() async {
-    final bytes = await Vault2Store.instance.readThumb(widget.itemId);
-    if (!mounted || bytes == null || bytes.isEmpty) return;
+    final itemId = widget.itemId;
+    final bytes = await Vault2Store.instance.readThumb(itemId);
+    // نتيجة متأخرة لعنصر لم يعد معروضًا، أو خزنة قُفلت أثناء
+    // القراءة: لا تُعرض ولا تُحتفظ بها في حالة الصف.
+    if (!mounted ||
+        widget.itemId != itemId ||
+        !Vault2Store.instance.unlocked ||
+        bytes == null ||
+        bytes.isEmpty) {
+      return;
+    }
     setState(() => _bytes = bytes);
   }
 
@@ -363,6 +391,10 @@ class _VaultThumbState extends State<_VaultThumb> {
         bytes,
         width: 40,
         height: 40,
+        // فك ترميز بحجم العرض الفعلي (40 × كثافة الشاشة) لا بحجم
+        // المصغّرة الكامل: ذاكرة أقل وصفوف أسرع بلا فرق مرئي.
+        cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
+        cacheHeight: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
         fit: BoxFit.cover,
         gaplessPlayback: true,
         filterQuality: FilterQuality.low,

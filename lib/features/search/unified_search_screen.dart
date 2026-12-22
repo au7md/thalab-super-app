@@ -24,6 +24,7 @@ import '../../core/theme.dart';
 import '../../core/unified_search.dart';
 import '../../core/vault2_models.dart';
 import '../../core/vault2_store.dart';
+import '../../core/vault_visibility.dart';
 import '../../l10n/app_localizations.dart';
 import '../more/more_registry.dart';
 import '../rafiq/quran_screen.dart';
@@ -52,19 +53,69 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
   @override
   void initState() {
     super.initState();
+    // قفل الخزنة أو إخفاؤها أثناء فتح الشاشة ينعكس فورًا: الملاحظات
+    // تُمسح من الفهرس والنتائج، وأداة الخزنة المخفية تختفي.
+    Vault2Store.instance.addListener(_onVaultLockChanged);
+    VaultVisibility.hidden.addListener(_onVaultHiddenChanged);
     // بعد أول إطار: الترجمة والـTheme محتاجين الـcontext يكون جاهز.
     WidgetsBinding.instance.addPostFrameCallback((_) => _boot());
+  }
+
+  void _onVaultLockChanged() {
+    if (Vault2Store.instance.unlocked) return;
+    _controller.wipeVaultNotes();
+    _purgeResults((hit) => hit.doc.kind == UnifiedSearchKind.note);
+  }
+
+  void _onVaultHiddenChanged() {
+    if (!VaultVisibility.hidden.value) return;
+    _controller.wipeVaultTool();
+    _purgeResults(
+      (hit) => hit.doc.kind == UnifiedSearchKind.tool && hit.doc.id == 'vault',
+    );
+  }
+
+  /// حذف نتائج معروضة فورًا (قفل/إخفاء) بلا انتظار بحث جديد،
+  /// وتحديث إجمالي تصنيفها حتى لا يبقى «شوف الكل» بعدد شبح.
+  void _purgeResults(bool Function(UnifiedSearchHit hit) test) {
+    final results = _results;
+    if (results == null || !results.hits.any(test)) return;
+    final hits = results.hits.where((hit) => !test(hit)).toList();
+    final totals = Map<UnifiedSearchKind, int>.of(results.totalsByKind);
+    for (final kind in UnifiedSearchKind.values) {
+      final removed = results.hits
+          .where((hit) => hit.doc.kind == kind && test(hit))
+          .length;
+      if (removed == 0) continue;
+      final remaining = hits.where((hit) => hit.doc.kind == kind).length;
+      final total = (totals[kind] ?? remaining + removed) - removed;
+      if (total <= 0) {
+        totals.remove(kind);
+      } else {
+        totals[kind] = total < remaining ? remaining : total;
+      }
+    }
+    if (!mounted) {
+      _results = UnifiedSearchResults(hits, totals);
+      return;
+    }
+    setState(() => _results = UnifiedSearchResults(hits, totals));
   }
 
   Future<void> _boot() async {
     final l10n = AppLocalizations.of(context);
     final store = Vault2Store.instance;
+    // حالة الإخفاء المحفوظة قبل بناء الفهرس، وإلا أداة خزنة مخفية
+    // تظهر لأن القيمة الحية لسه بافتراضيها قبل أول تحميل.
+    final vaultHidden = await VaultVisibility.load();
+    if (!mounted) return;
     // الملاحظات بتروح للبحث بس لو الجيب مفتوح أصلًا — بلا فتح ولا PIN.
     final items = store.unlocked ? store.items : const <Vault2Item>[];
     _controller.ensureLoaded(
       l10n: l10n,
       vaultItems: items,
       nowMs: DateTime.now().millisecondsSinceEpoch,
+      vaultHidden: vaultHidden,
     );
     final recent = await SearchHistory.load();
     if (!mounted) return;
@@ -77,6 +128,8 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
 
   @override
   void dispose() {
+    Vault2Store.instance.removeListener(_onVaultLockChanged);
+    VaultVisibility.hidden.removeListener(_onVaultHiddenChanged);
     _timer?.cancel();
     _input.dispose();
     _focus.dispose();
@@ -93,10 +146,17 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
       });
       return;
     }
+    // استعلام جديد = عرض مجمّع من الأول: توسيع تصنيف لاستعلام
+    // سابق لا يلتصق بالجديد ويخفي باقي التصنيفات.
+    if (_expanded != null) setState(() => _expanded = null);
     _timer = Timer(_debounce, () => _run(query, remember: false));
   }
 
   Future<void> _run(String query, {required bool remember}) async {
+    // دفاع أخير لو القفل حصل بلا إشعار وصلنا: لا بحث في ملاحظات
+    // خزنة مقفولة أبدًا.
+    if (!Vault2Store.instance.unlocked) _controller.wipeVaultNotes();
+    if (VaultVisibility.hidden.value) _controller.wipeVaultTool();
     final limits = _expanded == null
         ? null
         : <UnifiedSearchKind, int>{_expanded!: 50};
@@ -117,6 +177,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
   }
 
   void _useRecent(String query) {
+    _expanded = null;
     _input.text = query;
     _input.selection = TextSelection.collapsed(offset: query.length);
     _run(query, remember: true);
@@ -128,7 +189,32 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     setState(() => _recent = const <String>[]);
   }
 
+  /// فتح نتيجة = بحث ناجح يستحق السجل، حتى لو المستخدم ما ضغطش
+  /// زر البحث في الكيبورد (المسار الشائع: كتابة ثم نقر نتيجة).
+  Future<void> _rememberCurrentQuery() async {
+    final query = _input.text.trim();
+    if (query.isEmpty) return;
+    final recent = await SearchHistory.remember(query);
+    if (!mounted) return;
+    setState(() => _recent = recent);
+  }
+
   Future<void> _openHit(UnifiedSearchHit hit) async {
+    // تحقق قابلية الفتح أولًا: نتيجة لا تفتح لا تدخل السجل.
+    if (hit.doc.kind == UnifiedSearchKind.ayah) {
+      final parts = hit.doc.id.split(':');
+      if (parts.length != 2 ||
+          int.tryParse(parts[0]) == null ||
+          int.tryParse(parts[1]) == null) {
+        return;
+      }
+    }
+    if (hit.doc.kind == UnifiedSearchKind.tool &&
+        !MoreRegistry.all.any((t) => t.id == hit.doc.id)) {
+      return;
+    }
+    await _rememberCurrentQuery();
+    if (!mounted) return;
     switch (hit.doc.kind) {
       case UnifiedSearchKind.ayah:
         final parts = hit.doc.id.split(':');
@@ -185,7 +271,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                   IconButton(
                     tooltip: l10n.commonBack,
                     onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: Icon(Icons.arrow_back_rounded, color: ThalabPalette.text(context)),
                   ),
                   Expanded(
                     child: TextField(
@@ -194,15 +280,27 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                       textInputAction: TextInputAction.search,
                       onChanged: _onChanged,
                       onSubmitted: _submit,
+                      style: TextStyle(color: ThalabPalette.text(context)),
                       decoration: InputDecoration(
                         hintText: l10n.searchHint,
+                        hintStyle: TextStyle(
+                          color: ThalabPalette.muted(context),
+                        ),
                         isDense: true,
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          size: 20,
+                          color: ThalabPalette.muted(context),
+                        ),
                         suffixIcon: query.isEmpty
                             ? null
                             : IconButton(
                                 tooltip: l10n.commonClose,
-                                icon: const Icon(Icons.close_rounded, size: 18),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: ThalabPalette.muted(context),
+                                ),
                                 onPressed: () {
                                   _input.clear();
                                   _onChanged('');
@@ -245,7 +343,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: ThalabPalette.ink.withValues(alpha: 0.65),
+                  color: ThalabPalette.muted(context),
                 ),
               ),
             ),
@@ -261,10 +359,19 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         for (final entry in _recent)
           ListTile(
             dense: true,
-            leading: const Icon(Icons.history_rounded, size: 18),
+            leading: Icon(
+              Icons.history_rounded,
+              size: 18,
+              color: ThalabPalette.muted(context),
+            ),
             // خط التطبيق صريحًا: listTileTheme في الثيم بيحدد حجم ووزن
             // بلا عائلة خط، فالعنوان بياخد خط المنصة.
-            title: Text(entry, style: theme.textTheme.bodyLarge),
+            title: Text(
+              entry,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: ThalabPalette.text(context),
+              ),
+            ),
             onTap: () => _useRecent(entry),
           ),
       ],
@@ -284,14 +391,15 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               Icon(
                 Icons.search_off_rounded,
                 size: 42,
-                color: ThalabPalette.ink.withValues(alpha: 0.35),
+                color: ThalabPalette.muted(context),
               ),
               const SizedBox(height: 12),
               Text(
                 l10n.searchEmptyTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
+                  color: ThalabPalette.text(context),
                 ),
               ),
               const SizedBox(height: 6),
@@ -300,7 +408,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12.5,
-                  color: ThalabPalette.ink.withValues(alpha: 0.6),
+                  color: ThalabPalette.muted(context),
                 ),
               ),
             ],
@@ -327,9 +435,10 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               Expanded(
                 child: Text(
                   _groupTitle(l10n, kind),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w900,
+                    color: ThalabPalette.text(context),
                   ),
                 ),
               ),
@@ -354,7 +463,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                   l10n.searchGroupCount(_digits(total)),
                   style: TextStyle(
                     fontSize: 12,
-                    color: ThalabPalette.ink.withValues(alpha: 0.55),
+                    color: ThalabPalette.muted(context),
                   ),
                 ),
             ],
@@ -391,9 +500,10 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               children: [
                 Text(
                   hit.doc.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
+                    color: ThalabPalette.text(context),
                   ),
                 ),
                 if (hit.snippet.isNotEmpty) ...[
@@ -413,13 +523,24 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     final match = hit.snippetMatch;
     // نص الآية بخط القرآن المستخدم في شاشات المصحف، ونص الذكر بخط
     // Amiri: الاتنين فيهم علامات وقف قرآنية مش في خط الواجهة.
+    // لون النص من أسطح الثيم (ليلي/نهاري) صريحًا: خطوط GoogleFonts
+    // بلا لون كانت ترث الافتراضي وقد تختفي ليلًا فوق البطاقة.
     final base = switch (hit.doc.kind) {
       UnifiedSearchKind.ayah => GoogleFonts.amiriQuran(
         fontSize: 17,
         height: 2.0,
+        color: ThalabPalette.text(context),
       ),
-      UnifiedSearchKind.dhikr => GoogleFonts.amiri(fontSize: 14, height: 1.95),
-      _ => const TextStyle(fontSize: 12.5, height: 1.8),
+      UnifiedSearchKind.dhikr => GoogleFonts.amiri(
+        fontSize: 14,
+        height: 1.95,
+        color: ThalabPalette.muted(context),
+      ),
+      _ => TextStyle(
+        fontSize: 12.5,
+        height: 1.8,
+        color: ThalabPalette.muted(context),
+      ),
     };
     if (match == null ||
         match.start < 0 ||

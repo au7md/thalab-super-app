@@ -45,6 +45,7 @@ const Set<String> _allowedStringKeys = <String>{
   // المظهر واللغة
   'app_theme_mode',
   'app_accent_preset',
+  'app_font_family',
   'app_locale',
   // مواقيت وموقع
   'prayer_method',
@@ -127,7 +128,6 @@ const Set<String> _allowedBoolKeys = <String>{
   'calendar_show_white',
   'quran_night_paper',
   'mushaf_keep_awake',
-  'mushaf_show_page_number',
   'tasbih_auto_next',
   'tasbih_open_target',
   'tasbih_repeat_rounds',
