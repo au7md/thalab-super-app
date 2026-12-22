@@ -1229,14 +1229,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rafiqHomeGreeting => 'السلام عليكم ورحمة الله وبركاته';
-
-  @override
-  String rafiqHomeGreetingNamed(String name) {
-    return 'السلام عليكم يا $name';
-  }
-
-  @override
   String get rafiqHomeEnableNotificationsSnack =>
       'فعّل الإشعارات من إعدادات الهاتف حتى يصلك الأذان في وقته';
 
@@ -7763,22 +7755,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreToolRamadanTitle => 'رمضان';
 
   @override
-  String get rafiqHomeGreetingSub => 'صباحك عطر بذكر الله 🌿';
+  String get rafiqBannerSearch => 'ابحث في رفيق';
 
   @override
-  String get rafiqHomeGreetingFajr => 'فجرك نور وبركة 🌅';
+  String get rafiqBannerPhrase0 => 'ليلك راحة وسلام 🤎';
 
   @override
-  String get rafiqHomeGreetingNoon => 'ظهرك طمأنينة ورضا ☀️';
+  String get rafiqBannerPhrase1 => 'أستغفر الله العظيم 🌱';
 
   @override
-  String get rafiqHomeGreetingAsr => 'عصرك سكينة وقبول 🌤️';
+  String get rafiqBannerPhrase2 => 'فجرك نور وبركة 🌿';
 
   @override
-  String get rafiqHomeGreetingEvening => 'مساؤك سكينة وطمأنينة 🌆';
+  String get rafiqBannerPhrase3 => 'صلِّ على النبي ﷺ 🤎';
 
   @override
-  String get rafiqHomeGreetingNight => 'ليلك هدوء وراحة بال 🌙';
+  String get rafiqBannerPhrase4 => 'سبحان الله وبحمده ☘️';
+
+  @override
+  String get rafiqBannerPhrase5 => 'اللهم ارزقنا القبول 🌱';
+
+  @override
+  String get rafiqBannerPhrase6 => 'ظهرك طمأنينة ورضا 🍂';
+
+  @override
+  String get rafiqBannerPhrase7 => 'صلِّ على النبي ﷺ 🌿';
+
+  @override
+  String get rafiqBannerPhrase8 => 'عصرك سكينة وقبول 🍂';
+
+  @override
+  String get rafiqBannerPhrase9 => 'مساؤك طمأنينة ورضا 🤎';
+
+  @override
+  String get rafiqBannerPhrase10 => 'أستغفر الله العظيم ☘️';
+
+  @override
+  String get rafiqBannerPhrase11 => 'ليلك هدوء وراحة بال 🌱';
+
+  @override
+  String get rafiqBannerKindTime => 'جملة الوقت';
+
+  @override
+  String get rafiqBannerKindDhikr => 'ذكر';
+
+  @override
+  String get rafiqBannerKindDua => 'دعوة';
+
+  @override
+  String get rafiqBannerKindSalawat => 'صلاة على النبي';
 
   @override
   String get rafiqHomeArkanak => 'أركانك';

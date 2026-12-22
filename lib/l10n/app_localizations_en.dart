@@ -1241,14 +1241,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rafiqHomeGreeting => 'As-salamu alaykum wa rahmatullah';
-
-  @override
-  String rafiqHomeGreetingNamed(String name) {
-    return 'As-salamu alaykum, $name';
-  }
-
-  @override
   String get rafiqHomeEnableNotificationsSnack =>
       'Enable notifications in your phone settings so the adhan reaches you on time';
 
@@ -7805,26 +7797,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreToolRamadanTitle => 'Ramadan';
 
   @override
-  String get rafiqHomeGreetingSub =>
-      'May your morning be fragrant with remembrance 🌿';
+  String get rafiqBannerSearch => 'Search in Rafiq';
 
   @override
-  String get rafiqHomeGreetingFajr => 'May your dawn be light and blessing 🌅';
+  String get rafiqBannerPhrase0 => 'May your night be rest and peace 🤎';
 
   @override
-  String get rafiqHomeGreetingNoon =>
-      'May your noon be tranquility and contentment ☀️';
+  String get rafiqBannerPhrase1 => 'I seek Allah\'s forgiveness 🌱';
 
   @override
-  String get rafiqHomeGreetingAsr =>
-      'May your afternoon be serenity and acceptance 🌤️';
+  String get rafiqBannerPhrase2 => 'May your dawn be light and blessing 🌿';
 
   @override
-  String get rafiqHomeGreetingEvening =>
-      'May your evening be serenity and peace 🌆';
+  String get rafiqBannerPhrase3 => 'Send blessings on the Prophet ﷺ 🤎';
 
   @override
-  String get rafiqHomeGreetingNight => 'May your night be calm and restful 🌙';
+  String get rafiqBannerPhrase4 => 'Glory be to Allah and praise Him ☘️';
+
+  @override
+  String get rafiqBannerPhrase5 => 'O Allah, grant us acceptance 🌱';
+
+  @override
+  String get rafiqBannerPhrase6 => 'May your noon be tranquility 🍂';
+
+  @override
+  String get rafiqBannerPhrase7 => 'Send blessings on the Prophet ﷺ 🌿';
+
+  @override
+  String get rafiqBannerPhrase8 => 'May your afternoon be serenity 🍂';
+
+  @override
+  String get rafiqBannerPhrase9 => 'May your evening be tranquility 🤎';
+
+  @override
+  String get rafiqBannerPhrase10 => 'I seek Allah\'s forgiveness ☘️';
+
+  @override
+  String get rafiqBannerPhrase11 => 'May your night be calm and restful 🌱';
+
+  @override
+  String get rafiqBannerKindTime => 'Time phrase';
+
+  @override
+  String get rafiqBannerKindDhikr => 'Remembrance';
+
+  @override
+  String get rafiqBannerKindDua => 'Supplication';
+
+  @override
+  String get rafiqBannerKindSalawat => 'Blessings on the Prophet';
 
   @override
   String get rafiqHomeArkanak => 'Your corners';
