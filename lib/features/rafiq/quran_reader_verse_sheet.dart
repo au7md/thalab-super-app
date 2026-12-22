@@ -213,6 +213,17 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                             onTap: () => _openTafsirSheet(surahNum, verseNum),
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _verseActionTile(
+                            icon: Icons.graphic_eq_rounded,
+                            label: l10n.quranAudioOpen,
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              _openQuranAudioSheet(surahNum);
+                            },
+                          ),
+                        ),
                       ],
                     ),
                   ],
