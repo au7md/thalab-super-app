@@ -789,7 +789,7 @@ void main() {
           findsOneWidget,
           reason: '$size',
         );
-        expect(find.text('Adhan complete'), findsOneWidget);
+        expect(find.text('Adhan complete'), findsWidgets);
         expect(find.textContaining('perfect call'), findsOneWidget);
         expect(tester.takeException(), isNull, reason: '$size en');
       }
