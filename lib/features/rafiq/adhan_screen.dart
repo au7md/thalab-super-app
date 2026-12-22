@@ -1497,7 +1497,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
             const SizedBox(width: 11),
             Semantics(
               button: true,
-              label: l10n.prayerWidgetShortcutQibla,
+              label: l10n.widgetShortcutQibla,
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
@@ -1543,7 +1543,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                '${l10n.prayerWidgetShortcutQibla} · $degrees',
+                                '${l10n.widgetShortcutQibla} · $degrees',
                                 maxLines: 1,
                                 softWrap: false,
                                 style: TextStyle(

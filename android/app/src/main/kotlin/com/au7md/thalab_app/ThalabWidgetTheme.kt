@@ -2,39 +2,306 @@ package com.au7md.thalab_app
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.Build
 import android.util.SizeF
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 
 // =============================================================================
-// نظام الويدجت الخمس «اللوح الزجاجي» كما في التصور المعتمد
-// بالضبط: سطح شفاف فوق خلفية هاتف المستخدم نفسها بلا بطاقات
-// صلبة، حدّ أبيض خفيف وحواف 26dp، حبر #F4EFE4 وباهت #C9C2B2،
-// ولمسة برتقالية واحدة #E8A15C/#F0B27A لكل الويدجت، والثعلب
-// شفاف بلا خلفية دائمًا. لا نجوم ولا هلال، ولا ويدجت «يومي».
+// نظام الويدجت الأربع «الكحلي العملي» رقم ١ كما اعتمده أحمد:
+// الصلاة ٤×٢، الصوتيات ٤×١، الاختصارات ٢×٢، رمضان ٢×٢.
+// الافتراضي كحلي #1D2C4D ← #14213D، حواف 26dp، لمسة برتقالية
+// #F2A65A، وثعلب شفاف صغير في عدّاد الصلاة. لا سبحة ولا يومي.
+// قاعدة التخصيص في إعدادات «المزيد» تغيّر السطح (كحلي/فاتح/داكن)
+// والشفافية واللمسة والحواف وحجم الخط وما يظهر والاختصارات؛
+// الافتراضي يبقى التصميم المعتمد حرفيًا لمن لم يخصّص شيئًا.
+// الخطوط: sans-serif للنص وsans-serif-medium للعناوين والأرقام
+// في كل الويدجت، بأحجام وتباعدات واحدة عربيًا وإنجليزيًا حتى لا
+// تتفاوت العائلات والأوزان بين سطح وآخر.
 // =============================================================================
+
+/** اختيارات قاعدة تخصيص الويدجت كما تصل في لقطة التطبيق. */
+data class ThalabWidgetCustom(
+    val surface: String = "navy",
+    val opacity: String = "solid",
+    val accent: String = "orange",
+    val radius: String = "balanced",
+    val textScale: Float = 1f,
+    val showFox: Boolean = true,
+    val showLocation: Boolean = true,
+    val showHijri: Boolean = true,
+    val showPrayerIcons: Boolean = true,
+    val countdownSeconds: Boolean = true,
+    val showAudioProgress: Boolean = true,
+    val showShortcutLabels: Boolean = true,
+    val showRamadanDua: Boolean = true,
+    val shortcuts: List<String> = listOf("mushaf", "adhkar", "gallery", "more")
+) {
+    val ink: Int
+        get() = when (surface) {
+            "light" -> 0xFF14213D.toInt()
+            "dark" -> 0xFFF7F3EA.toInt()
+            else -> 0xFFFFFFFF.toInt()
+        }
+
+    val muted: Int
+        get() = when (surface) {
+            "light" -> 0xFF5D6B82.toInt()
+            "dark" -> 0xFFB9C0CC.toInt()
+            else -> 0xFFC7D2E8.toInt()
+        }
+
+    val accentColor: Int
+        get() = when (accent) {
+            "gold" -> 0xFFE7B958.toInt()
+            "teal" -> 0xFF39C2A5.toInt()
+            "blue" -> 0xFF6EA8FE.toInt()
+            "rose" -> 0xFFF28BA8.toInt()
+            else -> 0xFFF2A65A.toInt()
+        }
+
+    val onAccent: Int get() = 0xFF231303.toInt()
+}
+
 object ThalabWidgetTheme {
+    const val INK = 0xFFFFFFFF.toInt()
+    const val MUTED = 0xFFC7D2E8.toInt()
+    const val ACCENT = 0xFFF2A65A.toInt()
+    const val ON_ACCENT = 0xFF231303.toInt()
 
-    // ألوان التصور نفسها؛ الرسومات في res/drawable/widget_glass_*
-    const val INK = 0xFFF4EFE4.toInt()
-    const val MUTED = 0xFFC9C2B2.toInt()
-    const val CREAM = 0xFFF4EFE4.toInt()
-    const val ACCENT = 0xFFF0B27A.toInt()
-    const val ACCENT_DEEP = 0xFFE8A15C.toInt()
-    const val ON_ACCENT = 0xFF2B1A08.toInt()
-
-    /** درجات المقاس الثلاث لكل ويدجت: واسع ومربع وشريط. */
+    /** درجات المقاس الثلاث لكل ويدجت عند التحجيم: واسع ومربع وشريط. */
     enum class Variant { WIDE, SQUARE, STRIP }
+
+    private val shortcutOptions = setOf(
+        "mushaf", "adhkar", "gallery", "more", "qibla",
+        "calendar", "qr", "music", "ramadan"
+    )
+    private val defaultShortcuts =
+        listOf("mushaf", "adhkar", "gallery", "more")
+
+    /** قراءة التخصيص من اللقطة؛ أي قيمة غريبة تعود للافتراضي المعتمد. */
+    fun custom(context: Context): ThalabWidgetCustom {
+        val json = ThalabWidgetStore.snapshot(context)
+            ?.optJSONObject("custom") ?: return ThalabWidgetCustom()
+        fun choice(key: String, allowed: Set<String>, fallback: String): String {
+            val value = json.optString(key)
+            return if (value in allowed) value else fallback
+        }
+        val shortcuts = ArrayList<String>()
+        val raw = json.optJSONArray("shortcuts")
+        if (raw != null) {
+            for (i in 0 until raw.length()) {
+                val value = raw.optString(i)
+                if (value in shortcutOptions && value !in shortcuts) {
+                    shortcuts.add(value)
+                }
+            }
+        }
+        for (fallback in defaultShortcuts) {
+            if (shortcuts.size >= 4) break
+            if (fallback !in shortcuts) shortcuts.add(fallback)
+        }
+        return ThalabWidgetCustom(
+            surface = choice(
+                "surface", setOf("navy", "light", "dark"), "navy"
+            ),
+            opacity = choice(
+                "opacity", setOf("solid", "soft", "translucent"), "solid"
+            ),
+            accent = choice(
+                "accent",
+                setOf("orange", "gold", "teal", "blue", "rose"),
+                "orange"
+            ),
+            radius = choice(
+                "radius", setOf("compact", "balanced", "round"), "balanced"
+            ),
+            textScale = when (json.optString("textSize")) {
+                "compact" -> 0.94f
+                "large" -> 1.08f
+                else -> 1f
+            },
+            showFox = json.optBoolean("showFox", true),
+            showLocation = json.optBoolean("showLocation", true),
+            showHijri = json.optBoolean("showHijri", true),
+            showPrayerIcons = json.optBoolean("showPrayerIcons", true),
+            countdownSeconds = json.optBoolean("countdownSeconds", true),
+            showAudioProgress = json.optBoolean("showAudioProgress", true),
+            showShortcutLabels = json.optBoolean("showShortcutLabels", true),
+            showRamadanDua = json.optBoolean("showRamadanDua", true),
+            shortcuts = shortcuts.take(4)
+        )
+    }
+
+    fun applyRoot(views: RemoteViews, custom: ThalabWidgetCustom) {
+        views.setInt(
+            R.id.w_root, "setBackgroundResource", backgroundResource(custom)
+        )
+    }
+
+    fun backgroundResource(custom: ThalabWidgetCustom): Int =
+        when (custom.surface) {
+            "light" -> when (custom.opacity) {
+                "soft" -> when (custom.radius) {
+                    "compact" -> R.drawable.widget_navy_surface_light_soft_compact
+                    "round" -> R.drawable.widget_navy_surface_light_soft_round
+                    else -> R.drawable.widget_navy_surface_light_soft_balanced
+                }
+                "translucent" -> when (custom.radius) {
+                    "compact" ->
+                        R.drawable.widget_navy_surface_light_translucent_compact
+                    "round" ->
+                        R.drawable.widget_navy_surface_light_translucent_round
+                    else ->
+                        R.drawable.widget_navy_surface_light_translucent_balanced
+                }
+                else -> when (custom.radius) {
+                    "compact" -> R.drawable.widget_navy_surface_light_solid_compact
+                    "round" -> R.drawable.widget_navy_surface_light_solid_round
+                    else -> R.drawable.widget_navy_surface_light_solid_balanced
+                }
+            }
+            "dark" -> when (custom.opacity) {
+                "soft" -> when (custom.radius) {
+                    "compact" -> R.drawable.widget_navy_surface_dark_soft_compact
+                    "round" -> R.drawable.widget_navy_surface_dark_soft_round
+                    else -> R.drawable.widget_navy_surface_dark_soft_balanced
+                }
+                "translucent" -> when (custom.radius) {
+                    "compact" ->
+                        R.drawable.widget_navy_surface_dark_translucent_compact
+                    "round" ->
+                        R.drawable.widget_navy_surface_dark_translucent_round
+                    else ->
+                        R.drawable.widget_navy_surface_dark_translucent_balanced
+                }
+                else -> when (custom.radius) {
+                    "compact" -> R.drawable.widget_navy_surface_dark_solid_compact
+                    "round" -> R.drawable.widget_navy_surface_dark_solid_round
+                    else -> R.drawable.widget_navy_surface_dark_solid_balanced
+                }
+            }
+            else -> when (custom.opacity) {
+                "soft" -> when (custom.radius) {
+                    "compact" -> R.drawable.widget_navy_surface_navy_soft_compact
+                    "round" -> R.drawable.widget_navy_surface_navy_soft_round
+                    else -> R.drawable.widget_navy_surface_navy_soft_balanced
+                }
+                "translucent" -> when (custom.radius) {
+                    "compact" ->
+                        R.drawable.widget_navy_surface_navy_translucent_compact
+                    "round" ->
+                        R.drawable.widget_navy_surface_navy_translucent_round
+                    else ->
+                        R.drawable.widget_navy_surface_navy_translucent_balanced
+                }
+                else -> when (custom.radius) {
+                    "compact" -> R.drawable.widget_navy_surface_navy_solid_compact
+                    "round" -> R.drawable.widget_navy_surface_navy_solid_round
+                    else -> R.drawable.widget_navy_surface_navy_solid_balanced
+                }
+            }
+        }
+
+    fun cellResource(custom: ThalabWidgetCustom, active: Boolean): Int =
+        when (custom.surface) {
+            "light" -> if (active) R.drawable.widget_navy_cell_on_light
+            else R.drawable.widget_navy_cell_light
+            "dark" -> if (active) R.drawable.widget_navy_cell_on_dark
+            else R.drawable.widget_navy_cell_dark
+            else -> if (active) R.drawable.widget_navy_cell_on_navy
+            else R.drawable.widget_navy_cell_navy
+        }
+
+    fun toolResource(custom: ThalabWidgetCustom): Int =
+        when (custom.surface) {
+            "light" -> R.drawable.widget_navy_tool_light
+            "dark" -> R.drawable.widget_navy_tool_dark
+            else -> R.drawable.widget_navy_tool_navy
+        }
+
+    fun circleResource(custom: ThalabWidgetCustom): Int =
+        when (custom.surface) {
+            "light" -> R.drawable.widget_navy_circle_light
+            "dark" -> R.drawable.widget_navy_circle_dark
+            else -> R.drawable.widget_navy_circle_navy
+        }
+
+    fun coverResource(custom: ThalabWidgetCustom): Int =
+        when (custom.surface) {
+            "light" -> R.drawable.widget_navy_cover_light
+            "dark" -> R.drawable.widget_navy_cover_dark
+            else -> R.drawable.widget_navy_cover_navy
+        }
+
+    fun playResource(custom: ThalabWidgetCustom): Int =
+        when (custom.accent) {
+            "gold" -> R.drawable.widget_navy_play_gold
+            "teal" -> R.drawable.widget_navy_play_teal
+            "blue" -> R.drawable.widget_navy_play_blue
+            "rose" -> R.drawable.widget_navy_play_rose
+            else -> R.drawable.widget_navy_play_orange
+        }
+
+    /**
+     * لون شريط التقدم يتبع السطح واللمسة. RemoteViews لا يقبل
+     * تبديل ProgressDrawable برقم مورد؛ الطريق الصحيح على
+     * أندرويد ١٢+ هو setColorStateList لصبغتي التقدم والخلفية.
+     * قبل ذلك يبقى رسم التخطيط الكحلي البرتقالي المعتمد.
+     */
+    fun applyProgress(
+        views: RemoteViews,
+        id: Int,
+        custom: ThalabWidgetCustom
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val track = if (custom.surface == "light") {
+            0x2414213D
+        } else {
+            0x29FFFFFF
+        }
+        views.setColorStateList(
+            id,
+            "setProgressTintList",
+            ColorStateList.valueOf(custom.accentColor)
+        )
+        views.setColorStateList(
+            id,
+            "setProgressBackgroundTintList",
+            ColorStateList.valueOf(track)
+        )
+    }
+
+    fun text(
+        views: RemoteViews,
+        id: Int,
+        color: Int,
+        baseSp: Float,
+        custom: ThalabWidgetCustom
+    ) {
+        views.setTextColor(id, color)
+        views.setTextViewTextSize(
+            id, TypedValue.COMPLEX_UNIT_SP, baseSp * custom.textScale
+        )
+    }
+
+    fun tint(views: RemoteViews, id: Int, color: Int) {
+        views.setInt(id, "setColorFilter", color)
+    }
+
+    fun visible(views: RemoteViews, id: Int, show: Boolean) {
+        views.setViewVisibility(id, if (show) View.VISIBLE else View.GONE)
+    }
 
     /**
      * يبني الويدجت بدرجاتها الثلاث: على أندرويد ١٢+ تُسلَّم كلها
-     * دفعة واحدة (RemoteViews متجاوبة) فيختار النظام بالمقاس
-     * الفعلي عند التحجيم/التدوير بلا إيقاظ التطبيق؛ وقبل ذلك
-     * يُختار بالمقاس الفعلي من خيارات اللانشر واتجاه الشاشة
-     * (min للعمودي عرضًا وmax ارتفاعًا، والعكس أفقيًا).
-     * حدود الدرجات من المحاكاة: الواسع ~343×184، المربع
-     * 172×172، الشريط ~343×84.
+     * دفعة واحدة فيختار النظام بالمقاس الفعلي عند التحجيم؛ وقبل
+     * ذلك يُختار بالمقاس الفعلي من خيارات اللانشر واتجاه الشاشة.
+     * الافتراضيات المعتمدة: صلاة واسعة، صوتيات شريط، اختصارات
+     * ورمضان مربعان.
      */
     fun responsive(
         context: Context,
@@ -66,9 +333,7 @@ object ThalabWidgetTheme {
     }
 
     fun variantFor(width: Int, height: Int): Variant = when {
-        // مقاس مجهول قبل أول تحجيم: الواسع الافتراضي ٤×٢.
         width <= 0 || height <= 0 -> Variant.WIDE
-        // الشريط ٤×١ فقط؛ الافتراضي ٤×٢ (ارتفاع ~110) واسع.
         height < 100 && width >= 200 -> Variant.STRIP
         width >= 250 -> Variant.WIDE
         else -> Variant.SQUARE

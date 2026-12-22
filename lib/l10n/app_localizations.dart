@@ -755,6 +755,402 @@ abstract class AppLocalizations {
   /// **'الثعلب رفيقك في الصلاة والذكر · 12:30'**
   String get settingsFontPreview;
 
+  /// No description provided for @settingsWidgetsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ويدجت الشاشة الرئيسية'**
+  String get settingsWidgetsTitle;
+
+  /// No description provided for @settingsWidgetsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكحلي العملي: الصلاة والصوتيات والاختصارات ورمضان، بشكلها وحجمها المعتمدين'**
+  String get settingsWidgetsSub;
+
+  /// No description provided for @widgetCustomTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعدة تخصيص الويدجت'**
+  String get widgetCustomTitle;
+
+  /// No description provided for @widgetCustomSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا'**
+  String get widgetCustomSub;
+
+  /// No description provided for @widgetCustomPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاينة'**
+  String get widgetCustomPreview;
+
+  /// No description provided for @widgetCustomPreviewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة ٤×٢ · الصوتيات ٤×١ · الاختصارات ورمضان ٢×٢'**
+  String get widgetCustomPreviewHint;
+
+  /// No description provided for @widgetCustomSurface.
+  ///
+  /// In ar, this message translates to:
+  /// **'السطح'**
+  String get widgetCustomSurface;
+
+  /// No description provided for @widgetCustomSurfaceNavy.
+  ///
+  /// In ar, this message translates to:
+  /// **'كحلي'**
+  String get widgetCustomSurfaceNavy;
+
+  /// No description provided for @widgetCustomSurfaceLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get widgetCustomSurfaceLight;
+
+  /// No description provided for @widgetCustomSurfaceDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get widgetCustomSurfaceDark;
+
+  /// No description provided for @widgetCustomOpacity.
+  ///
+  /// In ar, this message translates to:
+  /// **'شفافية السطح'**
+  String get widgetCustomOpacity;
+
+  /// No description provided for @widgetCustomOpacitySolid.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلب'**
+  String get widgetCustomOpacitySolid;
+
+  /// No description provided for @widgetCustomOpacitySoft.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناعم'**
+  String get widgetCustomOpacitySoft;
+
+  /// No description provided for @widgetCustomOpacityTranslucent.
+  ///
+  /// In ar, this message translates to:
+  /// **'شفاف'**
+  String get widgetCustomOpacityTranslucent;
+
+  /// No description provided for @widgetCustomAccent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون اللمسة'**
+  String get widgetCustomAccent;
+
+  /// No description provided for @widgetCustomAccentOrange.
+  ///
+  /// In ar, this message translates to:
+  /// **'برتقالي'**
+  String get widgetCustomAccentOrange;
+
+  /// No description provided for @widgetCustomAccentGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهبي'**
+  String get widgetCustomAccentGold;
+
+  /// No description provided for @widgetCustomAccentTeal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخضر مائي'**
+  String get widgetCustomAccentTeal;
+
+  /// No description provided for @widgetCustomAccentBlue.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزرق'**
+  String get widgetCustomAccentBlue;
+
+  /// No description provided for @widgetCustomAccentRose.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردي'**
+  String get widgetCustomAccentRose;
+
+  /// No description provided for @widgetCustomRadius.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدارة الحواف'**
+  String get widgetCustomRadius;
+
+  /// No description provided for @widgetCustomRadiusCompact.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل'**
+  String get widgetCustomRadiusCompact;
+
+  /// No description provided for @widgetCustomRadiusBalanced.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمدة'**
+  String get widgetCustomRadiusBalanced;
+
+  /// No description provided for @widgetCustomRadiusRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر'**
+  String get widgetCustomRadiusRound;
+
+  /// No description provided for @widgetCustomTextSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get widgetCustomTextSize;
+
+  /// No description provided for @widgetCustomTextCompact.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصغر'**
+  String get widgetCustomTextCompact;
+
+  /// No description provided for @widgetCustomTextBalanced.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوازن'**
+  String get widgetCustomTextBalanced;
+
+  /// No description provided for @widgetCustomTextLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر'**
+  String get widgetCustomTextLarge;
+
+  /// No description provided for @widgetCustomPrayerSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'ويدجت الصلاة'**
+  String get widgetCustomPrayerSection;
+
+  /// No description provided for @widgetCustomShowFox.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب الصغير'**
+  String get widgetCustomShowFox;
+
+  /// No description provided for @widgetCustomShowLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع'**
+  String get widgetCustomShowLocation;
+
+  /// No description provided for @widgetCustomShowHijri.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ الهجري'**
+  String get widgetCustomShowHijri;
+
+  /// No description provided for @widgetCustomShowPrayerIcons.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيقونات المواقيت'**
+  String get widgetCustomShowPrayerIcons;
+
+  /// No description provided for @widgetCustomCountdownSeconds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثواني في العدّاد'**
+  String get widgetCustomCountdownSeconds;
+
+  /// No description provided for @widgetCustomAudioSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'ويدجت الصوتيات'**
+  String get widgetCustomAudioSection;
+
+  /// No description provided for @widgetCustomShowAudioProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'شريط التقدم'**
+  String get widgetCustomShowAudioProgress;
+
+  /// No description provided for @widgetCustomShortcutsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختصارات'**
+  String get widgetCustomShortcutsSection;
+
+  /// No description provided for @widgetCustomShowShortcutLabels.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسماء الاختصارات'**
+  String get widgetCustomShowShortcutLabels;
+
+  /// No description provided for @widgetCustomShortcutFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختصار الأول'**
+  String get widgetCustomShortcutFirst;
+
+  /// No description provided for @widgetCustomShortcutSecond.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختصار الثاني'**
+  String get widgetCustomShortcutSecond;
+
+  /// No description provided for @widgetCustomShortcutThird.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختصار الثالث'**
+  String get widgetCustomShortcutThird;
+
+  /// No description provided for @widgetCustomShortcutFourth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاختصار الرابع'**
+  String get widgetCustomShortcutFourth;
+
+  /// No description provided for @widgetShortcutMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get widgetShortcutMushaf;
+
+  /// No description provided for @widgetShortcutAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get widgetShortcutAdhkar;
+
+  /// No description provided for @widgetShortcutGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرض'**
+  String get widgetShortcutGallery;
+
+  /// No description provided for @widgetShortcutMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get widgetShortcutMore;
+
+  /// No description provided for @widgetShortcutQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة'**
+  String get widgetShortcutQibla;
+
+  /// No description provided for @widgetShortcutCalendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقويم'**
+  String get widgetShortcutCalendar;
+
+  /// No description provided for @widgetShortcutQr.
+  ///
+  /// In ar, this message translates to:
+  /// **'QR'**
+  String get widgetShortcutQr;
+
+  /// No description provided for @widgetShortcutMusic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوتيات'**
+  String get widgetShortcutMusic;
+
+  /// No description provided for @widgetShortcutRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get widgetShortcutRamadan;
+
+  /// No description provided for @widgetCustomRamadanSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'ويدجت رمضان'**
+  String get widgetCustomRamadanSection;
+
+  /// No description provided for @widgetCustomShowRamadanDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'سطر الدعاء'**
+  String get widgetCustomShowRamadanDua;
+
+  /// No description provided for @widgetCustomReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجوع للكحلي المعتمد'**
+  String get widgetCustomReset;
+
+  /// No description provided for @widgetCustomResetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجع الشكل والحجم والاختصارات كما اعتمدتها بالضبط'**
+  String get widgetCustomResetHint;
+
+  /// No description provided for @widgetCustomApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُطبق فورًا على الويدجت الموجودة'**
+  String get widgetCustomApplied;
+
+  /// No description provided for @widgetPreviewNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفجر خلال'**
+  String get widgetPreviewNext;
+
+  /// No description provided for @widgetPreviewLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاهرة، مصر'**
+  String get widgetPreviewLocation;
+
+  /// No description provided for @widgetPreviewHijri.
+  ///
+  /// In ar, this message translates to:
+  /// **'١٣ رجب ١٤٤٨ هـ'**
+  String get widgetPreviewHijri;
+
+  /// No description provided for @widgetPreviewPrayerTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'٥:١٤|٦:٤٧|١١:٥٥|٢:٤١|٥:٠٠|٦:٢٣'**
+  String get widgetPreviewPrayerTimes;
+
+  /// No description provided for @widgetHijriSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'هـ'**
+  String get widgetHijriSuffix;
+
+  /// No description provided for @widgetPreviewTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الكهف'**
+  String get widgetPreviewTrack;
+
+  /// No description provided for @widgetPreviewArtist.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاري راشد العفاسي'**
+  String get widgetPreviewArtist;
+
+  /// No description provided for @widgetPreviewRamadanDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'٥٨'**
+  String get widgetPreviewRamadanDays;
+
+  /// No description provided for @widgetPreviewRamadanLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومًا لرمضان'**
+  String get widgetPreviewRamadanLabel;
+
+  /// No description provided for @widgetPreviewRamadanDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللهم بلّغنا رمضان'**
+  String get widgetPreviewRamadanDua;
+
   /// No description provided for @onboardingPermsRequired.
   ///
   /// In ar, this message translates to:
@@ -13601,108 +13997,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رؤية الهلال — التاريخ الهجري'**
   String get prayerSettingsCrescent;
-
-  /// No description provided for @prayerWidgetShortcuts.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختصارا ويدجت الصلاة'**
-  String get prayerWidgetShortcuts;
-
-  /// No description provided for @prayerWidgetShortcutsHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر نمط الويدجت واختصاريه وما يظهر فيه على الشاشة الرئيسية.'**
-  String get prayerWidgetShortcutsHint;
-
-  /// No description provided for @prayerWidgetShortcutFirst.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الأول'**
-  String get prayerWidgetShortcutFirst;
-
-  /// No description provided for @prayerWidgetShortcutSecond.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الثاني'**
-  String get prayerWidgetShortcutSecond;
-
-  /// No description provided for @prayerWidgetShortcutMushaf.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصحف'**
-  String get prayerWidgetShortcutMushaf;
-
-  /// No description provided for @prayerWidgetShortcutTasbih.
-  ///
-  /// In ar, this message translates to:
-  /// **'السبحة'**
-  String get prayerWidgetShortcutTasbih;
-
-  /// No description provided for @prayerWidgetShortcutQibla.
-  ///
-  /// In ar, this message translates to:
-  /// **'القبلة'**
-  String get prayerWidgetShortcutQibla;
-
-  /// No description provided for @prayerWidgetShortcutAdhkar.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأذكار'**
-  String get prayerWidgetShortcutAdhkar;
-
-  /// No description provided for @prayerWidgetShortcutQr.
-  ///
-  /// In ar, this message translates to:
-  /// **'QR'**
-  String get prayerWidgetShortcutQr;
-
-  /// No description provided for @prayerWidgetShortcutCalendar.
-  ///
-  /// In ar, this message translates to:
-  /// **'التقويم'**
-  String get prayerWidgetShortcutCalendar;
-
-  /// No description provided for @prayerWidgetStyle.
-  ///
-  /// In ar, this message translates to:
-  /// **'نمط الويدجت'**
-  String get prayerWidgetStyle;
-
-  /// No description provided for @prayerWidgetStyleBalanced.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوازن'**
-  String get prayerWidgetStyleBalanced;
-
-  /// No description provided for @prayerWidgetStyleHero.
-  ///
-  /// In ar, this message translates to:
-  /// **'عدّاد بارز'**
-  String get prayerWidgetStyleHero;
-
-  /// No description provided for @prayerWidgetStyleTimes.
-  ///
-  /// In ar, this message translates to:
-  /// **'مواقيت بارزة'**
-  String get prayerWidgetStyleTimes;
-
-  /// No description provided for @prayerWidgetShowShortcuts.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار الاختصارين'**
-  String get prayerWidgetShowShortcuts;
-
-  /// No description provided for @prayerWidgetShowDates.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار التاريخين'**
-  String get prayerWidgetShowDates;
-
-  /// No description provided for @prayerWidgetShowAdhkar.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار حبة الأذكار'**
-  String get prayerWidgetShowAdhkar;
 
   /// No description provided for @prayerMadhabMajorityShort.
   ///

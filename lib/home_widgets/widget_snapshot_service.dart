@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:hijri/hijri_calendar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,17 +11,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/adhkar_data.dart';
 import '../core/adhkar_progress.dart';
 import '../core/locale_controller.dart';
+import '../core/locale_format.dart';
 import '../core/tasbih_stats.dart';
 import '../features/music/music_controller.dart';
 import '../features/rafiq/prayer_times_ui.dart'
     show offlineCityPresets, resolveLocationLabel;
 import '../l10n/app_localizations.dart';
+import 'widget_customization.dart';
 import 'widget_data.dart';
 import '../core/corrupt_json_quarantine.dart';
 import '../core/error_log.dart';
 
-/// دفع لقطة بيانات حقيقية للويدجت الخمس المعتمدة فقط (الصلاة
-/// المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات) عبر
+/// دفع لقطة بيانات حقيقية للويدجت الأربع المعتمدة فقط (الصلاة،
+/// الصوتيات، الاختصارات، عدّاد رمضان) عبر
 /// نفس قناة الويدجت القائمة. أفعال ويدجت محذوفة قديمة متراكمة
 /// (عدّ سبحة، «التالي» في الأذكار، «آمين» الصدقة) تُزامَن مرة
 /// واحدة إلى تخزين التطبيق نفسه عند فتحه، فلا يضيع فعل سابق.
@@ -31,8 +34,8 @@ import '../core/error_log.dart';
 /// داخل اللقطة، فلا يبلى المحتوى اليومي لو لم يُفتح التطبيق
 /// أيامًا. لا صور معرض ولا محتوى جيب في أي لقطة؛ وصورة «ذكرى
 /// المعرض» القديمة (ويدجت محذوفة) تُمسح من الجهاز عند أول دفع.
-/// اللقطة تحمل فقط ما ترسمه الخمس: موقع وهجري 14 يومًا للصلاة
-/// المجمعة، ورد وآيات ورفيقي، رمضان، وصوتيات.
+/// اللقطة تحمل فقط ما ترسمه الأربع: موقع وهجري 14 يومًا للصلاة،
+/// رمضان، صوتيات بموضعها ومدتها، وقاعدة التخصيص من «المزيد».
 abstract final class WidgetSnapshotService {
   static const MethodChannel _channel = MethodChannel(
     'com.au7md.thalab_app/widgets',
@@ -96,6 +99,8 @@ abstract final class WidgetSnapshotService {
         'subtitle': track?.subtitle ?? '',
         'playing': track != null && music.playing.value,
         'hasTrack': track != null,
+        'positionMs': track == null ? 0 : music.position.value.inMilliseconds,
+        'durationMs': track == null ? 0 : music.duration.value.inMilliseconds,
       });
     } catch (e) {
       debugPrint('widget music push: $e');
@@ -332,6 +337,10 @@ abstract final class WidgetSnapshotService {
         : lastAudioPath.split('/').last.replaceAll(RegExp(r'\.[^.]+$'), '');
 
     final ramadan = widgetRamadanState(now, hijriOffset);
+    final custom = await WidgetCustomization.load();
+    final hijriDays = [
+      for (var i = 0; i < 14; i++) _hijriEntry(now, i, hijriOffset),
+    ];
 
     return {
       'v': 1,
@@ -339,6 +348,9 @@ abstract final class WidgetSnapshotService {
       'day': _dayKey(now),
       'locale': l10n.localeName,
       'locationLabel': locationLabel,
+      'hijriLabel': hijriDays.first['label'],
+      'hijriDays': hijriDays,
+      'custom': custom.toSnapshot(),
       'wird': {
         'hasKhatma': hasKhatma,
         'done': wirdDone.clamp(0, wirdTotal),
@@ -360,8 +372,35 @@ abstract final class WidgetSnapshotService {
         'subtitle': track?.subtitle ?? '',
         'playing': track != null && music.playing.value,
         'hasTrack': track != null || lastAudioPath.isNotEmpty,
+        'positionMs': track == null ? 0 : music.position.value.inMilliseconds,
+        'durationMs': track == null ? 0 : music.duration.value.inMilliseconds,
+        'updatedAt': now.millisecondsSinceEpoch,
       },
       'verses': [for (var i = 0; i < 14; i++) _verseEntry(now, i)],
+    };
+  }
+
+  static String _digits(String value) {
+    if (_l10n.localeName == 'en') return value;
+    return value.replaceAllMapped(
+      RegExp(r'[0-9]'),
+      (match) => String.fromCharCode(0x660 + int.parse(match.group(0)!)),
+    );
+  }
+
+  static Map<String, Object?> _hijriEntry(
+    DateTime now,
+    int offsetDays,
+    int hijriOffset,
+  ) {
+    final day = DateTime(now.year, now.month, now.day + offsetDays);
+    final adjusted = DateTime(day.year, day.month, day.day + hijriOffset);
+    final hijri = HijriCalendar.fromDate(adjusted);
+    final month = LocaleFormat.hijriMonthName(_l10n, hijri.hMonth);
+    final suffix = _l10n.widgetHijriSuffix;
+    return {
+      'day': _dayKey(day),
+      'label': _digits('${hijri.hDay} $month ${hijri.hYear} $suffix'),
     };
   }
 

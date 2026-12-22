@@ -38,8 +38,10 @@ import 'features/rafiq/hijri_events_screen.dart';
 import 'features/rafiq/ramadan_mode_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
 import 'features/rafiq/adhan_screen.dart';
+import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/rafiqi_screen.dart';
 import 'features/rafiq/rafiq_tab.dart';
+import 'features/more/more_hub_screen.dart';
 import 'features/more/sadaqah_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/focus/pomodoro_screen.dart';
@@ -475,8 +477,11 @@ class _MainShellScreenState extends State<MainShellScreen>
       'qibla' => const QiblaScreen(),
       'gallery' => const GalleryScreen(),
       'music' => const MusicStudioScreen(),
+      'more' => const MoreHubScreen(),
+      'notifications' => const NotificationsHubScreen(),
       'music:play' => const _WidgetMusicScreen(autoPlay: true),
       'music:ff' => const _WidgetMusicScreen(fastForward: true),
+      'music:rw' => const _WidgetMusicScreen(rewind: true),
       'pocket_capsule' => const Vault2Screen(),
       'pomodoro' => const PomodoroProScreen(),
       'qr' => const QrCornerScreen(),
@@ -903,12 +908,17 @@ class _WidgetWirdScreenState extends State<_WidgetWirdScreen> {
 }
 
 /// وجهة صوتيات الويدجت عندما كان التطبيق مقتولًا: تفتح
-/// الصوتيات وتشغّل/تقدّم بعد استرجاع آخر مقطع، بدل زر ويدجت
+/// الصوتيات وتشغّل/تقدّم/ترجع بعد استرجاع آخر مقطع، بدل زر ويدجت
 /// يرسل بثًا لا يسمعه أحد.
 class _WidgetMusicScreen extends StatefulWidget {
   final bool autoPlay;
   final bool fastForward;
-  const _WidgetMusicScreen({this.autoPlay = false, this.fastForward = false});
+  final bool rewind;
+  const _WidgetMusicScreen({
+    this.autoPlay = false,
+    this.fastForward = false,
+    this.rewind = false,
+  });
 
   @override
   State<_WidgetMusicScreen> createState() => _WidgetMusicScreenState();
@@ -926,6 +936,8 @@ class _WidgetMusicScreenState extends State<_WidgetMusicScreen> {
       final music = MusicController.instance;
       if (widget.fastForward) {
         music.seekRelative(10);
+      } else if (widget.rewind) {
+        music.seekRelative(-10);
       } else if (widget.autoPlay && !music.playing.value) {
         music.togglePlay();
       }
