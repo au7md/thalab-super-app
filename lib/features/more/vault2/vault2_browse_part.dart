@@ -9,28 +9,16 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
   /// أبدًا، ونص الكبسولة المقفولة لا يُبحث حتى لا يتسرب محتواها
   /// من نتيجة بحث قبل موعدها.
   List<Vault2Item> _searchItems(String rawQuery, {int? onlyTab}) {
-    final q = rawQuery.trim().toLowerCase();
     final nowMs = DateTime.now().millisecondsSinceEpoch;
-    bool matches(Vault2Item i) {
-      if (q.isEmpty) return true;
-      if (i.name.toLowerCase().contains(q)) return true;
-      if (i.kind == Vault2Kind.account &&
-          i.secretUser.toLowerCase().contains(q)) {
-        return true;
-      }
-      final textSearchable =
-          i.kind == Vault2Kind.note ||
-          (i.kind == Vault2Kind.capsule && i.openAtMs <= nowMs);
-      return textSearchable && i.text.toLowerCase().contains(q);
-    }
-
-    return _store.items
-        .where(
-          (i) =>
-              (onlyTab == null || _drawerKinds(onlyTab).contains(i.kind)) &&
-              matches(i),
-        )
-        .toList();
+    final pool = onlyTab == null
+        ? _store.items
+        : _store.items
+              .where((i) => _drawerKinds(onlyTab).contains(i.kind))
+              .toList();
+    if (rawQuery.trim().isEmpty) return pool;
+    // نفس محرك بحث الجيب الموحّد: تطبيع عربي ووسوم باللغتين،
+    // وكلمة السر ونص الكبسولة المقفولة خارج البحث دائمًا.
+    return searchVaultItems(pool, rawQuery, nowMs: nowMs);
   }
 
   /// خيارات فلتر كل درج: (قيمة، اسم). ٠ = الكل دائمًا.
@@ -85,16 +73,22 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
       // المثبت أولًا دائمًا، ثم الأحدث/الأقدم حسب اختيار الفرز،
       // والكبسولات القادمة بأقرب موعد فتح أولًا.
       if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
-      if (tab == 3) return a.openAtMs.compareTo(b.openAtMs);
+      if (tab == 3) {
+        // الجاهزة للفتح أولًا ثم القادمة بأقرب موعد (منطق موحّد).
+        final nowMs = DateTime.now().millisecondsSinceEpoch;
+        final aOpen = vaultCapsuleIsOpen(a, nowMs);
+        final bOpen = vaultCapsuleIsOpen(b, nowMs);
+        if (aOpen != bOpen) return aOpen ? -1 : 1;
+        return a.openAtMs.compareTo(b.openAtMs);
+      }
       return _sortNewest
           ? b.addedAtMs.compareTo(a.addedAtMs)
           : a.addedAtMs.compareTo(b.addedAtMs);
     });
-    final drawerTotal = _drawerCount(tab);
 
     return _vaultShell(
       context,
-      subtitle: '${_drawerName(l10n, tab)} · $drawerTotal',
+      subtitle: _drawerDesc(l10n, tab),
       onBack: () => _setState(() => _drawerOpen = false),
       actions: [
         _vaultIconButton(
@@ -110,27 +104,11 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
           onPressed: _lockNow,
         ),
       ],
-      bottomBar: Row(
-        children: [
-          Expanded(
-            child: _vaultPrimaryButton(
-              context,
-              label: l10n.vaultAddToVault,
-              icon: Icons.add_rounded,
-              onPressed: _busy ? null : () => _addForDrawer(tab),
-            ),
-          ),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 56,
-            child: _vaultGhostButton(
-              context,
-              label: '',
-              icon: Icons.lock_outline_rounded,
-              onPressed: _lockNow,
-            ),
-          ),
-        ],
+      bottomBar: _vaultPrimaryButton(
+        context,
+        label: l10n.vaultAddToVault,
+        icon: Icons.add_rounded,
+        onPressed: _busy ? null : () => _addForDrawer(tab),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -248,6 +226,8 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
       title: l10n.commonSettings,
       icon: Icons.settings_outlined,
       children: [
+        _vaultSettingsGroup(context, l10n.vaultSettingsSecurity),
+        const SizedBox(height: 8),
         _vaultActionRow(
           context,
           icon: Icons.password_rounded,
@@ -281,15 +261,28 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
               ),
               const SizedBox(width: 11),
               Expanded(
-                child: Text(
-                  _bioEnabled
-                      ? l10n.vaultDisableBiometric
-                      : l10n.vaultEnableBiometric,
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: ThalabPalette.text(context),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _bioEnabled
+                          ? l10n.vaultDisableBiometric
+                          : l10n.vaultEnableBiometric,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: ThalabPalette.text(context),
+                      ),
+                    ),
+                    Text(
+                      l10n.vaultBioSettingsSub,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.45,
+                        color: ThalabPalette.muted(context),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Switch(
@@ -358,6 +351,85 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
           ),
         ),
         const SizedBox(height: 8),
+        StatefulBuilder(
+          builder: (context, setSheet) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            decoration: _vaultCardDecoration(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: ThalabPalette.accent(context).withValues(
+                          alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+                        ),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(
+                        Icons.timer_outlined,
+                        size: 21,
+                        color: ThalabPalette.accentIcon(context),
+                      ),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.vaultAutoLock,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: ThalabPalette.text(context),
+                            ),
+                          ),
+                          Text(
+                            l10n.vaultAutoLockSub,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              height: 1.45,
+                              color: ThalabPalette.muted(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    for (final m in const [1, 3, 5, 10]) ...[
+                      Expanded(
+                        child: _vaultChip(
+                          context,
+                          label: l10n.vaultAutoLockMinutes(m),
+                          selected: _autoLockMinutes == m,
+                          onTap: () async {
+                            await _store.setAutoLockMinutes(m);
+                            if (!mounted) return;
+                            _setState(() => _autoLockMinutes = m);
+                            setSheet(() {});
+                            _armAutoLock();
+                          },
+                        ),
+                      ),
+                      if (m != 10) const SizedBox(width: 8),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _vaultSettingsGroup(context, l10n.vaultSettingsBackup),
+        const SizedBox(height: 8),
         _vaultActionRow(
           context,
           icon: Icons.ios_share_rounded,
@@ -380,16 +452,6 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
         const SizedBox(height: 8),
         _vaultActionRow(
           context,
-          icon: Icons.lock_outline_rounded,
-          title: l10n.vaultLockTooltip,
-          onTap: () {
-            Navigator.pop(context);
-            _lockNow();
-          },
-        ),
-        const SizedBox(height: 8),
-        _vaultActionRow(
-          context,
           icon: Icons.delete_outline_rounded,
           title: l10n.vaultWipeMenu,
           danger: true,
@@ -399,6 +461,18 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
           },
         ),
       ],
+    );
+  }
+
+  /// عنوان مجموعة إعدادات: أمان/نسخ، بلا بطاقة إضافية تزحم الورقة.
+  Widget _vaultSettingsGroup(BuildContext context, String label) {
+    return Text(
+      label,
+      style: TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w800,
+        color: ThalabPalette.muted(context),
+      ),
     );
   }
 }

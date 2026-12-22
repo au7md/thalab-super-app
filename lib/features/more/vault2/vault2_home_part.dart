@@ -17,12 +17,16 @@ extension _Vault2HomePart on _Vault2ScreenState {
     final nextCapsule = upcoming.isEmpty ? null : upcoming.first;
     final searching = _query.trim().isNotEmpty;
     final results = searching ? _searchItems(_query) : const <Vault2Item>[];
+    // وصول سريع واحد بلا قسمين مكررين: المثبّت أولًا ثم الأحدث.
     final recent = [...items]
-      ..sort((a, b) => b.addedAtMs.compareTo(a.addedAtMs));
+      ..sort((a, b) {
+        if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+        return b.addedAtMs.compareTo(a.addedAtMs);
+      });
 
     return _vaultShell(
       context,
-      subtitle: l10n.vaultOpenSubtitle,
+      subtitle: l10n.vaultOpenSubtitleMinutes(_autoLockMinutes),
       actions: [
         _vaultIconButton(
           context,
@@ -37,43 +41,27 @@ extension _Vault2HomePart on _Vault2ScreenState {
           onPressed: _lockNow,
         ),
       ],
-      bottomBar: Row(
-        children: [
-          Expanded(
-            child: _vaultPrimaryButton(
-              context,
-              label: l10n.vaultAddToVault,
-              icon: Icons.add_rounded,
-              onPressed: _busy ? null : _showAddSheet,
-            ),
-          ),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 56,
-            child: _vaultGhostButton(
-              context,
-              label: '',
-              icon: Icons.lock_outline_rounded,
-              onPressed: _lockNow,
-            ),
-          ),
-        ],
+      bottomBar: _vaultPrimaryButton(
+        context,
+        label: l10n.vaultAddToVault,
+        icon: Icons.add_rounded,
+        onPressed: _busy ? null : _showAddSheet,
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _vaultSearchField(context),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _vaultPill(
-                context,
-                label: l10n.vaultEncryptedOnDevice,
-                icon: Icons.shield_outlined,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
+      body: items.isEmpty
+          ? _vaultEmptyState(
+              context,
+              icon: Icons.lock_outline_rounded,
+              title: l10n.vaultEmptyTitle,
+              subtitle: l10n.vaultEmptySubtitle,
+              actionLabel: l10n.vaultAddToVault,
+              onAction: _showAddSheet,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _vaultSearchField(context),
+                const SizedBox(height: 10),
+                Text(
                   searching
                       ? l10n.vaultSearchResultsCount(results.length)
                       : l10n.vaultItemsInDrawers(items.length),
@@ -85,91 +73,60 @@ extension _Vault2HomePart on _Vault2ScreenState {
                     color: ThalabPalette.muted(context),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _drawerRail(context),
-          const SizedBox(height: 14),
-          Expanded(
-            child: searching
-                ? _searchResultsList(context, results)
-                : ListView(
-                    padding: EdgeInsets.zero,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            l10n.vaultYourDrawers,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: ThalabPalette.text(context),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: searching
+                      ? _searchResultsList(context, results)
+                      : ListView(
+                          padding: EdgeInsets.zero,
+                          children: [
+                            Text(
+                              l10n.vaultYourDrawers,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: ThalabPalette.text(context),
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            l10n.vaultEachDrawerPlace,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: ThalabPalette.muted(context),
+                            const SizedBox(height: 9),
+                            Row(
+                              children: [
+                                Expanded(child: _drawerCard(context, 0)),
+                                const SizedBox(width: 10),
+                                Expanded(child: _drawerCard(context, 1)),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 9),
-                      Row(
-                        children: [
-                          Expanded(child: _drawerCard(context, 0)),
-                          const SizedBox(width: 10),
-                          Expanded(child: _drawerCard(context, 1)),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(child: _drawerCard(context, 2)),
-                          const SizedBox(width: 10),
-                          Expanded(child: _drawerCard(context, 3)),
-                        ],
-                      ),
-                      if (nextCapsule != null) ...[
-                        const SizedBox(height: 12),
-                        _nextCapsuleCard(context, nextCapsule, nowMs),
-                      ],
-                      if (recent.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.vaultRecentItems,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: ThalabPalette.text(context),
-                          ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(child: _drawerCard(context, 2)),
+                                const SizedBox(width: 10),
+                                Expanded(child: _drawerCard(context, 3)),
+                              ],
+                            ),
+                            if (nextCapsule != null) ...[
+                              const SizedBox(height: 12),
+                              _nextCapsuleCard(context, nextCapsule, nowMs),
+                            ],
+                            const SizedBox(height: 16),
+                            Text(
+                              l10n.vaultRecentItems,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: ThalabPalette.text(context),
+                              ),
+                            ),
+                            const SizedBox(height: 9),
+                            for (final item in recent.take(4)) ...[
+                              _itemRow(context, item),
+                              const SizedBox(height: 8),
+                            ],
+                          ],
                         ),
-                        const SizedBox(height: 9),
-                        for (final item in recent.take(4)) ...[
-                          _itemRow(context, item),
-                          const SizedBox(height: 8),
-                        ],
-                      ] else ...[
-                        const SizedBox(height: 8),
-                        _vaultEmptyState(
-                          context,
-                          icon: Icons.lock_outline_rounded,
-                          title: l10n.vaultEmptyTitle,
-                          subtitle: l10n.vaultEmptySubtitle,
-                          actionLabel: l10n.vaultAddToVault,
-                          onAction: _showAddSheet,
-                        ),
-                      ],
-                    ],
-                  ),
-          ),
-        ],
-      ),
+                ),
+              ],
+            ),
     );
   }
 

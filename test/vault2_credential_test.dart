@@ -142,7 +142,7 @@ void main() {
       expect(setup, contains('_bioWanted'));
       final home = read('lib/features/more/vault2/vault2_home_part.dart');
       expect(home, contains('vaultYourDrawers'));
-      expect(home, contains('vaultEncryptedOnDevice'));
+      expect(home, contains('vaultItemsInDrawers'));
       expect(home, contains('vaultNextCapsule'));
       expect(home, contains('vaultAddToVault'));
       expect(home, contains('_lockNow'));

@@ -138,4 +138,18 @@ extension Vault2StoreSetup on Vault2Store {
     final prefs = await _prefs;
     return prefs.getBool(Vault2Store.kBio) ?? false;
   }
+
+  /// دقائق الخمول قبل القفل التلقائي: ١/٣/٥/١٠، والافتراضي ٣.
+  /// قيمة غريبة في التخزين ترجع للافتراضي لا لقفل فوري/أبدي.
+  Future<int> autoLockMinutes() async {
+    final prefs = await _prefs;
+    final v = prefs.getInt(Vault2Store.kAutoLockMinutes) ?? 3;
+    return const [1, 3, 5, 10].contains(v) ? v : 3;
+  }
+
+  Future<void> setAutoLockMinutes(int minutes) async {
+    if (!const [1, 3, 5, 10].contains(minutes)) return;
+    final prefs = await _prefs;
+    await prefs.setInt(Vault2Store.kAutoLockMinutes, minutes);
+  }
 }

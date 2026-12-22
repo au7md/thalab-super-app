@@ -5109,8 +5109,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultTextCodeHint => 'Type your secret text or phrase';
 
   @override
-  String get vaultOpenSubtitle =>
-      'Open now — locks automatically after 3 idle minutes';
+  String vaultOpenSubtitleMinutes(int minutes) {
+    return 'Open now — locks after $minutes idle minutes';
+  }
+
+  @override
+  String get vaultSettingsSecurity => 'Security';
+
+  @override
+  String get vaultSettingsBackup => 'Encrypted copies';
+
+  @override
+  String get vaultBioSettingsSub =>
+      'Optional only — never enabled without your request';
+
+  @override
+  String get vaultAutoLock => 'Auto-lock';
+
+  @override
+  String get vaultAutoLockSub => 'The pocket locks after this idle time';
+
+  @override
+  String vaultAutoLockMinutes(int minutes) {
+    return '$minutes min';
+  }
 
   @override
   String get vaultSearchInsideHint => 'Search inside the vault…';

@@ -95,6 +95,9 @@ class Vault2Store extends ChangeNotifier {
   static const String kLockUntil = 'vault2_lock_until_ms';
   static const String kBio = 'vault2_biometric';
 
+  /// مدة القفل التلقائي بالدقائق (تفضيل واجهة، ليس سرًّا).
+  static const String kAutoLockMinutes = 'vault2_autolock_minutes';
+
   /// طريقة القفل المختارة (تلميح واجهة فقط، ليست سرًّا):
   /// غيابها = خزنة قائمة برقم ٦ تفتح كما هي بلا مسح.
   static const String kCredMethod = 'vault2_credential_method_v1';
