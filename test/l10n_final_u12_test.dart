@@ -96,6 +96,15 @@ const _englishWithIntentionalArabic = {
   'rafiqHomeTimelyEveningSubtitle',
   'rafiqHomeTimelySleepSubtitle',
   'rafiqHomeTimelyMiddaySubtitle',
+  // كلمات بحث أقسام رفيق ثنائية اللغة بالتصميم: عربي+إنجليزي في
+  // القيمتين حتى يعمل البحث الشامل باللغتين مهما كانت لغة الواجهة.
+  'rafiqSearchKeywordsMushaf',
+  'rafiqSearchKeywordsAdhkar',
+  'rafiqSearchKeywordsTasbeeh',
+  'rafiqSearchKeywordsQibla',
+  'rafiqSearchKeywordsCalendar',
+  'rafiqSearchKeywordsRamadan',
+  'rafiqSearchKeywordsRafiqi',
 };
 
 /// استخراج سلاسل Dart الحرفية مع تجاهل التعليقات. يكفي للجرد:
