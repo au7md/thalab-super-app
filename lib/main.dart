@@ -145,11 +145,11 @@ Future<void> _bootServices() async {
 /// خط الواجهة المختار (Cairo رسميًا افتراضيًا)؛ النصوص بلا
 /// عائلة صريحة ترثه من الثيم، وتبقى آيات المصحف والأذكار
 /// على خطها الأميري الصريح كما هي.
-ThemeData _withAppFont(ThemeData theme, ThalabFont font) => theme.copyWith(
-  textTheme: theme.textTheme.apply(fontFamily: font.family),
-  primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: font.family),
-  pageTransitionsTheme: ThalabTransitions.theme,
-);
+ThemeData _withAppFont(ThemeData theme, ThalabFont font) =>
+    ThalabTheme.applyFontFamily(
+      theme,
+      font.family,
+    ).copyWith(pageTransitionsTheme: ThalabTransitions.theme);
 
 class ThalabApp extends StatelessWidget {
   /// تنتهي عند اكتمال تهيئة الخدمات في الخلفية (تنتظرها شاشة الافتتاح بحدّ أقصى).

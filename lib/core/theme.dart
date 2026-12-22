@@ -552,6 +552,98 @@ class ThalabTheme {
   /// والحوارات والحقول تأخذ افتراضيات Material من لون البذرة، فتبدو
   /// كل شاشة ترقّع شكلها يدويًا. القيم من الأسلوب الغالب فعليًا في
   /// التطبيق (زوايا 16–28، زر أساسي بلون التمييز ومقدمة onAccent).
+
+  /// يطبّق عائلة خط الواجهة المختارة على **كل** نصوص الثيم.
+  ///
+  /// السبب: `theme.textTheme.apply(fontFamily:)` بتحط العائلة على نصوص
+  /// الـTextTheme وحدها. أما الـcomponent themes (عناوين ListTile، أزرار
+  /// النص، تلميحات الخانات، الحوارات، الشرائح…) فبتحدد `TextStyle` بحجم
+  /// ووزن **بلا عائلة**، فبتاخد خط المنصة بدل خط التطبيق — عربي بخط
+  /// مختلف، وعلى بعض الأجهزة مربعات. الدالة دي بتسدّ الفراغ ده.
+  static ThemeData applyFontFamily(ThemeData theme, String family) {
+    TextStyle? withFamily(TextStyle? style) => style?.fontFamily == family
+        ? style
+        : style?.copyWith(fontFamily: family);
+
+    WidgetStateProperty<TextStyle?>? buttonText(ButtonStyle? style) {
+      final resolved = style?.textStyle?.resolve(<WidgetState>{});
+      if (resolved == null) return style?.textStyle;
+      return WidgetStatePropertyAll<TextStyle?>(withFamily(resolved));
+    }
+
+    final listTile = theme.listTileTheme;
+    final input = theme.inputDecorationTheme;
+    final dialog = theme.dialogTheme;
+    final chip = theme.chipTheme;
+    final popup = theme.popupMenuTheme;
+
+    return theme.copyWith(
+      textTheme: theme.textTheme.apply(fontFamily: family),
+      primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: family),
+      appBarTheme: theme.appBarTheme.copyWith(
+        titleTextStyle: withFamily(theme.appBarTheme.titleTextStyle),
+        toolbarTextStyle: withFamily(theme.appBarTheme.toolbarTextStyle),
+      ),
+      listTileTheme: listTile.copyWith(
+        titleTextStyle: withFamily(listTile.titleTextStyle),
+        subtitleTextStyle: withFamily(listTile.subtitleTextStyle),
+        leadingAndTrailingTextStyle: withFamily(
+          listTile.leadingAndTrailingTextStyle,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: theme.textButtonTheme.style?.copyWith(
+          textStyle: buttonText(theme.textButtonTheme.style),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: theme.elevatedButtonTheme.style?.copyWith(
+          textStyle: buttonText(theme.elevatedButtonTheme.style),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: theme.filledButtonTheme.style?.copyWith(
+          textStyle: buttonText(theme.filledButtonTheme.style),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: theme.outlinedButtonTheme.style?.copyWith(
+          textStyle: buttonText(theme.outlinedButtonTheme.style),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: theme.segmentedButtonTheme.style?.copyWith(
+          textStyle: buttonText(theme.segmentedButtonTheme.style),
+        ),
+      ),
+      inputDecorationTheme: input.copyWith(
+        hintStyle: withFamily(input.hintStyle),
+        labelStyle: withFamily(input.labelStyle),
+        helperStyle: withFamily(input.helperStyle),
+        errorStyle: withFamily(input.errorStyle),
+        counterStyle: withFamily(input.counterStyle),
+        prefixStyle: withFamily(input.prefixStyle),
+        suffixStyle: withFamily(input.suffixStyle),
+      ),
+      dialogTheme: dialog.copyWith(
+        titleTextStyle: withFamily(dialog.titleTextStyle),
+        contentTextStyle: withFamily(dialog.contentTextStyle),
+      ),
+      snackBarTheme: theme.snackBarTheme.copyWith(
+        contentTextStyle: withFamily(theme.snackBarTheme.contentTextStyle),
+      ),
+      chipTheme: chip.copyWith(labelStyle: withFamily(chip.labelStyle)),
+      popupMenuTheme: popup.copyWith(
+        textStyle: withFamily(popup.textStyle),
+        labelTextStyle: popup.labelTextStyle == null
+            ? null
+            : WidgetStatePropertyAll<TextStyle?>(
+                withFamily(popup.labelTextStyle!.resolve(<WidgetState>{})),
+              ),
+      ),
+    );
+  }
+
   static ThemeData _withComponentThemes(
     ThemeData base,
     ThalabAccentPreset preset,
