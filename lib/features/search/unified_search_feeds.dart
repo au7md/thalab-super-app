@@ -107,12 +107,18 @@ List<UnifiedSearchDoc> toolSearchDocs(
   ];
 }
 
-/// نتائج الآيات من فهرس المصحف المشترك.
+/// نتائج الآيات من فهرس المصحف المشترك، مع إجمالي المطابقات
+/// (لعرض «شوف الكل»).
 ///
 /// العنوان «اسم السورة • رقم الآية» بلا كلمة عربية مكتوبة في الكود؛
 /// والترتيب من `QuranSearchIndex` نفسه (٠ تامة، ٢ جزئية).
-List<UnifiedSearchHit> ayahSearchHits(String query, {int limit = 3}) {
-  if (query.trim().isEmpty) return const <UnifiedSearchHit>[];
+({List<UnifiedSearchHit> hits, int total}) ayahSearch(
+  String query, {
+  int limit = 3,
+}) {
+  if (query.trim().isEmpty) {
+    return (hits: const <UnifiedSearchHit>[], total: 0);
+  }
   final result = QuranSearchIndex.ensureLoaded().search(query, cap: limit);
   final out = <UnifiedSearchHit>[];
   for (final hit in result.hits) {
@@ -141,5 +147,9 @@ List<UnifiedSearchHit> ayahSearchHits(String query, {int limit = 3}) {
       ),
     );
   }
-  return out;
+  return (hits: out, total: result.total);
 }
+
+/// الآيات وحدها بلا الإجمالي.
+List<UnifiedSearchHit> ayahSearchHits(String query, {int limit = 3}) =>
+    ayahSearch(query, limit: limit).hits;
