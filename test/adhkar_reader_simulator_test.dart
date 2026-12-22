@@ -102,7 +102,7 @@ void main() {
     // العدّاد الدائري ٩٦ أسفل البطاقة يمينًا، وكبسولة أدوات
     // أفقية (تكبير/تصغير/نسخ) بجانبه لا داخل البطاقة.
     final counter = find.byKey(const ValueKey('adhkar_counter'));
-    expect(t.getSize(counter), const Size(96, 96));
+    expect(t.getSize(counter), const Size(84, 84));
     expect(t.getRect(counter).top, greaterThan(cardRect.bottom));
     final capsule = find.byKey(const ValueKey('adhkar_tools_capsule'));
     expect(capsule, findsOneWidget);
@@ -241,8 +241,8 @@ void main() {
     expect(find.text('2 من 2'), findsOneWidget);
     await t.tap(counter);
     await t.pump(const Duration(milliseconds: 950));
-    await _pump(t, 3);
-    // حالة الإتمام: تقبل الله في سطر الحالة، والزر العائم إعادة.
+    await _pump(t, 6);
+    // حالة الإتمام: تقبل الله في التنبيه الهادئ، والزر العائم إعادة.
     expect(find.text('تقبل الله — أتممت أذكار الصباح'), findsWidgets);
     expect(_pillOpacity(t), 1);
     expect(find.text('إعادة الأذكار من البداية'), findsOneWidget);

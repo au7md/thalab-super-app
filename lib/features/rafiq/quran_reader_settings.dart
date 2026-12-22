@@ -407,7 +407,7 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
     }
 
     return SizedBox(
-      height: 92,
+      height: 104,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

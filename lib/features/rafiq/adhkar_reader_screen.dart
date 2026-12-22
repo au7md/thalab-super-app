@@ -255,7 +255,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
   void _toast(String message) {
     final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
+    messenger.clearSnackBars();
     messenger.showSnackBar(
       SnackBar(
         content: Text(
@@ -271,7 +271,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         // حبة عائمة فوق صف السابق/التالي حتى لا تحجبه أبدًا.
         behavior: SnackBarBehavior.floating,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        margin: const EdgeInsets.fromLTRB(24, 0, 24, 72),
+        margin: const EdgeInsetsDirectional.fromSTEB(24, 0, 132, 72),
         backgroundColor: const Color(0xFF2B2118),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
@@ -1121,8 +1121,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               const Duration(milliseconds: 80),
             ),
             child: SizedBox(
-              width: 96,
-              height: 96,
+              width: 84,
+              height: 84,
               child: Stack(
                 clipBehavior: Clip.none,
                 fit: StackFit.expand,
@@ -1191,7 +1191,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                             '$count',
                             key: const ValueKey('adhkar_counter_number'),
                             style: const TextStyle(
-                              fontSize: 30,
+                              fontSize: 27,
                               height: 1,
                               fontWeight: FontWeight.w800,
                               color: Colors.white,
