@@ -16,6 +16,7 @@ import '../features/rafiq/qibla_screen.dart';
 import '../features/rafiq/quran_screen.dart';
 import '../features/rafiq/ramadan_mode_screen.dart';
 import '../features/rafiq/tasbih_screen.dart';
+import '../features/search/unified_search_screen.dart';
 
 /// خريطة المسارات المركزية: الشاشات التي تُفتح بـ[AppRoutes.push] فقط.
 /// التبويبات الرئيسية (رفيق/المعرض/الموسيقى/المزيد) وشاشة الإعدادات
@@ -37,6 +38,7 @@ enum AppRoute {
   pomodoro,
   studentHub,
   errorLog,
+  search,
 }
 
 class AppRoutes {
@@ -70,6 +72,8 @@ class AppRoutes {
         return const PomodoroProScreen();
       case AppRoute.studentHub:
         return const StudentHubScreen();
+      case AppRoute.search:
+        return const UnifiedSearchScreen();
       case AppRoute.errorLog:
         return const ErrorLogScreen();
     }
