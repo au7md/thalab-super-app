@@ -26,6 +26,7 @@ import '../more_corner_design.dart';
 import 'report_problem.dart';
 import '../sources_rights_screen.dart';
 import 'update_banner.dart';
+import 'widget_customization_screen.dart';
 
 part 'app_settings_appearance_part.dart';
 
@@ -257,6 +258,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     'theme_mode' => (l10n.settingsThemeModeTitle, l10n.settingsThemeModeSub),
     'accent_color' => (l10n.settingsAccentTitle, l10n.settingsAccentSub),
     'app_font' => (l10n.settingsFontTitle, l10n.settingsFontSub),
+    'home_widgets' => (
+      l10n.settingsWidgetsTitle,
+      l10n.settingsWidgetsSub,
+    ),
     'language' => (l10n.settingsLanguageTitle, l10n.settingsLanguageSub),
     'all_notifications' => (
       l10n.settingsAllNotifications,
@@ -293,6 +298,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     'theme_mode' => Icons.brightness_6_rounded,
     'accent_color' => Icons.palette_rounded,
     'app_font' => Icons.text_fields_rounded,
+    'home_widgets' => Icons.widgets_rounded,
     'language' => Icons.language_rounded,
     'all_notifications' => Icons.notifications_rounded,
     'follow_ringer' => Icons.volume_off_rounded,
@@ -350,6 +356,12 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         showDeveloperSheet(context);
       case SettingsDestination.sourcesRights:
         showSourcesRights(context);
+      case SettingsDestination.widgetCustomization:
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const WidgetCustomizationScreen(),
+          ),
+        );
     }
   }
 
@@ -501,6 +513,18 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         anchor: SettingsAnchor.appearance,
       ),
       _appearanceCard(l10n),
+      moreCornerGap,
+      _navRow(
+        Icons.widgets_rounded,
+        MoreCornerColors.settings,
+        l10n.settingsWidgetsTitle,
+        l10n.settingsWidgetsSub,
+        () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const WidgetCustomizationScreen(),
+          ),
+        ),
+      ),
       _sectionTitle(
         l10n.settingsLanguageGroup,
         Icons.language_rounded,

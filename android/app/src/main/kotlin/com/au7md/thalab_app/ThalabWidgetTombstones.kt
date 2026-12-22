@@ -6,12 +6,12 @@ import android.widget.RemoteViews
 
 // =============================================================================
 // مستقبلات انتقالية (tombstones) للويدجت المحذوفة نهائيًا بعد
-// اعتماد الخمس فقط: أي نسخة قديمة ما تزال على الشاشة الرئيسية
+// اعتماد الأربع فقط: أي نسخة قديمة ما تزال على الشاشة الرئيسية
 // لمستخدم حدّث التطبيق كان مزوّدها قد حُذف، فعرض النظام «An error
 // occurred when loading widget». هذه المستقبلات بنفس أسماء
-// الأصناف القديمة حرفيًا ترسم أقرب ويدجت باقية من الخمس بدل شاشة
+// الأصناف القديمة حرفيًا ترسم أقرب ويدجت باقية من الأربع بدل شاشة
 // الخطأ، ومعلومات مزوّدها بفئة keyguard فلا تظهر في منتقي
-// الويدجت ولا تزيد الخمس المعتمدة. لا محتوى ولا أفعال خاصة بها.
+// الويدجت ولا تزيد الأربع المعتمدة. لا محتوى ولا أفعال خاصة بها.
 // =============================================================================
 
 // الصلاة المصغرة ← المجمعة
@@ -70,7 +70,7 @@ class ThalabAdhkarWidgetReceiver : ThalabWidgetBase() {
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
-// ورد قديمة ← رفيقي اليوم (شارة الورد فيها)
+// ورد قديمة ← اختصارات
 class ThalabWirdWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
@@ -118,7 +118,7 @@ class ThalabRamadanNightWidgetReceiver : ThalabWidgetBase() {
         ThalabRamadanWidgetReceiver().build(context, appWidgetId, manager)
 }
 
-// آية قديمة ← رفيقي اليوم (آية اليوم فيها)
+// آية قديمة ← اختصارات
 class ThalabVerseWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
@@ -170,6 +170,16 @@ class ThalabBackupWidgetReceiver : ThalabWidgetBase() {
 // رفيقي اليوم (يومي) ← اختصارات الثعلب: حُذفت نهائيًا بأمر
 // أحمد، والنسخة القديمة على الشاشة ترسم الاختصارات بدل الخطأ.
 class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}
+
+// سبحة الحلقة المحذوفة بأمر أحمد ← اختصارات الثعلب: النسخة
+// القديمة على الشاشة ترسم الاختصارات بدل خطأ التحميل، ولا
+// تظهر في المنتقي لأن مزوّدها keyguard.
+class ThalabTasbihRingWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =

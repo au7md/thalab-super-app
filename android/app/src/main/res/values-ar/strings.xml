@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">الثعلب</string>
-    <string name="widget_prayer_label">الصلاة المجمعة</string>
+    <string name="widget_prayer_label">مواقيت الصلاة</string>
     <string name="widget_ramadan_label">عدّاد رمضان</string>
     <string name="widget_music_label">الصوتيات</string>
     <string name="widget_shortcuts_label">اختصارات الثعلب</string>
-    <string name="widget_tasbih_label">السبحة</string>
     <string name="widget_maghrib">المغرب</string>
     <string name="widget_mushaf">المصحف</string>
     <string name="widget_adhkar">الأذكار</string>
@@ -13,4 +12,30 @@
     <string name="widget_shortcuts">اختصارات</string>
     <string name="widget_qibla">القبلة</string>
     <string name="widget_remaining">متبقٍّ</string>
+    <string name="widget_gallery">المعرض</string>
+    <string name="widget_more">المزيد</string>
+    <string name="widget_calendar">التقويم</string>
+    <string name="widget_music">الصوتيات</string>
+    <string name="widget_qr">QR</string>
+    <string name="widget_location">القاهرة، مصر</string>
+    <string name="widget_hijri_sample">١٣ رجب ١٤٤٨ هـ</string>
+    <string name="widget_next_sample">الفجر خلال</string>
+    <string name="widget_countdown_sample">5:25:44</string>
+    <string name="widget_track_sample">سورة الكهف</string>
+    <string name="widget_artist_sample">مشاري راشد العفاسي</string>
+    <string name="widget_ramadan_days_sample">٥٨</string>
+    <string name="widget_ramadan_label_sample">يومًا لرمضان</string>
+    <string name="widget_ramadan_dua">اللهم بلّغنا رمضان</string>
+    <string name="widget_prayer_fajr">الفجر</string>
+    <string name="widget_prayer_sunrise">الشروق</string>
+    <string name="widget_prayer_dhuhr">الظهر</string>
+    <string name="widget_prayer_asr">العصر</string>
+    <string name="widget_prayer_maghrib">المغرب</string>
+    <string name="widget_prayer_isha">العشاء</string>
+    <string name="widget_time_fajr">٥:١٤</string>
+    <string name="widget_time_sunrise">٦:٤٧</string>
+    <string name="widget_time_dhuhr">١١:٥٥</string>
+    <string name="widget_time_asr">٢:٤١</string>
+    <string name="widget_time_maghrib">٥:٠٠</string>
+    <string name="widget_time_isha">٦:٢٣</string>
 </resources>

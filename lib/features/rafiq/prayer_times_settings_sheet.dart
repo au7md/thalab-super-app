@@ -401,10 +401,10 @@ extension _PrayerTimesSettingsSheet on _PrayerTimesScreenState {
                             _settingsGroup(
                               key: const ValueKey('prayer-settings-widget'),
                               icon: Icons.widgets_rounded,
-                              title: l10n.prayerWidgetShortcuts,
+                              title: l10n.settingsWidgetsTitle,
                               children: [
                                 Text(
-                                  l10n.prayerWidgetShortcutsHint,
+                                  l10n.settingsWidgetsSub,
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     height: 1.55,
@@ -412,106 +412,65 @@ extension _PrayerTimesSettingsSheet on _PrayerTimesScreenState {
                                   ),
                                 ),
                                 const SizedBox(height: 12),
-                                Text(
-                                  l10n.prayerWidgetStyle,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w900,
-                                    color: _textColor,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                SegmentedButton<String>(
-                                  key: const ValueKey('prayer-widget-style'),
-                                  showSelectedIcon: false,
-                                  style: SegmentedButton.styleFrom(
-                                    selectedBackgroundColor:
-                                        ThalabPalette.accent(context),
-                                    selectedForegroundColor:
-                                        ThalabPalette.onAccent(context),
-                                  ),
-                                  segments: [
-                                    for (final style
-                                        in prayerWidgetStyleOptions)
-                                      ButtonSegment(
-                                        value: style,
-                                        label: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            _widgetStyleLabel(l10n, style),
-                                          ),
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    key: const ValueKey(
+                                      'prayer-widget-customization-link',
+                                    ),
+                                    borderRadius: BorderRadius.circular(18),
+                                    onTap: () {
+                                      Navigator.of(ctx).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) =>
+                                              const WidgetCustomizationScreen(),
+                                        ),
+                                      );
+                                    },
+                                    child: Container(
+                                      constraints: const BoxConstraints(
+                                        minHeight: 64,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: _innerBg,
+                                        borderRadius:
+                                            BorderRadius.circular(18),
+                                        border: Border.all(
+                                          color: _borderColor,
                                         ),
                                       ),
-                                  ],
-                                  selected: {_widgetStyle},
-                                  onSelectionChanged: (selection) async {
-                                    _widgetStyle = normalizePrayerWidgetStyle(
-                                      selection.first,
-                                    );
-                                    await _saveWidgetPrefs();
-                                    setSheet(() {});
-                                  },
-                                ),
-                                const SizedBox(height: 6),
-                                _widgetShowToggle(
-                                  key: const ValueKey(
-                                    'prayer-widget-show-shortcuts',
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.tune_rounded,
+                                            color: ThalabPalette.readable(
+                                              context,
+                                              ThalabPalette.accent(context),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              l10n.widgetCustomTitle,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w900,
+                                                color: _textColor,
+                                              ),
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.chevron_left_rounded,
+                                            color: thalabMuted(context),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                  title: l10n.prayerWidgetShowShortcuts,
-                                  value: _widgetShowShortcuts,
-                                  onChanged: (value) async {
-                                    _widgetShowShortcuts = value;
-                                    await _saveWidgetPrefs();
-                                    setSheet(() {});
-                                  },
-                                ),
-                                _widgetShowToggle(
-                                  key: const ValueKey(
-                                    'prayer-widget-show-dates',
-                                  ),
-                                  title: l10n.prayerWidgetShowDates,
-                                  value: _widgetShowDates,
-                                  onChanged: (value) async {
-                                    _widgetShowDates = value;
-                                    await _saveWidgetPrefs();
-                                    setSheet(() {});
-                                  },
-                                ),
-                                _widgetShowToggle(
-                                  key: const ValueKey(
-                                    'prayer-widget-show-adhkar',
-                                  ),
-                                  title: l10n.prayerWidgetShowAdhkar,
-                                  value: _widgetShowAdhkar,
-                                  onChanged: (value) async {
-                                    _widgetShowAdhkar = value;
-                                    await _saveWidgetPrefs();
-                                    setSheet(() {});
-                                  },
-                                ),
-                                const SizedBox(height: 8),
-                                _widgetShortcutPicker(
-                                  l10n,
-                                  title: l10n.prayerWidgetShortcutFirst,
-                                  selected: _widgetShortcut1,
-                                  other: _widgetShortcut2,
-                                  onPick: (value) async {
-                                    _widgetShortcut1 = value;
-                                    await _saveWidgetShortcuts();
-                                    setSheet(() {});
-                                  },
-                                ),
-                                const SizedBox(height: 14),
-                                _widgetShortcutPicker(
-                                  l10n,
-                                  title: l10n.prayerWidgetShortcutSecond,
-                                  selected: _widgetShortcut2,
-                                  other: _widgetShortcut1,
-                                  onPick: (value) async {
-                                    _widgetShortcut2 = value;
-                                    await _saveWidgetShortcuts();
-                                    setSheet(() {});
-                                  },
                                 ),
                               ],
                             ),

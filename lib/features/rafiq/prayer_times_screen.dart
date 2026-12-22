@@ -18,7 +18,7 @@ import '../../core/locale_format.dart';
 import '../../core/location_places.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/prayer_settings.dart';
-import '../../home_widgets/widget_data.dart';
+import '../more/system/widget_customization_screen.dart';
 import '../../l10n/app_localizations.dart';
 
 import 'package:geolocator/geolocator.dart';
@@ -79,12 +79,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   final Map<String, int> _notifBefore = {};
   final Map<String, int> _notifAfter = {};
   final Map<String, bool> _notifOn = {};
-  String _widgetShortcut1 = 'mushaf';
-  String _widgetShortcut2 = 'tasbih';
-  String _widgetStyle = 'balanced';
-  bool _widgetShowShortcuts = true;
-  bool _widgetShowDates = true;
-  bool _widgetShowAdhkar = true;
 
   @override
   void initState() {

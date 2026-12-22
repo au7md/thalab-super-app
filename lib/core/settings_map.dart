@@ -51,6 +51,9 @@ enum SettingsDestination {
 
   /// شاشة «المصادر والحقوق»: أصوات الأذان ونص التفسير ومصادرهما.
   sourcesRights,
+
+  /// قاعدة تخصيص ويدجت الشاشة الرئيسية داخل إعدادات «المزيد».
+  widgetCustomization,
 }
 
 /// مجموعات داخل شاشة الإعدادات يمكن التمرير إليها من نتيجة بحث.
@@ -128,6 +131,23 @@ const List<SettingsEntry> kSettingsMap = [
       'Cairo',
       'Alexandria',
       'Readex Pro',
+    ],
+  ),
+  SettingsEntry(
+    id: 'home_widgets',
+    section: SettingsSection.appearance,
+    destination: SettingsDestination.widgetCustomization,
+    keywords: [
+      'ويدجت',
+      'الويدجت',
+      'الشاشة الرئيسية',
+      'الكحلي العملي',
+      'تخصيص الويدجت',
+      'widgets',
+      'widget',
+      'home screen',
+      'practical navy',
+      'widget customization',
     ],
   ),
   SettingsEntry(

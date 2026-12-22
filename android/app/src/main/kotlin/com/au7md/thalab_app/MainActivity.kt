@@ -1340,8 +1340,9 @@ class MainActivity : FlutterFragmentActivity() {
         // وجهات ثابتة + أذكار بقسم معروف + آية بسورة/آية صالحتين.
         val fixed = setOf(
             "prayer", "mushaf", "wird", "khatma", "tasbih", "qibla",
-            "calendar", "ramadan", "gallery", "music",
-            "music:play", "music:ff", "qr", "rafiqi", "sadaqah"
+            "calendar", "ramadan", "gallery", "music", "more",
+            "notifications", "music:play", "music:ff", "music:rw",
+            "qr", "rafiqi", "sadaqah"
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")

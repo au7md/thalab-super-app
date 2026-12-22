@@ -85,6 +85,11 @@ void main() {
       ]) {
         expect(kSettingsMap.any((e) => e.id == gone), isFalse, reason: gone);
       }
+      expect(
+        byId('home_widgets').destination,
+        SettingsDestination.widgetCustomization,
+      );
+      expect(byId('home_widgets').section, SettingsSection.appearance);
       expect(byId('backup').destination, SettingsDestination.backup);
       expect(byId('licenses').destination, SettingsDestination.licenses);
       expect(byId('error_log').destination, SettingsDestination.errorLog);
@@ -102,6 +107,8 @@ void main() {
       expect(_ids('نسخ احتياطي'), contains('backup'));
       expect(_ids('اللغه'), contains('language'));
       expect(_ids('الخط'), contains('app_font'));
+      expect(_ids('ويدجت'), contains('home_widgets'));
+      expect(_ids('الشاشة الرئيسية'), contains('home_widgets'));
     });
 
     test('إنجليزي يجد الإعداد نفسه من كلمات البحث', () {
@@ -109,6 +116,8 @@ void main() {
       expect(_ids('dark'), contains('theme_mode'));
       expect(_ids('screenshot'), contains('vault_secure'));
       expect(_ids('font'), contains('app_font'));
+      expect(_ids('widgets'), contains('home_widgets'));
+      expect(_ids('home screen'), contains('home_widgets'));
     });
 
     test('كل كلمات البحث مطلوبة معًا', () {

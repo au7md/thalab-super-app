@@ -1,7 +1,7 @@
 import 'package:hijri/hijri_calendar.dart';
 
-/// منطق نقي لويدجت الشاشة الرئيسية الست: اختيار آية اليوم، ذكر
-/// الوقت، أقرب مناسبة هجرية، خطوة رفيقي الجاية، ووجهات اللمس.
+/// منطق نقي لويدجت الشاشة الرئيسية الأربع: اختيار آية اليوم، ذكر
+/// الوقت، أقرب مناسبة هجرية، ووجهات اللمس.
 /// بلا واجهة وبلا تخزين حتى يُختبر وحده؛ الخدمة في
 /// widget_snapshot_service.dart تجمع البيانات الحقيقية وتدفعها
 /// للجانب الأصلي، والرسم كله RemoteViews في Kotlin.
@@ -140,6 +140,8 @@ bool isWidgetPayload(String payload) {
     'ramadan',
     'gallery',
     'music',
+    'more',
+    'notifications',
     'music:play',
     'music:ff',
     'music:rw',
@@ -176,46 +178,12 @@ bool isWidgetPayload(String payload) {
 int widgetPayloadTab(String payload) {
   if (payload.startsWith('gallery')) return 1;
   if (payload.startsWith('music')) return 2;
-  if (payload == 'qr' || payload == 'sadaqah') {
+  if (payload == 'more' || payload == 'qr' || payload == 'sadaqah') {
     return 3;
   }
   return 0;
 }
 
-/// اختصارا ويدجت الصلاة القابلان للتخصيص من إعدادات
-/// المواقيت: قائمة مغلقة واحدة يتقاسمها Dart وKotlin،
-/// والافتراضي المصحف والأذكار كما في محاكاة v2 المعتمدة.
-const List<String> prayerWidgetShortcutOptions = [
-  'mushaf',
-  'tasbih',
-  'qibla',
-  'adhkar',
-  'qr',
-  'calendar',
-];
-
-const String prayerWidgetShortcut1Key = 'prayer_widget_shortcut_1';
-const String prayerWidgetShortcut2Key = 'prayer_widget_shortcut_2';
-
-/// تطبيع اختيارين محفوظين: غريب أو مكرر يعود لافتراضي آمن،
-/// فلا تنكسر الويدجت ولا تتكرر البلاطتان أبدًا.
-(String, String) normalizePrayerWidgetShortcuts(String? first, String? second) {
-  var a = prayerWidgetShortcutOptions.contains(first) ? first! : 'mushaf';
-  var b = prayerWidgetShortcutOptions.contains(second) ? second! : 'adhkar';
-  if (b == a) b = a == 'adhkar' ? 'mushaf' : 'adhkar';
-  return (a, b);
-}
-
-/// نمط ويدجت الصلاة القديم: محاكاة widgets-adhan-v2 المعتمدة
-/// نظام موحّد واحد بلا أنماط، فهذه المفاتيح لم تعد تُقرأ في
-/// Kotlin وبقيت هنا فقط حتى لا تنكسر شاشة الإعدادات الحالية
-/// إلى أن تُنظَّف؛ لا تُبنَ عليها واجهة جديدة.
-const List<String> prayerWidgetStyleOptions = ['balanced', 'hero', 'times'];
-
-const String prayerWidgetStyleKey = 'prayer_widget_style';
-const String prayerWidgetShowShortcutsKey = 'prayer_widget_show_shortcuts';
-const String prayerWidgetShowDatesKey = 'prayer_widget_show_dates';
-const String prayerWidgetShowAdhkarKey = 'prayer_widget_show_adhkar';
-
-String normalizePrayerWidgetStyle(String? style) =>
-    prayerWidgetStyleOptions.contains(style) ? style! : 'balanced';
+/// تخصيص الويدجت كله في قاعدة واحدة داخل إعدادات «المزيد»
+/// (widget_customization.dart)؛ لا أنماط ولا اختصارا صلاة
+/// منفصلان بعد اعتماد الكحلي العملي رقم ١.

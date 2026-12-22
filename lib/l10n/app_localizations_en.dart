@@ -377,6 +377,202 @@ class AppLocalizationsEn extends AppLocalizations {
       'Althalab, your companion in prayer and dhikr · 12:30';
 
   @override
+  String get settingsWidgetsTitle => 'Home screen widgets';
+
+  @override
+  String get settingsWidgetsSub =>
+      'Practical navy: prayer, audio, shortcuts and Ramadan in their approved form and size';
+
+  @override
+  String get widgetCustomTitle => 'Widget customization';
+
+  @override
+  String get widgetCustomSub =>
+      'Live preview, and every choice reaches widgets already on your home screen';
+
+  @override
+  String get widgetCustomPreview => 'Preview';
+
+  @override
+  String get widgetCustomPreviewHint =>
+      'Prayer 4×2 · Audio 4×1 · Shortcuts and Ramadan 2×2';
+
+  @override
+  String get widgetCustomSurface => 'Surface';
+
+  @override
+  String get widgetCustomSurfaceNavy => 'Navy';
+
+  @override
+  String get widgetCustomSurfaceLight => 'Light';
+
+  @override
+  String get widgetCustomSurfaceDark => 'Dark';
+
+  @override
+  String get widgetCustomOpacity => 'Surface opacity';
+
+  @override
+  String get widgetCustomOpacitySolid => 'Solid';
+
+  @override
+  String get widgetCustomOpacitySoft => 'Soft';
+
+  @override
+  String get widgetCustomOpacityTranslucent => 'Translucent';
+
+  @override
+  String get widgetCustomAccent => 'Accent color';
+
+  @override
+  String get widgetCustomAccentOrange => 'Orange';
+
+  @override
+  String get widgetCustomAccentGold => 'Gold';
+
+  @override
+  String get widgetCustomAccentTeal => 'Teal';
+
+  @override
+  String get widgetCustomAccentBlue => 'Blue';
+
+  @override
+  String get widgetCustomAccentRose => 'Rose';
+
+  @override
+  String get widgetCustomRadius => 'Corner radius';
+
+  @override
+  String get widgetCustomRadiusCompact => 'Compact';
+
+  @override
+  String get widgetCustomRadiusBalanced => 'Balanced';
+
+  @override
+  String get widgetCustomRadiusRound => 'Round';
+
+  @override
+  String get widgetCustomTextSize => 'Text size';
+
+  @override
+  String get widgetCustomTextCompact => 'Compact';
+
+  @override
+  String get widgetCustomTextBalanced => 'Balanced';
+
+  @override
+  String get widgetCustomTextLarge => 'Large';
+
+  @override
+  String get widgetCustomPrayerSection => 'Prayer widget';
+
+  @override
+  String get widgetCustomShowFox => 'Small fox';
+
+  @override
+  String get widgetCustomShowLocation => 'Location';
+
+  @override
+  String get widgetCustomShowHijri => 'Hijri date';
+
+  @override
+  String get widgetCustomShowPrayerIcons => 'Prayer icons';
+
+  @override
+  String get widgetCustomCountdownSeconds => 'Seconds in countdown';
+
+  @override
+  String get widgetCustomAudioSection => 'Audio widget';
+
+  @override
+  String get widgetCustomShowAudioProgress => 'Progress bar';
+
+  @override
+  String get widgetCustomShortcutsSection => 'Shortcuts';
+
+  @override
+  String get widgetCustomShowShortcutLabels => 'Shortcut labels';
+
+  @override
+  String get widgetCustomShortcutFirst => 'First shortcut';
+
+  @override
+  String get widgetCustomShortcutSecond => 'Second shortcut';
+
+  @override
+  String get widgetCustomShortcutThird => 'Third shortcut';
+
+  @override
+  String get widgetCustomShortcutFourth => 'Fourth shortcut';
+
+  @override
+  String get widgetShortcutMushaf => 'Mushaf';
+
+  @override
+  String get widgetShortcutAdhkar => 'Adhkar';
+
+  @override
+  String get widgetShortcutGallery => 'Gallery';
+
+  @override
+  String get widgetShortcutMore => 'More';
+
+  @override
+  String get widgetShortcutQibla => 'Qibla';
+
+  @override
+  String get widgetShortcutCalendar => 'Calendar';
+
+  @override
+  String get widgetShortcutQr => 'QR';
+
+  @override
+  String get widgetShortcutMusic => 'Audio';
+
+  @override
+  String get widgetShortcutRamadan => 'Ramadan';
+
+  @override
+  String get widgetCustomRamadanSection => 'Ramadan widget';
+
+  @override
+  String get widgetCustomShowRamadanDua => 'Dua line';
+
+  @override
+  String get widgetCustomReset => 'Reset to approved navy';
+
+  @override
+  String get widgetCustomResetHint =>
+      'Restores the exact approved form, size and shortcuts';
+
+  @override
+  String get widgetCustomApplied => 'Applied immediately to placed widgets';
+
+  @override
+  String get widgetPreviewNext => 'Fajr in';
+
+  @override
+  String get widgetPreviewLocation => 'Cairo, Egypt';
+
+  @override
+  String get widgetPreviewHijri => '13 Rajab 1448 AH';
+
+  @override
+  String get widgetPreviewTrack => 'Surah Al-Kahf';
+
+  @override
+  String get widgetPreviewArtist => 'Mishary Rashid Alafasy';
+
+  @override
+  String get widgetPreviewRamadanDays => '58';
+
+  @override
+  String get widgetPreviewRamadanLabel => 'days to Ramadan';
+
+  @override
+  String get widgetPreviewRamadanDua => 'O Allah, let us reach Ramadan';
+
+  @override
   String get onboardingPermsRequired =>
       'Enable these permissions so adhan and prayer times work correctly, then continue.';
 
@@ -7957,57 +8153,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get prayerSettingsCrescent => 'Crescent sighting — Hijri date';
 
-  @override
-  String get prayerWidgetShortcuts => 'Prayer widget shortcuts';
 
-  @override
-  String get prayerWidgetShortcutsHint =>
-      'Choose the widget style, its two shortcuts and what it shows on your home screen.';
 
-  @override
-  String get prayerWidgetShortcutFirst => 'First shortcut';
 
-  @override
-  String get prayerWidgetShortcutSecond => 'Second shortcut';
 
-  @override
-  String get prayerWidgetShortcutMushaf => 'Mushaf';
 
-  @override
-  String get prayerWidgetShortcutTasbih => 'Tasbih';
 
-  @override
-  String get prayerWidgetShortcutQibla => 'Qibla';
 
-  @override
-  String get prayerWidgetShortcutAdhkar => 'Adhkar';
 
-  @override
-  String get prayerWidgetShortcutQr => 'QR';
 
-  @override
-  String get prayerWidgetShortcutCalendar => 'Calendar';
 
-  @override
-  String get prayerWidgetStyle => 'Widget style';
 
-  @override
-  String get prayerWidgetStyleBalanced => 'Balanced';
 
-  @override
-  String get prayerWidgetStyleHero => 'Countdown hero';
 
-  @override
-  String get prayerWidgetStyleTimes => 'Times focus';
 
-  @override
-  String get prayerWidgetShowShortcuts => 'Show the two shortcuts';
 
-  @override
-  String get prayerWidgetShowDates => 'Show both dates';
 
-  @override
-  String get prayerWidgetShowAdhkar => 'Show adhkar pill';
 
   @override
   String get prayerMadhabMajorityShort => 'Shafi\'i, Maliki & Hanbali';
