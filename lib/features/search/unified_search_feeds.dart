@@ -42,10 +42,10 @@ String _clip(String text) {
 /// كل الأذكار كمستندات بحث، بترتيب أبوابها.
 List<UnifiedSearchDoc> adhkarSearchDocs() {
   final out = <UnifiedSearchDoc>[];
-  var groupIndex = 0;
+  // المعرّف مفتاح قسم الأذكار نفسه + موضع الذكر، حتى تفتح
+  // النتيجة الذكر بعينه في قارئه لا باب الأذكار فقط.
 
-  void addGroup(List<DhikrItem> items) {
-    final group = 'g${groupIndex++}';
+  void addGroup(String group, List<DhikrItem> items) {
     for (var i = 0; i < items.length; i++) {
       final item = items[i];
       out.add(
@@ -60,18 +60,18 @@ List<UnifiedSearchDoc> adhkarSearchDocs() {
     }
   }
 
-  addGroup(AdhkarRepository.morningAdhkar);
-  addGroup(AdhkarRepository.eveningAdhkar);
-  addGroup(AdhkarRepository.afterPrayerAdhkar);
-  addGroup(AdhkarRepository.sleepAdhkar);
-  addGroup(AdhkarRepository.wakingUpAdhkar);
-  addGroup(AdhkarRepository.ruqyahAdhkar);
-  addGroup(AdhkarRepository.travelAdhkar);
-  addGroup(AdhkarRepository.homeAdhkar);
-  addGroup(AdhkarRepository.foodAdhkar);
-  addGroup(AdhkarRepository.distressAdhkar);
-  addGroup(AdhkarRepository.istighfarAdhkar);
-  addGroup(AdhkarRepository.quranicDuas);
+  addGroup('sabah', AdhkarRepository.morningAdhkar);
+  addGroup('masaa', AdhkarRepository.eveningAdhkar);
+  addGroup('salah', AdhkarRepository.afterPrayerAdhkar);
+  addGroup('nawm', AdhkarRepository.sleepAdhkar);
+  addGroup('istiqaz', AdhkarRepository.wakingUpAdhkar);
+  addGroup('ruqyah', AdhkarRepository.ruqyahAdhkar);
+  addGroup('safar', AdhkarRepository.travelAdhkar);
+  addGroup('manzil', AdhkarRepository.homeAdhkar);
+  addGroup('taam', AdhkarRepository.foodAdhkar);
+  addGroup('hamm', AdhkarRepository.distressAdhkar);
+  addGroup('istighfar', AdhkarRepository.istighfarAdhkar);
+  addGroup('qurani', AdhkarRepository.quranicDuas);
   return out;
 }
 

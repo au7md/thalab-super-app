@@ -211,37 +211,22 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                           child: Builder(
                             key: ValueKey(_bannerPhrase().$1),
                             builder: (context) {
-                              final (_, phrase, kind) = _bannerPhrase();
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    phrase,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w900,
-                                      color: isDark
-                                          ? FoxBrand.nightInk
-                                          : FoxBrand.charcoal,
-                                    ),
+                              final (_, phrase) = _bannerPhrase();
+                              return Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  phrase,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    height: 1.35,
+                                    fontWeight: FontWeight.w900,
+                                    color: isDark
+                                        ? FoxBrand.nightInk
+                                        : FoxBrand.charcoal,
                                   ),
-                                  Text(
-                                    kind,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w700,
-                                      color: isDark
-                                          ? Colors.white60
-                                          : const Color(0xFF5D7A4C),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               );
                             },
                           ),

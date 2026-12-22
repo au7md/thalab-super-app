@@ -42,6 +42,9 @@ void main() {
       expect(docs.every((d) => d.kind == UnifiedSearchKind.dhikr), isTrue);
       expect(docs.every((d) => d.title.isNotEmpty), isTrue);
       expect(docs.every((d) => d.body.isNotEmpty), isTrue);
+      // المعرّف مفتاح القسم + الموضع حتى تفتح النتيجة الذكر بعينه.
+      expect(docs.first.id, 'sabah#0');
+      expect(docs.every((d) => RegExp(r'^[a-z]+#\d+$').hasMatch(d.id)), isTrue);
     });
 
     test('ذكر معروف بيتلاقى بكلمة من نصه', () {

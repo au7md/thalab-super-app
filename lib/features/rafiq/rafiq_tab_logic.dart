@@ -280,8 +280,9 @@ extension _RafiqTabLogic on _RafiqTabState {
   /// الجملة مكان التحية الدائمة وتتغير كل ساعتين حسب الوقت:
   /// جملة وقت أو صلاة على النبي أو دعوة أو ذكر، وكل جملة
   /// قصيرة على قد مكانها وجنبها رمز واحد هادئ. ترجع رقم
-  /// الفترة والجملة ونوعها، والأيقونات ثابتة لا تتزحزح.
-  (int, String, String) _bannerPhrase() {
+  /// الفترة والجملة وحدها بلا تفاصيل تحتها، متوازية في
+  /// البار مع الثعلب والأيقونات الثابتة لا تتزحزح.
+  (int, String) _bannerPhrase() {
     final l10n = AppLocalizations.of(context);
     final slot = DateTime.now().hour ~/ 2;
     final phrases = [
@@ -298,21 +299,7 @@ extension _RafiqTabLogic on _RafiqTabState {
       l10n.rafiqBannerPhrase10,
       l10n.rafiqBannerPhrase11,
     ];
-    final kinds = [
-      l10n.rafiqBannerKindTime,
-      l10n.rafiqBannerKindDhikr,
-      l10n.rafiqBannerKindTime,
-      l10n.rafiqBannerKindSalawat,
-      l10n.rafiqBannerKindDhikr,
-      l10n.rafiqBannerKindDua,
-      l10n.rafiqBannerKindTime,
-      l10n.rafiqBannerKindSalawat,
-      l10n.rafiqBannerKindTime,
-      l10n.rafiqBannerKindTime,
-      l10n.rafiqBannerKindDhikr,
-      l10n.rafiqBannerKindTime,
-    ];
-    return (slot, phrases[slot], kinds[slot]);
+    return (slot, phrases[slot]);
   }
 
   /// الصلاة القادمة ووقتها ونص العدّاد الآن — يُحسب داخل
