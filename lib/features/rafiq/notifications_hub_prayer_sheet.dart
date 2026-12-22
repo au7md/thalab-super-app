@@ -67,9 +67,9 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
       margin: const EdgeInsets.only(top: 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF5B4A8A).withValues(
-          alpha: theme.brightness == Brightness.dark ? 0.22 : 0.07,
-        ),
+        color: const Color(
+          0xFF5B4A8A,
+        ).withValues(alpha: theme.brightness == Brightness.dark ? 0.22 : 0.07),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: const Color(0xFF5B4A8A).withValues(alpha: 0.25),
@@ -325,13 +325,10 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n.notifSheetTitle(
-                                  _prayerName(l10n, p.key),
-                                ),
+                                l10n.notifSheetTitle(_prayerName(l10n, p.key)),
                                 style: const TextStyle(
                                   fontSize: 17,
                                   height: 1.35,
@@ -360,8 +357,9 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                         label: l10n.notifMuezzinLabel,
                         value: _nameOf(draftMuezzin),
                         onTap: () async {
-                          final bundled =
-                              MuezzinCatalog.bundledForPrayer(p.key);
+                          final bundled = MuezzinCatalog.bundledForPrayer(
+                            p.key,
+                          );
                           final general = bundled
                               .where((e) => !e.fajrOnly)
                               .toList();
@@ -386,8 +384,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                               icon: Icon(
                                 _previewing == id
                                     ? Icons.stop_circle_rounded
-                                    : Icons
-                                          .play_circle_outline_rounded,
+                                    : Icons.play_circle_outline_rounded,
                               ),
                             ),
                             // فصل تام: للفجر مجموعة مؤذنَي الفجر
@@ -518,9 +515,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                           // التفضيل وإذن أندرويد معًا، والتفعيل
                           // بلا إذن يطلبه/يوجّه للإعدادات ولا
                           // يُطبَّق قبل المنح.
-                          value: _effectiveNotifValue(
-                            draftFajrSpecial,
-                          ),
+                          value: _effectiveNotifValue(draftFajrSpecial),
                           onChanged: (v) {
                             if (!v || (_permChecked && _permOk)) {
                               setSheet(() => draftFajrSpecial = v);
@@ -528,9 +523,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                             }
                             unawaited(() async {
                               if (await _ensureNotificationPermission()) {
-                                setSheet(
-                                  () => draftFajrSpecial = true,
-                                );
+                                setSheet(() => draftFajrSpecial = true);
                               }
                             }());
                           },
@@ -541,8 +534,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                         l10n,
                         draft: draftFajrPre,
                         sounds: fajrPreSounds,
-                        apply: (v) =>
-                            setSheet(() => draftFajrPre = v),
+                        apply: (v) => setSheet(() => draftFajrPre = v),
                       ),
                     const SizedBox(height: 6),
                     // الحفظ والإلغاء في سطر واحد: الحفظ أوسع
@@ -553,19 +545,18 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                           flex: 2,
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  ThalabPalette.accent(context),
+                              backgroundColor: ThalabPalette.accent(context),
                               minimumSize: const Size(0, 52),
                               shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(16),
                               ),
                             ),
                             onPressed: () async {
                               setState(() {
                                 _muezzin[p.key] = draftMuezzin;
-                                _before[p.key] =
-                                    p.key == 'fajr' ? 0 : draftBefore;
+                                _before[p.key] = p.key == 'fajr'
+                                    ? 0
+                                    : draftBefore;
                                 _after[p.key] = draftAfter;
                                 _fajrSpecial = draftFajrSpecial;
                                 if (p.key == 'fajr') {
@@ -591,8 +582,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                                 // حفظ فعلي كامل ثم إعادة جدولة
                                 // واحدة في الحفظ الأخير أدناه.
                                 final prefs =
-                                    await SharedPreferences
-                                        .getInstance();
+                                    await SharedPreferences.getInstance();
                                 await draftFajrPre.save(prefs);
                               }
                               await _save(
@@ -604,9 +594,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                               }
                             },
                             child: Text(
-                              l10n.notifSavePrayer(
-                                _prayerName(l10n, p.key),
-                              ),
+                              l10n.notifSavePrayer(_prayerName(l10n, p.key)),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w900,
                               ),
@@ -619,12 +607,10 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(0, 52),
                               shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            onPressed: () =>
-                                Navigator.pop(sheetCtx),
+                            onPressed: () => Navigator.pop(sheetCtx),
                             child: Text(l10n.commonCancel),
                           ),
                         ),

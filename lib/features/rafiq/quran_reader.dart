@@ -410,10 +410,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 flex: 3,
                 child: _ReaderActionChip(
                   icon: Icons.menu_book_rounded,
-                  label: _uiDigits(
-                    context,
-                    l10n.mushafPageOf(_currentPage),
-                  ),
+                  label: _uiDigits(context, l10n.mushafPageOf(_currentPage)),
                   isNight: _isNight,
                   tooltip: l10n.mushafGoToPageTitle,
                   onTap: _openGoToPage,
@@ -554,9 +551,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   ),
                 ),
                 icon: Icon(
-                  isLastPending
-                      ? Icons.done_all_rounded
-                      : Icons.check_rounded,
+                  isLastPending ? Icons.done_all_rounded : Icons.check_rounded,
                 ),
                 label: Text(
                   _uiDigits(
@@ -767,9 +762,7 @@ class _ReaderActionChip extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(99),
         side: BorderSide(
-          color: isNight
-              ? const Color(0xFF4A3A2A)
-              : const Color(0xFFE3D5B8),
+          color: isNight ? const Color(0xFF4A3A2A) : const Color(0xFFE3D5B8),
         ),
       ),
       child: InkWell(

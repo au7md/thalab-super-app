@@ -208,16 +208,23 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _template = (prefs.getInt('mushaf_card_template') ?? 0)
-          .clamp(0, _templates.length - 1);
-      _size = (prefs.getInt('mushaf_card_size') ?? 0)
-          .clamp(0, _ratios.length - 1);
-      _fontSize = (prefs.getDouble('mushaf_card_font') ?? 25)
-          .clamp(18.0, 34.0);
-      _lineHeight = (prefs.getDouble('mushaf_card_line') ?? 2.0)
-          .clamp(1.6, 2.4);
-      _padding = (prefs.getDouble('mushaf_card_padding') ?? 24)
-          .clamp(12.0, 44.0);
+      _template = (prefs.getInt('mushaf_card_template') ?? 0).clamp(
+        0,
+        _templates.length - 1,
+      );
+      _size = (prefs.getInt('mushaf_card_size') ?? 0).clamp(
+        0,
+        _ratios.length - 1,
+      );
+      _fontSize = (prefs.getDouble('mushaf_card_font') ?? 25).clamp(18.0, 34.0);
+      _lineHeight = (prefs.getDouble('mushaf_card_line') ?? 2.0).clamp(
+        1.6,
+        2.4,
+      );
+      _padding = (prefs.getDouble('mushaf_card_padding') ?? 24).clamp(
+        12.0,
+        44.0,
+      );
       _align = (prefs.getInt('mushaf_card_align') ?? 0).clamp(0, 2);
       _frame = prefs.getBool('mushaf_card_frame') ?? true;
       _medallion = prefs.getBool('mushaf_card_medallion') ?? true;
@@ -308,8 +315,8 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     for (var attempt = 0; attempt < 2; attempt++) {
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return null;
-      final boundary = _cardKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
+      final boundary =
+          _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null || !boundary.hasSize || boundary.size.isEmpty) {
         debugPrint('verse card capture: boundary unavailable');
         continue;
@@ -321,9 +328,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
             : 2.0;
         final image = await boundary.toImage(pixelRatio: pixelRatio);
         try {
-          final data = await image.toByteData(
-            format: ui.ImageByteFormat.png,
-          );
+          final data = await image.toByteData(format: ui.ImageByteFormat.png);
           if (data != null) {
             return data.buffer.asUint8List(
               data.offsetInBytes,
@@ -796,7 +801,8 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
             Semantics(
               button: true,
               selected: _template == i,
-              label: '${l10n.mushafCardTemplate} '
+              label:
+                  '${l10n.mushafCardTemplate} '
                   '${_uiDigits(context, '${i + 1}')}',
               child: InkWell(
                 customBorder: const CircleBorder(),

@@ -94,14 +94,10 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: accent.withValues(
-                    alpha: value ? 0.10 : 0.05,
-                  ),
+                  color: accent.withValues(alpha: value ? 0.10 : 0.05),
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: accent.withValues(
-                      alpha: value ? 0.22 : 0.10,
-                    ),
+                    color: accent.withValues(alpha: value ? 0.22 : 0.10),
                   ),
                 ),
                 child: Row(
@@ -119,8 +115,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                         fontSize: 12,
                         height: 1.35,
                         fontWeight: FontWeight.w900,
-                        color:
-                            value ? readable : thalabMuted(context),
+                        color: value ? readable : thalabMuted(context),
                       ),
                     ),
                   ],
@@ -129,9 +124,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
             ),
           ),
         _labelledSwitch(
-          label: reminderSemantics
-              ? l10n.notifReminderSemantics(title)
-              : title,
+          label: reminderSemantics ? l10n.notifReminderSemantics(title) : title,
           value: value,
           onChanged: onChanged,
           notification: notificationSwitch,
@@ -141,10 +134,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
     if (standalone) {
       return _card(
         bottomMargin: 10,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 8,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: row,
       );
     }

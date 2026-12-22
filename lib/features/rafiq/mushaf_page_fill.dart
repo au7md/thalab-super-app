@@ -168,23 +168,23 @@ class MushafPageFillView extends StatelessWidget {
                                 blurRadius: 10,
                                 offset: const Offset(0, 3),
                               ),
-                          ],
-                        ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: SizedBox.expand(
-                      key: const ValueKey('mushaf-page-image-box'),
-                      child: child,
+                            ],
+                          ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: SizedBox.expand(
+                        key: const ValueKey('mushaf-page-image-box'),
+                        child: child,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Container(
-                key: const ValueKey('mushaf-frame-bottom'),
-                width: double.infinity,
-                height: fill.frameBottom,
-                color: paperColor,
-              ),
+                Container(
+                  key: const ValueKey('mushaf-frame-bottom'),
+                  width: double.infinity,
+                  height: fill.frameBottom,
+                  color: paperColor,
+                ),
               ],
             ),
           ),

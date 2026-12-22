@@ -44,9 +44,7 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
           Row(
             children: [
               _quietBadge(
-                silent
-                    ? Icons.volume_off_rounded
-                    : Icons.volume_up_rounded,
+                silent ? Icons.volume_off_rounded : Icons.volume_up_rounded,
                 dim: silent,
               ),
               const SizedBox(width: 12),
@@ -235,9 +233,7 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: readable,
-                side: BorderSide(
-                  color: readable.withValues(alpha: 0.55),
-                ),
+                side: BorderSide(color: readable.withValues(alpha: 0.55)),
                 minimumSize: const Size(0, 52),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -433,9 +429,7 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                 else
                   const Divider(height: 1, indent: 52, endIndent: 2),
                 ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 4,
-                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
                   horizontalTitleGap: 12,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

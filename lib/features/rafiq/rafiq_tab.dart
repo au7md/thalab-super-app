@@ -209,34 +209,27 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                             icon: Icons.search_rounded,
                             label: l10n.commonSearch,
                             isDark: isDark,
-                            onTap: () => AppRoutes.push(
-                              context,
-                              AppRoute.search,
-                            ),
+                            onTap: () =>
+                                AppRoutes.push(context, AppRoute.search),
                           ),
                           const SizedBox(width: 8),
                           _BannerActionButton(
                             icon: Icons.notifications_none_rounded,
                             label: l10n.notifHubTitle,
                             isDark: isDark,
-                            onTap: () =>
-                                _open(const NotificationsHubScreen()),
+                            onTap: () => _open(const NotificationsHubScreen()),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
                       Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          start: 4,
-                        ),
+                        padding: const EdgeInsetsDirectional.only(start: 4),
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             FittedBox(
                               fit: BoxFit.scaleDown,
-                              alignment:
-                                  AlignmentDirectional.centerStart,
+                              alignment: AlignmentDirectional.centerStart,
                               child: Text(
                                 _greetingLine(),
                                 maxLines: 1,
@@ -252,8 +245,7 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                             ),
                             FittedBox(
                               fit: BoxFit.scaleDown,
-                              alignment:
-                                  AlignmentDirectional.centerStart,
+                              alignment: AlignmentDirectional.centerStart,
                               child: Text(
                                 _greetingSubLine(),
                                 maxLines: 1,
@@ -561,7 +553,8 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                             final (np, _, cd) = _nextPrayerInfo(pt);
                             return Text.rich(
                               TextSpan(
-                                text: '${_prayerName(np)} '
+                                text:
+                                    '${_prayerName(np)} '
                                     '${l10n.rafiqHomeAfter} ',
                                 style: const TextStyle(
                                   color: Colors.white,
@@ -628,9 +621,7 @@ class _BannerActionButton extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: isDark
-                  ? ThalabPalette.card(context)
-                  : Colors.white,
+              color: isDark ? ThalabPalette.card(context) : Colors.white,
               borderRadius: BorderRadius.circular(13),
               boxShadow: isDark
                   ? const []
@@ -644,8 +635,9 @@ class _BannerActionButton extends StatelessWidget {
             ),
             child: Icon(
               icon,
-              color: ThemeController.instance.accent.value
-                  .primaryOnSurface(isDark),
+              color: ThemeController.instance.accent.value.primaryOnSurface(
+                isDark,
+              ),
               size: 22,
             ),
           ),

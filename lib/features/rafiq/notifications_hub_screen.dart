@@ -255,7 +255,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         ? _nextAdhanLine(l10n)
         : '${_prayerName(l10n, nextKey)}'
               '${nextTime == null ? '' : ' • '
-                  '${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}';
+                        '${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}';
     return FadeSlideIn(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -336,9 +336,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         ),
                         const SizedBox(width: 5),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: 210,
-                          ),
+                          constraints: const BoxConstraints(maxWidth: 210),
                           child: Text(
                             permOk
                                 ? l10n.notifPermOkOffline
@@ -425,9 +423,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         ),
                         const SizedBox(width: 6),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: 74,
-                          ),
+                          constraints: const BoxConstraints(maxWidth: 74),
                           child: Text(
                             labels[i],
                             maxLines: 1,

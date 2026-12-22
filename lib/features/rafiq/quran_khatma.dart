@@ -1017,10 +1017,7 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
         ),
         if (!plan.finished) ...[
           _sectionTitle(
-            _uiDigits(
-              context,
-              l10n.mushafKhatmaWardRange(wardStart, wardEnd),
-            ),
+            _uiDigits(context, l10n.mushafKhatmaWardRange(wardStart, wardEnd)),
           ),
           _buildWardPages(plan, ward),
         ],
@@ -1109,9 +1106,7 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                     _uiDigits(context, l10n.mushafKhatmaWardPage(page)),
                     style: TextStyle(
                       color: _mushafInk(context),
-                      fontWeight: current
-                          ? FontWeight.w900
-                          : FontWeight.w700,
+                      fontWeight: current ? FontWeight.w900 : FontWeight.w700,
                     ),
                   ),
                   subtitle: Text(

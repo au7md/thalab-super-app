@@ -85,8 +85,7 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0)
-              const Divider(height: 1, indent: 52, endIndent: 2),
+            if (i > 0) const Divider(height: 1, indent: 52, endIndent: 2),
             rows[i],
           ],
         ],
@@ -293,9 +292,8 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
             final isSel = o.$1 == selected;
             return ListTile(
               selected: isSel,
-              selectedTileColor: ThalabPalette.accent(
-                context,
-              ).withValues(alpha: 0.08),
+              selectedTileColor: ThalabPalette.accent(context)
+                  .withValues(alpha: 0.08),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),

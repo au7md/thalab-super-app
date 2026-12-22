@@ -45,9 +45,7 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
       child: _card(
         padding: EdgeInsets.zero,
         bottomMargin: 10,
-        borderColor: isNext && on
-            ? p.color.withValues(alpha: 0.45)
-            : null,
+        borderColor: isNext && on ? p.color.withValues(alpha: 0.45) : null,
         child: Semantics(
           button: true,
           label: l10n.notifSheetTitle(_prayerName(l10n, p.key)),
@@ -70,9 +68,7 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                           width: 42,
                           height: 42,
                           decoration: BoxDecoration(
-                            color: p.color.withValues(
-                              alpha: on ? 0.16 : 0.08,
-                            ),
+                            color: p.color.withValues(alpha: on ? 0.16 : 0.08),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(p.icon, color: p.color, size: 21),
@@ -83,8 +79,7 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                         child: Opacity(
                           opacity: on ? 1 : 0.6,
                           child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Row(
@@ -104,15 +99,13 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                                   if (isNext && on) ...[
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding:
-                                          const EdgeInsets.symmetric(
+                                      padding: const EdgeInsets.symmetric(
                                         horizontal: 7,
                                         vertical: 1,
                                       ),
                                       decoration: BoxDecoration(
                                         color: p.color,
-                                        borderRadius:
-                                            BorderRadius.circular(9),
+                                        borderRadius: BorderRadius.circular(9),
                                       ),
                                       child: Text(
                                         l10n.notifNextBadge,
@@ -128,11 +121,7 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                               ),
                               if (time != null)
                                 Text(
-                                  _timeLabel(
-                                    l10n,
-                                    time.hour,
-                                    time.minute,
-                                  ),
+                                  _timeLabel(l10n, time.hour, time.minute),
                                   maxLines: 1,
                                   style: TextStyle(
                                     fontSize: 12.5,
@@ -146,9 +135,7 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                         ),
                       ),
                       _pencilButton(
-                        label: l10n.notifSheetTitle(
-                          _prayerName(l10n, p.key),
-                        ),
+                        label: l10n.notifSheetTitle(_prayerName(l10n, p.key)),
                         color: p.color,
                         onTap: () {
                           Haptics.selectionClick();

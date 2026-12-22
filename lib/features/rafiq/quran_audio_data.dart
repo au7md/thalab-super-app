@@ -108,14 +108,14 @@ class QuranAudioSettings {
     return QuranAudioSettings(
       ayahMode: prefs.getBool('${_prefix}ayah_mode') ?? true,
       speed: speeds.contains(speed) ? speed : 1.0,
-      repeat: QuranAudioRepeat.values[
-          repeatIndex.clamp(0, QuranAudioRepeat.values.length - 1)],
-      repeatAyahTimes:
-          (prefs.getInt('${_prefix}repeat_ayah_times') ?? 3).clamp(0, 99),
-      pauseBetweenAyahs:
-          prefs.getBool('${_prefix}pause_between') ?? false,
-      pauseSeconds: (prefs.getInt('${_prefix}pause_seconds') ?? 2)
-          .clamp(1, 10),
+      repeat: QuranAudioRepeat
+          .values[repeatIndex.clamp(0, QuranAudioRepeat.values.length - 1)],
+      repeatAyahTimes: (prefs.getInt('${_prefix}repeat_ayah_times') ?? 3).clamp(
+        0,
+        99,
+      ),
+      pauseBetweenAyahs: prefs.getBool('${_prefix}pause_between') ?? false,
+      pauseSeconds: (prefs.getInt('${_prefix}pause_seconds') ?? 2).clamp(1, 10),
       showVerseText: prefs.getBool('${_prefix}show_text') ?? true,
     );
   }

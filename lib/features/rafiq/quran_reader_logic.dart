@@ -260,9 +260,7 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
 
   /// خطة الختمة الجارية لهذا القارئ: بالمعرّف الممرَّر إن وُجد،
   /// وإلا أول خطة غير مكتملة — بلا اختراع خطة جديدة هنا.
-  Future<_KhatmaPlan?> _resolveKhatmaPlan(
-    SharedPreferences prefs,
-  ) async {
+  Future<_KhatmaPlan?> _resolveKhatmaPlan(SharedPreferences prefs) async {
     final plans = await _MushafStore.loadKhatmas(prefs);
     if (plans.isEmpty) return null;
     for (final plan in plans) {
@@ -302,18 +300,18 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
         return;
       }
       final completed = {...current.completedPages, _currentPage};
-      final pending = ward
-          .where((page) => !completed.contains(page))
-          .toList();
+      final pending = ward.where((page) => !completed.contains(page)).toList();
       final wardDone = pending.isEmpty;
       final now = DateTime.now();
-      final today = '${now.year}-'
+      final today =
+          '${now.year}-'
           '${now.month.toString().padLeft(2, '0')}-'
           '${now.day.toString().padLeft(2, '0')}';
       final updated = current.copyWith(
         completedPages: completed,
-        completedWards:
-            wardDone ? current.completedWards + 1 : current.completedWards,
+        completedWards: wardDone
+            ? current.completedWards + 1
+            : current.completedWards,
         lastCompletedDate: wardDone ? today : current.lastCompletedDate,
         wardDates: wardDone && !current.wardDates.contains(today)
             ? [...current.wardDates, today]
