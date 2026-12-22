@@ -591,7 +591,7 @@ void main() {
       expect(find.text('رواه البخاري · ٦١٤'), findsOneWidget);
       expect(find.text('إيقاف الأذان'), findsNothing);
       // الإغلاق إكس علوي فقط بتسمية دلالية، بلا نص سفلي.
-      expect(find.bySemanticsLabel('إغلاق'), findsOneWidget);
+      expect(find.bySemanticsLabel('إغلاق شاشة الأذان'), findsOneWidget);
       expect(find.text('إغلاق'), findsNothing);
       expect(find.text('إعادة الأذان'), findsNothing);
       expect(find.text('أذكار بعد الصلاة'), findsOneWidget);

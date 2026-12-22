@@ -1427,6 +1427,10 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                     onTap: widget.finished ? null : widget.onStopReplay,
                     borderRadius: BorderRadius.circular(24),
                     child: AnimatedContainer(
+                      // مفتاح بالمقاس: تغيير ارتفاع الشاشة يثبت
+                      // فورًا بمحاذاة القبلة، واللون وحده يتحرك
+                      // عند اكتمال الأذان بالمقاس نفسه.
+                      key: ValueKey<double>(m.actionH),
                       duration: _reduceMotion
                           ? Duration.zero
                           : const Duration(milliseconds: 350),
