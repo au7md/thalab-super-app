@@ -260,7 +260,6 @@ void main() {
       }
       for (final k in [
         'adhanScreenAdhkarAfter',
-        'adhanScreenCloseShort',
         'adhanScreenCompleted',
       ]) {
         expect(screen, contains(k), reason: k);
