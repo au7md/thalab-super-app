@@ -145,6 +145,35 @@
   "settingsReportSub": "اكتب ما حدث وأرسل السجل معه",
   "settingsAboutDeveloperTitle": "عن المطوّر",
   "settingsAboutDeveloperSub": "بطاقة تعريف المطوّر ووسائل التواصل وإصدار التطبيق",
+  "settingsSourcesRightsTitle": "المصادر والحقوق",
+  "settingsSourcesRightsSub": "المؤذنون ونص التفسير ومصادرها وحقوقها",
+  "sourcesSubtitle": "كل محتوى في التطبيق من مصدره، ومعاه حقوقه",
+  "sourcesAdhanSection": "أصوات الأذان",
+  "sourcesAdhanNote": "التطبيق مجاني وغير ربحي. تسجيلات الأذان تُستخدم لتشغيل الأذان جوّه التطبيق بس، وحقوق كل تسجيل لأصحابه.",
+  "sourcesAdhanCount": "{count} تسجيلًا مدمجًا يعمل بدون نت",
+  "@sourcesAdhanCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesFallbackSection": "مؤذن احتياطي مفتوح الترخيص",
+  "sourcesFallbackNote": "تسجيل أذان بديل مدمج برخصة CC0 1.0، بيشتغل لو الملف المطلوب غاب فيبقى المنبّه مسموع. المؤلف: {author}.",
+  "@sourcesFallbackNote": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesFallbackLink": "صفحة التسجيل ورخصته",
+  "sourcesTafsirSection": "نص التفسير",
+  "sourcesTafsirNote": "«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.",
+  "sourcesTafsirLink": "بيان حقوق المجمع",
+  "sourcesTafsirSourceLink": "صفحة المورد اللي نُزِّل منها النص",
+  "sourcesOpenLicenses": "التراخيص والإسناد الكاملة",
+  "sourcesLinkCopied": "اتنسخ الرابط",
   "settingsVersionTitle": "إصدار التطبيق",
   "settingsHereBadge": "في هذه الشاشة",
   "prayerFajr": "الفجر",
@@ -2112,7 +2141,12 @@
       }
     }
   },
-  "whatsNewOk": "تمام",
+    "releaseNote121Mushaf": "شاشة قراءة المصحف اتعادت: شريط أنيق، تكبير محفوظ، وبطاقة آية بأربع أدوات.",
+  "releaseNote121Marks": "«علاماتي» و«الختمة» بقوا في مسار القراءة، والختمة بقت وحدة مستقلة.",
+  "releaseNote121Cards": "كروت مشاركة للآية والصفحة، وتنزيل جزء أو سورة للقراءة بدون نت.",
+  "releaseNote121Tafsir": "تفسير الآية من «التفسير الميسر» بنسبة صريحة للمجمع، مع كارت تفسير.",
+  "releaseNote121Sources": "مؤذن احتياطي مفتوح الترخيص، وشاشة «المصادر والحقوق» تسمّي كل مصدر.",
+"whatsNewOk": "تمام",
   "updateAvailableTitle": "نسخة {version} متاحة",
   "@updateAvailableTitle": {
     "placeholders": {

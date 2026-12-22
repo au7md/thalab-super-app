@@ -48,6 +48,9 @@ enum SettingsDestination {
 
   /// ورقة «عن المطوّر» (وفيها رقم الإصدار).
   developer,
+
+  /// شاشة «المصادر والحقوق»: أصوات الأذان ونص التفسير ومصادرهما.
+  sourcesRights,
 }
 
 /// مجموعات داخل شاشة الإعدادات يمكن التمرير إليها من نتيجة بحث.
@@ -243,6 +246,25 @@ const List<SettingsEntry> kSettingsMap = [
     section: SettingsSection.aboutHelp,
     destination: SettingsDestination.reportProblem,
     keywords: ['بلاغ', 'مشكلة', 'دعم', 'report', 'bug', 'support', 'feedback'],
+  ),
+  SettingsEntry(
+    id: 'sources_rights',
+    section: SettingsSection.aboutHelp,
+    destination: SettingsDestination.sourcesRights,
+    keywords: [
+      'المصادر والحقوق',
+      'الحقوق',
+      'المؤذنون',
+      'أصوات الأذان',
+      'التفسير',
+      'المجمع',
+      'sources',
+      'credits',
+      'rights',
+      'attribution',
+      'muezzin',
+      'tafsir',
+    ],
   ),
   SettingsEntry(
     id: 'about_developer',

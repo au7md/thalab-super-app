@@ -851,6 +851,96 @@ abstract class AppLocalizations {
   /// **'بطاقة تعريف المطوّر ووسائل التواصل وإصدار التطبيق'**
   String get settingsAboutDeveloperSub;
 
+  /// No description provided for @settingsSourcesRightsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصادر والحقوق'**
+  String get settingsSourcesRightsTitle;
+
+  /// No description provided for @settingsSourcesRightsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤذنون ونص التفسير ومصادرها وحقوقها'**
+  String get settingsSourcesRightsSub;
+
+  /// No description provided for @sourcesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل محتوى في التطبيق من مصدره، ومعاه حقوقه'**
+  String get sourcesSubtitle;
+
+  /// No description provided for @sourcesAdhanSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصوات الأذان'**
+  String get sourcesAdhanSection;
+
+  /// No description provided for @sourcesAdhanNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق مجاني وغير ربحي. تسجيلات الأذان تُستخدم لتشغيل الأذان جوّه التطبيق بس، وحقوق كل تسجيل لأصحابه.'**
+  String get sourcesAdhanNote;
+
+  /// No description provided for @sourcesAdhanCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} تسجيلًا مدمجًا يعمل بدون نت'**
+  String sourcesAdhanCount(String count);
+
+  /// No description provided for @sourcesFallbackSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤذن احتياطي مفتوح الترخيص'**
+  String get sourcesFallbackSection;
+
+  /// No description provided for @sourcesFallbackNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل أذان بديل مدمج برخصة CC0 1.0، بيشتغل لو الملف المطلوب غاب فيبقى المنبّه مسموع. المؤلف: {author}.'**
+  String sourcesFallbackNote(String author);
+
+  /// No description provided for @sourcesFallbackLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة التسجيل ورخصته'**
+  String get sourcesFallbackLink;
+
+  /// No description provided for @sourcesTafsirSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص التفسير'**
+  String get sourcesTafsirSection;
+
+  /// No description provided for @sourcesTafsirNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.'**
+  String get sourcesTafsirNote;
+
+  /// No description provided for @sourcesTafsirLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيان حقوق المجمع'**
+  String get sourcesTafsirLink;
+
+  /// No description provided for @sourcesTafsirSourceLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة المورد اللي نُزِّل منها النص'**
+  String get sourcesTafsirSourceLink;
+
+  /// No description provided for @sourcesOpenLicenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'التراخيص والإسناد الكاملة'**
+  String get sourcesOpenLicenses;
+
+  /// No description provided for @sourcesLinkCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ الرابط'**
+  String get sourcesLinkCopied;
+
   /// No description provided for @settingsVersionTitle.
   ///
   /// In ar, this message translates to:
@@ -6045,6 +6135,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الجديد في {version}'**
   String whatsNewTitle(String version);
+
+  /// No description provided for @releaseNote121Mushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاشة قراءة المصحف اتعادت: شريط أنيق، تكبير محفوظ، وبطاقة آية بأربع أدوات.'**
+  String get releaseNote121Mushaf;
+
+  /// No description provided for @releaseNote121Marks.
+  ///
+  /// In ar, this message translates to:
+  /// **'«علاماتي» و«الختمة» بقوا في مسار القراءة، والختمة بقت وحدة مستقلة.'**
+  String get releaseNote121Marks;
+
+  /// No description provided for @releaseNote121Cards.
+  ///
+  /// In ar, this message translates to:
+  /// **'كروت مشاركة للآية والصفحة، وتنزيل جزء أو سورة للقراءة بدون نت.'**
+  String get releaseNote121Cards;
+
+  /// No description provided for @releaseNote121Tafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفسير الآية من «التفسير الميسر» بنسبة صريحة للمجمع، مع كارت تفسير.'**
+  String get releaseNote121Tafsir;
+
+  /// No description provided for @releaseNote121Sources.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤذن احتياطي مفتوح الترخيص، وشاشة «المصادر والحقوق» تسمّي كل مصدر.'**
+  String get releaseNote121Sources;
 
   /// No description provided for @whatsNewOk.
   ///
