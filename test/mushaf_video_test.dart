@@ -149,8 +149,16 @@ void main() {
     await _pump(tester, 8);
     expect(find.text('＋ ختمة جديدة'), findsOneWidget);
     expect(find.text('مهام اليوم'), findsNothing);
-    expect(find.text('تفاصيل الخطة'), findsOneWidget);
     expect(find.textContaining('أكمل ورد اليوم من صفحة'), findsOneWidget);
+    // «تفاصيل الخطة» تحت قسم صفحات ورد اليوم، فلا تُبنى في
+    // القائمة الكسولة قبل التمرير إليها.
+    await tester.scrollUntilVisible(
+      find.text('تفاصيل الخطة'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await _pump(tester, 2);
+    expect(find.text('تفاصيل الخطة'), findsOneWidget);
     expect(find.byIcon(Icons.settings_rounded), findsNothing);
 
     for (

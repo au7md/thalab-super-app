@@ -432,9 +432,19 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
 
       // الأذكار: بعد الصلاة افتراضيًا 30 دقيقة، والنص كامل
-      // يلتف، وتذكير رمضان ليس في هذا التبويب. التبويبات قد
-      // تكون تمررت خارج الشاشة بعد بطاقات الصلوات، فنرجع لها.
-      await tester.ensureVisible(find.text('الأذكار').first);
+      // يلتف، وتذكير رمضان ليس في هذا التبويب. التبويبات أعلى
+      // القائمة الكسولة وقد لا تكون مبنية أصلًا بعد التمرير
+      // لبطاقات الصلوات، فـensureVisible وحده يفشل؛ نرجع
+      // لأعلى القائمة حتى يظهر التبويب ثم نضغطه.
+      Future<void> backToTabs(String label) async {
+        for (var i = 0; i < 8 && find.text(label).evaluate().isEmpty; i++) {
+          await tester.drag(find.byType(ListView).first, const Offset(0, 600));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        await tester.ensureVisible(find.text(label).first);
+      }
+
+      await backToTabs('الأذكار');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text('الأذكار').first);
       await tester.pump(const Duration(milliseconds: 400));
@@ -446,7 +456,7 @@ void main() {
       // المزيد: تذكير رمضان هنا ضمن «تنبيهات أخرى»، وهي أعلى
       // من «ساعات الهدوء»، وخيارا
       // قناة الوسائط وقفل الصوت موجودان والتابع معطَّل بدونها.
-      await tester.ensureVisible(find.text('المزيد').first);
+      await backToTabs('المزيد');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text('المزيد').first);
       await tester.pump(const Duration(milliseconds: 400));
