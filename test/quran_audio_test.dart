@@ -80,4 +80,46 @@ void main() {
     expect(await QuranAudioStore.downloadedSurahs(), isEmpty);
     expect(await tmp.exists(), isTrue);
   });
+
+  test('الترقيم العام للآيات مطابق للمصحف', () {
+    expect(quranGlobalAyahNumber(1, 1), 1);
+    // الفاتحة ٧ آيات، فأول آية في البقرة رقمها ٨.
+    expect(quranGlobalAyahNumber(2, 1), 8);
+    expect(quranGlobalAyahNumber(2, 286), 293);
+    // آخر آية في المصحف.
+    expect(quranGlobalAyahNumber(114, 6), 6236);
+  });
+
+  test('رابط الآية ومسار كاشها بالترقيم العام', () async {
+    QuranAudioStore.debugDirOverride = tmp;
+    addTearDown(() => QuranAudioStore.debugDirOverride = null);
+    expect(
+      quranAyahAudioUrl(quranGlobalAyahNumber(2, 255)),
+      'https://cdn.islamic.network/quran/audio/128/ar.alafasy/262.mp3',
+    );
+    final file = await QuranAudioStore.fileForAyah(262);
+    expect(file.path.endsWith('/ayah_262.mp3'), isTrue);
+    expect(file.path.contains('surah_'), isFalse);
+  });
+
+  test('كاش الآيات: المحفوظ وحده يُحسب، والحذف يشيل آيات السورة فقط', () async {
+    QuranAudioStore.debugDirOverride = tmp;
+    addTearDown(() => QuranAudioStore.debugDirOverride = null);
+    final first = quranGlobalAyahNumber(112, 1);
+    // آية صالحة وآية أصغر من الحد.
+    await (await QuranAudioStore.fileForAyah(first))
+        .writeAsBytes(List<int>.filled(60 * 1024, 1));
+    await (await QuranAudioStore.fileForAyah(first + 1))
+        .writeAsBytes(List<int>.filled(1024, 1));
+    // وسورة كاملة محفوظة لازم تفضل زي ما هي.
+    await (await QuranAudioStore.fileForSurah(1))
+        .writeAsBytes(List<int>.filled(60 * 1024, 1));
+
+    expect(await QuranAudioStore.cachedAyahsOfSurah(112), {first});
+
+    await QuranAudioStore.deleteAyahsOfSurah(112);
+    expect(await QuranAudioStore.cachedAyahsOfSurah(112), isEmpty);
+    expect(await QuranAudioStore.isDownloaded(1), isTrue);
+    expect(await QuranAudioStore.totalBytes(), 60 * 1024);
+  });
 }

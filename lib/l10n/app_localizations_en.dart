@@ -4645,6 +4645,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t play — check your connection or download the surah';
 
   @override
+  String get quranAudioModeAyah => 'Verse by verse';
+
+  @override
+  String get quranAudioModeSurah => 'Whole surah';
+
+  @override
+  String quranAudioSurahLineAyah(String name) {
+    return 'Surah $name — verse by verse with tracking';
+  }
+
+  @override
+  String quranAudioAyahLine(String verse, String total) {
+    return 'Verse $verse of $total';
+  }
+
+  @override
+  String get quranAudioAyahPrev => 'Previous verse';
+
+  @override
+  String get quranAudioAyahNext => 'Next verse';
+
+  @override
+  String quranAudioAyahCached(String done, String total) {
+    return '$done of $total verses saved';
+  }
+
+  @override
+  String get quranAudioAyahDownload => 'Download the surah\'s verses';
+
+  @override
+  String get quranAudioAyahDelete => 'Delete the surah\'s verses';
+
+  @override
+  String quranAudioAyahDownloading(String done, String total) {
+    return 'Downloading… $done of $total';
+  }
+
+  @override
   String get quranAudioOpen => 'Recitation';
 
   @override

@@ -18,6 +18,9 @@ const int kQuranSurahAudioMaxBytes = 200 * 1024 * 1024;
 /// أقل حجم يُعتبر ملفًا صالحًا (ملف فاضي أو رد خطأ صغير لا يُعتمد).
 const int kQuranAudioMinValidBytes = 50 * 1024;
 
+/// سقف أمان لملف آية واحدة (أطول آية عند ١٢٨k أقل من ميجا).
+const int kQuranAyahAudioMaxBytes = 5 * 1024 * 1024;
+
 /// رابط سورة كاملة (١٢٨ كيلوبت/ث).
 String quranSurahAudioUrl(int surah) =>
     'https://cdn.islamic.network/quran/audio-surah/128/'
@@ -27,6 +30,15 @@ String quranSurahAudioUrl(int surah) =>
 String quranAyahAudioUrl(int ayahNumber) =>
     'https://cdn.islamic.network/quran/audio/128/'
     '$kQuranAudioEdition/$ayahNumber.mp3';
+
+/// رقم الآية العام في المصحف (١…٦٢٣٦) — الـCDN بيستخدم الترقيم العام.
+int quranGlobalAyahNumber(int surah, int verse) {
+  var n = verse;
+  for (var s = 1; s < surah; s++) {
+    n += quran.getVerseCount(s);
+  }
+  return n;
+}
 
 /// خطأ تنزيل مقروء للمستخدم.
 class QuranAudioException implements Exception {
@@ -54,6 +66,78 @@ abstract final class QuranAudioStore {
 
   static Future<File> fileForSurah(int surah) async =>
       File('${(await dir()).path}/surah_$surah.mp3');
+
+  static Future<File> fileForAyah(int globalAyah) async =>
+      File('${(await dir()).path}/ayah_$globalAyah.mp3');
+
+  /// الآيات المحفوظة لسورة معيّنة (بالترقيم العام).
+  static Future<Set<int>> cachedAyahsOfSurah(int surah) async {
+    final first = quranGlobalAyahNumber(surah, 1);
+    final last = quranGlobalAyahNumber(surah, quran.getVerseCount(surah));
+    final out = <int>{};
+    for (var n = first; n <= last; n++) {
+      final file = await fileForAyah(n);
+      if (await file.exists() &&
+          await file.length() >= kQuranAudioMinValidBytes) {
+        out.add(n);
+      }
+    }
+    return out;
+  }
+
+  /// تنزيل آية واحدة (نفس القواعد: ملف مؤقت ثم إعادة تسمية).
+  static Future<File> downloadAyah(
+    int globalAyah, {
+    void Function(int received, int total)? onProgress,
+  }) async {
+    final file = await fileForAyah(globalAyah);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 15);
+    try {
+      final req = await client
+          .getUrl(Uri.parse(quranAyahAudioUrl(globalAyah)))
+          .timeout(const Duration(seconds: 20));
+      final res = await req.close().timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) {
+        throw QuranAudioException('http_${res.statusCode}');
+      }
+      final total = res.contentLength > 0 ? res.contentLength : 0;
+      final tmp = File('${file.path}.part');
+      final sink = tmp.openWrite();
+      var received = 0;
+      try {
+        await for (final chunk in res.timeout(const Duration(seconds: 40))) {
+          received += chunk.length;
+          if (received > kQuranAyahAudioMaxBytes) {
+            throw const QuranAudioException('too_large');
+          }
+          sink.add(chunk);
+          onProgress?.call(received, total);
+        }
+      } finally {
+        await sink.close();
+      }
+      if (received < 1024) {
+        if (await tmp.exists()) await tmp.delete();
+        throw const QuranAudioException('short_body');
+      }
+      if (await file.exists()) await file.delete();
+      await tmp.rename(file.path);
+      return file;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// حذف كل آيات سورة.
+  static Future<void> deleteAyahsOfSurah(int surah) async {
+    final first = quranGlobalAyahNumber(surah, 1);
+    final last = quranGlobalAyahNumber(surah, quran.getVerseCount(surah));
+    for (var n = first; n <= last; n++) {
+      final file = await fileForAyah(n);
+      if (await file.exists()) await file.delete();
+    }
+  }
 
   /// هل السورة محفوظة كاملة وصالحة؟
   static Future<bool> isDownloaded(int surah) async {

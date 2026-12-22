@@ -4607,6 +4607,44 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر التشغيل، اتأكد من الاتصال أو نزّل السورة';
 
   @override
+  String get quranAudioModeAyah => 'آية بآية';
+
+  @override
+  String get quranAudioModeSurah => 'السورة كاملة';
+
+  @override
+  String quranAudioSurahLineAyah(String name) {
+    return 'سورة $name — آية بآية مع التتبّع';
+  }
+
+  @override
+  String quranAudioAyahLine(String verse, String total) {
+    return 'آية $verse من $total';
+  }
+
+  @override
+  String get quranAudioAyahPrev => 'الآية السابقة';
+
+  @override
+  String get quranAudioAyahNext => 'الآية اللي بعدها';
+
+  @override
+  String quranAudioAyahCached(String done, String total) {
+    return 'منزّل $done من $total آية';
+  }
+
+  @override
+  String get quranAudioAyahDownload => 'تنزيل آيات السورة';
+
+  @override
+  String get quranAudioAyahDelete => 'حذف آيات السورة';
+
+  @override
+  String quranAudioAyahDownloading(String done, String total) {
+    return 'بينزّل… $done من $total';
+  }
+
+  @override
   String get quranAudioOpen => 'تلاوة';
 
   @override
