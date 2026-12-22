@@ -423,6 +423,58 @@ class AppLocalizationsAr extends AppLocalizations {
       'بطاقة تعريف المطوّر ووسائل التواصل وإصدار التطبيق';
 
   @override
+  String get settingsSourcesRightsTitle => 'المصادر والحقوق';
+
+  @override
+  String get settingsSourcesRightsSub =>
+      'المؤذنون ونص التفسير ومصادرها وحقوقها';
+
+  @override
+  String get sourcesSubtitle => 'كل محتوى في التطبيق من مصدره، ومعاه حقوقه';
+
+  @override
+  String get sourcesAdhanSection => 'أصوات الأذان';
+
+  @override
+  String get sourcesAdhanNote =>
+      'التطبيق مجاني وغير ربحي. تسجيلات الأذان تُستخدم لتشغيل الأذان جوّه التطبيق بس، وحقوق كل تسجيل لأصحابه.';
+
+  @override
+  String sourcesAdhanCount(String count) {
+    return '$count تسجيلًا مدمجًا يعمل بدون نت';
+  }
+
+  @override
+  String get sourcesFallbackSection => 'مؤذن احتياطي مفتوح الترخيص';
+
+  @override
+  String sourcesFallbackNote(String author) {
+    return 'تسجيل أذان بديل مدمج برخصة CC0 1.0، بيشتغل لو الملف المطلوب غاب فيبقى المنبّه مسموع. المؤلف: $author.';
+  }
+
+  @override
+  String get sourcesFallbackLink => 'صفحة التسجيل ورخصته';
+
+  @override
+  String get sourcesTafsirSection => 'نص التفسير';
+
+  @override
+  String get sourcesTafsirNote =>
+      '«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.';
+
+  @override
+  String get sourcesTafsirLink => 'بيان حقوق المجمع';
+
+  @override
+  String get sourcesTafsirSourceLink => 'صفحة المورد اللي نُزِّل منها النص';
+
+  @override
+  String get sourcesOpenLicenses => 'التراخيص والإسناد الكاملة';
+
+  @override
+  String get sourcesLinkCopied => 'اتنسخ الرابط';
+
+  @override
   String get settingsVersionTitle => 'إصدار التطبيق';
 
   @override
@@ -3416,6 +3468,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String whatsNewTitle(String version) {
     return 'الجديد في $version';
   }
+
+  @override
+  String get releaseNote121Mushaf =>
+      'شاشة قراءة المصحف اتعادت: شريط أنيق، تكبير محفوظ، وبطاقة آية بأربع أدوات.';
+
+  @override
+  String get releaseNote121Marks =>
+      '«علاماتي» و«الختمة» بقوا في مسار القراءة، والختمة بقت وحدة مستقلة.';
+
+  @override
+  String get releaseNote121Cards =>
+      'كروت مشاركة للآية والصفحة، وتنزيل جزء أو سورة للقراءة بدون نت.';
+
+  @override
+  String get releaseNote121Tafsir =>
+      'تفسير الآية من «التفسير الميسر» بنسبة صريحة للمجمع، مع كارت تفسير.';
+
+  @override
+  String get releaseNote121Sources =>
+      'مؤذن احتياطي مفتوح الترخيص، وشاشة «المصادر والحقوق» تسمّي كل مصدر.';
 
   @override
   String get whatsNewOk => 'تمام';

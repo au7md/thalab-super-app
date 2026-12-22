@@ -9,7 +9,7 @@ class AppInfo {
 
   static const String version = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '1.2.0',
+    defaultValue: '1.2.1',
   );
 
   /// رقم البناء (versionCode) — يمرّره CI أيضاً، فارغ في التشغيل المحلي.

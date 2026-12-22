@@ -58,6 +58,14 @@ private const val DEFAULT_SOUND = "__default__"
  * الكتالوج في Dart والقيمة اسم مورد raw بلا امتداد؛ لازم تطابق
  * MuezzinCatalog.bundled وملفات res/raw فعليًا.
  */
+/**
+ * مؤذن احتياطي مدمج برخصة CC0 1.0 (ويكيميديا كومنز، المؤلف
+ * Adam-synagda، ملف Beautiful_adhan.ogg). يُشغَّل لو الملف المطلوب
+ * غاب لأي سبب: تسجيل مدمج اتشال من البناء، أو ملف استورده المستخدم
+ * واتمسح من الجهاز. الهدف إن المنبّه ما يبقاش أخرس أبدًا.
+ */
+private const val FALLBACK_ADHAN_RAW = "fallback_cc0_adhan"
+
 private val BUNDLED_ADHAN = mapOf(
     "catalog_abdul_basit" to "abdul_basit_abdul_samad",
     "catalog_mustafa_ismail" to "mustafa_ismail",
@@ -1247,6 +1255,23 @@ class AdhanService : Service() {
                     return true
                 } catch (e: Exception) {
                     Log.w(TAG, "adhan file unreadable: " + file.absolutePath, e)
+                    resetPlayer(mp, attrs)
+                }
+            }
+        }
+        // آخر ملاذ قبل نغمة النظام: المؤذن الاحتياطي CC0 المدمج.
+        // يوصل هنا فقط لما يكون فيه مؤذن مطلوب فشل تحميله.
+        if (muezzin.isNotEmpty()) {
+            val fbId = resources.getIdentifier(FALLBACK_ADHAN_RAW, "raw", packageName)
+            if (fbId != 0) {
+                try {
+                    val afd = resources.openRawResourceFd(fbId)
+                    mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                    afd.close()
+                    Log.i(TAG, "adhan fallback (cc0) used for: " + muezzin)
+                    return true
+                } catch (e: Exception) {
+                    Log.w(TAG, "cc0 fallback unreadable", e)
                     resetPlayer(mp, attrs)
                 }
             }
