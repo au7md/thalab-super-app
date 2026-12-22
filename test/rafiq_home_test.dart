@@ -99,9 +99,10 @@ void main() {
       expect(find.text(gone), findsNothing, reason: gone);
     }
     expect(find.bySemanticsLabel(RegExp(r'الصلاة القادمة:')), findsOneWidget);
-    // كارت العدّاد بلا هلال وبلا نجوم، وتدرّجه يتغيّر مع الصلاة.
+    // كارت العدّاد بلا هلال وبلا نجوم، وتدرّجه يتغيّر مع الصلاة؛
+    // الهلال الوحيد الباقي أيقونة باب رمضان.
     expect(find.byIcon(Icons.star_rounded), findsNothing);
-    expect(find.byIcon(Icons.nightlight_round), findsNothing);
+    expect(find.byIcon(Icons.nightlight_round), findsOneWidget);
     expect(find.bySemanticsLabel('الإشعارات والأذان'), findsNothing);
     semantics.dispose();
     await unmountScreen(t);

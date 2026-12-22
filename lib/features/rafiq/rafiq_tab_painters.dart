@@ -55,6 +55,83 @@ class _RibbonClipper extends CustomClipper<Path> {
   bool shouldReclip(_RibbonClipper oldClipper) => false;
 }
 
+/// نبض حي هادئ: طفو ولمعان خفيفان يجعلان الشاشة تتنفس بدل
+/// الجمود، ويقف تمامًا مع تقليل الحركة من النظام.
+class _AlivePulse extends StatefulWidget {
+  final Widget child;
+  final double phase;
+  final double float;
+  const _AlivePulse({required this.child, this.phase = 0, this.float = 1.2});
+  @override
+  State<_AlivePulse> createState() => _AlivePulseState();
+}
+
+class _AlivePulseState extends State<_AlivePulse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  bool _animationsDisabled = false;
+  bool _covered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2600),
+      value: widget.phase % 1,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // تقليل الحركة: المتحكم يقف فعلًا لا يعرض ثابتًا وهو يدور
+    // في الخلفية مستهلكًا نبضات بلا مشاهد.
+    final disabled = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    // مغطاة بشاشة ركن مدفوعة: النبض يقف تمامًا فلا ينافس
+    // انتقال الفتح/الرجوع، ويستأنف عند عودة الرئيسية للواجهة.
+    final covered = !(ModalRoute.isCurrentOf(context) ?? true);
+    if (disabled != _animationsDisabled || covered != _covered) {
+      _animationsDisabled = disabled;
+      _covered = covered;
+      if (disabled || covered) {
+        _c.stop();
+      } else {
+        _c.repeat(reverse: true);
+      }
+    } else if (!disabled && !covered && !_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_animationsDisabled) {
+      return widget.child;
+    }
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return Transform.translate(
+          offset: Offset(0, (t - 0.5) * 2 * widget.float),
+          child: Transform.scale(
+            scale: 1 + (t - 0.5) * 0.045,
+            child: Opacity(opacity: 0.92 + t * 0.08, child: child),
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
 /// بوصلة قبلة مرسومة: حلقة بدرجات وجهات وإبرة برتقالية على
 /// اتجاه القبلة الحقيقي ومربع كعبة صغير عند طرفها.
 class _QiblaCompassPainter extends CustomPainter {
