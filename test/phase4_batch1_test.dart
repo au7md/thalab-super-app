@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import './support/lib_source.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -17,7 +19,7 @@ void main() {
     expect(reader.contains('selectedForegroundColor: Colors.white'), isFalse);
     expect(reader.contains('ThalabTheme.onAccent'), isTrue);
     expect(reader.contains('ThalabTouch.min'), isTrue);
-    final home = File('lib/features/rafiq/rafiq_tab.dart').readAsStringSync();
+    final home = libSource('lib/features/rafiq/rafiq_tab.dart');
     expect(home.contains('width: ThalabTouch.min'), isTrue);
     expect(home.contains('primaryOnSurface'), isTrue);
   });
