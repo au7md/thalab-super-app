@@ -3941,12 +3941,6 @@ abstract class AppLocalizations {
   /// **'يومياً {time}'**
   String notifDailyAt(String time);
 
-  /// No description provided for @notifWirdDaily.
-  ///
-  /// In ar, this message translates to:
-  /// **'يومياً {time} لمتابعة الختمة'**
-  String notifWirdDaily(String time);
-
   /// No description provided for @notifHijriTitle.
   ///
   /// In ar, this message translates to:
@@ -6562,24 +6556,6 @@ abstract class AppLocalizations {
   /// **'متفق عليه'**
   String get splashDhikrDhuhrSource;
 
-  /// No description provided for @splashContinueMushaf.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصحف — صفحة {page}'**
-  String splashContinueMushaf(Object page);
-
-  /// No description provided for @splashContinueAdhkar.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأذكار — {done} من {total}'**
-  String splashContinueAdhkar(Object done, Object total);
-
-  /// No description provided for @splashContinueTasbih.
-  ///
-  /// In ar, this message translates to:
-  /// **'السبحة — {current} من {target}'**
-  String splashContinueTasbih(Object current, Object target);
-
   /// No description provided for @onboardingStepProgress.
   ///
   /// In ar, this message translates to:
@@ -8854,12 +8830,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مفتوحة'**
   String get vaultCapsuleOpen;
-
-  /// No description provided for @vaultCapsuleOpensOn.
-  ///
-  /// In ar, this message translates to:
-  /// **'تُفتح في {date} • {when}'**
-  String vaultCapsuleOpensOn(String date, String when);
 
   /// No description provided for @vaultCapsuleLockedBody.
   ///
@@ -17585,12 +17555,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أسبوعك مساوٍ للأسبوع السابق'**
   String get focusStatWeekDeltaSame;
-
-  /// No description provided for @moreHubIdentityTag.
-  ///
-  /// In ar, this message translates to:
-  /// **'لوحتك الحية ليومك'**
-  String get moreHubIdentityTag;
 
   /// No description provided for @moreHubShareSubtitle.
   ///

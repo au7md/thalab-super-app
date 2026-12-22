@@ -2222,11 +2222,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String notifWirdDaily(String time) {
-    return 'يومياً $time لمتابعة الختمة';
-  }
-
-  @override
   String get notifHijriTitle => 'المناسبات الهجرية والأيام البيض';
 
   @override
@@ -3744,21 +3739,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get splashDhikrDhuhrSource => 'متفق عليه';
 
   @override
-  String splashContinueMushaf(Object page) {
-    return 'المصحف — صفحة $page';
-  }
-
-  @override
-  String splashContinueAdhkar(Object done, Object total) {
-    return 'الأذكار — $done من $total';
-  }
-
-  @override
-  String splashContinueTasbih(Object current, Object target) {
-    return 'السبحة — $current من $target';
-  }
-
-  @override
   String onboardingStepProgress(int current, int total) {
     return 'الخطوة $current من $total';
   }
@@ -5052,11 +5032,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultCapsuleOpen => 'مفتوحة';
-
-  @override
-  String vaultCapsuleOpensOn(String date, String when) {
-    return 'تُفتح في $date • $when';
-  }
 
   @override
   String vaultCapsuleLockedBody(String date) {
@@ -10225,9 +10200,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get focusStatWeekDeltaSame => 'أسبوعك مساوٍ للأسبوع السابق';
-
-  @override
-  String get moreHubIdentityTag => 'لوحتك الحية ليومك';
 
   @override
   String get moreHubShareSubtitle => 'شارك الثعلب مع من تحب';
