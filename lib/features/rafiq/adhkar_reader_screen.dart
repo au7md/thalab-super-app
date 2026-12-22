@@ -712,89 +712,93 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Container(
-          key: const ValueKey('adhkar_card'),
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-          decoration: BoxDecoration(
-            color: _isDark ? ThalabPalette.nightSoft : Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: const Color(0xFFEEE2CB)
-                  .withValues(alpha: _isDark ? 0.10 : 1),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF785014).withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 24),
+          child: Container(
+            key: const ValueKey('adhkar_card'),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+            decoration: BoxDecoration(
+              color: _isDark ? ThalabPalette.nightSoft : Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: const Color(0xFFEEE2CB)
+                    .withValues(alpha: _isDark ? 0.10 : 1),
               ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    key: const ValueKey('adhkar_card_scroll'),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (var p = 0; p < paras.length; p++) ...[
-                                if (p > 0) _ornament(),
-                                _paragraphText(paras[p], bold: p == 0),
-                              ],
-                              if (item.reference.isNotEmpty) ...[
-                                const SizedBox(height: 10),
-                                Text(
-                                  item.reference,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: _ink.withValues(alpha: 0.66),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF785014).withValues(alpha: 0.08),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      key: const ValueKey('adhkar_card_scroll'),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (var p = 0; p < paras.length; p++) ...[
+                                  if (p > 0) _ornament(),
+                                  _paragraphText(paras[p], bold: p == 0),
+                                ],
+                                if (item.reference.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    item.reference,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: _ink.withValues(alpha: 0.66),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              _sourceBadge(l10n, item),
-              const SizedBox(height: 10),
-              Text(
-                l10n.adhkarRepeatLine(item.count),
-                key: const ValueKey('adhkar_repeat_line'),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: _isDark
-                      ? _peach.withValues(alpha: 0.8)
-                      : const Color(0xFF8A7557),
+                const SizedBox(height: 16),
+                _sourceBadge(l10n, item),
+                const SizedBox(height: 10),
+                Text(
+                  l10n.adhkarRepeatLine(item.count),
+                  key: const ValueKey('adhkar_repeat_line'),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: _isDark
+                        ? _peach.withValues(alpha: 0.8)
+                        : const Color(0xFF8A7557),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        // القلب على طرف البطاقة: نصفه عليها ونصفه خارجها.
+        // القلب على طرف البطاقة: نصفه عليها ونصفه خارجها،
+        // ونصفه الخارجي داخل حدود اللمس فلا يضيع الضغط.
         PositionedDirectional(
           top: 18,
-          start: -24,
+          start: 0,
           child: _favoriteButton(l10n, item, isFav),
         ),
       ],
@@ -1439,62 +1443,65 @@ class _ThreeSurahsCard extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Container(
-          key: const ValueKey('adhkar_card'),
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          decoration: BoxDecoration(
-            color: isDark ? ThalabPalette.nightSoft : Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: const Color(0xFFEEE2CB)
-                  .withValues(alpha: isDark ? 0.10 : 1),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF785014).withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 24),
+          child: Container(
+            key: const ValueKey('adhkar_card'),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            decoration: BoxDecoration(
+              color: isDark ? ThalabPalette.nightSoft : Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: const Color(0xFFEEE2CB)
+                    .withValues(alpha: isDark ? 0.10 : 1),
               ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  key: const ValueKey('adhkar_three_surahs_scroll'),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < paragraphs.length; i++) ...[
-                        if (i > 0) _sectionDivider(),
-                        _surahSection(l10n, i, names),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF785014).withValues(alpha: 0.08),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    key: const ValueKey('adhkar_three_surahs_scroll'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < paragraphs.length; i++) ...[
+                          if (i > 0) _sectionDivider(),
+                          _surahSection(l10n, i, names),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              sourceBadge,
-              const SizedBox(height: 8),
-              Text(
-                l10n.adhkarRepeatLine(repeatCount),
-                key: const ValueKey('adhkar_repeat_line'),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: isDark
-                      ? const Color(0xFFFFE3CC).withValues(alpha: 0.8)
-                      : const Color(0xFF8A7557),
+                const SizedBox(height: 12),
+                sourceBadge,
+                const SizedBox(height: 8),
+                Text(
+                  l10n.adhkarRepeatLine(repeatCount),
+                  key: const ValueKey('adhkar_repeat_line'),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: isDark
+                        ? const Color(0xFFFFE3CC).withValues(alpha: 0.8)
+                        : const Color(0xFF8A7557),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        PositionedDirectional(top: 18, start: -24, child: favoriteButton),
+        PositionedDirectional(top: 18, start: 0, child: favoriteButton),
       ],
     );
   }

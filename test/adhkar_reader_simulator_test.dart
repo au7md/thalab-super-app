@@ -68,7 +68,7 @@ void main() {
     final card = find.byKey(const ValueKey('adhkar_card'));
     final cardRect = t.getRect(card);
     expect(cardRect.left, 14);
-    expect(cardRect.width, 360 - 28);
+    expect(cardRect.width, 360 - 52);
     final cardBox = t.widget<Container>(card);
     expect(cardBox.padding, const EdgeInsets.fromLTRB(20, 18, 20, 16));
 

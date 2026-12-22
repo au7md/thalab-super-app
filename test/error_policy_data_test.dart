@@ -312,9 +312,6 @@ void main() {
         'quran:tafsir-asset',
         'quran:tafsir-docs',
       ],
-      'lib/features/rafiq/quran_reader_verse_sheet.dart': [
-        'quran:tafsir-rights-link',
-      ],
       'lib/features/rafiq/quran_mushaf_data.dart': [
         'quran:recent-decode',
         'quran:verse-marks-decode',

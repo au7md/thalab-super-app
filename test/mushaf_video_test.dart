@@ -239,38 +239,16 @@ void main() {
         .dy;
     final medallionDy = tester.getCenter(find.text('٥').last).dy;
     expect(verseDy, lessThan(medallionDy));
-    expect(find.bySemanticsLabel(RegExp(r'^قالب الكارت')), findsNWidgets(6));
-    // التخصيص ٤ مجموعات قابلة للطي: المقاس/النص/العناصر مطوية.
+    expect(find.bySemanticsLabel(RegExp(r'^قالب الكارت')), findsNWidgets(4));
+    // تحكم هادئ بلا زحمة: مقاس، إضافة تفسير اختياري، مرجع،
+    // حفظ ومشاركة — بلا مجموعات مطوية ولا مقاس عريض.
     expect(find.text('مربع ١:١'), findsOneWidget);
-    expect(find.text('عريض ١٦:٩'), findsOneWidget);
-    expect(find.text('النص'), findsOneWidget);
-    // الكارت ثابت ظاهر والعناصر أسفل التمرير: نمرّر لها.
-    await tester.scrollUntilVisible(
-      find.text('العناصر'),
-      200,
-      scrollable: find.byType(Scrollable).last,
+    expect(find.text('عريض ١٦:٩'), findsNothing);
+    expect(
+      find.byKey(const Key('mushaf_share_include_tafsir')),
+      findsOneWidget,
     );
-    await _pump(tester, 2);
-    expect(find.text('العناصر'), findsOneWidget);
-    expect(find.text('إظهار اسم التطبيق «الثعلب»'), findsNothing);
-    await tester.ensureVisible(find.text('العناصر'));
-    await _pump(tester, 2);
-    await tester.tap(find.text('العناصر'));
-    await _pump(tester, 3);
-    for (
-      var i = 0;
-      i < 8 && find.text('إظهار اسم التطبيق «الثعلب»').evaluate().isEmpty;
-      i++
-    ) {
-      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
-      await _pump(tester, 2);
-    }
-    await _pump(tester);
-    expect(find.text('إظهار اسم التطبيق «الثعلب»'), findsOneWidget);
-    for (var i = 0; i < 8 && find.text('حفظ كصورة').evaluate().isEmpty; i++) {
-      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
-      await _pump(tester, 2);
-    }
+    expect(find.text('إضافة تفسير الآية'), findsOneWidget);
     expect(find.text('حفظ كصورة'), findsOneWidget);
     expect(find.byTooltip('إعادة ضبط التحرير'), findsOneWidget);
     expect(tester.takeException(), isNull);

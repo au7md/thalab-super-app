@@ -7,13 +7,7 @@ part of 'quran_screen.dart';
 /// محرر كارت مشاركة الآية والتفسير.
 
 extension _QuranReaderShare on _QuranPageReaderScreenState {
-  Future<void> _openShareEditor(
-    int surahNum,
-    int verseNum,
-    String verseText,
-  ) async {
-    final tafsirText = await loadTafsirText(_docsPath, surahNum, verseNum);
-    if (!mounted) return;
+  void _openShareEditor(int surahNum, int verseNum, String verseText) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -26,7 +20,7 @@ extension _QuranReaderShare on _QuranPageReaderScreenState {
         surahNum: surahNum,
         verseNum: verseNum,
         verseText: verseText,
-        tafsirText: tafsirText,
+        docsPath: _docsPath,
         isNight: _isNight,
       ),
     );
@@ -43,8 +37,9 @@ class _VerseShareEditor extends StatefulWidget {
   final int verseNum;
   final String verseText;
 
-  /// لما تكون موجودة، الكارت بيحمل التفسير بدل نص الآية.
-  final String? tafsirText;
+  /// مسار مستندات التطبيق لتحميل تفسير الآية اختياريًا داخل
+  /// المحرر نفسه، فتفتح المشاركة فورًا بلا انتظار.
+  final String docsPath;
 
   /// وضع المصحف الحالي حتى لا يظهر المحرر بثيم التطبيق المخالف.
   final bool isNight;
@@ -53,7 +48,7 @@ class _VerseShareEditor extends StatefulWidget {
     required this.surahNum,
     required this.verseNum,
     required this.verseText,
-    this.tafsirText,
+    this.docsPath = '',
     this.isNight = false,
   });
 
@@ -81,12 +76,18 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   bool _showRef = true;
   bool _showApp = true;
   bool _includeTafsir = false;
+  String? _tafsirText;
   bool _busy = false;
 
   @override
   void initState() {
     super.initState();
     _loadEditorPrefs();
+    loadTafsirText(widget.docsPath, widget.surahNum, widget.verseNum).then((
+      text,
+    ) {
+      if (mounted && text != null) setState(() => _tafsirText = text);
+    });
   }
 
   @override
@@ -268,9 +269,9 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       quran.getSurahNameArabic(widget.surahNum),
       widget.verseNum,
     );
-    final text = !_includeTafsir || widget.tafsirText == null
+    final text = !_includeTafsir || _tafsirText == null
         ? '﴿${widget.verseText}﴾\n— $ref'
-        : '﴿${widget.verseText}﴾\n\n${widget.tafsirText}\n— $ref\n${l10n.mushafTafsirRights}';
+        : '﴿${widget.verseText}﴾\n\n${_tafsirText}\n— $ref\n${l10n.mushafTafsirRights}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -464,10 +465,9 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
               // وأسفلها بصمت في المعاينة والصورة الملتقطة.
               child: LayoutBuilder(
                 builder: (boxContext, box) {
-                  final includeTafsir =
-                      _includeTafsir && widget.tafsirText != null;
+                  final includeTafsir = _includeTafsir && _tafsirText != null;
                   final text = includeTafsir
-                      ? '${widget.verseText}\n\n${widget.tafsirText}'
+                      ? '${widget.verseText}\n\n${_tafsirText}'
                       : widget.verseText;
                   TextStyle styleFor(double fontSize) => GoogleFonts.amiriQuran(
                     color: ink,
@@ -519,7 +519,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                 ),
               ),
             ],
-            if (_includeTafsir && widget.tafsirText != null) ...[
+            if (_includeTafsir && _tafsirText != null) ...[
               const SizedBox(height: 8),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -765,51 +765,54 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                     color: ThalabPalette.gold.withValues(alpha: 0.35),
                   ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SwitchListTile(
-                      key: const Key('mushaf_share_include_tafsir'),
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      title: Text(
-                        l10n.mushafCardAddTafsir,
-                        style: TextStyle(
-                          color: _editorInk,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
+                child: Material(
+                  color: Colors.transparent,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SwitchListTile(
+                        key: const Key('mushaf_share_include_tafsir'),
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(
+                          l10n.mushafCardAddTafsir,
+                          style: TextStyle(
+                            color: _editorInk,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                      ),
-                      subtitle: Text(
-                        l10n.mushafCardAddTafsirSub,
-                        style: TextStyle(color: _editorMuted, fontSize: 11.5),
-                      ),
-                      activeThumbColor: const Color(0xFF255C49),
-                      value: _includeTafsir,
-                      onChanged: widget.tafsirText == null
-                          ? null
-                          : (v) => setState(() => _includeTafsir = v),
-                    ),
-                    Divider(
-                      height: 1,
-                      color: _editorMuted.withValues(alpha: 0.18),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      title: Text(
-                        l10n.mushafCardShowRef,
-                        style: TextStyle(
-                          color: _editorInk,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
+                        subtitle: Text(
+                          l10n.mushafCardAddTafsirSub,
+                          style: TextStyle(color: _editorMuted, fontSize: 11.5),
                         ),
+                        activeThumbColor: const Color(0xFF255C49),
+                        value: _includeTafsir,
+                        onChanged: _tafsirText == null
+                            ? null
+                            : (v) => setState(() => _includeTafsir = v),
                       ),
-                      activeThumbColor: const Color(0xFF255C49),
-                      value: _showRef,
-                      onChanged: (v) => setState(() => _showRef = v),
-                    ),
-                  ],
+                      Divider(
+                        height: 1,
+                        color: _editorMuted.withValues(alpha: 0.18),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(
+                          l10n.mushafCardShowRef,
+                          style: TextStyle(
+                            color: _editorInk,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        activeThumbColor: const Color(0xFF255C49),
+                        value: _showRef,
+                        onChanged: (v) => setState(() => _showRef = v),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const Spacer(),
