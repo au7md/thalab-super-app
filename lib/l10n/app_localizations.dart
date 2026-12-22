@@ -5782,7 +5782,6 @@ abstract class AppLocalizations {
   /// **'مولد كلمات المرور'**
   String get quickPasswordTitle;
 
-
   /// No description provided for @passwordNotStored.
   ///
   /// In ar, this message translates to:
@@ -8183,8 +8182,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مولّد كلمات قوية'**
   String get moreToolPasswordSubtitle;
-
-
 
   /// No description provided for @moreToolQrTitle.
   ///
@@ -12919,23 +12916,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استبعاد الأحرف المتشابهة (O 0 l 1 I)'**
   String get passwordExcludeAmbiguous;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   /// No description provided for @percentValue.
   ///

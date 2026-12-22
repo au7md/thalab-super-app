@@ -3242,7 +3242,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get quickPasswordTitle => 'مولد كلمات المرور';
 
-
   @override
   String get passwordNotStored =>
       'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.';
@@ -4655,8 +4654,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreToolPasswordSubtitle => 'مولّد كلمات قوية';
-
-
 
   @override
   String get moreToolQrTitle => 'منشئ رمز QR';
@@ -7501,27 +7498,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get passwordExcludeAmbiguous => 'استبعاد الأحرف المتشابهة (O 0 l 1 I)';
-
-  }
-
-  }
-
-  }
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   @override
   String percentValue(String value) {

@@ -3262,7 +3262,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quickPasswordTitle => 'Password generator';
 
-
   @override
   String get passwordNotStored =>
       'Generated on your device only; never stored, logged, or backed up.';
@@ -4692,8 +4691,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreToolPasswordSubtitle => 'Strong password generator';
-
-
 
   @override
   String get moreToolQrTitle => 'QR code maker';
@@ -7538,27 +7535,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passwordExcludeAmbiguous =>
       'Exclude similar characters (O 0 l 1 I)';
-
-  }
-
-  }
-
-  }
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   @override
   String percentValue(String value) {
