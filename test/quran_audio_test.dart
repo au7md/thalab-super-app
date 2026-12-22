@@ -33,10 +33,7 @@ void main() {
     final sheet = libSource('lib/features/rafiq/quran_audio_sheet.dart');
     // اختيار القارئ مرة واحدة فقط، وثلاث مناطق واضحة:
     // مشغّل وتخصيص وتنزيل دون اتصال.
-    expect(
-      'for (final reciter in kQuranReciters)'.allMatches(sheet).length,
-      1,
-    );
+    expect('for (final reciter in kQuranReciters)'.allMatches(sheet).length, 1);
     expect(sheet, contains("ValueKey('quran_audio_player_panel')"));
     expect(sheet, contains("ValueKey('quran_audio_customize_card')"));
     expect(sheet, contains("ValueKey('quran_audio_offline_card')"));

@@ -216,13 +216,10 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                                 alignment: AlignmentDirectional.centerStart,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  alignment:
-                                      AlignmentDirectional.centerStart,
+                                  alignment: AlignmentDirectional.centerStart,
                                   child: Text(
                                     phrase,
-                                    key: const ValueKey(
-                                      'rafiq_banner_phrase',
-                                    ),
+                                    key: const ValueKey('rafiq_banner_phrase'),
                                     maxLines: 1,
                                     softWrap: false,
                                     style: TextStyle(

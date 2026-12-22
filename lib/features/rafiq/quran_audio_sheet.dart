@@ -1148,8 +1148,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
               ),
               const SizedBox(height: 6),
               OutlinedButton.icon(
-                onPressed: () =>
-                    setState(() => _ayahDownloadCancelled = true),
+                onPressed: () => setState(() => _ayahDownloadCancelled = true),
                 icon: const Icon(Icons.stop_rounded, size: 18),
                 label: Text(l10n.quranAudioStopDownload),
               ),
@@ -1275,9 +1274,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
                           const SizedBox(height: 3),
                           Text(
                             ayahMode
-                                ? l10n.quranAudioSurahLineAyah(
-                                    widget.surahName,
-                                  )
+                                ? l10n.quranAudioSurahLineAyah(widget.surahName)
                                 : l10n.quranAudioSurahLine(widget.surahName),
                             style: TextStyle(color: _muted, fontSize: 12.5),
                           ),
@@ -1290,9 +1287,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
                       decoration: BoxDecoration(
                         color: _softCard,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: _ink.withValues(alpha: 0.10),
-                        ),
+                        border: Border.all(color: _ink.withValues(alpha: 0.10)),
                       ),
                       child: Icon(
                         Icons.headphones_rounded,

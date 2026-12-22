@@ -366,10 +366,7 @@ void main() {
     expect(find.byKey(const ValueKey('adhkar_card')), findsOneWidget);
     expect(find.byKey(const ValueKey('adhkar_surah_cards')), findsNothing);
     for (var i = 0; i < 3; i++) {
-      expect(
-        find.byKey(ValueKey('adhkar_surah_section_$i')),
-        findsOneWidget,
-      );
+      expect(find.byKey(ValueKey('adhkar_surah_section_$i')), findsOneWidget);
     }
     expect(find.text('سورة الإخلاص'), findsOneWidget);
     expect(find.text('سورة الفلق'), findsOneWidget);

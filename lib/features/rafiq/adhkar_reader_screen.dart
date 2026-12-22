@@ -719,9 +719,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             color: _isDark ? ThalabPalette.nightSoft : Colors.white,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: const Color(
-                0xFFEEE2CB,
-              ).withValues(alpha: _isDark ? 0.10 : 1),
+              color: const Color(0xFFEEE2CB)
+                  .withValues(alpha: _isDark ? 0.10 : 1),
             ),
             boxShadow: [
               BoxShadow(
@@ -1447,9 +1446,8 @@ class _ThreeSurahsCard extends StatelessWidget {
             color: isDark ? ThalabPalette.nightSoft : Colors.white,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: const Color(
-                0xFFEEE2CB,
-              ).withValues(alpha: isDark ? 0.10 : 1),
+              color: const Color(0xFFEEE2CB)
+                  .withValues(alpha: isDark ? 0.10 : 1),
             ),
             boxShadow: [
               BoxShadow(
@@ -1511,10 +1509,7 @@ class _ThreeSurahsCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              '✦',
-              style: TextStyle(color: gold, fontSize: 12),
-            ),
+            child: Text('✦', style: TextStyle(color: gold, fontSize: 12)),
           ),
           Expanded(
             child: Container(height: 1, color: ink.withValues(alpha: 0.18)),
