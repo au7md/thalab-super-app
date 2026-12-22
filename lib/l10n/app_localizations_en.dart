@@ -4683,6 +4683,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get searchTitle => 'Search everything';
+
+  @override
+  String get searchHint => 'Search everything…';
+
+  @override
+  String get searchGroupAyahs => 'Verses';
+
+  @override
+  String get searchGroupAdhkar => 'Adhkar';
+
+  @override
+  String get searchGroupNotes => 'Notes';
+
+  @override
+  String get searchGroupTools => 'Tools and sections';
+
+  @override
+  String get searchSeeAll => 'See all';
+
+  @override
+  String get searchRecentTitle => 'Recent searches';
+
+  @override
+  String get searchRecentClear => 'Clear recent searches';
+
+  @override
+  String get searchEmptyTitle => 'No results';
+
+  @override
+  String get searchEmptyHint => 'Try a shorter word, or one without diacritics';
+
+  @override
+  String searchResultsSummary(String count, String groups) {
+    return '$count results in $groups categories';
+  }
+
+  @override
+  String searchGroupCount(String count) {
+    return '$count';
+  }
+
+  @override
   String get quranAudioOpen => 'Recitation';
 
   @override

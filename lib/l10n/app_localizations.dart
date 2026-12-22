@@ -8099,6 +8099,84 @@ abstract class AppLocalizations {
   /// **'بينزّل… {done} من {total}'**
   String quranAudioAyahDownloading(String done, String total);
 
+  /// No description provided for @searchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث الشامل'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في كل حاجة…'**
+  String get searchHint;
+
+  /// No description provided for @searchGroupAyahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات'**
+  String get searchGroupAyahs;
+
+  /// No description provided for @searchGroupAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get searchGroupAdhkar;
+
+  /// No description provided for @searchGroupNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظات'**
+  String get searchGroupNotes;
+
+  /// No description provided for @searchGroupTools.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوات والأقسام'**
+  String get searchGroupTools;
+
+  /// No description provided for @searchSeeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الكل'**
+  String get searchSeeAll;
+
+  /// No description provided for @searchRecentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ما بحثت'**
+  String get searchRecentTitle;
+
+  /// No description provided for @searchRecentClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح آخر ما بحثت'**
+  String get searchRecentClear;
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نتائج'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة أقصر، أو من غير تشكيل'**
+  String get searchEmptyHint;
+
+  /// No description provided for @searchResultsSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} نتيجة في {groups} تصنيفات'**
+  String searchResultsSummary(String count, String groups);
+
+  /// No description provided for @searchGroupCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count}'**
+  String searchGroupCount(String count);
+
   /// No description provided for @quranAudioOpen.
   ///
   /// In ar, this message translates to:
