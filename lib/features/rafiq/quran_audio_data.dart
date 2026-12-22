@@ -95,8 +95,16 @@ abstract final class QuranAudioStore {
   static Future<void> _deletePart(File tmp) async {
     try {
       if (await tmp.exists()) await tmp.delete();
-    } catch (_) {
-      // يبقى للتنظيف اللاحق؛ الخطأ الأصلي أهم.
+    } catch (e) {
+      // يبقى للتنظيف اللاحق؛ الخطأ الأصلي أهم، ويُسجَّل هنا
+      // حتى لا يبقى صامتًا.
+      ErrorLog.instance.record(
+        'quran audio: .part delete failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran-audio:delete-part',
+        errorType: '${e.runtimeType}',
+      );
     }
   }
 
@@ -177,8 +185,16 @@ abstract final class QuranAudioStore {
       if (await file.exists()) await file.delete();
       await tmp.rename(file.path);
       return file;
-    } catch (_) {
-      // أي فشل (شبكة/مهلة/حجم/تحقق) لا يترك `.part` وراءه.
+    } catch (e) {
+      // أي فشل (شبكة/مهلة/حجم/تحقق) لا يترك `.part` وراءه،
+      // ويُسجَّل قبل إعادة رميه لمن نادى.
+      ErrorLog.instance.record(
+        'quran audio: ayah download failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran-audio:download-ayah',
+        errorType: '${e.runtimeType}',
+      );
       await _deletePart(tmp);
       rethrow;
     } finally {
