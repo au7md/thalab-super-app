@@ -529,7 +529,7 @@ abstract final class QuranAudioStore {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
       final match = RegExp(
-        '^surah_${_editionTag(edition)}(\d+)\.mp3$',
+        '^surah_${_editionTag(edition)}([0-9]+)[.]mp3$',
       ).firstMatch(name);
       if (match == null) continue;
       if (await entity.length() < kQuranAudioMinValidBytes) continue;
