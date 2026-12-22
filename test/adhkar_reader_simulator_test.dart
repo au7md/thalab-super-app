@@ -368,9 +368,9 @@ void main() {
     for (var i = 0; i < 3; i++) {
       expect(find.byKey(ValueKey('adhkar_surah_section_$i')), findsOneWidget);
     }
-    expect(find.text('سورة الإخلاص'), findsOneWidget);
-    expect(find.text('سورة الفلق'), findsOneWidget);
-    expect(find.text('سورة الناس'), findsOneWidget);
+    expect(find.text('الإخلاص'), findsOneWidget);
+    expect(find.text('الفلق'), findsOneWidget);
+    expect(find.text('الناس'), findsOneWidget);
     expect(find.text('يُقال 3 مرات'), findsOneWidget);
     await unmountScreen(t);
   });
