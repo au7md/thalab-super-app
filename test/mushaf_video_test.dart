@@ -149,8 +149,16 @@ void main() {
     await _pump(tester, 8);
     expect(find.text('＋ ختمة جديدة'), findsOneWidget);
     expect(find.text('مهام اليوم'), findsNothing);
-    expect(find.text('تفاصيل الخطة'), findsOneWidget);
     expect(find.textContaining('أكمل ورد اليوم من صفحة'), findsOneWidget);
+    // «تفاصيل الخطة» تحت قسم صفحات ورد اليوم، فلا تُبنى في
+    // القائمة الكسولة قبل التمرير إليها.
+    await tester.scrollUntilVisible(
+      find.text('تفاصيل الخطة'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await _pump(tester, 2);
+    expect(find.text('تفاصيل الخطة'), findsOneWidget);
     expect(find.byIcon(Icons.settings_rounded), findsNothing);
 
     for (
@@ -203,10 +211,17 @@ void main() {
     expect(find.text('اضغط رقم الآية لعرضها'), findsOneWidget);
     expect(find.byType(FoxMascot), findsNothing);
 
-    // الثلاث نقط: إعدادات المصحف فقط.
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
-    await _pump(tester);
+    // الشريط العلوي بلا ثلاث نقط: حبة صفحة (٢ / ٦٠٤) وحبات
+    // موسومة للعلامات والبحث والإعدادات مباشرة.
+    expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
+    expect(find.textContaining('٢ / ٦٠٤'), findsOneWidget);
+    expect(find.byIcon(Icons.bookmarks_rounded), findsOneWidget);
+    expect(find.text('علاماتي والمفضلة'), findsOneWidget);
+    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    expect(find.text('بحث في المصحف'), findsOneWidget);
+    expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
     expect(find.text('إعدادات المصحف'), findsOneWidget);
+    // ضغطة حبة الإعدادات نفسها تفتح إعدادات المصحف مباشرة.
     await tester.tap(find.text('إعدادات المصحف'));
     await _pump(tester, 8);
     // كارت «المصحف المصوّر فقط» حُذف من إعدادات المصحف بأمر أحمد.
@@ -242,7 +257,7 @@ void main() {
         .dy;
     final medallionDy = tester.getCenter(find.text('٥').last).dy;
     expect(verseDy, lessThan(medallionDy));
-    expect(find.bySemanticsLabel('قالب الكارت'), findsNWidgets(6));
+    expect(find.bySemanticsLabel(RegExp(r'^قالب الكارت')), findsNWidgets(6));
     // التخصيص ٤ مجموعات قابلة للطي: المقاس/النص/العناصر مطوية.
     expect(find.text('مربع ١:١'), findsOneWidget);
     expect(find.text('عريض ١٦:٩'), findsOneWidget);

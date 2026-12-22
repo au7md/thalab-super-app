@@ -1,5 +1,6 @@
-// Slice D: الختمة وحدة مستقلة — لا زر إتمام في شريط الآيات داخل
-// القارئ، وضغط رقم الصفحة يفتح كارت انتقال
+// Slice D: إتمام الختمة داخل القارئ نفسه — «إتمام الصفحة»
+// ينقل للتالية و«إتمام الورد» عند آخر صفحة متبقية فقط،
+// وحبة الصفحة في الشريط العلوي تفتح كارت انتقال
 // برقم صفحة مُتحقق منه (١–٦٠٤).
 import 'dart:convert';
 
@@ -27,14 +28,16 @@ void main() {
     final en = lookupAppLocalizations(const Locale('en'));
     expect(ar.mushafCompleteWard, 'إتمام الورد ✓');
     expect(en.mushafCompleteWard, 'Complete wird ✓');
+    expect(ar.mushafCompletePage, 'إتمام الصفحة ✓');
+    expect(ar.mushafCompletePageNumber(20), 'إتمام الصفحة 20');
     expect(ar.mushafGoToPageTitle, 'الانتقال لصفحة');
     expect(en.mushafGoToPageTitle, 'Go to page');
     expect(ar.mushafGoToPageError, contains('٦٠٤'));
     expect(en.mushafGoToPageError, contains('604'));
   });
 
-  testWidgets('القارئ بلا زر إتمام ورد، ورقم الصفحة يفتح كارت انتقال '
-      'مُتحققًا منه', (tester) async {
+  testWidgets('القارئ بزر إتمام صفحة في الختمة، وحبة الصفحة تفتح '
+      'كارت انتقال مُتحققًا منه', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'mushaf_offline_downloaded': true,
       'mushaf_asked_offline_download': true,
@@ -65,14 +68,15 @@ void main() {
         onDownloadAllRequested: () {},
       ),
     );
-    // الختمة وحدة مستقلة: شريط الآيات في القارئ ما فيهوش أي زر
-    // إتمام — الزر مكانه شاشة الختمة.
-    expect(find.text('ص ٢٠'), findsOneWidget);
-    expect(find.text('إتمام الصفحة ✓'), findsNothing);
+    // وضع الختمة داخل القارئ: حبة الصفحة في الشريط العلوي،
+    // وزر «إتمام الصفحة ٢٠» ظاهر لأنها ليست آخر متبقية في
+    // الورد (٢٠ و٢١ متبقيتان)، فلا «إتمام الورد» بعد.
+    expect(find.textContaining('٢٠ / ٦٠٤'), findsOneWidget);
+    expect(find.text('إتمام الصفحة ٢٠'), findsOneWidget);
     expect(find.text('إتمام الورد ✓'), findsNothing);
 
-    // ورقم الصفحة يفتح كارت الانتقال.
-    await tester.tap(find.text('ص ٢٠'));
+    // وحبة الصفحة تفتح كارت الانتقال.
+    await tester.tap(find.textContaining('٢٠ / ٦٠٤'));
     await _pump(tester);
     expect(find.text('الانتقال لصفحة'), findsOneWidget);
     expect(find.text('اكتب رقم الصفحة من ١ إلى ٦٠٤'), findsOneWidget);
@@ -91,15 +95,29 @@ void main() {
     await _pump(tester);
     expect(find.text('اكتب رقمًا من ١ إلى ٦٠٤'), findsOneWidget);
 
-    // رقم صحيح بأرقام عربية: انتقال فعلي لصفحة ٢٢، وبلا أي زر
-    // إتمام في شريط الآيات (مكانه شاشة الختمة).
+    // رقم صحيح بأرقام عربية: انتقال فعلي لصفحة ٢٢. هي خارج
+    // ورد اليوم (١–٢١) فلا تُعلَّم من هنا: الزر يعيد لصفحة
+    // الورد الحالية ٢٠ بدل أي زر إتمام.
     await tester.enterText(find.byType(TextField), '٢٢');
     await tester.tap(find.text('انتقال'));
     await _pump(tester, 8);
     expect(find.text('الانتقال لصفحة'), findsNothing);
-    expect(find.text('ص ٢٢'), findsOneWidget);
-    expect(find.text('إتمام الصفحة ✓'), findsNothing);
+    expect(find.textContaining('٢٢ / ٦٠٤'), findsOneWidget);
+    expect(find.text('أكمل ورد اليوم من صفحة ٢٠'), findsOneWidget);
+    expect(find.text('إتمام الصفحة ٢٢'), findsNothing);
     expect(find.text('إتمام الورد ✓'), findsNothing);
+
+    // الرجوع لصفحة الورد ثم إتمامها ينقل للتالية ٢١، وعندها
+    // فقط يصبح الزر «إتمام الورد» لأنها آخر متبقية.
+    await tester.tap(find.text('أكمل ورد اليوم من صفحة ٢٠'));
+    await _pump(tester, 8);
+    expect(find.textContaining('٢٠ / ٦٠٤'), findsOneWidget);
+    expect(find.text('إتمام الصفحة ٢٠'), findsOneWidget);
+    await tester.tap(find.text('إتمام الصفحة ٢٠'));
+    await _pump(tester, 8);
+    expect(find.textContaining('٢١ / ٦٠٤'), findsOneWidget);
+    expect(find.text('إتمام الورد ✓'), findsOneWidget);
+    expect(find.text('إتمام الصفحة ٢١'), findsNothing);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

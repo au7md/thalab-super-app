@@ -1,5 +1,6 @@
-// تبويب «رفيق»: كان في السابق part داخل main.dart، ونُقل هنا حرفيًا
-// بلا أي تغيير في المنطق أو النص أو التصميم.
+// تبويب «رفيق»: كان في السابق part داخل main.dart ونُقل هنا؛
+// بانره العلوي فيه البحث الشامل بجوار الإشعارات والتحية كاملة
+// بعرض الشاشة. باقي المنطق والنصوص كما هي.
 import 'dart:async';
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
@@ -13,6 +14,7 @@ import 'package:adhan/adhan.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../main.dart';
+import '../../core/app_routes.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/pausable_ticker.dart';
 import '../../core/locale_format.dart';
@@ -177,103 +179,93 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
               controller: _homeScroll,
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 102),
               children: [
-                // رأس v15: الثعلب يمينًا بخلفية شفافة مندمجًا مع الخلفية،
-                // التحية كاملة في النص، والإشعارات يسارًا.
+                // بانر رفيق: سطر علوي فيه الثعلب في البداية
+                // وزرّا البحث والإشعارات متجاورين في النهاية
+                // (الإشعارات في ركنها المعتاد والبحث بجواره)،
+                // ثم التحية كاملة بعرض الشاشة تحتها بلا أي
+                // ضغط أو تصغير. البانر خارج بانِي عدّاد الثانية
+                // أصلًا، وزرّاه عديمَا الحالة، فلا إعادة بناء
+                // زائدة ولا تهنيج مع نبضة العدّاد.
                 FadeSlideIn(
-                  child: SizedBox(
-                    height: 52,
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: ThalabTouch.min,
-                          height: 52,
-                          child: Center(
-                            // تنفّس الثعلب معزول الرسم عن باقي الرأس.
-                            child: RepaintBoundary(
-                              child: FoxMascot(
-                                size: 40,
-                                mood: _foxMood(),
-                                showBadge: false,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  _greetingLine(),
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w900,
-                                    color: isDark
-                                        ? FoxBrand.nightInk
-                                        : FoxBrand.charcoal,
-                                  ),
-                                ),
-                              ),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  _greetingSubLine(),
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w700,
-                                    color: isDark
-                                        ? Colors.white60
-                                        : const Color(0xFF5D7A4C),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        PressableScale(
-                          semanticLabel: l10n.notifHubTitle,
-                          onTap: () => _open(const NotificationsHubScreen()),
-                          child: SizedBox(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          SizedBox(
                             width: ThalabTouch.min,
-                            height: 52,
+                            height: 48,
                             child: Center(
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? ThalabPalette.card(context)
-                                      : Colors.white,
-                                  borderRadius: BorderRadius.circular(13),
-                                  boxShadow: isDark
-                                      ? const []
-                                      : [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.06,
-                                            ),
-                                            blurRadius: 10,
-                                            offset: const Offset(0, 3),
-                                          ),
-                                        ],
-                                ),
-                                child: Icon(
-                                  Icons.notifications_none_rounded,
-                                  color: ThemeController.instance.accent.value
-                                      .primaryOnSurface(isDark),
-                                  size: 22,
+                              // تنفّس الثعلب معزول الرسم عن
+                              // باقي البانر.
+                              child: RepaintBoundary(
+                                child: FoxMascot(
+                                  size: 40,
+                                  mood: _foxMood(),
+                                  showBadge: false,
                                 ),
                               ),
                             ),
                           ),
+                          const Spacer(),
+                          _BannerActionButton(
+                            icon: Icons.search_rounded,
+                            label: l10n.commonSearch,
+                            isDark: isDark,
+                            onTap: () =>
+                                AppRoutes.push(context, AppRoute.search),
+                          ),
+                          const SizedBox(width: 8),
+                          _BannerActionButton(
+                            icon: Icons.notifications_none_rounded,
+                            label: l10n.notifHubTitle,
+                            isDark: isDark,
+                            onTap: () => _open(const NotificationsHubScreen()),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                _greetingLine(),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  height: 1.35,
+                                  fontWeight: FontWeight.w900,
+                                  color: isDark
+                                      ? FoxBrand.nightInk
+                                      : FoxBrand.charcoal,
+                                ),
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                _greetingSubLine(),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  height: 1.35,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark
+                                      ? Colors.white60
+                                      : const Color(0xFF5D7A4C),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -530,7 +522,8 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                             return Text.rich(
                               TextSpan(
                                 text:
-                                    '${_prayerName(np)} ${l10n.rafiqHomeAfter} ',
+                                    '${_prayerName(np)} '
+                                    '${l10n.rafiqHomeAfter} ',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12.5,
@@ -558,6 +551,64 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// زر بانر رفيق (بحث/إشعارات): شكل واحد متناسق للزرّين،
+/// عديم الحالة فلا يعيد بناء نفسه إلا مع البانر نفسه،
+/// وهدف لمسه كامل رغم أن سطحه البصري ٤٠.
+class _BannerActionButton extends StatelessWidget {
+  const _BannerActionButton({
+    required this.icon,
+    required this.label,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final IconData icon;
+
+  final String label;
+
+  final bool isDark;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressableScale(
+      semanticLabel: label,
+      onTap: onTap,
+      child: SizedBox(
+        width: ThalabTouch.min,
+        height: 48,
+        child: Center(
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: isDark ? ThalabPalette.card(context) : Colors.white,
+              borderRadius: BorderRadius.circular(13),
+              boxShadow: isDark
+                  ? const []
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+            ),
+            child: Icon(
+              icon,
+              color: ThemeController.instance.accent.value.primaryOnSurface(
+                isDark,
+              ),
+              size: 22,
+            ),
+          ),
         ),
       ),
     );

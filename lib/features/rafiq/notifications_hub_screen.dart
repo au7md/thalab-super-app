@@ -42,19 +42,19 @@ const List<int> _afterOptions = [0, 5, 10, 15, 20, 25, 30];
 const List<int> _afterPrayerOptions = [5, 10, 15, 30];
 
 /// مركز الإشعارات الموحد: كل تنبيهات رفيق في مكان واحد.
-/// يقرأ ويكتب نفس مفاتيح SharedPreferences اللي بتقراها الجدولة، فمفيش نسخ متكررة.
+/// يقرأ ويكتب نفس مفاتيح SharedPreferences اللي بتقراها
+/// الجدولة، فمفيش نسخ متكررة.
 ///
-/// تنظيم هادئ بلا زحمة (قرار أحمد 2026-12-20): هيرو صغير
-/// بالأذان القادم، وثلاثة تبويبات فقط (الصلوات/الأذكار/المزيد)
-/// بلا تبويب أصوات وبلا «قوة تنبيه». كل تبويب مجموعات واضحة:
-/// بطاقة واحدة لكل مجموعة وسطور مفصولة بخطوط خفيفة، لا بطاقة
-/// لكل سطر. الصلوات الخمس بسطور متساوية (الفجر ليس أكبر من
-/// غيره) والضغط على السطر يفتح تخصيصه — بلا قلم. سطر الذكر:
-/// الاسم والوصف، وحبة الوقت بجوار المفتاح مباشرة — بلا قلم
-/// وبلا تكرار الوقت في الوصف. تذكير رمضان مكانه تبويب
-/// «المزيد» ضمن «تنبيهات أخرى» (نُقل من تبويب الأذكار)،
-/// وحالة الأذونات والتشخيص أسفل «المزيد». تخصيص الصلاة:
-/// المؤذن + تنبيه قبل + تنبيه بعد، وكل اختيار في كارت منبثق.
+/// تنظيم هادئ بلا زحمة: هيرو صغير بالأذان القادم، وثلاثة
+/// تبويبات فقط (الصلوات/الأذكار/المزيد) بلا تبويب أصوات وبلا
+/// «قوة تنبيه» وبلا مفتاح رئيسي. كل صلاة بطاقتها المستقلة
+/// بالحجم نفسه (الفجر ليس أكبر من غيره) تعرض مؤذنها وتنبيهَي
+/// قبل/بعد في شرائح، وقلم بجوار مفتاح تفعيلها يفتح تخصيصها
+/// المنظم في أقسام (المؤذن + قبل + بعد، وكل اختيار في كارت
+/// منبثق). كل ذكر بطاقته المستقلة بنفس الأسلوب وحبة وقته
+/// بجوار مفتاحه، بلا تكرار الوقت في الوصف. «المزيد» أقسام
+/// مجمّعة بنفس اللغة البصرية (تنبيهات أخرى ومنها رمضان،
+/// الهدوء والصوت، الصوت الخاص، الحالة والتشخيص أسفله).
 /// منطق الجدولة والمفاتيح كما هي تمامًا؛ هذا تنظيم بصري فقط.
 class NotificationsHubScreen extends StatefulWidget {
   const NotificationsHubScreen({super.key, this.initialTab = 0});
@@ -251,23 +251,36 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final nextKey = _nextPrayerKey();
     final times = _timesMap();
     final nextTime = nextKey == null ? null : times?[nextKey];
+    final nextLabel = nextKey == null
+        ? _nextAdhanLine(l10n)
+        : '${_prayerName(l10n, nextKey)}'
+              '${nextTime == null ? '' : ' • '
+                        '${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}';
     return FadeSlideIn(
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.nightlight_round,
-              color: Color(0xFFF2C66D),
-              size: 30,
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.nightlight_round,
+                color: Color(0xFFF2C66D),
+                size: 26,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -284,10 +297,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    nextKey == null
-                        ? _nextAdhanLine(l10n)
-                        : '${_prayerName(l10n, nextKey)}'
-                              '${nextTime == null ? '' : ' • ${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}',
+                    nextLabel,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 17,
@@ -312,17 +322,35 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Text(
-                      permOk
-                          ? l10n.notifPermOkOffline
-                          : l10n.notifPermCheckOffline,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          permOk
+                              ? Icons.check_circle_rounded
+                              : Icons.warning_amber_rounded,
+                          size: 14,
+                          color: const Color(0xFFF2C66D),
+                        ),
+                        const SizedBox(width: 5),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 210),
+                          child: Text(
+                            permOk
+                                ? l10n.notifPermOkOffline
+                                : l10n.notifPermCheckOffline,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -340,6 +368,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       l10n.notifTabPrayers,
       l10n.notifTabAdhkar,
       l10n.notifTabQuiet,
+    ];
+    final icons = [
+      Icons.mosque_rounded,
+      Icons.self_improvement_rounded,
+      Icons.format_list_bulleted_rounded,
     ];
     return Container(
       padding: const EdgeInsets.all(4),
@@ -365,7 +398,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       _refreshDiagnostics();
                     }
                   },
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: ThalabMotion.reduced(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
                     constraints: const BoxConstraints(minHeight: 48),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
@@ -374,15 +411,33 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: Text(
-                      labels[i],
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 13.5,
-                        color: _tab == i
-                            ? ThalabPalette.onAccent(context)
-                            : thalabMuted(context),
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          icons[i],
+                          size: 18,
+                          color: _tab == i
+                              ? ThalabPalette.onAccent(context)
+                              : thalabMuted(context),
+                        ),
+                        const SizedBox(width: 6),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 74),
+                          child: Text(
+                            labels[i],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 13.5,
+                              color: _tab == i
+                                  ? ThalabPalette.onAccent(context)
+                                  : thalabMuted(context),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

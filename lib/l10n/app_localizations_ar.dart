@@ -10672,4 +10672,94 @@ class AppLocalizationsAr extends AppLocalizations {
   String adhanLaterBody(String prayer) {
     return 'حان وقت صلاة $prayer — لا تنسَ صلاتك';
   }
+
+  @override
+  String mushafCompletePageNumber(int page) {
+    return 'إتمام الصفحة $page';
+  }
+
+  @override
+  String mushafKhatmaWardProgress(int done, int total, int remaining) {
+    return 'ورد اليوم: $done من $total • متبقي $remaining';
+  }
+
+  @override
+  String get mushafNextPage => 'الصفحة التالية';
+
+  @override
+  String get mushafPreviousPage => 'الصفحة السابقة';
+
+  @override
+  String get mushafKhatmaCompleteInReader =>
+      'الإتمام صفحةً صفحة من شاشة القراءة: إتمام الصفحة ينقلك للتالية، وآخر صفحة في الورد إتمام الورد';
+
+  @override
+  String mushafKhatmaWardPage(int page) {
+    return 'صفحة $page';
+  }
+
+  @override
+  String get mushafKhatmaPageDone => 'تمّت';
+
+  @override
+  String get mushafKhatmaPageCurrent => 'الحالية';
+
+  @override
+  String get mushafKhatmaPageNext => 'بعدها';
+
+  @override
+  String get mushafCardCopyText => 'نسخ النص';
+
+  @override
+  String get mushafCardFontSmaller => 'تصغير الخط';
+
+  @override
+  String get mushafCardFontBigger => 'تكبير الخط';
+
+  @override
+  String get quranAudioSpeed => 'سرعة التلاوة';
+
+  @override
+  String get quranAudioRepeat => 'التكرار';
+
+  @override
+  String get quranAudioRepeatNone => 'بلا تكرار';
+
+  @override
+  String get quranAudioRepeatAyah => 'تكرار الآية';
+
+  @override
+  String get quranAudioRepeatSurah => 'تكرار السورة';
+
+  @override
+  String get quranAudioRepeatTimes => 'عدد مرات تكرار الآية';
+
+  @override
+  String get quranAudioRepeatForever => 'بلا حدّ';
+
+  @override
+  String get quranAudioPauseBetween => 'وقفة بعد كل آية';
+
+  @override
+  String quranAudioPauseSeconds(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String get quranAudioShowText => 'إظهار نص الآية أثناء التلاوة';
+
+  @override
+  String get quranAudioBack => 'تأخير ١٠ ثوانٍ';
+
+  @override
+  String get quranAudioForward => 'تقديم ١٠ ثوانٍ';
+
+  @override
+  String get quranAudioStopDownload => 'إيقاف التنزيل';
+
+  @override
+  String get quranAudioAyahDownloadCurrent => 'تنزيل الآية الحالية';
+
+  @override
+  String get quranAudioAyahDeleteCurrent => 'حذف الآية الحالية المحفوظة';
 }

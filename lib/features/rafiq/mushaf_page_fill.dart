@@ -121,62 +121,72 @@ class MushafPageFillView extends StatelessWidget {
       builder: (context, constraints) {
         final area = Size(constraints.maxWidth, constraints.maxHeight);
         if (aspect == null || !area.isFinite) {
-          return Padding(
-            padding: const EdgeInsets.all(kMushafPageMargin),
-            child: SizedBox.expand(child: child),
+          return ColoredBox(
+            color: paperColor,
+            child: Padding(
+              padding: const EdgeInsets.all(kMushafPageMargin),
+              child: SizedBox.expand(child: child),
+            ),
           );
         }
         final fill = computeMushafPageFill(
           area: area,
           imageAspectRatio: aspect,
         );
-        return Padding(
-          padding: const EdgeInsets.all(kMushafPageMargin),
-          child: Column(
-            children: [
-              Container(
-                key: const ValueKey('mushaf-frame-top'),
-                width: double.infinity,
-                height: fill.frameTop,
-                color: paperColor,
-              ),
-              Center(
-                child: Container(
-                  key: const ValueKey('mushaf-page-frame'),
-                  width: fill.width,
-                  height: fill.height,
-                  decoration: frameBorderColor == null
-                      ? null
-                      : BoxDecoration(
-                          borderRadius: BorderRadius.circular(3),
-                          border: Border.all(
-                            color: frameBorderColor!,
-                            width: 1.4,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.14),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
+        // امتداد الورق يغطي المنطقة كلها (أعلى/أسفل/جوانب)
+        // بلون واحد، فلا تظهر فراغات بلون الشاشة حول الصفحة
+        // على الشاشات القصيرة أو العريضة، وإطارها الأصلي كامل
+        // بلا قصّ داخل حدّه الهادئ.
+        return ColoredBox(
+          color: paperColor,
+          child: Padding(
+            padding: const EdgeInsets.all(kMushafPageMargin),
+            child: Column(
+              children: [
+                Container(
+                  key: const ValueKey('mushaf-frame-top'),
+                  width: double.infinity,
+                  height: fill.frameTop,
+                  color: paperColor,
+                ),
+                Center(
+                  child: Container(
+                    key: const ValueKey('mushaf-page-frame'),
+                    width: fill.width,
+                    height: fill.height,
+                    decoration: frameBorderColor == null
+                        ? null
+                        : BoxDecoration(
+                            borderRadius: BorderRadius.circular(3),
+                            border: Border.all(
+                              color: frameBorderColor!,
+                              width: 1.4,
                             ),
-                          ],
-                        ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: SizedBox.expand(
-                      key: const ValueKey('mushaf-page-image-box'),
-                      child: child,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.14),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: SizedBox.expand(
+                        key: const ValueKey('mushaf-page-image-box'),
+                        child: child,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Container(
-                key: const ValueKey('mushaf-frame-bottom'),
-                width: double.infinity,
-                height: fill.frameBottom,
-                color: paperColor,
-              ),
-            ],
+                Container(
+                  key: const ValueKey('mushaf-frame-bottom'),
+                  width: double.infinity,
+                  height: fill.frameBottom,
+                  color: paperColor,
+                ),
+              ],
+            ),
           ),
         );
       },

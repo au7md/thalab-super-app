@@ -10761,4 +10761,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String adhanLaterBody(String prayer) {
     return 'It is time for $prayer — do not forget your prayer';
   }
+
+  @override
+  String mushafCompletePageNumber(int page) {
+    return 'Complete page $page';
+  }
+
+  @override
+  String mushafKhatmaWardProgress(int done, int total, int remaining) {
+    return 'Today\'s ward: $done of $total • $remaining left';
+  }
+
+  @override
+  String get mushafNextPage => 'Next page';
+
+  @override
+  String get mushafPreviousPage => 'Previous page';
+
+  @override
+  String get mushafKhatmaCompleteInReader =>
+      'Complete page by page in the reader: completing a page moves to the next, and the last ward page completes the ward';
+
+  @override
+  String mushafKhatmaWardPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get mushafKhatmaPageDone => 'Done';
+
+  @override
+  String get mushafKhatmaPageCurrent => 'Current';
+
+  @override
+  String get mushafKhatmaPageNext => 'Next';
+
+  @override
+  String get mushafCardCopyText => 'Copy text';
+
+  @override
+  String get mushafCardFontSmaller => 'Smaller text';
+
+  @override
+  String get mushafCardFontBigger => 'Bigger text';
+
+  @override
+  String get quranAudioSpeed => 'Recitation speed';
+
+  @override
+  String get quranAudioRepeat => 'Repeat';
+
+  @override
+  String get quranAudioRepeatNone => 'No repeat';
+
+  @override
+  String get quranAudioRepeatAyah => 'Repeat ayah';
+
+  @override
+  String get quranAudioRepeatSurah => 'Repeat surah';
+
+  @override
+  String get quranAudioRepeatTimes => 'Ayah repeat count';
+
+  @override
+  String get quranAudioRepeatForever => 'Endless';
+
+  @override
+  String get quranAudioPauseBetween => 'Pause after each ayah';
+
+  @override
+  String quranAudioPauseSeconds(int seconds) {
+    return '$secondss';
+  }
+
+  @override
+  String get quranAudioShowText => 'Show ayah text while listening';
+
+  @override
+  String get quranAudioBack => 'Back 10 seconds';
+
+  @override
+  String get quranAudioForward => 'Forward 10 seconds';
+
+  @override
+  String get quranAudioStopDownload => 'Stop download';
+
+  @override
+  String get quranAudioAyahDownloadCurrent => 'Download current ayah';
+
+  @override
+  String get quranAudioAyahDeleteCurrent => 'Delete saved current ayah';
 }
