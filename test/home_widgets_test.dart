@@ -230,8 +230,9 @@ void main() {
           .whereType<File>()
           .where((f) => f.path.contains('widget_') && f.path.contains('_info'))
           .toList();
-      // خمس معلومات للمنتقي + خمس انتقالية keyguard مشتركة.
-      expect(infos.length, 10);
+      // خمس معلومات للمنتقي + أربع انتقالية keyguard مشتركة
+      // (صلاة/رفيقي/رمضان/اختصارات) ترسمها tombstones العشرون.
+      expect(infos.length, 9);
       for (final f in infos.where((f) => f.path.contains('legacy'))) {
         expect(
           f.readAsStringSync(),
@@ -766,8 +767,10 @@ void main() {
       expect(prayer, contains('"widget_refresh"'));
       expect(prayer, contains('bindCountdown'));
       expect(prayer, contains('locationLabel'));
-      expect(prayer, contains('hijriDays'));
-      expect(prayer, contains('hijriLine'));
+      // اللوح الزجاجي بلا سطر هجري: لا hijriDays في كود الصلاة
+      // ولا في اللقطة بعد اليوم.
+      expect(prayer, isNot(contains('hijriDays')));
+      expect(prayer, isNot(contains('hijriLine')));
       // الواسع كما في التصور: حلقة عدّاد وقادمة وبعدها، بلا
       // سطر تاريخ ولا اختصارين ولا حبة أذكار.
       expect(prayer, isNot(contains('fun weekday')));
@@ -1038,6 +1041,8 @@ void main() {
         "'focus':",
         "'students':",
         "'backup':",
+        "'hijriDays':",
+        "'rafiqi':",
       ]) {
         expect(service, isNot(contains(gone)), reason: gone);
       }
@@ -1047,7 +1052,6 @@ void main() {
         "'ramadan':",
         "'music':",
         "'verses':",
-        "'hijriDays':",
       ]) {
         expect(service, contains(kept), reason: kept);
       }

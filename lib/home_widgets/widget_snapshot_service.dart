@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:hijri/hijri_calendar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/adhkar_data.dart';
 import '../core/adhkar_progress.dart';
 import '../core/locale_controller.dart';
-import '../core/locale_format.dart';
 import '../core/tasbih_stats.dart';
 import '../features/music/music_controller.dart';
 import '../features/rafiq/prayer_times_ui.dart'
@@ -364,29 +362,6 @@ abstract final class WidgetSnapshotService {
         'hasTrack': track != null || lastAudioPath.isNotEmpty,
       },
       'verses': [for (var i = 0; i < 14; i++) _verseEntry(now, i)],
-      // تواريخ هجرية 14 يومًا: سطر هجري الصلاة المجمعة يبقى
-      // صحيحًا بعد منتصف الليل بلا فتح التطبيق، بإزاحة الهلال.
-      'hijriDays': [
-        for (var i = 0; i < 14; i++) _hijriDayEntry(l10n, now, i, hijriOffset),
-      ],
-    };
-  }
-
-  static Map<String, Object?> _hijriDayEntry(
-    AppLocalizations l10n,
-    DateTime now,
-    int offsetDays,
-    int hijriOffset,
-  ) {
-    final day = DateTime(now.year, now.month, now.day + offsetDays);
-    final h = HijriCalendar.fromDate(
-      DateTime(day.year, day.month, day.day + hijriOffset),
-    );
-    return {
-      'day': _dayKey(day),
-      'hijriDay': h.hDay,
-      'monthName': LocaleFormat.hijriMonthName(l10n, h.hMonth),
-      'year': h.hYear,
     };
   }
 
