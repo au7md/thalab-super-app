@@ -4,15 +4,17 @@ part of 'notifications_hub_screen.dart';
 // _NotificationsHubScreenState و`setState` عليها مش استخدام خارجي.
 // ignore_for_file: invalid_use_of_protected_member
 
-/// تبويب الصلوات: بطاقة كل صلاة وتطبيق إعداد صلاة على الكل.
-/// اتقصّ من notifications_hub_screen.dart زي ما هو، بلا أي تغيير.
+/// تبويب الصلوات: بطاقة مستقلة لكل صلاة (قلم بجوار المفتاح
+/// وشرائح تعرض كل إعدادها) وتطبيق إعداد صلاة على الكل.
+/// المنطق والمفاتيح كما هي؛ هذا تنظيم بصري فقط.
 
 extension _NotificationsHubPrayers on _NotificationsHubScreenState {
-  /// سطر صلاة داخل بطاقة الصلوات المجموعة: الصلوات الخمس
-  /// بالحجم نفسه تمامًا (الفجر ليس أكبر ولا ملوّنًا أكثر)،
-  /// أيقونة هادئة، الاسم والوقت، ملخص واحد (المؤذن • قبل •
-  /// بعد، والفجر بلا «قبل»)، والمفتاح. الضغط على السطر نفسه
-  /// يفتح التخصيص — بلا قلم وبلا زر إضافي يزحم السطر.
+  /// بطاقة صلاة مستقلة هادئة تعرض كل شيء من نظرة واحدة:
+  /// الاسم والوقت وشارة «الجاي»، والقلم بجوار مفتاح التفعيل
+  /// مباشرة لفتح تخصيصها، وشرائح المؤذن وتنبيهَي قبل/بعد
+  /// (ومنبّه قبل الفجر للفجر بدل «قبل»). الضغط على البطاقة
+  /// نفسها يفتح التخصيص أيضًا كما كان؛ المفتاح وحده يشغّل
+  /// الأذان أو يوقفه دون دخول. الصلوات الخمس بالحجم نفسه.
   Widget _prayerCard(AppLocalizations l10n, int index, _PrayerSpec p) {
     final on = _adhan[p.key] == true;
     final isNext = _nextPrayerKey() == p.key;
@@ -24,153 +26,181 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
     final after = _after[p.key] ?? 0;
     final time = _timesMap()?[p.key];
     final isFajr = p.key == 'fajr';
+    final fajrPreLabel = !_fajrPre.enabled
+        ? l10n.notifFajrPreSummaryOff
+        : _fajrPre.sound.isEmpty
+        ? l10n.notifFajrPreSummaryNoSound
+        : l10n.notifFajrPreSummaryOn(
+            '${_fajrPre.minutesBefore}',
+            FajrPreAlarmSettings.displayNameFor(
+              _fajrPre.sound,
+              arabic: l10n.localeName.startsWith('ar'),
+            ),
+          );
 
     return FadeSlideIn(
       delay: ThalabMotion.reduced(context)
           ? Duration.zero
           : Duration(milliseconds: 40 + index * 40),
-      child: Semantics(
-        button: true,
-        label: l10n.notifSheetTitle(_prayerName(l10n, p.key)),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            Haptics.selectionClick();
-            _openPrayerSheet(l10n, p);
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: p.color.withValues(alpha: on ? 0.16 : 0.08),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(p.icon, color: p.color, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+      child: _card(
+        padding: EdgeInsets.zero,
+        bottomMargin: 10,
+        borderColor: isNext && on ? p.color.withValues(alpha: 0.45) : null,
+        child: Semantics(
+          button: true,
+          label: l10n.notifSheetTitle(_prayerName(l10n, p.key)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () {
+              Haptics.selectionClick();
+              _openPrayerSheet(l10n, p);
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 10, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              time == null
-                                  ? _prayerName(l10n, p.key)
-                                  : '${_prayerName(l10n, p.key)} • '
-                                        '${_timeLabel(l10n, time.hour, time.minute)}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 14.5,
-                              ),
-                            ),
+                      Opacity(
+                        opacity: on ? 1 : 0.55,
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: p.color.withValues(alpha: on ? 0.16 : 0.08),
+                            shape: BoxShape.circle,
                           ),
-                          if (isNext && on) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: p.color,
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                              child: Text(
-                                l10n.notifNextBadge,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${_nameOf(currentMuezzin)} • '
-                        '${isFajr
-                            ? ''
-                            : before > 0
-                            ? '${l10n.notifChipBefore('$before')} • '
-                            : '${l10n.notifChipBeforeOff} • '}'
-                        '${after > 0 ? l10n.notifChipAfter('$after') : l10n.notifChipAfterOff}',
-                        // سطران عند الحاجة بدل قصّ اسم المؤذن الطويل.
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          height: 1.45,
-                          color: thalabMuted(context),
+                          child: Icon(p.icon, color: p.color, size: 21),
                         ),
                       ),
-                      if (isFajr) ...[
-                        const SizedBox(height: 3),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.alarm_rounded,
-                              size: 14,
-                              color: _fajrPre.enabled
-                                  ? p.color
-                                  : thalabMuted(context),
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                !_fajrPre.enabled
-                                    ? l10n.notifFajrPreSummaryOff
-                                    : _fajrPre.sound.isEmpty
-                                    ? l10n.notifFajrPreSummaryNoSound
-                                    : l10n.notifFajrPreSummaryOn(
-                                        '${_fajrPre.minutesBefore}',
-                                        FajrPreAlarmSettings.displayNameFor(
-                                          _fajrPre.sound,
-                                          arabic: l10n.localeName.startsWith(
-                                            'ar',
-                                          ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Opacity(
+                          opacity: on ? 1 : 0.6,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      _prayerName(l10n, p.key),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 15.5,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isNext && on) ...[
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 1,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: p.color,
+                                        borderRadius: BorderRadius.circular(9),
+                                      ),
+                                      child: Text(
+                                        l10n.notifNextBadge,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: _fajrPre.enabled
-                                      ? p.color
-                                      : thalabMuted(context),
-                                ),
+                                    ),
+                                  ],
+                                ],
                               ),
-                            ),
-                          ],
+                              if (time != null)
+                                Text(
+                                  _timeLabel(l10n, time.hour, time.minute),
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    height: 1.35,
+                                    fontWeight: FontWeight.w800,
+                                    color: thalabMuted(context),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ],
+                      ),
+                      _pencilButton(
+                        label: l10n.notifSheetTitle(_prayerName(l10n, p.key)),
+                        color: p.color,
+                        onTap: () {
+                          Haptics.selectionClick();
+                          _openPrayerSheet(l10n, p);
+                        },
+                      ),
+                      _labelledSwitch(
+                        label: l10n.notifPrayerAdhanSemantics(
+                          _prayerName(l10n, p.key),
+                        ),
+                        value: on,
+                        notification: true,
+                        onChanged: (v) {
+                          setState(() => _adhan[p.key] = v);
+                          _save('prayer_notif_${p.key}_adhan', v);
+                        },
+                      ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 4),
-                _labelledSwitch(
-                  label: l10n.notifPrayerAdhanSemantics(
-                    _prayerName(l10n, p.key),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _infoChip(
+                        icon: Icons.person_rounded,
+                        label: _nameOf(currentMuezzin),
+                        color: p.color,
+                        muted: !on,
+                      ),
+                      if (!isFajr)
+                        _infoChip(
+                          icon: Icons.notifications_active_rounded,
+                          label: before > 0
+                              ? l10n.notifChipBefore('$before')
+                              : l10n.notifChipBeforeOff,
+                          color: p.color,
+                          muted: !on || before == 0,
+                        ),
+                      _infoChip(
+                        icon: Icons.timer_rounded,
+                        label: after > 0
+                            ? l10n.notifChipAfter('$after')
+                            : l10n.notifChipAfterOff,
+                        color: p.color,
+                        muted: !on || after == 0,
+                      ),
+                      if (isFajr)
+                        _infoChip(
+                          icon: Icons.alarm_rounded,
+                          label: fajrPreLabel,
+                          color: p.color,
+                          muted: !on || !_fajrPre.enabled,
+                        ),
+                      if (!on)
+                        _infoChip(
+                          icon: Icons.volume_off_rounded,
+                          label: l10n.notifAdhanOff,
+                          color: p.color,
+                          muted: true,
+                        ),
+                    ],
                   ),
-                  value: on,
-                  notification: true,
-                  onChanged: (v) {
-                    setState(() => _adhan[p.key] = v);
-                    _save('prayer_notif_${p.key}_adhan', v);
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -215,11 +245,10 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
           l10n.notifPrayersSection,
           l10n.notifSummaryMuezzinBeforeAfter,
         ),
-        // الخمس في بطاقة واحدة بسطور متساوية مفصولة بخطوط خفيفة.
-        _groupedCard([
-          for (var i = 0; i < _prayers.length; i++)
-            _prayerCard(l10n, i, _prayers[i]),
-        ]),
+        // كل صلاة بطاقتها المستقلة بالحجم نفسه، بلا بطاقة
+        // مجموعة تخفي تفاصيلها في سطر واحد مزدحم.
+        for (var i = 0; i < _prayers.length; i++)
+          _prayerCard(l10n, i, _prayers[i]),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton(
@@ -228,10 +257,15 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                 context,
                 ThalabPalette.accent(context),
               ),
-              side: const BorderSide(color: Color(0xFFB83A18)),
+              side: BorderSide(
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accent(context),
+                ).withValues(alpha: 0.55),
+              ),
               minimumSize: const Size(0, 52),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
               ),
             ),
             onPressed: () => _applyPrayerToAll(

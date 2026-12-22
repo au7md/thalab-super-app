@@ -4,8 +4,8 @@ part of 'quran_screen.dart';
 // _QuranPageReaderScreenState و`setState` عليها مش استخدام خارجي.
 // ignore_for_file: invalid_use_of_protected_member
 
-/// تحميل تفضيلات القارئ، فحص الصفحات المحلية، الزيارات، العلامات، وإتمام الورد.
-/// اتقصّ من quran_reader.dart زي ما هو، بلا أي تغيير.
+/// تحميل تفضيلات القارئ، فحص الصفحات المحلية، الزيارات،
+/// العلامات، البحث من القارئ، وإتمام الختمة صفحةً صفحة.
 
 extension _QuranReaderLogic on _QuranPageReaderScreenState {
   Future<void> _initReaderPrefs() async {
@@ -213,8 +213,139 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
     await prefs.setStringList('quran_bookmarks', _bookmarks.toList());
   }
 
-  /// إتمام الصفحة في وضع الختمة: تُعلَّم منجزة في الخطة فعلًا،
-  /// وإذا اكتمل بها ورد اليوم يُسجَّل تاريخه، ثم تنتقل للتالية.
+  /// انتقال داخل القارئ نفسه (أسهم، بحث، عودة لصفحة الورد):
+  /// قفز مباشر للبعيد وانزلاق للجار، وبطاقة الآية إن طُلبت.
+  void _goToReaderPage(int page, {int? surah, int? verse}) {
+    if (page < 1 || page > 604) return;
+    if ((page - _currentPage).abs() == 1) {
+      unawaited(
+        _pageController.animateToPage(
+          page - 1,
+          duration: ThalabMotion.navItem,
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    } else {
+      _pageController.jumpToPage(page - 1);
+    }
+    if (surah != null && verse != null) {
+      _selectedVerse = (
+        surah,
+        verse,
+        quran.getVerse(surah, verse, verseEndSymbol: false),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _selectedVerse != null) {
+          _openVerseSheet(surah, verse);
+        }
+      });
+    }
+  }
+
+  /// بحث المصحف من شريط القارئ: النتيجة تفتح صفحتها هنا بلا
+  /// مغادرة القراءة، وبطاقة الآية إن كانت نتيجة آية.
+  void _openReaderSearch() {
+    showSearch(
+      context: context,
+      delegate: _QuranSmartSearchDelegate(
+        l10n: AppLocalizations.of(context),
+        onSelectMatch: (match) => _goToReaderPage(
+          match.page,
+          surah: match.verseNum == null ? null : match.surahNum,
+          verse: match.verseNum,
+        ),
+      ),
+    );
+  }
+
+  /// خطة الختمة الجارية لهذا القارئ: بالمعرّف الممرَّر إن وُجد،
+  /// وإلا أول خطة غير مكتملة — بلا اختراع خطة جديدة هنا.
+  Future<_KhatmaPlan?> _resolveKhatmaPlan(SharedPreferences prefs) async {
+    final plans = await _MushafStore.loadKhatmas(prefs);
+    if (plans.isEmpty) return null;
+    for (final plan in plans) {
+      if (plan.id == widget.khatmaPlanId) return plan;
+    }
+    for (final plan in plans) {
+      if (!plan.finished) return plan;
+    }
+    return plans.first;
+  }
+
+  Future<void> _loadKhatmaPlan() async {
+    final prefs = await SharedPreferences.getInstance();
+    final plan = await _resolveKhatmaPlan(prefs);
+    if (mounted) setState(() => _khatmaPlan = plan);
+  }
+
+  /// إتمام الصفحة الحالية في وضع الختمة: تُعلَّم منجزة فعلًا في
+  /// الخطة ويُحسب التقدم، ثم تنتقل لصفحة الورد التالية. إن
+  /// كانت آخر صفحة متبقية في الورد يُختم الورد كله (عدّاده
+  /// وتاريخه، بنفس حقول شاشة الختمة) وتظهر تهنئة هادئة وتبقى
+  /// مكانك. صفحة خارج الورد لا تُعلَّم أبدًا من هنا.
+  Future<void> _completeKhatmaPage() async {
+    if (_khatmaBusy || !widget.isKhatmahMode) return;
+    setState(() => _khatmaBusy = true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final plans = await _MushafStore.loadKhatmas(prefs);
+      final current = await _resolveKhatmaPlan(prefs);
+      if (current == null) return;
+      final index = plans.indexWhere((plan) => plan.id == current.id);
+      if (index < 0) return;
+      final ward = current.currentWardChunkPages;
+      if (!ward.contains(_currentPage) ||
+          current.completedPages.contains(_currentPage)) {
+        if (mounted) setState(() => _khatmaPlan = current);
+        return;
+      }
+      final completed = {...current.completedPages, _currentPage};
+      final pending = ward.where((page) => !completed.contains(page)).toList();
+      final wardDone = pending.isEmpty;
+      final now = DateTime.now();
+      final today =
+          '${now.year}-'
+          '${now.month.toString().padLeft(2, '0')}-'
+          '${now.day.toString().padLeft(2, '0')}';
+      final updated = current.copyWith(
+        completedPages: completed,
+        completedWards: wardDone
+            ? current.completedWards + 1
+            : current.completedWards,
+        lastCompletedDate: wardDone ? today : current.lastCompletedDate,
+        wardDates: wardDone && !current.wardDates.contains(today)
+            ? [...current.wardDates, today]
+            : current.wardDates,
+      );
+      final next = [...plans];
+      next[index] = updated;
+      await _MushafStore.saveKhatmas(prefs, next, activeId: updated.id);
+      if (!mounted) return;
+      setState(() => _khatmaPlan = updated);
+      unawaited(Haptics.selectionClick());
+      if (wardDone) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                _uiDigits(
+                  context,
+                  AppLocalizations.of(context).mushafWardCompletedToast,
+                ),
+              ),
+            ),
+          );
+        return;
+      }
+      // التالية في الورد بعد الحالية، وإلا أول متبقية فيه.
+      final after = pending.where((page) => page > _currentPage);
+      _goToReaderPage(after.isEmpty ? pending.first : after.first);
+    } finally {
+      if (mounted) setState(() => _khatmaBusy = false);
+    }
+  }
+
   Future<bool> _toggleVerseBookmark(int surah, int verse) async {
     final prefs = await SharedPreferences.getInstance();
     final saved = await _MushafStore.toggleVerseBookmark(prefs, surah, verse);

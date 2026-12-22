@@ -203,10 +203,17 @@ void main() {
     expect(find.text('اضغط رقم الآية لعرضها'), findsOneWidget);
     expect(find.byType(FoxMascot), findsNothing);
 
-    // الثلاث نقط: إعدادات المصحف فقط.
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
-    await _pump(tester);
+    // الشريط العلوي بلا ثلاث نقط: حبة صفحة (٢ / ٦٠٤) وحبات
+    // موسومة للعلامات والبحث والإعدادات مباشرة.
+    expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
+    expect(find.textContaining('٢ / ٦٠٤'), findsOneWidget);
+    expect(find.byIcon(Icons.bookmarks_rounded), findsOneWidget);
+    expect(find.text('علاماتي والمفضلة'), findsOneWidget);
+    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    expect(find.text('بحث في المصحف'), findsOneWidget);
+    expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
     expect(find.text('إعدادات المصحف'), findsOneWidget);
+    // ضغطة حبة الإعدادات نفسها تفتح إعدادات المصحف مباشرة.
     await tester.tap(find.text('إعدادات المصحف'));
     await _pump(tester, 8);
     // كارت «المصحف المصوّر فقط» حُذف من إعدادات المصحف بأمر أحمد.

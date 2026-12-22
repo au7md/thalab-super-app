@@ -5,7 +5,9 @@ part of 'notifications_hub_screen.dart';
 // ignore_for_file: invalid_use_of_protected_member
 
 /// لبنات الواجهة المشتركة في مركز الإشعارات (بطاقات، سطور، منتقي وقت).
-/// اتقصّت من notifications_hub_screen.dart زي ما هي، بلا أي تغيير.
+/// لغة بصرية واحدة هادئة للتبويبات الثلاثة: بطاقة مستقلة لكل صلاة
+/// وذكر، وبطاقات مجمّعة لأقسام «المزيد»، وقلم تخصيص بجوار المفتاح،
+/// وشرائح معلومات صغيرة بدل سطر نصّي مزدحم. المنطق والمفاتيح كما هي.
 
 extension _NotificationsHubWidgets on _NotificationsHubScreenState {
   Future<bool> _pickTime(
@@ -35,37 +37,134 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
 
   // ---------------------------------------------------------------- UI
 
-  Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
+  /// بطاقة المركز الأساسية: سطح هادئ بحدّ خفيف وظلّ خفيف جدًا
+  /// في الفاتح فقط. [borderColor] يلوّن حدّ بطاقة مميزة (الصلاة
+  /// القادمة) دون تغيير سطحها، و[bottomMargin] يضبط إيقاع القائمة.
+  Widget _card({
+    required Widget child,
+    EdgeInsetsGeometry? padding,
+    Color? borderColor,
+    double bottomMargin = 12,
+  }) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Material(
+      margin: EdgeInsets.only(bottom: bottomMargin),
+      decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: borderColor ?? theme.dividerColor),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
           padding: padding ?? const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: theme.dividerColor),
-          ),
           child: child,
         ),
       ),
     );
   }
 
-  /// مجموعة سطور في بطاقة واحدة هادئة: خط خفيف بين كل سطرين
-  /// بدل بطاقة منفصلة لكل سطر، فتقرأ المجموعة كوحدة واحدة.
+  /// مجموعة سطور في بطاقة واحدة هادئة (أقسام «المزيد» وتخصيص
+  /// الصلاة): فاصل خفيف مبدوء من تحت النص لا من تحت الأيقونة،
+  /// فتقرأ المجموعة كوحدة واحدة منظمة.
   Widget _groupedCard(List<Widget> rows) {
     return _card(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const Divider(height: 1),
+            if (i > 0) const Divider(height: 1, indent: 52, endIndent: 2),
             rows[i],
           ],
         ],
+      ),
+    );
+  }
+
+  /// شريحة معلومة صغيرة (مؤذن/قبل/بعد/حالة): أيقونة ونص قصير
+  /// على تدرّج خفيف من لونها. [muted] للحالة الموقوفة أو «بدون».
+  Widget _infoChip({
+    required IconData icon,
+    required String label,
+    Color? color,
+    bool muted = false,
+  }) {
+    final base = color ?? ThalabPalette.accent(context);
+    final fg = muted
+        ? thalabMuted(context)
+        : ThalabPalette.readable(context, base);
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 240),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: base.withValues(alpha: muted ? 0.05 : 0.10),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 5),
+          // حدّ عرض صريح لا Flexible: الأخير داخل Row مصغّرة
+          // يمدّ الشريحة لعرضها الأقصى دائمًا.
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.35,
+                fontWeight: FontWeight.w800,
+                color: fg,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// قلم التخصيص بجوار مفتاح التفعيل مباشرة: هدف لمس كامل
+  /// وسطح خفيف يميّزه عن المفتاح دون أن يزاحمه بصريًا.
+  Widget _pencilButton({
+    required String label,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    final base = color ?? ThalabPalette.accent(context);
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: Center(
+        child: IconButton(
+          tooltip: label,
+          onPressed: onTap,
+          style: IconButton.styleFrom(
+            backgroundColor: base.withValues(alpha: 0.10),
+            foregroundColor: ThalabPalette.readable(context, base),
+            fixedSize: const Size(48, 48),
+            minimumSize: const Size(48, 48),
+            padding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(13),
+            ),
+          ),
+          icon: const Icon(Icons.edit_outlined, size: 18),
+        ),
       ),
     );
   }
@@ -109,34 +208,53 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
   }
 
   Widget _sectionTitle(String title, String subtitle) {
-    // العنوان فوق وصفه بهدوء، لا يتزاحمان على سطر واحد فيضيق
-    // كلٌّ منهما ويُقصّ. وصف فارغ لا يترك فراغًا.
+    // شريط لون قصير يعلّم بداية القسم، والعنوان فوق وصفه بهدوء
+    // لا يتزاحمان على سطر واحد فيضيق كلٌّ منهما ويُقصّ. وصف
+    // فارغ لا يترك فراغًا. الشكل نفسه في التبويبات الثلاثة.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 10, 2, 10),
-      child: Column(
+      padding: const EdgeInsets.fromLTRB(2, 12, 2, 10),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w900,
-              ),
+          Container(
+            width: 4,
+            height: subtitle.isEmpty ? 20 : 34,
+            margin: const EdgeInsets.only(top: 2),
+            decoration: BoxDecoration(
+              color: ThalabPalette.accent(context),
+              borderRadius: BorderRadius.circular(999),
             ),
           ),
-          if (subtitle.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 11.5,
-                height: 1.5,
-                color: thalabMuted(context),
-              ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      height: 1.35,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.5,
+                      color: thalabMuted(context),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -172,7 +290,13 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
           Widget optionTile((T, String, String) o) {
             final isSel = o.$1 == selected;
             return ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              selected: isSel,
+              selectedTileColor: ThalabPalette.accent(context)
+                  .withValues(alpha: 0.08),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
               leading: Icon(
                 isSel ? Icons.check_circle_rounded : Icons.circle_outlined,
                 color: isSel
@@ -195,6 +319,9 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
           }
 
           return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
             titlePadding: const EdgeInsets.fromLTRB(20, 16, 8, 0),
             contentPadding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             title: Row(
@@ -286,32 +413,82 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
     );
   }
 
+  /// سطر اختيار داخل تخصيص الصلاة: أيقونة هادئة، العنوان،
+  /// والقيمة الحالية في حبة واضحة وسهم يدلّ أنها تُفتح. القيمة
+  /// بلون الثيم المقروء لا بلون ثابت يصطدم بالداكن أو الثيمات.
   Widget _choiceRow({
     required String label,
     required String value,
     required VoidCallback onTap,
+    IconData? icon,
   }) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFFB83A18),
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          Icon(thalabForwardChevron(context)),
-        ],
-      ),
+    final accent = ThalabPalette.accent(context);
+    final readable = ThalabPalette.readable(context, accent);
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
       onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.10),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 18, color: readable),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.35,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      fontWeight: FontWeight.w900,
+                      color: readable,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(
+                thalabForwardChevron(context),
+                size: 20,
+                color: thalabMuted(context),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

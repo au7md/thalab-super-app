@@ -18407,6 +18407,168 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حان وقت صلاة {prayer} — لا تنسَ صلاتك'**
   String adhanLaterBody(String prayer);
+
+  /// No description provided for @mushafCompletePageNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام الصفحة {page}'**
+  String mushafCompletePageNumber(int page);
+
+  /// No description provided for @mushafKhatmaWardProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم: {done} من {total} • متبقي {remaining}'**
+  String mushafKhatmaWardProgress(int done, int total, int remaining);
+
+  /// No description provided for @mushafNextPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة التالية'**
+  String get mushafNextPage;
+
+  /// No description provided for @mushafPreviousPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة السابقة'**
+  String get mushafPreviousPage;
+
+  /// No description provided for @mushafKhatmaCompleteInReader.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإتمام صفحةً صفحة من شاشة القراءة: إتمام الصفحة ينقلك للتالية، وآخر صفحة في الورد إتمام الورد'**
+  String get mushafKhatmaCompleteInReader;
+
+  /// No description provided for @mushafKhatmaWardPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page}'**
+  String mushafKhatmaWardPage(int page);
+
+  /// No description provided for @mushafKhatmaPageDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت'**
+  String get mushafKhatmaPageDone;
+
+  /// No description provided for @mushafKhatmaPageCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالية'**
+  String get mushafKhatmaPageCurrent;
+
+  /// No description provided for @mushafKhatmaPageNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدها'**
+  String get mushafKhatmaPageNext;
+
+  /// No description provided for @mushafCardCopyText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ النص'**
+  String get mushafCardCopyText;
+
+  /// No description provided for @mushafCardFontSmaller.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير الخط'**
+  String get mushafCardFontSmaller;
+
+  /// No description provided for @mushafCardFontBigger.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير الخط'**
+  String get mushafCardFontBigger;
+
+  /// No description provided for @quranAudioSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة التلاوة'**
+  String get quranAudioSpeed;
+
+  /// No description provided for @quranAudioRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار'**
+  String get quranAudioRepeat;
+
+  /// No description provided for @quranAudioRepeatNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا تكرار'**
+  String get quranAudioRepeatNone;
+
+  /// No description provided for @quranAudioRepeatAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الآية'**
+  String get quranAudioRepeatAyah;
+
+  /// No description provided for @quranAudioRepeatSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار السورة'**
+  String get quranAudioRepeatSurah;
+
+  /// No description provided for @quranAudioRepeatTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد مرات تكرار الآية'**
+  String get quranAudioRepeatTimes;
+
+  /// No description provided for @quranAudioRepeatForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا حدّ'**
+  String get quranAudioRepeatForever;
+
+  /// No description provided for @quranAudioPauseBetween.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفة بعد كل آية'**
+  String get quranAudioPauseBetween;
+
+  /// No description provided for @quranAudioPauseSeconds.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds} ث'**
+  String quranAudioPauseSeconds(int seconds);
+
+  /// No description provided for @quranAudioShowText.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار نص الآية أثناء التلاوة'**
+  String get quranAudioShowText;
+
+  /// No description provided for @quranAudioBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأخير ١٠ ثوانٍ'**
+  String get quranAudioBack;
+
+  /// No description provided for @quranAudioForward.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم ١٠ ثوانٍ'**
+  String get quranAudioForward;
+
+  /// No description provided for @quranAudioStopDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف التنزيل'**
+  String get quranAudioStopDownload;
+
+  /// No description provided for @quranAudioAyahDownloadCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل الآية الحالية'**
+  String get quranAudioAyahDownloadCurrent;
+
+  /// No description provided for @quranAudioAyahDeleteCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الآية الحالية المحفوظة'**
+  String get quranAudioAyahDeleteCurrent;
 }
 
 class _AppLocalizationsDelegate
