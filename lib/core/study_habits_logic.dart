@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import './corrupt_json_quarantine.dart';
 import './error_log.dart';
 
 /// منطق نقي لركن الطلاب (قابل للاختبار بلا واجهة).
@@ -70,6 +71,7 @@ List<dynamic> _decodeList(String? raw) {
     final v = jsonDecode(raw);
     return v is List ? v : const [];
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'study:list-decode', raw: raw);
     ErrorLog.instance.record(
       'study: stored list JSON unreadable',
       StackTrace.current,
@@ -129,6 +131,7 @@ List<Map<String, dynamic>> parseGpaCourses(String? raw) {
     if (credits <= 0 || gpa < 0 || gpa > 4) return null;
     return (credits: credits.toDouble(), gpa: gpa.toDouble());
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'study:gpa-parse', raw: raw);
     ErrorLog.instance.record(
       'study: GPA entry unreadable',
       StackTrace.current,
@@ -279,6 +282,7 @@ Map<String, List<String>> parseSchedule(String? raw) {
       out.putIfAbsent(code, () => []).addAll(tasks);
     }
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'study:tasks-decode', raw: raw);
     ErrorLog.instance.record(
       'study: stored tasks JSON unreadable',
       StackTrace.current,

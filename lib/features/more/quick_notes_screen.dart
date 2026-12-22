@@ -16,6 +16,7 @@ import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
 import 'more_corner_design.dart';
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// مفتاح حفظ الملاحظات (JSON) وحدود حماية التخزين.
@@ -87,6 +88,7 @@ List<QuickNote> quickNotesDecode(String? raw) {
         if (QuickNote.fromJson(item) case final note?) note,
     ];
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'notes:decode', raw: raw);
     ErrorLog.instance.record(
       'notes: stored notes JSON unreadable',
       StackTrace.current,

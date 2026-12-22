@@ -56,6 +56,23 @@ class ErrorLog {
   /// نافذة الـdedupe: نفس [where] خلال المدة دي يتسجل مرة واحدة.
   static const Duration dedupeWindow = Duration(minutes: 1);
 
+  /// تسجيل خطأ ابتُلع قصدًا في catchError (قناة أصلية غائبة،
+  /// تحديث ويدجت، مزامنة خلفية…): السلوك يبقى متسامحًا، لكن
+  /// الفشل لا يبقى صامتًا. النوع والموضع فقط، بلا نص الخطأ.
+  static void recordSwallowed(
+    Object error, {
+    required String where,
+    String kind = 'swallowed',
+  }) {
+    instance.record(
+      'swallowed async error',
+      null,
+      kind: kind,
+      where: where,
+      errorType: '${error.runtimeType}',
+    );
+  }
+
   Future<void> record(
     String message,
     StackTrace? stack, {
@@ -79,6 +96,8 @@ class ErrorLog {
         errorType: errorType,
       ),
     );
+    // استثناء موثّق لسياسة catchError: فشل التسجيل نفسه لا يُسجَّل
+    // (حلقة لا نهائية)؛ _recordNow يحصر فشله أصلًا.
     _queue = task.catchError((_) {});
     return task;
   }
@@ -260,13 +279,32 @@ class ErrorLog {
     if (raw == null || raw.isEmpty) return <Map<String, String>>[];
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! List) return <Map<String, String>>[];
+      if (decoded is! List) {
+        await _quarantineCorrupt(prefs, raw);
+        return <Map<String, String>>[];
+      }
       return decoded
           .whereType<Map>()
           .map((e) => e.map((k, v) => MapEntry('$k', '$v')))
           .toList();
     } catch (_) {
+      // سجل تالف: نسخة محجورة قبل أن يكتب التسجيل التالي فوقه،
+      // ولا تسجيل هنا (التسجيل نفسه يقرأ من هذا الموضع).
+      await _quarantineCorrupt(prefs, raw);
       return <Map<String, String>>[];
+    }
+  }
+
+  /// يحفظ نسخة من سجل تالف تحت مفتاح حجر (نفس بادئة
+  /// CorruptJsonQuarantine) بلا استيراد دائري معها.
+  Future<void> _quarantineCorrupt(SharedPreferences prefs, String raw) async {
+    const key = 'corrupt_json_backup_v1:error-log:read';
+    try {
+      if (prefs.getString(key) != raw) {
+        await prefs.setString(key, raw);
+      }
+    } catch (e) {
+      debugPrint('error log quarantine: $e');
     }
   }
 

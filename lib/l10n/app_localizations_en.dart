@@ -493,6 +493,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourcesAudioTermsLink => 'Terms of use';
 
   @override
+  String get sourcesMushafSection => 'Mushaf pages and external servers';
+
+  @override
+  String get sourcesMushafNote =>
+      'The Mushaf page images are not all bundled in the app: they are downloaded on demand from a GitHub Pages server at au7md.github.io and kept on your device, so you can read offline afterwards. Recitations are likewise downloaded on demand from cdn.islamic.network, as noted in the recitations section.';
+
+  @override
+  String get sourcesNetworkNote =>
+      'Any download from an external server means that server sees your device\'s IP address and the time of the request, like any website you open. The app sends none of your name, location, or personal data with these requests, and there is no tracking and no account.';
+
+  @override
+  String get sourcesMushafLink => 'The page-hosting site';
+
+  @override
   String get sourcesOpenLicenses => 'Full licences and credits';
 
   @override
@@ -1305,6 +1319,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rafiqHomeTileCalendar => 'Hijri calendar';
+
+  @override
+  String get rafiqSearchKeywordsMushaf => 'quran mushaf مصحف قرآن';
+
+  @override
+  String get rafiqSearchKeywordsAdhkar => 'adhkar azkar أذكار ذكر';
+
+  @override
+  String get rafiqSearchKeywordsTasbeeh => 'tasbih sebha سبحة تسبيح';
+
+  @override
+  String get rafiqSearchKeywordsQibla => 'qibla قبلة اتجاه';
+
+  @override
+  String get rafiqSearchKeywordsCalendar => 'calendar hijri تقويم هجري مناسبات';
+
+  @override
+  String get rafiqSearchKeywordsRamadan => 'ramadan رمضان صيام';
+
+  @override
+  String get rafiqSearchKeywordsRafiqi => 'rafiqi رفيقي يومي';
 
   @override
   String rafiqHomeHijriDate(int day, String month, int year) {

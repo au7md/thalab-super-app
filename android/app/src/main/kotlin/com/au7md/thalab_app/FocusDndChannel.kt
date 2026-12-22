@@ -52,13 +52,15 @@ object FocusDndChannel {
                                     )
                                 )
                                 result.success(true)
-                            } catch (_: Exception) {
+                            } catch (e: Exception) {
+                                android.util.Log.w("Thalab", "FocusDndChannel: swallowed failure", e)
                                 try {
                                     activity.startActivity(
                                         Intent(Settings.ACTION_SETTINGS)
                                     )
                                     result.success(true)
-                                } catch (_: Exception) {
+                                } catch (e2: Exception) {
+                                    android.util.Log.w("Thalab", "FocusDndChannel: swallowed failure", e2)
                                     result.success(false)
                                 }
                             }
@@ -76,7 +78,8 @@ object FocusDndChannel {
                                 // الفلتر الفعلي بعد المحاولة، لا المأمول:
                                 // النظام قد يعدّله حسب إعدادات المستخدم.
                                 result.success(nm.currentInterruptionFilter)
-                            } catch (_: SecurityException) {
+                            } catch (e: SecurityException) {
+                                android.util.Log.w("Thalab", "FocusDndChannel: swallowed failure", e)
                                 result.success(null)
                             }
                         }

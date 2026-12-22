@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
 
+import 'core/corrupt_json_quarantine.dart';
 import 'core/error_log.dart';
 import 'core/locale_controller.dart';
 import 'l10n/app_localizations.dart';
@@ -300,7 +301,9 @@ class _MainShellScreenState extends State<MainShellScreen>
             _openNotificationPayload(payload);
           }
         })
-        .catchError((_) {});
+        .catchError((Object e) {
+          ErrorLog.recordSwallowed(e, where: 'app:initial-payload');
+        });
   }
 
   @override
@@ -350,9 +353,12 @@ class _MainShellScreenState extends State<MainShellScreen>
           )
           .whenComplete(() {
             _adhanScreenOpen = false;
-            _openPayloadChannel
-                .invokeMethod('clearAdhanLock')
-                .catchError((_) => null);
+            _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((
+              Object e,
+            ) {
+              ErrorLog.recordSwallowed(e, where: 'app:clear-adhan-lock');
+              return null;
+            });
           });
       return;
     }
@@ -761,8 +767,8 @@ class _WidgetWirdScreenState extends State<_WidgetWirdScreen> {
     SharedPreferences.getInstance().then((prefs) {
       if (!mounted) return;
       var page = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
+      final raw = prefs.getString('khatma_plan_v1');
       try {
-        final raw = prefs.getString('khatma_plan_v1');
         if (raw != null && raw.isNotEmpty) {
           final decoded = jsonDecode(raw);
           final list = decoded is List
@@ -793,6 +799,12 @@ class _WidgetWirdScreenState extends State<_WidgetWirdScreen> {
           }
         }
       } catch (e) {
+        if (raw != null && raw.isNotEmpty) {
+          CorruptJsonQuarantine.preserve(
+            where: 'app:last-page-decode',
+            raw: raw,
+          );
+        }
         ErrorLog.instance.record(
           'app: last reading page plan unreadable',
           StackTrace.current,

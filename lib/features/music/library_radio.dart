@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'listening_stats.dart';
 import 'music_models.dart';
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// «محطة مكتبتي» (Mu4): طابور تشغيل مولّد بقواعد معلنة من مكتبة
@@ -124,6 +125,10 @@ List<LibraryRadioStation> decodeLibraryRadioStations(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'music:radio-stations-decode',
+      raw: raw,
+    );
     ErrorLog.instance.record(
       'music: radio stations JSON unreadable',
       StackTrace.current,

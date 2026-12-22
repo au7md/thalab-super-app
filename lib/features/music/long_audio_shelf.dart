@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'music_models.dart';
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// «رفّ الصوتيات الطويلة» (Mu2): رفّ للدروس والكتب الصوتية
@@ -266,6 +267,7 @@ List<LongShelfItem> decodeLongShelf(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'music:shelf-decode', raw: raw);
     ErrorLog.instance.record(
       'music: long audio shelf JSON unreadable',
       StackTrace.current,

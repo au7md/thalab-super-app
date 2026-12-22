@@ -320,7 +320,10 @@ void main() {
         'quran:verse-marks-decode',
         'quran:khatma-plans-decode',
       ],
-      'lib/home_widgets/widget_snapshot_service.dart': ['widget:take-actions'],
+      'lib/home_widgets/widget_snapshot_service.dart': [
+        'widget:take-actions',
+        'widget:khatma-decode',
+      ],
       'lib/main.dart': ['app:last-page-decode', 'notifications:init-timeout'],
     };
 

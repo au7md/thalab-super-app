@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/arabic_text.dart';
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// تنظيم المعرض: وسوم المستخدم + مكررات محتملة + ذكريات «في مثل هذا اليوم».
@@ -100,6 +101,7 @@ class GalleryTags {
     try {
       decoded = jsonDecode(raw);
     } catch (e) {
+      CorruptJsonQuarantine.preserve(where: 'media:organize-decode', raw: raw);
       ErrorLog.instance.record(
         'media: organizer JSON unreadable',
         StackTrace.current,

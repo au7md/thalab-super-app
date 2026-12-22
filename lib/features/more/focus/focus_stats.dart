@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../core/corrupt_json_quarantine.dart';
 import '../../../core/error_log.dart';
 
 /// منطق نقي لواحة التركيز: سجل الجلسات اليومي، السلاسل، وحساب المؤقت.
@@ -61,6 +62,7 @@ Map<String, FocusDay> decodeFocusHistory(String? raw) {
     }
     return out;
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'focus:stats-decode', raw: raw);
     ErrorLog.instance.record(
       'focus: stats JSON unreadable',
       StackTrace.current,

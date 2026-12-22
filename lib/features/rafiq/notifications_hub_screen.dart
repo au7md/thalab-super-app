@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:adhan/adhan.dart';
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
@@ -169,7 +170,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   bool _diagStale = true;
 
   /// شارة إذن الهيرو وحدها: فحص خفيف واحد بدل التشخيص الكامل.
+  /// وهي أيضًا حقيقة مفاتيح الإشعارات: مفتاح مفعَّل في التفضيلات
+  /// وإذن أندرويد مقفول يظهر مقفولًا، لأن لا شيء سيصل فعلًا.
   bool _permOk = false;
+
+  /// هل قُرئ إذن النظام مرة على الأقل؟ قبلها تعرض المفاتيح
+  /// تفضيلها كما هو بدل وميض إطفاء ثم إضاءة عند أول فحص.
+  bool _permChecked = false;
 
   String? _locName;
 

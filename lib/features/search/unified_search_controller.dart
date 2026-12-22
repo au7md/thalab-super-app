@@ -21,9 +21,6 @@ class UnifiedSearchResults {
   int totalOf(UnifiedSearchKind kind) => totalsByKind[kind] ?? 0;
 }
 
-/// حد أعلى داخلي لجمع كل المطابقات قبل تطبيق حد العرض.
-const int _allMatches = 200;
-
 class UnifiedSearchController {
   final UnifiedSearchIndex _index = UnifiedSearchIndex();
   bool _loaded = false;
@@ -33,35 +30,47 @@ class UnifiedSearchController {
 
   bool get isLoaded => _loaded;
 
-  /// بيبني فهرس الأذكار والملاحظات والأدوات مرة واحدة. الآيات
-  /// مش داخلة هنا: ليها فهرسها المشترك (`QuranSearchIndex`) وبتتُسأل
-  /// عند كل بحث.
+  /// بيبني فهرس الأذكار والملاحظات (خزنة مفتوحة + سريعة) والأدوات
+  /// وأقسام رفيق والإعدادات مرة واحدة. الآيات مش داخلة هنا: ليها
+  /// فهرسها المشترك (`QuranSearchIndex`) وبتتُسأل عند كل بحث.
+  /// [quickNotes] سجلات (معرّف/نص) من تخزين الملاحظات السريعة.
   void ensureLoaded({
     required AppLocalizations l10n,
     required List<Vault2Item> vaultItems,
     required int nowMs,
     bool vaultHidden = false,
+    Iterable<({String id, String text})> quickNotes = const [],
   }) {
     if (_loaded) return;
     final watch = Stopwatch()..start();
     _index
       ..addAll(adhkarSearchDocs())
       ..addAll(noteSearchDocs(vaultItems, nowMs: nowMs))
-      ..addAll(
-        toolSearchDocs(l10n, MoreRegistry.all, vaultHidden: vaultHidden),
-      );
+      ..addAll(quickNoteSearchDocs(l10n, quickNotes))
+      ..addAll(toolSearchDocs(l10n, MoreRegistry.all, vaultHidden: vaultHidden))
+      ..addAll(rafiqSectionSearchDocs(l10n))
+      ..addAll(settingsSearchDocs(l10n, vaultHidden: vaultHidden));
     buildMillis = watch.elapsedMilliseconds;
     _loaded = true;
   }
 
   /// مسح ملاحظات الخزنة من الفهرس عند قفلها: النص المفكوك لا
-  /// يبقى قابلًا للبحث بعد القفل ولو الشاشة لسه مفتوحة.
-  void wipeVaultNotes() =>
-      _index.removeWhere((doc) => doc.kind == UnifiedSearchKind.note);
+  /// يبقى قابلًا للبحث بعد القفل ولو الشاشة لسه مفتوحة. الملاحظات
+  /// السريعة ليست خزنة فلا تُمسح معها.
+  void wipeVaultNotes() => _index.removeWhere(
+    (doc) =>
+        doc.kind == UnifiedSearchKind.note &&
+        !doc.id.startsWith(kQuickNoteDocPrefix),
+  );
 
-  /// مسح أداة الخزنة عند إخفائها من «المزيد» أثناء فتح الشاشة.
+  /// مسح أداة الخزنة وإدخالَي إعداداتها عند إخفائها من «المزيد»
+  /// أثناء فتح الشاشة: لا باب خلفي يكشف وجودها.
   void wipeVaultTool() => _index.removeWhere(
-    (doc) => doc.kind == UnifiedSearchKind.tool && doc.id == 'vault',
+    (doc) =>
+        doc.kind == UnifiedSearchKind.tool &&
+        (doc.id == 'vault' ||
+            doc.id == '${kSettingsDocPrefix}vault_secure' ||
+            doc.id == '${kSettingsDocPrefix}vault_hidden'),
   );
 
   /// بحث واحد: نتائج كل تصنيف في مكانه، وبحد [perKind] لكل تصنيف،
@@ -82,11 +91,15 @@ class UnifiedSearchController {
       ayahTotal = ayahs.total;
     }
 
-    // بنسأل الفهرس بلا حد عشان الإجماليات تبقى صح، والحد بيتطبق عند العرض.
+    // بنسأل الفهرس بلا سقف عددي (الحد الوحيد حجم الفهرس نفسه)
+    // عشان الإجماليات تبقى هي العدد الفعلي لا رقمًا مقصوصًا عند
+    // ٢٠٠، وحد العرض بيتطبق بعدها على النتائج المعروضة فقط.
+    // الفهرس محلي محدود أصلًا (أذكار + ملاحظات المستخدم + أدوات)،
+    // فجمع مطابقاته كلها في الذاكرة أرخص من كذب الإجمالي.
     for (final hit in _index.search(
       query,
-      perKind: _allMatches,
-      maxTotal: 1000,
+      perKind: _index.length,
+      maxTotal: _index.length,
     )) {
       byKind.putIfAbsent(hit.doc.kind, () => <UnifiedSearchHit>[]).add(hit);
     }

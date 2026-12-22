@@ -953,6 +953,30 @@ abstract class AppLocalizations {
   /// **'شروط الاستخدام'**
   String get sourcesAudioTermsLink;
 
+  /// No description provided for @sourcesMushafSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات المصحف والخوادم الخارجية'**
+  String get sourcesMushafSection;
+
+  /// No description provided for @sourcesMushafNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور صفحات المصحف مش محزَّمة كلها في التطبيق: تُنزَّل عند الطلب من خادم GitHub Pages على au7md.github.io وتُحفظ على جهازك، فتقرأ بعدها بدون نت. والتلاوة كمان تُنزَّل عند الطلب من cdn.islamic.network زي ما هو مذكور في قسم التلاوة.'**
+  String get sourcesMushafNote;
+
+  /// No description provided for @sourcesNetworkNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تنزيل من خادم خارجي يعني إن الخادم بيشوف عنوان IP بتاع جهازك ووقت الطلب، زي أي موقع بتفتحه. التطبيق مش بيبعت مع الطلبات دي اسمك ولا موقعك ولا أي بيانات شخصية، ومفيش تتبع ولا حسابات.'**
+  String get sourcesNetworkNote;
+
+  /// No description provided for @sourcesMushafLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة استضافة الصفحات'**
+  String get sourcesMushafLink;
+
   /// No description provided for @sourcesOpenLicenses.
   ///
   /// In ar, this message translates to:
@@ -2410,6 +2434,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التقويم'**
   String get rafiqHomeTileCalendar;
+
+  /// No description provided for @rafiqSearchKeywordsMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'quran mushaf مصحف قرآن'**
+  String get rafiqSearchKeywordsMushaf;
+
+  /// No description provided for @rafiqSearchKeywordsAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'adhkar azkar أذكار ذكر'**
+  String get rafiqSearchKeywordsAdhkar;
+
+  /// No description provided for @rafiqSearchKeywordsTasbeeh.
+  ///
+  /// In ar, this message translates to:
+  /// **'tasbih sebha سبحة تسبيح'**
+  String get rafiqSearchKeywordsTasbeeh;
+
+  /// No description provided for @rafiqSearchKeywordsQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'qibla قبلة اتجاه'**
+  String get rafiqSearchKeywordsQibla;
+
+  /// No description provided for @rafiqSearchKeywordsCalendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'calendar hijri تقويم هجري مناسبات'**
+  String get rafiqSearchKeywordsCalendar;
+
+  /// No description provided for @rafiqSearchKeywordsRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'ramadan رمضان صيام'**
+  String get rafiqSearchKeywordsRamadan;
+
+  /// No description provided for @rafiqSearchKeywordsRafiqi.
+  ///
+  /// In ar, this message translates to:
+  /// **'rafiqi رفيقي يومي'**
+  String get rafiqSearchKeywordsRafiqi;
 
   /// No description provided for @rafiqHomeHijriDate.
   ///

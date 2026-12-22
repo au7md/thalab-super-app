@@ -15,6 +15,18 @@ const String kQuranAudioDirName = 'quran_audio';
 /// سقف أمان لملف سورة واحدة (أطول سورة ١٢١٫٨ ميجا عند ١٢٨k).
 const int kQuranSurahAudioMaxBytes = 200 * 1024 * 1024;
 
+/// سقف إجمالي كاش التلاوة كله (سور + آيات): أطول سورة وحدها
+/// ١٢١٫٨ ميجا فتسعها الحدود دائمًا، وما زاد يُخلى الأقدم
+/// استخدامًا أولًا (LRU) بعد كل تنزيل ناجح. بلا هذا السقف
+/// كان تنزيل سور كثيرة يملأ الجهاز بلا حدّ.
+const int kQuranAudioCacheMaxBytes = 200 * 1024 * 1024;
+
+/// عمر ملف `.part` الذي يُعتبر تنزيلًا ميتًا (قُتل التطبيق
+/// أثناءه) فيُحذف عند الإخلاء. التنزيل الجاري يحدّث وقت
+/// تعديل ملفه باستمرار وله مهلة تعثّر ٤٠ ثانية، فالأقدم من
+/// ساعة لا يمكن أن يكون جاريًا.
+const Duration kQuranAudioStalePartAge = Duration(hours: 1);
+
 /// أقل حجم يُعتبر ملفًا صالحًا (ملف فاضي أو رد خطأ صغير لا يُعتمد).
 const int kQuranAudioMinValidBytes = 50 * 1024;
 
@@ -60,6 +72,131 @@ abstract final class QuranAudioStore {
   /// مجلد بديل للاختبارات فقط.
   @visibleForTesting
   static Directory? debugDirOverride;
+
+  /// مسارات محمية من الإخلاء الآن: ملف يُشغَّل أو يُنزَّل
+  /// حاليًا. المشغّل يحمي ملفه بـ[protect] قبل التشغيل
+  /// ويحرّره بـ[unprotect] بعده، والتنزيلات تحمي هدفها
+  /// تلقائيًا أثناء جريانها.
+  static final Set<String> _protectedPaths = <String>{};
+
+  static void protect(File file) => _protectedPaths.add(file.path);
+
+  static void unprotect(File file) => _protectedPaths.remove(file.path);
+
+  /// يعلّم ملفًا كمستخدم الآن فيتقدّم في ترتيب LRU. ترتيب
+  /// الإخلاء بوقت آخر تعديل، ووقت الوصول على أندرويد غير
+  /// موثوق، فالتشغيل يحدّث وقت التعديل صراحة من هنا.
+  static Future<void> markUsed(File file) async {
+    try {
+      if (await file.exists()) {
+        await file.setLastModified(DateTime.now());
+      }
+    } catch (e) {
+      // فشل التعليم لا يكسر تشغيلًا؛ أثره الوحيد أن الملف
+      // قد يُخلى أبكر مما يستحق.
+      ErrorLog.instance.record(
+        'quran audio: mark used failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran-audio:mark-used',
+        errorType: '${e.runtimeType}',
+      );
+    }
+  }
+
+  static final RegExp _cacheFileName = RegExp(r'^(surah_\d+|ayah_\d+)\.mp3$');
+
+  /// يفرض سقف الكاش الإجمالي: يحذف الأقدم استخدامًا (وقت
+  /// آخر تعديل) حتى يهبط مجموع ملفات التلاوة إلى [maxBytes]
+  /// أو أقل. لا يحذف أبدًا: ملفًا محميًا ([protect] أو
+  /// [keepPaths])، ولا أحدث ملف في الكاش ولو وحده فوق
+  /// السقف، ولا ملف `.part` جاريًا (حديث التعديل أو محميًا)؛
+  /// `.part` الميت الأقدم من [kQuranAudioStalePartAge] يُحذف.
+  /// ملفات غريبة في المجلد ليست للتلاوة فلا تُلمس ولا تُحسب.
+  /// يرجّع عدد البايتات المحرّرة، وفشل حذف ملف لا يوقف
+  /// الباقي ولا يُفشل تنزيلًا ناجحًا استدعاه.
+  static Future<int> enforceCacheLimit({
+    int maxBytes = kQuranAudioCacheMaxBytes,
+    Set<String> keepPaths = const {},
+  }) async {
+    final base = await dir();
+    if (!await base.exists()) return 0;
+    final now = DateTime.now();
+    final entries = <({File file, int bytes, DateTime modified})>[];
+    var total = 0;
+    var freed = 0;
+    await for (final entity in base.list()) {
+      if (entity is! File) continue;
+      final name = entity.uri.pathSegments.last;
+      final isPart = name.endsWith('.part');
+      final audioName = isPart ? name.substring(0, name.length - 5) : name;
+      if (!_cacheFileName.hasMatch(audioName)) continue;
+      final stat = await entity.stat();
+      // اختفى بين الإدراج والفحص (إخلاء متزامن): لا يُحسب.
+      if (stat.type != FileSystemEntityType.file) continue;
+      if (isPart) {
+        final stale = now.difference(stat.modified) > kQuranAudioStalePartAge;
+        if (stale && !_protectedPaths.contains(entity.path)) {
+          freed += await _evictFile(entity, stat.size);
+        }
+        continue;
+      }
+      entries.add((file: entity, bytes: stat.size, modified: stat.modified));
+      total += stat.size;
+    }
+    if (total <= maxBytes || entries.length <= 1) return freed;
+    entries.sort((a, b) => a.modified.compareTo(b.modified));
+    // الأحدث محمي دائمًا: هو غالبًا ما نزّله المستخدم للتوّ
+    // أو يشغّله، وحذفه يجعل السقف يلغي آخر فعل له.
+    final newestPath = entries.last.file.path;
+    for (final entry in entries) {
+      if (total <= maxBytes) break;
+      final path = entry.file.path;
+      if (path == newestPath ||
+          keepPaths.contains(path) ||
+          _protectedPaths.contains(path)) {
+        continue;
+      }
+      final deleted = await _evictFile(entry.file, entry.bytes);
+      freed += deleted;
+      total -= deleted;
+    }
+    return freed;
+  }
+
+  /// فرض السقف بعد تنزيل ناجح: أي تعثّر هنا يُسجَّل ولا
+  /// يحوّل تنزيلًا اكتمل واعتُمد إلى فشل يُعاد من الصفر.
+  static Future<void> _enforceAfterDownload(File downloaded) async {
+    try {
+      await enforceCacheLimit(keepPaths: {downloaded.path});
+    } catch (e) {
+      ErrorLog.instance.record(
+        'quran audio: cache enforce after download failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran-audio:cache-enforce',
+        errorType: '${e.runtimeType}',
+      );
+    }
+  }
+
+  /// حذف ملف إخلاء واحد: يرجّع حجمه عند النجاح وصفرًا عند
+  /// الفشل (يُسجَّل ولا يرمي، فإخلاء جزئي خير من لا إخلاء).
+  static Future<int> _evictFile(File file, int bytes) async {
+    try {
+      await file.delete();
+      return bytes;
+    } catch (e) {
+      ErrorLog.instance.record(
+        'quran audio: cache evict failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'quran-audio:cache-evict',
+        errorType: '${e.runtimeType}',
+      );
+      return 0;
+    }
+  }
 
   static Future<Directory> dir() async {
     final override = debugDirOverride;
@@ -151,6 +288,8 @@ abstract final class QuranAudioStore {
   }) async {
     final file = await fileForAyah(globalAyah);
     final tmp = File('${file.path}.part');
+    protect(file);
+    protect(tmp);
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 15);
     try {
@@ -184,6 +323,8 @@ abstract final class QuranAudioStore {
       );
       if (await file.exists()) await file.delete();
       await tmp.rename(file.path);
+      // سقف الكاش الإجمالي بعد كل تنزيل، والملف الجديد محمي.
+      await _enforceAfterDownload(file);
       return file;
     } catch (e) {
       // أي فشل (شبكة/مهلة/حجم/تحقق) لا يترك `.part` وراءه،
@@ -198,6 +339,8 @@ abstract final class QuranAudioStore {
       await _deletePart(tmp);
       rethrow;
     } finally {
+      unprotect(file);
+      unprotect(tmp);
       client.close(force: true);
     }
   }
@@ -267,6 +410,9 @@ abstract final class QuranAudioStore {
     void Function(int received, int total)? onProgress,
   }) async {
     final file = await fileForSurah(surah);
+    final part = File('${file.path}.part');
+    protect(file);
+    protect(part);
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 15);
     try {
@@ -315,6 +461,8 @@ abstract final class QuranAudioStore {
           );
           if (await file.exists()) await file.delete();
           await tmp.rename(file.path);
+          // سقف الكاش الإجمالي بعد كل تنزيل، والملف الجديد محمي.
+          await _enforceAfterDownload(file);
           return file;
         } catch (e) {
           lastError = e;
@@ -326,6 +474,8 @@ abstract final class QuranAudioStore {
           ? lastError
           : const QuranAudioException('download_failed');
     } finally {
+      unprotect(file);
+      unprotect(part);
       client.close(force: true);
     }
   }

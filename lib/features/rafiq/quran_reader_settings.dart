@@ -128,6 +128,11 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                       ),
                     ],
                   ),
+                  // تنزيل الكل ظاهر دائمًا: عند الاكتمال هو مسار
+                  // التحقق والإصلاح (يُبقي السليم ويعيد تنزيل
+                  // الناقص/التالف وحده)، فلا يُحبس المستخدم بلا
+                  // إصلاح لو فسد ملف بعد اكتمال سابق. تنزيل
+                  // النطاق يظهر عند النقص فقط.
                   if (!_offlineReady) ...[
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
@@ -138,24 +143,24 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                       icon: Icon(Icons.download_rounded, color: _accent),
                       label: Text(l10n.mushafDownloadByPart),
                     ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        widget.onDownloadAllRequested();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(l10n.mushafDownloadStartedOffline),
-                          ),
-                        );
-                      },
-                      icon: Icon(
-                        Icons.download_for_offline_rounded,
-                        color: _accent,
-                      ),
-                      label: Text(l10n.mushafDownloadAllPages),
-                    ),
                   ],
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      widget.onDownloadAllRequested();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(l10n.mushafDownloadStartedOffline),
+                        ),
+                      );
+                    },
+                    icon: Icon(
+                      Icons.download_for_offline_rounded,
+                      color: _accent,
+                    ),
+                    label: Text(l10n.mushafDownloadAllPages),
+                  ),
                 ],
               ),
             ),

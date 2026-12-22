@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'adhkar_data.dart';
+import './corrupt_json_quarantine.dart';
 import './error_log.dart';
 
 /// توحيد احتساب تقدّم الأذكار اليومي بين كل المداخل.
@@ -270,8 +271,8 @@ abstract final class DatedPrefsPrune {
       }
     }
     // مهام الختمة داخل JSON واحد: مفاتيحها «خطة:تاريخ».
+    final raw = prefs.getString('khatma_tasks_v1');
     try {
-      final raw = prefs.getString('khatma_tasks_v1');
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         if (decoded is Map) {
@@ -296,6 +297,12 @@ abstract final class DatedPrefsPrune {
         }
       }
     } catch (e) {
+      if (raw != null && raw.isNotEmpty) {
+        CorruptJsonQuarantine.preserve(
+          where: 'adhkar:khatma-cleanup',
+          raw: raw,
+        );
+      }
       ErrorLog.instance.record(
         'adhkar: khatma tasks cleanup failed',
         StackTrace.current,

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'gallery_organize.dart';
 import 'media_thumb_cache.dart';
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// سلة محذوفات المعرض: نقل لسلة نظام أندرويد (MediaStore trash، أندرويد 11+)
@@ -162,6 +163,7 @@ List<TrashRecord> decodeTrashRecords(String? raw) {
   try {
     parsed = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'media:trash-decode', raw: raw);
     ErrorLog.instance.record(
       'media: trash JSON unreadable',
       StackTrace.current,

@@ -22,6 +22,10 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
     String? timeLabel,
     VoidCallback? onTimeTap,
     bool reminderSemantics = true,
+
+    /// سطر إشعار فعلي (الافتراضي) تُبوَّب قيمته وتفعيله بإذن
+    /// أندرويد؛ سطرا الهدوء/الصامت ليسا إشعارًا بذاتهما فبلا بوابة.
+    bool notificationSwitch = true,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -117,6 +121,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                 : title,
             value: value,
             onChanged: onChanged,
+            notification: notificationSwitch,
           ),
         ],
       ),
@@ -154,7 +159,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                   _mM = m;
                 },
               );
-              if (picked && !_azkarMorning) {
+              if (picked && await _gateAutoEnable(_azkarMorning)) {
                 setState(() => _azkarMorning = true);
                 await _save('notif_azkar_morning', true);
               }
@@ -182,7 +187,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                   _eM = m;
                 },
               );
-              if (picked && !_azkarEvening) {
+              if (picked && await _gateAutoEnable(_azkarEvening)) {
                 setState(() => _azkarEvening = true);
                 await _save('notif_azkar_evening', true);
               }
@@ -210,12 +215,15 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                 selected: _afterPrayerMins,
               );
               if (chosen != null) {
+                // الدقائق تُحفظ دائمًا؛ التفعيل وحده ببوابة الإذن.
+                final enable = await _gateAutoEnable(_afterPrayer);
+                if (!mounted) return;
                 setState(() {
                   _afterPrayerMins = chosen;
-                  _afterPrayer = true;
+                  if (enable) _afterPrayer = true;
                 });
                 await _save('notif_after_prayer_mins', chosen, resync: false);
-                await _save('notif_after_prayer', true);
+                if (enable) await _save('notif_after_prayer', true);
               }
             },
           ),
@@ -241,7 +249,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                   _sM = m;
                 },
               );
-              if (picked && !_azkarSleep) {
+              if (picked && await _gateAutoEnable(_azkarSleep)) {
                 setState(() => _azkarSleep = true);
                 await _save('notif_azkar_sleep', true);
               }
@@ -269,7 +277,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                   _dhikrM = m;
                 },
               );
-              if (picked && !_dailyDhikr) {
+              if (picked && await _gateAutoEnable(_dailyDhikr)) {
                 setState(() => _dailyDhikr = true);
                 await _save('notif_daily_dhikr', true);
               }
@@ -297,7 +305,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                   _wM = m;
                 },
               );
-              if (picked && !_wird) {
+              if (picked && await _gateAutoEnable(_wird)) {
                 setState(() => _wird = true);
                 await _save('notif_quran_wird', true);
               }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// إحصاء الاستماع: منطق نقي (بلا مشغّل ولا تخزين) حتى يُختبر وحده.
@@ -70,6 +71,10 @@ Map<String, TrackListeningStat> decodeListeningStats(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'music:listening-stats-decode',
+      raw: raw,
+    );
     ErrorLog.instance.record(
       'music: listening stats JSON unreadable',
       StackTrace.current,
@@ -107,6 +112,10 @@ Map<String, int> decodePlayCounts(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'music:listening-counts-decode',
+      raw: raw,
+    );
     ErrorLog.instance.record(
       'music: listening counts JSON unreadable',
       StackTrace.current,

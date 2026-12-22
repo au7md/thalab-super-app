@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// كلمات يوفرها المستخدم بنفسه لكل مقطع: ملف ‎.lrc‎ متزامن أو نص عادي
@@ -275,6 +276,10 @@ Map<String, TrackLyrics> decodeLyricsStore(String? raw) {
   try {
     decoded = jsonDecode(raw);
   } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'music:lyrics-store-decode',
+      raw: raw,
+    );
     ErrorLog.instance.record(
       'music: stored lyrics JSON unreadable',
       StackTrace.current,

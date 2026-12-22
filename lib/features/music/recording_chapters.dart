@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 
 /// فصول التسجيل (العلامات المرجعية): منطق نقي بلا واجهة ولا تخزين،
@@ -95,6 +96,7 @@ Map<String, List<int>> decodeChaptersMap(String? raw) {
     });
     return out;
   } catch (e) {
+    CorruptJsonQuarantine.preserve(where: 'music:chapters-decode', raw: raw);
     ErrorLog.instance.record(
       'music: recording chapters JSON unreadable',
       StackTrace.current,

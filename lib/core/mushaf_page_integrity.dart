@@ -38,6 +38,13 @@ import 'package:pointycastle/export.dart';
 ///   مفردة) لا يعيد حساب البصمة عند العرض؛ التحقق عند
 ///   التنزيل الكامل/الإكمال فقط، فصفحة محلية فاسدة لكن
 ///   قابلة للفك قد تُعرض حتى يُعاد التنزيل الكامل.
+/// - بلا بيان منشور بعد، اكتمال الصفحة يُفحص بنيويًا عند
+///   كل عدّ/مسح ([isStructurallyCompleteWebp]): حجم RIFF
+///   المعلن داخل الملف يجب أن يساوي طوله الفعلي، فالملف
+///   المقطوع أثناء التنزيل أو الكتابة لا يُعدّ صفحة كاملة
+///   لمجرد أن ترويسته سليمة. هذا يكشف القطع والفساد
+///   البنيوي، ولا يكشف قلب بتّات داخل بيانات الصورة نفسها؛
+///   ذلك وحده دور بصمة البيان متى نُشر.
 abstract final class MushafPageIntegrity {
   static const int totalPages = 604;
   static const String manifestName = 'SHA256SUMS';
@@ -76,6 +83,39 @@ abstract final class MushafPageIntegrity {
         .process(input)
         .map((b) => b.toRadixString(16).padLeft(2, '0'))
         .join();
+  }
+
+  /// فحص بنيوي لاكتمال WebP من أول ٢٠ بايتًا وطول الملف:
+  /// ترويسة RIFF/WEBP، وحجم RIFF المعلن (بايتات ٤–٧،
+  /// little-endian) يساوي طول الملف ناقص ٨ تمامًا، وقطعة
+  /// الصورة الأولى VP8/VP8L/VP8X وحجمها المعلن لا يتجاوز
+  /// باقي الملف. ملف مقطوع أو مُلحق به زوائد أو مكتوب
+  /// جزئيًا يفشل هنا ولو بدأ بترويسة سليمة.
+  static bool isStructurallyCompleteWebp(List<int> head, int totalLength) {
+    if (head.length < 20 || totalLength < 20) return false;
+    int u32le(int at) =>
+        head[at] |
+        (head[at + 1] << 8) |
+        (head[at + 2] << 16) |
+        (head[at + 3] << 24);
+    final isRiff =
+        head[0] == 0x52 &&
+        head[1] == 0x49 &&
+        head[2] == 0x46 &&
+        head[3] == 0x46;
+    final isWebp =
+        head[8] == 0x57 &&
+        head[9] == 0x45 &&
+        head[10] == 0x42 &&
+        head[11] == 0x50;
+    if (!isRiff || !isWebp) return false;
+    if (u32le(4) != totalLength - 8) return false;
+    final chunk = String.fromCharCodes(head.sublist(12, 16));
+    if (chunk != 'VP8 ' && chunk != 'VP8L' && chunk != 'VP8X') return false;
+    // حجم القطعة + حشوة البايت الفردي لا يتجاوز ما بعد ترويستها.
+    final chunkBytes = u32le(16);
+    final padded = chunkBytes + (chunkBytes.isOdd ? 1 : 0);
+    return 20 + padded <= totalLength;
   }
 
   /// هل بايتات الصفحة تطابق بصمة البيان؟ بلا مدخل في البيان

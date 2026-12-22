@@ -85,6 +85,19 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   int? _loadedAyah;
   bool _loadedSurah = false;
   bool _advancing = false;
+  File? _protectedFile;
+
+  void _protectFile(File? file) {
+    final old = _protectedFile;
+    if (old != null && old.path != file?.path) {
+      QuranAudioStore.unprotect(old);
+    }
+    _protectedFile = file;
+    if (file != null) {
+      QuranAudioStore.protect(file);
+      QuranAudioStore.markUsed(file);
+    }
+  }
 
   Set<int> _cachedAyahs = const {};
   bool _ayahDownloading = false;
@@ -119,6 +132,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   void dispose() {
     // الصوت ما يفضلش شغال بعد قفل الشيت.
     _player.stop();
+    _protectFile(null);
     _player.dispose();
     super.dispose();
   }
@@ -145,8 +159,10 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       if (!_loadedSurah) {
         final file = await QuranAudioStore.fileForSurah(widget.surahNum);
         if (await file.exists()) {
+          _protectFile(file);
           await _player.setFilePath(file.path);
         } else {
+          _protectFile(null);
           await _player.setUrl(quranSurahAudioUrl(widget.surahNum));
         }
         _loadedAyah = null;
@@ -175,8 +191,10 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     });
     final file = await QuranAudioStore.fileForAyah(global);
     if (await file.exists()) {
+      _protectFile(file);
       await _player.setFilePath(file.path);
     } else {
+      _protectFile(null);
       await _player.setUrl(quranAyahAudioUrl(global));
     }
     _loadedAyah = verse;
@@ -226,6 +244,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     if (mode == _mode) return;
     Haptics.selectionClick();
     _player.stop();
+    _protectFile(null);
     _loadedAyah = null;
     _loadedSurah = false;
     setState(() {

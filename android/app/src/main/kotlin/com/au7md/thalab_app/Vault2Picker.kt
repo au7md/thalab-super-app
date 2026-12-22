@@ -172,7 +172,8 @@ object Vault2Picker {
                         try { dest?.delete() } catch (_: Exception) {}
                     }
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                android.util.Log.w("Thalab", "Vault2Picker: swallowed failure", e)
                 // أي فشل عام يعيد ما نُسخ بدل تعليق Dart بلا رد.
             }
             if (tooLarge) {

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'muezzin_catalog.dart';
+import 'corrupt_json_quarantine.dart';
 import 'error_log.dart';
 
 /// أصوات الأذان المتاحة أوفلاين: مؤذنون افتراضيون لكل فرض،
@@ -503,6 +504,10 @@ class UserAdhanSounds {
               .toList();
         }
       } catch (e) {
+        CorruptJsonQuarantine.preserve(
+          where: 'adhan:parse-user-sounds',
+          raw: raw,
+        );
         ErrorLog.instance.record(
           'adhan: user sounds JSON unreadable',
           StackTrace.current,

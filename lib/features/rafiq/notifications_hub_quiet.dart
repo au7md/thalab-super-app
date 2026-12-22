@@ -325,6 +325,7 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               },
             ),
             reminderSemantics: false,
+            notificationSwitch: false,
           ),
           _reminderTile(
             l10n: l10n,
@@ -339,6 +340,7 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               _save('adhan_follow_ringer', v);
             },
             reminderSemantics: false,
+            notificationSwitch: false,
           ),
         ]),
         _volumeCard(l10n),

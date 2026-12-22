@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/unified_search.dart';
 import 'package:thalab_app/core/vault2_models.dart';
 import 'package:thalab_app/features/more/more_registry.dart';
+import 'package:thalab_app/features/search/unified_search_controller.dart';
 import 'package:thalab_app/features/search/unified_search_feeds.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
@@ -146,6 +147,90 @@ void main() {
       final hits = index.search(first.titleFor(l10n));
       expect(hits, isNotEmpty);
       expect(hits.first.doc.id, first.id);
+    });
+  });
+
+  group('أقسام رفيق والإعدادات والملاحظات السريعة', () {
+    test('أقسام رفيق الستة ورفيقي بمعرّفات مسبوقة فريدة', () {
+      final l10n = lookupAppLocalizations(const Locale('ar'));
+      final docs = rafiqSectionSearchDocs(l10n);
+      expect(docs.length, 7);
+      expect(docs.every((d) => d.id.startsWith(kRafiqDocPrefix)), isTrue);
+      expect(docs.map((d) => d.id).toSet().length, docs.length);
+      final index = UnifiedSearchIndex()..addAll(docs);
+      expect(index.search('القبلة').first.doc.id, '${kRafiqDocPrefix}qibla');
+      expect(index.search('ramadan').first.doc.id, '${kRafiqDocPrefix}ramadan');
+    });
+
+    test('الإعدادات من خريطتها بلا تكرار نسخ احتياطي', () {
+      final l10n = lookupAppLocalizations(const Locale('ar'));
+      final docs = settingsSearchDocs(l10n);
+      expect(docs.any((d) => d.id == '${kSettingsDocPrefix}backup'), isFalse);
+      final index = UnifiedSearchIndex()..addAll(docs);
+      expect(
+        index.search('المؤذن').map((h) => h.doc.id),
+        contains('${kSettingsDocPrefix}notifications_center'),
+      );
+      expect(
+        index.search('dark').map((h) => h.doc.id),
+        contains('${kSettingsDocPrefix}theme_mode'),
+      );
+    });
+
+    test('خزنة مخفية: إدخالا إعداداتها لا يظهران', () {
+      final l10n = lookupAppLocalizations(const Locale('ar'));
+      final docs = settingsSearchDocs(l10n, vaultHidden: true);
+      expect(
+        docs.any(
+          (d) =>
+              d.id == '${kSettingsDocPrefix}vault_secure' ||
+              d.id == '${kSettingsDocPrefix}vault_hidden',
+        ),
+        isFalse,
+      );
+    });
+
+    test('ملاحظة سريعة بعنوان أول سطر، والفارغة تسقط', () {
+      final l10n = lookupAppLocalizations(const Locale('ar'));
+      final docs = quickNoteSearchDocs(l10n, [
+        (id: 'q1', text: 'شراء لبن\nمن السوق'),
+        (id: 'q2', text: '   '),
+      ]);
+      expect(docs.length, 1);
+      expect(docs.single.id, '${kQuickNoteDocPrefix}q1');
+      expect(docs.single.title, 'شراء لبن');
+      expect(docs.single.kind, UnifiedSearchKind.note);
+      final index = UnifiedSearchIndex()..addAll(docs);
+      expect(index.search('السوق'), isNotEmpty);
+    });
+
+    test('إجمالي تصنيف فوق ٢٠٠ هو العدد الفعلي لا سقف مقصوص', () {
+      final l10n = lookupAppLocalizations(const Locale('ar'));
+      final controller = UnifiedSearchController()
+        ..ensureLoaded(
+          l10n: l10n,
+          vaultItems: const [],
+          nowMs: 0,
+          quickNotes: [
+            for (var i = 0; i < 250; i++)
+              (id: 'q$i', text: 'ملاحظة مشتركة رقم $i'),
+          ],
+        );
+      final results = controller.search('مشتركة');
+      expect(results.totalOf(UnifiedSearchKind.note), 250);
+      // حد العرض الافتراضي يبقى صغيرًا رغم صدق الإجمالي.
+      expect(
+        results.hits.where((h) => h.doc.kind == UnifiedSearchKind.note).length,
+        3,
+      );
+      final expanded = controller.search(
+        'مشتركة',
+        limits: {UnifiedSearchKind.note: 100000},
+      );
+      expect(
+        expanded.hits.where((h) => h.doc.kind == UnifiedSearchKind.note).length,
+        250,
+      );
     });
   });
 

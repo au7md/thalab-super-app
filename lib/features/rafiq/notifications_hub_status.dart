@@ -14,15 +14,72 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
       setState(() {
         _diag = diag;
         _diagStale = false;
-        _permOk = diag['notificationsEnabled'] == true;
+        // خارج أندرويد لا إذن إشعارات نظاميًا يُبوَّب عليه.
+        _permOk = !Platform.isAndroid || diag['notificationsEnabled'] == true;
+        _permChecked = true;
       });
     }
   }
 
   Future<void> _refreshPermBadge() async {
+    if (!Platform.isAndroid) {
+      if (mounted && (!_permChecked || !_permOk)) {
+        setState(() {
+          _permOk = true;
+          _permChecked = true;
+        });
+      }
+      return;
+    }
     final ok = await RafiqNotificationsService.instance.notificationsEnabled();
-    if (mounted && ok != _permOk) setState(() => _permOk = ok);
+    if (mounted && (ok != _permOk || !_permChecked)) {
+      setState(() {
+        _permOk = ok;
+        _permChecked = true;
+      });
+    }
   }
+
+  /// القيمة الفعلية لمفتاح إشعار: التفضيل وإذن أندرويد معًا.
+  /// التفضيل المحفوظ لا يُمسّ — يعود ظاهرًا كما كان فور منح
+  /// الإذن، بلا إعادة ضبط كل مفتاح.
+  bool _effectiveNotifValue(bool pref) => pref && (!_permChecked || _permOk);
+
+  /// بوابة تفعيل أي إشعار: إذن ممنوح يمر فورًا؛ مقفول يُطلب
+  /// من النظام، فإن رُفض وُجّه المستخدم لإعدادات التطبيق.
+  /// يرجع هل يجوز التفعيل الآن فعلًا.
+  Future<bool> _ensureNotificationPermission() async {
+    if (!Platform.isAndroid) return true;
+    if (_permChecked && _permOk) return true;
+    if (!_permChecked) {
+      await _refreshPermBadge();
+      if (_permOk) return true;
+    }
+    final granted = await RafiqNotificationsService.instance
+        .requestPermissionsFromUi();
+    if (granted) {
+      if (mounted) {
+        setState(() {
+          _permOk = true;
+          _permChecked = true;
+          _diagStale = true;
+        });
+      }
+      return true;
+    }
+    // الرفض (أو «لا تسأل مجددًا»): التوجيه لإعدادات التطبيق،
+    // والمفتاح يبقى مقفولًا كما هو فعليًا حتى يُمنح هناك ويعود.
+    await RafiqNotificationsService.instance.nativeAction('openAppSettings');
+    await _refreshPermBadge();
+    return _permOk;
+  }
+
+  /// بوابة التفعيل التلقائي عند اختيار وقت تذكير: لا طلب إذن
+  /// إن كان مفعَّلًا ومسموحًا أصلًا، وطلب/توجيه إن كان سيُفعَّل
+  /// الآن أو ظاهرًا مقفولًا لقفل إذن النظام.
+  Future<bool> _gateAutoEnable(bool currentPref) async =>
+      (currentPref && _permChecked && _permOk) ||
+      await _ensureNotificationPermission();
 
   Widget _statusRow({
     required IconData icon,
@@ -185,13 +242,7 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
               onAction: diag['notificationsEnabled'] == true
                   ? null
                   : () async {
-                      final granted = await RafiqNotificationsService.instance
-                          .requestPermissionsFromUi();
-                      if (!granted) {
-                        await RafiqNotificationsService.instance.nativeAction(
-                          'openAppSettings',
-                        );
-                      }
+                      await _ensureNotificationPermission();
                       await _refreshDiagnostics();
                     },
             ),
