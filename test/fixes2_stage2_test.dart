@@ -200,10 +200,11 @@ void main() {
     expect(find.textContaining('نتيجة'), findsWidgets);
 
     // الضغط يفتح الصفحة المصوّرة ٢٣ مع بطاقة الآية، وشريط
-    // القارئ يعرضها «صفحة ٢٣ / ٦٠٤» في حبة الانتقال.
+    // القارئ يعرض رقم الصفحة فقط.
     await t.tap(hit153);
     await _pump(t, 8);
-    expect(find.textContaining('٢٣ / ٦٠٤'), findsOneWidget);
+    expect(find.text('٢٣'), findsOneWidget);
+    expect(find.textContaining('٢٣ / ٦٠٤'), findsNothing);
     expect(find.textContaining('آية ١٥٣'), findsWidgets);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
