@@ -50,7 +50,7 @@ void main() {
       expect(fallback['app_name'], 'Althalab');
       expect(arabic['widget_prayer_label'], 'الصلاة المجمعة');
       expect(arabic['widget_shortcuts_label'], 'اختصارات الثعلب');
-      expect(arabic['widget_rafiqi_label'], 'رفيقي اليوم');
+      expect(arabic.containsKey('widget_rafiqi_label'), isFalse);
     });
 
     test('manifest and widget layouts reference string resources', () {
@@ -71,7 +71,7 @@ void main() {
         'widget_prayer_wide.xml',
         'widget_ramadan_square.xml',
         'widget_music_square.xml',
-        'widget_rafiqi_square.xml',
+        'widget_tasbih_square.xml',
         'widget_shortcuts_square.xml',
       ]) {
         final xml = File('android/app/src/main/res/layout/$layout')

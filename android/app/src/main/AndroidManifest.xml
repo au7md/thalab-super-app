@@ -130,9 +130,9 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_music_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabRafiqiWidgetReceiver" android:exported="true" android:label="@string/widget_rafiqi_label">
+        <receiver android:name="com.au7md.thalab_app.ThalabRafiqiWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rafiqi_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_rafiqi_info" />
         </receiver>
         <receiver android:name="com.au7md.thalab_app.ThalabShortcutsWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
@@ -155,7 +155,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabSadaqahWidgetReceiver" android:exported="true" android:label="@string/widget_rafiqi_label">
+        <receiver android:name="com.au7md.thalab_app.ThalabSadaqahWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_rafiqi_info" />
         </receiver>
@@ -171,7 +171,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabWirdWidgetReceiver" android:exported="true" android:label="@string/widget_rafiqi_label">
+        <receiver android:name="com.au7md.thalab_app.ThalabWirdWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_rafiqi_info" />
         </receiver>
@@ -195,7 +195,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_ramadan_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabVerseWidgetReceiver" android:exported="true" android:label="@string/widget_rafiqi_label">
+        <receiver android:name="com.au7md.thalab_app.ThalabVerseWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_rafiqi_info" />
         </receiver>

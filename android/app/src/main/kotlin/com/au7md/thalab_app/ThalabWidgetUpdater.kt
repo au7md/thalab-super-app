@@ -41,7 +41,7 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
             )
             setInt(
                 R.id.w_root, "setBackgroundResource",
-                R.drawable.widget_v2_card
+                R.drawable.widget_glass_prayer
             )
             setTextColor(R.id.w_fallback_text, ThalabWidgetTheme.INK)
             setTextViewText(
@@ -96,12 +96,11 @@ object ThalabWidgetUpdater {
     private const val REQ_REFRESH = 4242
     private const val REQ_MINUTE = 4243
 
-    /** الويدجت الست المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
+    /** الويدجت الخمس المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
     val providers: List<Class<out ThalabWidgetBase>> = listOf(
         ThalabPrayerNightWidgetReceiver::class.java,
         ThalabRamadanWidgetReceiver::class.java,
         ThalabMusicWidgetReceiver::class.java,
-        ThalabRafiqiWidgetReceiver::class.java,
         ThalabShortcutsWidgetReceiver::class.java,
         ThalabTasbihRingWidgetReceiver::class.java,
         // tombstones: مزوّدات محذوفة نهائيًا، تُحدَّث مع النبضة
@@ -124,7 +123,8 @@ object ThalabWidgetUpdater {
         ThalabFocusWidgetReceiver::class.java,
         ThalabPocketWidgetReceiver::class.java,
         ThalabStudentsWidgetReceiver::class.java,
-        ThalabBackupWidgetReceiver::class.java
+        ThalabBackupWidgetReceiver::class.java,
+        ThalabRafiqiWidgetReceiver::class.java
     )
 
     /**
