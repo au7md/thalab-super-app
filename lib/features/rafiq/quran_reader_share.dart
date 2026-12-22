@@ -216,12 +216,15 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
         0,
         _ratios.length - 1,
       );
-      _fontSize = (prefs.getDouble('mushaf_card_font') ?? 25).clamp(18.0, 34.0);
+      _fontSize = (prefs.getDouble('mushaf_card_font') ?? 25.0).clamp(
+        18.0,
+        34.0,
+      );
       _lineHeight = (prefs.getDouble('mushaf_card_line') ?? 2.0).clamp(
         1.6,
         2.4,
       );
-      _padding = (prefs.getDouble('mushaf_card_padding') ?? 24).clamp(
+      _padding = (prefs.getDouble('mushaf_card_padding') ?? 24.0).clamp(
         12.0,
         44.0,
       );

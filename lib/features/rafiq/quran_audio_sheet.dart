@@ -731,7 +731,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
                 children: [
                   for (final seconds in const [1, 2, 3, 5])
                     _choiceChip(
-                      l10n.quranAudioPauseSeconds(_num(seconds)),
+                      _uiDigits(context, l10n.quranAudioPauseSeconds(seconds)),
                       _settings.pauseSeconds == seconds,
                       () => _updateSettings(
                         _settings.copyWith(pauseSeconds: seconds),
@@ -761,7 +761,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   /// معرفة المدة يظهر مؤشرًا هادئًا بلا قفز.
   Widget _progressBar() {
     final duration = _duration;
-    final totalSeconds = duration?.inSeconds.toDouble() ?? 0;
+    final totalSeconds = duration?.inSeconds.toDouble() ?? 0.0;
     final value = (_dragSeconds ?? _position.inSeconds.toDouble()).clamp(
       0.0,
       totalSeconds > 0 ? totalSeconds : 1.0,
