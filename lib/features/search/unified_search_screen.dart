@@ -329,6 +329,11 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               ),
               if (total > hits.length && _expanded != kind)
                 TextButton(
+                  // خط التطبيق صريحًا: زرار النص الافتراضي بياخد خط
+                  // المنصة، والخط ده مش ضامن حروف عربية على كل جهاز.
+                  style: TextButton.styleFrom(
+                    textStyle: theme.textTheme.labelLarge,
+                  ),
                   onPressed: () {
                     setState(() => _expanded = kind);
                     _run(query, remember: false);
