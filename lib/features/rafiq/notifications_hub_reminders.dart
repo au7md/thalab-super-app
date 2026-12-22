@@ -90,7 +90,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
               borderRadius: BorderRadius.circular(999),
               onTap: onTimeTap,
               child: Container(
-                constraints: const BoxConstraints(minHeight: 44),
+                constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(

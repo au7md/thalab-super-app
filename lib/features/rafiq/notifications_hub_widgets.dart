@@ -147,7 +147,7 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
   }) {
     final base = color ?? ThalabPalette.accent(context);
     return SizedBox(
-      width: 44,
+      width: 48,
       height: 48,
       child: Center(
         child: IconButton(
@@ -156,10 +156,9 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
           style: IconButton.styleFrom(
             backgroundColor: base.withValues(alpha: 0.10),
             foregroundColor: ThalabPalette.readable(context, base),
-            fixedSize: const Size(38, 38),
-            minimumSize: const Size(38, 38),
+            fixedSize: const Size(48, 48),
+            minimumSize: const Size(48, 48),
             padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(13),
             ),

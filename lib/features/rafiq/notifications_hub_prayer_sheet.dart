@@ -75,183 +75,188 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
           color: const Color(0xFF5B4A8A).withValues(alpha: 0.25),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF5B4A8A).withValues(alpha: 0.18),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.alarm_rounded,
-                  color: Color(0xFF5B4A8A),
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.notifFajrPreTitle,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    Text(
-                      l10n.notifFajrPreSub,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: thalabMuted(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _labelledSwitch(
-                label: l10n.notifFajrPreTitle,
-                value: draft.enabled,
-                notification: true,
-                onChanged: (v) => apply(draft.copyWith(enabled: v)),
-              ),
-            ],
-          ),
-          const Divider(height: 24),
-          if (sounds.isEmpty)
+      // Material شفاف فوق السطح المزخرف: SwitchListTile تحتاج
+      // سلف Material لرسم الحبر، وإلا assertion DecoratedBox.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.library_music_outlined,
-                  size: 18,
-                  color: thalabMuted(context),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF5B4A8A).withValues(alpha: 0.18),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.alarm_rounded,
+                    color: Color(0xFF5B4A8A),
+                    size: 22,
+                  ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.notifFajrPreSound,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        l10n.notifFajrPreTitle,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                      const SizedBox(height: 2),
                       Text(
-                        l10n.notifFajrPreEmpty,
+                        l10n.notifFajrPreSub,
                         style: TextStyle(
                           fontSize: 11.5,
-                          height: 1.5,
                           color: thalabMuted(context),
                         ),
                       ),
                     ],
                   ),
                 ),
+                _labelledSwitch(
+                  label: l10n.notifFajrPreTitle,
+                  value: draft.enabled,
+                  notification: true,
+                  onChanged: (v) => apply(draft.copyWith(enabled: v)),
+                ),
               ],
-            )
-          else
-            _choiceRow(
-              icon: Icons.library_music_outlined,
-              label: l10n.notifFajrPreSound,
-              value: draft.sound.isEmpty
-                  ? l10n.notifFajrPreNoSound
-                  : FajrPreAlarmSettings.displayNameFor(
-                      draft.sound,
-                      arabic: l10n.localeName.startsWith('ar'),
-                    ),
-              onTap: () async {
-                final chosen = await _popupChoice<String>(
-                  title: l10n.notifFajrPreChooseSound,
-                  subtitle: l10n.notifFajrPreSub,
-                  options: [
-                    for (final name in sounds)
-                      (
-                        name,
-                        FajrPreAlarmSettings.displayNameFor(
-                          name,
-                          arabic: l10n.localeName.startsWith('ar'),
+            ),
+            const Divider(height: 24),
+            if (sounds.isEmpty)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.library_music_outlined,
+                    size: 18,
+                    color: thalabMuted(context),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.notifFajrPreSound,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
-                        '',
-                      ),
-                  ],
-                  selected: draft.sound,
-                  searchable: sounds.length > 6,
-                  searchHint: l10n.notifSearchMuezzin,
-                  trailingFor: (name) => IconButton(
-                    tooltip: _previewing == name
-                        ? l10n.notifPreviewStop
-                        : l10n.notifPreviewListen,
-                    onPressed: () async {
-                      await _previewFajrPre(name, draft.volumePct);
-                      apply(draft);
-                    },
-                    icon: Icon(
-                      _previewing == name
-                          ? Icons.stop_circle_rounded
-                          : Icons.play_circle_outline_rounded,
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.notifFajrPreEmpty,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            height: 1.5,
+                            color: thalabMuted(context),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-                if (chosen != null) apply(draft.copyWith(sound: chosen));
-              },
-            ),
-          label(l10n.notifFajrPreMinutes),
-          chips<int>(
-            options: minuteOptions,
-            selected: draft.minutesBefore,
-            label: (v) => l10n.notifFajrPreMinutesValue('$v'),
-            onPick: (v) => apply(draft.copyWith(minutesBefore: v)),
-          ),
-          label(l10n.notifFajrPreRepeat),
-          chips<int>(
-            options: const [1, 2, 3, 4, 5],
-            selected: draft.repeatCount,
-            label: (v) => '$v×',
-            onPick: (v) => apply(draft.copyWith(repeatCount: v)),
-          ),
-          label('${l10n.notifFajrPreVolume} • ${draft.volumePct}%'),
-          Slider(
-            value: draft.volumePct.toDouble(),
-            min: 0,
-            max: 100,
-            divisions: 20,
-            activeColor: const Color(0xFF5B4A8A),
-            label: '${draft.volumePct}%',
-            onChanged: (v) => apply(draft.copyWith(volumePct: v.round())),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              l10n.notifFajrPreVibrate,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
+                ],
+              )
+            else
+              _choiceRow(
+                icon: Icons.library_music_outlined,
+                label: l10n.notifFajrPreSound,
+                value: draft.sound.isEmpty
+                    ? l10n.notifFajrPreNoSound
+                    : FajrPreAlarmSettings.displayNameFor(
+                        draft.sound,
+                        arabic: l10n.localeName.startsWith('ar'),
+                      ),
+                onTap: () async {
+                  final chosen = await _popupChoice<String>(
+                    title: l10n.notifFajrPreChooseSound,
+                    subtitle: l10n.notifFajrPreSub,
+                    options: [
+                      for (final name in sounds)
+                        (
+                          name,
+                          FajrPreAlarmSettings.displayNameFor(
+                            name,
+                            arabic: l10n.localeName.startsWith('ar'),
+                          ),
+                          '',
+                        ),
+                    ],
+                    selected: draft.sound,
+                    searchable: sounds.length > 6,
+                    searchHint: l10n.notifSearchMuezzin,
+                    trailingFor: (name) => IconButton(
+                      tooltip: _previewing == name
+                          ? l10n.notifPreviewStop
+                          : l10n.notifPreviewListen,
+                      onPressed: () async {
+                        await _previewFajrPre(name, draft.volumePct);
+                        apply(draft);
+                      },
+                      icon: Icon(
+                        _previewing == name
+                            ? Icons.stop_circle_rounded
+                            : Icons.play_circle_outline_rounded,
+                      ),
+                    ),
+                  );
+                  if (chosen != null) apply(draft.copyWith(sound: chosen));
+                },
               ),
+            label(l10n.notifFajrPreMinutes),
+            chips<int>(
+              options: minuteOptions,
+              selected: draft.minutesBefore,
+              label: (v) => l10n.notifFajrPreMinutesValue('$v'),
+              onPick: (v) => apply(draft.copyWith(minutesBefore: v)),
             ),
-            value: draft.vibrate,
-            onChanged: (v) => apply(draft.copyWith(vibrate: v)),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              l10n.notifFajrPreRespectSilent,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
+            label(l10n.notifFajrPreRepeat),
+            chips<int>(
+              options: const [1, 2, 3, 4, 5],
+              selected: draft.repeatCount,
+              label: (v) => '$v×',
+              onPick: (v) => apply(draft.copyWith(repeatCount: v)),
+            ),
+            label('${l10n.notifFajrPreVolume} • ${draft.volumePct}%'),
+            Slider(
+              value: draft.volumePct.toDouble(),
+              min: 0,
+              max: 100,
+              divisions: 20,
+              activeColor: const Color(0xFF5B4A8A),
+              label: '${draft.volumePct}%',
+              onChanged: (v) => apply(draft.copyWith(volumePct: v.round())),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l10n.notifFajrPreVibrate,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
+              value: draft.vibrate,
+              onChanged: (v) => apply(draft.copyWith(vibrate: v)),
             ),
-            subtitle: Text(l10n.notifFajrPreRespectSilentSub),
-            value: draft.respectSilent,
-            onChanged: (v) => apply(draft.copyWith(respectSilent: v)),
-          ),
-        ],
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l10n.notifFajrPreRespectSilent,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              subtitle: Text(l10n.notifFajrPreRespectSilentSub),
+              value: draft.respectSilent,
+              onChanged: (v) => apply(draft.copyWith(respectSilent: v)),
+            ),
+          ],
+        ),
       ),
     );
   }
