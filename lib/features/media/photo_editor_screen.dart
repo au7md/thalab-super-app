@@ -24,6 +24,7 @@ part 'photo_editor_save.dart';
 part 'photo_editor_preview.dart';
 part 'photo_editor_draw.dart';
 part 'photo_editor_tools.dart';
+part 'photo_editor_crop_tools.dart';
 
 // ═════════════════════════════════════════════════════════════════════
 // محرر الصور: قص حقيقي + تدوير + قلب + سطوع/تباين/تشبع/دفء + فلاتر
