@@ -157,6 +157,9 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
         '${LocaleFormat.monthName(l10n, now.month)} ${now.year}';
     final pt = _prayerTimes;
     final (nextPrayer, nextTime, countdownText) = _nextPrayerInfo(pt);
+    final countdownPalette = _countdownPalette(nextPrayer);
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     return ColoredBox(
       color: Colors.transparent, // تدرّج سماوي من خلفية التطبيق
@@ -277,25 +280,28 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                         '${l10n.commonSemanticSeparator}'
                         '${l10n.rafiqHomeRemainingToAdhan} $countdownText',
                     onTap: () => _open(const PrayerTimesScreen()),
-                    child: Container(
+                    child: AnimatedContainer(
+                      // تدرّج هادئ يتغيّر مع الصلاة القادمة،
+                      // ويقف الانتقال مع تقليل الحركة.
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 900),
+                      curve: Curves.easeInOut,
                       clipBehavior: Clip.antiAlias,
                       padding: const EdgeInsets.fromLTRB(16, 17, 16, 16),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topRight,
                           end: Alignment.bottomLeft,
-                          colors: [
-                            Color(0xFF2C184B),
-                            Color(0xFF17102E),
-                            Color(0xFF4C2115),
-                          ],
-                          stops: [0, 0.62, 1],
+                          colors: countdownPalette.gradient,
+                          stops: const [0, 0.62, 1],
                         ),
                         borderRadius: BorderRadius.circular(28),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF231446)
-                                .withValues(alpha: 0.28),
+                            color: countdownPalette.shadow.withValues(
+                              alpha: 0.28,
+                            ),
                             blurRadius: 34,
                             offset: const Offset(0, 18),
                           ),
@@ -303,48 +309,6 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                       ),
                       child: Stack(
                         children: [
-                          const PositionedDirectional(
-                            start: 18,
-                            top: 0,
-                            child: _AlivePulse(
-                              phase: 0.2,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.star_rounded,
-                                    size: 12,
-                                    color: Color(0xFFFFD98A),
-                                  ),
-                                  SizedBox(width: 7),
-                                  Icon(
-                                    Icons.circle,
-                                    size: 3,
-                                    color: Color(0xFFFFD98A),
-                                  ),
-                                  SizedBox(width: 5),
-                                  Icon(
-                                    Icons.star_rounded,
-                                    size: 12,
-                                    color: Color(0xFFFFD98A),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const PositionedDirectional(
-                            end: 18,
-                            top: -4,
-                            child: _AlivePulse(
-                              phase: 0.65,
-                              float: 2.5,
-                              child: Icon(
-                                Icons.nightlight_round,
-                                size: 27,
-                                color: Color(0xFFFFD98A),
-                              ),
-                            ),
-                          ),
                           Column(
                             children: [
                               Container(
@@ -362,10 +326,10 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.location_on_outlined,
                                       size: 15,
-                                      color: Color(0xFFFFD98A),
+                                      color: countdownPalette.accent,
                                     ),
                                     const SizedBox(width: 4),
                                     Flexible(
@@ -432,8 +396,12 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                                           _formatTime(nt),
                                         ),
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: Color(0xFFF2DFC8),
+                                        style: TextStyle(
+                                          color: Color.lerp(
+                                            const Color(0xFFF2DFC8),
+                                            countdownPalette.accent,
+                                            0.45,
+                                          ),
                                           fontSize: 14.5,
                                           height: 1.4,
                                         ),
