@@ -449,12 +449,6 @@ abstract class AppLocalizations {
   /// **'بيتك جاهز'**
   String get onboardingKeyReady;
 
-  /// No description provided for @onboardingEnableAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفعيل كل الأذونات دفعة واحدة'**
-  String get onboardingEnableAll;
-
   /// No description provided for @onboardingEnableAllSub.
   ///
   /// In ar, this message translates to:
@@ -466,12 +460,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل الأذونات مفعّلة ✓'**
   String get onboardingEnableAllDone;
-
-  /// No description provided for @onboardingOrIndividual.
-  ///
-  /// In ar, this message translates to:
-  /// **'أو فعّل كل إذن لوحده'**
-  String get onboardingOrIndividual;
 
   /// No description provided for @onboardingLocationManual.
   ///
@@ -3761,12 +3749,6 @@ abstract class AppLocalizations {
   /// **'تمت إعادة التسمية إلى {name}'**
   String notifUserSoundRenamed(String name);
 
-  /// No description provided for @notifUserSoundRenameTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة تسمية {name}'**
-  String notifUserSoundRenameTooltip(String name);
-
   /// No description provided for @notifUserSoundRenameTitle.
   ///
   /// In ar, this message translates to:
@@ -6538,12 +6520,6 @@ abstract class AppLocalizations {
   /// **'بعد {minutes} دقيقة'**
   String splashCountdownMinutes(Object minutes);
 
-  /// No description provided for @splashWirdTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورد اليوم'**
-  String get splashWirdTitle;
-
   /// No description provided for @splashWirdDone.
   ///
   /// In ar, this message translates to:
@@ -8591,12 +8567,6 @@ abstract class AppLocalizations {
   /// **'مسح الخزنة'**
   String get vaultWipeMenu;
 
-  /// No description provided for @vaultOk.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمام'**
-  String get vaultOk;
-
   /// No description provided for @vaultLockedError.
   ///
   /// In ar, this message translates to:
@@ -8800,12 +8770,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملاحظات'**
   String get vaultTabNotes;
-
-  /// No description provided for @vaultTabCapsules.
-  ///
-  /// In ar, this message translates to:
-  /// **'كبسولات'**
-  String get vaultTabCapsules;
 
   /// No description provided for @vaultEmptyFilesTitle.
   ///
