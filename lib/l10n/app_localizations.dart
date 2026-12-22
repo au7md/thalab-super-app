@@ -16824,12 +16824,6 @@ abstract class AppLocalizations {
   /// **'لا حول ولا قوة إلا بالله'**
   String get rafiqiTasbihPhrase8;
 
-  /// No description provided for @pocketTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'جيب الثعلب السري'**
-  String get pocketTitle;
-
   /// No description provided for @moreSmallToolsTitle.
   ///
   /// In ar, this message translates to:

@@ -9789,9 +9789,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqiTasbihPhrase8 => 'لا حول ولا قوة إلا بالله';
 
   @override
-  String get pocketTitle => 'جيب الثعلب السري';
-
-  @override
   String get moreSmallToolsTitle => 'أدوات صغيرة';
 
   @override
