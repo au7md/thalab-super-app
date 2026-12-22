@@ -133,6 +133,9 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
   }
 
   Future<void> _open(int page, {int? surah, int? verse}) async {
+    // العقد مع المستدعي: هذه الشاشة تقفل نفسها هنا، فلا يقفلها
+    // onOpenPage مرة ثانية (كان ذلك يقفل القارئ نفسه عند الفتح
+    // منه). focusVerse يمرَّر ليفتح بطاقة الآية عند الوصول.
     Navigator.pop(context);
     await widget.onOpenPage(
       page,

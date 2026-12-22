@@ -893,6 +893,12 @@ abstract class AppLocalizations {
   /// **'صفحة التسجيل ورخصته'**
   String get sourcesFallbackLink;
 
+  /// No description provided for @sourcesFajrPreNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاثة مقاطع مدمجة تعمل بدون نت، رفعها مالك التطبيق بنفسه؛ مؤدوها غير مذكورين، وحقوق كل مقطع لأصحابه.'**
+  String get sourcesFajrPreNote;
+
   /// No description provided for @sourcesTafsirSection.
   ///
   /// In ar, this message translates to:

@@ -256,6 +256,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   ) => switch (e.id) {
     'theme_mode' => (l10n.settingsThemeModeTitle, l10n.settingsThemeModeSub),
     'accent_color' => (l10n.settingsAccentTitle, l10n.settingsAccentSub),
+    'app_font' => (l10n.settingsFontTitle, l10n.settingsFontSub),
     'language' => (l10n.settingsLanguageTitle, l10n.settingsLanguageSub),
     'all_notifications' => (
       l10n.settingsAllNotifications,
@@ -291,6 +292,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   IconData _entryIcon(SettingsEntry e) => switch (e.id) {
     'theme_mode' => Icons.brightness_6_rounded,
     'accent_color' => Icons.palette_rounded,
+    'app_font' => Icons.text_fields_rounded,
     'language' => Icons.language_rounded,
     'all_notifications' => Icons.notifications_rounded,
     'follow_ringer' => Icons.volume_off_rounded,

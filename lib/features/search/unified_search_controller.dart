@@ -40,16 +40,29 @@ class UnifiedSearchController {
     required AppLocalizations l10n,
     required List<Vault2Item> vaultItems,
     required int nowMs,
+    bool vaultHidden = false,
   }) {
     if (_loaded) return;
     final watch = Stopwatch()..start();
     _index
       ..addAll(adhkarSearchDocs())
       ..addAll(noteSearchDocs(vaultItems, nowMs: nowMs))
-      ..addAll(toolSearchDocs(l10n, MoreRegistry.all));
+      ..addAll(
+        toolSearchDocs(l10n, MoreRegistry.all, vaultHidden: vaultHidden),
+      );
     buildMillis = watch.elapsedMilliseconds;
     _loaded = true;
   }
+
+  /// مسح ملاحظات الخزنة من الفهرس عند قفلها: النص المفكوك لا
+  /// يبقى قابلًا للبحث بعد القفل ولو الشاشة لسه مفتوحة.
+  void wipeVaultNotes() =>
+      _index.removeWhere((doc) => doc.kind == UnifiedSearchKind.note);
+
+  /// مسح أداة الخزنة عند إخفائها من «المزيد» أثناء فتح الشاشة.
+  void wipeVaultTool() => _index.removeWhere(
+    (doc) => doc.kind == UnifiedSearchKind.tool && doc.id == 'vault',
+  );
 
   /// بحث واحد: نتائج كل تصنيف في مكانه، وبحد [perKind] لكل تصنيف،
   /// أو بحد خاص لكل تصنيف في [limits] (لتوسيع تصنيف واحد بـ«شوف الكل»).

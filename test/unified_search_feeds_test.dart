@@ -50,9 +50,23 @@ void main() {
       expect(hits.first.doc.kind, UnifiedSearchKind.dhikr);
     });
 
-    test('النص الطويل بيتقص عند السقف', () {
+    test('نص الذكر بيتفهرس كاملًا بلا قصّ', () {
       final docs = adhkarSearchDocs();
-      expect(docs.every((d) => d.body.length <= kSearchDocBodyCap + 1), isTrue);
+      // فيه أذكار أطول من سقف مقتطف الملاحظات، ونصها الكامل
+      // لازم يفضل مفهرسًا حتى تُوجد كلمة في آخره.
+      expect(docs.any((d) => d.body.length > kSearchDocBodyCap + 1), isTrue);
+    });
+
+    test('نص الملاحظة الطويل بيتقص عند السقف', () {
+      final docs = noteSearchDocs([
+        item(
+          id: 'n1',
+          kind: Vault2Kind.note,
+          name: 'طويلة',
+          text: 'أ' * (kSearchDocBodyCap + 50),
+        ),
+      ], nowMs: 0);
+      expect(docs.single.body.length, kSearchDocBodyCap + 1);
     });
   });
 

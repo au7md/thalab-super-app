@@ -23,7 +23,9 @@ import '../../l10n/app_localizations.dart';
 import '../more/more_registry.dart';
 import '../rafiq/quran_search.dart';
 
-/// سقف نص الذكر المخزَّن كمقتطف — النص الكامل بيتفتح في شاشته.
+/// سقف نص الملاحظة المخزَّن كمقتطف. الأذكار لا تُقصّ: فهرسة نص
+/// الذكر كاملًا شرط حتى تُوجد كلمة في آخره، والمقتطف المعروض
+/// مقصوص أصلًا في نواة البحث (`kUnifiedSnippetLength`).
 const int kSearchDocBodyCap = 400;
 
 String _clip(String text) {
@@ -46,7 +48,7 @@ List<UnifiedSearchDoc> adhkarSearchDocs() {
           id: '$group#$i',
           kind: UnifiedSearchKind.dhikr,
           title: item.subChapter.isEmpty ? item.category : item.subChapter,
-          body: _clip(item.text),
+          body: item.text.trim(),
           keywords: '${item.category} ${item.reference} ${item.source}',
         ),
       );
@@ -91,19 +93,23 @@ List<UnifiedSearchDoc> noteSearchDocs(
   return out;
 }
 
-/// الأدوات والأقسام بعناوينها المترجمة.
+/// الأدوات والأقسام بعناوينها المترجمة. الخزنة المخفية من
+/// «المزيد» (`VaultVisibility`) لا تظهر هنا كمان: الإخفاء اختيار
+/// إخفاء وجودها، والبحث الشامل لا يكشفه من باب خلفي.
 List<UnifiedSearchDoc> toolSearchDocs(
   AppLocalizations l10n,
-  Iterable<MoreTool> tools,
-) {
+  Iterable<MoreTool> tools, {
+  bool vaultHidden = false,
+}) {
   return [
     for (final tool in tools)
-      UnifiedSearchDoc(
-        id: tool.id,
-        kind: UnifiedSearchKind.tool,
-        title: tool.titleFor(l10n),
-        body: tool.subtitleFor(l10n),
-      ),
+      if (!(vaultHidden && tool.id == 'vault'))
+        UnifiedSearchDoc(
+          id: tool.id,
+          kind: UnifiedSearchKind.tool,
+          title: tool.titleFor(l10n),
+          body: tool.subtitleFor(l10n),
+        ),
   ];
 }
 

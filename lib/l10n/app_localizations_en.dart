@@ -458,6 +458,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourcesFallbackLink => 'The recording and its licence';
 
   @override
+  String get sourcesFajrPreNote =>
+      'Three bundled clips that work offline, uploaded by the app owner himself; their performers are not named, and each clip belongs to its owners.';
+
+  @override
   String get sourcesTafsirSection => 'Tafsir text';
 
   @override

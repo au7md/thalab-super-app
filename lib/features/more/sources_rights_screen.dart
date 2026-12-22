@@ -8,14 +8,16 @@ import 'package:flutter/services.dart';
 import '../../core/arabic_text.dart';
 import '../../core/content_sources.dart';
 import '../../core/design/thalab_design.dart';
+import '../../core/fajr_pre_alarm.dart';
 import '../../core/muezzin_catalog.dart';
 import '../../l10n/app_localizations.dart';
 import 'licenses_screen.dart';
 import 'more_corner_design.dart';
 
-/// شاشة «المصادر والحقوق»: تسمّي المؤذنين المدمجين، وتوضح إن التطبيق
-/// مجاني وغير ربحي، وتذكر المؤذن الاحتياطي برخصة CC0 ونص التفسير
-/// ومصدره، ثم تفتح شاشة التراخيص الكاملة للمكتبات.
+/// شاشة «المصادر والحقوق»: تسمّي المؤذنين المدمجين ومقاطع منبّه
+/// قبل الفجر الثلاثة، وتوضح إن التطبيق مجاني وغير ربحي، وتذكر
+/// المؤذن الاحتياطي برخصة CC0 ونص التفسير ومصدره، ثم تفتح شاشة
+/// التراخيص الكاملة للمكتبات.
 void showSourcesRights(BuildContext context) {
   Navigator.of(
     context,
@@ -101,6 +103,7 @@ class SourcesRightsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bundled = MuezzinCatalog.bundled;
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
     return MoreCornerScaffold(
       title: l10n.settingsSourcesRightsTitle,
       subtitle: l10n.sourcesSubtitle,
@@ -121,8 +124,27 @@ class SourcesRightsScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsetsDirectional.only(bottom: 4),
               child: Text(
-                '• ${entry.nameFor(Localizations.localeOf(context).languageCode == 'ar')}'
-                ' — ${entry.countryFor(Localizations.localeOf(context).languageCode == 'ar')}',
+                '• ${entry.nameFor(arabic)} — ${entry.countryFor(arabic)}',
+                style: TextStyle(
+                  fontSize: ThalabType.bodySm,
+                  color: ThalabPalette.text(context),
+                  height: ThalabType.bodyLineHeight,
+                ),
+              ),
+            ),
+        ]),
+        MoreCornerSectionTitle(
+          title: l10n.notifFajrPreTitle,
+          icon: Icons.alarm_rounded,
+        ),
+        _card(context, [
+          _body(context, l10n.sourcesFajrPreNote),
+          const SizedBox(height: 10),
+          for (final sound in FajrPreAlarmSettings.catalog)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 4),
+              child: Text(
+                '• ${sound.nameFor(arabic)}',
                 style: TextStyle(
                   fontSize: ThalabType.bodySm,
                   color: ThalabPalette.text(context),
@@ -170,9 +192,7 @@ class SourcesRightsScreen extends StatelessWidget {
           _body(
             context,
             l10n.sourcesAudioReciter(
-              Localizations.localeOf(context).languageCode == 'ar'
-                  ? kQuranAudioReciterAr
-                  : kQuranAudioReciterEn,
+              arabic ? kQuranAudioReciterAr : kQuranAudioReciterEn,
             ),
           ),
           _link(

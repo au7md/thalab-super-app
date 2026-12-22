@@ -106,11 +106,11 @@ void main() {
     QuranAudioStore.debugDirOverride = tmp;
     addTearDown(() => QuranAudioStore.debugDirOverride = null);
     final first = quranGlobalAyahNumber(112, 1);
-    // آية صالحة وآية أصغر من الحد.
+    // آية صالحة وآية أصغر من الحد الموحّد (1024 بايت).
     await (await QuranAudioStore.fileForAyah(first))
         .writeAsBytes(List<int>.filled(60 * 1024, 1));
     await (await QuranAudioStore.fileForAyah(first + 1))
-        .writeAsBytes(List<int>.filled(1024, 1));
+        .writeAsBytes(List<int>.filled(512, 1));
     // وسورة كاملة محفوظة لازم تفضل زي ما هي.
     await (await QuranAudioStore.fileForSurah(1))
         .writeAsBytes(List<int>.filled(60 * 1024, 1));

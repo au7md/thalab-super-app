@@ -101,12 +101,14 @@ void main() {
       expect(_ids('التراخيص'), contains('licenses'));
       expect(_ids('نسخ احتياطي'), contains('backup'));
       expect(_ids('اللغه'), contains('language'));
+      expect(_ids('الخط'), contains('app_font'));
     });
 
     test('إنجليزي يجد الإعداد نفسه من كلمات البحث', () {
       expect(_ids('muezzin'), contains('notifications_center'));
       expect(_ids('dark'), contains('theme_mode'));
       expect(_ids('screenshot'), contains('vault_secure'));
+      expect(_ids('font'), contains('app_font'));
     });
 
     test('كل كلمات البحث مطلوبة معًا', () {

@@ -450,6 +450,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sourcesFallbackLink => 'صفحة التسجيل ورخصته';
 
   @override
+  String get sourcesFajrPreNote =>
+      'ثلاثة مقاطع مدمجة تعمل بدون نت، رفعها مالك التطبيق بنفسه؛ مؤدوها غير مذكورين، وحقوق كل مقطع لأصحابه.';
+
+  @override
   String get sourcesTafsirSection => 'نص التفسير';
 
   @override

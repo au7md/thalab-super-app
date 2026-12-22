@@ -53,6 +53,16 @@ void main() {
     expect(ui, isNot(contains('العفاسي')));
   });
 
+  test('مقاطع قبل الفجر الثلاثة متسمّية من كتالوجها نفسه', () {
+    final ui = libSource('lib/features/more/sources_rights_screen.dart');
+    expect(ui, contains('FajrPreAlarmSettings.catalog'));
+    expect(ui, contains('notifFajrPreTitle'));
+    expect(ui, contains('sourcesFajrPreNote'));
+    // الأسماء نفسها في كتالوج قبل الفجر، لا منسوخة في الشاشة.
+    expect(ui, isNot(contains('أجيبوا داعي الله')));
+    expect(ui, isNot(contains('الله يناديك سحيرًا')));
+  });
+
   test('نصوص الشاشة موطَّنة في اللغتين بلا نصوص عربية في الكود', () {
     for (final path in ['lib/l10n/app_ar.arb', 'lib/l10n/app_en.arb']) {
       final arb = File(path).readAsStringSync();
@@ -62,6 +72,8 @@ void main() {
         'sourcesAdhanNote',
         'sourcesAdhanCount',
         'sourcesFallbackNote',
+        'sourcesFajrPreNote',
+        'notifFajrPreTitle',
         'sourcesTafsirNote',
         'sourcesTafsirLink',
         'sourcesOpenLicenses',
