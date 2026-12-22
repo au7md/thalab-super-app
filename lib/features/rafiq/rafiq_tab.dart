@@ -1,6 +1,7 @@
 // تبويب «رفيق»: كان في السابق part داخل main.dart ونُقل هنا؛
-// بانره العلوي فيه البحث الشامل بجوار الإشعارات والتحية كاملة
-// بعرض الشاشة. باقي المنطق والنصوص كما هي.
+// بانره العلوي سطر مضغوط واحد (فكرة ٧): ثعلب وجملة
+// تفاعلية تتغير كل ساعتين وبحث وإشعارات ثابتة. باقي
+// المنطق والنصوص كما هي.
 import 'dart:async';
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
@@ -67,8 +68,6 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
 
   Timer? _liveTimer;
 
-  String _userName = '';
-
   int _tasbihCurrent = 0;
 
   int _tasbihTarget = 33;
@@ -107,7 +106,6 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
           adhkarDate == todayDash &&
           (p.getInt('adhkar_completed_today') ?? 0) > 0;
       setState(() {
-        _userName = (p.getString('user_name') ?? '').trim();
         // حالة أذكار اليوم تُقرأ في _refreshWidgets بعدّاد القسم الحالي.
         if (doneToday) _refreshWidgets();
       });
@@ -179,91 +177,89 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
               controller: _homeScroll,
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 102),
               children: [
-                // بانر رفيق: سطر علوي فيه الثعلب في البداية
-                // وزرّا البحث والإشعارات متجاورين في النهاية
-                // (الإشعارات في ركنها المعتاد والبحث بجواره)،
-                // ثم التحية كاملة بعرض الشاشة تحتها بلا أي
-                // ضغط أو تصغير. البانر خارج بانِي عدّاد الثانية
-                // أصلًا، وزرّاه عديمَا الحالة، فلا إعادة بناء
-                // زائدة ولا تهنيج مع نبضة العدّاد.
+                // بانر رفيق (فكرة ٧): سطر مضغوط واحد فيه
+                // الثعلب والجملة التفاعلية وزرّا البحث
+                // والإشعارات، بلا مساحة زيادة فوق الأركان.
+                // البانر خارج بانِي عدّاد الثانية أصلًا، فلا
+                // إعادة بناء زائدة ولا تهنيج مع نبضته.
                 FadeSlideIn(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: ThalabTouch.min,
-                            height: 48,
-                            child: Center(
-                              // تنفّس الثعلب معزول الرسم عن
-                              // باقي البانر.
-                              child: RepaintBoundary(
-                                child: FoxMascot(
-                                  size: 40,
-                                  mood: _foxMood(),
-                                  showBadge: false,
-                                ),
-                              ),
+                      SizedBox(
+                        width: ThalabTouch.min,
+                        height: 48,
+                        child: Center(
+                          // تنفّس الثعلب معزول الرسم عن باقي البانر.
+                          child: RepaintBoundary(
+                            child: FoxMascot(
+                              size: 32,
+                              mood: _foxMood(),
+                              showBadge: false,
                             ),
                           ),
-                          const Spacer(),
-                          _BannerActionButton(
-                            icon: Icons.search_rounded,
-                            label: l10n.commonSearch,
-                            isDark: isDark,
-                            onTap: () =>
-                                AppRoutes.push(context, AppRoute.search),
-                          ),
-                          const SizedBox(width: 8),
-                          _BannerActionButton(
-                            icon: Icons.notifications_none_rounded,
-                            label: l10n.notifHubTitle,
-                            isDark: isDark,
-                            onTap: () => _open(const NotificationsHubScreen()),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 4),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                _greetingLine(),
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w900,
-                                  color: isDark
-                                      ? FoxBrand.nightInk
-                                      : FoxBrand.charcoal,
-                                ),
-                              ),
-                            ),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                _greetingSubLine(),
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDark
-                                      ? Colors.white60
-                                      : const Color(0xFF5D7A4C),
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
+                      ),
+                      const SizedBox(width: 8),
+                      // الجملة وحدها تتبدل كل ساعتين بهدوء،
+                      // والثعلب والأيقونات ثابتة أماكنها فلا
+                      // شيء يتزحزح ولا السطر يكبر.
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 450),
+                          child: Builder(
+                            key: ValueKey(_bannerPhrase().$1),
+                            builder: (context) {
+                              final (_, phrase, kind) = _bannerPhrase();
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    phrase,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      height: 1.35,
+                                      fontWeight: FontWeight.w900,
+                                      color: isDark
+                                          ? FoxBrand.nightInk
+                                          : FoxBrand.charcoal,
+                                    ),
+                                  ),
+                                  Text(
+                                    kind,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      height: 1.35,
+                                      fontWeight: FontWeight.w700,
+                                      color: isDark
+                                          ? Colors.white60
+                                          : const Color(0xFF5D7A4C),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _BannerActionButton(
+                        icon: Icons.search_rounded,
+                        label: l10n.rafiqBannerSearch,
+                        isDark: isDark,
+                        onTap: () => AppRoutes.push(context, AppRoute.search),
+                      ),
+                      const SizedBox(width: 8),
+                      _BannerActionButton(
+                        icon: Icons.notifications_none_rounded,
+                        label: l10n.notifHubTitle,
+                        isDark: isDark,
+                        onTap: () => _open(const NotificationsHubScreen()),
                       ),
                     ],
                   ),

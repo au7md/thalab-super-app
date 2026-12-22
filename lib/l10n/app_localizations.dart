@@ -2285,18 +2285,6 @@ abstract class AppLocalizations {
   /// **'{label}، {count}'**
   String galleryGroupHeaderSemantic(String label, String count);
 
-  /// No description provided for @rafiqHomeGreeting.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلام عليكم ورحمة الله وبركاته'**
-  String get rafiqHomeGreeting;
-
-  /// No description provided for @rafiqHomeGreetingNamed.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلام عليكم يا {name}'**
-  String rafiqHomeGreetingNamed(String name);
-
   /// No description provided for @rafiqHomeEnableNotificationsSnack.
   ///
   /// In ar, this message translates to:
@@ -13338,41 +13326,107 @@ abstract class AppLocalizations {
   /// **'رمضان'**
   String get moreToolRamadanTitle;
 
-  /// No description provided for @rafiqHomeGreetingSub.
+  /// No description provided for @rafiqBannerSearch.
   ///
   /// In ar, this message translates to:
-  /// **'صباحك عطر بذكر الله 🌿'**
-  String get rafiqHomeGreetingSub;
+  /// **'ابحث في رفيق'**
+  String get rafiqBannerSearch;
 
-  /// No description provided for @rafiqHomeGreetingFajr.
+  /// No description provided for @rafiqBannerPhrase0.
   ///
   /// In ar, this message translates to:
-  /// **'فجرك نور وبركة 🌅'**
-  String get rafiqHomeGreetingFajr;
+  /// **'ليلك راحة وسلام 🤎'**
+  String get rafiqBannerPhrase0;
 
-  /// No description provided for @rafiqHomeGreetingNoon.
+  /// No description provided for @rafiqBannerPhrase1.
   ///
   /// In ar, this message translates to:
-  /// **'ظهرك طمأنينة ورضا ☀️'**
-  String get rafiqHomeGreetingNoon;
+  /// **'أستغفر الله العظيم 🌱'**
+  String get rafiqBannerPhrase1;
 
-  /// No description provided for @rafiqHomeGreetingAsr.
+  /// No description provided for @rafiqBannerPhrase2.
   ///
   /// In ar, this message translates to:
-  /// **'عصرك سكينة وقبول 🌤️'**
-  String get rafiqHomeGreetingAsr;
+  /// **'فجرك نور وبركة 🌿'**
+  String get rafiqBannerPhrase2;
 
-  /// No description provided for @rafiqHomeGreetingEvening.
+  /// No description provided for @rafiqBannerPhrase3.
   ///
   /// In ar, this message translates to:
-  /// **'مساؤك سكينة وطمأنينة 🌆'**
-  String get rafiqHomeGreetingEvening;
+  /// **'صلِّ على النبي ﷺ 🤎'**
+  String get rafiqBannerPhrase3;
 
-  /// No description provided for @rafiqHomeGreetingNight.
+  /// No description provided for @rafiqBannerPhrase4.
   ///
   /// In ar, this message translates to:
-  /// **'ليلك هدوء وراحة بال 🌙'**
-  String get rafiqHomeGreetingNight;
+  /// **'سبحان الله وبحمده ☘️'**
+  String get rafiqBannerPhrase4;
+
+  /// No description provided for @rafiqBannerPhrase5.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللهم ارزقنا القبول 🌱'**
+  String get rafiqBannerPhrase5;
+
+  /// No description provided for @rafiqBannerPhrase6.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظهرك طمأنينة ورضا 🍂'**
+  String get rafiqBannerPhrase6;
+
+  /// No description provided for @rafiqBannerPhrase7.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلِّ على النبي ﷺ 🌿'**
+  String get rafiqBannerPhrase7;
+
+  /// No description provided for @rafiqBannerPhrase8.
+  ///
+  /// In ar, this message translates to:
+  /// **'عصرك سكينة وقبول 🍂'**
+  String get rafiqBannerPhrase8;
+
+  /// No description provided for @rafiqBannerPhrase9.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساؤك طمأنينة ورضا 🤎'**
+  String get rafiqBannerPhrase9;
+
+  /// No description provided for @rafiqBannerPhrase10.
+  ///
+  /// In ar, this message translates to:
+  /// **'أستغفر الله العظيم ☘️'**
+  String get rafiqBannerPhrase10;
+
+  /// No description provided for @rafiqBannerPhrase11.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلك هدوء وراحة بال 🌱'**
+  String get rafiqBannerPhrase11;
+
+  /// No description provided for @rafiqBannerKindTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'جملة الوقت'**
+  String get rafiqBannerKindTime;
+
+  /// No description provided for @rafiqBannerKindDhikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get rafiqBannerKindDhikr;
+
+  /// No description provided for @rafiqBannerKindDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة'**
+  String get rafiqBannerKindDua;
+
+  /// No description provided for @rafiqBannerKindSalawat.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاة على النبي'**
+  String get rafiqBannerKindSalawat;
 
   /// No description provided for @rafiqHomeArkanak.
   ///

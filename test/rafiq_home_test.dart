@@ -55,20 +55,28 @@ void main() {
     await _pump(t);
     expect(t.takeException(), isNull);
     expect(find.text('أركانك'), findsOneWidget);
-    // التحية ديناميكية حسب وقت اليوم: واحدة من عبارات الفترات الست،
-    // و«صباحك عطر بذكر الله» للصباح فقط.
-    final greetings = [
-      'فجرك نور وبركة 🌅',
-      'صباحك عطر بذكر الله 🌿',
-      'ظهرك طمأنينة ورضا ☀️',
-      'عصرك سكينة وقبول 🌤️',
-      'مساؤك سكينة وطمأنينة 🌆',
-      'ليلك هدوء وراحة بال 🌙',
+    // جملة البانر التفاعلية تتغير كل ساعتين: واحدة من جمل
+    // الفترات الاثنتي عشرة، وكل واحدة جنبها رمز واحد هادئ.
+    final phrases = [
+      'ليلك راحة وسلام 🤎',
+      'أستغفر الله العظيم 🌱',
+      'فجرك نور وبركة 🌿',
+      'صلِّ على النبي ﷺ 🤎',
+      'سبحان الله وبحمده ☘️',
+      'اللهم ارزقنا القبول 🌱',
+      'ظهرك طمأنينة ورضا 🍂',
+      'صلِّ على النبي ﷺ 🌿',
+      'عصرك سكينة وقبول 🍂',
+      'مساؤك طمأنينة ورضا 🤎',
+      'أستغفر الله العظيم ☘️',
+      'ليلك هدوء وراحة بال 🌱',
     ];
-    final shown = greetings
+    final shown = phrases
         .where((g) => find.text(g).evaluate().isNotEmpty)
         .toList();
-    expect(shown, hasLength(1), reason: 'تحية واحدة حسب الوقت: $shown');
+    expect(shown, hasLength(1), reason: 'جملة بانر واحدة: $shown');
+    // لا سلام دائم في البانر.
+    expect(find.textContaining('السلام عليكم'), findsNothing);
     expect(find.text('اختصارات حيّة'), findsNothing);
     expect(find.text('حالتك الآن'), findsNothing);
     for (final title in [
@@ -102,7 +110,7 @@ void main() {
     // بانر البحث بجوار الإشعارات، بتسميتَي قارئ شاشة واضحتين.
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
     expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
-    expect(find.bySemanticsLabel('بحث'), findsOneWidget);
+    expect(find.bySemanticsLabel('ابحث في رفيق'), findsOneWidget);
     expect(find.bySemanticsLabel('مركز الإشعارات'), findsOneWidget);
     expect(find.bySemanticsLabel('الإشعارات والأذان'), findsNothing);
     semantics.dispose();
@@ -132,7 +140,7 @@ void main() {
     }
     expect(t.takeException(), isNull);
     expect(find.text('أركانك'), findsOneWidget);
-    expect(find.text('السلام عليكم ورحمة الله وبركاته'), findsOneWidget);
+    expect(find.textContaining('السلام عليكم'), findsNothing);
     expect(find.text('مرّر لتحت ↓'), findsOneWidget);
     // الثعلب يمين بخلفية شفافة مندمجًا مع الخلفية، والبحث
     // بجوار الإشعارات يسارًا في سطر البانر نفسه.
@@ -145,12 +153,10 @@ void main() {
     // الإشعارات (قبلها في RTL) بمسافة زر واحد وفاصل صغير.
     expect((search.dy - bell.dy).abs(), lessThan(2));
     expect(search.dx - bell.dx, inInclusiveRange(48, 64));
-    // السلام بعرض كامل تحت سطر البانر، لا مضغوط بجوار
-    // الزرين: يبدأ من حافة البداية ويمتد بعرضه الطبيعي كله.
-    final salam = find.text('السلام عليكم ورحمة الله وبركاته');
-    expect(t.getTopLeft(salam).dy, greaterThan(bell.dy));
-    expect(t.getTopRight(salam).dx, greaterThan(330));
-    expect(t.getSize(salam).width, greaterThan(200));
+    // البانر سطر مضغوط واحد: الثعلب والجملة والزرّان في
+    // نفس الارتفاع، بلا مساحة زيادة فوق الأركان.
+    expect((fox.dy - bell.dy).abs(), lessThan(2));
+    expect((search.dy - fox.dy).abs(), lessThan(2));
     // المحتوى أطول من الشاشة عمدًا: رفيقي والملخص تحت،
     // ويظهران بالتمرير بلا قصّ من الجنب.
     expect(t.getTopLeft(find.text('وردك اليوم')).dy, greaterThan(800));

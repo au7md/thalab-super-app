@@ -657,15 +657,6 @@
       }
     }
   },
-  "rafiqHomeGreeting": "السلام عليكم ورحمة الله وبركاته",
-  "rafiqHomeGreetingNamed": "السلام عليكم يا {name}",
-  "@rafiqHomeGreetingNamed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqHomeEnableNotificationsSnack": "فعّل الإشعارات من إعدادات الهاتف حتى يصلك الأذان في وقته",
   "rafiqHomeNextPrayer": "الصلاة القادمة: {name}",
   "@rafiqHomeNextPrayer": {
@@ -5008,12 +4999,23 @@
   },
   "musicLibraryTitle": "مكتبة الصوتيات",
   "moreToolRamadanTitle": "رمضان",
-  "rafiqHomeGreetingSub": "صباحك عطر بذكر الله 🌿",
-  "rafiqHomeGreetingFajr": "فجرك نور وبركة 🌅",
-  "rafiqHomeGreetingNoon": "ظهرك طمأنينة ورضا ☀️",
-  "rafiqHomeGreetingAsr": "عصرك سكينة وقبول 🌤️",
-  "rafiqHomeGreetingEvening": "مساؤك سكينة وطمأنينة 🌆",
-  "rafiqHomeGreetingNight": "ليلك هدوء وراحة بال 🌙",
+  "rafiqBannerSearch": "ابحث في رفيق",
+  "rafiqBannerPhrase0": "ليلك راحة وسلام 🤎",
+  "rafiqBannerPhrase1": "أستغفر الله العظيم 🌱",
+  "rafiqBannerPhrase2": "فجرك نور وبركة 🌿",
+  "rafiqBannerPhrase3": "صلِّ على النبي ﷺ 🤎",
+  "rafiqBannerPhrase4": "سبحان الله وبحمده ☘️",
+  "rafiqBannerPhrase5": "اللهم ارزقنا القبول 🌱",
+  "rafiqBannerPhrase6": "ظهرك طمأنينة ورضا 🍂",
+  "rafiqBannerPhrase7": "صلِّ على النبي ﷺ 🌿",
+  "rafiqBannerPhrase8": "عصرك سكينة وقبول 🍂",
+  "rafiqBannerPhrase9": "مساؤك طمأنينة ورضا 🤎",
+  "rafiqBannerPhrase10": "أستغفر الله العظيم ☘️",
+  "rafiqBannerPhrase11": "ليلك هدوء وراحة بال 🌱",
+  "rafiqBannerKindTime": "جملة الوقت",
+  "rafiqBannerKindDhikr": "ذكر",
+  "rafiqBannerKindDua": "دعوة",
+  "rafiqBannerKindSalawat": "صلاة على النبي",
   "rafiqHomeArkanak": "أركانك",
   "rafiqHomePageLabel": "صفحة {page}",
   "@rafiqHomePageLabel": {
