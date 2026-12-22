@@ -1009,6 +1009,24 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
                       : l10n.quranAudioSurahLine(widget.surahName),
                   style: TextStyle(color: _muted, fontSize: 12.5),
                 ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final reciter in kQuranReciters) ...[
+                        _choiceChip(
+                          Localizations.localeOf(context).languageCode == 'ar'
+                              ? reciter.nameAr
+                              : reciter.nameEn,
+                          _settings.reciterEdition == reciter.edition,
+                          () => _setReciter(reciter.edition),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Row(
                   children: [

@@ -100,11 +100,11 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
             },
             child: ExcludeSemantics(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
+                padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 20, color: _readerInk),
+                    Icon(icon, size: 17, color: _readerInk),
                     const SizedBox(height: 2),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -114,7 +114,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
                         softWrap: false,
                         style: TextStyle(
                           color: _readerInk,
-                          fontSize: 10.5,
+                          fontSize: 9.5,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -133,7 +133,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
         color: (_isNight ? ThalabPalette.nightCard : Colors.white).withValues(
           alpha: 0.82,
         ),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _isNight
               ? Colors.white.withValues(alpha: 0.14)
@@ -141,8 +141,8 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
-            blurRadius: 18,
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
             offset: const Offset(0, 6),
           ),
         ],

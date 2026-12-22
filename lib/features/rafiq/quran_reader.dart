@@ -545,6 +545,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
+                _moreSectionLabel(l10n.quranAudioTitle),
                 Material(
                   color: _isNight
                       ? ThalabPalette.orange.withValues(alpha: 0.20)
@@ -589,7 +590,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     },
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
+                _moreSectionLabel(l10n.mushafSharePageCard.split(' ').first),
                 Row(
                   children: [
                     _moreTile(
@@ -655,6 +657,33 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _moreSectionLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 18,
+            height: 3,
+            decoration: BoxDecoration(
+              color: ThalabPalette.orange.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: TextStyle(
+              color: _readerMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
       ),
     );
   }
