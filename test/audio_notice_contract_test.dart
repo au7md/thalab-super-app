@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import './support/lib_source.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/adhan_sounds.dart';
 
@@ -55,7 +57,7 @@ void main() {
         .toSet();
     expect(urls, isEmpty, reason: 'روابط بث باقية في مؤقّت التركيز');
     expect(notice.toLowerCase(), isNot(contains('pixabay')));
-    final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
+    final arb = libSource('lib/l10n/app_ar.arb');
     expect(arb, isNot(contains('licensesAmbience')));
   });
 
@@ -63,7 +65,7 @@ void main() {
     expect(notice, contains('أصوات الأذان المستوردة من المستخدم'));
     expect(notice, contains('مسؤولية استخدامه على المستخدم'));
     expect(notice, contains('لا تدخل النسخة الاحتياطية'));
-    final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
+    final arb = libSource('lib/l10n/app_ar.arb');
     expect(arb, contains('NOTICE.md'));
     expect(arb, contains('مسؤوليتك وحدك'));
     expect(arb, contains('17 صوتًا مدمجًا'));
