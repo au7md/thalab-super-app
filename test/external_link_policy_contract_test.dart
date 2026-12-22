@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import './support/lib_source.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 /// عقد قائمة سماح الروابط الخارجية بين Dart وKotlin.
@@ -42,7 +44,7 @@ void main() {
     final policyFile = File('lib/features/more/developer_link_policy.dart');
     final dartSource = policyFile.existsSync()
         ? policyFile.readAsStringSync()
-        : File('lib/features/more/developer_sheet.dart').readAsStringSync();
+        : libSource('lib/features/more/developer_sheet.dart');
     expect(urlsIn(dartSource), expected);
   });
 
