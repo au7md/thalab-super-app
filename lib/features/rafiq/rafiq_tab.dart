@@ -214,17 +214,25 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                               final (_, phrase) = _bannerPhrase();
                               return Align(
                                 alignment: AlignmentDirectional.centerStart,
-                                child: Text(
-                                  phrase,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w900,
-                                    color: isDark
-                                        ? FoxBrand.nightInk
-                                        : FoxBrand.charcoal,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment:
+                                      AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    phrase,
+                                    key: const ValueKey(
+                                      'rafiq_banner_phrase',
+                                    ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      height: 1.35,
+                                      fontWeight: FontWeight.w800,
+                                      color: isDark
+                                          ? FoxBrand.nightInk
+                                          : FoxBrand.charcoal,
+                                    ),
                                   ),
                                 ),
                               );

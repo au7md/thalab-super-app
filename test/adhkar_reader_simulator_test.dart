@@ -70,7 +70,7 @@ void main() {
     expect(cardRect.left, 14);
     expect(cardRect.width, 360 - 28);
     final cardBox = t.widget<Container>(card);
-    expect(cardBox.padding, const EdgeInsets.fromLTRB(22, 26, 22, 20));
+    expect(cardBox.padding, const EdgeInsets.fromLTRB(20, 18, 20, 16));
 
     // نص الذكر ٢٤ بسطر ٢٫١ افتراضيًا.
     final dhikr = t.widget<Text>(find.text('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'));
@@ -79,7 +79,7 @@ void main() {
 
     // رأس المشهد: موضع وحالة وشريط ونقاط بعدد الأذكار.
     expect(find.text('1 من 3'), findsOneWidget);
-    expect(find.text('أتممت 0 من 3 أذكار'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_status_line')), findsNothing);
     final dots = t.widget<Row>(
       find.byKey(const ValueKey('adhkar_position_dots')),
     );
@@ -119,7 +119,15 @@ void main() {
     final next = t.getCenter(find.byTooltip('الذكر التالي'));
     expect((prev.dy - next.dy).abs(), lessThan(2));
     expect(prev.dy, greaterThan(t.getRect(counter).bottom));
+    // قلب المفضلة على طرف البطاقة: مركزه على حافتها،
+    // نصفه عليها ونصفه خارجها.
+    final heart = find.byIcon(Icons.favorite_border_rounded);
+    expect(heart, findsOneWidget);
+    expect(t.getCenter(heart).dx, closeTo(cardRect.right, 2));
     for (final icon in find.byType(Icon).evaluate()) {
+      if ((icon.widget as Icon).icon == Icons.favorite_border_rounded) {
+        continue;
+      }
       final rect = t.getRect(find.byWidget(icon.widget));
       final besideCard =
           rect.center.dy > cardRect.top &&
@@ -168,7 +176,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 950));
     await _pump(t, 3);
     expect(find.text('2 من 3'), findsOneWidget);
-    expect(find.text('أتممت 1 من 3 أذكار'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_status_line')), findsNothing);
     final bar = t.widget<LinearProgressIndicator>(
       find.byKey(const ValueKey('adhkar_progress_bar')),
     );
@@ -181,7 +189,7 @@ void main() {
     await t.tap(counter);
     await t.pump(const Duration(milliseconds: 100));
     expect(find.text('0'), findsOneWidget);
-    expect(find.text('أتممت 0 من 3 أذكار'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_status_line')), findsNothing);
     await unmountScreen(t);
   });
 
@@ -243,7 +251,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('adhkar_return_pill')));
     await _pump(t, 3);
     expect(find.text('1 من 2'), findsOneWidget);
-    expect(find.text('أتممت 0 من 2 أذكار'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_status_line')), findsNothing);
     expect(find.text('0'), findsOneWidget);
     await unmountScreen(t);
   });
@@ -321,7 +329,7 @@ void main() {
 
     // إعادة الفتح: الإتمام خارج الترتيب باقٍ.
     await _open(t);
-    expect(find.text('أتممت 1 من 3 أذكار'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_status_line')), findsNothing);
     expect(find.text('1 من 3'), findsOneWidget);
     await t.tap(find.byTooltip('الذكر التالي'));
     await _pump(t, 3);
@@ -333,8 +341,40 @@ void main() {
       'adhkar_v2_sabah_${now.year}-${now.month}-${now.day}': 2,
     });
     await _open(t);
-    expect(find.text('أتممت 2 من 3 أذكار'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_status_line')), findsNothing);
     expect(find.text('3 من 3'), findsOneWidget);
+    await unmountScreen(t);
+  });
+
+  testWidgets('السور الثلاث معًا في بطاقة واحدة منظمة', (t) async {
+    seedPreferences();
+    await _open(
+      t,
+      items: [
+        _item(
+          'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ: قُلْ هُوَ اللَّهُ أَحَدٌ ۝ '
+          'اللَّهُ الصَّمَدُ.\n'
+          'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ: قُلْ أَعُوذُ بِرَبِّ '
+          'الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ.\n'
+          'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ: قُلْ أَعُوذُ بِرَبِّ '
+          'النَّاسِ ۝ مَلِكِ النَّاسِ.',
+          3,
+        ),
+      ],
+    );
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const ValueKey('adhkar_card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_surah_cards')), findsNothing);
+    for (var i = 0; i < 3; i++) {
+      expect(
+        find.byKey(ValueKey('adhkar_surah_section_$i')),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('سورة الإخلاص'), findsOneWidget);
+    expect(find.text('سورة الفلق'), findsOneWidget);
+    expect(find.text('سورة الناس'), findsOneWidget);
+    expect(find.text('يُقال 3 مرات'), findsOneWidget);
     await unmountScreen(t);
   });
 
@@ -371,7 +411,7 @@ void main() {
     await _pump(t);
     expect(t.takeException(), isNull);
     expect(find.text('1 of 2'), findsOneWidget);
-    expect(find.text('Completed 0 of 2 adhkar'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar_status_line')), findsNothing);
     expect(find.text('Said once'), findsOneWidget);
     expect(find.text('of 1 • tap to count'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('adhkar_counter')));

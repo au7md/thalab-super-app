@@ -29,6 +29,20 @@ void main() {
     expect(sources, contains('kQuranAudioReciterAr'));
   });
 
+  test('شاشة التلاوة منظمة بلا تكرار قارئ', () {
+    final sheet = libSource('lib/features/rafiq/quran_audio_sheet.dart');
+    // اختيار القارئ مرة واحدة فقط، وثلاث مناطق واضحة:
+    // مشغّل وتخصيص وتنزيل دون اتصال.
+    expect(
+      'for (final reciter in kQuranReciters)'.allMatches(sheet).length,
+      1,
+    );
+    expect(sheet, contains("ValueKey('quran_audio_player_panel')"));
+    expect(sheet, contains("ValueKey('quran_audio_customize_card')"));
+    expect(sheet, contains("ValueKey('quran_audio_offline_card')"));
+    expect(sheet, isNot(contains('_ayahCard')));
+  });
+
   test('مفيش صوت تلاوة محزَّم في الـAPK', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, isNot(contains('quran_audio')));

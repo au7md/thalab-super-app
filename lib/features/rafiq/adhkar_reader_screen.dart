@@ -406,12 +406,12 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             : Stack(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _sceneHeader(l10n),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         // البطاقة بعرض الشاشة كاملًا (هامش ١٤):
                         // لا أسهم جانبية تزاحمها من أي جانب.
                         Expanded(
@@ -438,9 +438,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         _counterZone(l10n),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         _prevNextRow(l10n),
                       ],
                     ),
@@ -485,8 +485,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   /// رأس مشهد القسم: مشهده المرسوم تحت تدرج، فيه الرجوع
-  /// والعنوان و«١ من ٦»، وسطر حالة بعدد المُتمّ، وشريط تقدم
-  /// يعكس المُتمّ فعلًا، ونقاط موضع لكل ذكر.
+  /// والعنوان و«١ من ٦»، وشريط تقدم يعكس المُتمّ فعلًا،
+  /// ونقاط موضع لكل ذكر — بلا سطر «أتممت» الصغير، حتى
+  /// ترتفع البطاقة وتكبر.
   Widget _sceneHeader(AppLocalizations l10n) {
     final ratio = _total == 0
         ? 0.0
@@ -598,24 +599,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  _finished
-                      ? l10n.adhkarCompletedAll(widget.title)
-                      : l10n.adhkarStatusDone(_completedCount, _total),
-                  key: const ValueKey('adhkar_status_line'),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.95),
-                    shadows: const [
-                      Shadow(color: Color(0x66000000), blurRadius: 5),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 11),
+                const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(99),
                   child: TweenAnimationBuilder<double>(
@@ -636,7 +620,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 9),
+                const SizedBox(height: 8),
                 _positionDots(),
               ],
             ),
@@ -710,10 +694,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final item = widget.items[_viewIndex];
     final paras = _paragraphs(item.text);
     final isFav = AdhkarProgress.isFavoriteKey(_favoriteKeys, item.text);
-    // السور الثلاث: كل سورة بطاقة مستقلة وحدها بالسحب،
-    // لا صفحات داخل بطاقة واحدة جامعة.
+    // السور الثلاث معًا في بطاقة واحدة منظمة: لكل سورة
+    // اسمها وقسمها، والمصدر والتكرار مرة واحدة تحتها.
     if (_isThreeSurahs(item, paras)) {
-      return _ThreeSurahCards(
+      return _ThreeSurahsCard(
         key: ValueKey('three-surahs-$_viewIndex'),
         paragraphs: paras,
         fontSize: _font,
@@ -723,29 +707,31 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         repeatCount: item.count,
         sourceBadge: _sourceBadge(l10n, item),
         favoriteButton: _favoriteButton(l10n, item, isFav),
-        onPageChanged: (_) {},
       );
     }
-    return Container(
-      key: const ValueKey('adhkar_card'),
-      padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
-      decoration: BoxDecoration(
-        color: _isDark ? ThalabPalette.nightSoft : Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFFEEE2CB).withValues(alpha: _isDark ? 0.10 : 1),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF785014).withValues(alpha: 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          key: const ValueKey('adhkar_card'),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+          decoration: BoxDecoration(
+            color: _isDark ? ThalabPalette.nightSoft : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: const Color(
+                0xFFEEE2CB,
+              ).withValues(alpha: _isDark ? 0.10 : 1),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF785014).withValues(alpha: 0.08),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
@@ -758,9 +744,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                       ),
                       child: Center(
                         child: Padding(
-                          // مساحة علوية لقلب المفضلة في الركن حتى
-                          // لا يغطي أول سطر من ذكر طويل.
-                          padding: const EdgeInsets.fromLTRB(0, 30, 0, 8),
+                          padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -807,13 +791,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               ),
             ],
           ),
-          PositionedDirectional(
-            top: -8,
-            start: -8,
-            child: _favoriteButton(l10n, item, isFav),
-          ),
-        ],
-      ),
+        ),
+        // القلب على طرف البطاقة: نصفه عليها ونصفه خارجها.
+        PositionedDirectional(
+          top: 18,
+          start: -24,
+          child: _favoriteButton(l10n, item, isFav),
+        ),
+      ],
     );
   }
 
@@ -1418,11 +1403,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 }
 
-/// السور الثلاث بطاقات مستقلة: الإخلاص بطاقتها وحدها، ثم
-/// الفلق بطاقتها، ثم الناس بطاقتها — سحب أفقي بين البطاقات
-/// ونقاط موضع تحتها، بلا بطاقة جامعة ولا تبويبات أسماء.
-/// المصدر والتكرار داخل كل بطاقة؛ كل تكرار للثلاث معًا.
-class _ThreeSurahCards extends StatefulWidget {
+/// السور الثلاث معًا في بطاقة واحدة منظمة: الإخلاص ثم
+/// الفلق ثم الناس، لكل سورة اسمها وقسمها وفاصل هادئ بينها،
+/// والمصدر والتكرار مرة واحدة في أسفل البطاقة. القلب على
+/// طرف البطاقة: نصفه عليها ونصفه خارجها.
+class _ThreeSurahsCard extends StatelessWidget {
   final List<String> paragraphs;
   final double fontSize;
   final Color ink;
@@ -1431,9 +1416,8 @@ class _ThreeSurahCards extends StatefulWidget {
   final int repeatCount;
   final Widget sourceBadge;
   final Widget favoriteButton;
-  final ValueChanged<int> onPageChanged;
 
-  const _ThreeSurahCards({
+  const _ThreeSurahsCard({
     super.key,
     required this.paragraphs,
     required this.fontSize,
@@ -1443,22 +1427,7 @@ class _ThreeSurahCards extends StatefulWidget {
     required this.repeatCount,
     required this.sourceBadge,
     required this.favoriteButton,
-    required this.onPageChanged,
   });
-
-  @override
-  State<_ThreeSurahCards> createState() => _ThreeSurahCardsState();
-}
-
-class _ThreeSurahCardsState extends State<_ThreeSurahCards> {
-  final PageController _controller = PageController();
-  int _page = 0;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1468,124 +1437,50 @@ class _ThreeSurahCardsState extends State<_ThreeSurahCards> {
       l10n.adhkarSurahFalaq,
       l10n.adhkarSurahNas,
     ];
-    return Column(
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Expanded(
-          child: PageView.builder(
-            key: const ValueKey('adhkar_surah_cards'),
-            controller: _controller,
-            itemCount: widget.paragraphs.length,
-            onPageChanged: (index) {
-              setState(() => _page = index);
-              widget.onPageChanged(index);
-            },
-            itemBuilder: (context, index) => _surahCard(l10n, index, names),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < names.length; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                width: _page == i ? 18 : 7,
-                height: 7,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  color: _page == i
-                      ? ThalabPalette.orange
-                      : widget.ink.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(99),
-                ),
+        Container(
+          key: const ValueKey('adhkar_card'),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          decoration: BoxDecoration(
+            color: isDark ? ThalabPalette.nightSoft : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: const Color(
+                0xFFEEE2CB,
+              ).withValues(alpha: isDark ? 0.10 : 1),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF785014).withValues(alpha: 0.08),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
               ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// بطاقة سورة واحدة كاملة: نصها وحده، وشارة مصدرها وسطر
-  /// تكرارها باسمها، وقلب المفضلة في ركنها.
-  Widget _surahCard(AppLocalizations l10n, int index, List<String> names) {
-    final text = widget.paragraphs[index];
-    final colon = text.indexOf(':');
-    final basmala = colon > 0 ? text.substring(0, colon).trim() : '';
-    final body = colon > 0 ? text.substring(colon + 1).trim() : text;
-    return Container(
-      key: ValueKey('adhkar_surah_card_$index'),
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
-      decoration: BoxDecoration(
-        color: widget.isDark ? ThalabPalette.nightSoft : Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFFEEE2CB)
-              .withValues(alpha: widget.isDark ? 0.10 : 1),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF785014).withValues(alpha: 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            ],
           ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(0, 30, 0, 8),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (basmala.isNotEmpty)
-                                Text(
-                                  basmala,
-                                  textAlign: TextAlign.center,
-                                  textDirection: TextDirection.rtl,
-                                  style: GoogleFonts.amiri(
-                                    fontSize: widget.fontSize * 0.9,
-                                    height: 2.0,
-                                    fontWeight: FontWeight.w700,
-                                    color: widget.gold,
-                                  ),
-                                ),
-                              Text(
-                                body,
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                                style: GoogleFonts.amiri(
-                                  fontSize: widget.fontSize,
-                                  height: 2.1,
-                                  fontWeight: FontWeight.w700,
-                                  color: widget.ink,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                child: SingleChildScrollView(
+                  key: const ValueKey('adhkar_three_surahs_scroll'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < paragraphs.length; i++) ...[
+                        if (i > 0) _sectionDivider(),
+                        _surahSection(l10n, i, names),
+                      ],
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              widget.sourceBadge,
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
+              sourceBadge,
+              const SizedBox(height: 8),
               Text(
-                '${l10n.adhkarRepeatLine(widget.repeatCount)} · '
-                '${names[index]}',
+                l10n.adhkarRepeatLine(repeatCount),
                 key: const ValueKey('adhkar_repeat_line'),
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -1593,20 +1488,95 @@ class _ThreeSurahCardsState extends State<_ThreeSurahCards> {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: widget.isDark
+                  color: isDark
                       ? const Color(0xFFFFE3CC).withValues(alpha: 0.8)
                       : const Color(0xFF8A7557),
                 ),
               ),
             ],
           ),
-          PositionedDirectional(
-            top: -8,
-            start: -8,
-            child: widget.favoriteButton,
+        ),
+        PositionedDirectional(top: 18, start: -24, child: favoriteButton),
+      ],
+    );
+  }
+
+  Widget _sectionDivider() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(height: 1, color: ink.withValues(alpha: 0.18)),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              '✦',
+              style: TextStyle(color: gold, fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: Container(height: 1, color: ink.withValues(alpha: 0.18)),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _surahSection(AppLocalizations l10n, int index, List<String> names) {
+    final text = paragraphs[index];
+    final colon = text.indexOf(':');
+    final basmala = colon > 0 ? text.substring(0, colon).trim() : '';
+    final body = colon > 0 ? text.substring(colon + 1).trim() : text;
+    return Column(
+      key: ValueKey('adhkar_surah_section_$index'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: BoxDecoration(
+              color: gold.withValues(alpha: isDark ? 0.18 : 0.14),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              names[index],
+              style: TextStyle(
+                color: ink,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ),
+        if (basmala.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            basmala,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: GoogleFonts.amiri(
+              fontSize: fontSize * 0.82,
+              height: 1.9,
+              fontWeight: FontWeight.w700,
+              color: gold,
+            ),
+          ),
+        ],
+        const SizedBox(height: 2),
+        Text(
+          body,
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
+          style: GoogleFonts.amiri(
+            fontSize: fontSize * 0.9,
+            height: 2.0,
+            fontWeight: FontWeight.w700,
+            color: ink,
+          ),
+        ),
+      ],
     );
   }
 }
