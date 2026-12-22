@@ -16,6 +16,7 @@ import 'dart:async';
 // still return package:flutter/material types.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/app_routes.dart';
 import '../../core/search_history.dart';
@@ -249,6 +250,9 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               ),
             ),
             TextButton(
+              style: TextButton.styleFrom(
+                textStyle: theme.textTheme.labelLarge,
+              ),
               onPressed: _clearRecent,
               child: Text(l10n.searchRecentClear),
             ),
@@ -258,7 +262,9 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
           ListTile(
             dense: true,
             leading: const Icon(Icons.history_rounded, size: 18),
-            title: Text(entry),
+            // خط التطبيق صريحًا: listTileTheme في الثيم بيحدد حجم ووزن
+            // بلا عائلة خط، فالعنوان بياخد خط المنصة.
+            title: Text(entry, style: theme.textTheme.bodyLarge),
             onTap: () => _useRecent(entry),
           ),
       ],
@@ -405,7 +411,16 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
   Widget _snippet(UnifiedSearchHit hit) {
     final text = hit.snippet;
     final match = hit.snippetMatch;
-    const base = TextStyle(fontSize: 12.5, height: 1.8);
+    // نص الآية بخط القرآن المستخدم في شاشات المصحف، ونص الذكر بخط
+    // Amiri: الاتنين فيهم علامات وقف قرآنية مش في خط الواجهة.
+    final base = switch (hit.doc.kind) {
+      UnifiedSearchKind.ayah => GoogleFonts.amiriQuran(
+        fontSize: 17,
+        height: 2.0,
+      ),
+      UnifiedSearchKind.dhikr => GoogleFonts.amiri(fontSize: 14, height: 1.95),
+      _ => const TextStyle(fontSize: 12.5, height: 1.8),
+    };
     if (match == null ||
         match.start < 0 ||
         match.end > text.length ||
