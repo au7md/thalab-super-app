@@ -558,4 +558,42 @@ void main() {
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });
+
+  testWidgets('بحث المدن في خطوة الموقع يفلتر ثم يحفظ المدينة المختارة', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await _pump(t, _onboarding());
+    await _next(t);
+    await _next(t);
+    await _next(t);
+    // خطوة الموقع: الافتراضي «تحديد يدوي» يعرض أول ست مدن، وفيها القاهرة.
+    expect(find.text('القاهرة'), findsWidgets);
+    final search = find.byType(TextField);
+    expect(search, findsWidgets);
+
+    // بحث بلا نتيجة لا يعرض أي مدينة ولا يسقط الشاشة.
+    await t.enterText(search.first, 'zzzz');
+    await t.pump(const Duration(milliseconds: 250));
+    expect(find.text('القاهرة'), findsNothing);
+    expect(t.takeException(), isNull);
+
+    // بحث بالاسم العربي يرجّع المدينة نفسها، والاختيار يُعتمد ويُحفظ
+    // في مفاتيح المواقيت (saved_lat/saved_loc_mode) كما في الاختيار الافتراضي.
+    await t.enterText(search.first, 'القاهرة');
+    await t.pump(const Duration(milliseconds: 250));
+    expect(find.text('القاهرة'), findsWidgets);
+    await t.tap(find.text('القاهرة').first);
+    await t.pump(const Duration(milliseconds: 250));
+    await t.ensureVisible(find.text('اعتمد طريقة الموقع'));
+    await t.tap(find.text('اعتمد طريقة الموقع'));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble('saved_lat'), closeTo(30.0444, 0.01));
+    expect(prefs.getString('saved_loc_mode'), 'أوفلاين');
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
 }
