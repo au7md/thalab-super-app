@@ -9878,9 +9878,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqiTasbihPhrase8 => 'La hawla wa la quwwata illa billah';
 
   @override
-  String get pocketTitle => 'The Fox Secret Pocket';
-
-  @override
   String get moreSmallToolsTitle => 'Small tools';
 
   @override
