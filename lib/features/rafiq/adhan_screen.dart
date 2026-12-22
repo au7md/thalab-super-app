@@ -690,7 +690,7 @@ class _AdhanMetrics {
         gapContent +
         gapStop;
     final remaining = math.max(96.0, height - fixed - 12);
-    var orbit = math.min(width - padH * 2, remaining * 0.56);
+    var orbit = math.min(width - padH * 2, remaining * 0.58);
     orbit = orbit.clamp(96.0, 256.0);
     var contentH = math.min(190.0, remaining - orbit);
     final contentMin = extreme ? 56.0 : 76.0;

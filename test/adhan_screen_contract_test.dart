@@ -590,7 +590,9 @@ void main() {
       );
       expect(find.text('رواه البخاري · ٦١٤'), findsOneWidget);
       expect(find.text('إيقاف الأذان'), findsNothing);
-      expect(find.text('إغلاق'), findsOneWidget);
+      // الإغلاق إكس علوي فقط بتسمية دلالية، بلا نص سفلي.
+      expect(find.bySemanticsLabel('إغلاق'), findsOneWidget);
+      expect(find.text('إغلاق'), findsNothing);
       expect(find.text('إعادة الأذان'), findsNothing);
       expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
       expect(find.textContaining('الصلاة التالية'), findsNothing);
@@ -679,7 +681,7 @@ void main() {
         );
         // مدار الشمس حاضر، وبلا عبارة نداء ولا موجة. حجمه
         // بمقياسه: أكبر من ١٨٠ عند ٣٧٥، و١٦٠ فأكثر عند ٣٢٠
-        // القصير (١٦١٫٢٨ بالقياسات الحالية) بلا قصّ.
+        // القصير (١٦١٫٢٤ بالقياسات الحالية) بلا قصّ.
         expect(find.text('حيّ على الصلاة، حيّ على الفلاح'), findsNothing);
         final orbit = tester.getSize(find.byKey(const Key('adhan-orbit')));
         if (size.width > 340) {
