@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- مزوّد انتقالي لنسخة ويدجت محذوفة على الشاشة: keyguard فلا يظهر في المنتقي، ويرسم أقرب ويدجت باقية. -->
+<!-- الكحلي العملي رقم ١: الحجم الافتراضي كما اعتمده أحمد، ومعاينة محتوى حقيقية بلا صورة قديمة. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp" android:minHeight="110dp"
     android:minResizeWidth="110dp" android:minResizeHeight="40dp"
+    android:targetCellWidth="2" android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_ramadan_square" android:previewLayout="@layout/widget_ramadan_square"
     android:widgetCategory="keyguard" android:description="@string/widget_ramadan_desc" />

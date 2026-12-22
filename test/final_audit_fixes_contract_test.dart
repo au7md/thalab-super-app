@@ -116,14 +116,14 @@ void main() {
   });
 
   group('وثائق قديمة', () {
-    test('CHANGELOG وREADME على 6 ويدجت و14 أذان + 3', () {
+    test('CHANGELOG وREADME على 4 ويدجت و14 أذان + 3', () {
       final changelog = read('CHANGELOG.md');
       final readme = read('README.md');
-      expect(changelog, contains('6 ويدجت'));
+      expect(changelog, contains('4 ويدجت'));
       expect(changelog, contains('أذان مدمج 14 + منبّه قبل الفجر 3'));
       expect(changelog, isNot(contains('9 ويدجت')));
       expect(changelog, isNot(contains('أذان مدمج 18')));
-      expect(readme, contains('6 ويدجت للشاشة الرئيسية'));
+      expect(readme, contains('4 ويدجت للشاشة الرئيسية'));
       expect(readme, isNot(contains('9 ويدجت')));
     });
 

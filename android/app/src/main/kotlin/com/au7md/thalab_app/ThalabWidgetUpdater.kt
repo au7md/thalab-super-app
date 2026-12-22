@@ -14,7 +14,7 @@ import android.widget.RemoteViews
 import java.util.Calendar
 
 // =============================================================================
-// معمارية واحدة للويدجت الست المعتمدة: قاعدة مشتركة + مُحدِّث مركزي.
+// معمارية واحدة للويدجت الأربع المعتمدة: قاعدة مشتركة + مُحدِّث مركزي.
 // التحديث: عند وقت الصلاة القادمة بالضبط (منبّه دقيق كما كان)،
 // وكل دقيقة بمنبّه غير دقيق لنصوص «بعد كذا دقيقة» وذكر الوقت —
 // لا تحديث كل ثانية مكلف للبطارية، والعدّادات الحية Chronometer
@@ -41,9 +41,14 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
             )
             setInt(
                 R.id.w_root, "setBackgroundResource",
-                R.drawable.widget_glass_prayer
+                ThalabWidgetTheme.backgroundResource(
+                    ThalabWidgetTheme.custom(context)
+                )
             )
-            setTextColor(R.id.w_fallback_text, ThalabWidgetTheme.INK)
+            setTextColor(
+                R.id.w_fallback_text,
+                ThalabWidgetTheme.custom(context).ink
+            )
             setTextViewText(
                 R.id.w_fallback_text,
                 ThalabLocale.pick(
@@ -96,12 +101,13 @@ object ThalabWidgetUpdater {
     private const val REQ_REFRESH = 4242
     private const val REQ_MINUTE = 4243
 
-    /** الويدجت الخمس المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
+    /** الويدجت الأربع المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
     val providers: List<Class<out ThalabWidgetBase>> = listOf(
         ThalabPrayerNightWidgetReceiver::class.java,
         ThalabRamadanWidgetReceiver::class.java,
         ThalabMusicWidgetReceiver::class.java,
         ThalabShortcutsWidgetReceiver::class.java,
+        // سبحة محذوفة: tombstone يرسم الاختصارات للنسخ القديمة.
         ThalabTasbihRingWidgetReceiver::class.java,
         // tombstones: مزوّدات محذوفة نهائيًا، تُحدَّث مع النبضة
         // وترسم أقرب ويدجت باقية، ولا تظهر في المنتقي (keyguard).

@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_glass_ramadan" android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="11dp" android:paddingBottom="11dp" android:gravity="center_vertical">
-
-    <TextView android:id="@+id/w_big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#F0B27A" android:textSize="32sp" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false"  />
-    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
-        <TextView android:id="@+id/w_body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#F4EFE4" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false"  />
-        <TextView android:id="@+id/w_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#C9C2B2" android:textSize="12sp" android:maxLines="1" android:includeFontPadding="false" android:layout_marginTop="2dp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_navy_surface" android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:gravity="center_vertical" android:layoutDirection="locale">
+    <ImageView android:id="@+id/w_icon" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/widget_navy_ic_lantern" android:tint="#F2A65A" android:scaleType="fitCenter" android:contentDescription="@null" />
+    <TextView android:id="@+id/w_big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="32sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false" android:ellipsize="end" android:layout_marginStart="10dp" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:orientation="vertical">
+        <TextView android:id="@+id/w_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false" android:ellipsize="end"  />
+        <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#C7D2E8" android:textSize="12sp" android:fontFamily="sans-serif" android:maxLines="1" android:includeFontPadding="false" android:ellipsize="end" android:layout_marginTop="2dp" />
     </LinearLayout>
-    <ImageView android:id="@+id/w_fox" android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/widget_fox" android:scaleType="fitCenter" android:contentDescription="@null"  />
-
 </LinearLayout>

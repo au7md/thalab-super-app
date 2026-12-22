@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_prayer_desc">Next prayer, countdown, both dates and the six times, with customizable shortcuts</string>
-    <string name="widget_ramadan_desc">Days until Ramadan; iftar and suhoor in the month</string>
-    <string name="widget_music_desc">Audio: play, pause and skip 10 seconds</string>
-    <string name="widget_shortcuts_desc">Mushaf, adhkar, qibla and QR</string>
-    <string name="widget_tasbih_desc">Count dhikr from the home screen with a progress ring and a goal of 100</string>
+    <string name="widget_prayer_desc">Next prayer countdown, location, Hijri date and six prayer times</string>
+    <string name="widget_ramadan_desc">Days until Ramadan, with iftar and suhoor in the month</string>
+    <string name="widget_music_desc">Audio cover, progress and previous, play and next controls</string>
+    <string name="widget_shortcuts_desc">Four practical shortcuts you can customize in app settings</string>
 </resources>

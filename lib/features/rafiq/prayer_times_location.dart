@@ -25,19 +25,6 @@ extension _PrayerTimesLocation on _PrayerTimesScreenState {
     );
     _hijriOffset = offset.clamp(-2, 2);
     _loadNotifSummary(prefs);
-    final shortcuts = normalizePrayerWidgetShortcuts(
-      prefs.getString(prayerWidgetShortcut1Key),
-      prefs.getString(prayerWidgetShortcut2Key),
-    );
-    _widgetShortcut1 = shortcuts.$1;
-    _widgetShortcut2 = shortcuts.$2;
-    _widgetStyle = normalizePrayerWidgetStyle(
-      prefs.getString(prayerWidgetStyleKey),
-    );
-    _widgetShowShortcuts = prefs.getBool(prayerWidgetShowShortcutsKey) ?? true;
-    _widgetShowDates = prefs.getBool(prayerWidgetShowDatesKey) ?? true;
-    _widgetShowAdhkar = prefs.getBool(prayerWidgetShowAdhkarKey) ?? true;
-
     _calculatePrayerTimes();
     if (lat == null || lng == null) {
       _updateLocationOnline(explicit: false);

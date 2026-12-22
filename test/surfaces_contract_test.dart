@@ -38,13 +38,12 @@ void main() {
       'ThalabPrayerCombinedWidget.kt',
     );
     expect(widget, isNot(contains('View.INVISIBLE')));
-    expect(widget, contains('views.setTextViewText(nameIds[i], "—")'));
-    expect(widget, contains('views.setTextViewText(timeIds[i], "—")'));
-    // خلايا اللوح الزجاجي ممتلئة حتى بلا بيانات: سطح الخلية
-    // الزجاجي العادي والمضيء، بلا خلايا v2 ولا تذكرة قديمة
-    // ولا cellBg من النظام السابق.
-    expect(widget, contains('R.drawable.widget_glass_cell'));
-    expect(widget, contains('R.drawable.widget_glass_on'));
+    expect(widget, contains('slot?.second ?: "—"'));
+    expect(widget, contains('if (slot == null) "—"'));
+    // خلايا الكحلي العملي ممتلئة حتى بلا بيانات، وسطحها
+    // يتبع قاعدة التخصيص (كحلي/فاتح/داكن) بدل الزجاج القديم.
+    expect(widget, contains('cellResource(custom, active)'));
+    expect(widget, isNot(contains('widget_glass')));
     expect(widget, isNot(contains('widget_v2_cell')));
     expect(widget, isNot(contains('cellBg')));
     expect(widget, isNot(contains('ticket')));

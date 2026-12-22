@@ -48,7 +48,10 @@ void main() {
       expect(arabic['app_name'], 'الثعلب');
       expect(english['app_name'], 'Althalab');
       expect(fallback['app_name'], 'Althalab');
-      expect(arabic['widget_prayer_label'], 'الصلاة المجمعة');
+      expect(arabic['widget_prayer_label'], 'مواقيت الصلاة');
+      expect(arabic['widget_music_label'], 'الصوتيات');
+      expect(arabic['widget_ramadan_label'], 'عدّاد رمضان');
+      expect(arabic.containsKey('widget_tasbih_label'), isFalse);
       expect(arabic['widget_shortcuts_label'], 'اختصارات الثعلب');
       expect(arabic.containsKey('widget_rafiqi_label'), isFalse);
     });
@@ -64,15 +67,27 @@ void main() {
       );
       expect(manifest, contains('ThalabRafiqiWidgetReceiver'));
 
-      // تخطيطات الويدجت الخمس بلا نص عربي صلب؛ النصوص من Kotlin
-      // عبر ThalabLocale.pick أو موارد values-ar/values-en.
+      // تخطيطات الويدجت الأربع ومعايناتها بلا نص عربي صلب؛
+      // النصوص من Kotlin عبر ThalabLocale.pick أو موارد
+      // values-ar/values-en، فتتناسق العربية والإنجليزية.
       for (final layout in [
-        'widget_prayer_square.xml',
         'widget_prayer_wide.xml',
-        'widget_ramadan_square.xml',
+        'widget_prayer_square.xml',
+        'widget_prayer_strip.xml',
+        'widget_prayer_preview.xml',
+        'widget_music_strip.xml',
+        'widget_music_wide.xml',
         'widget_music_square.xml',
-        'widget_tasbih_square.xml',
+        'widget_music_preview.xml',
         'widget_shortcuts_square.xml',
+        'widget_shortcuts_wide.xml',
+        'widget_shortcuts_strip.xml',
+        'widget_shortcuts_preview.xml',
+        'widget_ramadan_square.xml',
+        'widget_ramadan_wide.xml',
+        'widget_ramadan_strip.xml',
+        'widget_ramadan_preview.xml',
+        'widget_fallback.xml',
       ]) {
         final xml = File('android/app/src/main/res/layout/$layout')
             .readAsStringSync();

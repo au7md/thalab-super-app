@@ -373,6 +373,208 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsFontPreview => 'الثعلب رفيقك في الصلاة والذكر · 12:30';
 
   @override
+  String get settingsWidgetsTitle => 'ويدجت الشاشة الرئيسية';
+
+  @override
+  String get settingsWidgetsSub =>
+      'الكحلي العملي: الصلاة والصوتيات والاختصارات ورمضان، بشكلها وحجمها المعتمدين';
+
+  @override
+  String get widgetCustomTitle => 'قاعدة تخصيص الويدجت';
+
+  @override
+  String get widgetCustomSub =>
+      'معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا';
+
+  @override
+  String get widgetCustomPreview => 'المعاينة';
+
+  @override
+  String get widgetCustomPreviewHint =>
+      'الصلاة ٤×٢ · الصوتيات ٤×١ · الاختصارات ورمضان ٢×٢';
+
+  @override
+  String get widgetCustomSurface => 'السطح';
+
+  @override
+  String get widgetCustomSurfaceNavy => 'كحلي';
+
+  @override
+  String get widgetCustomSurfaceLight => 'فاتح';
+
+  @override
+  String get widgetCustomSurfaceDark => 'داكن';
+
+  @override
+  String get widgetCustomOpacity => 'شفافية السطح';
+
+  @override
+  String get widgetCustomOpacitySolid => 'صلب';
+
+  @override
+  String get widgetCustomOpacitySoft => 'ناعم';
+
+  @override
+  String get widgetCustomOpacityTranslucent => 'شفاف';
+
+  @override
+  String get widgetCustomAccent => 'لون اللمسة';
+
+  @override
+  String get widgetCustomAccentOrange => 'برتقالي';
+
+  @override
+  String get widgetCustomAccentGold => 'ذهبي';
+
+  @override
+  String get widgetCustomAccentTeal => 'أخضر مائي';
+
+  @override
+  String get widgetCustomAccentBlue => 'أزرق';
+
+  @override
+  String get widgetCustomAccentRose => 'وردي';
+
+  @override
+  String get widgetCustomRadius => 'استدارة الحواف';
+
+  @override
+  String get widgetCustomRadiusCompact => 'أقل';
+
+  @override
+  String get widgetCustomRadiusBalanced => 'معتمدة';
+
+  @override
+  String get widgetCustomRadiusRound => 'أكبر';
+
+  @override
+  String get widgetCustomTextSize => 'حجم الخط';
+
+  @override
+  String get widgetCustomTextCompact => 'أصغر';
+
+  @override
+  String get widgetCustomTextBalanced => 'متوازن';
+
+  @override
+  String get widgetCustomTextLarge => 'أكبر';
+
+  @override
+  String get widgetCustomPrayerSection => 'ويدجت الصلاة';
+
+  @override
+  String get widgetCustomShowFox => 'الثعلب الصغير';
+
+  @override
+  String get widgetCustomShowLocation => 'الموقع';
+
+  @override
+  String get widgetCustomShowHijri => 'التاريخ الهجري';
+
+  @override
+  String get widgetCustomShowPrayerIcons => 'أيقونات المواقيت';
+
+  @override
+  String get widgetCustomCountdownSeconds => 'الثواني في العدّاد';
+
+  @override
+  String get widgetCustomAudioSection => 'ويدجت الصوتيات';
+
+  @override
+  String get widgetCustomShowAudioProgress => 'شريط التقدم';
+
+  @override
+  String get widgetCustomShortcutsSection => 'الاختصارات';
+
+  @override
+  String get widgetCustomShowShortcutLabels => 'أسماء الاختصارات';
+
+  @override
+  String get widgetCustomShortcutFirst => 'الاختصار الأول';
+
+  @override
+  String get widgetCustomShortcutSecond => 'الاختصار الثاني';
+
+  @override
+  String get widgetCustomShortcutThird => 'الاختصار الثالث';
+
+  @override
+  String get widgetCustomShortcutFourth => 'الاختصار الرابع';
+
+  @override
+  String get widgetShortcutMushaf => 'المصحف';
+
+  @override
+  String get widgetShortcutAdhkar => 'الأذكار';
+
+  @override
+  String get widgetShortcutGallery => 'المعرض';
+
+  @override
+  String get widgetShortcutMore => 'المزيد';
+
+  @override
+  String get widgetShortcutQibla => 'القبلة';
+
+  @override
+  String get widgetShortcutCalendar => 'التقويم';
+
+  @override
+  String get widgetShortcutQr => 'QR';
+
+  @override
+  String get widgetShortcutMusic => 'الصوتيات';
+
+  @override
+  String get widgetShortcutRamadan => 'رمضان';
+
+  @override
+  String get widgetCustomRamadanSection => 'ويدجت رمضان';
+
+  @override
+  String get widgetCustomShowRamadanDua => 'سطر الدعاء';
+
+  @override
+  String get widgetCustomReset => 'الرجوع للكحلي المعتمد';
+
+  @override
+  String get widgetCustomResetHint =>
+      'يرجع الشكل والحجم والاختصارات كما اعتمدتها بالضبط';
+
+  @override
+  String get widgetCustomApplied => 'يُطبق فورًا على الويدجت الموجودة';
+
+  @override
+  String get widgetPreviewNext => 'الفجر خلال';
+
+  @override
+  String get widgetPreviewLocation => 'القاهرة، مصر';
+
+  @override
+  String get widgetPreviewHijri => '١٣ رجب ١٤٤٨ هـ';
+
+  @override
+  String get widgetPreviewPrayerTimes => '٥:١٤|٦:٤٧|١١:٥٥|٢:٤١|٥:٠٠|٦:٢٣';
+
+  @override
+  String get widgetHijriSuffix => 'هـ';
+
+  @override
+  String get widgetPreviewTrack => 'سورة الكهف';
+
+  @override
+  String get widgetPreviewArtist => 'مشاري راشد العفاسي';
+
+  @override
+  String get widgetPreviewRamadanDays => '٥٨';
+
+  @override
+  String get widgetPreviewRamadanLabel => 'يومًا لرمضان';
+
+  @override
+  String get widgetPreviewRamadanDua => 'اللهم بلّغنا رمضان';
+
+  @override
   String get onboardingPermsRequired =>
       'فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.';
 
@@ -7913,58 +8115,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerSettingsCrescent => 'رؤية الهلال — التاريخ الهجري';
-
-  @override
-  String get prayerWidgetShortcuts => 'اختصارا ويدجت الصلاة';
-
-  @override
-  String get prayerWidgetShortcutsHint =>
-      'اختر نمط الويدجت واختصاريه وما يظهر فيه على الشاشة الرئيسية.';
-
-  @override
-  String get prayerWidgetShortcutFirst => 'الاختصار الأول';
-
-  @override
-  String get prayerWidgetShortcutSecond => 'الاختصار الثاني';
-
-  @override
-  String get prayerWidgetShortcutMushaf => 'المصحف';
-
-  @override
-  String get prayerWidgetShortcutTasbih => 'السبحة';
-
-  @override
-  String get prayerWidgetShortcutQibla => 'القبلة';
-
-  @override
-  String get prayerWidgetShortcutAdhkar => 'الأذكار';
-
-  @override
-  String get prayerWidgetShortcutQr => 'QR';
-
-  @override
-  String get prayerWidgetShortcutCalendar => 'التقويم';
-
-  @override
-  String get prayerWidgetStyle => 'نمط الويدجت';
-
-  @override
-  String get prayerWidgetStyleBalanced => 'متوازن';
-
-  @override
-  String get prayerWidgetStyleHero => 'عدّاد بارز';
-
-  @override
-  String get prayerWidgetStyleTimes => 'مواقيت بارزة';
-
-  @override
-  String get prayerWidgetShowShortcuts => 'إظهار الاختصارين';
-
-  @override
-  String get prayerWidgetShowDates => 'إظهار التاريخين';
-
-  @override
-  String get prayerWidgetShowAdhkar => 'إظهار حبة الأذكار';
 
   @override
   String get prayerMadhabMajorityShort => 'شافعي ومالكي وحنبلي';
