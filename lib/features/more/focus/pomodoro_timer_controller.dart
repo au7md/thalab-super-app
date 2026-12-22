@@ -59,7 +59,7 @@ extension _PomodoroController on FocusTimerController {
   void setWork(int min) {
     // تغيير المدة في منتصف جلسة موقوفة كان يصفّر التقدم بصمت.
     if (isWork && phaseStarted) return;
-    workMin = min;
+    workMin = min.clamp(1, 240);
     if (isWork) secondsLeft = min * 60;
     notifyListeners();
     _persist();
@@ -67,7 +67,7 @@ extension _PomodoroController on FocusTimerController {
 
   void setBreak(int min) {
     if (!isWork && phaseStarted) return;
-    breakMin = min;
+    breakMin = min.clamp(1, 90);
     if (!isWork && !isLongBreak) {
       breakPhaseMin = min;
       secondsLeft = min * 60;

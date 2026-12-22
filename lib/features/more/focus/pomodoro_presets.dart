@@ -138,27 +138,8 @@ extension _PomodoroPresets on _PomodoroProScreenState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const MoreCornerIcon(
-                icon: Icons.tune_rounded,
-                accent: MoreCornerColors.focus,
-                size: 42,
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Text(
-                  l10n.focusCustomizeTitle,
-                  style: TextStyle(
-                    fontWeight: ThalabType.heavy,
-                    fontSize: ThalabType.title,
-                    color: ThalabPalette.text(context),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
+          _groupLabel(context, l10n.focusGroupTimeCycle),
+          const SizedBox(height: 14),
           _durationLabel(
             context,
             icon: Icons.weekend_rounded,
@@ -241,7 +222,9 @@ extension _PomodoroPresets on _PomodoroProScreenState {
               onPick: _setDailyGoal,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 20),
+          _groupLabel(context, l10n.focusGroupAutoStart),
+          const SizedBox(height: 6),
           _toggleRow(
             context,
             l10n.focusAutoStartBreak,
@@ -254,6 +237,9 @@ extension _PomodoroPresets on _PomodoroProScreenState {
             _c.autoStartWork,
             _c.setAutoStartWork,
           ),
+          const SizedBox(height: 14),
+          _groupLabel(context, l10n.focusGroupAlertsCalm),
+          const SizedBox(height: 6),
           _toggleRow(
             context,
             l10n.focusFinishSound,
@@ -298,7 +284,41 @@ extension _PomodoroPresets on _PomodoroProScreenState {
                 ),
               ),
             ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.notifications_active_outlined,
+                size: 16,
+                color: ThalabPalette.muted(context),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  l10n.focusTimerNote,
+                  style: TextStyle(
+                    fontSize: ThalabType.captionLg,
+                    color: ThalabPalette.muted(context),
+                    height: ThalabType.captionLineHeight,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _groupLabel(BuildContext context, String text) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontWeight: ThalabType.heavy,
+        fontSize: ThalabType.bodyLg,
+        color: ThalabPalette.readable(context, MoreCornerColors.focus),
+        height: 1.35,
       ),
     );
   }

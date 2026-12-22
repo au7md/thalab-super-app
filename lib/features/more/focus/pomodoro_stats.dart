@@ -15,32 +15,25 @@ extension _PomodoroStats on _PomodoroProScreenState {
       _hub.dailyFocusGoalMinutes,
       (m, e) => e.value.minutes > m ? e.value.minutes : m,
     );
+    // مدى الإحصاءات: ٧/٣٠ يومًا أو كل السجل (سنة ويوم كحد أقصى
+    // لعمر السجل، فـ٤٠٠ يوم تغطيه كله).
+    final rangeDays = _statsRangeDays == 0 ? 400 : _statsRangeDays;
+    final rangeMinutes = focusMinutesLastDays(
+      _hub.focusHistory,
+      DateTime.now(),
+      rangeDays,
+    );
+    final avgSession = focusAverageSessionMinutes(
+      _hub.totalFocusMinutes,
+      _hub.pomodoroCount,
+    );
     return _panel(
       context,
       accent: MoreCornerColors.focus,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const MoreCornerIcon(
-                icon: Icons.insights_rounded,
-                accent: MoreCornerColors.focus,
-                size: 42,
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Text(
-                  l10n.focusStatsTitle,
-                  style: TextStyle(
-                    fontWeight: ThalabType.heavy,
-                    fontSize: ThalabType.title,
-                    color: ThalabPalette.text(context),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          _rangeRow(context, l10n),
           const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,8 +50,12 @@ extension _PomodoroStats on _PomodoroProScreenState {
                 context,
                 icon: Icons.calendar_view_week_rounded,
                 accent: ThalabPalette.gold,
-                label: l10n.focusStatWeek,
-                value: '${_hub.focusWeekMinutes}',
+                label: _statsRangeDays == 7
+                    ? l10n.focusStatWeek
+                    : _statsRangeDays == 30
+                    ? l10n.focusStatMonth
+                    : l10n.focusStatAllMinutes,
+                value: '$rangeMinutes',
               ),
               const SizedBox(width: 8),
               _statTile(
@@ -76,14 +73,6 @@ extension _PomodoroStats on _PomodoroProScreenState {
             children: [
               _statTile(
                 context,
-                icon: Icons.functions_rounded,
-                accent: ThalabPalette.clay,
-                label: l10n.focusStatTotal,
-                value: '${_hub.pomodoroCount} / ${_hub.totalFocusMinutes}',
-              ),
-              const SizedBox(width: 8),
-              _statTile(
-                context,
                 icon: Icons.emoji_events_rounded,
                 accent: ThalabPalette.gold,
                 label: l10n.focusStatBestDay,
@@ -92,106 +81,52 @@ extension _PomodoroStats on _PomodoroProScreenState {
               const SizedBox(width: 8),
               _statTile(
                 context,
-                icon: Icons.timeline_rounded,
-                accent: ThalabPalette.peach,
-                label: l10n.focusStatLongestStreak,
-                value: '${_hub.focusLongestStreakDays}',
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _statTile(
-                context,
-                icon: Icons.calendar_month_rounded,
-                accent: MoreCornerColors.focus,
-                label: l10n.focusStatMonth,
-                value:
-                    '${focusMinutesLastDays(_hub.focusHistory, DateTime.now(), 30)}',
-              ),
-              const SizedBox(width: 8),
-              _statTile(
-                context,
                 icon: Icons.timer_outlined,
-                accent: ThalabPalette.gold,
+                accent: MoreCornerColors.focus,
                 label: l10n.focusStatAvgSession,
-                value:
-                    focusAverageSessionMinutes(
-                          _hub.totalFocusMinutes,
-                          _hub.pomodoroCount,
-                        ) ==
-                        null
-                    ? '—'
-                    : focusAverageSessionMinutes(
-                        _hub.totalFocusMinutes,
-                        _hub.pomodoroCount,
-                      )!.toStringAsFixed(0),
+                value: avgSession == null ? '—' : avgSession.toStringAsFixed(0),
               ),
               const SizedBox(width: 8),
               _statTile(
                 context,
-                icon: Icons.insights_rounded,
-                accent: ThalabPalette.clay,
-                label: l10n.focusStatAvgActiveDay,
+                icon: Icons.flag_rounded,
+                accent: ThalabPalette.ember,
+                label: l10n.focusStatGoalDaysRange,
                 value:
-                    focusAveragePerActiveDayLastDays(
-                          _hub.focusHistory,
-                          DateTime.now(),
-                          30,
-                        ) ==
-                        null
-                    ? '—'
-                    : focusAveragePerActiveDayLastDays(
-                        _hub.focusHistory,
-                        DateTime.now(),
-                        30,
-                      )!.toStringAsFixed(0),
+                    '${focusGoalHitDaysLastDays(_hub.focusHistory, DateTime.now(), rangeDays, _hub.dailyFocusGoalMinutes)}',
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _statTile(
-                context,
-                icon: Icons.emoji_events_outlined,
-                accent: ThalabPalette.ember,
-                label: l10n.focusStatGoalDays,
-                value:
-                    '${focusGoalHitDaysLastDays(_hub.focusHistory, DateTime.now(), 7, _hub.dailyFocusGoalMinutes)}',
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                    () {
-                      final delta = focusWeekDeltaMinutes(
-                        _hub.focusHistory,
-                        DateTime.now(),
-                      );
-                      if (delta > 0) {
-                        return l10n.focusStatWeekDeltaUp('$delta');
-                      }
-                      if (delta < 0) {
-                        return l10n.focusStatWeekDeltaDown('${-delta}');
-                      }
-                      return l10n.focusStatWeekDeltaSame;
-                    }(),
-                    style: TextStyle(
-                      fontSize: ThalabType.bodySm,
-                      fontWeight: ThalabType.heavy,
-                      color: ThalabPalette.muted(context),
-                      height: ThalabType.captionLineHeight,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            '${l10n.focusStatTotal}: '
+            '${_hub.pomodoroCount} / ${_hub.totalFocusMinutes} · '
+            '${l10n.focusStatLongestStreak}: '
+            '${_hub.focusLongestStreakDays}',
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.muted(context),
+              height: ThalabType.captionLineHeight,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            () {
+              final delta = focusWeekDeltaMinutes(
+                _hub.focusHistory,
+                DateTime.now(),
+              );
+              if (delta > 0) return l10n.focusStatWeekDeltaUp('$delta');
+              if (delta < 0) return l10n.focusStatWeekDeltaDown('${-delta}');
+              return l10n.focusStatWeekDeltaSame;
+            }(),
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.muted(context),
+              height: ThalabType.captionLineHeight,
+            ),
           ),
           const SizedBox(height: 18),
           Text(
@@ -306,6 +241,83 @@ extension _PomodoroStats on _PomodoroProScreenState {
   /// بلاطة إحصاء صغيرة مخصصة اللون داخل كارت الإحصاء.
 
   /// بلاطة إحصاء صغيرة مخصصة اللون داخل كارت الإحصاء.
+  /// مبدّل مدى الإحصاءات: ٧ أيام / ٣٠ يومًا / الكل.
+  Widget _rangeRow(BuildContext context, AppLocalizations l10n) {
+    final dark = ThalabPalette.isDark(context);
+    final options = <(int, String)>[
+      (7, l10n.focusRange7),
+      (30, l10n.focusRange30),
+      (0, l10n.focusRangeAll),
+    ];
+    return Row(
+      children: [
+        for (var i = 0; i < options.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: _statsRangeDays == options[i].$1,
+              label: options[i].$2,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(ThalabRadius.pill),
+                  onTap: () {
+                    Haptics.selectionClick();
+                    _statsRangeDays = options[i].$1;
+                    _sectionTick.value++;
+                  },
+                  child: AnimatedContainer(
+                    duration: MediaQuery.of(context).disableAnimations
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: _statsRangeDays == options[i].$1
+                          ? MoreCornerColors.focus.withValues(
+                              alpha: dark ? 0.30 : 0.18,
+                            )
+                          : MoreCornerColors.focus.withValues(
+                              alpha: dark ? 0.10 : 0.06,
+                            ),
+                      borderRadius: BorderRadius.circular(ThalabRadius.pill),
+                      border: Border.all(
+                        color: _statsRangeDays == options[i].$1
+                            ? MoreCornerColors.focus.withValues(alpha: 0.6)
+                            : ThalabPalette.border(context),
+                      ),
+                    ),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        options[i].$2,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontWeight: _statsRangeDays == options[i].$1
+                              ? ThalabType.heavy
+                              : ThalabType.semibold,
+                          fontSize: ThalabType.body,
+                          height: 1.35,
+                          color: _statsRangeDays == options[i].$1
+                              ? ThalabPalette.readable(
+                                  context,
+                                  MoreCornerColors.focus,
+                                )
+                              : ThalabPalette.text(context),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _statTile(
     BuildContext context, {
     required IconData icon,
