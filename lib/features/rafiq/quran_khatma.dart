@@ -1082,60 +1082,63 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     final l10n = AppLocalizations.of(context);
     return _MushafCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        children: [
-          for (final page in ward)
-            Builder(
-              builder: (context) {
-                final done = plan.completedPages.contains(page);
-                final current = !done && page == plan.currentPage;
-                final first = quran.getPageData(page).first;
-                return ListTile(
-                  dense: true,
-                  leading: Icon(
-                    done
-                        ? Icons.check_circle_rounded
-                        : current
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: done || current
-                        ? ThalabPalette.orange
-                        : _mushafMuted(context),
-                  ),
-                  title: Text(
-                    _uiDigits(context, l10n.mushafKhatmaWardPage(page)),
-                    style: TextStyle(
-                      color: _mushafInk(context),
-                      fontWeight: current ? FontWeight.w900 : FontWeight.w700,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            for (final page in ward)
+              Builder(
+                builder: (context) {
+                  final done = plan.completedPages.contains(page);
+                  final current = !done && page == plan.currentPage;
+                  final first = quran.getPageData(page).first;
+                  return ListTile(
+                    dense: true,
+                    leading: Icon(
+                      done
+                          ? Icons.check_circle_rounded
+                          : current
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      color: done || current
+                          ? ThalabPalette.orange
+                          : _mushafMuted(context),
                     ),
-                  ),
-                  subtitle: Text(
-                    _uiDigits(
-                      context,
-                      l10n.mushafVerseRef(
-                        quran.getSurahNameArabic(first['surah'] as int),
-                        first['start'] as int,
+                    title: Text(
+                      _uiDigits(context, l10n.mushafKhatmaWardPage(page)),
+                      style: TextStyle(
+                        color: _mushafInk(context),
+                        fontWeight: current ? FontWeight.w900 : FontWeight.w700,
                       ),
                     ),
-                    style: TextStyle(color: _mushafMuted(context)),
-                  ),
-                  trailing: Text(
-                    done
-                        ? l10n.mushafKhatmaPageDone
-                        : current
-                        ? l10n.mushafKhatmaPageCurrent
-                        : l10n.mushafKhatmaPageNext,
-                    style: TextStyle(
-                      color: _mushafMuted(context),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                    subtitle: Text(
+                      _uiDigits(
+                        context,
+                        l10n.mushafVerseRef(
+                          quran.getSurahNameArabic(first['surah'] as int),
+                          first['start'] as int,
+                        ),
+                      ),
+                      style: TextStyle(color: _mushafMuted(context)),
                     ),
-                  ),
-                  onTap: () => _startReading(plan, page),
-                );
-              },
-            ),
-        ],
+                    trailing: Text(
+                      done
+                          ? l10n.mushafKhatmaPageDone
+                          : current
+                          ? l10n.mushafKhatmaPageCurrent
+                          : l10n.mushafKhatmaPageNext,
+                      style: TextStyle(
+                        color: _mushafMuted(context),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    onTap: () => _startReading(plan, page),
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

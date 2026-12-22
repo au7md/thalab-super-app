@@ -434,9 +434,9 @@ void main() {
       // الأذكار: بعد الصلاة افتراضيًا 30 دقيقة، والنص كامل
       // يلتف، وتذكير رمضان ليس في هذا التبويب. التبويبات قد
       // تكون تمررت خارج الشاشة بعد بطاقات الصلوات، فنرجع لها.
-      await tester.ensureVisible(find.text('الأذكار'));
+      await tester.ensureVisible(find.text('الأذكار').first);
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('الأذكار'));
+      await tester.tap(find.text('الأذكار').first);
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
       expect(find.textContaining('بعد كل صلاة بـ 30 دقائق'), findsOneWidget);
@@ -446,9 +446,9 @@ void main() {
       // المزيد: تذكير رمضان هنا ضمن «تنبيهات أخرى»، وهي أعلى
       // من «ساعات الهدوء»، وخيارا
       // قناة الوسائط وقفل الصوت موجودان والتابع معطَّل بدونها.
-      await tester.ensureVisible(find.text('المزيد'));
+      await tester.ensureVisible(find.text('المزيد').first);
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('المزيد'));
+      await tester.tap(find.text('المزيد').first);
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('تنبيهات أخرى'), findsOneWidget);
       expect(find.textContaining('رمضان'), findsWidgets);

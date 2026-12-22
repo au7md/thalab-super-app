@@ -249,7 +249,7 @@ void main() {
         .dy;
     final medallionDy = tester.getCenter(find.text('٥').last).dy;
     expect(verseDy, lessThan(medallionDy));
-    expect(find.bySemanticsLabel('قالب الكارت'), findsNWidgets(6));
+    expect(find.bySemanticsLabel(RegExp(r'^قالب الكارت')), findsNWidgets(6));
     // التخصيص ٤ مجموعات قابلة للطي: المقاس/النص/العناصر مطوية.
     expect(find.text('مربع ١:١'), findsOneWidget);
     expect(find.text('عريض ١٦:٩'), findsOneWidget);

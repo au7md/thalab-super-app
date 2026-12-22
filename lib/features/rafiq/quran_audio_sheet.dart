@@ -608,7 +608,6 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
         fontSize: 12.5,
         fontWeight: FontWeight.w800,
       ),
-      visualDensity: VisualDensity.compact,
       backgroundColor: _softCard,
       side: BorderSide(color: _ink.withValues(alpha: 0.16)),
       selected: selected,

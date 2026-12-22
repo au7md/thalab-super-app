@@ -859,7 +859,6 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
               ),
-              visualDensity: VisualDensity.compact,
               backgroundColor: _editorCard,
               side: BorderSide(
                 color: ThalabPalette.orange.withValues(alpha: 0.35),
@@ -878,7 +877,6 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
           ),
           IconButton(
             tooltip: l10n.mushafCardFontSmaller,
-            visualDensity: VisualDensity.compact,
             onPressed: _fontSize > 18
                 ? () => setState(
                     () => _fontSize = (_fontSize - 1).clamp(18.0, 34.0),
@@ -888,7 +886,6 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
           ),
           IconButton(
             tooltip: l10n.mushafCardFontBigger,
-            visualDensity: VisualDensity.compact,
             onPressed: _fontSize < 34
                 ? () => setState(
                     () => _fontSize = (_fontSize + 1).clamp(18.0, 34.0),

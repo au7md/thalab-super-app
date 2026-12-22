@@ -203,7 +203,7 @@ void main() {
     // القارئ يعرضها «صفحة ٢٣ / ٦٠٤» في حبة الانتقال.
     await t.tap(hit153);
     await _pump(t, 8);
-    expect(find.textContaining('صفحة ٢٣'), findsOneWidget);
+    expect(find.textContaining('٢٣ / ٦٠٤'), findsOneWidget);
     expect(find.textContaining('آية ١٥٣'), findsWidgets);
     expect(t.takeException(), isNull);
     await unmountScreen(t);

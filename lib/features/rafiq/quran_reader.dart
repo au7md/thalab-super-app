@@ -608,7 +608,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final enabled = target >= 1 && target <= 604;
     return IconButton(
       tooltip: next ? l10n.mushafNextPage : l10n.mushafPreviousPage,
-      visualDensity: VisualDensity.compact,
       icon: Icon(
         (next == isRtl)
             ? Icons.chevron_left_rounded
