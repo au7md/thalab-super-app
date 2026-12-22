@@ -1,6 +1,6 @@
 // المصحف بالمحاكاة المعتمدة: رئيسية مضغوطة، بحث سورة/صفحة فقط،
 // علامات/مفضلة بتبويبين، ختمة بمهام وتفاصيل وزر ختمة جديدة،
-// وقارئ مصوّر فقط بشريط أرقام آيات هادئ وكارت آية ومحرر مشاركة.
+// وقارئ نصي تفاعلي: آيات قابلة للضغط وكارت آية ومحرر مشاركة.
 
 import 'dart:convert';
 
@@ -107,7 +107,9 @@ void main() {
     await _pump(tester);
     await tester.tap(find.textContaining('علامة محفوظة'));
     await _pump(tester, 20);
-    expect(find.text('آيات الصفحة'), findsOneWidget);
+    // لا شريط أرقام آيات: شريط تنقل سفلي برقم الصفحة، وبطاقة
+    // الآية مفتوحة فوق الصفحة النصية.
+    expect(find.textContaining(' / ٦٠٤'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
     expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('علامة'), findsOneWidget);
@@ -196,7 +198,7 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('القراءة: شريط آيات هادئ وكارت آية ومحرر مشاركة كامل', (
+  testWidgets('القراءة: صفحة نصية تفاعلية وكارت آية ومحرر مشاركة كامل', (
     tester,
   ) async {
     _seed({'quran_last_page': 2});
@@ -204,25 +206,33 @@ void main() {
     await renderScreen(tester, const QuranScreen());
     await tester.tap(find.text('البقرة').first);
     await _pump(tester, 8);
-    // صفحة ٢: سورة البقرة، الجزء الأول، شريط آيات الصفحة.
-    expect(find.text('سورة البقرة'), findsOneWidget);
+    // صفحة ٢: كبسولة سورة البقرة في الشريط العلوي وترويسة
+    // السورة المزخرفة فوق النص، وكبسولة الجزء الأول، وبسملة.
+    expect(find.text('سورة البقرة'), findsNWidgets(2));
     expect(find.text('الجزء ١'), findsOneWidget);
-    expect(find.text('آيات الصفحة'), findsOneWidget);
-    expect(find.text('اضغط رقم الآية لعرضها'), findsOneWidget);
+    expect(
+      find.text(quran.getVerse(1, 1, verseEndSymbol: false)),
+      findsOneWidget,
+    );
+    // لا شريط أرقام آيات؛ الشريط السفلي سابق/تالي ورقم الصفحة.
+    expect(find.text('آيات الصفحة'), findsNothing);
+    expect(find.text('اضغط رقم الآية لعرضها'), findsNothing);
+    expect(find.textContaining('٢ / ٦٠٤'), findsOneWidget);
     expect(find.byType(FoxMascot), findsNothing);
 
-    // الشريط العلوي بلا ثلاث نقط: حبة صفحة (٢ / ٦٠٤) وحبات
-    // موسومة للعلامات والبحث والإعدادات مباشرة.
+    // شريط علوي واحد رفيع: أيقونات صغيرة موسومة بالتلميح
+    // (بحث/علامات/إعدادات/مشاركة)، بلا صف شرائح ثانٍ ولا
+    // ثلاث نقط.
     expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
-    expect(find.textContaining('٢ / ٦٠٤'), findsOneWidget);
     expect(find.byIcon(Icons.bookmarks_rounded), findsOneWidget);
-    expect(find.text('علاماتي والمفضلة'), findsOneWidget);
+    expect(find.byTooltip('علاماتي والمفضلة'), findsOneWidget);
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
-    expect(find.text('بحث في المصحف'), findsOneWidget);
+    expect(find.byTooltip('بحث في المصحف'), findsOneWidget);
     expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
-    expect(find.text('إعدادات المصحف'), findsOneWidget);
-    // ضغطة حبة الإعدادات نفسها تفتح إعدادات المصحف مباشرة.
-    await tester.tap(find.text('إعدادات المصحف'));
+    expect(find.byTooltip('إعدادات المصحف'), findsOneWidget);
+    expect(find.byIcon(Icons.ios_share_rounded), findsOneWidget);
+    // ضغطة أيقونة الإعدادات نفسها تفتح إعدادات المصحف مباشرة.
+    await tester.tap(find.byTooltip('إعدادات المصحف'));
     await _pump(tester, 8);
     // كارت «المصحف المصوّر فقط» حُذف من إعدادات المصحف بأمر أحمد.
     expect(find.text('المصحف المصوّر فقط'), findsNothing);
@@ -230,14 +240,38 @@ void main() {
     await tester.tapAt(const Offset(10, 10));
     await _pump(tester);
 
-    // ضغط رقم ٥ يفتح الآية نصية في كارتها.
-    await tester.tap(find.text('٥').last);
+    // نص الآية الخامسة نفسه في الصفحة وقابل للضغط: ضغطته
+    // تفتح بطاقتها وتظلّلها، ولا تخفي الأدوات.
+    final verse5 = quran.getVerse(2, 5, verseEndSymbol: false);
+    final verse5Head = verse5.substring(0, 30);
+    expect(find.textRange.ofSubstring(verse5Head), findsWidgets);
+    await tester.tapOnText(find.textRange.ofSubstring(verse5Head));
     await _pump(tester, 8);
     // بطاقة مضغوطة: سطر مرجع واحد (سورة • آية ٥) وثلاثة أزرار.
     expect(find.textContaining('• آية ٥'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
     expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('علامة'), findsOneWidget);
+    // الأدوات ما زالت ظاهرة: ضغطة الآية لا تبدّلها.
+    expect(find.text('الجزء ١'), findsOneWidget);
+    // الآية المختارة مظللة في نص الصفحة.
+    bool spanHighlighted(InlineSpan span) {
+      if (span is TextSpan) {
+        if ((span.text ?? '').contains(verse5Head) &&
+            span.style?.backgroundColor != null) {
+          return true;
+        }
+        return (span.children ?? const []).any(spanHighlighted);
+      }
+      return false;
+    }
+
+    final highlighted = find
+        .byType(RichText)
+        .evaluate()
+        .map((e) => (e.widget as RichText).text)
+        .any(spanHighlighted);
+    expect(highlighted, isTrue);
 
     await tester.tap(find.text('مشاركة'));
     await _pump(tester, 8);

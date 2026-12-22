@@ -4725,7 +4725,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchTitle => 'Search everything';
 
   @override
-  String get searchHint => 'Search in Rafiq…';
+  String get searchHint => 'Search everything…';
 
   @override
   String get searchGroupAyahs => 'Verses';
@@ -10831,7 +10831,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quranAudioPauseSeconds(int seconds) {
-    return '$secondss';
+    return '${seconds}s';
   }
 
   @override

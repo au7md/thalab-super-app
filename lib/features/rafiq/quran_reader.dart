@@ -1,15 +1,14 @@
 part of 'quran_screen.dart';
 
-// قارئ المصحف: صفحة مصوّرة فقط بإطارها الأصلي، وشريط علوي
-// منظم على مستويين هادئين: رجوع وكبسولتا السورة/الجزء وقائمة
-// المشاركة، ثم سطر إجراءات موسوم (رقم الصفحة للانتقال، علامات،
-// بحث، إعدادات) — رقم الصفحة له عرض ثابت لا ينكسر عموديًا أبدًا.
-// تحت الصفحة شريط أرقام آيات هادئ بسهمي السابق/التالي، وفي وضع
-// الختمة شريط إتمام أسفله: «إتمام الصفحة» ينقل للتالية، وعند آخر
-// صفحة في الورد فقط يصبح «إتمام الورد». ضغط رقم الآية يفتح
-// كارتها النصي (نسخ/مشاركة/علامة) ومحرر كارت المشاركة.
-// لا مصحف نصي للقراءة ولا تظليل فوق الصورة؛ البحث بالكلمة
-// يفتح الصفحة المصوّرة مع بطاقة الآية (quran_search).
+// قارئ المصحف النصي التفاعلي: آيات الصفحة نفسها قابلة للضغط
+// (تظليل هادئ + بطاقة الآية: نسخ/مشاركة/علامة/تفسير/تلاوة)،
+// وترويسة سورة مزخرفة وبسملة عند بداية كل سورة. شريط علوي
+// واحد رفيع: رجوع وكبسولتا السورة/الجزء وأيقونات صغيرة
+// (بحث/علامات/إعدادات/مشاركة)، وشريط سفلي رفيع للتنقل
+// (سابق/تالي ورقم الصفحة للانتقال). في وضع الختمة شريط
+// إتمام أسفله: «إتمام الصفحة» ينقل للتالية، وعند آخر صفحة
+// في الورد فقط يصبح «إتمام الورد». ضغطة الفراغ تخفي الأدوات
+// وتُظهرها، وضغطة الآية لا تخفيها.
 
 /// ثيم قارئ المصحف وحده: وضع المصحف (فاتح/ليلي) مستقل عن ثيم
 /// التطبيق، فكل ما داخل القارئ وأوراقه وحواراته وقوائمه يأخذ
@@ -123,20 +122,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   /// إتمام صفحة جارٍ حفظه: الزر معطّل حتى لا يُحسب مرتين.
   bool _khatmaBusy = false;
 
-  int _imgRetry = 0;
-
   /// الأدوات ظاهرة افتراضيًا، وأول ضغطة على الصفحة تخفيها.
   /// الاختيار يُحفظ ويتفضّل في المرات الجاية.
   bool _chromeVisible = true;
-
-  /// آخر تكبير استخدمه القارئ، عشان الصفحة الجديدة تفتح بنفس
-  /// التكبير بدل ما المستخدم يكبّر من الأول كل صفحة.
-  double _pageZoom = 1;
-
-  /// مقاس منطقة الصفحة (بلا الشريطين) — مركزة التكبير تحتاجه.
-  Size _pageViewport = Size.zero;
-
-  final TransformationController _pageTransform = TransformationController();
 
   bool get _isNight => _readerTheme == 'dark';
 
@@ -168,7 +156,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         ),
       );
     }
-    _pageTransform.addListener(_trackZoom);
     _initReaderPrefs();
     if (widget.isKhatmahMode) unawaited(_loadKhatmaPlan());
     if (_selectedVerse != null) {
@@ -184,13 +171,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   void dispose() {
     unawaited(ScreenAwake.apply(false));
     _pageController.dispose();
-    _pageTransform.removeListener(_trackZoom);
-    _pageTransform.dispose();
     super.dispose();
   }
 
-  /// يتابع التكبير الحالي بلا إعادة بناء: القراءة منه عند تغيير
-  /// الصفحة فقط.
   /// علاماتي والمفضلة من القارئ مباشرة: اختيار علامة أو سورة يقفل
   /// الشاشة ويفتح صفحتها هنا، بلا رحلة للفهرس.
   Future<void> _openMarksScreen() async {
@@ -252,25 +235,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
-  void _trackZoom() {
-    final scale = _pageTransform.value.getMaxScaleOnAxis();
-    if (scale.isFinite && scale > 0) _pageZoom = scale.clamp(1.0, 3.0);
-  }
-
-  /// يطبّق تكبيرًا حول مركز منطقة الصفحة (لا حول أعلى يسارها).
-  void _applyZoom(double scale) {
-    final vp = _pageViewport;
-    if (scale <= 1.001 || vp.isEmpty) {
-      _pageTransform.value = Matrix4.identity();
-      return;
-    }
-    final dx = (vp.width - vp.width * scale) / 2;
-    final dy = (vp.height - vp.height * scale) / 2;
-    _pageTransform.value = Matrix4.identity()
-      ..translateByDouble(dx, dy, 0, 1)
-      ..scaleByDouble(scale, scale, 1, 1);
-  }
-
   /// ضغطة على الصفحة: تُظهر/تخفي الأدوات، والاختيار يُحفظ.
   Future<void> _toggleChrome() async {
     final next = !_chromeVisible;
@@ -299,9 +263,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              // الشريط العلوي بمستويين: كبسولتا السورة/الجزء فوق،
-              // وسطر إجراءات موسوم تحتها. يختفي مع شريط الآيات في
-              // وضع القراءة الغامر (ضغطة على الصفحة)، بالانزلاق.
+              // شريط علوي واحد رفيع، يختفي مع شريط التنقل السفلي
+              // في وضع القراءة الغامر (ضغطة على فراغ الصفحة).
               AnimatedSize(
                 duration: ThalabMotion.navItem,
                 curve: Curves.easeOutCubic,
@@ -311,33 +274,26 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     : const SizedBox(width: double.infinity),
               ),
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    _pageViewport = constraints.biggest;
-                    return GestureDetector(
-                      // ضغطة واحدة على الصفحة تبدّل الأدوات. لا
-                      // double-tap هنا: كان بيأخّر الضغطة الواحدة
-                      // ~300ms والقراءة محتاجة استجابة فورية.
-                      behavior: HitTestBehavior.translucent,
-                      onTap: _toggleChrome,
-                      child: PageView.builder(
-                        controller: _pageController,
-                        itemCount: 604,
-                        onPageChanged: (index) {
-                          // التكبير يُحفظ بين الصفحات: الصفحة
-                          // الجديدة تفتح بنفس التكبير حول مركزها.
-                          _applyZoom(_pageZoom);
-                          setState(() {
-                            _currentPage = index + 1;
-                            _selectedVerse = null;
-                          });
-                          _savePageVisit(index + 1);
-                        },
-                        itemBuilder: (_, index) =>
-                            _buildImageMushafPage(index + 1),
-                      ),
-                    );
-                  },
+                child: GestureDetector(
+                  // ضغطة الفراغ تبدّل الأدوات. ضغطة الآية نفسها
+                  // يلتقطها معرّفها داخل النص أولًا فتفتح بطاقتها
+                  // ولا تخفي الأدوات. لا double-tap هنا: كان
+                  // بيأخّر الضغطة الواحدة ~300ms والقراءة محتاجة
+                  // استجابة فورية.
+                  behavior: HitTestBehavior.translucent,
+                  onTap: _toggleChrome,
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: 604,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentPage = index + 1;
+                        _selectedVerse = null;
+                      });
+                      _savePageVisit(index + 1);
+                    },
+                    itemBuilder: (_, index) => _buildTextMushafPage(index + 1),
+                  ),
                 ),
               ),
               AnimatedSize(
@@ -348,7 +304,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _buildVerseStrip(pageData),
+                          _buildPageNavBar(),
                           if (widget.isKhatmahMode && _khatmaPlan != null)
                             _buildKhatmaBar(_khatmaPlan!),
                         ],
@@ -362,98 +318,80 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
-  /// الشريط العلوي المنظم: مستوى أول (رجوع، كبسولة السورة،
-  /// كبسولة الجزء، مشاركة الصفحة) ومستوى ثانٍ موسوم بالكلمات
-  /// لا أيقونات غامضة وحدها (صفحة، علامات، بحث، إعدادات).
-  /// كل نص سطر واحد لا يلتفّ: كبسولة السورة وحدها مرنة وتقصّ
-  /// بالحذف، ورقم الصفحة في حبة بعرض مضمون فلا ينكسر عموديًا.
+  /// الشريط العلوي: صف واحد رفيع فقط — رجوع، كبسولة السورة،
+  /// كبسولة الجزء، وأيقونات صغيرة (بحث/علامات/إعدادات/مشاركة)
+  /// بأهداف لمس ٤٨ كاملة وتلميحات موسومة. كبسولة السورة وحدها
+  /// مرنة وتقصّ بالحذف على الشاشات الضيقة بدل كسر الصف.
   Widget _buildReaderHeader(int firstSurah, int juzNumber) {
     final l10n = AppLocalizations.of(context);
+    Widget action({
+      required IconData icon,
+      required String tooltip,
+      required VoidCallback onPressed,
+    }) {
+      return IconButton(
+        tooltip: tooltip,
+        constraints: const BoxConstraints.tightFor(
+          width: ThalabTouch.min,
+          height: ThalabTouch.min,
+        ),
+        padding: EdgeInsets.zero,
+        iconSize: 21,
+        icon: Icon(icon, color: _readerInk),
+        onPressed: onPressed,
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+      child: Row(
         children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: l10n.commonBack,
-                icon: Icon(Icons.arrow_back_rounded, color: _readerInk),
-                onPressed: () => Navigator.maybePop(context),
-              ),
-              Expanded(
-                child: _ReaderCapsule(
-                  label: l10n.mushafSurahTitle(
-                    quran.getSurahNameArabic(firstSurah),
-                  ),
-                  isNight: _isNight,
-                  onTap: () => _openIndexSheet(juz: false),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _ReaderCapsule(
-                label: _uiDigits(context, l10n.mushafJuzTitle(juzNumber)),
-                isNight: _isNight,
-                onTap: () => _openIndexSheet(juz: true),
-              ),
-              IconButton(
-                tooltip: l10n.mushafSharePageCard,
-                icon: Icon(Icons.ios_share_rounded, color: _readerInk),
-                onPressed: () => unawaited(_shareCurrentPageImage()),
-              ),
-            ],
+          action(
+            icon: Icons.arrow_back_rounded,
+            tooltip: l10n.commonBack,
+            onPressed: () => Navigator.maybePop(context),
           ),
-          const SizedBox(height: 2),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: _ReaderActionChip(
-                  icon: Icons.menu_book_rounded,
-                  label: _uiDigits(context, l10n.mushafPageOf(_currentPage)),
-                  isNight: _isNight,
-                  tooltip: l10n.mushafGoToPageTitle,
-                  onTap: _openGoToPage,
-                ),
+          Expanded(
+            child: _ReaderCapsule(
+              label: l10n.mushafSurahTitle(
+                quran.getSurahNameArabic(firstSurah),
               ),
-              const SizedBox(width: 6),
-              Expanded(
-                flex: 2,
-                child: _ReaderActionChip(
-                  icon: Icons.bookmarks_rounded,
-                  label: l10n.mushafFavoritesTitle,
-                  isNight: _isNight,
-                  onTap: _openMarksScreen,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                flex: 2,
-                child: _ReaderActionChip(
-                  icon: Icons.search_rounded,
-                  label: l10n.mushafSearchTitle,
-                  isNight: _isNight,
-                  onTap: _openReaderSearch,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                flex: 2,
-                child: _ReaderActionChip(
-                  icon: Icons.settings_rounded,
-                  label: l10n.mushafSettingsTitle,
-                  isNight: _isNight,
-                  onTap: _openSettings,
-                ),
-              ),
-            ],
+              isNight: _isNight,
+              onTap: () => _openIndexSheet(juz: false),
+            ),
+          ),
+          const SizedBox(width: 6),
+          _ReaderCapsule(
+            label: _uiDigits(context, l10n.mushafJuzTitle(juzNumber)),
+            isNight: _isNight,
+            onTap: () => _openIndexSheet(juz: true),
+          ),
+          action(
+            icon: Icons.search_rounded,
+            tooltip: l10n.mushafSearchTitle,
+            onPressed: _openReaderSearch,
+          ),
+          action(
+            icon: Icons.bookmarks_rounded,
+            tooltip: l10n.mushafFavoritesTitle,
+            onPressed: _openMarksScreen,
+          ),
+          action(
+            icon: Icons.settings_rounded,
+            tooltip: l10n.mushafSettingsTitle,
+            onPressed: _openSettings,
+          ),
+          action(
+            icon: Icons.ios_share_rounded,
+            tooltip: l10n.mushafSharePageCard,
+            onPressed: () => unawaited(_shareCurrentPageImage()),
           ),
         ],
       ),
     );
   }
 
-  /// شريط إتمام الختمة أسفل شريط الآيات: تقدم ورد اليوم واضح
+  /// شريط إتمام الختمة أسفل شريط التنقل: تقدم ورد اليوم واضح
   /// (منجز/الكل/المتبقي وشريط رفيع)، وزر واحد يتغير وحده حسب
   /// مكانك — «إتمام الصفحة» ينقلك للتالية، وآخر صفحة متبقية في
   /// الورد زرّها «إتمام الورد». خارج الورد لا يُعلَّم شيء عبثًا:
@@ -599,15 +537,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
-  /// سهم السابق/التالي في رأس شريط الآيات: تنقّل واضح بلا
+  /// سهم السابق/التالي في شريط التنقل السفلي: تنقّل واضح بلا
   /// اعتماد على السحب وحده، واتجاهه يتبع اتجاه القراءة.
-  Widget _stripNavButton({required bool next}) {
+  Widget _pageNavButton({required bool next}) {
     final l10n = AppLocalizations.of(context);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final target = next ? _currentPage + 1 : _currentPage - 1;
     final enabled = target >= 1 && target <= 604;
     return IconButton(
       tooltip: next ? l10n.mushafNextPage : l10n.mushafPreviousPage,
+      constraints: const BoxConstraints.tightFor(
+        width: ThalabTouch.min,
+        height: ThalabTouch.min,
+      ),
+      padding: EdgeInsets.zero,
       icon: Icon(
         (next == isRtl)
             ? Icons.chevron_left_rounded
@@ -618,13 +561,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
-  Widget _buildVerseStrip(List<dynamic> pageData) {
+  /// الشريط السفلي الرفيع: سابق/تالي ورقم الصفحة في المنتصف
+  /// قابلًا للضغط للانتقال لصفحة. لا شريط أرقام آيات بعد
+  /// الآن — الآيات نفسها في النص قابلة للضغط.
+  Widget _buildPageNavBar() {
     final l10n = AppLocalizations.of(context);
-    final items = <(int, int)>[
-      for (final seg in pageData)
-        for (var v = seg['start'] as int; v <= (seg['end'] as int); v++)
-          (seg['surah'] as int, v),
-    ];
     return Container(
       decoration: BoxDecoration(
         color: _isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8),
@@ -634,167 +575,38 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
+      child: Row(
         children: [
-          Row(
-            children: [
-              _stripNavButton(next: false),
-              Flexible(
-                child: Text(
-                  l10n.mushafPageVersesStrip,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: _readerMuted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  l10n.mushafTapVerseNumber,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    color: _readerMuted.withValues(alpha: 0.75),
-                    fontSize: 10.5,
-                  ),
-                ),
-              ),
-              _stripNavButton(next: true),
-            ],
-          ),
-          const SizedBox(height: 6),
-          SizedBox(
-            height: ThalabTouch.min,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 4),
-              itemBuilder: (context, index) {
-                final (surahNum, verseNum) = items[index];
-                final selected =
-                    _selectedVerse?.$1 == surahNum &&
-                    _selectedVerse?.$2 == verseNum;
-                return Semantics(
-                  button: true,
-                  label: _uiDigits(
-                    context,
-                    l10n.mushafVerseNumberTitle(verseNum),
-                  ),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => _openVerseSheet(surahNum, verseNum),
-                    child: SizedBox(
-                      width: ThalabTouch.min,
-                      height: ThalabTouch.min,
-                      child: Center(
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: selected
-                                ? ThalabPalette.orange.withValues(
-                                    alpha: _isNight ? 0.28 : 0.16,
-                                  )
-                                : Colors.transparent,
-                            border: Border.all(
-                              color: _isNight
-                                  ? const Color(0xFF6B543C)
-                                  : const Color(0xFFE3D5B8),
-                              width: 1,
-                            ),
-                          ),
-                          child: Text(
-                            _verseDigits(context, verseNum),
-                            style: TextStyle(
-                              color: _readerInk,
-                              fontSize: 13,
-                              fontWeight: selected
-                                  ? FontWeight.w900
-                                  : FontWeight.w700,
-                            ),
-                          ),
-                        ),
+          _pageNavButton(next: false),
+          Expanded(
+            child: Tooltip(
+              message: l10n.mushafGoToPageTitle,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(99),
+                onTap: _openGoToPage,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: ThalabTouch.min),
+                  child: Center(
+                    child: Text(
+                      _uiDigits(context, l10n.mushafPageOf(_currentPage)),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _readerInk,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
+          _pageNavButton(next: true),
         ],
       ),
     );
-  }
-}
-
-/// حبة إجراء موسومة في سطر الشريط العلوي الثاني: أيقونة وكلمة،
-/// هدف لمس كامل، ونص سطر واحد لا يلتفّ مهما ضاق العرض.
-class _ReaderActionChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isNight;
-  final String? tooltip;
-  final VoidCallback onTap;
-
-  const _ReaderActionChip({
-    required this.icon,
-    required this.label,
-    required this.isNight,
-    this.tooltip,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = isNight ? ThalabPalette.nightText : ThalabPalette.ink;
-    final chip = Material(
-      color: isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(99),
-        side: BorderSide(
-          color: isNight ? const Color(0xFF4A3A2A) : const Color(0xFFE3D5B8),
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(99),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: ThalabTouch.min),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 17, color: ink),
-                const SizedBox(width: 5),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    return tooltip == null ? chip : Tooltip(message: tooltip!, child: chip);
   }
 }
