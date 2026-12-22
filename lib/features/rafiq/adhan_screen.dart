@@ -689,14 +689,14 @@ class _AdhanMetrics {
         gapCells +
         gapContent +
         gapStop;
-    final remaining = math.max(110.0, height - fixed);
+    final remaining = math.max(96.0, height - fixed - 12);
     var orbit = math.min(width - padH * 2, remaining * 0.56);
-    orbit = orbit.clamp(120.0, 256.0);
+    orbit = orbit.clamp(96.0, 256.0);
     var contentH = math.min(190.0, remaining - orbit);
     final contentMin = extreme ? 56.0 : 76.0;
     if (contentH < contentMin) {
       contentH = contentMin;
-      orbit = math.max(extreme ? 56.0 : 80.0, remaining - contentH);
+      orbit = math.max(48.0, remaining - contentH);
     }
     return _AdhanMetrics(
       padH: padH,
@@ -1629,7 +1629,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     final prayerName = PrayerSettings.labelFor(l10n, d.prayerKey);
     // بلا مؤشّر جارٍ: الحالة تظهر فقط صامت/مكالمة/كتم/اكتمل.
     final statusText = widget.finished
-        ? l10n.adhanScreenCompleted
+        ? null
         : widget.callMuted
         ? l10n.adhanScreenCallMuted
         : widget.silent
@@ -1701,45 +1701,55 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 ),
               ),
               SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(m.padH, m.padV, m.padH, m.padV),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _topBar(p, l10n, arabic, d, prayerName, m),
-                      SizedBox(height: m.gapOrbit),
-                      _reveal(_orbit(p, l10n, arabic, d, m, prayerName), 0),
-                      SizedBox(height: m.gapMuezzin),
-                      _reveal(
-                        _muezzinRow(p, d, statusText, statusIcon, m),
-                        0.10,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 466),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        m.padH,
+                        m.padV,
+                        m.padH,
+                        m.padV,
                       ),
-                      if (d.dayTimes.isNotEmpty) ...[
-                        SizedBox(height: m.gapCells),
-                        _reveal(_cells(p, l10n, arabic, d, m), 0.18),
-                      ],
-                      SizedBox(height: m.gapContent),
-                      _reveal(
-                        AnimatedSwitcher(
-                          duration: _reduceMotion
-                              ? Duration.zero
-                              : const Duration(milliseconds: 350),
-                          child: KeyedSubtree(
-                            key: ValueKey<int>(contentIndex),
-                            child: _contentCard(
-                              p,
-                              m,
-                              safeW,
-                              contentIndex,
-                              arabic,
-                            ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _topBar(p, l10n, arabic, d, prayerName, m),
+                          SizedBox(height: m.gapOrbit),
+                          _reveal(_orbit(p, l10n, arabic, d, m, prayerName), 0),
+                          SizedBox(height: m.gapMuezzin),
+                          _reveal(
+                            _muezzinRow(p, d, statusText, statusIcon, m),
+                            0.10,
                           ),
-                        ),
-                        0.26,
+                          if (d.dayTimes.isNotEmpty) ...[
+                            SizedBox(height: m.gapCells),
+                            _reveal(_cells(p, l10n, arabic, d, m), 0.18),
+                          ],
+                          SizedBox(height: m.gapContent),
+                          _reveal(
+                            AnimatedSwitcher(
+                              duration: _reduceMotion
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 350),
+                              child: KeyedSubtree(
+                                key: ValueKey<int>(contentIndex),
+                                child: _contentCard(
+                                  p,
+                                  m,
+                                  safeW,
+                                  contentIndex,
+                                  arabic,
+                                ),
+                              ),
+                            ),
+                            0.26,
+                          ),
+                          const Spacer(),
+                          _reveal(_actions(p, l10n, arabic, d, m), 0.34),
+                        ],
                       ),
-                      const Spacer(),
-                      _reveal(_actions(p, l10n, arabic, d, m), 0.34),
-                    ],
+                    ),
                   ),
                 ),
               ),
