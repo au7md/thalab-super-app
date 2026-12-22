@@ -3242,8 +3242,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get quickPasswordTitle => 'مولد كلمات المرور';
 
-  @override
-  String get quickTextTitle => 'محلل النصوص';
 
   @override
   String get passwordNotStored =>
@@ -4658,11 +4656,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get moreToolPasswordSubtitle => 'مولّد كلمات قوية';
 
-  @override
-  String get moreToolTextTitle => 'محلل النصوص';
 
-  @override
-  String get moreToolTextSubtitle => 'كلمات وأحرف وزمن القراءة';
 
   @override
   String get moreToolQrTitle => 'منشئ رمز QR';
@@ -7508,72 +7502,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get passwordExcludeAmbiguous => 'استبعاد الأحرف المتشابهة (O 0 l 1 I)';
 
-  @override
-  String textSecondsShort(int seconds) {
-    return '$seconds ث';
   }
 
-  @override
-  String textMinutesShort(int minutes) {
-    return '$minutes د';
   }
 
-  @override
-  String textMinutesSecondsShort(int minutes, int seconds) {
-    return '$minutes د $seconds ث';
   }
 
-  @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
-    return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
-  @override
-  String get textInputLabel => 'النص';
 
-  @override
-  String get textInputHint => 'اكتب أو الصق النص هنا...';
 
-  @override
-  String get textPaste => 'لصق';
 
-  @override
-  String get textClear => 'مسح';
 
-  @override
-  String get textStatWords => 'الكلمات';
 
-  @override
-  String get textStatChars => 'الأحرف';
 
-  @override
-  String get textStatNoSpaces => 'بدون مسافات';
 
-  @override
-  String get textStatSentences => 'الجمل';
 
-  @override
-  String get textStatParagraphs => 'الفقرات';
 
-  @override
-  String get textStatLines => 'الأسطر';
 
-  @override
-  String get textStatReadingTime => 'زمن القراءة';
 
-  @override
-  String get textStatSpeakingTime => 'زمن الإلقاء';
 
-  @override
-  String get textTimesHint =>
-      'زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.';
 
   @override
   String percentValue(String value) {

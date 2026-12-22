@@ -1204,7 +1204,6 @@
   "commonCopied": "Copied ✓",
   "quickAgeTitle": "Exact age calculator",
   "quickPasswordTitle": "Password generator",
-  "quickTextTitle": "Text analyzer",
   "passwordNotStored": "Generated on your device only; never stored, logged, or backed up.",
   "videoStudioTitle": "Video editor studio",
   "videoStudioOpenFailed": "This video could not be opened for editing",
@@ -1850,8 +1849,6 @@
   "moreToolAgeSubtitle": "Your age in years, months, and days",
   "moreToolPasswordTitle": "Passwords",
   "moreToolPasswordSubtitle": "Strong password generator",
-  "moreToolTextTitle": "Text analyzer",
-  "moreToolTextSubtitle": "Words, characters, and reading time",
   "moreToolQrTitle": "QR code maker",
   "moreToolQrSubtitle": "Text, link, Wi-Fi, and contact — on your device",
   "moreToolBackupTitle": "Backup",
@@ -3691,69 +3688,6 @@
   "passwordNumbers": "Numbers (0-9)",
   "passwordSymbols": "Special symbols (!@#$)",
   "passwordExcludeAmbiguous": "Exclude similar characters (O 0 l 1 I)",
-  "textSecondsShort": "{seconds}s",
-  "@textSecondsShort": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "textMinutesShort": "{minutes}m",
-  "@textMinutesShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "textMinutesSecondsShort": "{minutes}m {seconds}s",
-  "@textMinutesSecondsShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "textSummary": "Words: {words}, characters: {chars} (without spaces {charsNoSpace}), sentences: {sentences}, paragraphs: {paragraphs}, reading time approx. {readTime}",
-  "@textSummary": {
-    "placeholders": {
-      "words": {
-        "type": "int"
-      },
-      "chars": {
-        "type": "int"
-      },
-      "charsNoSpace": {
-        "type": "int"
-      },
-      "sentences": {
-        "type": "int"
-      },
-      "paragraphs": {
-        "type": "int"
-      },
-      "readTime": {
-        "type": "String"
-      }
-    }
-  },
-  "textInputLabel": "Text",
-  "textInputHint": "Type or paste text here...",
-  "textPaste": "Paste",
-  "textClear": "Clear",
-  "textStatWords": "Words",
-  "textStatChars": "Characters",
-  "textStatNoSpaces": "Without spaces",
-  "textStatSentences": "Sentences",
-  "textStatParagraphs": "Paragraphs",
-  "textStatLines": "Lines",
-  "textStatReadingTime": "Reading time",
-  "textStatSpeakingTime": "Speaking time",
-  "textTimesHint": "Reading and speaking times are approximate (180 and 130 words/minute), and characters are counted by Unicode code points so emoji are not double-counted.",
   "percentValue": "{value}%",
   "@percentValue": {
     "placeholders": {

@@ -1939,7 +1939,6 @@
   "commonCopied": "تم النسخ ✓",
   "quickAgeTitle": "حاسبة العمر الدقيق",
   "quickPasswordTitle": "مولد كلمات المرور",
-  "quickTextTitle": "محلل النصوص",
   "passwordNotStored": "تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.",
   "videoStudioTitle": "استوديو تحرير الفيديو",
   "videoStudioOpenFailed": "تعذّر فتح هذا الفيديو للتحرير",
@@ -2947,8 +2946,6 @@
   "moreToolAgeSubtitle": "عمرك بالسنة والشهر واليوم",
   "moreToolPasswordTitle": "كلمات المرور",
   "moreToolPasswordSubtitle": "مولّد كلمات قوية",
-  "moreToolTextTitle": "محلل النصوص",
-  "moreToolTextSubtitle": "كلمات وأحرف وزمن القراءة",
   "moreToolQrTitle": "منشئ رمز QR",
   "moreToolQrSubtitle": "نص ورابط وواي فاي وجهة اتصال — على جهازك",
   "moreToolBackupTitle": "النسخ الاحتياطي",
@@ -4788,69 +4785,6 @@
   "passwordNumbers": "أرقام (0-9)",
   "passwordSymbols": "رموز خاصة (!@#$)",
   "passwordExcludeAmbiguous": "استبعاد الأحرف المتشابهة (O 0 l 1 I)",
-  "textSecondsShort": "{seconds} ث",
-  "@textSecondsShort": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "textMinutesShort": "{minutes} د",
-  "@textMinutesShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "textMinutesSecondsShort": "{minutes} د {seconds} ث",
-  "@textMinutesSecondsShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "textSummary": "الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}",
-  "@textSummary": {
-    "placeholders": {
-      "words": {
-        "type": "int"
-      },
-      "chars": {
-        "type": "int"
-      },
-      "charsNoSpace": {
-        "type": "int"
-      },
-      "sentences": {
-        "type": "int"
-      },
-      "paragraphs": {
-        "type": "int"
-      },
-      "readTime": {
-        "type": "String"
-      }
-    }
-  },
-  "textInputLabel": "النص",
-  "textInputHint": "اكتب أو الصق النص هنا...",
-  "textPaste": "لصق",
-  "textClear": "مسح",
-  "textStatWords": "الكلمات",
-  "textStatChars": "الأحرف",
-  "textStatNoSpaces": "بدون مسافات",
-  "textStatSentences": "الجمل",
-  "textStatParagraphs": "الفقرات",
-  "textStatLines": "الأسطر",
-  "textStatReadingTime": "زمن القراءة",
-  "textStatSpeakingTime": "زمن الإلقاء",
-  "textTimesHint": "زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.",
   "percentValue": "{value}٪",
   "@percentValue": {
     "placeholders": {
