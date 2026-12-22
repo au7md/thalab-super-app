@@ -1,20 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_preview_card_bg" android:orientation="vertical" android:padding="9dp" android:layoutDirection="rtl">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/widget_ic_moon" android:tint="#9A5F2E" android:contentDescription="@null" />
-        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="7dp" android:text="عدّاد رمضان" android:textColor="#7A6753" android:textSize="12.5sp" android:textStyle="bold" android:maxLines="1" android:gravity="start" android:includeFontPadding="false" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_preview_chip_bg" android:text="ركن رمضان" android:textColor="#9A5F2E" android:textSize="11sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" android:paddingStart="11dp" android:paddingEnd="11dp" android:paddingTop="5dp" android:paddingBottom="5dp" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp"
-        android:background="@drawable/widget_preview_cell_bg" android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingStart="14dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="٤٥" android:textColor="#9A5F2E" android:textSize="36sp" android:textStyle="bold" android:maxLines="1" android:gravity="center" android:includeFontPadding="false" />
-        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="13dp" android:orientation="vertical" android:gravity="center_vertical">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="يومًا على رمضان" android:textColor="#342114" android:textSize="15.5sp" android:textStyle="bold" android:maxLines="2" android:gravity="start" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12.5sp" android:autoSizeMaxTextSize="15.5sp" android:autoSizeStepGranularity="0.5sp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="اللهم بلّغنا رمضان" android:textColor="#7A6753" android:textSize="11.5sp" android:maxLines="1" android:gravity="start" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9.5sp" android:autoSizeMaxTextSize="11.5sp" android:autoSizeStepGranularity="0.5sp" />
-        </LinearLayout>
-    </LinearLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_v3_card" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"><ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/widget_fox" android:contentDescription="@null"/><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="عدّاد رمضان" android:textColor="#2B2118" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false"/></LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:text="٤٥" android:textColor="#B85C1E" android:textSize="30sp" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="يومًا على رمضان" android:textColor="#2B2118" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="اللهم بلّغنا رمضان" android:textColor="#7A6753" android:textSize="12sp" android:maxLines="1" android:includeFontPadding="false"/>
 </LinearLayout>

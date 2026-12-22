@@ -4,7 +4,7 @@
     <string name="widget_prayer_label">Prayer times</string>
     <string name="widget_ramadan_label">Ramadan countdown</string>
     <string name="widget_music_label">Audio</string>
-    <string name="widget_rafiqi_label">My companion today</string>
+    <string name="widget_rafiqi_label">My Thalab day</string>
     <string name="widget_shortcuts_label">Thalab shortcuts</string>
     <string name="widget_tasbih_label">Tasbih</string>
     <string name="widget_maghrib">Maghrib</string>

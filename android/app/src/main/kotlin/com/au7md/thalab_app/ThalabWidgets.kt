@@ -128,25 +128,29 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
         )
         // الأيقونات وألوانها والعناوين في التخطيط كما في
         // المحاكاة؛ هنا الوجهات والعناوين المترجمة فقط.
-        val items = listOf(
-            Triple(
-                R.id.w_s1, R.id.w_s1_label,
-                ThalabLocale.pick(context, "المصحف", "Mushaf") to "mushaf"
-            ),
-            Triple(
-                R.id.w_s2, R.id.w_s2_label,
+        val all = listOf(
+            Triple(R.id.w_s1, R.id.w_s1_label,
+                ThalabLocale.pick(context, "رفيق", "Rafiq") to "rafiqi"),
+            Triple(R.id.w_s2, R.id.w_s2_label,
+                ThalabLocale.pick(context, "المعرض", "Gallery") to "gallery"),
+            Triple(R.id.w_s3, R.id.w_s3_label,
+                ThalabLocale.pick(context, "الصوتيات", "Audio") to "music"),
+            Triple(R.id.w_s4, R.id.w_s4_label,
+                ThalabLocale.pick(context, "المزيد", "More") to "more"),
+            Triple(R.id.w_s5, R.id.w_s5_label,
+                ThalabLocale.pick(context, "المصحف", "Mushaf") to "mushaf"),
+            Triple(R.id.w_s6, R.id.w_s6_label,
                 ThalabLocale.pick(context, "الأذكار", "Adhkar") to
-                    "adhkar:${W.adhkarKeyNow()}"
-            ),
-            Triple(
-                R.id.w_s3, R.id.w_s3_label,
-                ThalabLocale.pick(context, "القبلة", "Qibla") to "qibla"
-            ),
-            Triple(
-                R.id.w_s4, R.id.w_s4_label,
-                ThalabLocale.pick(context, "السبحة", "Tasbih") to "tasbih"
-            )
+                    "adhkar:${W.adhkarKeyNow()}"),
+            Triple(R.id.w_s7, R.id.w_s7_label,
+                ThalabLocale.pick(context, "ملاحظات", "Notes") to "notes"),
+            Triple(R.id.w_s8, R.id.w_s8_label, "QR" to "qr")
         )
+        val items = if (variant == ThalabWidgetTheme.Variant.WIDE) {
+            all
+        } else {
+            all.take(4)
+        }
         when (variant) {
             ThalabWidgetTheme.Variant.WIDE -> {
                 views.setTextViewText(
@@ -159,8 +163,8 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
                     R.id.w_sub,
                     ThalabLocale.pick(
                         context,
-                        "اضغط مطولًا لتغيير الاختصارات",
-                        "Long-press to change shortcuts"
+                        "كل أقسام التطبيق",
+                        "Every section of the app"
                     )
                 )
             }
@@ -454,15 +458,15 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
             )
             views.setTextViewText(R.id.w_pos, clock(positionMs))
             views.setTextViewText(R.id.w_dur, clock(durationMs))
-            views.setOnClickPendingIntent(
-                R.id.w_prev,
-                ThalabWidgetUpdater.action(context, "music_rw")
-            )
-            views.setOnClickPendingIntent(
-                R.id.w_action2,
-                ThalabWidgetUpdater.action(context, "music_ff")
-            )
         }
+        views.setOnClickPendingIntent(
+            R.id.w_prev,
+            ThalabWidgetUpdater.action(context, "music_rw")
+        )
+        views.setOnClickPendingIntent(
+            R.id.w_action2,
+            ThalabWidgetUpdater.action(context, "music_ff")
+        )
         views.setTextViewText(
             R.id.w_body,
             title.ifEmpty {
@@ -492,8 +496,8 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
         )
         views.setImageViewResource(
             R.id.w_play_icon,
-            if (playing) R.drawable.widget_v2_ic_pause
-            else R.drawable.widget_v2_ic_play
+            if (playing) R.drawable.widget_v3_ic_pause
+            else R.drawable.widget_v3_ic_play
         )
         views.setContentDescription(
             R.id.w_action,
@@ -556,6 +560,32 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
         views.setOnClickPendingIntent(
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "rafiqi")
         )
+        if (variant == ThalabWidgetTheme.Variant.WIDE) {
+            views.setOnClickPendingIntent(
+                R.id.w_row1_wrap,
+                ThalabWidgetUpdater.openApp(context, "wird")
+            )
+            views.setOnClickPendingIntent(
+                R.id.w_row2_wrap,
+                ThalabWidgetUpdater.openApp(context, "rafiqi")
+            )
+            views.setOnClickPendingIntent(
+                R.id.w_row3_wrap,
+                ThalabWidgetUpdater.openApp(context, "prayer")
+            )
+            views.setOnClickPendingIntent(
+                R.id.w_app_gallery,
+                ThalabWidgetUpdater.openApp(context, "gallery")
+            )
+            views.setOnClickPendingIntent(
+                R.id.w_app_audio,
+                ThalabWidgetUpdater.openApp(context, "music")
+            )
+            views.setOnClickPendingIntent(
+                R.id.w_app_more,
+                ThalabWidgetUpdater.openApp(context, "more")
+            )
+        }
         val rafiqi = W.section(context, "rafiqi")
         val wird = W.section(context, "wird")
         val fresh = rafiqi != null && !W.stale(context)
@@ -574,7 +604,7 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
             ThalabWidgetTheme.Variant.WIDE -> {
                 views.setTextViewText(
                     R.id.w_title,
-                    ThalabLocale.pick(context, "رفيقي اليوم", "My companion")
+                    ThalabLocale.pick(context, "يومي في الثعلب", "My Thalab day")
                 )
                 views.setTextViewText(
                     R.id.w_date, ThalabWidgetStore.dateLine(context)
@@ -652,7 +682,7 @@ class ThalabRafiqiWidgetReceiver : ThalabWidgetBase() {
             ThalabWidgetTheme.Variant.SQUARE -> {
                 views.setTextViewText(
                     R.id.w_title,
-                    ThalabLocale.pick(context, "رفيقي", "Companion")
+                    ThalabLocale.pick(context, "يومي", "My day")
                 )
                 views.setProgressBar(
                     R.id.w_progress, 1000, wirdPercent * 10, false
@@ -790,7 +820,7 @@ class ThalabTasbihRingWidgetReceiver : ThalabWidgetBase() {
                     ThalabLocale.pick(context, "السبحة", "Tasbih")
                 )
                 views.setTextViewText(
-                    R.id.w_reset,
+                    R.id.w_reset_text,
                     ThalabLocale.pick(context, "تصفير", "Reset")
                 )
                 views.setOnClickPendingIntent(

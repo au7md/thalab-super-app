@@ -187,7 +187,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             for (i in colIds.indices) {
                 views.setInt(
                     colIds[i], "setBackgroundResource",
-                    R.drawable.widget_v2_cell
+                    R.drawable.widget_v3_cell
                 )
                 views.setTextViewText(nameIds[i], "—")
                 views.setTextViewText(timeIds[i], "—")
@@ -209,12 +209,12 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             if (slot == null) {
                 views.setInt(
                     colIds[i], "setBackgroundResource",
-                    R.drawable.widget_v2_cell
+                    R.drawable.widget_v3_cell
                 )
                 views.setTextViewText(nameIds[i], "—")
                 views.setTextViewText(timeIds[i], "—")
-                views.setTextColor(nameIds[i], ThalabWidgetTheme.MUTED)
-                views.setTextColor(timeIds[i], ThalabWidgetTheme.INK)
+                views.setTextColor(nameIds[i], ThalabWidgetTheme.muted(context))
+                views.setTextColor(timeIds[i], ThalabWidgetTheme.ink(context))
                 continue
             }
             // النشطة هي القادمة؛ وبعد العشاء القادمة فجر الغد
@@ -222,8 +222,8 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             val active = slot.first == state.nextKey
             views.setInt(
                 colIds[i], "setBackgroundResource",
-                if (active) R.drawable.widget_v2_cell_on
-                else R.drawable.widget_v2_cell
+                if (active) R.drawable.widget_v3_cell_on
+                else R.drawable.widget_v3_cell
             )
             views.setTextViewText(nameIds[i], slot.second)
             // الأوقات بلا لاحقة ص/م حتى لا تضيق الخلايا الست.
@@ -233,10 +233,10 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             )
             views.setTextColor(
                 nameIds[i],
-                if (active) ThalabWidgetTheme.ACCENT
-                else ThalabWidgetTheme.MUTED
+                if (active) ThalabWidgetTheme.accent(context)
+                else ThalabWidgetTheme.muted(context)
             )
-            views.setTextColor(timeIds[i], ThalabWidgetTheme.INK)
+            views.setTextColor(timeIds[i], ThalabWidgetTheme.ink(context))
         }
     }
 
@@ -463,28 +463,28 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
     ) {
         fun spec(key: String): Triple<Int, String, String> = when (key) {
             "tasbih" -> Triple(
-                R.drawable.widget_v2_ic_beads_orange,
+                R.drawable.widget_v3_ic_beads,
                 ThalabLocale.pick(context, "السبحة", "Tasbih"),
                 "tasbih"
             )
             "qibla" -> Triple(
-                R.drawable.widget_v2_ic_compass_orange,
+                R.drawable.widget_v3_ic_compass,
                 ThalabLocale.pick(context, "القبلة", "Qibla"),
                 "qibla"
             )
             "adhkar" -> Triple(
-                R.drawable.widget_v2_ic_sun_orange,
+                R.drawable.widget_v3_ic_leaf,
                 ThalabLocale.pick(context, "الأذكار", "Adhkar"),
                 if (state.evening) "adhkar:masaa" else "adhkar:sabah"
             )
-            "qr" -> Triple(R.drawable.widget_v2_ic_qr_orange, "QR", "qr")
+            "qr" -> Triple(R.drawable.widget_v3_ic_qr, "QR", "qr")
             "calendar" -> Triple(
-                R.drawable.widget_v2_ic_cal_orange,
+                R.drawable.widget_v3_ic_focus,
                 ThalabLocale.pick(context, "التقويم", "Calendar"),
                 "calendar"
             )
             else -> Triple(
-                R.drawable.widget_v2_ic_book_orange,
+                R.drawable.widget_v3_ic_book,
                 ThalabLocale.pick(context, "المصحف", "Mushaf"),
                 "mushaf"
             )

@@ -52,6 +52,9 @@ import 'features/music/music_controller.dart';
 import 'features/music/music_studio_screen.dart';
 import 'features/more/utilities/qr_corner_screen.dart';
 import 'features/more/utilities/quick_utilities.dart';
+import 'features/more/more_hub_screen.dart';
+import 'features/more/quick_notes_screen.dart';
+import 'features/search/unified_search_screen.dart';
 import 'home_widgets/widget_data.dart';
 import 'home_widgets/widget_snapshot_service.dart';
 import 'main_tabs.dart';
@@ -406,6 +409,10 @@ class _MainShellScreenState extends State<MainShellScreen>
       'pocket_capsule' => const Vault2Screen(),
       'pomodoro' => const PomodoroProScreen(),
       'qr' => const QrCornerScreen(),
+      'more' => const MoreHubScreen(),
+      'notes' => const QuickNotesScreen(),
+      'search' => const UnifiedSearchScreen(),
+      'focus' => const PomodoroProScreen(),
       'sadaqah' => const SadaqahScreen(),
       'age' => const AgeCalculatorScreen(),
       _ when payload.startsWith('adhkar:') => AdhkarHubScreen(

@@ -1341,7 +1341,8 @@ class MainActivity : FlutterFragmentActivity() {
         val fixed = setOf(
             "prayer", "mushaf", "wird", "khatma", "tasbih", "qibla",
             "calendar", "ramadan", "gallery", "music",
-            "music:play", "music:ff", "qr", "rafiqi", "sadaqah"
+            "music:play", "music:ff", "qr", "rafiqi", "sadaqah",
+            "more", "notes", "search", "focus"
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")

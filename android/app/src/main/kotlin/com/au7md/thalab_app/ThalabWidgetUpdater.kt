@@ -41,9 +41,9 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
             )
             setInt(
                 R.id.w_root, "setBackgroundResource",
-                R.drawable.widget_v2_card
+                R.drawable.widget_v3_card
             )
-            setTextColor(R.id.w_fallback_text, ThalabWidgetTheme.INK)
+            setTextColor(R.id.w_fallback_text, ThalabWidgetTheme.ink(context))
             setTextViewText(
                 R.id.w_fallback_text,
                 ThalabLocale.pick(

@@ -20,8 +20,19 @@ import android.widget.RemoteViews
 object ThalabWidgetTheme {
 
     // ألوان المحاكاة نفسها؛ الرسومات في res/drawable/widget_v2_*
-    const val INK = 0xFFF6ECDB.toInt()
-    const val MUTED = 0xFFB9AC97.toInt()
+    fun isNight(context: Context): Boolean =
+        (context.resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
+    fun ink(context: Context): Int =
+        if (isNight(context)) 0xFFF6ECDB.toInt() else 0xFF2B2118.toInt()
+
+    fun muted(context: Context): Int =
+        if (isNight(context)) 0xFFB9AC97.toInt() else 0xFF7A6753.toInt()
+
+    fun accent(context: Context): Int =
+        if (isNight(context)) 0xFFF0B27A.toInt() else 0xFFB85C1E.toInt()
     const val CREAM = 0xFFE9DCC4.toInt()
     const val ACCENT = 0xFFF0B27A.toInt() // برتقالي الصلاة
     const val ACCENT_DEEP = 0xFFE08A3C.toInt()
@@ -55,6 +66,7 @@ object ThalabWidgetTheme {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val variants = mapOf(
                 SizeF(110f, 70f) to bind(Variant.STRIP),
+                SizeF(110f, 110f) to bind(Variant.SQUARE),
                 SizeF(140f, 150f) to bind(Variant.SQUARE),
                 SizeF(250f, 70f) to bind(Variant.STRIP),
                 SizeF(250f, 100f) to bind(Variant.WIDE)
@@ -79,7 +91,7 @@ object ThalabWidgetTheme {
         // مقاس مجهول قبل أول تحجيم: الواسع الافتراضي ٤×٢.
         width <= 0 || height <= 0 -> Variant.WIDE
         // الشريط ٤×١ فقط؛ الافتراضي ٤×٢ (ارتفاع ~110) واسع.
-        height < 100 && width >= 200 -> Variant.STRIP
+        height < 95 && width >= 180 -> Variant.STRIP
         width >= 250 -> Variant.WIDE
         else -> Variant.SQUARE
     }
