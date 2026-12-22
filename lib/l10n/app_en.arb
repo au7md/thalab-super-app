@@ -2638,6 +2638,9 @@
     }
   },
   "adhkarCopyTooltip": "Copy dhikr",
+  "adhkarToolIncrease": "Larger",
+  "adhkarToolDecrease": "Smaller",
+  "adhkarToolCopy": "Copy",
   "adhkarCounterSemantic": "Tap to count, dhikr {index}, {remaining} of {count} left",
   "@adhkarCounterSemantic": {
     "placeholders": {

@@ -99,10 +99,18 @@ void main() {
     );
     expect(find.text('يُقال 3 مرات'), findsOneWidget);
 
-    // العدّاد الدائري ١٢٨ أسفل البطاقة.
+    // العدّاد الدائري ١١٠ أسفل البطاقة يمينًا، وكبسولة أدوات
+    // أفقية (تكبير/تصغير/نسخ) بجانبه لا داخل البطاقة.
     final counter = find.byKey(const ValueKey('adhkar_counter'));
-    expect(t.getSize(counter), const Size(128, 128));
+    expect(t.getSize(counter), const Size(110, 110));
     expect(t.getRect(counter).top, greaterThan(cardRect.bottom));
+    final capsule = find.byKey(const ValueKey('adhkar_tools_capsule'));
+    expect(capsule, findsOneWidget);
+    expect(t.getRect(capsule).top, greaterThan(cardRect.bottom));
+    expect(t.getCenter(counter).dx, greaterThan(t.getCenter(capsule).dx));
+    expect(find.text('تكبير'), findsOneWidget);
+    expect(find.text('تصغير'), findsOneWidget);
+    expect(find.text('نسخ'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
     expect(find.text('من 3 • اضغط للعدّ'), findsOneWidget);
 

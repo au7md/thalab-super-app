@@ -5990,6 +5990,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarCopyTooltip => 'Copy dhikr';
 
   @override
+  String get adhkarToolIncrease => 'Larger';
+
+  @override
+  String get adhkarToolDecrease => 'Smaller';
+
+  @override
+  String get adhkarToolCopy => 'Copy';
+
+  @override
   String adhkarCounterSemantic(int index, int remaining, int count) {
     return 'Tap to count, dhikr $index, $remaining of $count left';
   }
