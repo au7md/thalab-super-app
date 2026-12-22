@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import '../../core/app_info.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
-import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_link_policy.dart';
 import 'more_corner_design.dart';
