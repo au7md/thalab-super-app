@@ -271,7 +271,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     );
     final text = !_includeTafsir || _tafsirText == null
         ? '﴿${widget.verseText}﴾\n— $ref'
-        : '﴿${widget.verseText}﴾\n\n${_tafsirText}\n— $ref\n${l10n.mushafTafsirRights}';
+        : '﴿${widget.verseText}﴾\n\n$_tafsirText\n— $ref\n${l10n.mushafTafsirRights}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -467,7 +467,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                 builder: (boxContext, box) {
                   final includeTafsir = _includeTafsir && _tafsirText != null;
                   final text = includeTafsir
-                      ? '${widget.verseText}\n\n${_tafsirText}'
+                      ? '${widget.verseText}\n\n$_tafsirText'
                       : widget.verseText;
                   TextStyle styleFor(double fontSize) => GoogleFonts.amiriQuran(
                     color: ink,
