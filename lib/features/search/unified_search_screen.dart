@@ -486,15 +486,6 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
             color: ThalabPalette.text(context),
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.searchHint,
-          style: TextStyle(
-            fontSize: 13.5,
-            height: 1.5,
-            color: ThalabPalette.muted(context),
-          ),
-        ),
         const SizedBox(height: 18),
         GridView.count(
           crossAxisCount: 2,
