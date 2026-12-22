@@ -72,6 +72,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   double _font = _fontDefault;
   int _viewIndex = 0;
 
+  /// صفحة السورة الحالية في ذكر السور الثلاث (لاسمها في سطر
+  /// التكرار، بلا تبويبات داخل البطاقة).
+  int _surahPage = 0;
+
   /// لحظة الانتقال التلقائي بعد إتمام ذكر: العدّاد يقف خلالها
   /// حتى لا تُحسب ضغطة زائدة على الذكر التالي.
   bool _advancing = false;
@@ -301,7 +305,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       return;
     }
     Haptics.selectionClick();
-    setState(() => _viewIndex = next);
+    setState(() {
+      _viewIndex = next;
+      _surahPage = 0;
+    });
   }
 
   void _tapCounter() {
@@ -402,7 +409,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _sceneHeader(l10n),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         // البطاقة بعرض الشاشة كاملًا (هامش ١٤):
                         // لا أسهم جانبية تزاحمها من أي جانب.
                         Expanded(
@@ -429,8 +436,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        _counter(l10n),
+                        const SizedBox(height: 10),
+                        _counterZone(l10n),
                         const SizedBox(height: 10),
                         _prevNextRow(l10n),
                       ],
@@ -441,7 +448,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: 198,
+                    bottom: 184,
                     child: Center(child: _returnPill(l10n)),
                   ),
                 ],
@@ -750,6 +757,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                                   ink: _ink,
                                   gold: _gold,
                                   isDark: _isDark,
+                                  onPageChanged: (index) =>
+                                      setState(() => _surahPage = index),
                                 )
                               else
                                 for (var p = 0; p < paras.length; p++) ...[
@@ -780,7 +789,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               _sourceBadge(l10n, item),
               const SizedBox(height: 10),
               Text(
-                l10n.adhkarRepeatLine(item.count),
+                _isThreeSurahs(item, paras)
+                    ? '${l10n.adhkarRepeatLine(item.count)} · '
+                          '${[l10n.adhkarSurahIkhlas, l10n.adhkarSurahFalaq, l10n.adhkarSurahNas][_surahPage]}'
+                    : l10n.adhkarRepeatLine(item.count),
                 key: const ValueKey('adhkar_repeat_line'),
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -792,53 +804,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                       ? _peach.withValues(alpha: 0.8)
                       : const Color(0xFF8A7557),
                 ),
-              ),
-              const SizedBox(height: 16),
-              // أدوات مرنة تنكمش بدل الفيض على الشاشات الضيقة
-              // أو بخط نظام مكبّر.
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: _toolButton(
-                      tooltip: l10n.adhkarFontDecrease,
-                      enabled: _font > _fontMin,
-                      onTap: () => _setFont(_font - 2),
-                      child: const Text('A−'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: _toolButton(
-                      tooltip: l10n.adhkarFontIncrease,
-                      enabled: _font < _fontMax,
-                      onTap: () => _setFont(_font + 2),
-                      child: const Text('A+'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: _toolButton(
-                      tooltip: l10n.adhkarCopyTooltip,
-                      enabled: true,
-                      onTap: () => _copyItem(item),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.copy_rounded, size: 15),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              l10n.adhkarCopyTooltip,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
@@ -895,49 +860,128 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     );
   }
 
-  /// أداة داخل البطاقة (A−/A+/نسخ): حبة بحدّ، وتخفت وتتعطّل
-  /// عند حدّي حجم الخط.
-  Widget _toolButton({
+  /// منطقة العدّ أسفل البطاقة: دائرة العدّ يمينًا (١١٠) وكبسولة
+  /// أدوات أفقية بجانبها (تكبير/تصغير/نسخ) — البطاقة فوقهما
+  /// أكبر، وبلا أدوات داخلها.
+  Widget _counterZone(AppLocalizations l10n) {
+    final item = widget.items[_viewIndex];
+    return Row(
+      key: const ValueKey('adhkar_counter_zone'),
+      children: [
+        _counter(l10n),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            key: const ValueKey('adhkar_tools_capsule'),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+            decoration: BoxDecoration(
+              color: _isDark ? ThalabPalette.nightSoft : Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: const Color(0xFFF0DDC4)
+                    .withValues(alpha: _isDark ? 0.35 : 1),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF785014).withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                _capsuleSegment(
+                  tooltip: l10n.adhkarFontIncrease,
+                  label: l10n.adhkarToolIncrease,
+                  enabled: _font < _fontMax,
+                  onTap: () => _setFont(_font + 2),
+                  glyph: const Text('A+'),
+                ),
+                _capsuleDivider(),
+                _capsuleSegment(
+                  tooltip: l10n.adhkarFontDecrease,
+                  label: l10n.adhkarToolDecrease,
+                  enabled: _font > _fontMin,
+                  onTap: () => _setFont(_font - 2),
+                  glyph: const Text('A−'),
+                ),
+                _capsuleDivider(),
+                _capsuleSegment(
+                  tooltip: l10n.adhkarCopyTooltip,
+                  label: l10n.adhkarToolCopy,
+                  enabled: true,
+                  onTap: () => _copyItem(item),
+                  glyph: const Icon(Icons.copy_rounded, size: 15),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _capsuleDivider() {
+    return Container(
+      width: 1,
+      height: 34,
+      color: const Color(0xFFF3E5CD).withValues(alpha: _isDark ? 0.35 : 1),
+    );
+  }
+
+  /// مقطع في كبسولة الأدوات: رمز صغير واسم تحته، وهدف لمس
+  /// ٤٨ كامل رغم صغر الشكل، ويخفت عند حدّي حجم الخط.
+  Widget _capsuleSegment({
     required String tooltip,
+    required String label,
     required bool enabled,
     required VoidCallback onTap,
-    required Widget child,
+    required Widget glyph,
   }) {
-    final ink = _isDark ? _peach : const Color(0xFF5C4B36);
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: tooltip,
-      onTap: enabled ? onTap : null,
-      child: Tooltip(
-        message: tooltip,
-        child: Opacity(
-          opacity: enabled ? 1 : 0.35,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(11),
-            onTap: enabled ? onTap : null,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 40),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-              decoration: BoxDecoration(
-                color: _isDark
-                    ? ThalabPalette.nightCard
-                    : const Color(0xFFFFFDF7),
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(
-                  color: const Color(0xFFE7D9BE)
-                      .withValues(alpha: _isDark ? 0.35 : 1),
-                ),
-              ),
-              child: DefaultTextStyle(
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: ink,
-                ),
-                child: IconTheme(
-                  data: IconThemeData(color: ink),
-                  child: FittedBox(fit: BoxFit.scaleDown, child: child),
+    final ink = _isDark ? _peach : const Color(0xFF7A5A38);
+    return Expanded(
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: tooltip,
+        onTap: enabled ? onTap : null,
+        child: Tooltip(
+          message: tooltip,
+          child: Opacity(
+            opacity: enabled ? 1 : 0.35,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: enabled ? onTap : null,
+              child: SizedBox(
+                height: 48,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    DefaultTextStyle(
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800,
+                        color: ink,
+                      ),
+                      child: IconTheme(
+                        data: IconThemeData(color: ink),
+                        child: glyph,
+                      ),
+                    ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1066,132 +1110,130 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     );
   }
 
-  /// العدّاد الدائري الكبير ١٢٨ أسفل البطاقة: الضغط يعدّ، وعند
+  /// العدّاد الدائري ١١٠ يمين منطقة العدّ أسفل البطاقة: الضغط يعدّ، وعند
   /// الهدف يخضرّ بـ✓، والضغط عليه مُتمًّا يعيد العدّ من الصفر.
   Widget _counter(AppLocalizations l10n) {
     final item = widget.items[_viewIndex];
     final count = _counts[_viewIndex];
     final done = _viewDone;
     final remaining = item.count - count;
-    return Center(
-      child: Semantics(
-        button: true,
-        label: done
-            ? l10n.adhkarCounterDoneLine
-            : l10n.adhkarCounterSemantic(_viewIndex + 1, remaining, item.count),
-        onTap: _tapCounter,
-        child: ExcludeSemantics(
-          child: GestureDetector(
-            key: const ValueKey('adhkar_counter'),
-            onTap: _tapCounter,
-            onTapDown: (_) => setState(() => _counterPressed = true),
-            onTapUp: (_) => setState(() => _counterPressed = false),
-            onTapCancel: () => setState(() => _counterPressed = false),
-            child: AnimatedScale(
-              scale: _counterPressed ? 0.93 : 1,
-              duration: ThalabMotion.effective(
-                context,
-                const Duration(milliseconds: 80),
-              ),
-              child: SizedBox(
-                width: 128,
-                height: 128,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  fit: StackFit.expand,
-                  children: [
-                    Positioned(
-                      left: -7,
-                      top: -7,
-                      right: -7,
-                      bottom: -7,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            width: 3,
-                            color:
-                                (done
-                                        ? _green
-                                        : ThalabPalette.readable(
-                                            context,
-                                            ThalabPalette.accent(context),
-                                          ))
-                                    .withValues(alpha: 0.28),
-                          ),
-                        ),
-                      ),
-                    ),
-                    AnimatedContainer(
-                      duration: ThalabMotion.effective(
-                        context,
-                        const Duration(milliseconds: 300),
-                      ),
+    return Semantics(
+      button: true,
+      label: done
+          ? l10n.adhkarCounterDoneLine
+          : l10n.adhkarCounterSemantic(_viewIndex + 1, remaining, item.count),
+      onTap: _tapCounter,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          key: const ValueKey('adhkar_counter'),
+          onTap: _tapCounter,
+          onTapDown: (_) => setState(() => _counterPressed = true),
+          onTapUp: (_) => setState(() => _counterPressed = false),
+          onTapCancel: () => setState(() => _counterPressed = false),
+          child: AnimatedScale(
+            scale: _counterPressed ? 0.93 : 1,
+            duration: ThalabMotion.effective(
+              context,
+              const Duration(milliseconds: 80),
+            ),
+            child: SizedBox(
+              width: 110,
+              height: 110,
+              child: Stack(
+                clipBehavior: Clip.none,
+                fit: StackFit.expand,
+                children: [
+                  Positioned(
+                    left: -6,
+                    top: -6,
+                    right: -6,
+                    bottom: -6,
+                    child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          center: const Alignment(-0.3, -0.4),
-                          colors: done
-                              ? const [Color(0xFF2E9B7E), _green]
-                              : const [Color(0xFFF59A4E), Color(0xFFE86A17)],
+                        border: Border.all(
+                          width: 3,
+                          color:
+                              (done
+                                      ? _green
+                                      : ThalabPalette.readable(
+                                          context,
+                                          ThalabPalette.accent(context),
+                                        ))
+                                  .withValues(alpha: 0.28),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                (done
-                                        ? _green
-                                        : ThalabPalette.readable(
-                                            context,
-                                            ThalabPalette.accent(context),
-                                          ))
-                                    .withValues(alpha: 0.38),
-                            blurRadius: 26,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (done)
-                            const Icon(
-                              Icons.check_rounded,
-                              color: Colors.white,
-                              size: 40,
-                            )
-                          else
-                            Text(
-                              '$count',
-                              key: const ValueKey('adhkar_counter_number'),
-                              style: const TextStyle(
-                                fontSize: 38,
-                                height: 1,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
-                          const SizedBox(height: 4),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              done
-                                  ? l10n.adhkarCounterDoneLine
-                                  : l10n.adhkarCounterOfLine(item.count),
-                              key: const ValueKey('adhkar_counter_sub'),
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white.withValues(alpha: 0.92),
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  AnimatedContainer(
+                    duration: ThalabMotion.effective(
+                      context,
+                      const Duration(milliseconds: 300),
+                    ),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.3, -0.4),
+                        colors: done
+                            ? const [Color(0xFF2E9B7E), _green]
+                            : const [Color(0xFFF59A4E), Color(0xFFE86A17)],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              (done
+                                      ? _green
+                                      : ThalabPalette.readable(
+                                          context,
+                                          ThalabPalette.accent(context),
+                                        ))
+                                  .withValues(alpha: 0.38),
+                          blurRadius: 26,
+                          offset: const Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (done)
+                          const Icon(
+                            Icons.check_rounded,
+                            color: Colors.white,
+                            size: 36,
+                          )
+                        else
+                          Text(
+                            '$count',
+                            key: const ValueKey('adhkar_counter_number'),
+                            style: const TextStyle(
+                              fontSize: 34,
+                              height: 1,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        const SizedBox(height: 4),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            done
+                                ? l10n.adhkarCounterDoneLine
+                                : l10n.adhkarCounterOfLine(item.count),
+                            key: const ValueKey('adhkar_counter_sub'),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white.withValues(alpha: 0.92),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1377,15 +1419,16 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 }
 
 /// صفحات السور الثلاث داخل بطاقة الذكر: الإخلاص وحدها، ثم
-/// الفلق وحدها، ثم الناس وحدها — تمرير أفقي أو ضغط اسم
-/// السورة، بلا تمرير رأسي طويل. عدّاد الذكر ومصدره وتكراره
-/// خارجها كما هي؛ كل تكرار للسور الثلاث معًا كما في البيانات.
+/// الفلق وحدها، ثم الناس وحدها — تمرير أفقي ونقاط موضع، بلا
+/// تبويبات أسماء داخل البطاقة (الاسم في سطر التكرار). عدّاد
+/// الذكر ومصدره وتكراره خارجها؛ كل تكرار للثلاث معًا.
 class _ThreeSurahPages extends StatefulWidget {
   final List<String> paragraphs;
   final double fontSize;
   final Color ink;
   final Color gold;
   final bool isDark;
+  final ValueChanged<int> onPageChanged;
 
   const _ThreeSurahPages({
     super.key,
@@ -1394,6 +1437,7 @@ class _ThreeSurahPages extends StatefulWidget {
     required this.ink,
     required this.gold,
     required this.isDark,
+    required this.onPageChanged,
   });
 
   @override
@@ -1410,14 +1454,6 @@ class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
     super.dispose();
   }
 
-  void _go(int index) {
-    _controller.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -1429,63 +1465,15 @@ class _ThreeSurahPagesState extends State<_ThreeSurahPages> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < names.length; i++) ...[
-              Semantics(
-                button: true,
-                selected: _page == i,
-                label: names[i],
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(99),
-                  onTap: () => _go(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    constraints: const BoxConstraints(minHeight: 40),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _page == i
-                          ? ThalabPalette.orange.withValues(
-                              alpha: widget.isDark ? 0.30 : 0.18,
-                            )
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(
-                        color: _page == i
-                            ? ThalabPalette.orange
-                            : widget.ink.withValues(alpha: 0.22),
-                        width: _page == i ? 1.6 : 1,
-                      ),
-                    ),
-                    child: Text(
-                      names[i],
-                      style: TextStyle(
-                        color: widget.ink,
-                        fontSize: 13.5,
-                        fontWeight: _page == i
-                            ? FontWeight.w900
-                            : FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              if (i < names.length - 1) const SizedBox(width: 8),
-            ],
-          ],
-        ),
-        const SizedBox(height: 14),
         SizedBox(
-          height: (widget.fontSize * 10.5).clamp(235.0, 330.0),
+          height: (widget.fontSize * 11).clamp(260.0, 360.0),
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.paragraphs.length,
-            onPageChanged: (index) => setState(() => _page = index),
+            onPageChanged: (index) {
+              setState(() => _page = index);
+              widget.onPageChanged(index);
+            },
             itemBuilder: (context, index) {
               final text = widget.paragraphs[index];
               final colon = text.indexOf(':');

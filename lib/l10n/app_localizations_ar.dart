@@ -5963,6 +5963,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarCopyTooltip => 'نسخ الذكر';
 
   @override
+  String get adhkarToolIncrease => 'تكبير';
+
+  @override
+  String get adhkarToolDecrease => 'تصغير';
+
+  @override
+  String get adhkarToolCopy => 'نسخ';
+
+  @override
   String adhkarCounterSemantic(int index, int remaining, int count) {
     return 'اضغط للتسبيح، الذكر $index، المتبقي $remaining من $count';
   }
