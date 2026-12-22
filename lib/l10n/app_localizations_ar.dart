@@ -202,17 +202,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingKeyReady => 'بيتك جاهز';
 
   @override
-  String get onboardingEnableAll => 'تفعيل كل الأذونات دفعة واحدة';
-
-  @override
   String get onboardingEnableAllSub =>
       'الإشعارات واستثناء البطارية والموقع بطريقته المختارة تحت';
 
   @override
   String get onboardingEnableAllDone => 'كل الأذونات مفعّلة ✓';
-
-  @override
-  String get onboardingOrIndividual => 'أو فعّل كل إذن لوحده';
 
   @override
   String get onboardingLocationManual => 'تحديد يدوي';
@@ -2091,11 +2085,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String notifUserSoundRenameTooltip(String name) {
-    return 'إعادة تسمية $name';
-  }
-
-  @override
   String get notifUserSoundRenameTitle => 'اسم الصوت';
 
   @override
@@ -3712,9 +3701,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get splashWirdTitle => 'ورد اليوم';
-
-  @override
   String get splashWirdDone => 'أتممت ورد اليوم ✓';
 
   @override
@@ -4825,9 +4811,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultWipeMenu => 'مسح الخزنة';
 
   @override
-  String get vaultOk => 'تمام';
-
-  @override
   String get vaultLockedError => 'الخزنة مقفولة';
 
   @override
@@ -4935,9 +4918,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultTabNotes => 'ملاحظات';
-
-  @override
-  String get vaultTabCapsules => 'كبسولات';
 
   @override
   String get vaultEmptyFilesTitle => 'لا ملفات بعد';

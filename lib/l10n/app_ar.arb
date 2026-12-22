@@ -62,10 +62,8 @@
   "onboardingKeyName": "المفتاح الثاني · اسمك على الباب",
   "onboardingKeyPerms": "المفتاح الثالث · بلا إزعاج",
   "onboardingKeyReady": "بيتك جاهز",
-  "onboardingEnableAll": "تفعيل كل الأذونات دفعة واحدة",
   "onboardingEnableAllSub": "الإشعارات واستثناء البطارية والموقع بطريقته المختارة تحت",
   "onboardingEnableAllDone": "كل الأذونات مفعّلة ✓",
-  "onboardingOrIndividual": "أو فعّل كل إذن لوحده",
   "onboardingLocationManual": "تحديد يدوي",
   "onboardingLocationManualSub": "أختار مدينتي بنفسي",
   "onboardingLocationGps": "تحديد فعلي",
@@ -1308,14 +1306,6 @@
       }
     }
   },
-  "notifUserSoundRenameTooltip": "إعادة تسمية {name}",
-  "@notifUserSoundRenameTooltip": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notifUserSoundRenameTitle": "اسم الصوت",
   "notifUserSoundPreviewTooltip": "معاينة {name}",
   "@notifUserSoundPreviewTooltip": {
@@ -2361,7 +2351,6 @@
       "minutes": {}
     }
   },
-  "splashWirdTitle": "ورد اليوم",
   "@splashWirdProgress": {
     "placeholders": {
       "done": {},
@@ -3052,7 +3041,6 @@
   "vaultWipeConfirm": "امسح الجديدة فقط",
   "vaultWiped": "تم مسح الخزنة. النسخة القديمة كما هي",
   "vaultWipeMenu": "مسح الخزنة",
-  "vaultOk": "تمام",
   "vaultLockedError": "الخزنة مقفولة",
   "vaultAddPhoto": "صورة من الجهاز",
   "vaultAddPhotoSub": "تتشفّر وتُخزَّن داخل الخزنة",
@@ -3108,7 +3096,6 @@
   "vaultPinTop": "تثبيت في الأعلى",
   "vaultTabFiles": "ملفات",
   "vaultTabNotes": "ملاحظات",
-  "vaultTabCapsules": "كبسولات",
   "vaultEmptyFilesTitle": "لا ملفات بعد",
   "vaultEmptyFilesSub": "أي ملف من الجهاز يتشفّر ويتخزّن هنا",
   "vaultEmptyNotesTitle": "لا ملاحظات هنا",

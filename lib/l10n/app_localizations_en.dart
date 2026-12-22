@@ -204,17 +204,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingKeyReady => 'Your house is ready';
 
   @override
-  String get onboardingEnableAll => 'Enable all permissions at once';
-
-  @override
   String get onboardingEnableAllSub =>
       'Notifications, battery exemption, and location by your chosen method below';
 
   @override
   String get onboardingEnableAllDone => 'All permissions enabled ✓';
-
-  @override
-  String get onboardingOrIndividual => 'Or enable each permission on its own';
 
   @override
   String get onboardingLocationManual => 'Manual';
@@ -2106,11 +2100,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String notifUserSoundRenameTooltip(String name) {
-    return 'Rename $name';
-  }
-
-  @override
   String get notifUserSoundRenameTitle => 'Sound name';
 
   @override
@@ -3742,9 +3731,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get splashWirdTitle => 'Today\'s wird';
-
-  @override
   String get splashWirdDone => 'Today\'s wird is complete ✓';
 
   @override
@@ -4871,9 +4857,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultWipeMenu => 'Erase the vault';
 
   @override
-  String get vaultOk => 'OK';
-
-  @override
   String get vaultLockedError => 'The vault is locked';
 
   @override
@@ -4988,9 +4971,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultTabNotes => 'Notes';
-
-  @override
-  String get vaultTabCapsules => 'Capsules';
 
   @override
   String get vaultEmptyFilesTitle => 'No files yet';

@@ -59,10 +59,8 @@
   "onboardingKeyName": "Second key · Your name on the door",
   "onboardingKeyPerms": "Third key · No hassle",
   "onboardingKeyReady": "Your house is ready",
-  "onboardingEnableAll": "Enable all permissions at once",
   "onboardingEnableAllSub": "Notifications, battery exemption, and location by your chosen method below",
   "onboardingEnableAllDone": "All permissions enabled ✓",
-  "onboardingOrIndividual": "Or enable each permission on its own",
   "onboardingLocationManual": "Manual",
   "onboardingLocationManualSub": "I pick my city myself",
   "onboardingLocationGps": "Actual",
@@ -812,7 +810,6 @@
   "notifSizeBytes": "{size} bytes",
   "notifUserSoundImported": "Imported {name} — choose it from the muezzin list for any prayer",
   "notifUserSoundRenamed": "Renamed to {name}",
-  "notifUserSoundRenameTooltip": "Rename {name}",
   "notifUserSoundRenameTitle": "Sound name",
   "notifUserSoundPreviewTooltip": "Preview {name}",
   "notifUserSoundDeleteTitle": "Delete {name}?",
@@ -1486,7 +1483,6 @@
       "minutes": {}
     }
   },
-  "splashWirdTitle": "Today's wird",
   "@splashWirdProgress": {
     "placeholders": {
       "done": {},
@@ -1941,7 +1937,6 @@
   "vaultWipeConfirm": "Erase only the new one",
   "vaultWiped": "Vault erased. The old copy is untouched",
   "vaultWipeMenu": "Erase the vault",
-  "vaultOk": "OK",
   "vaultLockedError": "The vault is locked",
   "vaultAddPhoto": "Photo from device",
   "vaultAddPhotoSub": "Encrypted and stored inside the vault",
@@ -1997,7 +1992,6 @@
   "vaultPinTop": "Pin to top",
   "vaultTabFiles": "Files",
   "vaultTabNotes": "Notes",
-  "vaultTabCapsules": "Capsules",
   "vaultEmptyFilesTitle": "No files yet",
   "vaultEmptyFilesSub": "Any file from your device is encrypted and stored here",
   "vaultEmptyNotesTitle": "No notes here",
