@@ -330,17 +330,15 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       final stamp = DateTime.now().millisecondsSinceEpoch;
       final name =
           'Thalab_Verse_${widget.surahNum}_${widget.verseNum}_$stamp.png';
-      final saved = await PhotoManager.editor.saveImage(
+      // saveImage بيرجع AssetEntity غير قابل للـnull ويرمي
+      // عند الفشل، فالفشل يوصل للـcatch تحت برسالة صادقة.
+      await PhotoManager.editor.saveImage(
         bytes,
         filename: name,
         title: name,
         relativePath: 'Pictures/Thalab',
       );
       if (!mounted) return;
-      if (saved == null) {
-        _cardFailedSnack();
-        return;
-      }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.mushafCardSaved)));
