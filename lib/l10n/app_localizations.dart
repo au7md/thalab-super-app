@@ -917,6 +917,36 @@ abstract class AppLocalizations {
   /// **'صفحة المورد اللي نُزِّل منها النص'**
   String get sourcesTafsirSourceLink;
 
+  /// No description provided for @sourcesAudioSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوة الصوتية'**
+  String get sourcesAudioSection;
+
+  /// No description provided for @sourcesAudioNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. الشروط تسمح بالتنزيل للاستخدام الشخصي والتعليمي، والتسجيلات تبقى ملك قرّائها.'**
+  String get sourcesAudioNote;
+
+  /// No description provided for @sourcesAudioReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ: {name}'**
+  String sourcesAudioReciter(String name);
+
+  /// No description provided for @sourcesAudioSourceLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة المصدر'**
+  String get sourcesAudioSourceLink;
+
+  /// No description provided for @sourcesAudioTermsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get sourcesAudioTermsLink;
+
   /// No description provided for @sourcesOpenLicenses.
   ///
   /// In ar, this message translates to:
@@ -7912,6 +7942,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.'**
   String get mushafTafsirRights;
+
+  /// No description provided for @quranAudioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوة'**
+  String get quranAudioTitle;
+
+  /// No description provided for @quranAudioSurahLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name} — تنزيل للسورة كاملة'**
+  String quranAudioSurahLine(String name);
+
+  /// No description provided for @quranAudioReciterLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ: {name}'**
+  String quranAudioReciterLine(String name);
+
+  /// No description provided for @quranAudioNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت بيتنزّل من AlQuran Cloud ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.'**
+  String get quranAudioNote;
+
+  /// No description provided for @quranAudioDownloadSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل السورة'**
+  String get quranAudioDownloadSurah;
+
+  /// No description provided for @quranAudioDeleteSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تنزيل السورة'**
+  String get quranAudioDeleteSurah;
+
+  /// No description provided for @quranAudioDeleteAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف كل التنزيلات'**
+  String get quranAudioDeleteAll;
+
+  /// No description provided for @quranAudioDownloadingPercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بينزّل… {percent}٪'**
+  String quranAudioDownloadingPercent(String percent);
+
+  /// No description provided for @quranAudioDownloadingUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'بينزّل…'**
+  String get quranAudioDownloadingUnknown;
+
+  /// No description provided for @quranAudioCachedTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظ على الجهاز: {size}'**
+  String quranAudioCachedTotal(String size);
+
+  /// No description provided for @quranAudioMegabyte.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميجا'**
+  String get quranAudioMegabyte;
+
+  /// No description provided for @quranAudioKilobyte.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيلو'**
+  String get quranAudioKilobyte;
+
+  /// No description provided for @quranAudioDownloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيل ما كمّلش ({code})، جرّب تاني'**
+  String quranAudioDownloadFailed(String code);
+
+  /// No description provided for @quranAudioOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوة'**
+  String get quranAudioOpen;
 
   /// No description provided for @mushafTafsirCopy.
   ///

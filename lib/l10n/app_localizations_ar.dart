@@ -463,6 +463,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sourcesTafsirSourceLink => 'صفحة المورد اللي نُزِّل منها النص';
 
   @override
+  String get sourcesAudioSection => 'التلاوة الصوتية';
+
+  @override
+  String get sourcesAudioNote =>
+      'التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. الشروط تسمح بالتنزيل للاستخدام الشخصي والتعليمي، والتسجيلات تبقى ملك قرّائها.';
+
+  @override
+  String sourcesAudioReciter(String name) {
+    return 'القارئ: $name';
+  }
+
+  @override
+  String get sourcesAudioSourceLink => 'صفحة المصدر';
+
+  @override
+  String get sourcesAudioTermsLink => 'شروط الاستخدام';
+
+  @override
   String get sourcesOpenLicenses => 'التراخيص والإسناد الكاملة';
 
   @override
@@ -4527,6 +4545,59 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mushafTafsirRights =>
       'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.';
+
+  @override
+  String get quranAudioTitle => 'التلاوة';
+
+  @override
+  String quranAudioSurahLine(String name) {
+    return 'سورة $name — تنزيل للسورة كاملة';
+  }
+
+  @override
+  String quranAudioReciterLine(String name) {
+    return 'القارئ: $name';
+  }
+
+  @override
+  String get quranAudioNote =>
+      'الصوت بيتنزّل من AlQuran Cloud ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.';
+
+  @override
+  String get quranAudioDownloadSurah => 'تنزيل السورة';
+
+  @override
+  String get quranAudioDeleteSurah => 'حذف تنزيل السورة';
+
+  @override
+  String get quranAudioDeleteAll => 'حذف كل التنزيلات';
+
+  @override
+  String quranAudioDownloadingPercent(String percent) {
+    return 'بينزّل… $percent٪';
+  }
+
+  @override
+  String get quranAudioDownloadingUnknown => 'بينزّل…';
+
+  @override
+  String quranAudioCachedTotal(String size) {
+    return 'المحفوظ على الجهاز: $size';
+  }
+
+  @override
+  String get quranAudioMegabyte => 'ميجا';
+
+  @override
+  String get quranAudioKilobyte => 'كيلو';
+
+  @override
+  String quranAudioDownloadFailed(String code) {
+    return 'التنزيل ما كمّلش ($code)، جرّب تاني';
+  }
+
+  @override
+  String get quranAudioOpen => 'تلاوة';
 
   @override
   String get mushafTafsirCopy => 'نسخ التفسير';
