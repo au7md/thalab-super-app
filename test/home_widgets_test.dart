@@ -5,14 +5,14 @@ import 'package:thalab_app/home_widgets/widget_data.dart';
 
 import 'support/lib_source.dart';
 
-/// ويدجت الشاشة الرئيسية الست فقط كما في محاكاة v2 المعتمدة:
-/// الصلاة المجمعة، عدّاد رمضان، الصوتيات، رفيقي اليوم، اختصارات
-/// (المصحف/الأذكار/القبلة/السبحة) والسبحة. نظام موحّد داكن هادئ
-/// (widget_v2) بلمسة لونية واحدة لكل ويدجت وثعلب شفاف، وثلاث
-/// درجات لكل ويدجت: واسع افتراضي ٤×٢ ومربع وشريط، يختارها
-/// النظام/الكود بالمقاس الفعلي، ومعاينة منتقٍ بمحتوى ظاهر
-/// (تخطيط نص عينة + صورة جاهزة). المحذوفة نهائيًا بلا بقايا إلا
-/// tombstones ترسم أقرب باقية لنسخ قديمة على اللانشر.
+/// ويدجت الشاشة الرئيسية الخمس فقط «اللوح الزجاجي» كما في
+/// التصور المعتمد: الصلاة المجمعة، عدّاد رمضان، الصوتيات،
+/// اختصارات (المصحف/الأذكار/القبلة/السبحة) والسبحة. لا ويدجت
+/// «يومي» نهائيًا. سطح شفاف فوق خلفية الهاتف بلمسة برتقالية
+/// واحدة وثعلب شفاف، وثلاث درجات لكل ويدجت: واسع افتراضي ٤×٢
+/// ومربع وشريط، يختارها النظام/الكود بالمقاس الفعلي، ومعاينة
+/// منتقٍ بمحتوى ظاهر. المحذوفة نهائيًا بلا بقايا إلا tombstones
+/// ترسم أقرب باقية لنسخ قديمة على اللانشر.
 void main() {
   group('منطق الويدجت النقي', () {
     test('آية اليوم ثابتة لليوم وتدور بين الأيام بمرجع موثّق', () {
@@ -85,12 +85,6 @@ void main() {
       expect(inside.hijriDay, inInclusiveRange(1, 30));
     });
 
-    test('خطوة رفيقي الجاية أول غير منجزة', () {
-      expect(widgetRafiqiNextStep([true, false, false]), 1);
-      expect(widgetRafiqiNextStep([true, true]), -1);
-      expect(widgetRafiqiNextStep([false]), 0);
-    });
-
     test('حمولات الويدجت قائمة مغلقة بلا وجهات محذوفة', () {
       for (final payload in [
         'prayer',
@@ -104,7 +98,6 @@ void main() {
         'music',
         'music:play',
         'qr',
-        'rafiqi',
         'sadaqah',
         'adhkar:masaa',
         'verse:94:6',
@@ -181,7 +174,6 @@ void main() {
       'ThalabPrayerNightWidgetReceiver',
       'ThalabRamadanWidgetReceiver',
       'ThalabMusicWidgetReceiver',
-      'ThalabRafiqiWidgetReceiver',
       'ThalabShortcutsWidgetReceiver',
       'ThalabTasbihRingWidgetReceiver',
     ];
@@ -205,14 +197,15 @@ void main() {
       'ThalabPocketWidgetReceiver',
       'ThalabStudentsWidgetReceiver',
       'ThalabBackupWidgetReceiver',
+      'ThalabRafiqiWidgetReceiver',
     ];
 
-    test('ست ويدجت فقط في المنتقي بافتراضي ٤×٢ ومعاينة ظاهرة', () {
+    test('خمس ويدجت فقط في المنتقي بافتراضي ٤×٢ ومعاينة ظاهرة', () {
       final manifest = read('android/app/src/main/AndroidManifest.xml');
       final receivers = RegExp(
         r'android:name="com\.au7md\.thalab_app\.(Thalab\w+WidgetReceiver)"',
       ).allMatches(manifest).map((m) => m.group(1)).toSet();
-      // الست المعتمدة، زائد tombstones بأسماء المزوّدات المحذوفة
+      // الخمس المعتمدة، زائد tombstones بأسماء المزوّدات المحذوفة
       // حرفيًا حتى لا تنكسر نسخة قديمة على الشاشة بخطأ تحميل
       // النظام؛ معلوماتها keyguard فلا تظهر في المنتقي.
       expect(receivers, {...visible, ...tombstones});
@@ -220,7 +213,7 @@ void main() {
       for (final cls in tombstones) {
         expect(tombstoneCode, contains('class $cls'), reason: cls);
       }
-      // كل tombstone ترسم واحدة من الست الباقية فقط.
+      // كل tombstone ترسم واحدة من الخمس الباقية فقط.
       for (final m in RegExp(
         r'(\w+WidgetReceiver)\(\)\.build',
       ).allMatches(tombstoneCode)) {
@@ -237,7 +230,7 @@ void main() {
           .whereType<File>()
           .where((f) => f.path.contains('widget_') && f.path.contains('_info'))
           .toList();
-      // ست معلومات للمنتقي + أربع انتقالية keyguard مشتركة.
+      // خمس معلومات للمنتقي + خمس انتقالية keyguard مشتركة.
       expect(infos.length, 10);
       for (final f in infos.where((f) => f.path.contains('legacy'))) {
         expect(
@@ -246,13 +239,11 @@ void main() {
           reason: f.path,
         );
       }
-      // التخطيط الأولي هو الواسع نفسه (الافتراضي ٤×٢) للست كلها
-      // في v2؛ المربع والشريط يختارهما المقاس الفعلي بعد ذلك.
+      // التخطيط الأولي هو الواسع نفسه (الافتراضي ٤×٢) للخمس كلها؛ المربع والشريط يختارهما المقاس الفعلي بعد ذلك.
       const initial = {
         'prayer': 'widget_prayer_wide',
         'ramadan': 'widget_ramadan_wide',
         'music': 'widget_music_wide',
-        'rafiqi': 'widget_rafiqi_wide',
         'shortcuts': 'widget_shortcuts_wide',
         'tasbih': 'widget_tasbih_wide',
       };
@@ -260,7 +251,6 @@ void main() {
         'prayer',
         'ramadan',
         'music',
-        'rafiqi',
         'shortcuts',
         'tasbih',
       ]) {
@@ -282,7 +272,7 @@ void main() {
         expect(xml, contains('android:minWidth="250dp"'), reason: name);
         expect(xml, contains('android:minHeight="110dp"'), reason: name);
         expect(xml, contains('android:minResizeWidth="150dp"'), reason: name);
-        // الست كلها لها درجة شريط في v2، فأدنى تصغير الارتفاع
+        // الخمس كلها لها درجة شريط، فأدنى تصغير الارتفاع
         // ٤٠ للجميع بما فيها الصلاة.
         expect(xml, contains('android:minResizeHeight="40dp"'), reason: name);
         expect(
@@ -323,7 +313,7 @@ void main() {
       }
     });
 
-    test('أسماء الويدجت الست عربية وإنجليزية كاملة', () {
+    test('أسماء الويدجت الخمس عربية وإنجليزية كاملة', () {
       final ar = read('android/app/src/main/res/values-ar/strings.xml');
       final en = read('android/app/src/main/res/values-en/strings.xml');
       final arDesc = read(
@@ -336,7 +326,6 @@ void main() {
         'prayer',
         'ramadan',
         'music',
-        'rafiqi',
         'shortcuts',
         'tasbih',
       ]) {
@@ -348,7 +337,7 @@ void main() {
       expect(ar, contains('الصلاة المجمعة'));
       expect(ar, contains('عدّاد رمضان'));
       expect(ar, contains('الصوتيات'));
-      expect(ar, contains('رفيقي اليوم'));
+      expect(ar, isNot(contains('رفيقي اليوم')));
       expect(ar, contains('اختصارات الثعلب'));
       expect(ar, contains('السبحة'));
       // لا أسماء ولا أوصاف للويدجت المحذوفة.
@@ -370,14 +359,14 @@ void main() {
       }
     });
 
-    test('الست بثلاث درجات v2 و١٨ تخطيطًا وفولباك ومعاينات', () {
+    test('الخمس بثلاث درجات زجاجية و١٥ تخطيطًا وفولباك ومعاينات', () {
       final layouts = Directory('android/app/src/main/res/layout')
           .listSync()
           .whereType<File>()
           .where((f) => f.path.contains('widget_'))
           .toList();
-      // ١٨ درجة v2 (ست ويدجت × واسع/مربع/شريط) زائد فولباك
-      // وست معاينات منتقٍ كما هي في الريبو؛ لا درجات صلاة قديمة
+      // ١٥ درجة (خمس ويدجت × واسع/مربع/شريط) زائد فولباك
+      // وخمس معاينات منتقٍ؛ لا درجات صلاة قديمة ولا «يومي»
       // (قصيرة/طويلة/XL) ولا تخطيطات محذوفة.
       expect(layouts.map((f) => f.uri.pathSegments.last).toSet(), {
         'widget_fallback.xml',
@@ -390,9 +379,6 @@ void main() {
         'widget_music_wide.xml',
         'widget_music_square.xml',
         'widget_music_strip.xml',
-        'widget_rafiqi_wide.xml',
-        'widget_rafiqi_square.xml',
-        'widget_rafiqi_strip.xml',
         'widget_shortcuts_wide.xml',
         'widget_shortcuts_square.xml',
         'widget_shortcuts_strip.xml',
@@ -402,7 +388,6 @@ void main() {
         'widget_prayer_preview.xml',
         'widget_ramadan_preview.xml',
         'widget_music_preview.xml',
-        'widget_rafiqi_preview.xml',
         'widget_shortcuts_preview.xml',
         'widget_tasbih_preview.xml',
       });
@@ -416,9 +401,6 @@ void main() {
         'widget_music_wide',
         'widget_music_square',
         'widget_music_strip',
-        'widget_rafiqi_wide',
-        'widget_rafiqi_square',
-        'widget_rafiqi_strip',
         'widget_shortcuts_wide',
         'widget_shortcuts_square',
         'widget_shortcuts_strip',
@@ -436,7 +418,8 @@ void main() {
         'w_row1',
         'w_row2',
         'w_row3',
-        'w_dates_hijri',
+        'w_next_label',
+        'w_after',
       };
       const ellipsizeByLayout = <String, Set<String>>{
         'widget_music_square': {'w_body', 'w_sub'},
@@ -444,10 +427,7 @@ void main() {
         'widget_music_wide': {'w_body', 'w_sub'},
         'widget_prayer_square': {'w_sub'},
         'widget_prayer_strip': {},
-        'widget_prayer_wide': {'w_dates_hijri'},
-        'widget_rafiqi_square': {'w_sub'},
-        'widget_rafiqi_strip': {'w_body', 'w_sub'},
-        'widget_rafiqi_wide': {'w_date', 'w_row1', 'w_row2', 'w_row3', 'w_sub'},
+        'widget_prayer_wide': {'w_next_label', 'w_after'},
         'widget_ramadan_square': {},
         'widget_ramadan_strip': {},
         'widget_ramadan_wide': {'w_body', 'w_sub', 'w_sub2'},
@@ -473,35 +453,33 @@ void main() {
         'widget_prayer_preview',
         'widget_ramadan_preview',
         'widget_music_preview',
-        'widget_rafiqi_preview',
         'widget_shortcuts_preview',
         'widget_tasbih_preview',
       ]) {
         final xml = read('android/app/src/main/res/layout/$name.xml');
         expect(xml, isNot(contains('ellipsize')), reason: name);
-        expect(xml, isNot(contains('FrameLayout')), reason: name);
+        // حلقة عدّاد معاينة الصلاة وحدها FrameLayout ثابتة.
+        if (name != 'widget_prayer_preview') {
+          expect(xml, isNot(contains('FrameLayout')), reason: name);
+        }
       }
       for (final name in grades) {
         final xml = read('android/app/src/main/res/layout/$name.xml');
         // اتجاه اللغة من الجهاز لا مفروض RTL، وبلا autoSize
-        // (أحجام ثابتة مضبوطة بالميزانية)، وبلا زجاج/تذكرة.
+        // (أحجام ثابتة مضبوطة بالميزانية)، وبلا تذكرة.
         expect(
           xml,
           isNot(contains('android:layoutDirection="rtl"')),
           reason: name,
         );
         expect(xml, isNot(contains('autoSize')), reason: name);
-        expect(xml, isNot(contains('glass')), reason: name);
+        expect(xml, contains('widget_glass_'), reason: name);
         expect(xml, isNot(contains('ticket')), reason: name);
-        // سطح v2 بحسب الدرجة: واسع/مربع/شريط.
-        final card = name.endsWith('_square')
-            ? 'widget_v2_card_square'
-            : name.endsWith('_strip')
-            ? 'widget_v2_card_strip'
-            : 'widget_v2_card';
+        // سطح اللوح الزجاجي الشفاف لكل درجة.
+        final widget = name.split('_')[1];
         expect(
           xml,
-          contains('android:background="@drawable/$card"'),
+          contains('android:background="@drawable/widget_glass_$widget"'),
           reason: name,
         );
         // الثعلب شفاف دائمًا: عنصره بلا خلفية إطلاقًا.
@@ -541,7 +519,7 @@ void main() {
           );
         }
       }
-      // الكود يرسم الدرجات الثلاث كلها: خمس عشرة في
+      // الكود يرسم الدرجات الثلاث كلها: اثنتا عشرة في
       // ThalabWidgets وثلاث صلاة في ملفها.
       final widgets = read('$kt/ThalabWidgets.kt');
       final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
@@ -580,26 +558,27 @@ void main() {
       expect(theme, contains('width >= 250 -> Variant.WIDE'));
       expect(widgets, contains('ThalabWidgetTheme.responsive'));
       expect(prayer, contains('ThalabWidgetTheme.responsive'));
-      // نظام v2 لا زجاج ولا تذكرة في أي ملف ويدجت Kotlin،
-      // وأسطح/خلايا widget_v2 موجودة فعلًا.
+      // نظام اللوح الزجاجي في كل ملف ويدجت Kotlin، بلا تذكرة،
+      // وأسطح/خلايا widget_glass موجودة فعلًا.
       final updater = read('$kt/ThalabWidgetUpdater.kt');
       for (final code in [theme, widgets, prayer, updater]) {
-        expect(code, isNot(contains('glass')));
         expect(code, isNot(contains('ticket')));
-        expect(code, isNot(contains('widget_glass')));
       }
-      expect(theme, contains('0xFFF6ECDB'));
-      expect(theme, contains('0xFFB9AC97'));
-      expect(updater, contains('R.drawable.widget_v2_card'));
+      expect(theme, contains('0xFFF4EFE4'));
+      expect(theme, contains('0xFFC9C2B2'));
+      expect(updater, contains('R.drawable.widget_glass_prayer'));
       for (final bg in [
-        'widget_v2_card',
-        'widget_v2_card_square',
-        'widget_v2_card_strip',
-        'widget_v2_cell',
-        'widget_v2_cell_on',
-        'widget_v2_circle',
-        'widget_v2_pill_orange',
-        'widget_v2_progress_orange',
+        'widget_glass_prayer',
+        'widget_glass_shortcuts',
+        'widget_glass_tasbih',
+        'widget_glass_ramadan',
+        'widget_glass_music',
+        'widget_glass_cell',
+        'widget_glass_on',
+        'widget_glass_circle',
+        'widget_glass_pill',
+        'widget_glass_progress',
+        'widget_glass_ring',
       ]) {
         expect(
           File('android/app/src/main/res/drawable/$bg.xml').existsSync(),
@@ -609,10 +588,10 @@ void main() {
       }
     });
 
-    test('عقد كل درجة: معرفات كل تخطيط v2 حرفيًا', () {
+    test('عقد كل درجة: معرفات كل تخطيط زجاجي حرفيًا', () {
       // مجموعة معرفات كل درجة كما صُممت: لا عنصر زائد من درجة
-      // أخرى ولا عنصر ناقص؛ العدّاد والخلايا والاختصاران في
-      // واسع الصلاة، والحلقة في مربع رفيقي/السبحة، وهكذا.
+      // أخرى ولا عنصر ناقص؛ حلقة العدّاد والخلايا الست في واسع
+      // الصلاة، وحلقة السبحة في مربعها، وهكذا.
       const idsByLayout = {
         'widget_music_square': 'w_root w_body w_sub w_action w_play_icon',
         'widget_music_strip': 'w_root w_body w_sub w_action w_play_icon',
@@ -621,12 +600,7 @@ void main() {
             'w_root w_next_name w_fox w_next_time w_body w_progress w_sub',
         'widget_prayer_strip':
             'w_root w_icon w_next_name w_after w_chrono w_fox',
-        'widget_prayer_wide': 'w_root w_fox w_city w_dates_hijri w_footer w_footer_text w_next_label w_chrono w_shortcuts w_short1 w_short1_icon w_short1_label w_short2 w_short2_icon w_short2_label w_c1 w_c1_name w_c1_time w_c2 w_c2_name w_c2_time w_c3 w_c3_name w_c3_time w_c4 w_c4_name w_c4_time w_c5 w_c5_name w_c5_time w_c6 w_c6_name w_c6_time',
-        'widget_rafiqi_square':
-            'w_root w_title w_fox w_progress w_big w_of w_sub',
-        'widget_rafiqi_strip':
-            'w_root w_fox w_body w_sub w_action w_action_text',
-        'widget_rafiqi_wide': 'w_root w_icon w_title w_date w_fox w_row1 w_row1_end w_row2 w_row2_end w_row3 w_row3_end w_progress w_sub',
+        'widget_prayer_wide': 'w_root w_progress w_chrono w_ring_label w_next_label w_next_name w_after w_fox w_c1 w_c1_name w_c1_time w_c2 w_c2_name w_c2_time w_c3 w_c3_name w_c3_time w_c4 w_c4_name w_c4_time w_c5 w_c5_name w_c5_time w_c6 w_c6_name w_c6_time',
         'widget_ramadan_square': 'w_root w_title w_fox w_big w_body w_progress',
         'widget_ramadan_strip': 'w_root w_big w_body w_sub w_fox',
         'widget_ramadan_wide': 'w_root w_icon w_title w_fox w_big w_body w_sub w_action w_progress w_sub2',
@@ -664,10 +638,9 @@ void main() {
       // وخلفيات معاينة، لا نصوصًا فارغة تُملأ برمجيًا ولا ألوان
       // موارد قد لا يقرأها اللانشر في المنتقي.
       const sample = {
-        'prayer': 'خلال',
+        'prayer': 'المغرب',
         'ramadan': 'يومًا على رمضان',
         'music': 'الصوتيات',
-        'rafiqi': 'رفيقي اليوم',
         'shortcuts': 'المصحف',
         'tasbih': 'السبحة',
       };
@@ -678,31 +651,31 @@ void main() {
         expect(xml, contains('android:text="'), reason: name);
         expect(xml, contains(sample[name]), reason: name);
         expect(xml, contains('android:textColor="#'), reason: name);
-        expect(xml, contains('@drawable/widget_preview_card_bg'), reason: name);
+        expect(xml, contains('@drawable/widget_glass_'), reason: name);
         expect(xml, isNot(contains('@color/widget_')), reason: name);
         expect(xml, isNot(contains('ellipsize')), reason: name);
         expect(xml, isNot(contains('<View')), reason: name);
       }
       for (final bg in [
-        'widget_preview_card_bg',
-        'widget_preview_chip_bg',
-        'widget_preview_cell_bg',
-        'widget_preview_cell_on_bg',
-        'widget_preview_action_bg',
+        'widget_glass_prayer',
+        'widget_glass_pill',
+        'widget_glass_cell',
+        'widget_glass_on',
+        'widget_glass_circle',
       ]) {
         final xml = read('android/app/src/main/res/drawable/$bg.xml');
         expect(xml, contains('android:color="#'), reason: bg);
       }
-      // ميزانيات v2 الفعلية للدرجات الثماني عشرة كلها بما فيها
+      // ميزانيات اللوح الزجاجي للدرجات الخمس عشرة كلها بما فيها
       // الشريط: حشو الجذر وأكبر خط في كل درجة كما في المحاكاة
       // (واسع ~343×184، مربع 172×172، شريط ~343×84)، والأقسام
       // بوزن تمتص أي ارتفاع لانشر فلا فراغ ميت ولا قص، وبلا
       // autoSize إطلاقًا: الحجم ثابت مضبوط بالميزانية.
       const budgets = {
         'widget_prayer_wide': [
-          'android:paddingStart="16dp"',
-          'android:paddingTop="15dp"',
-          'android:textSize="36sp"',
+          'android:paddingStart="15dp"',
+          'android:paddingTop="13dp"',
+          'android:textSize="27sp"',
         ],
         'widget_prayer_square': [
           'android:padding="14dp"',
@@ -741,20 +714,6 @@ void main() {
           'android:paddingTop="11dp"',
           'android:textSize="14sp"',
         ],
-        'widget_rafiqi_wide': [
-          'android:paddingStart="16dp"',
-          'android:paddingTop="15dp"',
-          'android:textSize="14sp"',
-        ],
-        'widget_rafiqi_square': [
-          'android:padding="14dp"',
-          'android:textSize="22sp"',
-        ],
-        'widget_rafiqi_strip': [
-          'android:paddingStart="16dp"',
-          'android:paddingTop="11dp"',
-          'android:textSize="14sp"',
-        ],
         'widget_shortcuts_wide': [
           'android:paddingStart="16dp"',
           'android:paddingTop="15dp"',
@@ -784,7 +743,7 @@ void main() {
           'android:textSize="28sp"',
         ],
       };
-      expect(budgets.length, 18);
+      expect(budgets.length, 15);
       for (final entry in budgets.entries) {
         final xml = read('android/app/src/main/res/layout/${entry.key}.xml');
         for (final needle in entry.value) {
@@ -801,7 +760,7 @@ void main() {
       expect(theme, contains('variantFor(width, height)'));
     });
 
-    test('ويدجت الصلاة v2: يوم وهجري ودائرتان وستة مواقيت', () {
+    test('ويدجت الصلاة زجاجية: حلقة عدّاد وستة مواقيت', () {
       final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
       expect(prayer, contains('class ThalabPrayerNightWidgetReceiver'));
       expect(prayer, contains('"widget_refresh"'));
@@ -809,22 +768,17 @@ void main() {
       expect(prayer, contains('locationLabel'));
       expect(prayer, contains('hijriDays'));
       expect(prayer, contains('hijriLine'));
-      // سطر التاريخ في الواسع: اسم اليوم والهجري فقط، بلا سطر
-      // ميلادي gregorianLine كما في محاكاة v2.
-      expect(prayer, contains('fun weekday'));
-      expect(prayer, contains('weekday(context) + " · " + state.hijri'));
+      // الواسع كما في التصور: حلقة عدّاد وقادمة وبعدها، بلا
+      // سطر تاريخ ولا اختصارين ولا حبة أذكار.
+      expect(prayer, isNot(contains('fun weekday')));
       expect(prayer, isNot(contains('gregorianLine')));
       expect(prayer, contains('progressPermille'));
-      expect(prayer, contains('bindShortcuts'));
-      expect(prayer, contains('flutter.prayer_widget_shortcut_1'));
-      expect(prayer, contains('flutter.prayer_widget_shortcut_2'));
-      // افتراضي الدائرتين في Kotlin كما في Dart: مصحف/أذكار.
-      expect(prayer, contains('"flutter.prayer_widget_shortcut_1", "mushaf"'));
-      expect(prayer, contains('"flutter.prayer_widget_shortcut_2", "adhkar"'));
-      expect(prayer, contains('أذكار المساء'));
-      expect(prayer, contains('أذكار الصباح'));
+      expect(prayer, contains('R.id.w_progress'));
+      expect(prayer, contains('الصلاة القادمة'));
+      expect(prayer, contains('بعدها '));
+      expect(prayer, isNot(contains('bindShortcuts')));
       // مفاتيح النمط/الإظهار القديمة لم تعد تُقرأ في Kotlin
-      // (نظام v2 موحّد بلا أنماط)، لكنها باقية في Dart وشاشة
+      // (اللوح الزجاجي موحّد بلا أنماط)، لكنها باقية في Dart وشاشة
       // الإعدادات الآن ولا تُحذف حتى تنظيف لاحق متفق عليه.
       final widgets = read('$kt/ThalabWidgets.kt');
       final theme = read('$kt/ThalabWidgetTheme.kt');
@@ -845,36 +799,29 @@ void main() {
       expect(data, contains('prayerWidgetShowAdhkarKey'));
       expect(data, contains("'prayer_widget_show_adhkar'"));
       expect(data, contains('prayerWidgetStyleOptions'));
-      // بلا تذكرة ولا زجاج في كود الصلاة وتخطيطاتها الثلاثة.
+      // بلا تذكرة في كود الصلاة، والسطح زجاجي شفاف.
       expect(prayer, isNot(contains('w_ticket')));
       expect(prayer, isNot(contains('ticket')));
-      expect(prayer, isNot(contains('glass')));
+      expect(prayer, contains('widget_glass_cell'));
+      expect(prayer, contains('widget_glass_on'));
       expect(
         File('android/app/src/main/res/drawable-nodpi/widget_fox.png')
             .existsSync(),
         isTrue,
       );
-      // واسع: ثعلب ومدينة وهجري وحبة أذكار وعدّاد ودائرتان
-      // كاملتان وست خلايا، بلا هيرو ولا تاريخ ميلادي.
+      // واسع: حلقة عدّاد وقادمة وبعدها وثعلب وست خلايا.
       final wide = read(
         'android/app/src/main/res/layout/widget_prayer_wide.xml',
       );
       expect(wide, contains('<Chronometer'));
       for (final id in [
-        'w_fox',
-        'w_city',
-        'w_dates_hijri',
-        'w_footer',
-        'w_footer_text',
-        'w_next_label',
+        'w_progress',
         'w_chrono',
-        'w_shortcuts',
-        'w_short1',
-        'w_short1_icon',
-        'w_short1_label',
-        'w_short2',
-        'w_short2_icon',
-        'w_short2_label',
+        'w_ring_label',
+        'w_next_label',
+        'w_next_name',
+        'w_after',
+        'w_fox',
       ]) {
         expect(wide, contains('@+id/$id'), reason: id);
       }
@@ -919,33 +866,28 @@ void main() {
         );
         expect(foxElement, isNot(contains('background')));
       }
-      // هوية v2 ثابتة داكنة بصرف النظر عن وضع التطبيق: الثيم
+      // هوية اللوح الزجاجي شفافة بصرف النظر عن وضع التطبيق: الثيم
       // لا يقرأ app_theme_mode ولا أسطح بطاقة فاتح/ليلي قديمة.
       expect(theme, isNot(contains('flutter.app_theme_mode')));
       expect(theme, isNot(contains('widget_card_bg_dark')));
-      expect(theme, contains('0xFFF6ECDB'));
+      expect(theme, contains('0xFFF4EFE4'));
       expect(theme, contains('0xFFF0B27A'));
-      // القادمة مضيئة بخلية v2 البرتقالية، بلا ألوان تذكرة
-      // لكل صلاة ولا بلاطات/هيرو قديمة في الكود.
-      expect(prayer, contains('R.drawable.widget_v2_cell_on'));
-      expect(prayer, contains('R.drawable.widget_v2_cell'));
-      expect(prayer, contains('ThalabWidgetTheme.ACCENT'));
+      // القادمة مضيئة بالخلية الزجاجية البرتقالية ونصها داكن.
+      expect(prayer, contains('R.drawable.widget_glass_on'));
+      expect(prayer, contains('R.drawable.widget_glass_cell'));
+      expect(prayer, contains('ThalabWidgetTheme.ON_ACCENT'));
       expect(prayer, isNot(contains('ticketAccent')));
       expect(prayer, isNot(contains('widget_ticket_on_')));
       expect(prayer, isNot(contains('widget_prayer_tile_')));
       expect(prayer, isNot(contains('widget_prayer_hero_')));
       expect(prayer, isNot(contains('widget_prayer_cell_')));
       for (final bg in [
-        'widget_v2_cell',
-        'widget_v2_cell_on',
-        'widget_v2_pill_orange',
-        'widget_v2_progress_orange',
-        'widget_v2_ic_book_orange',
-        'widget_v2_ic_sun_orange',
-        'widget_v2_ic_beads_orange',
-        'widget_v2_ic_compass_orange',
-        'widget_v2_ic_qr_orange',
-        'widget_v2_ic_cal_orange',
+        'widget_glass_prayer',
+        'widget_glass_cell',
+        'widget_glass_on',
+        'widget_glass_circle',
+        'widget_glass_ring',
+        'widget_glass_progress',
       ]) {
         expect(
           File('android/app/src/main/res/drawable/$bg.xml').existsSync(),
@@ -964,28 +906,23 @@ void main() {
       expect(settings, contains('prayer-widget-show-shortcuts'));
       expect(settings, contains('prayer-widget-show-dates'));
       expect(settings, contains('prayer-widget-show-adhkar'));
-      // معاينة المنتقي كما هي في الريبو بنص عينتها.
+      // معاينة المنتقي زجاجية بعينة التصور نفسها.
       final preview = read(
         'android/app/src/main/res/layout/widget_prayer_preview.xml',
       );
-      expect(preview, contains('w_short1'));
-      expect(preview, contains('w_short2'));
-      expect(preview, contains('w_dates_hijri'));
-      expect(preview, contains('w_progress'));
-      expect(preview, isNot(contains('w_short1_circle')));
-      expect(preview, contains('الفجر خلال'));
-      expect(preview, contains('7:16:21'));
-      expect(preview, contains('١٠ رجب ١٤٤٨هـ'));
-      expect(preview, contains('١٩ ديسمبر ٢٠٢٦م'));
-      expect(preview, contains('أذكار المساء'));
+      expect(preview, contains('@drawable/widget_glass_prayer'));
+      expect(preview, contains('@drawable/widget_glass_ring'));
+      expect(preview, contains('الصلاة القادمة · القاهرة'));
+      expect(preview, contains('المغرب ٥:١٢'));
+      expect(preview, contains('بعدها العشاء ٦:٣١'));
+      expect(preview, contains('متبقٍّ'));
     });
 
-    test('الباقية تعمل بمحتواها المعتمد v2', () {
+    test('الباقية تعمل بمحتواها المعتمد زجاجيًا', () {
       final widgets = read('$kt/ThalabWidgets.kt');
       for (final cls in [
         'ThalabRamadanWidgetReceiver',
         'ThalabMusicWidgetReceiver',
-        'ThalabRafiqiWidgetReceiver',
         'ThalabShortcutsWidgetReceiver',
         'ThalabTasbihRingWidgetReceiver',
       ]) {
@@ -1009,20 +946,12 @@ void main() {
       expect(widgets, contains('لا مقطع بعد'));
       expect(widgets, contains('R.drawable.widget_v2_ic_play'));
       expect(widgets, contains('R.drawable.widget_v2_ic_pause'));
-      // رفيقي: صفوف ورد وخطوة وصلاة في الواسع، وحلقة ورد في
-      // المربع، وأكمل وردك في الشريط؛ بلا شارات/نقاط قديمة.
-      expect(widgets, contains('ورد المصحف'));
-      expect(widgets, contains('ورد اليوم'));
-      expect(widgets, contains('أكمل وردك'));
-      expect(widgets, contains('R.id.w_row1'));
-      expect(widgets, contains('R.id.w_row2'));
-      expect(widgets, contains('R.id.w_row3'));
-      expect(widgets, contains('R.id.w_progress'));
-      expect(widgets, isNot(contains('w_chip_wird')));
-      expect(widgets, isNot(contains('w_chip_verse')));
-      expect(widgets, isNot(contains('w_dots')));
+      // «يومي» محذوفة نهائيًا من كود الويدجت الباقية.
+      expect(widgets, isNot(contains('class ThalabRafiqiWidgetReceiver')));
+      expect(widgets, isNot(contains('widget_rafiqi')));
+      expect(widgets, isNot(contains('أكمل وردك')));
       // اختصارات: المصحف والأذكار والقبلة والسبحة فقط، بلا QR
-      // وبلا معرض؛ والسبحة بأيقونتها الوردية في الدرجات الثلاث.
+      // وبلا معرض؛ أيقونات بيضاء على دوائر زجاجية.
       expect(widgets, contains('"mushaf"'));
       expect(widgets, contains('"adhkar:'));
       expect(widgets, contains('"qibla"'));
@@ -1037,11 +966,8 @@ void main() {
       ]) {
         final layout = read('android/app/src/main/res/layout/$name.xml');
         expect(layout, contains('@string/widget_tasbih_label'), reason: name);
-        expect(
-          layout,
-          contains('@drawable/widget_v2_ic_beads_pink'),
-          reason: name,
-        );
+        expect(layout, contains('@drawable/widget_glass_circle'), reason: name);
+        expect(layout, contains('android:tint="#F4EFE4"'), reason: name);
         expect(layout, isNot(contains('qr')), reason: name);
         expect(layout, isNot(contains('QR')), reason: name);
       }
@@ -1074,6 +1000,12 @@ void main() {
       for (final path in [
         '$kt/ThalabNightWidgets.kt',
         '$kt/ThalabPrayerWidgetReceiver.kt',
+        'android/app/src/main/res/layout/widget_rafiqi_wide.xml',
+        'android/app/src/main/res/layout/widget_rafiqi_square.xml',
+        'android/app/src/main/res/layout/widget_rafiqi_strip.xml',
+        'android/app/src/main/res/layout/widget_rafiqi_preview.xml',
+        'android/app/src/main/res/xml/widget_rafiqi_info.xml',
+        'android/app/src/main/res/drawable/widget_glass_rafiqi.xml',
         'android/app/src/main/res/layout/widget_dhikr_tasbih.xml',
         'android/app/src/main/res/layout/widget_qibla_hijri.xml',
         'android/app/src/main/res/layout/widget_sadaqah.xml',
@@ -1091,7 +1023,7 @@ void main() {
       ]) {
         expect(File(path).existsSync(), isFalse, reason: path);
       }
-      // اللقطة تحمل ما ترسمه الست فقط، بلا أقسام محذوفة، وبلا
+      // اللقطة تحمل ما ترسمه الخمس فقط، بلا أقسام محذوفة، وبلا
       // استعلام معرض؛ وصورة ذكرى القديمة تُمسح.
       final service = read('lib/home_widgets/widget_snapshot_service.dart');
       expect(service, isNot(contains('photo_manager')));
@@ -1116,7 +1048,6 @@ void main() {
         "'music':",
         "'verses':",
         "'hijriDays':",
-        "'rafiqi':",
       ]) {
         expect(service, contains(kept), reason: kept);
       }

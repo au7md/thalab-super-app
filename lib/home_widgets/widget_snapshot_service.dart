@@ -234,26 +234,11 @@ abstract final class WidgetSnapshotService {
     final prefs = await SharedPreferences.getInstance();
     final l10n = _l10n;
     final now = DateTime.now();
-    final dateKey = '${now.year}-${now.month}-${now.day}';
     final hijriOffset = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
     final locationLabel = resolveLocationLabel(
       l10n,
       prefs.getString('saved_loc_name') ?? offlineCityPresets.first.labelAr,
     );
-
-    // تقدم أذكار اليوم داخليًا لحساب خطوات رفيقي فقط؛ لا قسم
-    // أذكار في اللقطة بعد حذف ويدجتها.
-    final adhkarDoneByKey = <String, int>{};
-    final adhkarTotalByKey = <String, int>{};
-    for (final key in const ['sabah', 'masaa', 'istiqaz', 'nawm']) {
-      final items = _adhkarItems(key);
-      final done = (prefs.getInt('adhkar_v2_${key}_$dateKey') ?? 0).clamp(
-        0,
-        items.length,
-      );
-      adhkarDoneByKey[key] = done;
-      adhkarTotalByKey[key] = items.length;
-    }
 
     // الورد والختمة من خطة المصحف نفسها.
     var hasKhatma = false;
@@ -337,53 +322,6 @@ abstract final class WidgetSnapshotService {
       pageFirst['start'] as int,
     );
 
-    final tasbihTarget = TasbihPhrase.sanitizeTarget(
-      prefs.getInt('tasbih_custom_target'),
-    );
-    final tasbihToday = (prefs.getInt(TasbihStats.dayKey(now)) ?? 0).clamp(
-      0,
-      1 << 62,
-    );
-
-    // رفيقي: خطوات اليوم من التقدم الحقيقي + تعليم يدوي، بنفس
-    // منطق الشاشة.
-    bool categoryComplete(String key) =>
-        (adhkarTotalByKey[key] ?? 0) > 0 &&
-        (adhkarDoneByKey[key] ?? 0) >= (adhkarTotalByKey[key] ?? 0);
-    final inferred = <bool>[
-      categoryComplete('sabah'),
-      wardDoneToday,
-      categoryComplete('masaa'),
-      tasbihToday >= tasbihTarget,
-      categoryComplete('nawm'),
-    ];
-    final overrides = <int, bool>{};
-    for (final entry
-        in prefs.getStringList('rafiqi_step_overrides_$dateKey') ??
-            const <String>[]) {
-      final parts = entry.split('=');
-      final index = parts.length == 2 ? int.tryParse(parts[0]) : null;
-      if (index != null && index >= 0 && index < 5) {
-        overrides[index] = parts[1] == '1';
-      }
-    }
-    final steps = [for (var i = 0; i < 5; i++) overrides[i] ?? inferred[i]];
-    final stepTitles = [
-      l10n.adhkarCatSabahTitle,
-      l10n.rafiqiStepWirdTitle,
-      l10n.adhkarCatMasaaTitle,
-      l10n.rafiqiStepTasbihTitle,
-      l10n.rafiqiStepNightTitle,
-    ];
-    final stepSubs = [
-      l10n.rafiqiStepSabahSub,
-      l10n.rafiqiStepWirdSub('$wirdTotal'),
-      l10n.rafiqiStepMasaaSub,
-      l10n.rafiqiStepTasbihSub('$tasbihTarget'),
-      l10n.rafiqiStepNightSub,
-    ];
-    final nextStep = widgetRafiqiNextStep(steps);
-
     // الصوتيات: الحالي من المتحكم، أو آخر مقطع محفوظ بلا ادعاء
     // تشغيل.
     final music = MusicController.instance;
@@ -431,12 +369,6 @@ abstract final class WidgetSnapshotService {
       'hijriDays': [
         for (var i = 0; i < 14; i++) _hijriDayEntry(l10n, now, i, hijriOffset),
       ],
-      'rafiqi': {
-        'nextStepTitle': nextStep < 0 ? '' : stepTitles[nextStep],
-        'nextStepSub': nextStep < 0 ? '' : stepSubs[nextStep],
-        'doneSteps': steps.where((s) => s).length,
-        'totalSteps': steps.length,
-      },
     };
   }
 
