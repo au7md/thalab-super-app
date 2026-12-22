@@ -7,7 +7,7 @@ part of 'quran_screen.dart';
 // التخصيص (محاكاة ١١): سرعة، تكرار آية/سورة بعدد مرات، وقفة بين
 // الآيات، إظهار نص الآية، شريط تقدّم قابل للسحب، تنزيل/حذف مع
 // إيقاف تنزيل الآيات — وكلها محفوظة في QuranAudioSettings.
-// القارئ والمصدر الحاليان فقط؛ لا قرّاء جدد هنا.
+// القرّاء الخمسة من نفس المصدر، والاختيار محفوظ.
 
 /// وضع التشغيل في شيت التلاوة.
 enum _QuranAudioMode { ayah, surah }
@@ -35,6 +35,41 @@ extension _QuranReaderAudioSheet on _QuranPageReaderScreenState {
             startVerse: startVerse,
             surahName: surahName,
             isNight: _isNight,
+            l10n: l10n,
+            onChanged: () => setSheetState(() {}),
+          );
+        },
+      ),
+    );
+  }
+}
+
+extension _QuranHomeRecitation on _QuranScreenState {
+  /// اختصار التلاوة في رئيسية المصحف بجانب الثلاثة: يفتح شيت
+  /// التلاوة نفسه من موضع آخر صفحة قرأها المستخدم.
+  Future<void> _openHomeRecitation() async {
+    final l10n = AppLocalizations.of(context);
+    final first = quran.getPageData(_lastPage).first;
+    final surahNum = first['surah'] as int;
+    final startVerse = first['start'] as int;
+    final isNight = Theme.of(context).brightness == Brightness.dark;
+    Haptics.selectionClick();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: isNight
+          ? ThalabPalette.nightCard
+          : const Color(0xFFFFFDF8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          return _QuranAudioSheetBody(
+            surahNum: surahNum,
+            startVerse: startVerse,
+            surahName: quran.getSurahNameArabic(surahNum),
+            isNight: isNight,
             l10n: l10n,
             onChanged: () => setSheetState(() {}),
           );
