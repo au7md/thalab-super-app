@@ -74,9 +74,12 @@ void main() {
     expect(code, contains('RepaintBoundary(child: _doorsGrid())'));
   });
 
-  test('المصحف: cacheWidth وبلا existsSync في البناء', () {
+  test('المصحف النصي: كاش نص الآيات وبلا existsSync في البناء', () {
     final code = src('lib/features/rafiq/quran_screen.dart');
-    expect(code, contains('cacheWidth: cacheWidth'));
+    // الصفحة نصية تفاعلية لا صورة: لا فكّ صور ولا cacheWidth،
+    // ونص الآية يُخزَّن لأن getVerse يمسح القائمة كل نداء.
+    expect(code, isNot(contains('cacheWidth')));
+    expect(code, contains('_mushafVerseTextCache'));
     expect(code, isNot(contains('.existsSync()')));
     expect(code, contains('_scanLocalPages'));
     expect(code, contains('RepaintBoundary('));
