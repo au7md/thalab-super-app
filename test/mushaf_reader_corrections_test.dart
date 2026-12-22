@@ -71,6 +71,6 @@ void main() {
     expect(share, contains("Key('mushaf_share_card_new')"));
     expect(share, contains('Radius.circular(90)'));
     expect(share, contains("Key('mushaf_share_include_tafsir')"));
-    expect(share, contains('_includeTafsir && widget.tafsirText != null'));
+    expect(share, contains('_includeTafsir && _tafsirText != null'));
   });
 }
