@@ -8039,6 +8039,66 @@ abstract class AppLocalizations {
   /// **'تعذّر التشغيل، اتأكد من الاتصال أو نزّل السورة'**
   String get quranAudioPlayFailed;
 
+  /// No description provided for @quranAudioModeAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية بآية'**
+  String get quranAudioModeAyah;
+
+  /// No description provided for @quranAudioModeSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة كاملة'**
+  String get quranAudioModeSurah;
+
+  /// No description provided for @quranAudioSurahLineAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name} — آية بآية مع التتبّع'**
+  String quranAudioSurahLineAyah(String name);
+
+  /// No description provided for @quranAudioAyahLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية {verse} من {total}'**
+  String quranAudioAyahLine(String verse, String total);
+
+  /// No description provided for @quranAudioAyahPrev.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية السابقة'**
+  String get quranAudioAyahPrev;
+
+  /// No description provided for @quranAudioAyahNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية اللي بعدها'**
+  String get quranAudioAyahNext;
+
+  /// No description provided for @quranAudioAyahCached.
+  ///
+  /// In ar, this message translates to:
+  /// **'منزّل {done} من {total} آية'**
+  String quranAudioAyahCached(String done, String total);
+
+  /// No description provided for @quranAudioAyahDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل آيات السورة'**
+  String get quranAudioAyahDownload;
+
+  /// No description provided for @quranAudioAyahDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف آيات السورة'**
+  String get quranAudioAyahDelete;
+
+  /// No description provided for @quranAudioAyahDownloading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بينزّل… {done} من {total}'**
+  String quranAudioAyahDownloading(String done, String total);
+
   /// No description provided for @quranAudioOpen.
   ///
   /// In ar, this message translates to:
