@@ -208,6 +208,32 @@ void main() {
       expect(main, contains('_adhanScreenOpen'));
     });
 
+    test('أذان الفتح البارد مباشر بلا افتتاحية وفتح التطبيق سليم', () {
+      expect(main, contains('initialAdhanPayload'));
+      expect(main, contains('parseAdhanPayload(payload) != null'));
+      expect(main, contains('home: _adhanPayload != null'));
+      expect(main, contains('onClose: _closeRootAdhan'));
+      // غير الأذان يبقى لقشرة التطبيق، وإغلاق الجذر يرجع
+      // لمسار الافتتاحية الطبيعي.
+      expect(
+        main,
+        contains('RafiqNotificationsService.pendingPayload = payload'),
+      );
+      expect(main, contains('SplashScreen('));
+    });
+
+    test('أول إيقاف من الإشعار يجعله قابلًا للمسح فورًا', () {
+      expect(
+        native,
+        contains('finish(keepNotification = true, forceNotification = true)'),
+      );
+      expect(native, contains('STOP_FOREGROUND_REMOVE'));
+      expect(native, contains('.setOngoing(withStop)'));
+      expect(native, contains('.setAutoCancel(!withStop)'));
+      expect(native, contains('.setOnlyAlertOnce(true)'));
+      expect(native, contains('buildNotification(withStop = false)'));
+    });
+
     test('حالة/إيقاف عبر قناة الأذان الحالية', () {
       expect(native, contains('"state"'));
       expect(service, contains('adhanState'));
@@ -312,7 +338,7 @@ void main() {
       expect(screen, isNot(contains("Key('adhan-wave')")));
     });
 
-    test('مدار الشمس: بلا نداء ولا موجة ولا عدّاد وقبلة دائرية', () {
+    test('مدار الشمس: بلا نداء ولا موجة ولا عدّاد وقبلة أسطوانية', () {
       expect(screen, contains("Key('adhan-orbit')"));
       expect(screen, contains("Key('adhan-qibla')"));
       expect(screen, contains('QiblaScreen'));
@@ -667,11 +693,21 @@ void main() {
         }
         expect(orbit.height, orbit.width, reason: '$size');
         expect(find.byKey(const Key('adhan-qibla')), findsOneWidget);
-        // القبلة دائرية فعلًا (عرض = ارتفاع) وبدرجتها المعروضة.
+        // القبلة أسطوانية بارزة كما في فكرة ٥ (١١٨ عرضًا)
+        // وباسمها ودرجتها، بجانب إيقاف أحمر خفيف وفوق
+        // أذكار عريضة، وبلا إغلاق سفلي.
         final qibla = tester.getSize(find.byKey(const Key('adhan-qibla')));
-        expect(qibla.width, qibla.height);
-        expect(qibla.width, greaterThanOrEqualTo(52));
-        expect(find.text('١٣٦°'), findsOneWidget);
+        expect(qibla.width, 118);
+        expect(qibla.height, greaterThanOrEqualTo(48));
+        expect(find.text('القبلة · ١٣٦°'), findsOneWidget);
+        final stop = tester.getRect(find.byKey(const Key('adhan-stop')));
+        final adhkar = tester.getRect(find.byKey(const Key('adhan-adhkar')));
+        expect(
+          stop.top,
+          tester.getRect(find.byKey(const Key('adhan-qibla'))).top,
+        );
+        expect(adhkar.top, greaterThan(stop.bottom));
+        expect(adhkar.width, greaterThan(stop.width));
         expect(tester.takeException(), isNull);
       }
     });
@@ -757,7 +793,7 @@ void main() {
           findsOneWidget,
           reason: '$size',
         );
-        expect(find.text('Close'), findsWidgets);
+        expect(find.text('Adhan complete'), findsOneWidget);
         expect(find.textContaining('perfect call'), findsOneWidget);
         expect(tester.takeException(), isNull, reason: '$size en');
       }

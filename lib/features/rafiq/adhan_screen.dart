@@ -27,8 +27,9 @@ import '../../core/error_log.dart';
 /// داخل القرص والمؤذن تحته، ست خلايا مواقيت الحالية مظلّلة،
 /// بطاقة محتوى موثّق يتبدّل كل أذان (آية العنكبوت ٤٥، دعاء
 /// بعد الأذان بخاري ٦١٤، حديث الصلاة على وقتها متفق عليه)،
-/// أذكار بعد الصلاة أسطوانية بجانبها قبلة دائرية بالدرجة،
-/// وإيقاف فعلي عبر قناة الأذان الحالية. بلا عبارة نداء وبلا مؤشّر جارٍ. القياسات متجاوبة مع العرض والارتفاع ومقياس
+/// إيقاف أحمر خفيف بجانبه قبلة أسطوانية بارزة بالدرجة،
+/// وتحتهما أذكار بعد الصلاة عريضة بتلوين خفيف (فكرة ٥)،
+/// والإغلاق في الأعلى فقط. بلا عبارة نداء وبلا مؤشّر جارٍ. القياسات متجاوبة مع العرض والارتفاع ومقياس
 /// الخط بلا قصّ ولا تمرير وأهداف لمس ٤٨ فأكثر. تظهر من
 /// إشعار كامل الشاشة (payload ‏adhan:key:whenMs) وفوق القفل
 /// عند الإمكان، ومنطق الظهور/الصامت/المكالمة/الإيقاف قائم
@@ -247,10 +248,15 @@ class AdhanScreen extends StatefulWidget {
   final String prayerKey;
   final DateTime startedAt;
 
+  /// إغلاق مخصص حين تكون الشاشة جذر التطبيق (فتح بارد من
+  /// الأذان بلا افتتاحية): لا مسار تحتها يُرجع إليه.
+  final VoidCallback? onClose;
+
   const AdhanScreen({
     super.key,
     required this.prayerKey,
     required this.startedAt,
+    this.onClose,
   });
 
   @override
@@ -538,7 +544,7 @@ class _AdhanScreenState extends State<AdhanScreen>
           onQibla: () =>
               Navigator.of(context)
                   .push(ThalabPageRoute(builder: (_) => const QiblaScreen())),
-          onClose: () => Navigator.of(context).maybePop(),
+          onClose: widget.onClose ?? () => Navigator.of(context).maybePop(),
         ),
         if (_toast != null)
           Positioned(
@@ -622,7 +628,7 @@ class _AdhanMetrics {
         ? 52.0
         : compact
         ? 56.0
-        : 64.0;
+        : 60.0;
     final cellsH = hasCells
         ? (extreme
               ? 42.0
@@ -663,21 +669,21 @@ class _AdhanMetrics {
         ? 10.0
         : 14.0;
     final gapStop = extreme
-        ? 2.0
-        : veryCompact
-        ? 4.0
-        : compact
         ? 6.0
-        : 10.0;
-    // الثابت: حشو رأسي ٢٨ + شريط علوي ٤٨ + مؤذن ٢٤ + خلايا
-    // + أزرار + إيقاف ٤٨ + الفجوات. الباقي للقرص والمحتوى.
+        : veryCompact
+        ? 8.0
+        : compact
+        ? 10.0
+        : 11.0;
+    // الثابت: حشو رأسي + شريط علوي ٤٨ + مؤذن + خلايا +
+    // صفا إجراءات فكرة ٥ (إيقاف/قبلة ثم أذكار) + الفجوات.
+    // الباقي للقرص والمحتوى، فلا تمرير في أي مقاس.
     final fixed =
         padV * 2 +
         48 +
         muezzinH +
         cellsH +
-        actionH +
-        48 +
+        actionH * 2 +
         gapOrbit +
         gapMuezzin +
         gapCells +
@@ -909,11 +915,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
       height: 48,
       child: Row(
         children: [
-          Image.asset(
-            foxTransparentAsset,
-            width: m.compact ? 38 : 42,
-            height: m.compact ? 38 : 42,
-          ),
+          Image.asset(foxTransparentAsset, width: 38, height: 38),
           const SizedBox(width: 10),
           Flexible(
             flex: 3,
@@ -949,11 +951,11 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
             flex: 2,
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
+              // كبسولة الموقع وزر الإغلاق بارتفاع بصري واحد
+              // (٤٠ كما في فكرة ٥) داخل هدف لمس ٤٨ للإغلاق.
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 6,
-                ),
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 13),
                 decoration: BoxDecoration(
                   color: p.card,
                   border: Border.all(color: p.line),
@@ -961,16 +963,27 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    d.locationLabel,
-                    key: const Key('adhan-location'),
-                    maxLines: 1,
-                    softWrap: false,
-                    style: TextStyle(
-                      color: p.ink,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.place_outlined,
+                        size: 14,
+                        color: p.accentLight,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        d.locationLabel,
+                        key: const Key('adhan-location'),
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          color: p.ink,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -985,15 +998,21 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
               child: InkWell(
                 onTap: widget.onClose,
                 borderRadius: BorderRadius.circular(999),
-                child: Container(
+                child: SizedBox(
                   width: 48,
                   height: 48,
-                  decoration: BoxDecoration(
-                    color: p.card,
-                    border: Border.all(color: p.line),
-                    shape: BoxShape.circle,
+                  child: Center(
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: p.card,
+                        border: Border.all(color: p.line),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.close, size: 17, color: p.ink),
+                    ),
                   ),
-                  child: Icon(Icons.close, size: 18, color: p.ink),
                 ),
               ),
             ),
@@ -1378,8 +1397,11 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     );
   }
 
-  /// أذكار بعد الصلاة أسطوانية وبجانبها قبلة دائرية بالدرجة.
-  Widget _adhkarQiblaRow(
+  /// إجراءات فكرة ٥: إيقاف أحمر خفيف بجانبه قبلة أسطوانية
+  /// بارزة، وتحتهما أذكار بعد الصلاة عريضة بتلوين خفيف.
+  /// لا إغلاق سفلي؛ الإغلاق في الأعلى فقط. عند الانتهاء
+  /// يتحول الإيقاف بهدوء إلى «اكتمل الأذان» بلا قفزة مقاس.
+  Widget _actions(
     AdhanPalette p,
     AppLocalizations l10n,
     bool arabic,
@@ -1387,44 +1409,72 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
     _AdhanMetrics m,
   ) {
     final degrees = _digits('${d.qiblaDegrees.round()}°', arabic);
-    return Row(
+    final stopLabel = widget.finished
+        ? l10n.adhanScreenCompleted
+        : l10n.adhanScreenStop;
+    return Column(
       children: [
-        Expanded(
-          child: Semantics(
-            button: true,
-            label: l10n.adhanScreenAdhkarAfter,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                key: const Key('adhan-adhkar'),
-                onTap: widget.onAdhkar,
-                borderRadius: BorderRadius.circular(999),
-                child: Ink(
-                  height: m.actionH,
-                  decoration: BoxDecoration(
-                    color: p.accent,
-                    borderRadius: BorderRadius.circular(999),
-                    boxShadow: [
-                      BoxShadow(
-                        color: p.accent.withValues(alpha: 0.35),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                button: !widget.finished,
+                label: stopLabel,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    key: const Key('adhan-stop'),
+                    onTap: widget.finished ? null : widget.onStopReplay,
+                    borderRadius: BorderRadius.circular(24),
+                    child: AnimatedContainer(
+                      duration: _reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 350),
+                      curve: Curves.easeOutCubic,
+                      height: m.actionH,
+                      decoration: BoxDecoration(
+                        color: widget.finished
+                            ? p.accent.withValues(alpha: 0.12)
+                            : const Color(0xFFE15A4B).withValues(alpha: 0.15),
+                        border: Border.all(
+                          color: widget.finished
+                              ? p.accent.withValues(alpha: 0.40)
+                              : const Color(0xFFFF9682).withValues(alpha: 0.55),
+                        ),
+                        borderRadius: BorderRadius.circular(24),
                       ),
-                    ],
-                  ),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          l10n.adhanScreenAdhkarAfter,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: const TextStyle(
-                            color: Color(0xFFFFF7EA),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  widget.finished
+                                      ? Icons.check_circle_outline
+                                      : Icons.stop_rounded,
+                                  size: 19,
+                                  color: widget.finished
+                                      ? p.accentLight
+                                      : const Color(0xFFFFC4B6),
+                                ),
+                                const SizedBox(width: 7),
+                                Text(
+                                  stopLabel,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: TextStyle(
+                                    color: widget.finished
+                                        ? p.accentLight
+                                        : const Color(0xFFFFC4B6),
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -1433,91 +1483,128 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 11),
-        Semantics(
-          button: true,
-          label: l10n.prayerWidgetShortcutQibla,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: const Key('adhan-qibla'),
-              onTap: widget.onQibla,
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                width: m.actionH,
-                height: m.actionH,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: p.ink.withValues(alpha: 0.09),
-                  border: Border.all(color: p.ink.withValues(alpha: 0.22)),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.explore_rounded, size: 20, color: p.accentLight),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Text(
-                          degrees,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            color: p.ink,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+            const SizedBox(width: 11),
+            Semantics(
+              button: true,
+              label: l10n.prayerWidgetShortcutQibla,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const Key('adhan-qibla'),
+                  onTap: widget.onQibla,
+                  borderRadius: BorderRadius.circular(999),
+                  child: Ink(
+                    width: 118,
+                    height: m.actionH,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          p.accentLight.withValues(alpha: 0.20),
+                          p.accentLight.withValues(alpha: 0.07),
+                        ],
+                      ),
+                      border: Border.all(
+                        color: p.accentLight.withValues(alpha: 0.55),
+                      ),
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.white.withValues(alpha: 0.10),
+                          blurRadius: 0,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.explore_rounded,
+                                size: 19,
+                                color: p.accentLight,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '${l10n.prayerWidgetShortcutQibla} · $degrees',
+                                maxLines: 1,
+                                softWrap: false,
+                                style: TextStyle(
+                                  color: p.accentLight,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                  ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: m.gapStop),
+        Semantics(
+          button: true,
+          label: l10n.adhanScreenAdhkarAfter,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const Key('adhan-adhkar'),
+              onTap: widget.onAdhkar,
+              borderRadius: BorderRadius.circular(24),
+              child: Ink(
+                height: m.actionH - 2,
+                decoration: BoxDecoration(
+                  color: p.accent.withValues(alpha: 0.14),
+                  border: Border.all(
+                    color: p.accentLight.withValues(alpha: 0.40),
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.spa_outlined,
+                            size: 19,
+                            color: p.accentLight,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.adhanScreenAdhkarAfter,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                              color: p.accentLight,
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  /// إيقاف الأذان نصًّا هادئًا بهدف لمس ٤٨، ويصير إغلاقًا
-  /// بعد الانتهاء/الإيقاف.
-  Widget _stopClose(AdhanPalette p, AppLocalizations l10n) {
-    final label = widget.finished
-        ? l10n.adhanScreenCloseShort
-        : l10n.adhanScreenStop;
-    return Semantics(
-      button: true,
-      label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          key: const Key('adhan-stop'),
-          onTap: widget.finished ? widget.onClose : widget.onStopReplay,
-          borderRadius: BorderRadius.circular(999),
-          child: SizedBox(
-            height: 48,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: const TextStyle(
-                    color: Color(0xFFD8C9AE),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -1651,9 +1738,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                         0.26,
                       ),
                       const Spacer(),
-                      _reveal(_adhkarQiblaRow(p, l10n, arabic, d, m), 0.34),
-                      SizedBox(height: m.gapStop),
-                      _reveal(_stopClose(p, l10n), 0.42),
+                      _reveal(_actions(p, l10n, arabic, d, m), 0.34),
                     ],
                   ),
                 ),

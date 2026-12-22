@@ -750,7 +750,9 @@ class AdhanService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            finish(keepNotification = false)
+            // أول ضغطة إيقاف: الصوت يقف والإشعار نفسه يبقى
+            // انسيابيًا قابلًا للمسح فورًا، بلا ضغطة ثانية.
+            finish(keepNotification = true, forceNotification = true)
             return START_NOT_STICKY
         }
         curTitle = intent?.getStringExtra("title") ?: ThalabLocale.pick(this, "الأذان", "Adhan")
@@ -876,7 +878,7 @@ class AdhanService : Service() {
     }
 
     internal fun stopFromScreen() {
-        finish(keepNotification = false)
+        finish(keepNotification = true, forceNotification = true)
     }
 
     /** إعدادا قناة الصوت من تفضيلات Flutter (مفاتيح Dart نفسها). */
@@ -1334,6 +1336,7 @@ class AdhanService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(withStop)
             .setAutoCancel(!withStop)
+            .setOnlyAlertOnce(true)
             .setContentIntent(open)
         // شاشة الأذان كاملة فقط بقرار الظهور المثبّت عند بدء
         // الأذان: قفل/شاشة مطفأة/شاشة رئيسية. داخل الثعلب أو
@@ -1377,20 +1380,30 @@ class AdhanService : Service() {
         wakeLock = null
     }
 
-    private fun finish(keepNotification: Boolean) {
-        if (finished) return
-        finished = true
-        cleanup()
-        // الشاشة المفتوحة تقرأ اللقطة فتعرف الانتهاء/الإيقاف.
-        publishState()
+    private fun finish(
+        keepNotification: Boolean,
+        forceNotification: Boolean = false
+    ) {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (finished && !forceNotification) return
+        if (!finished) {
+            finished = true
+            cleanup()
+            // الشاشة المفتوحة تقرأ اللقطة فتعرف الانتهاء/الإيقاف.
+            publishState()
+        }
+        // إزالة ارتباط المقدمة أولًا ثم إعادة نشر الإشعار
+        // عاديًا (ongoing=false وautoCancel=true وبلا زر
+        // إيقاف/ملء شاشة): أول ضغطة إيقاف تجعله قابلًا
+        // للمسح انسيابيًا، لا متجمدًا حتى ضغطة ثانية.
+        // خدمة بدأت بالإيقاف وحده بلا عنوان لا تنشئ إشعارًا.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(Service.STOP_FOREGROUND_DETACH)
+            stopForeground(Service.STOP_FOREGROUND_REMOVE)
         } else {
             @Suppress("DEPRECATION")
-            stopForeground(false)
+            stopForeground(true)
         }
-        if (keepNotification) {
+        if (keepNotification && curTitle.isNotEmpty()) {
             nm.notify(NOTIF_ID, buildNotification(withStop = false))
         } else {
             nm.cancel(NOTIF_ID)
