@@ -554,6 +554,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetPreviewHijri => '١٣ رجب ١٤٤٨ هـ';
 
   @override
+  String get widgetPreviewPrayerTimes => '٥:١٤|٦:٤٧|١١:٥٥|٢:٤١|٥:٠٠|٦:٢٣';
+
+  @override
+  String get widgetHijriSuffix => 'هـ';
+
+  @override
   String get widgetPreviewTrack => 'سورة الكهف';
 
   @override

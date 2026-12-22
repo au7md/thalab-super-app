@@ -558,6 +558,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetPreviewHijri => '13 Rajab 1448 AH';
 
   @override
+  String get widgetPreviewPrayerTimes => '5:14|6:47|11:55|2:41|5:00|6:23';
+
+  @override
+  String get widgetHijriSuffix => 'AH';
+
+  @override
   String get widgetPreviewTrack => 'Surah Al-Kahf';
 
   @override

@@ -258,10 +258,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     'theme_mode' => (l10n.settingsThemeModeTitle, l10n.settingsThemeModeSub),
     'accent_color' => (l10n.settingsAccentTitle, l10n.settingsAccentSub),
     'app_font' => (l10n.settingsFontTitle, l10n.settingsFontSub),
-    'home_widgets' => (
-      l10n.settingsWidgetsTitle,
-      l10n.settingsWidgetsSub,
-    ),
+    'home_widgets' => (l10n.settingsWidgetsTitle, l10n.settingsWidgetsSub),
     'language' => (l10n.settingsLanguageTitle, l10n.settingsLanguageSub),
     'all_notifications' => (
       l10n.settingsAllNotifications,

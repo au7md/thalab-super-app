@@ -1109,6 +1109,18 @@ abstract class AppLocalizations {
   /// **'١٣ رجب ١٤٤٨ هـ'**
   String get widgetPreviewHijri;
 
+  /// No description provided for @widgetPreviewPrayerTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'٥:١٤|٦:٤٧|١١:٥٥|٢:٤١|٥:٠٠|٦:٢٣'**
+  String get widgetPreviewPrayerTimes;
+
+  /// No description provided for @widgetHijriSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'هـ'**
+  String get widgetHijriSuffix;
+
   /// No description provided for @widgetPreviewTrack.
   ///
   /// In ar, this message translates to:

@@ -38,8 +38,8 @@ void main() {
       'ThalabPrayerCombinedWidget.kt',
     );
     expect(widget, isNot(contains('View.INVISIBLE')));
-    expect(widget, contains('views.setTextViewText(nameIds[i], "—")'));
-    expect(widget, contains('views.setTextViewText(timeIds[i], "—")'));
+    expect(widget, contains('slot?.second ?: "—"'));
+    expect(widget, contains('if (slot == null) "—"'));
     // خلايا الكحلي العملي ممتلئة حتى بلا بيانات، وسطحها
     // يتبع قاعدة التخصيص (كحلي/فاتح/داكن) بدل الزجاج القديم.
     expect(widget, contains('cellResource(custom, active)'));

@@ -50,7 +50,6 @@ const Map<String, int> _silentKotlinCatches = <String, int>{
   'android/app/src/main/kotlin/com/au7md/thalab_app/AudioStudioTools.kt': 6,
   'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt': 18,
   'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgetUpdater.kt': 1,
-  'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgets.kt': 1,
   'android/app/src/main/kotlin/com/au7md/thalab_app/Vault2Picker.kt': 3,
 };
 

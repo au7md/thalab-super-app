@@ -335,8 +335,7 @@ class _WidgetCustomizationScreenState
             ('dark', l10n.widgetCustomSurfaceDark),
           ],
           selected: _custom.surface,
-          onSelected: (value) =>
-              _update(_custom.copyWith(surface: value)),
+          onSelected: (value) => _update(_custom.copyWith(surface: value)),
         ),
         const SizedBox(height: 16),
         _choiceRow(
@@ -348,8 +347,7 @@ class _WidgetCustomizationScreenState
             ('translucent', l10n.widgetCustomOpacityTranslucent),
           ],
           selected: _custom.opacity,
-          onSelected: (value) =>
-              _update(_custom.copyWith(opacity: value)),
+          onSelected: (value) => _update(_custom.copyWith(opacity: value)),
         ),
         const SizedBox(height: 16),
         _choiceRow(
@@ -370,8 +368,7 @@ class _WidgetCustomizationScreenState
             'blue': Color(0xFF6EA8FE),
             'rose': Color(0xFFF28BA8),
           },
-          onSelected: (value) =>
-              _update(_custom.copyWith(accent: value)),
+          onSelected: (value) => _update(_custom.copyWith(accent: value)),
         ),
         const SizedBox(height: 16),
         _choiceRow(
@@ -383,8 +380,7 @@ class _WidgetCustomizationScreenState
             ('round', l10n.widgetCustomRadiusRound),
           ],
           selected: _custom.radius,
-          onSelected: (value) =>
-              _update(_custom.copyWith(radius: value)),
+          onSelected: (value) => _update(_custom.copyWith(radius: value)),
         ),
         const SizedBox(height: 16),
         _choiceRow(
@@ -396,8 +392,7 @@ class _WidgetCustomizationScreenState
             ('large', l10n.widgetCustomTextLarge),
           ],
           selected: _custom.textSize,
-          onSelected: (value) =>
-              _update(_custom.copyWith(textSize: value)),
+          onSelected: (value) => _update(_custom.copyWith(textSize: value)),
         ),
       ],
     );
@@ -413,22 +408,19 @@ class _WidgetCustomizationScreenState
           context: context,
           title: l10n.widgetCustomShowFox,
           value: _custom.showFox,
-          onChanged: (value) =>
-              _update(_custom.copyWith(showFox: value)),
+          onChanged: (value) => _update(_custom.copyWith(showFox: value)),
         ),
         _switchRow(
           context: context,
           title: l10n.widgetCustomShowLocation,
           value: _custom.showLocation,
-          onChanged: (value) =>
-              _update(_custom.copyWith(showLocation: value)),
+          onChanged: (value) => _update(_custom.copyWith(showLocation: value)),
         ),
         _switchRow(
           context: context,
           title: l10n.widgetCustomShowHijri,
           value: _custom.showHijri,
-          onChanged: (value) =>
-              _update(_custom.copyWith(showHijri: value)),
+          onChanged: (value) => _update(_custom.copyWith(showHijri: value)),
         ),
         _switchRow(
           context: context,
@@ -465,18 +457,17 @@ class _WidgetCustomizationScreenState
     );
   }
 
-  String _shortcutLabel(AppLocalizations l10n, String key) =>
-      switch (key) {
-        'adhkar' => l10n.widgetShortcutAdhkar,
-        'gallery' => l10n.widgetShortcutGallery,
-        'more' => l10n.widgetShortcutMore,
-        'qibla' => l10n.widgetShortcutQibla,
-        'calendar' => l10n.widgetShortcutCalendar,
-        'qr' => l10n.widgetShortcutQr,
-        'music' => l10n.widgetShortcutMusic,
-        'ramadan' => l10n.widgetShortcutRamadan,
-        _ => l10n.widgetShortcutMushaf,
-      };
+  String _shortcutLabel(AppLocalizations l10n, String key) => switch (key) {
+    'adhkar' => l10n.widgetShortcutAdhkar,
+    'gallery' => l10n.widgetShortcutGallery,
+    'more' => l10n.widgetShortcutMore,
+    'qibla' => l10n.widgetShortcutQibla,
+    'calendar' => l10n.widgetShortcutCalendar,
+    'qr' => l10n.widgetShortcutQr,
+    'music' => l10n.widgetShortcutMusic,
+    'ramadan' => l10n.widgetShortcutRamadan,
+    _ => l10n.widgetShortcutMushaf,
+  };
 
   IconData _shortcutIcon(String key) => switch (key) {
     'adhkar' => Icons.eco_rounded,
@@ -658,13 +649,14 @@ class _WidgetCustomizationScreenState
 
   Widget _prayerPreview(BuildContext context, AppLocalizations l10n) {
     final palette = _custom.palette;
+    final times = l10n.widgetPreviewPrayerTimes.split('|');
     final prayers = [
-      (Icons.nightlight_round, l10n.prayerFajr, '٥:١٤'),
-      (Icons.wb_twilight_rounded, l10n.prayerSunrise, '٦:٤٧'),
-      (Icons.wb_sunny_rounded, l10n.prayerDhuhr, '١١:٥٥'),
-      (Icons.wb_sunny_outlined, l10n.prayerAsr, '٢:٤١'),
-      (Icons.wb_twilight_rounded, l10n.prayerMaghrib, '٥:٠٠'),
-      (Icons.dark_mode_rounded, l10n.prayerIsha, '٦:٢٣'),
+      (Icons.nightlight_round, l10n.prayerFajr, times[0]),
+      (Icons.wb_twilight_rounded, l10n.prayerSunrise, times[1]),
+      (Icons.wb_sunny_rounded, l10n.prayerDhuhr, times[2]),
+      (Icons.wb_sunny_outlined, l10n.prayerAsr, times[3]),
+      (Icons.wb_twilight_rounded, l10n.prayerMaghrib, times[4]),
+      (Icons.dark_mode_rounded, l10n.prayerIsha, times[5]),
     ];
     return Container(
       height: 178,

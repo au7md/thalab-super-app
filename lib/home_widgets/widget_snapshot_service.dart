@@ -390,10 +390,9 @@ abstract final class WidgetSnapshotService {
 
   static String _digits(String value) {
     if (_l10n.localeName == 'en') return value;
-    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
     return value.replaceAllMapped(
       RegExp(r'[0-9]'),
-      (match) => arabic[int.parse(match.group(0)!)],
+      (match) => String.fromCharCode(0x660 + int.parse(match.group(0)!)),
     );
   }
 
@@ -406,7 +405,7 @@ abstract final class WidgetSnapshotService {
     final adjusted = DateTime(day.year, day.month, day.day + hijriOffset);
     final hijri = HijriCalendar.fromDate(adjusted);
     final month = LocaleFormat.hijriMonthName(_l10n, hijri.hMonth);
-    final suffix = _l10n.localeName == 'en' ? 'AH' : 'هـ';
+    final suffix = _l10n.widgetHijriSuffix;
     return {
       'day': _dayKey(day),
       'label': _digits('${hijri.hDay} $month ${hijri.hYear} $suffix'),
