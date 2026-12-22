@@ -160,6 +160,32 @@ class SourcesRightsScreen extends StatelessWidget {
             url: kTafsirSourcePageUrl,
           ),
         ]),
+        MoreCornerSectionTitle(
+          title: l10n.sourcesAudioSection,
+          icon: Icons.graphic_eq_rounded,
+        ),
+        _card(context, [
+          _body(context, l10n.sourcesAudioNote),
+          const SizedBox(height: 8),
+          _body(
+            context,
+            l10n.sourcesAudioReciter(
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? kQuranAudioReciterAr
+                  : kQuranAudioReciterEn,
+            ),
+          ),
+          _link(
+            context,
+            label: l10n.sourcesAudioSourceLink,
+            url: kQuranAudioSourceUrl,
+          ),
+          _link(
+            context,
+            label: l10n.sourcesAudioTermsLink,
+            url: kQuranAudioTermsUrl,
+          ),
+        ]),
         const SizedBox(height: 14),
         Center(
           child: OutlinedButton.icon(
