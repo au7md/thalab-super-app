@@ -7,7 +7,7 @@ part of 'quran_screen.dart';
 // التخصيص (محاكاة ١١): سرعة، تكرار آية/سورة بعدد مرات، وقفة بين
 // الآيات، إظهار نص الآية، شريط تقدّم قابل للسحب، تنزيل/حذف مع
 // إيقاف تنزيل الآيات — وكلها محفوظة في QuranAudioSettings.
-// القارئ والمصدر الحاليان فقط؛ لا قرّاء جدد هنا.
+// القرّاء الخمسة من نفس المصدر، والاختيار محفوظ.
 
 /// وضع التشغيل في شيت التلاوة.
 enum _QuranAudioMode { ayah, surah }
@@ -15,7 +15,11 @@ enum _QuranAudioMode { ayah, surah }
 extension _QuranReaderAudioSheet on _QuranPageReaderScreenState {
   /// يفتح شيت التلاوة للسورة الحالية. [surahNum] سورة الصفحة المفتوحة،
   /// و[startVerse] الآية اللي الوضع الافتراضي يبدأ منها.
-  Future<void> _openQuranAudioSheet(int surahNum, {int startVerse = 1}) async {
+  Future<void> _openQuranAudioSheet(
+    int surahNum, {
+    int startVerse = 1,
+    bool autoPlay = false,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final surahName = quran.getSurahNameArabic(surahNum);
     Haptics.selectionClick();
@@ -36,6 +40,42 @@ extension _QuranReaderAudioSheet on _QuranPageReaderScreenState {
             surahName: surahName,
             isNight: _isNight,
             l10n: l10n,
+            autoPlay: autoPlay,
+            onChanged: () => setSheetState(() {}),
+          );
+        },
+      ),
+    );
+  }
+}
+
+extension _QuranHomeRecitation on _QuranScreenState {
+  /// اختصار التلاوة في رئيسية المصحف بجانب الثلاثة: يفتح شيت
+  /// التلاوة نفسه من موضع آخر صفحة قرأها المستخدم.
+  Future<void> _openHomeRecitation() async {
+    final l10n = AppLocalizations.of(context);
+    final first = quran.getPageData(_lastPage).first;
+    final surahNum = first['surah'] as int;
+    final startVerse = first['start'] as int;
+    final isNight = Theme.of(context).brightness == Brightness.dark;
+    Haptics.selectionClick();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: isNight
+          ? ThalabPalette.nightCard
+          : const Color(0xFFFFFDF8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          return _QuranAudioSheetBody(
+            surahNum: surahNum,
+            startVerse: startVerse,
+            surahName: quran.getSurahNameArabic(surahNum),
+            isNight: isNight,
+            l10n: l10n,
             onChanged: () => setSheetState(() {}),
           );
         },
@@ -50,6 +90,7 @@ class _QuranAudioSheetBody extends StatefulWidget {
   final String surahName;
   final bool isNight;
   final AppLocalizations l10n;
+  final bool autoPlay;
   final VoidCallback onChanged;
 
   const _QuranAudioSheetBody({
@@ -58,6 +99,7 @@ class _QuranAudioSheetBody extends StatefulWidget {
     required this.surahName,
     required this.isNight,
     required this.l10n,
+    this.autoPlay = false,
     required this.onChanged,
   });
 
@@ -176,11 +218,18 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     if (!mounted) return;
     setState(() {
       _settings = loaded;
-      _mode = loaded.ayahMode ? _QuranAudioMode.ayah : _QuranAudioMode.surah;
+      // استماع الآية من شريطها يشتغل على الآية نفسها فورًا،
+      // فلا يفرض وضع السورة المحفوظ نفسه على هذه الضغطة.
+      _mode = widget.autoPlay
+          ? _QuranAudioMode.ayah
+          : loaded.ayahMode
+          ? _QuranAudioMode.ayah
+          : _QuranAudioMode.surah;
       _resetRepeats();
     });
     await _player.setSpeed(loaded.speed);
     _refresh();
+    if (widget.autoPlay && mounted) await _togglePlay();
   }
 
   void _resetRepeats() {
@@ -203,6 +252,18 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     Haptics.selectionClick();
     _updateSettings(_settings.copyWith(speed: speed));
     _player.setSpeed(speed);
+  }
+
+  /// تبديل الشيخ: يوقف التشغيل الحالي ويحدّث الكاش المعروض
+  /// لملفات القارئ الجديد، والاختيار محفوظ.
+  void _setReciter(String edition) {
+    if (_settings.reciterEdition == edition) return;
+    Haptics.selectionClick();
+    _playGeneration++;
+    _player.stop();
+    _protectFile(null);
+    _updateSettings(_settings.copyWith(reciterEdition: edition));
+    _refresh();
   }
 
   void _playFailedSnack() {
@@ -236,13 +297,21 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
         return;
       }
       if (!_loadedSurah) {
-        final file = await QuranAudioStore.fileForSurah(widget.surahNum);
+        final file = await QuranAudioStore.fileForSurah(
+          widget.surahNum,
+          edition: _settings.reciterEdition,
+        );
         if (await file.exists()) {
           _protectFile(file);
           await _player.setFilePath(file.path);
         } else {
           _protectFile(null);
-          await _player.setUrl(quranSurahAudioUrl(widget.surahNum));
+          await _player.setUrl(
+            quranSurahAudioUrl(
+              widget.surahNum,
+              edition: _settings.reciterEdition,
+            ),
+          );
         }
         _loadedAyah = null;
         _loadedSurah = true;
@@ -266,13 +335,18 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       _duration = null;
       _resetRepeats();
     });
-    final file = await QuranAudioStore.fileForAyah(global);
+    final file = await QuranAudioStore.fileForAyah(
+      global,
+      edition: _settings.reciterEdition,
+    );
     if (await file.exists()) {
       _protectFile(file);
       await _player.setFilePath(file.path);
     } else {
       _protectFile(null);
-      await _player.setUrl(quranAyahAudioUrl(global));
+      await _player.setUrl(
+        quranAyahAudioUrl(global, edition: _settings.reciterEdition),
+      );
     }
     _loadedAyah = verse;
     _loadedSurah = false;
@@ -399,10 +473,15 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   String _num(int n) => _uiDigits(context, '$n');
 
   Future<void> _refresh() async {
-    final downloaded = await QuranAudioStore.downloadedSurahs();
+    final downloaded = await QuranAudioStore.downloadedSurahs(
+      edition: _settings.reciterEdition,
+    );
     final bytes = await QuranAudioStore.totalBytes();
     final ayahs = _mode == _QuranAudioMode.ayah
-        ? await QuranAudioStore.cachedAyahsOfSurah(widget.surahNum)
+        ? await QuranAudioStore.cachedAyahsOfSurah(
+            widget.surahNum,
+            edition: _settings.reciterEdition,
+          )
         : const <int>{};
     if (!mounted) return;
     setState(() {
@@ -422,6 +501,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     try {
       await QuranAudioStore.downloadSurah(
         widget.surahNum,
+        edition: _settings.reciterEdition,
         onProgress: (received, total) {
           if (!mounted) return;
           setState(() {
@@ -458,7 +538,10 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
         if (_ayahDownloadCancelled) break;
         final global = quranGlobalAyahNumber(widget.surahNum, v);
         if (!_cachedAyahs.contains(global)) {
-          await QuranAudioStore.downloadAyah(global);
+          await QuranAudioStore.downloadAyah(
+            global,
+            edition: _settings.reciterEdition,
+          );
         }
         if (!mounted) return;
         setState(() => _ayahDone = v);
@@ -491,7 +574,10 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   Future<void> _downloadCurrentAyah() async {
     final global = quranGlobalAyahNumber(widget.surahNum, _ayah);
     try {
-      await QuranAudioStore.downloadAyah(global);
+      await QuranAudioStore.downloadAyah(
+        global,
+        edition: _settings.reciterEdition,
+      );
       await _refresh();
       widget.onChanged();
     } on QuranAudioException catch (e) {
@@ -523,14 +609,17 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
 
   Future<void> _delete(int surah) async {
     if (_loadedSurah && surah == widget.surahNum) _stopAndUnload();
-    await QuranAudioStore.deleteSurah(surah);
+    await QuranAudioStore.deleteSurah(surah, edition: _settings.reciterEdition);
     await _refresh();
     widget.onChanged();
   }
 
   Future<void> _deleteAyahs() async {
     if (_loadedAyah != null) _stopAndUnload();
-    await QuranAudioStore.deleteAyahsOfSurah(widget.surahNum);
+    await QuranAudioStore.deleteAyahsOfSurah(
+      widget.surahNum,
+      edition: _settings.reciterEdition,
+    );
     await _refresh();
     widget.onChanged();
   }
@@ -538,7 +627,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   Future<void> _deleteCurrentAyah() async {
     if (_loadedAyah == _ayah) _stopAndUnload();
     final global = quranGlobalAyahNumber(widget.surahNum, _ayah);
-    await QuranAudioStore.deleteAyah(global);
+    await QuranAudioStore.deleteAyah(global, edition: _settings.reciterEdition);
     await _refresh();
     widget.onChanged();
   }
@@ -646,6 +735,21 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _customizeLabel(l10n.quranAudioReciterLine('').split(':').first),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final reciter in kQuranReciters)
+                _choiceChip(
+                  Localizations.localeOf(context).languageCode == 'ar'
+                      ? reciter.nameAr
+                      : reciter.nameEn,
+                  _settings.reciterEdition == reciter.edition,
+                  () => _setReciter(reciter.edition),
+                ),
+            ],
+          ),
           _customizeLabel(l10n.quranAudioSpeed),
           Wrap(
             spacing: 8,
@@ -954,6 +1058,24 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
                       : l10n.quranAudioSurahLine(widget.surahName),
                   style: TextStyle(color: _muted, fontSize: 12.5),
                 ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final reciter in kQuranReciters) ...[
+                        _choiceChip(
+                          Localizations.localeOf(context).languageCode == 'ar'
+                              ? reciter.nameAr
+                              : reciter.nameEn,
+                          _settings.reciterEdition == reciter.edition,
+                          () => _setReciter(reciter.edition),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -1113,8 +1235,10 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
                       Text(
                         l10n.quranAudioReciterLine(
                           Localizations.localeOf(context).languageCode == 'ar'
-                              ? kQuranAudioReciterAr
-                              : kQuranAudioReciterEn,
+                              ? quranReciterByEdition(_settings.reciterEdition)
+                                    .nameAr
+                              : quranReciterByEdition(_settings.reciterEdition)
+                                    .nameEn,
                         ),
                         style: TextStyle(
                           color: _ink,

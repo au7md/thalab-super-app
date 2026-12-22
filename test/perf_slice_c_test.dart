@@ -74,15 +74,20 @@ void main() {
     expect(code, contains('RepaintBoundary(child: _doorsGrid())'));
   });
 
-  test('المصحف النصي: كاش نص الآيات وبلا existsSync في البناء', () {
-    final code = src('lib/features/rafiq/quran_screen.dart');
-    // الصفحة نصية تفاعلية لا صورة: لا فكّ صور ولا cacheWidth،
-    // ونص الآية يُخزَّن لأن getVerse يمسح القائمة كل نداء.
-    expect(code, isNot(contains('cacheWidth')));
-    expect(code, contains('_mushafVerseTextCache'));
+  test('المصحف المصوّر: مضلعات مخزّنة وبلا existsSync في البناء', () {
+    final code = [
+      'lib/features/rafiq/quran_screen.dart',
+      'lib/features/rafiq/quran_reader.dart',
+      'lib/features/rafiq/quran_reader_page.dart',
+      'lib/features/rafiq/quran_reader_logic.dart',
+    ].map(src).join('\n');
+    // صفحة عثمانية مصوّرة لا نصية، وتحديد الآية بمضلعات
+    // مخزّنة محليًا، ومسح الصفحات المحلية مرة عند الفتح.
+    expect(code, contains('_buildScannedMushafPage'));
+    expect(code, contains('Map<int, List<_VersePolygon>> _cache'));
+    expect(code, isNot(contains('_buildTextMushafPage')));
     expect(code, isNot(contains('.existsSync()')));
     expect(code, contains('_scanLocalPages'));
-    expect(code, contains('RepaintBoundary('));
   });
 
   test('تشخيص مركز الإشعارات مؤجل لتبويب الهدوء', () {

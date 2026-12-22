@@ -12,7 +12,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../../core/transitions.dart';
 
-import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/rendering.dart';
 
 import '../../core/haptics.dart';
@@ -682,6 +681,11 @@ class _QuranScreenState extends State<QuranScreen>
           ),
         ),
         actions: [
+          _MushafCircleButton(
+            icon: Icons.headphones_rounded,
+            tooltip: l10n.quranAudioTitle,
+            onPressed: _openHomeRecitation,
+          ),
           _MushafCircleButton(
             icon: Icons.donut_large_rounded,
             tooltip: l10n.mushafKhatmaTitle,

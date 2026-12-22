@@ -37,7 +37,6 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
       _keepAwake = prefs.getBool('mushaf_keep_awake') ?? false;
       // وضع القراءة الغامر: يُفتح بالأدوات ظاهرة أول مرة، وبعدها
       // زي ما المستخدم سابه آخر مرة.
-      _chromeVisible = prefs.getBool('mushaf_chrome_visible') ?? true;
       // الجاهزية لا تُقرأ من العلم: المسح أدناه يفحص الملفات
       // نفسها ويحسمها، فعلم باقٍ فوق تالف لا يخفي الإصلاح.
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
@@ -240,22 +239,6 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
         }
       });
     }
-  }
-
-  /// بحث المصحف من شريط القارئ: النتيجة تفتح صفحتها هنا بلا
-  /// مغادرة القراءة، وبطاقة الآية إن كانت نتيجة آية.
-  void _openReaderSearch() {
-    showSearch(
-      context: context,
-      delegate: _QuranSmartSearchDelegate(
-        l10n: AppLocalizations.of(context),
-        onSelectMatch: (match) => _goToReaderPage(
-          match.page,
-          surah: match.verseNum == null ? null : match.surahNum,
-          verse: match.verseNum,
-        ),
-      ),
-    );
   }
 
   /// خطة الختمة الجارية لهذا القارئ: بالمعرّف الممرَّر إن وُجد،

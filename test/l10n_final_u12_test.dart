@@ -61,6 +61,7 @@ const _knownArabicFiles = <String, String>{
   'lib/features/rafiq/quran_mushaf_data.dart':
       'Eastern Arabic digits and digit input range',
   'lib/core/muezzin_catalog.dart': 'bilingual muezzin and country names',
+  'lib/features/rafiq/quran_audio_data.dart': 'bilingual reciter names',
   'lib/core/fajr_pre_alarm.dart': 'bilingual fajr-pre sound names',
   // أسماء ملفات/مطابقة خطأ نظام ثابتة عمدًا (U8ب).
   'lib/features/music/audio_channel_hub.dart': 'recording fallback title',
