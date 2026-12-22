@@ -10762,4 +10762,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranAudioAyahDeleteCurrent => 'حذف الآية الحالية المحفوظة';
+
+  @override
+  String get mushafKhatmaActive => 'نشطة';
+
+  @override
+  String get mushafKhatmaCompletedSection => 'مكتملة';
+
+  @override
+  String get mushafKhatmaLate => 'متأخرة';
+
+  @override
+  String mushafKhatmaNumbered(int number) {
+    return 'ختمة $number';
+  }
+
+  @override
+  String mushafKhatmaJourney(int days) {
+    return 'رحلة $days يومًا';
+  }
+
+  @override
+  String mushafKhatmaPagesDaily(int count) {
+    return '$count صفحة يوميًا';
+  }
+
+  @override
+  String mushafKhatmaWardDay(int day) {
+    return 'ورد يوم $day';
+  }
+
+  @override
+  String mushafKhatmaSinceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return 'منذ $_temp0';
+  }
+
+  @override
+  String get mushafKhatmaWardStart => 'ابدأ من';
+
+  @override
+  String get mushafKhatmaWardResume => 'استأنف من';
+
+  @override
+  String get mushafKhatmaWardEnd => 'أكمل عند';
+
+  @override
+  String get mushafKhatmaResume => 'استأنف';
+
+  @override
+  String get mushafKhatmaWardDone => 'اكتمل';
+
+  @override
+  String mushafKhatmaCompleteWardBody(int start, int end) {
+    return 'ستُعلَّم صفحات ورد اليوم ($start – $end) منجزة ويتقدم وردك لليوم التالي.';
+  }
 }

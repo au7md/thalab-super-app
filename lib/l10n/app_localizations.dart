@@ -67,8 +67,8 @@ abstract class AppLocalizations {
 
   final String localeName;
 
-  static AppLocalizations of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
@@ -8180,7 +8180,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث في كل حاجة…'**
+  /// **'ابحث في رفيق…'**
   String get searchHint;
 
   /// No description provided for @searchGroupAyahs.
@@ -18569,6 +18569,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف الآية الحالية المحفوظة'**
   String get quranAudioAyahDeleteCurrent;
+
+  /// No description provided for @mushafKhatmaActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطة'**
+  String get mushafKhatmaActive;
+
+  /// No description provided for @mushafKhatmaCompletedSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get mushafKhatmaCompletedSection;
+
+  /// No description provided for @mushafKhatmaLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرة'**
+  String get mushafKhatmaLate;
+
+  /// No description provided for @mushafKhatmaNumbered.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة {number}'**
+  String mushafKhatmaNumbered(int number);
+
+  /// No description provided for @mushafKhatmaJourney.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلة {days} يومًا'**
+  String mushafKhatmaJourney(int days);
+
+  /// No description provided for @mushafKhatmaPagesDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صفحة يوميًا'**
+  String mushafKhatmaPagesDaily(int count);
+
+  /// No description provided for @mushafKhatmaWardDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد يوم {day}'**
+  String mushafKhatmaWardDay(int day);
+
+  /// No description provided for @mushafKhatmaSinceDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'منذ {count, plural, =1{يوم} =2{يومين} few{{count} أيام} other{{count} يومًا}}'**
+  String mushafKhatmaSinceDays(int count);
+
+  /// No description provided for @mushafKhatmaWardStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من'**
+  String get mushafKhatmaWardStart;
+
+  /// No description provided for @mushafKhatmaWardResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استأنف من'**
+  String get mushafKhatmaWardResume;
+
+  /// No description provided for @mushafKhatmaWardEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل عند'**
+  String get mushafKhatmaWardEnd;
+
+  /// No description provided for @mushafKhatmaResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استأنف'**
+  String get mushafKhatmaResume;
+
+  /// No description provided for @mushafKhatmaWardDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل'**
+  String get mushafKhatmaWardDone;
+
+  /// No description provided for @mushafKhatmaCompleteWardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.'**
+  String mushafKhatmaCompleteWardBody(int start, int end);
 }
 
 class _AppLocalizationsDelegate
