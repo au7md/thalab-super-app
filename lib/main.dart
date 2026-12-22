@@ -96,7 +96,28 @@ Future<void> main() async {
   // دخول القوس، وتكمل أثناء بقاء الافتتاحية التي تنتظرها
   // بمهلة قصيرة فوق البقاء ثم تدخل والتهيئة تكمل في الخلفية.
   final boot = Completer<void>();
-  runApp(ThalabApp(boot: boot.future));
+  // حمولة الفتح البارد قبل أول إطار: إن كانت أذانًا تظهر
+  // شاشته مباشرة جذرًا بلا افتتاحية، وغيرها يُحفظ لقشرة
+  // التطبيق كما كان حتى لا يتغير فتح الويدجت/الإشعارات.
+  String? initialAdhanPayload;
+  try {
+    final payload =
+        await const MethodChannel('com.au7md.thalab_app/open_payload')
+            .invokeMethod<String>('getInitialPayload')
+            .timeout(const Duration(milliseconds: 700));
+    if (payload != null && payload.isNotEmpty) {
+      if (parseAdhanPayload(payload) != null) {
+        initialAdhanPayload = payload;
+      } else {
+        RafiqNotificationsService.pendingPayload = payload;
+      }
+    }
+  } catch (e) {
+    ErrorLog.recordSwallowed(e, where: 'app:initial-payload-root');
+  }
+  runApp(
+    ThalabApp(boot: boot.future, initialAdhanPayload: initialAdhanPayload),
+  );
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     await Future<void>.delayed(const Duration(milliseconds: 450));
     try {
@@ -152,10 +173,54 @@ ThemeData _withAppFont(ThemeData theme, ThalabFont font) => theme.copyWith(
   pageTransitionsTheme: ThalabTransitions.theme,
 );
 
-class ThalabApp extends StatelessWidget {
+class ThalabApp extends StatefulWidget {
   /// تنتهي عند اكتمال تهيئة الخدمات في الخلفية (تنتظرها شاشة الافتتاح بحدّ أقصى).
   final Future<void>? boot;
-  const ThalabApp({super.key, this.boot});
+
+  /// أذان الفتح البارد: شاشته جذر التطبيق مباشرة بلا افتتاحية.
+  final String? initialAdhanPayload;
+  const ThalabApp({super.key, this.boot, this.initialAdhanPayload});
+
+  @override
+  State<ThalabApp> createState() => _ThalabAppState();
+}
+
+class _ThalabAppState extends State<ThalabApp> {
+  static const MethodChannel _openPayloadChannel = MethodChannel(
+    'com.au7md.thalab_app/open_payload',
+  );
+
+  String? _adhanPayload;
+
+  @override
+  void initState() {
+    super.initState();
+    _adhanPayload = widget.initialAdhanPayload;
+    // أذان يصل أثناء الافتتاحية (فتح دافئ): يستبدل الجذر
+    // فورًا فلا تظهر الافتتاحية قبله. بعد دخول القشرة
+    // تستلم هي القناة وتفتحه فوق الشاشة الحالية كما كان.
+    _openPayloadChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onPayload' && call.arguments is String) {
+        final payload = call.arguments as String;
+        if (parseAdhanPayload(payload) != null) {
+          if (mounted) setState(() => _adhanPayload = payload);
+        } else {
+          RafiqNotificationsService.pendingPayload = payload;
+        }
+      }
+      return null;
+    });
+  }
+
+  void _closeRootAdhan() {
+    _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((Object e) {
+      ErrorLog.recordSwallowed(e, where: 'app:clear-adhan-lock-root');
+      return null;
+    });
+    // إغلاق أذان الجذر يدخل فتح التطبيق الطبيعي (افتتاحية
+    // ثم رئيسية/تهيئة) فلا يُكسر مسار الفتح المعتاد.
+    if (mounted) setState(() => _adhanPayload = null);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,13 +277,22 @@ class ThalabApp extends StatelessWidget {
                       // ignore: deprecated_member_use
                       GlobalCupertinoLocalizations.delegate,
                     ],
-                    home: SplashScreen(
-                      boot: boot,
-                      homeBuilder: (_) => const MainShellScreen(),
-                      onboardingBuilder: (_) => OnboardingScreen(
-                        homeBuilder: (_) => const MainShellScreen(),
-                      ),
-                    ),
+                    home: _adhanPayload != null
+                        ? AdhanScreen(
+                            prayerKey: parseAdhanPayload(_adhanPayload!)!
+                                .prayerKey,
+                            startedAt: DateTime.fromMillisecondsSinceEpoch(
+                              parseAdhanPayload(_adhanPayload!)!.startedMs,
+                            ),
+                            onClose: _closeRootAdhan,
+                          )
+                        : SplashScreen(
+                            boot: widget.boot,
+                            homeBuilder: (_) => const MainShellScreen(),
+                            onboardingBuilder: (_) => OnboardingScreen(
+                              homeBuilder: (_) => const MainShellScreen(),
+                            ),
+                          ),
                   );
                 },
               );
