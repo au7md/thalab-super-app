@@ -295,8 +295,9 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
     );
   }
 
-  /// شيت التفسير: نص الآية من «التفسير الميسر» المحزَّم، بنسبة صريحة
-  /// للمجمع ومع سطر الحقوق ورابط بيانه، وأزرار نسخ ومشاركة كارت.
+  /// كارت التفسير المنبثق الهادئ: عنوان وأيقونة نسخ صغيرة
+  /// مقابلة له على اليسار، نص التفسير، وتفاصيل المصدر فقط.
+  /// بلا مشاركة تفسير وبلا زر نسخ كبير وبلا بيان حقوق.
   Future<void> _openTafsirSheet(int surahNum, int verseNum) async {
     final l10n = AppLocalizations.of(context);
     final text = await loadTafsirText(_docsPath, surahNum, verseNum);
@@ -310,36 +311,84 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: _isNight
-          ? ThalabPalette.nightCard
-          : const Color(0xFFFFFDF8),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
+        child: Container(
+          key: const Key('mushaf_tafsir_popup'),
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+          decoration: BoxDecoration(
+            color: _isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(
+              color: _isNight
+                  ? ThalabPalette.nightSoft
+                  : const Color(0xFFECDFC6),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.14),
+                blurRadius: 28,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.mushafTafsirTitle,
-                style: TextStyle(
-                  color: _readerInk,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.mushafTafsirTitle,
+                          style: TextStyle(
+                            color: _readerInk,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          _uiDigits(
+                            context,
+                            l10n.mushafVerseRef(
+                              quran.getSurahNameArabic(surahNum),
+                              verseNum,
+                            ),
+                          ),
+                          style: TextStyle(
+                            color: _readerMuted,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('mushaf_tafsir_copy_icon'),
+                    tooltip: l10n.verseToolbarCopy,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: text));
+                      if (sheetContext.mounted) {
+                        thalabToast(sheetContext, l10n.verseCopiedToast);
+                      }
+                    },
+                    icon: Icon(
+                      Icons.copy_rounded,
+                      size: 19,
+                      color: _readerMuted,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.mushafVerseRef(
-                  quran.getSurahNameArabic(surahNum),
-                  verseNum,
-                ),
-                style: TextStyle(color: _readerMuted, fontSize: 12.5),
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.sizeOf(context).height * 0.46,
@@ -349,7 +398,7 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                     text,
                     style: TextStyle(
                       color: _readerInk,
-                      fontSize: 14.5,
+                      fontSize: 15,
                       height: 2,
                     ),
                   ),
@@ -359,99 +408,15 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
               Text(
                 l10n.mushafTafsirRights,
                 style: TextStyle(
-                  color: _readerMuted.withValues(alpha: 0.9),
+                  color: _readerMuted,
                   fontSize: 11,
                   height: 1.7,
                 ),
-              ),
-              const SizedBox(height: 2),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () => _openTafsirRightsLink(sheetContext),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 2,
-                    ),
-                    minimumSize: const Size(0, 48),
-                    foregroundColor: _readerMuted,
-                  ),
-                  icon: const Icon(Icons.open_in_new_rounded, size: 14),
-                  label: Text(
-                    l10n.mushafTafsirRightsLink,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () {
-                        Navigator.of(sheetContext).pop();
-                        _openTafsirShareEditor(surahNum, verseNum, text);
-                      },
-                      icon: const Icon(Icons.share_rounded, size: 18),
-                      label: Text(l10n.mushafTafsirShare),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        await Clipboard.setData(ClipboardData(text: text));
-                        if (!sheetContext.mounted) return;
-                        ScaffoldMessenger.of(sheetContext)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(content: Text(l10n.verseCopiedToast)),
-                          );
-                      },
-                      icon: const Icon(Icons.copy_rounded, size: 18),
-                      label: Text(l10n.mushafTafsirCopy),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
         ),
       ),
     );
-  }
-
-  /// رابط بيان الحقوق: يُفتح في المتصفح بعد تأكيد المستخدم نفسه؛
-  /// لو تعذّر يُنسخ الرابط للحافظة ويُبلَّغ المستخدم بصراحة.
-  Future<void> _openTafsirRightsLink(BuildContext sheetContext) async {
-    final l10n = AppLocalizations.of(context);
-    var opened = false;
-    try {
-      const channel = MethodChannel('com.au7md.thalab_app/audio_studio');
-      opened =
-          await channel.invokeMethod('openUserConfirmedUrl', {
-            'url': kQuranComplexRightsUrl,
-          }) ==
-          true;
-    } catch (e) {
-      ErrorLog.instance.record(
-        'quran: tafsir rights link failed',
-        StackTrace.current,
-        kind: 'quran',
-        where: 'quran:tafsir-rights-link',
-        errorType: '${e.runtimeType}',
-      );
-      opened = false;
-    }
-    if (opened) return;
-    await Clipboard.setData(const ClipboardData(text: kQuranComplexRightsUrl));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.mushafTafsirRightsCopied)));
   }
 }

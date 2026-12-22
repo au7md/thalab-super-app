@@ -66,6 +66,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
       isNight: _isNight,
       docsPath: _docsPath,
       isLocal: _localPages.contains(pageNum),
+      highlightColorIndex: _highlightColorIndex,
       selected: _selectedVerse == null
           ? null
           : (_selectedVerse!.$1, _selectedVerse!.$2),
@@ -141,7 +142,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
       decoration: BoxDecoration(
         // شريط يبان بوضوح فوق الصفحة، لا شفاف يضيع فيها.
         color: (_isNight ? const Color(0xFF2B2118) : const Color(0xFFFFF8EA))
-            .withValues(alpha: 0.96),
+            .withValues(alpha: 0.84),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _isNight
@@ -209,6 +210,7 @@ class _ScannedMushafPage extends StatefulWidget {
   final bool isNight;
   final String docsPath;
   final bool isLocal;
+  final int highlightColorIndex;
   final (int, int)? selected;
   final void Function(int surah, int verse) onVerseTap;
   final VoidCallback onClearSelection;
@@ -219,6 +221,7 @@ class _ScannedMushafPage extends StatefulWidget {
     required this.isNight,
     required this.docsPath,
     required this.isLocal,
+    required this.highlightColorIndex,
     required this.selected,
     required this.onVerseTap,
     required this.onClearSelection,
@@ -340,18 +343,16 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final space = _space;
-          final aspect = space.width / space.height;
           // الصفحة تملأ العرض والفراغ كله عدا السطرين تحتها
           // (شريط الاختصارات خارج منطقة الصفحة). التمدد
           // الرأسي محدود بصفحتي الافتتاح المربعتين حتى لا
           // تتشوه حروفهما، وباقي الصفحات تملأ الارتفاع.
+          // سطور الصفحة نفسها تمتد لتملأ منطقة القراءة كلها:
+          // لا فراغ فوقها ولا تحتها ولا مطابقة ألوان فقط، حتى
+          // صفحتا الفاتحة وبداية البقرة. المضلعات تُقاس على
+          // نفس العرض والارتفاع فيبقى التظليل على الآية بالظبط.
           final width = constraints.maxWidth;
-          final naturalHeight = width / aspect;
-          final maxStretch = aspect > 0.9 ? 1.18 : 1.22;
-          var height = constraints.maxHeight;
-          if (height > naturalHeight * maxStretch) {
-            height = naturalHeight * maxStretch;
-          }
+          final height = constraints.maxHeight;
           final display = Size(width, height);
           final selected = widget.selected;
           _VersePolygon? selectedPolygon;
@@ -433,9 +434,18 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                               painter: _VerseHighlightPainter(
                                 rects: selectedPolygon.rects,
                                 space: space,
-                                color: ThalabPalette.orange.withValues(
-                                  alpha: widget.isNight ? 0.30 : 0.22,
-                                ),
+                                color:
+                                    const [
+                                          Color(0xFFE58A3C),
+                                          Color(0xFF7DBB9B),
+                                          Color(0xFFD7A3B5),
+                                        ][widget.highlightColorIndex.clamp(
+                                          0,
+                                          2,
+                                        )]
+                                        .withValues(
+                                          alpha: widget.isNight ? 0.34 : 0.28,
+                                        ),
                               ),
                             ),
                         ],

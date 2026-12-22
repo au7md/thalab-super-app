@@ -5789,6 +5789,16 @@
   "mushafBookmarksTab": "العلامات",
   "mushafBookmarksFavoritesTitle": "علاماتي والمفضلة",
   "mushafSearchTitle": "بحث في المصحف",
+  "mushafSearchShort": "بحث",
+  "mushafMoreTools": "أدوات الصفحة",
+  "mushafSavePageBookmark": "حفظ الصفحة كعلامة",
+  "mushafPageBookmarkSaved": "حُفظت الصفحة كعلامة",
+  "mushafPageBookmarkRemoved": "أُزيلت علامة الصفحة",
+  "mushafTafsirPage": "تفسير الصفحة",
+  "mushafHighlightColor": "لون تظليل الآية",
+  "mushafCardAddTafsir": "إضافة تفسير الآية",
+  "mushafCardAddTafsirSub": "يظهر التفسير داخل الكارت كما في المعاينة",
+  "mushafSharePageFailed": "تعذّرت مشاركة الصفحة، جرّب تاني",
   "mushafSearchScannedNote": "ابحث بالسورة أو الصفحة أو كلمة من الآية — القراءة من المصحف المصوّر، والضغط على نتيجة يفتح صفحتها المصوّرة مع بطاقة الآية.",
   "mushafSearchFieldScanned": "ابحث بسورة أو صفحة أو كلمة من آية...",
   "mushafSearchPageResult": "صفحة {page}",
@@ -7046,5 +7056,10 @@
   "mushafKhatmaResume": "استأنف",
   "mushafKhatmaWardDone": "اكتمل",
   "mushafKhatmaCompleteWardBody": "ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.",
-  "@mushafKhatmaCompleteWardBody": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}}
+  "@mushafKhatmaCompleteWardBody": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "quranAudioRange": "نطاق الاستماع",
+  "quranAudioRangeVerse": "آية",
+  "quranAudioRangePage": "صفحة",
+  "quranAudioRangeSurah": "سورة",
+  "quranAudioRangeJuz": "جزء"
 }

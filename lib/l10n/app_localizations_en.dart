@@ -9004,6 +9004,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafSearchTitle => 'Search the Mushaf';
 
   @override
+  String get mushafSearchShort => 'Search';
+
+  @override
+  String get mushafMoreTools => 'Page tools';
+
+  @override
+  String get mushafSavePageBookmark => 'Save page as bookmark';
+
+  @override
+  String get mushafPageBookmarkSaved => 'Page saved as bookmark';
+
+  @override
+  String get mushafPageBookmarkRemoved => 'Page bookmark removed';
+
+  @override
+  String get mushafTafsirPage => 'Page tafsir';
+
+  @override
+  String get mushafHighlightColor => 'Verse highlight color';
+
+  @override
+  String get mushafCardAddTafsir => 'Add verse tafsir';
+
+  @override
+  String get mushafCardAddTafsirSub =>
+      'The tafsir appears inside the card as previewed';
+
+  @override
+  String get mushafSharePageFailed => 'Couldn\'t share the page, try again';
+
+  @override
   String get mushafSearchScannedNote =>
       'Search by surah, page, or a word from a verse — reading is from the scanned Mushaf, and tapping a result opens its scanned page with the verse card.';
 
@@ -10949,4 +10980,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String mushafKhatmaCompleteWardBody(int start, int end) {
     return 'Today\'s ward pages ($start – $end) will be marked done and your ward moves to the next day.';
   }
+
+  @override
+  String get quranAudioRange => 'Listening range';
+
+  @override
+  String get quranAudioRangeVerse => 'Verse';
+
+  @override
+  String get quranAudioRangePage => 'Page';
+
+  @override
+  String get quranAudioRangeSurah => 'Surah';
+
+  @override
+  String get quranAudioRangeJuz => 'Juz’';
 }

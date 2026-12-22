@@ -18,21 +18,28 @@ void main() {
     expect(settings, contains("Key('mushaf_download_surah')"));
     // لا مشاركة/علامة/تنزيل مكررة داخل إعدادات المزيد.
     expect(settings, isNot(contains('_toggleBookmark()')));
-    expect(settings, isNot(contains('_shareCurrentPageImage()')));
+    expect(reader, contains("Key('mushaf_more_share_page')"));
+    expect(reader, contains("Key('mushaf_more_tafsir_page')"));
+    expect(reader, contains("Key('mushaf_more_save_page_bookmark')"));
+    expect(settings, contains('_shareCurrentPageImage()'));
+    expect(settings, contains('_toggleCurrentPageBookmark()'));
+    expect(settings, contains('_openPageTafsirSheet()'));
     expect('mushafDownloadAllPages'.allMatches(settings).length, 1);
   });
 
   test('اختصارات ظاهرة ودائرة رقم وصفحة مالئة متناسقة', () {
     final reader = libSource('lib/features/rafiq/quran_reader.dart');
     final page = libSource('lib/features/rafiq/quran_reader_page.dart');
-    expect(reader, contains("Key('mushaf_reader_bottom_bar')"));
+    expect(reader, isNot(contains("Key('mushaf_reader_bottom_bar')")));
+    expect(reader, contains("Key('mushaf_instant_player_card')"));
     expect(reader, contains("Key('mushaf_page_number_circle')"));
     expect(reader, contains('width: 38'));
-    expect(page, contains('alpha: 0.96'));
+    expect(page, contains('alpha: 0.84'));
     expect(page, contains('Color(0xFFF7EEDD)'));
     expect(page, contains('Color(0xFF211A14)'));
     expect(page, contains('ColorFiltered'));
-    expect(page, contains('naturalHeight * maxStretch'));
+    expect(page, isNot(contains('maxStretch')));
+    expect(page, contains('final height = constraints.maxHeight;'));
   });
 
   test('استماع فوري بلا شيت تلاوة وبشريط إعادة وتقديم', () {
@@ -40,8 +47,9 @@ void main() {
     final page = libSource('lib/features/rafiq/quran_reader_page.dart');
     expect(page, contains('_playVerseInstant(surah, verse)'));
     expect(page, isNot(contains('_openQuranAudioSheet(surah')));
-    expect(reader, contains('Icons.replay_10_rounded'));
-    expect(reader, contains('Icons.forward_10_rounded'));
+    expect(reader, contains('Icons.skip_previous_rounded'));
+    expect(reader, contains('Icons.skip_next_rounded'));
+    expect(reader, contains('BackdropFilter'));
     expect(
       reader,
       contains('quranAyahAudioUrl(global, edition: settings.reciterEdition)'),
@@ -62,5 +70,7 @@ void main() {
     final share = libSource('lib/features/rafiq/quran_reader_share.dart');
     expect(share, contains("Key('mushaf_share_card_new')"));
     expect(share, contains('Radius.circular(90)'));
+    expect(share, contains("Key('mushaf_share_include_tafsir')"));
+    expect(share, contains('_includeTafsir && widget.tafsirText != null'));
   });
 }

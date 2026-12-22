@@ -7,7 +7,13 @@ part of 'quran_screen.dart';
 /// محرر كارت مشاركة الآية والتفسير.
 
 extension _QuranReaderShare on _QuranPageReaderScreenState {
-  void _openShareEditor(int surahNum, int verseNum, String verseText) {
+  Future<void> _openShareEditor(
+    int surahNum,
+    int verseNum,
+    String verseText,
+  ) async {
+    final tafsirText = await loadTafsirText(_docsPath, surahNum, verseNum);
+    if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -20,26 +26,6 @@ extension _QuranReaderShare on _QuranPageReaderScreenState {
         surahNum: surahNum,
         verseNum: verseNum,
         verseText: verseText,
-        isNight: _isNight,
-      ),
-    );
-  }
-
-  /// محرر كارت التفسير: نفس محرر الكارت (قالب/مقاس/تنسيق/التقاط)
-  /// لكن المتن نص التفسير بدل نص الآية، ومعه سطر النسبة للمجمع.
-  void _openTafsirShareEditor(int surahNum, int verseNum, String tafsirText) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: _isNight ? ThalabPalette.night : ThalabPalette.ivory,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      builder: (_) => _VerseShareEditor(
-        surahNum: surahNum,
-        verseNum: verseNum,
-        verseText: quran.getVerse(surahNum, verseNum, verseEndSymbol: false),
         tafsirText: tafsirText,
         isNight: _isNight,
       ),
@@ -94,6 +80,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   bool _medallion = true;
   bool _showRef = true;
   bool _showApp = true;
+  bool _includeTafsir = false;
   bool _busy = false;
 
   @override
@@ -209,6 +196,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     _medallion = true;
     _showRef = true;
     _showApp = true;
+    _includeTafsir = false;
   });
 
   /// التقاط الكارت PNG. سبب «تعذّر» الدائم قبلًا: المعاينة
@@ -280,9 +268,9 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       quran.getSurahNameArabic(widget.surahNum),
       widget.verseNum,
     );
-    final text = widget.tafsirText == null
+    final text = !_includeTafsir || widget.tafsirText == null
         ? '﴿${widget.verseText}﴾\n— $ref'
-        : '${widget.tafsirText}\n— $ref\n${l10n.mushafTafsirRights}';
+        : '﴿${widget.verseText}﴾\n\n${widget.tafsirText}\n— $ref\n${l10n.mushafTafsirRights}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -476,24 +464,20 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
               // وأسفلها بصمت في المعاينة والصورة الملتقطة.
               child: LayoutBuilder(
                 builder: (boxContext, box) {
-                  final isTafsir = widget.tafsirText != null;
-                  final text = isTafsir ? widget.tafsirText! : widget.verseText;
-                  TextStyle styleFor(double fontSize) => isTafsir
-                      ? TextStyle(
-                          color: ink,
-                          fontSize: fontSize,
-                          height: _lineHeight * 0.95,
-                          fontWeight: FontWeight.w600,
-                        )
-                      : GoogleFonts.amiriQuran(
-                          color: ink,
-                          fontSize: fontSize,
-                          height: _lineHeight,
-                        );
+                  final includeTafsir =
+                      _includeTafsir && widget.tafsirText != null;
+                  final text = includeTafsir
+                      ? '${widget.verseText}\n\n${widget.tafsirText}'
+                      : widget.verseText;
+                  TextStyle styleFor(double fontSize) => GoogleFonts.amiriQuran(
+                    color: ink,
+                    fontSize: fontSize,
+                    height: includeTafsir ? 1.75 : _lineHeight,
+                  );
                   final fitted = _fitFontSize(
                     text: text,
                     styleFor: styleFor,
-                    baseSize: isTafsir ? _fontSize * 0.62 : _fontSize,
+                    baseSize: includeTafsir ? _fontSize * 0.72 : _fontSize,
                     maxWidth: box.maxWidth,
                     maxHeight: box.maxHeight,
                     align: align,
@@ -535,7 +519,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                 ),
               ),
             ],
-            if (widget.tafsirText != null) ...[
+            if (_includeTafsir && widget.tafsirText != null) ...[
               const SizedBox(height: 8),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -640,104 +624,6 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     );
   }
 
-  Widget _label(String text) => Padding(
-    padding: const EdgeInsets.only(top: 16, bottom: 8),
-    child: Text(
-      text,
-      style: TextStyle(
-        color: _editorInk,
-        fontSize: 14,
-        fontWeight: FontWeight.w900,
-      ),
-    ),
-  );
-
-  Widget _chips(List<String> labels, int selected, ValueChanged<int> onTap) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          ChoiceChip(
-            label: Text(labels[i]),
-            labelStyle: TextStyle(
-              color: _editorInk,
-              fontWeight: FontWeight.w800,
-            ),
-            backgroundColor: _editorCard,
-            side: BorderSide(
-              color: ThalabPalette.orange.withValues(alpha: 0.35),
-            ),
-            selected: selected == i,
-            selectedColor: ThalabPalette.orange.withValues(alpha: 0.22),
-            onSelected: (_) => setState(() => onTap(i)),
-          ),
-      ],
-    );
-  }
-
-  Widget _slider(
-    double value,
-    double min,
-    double max,
-    ValueChanged<double> onChanged,
-  ) {
-    return Slider(
-      value: value,
-      min: min,
-      max: max,
-      activeColor: ThalabPalette.orange,
-      onChanged: (v) => setState(() => onChanged(v)),
-    );
-  }
-
-  Widget _toggle(String title, bool value, ValueChanged<bool> onChanged) {
-    return SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      title: Text(title, style: TextStyle(fontSize: 13.5, color: _editorInk)),
-      activeThumbColor: ThalabPalette.orange,
-      value: value,
-      onChanged: (v) => setState(() => onChanged(v)),
-    );
-  }
-
-  /// مجموعة تخصيص قابلة للطي: عنوان واضح ومحتواها يظهر عند فتحها
-  /// فقط، فلا تزحم المعاينة ولا بقية المجموعات.
-  Widget _group(
-    String title,
-    List<Widget> children, {
-    bool initiallyExpanded = false,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ThalabPalette.orange.withValues(alpha: 0.22)),
-      ),
-      child: ExpansionTile(
-        initiallyExpanded: initiallyExpanded,
-        iconColor: _editorInk,
-        collapsedIconColor: _editorMuted,
-        textColor: _editorInk,
-        collapsedTextColor: _editorInk,
-        shape: const Border(),
-        collapsedShape: const Border(),
-        tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: _editorInk,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        children: children,
-      ),
-    );
-  }
-
   /// اختصارات خفيفة فوق الكارت لا تزاحمه: دوائر ملوّنة لقوالب
   /// الكارت، وبجانبها مقاساته حبّات صغيرة — بدل مجموعتي
   /// «القالب/المقاس» الطويلتين داخل التمرير.
@@ -746,13 +632,12 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       _uiDigits(context, l10n.mushafSizeSquare),
       _uiDigits(context, l10n.mushafSizePost),
       _uiDigits(context, l10n.mushafSizeStory),
-      _uiDigits(context, l10n.mushafSizeWide),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (var i = 0; i < _templates.length; i++) ...[
+          for (var i = 0; i < 4; i++) ...[
             Semantics(
               button: true,
               selected: _template == i,
@@ -821,30 +706,6 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
             ),
             const SizedBox(width: 6),
           ],
-          Container(
-            width: 1,
-            height: 26,
-            margin: const EdgeInsets.symmetric(horizontal: 8),
-            color: _editorMuted.withValues(alpha: 0.35),
-          ),
-          IconButton(
-            tooltip: l10n.mushafCardFontSmaller,
-            onPressed: _fontSize > 18
-                ? () => setState(
-                    () => _fontSize = (_fontSize - 1).clamp(18.0, 34.0),
-                  )
-                : null,
-            icon: Icon(Icons.text_decrease_rounded, color: _editorInk),
-          ),
-          IconButton(
-            tooltip: l10n.mushafCardFontBigger,
-            onPressed: _fontSize < 34
-                ? () => setState(
-                    () => _fontSize = (_fontSize + 1).clamp(18.0, 34.0),
-                  )
-                : null,
-            icon: Icon(Icons.text_increase_rounded, color: _editorInk),
-          ),
         ],
       ),
     );
@@ -870,9 +731,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                 children: [
                   Expanded(
                     child: Text(
-                      widget.tafsirText == null
-                          ? l10n.mushafShareCardEdit
-                          : l10n.mushafTafsirShareTitle,
+                      l10n.mushafShareCardEdit,
                       style: TextStyle(
                         color: _editorInk,
                         fontSize: 18,
@@ -896,62 +755,72 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
               const SizedBox(height: 6),
               _preview(l10n),
               const SizedBox(height: 8),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.zero,
+              Container(
+                key: const Key('mushaf_share_controls'),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                decoration: BoxDecoration(
+                  color: _editorCard,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: ThalabPalette.gold.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    _group(l10n.mushafCardTextGroup, [
-                      _label(l10n.mushafCardFontSize),
-                      _slider(_fontSize, 18, 34, (v) => _fontSize = v),
-                      _label(l10n.mushafCardLineHeight),
-                      _slider(_lineHeight, 1.6, 2.4, (v) => _lineHeight = v),
-                      _label(l10n.mushafCardPadding),
-                      _slider(_padding, 12, 44, (v) => _padding = v),
-                      _label(l10n.mushafCardAlign),
-                      _chips(
-                        [
-                          l10n.mushafAlignCenter,
-                          l10n.mushafAlignStart,
-                          l10n.mushafAlignJustify,
-                        ],
-                        _align,
-                        (i) => _align = i,
+                    SwitchListTile(
+                      key: const Key('mushaf_share_include_tafsir'),
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Text(
+                        l10n.mushafCardAddTafsir,
+                        style: TextStyle(
+                          color: _editorInk,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ], initiallyExpanded: true),
-                    _group(l10n.mushafCardElementsGroup, [
-                      _toggle(
-                        l10n.mushafCardGoldFrame,
-                        _frame,
-                        (v) => _frame = v,
+                      subtitle: Text(
+                        l10n.mushafCardAddTafsirSub,
+                        style: TextStyle(color: _editorMuted, fontSize: 11.5),
                       ),
-                      _toggle(
-                        l10n.mushafCardMedallion,
-                        _medallion,
-                        (v) => _medallion = v,
-                      ),
-                      _toggle(
+                      activeThumbColor: const Color(0xFF255C49),
+                      value: _includeTafsir,
+                      onChanged: widget.tafsirText == null
+                          ? null
+                          : (v) => setState(() => _includeTafsir = v),
+                    ),
+                    Divider(
+                      height: 1,
+                      color: _editorMuted.withValues(alpha: 0.18),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Text(
                         l10n.mushafCardShowRef,
-                        _showRef,
-                        (v) => _showRef = v,
+                        style: TextStyle(
+                          color: _editorInk,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                      _toggle(
-                        l10n.mushafCardShowApp,
-                        _showApp,
-                        (v) => _showApp = v,
-                      ),
-                    ]),
-                    const SizedBox(height: 8),
+                      activeThumbColor: const Color(0xFF255C49),
+                      value: _showRef,
+                      onChanged: (v) => setState(() => _showRef = v),
+                    ),
                   ],
                 ),
               ),
+              const Spacer(),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: ThalabPalette.orange,
-                        foregroundColor: ThalabTheme.onAccent,
+                        backgroundColor: const Color(0xFF255C49),
+                        foregroundColor: Colors.white,
                         minimumSize: const Size.fromHeight(52),
                       ),
                       onPressed: _busy ? null : _shareCard,

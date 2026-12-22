@@ -129,6 +129,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   bool _keepAwake = false;
 
+  /// لون تظليل الآية المختار في «المزيد» (برتقالي/أخضر/وردي).
+  int _highlightColorIndex = 0;
+
   Map<String, _VerseMark> _verseMarks = {};
 
   String _docsPath = '';
@@ -235,67 +238,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     super.dispose();
   }
 
-  /// علاماتي والمفضلة من القارئ مباشرة: اختيار علامة أو سورة يقفل
-  /// الشاشة ويفتح صفحتها هنا، بلا رحلة للفهرس.
-  Future<void> _openMarksScreen() async {
-    final nav = Navigator.of(context);
-    await nav.push(
-      ThalabPageRoute(
-        builder: (_) => _MushafFavoritesScreen(
-          onOpenPage:
-              (
-                page, {
-                surah,
-                verse,
-                focusVerse = false,
-                kind = _MushafActivityKind.reading,
-                planId,
-              }) async {
-                // شاشة العلامات تقفل نفسها قبل هذا النداء
-                // (_open فيها)، فلا إغلاق ثانٍ هنا وإلا انقفل
-                // القارئ نفسه معها.
-                if (page >= 1 && page <= 604) {
-                  _pageController.jumpToPage(page - 1);
-                }
-                if (focusVerse && surah != null && verse != null) {
-                  _selectedVerse = (
-                    surah,
-                    verse,
-                    quran.getVerse(surah, verse, verseEndSymbol: false),
-                  );
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted && _selectedVerse != null) {
-                      _openVerseSheet(surah, verse);
-                    }
-                  });
-                }
-              },
-          onSearchMatch: (match) {
-            // هنا الإغلاق واحد وصحيح: البحث انقفل في شاشة
-            // العلامات، وهذا يقفل شاشة العلامات نفسها.
-            nav.pop();
-            if (match.page >= 1 && match.page <= 604) {
-              _pageController.jumpToPage(match.page - 1);
-            }
-            final verseNum = match.verseNum;
-            if (verseNum != null) {
-              _selectedVerse = (
-                match.surahNum,
-                verseNum,
-                quran.getVerse(match.surahNum, verseNum, verseEndSymbol: false),
-              );
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && _selectedVerse != null) {
-                  _openVerseSheet(match.surahNum, verseNum);
-                }
-              });
-            }
-          },
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final pageData = quran.getPageData(_currentPage);
@@ -317,22 +259,35 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             children: [
               _buildReaderHeader(firstSurah, firstVerse, juzNumber),
               Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: 604,
-                  onPageChanged: (index) {
-                    setState(() {
-                      _currentPage = index + 1;
-                      _selectedVerse = null;
-                    });
-                    _savePageVisit(index + 1);
-                  },
-                  itemBuilder: (_, index) => _buildScannedMushafPage(index + 1),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: 604,
+                        onPageChanged: (index) {
+                          setState(() {
+                            _currentPage = index + 1;
+                            _selectedVerse = null;
+                          });
+                          _savePageVisit(index + 1);
+                        },
+                        itemBuilder: (_, index) =>
+                            _buildScannedMushafPage(index + 1),
+                      ),
+                    ),
+                    // لا شريط سفلي دائم يلوّث الصفحة: كارت المشغّل
+                    // المظلّل يظهر فوق أسفلها عند الاستماع فقط.
+                    if (_instantVerse != null)
+                      Positioned(
+                        left: 10,
+                        right: 10,
+                        bottom: 10,
+                        child: _buildInstantPlayerCard(),
+                      ),
+                  ],
                 ),
               ),
-              // سطران فقط تحت الصفحة: شريط اختصارات واضح دائمًا،
-              // ويتحول لشريط تحكم الاستماع الفوري عند التشغيل.
-              _buildReaderBottomBar(),
             ],
           ),
         ),
@@ -625,54 +580,78 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  // «المزيد» مرتب بلا أي تكرار: بحث، ثم تنزيل
-                  // بثلاثة اختيارات، ثم إعدادات القراءة فقط.
-                  // المشاركة والتفسير والعلامات في الشريط السفلي
-                  // وشريط الآية، فلا تتكرر هنا.
-                  Material(
-                    color: _isNight
-                        ? ThalabPalette.nightCard
-                        : const Color(0xFFFFFDF8),
-                    borderRadius: BorderRadius.circular(18),
-                    child: InkWell(
-                      key: const Key('mushaf_more_search'),
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () {
-                        Navigator.pop(sheetContext);
-                        _openReaderSearch();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 14,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.search_rounded,
-                              size: 24,
-                              color: _accent,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                l10n.mushafSearchTitle,
-                                style: TextStyle(
-                                  color: _readerInk,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 16,
-                              color: _readerMuted,
-                            ),
-                          ],
+                  // «المزيد» كما اعتُمد: عنوان وسياق الصفحة، ثم
+                  // أربع أيقونات دائرية فقط بلا بطاقات وبلا تكرار.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.navMore,
+                          style: TextStyle(
+                            color: _readerInk,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ),
-                    ),
+                      Text(
+                        _uiDigits(
+                          context,
+                          '${Localizations.localeOf(context).languageCode == 'ar' ? quran.getSurahNameArabic(_shortcutVerse().$1) : quran.getSurahNameEnglish(_shortcutVerse().$1)}'
+                          ' · ${l10n.mushafJuzTitle(quran.getJuzNumber(_shortcutVerse().$1, _shortcutVerse().$2))}'
+                          ' · $_currentPage',
+                        ),
+                        style: TextStyle(
+                          color: _readerMuted,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _moreSectionLabel(l10n.mushafMoreTools),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _moreIconAction(
+                        key: const Key('mushaf_more_search'),
+                        icon: Icons.search_rounded,
+                        label: l10n.mushafSearchShort,
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          _openReaderSearch();
+                        },
+                      ),
+                      _moreIconAction(
+                        key: const Key('mushaf_more_share_page'),
+                        icon: Icons.ios_share_rounded,
+                        label: l10n.mushafSharePageTooltip,
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          unawaited(_shareCurrentPageImage());
+                        },
+                      ),
+                      _moreIconAction(
+                        key: const Key('mushaf_more_tafsir_page'),
+                        icon: Icons.menu_book_rounded,
+                        label: l10n.mushafTafsirPage,
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          unawaited(_openPageTafsirSheet());
+                        },
+                      ),
+                      _moreIconAction(
+                        key: const Key('mushaf_more_save_page_bookmark'),
+                        icon: Icons.bookmark_border_rounded,
+                        label: l10n.mushafSavePageBookmark,
+                        onTap: () {
+                          Navigator.pop(sheetContext);
+                          unawaited(_toggleCurrentPageBookmark());
+                        },
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   _moreSectionLabel(l10n.mushafDownloadByPart),
@@ -680,6 +659,64 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   const SizedBox(height: 16),
                   _moreSectionLabel(l10n.mushafSettingsTitle),
                   _readerMoreSettings(sheetContext, () => setSheetState(() {})),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _moreIconAction({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          key: key,
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            Haptics.selectionClick();
+            onTap();
+          },
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _isNight
+                          ? ThalabPalette.nightCard
+                          : const Color(0xFFFFF3DC),
+                      border: Border.all(
+                        color: ThalabPalette.gold.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Icon(icon, size: 25, color: _accent),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: _readerInk,
+                      fontSize: 11.5,
+                      height: 1.25,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -828,185 +865,280 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     }
   }
 
-  Future<void> _seekInstant(Duration delta) async {
-    final duration = _instantDuration ?? _instantPlayer.duration;
-    var target = _instantPosition + delta;
-    if (target < Duration.zero) target = Duration.zero;
-    if (duration != null && target > duration) target = duration;
-    await _instantPlayer.seek(target);
+  String _instantClock(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final sec = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return _uiDigits(context, '$m:$sec');
   }
 
-  /// السطران تحت الصفحة: اختصارات واضحة دائمًا، وعند الاستماع
-  /// شريط تحكم فيه إعادة وتقديم وتشغيل وإغلاق واسم الشيخ.
-  Widget _buildReaderBottomBar() {
+  Future<void> _stepInstantVerse(int delta) async {
+    final current = _instantVerse;
+    if (current == null) return;
+    var surah = current.$1;
+    var verse = current.$2 + delta;
+    if (verse < 1) {
+      if (surah == 1) return;
+      surah--;
+      verse = quran.getVerseCount(surah);
+    } else if (verse > quran.getVerseCount(surah)) {
+      if (surah == 114) return;
+      surah++;
+      verse = 1;
+    }
+    final page = quran.getPageNumber(surah, verse);
+    if (page != _currentPage) _pageController.jumpToPage(page - 1);
+    await _playVerseInstant(surah, verse);
+  }
+
+  Future<void> _chooseInstantReciter() async {
+    final settings = await QuranAudioSettings.load();
+    if (!mounted) return;
+    final chosen = await showModalBottomSheet<QuranReciter>(
+      context: context,
+      backgroundColor: _isNight
+          ? ThalabPalette.nightCard
+          : const Color(0xFFFFFDF8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                AppLocalizations.of(context)
+                    .quranAudioReciterLine('')
+                    .split(':')
+                    .first,
+                style: TextStyle(
+                  color: _readerInk,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 10),
+              for (final reciter in kQuranReciters)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    Localizations.localeOf(context).languageCode == 'ar'
+                        ? reciter.nameAr
+                        : reciter.nameEn,
+                    style: TextStyle(
+                      color: _readerInk,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  trailing: settings.reciterEdition == reciter.edition
+                      ? Icon(Icons.check_circle_rounded, color: _accent)
+                      : null,
+                  onTap: () => Navigator.pop(sheetContext, reciter),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || chosen.edition == settings.reciterEdition) return;
+    await settings.copyWith(reciterEdition: chosen.edition).save();
+    final verse = _instantVerse;
+    if (verse != null) await _playVerseInstant(verse.$1, verse.$2);
+  }
+
+  Future<void> _openInstantRecitationSettings() async {
+    final verse = _instantVerse ?? _shortcutVerse();
+    await _instantPlayer.pause();
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _isNight
+          ? ThalabPalette.nightCard
+          : const Color(0xFFFFFDF8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => _QuranAudioSheetBody(
+          surahNum: verse.$1,
+          startVerse: verse.$2,
+          surahName: quran.getSurahNameArabic(verse.$1),
+          isNight: _isNight,
+          l10n: AppLocalizations.of(context),
+          onChanged: () => setSheetState(() {}),
+        ),
+      ),
+    );
+  }
+
+  /// كارت المشغّل رقم ١ «الأصل المظلّل» بلون أخف: زجاج داكن
+  /// شفاف بلمسة بنفسجية هادئة فوق الصفحة، الشيخ قابل للاختيار
+  /// من اسمه، تقدم ووقت، سابق/تشغيل/تالي وإعدادات وإغلاق.
+  Widget _buildInstantPlayerCard() {
     final l10n = AppLocalizations.of(context);
-    final verse = _shortcutVerse();
-    final bg = _isNight ? const Color(0xFF2B2118) : const Color(0xFFFFF8EA);
-    final border = _isNight ? const Color(0xFF4A3A2A) : const Color(0xFFE3D5B8);
-    Widget shortcut(IconData icon, String label, VoidCallback onTap) {
-      return Expanded(
-        child: Semantics(
-          button: true,
-          label: label,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () {
-              Haptics.selectionClick();
-              onTap();
-            },
-            child: ExcludeSemantics(
-              child: SizedBox(
-                height: 56,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, size: 21, color: _accent),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          color: _readerInk,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w900,
+    final duration = _instantDuration;
+    final total = duration?.inMilliseconds.toDouble() ?? 0;
+    final value = _instantPosition.inMilliseconds.toDouble().clamp(
+      0.0,
+      total > 0 ? total : 1.0,
+    );
+    const violet = Color(0xFFB9A7E6);
+    return ClipRRect(
+      key: const Key('mushaf_instant_player_card'),
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF2A2733).withValues(alpha: 0.78),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: violet.withValues(alpha: 0.28)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.22),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      label: _instantReciterName,
+                      child: InkWell(
+                        key: const Key('mushaf_player_reciter'),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => unawaited(_chooseInstantReciter()),
+                        child: ExcludeSemantics(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _instantReciterName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: violet,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    final instant = _instantVerse;
-    return Container(
-      key: const Key('mushaf_reader_bottom_bar'),
-      margin: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: _isNight ? 0.25 : 0.07),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: instant == null
-          ? Row(
-              children: [
-                shortcut(
-                  Icons.graphic_eq_rounded,
-                  l10n.quranAudioOpen,
-                  () => unawaited(_playVerseInstant(verse.$1, verse.$2)),
-                ),
-                shortcut(
-                  Icons.menu_book_rounded,
-                  l10n.mushafTafsir,
-                  () => unawaited(_openTafsirSheet(verse.$1, verse.$2)),
-                ),
-                shortcut(
-                  Icons.ios_share_rounded,
-                  l10n.mushafActionShare,
-                  () => _openShareEditor(
-                    verse.$1,
-                    verse.$2,
-                    quran.getVerse(verse.$1, verse.$2, verseEndSymbol: false),
                   ),
-                ),
-                shortcut(
-                  Icons.bookmarks_rounded,
-                  l10n.mushafBookmarksTab,
-                  () => unawaited(_openMarksScreen()),
-                ),
-                shortcut(Icons.copy_rounded, l10n.verseToolbarCopy, () async {
-                  final text = quran.getVerse(
-                    verse.$1,
-                    verse.$2,
-                    verseEndSymbol: false,
-                  );
-                  final ref = l10n.mushafVerseRef(
-                    quran.getSurahNameArabic(verse.$1),
-                    verse.$2,
-                  );
-                  await Clipboard.setData(
-                    ClipboardData(text: '﴿$text﴾\n— $ref'),
-                  );
-                  if (mounted) thalabToast(context, l10n.verseCopiedToast);
-                }),
-              ],
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: l10n.commonClose,
-                      onPressed: () =>
-                          unawaited(_stopInstantListen(clear: true)),
-                      icon: Icon(Icons.close_rounded, color: _readerMuted),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              '${quran.getSurahNameArabic(instant.$1)} • '
-                              '${_uiDigits(context, '${instant.$2}')} • '
-                              '$_instantReciterName',
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                color: _readerInk,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          LinearProgressIndicator(
-                            value:
-                                _instantDuration == null ||
-                                    _instantDuration!.inMilliseconds == 0
-                                ? null
-                                : (_instantPosition.inMilliseconds /
-                                          _instantDuration!.inMilliseconds)
-                                      .clamp(0.0, 1.0),
-                            minHeight: 3,
-                            borderRadius: BorderRadius.circular(99),
-                            color: ThalabPalette.orange,
-                            backgroundColor: border,
-                          ),
-                        ],
+                  Semantics(
+                    button: true,
+                    label: l10n.commonClose,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => unawaited(_stopInstantListen(clear: true)),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: violet.withValues(alpha: 0.24),
+                        ),
+                        child: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: '-10',
-                      onPressed: () =>
-                          unawaited(_seekInstant(const Duration(seconds: -10))),
-                      icon: Icon(
-                        Icons.replay_10_rounded,
-                        color: _readerInk,
-                        size: 26,
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Text(
+                    _instantClock(duration ?? Duration.zero),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.72),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Expanded(
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 4,
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 7,
+                        ),
+                        overlayShape: const RoundSliderOverlayShape(
+                          overlayRadius: 14,
+                        ),
+                      ),
+                      child: Slider(
+                        value: total > 0 ? value : 0,
+                        max: total > 0 ? total : 1,
+                        activeColor: violet,
+                        inactiveColor: Colors.white.withValues(alpha: 0.28),
+                        onChanged: total > 0
+                            ? (v) => unawaited(
+                                _instantPlayer.seek(
+                                  Duration(milliseconds: v.round()),
+                                ),
+                              )
+                            : null,
                       ),
                     ),
-                    IconButton.filled(
-                      tooltip: l10n.quranAudioOpen,
-                      onPressed: () async {
+                  ),
+                  Text(
+                    _instantClock(_instantPosition),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.72),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: l10n.quranAudioAyahPrev,
+                    onPressed: () => unawaited(_stepInstantVerse(-1)),
+                    icon: const Icon(
+                      Icons.skip_previous_rounded,
+                      color: violet,
+                      size: 30,
+                    ),
+                  ),
+                  const SizedBox(width: 18),
+                  Semantics(
+                    button: true,
+                    label: _instantPlaying
+                        ? l10n.quranAudioPause
+                        : l10n.quranAudioPlay,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () async {
                         if (_instantPlaying) {
                           await _instantPlayer.pause();
                         } else {
@@ -1017,39 +1149,54 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           await _instantPlayer.play();
                         }
                       },
-                      style: IconButton.styleFrom(
-                        backgroundColor: ThalabPalette.orange,
-                        foregroundColor: ThalabTheme.onAccent,
-                      ),
-                      icon: _instantLoading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.4,
+                      child: SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: _instantLoading
+                            ? const Padding(
+                                padding: EdgeInsets.all(14),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                  color: violet,
+                                ),
+                              )
+                            : Icon(
+                                _instantPlaying
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: violet,
+                                size: 38,
                               ),
-                            )
-                          : Icon(
-                              _instantPlaying
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                              size: 26,
-                            ),
-                    ),
-                    IconButton(
-                      tooltip: '+10',
-                      onPressed: () =>
-                          unawaited(_seekInstant(const Duration(seconds: 10))),
-                      icon: Icon(
-                        Icons.forward_10_rounded,
-                        color: _readerInk,
-                        size: 26,
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                  const SizedBox(width: 18),
+                  IconButton(
+                    tooltip: l10n.quranAudioAyahNext,
+                    onPressed: () => unawaited(_stepInstantVerse(1)),
+                    icon: const Icon(
+                      Icons.skip_next_rounded,
+                      color: violet,
+                      size: 30,
+                    ),
+                  ),
+                  const SizedBox(width: 18),
+                  IconButton(
+                    tooltip: l10n.mushafSettingsTitle,
+                    onPressed: () =>
+                        unawaited(_openInstantRecitationSettings()),
+                    icon: const Icon(
+                      Icons.settings_rounded,
+                      color: violet,
+                      size: 26,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

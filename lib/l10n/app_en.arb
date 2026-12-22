@@ -4692,6 +4692,16 @@
   "mushafBookmarksTab": "Bookmarks",
   "mushafBookmarksFavoritesTitle": "My bookmarks & favorites",
   "mushafSearchTitle": "Search the Mushaf",
+  "mushafSearchShort": "Search",
+  "mushafMoreTools": "Page tools",
+  "mushafSavePageBookmark": "Save page as bookmark",
+  "mushafPageBookmarkSaved": "Page saved as bookmark",
+  "mushafPageBookmarkRemoved": "Page bookmark removed",
+  "mushafTafsirPage": "Page tafsir",
+  "mushafHighlightColor": "Verse highlight color",
+  "mushafCardAddTafsir": "Add verse tafsir",
+  "mushafCardAddTafsirSub": "The tafsir appears inside the card as previewed",
+  "mushafSharePageFailed": "Couldn't share the page, try again",
   "mushafSearchScannedNote": "Search by surah, page, or a word from a verse — reading is from the scanned Mushaf, and tapping a result opens its scanned page with the verse card.",
   "mushafSearchFieldScanned": "Search by surah, page, or a word from a verse...",
   "mushafSearchPageResult": "Page {page}",
@@ -5870,5 +5880,10 @@
   "mushafKhatmaResume": "Resume",
   "mushafKhatmaWardDone": "Completed",
   "mushafKhatmaCompleteWardBody": "Today's ward pages ({start} – {end}) will be marked done and your ward moves to the next day.",
-  "@mushafKhatmaCompleteWardBody": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}}
+  "@mushafKhatmaCompleteWardBody": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "quranAudioRange": "Listening range",
+  "quranAudioRangeVerse": "Verse",
+  "quranAudioRangePage": "Page",
+  "quranAudioRangeSurah": "Surah",
+  "quranAudioRangeJuz": "Juz’"
 }

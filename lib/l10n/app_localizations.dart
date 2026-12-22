@@ -67,8 +67,8 @@ abstract class AppLocalizations {
 
   final String localeName;
 
-  static AppLocalizations? of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
@@ -15384,6 +15384,66 @@ abstract class AppLocalizations {
   /// **'بحث في المصحف'**
   String get mushafSearchTitle;
 
+  /// No description provided for @mushafSearchShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث'**
+  String get mushafSearchShort;
+
+  /// No description provided for @mushafMoreTools.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات الصفحة'**
+  String get mushafMoreTools;
+
+  /// No description provided for @mushafSavePageBookmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الصفحة كعلامة'**
+  String get mushafSavePageBookmark;
+
+  /// No description provided for @mushafPageBookmarkSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت الصفحة كعلامة'**
+  String get mushafPageBookmarkSaved;
+
+  /// No description provided for @mushafPageBookmarkRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيلت علامة الصفحة'**
+  String get mushafPageBookmarkRemoved;
+
+  /// No description provided for @mushafTafsirPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفسير الصفحة'**
+  String get mushafTafsirPage;
+
+  /// No description provided for @mushafHighlightColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون تظليل الآية'**
+  String get mushafHighlightColor;
+
+  /// No description provided for @mushafCardAddTafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة تفسير الآية'**
+  String get mushafCardAddTafsir;
+
+  /// No description provided for @mushafCardAddTafsirSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر التفسير داخل الكارت كما في المعاينة'**
+  String get mushafCardAddTafsirSub;
+
+  /// No description provided for @mushafSharePageFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة الصفحة، جرّب تاني'**
+  String get mushafSharePageFailed;
+
   /// No description provided for @mushafSearchScannedNote.
   ///
   /// In ar, this message translates to:
@@ -18737,6 +18797,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.'**
   String mushafKhatmaCompleteWardBody(int start, int end);
+
+  /// No description provided for @quranAudioRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطاق الاستماع'**
+  String get quranAudioRange;
+
+  /// No description provided for @quranAudioRangeVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية'**
+  String get quranAudioRangeVerse;
+
+  /// No description provided for @quranAudioRangePage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة'**
+  String get quranAudioRangePage;
+
+  /// No description provided for @quranAudioRangeSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة'**
+  String get quranAudioRangeSurah;
+
+  /// No description provided for @quranAudioRangeJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء'**
+  String get quranAudioRangeJuz;
 }
 
 class _AppLocalizationsDelegate

@@ -39,12 +39,11 @@ void main() {
     expect(data, contains('التفسير'));
   });
 
-  test('سطر الحقوق ورابط البيان حاضرين في الشيت وفي كارت التفسير', () {
+  test('كارت تفسير هادئ بمصدر فقط وأيقونة نسخ صغيرة', () {
     final ar = File('lib/l10n/app_ar.arb').readAsStringSync();
     expect(ar, contains('mushafTafsirRights'));
     expect(ar, contains('مجمع الملك فهد لطباعة المصحف الشريف'));
-    expect(ar, contains('mushafTafsirRightsLink'));
-    expect(ar, contains('mushafTafsirShare'));
+    expect(ar, contains('mushafCardAddTafsir'));
     final sources = libSource('lib/core/content_sources.dart');
     expect(
       sources,
@@ -52,8 +51,9 @@ void main() {
     );
     final sheet = libSource('lib/features/rafiq/quran_reader_verse_sheet.dart');
     expect(sheet, contains('mushafTafsirRights'));
-    expect(sheet, contains('mushafTafsirRightsLink'));
-    expect(sheet, contains('_openTafsirShareEditor'));
+    expect(sheet, isNot(contains('mushafTafsirRightsLink')));
+    expect(sheet, isNot(contains('_openTafsirShareEditor')));
+    expect(sheet, contains("Key('mushaf_tafsir_copy_icon')"));
     final share = libSource('lib/features/rafiq/quran_reader_share.dart');
     expect(share, contains('tafsirText'));
     expect(share, contains('mushafTafsirRights'));

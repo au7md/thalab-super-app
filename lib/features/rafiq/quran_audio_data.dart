@@ -104,6 +104,9 @@ class QuranAudioException implements Exception {
 /// أو إعادة السورة من أولها عند انتهائها.
 enum QuranAudioRepeat { none, ayah, surah }
 
+/// نطاق الاستماع آية بآية: آية واحدة، الصفحة، السورة، أو الجزء.
+enum QuranAudioRange { verse, page, surah, juz }
+
 /// إعدادات التلاوة المحفوظة على الجهاز (SharedPreferences
 /// نفس آلية بقية رفيق): الوضع والسرعة والتكرار ووقفة ما
 /// بين الآيات وإظهار نص الآية، فلا يعيد المستخدم ضبطها
@@ -120,6 +123,7 @@ class QuranAudioSettings {
   final int pauseSeconds;
   final bool showVerseText;
   final String reciterEdition;
+  final QuranAudioRange range;
 
   const QuranAudioSettings({
     this.ayahMode = true,
@@ -130,6 +134,7 @@ class QuranAudioSettings {
     this.pauseSeconds = 2,
     this.showVerseText = true,
     this.reciterEdition = kQuranAudioEdition,
+    this.range = QuranAudioRange.surah,
   });
 
   /// السرعات المعروضة في الشيت (من المحاكاة ١١).
@@ -141,6 +146,7 @@ class QuranAudioSettings {
     final prefs = await SharedPreferences.getInstance();
     final speed = prefs.getDouble('${_prefix}speed') ?? 1.0;
     final repeatIndex = prefs.getInt('${_prefix}repeat') ?? 0;
+    final rangeIndex = prefs.getInt('${_prefix}range') ?? 2;
     return QuranAudioSettings(
       ayahMode: prefs.getBool('${_prefix}ayah_mode') ?? true,
       speed: speeds.contains(speed) ? speed : 1.0,
@@ -156,6 +162,8 @@ class QuranAudioSettings {
       reciterEdition: quranReciterByEdition(
         prefs.getString('${_prefix}reciter') ?? kQuranAudioEdition,
       ).edition,
+      range: QuranAudioRange
+          .values[rangeIndex.clamp(0, QuranAudioRange.values.length - 1)],
     );
   }
 
@@ -169,6 +177,7 @@ class QuranAudioSettings {
     await prefs.setInt('${_prefix}pause_seconds', pauseSeconds);
     await prefs.setBool('${_prefix}show_text', showVerseText);
     await prefs.setString('${_prefix}reciter', reciterEdition);
+    await prefs.setInt('${_prefix}range', range.index);
   }
 
   QuranAudioSettings copyWith({
@@ -180,6 +189,7 @@ class QuranAudioSettings {
     int? pauseSeconds,
     bool? showVerseText,
     String? reciterEdition,
+    QuranAudioRange? range,
   }) {
     return QuranAudioSettings(
       ayahMode: ayahMode ?? this.ayahMode,
@@ -190,6 +200,7 @@ class QuranAudioSettings {
       pauseSeconds: pauseSeconds ?? this.pauseSeconds,
       showVerseText: showVerseText ?? this.showVerseText,
       reciterEdition: reciterEdition ?? this.reciterEdition,
+      range: range ?? this.range,
     );
   }
 }
