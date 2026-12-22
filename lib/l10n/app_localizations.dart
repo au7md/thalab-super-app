@@ -2435,6 +2435,48 @@ abstract class AppLocalizations {
   /// **'التقويم'**
   String get rafiqHomeTileCalendar;
 
+  /// No description provided for @rafiqSearchKeywordsMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'quran mushaf مصحف قرآن'**
+  String get rafiqSearchKeywordsMushaf;
+
+  /// No description provided for @rafiqSearchKeywordsAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'adhkar azkar أذكار ذكر'**
+  String get rafiqSearchKeywordsAdhkar;
+
+  /// No description provided for @rafiqSearchKeywordsTasbeeh.
+  ///
+  /// In ar, this message translates to:
+  /// **'tasbih sebha سبحة تسبيح'**
+  String get rafiqSearchKeywordsTasbeeh;
+
+  /// No description provided for @rafiqSearchKeywordsQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'qibla قبلة اتجاه'**
+  String get rafiqSearchKeywordsQibla;
+
+  /// No description provided for @rafiqSearchKeywordsCalendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'calendar hijri تقويم هجري مناسبات'**
+  String get rafiqSearchKeywordsCalendar;
+
+  /// No description provided for @rafiqSearchKeywordsRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'ramadan رمضان صيام'**
+  String get rafiqSearchKeywordsRamadan;
+
+  /// No description provided for @rafiqSearchKeywordsRafiqi.
+  ///
+  /// In ar, this message translates to:
+  /// **'rafiqi رفيقي يومي'**
+  String get rafiqSearchKeywordsRafiqi;
+
   /// No description provided for @rafiqHomeHijriDate.
   ///
   /// In ar, this message translates to:

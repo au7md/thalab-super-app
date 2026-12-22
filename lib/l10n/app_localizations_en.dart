@@ -1321,6 +1321,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqHomeTileCalendar => 'Hijri calendar';
 
   @override
+  String get rafiqSearchKeywordsMushaf => 'quran mushaf مصحف قرآن';
+
+  @override
+  String get rafiqSearchKeywordsAdhkar => 'adhkar azkar أذكار ذكر';
+
+  @override
+  String get rafiqSearchKeywordsTasbeeh => 'tasbih sebha سبحة تسبيح';
+
+  @override
+  String get rafiqSearchKeywordsQibla => 'qibla قبلة اتجاه';
+
+  @override
+  String get rafiqSearchKeywordsCalendar => 'calendar hijri تقويم هجري مناسبات';
+
+  @override
+  String get rafiqSearchKeywordsRamadan => 'ramadan رمضان صيام';
+
+  @override
+  String get rafiqSearchKeywordsRafiqi => 'rafiqi رفيقي يومي';
+
+  @override
   String rafiqHomeHijriDate(int day, String month, int year) {
     return '$day $month $year AH';
   }

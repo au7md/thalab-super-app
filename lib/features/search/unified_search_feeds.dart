@@ -139,17 +139,17 @@ List<UnifiedSearchDoc> rafiqSectionSearchDocs(AppLocalizations l10n) {
         keywords: '$section $keywords',
       );
   return [
-    doc('mushaf', l10n.rafiqHomeTileMushaf, 'quran mushaf مصحف قرآن'),
-    doc('adhkar', l10n.rafiqHomeTileAdhkar, 'adhkar azkar أذكار ذكر'),
-    doc('tasbih', l10n.rafiqHomeTileTasbeeh, 'tasbih sebha سبحة تسبيح'),
-    doc('qibla', l10n.rafiqHomeTileQibla, 'qibla قبلة اتجاه'),
+    doc('mushaf', l10n.rafiqHomeTileMushaf, l10n.rafiqSearchKeywordsMushaf),
+    doc('adhkar', l10n.rafiqHomeTileAdhkar, l10n.rafiqSearchKeywordsAdhkar),
+    doc('tasbih', l10n.rafiqHomeTileTasbeeh, l10n.rafiqSearchKeywordsTasbeeh),
+    doc('qibla', l10n.rafiqHomeTileQibla, l10n.rafiqSearchKeywordsQibla),
     doc(
       'calendar',
       l10n.rafiqHomeTileCalendar,
-      'calendar hijri تقويم هجري مناسبات',
+      l10n.rafiqSearchKeywordsCalendar,
     ),
-    doc('ramadan', l10n.ramadanTitle, 'ramadan رمضان صيام'),
-    doc('rafiqi', l10n.rafiqHomeTileRafiqi, 'rafiqi رفيقي يومي'),
+    doc('ramadan', l10n.ramadanTitle, l10n.rafiqSearchKeywordsRamadan),
+    doc('rafiqi', l10n.rafiqHomeTileRafiqi, l10n.rafiqSearchKeywordsRafiqi),
   ];
 }
 

@@ -506,9 +506,7 @@ class _QuranScreenState extends State<QuranScreen>
             try {
               if (await tmp.exists()) await tmp.delete();
             } catch (deleteError) {
-              if (kDebugMode) {
-                debugPrint('quran download part cleanup $p: $deleteError');
-              }
+              if (kDebugMode) debugPrint('quran cleanup $p: $deleteError');
             }
           }
           if (!ok && attempt < 2) {
