@@ -345,4 +345,80 @@ extension _RafiqTabLogic on _RafiqTabState {
     final h = DateTime.now().hour;
     return (h >= 22 || h < 4) ? FoxMood.sleepy : FoxMood.idle;
   }
+
+  /// ألوان كارت العدّاد حسب الصلاة القادمة: نفس الأسلوب الليلي
+  /// الهادئ والتخطيط، يتغيّر التدرّج والظل واللمسة بهدوء مع
+  /// كل صلاة (العصر كما كان حرفيًا). بلا هلال وبلا نجوم.
+  ({List<Color> gradient, Color shadow, Color accent}) _countdownPalette(
+    Prayer p,
+  ) {
+    switch (p) {
+      case Prayer.fajr:
+      case Prayer.none:
+        return (
+          gradient: const [
+            Color(0xFF26335E),
+            Color(0xFF161E3A),
+            Color(0xFF3E2C40),
+          ],
+          shadow: const Color(0xFF1B2547),
+          accent: const Color(0xFFFFD98A),
+        );
+      case Prayer.sunrise:
+        return (
+          gradient: const [
+            Color(0xFF54331B),
+            Color(0xFF33200F),
+            Color(0xFF66401C),
+          ],
+          shadow: const Color(0xFF3A2412),
+          accent: const Color(0xFFFFC98A),
+        );
+      case Prayer.dhuhr:
+        return (
+          gradient: const [
+            Color(0xFF1B4740),
+            Color(0xFF122E30),
+            Color(0xFF2C4A38),
+          ],
+          shadow: const Color(0xFF14332F),
+          accent: const Color(0xFFBFE3C8),
+        );
+      case Prayer.asr:
+        return (
+          gradient: const [
+            Color(0xFF2C184B),
+            Color(0xFF17102E),
+            Color(0xFF4C2115),
+          ],
+          shadow: const Color(0xFF231446),
+          accent: const Color(0xFFFFD98A),
+        );
+      case Prayer.maghrib:
+        return (
+          gradient: const [
+            Color(0xFF46204A),
+            Color(0xFF2A1533),
+            Color(0xFF662E18),
+          ],
+          shadow: const Color(0xFF331A3D),
+          accent: const Color(0xFFFFBE8A),
+        );
+      case Prayer.isha:
+        return (
+          gradient: const [
+            Color(0xFF1E2752),
+            Color(0xFF111833),
+            Color(0xFF2E2145),
+          ],
+          shadow: const Color(0xFF171F42),
+          accent: const Color(0xFFC9D4FF),
+        );
+    }
+  }
+
+  FoxMood _foxMood() {
+    final h = DateTime.now().hour;
+    return (h >= 22 || h < 4) ? FoxMood.sleepy : FoxMood.idle;
+  }
 }
