@@ -10651,6 +10651,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String adhanLaterBody(String prayer) {
     return 'حان وقت صلاة $prayer — لا تنسَ صلاتك';
   }
+
   @override
   String mushafCompletePageNumber(int page) {
     return 'إتمام الصفحة $page';
@@ -10668,7 +10669,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafPreviousPage => 'الصفحة السابقة';
 
   @override
-  String get mushafKhatmaCompleteInReader => 'الإتمام صفحةً صفحة من شاشة القراءة: إتمام الصفحة ينقلك للتالية، وآخر صفحة في الورد إتمام الورد';
+  String get mushafKhatmaCompleteInReader =>
+      'الإتمام صفحةً صفحة من شاشة القراءة: إتمام الصفحة ينقلك للتالية، وآخر صفحة في الورد إتمام الورد';
 
   @override
   String mushafKhatmaWardPage(int page) {
@@ -10739,5 +10741,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranAudioAyahDeleteCurrent => 'حذف الآية الحالية المحفوظة';
-
 }

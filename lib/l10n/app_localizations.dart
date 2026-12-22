@@ -18365,6 +18365,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حان وقت صلاة {prayer} — لا تنسَ صلاتك'**
   String adhanLaterBody(String prayer);
+
   /// No description provided for @mushafCompletePageNumber.
   ///
   /// In ar, this message translates to:
@@ -18526,7 +18527,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف الآية الحالية المحفوظة'**
   String get quranAudioAyahDeleteCurrent;
-
 }
 
 class _AppLocalizationsDelegate
