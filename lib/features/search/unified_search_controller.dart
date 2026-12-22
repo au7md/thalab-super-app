@@ -51,12 +51,19 @@ class UnifiedSearchController {
     _loaded = true;
   }
 
-  /// بحث واحد: نتائج كل تصنيف في مكانه، وبحد [perKind] لكل تصنيف.
-  UnifiedSearchResults search(String query, {int perKind = 3}) {
+  /// بحث واحد: نتائج كل تصنيف في مكانه، وبحد [perKind] لكل تصنيف،
+  /// أو بحد خاص لكل تصنيف في [limits] (لتوسيع تصنيف واحد بـ«شوف الكل»).
+  UnifiedSearchResults search(
+    String query, {
+    int perKind = 3,
+    Map<UnifiedSearchKind, int>? limits,
+  }) {
+    int limitFor(UnifiedSearchKind kind) => limits?[kind] ?? perKind;
     final byKind = <UnifiedSearchKind, List<UnifiedSearchHit>>{};
     var ayahTotal = 0;
 
-    final ayahs = ayahSearch(query, limit: perKind);
+    final ayahLimit = limitFor(UnifiedSearchKind.ayah);
+    final ayahs = ayahSearch(query, limit: ayahLimit);
     if (ayahs.hits.isNotEmpty) {
       byKind[UnifiedSearchKind.ayah] = ayahs.hits;
       ayahTotal = ayahs.total;
@@ -78,7 +85,7 @@ class UnifiedSearchController {
       final bucket = byKind[kind];
       if (bucket == null || bucket.isEmpty) continue;
       totals.putIfAbsent(kind, () => bucket.length);
-      hits.addAll(bucket.take(perKind));
+      hits.addAll(bucket.take(limitFor(kind)));
     }
     return UnifiedSearchResults(hits, totals);
   }
