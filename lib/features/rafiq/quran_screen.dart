@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
+import '../../core/app_routes.dart';
 import '../../core/transitions.dart';
 
 import 'package:flutter/rendering.dart';
@@ -661,6 +662,13 @@ class _QuranScreenState extends State<QuranScreen>
             icon: Icons.bookmark_border_rounded,
             tooltip: l10n.mushafBookmarksFavoritesTitle,
             onPressed: _openFavorites,
+          ),
+          // البحث الشامل (آيات + أذكار + ملاحظات + أدوات) جنب بحث
+          // المصحف، بأيقونة مختلفة عشان الفرق يبقى واضح.
+          _MushafCircleButton(
+            icon: Icons.manage_search_rounded,
+            tooltip: l10n.searchTitle,
+            onPressed: () => AppRoutes.push(context, AppRoute.search),
           ),
           _MushafCircleButton(
             icon: Icons.search_rounded,

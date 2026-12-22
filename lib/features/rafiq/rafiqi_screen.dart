@@ -5,6 +5,9 @@ import 'dart:convert';
 // still return package:flutter/material types.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../core/app_routes.dart';
+
 import 'package:adhan/adhan.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -636,7 +639,37 @@ class _RafiqiScreenState extends State<RafiqiScreen>
                         ],
                       ),
                     ),
-                    const SizedBox(width: ThalabTouch.min),
+                    // أيقونة البحث الشامل — نفس مقاس زر الرجوع المقابل لها.
+                    SizedBox(
+                      width: ThalabTouch.min,
+                      height: ThalabTouch.min,
+                      child: Center(
+                        child: Material(
+                          color: card,
+                          shape: CircleBorder(
+                            side: BorderSide(
+                              color: isDark ? border : const Color(0xFFE5D3AE),
+                            ),
+                          ),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () =>
+                                AppRoutes.push(context, AppRoute.search),
+                            child: SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(
+                                Icons.manage_search_rounded,
+                                color: isDark
+                                    ? ThalabPalette.peach
+                                    : const Color(0xFF9A6A1F),
+                                size: 22,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
