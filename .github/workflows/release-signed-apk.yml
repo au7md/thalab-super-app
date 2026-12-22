@@ -238,7 +238,9 @@ jobs:
               echo "::error::فيه release منشور بالوسم $TAG — مش هنمسه. غيّر رقم الإصدار الأول."
               exit 1
             fi
-            gh release delete "$TAG" --yes --cleanup-tag
+            gh release delete "$TAG" --yes
+                      # بدون --cleanup-tag: المسودة مش بتعمل ref تاج على المستودع،
+                      # فالخيار ده كان بيرجع HTTP 422 Reference does not exist.
           fi
           FILES=""
           for a in arm64-v8a armeabi-v7a x86_64 universal; do
