@@ -4687,7 +4687,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchTitle => 'البحث الشامل';
 
   @override
-  String get searchHint => 'ابحث في كل حاجة…';
+  String get searchHint => 'ابحث في رفيق…';
 
   @override
   String get searchGroupAyahs => 'الآيات';

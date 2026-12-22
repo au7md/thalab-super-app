@@ -1884,7 +1884,7 @@
   "quranAudioAyahDownloading": "Downloading… {done} of {total}",
   "@quranAudioAyahDownloading": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
   "searchTitle": "Search everything",
-  "searchHint": "Search everything…",
+  "searchHint": "Search in Rafiq…",
   "searchGroupAyahs": "Verses",
   "searchGroupAdhkar": "Adhkar",
   "searchGroupNotes": "Notes",
