@@ -2988,7 +2988,7 @@
   "quranAudioAyahDownloading": "بينزّل… {done} من {total}",
   "@quranAudioAyahDownloading": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
   "searchTitle": "البحث الشامل",
-  "searchHint": "ابحث في كل حاجة…",
+  "searchHint": "ابحث في رفيق…",
   "searchGroupAyahs": "الآيات",
   "searchGroupAdhkar": "الأذكار",
   "searchGroupNotes": "الملاحظات",
