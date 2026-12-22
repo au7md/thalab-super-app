@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../../core/transitions.dart';
 
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/rendering.dart';
 
 import '../../core/haptics.dart';
@@ -32,7 +33,6 @@ import '../../core/motion.dart';
 import '../../core/mushaf_page_integrity.dart';
 import '../../core/screen_awake.dart';
 import '../../l10n/app_localizations.dart';
-import 'mushaf_page_fill.dart';
 import 'quran_search.dart';
 import '../../core/error_log.dart';
 import '../../core/content_sources.dart';

@@ -2979,7 +2979,7 @@
   "quranAudioAyahDownloading": "بينزّل… {done} من {total}",
   "@quranAudioAyahDownloading": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
   "searchTitle": "البحث الشامل",
-  "searchHint": "ابحث في رفيق…",
+  "searchHint": "ابحث في كل حاجة…",
   "searchGroupAyahs": "الآيات",
   "searchGroupAdhkar": "الأذكار",
   "searchGroupNotes": "الملاحظات",
@@ -3420,6 +3420,14 @@
   "@mushafJuzTitle": {
     "placeholders": {
       "juz": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafHizbTitle": "الحزب {hizb}",
+  "@mushafHizbTitle": {
+    "placeholders": {
+      "hizb": {
         "type": "int"
       }
     }
@@ -5816,6 +5824,7 @@
   },
   "mushafCompletePage": "إتمام الصفحة ✓",
   "mushafCompleteWard": "إتمام الورد ✓",
+  "mushafICompletedPage": "أكملت الصفحة",
   "mushafGoToPageTitle": "الانتقال لصفحة",
   "mushafGoToPageHint": "اكتب رقم الصفحة من ١ إلى ٦٠٤",
   "mushafGoToPageLabel": "رقم الصفحة",
