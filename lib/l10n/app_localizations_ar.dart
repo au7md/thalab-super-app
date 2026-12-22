@@ -4611,6 +4611,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get quranAudioPlay => 'تشغيل';
+
+  @override
+  String get quranAudioPause => 'إيقاف مؤقت';
+
+  @override
+  String get quranAudioPlayFailed =>
+      'تعذّر التشغيل، اتأكد من الاتصال أو نزّل السورة';
+
+  @override
   String get quranAudioOpen => 'تلاوة';
 
   @override
