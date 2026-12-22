@@ -258,10 +258,7 @@ void main() {
       ]) {
         expect(screen, isNot(contains(dead)), reason: dead);
       }
-      for (final k in [
-        'adhanScreenAdhkarAfter',
-        'adhanScreenCompleted',
-      ]) {
+      for (final k in ['adhanScreenAdhkarAfter', 'adhanScreenCompleted']) {
         expect(screen, contains(k), reason: k);
       }
       // المحتوى الموثّق ثلاثي فقط وبمصادره، عربيًا وإنجليزيًا:
