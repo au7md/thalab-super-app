@@ -3,12 +3,44 @@ part of 'quran_screen.dart';
 // قارئ المصحف النصي التفاعلي: آيات الصفحة نفسها قابلة للضغط
 // (تظليل هادئ + بطاقة الآية: نسخ/مشاركة/علامة/تفسير/تلاوة)،
 // وترويسة سورة مزخرفة وبسملة عند بداية كل سورة. شريط علوي
-// واحد رفيع: رجوع وكبسولتا السورة/الجزء وأيقونات صغيرة
-// (بحث/علامات/إعدادات/مشاركة)، وشريط سفلي رفيع للتنقل
-// (سابق/تالي ورقم الصفحة للانتقال). في وضع الختمة شريط
-// إتمام أسفله: «إتمام الصفحة» ينقل للتالية، وعند آخر صفحة
-// في الورد فقط يصبح «إتمام الورد». ضغطة الفراغ تخفي الأدوات
-// وتُظهرها، وضغطة الآية لا تخفيها.
+// واحد رفيع: رجوع وكبسولتا السورة/الجزء فقط، بلا أيقونات
+// مكررة. الشريط السفلي قاعدة هادئة: سابق/تالي حول حبة
+// «صفحة X / 604 • الحزب Y» القابلة للضغط للانتقال، وتحتها
+// ستة اختصارات دائرية ملونة هادئة (تلاوة/تفسير/مشاركة/بحث/
+// علامات/إعدادات) بتسميات صغيرة. في وضع الختمة فقط صف مضغوط
+// فوق القاعدة: تقدم الورد صغيرًا وزر «أكملت الصفحة» بعلامة
+// صح ينقل للتالية، وآخر صفحة متبقية في الورد زرّها «إتمام
+// الورد»؛ القراءة العادية بلا زر إتمام إطلاقًا. ضغطة الفراغ
+// تخفي الأدوات وتُظهرها، وضغطة الآية لا تخفيها.
+
+/// بدايات الأحزاب الستين (سورة، آية) بتقسيم المصحف المدني
+/// القياسي — كل حزب نصف جزء، فالأحزاب الفردية بدايات أجزاء.
+/// الحزب المعروض حزب أول آية في الصفحة، كما الجزء في الأعلى.
+const List<(int, int)> _mushafHizbStarts = [
+  (1, 1), (2, 75), (2, 142), (2, 203), (2, 253), (3, 15), //
+  (3, 93), (3, 171), (4, 24), (4, 88), (4, 148), (5, 27), //
+  (5, 82), (6, 36), (6, 111), (7, 1), (7, 88), (7, 171), //
+  (8, 41), (9, 34), (9, 93), (10, 26), (11, 6), (11, 84), //
+  (12, 53), (13, 19), (15, 1), (16, 51), (17, 1), (17, 99), //
+  (18, 75), (20, 1), (21, 1), (22, 1), (23, 1), (24, 21), //
+  (25, 21), (26, 111), (27, 56), (28, 51), (29, 46), (31, 22), //
+  (33, 31), (34, 24), (36, 28), (37, 145), (39, 32), (40, 41), //
+  (41, 47), (43, 24), (46, 1), (48, 18), (51, 31), (55, 1), //
+  (58, 1), (62, 1), (67, 1), (72, 1), (78, 1), (87, 1),
+];
+
+int _mushafHizbNumber(int surah, int verse) {
+  var hizb = 1;
+  for (var i = 0; i < _mushafHizbStarts.length; i++) {
+    final start = _mushafHizbStarts[i];
+    if (surah > start.$1 || (surah == start.$1 && verse >= start.$2)) {
+      hizb = i + 1;
+    } else {
+      break;
+    }
+  }
+  return hizb;
+}
 
 /// ثيم قارئ المصحف وحده: وضع المصحف (فاتح/ليلي) مستقل عن ثيم
 /// التطبيق، فكل ما داخل القارئ وأوراقه وحواراته وقوائمه يأخذ
@@ -304,9 +336,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _buildPageNavBar(),
+                          // زر الإتمام في وضع الختمة فقط، فوق
+                          // قاعدة الشريط السفلي مباشرة؛ القراءة
+                          // العادية بلا زر إتمام إطلاقًا.
                           if (widget.isKhatmahMode && _khatmaPlan != null)
                             _buildKhatmaBar(_khatmaPlan!),
+                          _buildPageNavBar(),
                         ],
                       )
                     : const SizedBox(width: double.infinity),
@@ -318,37 +353,25 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
-  /// الشريط العلوي: صف واحد رفيع فقط — رجوع، كبسولة السورة،
-  /// كبسولة الجزء، وأيقونات صغيرة (بحث/علامات/إعدادات/مشاركة)
-  /// بأهداف لمس ٤٨ كاملة وتلميحات موسومة. كبسولة السورة وحدها
-  /// مرنة وتقصّ بالحذف على الشاشات الضيقة بدل كسر الصف.
+  /// الشريط العلوي: صف واحد رفيع فقط — رجوع وكبسولة السورة
+  /// وكبسولة الجزء. لا أيقونات هنا؛ الاختصارات كلها في قاعدة
+  /// الشريط السفلي. كبسولة السورة وحدها مرنة وتقصّ بالحذف
+  /// على الشاشات الضيقة بدل كسر الصف.
   Widget _buildReaderHeader(int firstSurah, int juzNumber) {
     final l10n = AppLocalizations.of(context);
-    Widget action({
-      required IconData icon,
-      required String tooltip,
-      required VoidCallback onPressed,
-    }) {
-      return IconButton(
-        tooltip: tooltip,
-        constraints: const BoxConstraints.tightFor(
-          width: ThalabTouch.min,
-          height: ThalabTouch.min,
-        ),
-        padding: EdgeInsets.zero,
-        iconSize: 21,
-        icon: Icon(icon, color: _readerInk),
-        onPressed: onPressed,
-      );
-    }
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
       child: Row(
         children: [
-          action(
-            icon: Icons.arrow_back_rounded,
+          IconButton(
             tooltip: l10n.commonBack,
+            constraints: const BoxConstraints.tightFor(
+              width: ThalabTouch.min,
+              height: ThalabTouch.min,
+            ),
+            padding: EdgeInsets.zero,
+            iconSize: 21,
+            icon: Icon(Icons.arrow_back_rounded, color: _readerInk),
             onPressed: () => Navigator.maybePop(context),
           ),
           Expanded(
@@ -366,36 +389,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             isNight: _isNight,
             onTap: () => _openIndexSheet(juz: true),
           ),
-          action(
-            icon: Icons.search_rounded,
-            tooltip: l10n.mushafSearchTitle,
-            onPressed: _openReaderSearch,
-          ),
-          action(
-            icon: Icons.bookmarks_rounded,
-            tooltip: l10n.mushafFavoritesTitle,
-            onPressed: _openMarksScreen,
-          ),
-          action(
-            icon: Icons.settings_rounded,
-            tooltip: l10n.mushafSettingsTitle,
-            onPressed: _openSettings,
-          ),
-          action(
-            icon: Icons.ios_share_rounded,
-            tooltip: l10n.mushafSharePageCard,
-            onPressed: () => unawaited(_shareCurrentPageImage()),
-          ),
         ],
       ),
     );
   }
 
-  /// شريط إتمام الختمة أسفل شريط التنقل: تقدم ورد اليوم واضح
-  /// (منجز/الكل/المتبقي وشريط رفيع)، وزر واحد يتغير وحده حسب
-  /// مكانك — «إتمام الصفحة» ينقلك للتالية، وآخر صفحة متبقية في
+  /// صف إتمام الختمة المضغوط داخل صفحة القراءة نفسها، في وضع
+  /// الختمة فقط: تقدم ورد اليوم صغيرًا بجانب زر واحد — «أكملت
+  /// الصفحة» بعلامة صح ينقلك للتالية، وآخر صفحة متبقية في
   /// الورد زرّها «إتمام الورد». خارج الورد لا يُعلَّم شيء عبثًا:
-  /// الزر يعيدك لصفحة الورد الحالية.
+  /// الزر يعيدك لصفحة الورد الحالية. منطق الإتمام نفسه في
+  /// _completeKhatmaPage بلا تغيير.
   Widget _buildKhatmaBar(_KhatmaPlan plan) {
     final l10n = AppLocalizations.of(context);
     final ward = plan.currentWardChunkPages;
@@ -415,129 +419,125 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(Icons.done_all_rounded, size: 17, color: _accent),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  plan.finished
-                      ? l10n.mushafKhatmaFinishedTitle
-                      : _uiDigits(
-                          context,
-                          l10n.mushafKhatmaWardProgress(
-                            done,
-                            total,
-                            pending.length,
-                          ),
-                        ),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: _readerInk,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+          Icon(Icons.done_all_rounded, size: 17, color: _accent),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              plan.finished
+                  ? l10n.mushafKhatmaFinishedTitle
+                  : _uiDigits(
+                      context,
+                      l10n.mushafKhatmaWardProgress(
+                        done,
+                        total,
+                        pending.length,
+                      ),
+                    ),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: _readerInk,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
               ),
-              Text(
-                _uiDigits(
-                  context,
-                  l10n.percentValue(
-                    _uiDigits(context, (plan.progress * 100).round()),
-                  ),
-                ),
-                style: TextStyle(
-                  color: _readerMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: total == 0 ? 0 : done / total,
-              minHeight: 5,
-              backgroundColor: _isNight
-                  ? ThalabPalette.nightSoft
-                  : const Color(0xFFEEE5D3),
-              valueColor: AlwaysStoppedAnimation<Color>(_accent),
             ),
           ),
           if (!plan.finished) ...[
-            const SizedBox(height: 8),
-            if (inWard)
-              FilledButton.icon(
-                onPressed: _khatmaBusy
-                    ? null
-                    : () => unawaited(_completeKhatmaPage()),
-                style: FilledButton.styleFrom(
-                  backgroundColor: ThalabPalette.orange,
-                  foregroundColor: ThalabTheme.onAccent,
-                  minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-                icon: Icon(
-                  isLastPending ? Icons.done_all_rounded : Icons.check_rounded,
-                ),
-                label: Text(
-                  _uiDigits(
-                    context,
-                    isLastPending
-                        ? l10n.mushafCompleteWard
-                        : l10n.mushafCompletePageNumber(_currentPage),
-                  ),
-                  maxLines: 1,
-                  softWrap: false,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              )
-            else
-              OutlinedButton.icon(
-                onPressed: _khatmaBusy
-                    ? null
-                    : () => _goToReaderPage(plan.currentPage),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                  foregroundColor: _accent,
-                  side: BorderSide(color: _accent),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-                icon: const Icon(Icons.menu_book_rounded, size: 19),
-                label: Text(
-                  _uiDigits(
-                    context,
-                    l10n.mushafKhatmaContinueWard(plan.currentPage),
-                  ),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
-              ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: inWard
+                  ? _khatmaButton(
+                      icon: isLastPending
+                          ? Icons.done_all_rounded
+                          : Icons.check_rounded,
+                      label: isLastPending
+                          ? l10n.mushafCompleteWard
+                          : l10n.mushafICompletedPage,
+                      filled: true,
+                      onTap: _khatmaBusy
+                          ? null
+                          : () => unawaited(_completeKhatmaPage()),
+                    )
+                  : _khatmaButton(
+                      icon: Icons.menu_book_rounded,
+                      label: _uiDigits(
+                        context,
+                        l10n.mushafKhatmaContinueWard(plan.currentPage),
+                      ),
+                      filled: false,
+                      onTap: _khatmaBusy
+                          ? null
+                          : () => _goToReaderPage(plan.currentPage),
+                    ),
+            ),
           ],
         ],
       ),
     );
   }
 
-  /// سهم السابق/التالي في شريط التنقل السفلي: تنقّل واضح بلا
+  /// زر صف الختمة: حبة هادئة بهدف لمس كامل، ممتلئة بلون
+  /// الثعلب للإتمام ومفرّغة للعودة لصفحة الورد.
+  Widget _khatmaButton({
+    required IconData icon,
+    required String label,
+    required bool filled,
+    required VoidCallback? onTap,
+  }) {
+    final fg = filled ? ThalabTheme.onAccent : _accent;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      child: Material(
+        color: filled ? ThalabPalette.orange : Colors.transparent,
+        borderRadius: BorderRadius.circular(99),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(99),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: ThalabTouch.min),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: filled
+                ? null
+                : BoxDecoration(
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: _accent),
+                  ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 19, color: fg),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: ExcludeSemantics(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: fg,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// سهم السابق/التالي حول حبة الصفحة/الحزب: تنقّل واضح بلا
   /// اعتماد على السحب وحده، واتجاهه يتبع اتجاه القراءة.
   Widget _pageNavButton({required bool next}) {
     final l10n = AppLocalizations.of(context);
@@ -561,11 +561,101 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
-  /// الشريط السفلي الرفيع: سابق/تالي ورقم الصفحة في المنتصف
-  /// قابلًا للضغط للانتقال لصفحة. لا شريط أرقام آيات بعد
-  /// الآن — الآيات نفسها في النص قابلة للضغط.
+  /// آية الاختصارات: المختارة إن كانت في الصفحة الحالية، وإلا
+  /// أول آية فيها — فالتلاوة والتفسير يفتحان دائمًا على موضع
+  /// القراءة الحالي لا على اختيار قديم من صفحة أخرى.
+  (int, int) _shortcutVerse() {
+    final pageData = quran.getPageData(_currentPage);
+    final selected = _selectedVerse;
+    if (selected != null) {
+      for (final segment in pageData) {
+        if (segment['surah'] == selected.$1 &&
+            selected.$2 >= (segment['start'] as int) &&
+            selected.$2 <= (segment['end'] as int)) {
+          return (selected.$1, selected.$2);
+        }
+      }
+    }
+    return (pageData.first['surah'] as int, pageData.first['start'] as int);
+  }
+
+  /// اختصار دائري واحد في قاعدة الشريط السفلي: دائرة ملونة
+  /// هادئة بأيقونة وتسمية صغيرة تحتها، وهدف لمس كامل وتلميح
+  /// بالاسم الكامل.
+  Widget _readerShortcut({
+    required IconData icon,
+    required String label,
+    required String tooltip,
+    required Color background,
+    required Color foreground,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: Tooltip(
+        message: tooltip,
+        child: Semantics(
+          button: true,
+          label: tooltip,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () {
+                Haptics.selectionClick();
+                onTap();
+              },
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: background,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, size: 20, color: foreground),
+                      ),
+                      const SizedBox(height: 3),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: _readerInk,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// الشريط السفلي: قاعدة هادئة فيها سابق/تالي حول حبة
+  /// «صفحة X / 604 • الحزب Y» القابلة للضغط للانتقال لصفحة،
+  /// وتحتها الاختصارات الدائرية الستة: تلاوة وتفسير لآية
+  /// الاختيار أو أول آية بالصفحة، مشاركة الصفحة الحالية،
+  /// وبحث وعلامات وإعدادات بدوالها الموجودة.
   Widget _buildPageNavBar() {
     final l10n = AppLocalizations.of(context);
+    final pageData = quran.getPageData(_currentPage);
+    final hizb = _mushafHizbNumber(
+      pageData.first['surah'] as int,
+      pageData.first['start'] as int,
+    );
     return Container(
       decoration: BoxDecoration(
         color: _isNight ? ThalabPalette.nightCard : const Color(0xFFFFFDF8),
@@ -575,36 +665,161 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _pageNavButton(next: false),
-          Expanded(
-            child: Tooltip(
-              message: l10n.mushafGoToPageTitle,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(99),
-                onTap: _openGoToPage,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: ThalabTouch.min),
-                  child: Center(
-                    child: Text(
-                      _uiDigits(context, l10n.mushafPageOf(_currentPage)),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: _readerInk,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+          Row(
+            children: [
+              _pageNavButton(next: false),
+              Expanded(
+                child: Center(
+                  child: Tooltip(
+                    message: l10n.mushafGoToPageTitle,
+                    child: Semantics(
+                      button: true,
+                      label: l10n.mushafGoToPageTitle,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(99),
+                          onTap: _openGoToPage,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: ThalabTouch.min,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _isNight
+                                      ? ThalabPalette.nightSoft
+                                      : const Color(0xFFFFF6E8),
+                                  borderRadius: BorderRadius.circular(99),
+                                  border: Border.all(
+                                    color: _isNight
+                                        ? const Color(0xFF4A3A2A)
+                                        : const Color(0xFFE3D5B8),
+                                  ),
+                                ),
+                                child: ExcludeSemantics(
+                                  child: Text(
+                                    _uiDigits(
+                                      context,
+                                      '${l10n.mushafPageOf(_currentPage)}'
+                                      ' • ${l10n.mushafHizbTitle(hizb)}',
+                                    ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: _readerInk,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
+              _pageNavButton(next: true),
+            ],
           ),
-          _pageNavButton(next: true),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              _readerShortcut(
+                icon: Icons.graphic_eq_rounded,
+                label: l10n.quranAudioOpen,
+                tooltip: l10n.quranAudioOpen,
+                background: _isNight
+                    ? ThalabPalette.orange.withValues(alpha: 0.22)
+                    : const Color(0xFFFFE8D6),
+                foreground: _isNight
+                    ? const Color(0xFFFFB27A)
+                    : ThalabPalette.ember,
+                onTap: () {
+                  final verse = _shortcutVerse();
+                  unawaited(
+                    _openQuranAudioSheet(verse.$1, startVerse: verse.$2),
+                  );
+                },
+              ),
+              _readerShortcut(
+                icon: Icons.menu_book_rounded,
+                label: l10n.mushafTafsir,
+                tooltip: l10n.mushafTafsir,
+                background: _isNight
+                    ? ThalabPalette.sage.withValues(alpha: 0.30)
+                    : ThalabPalette.sage.withValues(alpha: 0.18),
+                foreground: _isNight
+                    ? const Color(0xFFC9D2B8)
+                    : ThalabPalette.sageDeep,
+                onTap: () {
+                  final verse = _shortcutVerse();
+                  unawaited(_openTafsirSheet(verse.$1, verse.$2));
+                },
+              ),
+              _readerShortcut(
+                icon: Icons.ios_share_rounded,
+                label: l10n.mushafActionShare,
+                tooltip: l10n.mushafSharePageCard,
+                background: _isNight
+                    ? ThalabPalette.gold.withValues(alpha: 0.25)
+                    : ThalabPalette.gold.withValues(alpha: 0.18),
+                foreground: _isNight
+                    ? const Color(0xFFE8C87A)
+                    : ThalabPalette.goldDeep,
+                onTap: () => unawaited(_shareCurrentPageImage()),
+              ),
+              _readerShortcut(
+                icon: Icons.search_rounded,
+                label: l10n.commonSearch,
+                tooltip: l10n.mushafSearchTitle,
+                background: _isNight
+                    ? ThalabPalette.clay.withValues(alpha: 0.35)
+                    : ThalabPalette.clay.withValues(alpha: 0.14),
+                foreground: _isNight
+                    ? const Color(0xFFE8B49A)
+                    : ThalabPalette.clay,
+                onTap: _openReaderSearch,
+              ),
+              _readerShortcut(
+                icon: Icons.bookmarks_rounded,
+                label: l10n.mushafBookmarksTab,
+                tooltip: l10n.mushafFavoritesTitle,
+                background: _isNight
+                    ? ThalabPalette.apricot.withValues(alpha: 0.25)
+                    : ThalabPalette.apricot.withValues(alpha: 0.28),
+                foreground: _isNight
+                    ? ThalabPalette.apricotLight
+                    : ThalabPalette.warmBrown,
+                onTap: () => unawaited(_openMarksScreen()),
+              ),
+              _readerShortcut(
+                icon: Icons.settings_rounded,
+                label: l10n.commonSettings,
+                tooltip: l10n.mushafSettingsTitle,
+                background: _isNight
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : ThalabPalette.mutedLight.withValues(alpha: 0.12),
+                foreground: _isNight
+                    ? ThalabPalette.mutedDark
+                    : ThalabPalette.mutedLight,
+                onTap: _openSettings,
+              ),
+            ],
+          ),
         ],
       ),
     );

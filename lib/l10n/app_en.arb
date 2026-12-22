@@ -1884,7 +1884,7 @@
   "quranAudioAyahDownloading": "Downloading… {done} of {total}",
   "@quranAudioAyahDownloading": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
   "searchTitle": "Search everything",
-  "searchHint": "Search in Rafiq…",
+  "searchHint": "Search everything…",
   "searchGroupAyahs": "Verses",
   "searchGroupAdhkar": "Adhkar",
   "searchGroupNotes": "Notes",
@@ -2325,6 +2325,14 @@
   "@mushafJuzTitle": {
     "placeholders": {
       "juz": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafHizbTitle": "Hizb {hizb}",
+  "@mushafHizbTitle": {
+    "placeholders": {
+      "hizb": {
         "type": "int"
       }
     }
@@ -4707,6 +4715,7 @@
   },
   "mushafCompletePage": "Complete page ✓",
   "mushafCompleteWard": "Complete wird ✓",
+  "mushafICompletedPage": "I completed the page",
   "mushafGoToPageTitle": "Go to page",
   "mushafGoToPageHint": "Enter a page number from 1 to 604",
   "mushafGoToPageLabel": "Page number",

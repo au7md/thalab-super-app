@@ -107,13 +107,15 @@ void main() {
     await _pump(tester);
     await tester.tap(find.textContaining('علامة محفوظة'));
     await _pump(tester, 20);
-    // لا شريط أرقام آيات: شريط تنقل سفلي برقم الصفحة، وبطاقة
-    // الآية مفتوحة فوق الصفحة النصية.
+    // لا شريط أرقام آيات: حبة صفحة/حزب في الشريط السفلي،
+    // وبطاقة الآية مفتوحة فوق الصفحة النصية. «مشاركة» و«تفسير»
+    // مرتين: اختصار الشريط السفلي وزر بطاقة الآية.
     expect(find.textContaining(' / ٦٠٤'), findsOneWidget);
+    expect(find.textContaining('الحزب'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
-    expect(find.text('مشاركة'), findsOneWidget);
+    expect(find.text('مشاركة'), findsNWidgets(2));
     expect(find.text('علامة'), findsOneWidget);
-    expect(find.text('تفسير'), findsOneWidget);
+    expect(find.text('تفسير'), findsNWidgets(2));
     expect(find.byType(FoxMascot), findsNothing);
 
     await tester.tap(find.text('علامة'));
@@ -214,24 +216,70 @@ void main() {
       find.text(quran.getVerse(1, 1, verseEndSymbol: false)),
       findsOneWidget,
     );
-    // لا شريط أرقام آيات؛ الشريط السفلي سابق/تالي ورقم الصفحة.
+    // لا شريط أرقام آيات؛ الشريط السفلي سابق/تالي حول حبة
+    // «صفحة ٢ / ٦٠٤ • الحزب ١».
     expect(find.text('آيات الصفحة'), findsNothing);
     expect(find.text('اضغط رقم الآية لعرضها'), findsNothing);
     expect(find.textContaining('٢ / ٦٠٤'), findsOneWidget);
+    expect(find.textContaining('الحزب ١'), findsOneWidget);
     expect(find.byType(FoxMascot), findsNothing);
 
-    // شريط علوي واحد رفيع: أيقونات صغيرة موسومة بالتلميح
-    // (بحث/علامات/إعدادات/مشاركة)، بلا صف شرائح ثانٍ ولا
-    // ثلاث نقط.
+    // قراءة عادية: لا زر إتمام إطلاقًا — «أكملت الصفحة» و«إتمام
+    // الورد» لوضع الختمة فقط.
+    expect(find.text('أكملت الصفحة'), findsNothing);
+    expect(find.text('إتمام الورد ✓'), findsNothing);
+    expect(find.textContaining('إتمام الصفحة'), findsNothing);
+
+    // شريط علوي رفيع بلا أيقونات مكررة ولا ثلاث نقط؛ الاختصارات
+    // الستة دوائر بتسميات صغيرة في قاعدة الشريط السفلي تحت
+    // حبة الصفحة/الحزب، بأهداف لمس ٤٨ على الأقل وتلميحات
+    // بالأسماء الكاملة.
     expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
-    expect(find.byIcon(Icons.bookmarks_rounded), findsOneWidget);
-    expect(find.byTooltip('علاماتي والمفضلة'), findsOneWidget);
-    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    for (final label in [
+      'تلاوة',
+      'تفسير',
+      'مشاركة',
+      'بحث',
+      'العلامات',
+      'الإعدادات',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    expect(find.byTooltip('تلاوة'), findsOneWidget);
+    expect(find.byTooltip('تفسير'), findsOneWidget);
+    expect(find.byTooltip('مشاركة الصفحة كصورة'), findsOneWidget);
     expect(find.byTooltip('بحث في المصحف'), findsOneWidget);
-    expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
+    expect(find.byTooltip('علاماتي والمفضلة'), findsOneWidget);
     expect(find.byTooltip('إعدادات المصحف'), findsOneWidget);
+    expect(find.byIcon(Icons.graphic_eq_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
     expect(find.byIcon(Icons.ios_share_rounded), findsOneWidget);
-    // ضغطة أيقونة الإعدادات نفسها تفتح إعدادات المصحف مباشرة.
+    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.bookmarks_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
+    final pagePillDy = tester.getCenter(find.textContaining('الحزب ١')).dy;
+    final shortcutSize = tester.getSize(find.byTooltip('تلاوة'));
+    expect(shortcutSize.width, greaterThanOrEqualTo(48));
+    expect(shortcutSize.height, greaterThanOrEqualTo(48));
+    expect(tester.getCenter(find.text('تلاوة')).dy, greaterThan(pagePillDy));
+    expect(
+      tester.getCenter(find.text('سورة البقرة').first).dy,
+      lessThan(pagePillDy),
+    );
+
+    // اختصار التفسير بلا اختيار آية يفتح تفسير أول آية بالصفحة.
+    await tester.tap(find.byTooltip('تفسير'));
+    // نص التفسير يُقرأ من أصل محزَّم كبير: وقت حقيقي قصير
+    // لاكتمال القراءة ثم إطارات لفتح الشيت.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await _pump(tester, 8);
+    expect(find.text('التفسير الميسر'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await _pump(tester);
+
+    // ضغطة اختصار الإعدادات نفسه تفتح إعدادات المصحف مباشرة.
     await tester.tap(find.byTooltip('إعدادات المصحف'));
     await _pump(tester, 8);
     // كارت «المصحف المصوّر فقط» حُذف من إعدادات المصحف بأمر أحمد.
@@ -250,7 +298,8 @@ void main() {
     // بطاقة مضغوطة: سطر مرجع واحد (سورة • آية ٥) وثلاثة أزرار.
     expect(find.textContaining('• آية ٥'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
-    expect(find.text('مشاركة'), findsOneWidget);
+    // «مشاركة» مرتين: اختصار الشريط السفلي وزر بطاقة الآية.
+    expect(find.text('مشاركة'), findsNWidgets(2));
     expect(find.text('علامة'), findsOneWidget);
     // الأدوات ما زالت ظاهرة: ضغطة الآية لا تبدّلها.
     expect(find.text('الجزء ١'), findsOneWidget);
@@ -273,7 +322,9 @@ void main() {
         .any(spanHighlighted);
     expect(highlighted, isTrue);
 
-    await tester.tap(find.text('مشاركة'));
+    // زر مشاركة بطاقة الآية هو الأخير في الشجرة (الشيت فوق
+    // الشريط السفلي)، لا اختصار مشاركة الصفحة.
+    await tester.tap(find.text('مشاركة').last);
     await _pump(tester, 8);
     expect(find.text('تحرير كارت المشاركة'), findsOneWidget);
     // تذييل البطاقة ثابت بصريًا: «الثعلب ـ رفيق» يسارًا والمرجع يمينًا.

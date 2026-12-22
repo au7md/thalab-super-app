@@ -20,6 +20,14 @@ void main() {
     expect(src, contains('_buildTextMushafPage'));
     expect(src, contains('TapGestureRecognizer'));
     expect(src, contains('_buildPageNavBar'));
+    // اختصارات دائرية سفلية وحبة صفحة/حزب، وزر «أكملت
+    // الصفحة» لوضع الختمة فقط.
+    expect(src, contains('_readerShortcut'));
+    expect(src, contains('_shortcutVerse'));
+    expect(src, contains('_mushafHizbNumber'));
+    expect(src, contains('mushafHizbTitle'));
+    expect(src, contains('mushafICompletedPage'));
+    expect(src, contains('quranAudioOpen'));
     expect(src, isNot(contains('_buildVerseStrip')));
     expect(src, contains('_openVerseSheet'));
     expect(src, contains('verseToolbarCopy'));
@@ -31,6 +39,7 @@ void main() {
     final arb = libSource('lib/l10n/app_ar.arb');
     expect(arb, contains('"mushafActionShare": "مشاركة"'));
     expect(arb, contains('"mushafTafsir": "تفسير"'));
+    expect(arb, contains('"mushafICompletedPage": "أكملت الصفحة"'));
     expect(arb, contains('"mushafShareCardBrand": "الثعلب ـ رفيق"'));
     expect(src, contains('softWrap: false'));
     expect(src, contains('TextDirection.ltr'));

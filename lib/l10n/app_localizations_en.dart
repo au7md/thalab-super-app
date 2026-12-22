@@ -5528,6 +5528,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String mushafHizbTitle(int hizb) {
+    return 'Hizb $hizb';
+  }
+
+  @override
   String get mushafYouAreHere => 'You are here';
 
   @override
@@ -9040,6 +9045,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafCompleteWard => 'Complete wird ✓';
+
+  @override
+  String get mushafICompletedPage => 'I completed the page';
 
   @override
   String get mushafGoToPageTitle => 'Go to page';

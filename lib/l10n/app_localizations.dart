@@ -9545,6 +9545,12 @@ abstract class AppLocalizations {
   /// **'الجزء {juz}'**
   String mushafJuzTitle(int juz);
 
+  /// No description provided for @mushafHizbTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب {hizb}'**
+  String mushafHizbTitle(int hizb);
+
   /// No description provided for @mushafYouAreHere.
   ///
   /// In ar, this message translates to:
@@ -15431,6 +15437,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إتمام الورد ✓'**
   String get mushafCompleteWard;
+
+  /// No description provided for @mushafICompletedPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكملت الصفحة'**
+  String get mushafICompletedPage;
 
   /// No description provided for @mushafGoToPageTitle.
   ///

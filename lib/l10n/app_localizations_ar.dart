@@ -4687,7 +4687,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchTitle => 'البحث الشامل';
 
   @override
-  String get searchHint => 'ابحث في رفيق…';
+  String get searchHint => 'ابحث في كل حاجة…';
 
   @override
   String get searchGroupAyahs => 'الآيات';
@@ -5467,6 +5467,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String mushafJuzTitle(int juz) {
     return 'الجزء $juz';
+  }
+
+  @override
+  String mushafHizbTitle(int hizb) {
+    return 'الحزب $hizb';
   }
 
   @override
@@ -8980,6 +8985,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafCompleteWard => 'إتمام الورد ✓';
+
+  @override
+  String get mushafICompletedPage => 'أكملت الصفحة';
 
   @override
   String get mushafGoToPageTitle => 'الانتقال لصفحة';
