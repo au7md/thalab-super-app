@@ -67,8 +67,8 @@ abstract class AppLocalizations {
 
   final String localeName;
 
-  static AppLocalizations of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
@@ -2284,18 +2284,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{label}، {count}'**
   String galleryGroupHeaderSemantic(String label, String count);
-
-  /// No description provided for @rafiqHomeGreeting.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلام عليكم ورحمة الله وبركاته'**
-  String get rafiqHomeGreeting;
-
-  /// No description provided for @rafiqHomeGreetingNamed.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلام عليكم يا {name}'**
-  String rafiqHomeGreetingNamed(String name);
 
   /// No description provided for @rafiqHomeEnableNotificationsSnack.
   ///
@@ -8180,7 +8168,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث في كل حاجة…'**
+  /// **'ابحث في رفيق…'**
   String get searchHint;
 
   /// No description provided for @searchGroupAyahs.
@@ -10288,6 +10276,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نسخ الذكر'**
   String get adhkarCopyTooltip;
+
+  /// No description provided for @adhkarToolIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير'**
+  String get adhkarToolIncrease;
+
+  /// No description provided for @adhkarToolDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير'**
+  String get adhkarToolDecrease;
+
+  /// No description provided for @adhkarToolCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get adhkarToolCopy;
 
   /// No description provided for @adhkarCounterSemantic.
   ///
@@ -13326,41 +13332,107 @@ abstract class AppLocalizations {
   /// **'رمضان'**
   String get moreToolRamadanTitle;
 
-  /// No description provided for @rafiqHomeGreetingSub.
+  /// No description provided for @rafiqBannerSearch.
   ///
   /// In ar, this message translates to:
-  /// **'صباحك عطر بذكر الله 🌿'**
-  String get rafiqHomeGreetingSub;
+  /// **'ابحث في رفيق'**
+  String get rafiqBannerSearch;
 
-  /// No description provided for @rafiqHomeGreetingFajr.
+  /// No description provided for @rafiqBannerPhrase0.
   ///
   /// In ar, this message translates to:
-  /// **'فجرك نور وبركة 🌅'**
-  String get rafiqHomeGreetingFajr;
+  /// **'ليلك راحة وسلام 🤎'**
+  String get rafiqBannerPhrase0;
 
-  /// No description provided for @rafiqHomeGreetingNoon.
+  /// No description provided for @rafiqBannerPhrase1.
   ///
   /// In ar, this message translates to:
-  /// **'ظهرك طمأنينة ورضا ☀️'**
-  String get rafiqHomeGreetingNoon;
+  /// **'أستغفر الله العظيم 🌱'**
+  String get rafiqBannerPhrase1;
 
-  /// No description provided for @rafiqHomeGreetingAsr.
+  /// No description provided for @rafiqBannerPhrase2.
   ///
   /// In ar, this message translates to:
-  /// **'عصرك سكينة وقبول 🌤️'**
-  String get rafiqHomeGreetingAsr;
+  /// **'فجرك نور وبركة 🌿'**
+  String get rafiqBannerPhrase2;
 
-  /// No description provided for @rafiqHomeGreetingEvening.
+  /// No description provided for @rafiqBannerPhrase3.
   ///
   /// In ar, this message translates to:
-  /// **'مساؤك سكينة وطمأنينة 🌆'**
-  String get rafiqHomeGreetingEvening;
+  /// **'صلِّ على النبي ﷺ 🤎'**
+  String get rafiqBannerPhrase3;
 
-  /// No description provided for @rafiqHomeGreetingNight.
+  /// No description provided for @rafiqBannerPhrase4.
   ///
   /// In ar, this message translates to:
-  /// **'ليلك هدوء وراحة بال 🌙'**
-  String get rafiqHomeGreetingNight;
+  /// **'سبحان الله وبحمده ☘️'**
+  String get rafiqBannerPhrase4;
+
+  /// No description provided for @rafiqBannerPhrase5.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللهم ارزقنا القبول 🌱'**
+  String get rafiqBannerPhrase5;
+
+  /// No description provided for @rafiqBannerPhrase6.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظهرك طمأنينة ورضا 🍂'**
+  String get rafiqBannerPhrase6;
+
+  /// No description provided for @rafiqBannerPhrase7.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلِّ على النبي ﷺ 🌿'**
+  String get rafiqBannerPhrase7;
+
+  /// No description provided for @rafiqBannerPhrase8.
+  ///
+  /// In ar, this message translates to:
+  /// **'عصرك سكينة وقبول 🍂'**
+  String get rafiqBannerPhrase8;
+
+  /// No description provided for @rafiqBannerPhrase9.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساؤك طمأنينة ورضا 🤎'**
+  String get rafiqBannerPhrase9;
+
+  /// No description provided for @rafiqBannerPhrase10.
+  ///
+  /// In ar, this message translates to:
+  /// **'أستغفر الله العظيم ☘️'**
+  String get rafiqBannerPhrase10;
+
+  /// No description provided for @rafiqBannerPhrase11.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلك هدوء وراحة بال 🌱'**
+  String get rafiqBannerPhrase11;
+
+  /// No description provided for @rafiqBannerKindTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'جملة الوقت'**
+  String get rafiqBannerKindTime;
+
+  /// No description provided for @rafiqBannerKindDhikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get rafiqBannerKindDhikr;
+
+  /// No description provided for @rafiqBannerKindDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة'**
+  String get rafiqBannerKindDua;
+
+  /// No description provided for @rafiqBannerKindSalawat.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاة على النبي'**
+  String get rafiqBannerKindSalawat;
 
   /// No description provided for @rafiqHomeArkanak.
   ///
@@ -18581,6 +18653,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف الآية الحالية المحفوظة'**
   String get quranAudioAyahDeleteCurrent;
+
+  /// No description provided for @mushafKhatmaActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشطة'**
+  String get mushafKhatmaActive;
+
+  /// No description provided for @mushafKhatmaCompletedSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة'**
+  String get mushafKhatmaCompletedSection;
+
+  /// No description provided for @mushafKhatmaLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرة'**
+  String get mushafKhatmaLate;
+
+  /// No description provided for @mushafKhatmaNumbered.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة {number}'**
+  String mushafKhatmaNumbered(int number);
+
+  /// No description provided for @mushafKhatmaJourney.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلة {days} يومًا'**
+  String mushafKhatmaJourney(int days);
+
+  /// No description provided for @mushafKhatmaPagesDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صفحة يوميًا'**
+  String mushafKhatmaPagesDaily(int count);
+
+  /// No description provided for @mushafKhatmaWardDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد يوم {day}'**
+  String mushafKhatmaWardDay(int day);
+
+  /// No description provided for @mushafKhatmaSinceDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'منذ {count, plural, =1{يوم} =2{يومين} few{{count} أيام} other{{count} يومًا}}'**
+  String mushafKhatmaSinceDays(int count);
+
+  /// No description provided for @mushafKhatmaWardStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من'**
+  String get mushafKhatmaWardStart;
+
+  /// No description provided for @mushafKhatmaWardResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استأنف من'**
+  String get mushafKhatmaWardResume;
+
+  /// No description provided for @mushafKhatmaWardEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل عند'**
+  String get mushafKhatmaWardEnd;
+
+  /// No description provided for @mushafKhatmaResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استأنف'**
+  String get mushafKhatmaResume;
+
+  /// No description provided for @mushafKhatmaWardDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل'**
+  String get mushafKhatmaWardDone;
+
+  /// No description provided for @mushafKhatmaCompleteWardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.'**
+  String mushafKhatmaCompleteWardBody(int start, int end);
 }
 
 class _AppLocalizationsDelegate

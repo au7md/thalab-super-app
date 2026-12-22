@@ -1229,14 +1229,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rafiqHomeGreeting => 'السلام عليكم ورحمة الله وبركاته';
-
-  @override
-  String rafiqHomeGreetingNamed(String name) {
-    return 'السلام عليكم يا $name';
-  }
-
-  @override
   String get rafiqHomeEnableNotificationsSnack =>
       'فعّل الإشعارات من إعدادات الهاتف حتى يصلك الأذان في وقته';
 
@@ -5968,6 +5960,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarCopyTooltip => 'نسخ الذكر';
 
   @override
+  String get adhkarToolIncrease => 'تكبير';
+
+  @override
+  String get adhkarToolDecrease => 'تصغير';
+
+  @override
+  String get adhkarToolCopy => 'نسخ';
+
+  @override
   String adhkarCounterSemantic(int index, int remaining, int count) {
     return 'اضغط للتسبيح، الذكر $index، المتبقي $remaining من $count';
   }
@@ -7768,22 +7769,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreToolRamadanTitle => 'رمضان';
 
   @override
-  String get rafiqHomeGreetingSub => 'صباحك عطر بذكر الله 🌿';
+  String get rafiqBannerSearch => 'ابحث في رفيق';
 
   @override
-  String get rafiqHomeGreetingFajr => 'فجرك نور وبركة 🌅';
+  String get rafiqBannerPhrase0 => 'ليلك راحة وسلام 🤎';
 
   @override
-  String get rafiqHomeGreetingNoon => 'ظهرك طمأنينة ورضا ☀️';
+  String get rafiqBannerPhrase1 => 'أستغفر الله العظيم 🌱';
 
   @override
-  String get rafiqHomeGreetingAsr => 'عصرك سكينة وقبول 🌤️';
+  String get rafiqBannerPhrase2 => 'فجرك نور وبركة 🌿';
 
   @override
-  String get rafiqHomeGreetingEvening => 'مساؤك سكينة وطمأنينة 🌆';
+  String get rafiqBannerPhrase3 => 'صلِّ على النبي ﷺ 🤎';
 
   @override
-  String get rafiqHomeGreetingNight => 'ليلك هدوء وراحة بال 🌙';
+  String get rafiqBannerPhrase4 => 'سبحان الله وبحمده ☘️';
+
+  @override
+  String get rafiqBannerPhrase5 => 'اللهم ارزقنا القبول 🌱';
+
+  @override
+  String get rafiqBannerPhrase6 => 'ظهرك طمأنينة ورضا 🍂';
+
+  @override
+  String get rafiqBannerPhrase7 => 'صلِّ على النبي ﷺ 🌿';
+
+  @override
+  String get rafiqBannerPhrase8 => 'عصرك سكينة وقبول 🍂';
+
+  @override
+  String get rafiqBannerPhrase9 => 'مساؤك طمأنينة ورضا 🤎';
+
+  @override
+  String get rafiqBannerPhrase10 => 'أستغفر الله العظيم ☘️';
+
+  @override
+  String get rafiqBannerPhrase11 => 'ليلك هدوء وراحة بال 🌱';
+
+  @override
+  String get rafiqBannerKindTime => 'جملة الوقت';
+
+  @override
+  String get rafiqBannerKindDhikr => 'ذكر';
+
+  @override
+  String get rafiqBannerKindDua => 'دعوة';
+
+  @override
+  String get rafiqBannerKindSalawat => 'صلاة على النبي';
 
   @override
   String get rafiqHomeArkanak => 'أركانك';
@@ -10770,4 +10804,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranAudioAyahDeleteCurrent => 'حذف الآية الحالية المحفوظة';
+
+  @override
+  String get mushafKhatmaActive => 'نشطة';
+
+  @override
+  String get mushafKhatmaCompletedSection => 'مكتملة';
+
+  @override
+  String get mushafKhatmaLate => 'متأخرة';
+
+  @override
+  String mushafKhatmaNumbered(int number) {
+    return 'ختمة $number';
+  }
+
+  @override
+  String mushafKhatmaJourney(int days) {
+    return 'رحلة $days يومًا';
+  }
+
+  @override
+  String mushafKhatmaPagesDaily(int count) {
+    return '$count صفحة يوميًا';
+  }
+
+  @override
+  String mushafKhatmaWardDay(int day) {
+    return 'ورد يوم $day';
+  }
+
+  @override
+  String mushafKhatmaSinceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return 'منذ $_temp0';
+  }
+
+  @override
+  String get mushafKhatmaWardStart => 'ابدأ من';
+
+  @override
+  String get mushafKhatmaWardResume => 'استأنف من';
+
+  @override
+  String get mushafKhatmaWardEnd => 'أكمل عند';
+
+  @override
+  String get mushafKhatmaResume => 'استأنف';
+
+  @override
+  String get mushafKhatmaWardDone => 'اكتمل';
+
+  @override
+  String mushafKhatmaCompleteWardBody(int start, int end) {
+    return 'ستُعلَّم صفحات ورد اليوم ($start – $end) منجزة ويتقدم وردك لليوم التالي.';
+  }
 }

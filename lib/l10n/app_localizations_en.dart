@@ -1241,14 +1241,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rafiqHomeGreeting => 'As-salamu alaykum wa rahmatullah';
-
-  @override
-  String rafiqHomeGreetingNamed(String name) {
-    return 'As-salamu alaykum, $name';
-  }
-
-  @override
   String get rafiqHomeEnableNotificationsSnack =>
       'Enable notifications in your phone settings so the adhan reaches you on time';
 
@@ -5995,6 +5987,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarCopyTooltip => 'Copy dhikr';
 
   @override
+  String get adhkarToolIncrease => 'Larger';
+
+  @override
+  String get adhkarToolDecrease => 'Smaller';
+
+  @override
+  String get adhkarToolCopy => 'Copy';
+
+  @override
   String adhkarCounterSemantic(int index, int remaining, int count) {
     return 'Tap to count, dhikr $index, $remaining of $count left';
   }
@@ -7810,26 +7811,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreToolRamadanTitle => 'Ramadan';
 
   @override
-  String get rafiqHomeGreetingSub =>
-      'May your morning be fragrant with remembrance 🌿';
+  String get rafiqBannerSearch => 'Search in Rafiq';
 
   @override
-  String get rafiqHomeGreetingFajr => 'May your dawn be light and blessing 🌅';
+  String get rafiqBannerPhrase0 => 'May your night be rest and peace 🤎';
 
   @override
-  String get rafiqHomeGreetingNoon =>
-      'May your noon be tranquility and contentment ☀️';
+  String get rafiqBannerPhrase1 => 'I seek Allah\'s forgiveness 🌱';
 
   @override
-  String get rafiqHomeGreetingAsr =>
-      'May your afternoon be serenity and acceptance 🌤️';
+  String get rafiqBannerPhrase2 => 'May your dawn be light and blessing 🌿';
 
   @override
-  String get rafiqHomeGreetingEvening =>
-      'May your evening be serenity and peace 🌆';
+  String get rafiqBannerPhrase3 => 'Send blessings on the Prophet ﷺ 🤎';
 
   @override
-  String get rafiqHomeGreetingNight => 'May your night be calm and restful 🌙';
+  String get rafiqBannerPhrase4 => 'Glory be to Allah and praise Him ☘️';
+
+  @override
+  String get rafiqBannerPhrase5 => 'O Allah, grant us acceptance 🌱';
+
+  @override
+  String get rafiqBannerPhrase6 => 'May your noon be tranquility 🍂';
+
+  @override
+  String get rafiqBannerPhrase7 => 'Send blessings on the Prophet ﷺ 🌿';
+
+  @override
+  String get rafiqBannerPhrase8 => 'May your afternoon be serenity 🍂';
+
+  @override
+  String get rafiqBannerPhrase9 => 'May your evening be tranquility 🤎';
+
+  @override
+  String get rafiqBannerPhrase10 => 'I seek Allah\'s forgiveness ☘️';
+
+  @override
+  String get rafiqBannerPhrase11 => 'May your night be calm and restful 🌱';
+
+  @override
+  String get rafiqBannerKindTime => 'Time phrase';
+
+  @override
+  String get rafiqBannerKindDhikr => 'Remembrance';
+
+  @override
+  String get rafiqBannerKindDua => 'Supplication';
+
+  @override
+  String get rafiqBannerKindSalawat => 'Blessings on the Prophet';
 
   @override
   String get rafiqHomeArkanak => 'Your corners';
@@ -10859,4 +10889,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranAudioAyahDeleteCurrent => 'Delete saved current ayah';
+
+  @override
+  String get mushafKhatmaActive => 'Active';
+
+  @override
+  String get mushafKhatmaCompletedSection => 'Completed';
+
+  @override
+  String get mushafKhatmaLate => 'Late';
+
+  @override
+  String mushafKhatmaNumbered(int number) {
+    return 'Khatma $number';
+  }
+
+  @override
+  String mushafKhatmaJourney(int days) {
+    return '$days-day journey';
+  }
+
+  @override
+  String mushafKhatmaPagesDaily(int count) {
+    return '$count pages a day';
+  }
+
+  @override
+  String mushafKhatmaWardDay(int day) {
+    return 'Day $day ward';
+  }
+
+  @override
+  String mushafKhatmaSinceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mushafKhatmaWardStart => 'Start from';
+
+  @override
+  String get mushafKhatmaWardResume => 'Resume from';
+
+  @override
+  String get mushafKhatmaWardEnd => 'Finish at';
+
+  @override
+  String get mushafKhatmaResume => 'Resume';
+
+  @override
+  String get mushafKhatmaWardDone => 'Completed';
+
+  @override
+  String mushafKhatmaCompleteWardBody(int start, int end) {
+    return 'Today\'s ward pages ($start – $end) will be marked done and your ward moves to the next day.';
+  }
 }

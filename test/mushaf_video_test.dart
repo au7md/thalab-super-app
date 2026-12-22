@@ -131,7 +131,7 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('الختمة: إضافة كاملة ثم تفاصيل بلا مهام يوم وزر ختمة جديدة', (
+  testWidgets('الختمة: إضافة ثم قائمة هادية وتفاصيل ورد بلا ازدحام', (
     tester,
   ) async {
     _seed({'quran_last_page': 1});
@@ -151,30 +151,19 @@ void main() {
     );
     await tester.tap(find.text('إنشاء الختمة وبدء الورد'));
     await _pump(tester, 8);
-    expect(find.text('＋ ختمة جديدة'), findsOneWidget);
+    // بعد الإنشاء: تفاصيل الختمة نفسها — تقدم وورد يوم واحد
+    // ابدأ/أكمل عند وزرا استئناف وإتمام، بلا قائمة صفحات طويلة
+    // ولا تفاصيل خطة ولا شبكة أجزاء.
+    expect(find.textContaining('رحلة'), findsOneWidget);
+    expect(find.textContaining('ورد يوم'), findsOneWidget);
+    expect(find.text('ابدأ من'), findsOneWidget);
+    expect(find.text('أكمل عند'), findsOneWidget);
+    expect(find.text('استأنف'), findsOneWidget);
+    expect(find.text('أتمم الورد'), findsOneWidget);
     expect(find.text('مهام اليوم'), findsNothing);
-    expect(find.textContaining('أكمل ورد اليوم من صفحة'), findsOneWidget);
-    // «تفاصيل الخطة» تحت قسم صفحات ورد اليوم، فلا تُبنى في
-    // القائمة الكسولة قبل التمرير إليها.
-    await tester.scrollUntilVisible(
-      find.text('تفاصيل الخطة'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await _pump(tester, 2);
-    expect(find.text('تفاصيل الخطة'), findsOneWidget);
-    expect(find.byIcon(Icons.settings_rounded), findsNothing);
-
-    for (
-      var i = 0;
-      i < 6 && find.text('الأجزاء الثلاثون').evaluate().isEmpty;
-      i++
-    ) {
-      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
-      await _pump(tester, 2);
-    }
-    await _pump(tester);
-    expect(find.text('الأجزاء الثلاثون'), findsOneWidget);
+    expect(find.text('تفاصيل الخطة'), findsNothing);
+    expect(find.text('الأجزاء الثلاثون'), findsNothing);
+    expect(find.text('آخر ٧ أيام'), findsNothing);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

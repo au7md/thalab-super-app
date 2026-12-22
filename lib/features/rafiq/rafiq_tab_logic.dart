@@ -115,9 +115,6 @@ extension _RafiqTabLogic on _RafiqTabState {
     final dateKey = '${now.year}-${now.month}-${now.day}';
     if (!mounted) return;
     setState(() {
-      // الاسم يتجدد مع كل رجوع للرئيسية (تغييره من الملف الشخصي
-      // كان لا يظهر إلا بإعادة تشغيل التطبيق).
-      _userName = (prefs.getString('user_name') ?? '').trim();
       _lastMushafPage = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
       _tasbihTarget = (prefs.getInt('tasbih_custom_target') ?? 33).clamp(
         1,
@@ -279,25 +276,43 @@ extension _RafiqTabLogic on _RafiqTabState {
     return withPeriod ? '$h:$m $period' : '$h:$m';
   }
 
-  String _greetingLine() {
+  /// جملة بانر رفيق التفاعلية (فكرة ٧): سطر مضغوط واحد،
+  /// الجملة مكان التحية الدائمة وتتغير كل ساعتين حسب الوقت:
+  /// جملة وقت أو صلاة على النبي أو دعوة أو ذكر، وكل جملة
+  /// قصيرة على قد مكانها وجنبها رمز واحد هادئ. ترجع رقم
+  /// الفترة والجملة ونوعها، والأيقونات ثابتة لا تتزحزح.
+  (int, String, String) _bannerPhrase() {
     final l10n = AppLocalizations.of(context);
-    return _userName.isEmpty
-        ? l10n.rafiqHomeGreeting
-        : l10n.rafiqHomeGreetingNamed(_userName);
-  }
-
-  /// السطر الثاني من التحية ديناميكي حسب وقت اليوم، بنفس فترات
-  /// ذكر الوقت (_getTimelyDhikrVisual): فجر/صباح/ظهر/عصر/مساء/ليل.
-  /// «صباحك عطر بذكر الله» للصباح فقط، لا تظهر مساءً أو ليلًا.
-  String _greetingSubLine() {
-    final l10n = AppLocalizations.of(context);
-    final hour = DateTime.now().hour;
-    if (hour >= 4 && hour < 7) return l10n.rafiqHomeGreetingFajr;
-    if (hour >= 7 && hour < 12) return l10n.rafiqHomeGreetingSub;
-    if (hour >= 12 && hour < 15) return l10n.rafiqHomeGreetingNoon;
-    if (hour >= 15 && hour < 18) return l10n.rafiqHomeGreetingAsr;
-    if (hour >= 18 && hour < 20) return l10n.rafiqHomeGreetingEvening;
-    return l10n.rafiqHomeGreetingNight;
+    final slot = DateTime.now().hour ~/ 2;
+    final phrases = [
+      l10n.rafiqBannerPhrase0,
+      l10n.rafiqBannerPhrase1,
+      l10n.rafiqBannerPhrase2,
+      l10n.rafiqBannerPhrase3,
+      l10n.rafiqBannerPhrase4,
+      l10n.rafiqBannerPhrase5,
+      l10n.rafiqBannerPhrase6,
+      l10n.rafiqBannerPhrase7,
+      l10n.rafiqBannerPhrase8,
+      l10n.rafiqBannerPhrase9,
+      l10n.rafiqBannerPhrase10,
+      l10n.rafiqBannerPhrase11,
+    ];
+    final kinds = [
+      l10n.rafiqBannerKindTime,
+      l10n.rafiqBannerKindDhikr,
+      l10n.rafiqBannerKindTime,
+      l10n.rafiqBannerKindSalawat,
+      l10n.rafiqBannerKindDhikr,
+      l10n.rafiqBannerKindDua,
+      l10n.rafiqBannerKindTime,
+      l10n.rafiqBannerKindSalawat,
+      l10n.rafiqBannerKindTime,
+      l10n.rafiqBannerKindTime,
+      l10n.rafiqBannerKindDhikr,
+      l10n.rafiqBannerKindTime,
+    ];
+    return (slot, phrases[slot], kinds[slot]);
   }
 
   /// الصلاة القادمة ووقتها ونص العدّاد الآن — يُحسب داخل
@@ -324,6 +339,11 @@ extension _RafiqTabLogic on _RafiqTabState {
         .toString()
         .padLeft(2, '0');
     return (next, nextTime, '$h:$m:$sec');
+  }
+
+  FoxMood _foxMood() {
+    final h = DateTime.now().hour;
+    return (h >= 22 || h < 4) ? FoxMood.sleepy : FoxMood.idle;
   }
 
   /// ألوان كارت العدّاد حسب الصلاة القادمة: نفس الأسلوب الليلي
@@ -395,10 +415,5 @@ extension _RafiqTabLogic on _RafiqTabState {
           accent: const Color(0xFFC9D4FF),
         );
     }
-  }
-
-  FoxMood _foxMood() {
-    final h = DateTime.now().hour;
-    return (h >= 22 || h < 4) ? FoxMood.sleepy : FoxMood.idle;
   }
 }
