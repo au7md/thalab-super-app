@@ -4619,6 +4619,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'Source: Tafsir al-Muyassar — King Fahd Glorious Quran Printing Complex, unmodified.';
 
   @override
+  String get quranAudioTitle => 'Recitation';
+
+  @override
+  String quranAudioSurahLine(String name) {
+    return 'Surah $name — download the full surah';
+  }
+
+  @override
+  String quranAudioReciterLine(String name) {
+    return 'Reciter: $name';
+  }
+
+  @override
+  String get quranAudioNote =>
+      'Audio is downloaded from AlQuran Cloud and kept on your device; no audio is bundled in the app.';
+
+  @override
+  String get quranAudioDownloadSurah => 'Download surah';
+
+  @override
+  String get quranAudioDeleteSurah => 'Delete surah download';
+
+  @override
+  String get quranAudioDeleteAll => 'Delete all downloads';
+
+  @override
+  String quranAudioDownloadingPercent(String percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get quranAudioDownloadingUnknown => 'Downloading…';
+
+  @override
+  String quranAudioCachedTotal(String size) {
+    return 'On device: $size';
+  }
+
+  @override
+  String get quranAudioMegabyte => 'MB';
+
+  @override
+  String get quranAudioKilobyte => 'KB';
+
+  @override
+  String quranAudioDownloadFailed(String code) {
+    return 'Download didn\'t finish ($code), try again';
+  }
+
+  @override
+  String get quranAudioOpen => 'Recitation';
+
+  @override
   String get mushafTafsirCopy => 'Copy tafsir';
 
   @override

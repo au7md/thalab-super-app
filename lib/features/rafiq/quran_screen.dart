@@ -40,6 +40,7 @@ part 'quran_khatma.dart';
 part 'quran_reader_marks.dart';
 part 'quran_tafsir_data.dart';
 part 'quran_audio_data.dart';
+part 'quran_audio_sheet.dart';
 part 'quran_reader.dart';
 part 'quran_reader_logic.dart';
 part 'quran_reader_verse_sheet.dart';
