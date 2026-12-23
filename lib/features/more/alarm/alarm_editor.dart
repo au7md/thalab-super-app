@@ -341,14 +341,14 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
           onTap: _pickTime,
           borderRadius: BorderRadius.circular(28),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 18),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [Color(0xFF1D2C4D), Color(0xFF2C4470)],
                 begin: AlignmentDirectional.topEnd,
                 end: AlignmentDirectional.bottomStart,
               ),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
               children: [
@@ -356,7 +356,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
                   alarmTimeLabel(context, _alarm.hour, _alarm.minute),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 58,
+                    fontSize: 46,
                     fontWeight: FontWeight.w900,
                     height: 1.1,
                   ),

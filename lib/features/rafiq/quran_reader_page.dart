@@ -236,15 +236,36 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
   static final Map<int, List<_VersePolygon>> _cache = {};
   List<_VersePolygon> _polygons = const [];
 
+  /// جيل التحميل: نتيجة صفحة سابقة لا تصل بعد انتقال الصفحة
+  /// فتغطي مضلعات الحالية أو تتركها فارغة بلا استجابة للمس.
+  int _loadGeneration = 0;
+  Offset? _downAt;
+  bool _selectedOnDown = false;
+
   @override
   void initState() {
     super.initState();
     _loadPolygons();
   }
 
+  @override
+  void didUpdateWidget(_ScannedMushafPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // PageView يعيد استخدام العنصر لصفحة أخرى: بلا هذا كانت
+    // مضلعات الصفحة الأولى تبقى أو تفرغ، فالضغط على الآية
+    // لا يظلّل ولا يظهر شريط الاختصارات.
+    if (oldWidget.pageNum != widget.pageNum ||
+        (_polygons.isEmpty && oldWidget.docsPath != widget.docsPath)) {
+      _polygons = _cache[widget.pageNum] ?? const [];
+      _loadPolygons();
+    }
+  }
+
   Future<void> _loadPolygons() async {
-    final cached = _cache[widget.pageNum];
-    if (cached != null) {
+    final pageNum = widget.pageNum;
+    final generation = ++_loadGeneration;
+    final cached = _cache[pageNum];
+    if (cached != null && cached.isNotEmpty) {
       _polygons = cached;
       return;
     }
@@ -253,15 +274,20 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
       File? cacheFile;
       if (widget.docsPath.isNotEmpty) {
         cacheFile = File(
-          '${widget.docsPath}/mushaf_polygons_v1/page_${widget.pageNum}.json',
+          '${widget.docsPath}/mushaf_polygons_v1/page_$pageNum.json',
         );
-        if (await cacheFile.exists()) text = await cacheFile.readAsString();
+        if (await cacheFile.exists()) {
+          final cachedText = await cacheFile.readAsString();
+          // كاش تالف/فارغ لا يحبس الصفحة بلا مضلعات للأبد:
+          // يُتجاهل ويُجلب من المصدر من جديد.
+          if (_parseVersePolygons(cachedText).isNotEmpty) text = cachedText;
+        }
       }
       if (text == null) {
         final client = HttpClient()
           ..connectionTimeout = const Duration(seconds: 10);
         try {
-          final name = widget.pageNum.toString().padLeft(3, '0');
+          final name = pageNum.toString().padLeft(3, '0');
           final req = await client
               .getUrl(Uri.parse('$_kMushafPolygonsBaseUrl/$name.json'))
               .timeout(const Duration(seconds: 15));
@@ -280,10 +306,13 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
         }
       }
       final parsed = _parseVersePolygons(text);
-      _cache[widget.pageNum] = parsed;
-      if (mounted) setState(() => _polygons = parsed);
+      if (parsed.isEmpty) return;
+      _cache[pageNum] = parsed;
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _polygons = parsed);
+      }
     } catch (e) {
-      debugPrint('mushaf polygons ${widget.pageNum}: $e');
+      debugPrint('mushaf polygons $pageNum: $e');
     }
   }
 
@@ -325,9 +354,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
 
   @override
   Widget build(BuildContext context) {
-    final paper = widget.isNight
-        ? const Color(0xFF211A14)
-        : const Color(0xFFF7EEDD);
+    final paper = widget.isNight ? kMushafPaperNight : kMushafPaperLight;
     final image = widget.isLocal && widget.docsPath.isNotEmpty
         ? Image.file(
             File(
@@ -385,16 +412,39 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                 clipBehavior: Clip.none,
                 children: [
                   Positioned.fill(
-                    child: GestureDetector(
+                    // لمس فوري بلا انتظار حسم إيماءة PageView:
+                    // التظليل والشريط يظهران لحظة الضغط، وإن
+                    // تحرك الإصبع لقلب الصفحة يُلغى الاختيار.
+                    child: Listener(
                       behavior: HitTestBehavior.opaque,
-                      onTapDown: (details) {
-                        final hit = _hitTest(details.localPosition, display);
+                      onPointerDown: (event) {
+                        _downAt = event.localPosition;
+                        _selectedOnDown = false;
+                        if (_polygons.isEmpty) {
+                          // أول ضغطة بعد فشل تحميل تعيد المحاولة
+                          // بدل صمت دائم، والضغطة التالية تختار.
+                          _loadPolygons();
+                          return;
+                        }
+                        final hit = _hitTest(event.localPosition, display);
                         if (hit == null) {
                           widget.onClearSelection();
                         } else {
+                          _selectedOnDown = true;
                           widget.onVerseTap(hit.surah, hit.verse);
                         }
                       },
+                      onPointerMove: (event) {
+                        final down = _downAt;
+                        if (_selectedOnDown &&
+                            down != null &&
+                            (event.localPosition - down).distance > 18) {
+                          _selectedOnDown = false;
+                          widget.onClearSelection();
+                        }
+                      },
+                      onPointerUp: (_) => _downAt = null,
+                      onPointerCancel: (_) => _downAt = null,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -404,19 +454,19 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                           if (widget.isNight)
                             ColorFiltered(
                               colorFilter: const ColorFilter.matrix([
-                                0.82,
-                                0.08,
-                                0.02,
-                                0,
-                                18,
-                                0.05,
                                 0.72,
+                                0.06,
                                 0.02,
                                 0,
-                                10,
-                                0.02,
+                                12,
                                 0.04,
-                                0.52,
+                                0.60,
+                                0.02,
+                                0,
+                                7,
+                                0.02,
+                                0.03,
+                                0.40,
                                 0,
                                 2,
                                 0,

@@ -35,8 +35,13 @@ void main() {
     expect(reader, contains("Key('mushaf_page_number_circle')"));
     expect(reader, contains('width: 38'));
     expect(page, contains('alpha: 0.84'));
-    expect(page, contains('Color(0xFFF7EEDD)'));
-    expect(page, contains('Color(0xFF211A14)'));
+    // خلفية الصفحة والشريط العلوي من ثابتين مشتركين واحدين
+    // فاتح/داكن، لا لونان منفصلان يفترقان.
+    expect(page, contains('kMushafPaperLight'));
+    expect(page, contains('kMushafPaperNight'));
+    final screen = libSource('lib/features/rafiq/quran_screen.dart');
+    expect(screen, contains('kMushafPaperLight = Color(0xFFFDF8EC)'));
+    expect(screen, contains('kMushafPaperNight = Color(0xFF211A14)'));
     expect(page, contains('ColorFiltered'));
     expect(page, isNot(contains('maxStretch')));
     expect(page, contains('final height = constraints.maxHeight;'));

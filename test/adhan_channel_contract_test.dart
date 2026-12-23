@@ -230,4 +230,32 @@ void main() {
     expect(backup, contains("'adhan_media_channel'"));
     expect(backup, contains("'adhan_volume_key_stop'"));
   });
+
+  test('إعادة جدولة الأذان عند كل فتح بارد بلا شرط تأخر الإقلاع', () {
+    // تحديث التطبيق يمسح منبّهات النظام؛ الافتتاحية كانت تطلب
+    // إعادة الجدولة فقط لو تأخر الإقلاع، فإقلاع سريع بعد تحديث
+    // ترك ظهر build84 بلا منبّه. الإقلاع نفسه يعيد الجدولة دائمًا،
+    // والمنبّه المتكامل مستقل عنه فلا يمنع أحدهما الآخر.
+    final main = File('lib/main.dart').readAsStringSync();
+    expect(main, contains('.resyncFromSavedLocation()'));
+    expect(main, contains("where: 'boot:adhan-resync'"));
+    expect(main, contains("where: 'boot:alarm-sync'"));
+    final splash = File('lib/features/onboarding/splash_screen.dart')
+        .readAsStringSync();
+    expect(splash, isNot(contains('bootFinished')));
+    expect(splash, isNot(contains('requestResyncFromSavedLocation')));
+    // مزامنة تعبر موعد الصلاة أو إعادة تشغيل بعدها بدقائق لا
+    // تحذف المستحق داخل مهلة المستقبِل، والمستقبِل يستثني من
+    // أطلق للتو حتى لا يدور.
+    expect(adhanKotlin, contains('JUST_DUE_WINDOW_MS'));
+    expect(adhanKotlin, contains('val previous = load(ctx)'));
+    expect(
+      adhanKotlin,
+      contains('it.prayerKey == e.prayerKey && it.whenMs == e.whenMs'),
+    );
+    expect(
+      adhanKotlin,
+      contains('AdhanScheduler.rearm(context, intent.getIntExtra("id", -1))'),
+    );
+  });
 }

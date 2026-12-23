@@ -46,7 +46,21 @@ class QuranReciter {
   final String edition;
   final String nameAr;
   final String nameEn;
-  const QuranReciter(this.edition, this.nameAr, this.nameEn);
+
+  /// جودة ملفات الآيات عند المصدر: عبد الباسط والسديس
+  /// متاحان 192 فقط، وطلب 128 لهما يرجع 403 فلا يعملان.
+  final int ayahBitrate;
+
+  /// جودة ملف السورة الكاملة، أو null إن لم يوفر المصدر
+  /// ملف سورة لهذا القارئ (السديس) فيُسمع آية بآية بنطاق سورة.
+  final int? surahBitrate;
+  const QuranReciter(
+    this.edition,
+    this.nameAr,
+    this.nameEn, {
+    this.ayahBitrate = 128,
+    this.surahBitrate = 128,
+  });
 }
 
 const List<QuranReciter> kQuranReciters = [
@@ -57,11 +71,14 @@ const List<QuranReciter> kQuranReciters = [
     'ar.abdulbasitmurattal',
     'عبد الباسط عبد الصمد',
     'Abdul Basit Abdul Samad',
+    ayahBitrate: 192,
   ),
   QuranReciter(
     'ar.abdurrahmaansudais',
     'عبد الرحمن السديس',
     'Abdul Rahman Al-Sudais',
+    ayahBitrate: 192,
+    surahBitrate: null,
   ),
 ];
 
@@ -70,18 +87,23 @@ QuranReciter quranReciterByEdition(String edition) => kQuranReciters.firstWhere(
   orElse: () => kQuranReciters.first,
 );
 
-/// رابط سورة كاملة (١٢٨ كيلوبت/ث) لقارئ بعينه.
-String quranSurahAudioUrl(int surah, {String edition = kQuranAudioEdition}) =>
-    'https://cdn.islamic.network/quran/audio-surah/128/'
-    '$edition/$surah.mp3';
+/// رابط سورة كاملة بجودة القارئ عند المصدر.
+String quranSurahAudioUrl(int surah, {String edition = kQuranAudioEdition}) {
+  final bitrate = quranReciterByEdition(edition).surahBitrate ?? 128;
+  return 'https://cdn.islamic.network/quran/audio-surah/$bitrate/'
+      '$edition/$surah.mp3';
+}
 
-/// رابط آية واحدة بالترقيم العام للمصحف (١٢٨ كيلوبت/ث).
+/// رابط آية واحدة بالترقيم العام للمصحف بجودة القارئ عند
+/// المصدر (192 لعبد الباسط والسديس، 128 لغيرهما).
 String quranAyahAudioUrl(
   int ayahNumber, {
   String edition = kQuranAudioEdition,
-}) =>
-    'https://cdn.islamic.network/quran/audio/128/'
-    '$edition/$ayahNumber.mp3';
+}) {
+  final bitrate = quranReciterByEdition(edition).ayahBitrate;
+  return 'https://cdn.islamic.network/quran/audio/$bitrate/'
+      '$edition/$ayahNumber.mp3';
+}
 
 /// رقم الآية العام في المصحف (١…٦٢٣٦) — الـCDN بيستخدم الترقيم العام.
 int quranGlobalAyahNumber(int surah, int verse) {

@@ -68,7 +68,8 @@ void main() {
     final card = find.byKey(const ValueKey('adhkar_card'));
     final cardRect = t.getRect(card);
     expect(cardRect.left, 14);
-    expect(cardRect.width, 360 - 52);
+    // كاملة العرض بهامش ١٤ من الجانبين، بلا فراغ القلب القديم.
+    expect(cardRect.width, 360 - 28);
     final cardBox = t.widget<Container>(card);
     expect(cardBox.padding, const EdgeInsets.fromLTRB(20, 18, 20, 16));
 
@@ -119,11 +120,15 @@ void main() {
     final next = t.getCenter(find.byTooltip('الذكر التالي'));
     expect((prev.dy - next.dy).abs(), lessThan(2));
     expect(prev.dy, greaterThan(t.getRect(counter).bottom));
-    // قلب المفضلة على طرف البطاقة: مركزه على حافتها،
-    // نصفه عليها ونصفه خارجها.
+    // قلب المفضلة داخل كبسولة الأدوات تحت البطاقة مع
+    // النسخ والتصغير والتكبير، والبطاقة كاملة العرض بلا
+    // فراغ جانبي كان يتركه القلب على طرفها.
     final heart = find.byIcon(Icons.favorite_border_rounded);
     expect(heart, findsOneWidget);
-    expect(t.getCenter(heart).dx, closeTo(cardRect.right, 2));
+    expect(find.text('المفضلة'), findsOneWidget);
+    expect(t.getRect(capsule).contains(t.getCenter(heart)), isTrue);
+    expect(cardRect.left, closeTo(t.getRect(capsule).left, 1));
+    expect(cardRect.width, greaterThan(t.getRect(capsule).width));
     for (final icon in find.byType(Icon).evaluate()) {
       if ((icon.widget as Icon).icon == Icons.favorite_border_rounded) {
         continue;

@@ -23,8 +23,8 @@ void main() {
     final sources = libSource('lib/core/content_sources.dart');
     expect(sources, contains("kQuranAudioEdition = 'ar.alafasy'"));
     final src = libSource('lib/features/rafiq/quran_audio_data.dart');
-    expect(src, contains('cdn.islamic.network/quran/audio-surah/128/'));
-    expect(src, contains('cdn.islamic.network/quran/audio/128/'));
+    expect(src, contains('cdn.islamic.network/quran/audio-surah/'));
+    expect(src, contains('cdn.islamic.network/quran/audio/'));
     expect(src, contains('alquran.cloud/terms-and-conditions'));
     expect(sources, contains('kQuranAudioReciterAr'));
   });
@@ -108,6 +108,24 @@ void main() {
       quranAyahAudioUrl(quranGlobalAyahNumber(2, 255)),
       'https://cdn.islamic.network/quran/audio/128/ar.alafasy/262.mp3',
     );
+    // عبد الباسط والسديس آياتهما 192 فقط عند المصدر،
+    // وطلب 128 كان يرجع 403 فلا يعملان.
+    expect(
+      quranAyahAudioUrl(1, edition: 'ar.abdulbasitmurattal'),
+      'https://cdn.islamic.network/quran/audio/192/'
+      'ar.abdulbasitmurattal/1.mp3',
+    );
+    expect(
+      quranAyahAudioUrl(1, edition: 'ar.abdurrahmaansudais'),
+      'https://cdn.islamic.network/quran/audio/192/'
+      'ar.abdurrahmaansudais/1.mp3',
+    );
+    expect(
+      quranSurahAudioUrl(112, edition: 'ar.abdulbasitmurattal'),
+      'https://cdn.islamic.network/quran/audio-surah/128/'
+      'ar.abdulbasitmurattal/112.mp3',
+    );
+    expect(quranReciterByEdition('ar.abdurrahmaansudais').surahBitrate, isNull);
     final file = await QuranAudioStore.fileForAyah(262);
     expect(file.path.endsWith('/ayah_262.mp3'), isTrue);
     expect(file.path.contains('surah_'), isFalse);

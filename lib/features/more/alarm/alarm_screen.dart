@@ -258,17 +258,17 @@ class _AlarmScreenState extends State<AlarmScreen> {
               child: !_loaded
                   ? const Center(child: CircularProgressIndicator())
                   : ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               colors: [Color(0xFF1D2C4D), Color(0xFF2C4470)],
                               begin: AlignmentDirectional.topEnd,
                               end: AlignmentDirectional.bottomStart,
                             ),
-                            borderRadius: BorderRadius.circular(28),
+                            borderRadius: BorderRadius.circular(24),
                           ),
                           child: next == null
                               ? Column(
@@ -313,7 +313,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                             ),
                                             style: const TextStyle(
                                               color: Colors.white,
-                                              fontSize: 48,
+                                              fontSize: 40,
                                               fontWeight: FontWeight.w900,
                                               height: 1.15,
                                             ),
@@ -427,7 +427,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                                 alarm.minute,
                                               ),
                                               style: TextStyle(
-                                                fontSize: 30,
+                                                fontSize: 27,
                                                 fontWeight: FontWeight.w900,
                                                 color: alarm.enabled
                                                     ? ThalabPalette.text(
@@ -447,22 +447,55 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                                   alarm.profile,
                                                 ),
                                                 _repeatLabel(l10n, alarm),
-                                                alarmSoundName(
-                                                  l10n,
-                                                  alarm.soundId,
-                                                  importedNames: _importedNames,
-                                                ),
-                                                if (_unavailableSoundIds
-                                                    .contains(alarm.soundId))
-                                                  l10n.alarmSoundUnavailableFallback,
                                               ].join(' · '),
-                                              maxLines: 2,
+                                              maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 color: ThalabPalette.muted(
                                                   context,
                                                 ),
+                                                fontWeight: FontWeight.w700,
                                               ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.music_note_rounded,
+                                                  size: 14,
+                                                  color: ThalabPalette.muted(
+                                                    context,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Flexible(
+                                                  child: Text(
+                                                    [
+                                                      alarmSoundName(
+                                                        l10n,
+                                                        alarm.soundId,
+                                                        importedNames:
+                                                            _importedNames,
+                                                      ),
+                                                      if (_unavailableSoundIds
+                                                          .contains(
+                                                            alarm.soundId,
+                                                          ))
+                                                        l10n.alarmSoundUnavailableFallback,
+                                                    ].join(' · '),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      color:
+                                                          ThalabPalette.muted(
+                                                            context,
+                                                          ),
+                                                      fontSize: 12.5,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ),

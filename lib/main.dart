@@ -178,11 +178,27 @@ Future<void> _bootServices() async {
     await RafiqNotificationsService.instance.init().timeout(
       const Duration(seconds: 8),
     );
-    final alarmBundle = await AlarmService.load();
-    await AlarmService.syncNative(
-      alarms: alarmBundle.alarms,
-      settings: alarmBundle.settings,
-    );
+    // إعادة جدولة الأذان عند كل فتح بارد بلا شرط: تحديث التطبيق
+    // يمسح منبّهات النظام، والافتتاحية كانت تطلب إعادة الجدولة
+    // فقط لو تأخر الإقلاع، فإقلاع سريع بعد تحديث يترك الصلاة
+    // القادمة بلا منبّه أصلًا (ظهر 11:55 في build84). المنبّه
+    // المتكامل مستقل: فشل أحدهما لا يمنع الآخر.
+    await Future.wait<void>([
+      RafiqNotificationsService.instance.resyncFromSavedLocation().catchError((
+        Object e,
+      ) {
+        ErrorLog.recordSwallowed(e, where: 'boot:adhan-resync');
+      }),
+      () async {
+        final alarmBundle = await AlarmService.load();
+        await AlarmService.syncNative(
+          alarms: alarmBundle.alarms,
+          settings: alarmBundle.settings,
+        );
+      }().catchError((Object e) {
+        ErrorLog.recordSwallowed(e, where: 'boot:alarm-sync');
+      }),
+    ]);
   } catch (e) {
     // مهلة التجهيز انتهت: الأذان ممكن ما يتجدولش في هذا التشغيل،
     // فالمستخدم لازم يلاقي السبب مسجّلًا لا مطبوعًا في الـconsole فقط.

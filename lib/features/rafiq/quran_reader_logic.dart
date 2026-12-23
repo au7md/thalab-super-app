@@ -124,58 +124,113 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
     }
   }
 
+  /// كارت تنزيل المصحف أول مرة: بطاقة واحدة جميلة متكاملة
+  /// بلون ورق المصحف، أيقونة هادئة وعنوان وشرح وزرّان
+  /// مرتبان، فاتحًا وداكنًا وبخط التطبيق.
   void _showOfflineDownloadDialog() {
     final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => Theme(
         data: _mushafReaderThemeData(ctx, _isNight),
-        child: AlertDialog(
+        child: Dialog(
           backgroundColor: _isNight
               ? ThalabPalette.nightCard
-              : const Color(0xFFFFFDF8),
+              : kMushafPaperLight,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(
+              color: ThalabPalette.gold.withValues(
+                alpha: _isNight ? 0.35 : 0.55,
+              ),
+            ),
           ),
-          title: Row(
-            children: [
-              Icon(Icons.download_for_offline_rounded, color: _accent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _accent.withValues(alpha: _isNight ? 0.22 : 0.12),
+                      border: Border.all(
+                        color: _accent.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.download_for_offline_rounded,
+                      size: 32,
+                      color: _accent,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
                   l10n.mushafOfflineTitle,
-                  style: const TextStyle(fontSize: 17),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _readerInk,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    height: 1.4,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          content: Text(
-            l10n.mushafOfflineBody,
-            style: const TextStyle(height: 1.5, fontSize: 13.5),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.mushafOfflineLater),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _accent,
-                foregroundColor: ThalabTheme.onAccent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                const SizedBox(height: 8),
+                Text(
+                  _uiDigits(context, l10n.mushafOfflineBody),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _readerMuted,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.7,
+                  ),
                 ),
-              ),
-              onPressed: () {
-                Navigator.pop(ctx);
-                widget.onDownloadAllRequested();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.mushafDownloadStartedBg)),
-                );
-              },
-              child: Text(l10n.mushafDownloadNow),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _accent,
+                    foregroundColor: ThalabTheme.onAccent,
+                    minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    widget.onDownloadAllRequested();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.mushafDownloadStartedBg)),
+                    );
+                  },
+                  icon: const Icon(Icons.download_rounded, size: 20),
+                  label: Text(l10n.mushafDownloadNow),
+                ),
+                const SizedBox(height: 6),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: _readerMuted,
+                    minimumSize: const Size.fromHeight(48),
+                    textStyle: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(l10n.mushafOfflineLater),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -693,7 +693,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget _dhikrCard(AppLocalizations l10n) {
     final item = widget.items[_viewIndex];
     final paras = _paragraphs(item.text);
-    final isFav = AdhkarProgress.isFavoriteKey(_favoriteKeys, item.text);
     // السور الثلاث معًا في بطاقة واحدة منظمة: لكل سورة
     // اسمها وقسمها، والمصدر والتكرار مرة واحدة تحتها.
     if (_isThreeSurahs(item, paras)) {
@@ -706,153 +705,94 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         isDark: _isDark,
         repeatCount: item.count,
         sourceBadge: _sourceBadge(l10n, item),
-        favoriteButton: _favoriteButton(l10n, item, isFav),
       );
     }
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 24),
-          child: Container(
-            key: const ValueKey('adhkar_card'),
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-            decoration: BoxDecoration(
-              color: _isDark ? ThalabPalette.nightSoft : Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: const Color(0xFFEEE2CB)
-                    .withValues(alpha: _isDark ? 0.10 : 1),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF785014).withValues(alpha: 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      key: const ValueKey('adhkar_card_scroll'),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (var p = 0; p < paras.length; p++) ...[
-                                  if (p > 0) _ornament(),
-                                  _paragraphText(paras[p], bold: p == 0),
-                                ],
-                                if (item.reference.isNotEmpty) ...[
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    item.reference,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: _ink.withValues(alpha: 0.66),
-                                    ),
-                                  ),
-                                ],
-                              ],
+    // البطاقة كاملة العرض بلا فراغ جانبي؛ القلب انتقل
+    // لكبسولة الأدوات تحتها مع النسخ والتصغير والتكبير.
+    return Container(
+      key: const ValueKey('adhkar_card'),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+      decoration: BoxDecoration(
+        color: _isDark ? ThalabPalette.nightSoft : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFFEEE2CB).withValues(alpha: _isDark ? 0.10 : 1),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF785014).withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                key: const ValueKey('adhkar_card_scroll'),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var p = 0; p < paras.length; p++) ...[
+                            if (p > 0) _ornament(),
+                            _paragraphText(paras[p], bold: p == 0),
+                          ],
+                          if (item.reference.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              item.reference,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: _ink.withValues(alpha: 0.66),
+                              ),
                             ),
-                          ),
-                        ),
+                          ],
+                        ],
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                _sourceBadge(l10n, item),
-                const SizedBox(height: 10),
-                Text(
-                  l10n.adhkarRepeatLine(item.count),
-                  key: const ValueKey('adhkar_repeat_line'),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: _isDark
-                        ? _peach.withValues(alpha: 0.8)
-                        : const Color(0xFF8A7557),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        // القلب على طرف البطاقة: نصفه عليها ونصفه خارجها،
-        // ونصفه الخارجي داخل حدود اللمس فلا يضيع الضغط.
-        PositionedDirectional(
-          top: 18,
-          start: 0,
-          child: _favoriteButton(l10n, item, isFav),
-        ),
-      ],
-    );
-  }
-
-  Widget _favoriteButton(AppLocalizations l10n, DhikrItem item, bool isFav) {
-    final tooltip = isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd;
-    return Semantics(
-      button: true,
-      label: tooltip,
-      onTap: () => _toggleFavorite(item),
-      child: Tooltip(
-        message: tooltip,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () => _toggleFavorite(item),
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Center(
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: _isDark
-                      ? ThalabPalette.nightCard
-                      : const Color(0xFFFFF7EC),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFFF2CF9F)
-                        .withValues(alpha: _isDark ? 0.35 : 1),
-                  ),
-                ),
-                child: Icon(
-                  isFav
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  size: 18,
-                  color: isFav ? Colors.redAccent : const Color(0xFF8A5A34),
-                ),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: 16),
+          _sourceBadge(l10n, item),
+          const SizedBox(height: 10),
+          Text(
+            l10n.adhkarRepeatLine(item.count),
+            key: const ValueKey('adhkar_repeat_line'),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: _isDark
+                  ? _peach.withValues(alpha: 0.8)
+                  : const Color(0xFF8A7557),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   /// منطقة العدّ أسفل البطاقة: دائرة العدّ يمينًا (٩٦) وكبسولة
-  /// أدوات أفقية بجانبها (تكبير/تصغير/نسخ) — البطاقة فوقهما
+  /// أدوات أفقية بجانبها (تكبير/تصغير/نسخ/مفضلة) — البطاقة فوقهما
   /// أكبر، وبلا أدوات داخلها.
   Widget _counterZone(AppLocalizations l10n) {
     final item = widget.items[_viewIndex];
+    final isFav = AdhkarProgress.isFavoriteKey(_favoriteKeys, item.text);
     return Row(
       key: const ValueKey('adhkar_counter_zone'),
       children: [
@@ -901,6 +841,22 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   enabled: true,
                   onTap: () => _copyItem(item),
                   glyph: const Icon(Icons.copy_rounded, size: 15),
+                ),
+                _capsuleDivider(),
+                // القلب مع أدوات الكبسولة بتناسق واحد، لا على
+                // طرف البطاقة حتى لا يترك فراغًا بجانبها.
+                _capsuleSegment(
+                  tooltip: isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
+                  label: l10n.qrFavoritesTitle,
+                  enabled: true,
+                  onTap: () => _toggleFavorite(item),
+                  glyph: Icon(
+                    isFav
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    size: 16,
+                    color: isFav ? Colors.redAccent : null,
+                  ),
                 ),
               ],
             ),
@@ -1408,8 +1364,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
 /// السور الثلاث معًا في بطاقة واحدة منظمة: الإخلاص ثم
 /// الفلق ثم الناس، لكل سورة اسمها وقسمها وفاصل هادئ بينها،
-/// والمصدر والتكرار مرة واحدة في أسفل البطاقة. القلب على
-/// طرف البطاقة: نصفه عليها ونصفه خارجها.
+/// والمصدر والتكرار مرة واحدة في أسفل البطاقة، كاملة
+/// العرض بلا فراغ جانبي؛ القلب في كبسولة الأدوات تحتها.
 class _ThreeSurahsCard extends StatelessWidget {
   final List<String> paragraphs;
   final double fontSize;
@@ -1418,7 +1374,6 @@ class _ThreeSurahsCard extends StatelessWidget {
   final bool isDark;
   final int repeatCount;
   final Widget sourceBadge;
-  final Widget favoriteButton;
 
   const _ThreeSurahsCard({
     super.key,
@@ -1429,7 +1384,6 @@ class _ThreeSurahsCard extends StatelessWidget {
     required this.isDark,
     required this.repeatCount,
     required this.sourceBadge,
-    required this.favoriteButton,
   });
 
   @override
@@ -1440,69 +1394,59 @@ class _ThreeSurahsCard extends StatelessWidget {
       l10n.adhkarSurahFalaq,
       l10n.adhkarSurahNas,
     ];
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 24),
-          child: Container(
-            key: const ValueKey('adhkar_card'),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            decoration: BoxDecoration(
-              color: isDark ? ThalabPalette.nightSoft : Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: const Color(0xFFEEE2CB)
-                    .withValues(alpha: isDark ? 0.10 : 1),
+    return Container(
+      key: const ValueKey('adhkar_card'),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+      decoration: BoxDecoration(
+        color: isDark ? ThalabPalette.nightSoft : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFFEEE2CB).withValues(alpha: isDark ? 0.10 : 1),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF785014).withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              key: const ValueKey('adhkar_three_surahs_scroll'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < paragraphs.length; i++) ...[
+                    if (i > 0) _sectionDivider(),
+                    _surahSection(l10n, i, names),
+                  ],
+                ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF785014).withValues(alpha: 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    key: const ValueKey('adhkar_three_surahs_scroll'),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < paragraphs.length; i++) ...[
-                          if (i > 0) _sectionDivider(),
-                          _surahSection(l10n, i, names),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                sourceBadge,
-                const SizedBox(height: 8),
-                Text(
-                  l10n.adhkarRepeatLine(repeatCount),
-                  key: const ValueKey('adhkar_repeat_line'),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: isDark
-                        ? const Color(0xFFFFE3CC).withValues(alpha: 0.8)
-                        : const Color(0xFF8A7557),
-                  ),
-                ),
-              ],
             ),
           ),
-        ),
-        PositionedDirectional(top: 18, start: 0, child: favoriteButton),
-      ],
+          const SizedBox(height: 12),
+          sourceBadge,
+          const SizedBox(height: 8),
+          Text(
+            l10n.adhkarRepeatLine(repeatCount),
+            key: const ValueKey('adhkar_repeat_line'),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: isDark
+                  ? const Color(0xFFFFE3CC).withValues(alpha: 0.8)
+                  : const Color(0xFF8A7557),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

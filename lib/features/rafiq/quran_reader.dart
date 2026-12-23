@@ -271,9 +271,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final juzNumber = quran.getJuzNumber(firstSurah, firstVerse);
     // خلفية الصفحة والشاشة لون ورق واحد متناسق فاتحًا وليليًا،
     // فلا تظهر الصفحة كبطاقة غريبة فوق خلفية مختلفة.
-    final paperBg = _isNight
-        ? const Color(0xFF211A14)
-        : const Color(0xFFF7EEDD);
+    final paperBg = _isNight ? kMushafPaperNight : kMushafPaperLight;
 
     return Theme(
       data: _mushafReaderThemeData(context, _isNight),
@@ -322,8 +320,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   /// الشريط الهادئ: يمين اسم السورة تفاعليًا وتحته الجزء بخط
   /// صغير، ويسار رقم الصفحة فقط ودائرة إتمام الختمة الصغيرة
-  /// الخفيفة بجانبه في وضع الختمة، ثم «المزيد» ثلاث شرط جميلة
-  /// وسطاها أقصر. الصفحة بعدها بكامل الشاشة بلا شريط سفلي.
+  /// الخفيفة بجانبه في وضع الختمة، ثم «المزيد» شرطتان مرتبتان
+  /// الثانية أقصر ومحاذاة للأولى من نفس الطرف. الصفحة بعدها
+  /// بكامل الشاشة بلا شريط سفلي.
   Widget _buildReaderHeader(int firstSurah, int firstVerse, int juzNumber) {
     final l10n = AppLocalizations.of(context);
     return Padding(
@@ -457,17 +456,18 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        for (final width in const [20.0, 13.0, 20.0]) ...[
+                        for (final width in const [20.0, 13.0]) ...[
                           Container(
                             width: width,
-                            height: 2.6,
+                            height: 2.8,
                             decoration: BoxDecoration(
                               color: _readerInk,
                               borderRadius: BorderRadius.circular(99),
                             ),
                           ),
-                          if (width == 20.0) const SizedBox(height: 4),
+                          if (width == 20.0) const SizedBox(height: 5),
                         ],
                       ],
                     ),

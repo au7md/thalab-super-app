@@ -462,24 +462,43 @@ object AdhanScheduler {
         }
     }
 
+    /** مهلة الأذان المستحق للتو: نفس مهلة المستقبِل (10 دقائق). */
+    private const val JUST_DUE_WINDOW_MS = 10 * 60 * 1000L
+
     fun schedule(ctx: Context, entries: List<AdhanEntry>): Int {
+        // القائمة القديمة قبل المسح: مزامنة بدأت قبل الصلاة وعبرتها
+        // أثناء التنفيذ كانت تحذف أذانها لأن موعده صار ماضيًا عند
+        // التسليح. المستحق للتو وكان مسلّحًا فعلًا يبقى ويُطلق
+        // فورًا؛ الجديد الماضي (فتح التطبيق بعد الصلاة) لا يُخترع.
+        val previous = load(ctx)
         cancelAll(ctx)
         val now = System.currentTimeMillis()
         // معرّف مكرر كان يسلّح منبّهين لنفس الصلاة؛ الأخير يفوز
         // (نفس PendingIntent) والقائمة المحفوظة بلا تكرار.
-        val future = entries.filter { it.whenMs > now }
+        val kept = entries.filter { e ->
+            e.whenMs > now ||
+                (now - e.whenMs <= JUST_DUE_WINDOW_MS &&
+                    previous.any {
+                        it.prayerKey == e.prayerKey && it.whenMs == e.whenMs
+                    })
+        }
             .distinctBy { it.id }
             .sortedBy { it.whenMs }
-        save(ctx, future)
-        future.forEach { arm(ctx, it) }
-        return future.size
+        save(ctx, kept)
+        kept.forEach { arm(ctx, it) }
+        return kept.size
     }
 
-    fun rearm(ctx: Context) {
+    fun rearm(ctx: Context, excludeId: Int? = null) {
         val now = System.currentTimeMillis()
-        val future = load(ctx).filter { it.whenMs > now }
-        save(ctx, future)
-        future.forEach { arm(ctx, it) }
+        // إعادة تشغيل/تحديث بعد الصلاة بدقائق: المستحق داخل مهلة
+        // المستقبِل يُسلَّح بموعد ماضٍ فيُطلق فورًا بدل حذفه.
+        // المستقبِل نفسه يستثني من أطلق للتو حتى لا يدور.
+        val kept = load(ctx).filter {
+            it.id != excludeId && it.whenMs > now - JUST_DUE_WINDOW_MS
+        }
+        save(ctx, kept)
+        kept.forEach { arm(ctx, it) }
     }
 
     fun cancelAll(ctx: Context) {
@@ -524,7 +543,7 @@ class AdhanReceiver : BroadcastReceiver() {
         // سلسلة بلا انقطاع: كل إطلاق يعيد تسليح الباقي من القائمة
         // المحفوظة، فلا تعتمد الصلاة التالية على فتح التطبيق.
         try {
-            AdhanScheduler.rearm(context)
+            AdhanScheduler.rearm(context, intent.getIntExtra("id", -1))
         } catch (e: Exception) {
             Log.e(TAG, "chain rearm failed", e)
         }
