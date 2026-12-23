@@ -6818,16 +6818,6 @@
   "focusCustomWorkTitle": "مدة جلسة مخصصة (دقائق)",
   "focusCustomBreakTitle": "مدة استراحة مخصصة (دقائق)",
   "focusCustomizeTitle": "تخصيص الواحة",
-  "focusCustomizeSubtitle": "الدورة والتشغيل التلقائي والتنبيه والهدوء",
-  "focusStatsSubtitle": "سلسلتك ودقائقك وأيام تحقيق الهدف",
-  "focusGroupTimeCycle": "الوقت والدورة",
-  "focusGroupAutoStart": "التشغيل التلقائي",
-  "focusGroupAlertsCalm": "التنبيه والهدوء",
-  "focusRange7": "٧ أيام",
-  "focusRange30": "٣٠ يومًا",
-  "focusRangeAll": "الكل",
-  "focusStatAllMinutes": "دقائق كل السجل",
-  "focusStatGoalDaysRange": "أيام حققت الهدف",
   "focusLongBreak": "الاستراحة الطويلة (دقائق)",
   "focusSessionsPerCycle": "جلسات قبل الاستراحة الطويلة",
   "focusSessionGoal": "هدف جلسات هذه الجولة",
@@ -7200,5 +7190,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "focusCustomizeSubtitle": "الدورة والتشغيل التلقائي والتنبيه والهدوء",
+  "focusStatsSubtitle": "سلسلتك ودقائقك وأيام تحقيق الهدف",
+  "focusGroupTimeCycle": "الوقت والدورة",
+  "focusGroupAutoStart": "التشغيل التلقائي",
+  "focusGroupAlertsCalm": "التنبيه والهدوء",
+  "focusRange7": "٧ أيام",
+  "focusRange30": "٣٠ يومًا",
+  "focusRangeAll": "الكل",
+  "focusStatAllMinutes": "دقائق كل السجل",
+  "focusStatGoalDaysRange": "أيام حققت الهدف"
 }

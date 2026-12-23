@@ -10327,37 +10327,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get focusCustomizeTitle => 'تخصيص الواحة';
 
   @override
-  String get focusCustomizeSubtitle =>
-      'الدورة والتشغيل التلقائي والتنبيه والهدوء';
-
-  @override
-  String get focusStatsSubtitle => 'سلسلتك ودقائقك وأيام تحقيق الهدف';
-
-  @override
-  String get focusGroupTimeCycle => 'الوقت والدورة';
-
-  @override
-  String get focusGroupAutoStart => 'التشغيل التلقائي';
-
-  @override
-  String get focusGroupAlertsCalm => 'التنبيه والهدوء';
-
-  @override
-  String get focusRange7 => '٧ أيام';
-
-  @override
-  String get focusRange30 => '٣٠ يومًا';
-
-  @override
-  String get focusRangeAll => 'الكل';
-
-  @override
-  String get focusStatAllMinutes => 'دقائق كل السجل';
-
-  @override
-  String get focusStatGoalDaysRange => 'أيام حققت الهدف';
-
-  @override
   String get focusLongBreak => 'الاستراحة الطويلة (دقائق)';
 
   @override
@@ -10971,4 +10940,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String mushafKhatmaCompleteWardBody(int start, int end) {
     return 'ستُعلَّم صفحات ورد اليوم ($start – $end) منجزة ويتقدم وردك لليوم التالي.';
   }
+
+  @override
+  String get focusCustomizeSubtitle =>
+      'الدورة والتشغيل التلقائي والتنبيه والهدوء';
+
+  @override
+  String get focusStatsSubtitle => 'سلسلتك ودقائقك وأيام تحقيق الهدف';
+
+  @override
+  String get focusGroupTimeCycle => 'الوقت والدورة';
+
+  @override
+  String get focusGroupAutoStart => 'التشغيل التلقائي';
+
+  @override
+  String get focusGroupAlertsCalm => 'التنبيه والهدوء';
+
+  @override
+  String get focusRange7 => '٧ أيام';
+
+  @override
+  String get focusRange30 => '٣٠ يومًا';
+
+  @override
+  String get focusRangeAll => 'الكل';
+
+  @override
+  String get focusStatAllMinutes => 'دقائق كل السجل';
+
+  @override
+  String get focusStatGoalDaysRange => 'أيام حققت الهدف';
 }

@@ -10403,36 +10403,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get focusCustomizeTitle => 'Customize the oasis';
 
   @override
-  String get focusCustomizeSubtitle => 'Cycle, auto-start, alerts and calm';
-
-  @override
-  String get focusStatsSubtitle => 'Your streak, minutes and goal days';
-
-  @override
-  String get focusGroupTimeCycle => 'Time and cycle';
-
-  @override
-  String get focusGroupAutoStart => 'Auto-start';
-
-  @override
-  String get focusGroupAlertsCalm => 'Alerts and calm';
-
-  @override
-  String get focusRange7 => '7 days';
-
-  @override
-  String get focusRange30 => '30 days';
-
-  @override
-  String get focusRangeAll => 'All';
-
-  @override
-  String get focusStatAllMinutes => 'Minutes, all record';
-
-  @override
-  String get focusStatGoalDaysRange => 'Goal days';
-
-  @override
   String get focusLongBreak => 'Long break (minutes)';
 
   @override
@@ -11053,4 +11023,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String mushafKhatmaCompleteWardBody(int start, int end) {
     return 'Today\'s ward pages ($start – $end) will be marked done and your ward moves to the next day.';
   }
+
+  @override
+  String get focusCustomizeSubtitle => 'Cycle, auto-start, alerts and calm';
+
+  @override
+  String get focusStatsSubtitle => 'Your streak, minutes and goal days';
+
+  @override
+  String get focusGroupTimeCycle => 'Time and cycle';
+
+  @override
+  String get focusGroupAutoStart => 'Auto-start';
+
+  @override
+  String get focusGroupAlertsCalm => 'Alerts and calm';
+
+  @override
+  String get focusRange7 => '7 days';
+
+  @override
+  String get focusRange30 => '30 days';
+
+  @override
+  String get focusRangeAll => 'All';
+
+  @override
+  String get focusStatAllMinutes => 'Minutes, all time';
+
+  @override
+  String get focusStatGoalDaysRange => 'Goal days';
 }
