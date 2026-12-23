@@ -37,6 +37,7 @@ import '../rafiq/adhkar_hub_screen.dart';
 import '../rafiq/adhkar_reader_screen.dart';
 import '../rafiq/quran_screen.dart';
 import '../rafiq/rafiqi_screen.dart';
+import '../rafiq/sadaqah_screen.dart';
 import 'unified_search_controller.dart';
 import 'unified_search_feeds.dart';
 
@@ -337,6 +338,11 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
           await Navigator.push<void>(
             context,
             MaterialPageRoute<void>(builder: (_) => const RafiqiScreen()),
+          );
+        case 'sadaqah':
+          await Navigator.push<void>(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const SadaqahScreen()),
           );
       }
       return;

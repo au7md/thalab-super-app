@@ -32,7 +32,6 @@ extension ThalabHubBackup on ThalabHubService {
       'stats': {
         'pomodoroCount': pomodoroCount,
         'totalFocusMinutes': totalFocusMinutes,
-        'sadaqahDuaCount': sadaqahDuaCount,
       },
       'quran': {
         'bookmarks': qPrefs.getStringList('quran_bookmarks') ?? <String>[],
@@ -157,7 +156,6 @@ extension ThalabHubBackup on ThalabHubService {
       final s = decoded['stats'] as Map;
       putClampedInt('pomodoro_count', s['pomodoroCount'], 0, 10000000);
       putClampedInt('total_focus_minutes', s['totalFocusMinutes'], 0, 10000000);
-      putClampedInt('sadaqah_dua_count', s['sadaqahDuaCount'], 0, 10000000);
     }
     if (decoded['quran'] is Map) {
       final q = decoded['quran'] as Map;

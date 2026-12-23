@@ -120,7 +120,7 @@
   "settingsNoResultsTitle": "No setting by that name",
   "settingsNoResultsSub": "Try another word or part of the name, in Arabic or English.",
   "settingsThemeModeTitle": "Appearance mode",
-  "settingsThemeModeSub": "Light, dark, or follow the device system",
+  "settingsThemeModeSub": "Light or dark, confirmed before applying",
   "settingsAccentTitle": "Theme color",
   "settingsFontTitle": "App font",
   "settingsFontSub": "Cairo is the official font; Alexandria and Readex Pro are options for your comfort. Quran verses and adhkar keep their Quranic font.",
@@ -195,7 +195,7 @@
   "onboardingPermsRequired": "Enable these permissions so adhan and prayer times work correctly, then continue.",
   "settingsAccentSub": "The accent color used across the app",
   "settingsLanguageTitle": "App language",
-  "settingsLanguageSub": "Arabic or English (experimental)",
+  "settingsLanguageSub": "Arabic or English, confirmed before applying",
   "settingsDataPrivacyGroup": "Data & privacy",
   "settingsAboutGroup": "About & help",
   "settingsLicensesTitle": "Licenses & attribution",
@@ -276,7 +276,6 @@
   "accentAmethyst": "Luxury amethyst",
   "accentCrimson": "Warm crimson",
   "onboardingReadyTitle": "You're all set, {name}!",
-  "themeSystem": "📱 System",
   "gallerySearchHint": "Search by name, folder, month, or type…",
   "gallerySearchEnd": "End search",
   "gallerySearchClear": "Clear search",
@@ -1204,7 +1203,6 @@
   "commonCopied": "Copied ✓",
   "quickAgeTitle": "Exact age calculator",
   "quickPasswordTitle": "Password generator",
-  "quickTextTitle": "Text analyzer",
   "passwordNotStored": "Generated on your device only; never stored, logged, or backed up.",
   "videoStudioTitle": "Video editor studio",
   "videoStudioOpenFailed": "This video could not be opened for editing",
@@ -1394,12 +1392,12 @@
       }
     }
   },
-    "releaseNote121Mushaf": "The Quran reading screen is rebuilt: a cleaner bar, saved zoom, and a verse card with four actions.",
+  "releaseNote121Mushaf": "The Quran reading screen is rebuilt: a cleaner bar, saved zoom, and a verse card with four actions.",
   "releaseNote121Marks": "Marks and the khatma now live in the reading path, and the khatma is its own unit.",
   "releaseNote121Cards": "Share cards for the verse and the page, and juz or surah download for offline reading.",
   "releaseNote121Tafsir": "Verse tafsir from Tafsir al-Muyassar, credited to the Complex, with a tafsir card.",
   "releaseNote121Sources": "An open-licence fallback muezzin, and a Sources and credits screen naming every source.",
-"whatsNewOk": "Got it",
+  "whatsNewOk": "Got it",
   "updateAvailableTitle": "Version {version} is available",
   "@updateAvailableTitle": {
     "placeholders": {
@@ -1431,7 +1429,7 @@
   "developerHandleCopied": "Handle copied",
   "developerDuaTitle": "Ongoing charity & a prayer in absence",
   "developerDuaBody": "اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.",
-  "developerDuaButton": "Ameen • A sincere prayer ({count})",
+  "developerDuaButton": "Ameen • A sincere prayer",
   "developerContactTitle": "Contact the developer directly:",
   "developerWhatsapp": "WhatsApp",
   "developerFacebook": "Facebook",
@@ -1850,8 +1848,6 @@
   "moreToolAgeSubtitle": "Your age in years, months, and days",
   "moreToolPasswordTitle": "Passwords",
   "moreToolPasswordSubtitle": "Strong password generator",
-  "moreToolTextTitle": "Text analyzer",
-  "moreToolTextSubtitle": "Words, characters, and reading time",
   "moreToolQrTitle": "QR code maker",
   "moreToolQrSubtitle": "Text, link, Wi-Fi, and contact — on your device",
   "moreToolBackupTitle": "Backup",
@@ -1909,44 +1905,107 @@
   "vaultOrphanDeleteTitle": "Permanently delete the orphan content?",
   "vaultOrphanDeleteBody": "The encrypted index with no key will be deleted and cannot be recovered. The old vault is not touched. Afterwards you can create a new vault.",
   "vaultOrphanDeleted": "Orphan index deleted. You can now create a new vault.",
-    "mushafActionShare": "Share",
-    "mushafTafsirTitle": "Tafsir al-Muyassar",
+  "mushafActionShare": "Share",
+  "mushafTafsirTitle": "Tafsir al-Muyassar",
   "mushafTafsirRights": "Source: Tafsir al-Muyassar — King Fahd Glorious Quran Printing Complex, unmodified.",
-    "quranAudioTitle": "Recitation",
+  "quranAudioTitle": "Recitation",
   "quranAudioSurahLine": "Surah {name} — download the full surah",
-  "@quranAudioSurahLine": {"placeholders": {"name": {"type": "String"}}},
+  "@quranAudioSurahLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioReciterLine": "Reciter: {name}",
-  "@quranAudioReciterLine": {"placeholders": {"name": {"type": "String"}}},
+  "@quranAudioReciterLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioNote": "Audio is downloaded from AlQuran Cloud and kept on your device; no audio is bundled in the app.",
   "quranAudioDownloadSurah": "Download surah",
   "quranAudioDeleteSurah": "Delete surah download",
   "quranAudioDeleteAll": "Delete all downloads",
   "quranAudioDownloadingPercent": "Downloading… {percent}%",
-  "@quranAudioDownloadingPercent": {"placeholders": {"percent": {"type": "String"}}},
+  "@quranAudioDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioDownloadingUnknown": "Downloading…",
   "quranAudioCachedTotal": "On device: {size}",
-  "@quranAudioCachedTotal": {"placeholders": {"size": {"type": "String"}}},
+  "@quranAudioCachedTotal": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioMegabyte": "MB",
   "quranAudioKilobyte": "KB",
   "quranAudioDownloadFailed": "Download didn't finish ({code}), try again",
-  "@quranAudioDownloadFailed": {"placeholders": {"code": {"type": "String"}}},
-    "quranAudioPlay": "Play",
+  "@quranAudioDownloadFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "quranAudioPlay": "Play",
   "quranAudioPause": "Pause",
   "quranAudioPlayFailed": "Couldn't play — check your connection or download the surah",
   "quranAudioModeAyah": "Verse by verse",
   "quranAudioModeSurah": "Whole surah",
   "quranAudioSurahLineAyah": "Surah {name} — verse by verse with tracking",
-  "@quranAudioSurahLineAyah": {"placeholders": {"name": {"type": "String"}}},
+  "@quranAudioSurahLineAyah": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioAyahLine": "Verse {verse} of {total}",
-  "@quranAudioAyahLine": {"placeholders": {"verse": {"type": "String"}, "total": {"type": "String"}}},
+  "@quranAudioAyahLine": {
+    "placeholders": {
+      "verse": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioAyahPrev": "Previous verse",
   "quranAudioAyahNext": "Next verse",
   "quranAudioAyahCached": "{done} of {total} verses saved",
-  "@quranAudioAyahCached": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "@quranAudioAyahCached": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioAyahDownload": "Download the surah's verses",
   "quranAudioAyahDelete": "Delete the surah's verses",
   "quranAudioAyahDownloading": "Downloading… {done} of {total}",
-  "@quranAudioAyahDownloading": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "@quranAudioAyahDownloading": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "searchTitle": "Search everything",
   "searchHint": "Search in Rafiq…",
   "searchGroupAyahs": "Verses",
@@ -1959,18 +2018,33 @@
   "searchEmptyTitle": "No results",
   "searchEmptyHint": "Try a shorter word, or one without diacritics",
   "searchResultsSummary": "{count} results in {groups} categories",
-  "@searchResultsSummary": {"placeholders": {"count": {"type": "String"}, "groups": {"type": "String"}}},
+  "@searchResultsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
   "searchGroupCount": "{count}",
-  "@searchGroupCount": {"placeholders": {"count": {"type": "String"}}},
-"quranAudioOpen": "Recitation",
-"mushafTafsirCopy": "Copy tafsir",
-"mushafTafsir": "Tafsir",
+  "@searchGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quranAudioOpen": "Recitation",
+  "mushafTafsirCopy": "Copy tafsir",
+  "mushafTafsir": "Tafsir",
   "mushafTafsirShare": "Tafsir card",
   "mushafTafsirShareTitle": "Edit tafsir card",
   "mushafTafsirRightsLink": "Complex rights statement",
   "mushafTafsirRightsCopied": "Rights link copied",
   "mushafTafsirLoadFailed": "Couldn't load the tafsir, try again",
-"verseToolbarCopy": "Copy",
+  "verseToolbarCopy": "Copy",
   "verseCopiedToast": "Verse copied",
   "vaultSetupFailed": "Could not set up the vault. Try again",
   "vaultTimeoutRetry": "The vault did not respond in time and nothing changed. Try again.",
@@ -1999,7 +2073,13 @@
   "vaultBioOptionalAfter": "Optional — after creating your code",
   "vaultForgotFinalWarn": "If you forget your code you will never open the vault — there is no recovery. Keep it safe, and enable encrypted export after setup.",
   "vaultContinueWith": "Continue with {method}",
-  "@vaultContinueWith": {"placeholders": {"method": {"type": "String"}}},
+  "@vaultContinueWith": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
   "vaultNextEnterConfirm": "Next: enter your code, then confirm it once more",
   "vaultEnterCodeTitle": "Enter your code",
   "vaultConfirmCodeTitle": "Confirm your code",
@@ -2021,7 +2101,13 @@
   "vaultSearchInsideHint": "Search inside the vault…",
   "vaultEncryptedOnDevice": "Encrypted on your device",
   "vaultItemsInDrawers": "{count} items saved in 4 drawers",
-  "@vaultItemsInDrawers": {"placeholders": {"count": {"type": "int"}}},
+  "@vaultItemsInDrawers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vaultYourDrawers": "Your four drawers",
   "vaultEachDrawerPlace": "Each drawer has its place",
   "vaultDrawerAccountsDesc": "Passwords and sign-in details",
@@ -2272,17 +2358,21 @@
   "mushafAppearanceLight": "Light",
   "mushafAppearanceDark": "Dark",
   "mushafDownloadStartedOffline": "Started downloading the imaged mushaf pages for offline use",
-    "mushafDownloadByPart": "Download a juz or surah",
+  "mushafDownloadByPart": "Download a juz or surah",
   "mushafJuzTab": "Juz",
-  "mushafSurahTab": "Surahs",
+  "mushafSurahTab": "Surah",
   "mushafPagesRange": "Pages {from} – {to}",
   "@mushafPagesRange": {
     "placeholders": {
-      "from": {"type": "int"},
-      "to": {"type": "int"}
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
     }
   },
-"mushafDownloadAllPages": "Download all pages (604) to read without internet",
+  "mushafDownloadAllPages": "Download all pages (604) to read without internet",
   "mushafSurahTitle": "Surah {name}",
   "@mushafSurahTitle": {
     "placeholders": {
@@ -2391,7 +2481,6 @@
       }
     }
   },
-  "mushafJuzTab": "Juz",
   "mushafFilterFavorites": "Favorites",
   "mushafJuzTitle": "Juz {juz}",
   "@mushafJuzTitle": {
@@ -2414,7 +2503,6 @@
   "mushafFavAdd": "Add to favorites",
   "mushafQuranTitle": "Quran",
   "mushafRecentActivities": "Recent activity",
-  "mushafSurahTab": "Surah",
   "mushafJuzStartPage": "Starts on page {page}",
   "@mushafJuzStartPage": {
     "placeholders": {
@@ -2425,8 +2513,8 @@
   },
   "mushafSavedPages": "Saved pages",
   "mushafSavedVerseBadge": "Saved bookmark",
-    "mushafFavoritesTitle": "My marks and favourites",
-"mushafFavoritesEmptyTitle": "Nothing in favorites yet",
+  "mushafFavoritesTitle": "My marks and favourites",
+  "mushafFavoritesEmptyTitle": "Nothing in favorites yet",
   "mushafFavoritesEmptyBody": "Tap the star in the reader to save a surah, or bookmark a verse to keep it here.",
   "mushafRemoveBookmark": "Remove bookmark",
   "verseToolbarBookmark": "Bookmark",
@@ -3699,69 +3787,6 @@
   "passwordNumbers": "Numbers (0-9)",
   "passwordSymbols": "Special symbols (!@#$)",
   "passwordExcludeAmbiguous": "Exclude similar characters (O 0 l 1 I)",
-  "textSecondsShort": "{seconds}s",
-  "@textSecondsShort": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "textMinutesShort": "{minutes}m",
-  "@textMinutesShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "textMinutesSecondsShort": "{minutes}m {seconds}s",
-  "@textMinutesSecondsShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "textSummary": "Words: {words}, characters: {chars} (without spaces {charsNoSpace}), sentences: {sentences}, paragraphs: {paragraphs}, reading time approx. {readTime}",
-  "@textSummary": {
-    "placeholders": {
-      "words": {
-        "type": "int"
-      },
-      "chars": {
-        "type": "int"
-      },
-      "charsNoSpace": {
-        "type": "int"
-      },
-      "sentences": {
-        "type": "int"
-      },
-      "paragraphs": {
-        "type": "int"
-      },
-      "readTime": {
-        "type": "String"
-      }
-    }
-  },
-  "textInputLabel": "Text",
-  "textInputHint": "Type or paste text here...",
-  "textPaste": "Paste",
-  "textClear": "Clear",
-  "textStatWords": "Words",
-  "textStatChars": "Characters",
-  "textStatNoSpaces": "Without spaces",
-  "textStatSentences": "Sentences",
-  "textStatParagraphs": "Paragraphs",
-  "textStatLines": "Lines",
-  "textStatReadingTime": "Reading time",
-  "textStatSpeakingTime": "Speaking time",
-  "textTimesHint": "Reading and speaking times are approximate (180 and 130 words/minute), and characters are counted by Unicode code points so emoji are not double-counted.",
   "percentValue": "{value}%",
   "@percentValue": {
     "placeholders": {
@@ -4002,14 +4027,6 @@
   "rafiqBannerKindDua": "Supplication",
   "rafiqBannerKindSalawat": "Blessings on the Prophet",
   "rafiqHomeArkanak": "Your corners",
-  "rafiqHomePageLabel": "Page {page}",
-  "@rafiqHomePageLabel": {
-    "placeholders": {
-      "page": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqHomeTimelyMiddayShort": "Midday adhkar",
   "rafiqHomeMushafSurahSub": "{surah} • Continue your wird",
   "@rafiqHomeMushafSurahSub": {
@@ -4656,9 +4673,6 @@
       }
     }
   },
-  "rafiqHomeTodayWird": "Your wird today",
-  "rafiqHomeTodayWirdSub": "A calm summary of your day",
-  "rafiqHomeTasbihCountLabel": "Tasbih count",
   "rafiqHomeEndTitle": "May Allah accept it from you, Ahmed",
   "calendarGregorianMonthYear": "{month} {year}",
   "@calendarGregorianMonthYear": {
@@ -4768,8 +4782,8 @@
   "mushafSearchWordNoResultsHint": "Try one word from the verse text without diacritics, or a short phrase from it.",
   "mushafSearchOfflineNote": "Search works offline from the verse text already kept for the verse card and sharing; highlighting is on the result snippet only, and tapping a result opens its scanned page with the verse card.",
   "mushafSearchQuickPages": "Quick pages",
-    "mushafSharePageCard": "Share page as image",
-"mushafSettingsTitle": "Mushaf settings",
+  "mushafSharePageCard": "Share page as image",
+  "mushafSettingsTitle": "Mushaf settings",
   "mushafKeepAwake": "Keep the screen on while reading",
   "mushafShowPageNumber": "Show the page number",
   "mushafPageVersesStrip": "Verses on this page",
@@ -5455,7 +5469,6 @@
   "studentsMarkTaskUndone": "Mark task not done today",
   "settingsAccentApply": "Apply color",
   "settingsAccentActive": "Current color",
-  "sadaqahLocalNote": "The Ameen counter is local to this device only; the app collects no donations.",
   "studentsUndo": "Undo",
   "studentsSummarySubjects": "Subjects: {count}",
   "@studentsSummarySubjects": {
@@ -5704,9 +5717,8 @@
   },
   "focusStatWeekDeltaSame": "This week matches last week",
   "moreHubShareSubtitle": "Share Thalab with someone you love",
-  "moreSadaqahTitle": "Ongoing charity 🌿",
+  "moreSadaqahTitle": "Ongoing charity",
   "moreSadaqahSubtitle": "A good deed whose effect lasts",
-  "moreSadaqahTodayIdea": "Today's good-deed idea",
   "moreSadaqahIdea1": "Smile at someone you meet and greet them warmly",
   "moreSadaqahIdea2": "Water a plant or a tree near you",
   "moreSadaqahIdea3": "Call a relative or friend you have not checked on in a while",
@@ -5737,7 +5749,6 @@
   "moreNotesUnpin": "Unpin",
   "moreNotesEdit": "Edit",
   "moreNotesNoResults": "No notes match your search",
-  "moreSadaqahStreakTitle": "Your streak",
   "moreSadaqahStreakDays": "{count} days in a row",
   "@moreSadaqahStreakDays": {
     "placeholders": {
@@ -5806,7 +5817,7 @@
     }
   },
   "developerAboutTitle": "The maker of Thalab 🌿",
-  "developerAboutBody": "Ahmed Mohamed Ahmed, developer of Thalab: one Arabic home for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.",
+  "developerAboutBody": "Ahmed Mohamed Ahmed, developer of Thalab: one home in Arabic and English for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.",
   "developerSectionsTitle": "The four sections of Thalab",
   "developerEmailLabel": "Email",
   "developerEmailCopied": "Email copied",
@@ -5878,14 +5889,38 @@
     }
   },
   "mushafCompletePageNumber": "Complete page {page}",
-  "@mushafCompletePageNumber": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafCompletePageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardProgress": "Today's ward: {done} of {total} • {remaining} left",
-  "@mushafKhatmaWardProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "remaining": {"type": "int"}}},
+  "@mushafKhatmaWardProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
   "mushafNextPage": "Next page",
   "mushafPreviousPage": "Previous page",
   "mushafKhatmaCompleteInReader": "Complete page by page in the reader: completing a page moves to the next, and the last ward page completes the ward",
   "mushafKhatmaWardPage": "Page {page}",
-  "@mushafKhatmaWardPage": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafKhatmaWardPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPageDone": "Done",
   "mushafKhatmaPageCurrent": "Current",
   "mushafKhatmaPageNext": "Next",
@@ -5901,7 +5936,13 @@
   "quranAudioRepeatForever": "Endless",
   "quranAudioPauseBetween": "Pause after each ayah",
   "quranAudioPauseSeconds": "{seconds}s",
-  "@quranAudioPauseSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "@quranAudioPauseSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "quranAudioShowText": "Show ayah text while listening",
   "quranAudioBack": "Back 10 seconds",
   "quranAudioForward": "Forward 10 seconds",
@@ -5912,20 +5953,123 @@
   "mushafKhatmaCompletedSection": "Completed",
   "mushafKhatmaLate": "Late",
   "mushafKhatmaNumbered": "Khatma {number}",
-  "@mushafKhatmaNumbered": {"placeholders": {"number": {"type": "int"}}},
+  "@mushafKhatmaNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaJourney": "{days}-day journey",
-  "@mushafKhatmaJourney": {"placeholders": {"days": {"type": "int"}}},
+  "@mushafKhatmaJourney": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPagesDaily": "{count} pages a day",
-  "@mushafKhatmaPagesDaily": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaPagesDaily": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardDay": "Day {day} ward",
-  "@mushafKhatmaWardDay": {"placeholders": {"day": {"type": "int"}}},
+  "@mushafKhatmaWardDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaSinceDays": "{count, plural, =1{1 day late} other{{count} days late}}",
-  "@mushafKhatmaSinceDays": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaSinceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardStart": "Start from",
   "mushafKhatmaWardResume": "Resume from",
   "mushafKhatmaWardEnd": "Finish at",
   "mushafKhatmaResume": "Resume",
   "mushafKhatmaWardDone": "Completed",
   "mushafKhatmaCompleteWardBody": "Today's ward pages ({start} – {end}) will be marked done and your ward moves to the next day.",
-  "@mushafKhatmaCompleteWardBody": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}}
+  "@mushafKhatmaCompleteWardBody": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "focusCustomizeSubtitle": "Cycle, auto-start, alerts and calm",
+  "focusStatsSubtitle": "Your streak, minutes and goal days",
+  "focusGroupTimeCycle": "Time and cycle",
+  "focusGroupAutoStart": "Auto-start",
+  "focusGroupAlertsCalm": "Alerts and calm",
+  "focusRange7": "7 days",
+  "focusRange30": "30 days",
+  "focusRangeAll": "All",
+  "focusStatAllMinutes": "Minutes, all time",
+  "focusStatGoalDaysRange": "Goal days",
+  "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
+  "sadaqahSeedTitle": "Today's seed",
+  "sadaqahWeekPath": "Your path this week",
+  "sadaqahPlantFromRafiq": "Plant from within Rafiq",
+  "sadaqahPlantShareVerse": "Share a verse",
+  "sadaqahPlantDuaParents": "Pray for your parents",
+  "sadaqahPlantDedicateTasbih": "Dedicate your tasbih",
+  "sadaqahKindKnowledge": "Beneficial knowledge",
+  "sadaqahKindDua": "A prayer",
+  "sadaqahKindHelp": "Helping",
+  "sadaqahKindHarm": "Removing harm",
+  "sadaqahKindFeed": "Feeding & watering",
+  "sadaqahKindKinship": "Keeping kinship",
+  "sadaqahKindWord": "A kind word",
+  "sadaqahKindPlant": "Planting",
+  "sadaqahLogTitle": "Your impact log",
+  "sadaqahLogEmpty": "Nothing planted here yet; today's seed is the first step.",
+  "sadaqahKindsPlanted": "{count} kinds of good planted",
+  "@sadaqahKindsPlanted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sadaqahAdherence": "Your consistency over 30 days: {percent}%",
+  "@sadaqahAdherence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsConfirmApply": "Confirm & apply",
+  "settingsCurrentChoice": "Current",
+  "settingsPendingHint": "Choose, then confirm — nothing changes before that",
+  "settingsTextSizeTitle": "App text size",
+  "settingsTextSizeSub": "Interface text size on top of your device scaling, safely capped",
+  "settingsTextSizeSmall": "Smaller",
+  "settingsTextSizeNormal": "Normal",
+  "settingsTextSizeLarge": "Larger",
+  "settingsTextSizeLargest": "Largest",
+  "settingsReduceMotion": "Reduce motion",
+  "settingsReduceMotionSub": "Calmer, shorter motion in the app, on top of your device setting",
+  "settingsVaultOpenTitle": "Secret fox pocket",
+  "settingsVaultOpenSub": "Your accounts, notes, files and capsules behind their lock",
+  "settingsFocusTitle": "Focus oasis",
+  "settingsFocusSub": "The focus timer, its customization and stats, in its place",
+  "settingsGroupAppearanceSub": "Mode, color, font, text size and widgets",
+  "settingsGroupLanguageSub": "Arabic or English, with confirmation",
+  "settingsGroupNotificationsSub": "Adhan, adhkar and notifications",
+  "settingsGroupDataSub": "Backup, pocket and privacy",
+  "settingsGroupExperienceSub": "Haptics, motion, updates and focus",
+  "settingsGroupAboutSub": "Sources, licenses, help and version"
 }

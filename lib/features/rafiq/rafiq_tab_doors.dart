@@ -6,7 +6,7 @@ part of 'rafiq_tab.dart';
 extension _RafiqTabDoors on _RafiqTabState {
   /// رئيسية v15 كما اعتُمدت من المحاكي بالظبط: بنتو كبير متوازن
   /// قابل للتمرير، المصحف بلاطة طويلة وجنبه الأذكار والسبحة،
-  /// ثم القبلة والتقويم، فرمضان ورفيقي وملخص ورد اليوم.
+  /// ثم القبلة والتقويم، فرمضان، فرفيقي وصدقة جارية جنب بعض.
   Widget _doorsGrid() {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -483,8 +483,8 @@ extension _RafiqTabDoors on _RafiqTabState {
         children: [
           title(l10n.rafiqHomeTileRafiqi),
           const SizedBox(height: 4),
-          sub(l10n.rafiqHomeRafiqiValue),
-          const SizedBox(height: 15),
+          sub(l10n.rafiqHomeRafiqiValue, size: 12.5),
+          const SizedBox(height: 13),
           Row(
             children: [
               for (var i = 0; i < 5; i++) ...[
@@ -540,74 +540,52 @@ extension _RafiqTabDoors on _RafiqTabState {
       ),
     );
 
-    Widget summaryNum(String value, String label) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.06)
-            : Colors.white.withValues(alpha: 0.78),
-        borderRadius: BorderRadius.circular(21),
-      ),
-      child: Column(
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 19,
-                height: 1.3,
-                fontWeight: FontWeight.w900,
-                color: ink,
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(fontSize: 12, height: 1.3, color: muted),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    final summary = card(
+    // صدقة جارية جنب رفيقي بنفس أسلوب البطاقات: بذرة اليوم
+    // وسلسلة الأيام، والضغط يفتح الركن في رفيق.
+    final sadaqahIdea = sadaqahIdeaOfDay(l10n, DateTime.now());
+    final sadaqah = card(
       index: 7,
-      height: 146,
-      colors: const [Color(0xFFFFFFFF), Color(0xFFF4EAD6)],
-      label: l10n.rafiqHomeTodayWird,
+      height: 122,
+      colors: const [Color(0xFFE3EFD8), Color(0xFFFFFDF8)],
+      label:
+          '${l10n.moreSadaqahTitle}${l10n.commonSemanticSeparator}$sadaqahIdea',
+      onTap: () => _open(const SadaqahScreen()),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          title(l10n.rafiqHomeTodayWird),
-          const SizedBox(height: 4),
-          sub(l10n.rafiqHomeTodayWirdSub),
-          const SizedBox(height: 7),
           Row(
             children: [
-              Expanded(
-                child: summaryNum(
-                  '$_adhkarDoneCount/$_adhkarTotal',
-                  timely.title,
-                ),
+              Expanded(child: title(l10n.moreSadaqahTitle, size: 18)),
+              Icon(
+                _sadaqahDoneToday
+                    ? Icons.check_circle_rounded
+                    : Icons.eco_rounded,
+                size: 21,
+                color: ThalabPalette.readable(context, const Color(0xFF41652F)),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: summaryNum(
-                  l10n.rafiqHomePageLabel('$_lastMushafPage'),
-                  l10n.rafiqHomeTileMushaf,
-                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          sub(sadaqahIdea, size: 12.5),
+          const Spacer(),
+          Row(
+            children: [
+              Icon(
+                Icons.local_fire_department_rounded,
+                size: 16,
+                color: ThalabPalette.readable(context, const Color(0xFFB83A18)),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
               Expanded(
-                child: summaryNum(
-                  '$_tasbihCurrent',
-                  l10n.rafiqHomeTasbihCountLabel,
+                child: Text(
+                  l10n.moreSadaqahStreakDays(_sadaqahStreak),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: muted,
+                  ),
                 ),
               ),
             ],
@@ -642,9 +620,13 @@ extension _RafiqTabDoors on _RafiqTabState {
         const SizedBox(height: 10),
         ramadan,
         const SizedBox(height: 10),
-        rafiqi,
-        const SizedBox(height: 10),
-        summary,
+        Row(
+          children: [
+            Expanded(child: rafiqi),
+            const SizedBox(width: 10),
+            Expanded(child: sadaqah),
+          ],
+        ),
         const SizedBox(height: 18),
         // نهاية نظيفة: الرسالة وحدها، بلا سطر شرح تحتها.
         FadeSlideIn(

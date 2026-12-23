@@ -87,7 +87,12 @@ void main() {
     expect(find.text('الإعدادات والتخصيص'), findsOneWidget);
     expect(find.text('المظهر والهوية اللونية'), findsOneWidget);
     expect(find.text('اللغة / Language'), findsOneWidget);
-    expect(find.text('العربية'), findsOneWidget);
+    // المجموعات مطوية: فتح مجموعة اللغة يعرض اختياريها.
+    await t.ensureVisible(find.text('اللغة / Language'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('اللغة / Language'));
+    await t.pumpAndSettle();
+    expect(find.text('العربية'), findsWidgets);
     expect(find.text('English'), findsOneWidget);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
@@ -112,17 +117,20 @@ void main() {
     await _pump(t, const AppSettingsScreen());
     expect(find.text('الإعدادات والتخصيص'), findsOneWidget);
 
-    // بطاقة اللغة تحت المظهر في الإعدادات المتكاملة: مرّر إليها أولًا.
-    await t.scrollUntilVisible(
-      find.text('English'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    // scrollUntilVisible يقف عند بناء العنصر في ذاكرة القائمة قبل
-    // ظهوره فعليًا؛ ensureVisible يجلبه داخل الشاشة قبل النقر.
+    // مجموعة اللغة مطوية: افتحها، اختر English معلّقة، ثم أكّد —
+    // مجرد الضغط لا يغيّر اللغة بأمر أحمد.
+    await t.ensureVisible(find.text('اللغة / Language'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('اللغة / Language'));
+    await t.pumpAndSettle();
     await t.ensureVisible(find.text('English'));
     await t.pumpAndSettle();
     await t.tap(find.text('English'));
+    await t.pumpAndSettle();
+    expect(LocaleController.instance.locale.value, LocaleController.arabic);
+    await t.ensureVisible(find.text('تأكيد وتفعيل'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('تأكيد وتفعيل'));
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }

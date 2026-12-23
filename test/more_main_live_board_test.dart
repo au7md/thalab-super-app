@@ -9,7 +9,7 @@ import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_hub_screen.dart';
 import 'package:thalab_app/features/more/quick_notes_screen.dart';
-import 'package:thalab_app/features/more/sadaqah_screen.dart';
+import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
@@ -48,21 +48,36 @@ void main() {
     // بلا AppBar تقليدي.
     expect(find.byType(AppBar), findsNothing);
 
-    // هوية وصدقة وطلاب/تركيز وجيب.
+    // هوية وطلاب/تركيز وجيب — وصدقة جارية نُقلت لرفيق فلا بطاقة
+    // ولا اسم لها في المزيد.
     expect(find.byKey(const ValueKey('more-identity')), findsOneWidget);
-    expect(find.byKey(const ValueKey('more-sadaqah-card')), findsOneWidget);
-    expect(find.text('صدقة جارية 🌿'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-sadaqah-card')), findsNothing);
+    expect(find.text('صدقة جارية'), findsNothing);
     expect(find.text('ركن الطلاب'), findsOneWidget);
     expect(find.text('واحة التركيز'), findsOneWidget);
     expect(find.text('جيب الثعلب السري'), findsOneWidget);
 
     // صندوق الأدوات مرة واحدة وكروت مستقلة بترتيب التصميم.
     expect(find.text('صندوق الأدوات'), findsOneWidget);
-    for (final id in ['age', 'password', 'text', 'qr', 'backup', 'notes']) {
+    for (final id in ['age', 'password', 'notes', 'qr', 'backup']) {
       expect(find.byKey(ValueKey('more-tool-$id')), findsOneWidget, reason: id);
     }
     expect(find.byKey(const ValueKey('more-tool-share')), findsOneWidget);
     expect(find.text('ملاحظات سريعة'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-tool-text')), findsNothing);
+    expect(find.text('محلل النصوص'), findsNothing);
+    // الملاحظات السريعة مكان المحلل: بعد كلمات المرور وقبل QR.
+    final notesY = tester
+        .getTopLeft(find.byKey(const ValueKey('more-tool-notes')))
+        .dy;
+    final passwordY = tester
+        .getTopLeft(find.byKey(const ValueKey('more-tool-password')))
+        .dy;
+    final qrY = tester
+        .getTopLeft(find.byKey(const ValueKey('more-tool-qr')))
+        .dy;
+    expect(notesY, greaterThan(passwordY));
+    expect(notesY, lessThan(qrY));
     expect(find.text('مشاركة التطبيق'), findsOneWidget);
 
     // لا عنوان فاصل للملاحظات/المشاركة، ولا محذوفات، ولا تكرار
@@ -310,7 +325,7 @@ void main() {
         SadaqahPrefs.reminderEnabled,
         SadaqahPrefs.reminderHour,
         SadaqahPrefs.reminderMinute,
-        SadaqahPrefs.duaCount,
+        SadaqahPrefs.doneLog,
         quickNotesPrefsKey,
       ]) {
         expect(isBackupAllowedKey(key), isTrue, reason: key);
@@ -323,6 +338,7 @@ void main() {
         'sadaqah_reminder_enabled',
         'sadaqah_reminder_hour',
         'sadaqah_reminder_min',
+        'sadaqah_dua_count',
       ]) {
         expect(isBackupAllowedKey(key), isFalse, reason: key);
       }
@@ -333,14 +349,12 @@ void main() {
         SadaqahPrefs.reminderMinute: 90,
         SadaqahPrefs.streakDays: -3,
         SadaqahPrefs.totalDays: 999999999,
-        SadaqahPrefs.duaCount: -1,
         'sadaqah_streak': 50,
       });
       expect(prefs.getInt(SadaqahPrefs.reminderHour), 23);
       expect(prefs.getInt(SadaqahPrefs.reminderMinute), 59);
       expect(prefs.getInt(SadaqahPrefs.streakDays), 0);
       expect(prefs.getInt(SadaqahPrefs.totalDays), 10000000);
-      expect(prefs.getInt(SadaqahPrefs.duaCount), 0);
       expect(prefs.getInt('sadaqah_streak'), isNull);
     },
   );

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 /// منطق الأدوات الصغيرة الثلاث النقي (بدون Flutter) حتى يُختبر
-/// مباشرة: عمر، كلمات مرور، محلل نصوص.
+/// مباشرة: عمر وكلمات مرور فقط؛ محلل النصوص حُذف نهائيًا.
 /// (النسبة المئوية وفرق التواريخ محذوفتان نهائيًا بدوالهما.)
 
 // ------------------------------------------------------------------- العمر
@@ -136,59 +136,4 @@ double passwordEntropyBits(int length, List<int> setSizes) {
   }
   if (count <= 0) return 0;
   return math.log(count) / math.ln2;
-}
-
-// ------------------------------------------------------------------- النص
-class TextStats {
-  final int words;
-  final int chars; // نقاط يونيكود لا وحدات UTF-16
-  final int charsNoSpace;
-  final int sentences;
-  final int paragraphs; // مفصولة بسطر فارغ
-  final int lines;
-  const TextStats({
-    required this.words,
-    required this.chars,
-    required this.charsNoSpace,
-    required this.sentences,
-    required this.paragraphs,
-    required this.lines,
-  });
-}
-
-TextStats analyzeText(String raw) {
-  final text = raw.trim();
-  if (text.isEmpty) {
-    return const TextStats(
-      words: 0,
-      chars: 0,
-      charsNoSpace: 0,
-      sentences: 0,
-      paragraphs: 0,
-      lines: 0,
-    );
-  }
-  // كلمة = مقطع فيه حرف أو رقم؛ علامة ترقيم وحدها ليست كلمة.
-  final wordRe = RegExp(r'[\p{L}\p{N}]', unicode: true);
-  final words = text
-      .split(RegExp(r'\s+'))
-      .where((t) => wordRe.hasMatch(t))
-      .length;
-  final sentences = text
-      .split(RegExp(r'[.!؟?!۔\n]+'))
-      .where((s) => s.trim().isNotEmpty)
-      .length;
-  final paragraphs = text
-      .split(RegExp(r'\n\s*\n'))
-      .where((s) => s.trim().isNotEmpty)
-      .length;
-  final lines = text.split('\n').where((s) => s.trim().isNotEmpty).length;
-  return TextStats(
-    words: words,
-    chars: raw.runes.length,
-    charsNoSpace: raw.replaceAll(RegExp(r'\s'), '').runes.length,
-    sentences: sentences,
-    paragraphs: paragraphs,
-    lines: lines,
-  );
 }

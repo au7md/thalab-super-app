@@ -54,33 +54,28 @@ void main() {
     'report_problem',
   ];
 
-  test('السجل للباقي فقط: طلاب/تركيز/جيب/صدقة/أدوات/نسخ/ملاحظات', () {
+  test('السجل للباقي فقط: طلاب/تركيز/جيب/أدوات/نسخ/ملاحظات (صدقة في رفيق)', () {
     expect(MoreRegistry.all.map((t) => t.id), [
       'student_hub',
       'focus',
       'vault',
-      'sadaqah',
       'age',
       'password',
-      'text',
+      'notes',
       'qr',
       'backup',
-      'notes',
     ]);
-    expect(MoreRegistry.smallTools.map((t) => t.id), [
-      'age',
-      'password',
-      'text',
-    ]);
+    expect(MoreRegistry.smallTools.map((t) => t.id), ['age', 'password']);
+    // محلل النصوص محذوف نهائيًا، والملاحظات السريعة مكانه.
+    expect(MoreRegistry.byId('text'), isNull);
     for (final id in removedIds) {
       expect(MoreRegistry.byId(id), isNull, reason: id);
     }
-    // الأدوات الصغيرة ثلاث فقط بأيقونات موحّدة الأسلوب؛ صدقة
+    // الأداتان الصغيرتان فقط بأيقونات موحّدة الأسلوب؛ صدقة
     // والملاحظات كارتان عاديان في السجل لا داخل ورقة الأدوات.
     expect(MoreRegistry.smallTools.map((t) => t.icon).toSet(), {
       QuickUtilitiesSheet.ageIcon,
       QuickUtilitiesSheet.passwordIcon,
-      QuickUtilitiesSheet.textIcon,
     });
   });
 

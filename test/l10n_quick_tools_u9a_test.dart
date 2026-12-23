@@ -1,4 +1,4 @@
-// توطين الأدوات الصغيرة الخمس: العربية كما كانت والإنجليزية بلا عربية.
+// توطين الأدوات الصغيرة: العربية كما كانت والإنجليزية بلا عربية.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +19,6 @@ void main() {
     for (final text in [
       en.agePickHint,
       en.passwordExcludeAmbiguous,
-      en.textTimesHint,
       en.percentValue('50'),
     ]) {
       expect(arabic.hasMatch(text), isFalse, reason: text);

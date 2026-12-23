@@ -33,8 +33,8 @@ import '../../core/error_log.dart';
 /// 🌿 بطاقة تعريف المطوّر، شمس/قمر)، ويدجت هوية ديناميكية بالثعلب، كارت
 /// صدقة جارية عريض، طلاب وتركيز متوازيتان، «جيب الثعلب السري»
 /// عريض داكن، ثم «صندوق الأدوات» وكروت مستقلة مفرودة (عمر،
-/// كلمات مرور، محلل نصوص، QR، نسخ احتياطي، ملاحظات سريعة،
-/// مشاركة التطبيق) بلا أي عنوان فاصل آخر وبلا تكرار ملف/إعدادات
+/// كلمات مرور، ملاحظات سريعة مكان محلل النصوص المحذوف، QR،
+/// نسخ احتياطي، مشاركة التطبيق) بلا أي عنوان فاصل آخر وبلا تكرار ملف/إعدادات
 /// أسفل الصفحة.
 class MoreHubScreen extends StatefulWidget {
   const MoreHubScreen({super.key});
@@ -168,11 +168,10 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final student = MoreRegistry.byId('student_hub')!;
     final focus = MoreRegistry.byId('focus')!;
     final pocket = MoreRegistry.byId('vault')!;
-    final sadaqah = MoreRegistry.byId('sadaqah')!;
     // كروت صندوق الأدوات بترتيب التصميم، والملاحظات والمشاركة
     // كروت عادية ضمن نفس التتابع بلا عنوان فاصل.
     final toolbox = [
-      for (final id in ['age', 'password', 'text', 'qr', 'backup', 'notes'])
+      for (final id in ['age', 'password', 'notes', 'qr', 'backup'])
         MoreRegistry.byId(id)!,
     ];
 
@@ -206,14 +205,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ],
                 const SizedBox(height: 14),
                 enter(_buildIdentity(context)),
-                const SizedBox(height: 13),
-                enter(
-                  MoreSadaqahCard(
-                    key: const ValueKey('more-sadaqah-card'),
-                    tool: sadaqah,
-                    onTap: () => _openTool(sadaqah),
-                  ),
-                ),
                 const SizedBox(height: 13),
                 enter(
                   Row(
@@ -297,7 +288,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 
   /// العنوان وثلاثة اختصارات متناسقة في نهاية الصف (أعلى اليسار
   /// في RTL): ترس إعدادات، ورقة 🌿 تفتح بطاقة تعريف المطوّر
-  /// (صدقة جارية بكارتها المستقل أسفلها)، شمس/قمر يبدّل فعليًا.
+  /// شمس/قمر يبدّل فعليًا.
   Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(

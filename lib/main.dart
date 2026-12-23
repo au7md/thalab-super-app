@@ -42,7 +42,7 @@ import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/rafiqi_screen.dart';
 import 'features/rafiq/rafiq_tab.dart';
 import 'features/more/more_hub_screen.dart';
-import 'features/more/sadaqah_screen.dart';
+import 'features/rafiq/sadaqah_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/focus/pomodoro_screen.dart';
 import 'core/vault_visibility.dart';
@@ -140,10 +140,26 @@ const double textScaleCap = 1.6;
 /// التكبير المفيد ويمنع الفيض. الحد الأدنى 1.0 يمنع تصغيرًا يخلّ
 /// بمقاسات الشاشات.
 Widget buildAppShell(BuildContext context, Widget? child) =>
-    MediaQuery.withClampedTextScaling(
-      minScaleFactor: 1.0,
-      maxScaleFactor: textScaleCap,
-      child: ThalabBackground(child: child ?? const SizedBox.shrink()),
+    ValueListenableBuilder<double>(
+      valueListenable: ThemeController.instance.textScale,
+      builder: (_, userScale, __) => ValueListenableBuilder<bool>(
+        valueListenable: ThemeController.instance.reduceMotion,
+        builder: (context, reduceMotion, __) {
+          final media = MediaQuery.of(context);
+          // تكبير النظام × اختيار المستخدم، محصورًا حتى لا
+          // تفيض الشاشات ثابتة المقاسات ولا يصغر النص عبثًا.
+          final effective =
+              (media.textScaler.scale(1).clamp(1.0, textScaleCap) * userScale)
+                  .clamp(0.9, textScaleCap);
+          return MediaQuery(
+            data: media.copyWith(
+              textScaler: TextScaler.linear(effective),
+              disableAnimations: media.disableAnimations || reduceMotion,
+            ),
+            child: ThalabBackground(child: child ?? const SizedBox.shrink()),
+          );
+        },
+      ),
     );
 
 /// تهيئة الخدمات الثقيلة بالتوازي مع شاشة الافتتاح. لا تُرمي أخطاء أبداً.
@@ -238,9 +254,8 @@ class _ThalabAppState extends State<ThalabApp> {
                 valueListenable: LocaleController.instance.locale,
                 builder: (_, currentLocale, __) {
                   // الوضع الصريح (فاتح/داكن) يبني ثيمه وحده عند
-                  // الفتح بدل بناء الثيمين معًا في أول إطار؛ وحسب
-                  // النظام يبنيهما لأنه قد يتبدل. عند تبديل الوضع
-                  // لاحقًا يُبنى الثيم الآخر في تلك اللحظة فقط.
+                  // الفتح بدل بناء الثيمين معًا في أول إطار؛ وعند
+                  // تبديل الوضع لاحقًا يُبنى الثيم الآخر وقتها فقط.
                   // انتقال SharedAxis الموحّد يسري من الثيم على كل
                   // مسار في التطبيق، حتى الشاشات التي تدفع بنفسها.
                   final lightTheme = currentMode == ThemeMode.dark
@@ -262,11 +277,9 @@ class _ThalabAppState extends State<ThalabApp> {
                     theme: lightTheme ?? darkTheme,
                     darkTheme: darkTheme ?? lightTheme,
                     themeMode: currentMode,
-                    // سقف لتكبير خط النظام: بعض الشاشات مبنية على
-                    // مقاسات ثابتة، وتكبير أندرويد XXL كان بيفيض
-                    // فيها. السقف 1.6 (نفس سقف شاشة الأذان والقارئ)
-                    // بيحفظ التكبير المفيد ويمنع الفيض، والحد الأدنى
-                    // 1.0 يحترم من صغّر الخط.
+                    // سقف لتكبير الخط (نظام × اختيار المستخدم من
+                    // الإعدادات): بعض الشاشات ثابتة المقاسات،
+                    // فالسقف 1.6 يحفظ التكبير المفيد ويمنع الفيض.
                     builder: buildAppShell,
                     locale: currentLocale,
                     supportedLocales: LocaleController.supported,
@@ -457,11 +470,10 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _select(
-      payload == 'pocket_capsule' ||
-              payload == 'sadaqah' ||
-              payload == 'age' ||
-              payload == 'pomodoro'
+      payload == 'pocket_capsule' || payload == 'age' || payload == 'pomodoro'
           ? 3
+          : payload == 'sadaqah'
+          ? 0
           : widgetPayloadTab(payload),
     );
     final screen = switch (payload) {

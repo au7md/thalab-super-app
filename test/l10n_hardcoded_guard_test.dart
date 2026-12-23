@@ -73,7 +73,7 @@ const _extractedFiles = [
   'lib/features/more/more_registry.dart',
   'lib/features/more/more_hub_screen.dart',
   'lib/features/more/more_hub_widgets.dart',
-  'lib/features/more/sadaqah_screen.dart',
+  'lib/features/rafiq/sadaqah_screen.dart',
   'lib/features/more/quick_notes_screen.dart',
   // G4: لوحاتي موطّنة من اليوم الأول.
   'lib/features/media/gallery_collage.dart',
@@ -240,7 +240,7 @@ const _extractedFiles = [
   'lib/features/music/audio_channel_hub.dart',
   // U9أ: الأدوات السريعة (رموز وحدات ثابتة والعرض من ARB).
   'lib/features/more/utilities/quick_tool_bodies.dart',
-  'lib/features/more/utilities/quick_tool_bodies_text.dart',
+  'lib/features/more/utilities/quick_tool_bodies_password.dart',
   'lib/features/more/utilities/quick_tools_math.dart',
   'lib/features/more/utilities/quick_utilities.dart',
   // U9ب: الملف الشخصي والتراخيص والنسخ الاحتياطي.
@@ -369,8 +369,6 @@ const _allowlistedLiterals = {
   'تسجيل',
   // مطابقة رسالة خطأ النظام الأصلي في القاصّ، لا نص واجهة (U8ب).
   'غير AAC',
-  // علامات ترقيم تقسيم الجمل في محلل النصوص، لا نص واجهة (U9أ).
-  r'[.!؟?!۔\n]+',
   // أرقام مشرقية/فارسية وفواصل عربية تُقرأ من إدخال المستخدم (U10).
   '۰۱۲۳۴۵۶۷۸۹', '٫', '٬',
   // أسماء أيام قديمة مخزّنة في الجداول تُرحَّل لرموز ثابتة (U10).

@@ -54,6 +54,12 @@ enum SettingsDestination {
 
   /// قاعدة تخصيص ويدجت الشاشة الرئيسية داخل إعدادات «المزيد».
   widgetCustomization,
+
+  /// جيب الثعلب نفسه (قفلُه وإعداداته يعيشان داخله).
+  vault,
+
+  /// واحة التركيز (تخصيص المؤقّت يعيش داخلها).
+  focus,
 }
 
 /// مجموعات داخل شاشة الإعدادات يمكن التمرير إليها من نتيجة بحث.
@@ -102,11 +108,9 @@ const List<SettingsEntry> kSettingsMap = [
       'الوضع الليلي',
       'الوضع الفاتح',
       'الداكن',
-      'حسب النظام',
       'الثيم',
       'dark mode',
       'light mode',
-      'system theme',
       'night',
     ],
   ),
@@ -131,6 +135,20 @@ const List<SettingsEntry> kSettingsMap = [
       'Cairo',
       'Alexandria',
       'Readex Pro',
+    ],
+  ),
+  SettingsEntry(
+    id: 'text_size',
+    section: SettingsSection.appearance,
+    destination: SettingsDestination.inPlace,
+    anchor: SettingsAnchor.appearance,
+    keywords: [
+      'حجم الخط',
+      'تكبير الخط',
+      'حجم النص',
+      'text size',
+      'font size',
+      'larger text',
     ],
   ),
   SettingsEntry(
@@ -240,6 +258,19 @@ const List<SettingsEntry> kSettingsMap = [
       'vault',
     ],
   ),
+  SettingsEntry(
+    id: 'vault_open',
+    section: SettingsSection.dataPrivacy,
+    destination: SettingsDestination.vault,
+    keywords: [
+      'جيب الثعلب',
+      'الخزنة',
+      'كلمات السر',
+      'pocket',
+      'vault',
+      'passwords',
+    ],
+  ),
   // التجربة.
   SettingsEntry(
     id: 'haptics',
@@ -247,6 +278,34 @@ const List<SettingsEntry> kSettingsMap = [
     destination: SettingsDestination.inPlace,
     anchor: SettingsAnchor.experience,
     keywords: ['الاهتزاز', 'vibration', 'haptics', 'haptic feedback'],
+  ),
+  SettingsEntry(
+    id: 'reduce_motion',
+    section: SettingsSection.experience,
+    destination: SettingsDestination.inPlace,
+    anchor: SettingsAnchor.experience,
+    keywords: [
+      'تقليل الحركة',
+      'الحركة',
+      'الأنيميشن',
+      'reduce motion',
+      'animation',
+      'motion',
+    ],
+  ),
+  SettingsEntry(
+    id: 'focus_oasis',
+    section: SettingsSection.experience,
+    destination: SettingsDestination.focus,
+    keywords: [
+      'واحة التركيز',
+      'التركيز',
+      'المؤقت',
+      'بومودورو',
+      'focus',
+      'pomodoro',
+      'timer',
+    ],
   ),
   SettingsEntry(
     id: 'update_check',

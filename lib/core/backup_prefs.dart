@@ -91,10 +91,12 @@ const Set<String> _allowedStringKeys = <String>{
   'fajr_pre_sound',
   'more_sadaqah_intention',
   'more_sadaqah_last_done_date',
+  'more_sadaqah_done_log',
 };
 
 const Set<String> _allowedBoolKeys = <String>{
   'settings_haptic',
+  'settings_reduce_motion',
   // إخفاء بطاقة الخزنة من «المزيد» إعداد عرض فقط، لا سر خزنة.
   'vault_hidden_from_more',
   'adhan_follow_ringer',
@@ -184,7 +186,6 @@ const Set<String> _allowedIntKeys = <String>{
   'students_adjust_step_min',
   'total_focus_minutes',
   'thalab_focus_today_min',
-  'sadaqah_dua_count',
   'gallery_album_sort',
   'gallery_grid_cols',
   'gallery_grouping',
@@ -203,6 +204,7 @@ const Set<String> _allowedDoubleKeys = <String>{
   'prayer_lat',
   'prayer_lng',
   'adhkar_font_size',
+  'app_text_scale',
   'audio_speed',
   'video_player_speed',
 };

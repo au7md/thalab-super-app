@@ -142,6 +142,13 @@ void main() {
     testWidgets('معاينة اللون لا تفعّله حتى زر التفعيل', (t) async {
       await _pump(t, const AppSettingsScreen());
       // اختيار مصغّرة الأزرق يعاين فقط: اللون الحالي لا يتغير.
+      await t.scrollUntilVisible(
+        find.text('الأزرق الملكي').last,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.ensureVisible(find.text('الأزرق الملكي').last);
+      await t.pumpAndSettle();
       await t.tap(find.text('الأزرق الملكي').last);
       for (var i = 0; i < 4; i++) {
         await t.pump(const Duration(milliseconds: 200));
@@ -151,6 +158,8 @@ void main() {
         ThalabAccentPreset.foxOrange,
       );
       expect(find.textContaining('تفعيل اللون'), findsOneWidget);
+      await t.ensureVisible(find.textContaining('تفعيل اللون'));
+      await t.pumpAndSettle();
       await t.tap(find.textContaining('تفعيل اللون'));
       for (var i = 0; i < 4; i++) {
         await t.pump(const Duration(milliseconds: 200));

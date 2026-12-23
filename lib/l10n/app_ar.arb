@@ -123,7 +123,7 @@
   "settingsNoResultsTitle": "لا إعداد بهذا الاسم",
   "settingsNoResultsSub": "جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.",
   "settingsThemeModeTitle": "وضع المظهر",
-  "settingsThemeModeSub": "فاتح أو ليلي أو حسب نظام الجهاز",
+  "settingsThemeModeSub": "فاتح أو ليلي، بتأكيد قبل التفعيل",
   "settingsAccentTitle": "لون الثيم",
   "settingsFontTitle": "خط التطبيق",
   "settingsFontSub": "Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.",
@@ -198,7 +198,7 @@
   "onboardingPermsRequired": "فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.",
   "settingsAccentSub": "لون التمييز المستخدم في التطبيق كله",
   "settingsLanguageTitle": "لغة التطبيق",
-  "settingsLanguageSub": "العربية أو الإنجليزية (تجريبي)",
+  "settingsLanguageSub": "العربية أو الإنجليزية، بتأكيد قبل التفعيل",
   "settingsDataPrivacyGroup": "البيانات والخصوصية",
   "settingsAboutGroup": "حول التطبيق والمساعدة",
   "settingsLicensesTitle": "التراخيص والإسناد",
@@ -286,7 +286,6 @@
       }
     }
   },
-  "themeSystem": "📱 حسب النظام",
   "gallerySearchHint": "ابحث بالاسم أو المجلد أو الشهر أو النوع…",
   "gallerySearchEnd": "إنهاء البحث",
   "gallerySearchClear": "مسح البحث",
@@ -1939,7 +1938,6 @@
   "commonCopied": "تم النسخ ✓",
   "quickAgeTitle": "حاسبة العمر الدقيق",
   "quickPasswordTitle": "مولد كلمات المرور",
-  "quickTextTitle": "محلل النصوص",
   "passwordNotStored": "تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.",
   "videoStudioTitle": "استوديو تحرير الفيديو",
   "videoStudioOpenFailed": "تعذّر فتح هذا الفيديو للتحرير",
@@ -2212,12 +2210,12 @@
       }
     }
   },
-    "releaseNote121Mushaf": "شاشة قراءة المصحف اتعادت: شريط أنيق، تكبير محفوظ، وبطاقة آية بأربع أدوات.",
+  "releaseNote121Mushaf": "شاشة قراءة المصحف اتعادت: شريط أنيق، تكبير محفوظ، وبطاقة آية بأربع أدوات.",
   "releaseNote121Marks": "«علاماتي» و«الختمة» بقوا في مسار القراءة، والختمة بقت وحدة مستقلة.",
   "releaseNote121Cards": "كروت مشاركة للآية والصفحة، وتنزيل جزء أو سورة للقراءة بدون نت.",
   "releaseNote121Tafsir": "تفسير الآية من «التفسير الميسر» بنسبة صريحة للمجمع، مع كارت تفسير.",
   "releaseNote121Sources": "مؤذن احتياطي مفتوح الترخيص، وشاشة «المصادر والحقوق» تسمّي كل مصدر.",
-"whatsNewOk": "تمام",
+  "whatsNewOk": "تمام",
   "updateAvailableTitle": "نسخة {version} متاحة",
   "@updateAvailableTitle": {
     "placeholders": {
@@ -2268,15 +2266,7 @@
   "@developerDuaBody": {
     "description": "دعاء — محتوى ديني يبقى عربيًا في كل اللغات"
   },
-  "developerDuaButton": "آمين • دعوة صادقة ({count})",
-  "@developerDuaButton": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
+  "developerDuaButton": "آمين • دعوة صادقة",
   "developerContactTitle": "التواصل المباشر مع المطور:",
   "developerWhatsapp": "واتساب",
   "developerFacebook": "فيسبوك",
@@ -2947,8 +2937,6 @@
   "moreToolAgeSubtitle": "عمرك بالسنة والشهر واليوم",
   "moreToolPasswordTitle": "كلمات المرور",
   "moreToolPasswordSubtitle": "مولّد كلمات قوية",
-  "moreToolTextTitle": "محلل النصوص",
-  "moreToolTextSubtitle": "كلمات وأحرف وزمن القراءة",
   "moreToolQrTitle": "منشئ رمز QR",
   "moreToolQrSubtitle": "نص ورابط وواي فاي وجهة اتصال — على جهازك",
   "moreToolBackupTitle": "النسخ الاحتياطي",
@@ -3006,44 +2994,107 @@
   "vaultOrphanDeleteTitle": "حذف المحتوى اليتيم نهائيًا؟",
   "vaultOrphanDeleteBody": "سيُحذف فهرس المحتوى المشفّر الذي لا مفتاح له، ولا يمكن التراجع. لن يمس هذا الخزنة القديمة. بعد الحذف يمكنك إنشاء خزنة جديدة.",
   "vaultOrphanDeleted": "حُذف الفهرس اليتيم. يمكنك الآن إنشاء خزنة جديدة.",
-    "mushafActionShare": "مشاركة",
-    "mushafTafsirTitle": "التفسير الميسر",
+  "mushafActionShare": "مشاركة",
+  "mushafTafsirTitle": "التفسير الميسر",
   "mushafTafsirRights": "المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.",
-    "quranAudioTitle": "التلاوة",
+  "quranAudioTitle": "التلاوة",
   "quranAudioSurahLine": "سورة {name} — تنزيل للسورة كاملة",
-  "@quranAudioSurahLine": {"placeholders": {"name": {"type": "String"}}},
+  "@quranAudioSurahLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioReciterLine": "القارئ: {name}",
-  "@quranAudioReciterLine": {"placeholders": {"name": {"type": "String"}}},
+  "@quranAudioReciterLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioNote": "الصوت بيتنزّل من AlQuran Cloud ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.",
   "quranAudioDownloadSurah": "تنزيل السورة",
   "quranAudioDeleteSurah": "حذف تنزيل السورة",
   "quranAudioDeleteAll": "حذف كل التنزيلات",
   "quranAudioDownloadingPercent": "بينزّل… {percent}٪",
-  "@quranAudioDownloadingPercent": {"placeholders": {"percent": {"type": "String"}}},
+  "@quranAudioDownloadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioDownloadingUnknown": "بينزّل…",
   "quranAudioCachedTotal": "المحفوظ على الجهاز: {size}",
-  "@quranAudioCachedTotal": {"placeholders": {"size": {"type": "String"}}},
+  "@quranAudioCachedTotal": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioMegabyte": "ميجا",
   "quranAudioKilobyte": "كيلو",
   "quranAudioDownloadFailed": "التنزيل ما كمّلش ({code})، جرّب تاني",
-  "@quranAudioDownloadFailed": {"placeholders": {"code": {"type": "String"}}},
-    "quranAudioPlay": "تشغيل",
+  "@quranAudioDownloadFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "quranAudioPlay": "تشغيل",
   "quranAudioPause": "إيقاف مؤقت",
   "quranAudioPlayFailed": "تعذّر التشغيل، اتأكد من الاتصال أو نزّل السورة",
   "quranAudioModeAyah": "آية بآية",
   "quranAudioModeSurah": "السورة كاملة",
   "quranAudioSurahLineAyah": "سورة {name} — آية بآية مع التتبّع",
-  "@quranAudioSurahLineAyah": {"placeholders": {"name": {"type": "String"}}},
+  "@quranAudioSurahLineAyah": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioAyahLine": "آية {verse} من {total}",
-  "@quranAudioAyahLine": {"placeholders": {"verse": {"type": "String"}, "total": {"type": "String"}}},
+  "@quranAudioAyahLine": {
+    "placeholders": {
+      "verse": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioAyahPrev": "الآية السابقة",
   "quranAudioAyahNext": "الآية اللي بعدها",
   "quranAudioAyahCached": "منزّل {done} من {total} آية",
-  "@quranAudioAyahCached": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "@quranAudioAyahCached": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "quranAudioAyahDownload": "تنزيل آيات السورة",
   "quranAudioAyahDelete": "حذف آيات السورة",
   "quranAudioAyahDownloading": "بينزّل… {done} من {total}",
-  "@quranAudioAyahDownloading": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "@quranAudioAyahDownloading": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "searchTitle": "البحث الشامل",
   "searchHint": "ابحث في رفيق…",
   "searchGroupAyahs": "الآيات",
@@ -3056,18 +3107,33 @@
   "searchEmptyTitle": "مفيش نتائج",
   "searchEmptyHint": "جرّب كلمة أقصر، أو من غير تشكيل",
   "searchResultsSummary": "{count} نتيجة في {groups} تصنيفات",
-  "@searchResultsSummary": {"placeholders": {"count": {"type": "String"}, "groups": {"type": "String"}}},
+  "@searchResultsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
   "searchGroupCount": "{count}",
-  "@searchGroupCount": {"placeholders": {"count": {"type": "String"}}},
-"quranAudioOpen": "تلاوة",
-"mushafTafsirCopy": "نسخ التفسير",
-"mushafTafsir": "تفسير",
+  "@searchGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "quranAudioOpen": "تلاوة",
+  "mushafTafsirCopy": "نسخ التفسير",
+  "mushafTafsir": "تفسير",
   "mushafTafsirShare": "كارت التفسير",
   "mushafTafsirShareTitle": "تحرير كارت التفسير",
   "mushafTafsirRightsLink": "بيان حقوق المجمع",
   "mushafTafsirRightsCopied": "اتنسخ رابط بيان الحقوق",
   "mushafTafsirLoadFailed": "تعذّر تحميل التفسير، جرّب تاني",
-"verseToolbarCopy": "نسخ",
+  "verseToolbarCopy": "نسخ",
   "verseCopiedToast": "نُسخت الآية",
   "vaultSetupFailed": "تعذّر تجهيز الخزنة، حاول مرة أخرى",
   "vaultTimeoutRetry": "الخزنة لم تردّ في الوقت المناسب، ولم يتغيّر شيء. حاول مرة أخرى.",
@@ -3096,7 +3162,13 @@
   "vaultBioOptionalAfter": "اختياري — بعد إنشاء الرمز",
   "vaultForgotFinalWarn": "لو نسيت رمزك فلن تستطيع فتح الخزنة أبدًا — لا يوجد استرجاع. احفظه جيدًا، وفعّل التصدير المشفّر بعد الإعداد.",
   "vaultContinueWith": "متابعة بـ{method}",
-  "@vaultContinueWith": {"placeholders": {"method": {"type": "String"}}},
+  "@vaultContinueWith": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
   "vaultNextEnterConfirm": "الخطوة التالية: إدخال الرمز ثم تأكيده مرة ثانية",
   "vaultEnterCodeTitle": "أدخل رمزك",
   "vaultConfirmCodeTitle": "أكّد رمزك",
@@ -3118,7 +3190,13 @@
   "vaultSearchInsideHint": "ابحث داخل الخزنة…",
   "vaultEncryptedOnDevice": "مشفّرة على جهازك",
   "vaultItemsInDrawers": "{count} عنصرًا محفوظًا في ٤ أدراج",
-  "@vaultItemsInDrawers": {"placeholders": {"count": {"type": "int"}}},
+  "@vaultItemsInDrawers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vaultYourDrawers": "أدراجك الأربعة",
   "vaultEachDrawerPlace": "كل درج له مكانه",
   "vaultDrawerAccountsDesc": "كلمات مرور وبيانات دخول",
@@ -3369,17 +3447,21 @@
   "mushafAppearanceLight": "فاتح",
   "mushafAppearanceDark": "ليلي",
   "mushafDownloadStartedOffline": "بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين",
-    "mushafDownloadByPart": "تنزيل جزء أو سورة",
+  "mushafDownloadByPart": "تنزيل جزء أو سورة",
   "mushafJuzTab": "الأجزاء",
-  "mushafSurahTab": "السور",
+  "mushafSurahTab": "سورة",
   "mushafPagesRange": "صفحة {from} – {to}",
   "@mushafPagesRange": {
     "placeholders": {
-      "from": {"type": "int"},
-      "to": {"type": "int"}
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
     }
   },
-"mushafDownloadAllPages": "تنزيل كل الصفحات (604) للقراءة بدون إنترنت",
+  "mushafDownloadAllPages": "تنزيل كل الصفحات (604) للقراءة بدون إنترنت",
   "mushafSurahTitle": "سورة {name}",
   "@mushafSurahTitle": {
     "placeholders": {
@@ -3488,7 +3570,6 @@
       }
     }
   },
-  "mushafJuzTab": "الأجزاء",
   "mushafFilterFavorites": "المفضلة",
   "mushafJuzTitle": "الجزء {juz}",
   "@mushafJuzTitle": {
@@ -3511,7 +3592,6 @@
   "mushafFavAdd": "إضافة للمفضلة",
   "mushafQuranTitle": "القرآن",
   "mushafRecentActivities": "الأنشطة الأخيرة",
-  "mushafSurahTab": "سورة",
   "mushafJuzStartPage": "يبدأ صفحة {page}",
   "@mushafJuzStartPage": {
     "placeholders": {
@@ -3522,8 +3602,8 @@
   },
   "mushafSavedPages": "الصفحات المحفوظة",
   "mushafSavedVerseBadge": "علامة محفوظة",
-    "mushafFavoritesTitle": "علاماتي والمفضلة",
-"mushafFavoritesEmptyTitle": "لا شيء في المفضلة بعد",
+  "mushafFavoritesTitle": "علاماتي والمفضلة",
+  "mushafFavoritesEmptyTitle": "لا شيء في المفضلة بعد",
   "mushafFavoritesEmptyBody": "اضغط النجمة في القارئ لحفظ سورة، أو علامة الآية لحفظها هنا.",
   "mushafRemoveBookmark": "إزالة العلامة",
   "verseToolbarBookmark": "علامة",
@@ -4796,69 +4876,6 @@
   "passwordNumbers": "أرقام (0-9)",
   "passwordSymbols": "رموز خاصة (!@#$)",
   "passwordExcludeAmbiguous": "استبعاد الأحرف المتشابهة (O 0 l 1 I)",
-  "textSecondsShort": "{seconds} ث",
-  "@textSecondsShort": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "textMinutesShort": "{minutes} د",
-  "@textMinutesShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "textMinutesSecondsShort": "{minutes} د {seconds} ث",
-  "@textMinutesSecondsShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      },
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "textSummary": "الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}",
-  "@textSummary": {
-    "placeholders": {
-      "words": {
-        "type": "int"
-      },
-      "chars": {
-        "type": "int"
-      },
-      "charsNoSpace": {
-        "type": "int"
-      },
-      "sentences": {
-        "type": "int"
-      },
-      "paragraphs": {
-        "type": "int"
-      },
-      "readTime": {
-        "type": "String"
-      }
-    }
-  },
-  "textInputLabel": "النص",
-  "textInputHint": "اكتب أو الصق النص هنا...",
-  "textPaste": "لصق",
-  "textClear": "مسح",
-  "textStatWords": "الكلمات",
-  "textStatChars": "الأحرف",
-  "textStatNoSpaces": "بدون مسافات",
-  "textStatSentences": "الجمل",
-  "textStatParagraphs": "الفقرات",
-  "textStatLines": "الأسطر",
-  "textStatReadingTime": "زمن القراءة",
-  "textStatSpeakingTime": "زمن الإلقاء",
-  "textTimesHint": "زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.",
   "percentValue": "{value}٪",
   "@percentValue": {
     "placeholders": {
@@ -5099,14 +5116,6 @@
   "rafiqBannerKindDua": "دعوة",
   "rafiqBannerKindSalawat": "صلاة على النبي",
   "rafiqHomeArkanak": "أركانك",
-  "rafiqHomePageLabel": "صفحة {page}",
-  "@rafiqHomePageLabel": {
-    "placeholders": {
-      "page": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqHomeTimelyMiddayShort": "أذكار الظهيرة",
   "rafiqHomeMushafSurahSub": "{surah} • أكمل وردك",
   "@rafiqHomeMushafSurahSub": {
@@ -5753,9 +5762,6 @@
       }
     }
   },
-  "rafiqHomeTodayWird": "وردك اليوم",
-  "rafiqHomeTodayWirdSub": "ملخص هادي ليومك",
-  "rafiqHomeTasbihCountLabel": "تسبيحات",
   "rafiqHomeEndTitle": "تقبل الله منك يا أحمد",
   "calendarGregorianMonthYear": "{month} {year} م",
   "@calendarGregorianMonthYear": {
@@ -5865,8 +5871,8 @@
   "mushafSearchWordNoResultsHint": "جرّب كلمة واحدة من نص الآية بلا تشكيل، أو عبارة قصيرة منها.",
   "mushafSearchOfflineNote": "البحث دون إنترنت من نص الآيات المحفوظ لبطاقة الآية والمشاركة، والتظليل على مقتطف النتيجة فقط؛ والضغط عليها يفتح صفحتها المصوّرة مع بطاقة الآية.",
   "mushafSearchQuickPages": "صفحات سريعة",
-    "mushafSharePageCard": "مشاركة الصفحة كصورة",
-"mushafSettingsTitle": "إعدادات المصحف",
+  "mushafSharePageCard": "مشاركة الصفحة كصورة",
+  "mushafSettingsTitle": "إعدادات المصحف",
   "mushafKeepAwake": "إبقاء الشاشة مضيئة أثناء القراءة",
   "mushafShowPageNumber": "إظهار رقم الصفحة",
   "mushafPageVersesStrip": "آيات الصفحة",
@@ -6631,7 +6637,6 @@
   "studentsMarkTaskUndone": "إلغاء إنجاز المهمة اليوم",
   "settingsAccentApply": "تفعيل اللون",
   "settingsAccentActive": "اللون الحالي",
-  "sadaqahLocalNote": "عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.",
   "studentsUndo": "تراجع",
   "studentsSummarySubjects": "المواد: {count}",
   "@studentsSummarySubjects": {
@@ -6880,9 +6885,8 @@
   },
   "focusStatWeekDeltaSame": "أسبوعك مساوٍ للأسبوع السابق",
   "moreHubShareSubtitle": "شارك الثعلب مع من تحب",
-  "moreSadaqahTitle": "صدقة جارية 🌿",
+  "moreSadaqahTitle": "صدقة جارية",
   "moreSadaqahSubtitle": "عمل خير يستمر أثره",
-  "moreSadaqahTodayIdea": "فكرة خير اليوم",
   "moreSadaqahIdea1": "ابتسم في وجه من تقابله وسلّم عليه بحرارة",
   "moreSadaqahIdea2": "اسقِ نبتة أو شجرة قريبة منك",
   "moreSadaqahIdea3": "اتصل بقريب أو صديق لم تسأل عنه منذ زمن",
@@ -6913,7 +6917,6 @@
   "moreNotesUnpin": "إلغاء التثبيت",
   "moreNotesEdit": "تحرير",
   "moreNotesNoResults": "لا نتائج مطابقة لبحثك",
-  "moreSadaqahStreakTitle": "استمراريتك",
   "moreSadaqahStreakDays": "{count} يوم متتالٍ",
   "@moreSadaqahStreakDays": {
     "placeholders": {
@@ -6982,7 +6985,7 @@
     }
   },
   "developerAboutTitle": "صانع «الثعلب» 🌿",
-  "developerAboutBody": "أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت عربي واحد يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.",
+  "developerAboutBody": "أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت واحد بالعربية والإنجليزية يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.",
   "developerSectionsTitle": "أقسام الثعلب الأربعة",
   "developerEmailLabel": "البريد الإلكتروني",
   "developerEmailCopied": "تم نسخ البريد",
@@ -7054,14 +7057,38 @@
     }
   },
   "mushafCompletePageNumber": "إتمام الصفحة {page}",
-  "@mushafCompletePageNumber": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafCompletePageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardProgress": "ورد اليوم: {done} من {total} • متبقي {remaining}",
-  "@mushafKhatmaWardProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "remaining": {"type": "int"}}},
+  "@mushafKhatmaWardProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
   "mushafNextPage": "الصفحة التالية",
   "mushafPreviousPage": "الصفحة السابقة",
   "mushafKhatmaCompleteInReader": "الإتمام صفحةً صفحة من شاشة القراءة: إتمام الصفحة ينقلك للتالية، وآخر صفحة في الورد إتمام الورد",
   "mushafKhatmaWardPage": "صفحة {page}",
-  "@mushafKhatmaWardPage": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafKhatmaWardPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPageDone": "تمّت",
   "mushafKhatmaPageCurrent": "الحالية",
   "mushafKhatmaPageNext": "بعدها",
@@ -7077,7 +7104,13 @@
   "quranAudioRepeatForever": "بلا حدّ",
   "quranAudioPauseBetween": "وقفة بعد كل آية",
   "quranAudioPauseSeconds": "{seconds} ث",
-  "@quranAudioPauseSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "@quranAudioPauseSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "quranAudioShowText": "إظهار نص الآية أثناء التلاوة",
   "quranAudioBack": "تأخير ١٠ ثوانٍ",
   "quranAudioForward": "تقديم ١٠ ثوانٍ",
@@ -7088,20 +7121,123 @@
   "mushafKhatmaCompletedSection": "مكتملة",
   "mushafKhatmaLate": "متأخرة",
   "mushafKhatmaNumbered": "ختمة {number}",
-  "@mushafKhatmaNumbered": {"placeholders": {"number": {"type": "int"}}},
+  "@mushafKhatmaNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaJourney": "رحلة {days} يومًا",
-  "@mushafKhatmaJourney": {"placeholders": {"days": {"type": "int"}}},
+  "@mushafKhatmaJourney": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPagesDaily": "{count} صفحة يوميًا",
-  "@mushafKhatmaPagesDaily": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaPagesDaily": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardDay": "ورد يوم {day}",
-  "@mushafKhatmaWardDay": {"placeholders": {"day": {"type": "int"}}},
+  "@mushafKhatmaWardDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaSinceDays": "منذ {count, plural, =1{يوم} =2{يومين} few{{count} أيام} other{{count} يومًا}}",
-  "@mushafKhatmaSinceDays": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaSinceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardStart": "ابدأ من",
   "mushafKhatmaWardResume": "استأنف من",
   "mushafKhatmaWardEnd": "أكمل عند",
   "mushafKhatmaResume": "استأنف",
   "mushafKhatmaWardDone": "اكتمل",
   "mushafKhatmaCompleteWardBody": "ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.",
-  "@mushafKhatmaCompleteWardBody": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}}
+  "@mushafKhatmaCompleteWardBody": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "focusCustomizeSubtitle": "الدورة والتشغيل التلقائي والتنبيه والهدوء",
+  "focusStatsSubtitle": "سلسلتك ودقائقك وأيام تحقيق الهدف",
+  "focusGroupTimeCycle": "الوقت والدورة",
+  "focusGroupAutoStart": "التشغيل التلقائي",
+  "focusGroupAlertsCalm": "التنبيه والهدوء",
+  "focusRange7": "٧ أيام",
+  "focusRange30": "٣٠ يومًا",
+  "focusRangeAll": "الكل",
+  "focusStatAllMinutes": "دقائق كل السجل",
+  "focusStatGoalDaysRange": "أيام حققت الهدف",
+  "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
+  "sadaqahSeedTitle": "بذرة اليوم",
+  "sadaqahWeekPath": "طريقك هذا الأسبوع",
+  "sadaqahPlantFromRafiq": "ازرع من داخل رفيق",
+  "sadaqahPlantShareVerse": "شارك آية",
+  "sadaqahPlantDuaParents": "ادعُ لوالديك",
+  "sadaqahPlantDedicateTasbih": "اهدِ تسبيحك",
+  "sadaqahKindKnowledge": "علم ينتفع به",
+  "sadaqahKindDua": "دعوة",
+  "sadaqahKindHelp": "مساعدة",
+  "sadaqahKindHarm": "إزالة أذى",
+  "sadaqahKindFeed": "إطعام وسقي",
+  "sadaqahKindKinship": "صلة رحم",
+  "sadaqahKindWord": "كلمة طيبة",
+  "sadaqahKindPlant": "غرس",
+  "sadaqahLogTitle": "سجل أثرك",
+  "sadaqahLogEmpty": "لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.",
+  "sadaqahKindsPlanted": "{count} أنواع خير زرعتها",
+  "@sadaqahKindsPlanted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sadaqahAdherence": "مداومتك آخر ٣٠ يوم: {percent}٪",
+  "@sadaqahAdherence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsConfirmApply": "تأكيد وتفعيل",
+  "settingsCurrentChoice": "الحالي",
+  "settingsPendingHint": "اختر ثم أكّد، ولن يتغير شيء قبل التأكيد",
+  "settingsTextSizeTitle": "حجم خط التطبيق",
+  "settingsTextSizeSub": "حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات",
+  "settingsTextSizeSmall": "أصغر",
+  "settingsTextSizeNormal": "عادي",
+  "settingsTextSizeLarge": "أكبر",
+  "settingsTextSizeLargest": "الأكبر",
+  "settingsReduceMotion": "تقليل الحركة",
+  "settingsReduceMotionSub": "حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك",
+  "settingsVaultOpenTitle": "جيب الثعلب السري",
+  "settingsVaultOpenSub": "حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها",
+  "settingsFocusTitle": "واحة التركيز",
+  "settingsFocusSub": "مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه",
+  "settingsGroupAppearanceSub": "الوضع واللون والخط وحجمه والويدجت",
+  "settingsGroupLanguageSub": "عربي أو إنجليزي بتأكيد",
+  "settingsGroupNotificationsSub": "الأذان والأذكار والتنبيهات",
+  "settingsGroupDataSub": "النسخ والجيب والخصوصية",
+  "settingsGroupExperienceSub": "الاهتزاز والحركة والتحديثات والتركيز",
+  "settingsGroupAboutSub": "المصادر والتراخيص والمساعدة والإصدار"
 }

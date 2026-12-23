@@ -9,7 +9,6 @@ import '../../core/design/thalab_design.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'quick_notes_screen.dart';
-import 'sadaqah_screen.dart';
 import 'utilities/qr_corner_screen.dart';
 import 'utilities/quick_utilities.dart';
 
@@ -19,8 +18,6 @@ import 'utilities/quick_utilities.dart';
 /// ولا أخيرة ولا شرائح تصنيفات، فحُذفت كلمات البحث والتصنيف
 /// والمضيف (parentId) وchildrenOf معها. ما بقي هنا هو مداخل
 /// «المزيد» نفسها فقط: ركن الطلاب، واحة التركيز، جيب الثعلب
-/// السري، صدقة جارية، ركن QR، الأدوات الصغيرة الثلاث، النسخ
-/// الاحتياطي، والملاحظات السريعة.
 /// الأركان الباقية داخل أقسامها (محطة مكتبتي ورف الصوتيات
 /// الطويلة واستوديو التدريب ومكتب التفريغ ولوحاتي في الموسيقى/
 /// المعرض، وسجل الأخطاء في الإعدادات) مدخلها اليومي في قسمها،
@@ -45,8 +42,6 @@ class MoreTool {
     'qr' => l10n.moreToolQrTitle,
     'age' => l10n.moreToolAgeTitle,
     'password' => l10n.moreToolPasswordTitle,
-    'text' => l10n.moreToolTextTitle,
-    'sadaqah' => l10n.moreSadaqahTitle,
     'notes' => l10n.moreNotesTitle,
     'backup' => l10n.moreToolBackupTitle,
     _ => id,
@@ -59,8 +54,6 @@ class MoreTool {
     'qr' => l10n.moreToolQrSubtitle,
     'age' => l10n.moreToolAgeSubtitle,
     'password' => l10n.moreToolPasswordSubtitle,
-    'text' => l10n.moreToolTextSubtitle,
-    'sadaqah' => l10n.moreSadaqahSubtitle,
     'notes' => l10n.moreNotesSubtitle,
     'backup' => l10n.moreToolBackupSubtitle,
     _ => '',
@@ -98,16 +91,8 @@ class MoreRegistry {
       open: (c) => AppRoutes.push(c, AppRoute.vault2),
     ),
 
-    // صدقة جارية: كارت عريض أخضر هادئ واختصار ورقة أعلى الصفحة.
-    MoreTool(
-      id: 'sadaqah',
-      icon: Icons.eco_rounded,
-      color: MoreSunny.sageDeep,
-      open: (c) => _push(c, const SadaqahScreen()),
-    ),
-
     // ---------- الأدوات ----------
-    // الأدوات الصغيرة الثلاث.
+    // الأداتان الصغيرتان، والملاحظات السريعة مكان محلل النصوص.
     MoreTool(
       id: 'age',
       icon: QuickUtilitiesSheet.ageIcon,
@@ -121,10 +106,10 @@ class MoreRegistry {
       open: (c) async => QuickUtilitiesSheet.showPasswordGenerator(c),
     ),
     MoreTool(
-      id: 'text',
-      icon: QuickUtilitiesSheet.textIcon,
-      color: MoreSunny.ember,
-      open: (c) async => QuickUtilitiesSheet.showTextAnalyzer(c),
+      id: 'notes',
+      icon: Icons.sticky_note_2_rounded,
+      color: MoreSunny.goldDeep,
+      open: (c) => _push(c, const QuickNotesScreen()),
     ),
     // ركن QR واحد (إنشاء وقراءة بتبويبين داخل شاشته).
     MoreTool(
@@ -138,12 +123,6 @@ class MoreRegistry {
       icon: Icons.cloud_sync_rounded,
       color: MoreSunny.clay,
       open: (c) => AppRoutes.push(c, AppRoute.backup),
-    ),
-    MoreTool(
-      id: 'notes',
-      icon: Icons.sticky_note_2_rounded,
-      color: MoreSunny.goldDeep,
-      open: (c) => _push(c, const QuickNotesScreen()),
     ),
   ];
 
@@ -161,10 +140,6 @@ class MoreRegistry {
     byId('vault')!,
   ];
 
-  /// الأدوات الصغيرة الثلاث وحدها.
-  static List<MoreTool> get smallTools => [
-    byId('age')!,
-    byId('password')!,
-    byId('text')!,
-  ];
+  /// الأداتان الصغيرتان وحدهما.
+  static List<MoreTool> get smallTools => [byId('age')!, byId('password')!];
 }

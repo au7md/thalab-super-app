@@ -148,7 +148,9 @@ void main() {
       expect(find.text('أحمد محمد أحمد'), findsOneWidget);
       expect(find.text('التواصل المباشر مع المطور:'), findsOneWidget);
       expect(find.text('واتساب'), findsOneWidget);
-      expect(find.text('التراخيص والإسناد'), findsOneWidget);
+      expect(find.text('التراخيص والإسناد'), findsNothing);
+      expect(find.textContaining('آمين • دعوة صادقة'), findsNothing);
+      expect(find.textContaining('بالعربية والإنجليزية'), findsOneWidget);
       expect(find.text('إصدار التطبيق ${AppInfo.display}'), findsOneWidget);
       expect(find.bySemanticsLabel('نسخ معرّف المطور @au7md'), findsOneWidget);
       expect(
@@ -165,7 +167,9 @@ void main() {
       expect(find.text('Ahmed Mohamed Ahmed'), findsOneWidget);
       expect(find.text('Contact the developer directly:'), findsOneWidget);
       expect(find.text('WhatsApp'), findsOneWidget);
-      expect(find.text('Licenses & attribution'), findsOneWidget);
+      expect(find.text('Licenses & attribution'), findsNothing);
+      expect(find.textContaining('Ameen • A sincere prayer'), findsNothing);
+      expect(find.textContaining('in Arabic and English'), findsOneWidget);
       expect(find.textContaining('اللهم اغفر لي'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);

@@ -354,7 +354,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsThemeModeTitle => 'وضع المظهر';
 
   @override
-  String get settingsThemeModeSub => 'فاتح أو ليلي أو حسب نظام الجهاز';
+  String get settingsThemeModeSub => 'فاتح أو ليلي، بتأكيد قبل التفعيل';
 
   @override
   String get settingsAccentTitle => 'لون الثيم';
@@ -585,7 +585,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageTitle => 'لغة التطبيق';
 
   @override
-  String get settingsLanguageSub => 'العربية أو الإنجليزية (تجريبي)';
+  String get settingsLanguageSub => 'العربية أو الإنجليزية، بتأكيد قبل التفعيل';
 
   @override
   String get settingsDataPrivacyGroup => 'البيانات والخصوصية';
@@ -779,9 +779,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String onboardingReadyTitle(String name) {
     return 'جاهز يا $name!';
   }
-
-  @override
-  String get themeSystem => '📱 حسب النظام';
 
   @override
   String get gallerySearchHint => 'ابحث بالاسم أو المجلد أو الشهر أو النوع…';
@@ -3243,9 +3240,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickPasswordTitle => 'مولد كلمات المرور';
 
   @override
-  String get quickTextTitle => 'محلل النصوص';
-
-  @override
   String get passwordNotStored =>
       'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.';
 
@@ -3789,9 +3783,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
 
   @override
-  String developerDuaButton(int count) {
-    return 'آمين • دعوة صادقة ($count)';
-  }
+  String get developerDuaButton => 'آمين • دعوة صادقة';
 
   @override
   String get developerContactTitle => 'التواصل المباشر مع المطور:';
@@ -4657,12 +4649,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreToolPasswordSubtitle => 'مولّد كلمات قوية';
-
-  @override
-  String get moreToolTextTitle => 'محلل النصوص';
-
-  @override
-  String get moreToolTextSubtitle => 'كلمات وأحرف وزمن القراءة';
 
   @override
   String get moreToolQrTitle => 'منشئ رمز QR';
@@ -7530,73 +7516,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordExcludeAmbiguous => 'استبعاد الأحرف المتشابهة (O 0 l 1 I)';
 
   @override
-  String textSecondsShort(int seconds) {
-    return '$seconds ث';
-  }
-
-  @override
-  String textMinutesShort(int minutes) {
-    return '$minutes د';
-  }
-
-  @override
-  String textMinutesSecondsShort(int minutes, int seconds) {
-    return '$minutes د $seconds ث';
-  }
-
-  @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
-    return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
-  }
-
-  @override
-  String get textInputLabel => 'النص';
-
-  @override
-  String get textInputHint => 'اكتب أو الصق النص هنا...';
-
-  @override
-  String get textPaste => 'لصق';
-
-  @override
-  String get textClear => 'مسح';
-
-  @override
-  String get textStatWords => 'الكلمات';
-
-  @override
-  String get textStatChars => 'الأحرف';
-
-  @override
-  String get textStatNoSpaces => 'بدون مسافات';
-
-  @override
-  String get textStatSentences => 'الجمل';
-
-  @override
-  String get textStatParagraphs => 'الفقرات';
-
-  @override
-  String get textStatLines => 'الأسطر';
-
-  @override
-  String get textStatReadingTime => 'زمن القراءة';
-
-  @override
-  String get textStatSpeakingTime => 'زمن الإلقاء';
-
-  @override
-  String get textTimesHint =>
-      'زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.';
-
-  @override
   String percentValue(String value) {
     return '$value٪';
   }
@@ -8044,11 +7963,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqHomeArkanak => 'أركانك';
-
-  @override
-  String rafiqHomePageLabel(String page) {
-    return 'صفحة $page';
-  }
 
   @override
   String get rafiqHomeTimelyMiddayShort => 'أذكار الظهيرة';
@@ -9007,15 +8921,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String rafiqHomeRamadanRemainingLong(int days) {
     return 'باقي $days يومًا على الشهر الكريم';
   }
-
-  @override
-  String get rafiqHomeTodayWird => 'وردك اليوم';
-
-  @override
-  String get rafiqHomeTodayWirdSub => 'ملخص هادي ليومك';
-
-  @override
-  String get rafiqHomeTasbihCountLabel => 'تسبيحات';
 
   @override
   String get rafiqHomeEndTitle => 'تقبل الله منك يا أحمد';
@@ -10222,10 +10127,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAccentActive => 'اللون الحالي';
 
   @override
-  String get sadaqahLocalNote =>
-      'عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.';
-
-  @override
   String get studentsUndo => 'تراجع';
 
   @override
@@ -10525,13 +10426,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreHubShareSubtitle => 'شارك الثعلب مع من تحب';
 
   @override
-  String get moreSadaqahTitle => 'صدقة جارية 🌿';
+  String get moreSadaqahTitle => 'صدقة جارية';
 
   @override
   String get moreSadaqahSubtitle => 'عمل خير يستمر أثره';
-
-  @override
-  String get moreSadaqahTodayIdea => 'فكرة خير اليوم';
 
   @override
   String get moreSadaqahIdea1 => 'ابتسم في وجه من تقابله وسلّم عليه بحرارة';
@@ -10623,9 +10521,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreNotesNoResults => 'لا نتائج مطابقة لبحثك';
-
-  @override
-  String get moreSadaqahStreakTitle => 'استمراريتك';
 
   @override
   String moreSadaqahStreakDays(int count) {
@@ -10722,7 +10617,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get developerAboutBody =>
-      'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت عربي واحد يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.';
+      'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت واحد بالعربية والإنجليزية يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.';
 
   @override
   String get developerSectionsTitle => 'أقسام الثعلب الأربعة';
@@ -11037,4 +10932,164 @@ class AppLocalizationsAr extends AppLocalizations {
   String mushafKhatmaCompleteWardBody(int start, int end) {
     return 'ستُعلَّم صفحات ورد اليوم ($start – $end) منجزة ويتقدم وردك لليوم التالي.';
   }
+
+  @override
+  String get focusCustomizeSubtitle =>
+      'الدورة والتشغيل التلقائي والتنبيه والهدوء';
+
+  @override
+  String get focusStatsSubtitle => 'سلسلتك ودقائقك وأيام تحقيق الهدف';
+
+  @override
+  String get focusGroupTimeCycle => 'الوقت والدورة';
+
+  @override
+  String get focusGroupAutoStart => 'التشغيل التلقائي';
+
+  @override
+  String get focusGroupAlertsCalm => 'التنبيه والهدوء';
+
+  @override
+  String get focusRange7 => '٧ أيام';
+
+  @override
+  String get focusRange30 => '٣٠ يومًا';
+
+  @override
+  String get focusRangeAll => 'الكل';
+
+  @override
+  String get focusStatAllMinutes => 'دقائق كل السجل';
+
+  @override
+  String get focusStatGoalDaysRange => 'أيام حققت الهدف';
+
+  @override
+  String get rafiqSearchKeywordsSadaqah =>
+      'sadaqah charity صدقة جارية خير بذرة';
+
+  @override
+  String get sadaqahSeedTitle => 'بذرة اليوم';
+
+  @override
+  String get sadaqahWeekPath => 'طريقك هذا الأسبوع';
+
+  @override
+  String get sadaqahPlantFromRafiq => 'ازرع من داخل رفيق';
+
+  @override
+  String get sadaqahPlantShareVerse => 'شارك آية';
+
+  @override
+  String get sadaqahPlantDuaParents => 'ادعُ لوالديك';
+
+  @override
+  String get sadaqahPlantDedicateTasbih => 'اهدِ تسبيحك';
+
+  @override
+  String get sadaqahKindKnowledge => 'علم ينتفع به';
+
+  @override
+  String get sadaqahKindDua => 'دعوة';
+
+  @override
+  String get sadaqahKindHelp => 'مساعدة';
+
+  @override
+  String get sadaqahKindHarm => 'إزالة أذى';
+
+  @override
+  String get sadaqahKindFeed => 'إطعام وسقي';
+
+  @override
+  String get sadaqahKindKinship => 'صلة رحم';
+
+  @override
+  String get sadaqahKindWord => 'كلمة طيبة';
+
+  @override
+  String get sadaqahKindPlant => 'غرس';
+
+  @override
+  String get sadaqahLogTitle => 'سجل أثرك';
+
+  @override
+  String get sadaqahLogEmpty => 'لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.';
+
+  @override
+  String sadaqahKindsPlanted(int count) {
+    return '$count أنواع خير زرعتها';
+  }
+
+  @override
+  String sadaqahAdherence(int percent) {
+    return 'مداومتك آخر ٣٠ يوم: $percent٪';
+  }
+
+  @override
+  String get settingsConfirmApply => 'تأكيد وتفعيل';
+
+  @override
+  String get settingsCurrentChoice => 'الحالي';
+
+  @override
+  String get settingsPendingHint => 'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد';
+
+  @override
+  String get settingsTextSizeTitle => 'حجم خط التطبيق';
+
+  @override
+  String get settingsTextSizeSub =>
+      'حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات';
+
+  @override
+  String get settingsTextSizeSmall => 'أصغر';
+
+  @override
+  String get settingsTextSizeNormal => 'عادي';
+
+  @override
+  String get settingsTextSizeLarge => 'أكبر';
+
+  @override
+  String get settingsTextSizeLargest => 'الأكبر';
+
+  @override
+  String get settingsReduceMotion => 'تقليل الحركة';
+
+  @override
+  String get settingsReduceMotionSub =>
+      'حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك';
+
+  @override
+  String get settingsVaultOpenTitle => 'جيب الثعلب السري';
+
+  @override
+  String get settingsVaultOpenSub =>
+      'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها';
+
+  @override
+  String get settingsFocusTitle => 'واحة التركيز';
+
+  @override
+  String get settingsFocusSub => 'مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه';
+
+  @override
+  String get settingsGroupAppearanceSub => 'الوضع واللون والخط وحجمه والويدجت';
+
+  @override
+  String get settingsGroupLanguageSub => 'عربي أو إنجليزي بتأكيد';
+
+  @override
+  String get settingsGroupNotificationsSub => 'الأذان والأذكار والتنبيهات';
+
+  @override
+  String get settingsGroupDataSub => 'النسخ والجيب والخصوصية';
+
+  @override
+  String get settingsGroupExperienceSub =>
+      'الاهتزاز والحركة والتحديثات والتركيز';
+
+  @override
+  String get settingsGroupAboutSub => 'المصادر والتراخيص والمساعدة والإصدار';
 }

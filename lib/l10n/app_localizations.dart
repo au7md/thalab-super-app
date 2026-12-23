@@ -722,7 +722,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsThemeModeSub.
   ///
   /// In ar, this message translates to:
-  /// **'فاتح أو ليلي أو حسب نظام الجهاز'**
+  /// **'فاتح أو ليلي، بتأكيد قبل التفعيل'**
   String get settingsThemeModeSub;
 
   /// No description provided for @settingsAccentTitle.
@@ -1172,7 +1172,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLanguageSub.
   ///
   /// In ar, this message translates to:
-  /// **'العربية أو الإنجليزية (تجريبي)'**
+  /// **'العربية أو الإنجليزية، بتأكيد قبل التفعيل'**
   String get settingsLanguageSub;
 
   /// No description provided for @settingsDataPrivacyGroup.
@@ -1528,12 +1528,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جاهز يا {name}!'**
   String onboardingReadyTitle(String name);
-
-  /// No description provided for @themeSystem.
-  ///
-  /// In ar, this message translates to:
-  /// **'📱 حسب النظام'**
-  String get themeSystem;
 
   /// No description provided for @gallerySearchHint.
   ///
@@ -5782,12 +5776,6 @@ abstract class AppLocalizations {
   /// **'مولد كلمات المرور'**
   String get quickPasswordTitle;
 
-  /// No description provided for @quickTextTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'محلل النصوص'**
-  String get quickTextTitle;
-
   /// No description provided for @passwordNotStored.
   ///
   /// In ar, this message translates to:
@@ -6745,8 +6733,8 @@ abstract class AppLocalizations {
   /// No description provided for @developerDuaButton.
   ///
   /// In ar, this message translates to:
-  /// **'آمين • دعوة صادقة ({count})'**
-  String developerDuaButton(int count);
+  /// **'آمين • دعوة صادقة'**
+  String get developerDuaButton;
 
   /// No description provided for @developerContactTitle.
   ///
@@ -8188,18 +8176,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مولّد كلمات قوية'**
   String get moreToolPasswordSubtitle;
-
-  /// No description provided for @moreToolTextTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'محلل النصوص'**
-  String get moreToolTextTitle;
-
-  /// No description provided for @moreToolTextSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلمات وأحرف وزمن القراءة'**
-  String get moreToolTextSubtitle;
 
   /// No description provided for @moreToolQrTitle.
   ///
@@ -12971,115 +12947,6 @@ abstract class AppLocalizations {
   /// **'استبعاد الأحرف المتشابهة (O 0 l 1 I)'**
   String get passwordExcludeAmbiguous;
 
-  /// No description provided for @textSecondsShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{seconds} ث'**
-  String textSecondsShort(int seconds);
-
-  /// No description provided for @textMinutesShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{minutes} د'**
-  String textMinutesShort(int minutes);
-
-  /// No description provided for @textMinutesSecondsShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{minutes} د {seconds} ث'**
-  String textMinutesSecondsShort(int minutes, int seconds);
-
-  /// No description provided for @textSummary.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  );
-
-  /// No description provided for @textInputLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'النص'**
-  String get textInputLabel;
-
-  /// No description provided for @textInputHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب أو الصق النص هنا...'**
-  String get textInputHint;
-
-  /// No description provided for @textPaste.
-  ///
-  /// In ar, this message translates to:
-  /// **'لصق'**
-  String get textPaste;
-
-  /// No description provided for @textClear.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح'**
-  String get textClear;
-
-  /// No description provided for @textStatWords.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكلمات'**
-  String get textStatWords;
-
-  /// No description provided for @textStatChars.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأحرف'**
-  String get textStatChars;
-
-  /// No description provided for @textStatNoSpaces.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدون مسافات'**
-  String get textStatNoSpaces;
-
-  /// No description provided for @textStatSentences.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجمل'**
-  String get textStatSentences;
-
-  /// No description provided for @textStatParagraphs.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفقرات'**
-  String get textStatParagraphs;
-
-  /// No description provided for @textStatLines.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأسطر'**
-  String get textStatLines;
-
-  /// No description provided for @textStatReadingTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'زمن القراءة'**
-  String get textStatReadingTime;
-
-  /// No description provided for @textStatSpeakingTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'زمن الإلقاء'**
-  String get textStatSpeakingTime;
-
-  /// No description provided for @textTimesHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.'**
-  String get textTimesHint;
-
   /// No description provided for @percentValue.
   ///
   /// In ar, this message translates to:
@@ -13871,12 +13738,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أركانك'**
   String get rafiqHomeArkanak;
-
-  /// No description provided for @rafiqHomePageLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحة {page}'**
-  String rafiqHomePageLabel(String page);
 
   /// No description provided for @rafiqHomeTimelyMiddayShort.
   ///
@@ -15521,24 +15382,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'باقي {days} يومًا على الشهر الكريم'**
   String rafiqHomeRamadanRemainingLong(int days);
-
-  /// No description provided for @rafiqHomeTodayWird.
-  ///
-  /// In ar, this message translates to:
-  /// **'وردك اليوم'**
-  String get rafiqHomeTodayWird;
-
-  /// No description provided for @rafiqHomeTodayWirdSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملخص هادي ليومك'**
-  String get rafiqHomeTodayWirdSub;
-
-  /// No description provided for @rafiqHomeTasbihCountLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسبيحات'**
-  String get rafiqHomeTasbihCountLabel;
 
   /// No description provided for @rafiqHomeEndTitle.
   ///
@@ -17646,12 +17489,6 @@ abstract class AppLocalizations {
   /// **'اللون الحالي'**
   String get settingsAccentActive;
 
-  /// No description provided for @sadaqahLocalNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.'**
-  String get sadaqahLocalNote;
-
   /// No description provided for @studentsUndo.
   ///
   /// In ar, this message translates to:
@@ -18165,7 +18002,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreSadaqahTitle.
   ///
   /// In ar, this message translates to:
-  /// **'صدقة جارية 🌿'**
+  /// **'صدقة جارية'**
   String get moreSadaqahTitle;
 
   /// No description provided for @moreSadaqahSubtitle.
@@ -18173,12 +18010,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عمل خير يستمر أثره'**
   String get moreSadaqahSubtitle;
-
-  /// No description provided for @moreSadaqahTodayIdea.
-  ///
-  /// In ar, this message translates to:
-  /// **'فكرة خير اليوم'**
-  String get moreSadaqahTodayIdea;
 
   /// No description provided for @moreSadaqahIdea1.
   ///
@@ -18360,12 +18191,6 @@ abstract class AppLocalizations {
   /// **'لا نتائج مطابقة لبحثك'**
   String get moreNotesNoResults;
 
-  /// No description provided for @moreSadaqahStreakTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'استمراريتك'**
-  String get moreSadaqahStreakTitle;
-
   /// No description provided for @moreSadaqahStreakDays.
   ///
   /// In ar, this message translates to:
@@ -18525,7 +18350,7 @@ abstract class AppLocalizations {
   /// No description provided for @developerAboutBody.
   ///
   /// In ar, this message translates to:
-  /// **'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت عربي واحد يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.'**
+  /// **'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت واحد بالعربية والإنجليزية يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.'**
   String get developerAboutBody;
 
   /// No description provided for @developerSectionsTitle.
@@ -19067,6 +18892,306 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.'**
   String mushafKhatmaCompleteWardBody(int start, int end);
+
+  /// No description provided for @focusCustomizeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورة والتشغيل التلقائي والتنبيه والهدوء'**
+  String get focusCustomizeSubtitle;
+
+  /// No description provided for @focusStatsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلتك ودقائقك وأيام تحقيق الهدف'**
+  String get focusStatsSubtitle;
+
+  /// No description provided for @focusGroupTimeCycle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت والدورة'**
+  String get focusGroupTimeCycle;
+
+  /// No description provided for @focusGroupAutoStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشغيل التلقائي'**
+  String get focusGroupAutoStart;
+
+  /// No description provided for @focusGroupAlertsCalm.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيه والهدوء'**
+  String get focusGroupAlertsCalm;
+
+  /// No description provided for @focusRange7.
+  ///
+  /// In ar, this message translates to:
+  /// **'٧ أيام'**
+  String get focusRange7;
+
+  /// No description provided for @focusRange30.
+  ///
+  /// In ar, this message translates to:
+  /// **'٣٠ يومًا'**
+  String get focusRange30;
+
+  /// No description provided for @focusRangeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get focusRangeAll;
+
+  /// No description provided for @focusStatAllMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقائق كل السجل'**
+  String get focusStatAllMinutes;
+
+  /// No description provided for @focusStatGoalDaysRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام حققت الهدف'**
+  String get focusStatGoalDaysRange;
+
+  /// No description provided for @rafiqSearchKeywordsSadaqah.
+  ///
+  /// In ar, this message translates to:
+  /// **'sadaqah charity صدقة جارية خير بذرة'**
+  String get rafiqSearchKeywordsSadaqah;
+
+  /// No description provided for @sadaqahSeedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بذرة اليوم'**
+  String get sadaqahSeedTitle;
+
+  /// No description provided for @sadaqahWeekPath.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقك هذا الأسبوع'**
+  String get sadaqahWeekPath;
+
+  /// No description provided for @sadaqahPlantFromRafiq.
+  ///
+  /// In ar, this message translates to:
+  /// **'ازرع من داخل رفيق'**
+  String get sadaqahPlantFromRafiq;
+
+  /// No description provided for @sadaqahPlantShareVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك آية'**
+  String get sadaqahPlantShareVerse;
+
+  /// No description provided for @sadaqahPlantDuaParents.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعُ لوالديك'**
+  String get sadaqahPlantDuaParents;
+
+  /// No description provided for @sadaqahPlantDedicateTasbih.
+  ///
+  /// In ar, this message translates to:
+  /// **'اهدِ تسبيحك'**
+  String get sadaqahPlantDedicateTasbih;
+
+  /// No description provided for @sadaqahKindKnowledge.
+  ///
+  /// In ar, this message translates to:
+  /// **'علم ينتفع به'**
+  String get sadaqahKindKnowledge;
+
+  /// No description provided for @sadaqahKindDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة'**
+  String get sadaqahKindDua;
+
+  /// No description provided for @sadaqahKindHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساعدة'**
+  String get sadaqahKindHelp;
+
+  /// No description provided for @sadaqahKindHarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة أذى'**
+  String get sadaqahKindHarm;
+
+  /// No description provided for @sadaqahKindFeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطعام وسقي'**
+  String get sadaqahKindFeed;
+
+  /// No description provided for @sadaqahKindKinship.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلة رحم'**
+  String get sadaqahKindKinship;
+
+  /// No description provided for @sadaqahKindWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة طيبة'**
+  String get sadaqahKindWord;
+
+  /// No description provided for @sadaqahKindPlant.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرس'**
+  String get sadaqahKindPlant;
+
+  /// No description provided for @sadaqahLogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل أثرك'**
+  String get sadaqahLogTitle;
+
+  /// No description provided for @sadaqahLogEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.'**
+  String get sadaqahLogEmpty;
+
+  /// No description provided for @sadaqahKindsPlanted.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أنواع خير زرعتها'**
+  String sadaqahKindsPlanted(int count);
+
+  /// No description provided for @sadaqahAdherence.
+  ///
+  /// In ar, this message translates to:
+  /// **'مداومتك آخر ٣٠ يوم: {percent}٪'**
+  String sadaqahAdherence(int percent);
+
+  /// No description provided for @settingsConfirmApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد وتفعيل'**
+  String get settingsConfirmApply;
+
+  /// No description provided for @settingsCurrentChoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get settingsCurrentChoice;
+
+  /// No description provided for @settingsPendingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد'**
+  String get settingsPendingHint;
+
+  /// No description provided for @settingsTextSizeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم خط التطبيق'**
+  String get settingsTextSizeTitle;
+
+  /// No description provided for @settingsTextSizeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات'**
+  String get settingsTextSizeSub;
+
+  /// No description provided for @settingsTextSizeSmall.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصغر'**
+  String get settingsTextSizeSmall;
+
+  /// No description provided for @settingsTextSizeNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get settingsTextSizeNormal;
+
+  /// No description provided for @settingsTextSizeLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر'**
+  String get settingsTextSizeLarge;
+
+  /// No description provided for @settingsTextSizeLargest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكبر'**
+  String get settingsTextSizeLargest;
+
+  /// No description provided for @settingsReduceMotion.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل الحركة'**
+  String get settingsReduceMotion;
+
+  /// No description provided for @settingsReduceMotionSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك'**
+  String get settingsReduceMotionSub;
+
+  /// No description provided for @settingsVaultOpenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيب الثعلب السري'**
+  String get settingsVaultOpenTitle;
+
+  /// No description provided for @settingsVaultOpenSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها'**
+  String get settingsVaultOpenSub;
+
+  /// No description provided for @settingsFocusTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحة التركيز'**
+  String get settingsFocusTitle;
+
+  /// No description provided for @settingsFocusSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه'**
+  String get settingsFocusSub;
+
+  /// No description provided for @settingsGroupAppearanceSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع واللون والخط وحجمه والويدجت'**
+  String get settingsGroupAppearanceSub;
+
+  /// No description provided for @settingsGroupLanguageSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربي أو إنجليزي بتأكيد'**
+  String get settingsGroupLanguageSub;
+
+  /// No description provided for @settingsGroupNotificationsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان والأذكار والتنبيهات'**
+  String get settingsGroupNotificationsSub;
+
+  /// No description provided for @settingsGroupDataSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ والجيب والخصوصية'**
+  String get settingsGroupDataSub;
+
+  /// No description provided for @settingsGroupExperienceSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز والحركة والتحديثات والتركيز'**
+  String get settingsGroupExperienceSub;
+
+  /// No description provided for @settingsGroupAboutSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصادر والتراخيص والمساعدة والإصدار'**
+  String get settingsGroupAboutSub;
 }
 
 class _AppLocalizationsDelegate
