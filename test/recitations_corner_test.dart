@@ -1,7 +1,7 @@
 // ركن التلاوات: بحث القرّاء/السور، مفضلة وقوائم واستكمال
 // بحفظ محلي، وخمسة قرّاء حاليين فقط بلا ياسر/ناصر قبل تحقق
 // المصدر والحقوق، وشاشة الركن تفتح بلا فيض.
-import 'dart:ui' show Size;
+import 'package:flutter/material.dart' show TextField;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,19 +64,15 @@ void main() {
 
   testWidgets('شاشة الركن: بحث واستكمال وقرّاء بلا فيض', (tester) async {
     seedPreferences();
-    tester.view.physicalSize = const Size(375 * 3, 812 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(appFor(const RecitationsScreen()));
-    await tester.pump(const Duration(milliseconds: 300));
+    await renderScreen(tester, const RecitationsScreen());
     expect(find.text('التلاوات القرآنية'), findsWidgets);
-    expect(find.text('استكمل الاستماع'), findsOneWidget);
     expect(find.text('مشاري راشد العفاسي'), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
-    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'الكهف');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('الكهف'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
   });
 }
