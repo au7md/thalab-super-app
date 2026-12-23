@@ -109,6 +109,7 @@ const _englishWithIntentionalArabic = {
   'rafiqSearchKeywordsRamadan',
   'rafiqSearchKeywordsRafiqi',
   'rafiqSearchKeywordsSadaqah',
+  'rafiqSearchKeywordsRecitations',
 };
 
 /// استخراج سلاسل Dart الحرفية مع تجاهل التعليقات. يكفي للجرد:

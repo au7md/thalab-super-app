@@ -37,6 +37,8 @@ import 'adhkar_hub_screen.dart';
 import 'notifications_hub_screen.dart';
 import 'rafiqi_screen.dart';
 import 'sadaqah_screen.dart';
+import 'recitations_controller.dart';
+import 'recitations_screen.dart';
 
 part 'rafiq_tab_logic.dart';
 part 'rafiq_tab_doors.dart';
@@ -102,6 +104,7 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
     // بدء التطبيق وحده يطلب مزامنة كاملة (تدوير نافذة
     // الجدولة) في الخلفية؛ الرجوع من الأركان عرض فقط.
     _refreshWidgets(syncNotifications: true);
+    unawaited(RecitationsController.instance.ensureLoaded());
     SharedPreferences.getInstance().then((p) {
       if (!mounted) return;
       final now = DateTime.now();

@@ -96,6 +96,9 @@ const Set<String> _allowedStringKeys = <String>{
   'more_sadaqah_intention',
   'more_sadaqah_last_done_date',
   'more_sadaqah_done_log',
+  // ركن التلاوات: قوائم وموضع استكمال (أسماء قوائم من المستخدم)
+  'recitations_playlists',
+  'recitations_resume',
 };
 
 const Set<String> _allowedBoolKeys = <String>{
@@ -224,6 +227,8 @@ const Set<String> _allowedListKeys = <String>{
   'gallery_favorite_ids',
   'audio_favorite_ids',
   'audio_recent_ids',
+  'recitations_fav_reciters',
+  'recitations_fav_items',
 };
 
 const String _prayers = '(fajr|sunrise|dhuhr|asr|maghrib|isha)';

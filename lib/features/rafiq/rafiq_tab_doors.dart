@@ -471,8 +471,78 @@ extension _RafiqTabDoors on _RafiqTabState {
       ),
     );
 
+    // التلاوات تحت رمضان مباشرة وبنفس حجم بطاقتها (122):
+    // سماعات خضراء وعنوان واستكمال آخر تلاوة وزر تشغيل.
+    final recitations = AnimatedBuilder(
+      animation: RecitationsController.instance,
+      builder: (context, _) {
+        final resume = RecitationsController.instance.resume;
+        final subtitle = resume == null
+            ? l10n.recitationsCardSubEmpty
+            : l10n.recitationsCardSub(
+                Localizations.localeOf(context).languageCode == 'ar'
+                    ? quran.getSurahNameArabic(resume.item.surah)
+                    : quran.getSurahName(resume.item.surah),
+                Localizations.localeOf(context).languageCode == 'ar'
+                    ? resume.item.reciter.nameAr
+                    : resume.item.reciter.nameEn,
+              );
+        return card(
+          index: 6,
+          height: 122,
+          colors: const [Color(0xFFE2F0E4), Color(0xFFFFF3E2)],
+          label:
+              '${l10n.recitationsTitle}${l10n.commonSemanticSeparator}$subtitle',
+          onTap: () => _open(const RecitationsScreen()),
+          child: Row(
+            children: [
+              scene(
+                Icon(
+                  Icons.headphones_rounded,
+                  size: 36,
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF14532D),
+                  ),
+                ),
+                const Color(0xFFCDE8D4),
+                size: 62,
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    title(l10n.recitationsTitle),
+                    const SizedBox(height: 4),
+                    sub(subtitle),
+                  ],
+                ),
+              ),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isDark ? ThalabPalette.card(context) : Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  color: ThalabPalette.readable(
+                    context,
+                    const Color(0xFF14532D),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
     final rafiqi = card(
-      index: 6,
+      index: 7,
       height: 122,
       colors: const [Color(0xFFEEF3E2), Color(0xFFFFFDF8)],
       label:
@@ -544,7 +614,7 @@ extension _RafiqTabDoors on _RafiqTabState {
     // وسلسلة الأيام، والضغط يفتح الركن في رفيق.
     final sadaqahIdea = sadaqahIdeaOfDay(l10n, DateTime.now());
     final sadaqah = card(
-      index: 7,
+      index: 8,
       height: 122,
       colors: const [Color(0xFFE3EFD8), Color(0xFFFFFDF8)],
       label:
@@ -619,6 +689,8 @@ extension _RafiqTabDoors on _RafiqTabState {
         ),
         const SizedBox(height: 10),
         ramadan,
+        const SizedBox(height: 10),
+        recitations,
         const SizedBox(height: 10),
         Row(
           children: [

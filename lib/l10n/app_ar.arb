@@ -7528,5 +7528,104 @@
   "alarmWeekdayShortWed": "ر",
   "alarmWeekdayShortThu": "خ",
   "alarmWeekdayShortFri": "ج",
-  "alarmSourceNote": "أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال."
+  "alarmSourceNote": "أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال.",
+  "recitationsTitle": "التلاوات القرآنية",
+  "recitationsBrand": "الثعلب رفيق",
+  "recitationsTagline": "استمع بهدوء",
+  "recitationsSearchHint": "ابحث عن قارئ أو سورة…",
+  "recitationsContinue": "استكمل الاستماع",
+  "recitationsStoppedHere": "توقفت هنا",
+  "recitationsReciters": "القرّاء",
+  "recitationsAllReciters": "كل القرّاء",
+  "recitationsExplore": "استكشف",
+  "recitationsBySurah": "حسب السورة",
+  "recitationsFavorites": "مفضلتي",
+  "recitationsPlaylists": "قوائم التشغيل",
+  "recitationsDownloaded": "المُنزّلة",
+  "recitationsFeatured": "تلاوة مميزة",
+  "recitationsMurattalHafs": "مرتّل · حفص",
+  "recitationsAyahAndSurah": "آية بآية وسورة كاملة",
+  "recitationsAyahOnly": "آية بآية",
+  "recitationsLibrary": "مكتبة القرّاء",
+  "recitationsSortedNote": "مرتّبون أبجديًا · الرواية حفص",
+  "recitationsPendingNote": "ياسر الدوسري وناصر القطامي ينضمّان بعد التحقق من مصدر موثوق وحقوق كل تسجيل — لا يظهران كمتاحَين قبل ذلك.",
+  "recitationsPlayAll": "تشغيل الكل",
+  "recitationsSurahsAvailable": "١١٤ سورة متاحة فعليًا",
+  "recitationsSurahs": "السور",
+  "recitationsSurahsNote": "من الفاتحة إلى الناس · اختر القارئ لكل سورة",
+  "recitationsSearchSurah": "ابحث عن سورة…",
+  "recitationsSearchReciter": "ابحث عن قارئ…",
+  "recitationsDownloadedMark": "مُنزّلة ✓",
+  "recitationsDownload": "تنزيل",
+  "recitationsStorageNote": "المحفوظ على الجهاز يُعرض بمساحته الحقيقية، والتنزيل كامل أو لا شيء مع حدّ تخزين واضح.",
+  "recitationsVersesCount": "{count} آية",
+  "@recitationsVersesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recitationsMakki": "مكية",
+  "recitationsMadani": "مدنية",
+  "recitationsRecitersCount": "٥ قرّاء",
+  "recitationsNoResults": "لا نتائج مطابقة",
+  "recitationsUpNext": "التالي",
+  "recitationsQueue": "قائمة الانتظار",
+  "recitationsRangeComfort": "النطاق والراحة",
+  "recitationsSleepTimer": "مؤقّت النوم",
+  "recitationsShuffle": "تشغيل عشوائي",
+  "recitationsMinutes": "{count} دقيقة",
+  "@recitationsMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recitationsOff": "إيقاف",
+  "recitationsAddToPlaylist": "أضف لقائمة تشغيل",
+  "recitationsNewPlaylist": "قائمة جديدة",
+  "recitationsPlaylistName": "اسم القائمة",
+  "recitationsEmptyPlaylists": "لا قوائم بعد، أنشئ أول قائمة",
+  "recitationsEmptyFavorites": "لا مفضلة بعد، اضغط القلب على قارئ أو تلاوة",
+  "recitationsEmptyDownloaded": "لا تنزيلات بعد",
+  "recitationsDeleteDownload": "حذف التنزيل",
+  "recitationsPageJuz": "صفحة {page} · جزء {juz}",
+  "@recitationsPageJuz": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
+  "recitationsVerseOf": "الآية {verse} من {total}",
+  "@recitationsVerseOf": {
+    "placeholders": {
+      "verse": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "recitationsPlayingBackground": "يعمل في الخلفية",
+  "recitationsCardSub": "استكمل {surah} · {reciter}",
+  "@recitationsCardSub": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "reciter": {
+        "type": "String"
+      }
+    }
+  },
+  "recitationsCardSubEmpty": "خمسة قرّاء · آية بآية وسورة كاملة",
+  "recitationsSourceNote": "الصوت من AlQuran Cloud ويُحفظ على جهازك، والتسجيلات ملك قرّائها.",
+  "rafiqSearchKeywordsRecitations": "تلاوات تلاوة قراء استماع recitations"
 }
