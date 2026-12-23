@@ -160,14 +160,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
   static const int _categoryCount = 10;
   // getter لا static final: لونا التمييز يتبعان اختيار المستخدم
   // الحالي بدل تجميد أول قيمة قُرئت.
-  static List<Color> get _categoryColors => [
-    GallerySunny.orange,
+  List<Color> get _categoryColors => [
+    ThalabPalette.accent(context),
     GallerySunny.sageDeep,
-    GallerySunny.ember,
+    ThalabPalette.accentReadable(context),
     GallerySunny.sageDeep,
-    GallerySunny.ember,
+    ThalabPalette.accentReadable(context),
     GallerySunny.sageDeep,
-    GallerySunny.orange,
+    ThalabPalette.accent(context),
     GallerySunny.goldDeep,
     GallerySunny.goldDeep,
     GallerySunny.sageDeep,

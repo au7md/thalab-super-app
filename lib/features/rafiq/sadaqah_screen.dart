@@ -1,8 +1,12 @@
 // «صدقة جارية» في رفيق جنب «رفيقي» (نُقلت من المزيد بقرار
-// أحمد 2026-12-23): بذرة خير يومية مصنفة، وازرع من داخل رفيق
-// (مشاركة آية/دعاء للوالدين/إهداء تسبيح)، ونية مستمرة بنسبة
-// مداومة، وطريق أسبوع وسجل أثر وإحصاءات هادئة. لا جمع تبرعات
-// ولا روابط دفع ولا عدّاد «آمين» (حُذف نهائيًا بقراره).
+// أحمد 2026-12-23): بذرة خير يومية مصنفة بطابع لوني خفيف
+// متنوع كأبواب رفيق، مع بديلين حقيقيين من أفكار أخرى يقدر
+// يختار منهما ويُسجَّل اختياره فعلًا، وحفظ البذرة نيةً،
+// وازرع من داخل رفيق (مشاركة آية/دعاء للوالدين/إهداء
+// تسبيح)، وتقدم أسبوعي وأثر مصنف بعدّات حقيقية من السجل
+// وحده — بلا قائمة سجل تكرر طريق الأسبوع، وبلا صفّي تذكير
+// يكرران الوقت. لا جمع تبرعات ولا روابط دفع ولا عدّاد
+// «آمين» (حُذف نهائيًا بقراره).
 //
 // مفاتيح الحفظ: more_sadaqah_* كما هي (نية/استمرارية/إجمالي/
 // آخر يوم/تذكير) حفاظًا على بيانات المستخدم، ويُضاف سجل الأثر
@@ -124,19 +128,58 @@ int sadaqahIdeaIndexOfDay(DateTime day) {
 String sadaqahIdeaOfDay(AppLocalizations l10n, DateTime day) =>
     sadaqahIdeas(l10n)[sadaqahIdeaIndexOfDay(day)];
 
-/// نوع كل فكرة من الأفكار الأربع عشرة بترتيبها: علم نافع/كلمة
-/// طيبة/غرس/صلة رحم/مساعدة/إزالة أذى/إطعام وسقي — محاور الخير
-/// المترابطة بباقي رفيق، والدعوة محور فعل «ازرع من داخل رفيق».
+/// نوع كل فكرة من الأفكار الأربع عشرة بترتيبها، برقم ثابت:
+/// ٠ غرس، ١ صلة رحم، ٢ مساعدة، ٣ إزالة أذى، ٤ علم نافع،
+/// ٥ إطعام وسقي، ٦ كلمة طيبة — محاور الخير المترابطة بباقي
+/// رفيق، والدعوة محور فعل «ازرع من داخل رفيق». الرقم يربط
+/// الاسم واللون والأيقونة وعدّ الأثر المصنف بمصدر واحد.
+int sadaqahIdeaKind(int index) => switch (index % 14) {
+  1 || 12 => 0,
+  2 => 1,
+  3 || 7 || 9 => 2,
+  4 => 3,
+  5 || 10 => 4,
+  8 => 5,
+  _ => 6,
+};
+
+String sadaqahKindLabel(AppLocalizations l10n, int kind) => switch (kind) {
+  0 => l10n.sadaqahKindPlant,
+  1 => l10n.sadaqahKindKinship,
+  2 => l10n.sadaqahKindHelp,
+  3 => l10n.sadaqahKindHarm,
+  4 => l10n.sadaqahKindKnowledge,
+  5 => l10n.sadaqahKindFeed,
+  _ => l10n.sadaqahKindWord,
+};
+
 String sadaqahIdeaCategory(AppLocalizations l10n, int index) =>
-    switch (index % 14) {
-      1 || 12 => l10n.sadaqahKindPlant,
-      2 => l10n.sadaqahKindKinship,
-      3 || 7 || 9 => l10n.sadaqahKindHelp,
-      4 => l10n.sadaqahKindHarm,
-      5 || 10 => l10n.sadaqahKindKnowledge,
-      8 => l10n.sadaqahKindFeed,
-      _ => l10n.sadaqahKindWord,
-    };
+    sadaqahKindLabel(l10n, sadaqahIdeaKind(index));
+
+/// بديلا بذرة اليوم: أول فكرتين تاليتين في الدوران من نوعين
+/// مختلفين عن بذرة اليوم وعن بعضهما، فالاختيار متنوع فعلًا
+/// لا نسخ من النوع نفسه. الإتمام يسجل رقم الفكرة المختارة.
+List<int> sadaqahAlternativeIdeas(DateTime day) {
+  final today = sadaqahIdeaIndexOfDay(day);
+  final kinds = {sadaqahIdeaKind(today)};
+  final alternatives = <int>[];
+  for (var offset = 1; offset < 14 && alternatives.length < 2; offset++) {
+    final index = (today + offset) % 14;
+    if (kinds.add(sadaqahIdeaKind(index))) alternatives.add(index);
+  }
+  return alternatives;
+}
+
+/// عدّات الأثر المصنف من سجل الإتمام وحده: نوع -> عدد أيام.
+/// لا تقدير ولا أيام قبل وجود السجل تُنسب لنوع لم تُسجل به.
+Map<int, int> sadaqahKindCounts(Map<String, int> log) {
+  final counts = <int, int>{};
+  for (final index in log.values) {
+    final kind = sadaqahIdeaKind(index);
+    counts[kind] = (counts[kind] ?? 0) + 1;
+  }
+  return counts;
+}
 
 /// قراءة سجل الأثر بأمان: أي تلف يرجع سجلًا فارغًا لا انهيارًا.
 Map<String, int> sadaqahParseLog(String? raw) {
@@ -188,8 +231,6 @@ class SadaqahScreen extends StatefulWidget {
 }
 
 class _SadaqahScreenState extends State<SadaqahScreen> {
-  static const _accent = MoreCornerColors.sadaqah;
-
   final _intentionController = TextEditingController();
 
   bool _loaded = false;
@@ -202,7 +243,21 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
   TimeOfDay _reminderTime = const TimeOfDay(hour: 8, minute: 0);
   bool _busy = false;
 
+  /// فكرة اليوم المختارة من البذرة وبديليها قبل الإتمام؛
+  /// غيابها يعني بذرة اليوم الافتراضية. بعد الإتمام يُقرأ
+  /// الاختيار من السجل نفسه فلا يضيع بإعادة فتح الشاشة.
+  int? _selectedIdea;
+
   bool get _doneToday => _lastDoneDate == sadaqahDayKey(DateTime.now());
+
+  int get _shownIdea {
+    final now = DateTime.now();
+    if (_doneToday) {
+      return _log[sadaqahDayKey(now)] ?? sadaqahIdeaIndexOfDay(now);
+    }
+    return _selectedIdea ?? sadaqahIdeaIndexOfDay(now);
+  }
+
   int get _effectiveStreak => sadaqahEffectiveStreak(
     storedStreak: _streak,
     lastDoneDate: _lastDoneDate,
@@ -293,6 +348,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           _total = total;
           _lastDoneDate = last;
           _log = log;
+          _selectedIdea = null;
         });
       }
     } else {
@@ -306,10 +362,9 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
       await prefs.setInt(SadaqahPrefs.streakDays, streak);
       await prefs.setInt(SadaqahPrefs.totalDays, total);
       await prefs.setString(SadaqahPrefs.lastDoneDate, last);
-      final log = sadaqahPruneLog({
-        ..._log,
-        last: sadaqahIdeaIndexOfDay(now),
-      }, now);
+      // يُسجل ما اختاره فعلًا من البذرة وبديليها، لا افتراضي
+      // اليوم إن كان قد بدّله.
+      final log = sadaqahPruneLog({..._log, last: _shownIdea}, now);
       await prefs.setString(SadaqahPrefs.doneLog, jsonEncode(log));
       if (mounted) {
         setState(() {
@@ -390,32 +445,41 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             child: Center(child: CircularProgressIndicator()),
           )
         else ...[
-          _summaryCard(l10n),
-          moreCornerGap,
+          // فعل اليوم أولًا، ثم تقدمه وأثره، فالتذكير آخرًا:
+          // كل معلومة تظهر مرة واحدة في مكانها.
           _ideaCard(l10n),
+          moreCornerGap,
+          _summaryCard(l10n),
           moreCornerGap,
           _plantFromRafiqCard(l10n),
           moreCornerGap,
           _intentionCard(l10n),
           moreCornerGap,
-          _logCard(l10n),
+          _impactCard(l10n),
           moreCornerGap,
-          _reminderCards(l10n),
+          _reminderCard(l10n),
         ],
       ],
     );
   }
 
-  /// ملخص مضغوط: استمرارية وإجمالي وطريق آخر سبعة أيام في
-  /// بطاقة واحدة، بلا مشهد كبير يأكل الشاشة.
+  /// ملخص مضغوط: استمرارية وإجمالي وتقدم آخر سبعة أيام
+  /// (عدّ حقيقي من السجل وآخر يوم محفوظ) في بطاقة واحدة،
+  /// بلا مشهد كبير يأكل الشاشة.
   Widget _summaryCard(AppLocalizations l10n) {
     final streak = _effectiveStreak;
     final now = DateTime.now();
     final narrow = MaterialLocalizations.of(context).narrowWeekdays;
+    final weekDone = sadaqahDoneInLastDays(
+      log: _log,
+      lastDoneDate: _lastDoneDate,
+      now: now,
+      days: 7,
+    );
     return Container(
       decoration: moreCornerCardDecoration(
         context,
-        accent: _accent,
+        accent: ThalabPalette.sage,
         emphasized: true,
       ),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
@@ -426,7 +490,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             children: [
               const MoreCornerIcon(
                 icon: Icons.eco_rounded,
-                accent: _accent,
+                accent: ThalabPalette.sage,
                 size: 46,
               ),
               const SizedBox(width: 12),
@@ -459,15 +523,42 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          Text(
-            l10n.sadaqahWeekPath,
-            style: TextStyle(
-              fontSize: ThalabType.bodySm,
-              fontWeight: ThalabType.heavy,
-              color: ThalabPalette.muted(context),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.sadaqahWeekPath,
+                  style: TextStyle(
+                    fontSize: ThalabType.bodySm,
+                    fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.muted(context),
+                  ),
+                ),
+              ),
+              Text(
+                '$weekDone/7',
+                style: TextStyle(
+                  fontSize: ThalabType.bodySm,
+                  fontWeight: ThalabType.heavy,
+                  color: ThalabPalette.readable(context, ThalabPalette.sage),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: weekDone / 7,
+              minHeight: 7,
+              backgroundColor: ThalabPalette.border(context),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                ThalabPalette.readable(context, ThalabPalette.sage),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
           Row(
             children: [
               for (var i = 6; i >= 0; i--) ...[
@@ -486,7 +577,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     final key = sadaqahDayKey(day);
     final done = _log.containsKey(key) || key == _lastDoneDate;
     final isToday = daysAgo == 0;
-    final accent = ThalabPalette.readable(context, _accent);
+    final accent = ThalabPalette.readable(context, ThalabPalette.sage);
     return Column(
       children: [
         Container(
@@ -529,22 +620,61 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     );
   }
 
-  /// فكرة خير اليوم وزر إتمامها (أو التراجع عنه) — زر الإتمام
-  /// الوحيد في الشاشة حتى لا يتكرر مع بطاقة الاستمرارية.
+  /// لون خفيف لكل نوع خير، من لوحة رفيق نفسها: البطاقة
+  /// والشارة والزر يتلونون بنوع بذرة اليوم بلا صخب.
+  Color _kindColor(int kind) => switch (kind) {
+    0 => ThalabPalette.sage,
+    1 => ThalabPalette.clay,
+    2 => ThalabPalette.orange,
+    3 => ThalabPalette.ink,
+    4 => ThalabPalette.gold,
+    5 => ThalabPalette.goldDeep,
+    _ => ThalabPalette.peach,
+  };
+
+  IconData _kindIcon(int kind) => switch (kind) {
+    0 => Icons.eco_rounded,
+    1 => Icons.family_restroom_rounded,
+    2 => Icons.handshake_rounded,
+    3 => Icons.cleaning_services_rounded,
+    4 => Icons.menu_book_rounded,
+    5 => Icons.restaurant_rounded,
+    _ => Icons.favorite_rounded,
+  };
+
+  /// بذرة اليوم بلون نوعها، وبديلان من نوعين آخرين يقدر
+  /// يبدّل بينهما قبل الإتمام فيُسجل اختياره، وحفظها نيةً
+  /// بضغطة. زر الإتمام الوحيد في الشاشة. بعد الإتمام تظهر
+  /// الفكرة المسجلة فعلًا وزر التراجع، بلا بدائل.
   Widget _ideaCard(AppLocalizations l10n) {
     final done = _doneToday;
+    final shown = _shownIdea;
+    final kind = sadaqahIdeaKind(shown);
+    final accent = _kindColor(kind);
+    final readable = ThalabPalette.readable(context, accent);
+    final now = DateTime.now();
+    final options = done
+        ? const <int>[]
+        : [
+            for (final index in {
+              sadaqahIdeaIndexOfDay(now),
+              ...sadaqahAlternativeIdeas(now),
+            })
+              if (index != shown) index,
+          ];
     return Container(
-      decoration: moreCornerCardDecoration(context, accent: _accent),
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: accent,
+        emphasized: true,
+      ),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const MoreCornerIcon(
-                icon: Icons.lightbulb_rounded,
-                accent: _accent,
-              ),
+              MoreCornerIcon(icon: _kindIcon(kind), accent: accent),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -556,29 +686,44 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                   ),
                 ),
               ),
+              IconButton(
+                tooltip: l10n.commonSave,
+                onPressed: () {
+                  Haptics.selectionClick();
+                  final idea = sadaqahIdeas(l10n)[shown];
+                  _intentionController.text = idea;
+                  _saveIntention(idea);
+                },
+                icon: Icon(
+                  _savedIntention == sadaqahIdeas(l10n)[shown]
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: readable,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: _accent.withValues(
+              color: accent.withValues(
                 alpha: ThalabPalette.isDark(context) ? 0.24 : 0.13,
               ),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
-              sadaqahIdeaCategory(l10n, sadaqahIdeaIndexOfDay(DateTime.now())),
+              sadaqahKindLabel(l10n, kind),
               style: TextStyle(
                 fontSize: ThalabType.bodySm,
                 fontWeight: ThalabType.heavy,
-                color: ThalabPalette.readable(context, _accent),
+                color: readable,
               ),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            sadaqahIdeaOfDay(l10n, DateTime.now()),
+            sadaqahIdeas(l10n)[shown],
             style: TextStyle(
               fontSize: ThalabType.bodyLg,
               fontWeight: ThalabType.medium,
@@ -586,13 +731,17 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
               height: ThalabType.bodyLineHeight,
             ),
           ),
+          for (final option in options) ...[
+            const SizedBox(height: 8),
+            _alternativeRow(l10n, option),
+          ],
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
               onPressed: _toggleTodayDone,
               style: FilledButton.styleFrom(
-                backgroundColor: ThalabPalette.readable(context, _accent),
+                backgroundColor: readable,
                 foregroundColor: ThalabPalette.isDark(context)
                     ? ThalabPalette.ink
                     : ThalabPalette.ivory,
@@ -629,8 +778,76 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     );
   }
 
+  /// بديل بذرة مضغوط بلون نوعه: ضغطته تجعله بذرة اليوم
+  /// المعروضة، والإتمام بعده يسجله هو.
+  Widget _alternativeRow(AppLocalizations l10n, int index) {
+    final kind = sadaqahIdeaKind(index);
+    final accent = _kindColor(kind);
+    final readable = ThalabPalette.readable(context, accent);
+    return PressableScale(
+      semanticLabel:
+          '${sadaqahKindLabel(l10n, kind)}${l10n.commonSemanticSeparator}'
+          '${sadaqahIdeas(l10n)[index]}',
+      onTap: () {
+        Haptics.selectionClick();
+        setState(() => _selectedIdea = index);
+      },
+      child: Container(
+        constraints: const BoxConstraints(minHeight: ThalabTouch.min),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 12, 9),
+        decoration: BoxDecoration(
+          color: accent.withValues(
+            alpha: ThalabPalette.isDark(context) ? 0.14 : 0.08,
+          ),
+          borderRadius: BorderRadius.circular(ThalabRadius.md),
+          border: Border.all(color: ThalabPalette.border(context)),
+        ),
+        child: Row(
+          children: [
+            Icon(_kindIcon(kind), size: 20, color: readable),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    sadaqahKindLabel(l10n, kind),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: ThalabType.heavy,
+                      color: readable,
+                    ),
+                  ),
+                  Text(
+                    sadaqahIdeas(l10n)[index],
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: ThalabType.bodySm,
+                      fontWeight: ThalabType.semibold,
+                      color: ThalabPalette.text(context),
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.swap_horiz_rounded,
+              size: 18,
+              color: ThalabPalette.muted(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _intentionCard(AppLocalizations l10n) {
-    final suggestions = [
+    // الاقتراحات تدور بترتيبها كل يوم فلا تبدأ بالوجه نفسه
+    // دائمًا، وكلها أفعال حقيقية تحفظ نيةً بضغطة.
+    final all = [
       l10n.moreSadaqahSuggestion1,
       l10n.moreSadaqahSuggestion2,
       l10n.moreSadaqahSuggestion3,
@@ -638,17 +855,22 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
       l10n.moreSadaqahSuggestion5,
       l10n.moreSadaqahSuggestion6,
     ];
+    final shift = sadaqahIdeaIndexOfDay(DateTime.now()) % all.length;
+    final suggestions = [...all.sublist(shift), ...all.sublist(0, shift)];
     return Container(
-      decoration: moreCornerCardDecoration(context, accent: _accent),
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: ThalabPalette.accentSecondary(context),
+      ),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const MoreCornerIcon(
+              MoreCornerIcon(
                 icon: Icons.edit_note_rounded,
-                accent: _accent,
+                accent: ThalabPalette.accentSecondary(context),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -685,6 +907,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             maxLines: 2,
             maxLength: 280,
             textInputAction: TextInputAction.done,
+            onChanged: (_) => setState(() {}),
             onSubmitted: _saveIntention,
             style: TextStyle(
               fontSize: ThalabType.bodyLg,
@@ -708,7 +931,10 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(ThalabRadius.md),
                 borderSide: BorderSide(
-                  color: ThalabPalette.readable(context, _accent),
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accentSecondary(context),
+                  ),
                   width: 1.6,
                 ),
               ),
@@ -721,6 +947,16 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             children: [
               for (final s in suggestions)
                 ActionChip(
+                  avatar: s == _savedIntention
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: ThalabPalette.readable(
+                            context,
+                            ThalabPalette.accentSecondary(context),
+                          ),
+                        )
+                      : null,
                   label: Text(s, style: const TextStyle(height: 1.35)),
                   labelPadding: const EdgeInsets.symmetric(
                     horizontal: 6,
@@ -731,9 +967,10 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                     _intentionController.text = s;
                     _saveIntention(s);
                   },
-                  backgroundColor: _accent.withValues(
-                    alpha: ThalabPalette.isDark(context) ? 0.22 : 0.12,
-                  ),
+                  backgroundColor: ThalabPalette.accentSecondary(context)
+                      .withValues(
+                        alpha: ThalabPalette.isDark(context) ? 0.22 : 0.12,
+                      ),
                   side: BorderSide(color: ThalabPalette.border(context)),
                   labelStyle: TextStyle(
                     fontSize: ThalabType.bodySm,
@@ -748,12 +985,23 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => _saveIntention(_intentionController.text),
-              icon: const Icon(Icons.bookmark_added_rounded),
+              icon: Icon(
+                _savedIntention.isNotEmpty &&
+                        _intentionController.text.trim() == _savedIntention
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_added_rounded,
+              ),
               label: Text(l10n.commonSave),
               style: OutlinedButton.styleFrom(
-                foregroundColor: ThalabPalette.readable(context, _accent),
+                foregroundColor: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accentSecondary(context),
+                ),
                 side: BorderSide(
-                  color: ThalabPalette.readable(context, _accent),
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accentSecondary(context),
+                  ),
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -766,28 +1014,6 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
               ),
             ),
           ),
-          if (_savedIntention.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              l10n.sadaqahAdherence(
-                (sadaqahDoneInLastDays(
-                          log: _log,
-                          lastDoneDate: _lastDoneDate,
-                          now: DateTime.now(),
-                          days: 30,
-                        ) *
-                        100 /
-                        30)
-                    .round(),
-              ),
-              style: TextStyle(
-                fontSize: ThalabType.bodySm,
-                fontWeight: ThalabType.semibold,
-                color: ThalabPalette.muted(context),
-                height: ThalabType.captionLineHeight,
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -798,7 +1024,13 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
   /// الأذكار، وإهداء تسبيح من السبحة. الضغط يفتح القسم نفسه،
   /// والإتمام يبقى بزر بذرة اليوم حتى لا يتكرر الإتمام.
   Widget _plantFromRafiqCard(AppLocalizations l10n) {
-    Widget action(IconData icon, String title, String sub, Widget page) {
+    Widget action(
+      IconData icon,
+      String title,
+      String sub,
+      Color accent,
+      Widget page,
+    ) {
       return Expanded(
         child: PressableScale(
           semanticLabel: title,
@@ -809,7 +1041,9 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           child: Container(
             padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 12),
             decoration: BoxDecoration(
-              color: ThalabPalette.background(context),
+              color: accent.withValues(
+                alpha: ThalabPalette.isDark(context) ? 0.14 : 0.08,
+              ),
               borderRadius: BorderRadius.circular(ThalabRadius.md),
               border: Border.all(color: ThalabPalette.border(context)),
             ),
@@ -818,7 +1052,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                 Icon(
                   icon,
                   size: 24,
-                  color: ThalabPalette.readable(context, _accent),
+                  color: ThalabPalette.readable(context, accent),
                 ),
                 const SizedBox(height: 7),
                 Text(
@@ -854,14 +1088,17 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     }
 
     return Container(
-      decoration: moreCornerCardDecoration(context, accent: _accent),
+      decoration: moreCornerCardDecoration(context, accent: ThalabPalette.gold),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const MoreCornerIcon(icon: Icons.spa_rounded, accent: _accent),
+              const MoreCornerIcon(
+                icon: Icons.spa_rounded,
+                accent: ThalabPalette.gold,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -883,6 +1120,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                 Icons.menu_book_rounded,
                 l10n.sadaqahPlantShareVerse,
                 l10n.sadaqahKindKnowledge,
+                ThalabPalette.gold,
                 const QuranScreen(),
               ),
               const SizedBox(width: 8),
@@ -890,6 +1128,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                 Icons.volunteer_activism_rounded,
                 l10n.sadaqahPlantDuaParents,
                 l10n.sadaqahKindDua,
+                ThalabPalette.sage,
                 const AdhkarHubScreen(),
               ),
               const SizedBox(width: 8),
@@ -897,6 +1136,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                 Icons.circle_outlined,
                 l10n.sadaqahPlantDedicateTasbih,
                 l10n.sadaqahKindDua,
+                ThalabPalette.accentClay(context),
                 const TasbihScreen(),
               ),
             ],
@@ -906,16 +1146,29 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     );
   }
 
-  /// سجل الأثر وإحصاءات هادئة: آخر أيام الإتمام بأنواعها،
-  /// وأنواع الخير المزروعة، من السجل المحلي وحده.
-  Widget _logCard(AppLocalizations l10n) {
-    final entries = _log.entries.toList()
-      ..sort((x, y) => y.key.compareTo(x.key));
-    final kinds = {for (final e in entries) sadaqahIdeaCategory(l10n, e.value)}
-        .length;
-    final recent = entries.take(5).toList();
+  /// أثر مصنف بعدّات حقيقية من السجل وحده: كل نوع زرعه
+  /// وعدد أيامه وشريط نسبته لأكثر نوع، ومداومة آخر ٣٠ يومًا
+  /// هنا مرة واحدة. لا قائمة آخر أيام تكرر طريق الأسبوع.
+  Widget _impactCard(AppLocalizations l10n) {
+    final counts = sadaqahKindCounts(_log);
+    final kinds = counts.keys.toList()
+      ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
+    final maxCount = kinds.isEmpty ? 0 : counts[kinds.first]!;
+    final adherence =
+        (sadaqahDoneInLastDays(
+                  log: _log,
+                  lastDoneDate: _lastDoneDate,
+                  now: DateTime.now(),
+                  days: 30,
+                ) *
+                100 /
+                30)
+            .round();
     return Container(
-      decoration: moreCornerCardDecoration(context, accent: _accent),
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: ThalabPalette.sageDeep,
+      ),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -924,7 +1177,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             children: [
               const MoreCornerIcon(
                 icon: Icons.history_rounded,
-                accent: _accent,
+                accent: ThalabPalette.sageDeep,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -937,19 +1190,22 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                   ),
                 ),
               ),
-              if (kinds > 0)
+              if (kinds.isNotEmpty)
                 Text(
-                  l10n.sadaqahKindsPlanted(kinds),
+                  l10n.sadaqahKindsPlanted(kinds.length),
                   style: TextStyle(
                     fontSize: ThalabType.bodySm,
                     fontWeight: ThalabType.heavy,
-                    color: ThalabPalette.readable(context, _accent),
+                    color: ThalabPalette.readable(
+                      context,
+                      ThalabPalette.sageDeep,
+                    ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 10),
-          if (recent.isEmpty)
+          const SizedBox(height: 12),
+          if (kinds.isEmpty)
             Text(
               l10n.sadaqahLogEmpty,
               style: TextStyle(
@@ -960,22 +1216,22 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
               ),
             )
           else
-            for (var i = 0; i < recent.length; i++) ...[
-              if (i > 0)
-                Divider(height: 17, color: ThalabPalette.border(context)),
+            for (var i = 0; i < kinds.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
               Row(
                 children: [
                   Icon(
-                    Icons.check_circle_rounded,
+                    _kindIcon(kinds[i]),
                     size: 18,
-                    color: ThalabPalette.readable(context, _accent),
+                    color: ThalabPalette.readable(
+                      context,
+                      _kindColor(kinds[i]),
+                    ),
                   ),
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      sadaqahIdeas(l10n)[recent[i].value],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      sadaqahKindLabel(l10n, kinds[i]),
                       style: TextStyle(
                         fontSize: ThalabType.bodySm,
                         fontWeight: ThalabType.semibold,
@@ -983,50 +1239,136 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Text(
-                    sadaqahIdeaCategory(l10n, recent[i].value),
+                    '${counts[kinds[i]]}',
                     style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: ThalabType.medium,
-                      color: ThalabPalette.muted(context),
+                      fontSize: ThalabType.bodySm,
+                      fontWeight: ThalabType.heavy,
+                      color: ThalabPalette.readable(
+                        context,
+                        _kindColor(kinds[i]),
+                      ),
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 5),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: maxCount == 0 ? 0 : counts[kinds[i]]! / maxCount,
+                  minHeight: 6,
+                  backgroundColor: ThalabPalette.border(context),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    ThalabPalette.readable(context, _kindColor(kinds[i])),
+                  ),
+                ),
+              ),
             ],
+          if (_total > 0) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.sadaqahAdherence(adherence),
+              style: TextStyle(
+                fontSize: ThalabType.bodySm,
+                fontWeight: ThalabType.semibold,
+                color: ThalabPalette.muted(context),
+                height: ThalabType.captionLineHeight,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _reminderCards(AppLocalizations l10n) {
+  /// التذكير في بطاقة واحدة: مفتاحه ووقته معًا، بلا عنوان
+  /// قسم وصفّين يكرران الوقت نفسه.
+  Widget _reminderCard(AppLocalizations l10n) {
+    final readable = ThalabPalette.readable(
+      context,
+      ThalabPalette.accentClay(context),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        MoreCornerSectionTitle(
-          title: l10n.moreSadaqahReminderSection,
-          icon: Icons.notifications_active_rounded,
-        ),
-        MoreCornerSettingRow(
-          icon: Icons.alarm_rounded,
-          accent: _accent,
-          title: l10n.moreSadaqahReminderDaily,
-          subtitle: _reminderEnabled
-              ? l10n.moreSadaqahReminderAt(_timeLabel())
-              : l10n.moreSadaqahReminderOptional,
-          trailing: Switch(
-            value: _reminderEnabled,
-            onChanged: _setReminderEnabled,
+        Container(
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: ThalabPalette.accentClay(context),
           ),
-        ),
-        moreCornerGap,
-        MoreCornerSettingRow(
-          icon: Icons.schedule_rounded,
-          accent: _accent,
-          title: l10n.moreSadaqahReminderTime,
-          subtitle: _timeLabel(),
-          onTap: _pickReminderTime,
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  MoreCornerIcon(
+                    icon: Icons.notifications_active_rounded,
+                    accent: ThalabPalette.accentClay(context),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.moreSadaqahReminderDaily,
+                          style: TextStyle(
+                            fontSize: ThalabType.bodyLg,
+                            fontWeight: ThalabType.heavy,
+                            color: ThalabPalette.text(context),
+                            height: 1.4,
+                          ),
+                        ),
+                        if (!_reminderEnabled)
+                          Text(
+                            l10n.moreSadaqahReminderOptional,
+                            style: TextStyle(
+                              fontSize: ThalabType.bodySm,
+                              fontWeight: ThalabType.medium,
+                              color: ThalabPalette.muted(context),
+                              height: ThalabType.captionLineHeight,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: _reminderEnabled,
+                    onChanged: _setReminderEnabled,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _pickReminderTime,
+                  icon: const Icon(Icons.schedule_rounded),
+                  label: Text(
+                    '${l10n.moreSadaqahReminderTime}'
+                    '${l10n.commonSemanticSeparator}${_timeLabel()}',
+                    textAlign: TextAlign.center,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: readable,
+                    side: BorderSide(color: readable),
+                    minimumSize: const Size(0, ThalabTouch.min),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(ThalabRadius.md),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: ThalabType.bodyLg,
+                      fontWeight: ThalabType.heavy,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 14),
         Text(

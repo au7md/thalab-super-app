@@ -67,6 +67,11 @@ class QuranReciter {
   /// من المصدر الرسمي بدل CDN islamic.network.
   final String? mp3QuranCode;
   final String? surahBaseUrl;
+
+  /// صورة حقيقية موثقة المصدر والحقوق (Wikimedia Commons،
+  /// التفصيل في docs/sources/RECITER_PHOTOS.md)، أو null
+  /// إن تعذّر حقّ صورة فيُعرض بديل حرفي آمن (الشاطري).
+  final String? photoAsset;
   const QuranReciter(
     this.edition,
     this.nameAr,
@@ -75,20 +80,37 @@ class QuranReciter {
     this.surahBitrate = 128,
     this.mp3QuranCode,
     this.surahBaseUrl,
+    this.photoAsset,
   });
 
   bool get hasFullSurahFile => surahBitrate != null || surahBaseUrl != null;
 }
 
 const List<QuranReciter> kQuranReciters = [
-  QuranReciter('ar.alafasy', 'مشاري راشد العفاسي', 'Mishary Rashid Alafasy'),
-  QuranReciter('ar.mahermuaiqly', 'ماهر المعيقلي', 'Maher Al Muaiqly'),
-  QuranReciter('ar.husary', 'محمود خليل الحصري', 'Mahmoud Khalil Al-Husary'),
+  QuranReciter(
+    'ar.alafasy',
+    'مشاري راشد العفاسي',
+    'Mishary Rashid Alafasy',
+    photoAsset: 'assets/images/reciters/alafasy.jpg',
+  ),
+  QuranReciter(
+    'ar.mahermuaiqly',
+    'ماهر المعيقلي',
+    'Maher Al Muaiqly',
+    photoAsset: 'assets/images/reciters/muaiqly.jpg',
+  ),
+  QuranReciter(
+    'ar.husary',
+    'محمود خليل الحصري',
+    'Mahmoud Khalil Al-Husary',
+    photoAsset: 'assets/images/reciters/husary.jpg',
+  ),
   QuranReciter(
     'ar.abdulbasitmurattal',
     'عبد الباسط عبد الصمد',
     'Abdul Basit Abdul Samad',
     ayahBitrate: 192,
+    photoAsset: 'assets/images/reciters/abdulbasit.jpg',
   ),
   QuranReciter(
     'ar.abdurrahmaansudais',
@@ -96,6 +118,7 @@ const List<QuranReciter> kQuranReciters = [
     'Abdul Rahman Al-Sudais',
     ayahBitrate: 192,
     surahBitrate: null,
+    photoAsset: 'assets/images/reciters/sudais.jpg',
   ),
   QuranReciter(
     'mp3quran.yasser-dosari',
@@ -103,6 +126,7 @@ const List<QuranReciter> kQuranReciters = [
     'Yasser Al-Dosari',
     mp3QuranCode: 'yasser-dosari/r1',
     surahBaseUrl: 'https://server11.mp3quran.net/yasser/',
+    photoAsset: 'assets/images/reciters/dosari.jpg',
   ),
   QuranReciter(
     'mp3quran.nasser-qatami',
@@ -110,6 +134,7 @@ const List<QuranReciter> kQuranReciters = [
     'Nasser Al-Qatami',
     mp3QuranCode: 'nasser-qatami/r1',
     surahBaseUrl: 'https://server6.mp3quran.net/qtm/',
+    photoAsset: 'assets/images/reciters/qatami.jpg',
   ),
   QuranReciter(
     'mp3quran.abubakr-shatri',
@@ -124,6 +149,7 @@ const List<QuranReciter> kQuranReciters = [
     'Saad Al-Ghamdi',
     mp3QuranCode: 'saad-ghamdi/r1',
     surahBaseUrl: 'https://server7.mp3quran.net/s_gmd/',
+    photoAsset: 'assets/images/reciters/ghamdi.jpg',
   ),
 ];
 

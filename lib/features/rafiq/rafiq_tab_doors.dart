@@ -185,11 +185,11 @@ extension _RafiqTabDoors on _RafiqTabState {
                     widthFactor: mushafProgress.clamp(0.02, 1.0),
                     child: Container(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [
                             Color(0xFF7A9952),
                             Color(0xFFC9A24B),
-                            Color(0xFFF36B21),
+                            ThalabPalette.accent(context),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(99),
@@ -277,7 +277,7 @@ extension _RafiqTabDoors on _RafiqTabState {
                             fontWeight: FontWeight.w900,
                             color: ThalabPalette.readable(
                               context,
-                              const Color(0xFFB83A18),
+                              ThalabPalette.accentReadable(context),
                             ),
                           ),
                         ),
@@ -367,7 +367,12 @@ extension _RafiqTabDoors on _RafiqTabState {
                   width: 2,
                 ),
               ),
-              child: CustomPaint(painter: _QiblaCompassPainter(bearing)),
+              child: CustomPaint(
+                painter: _QiblaCompassPainter(
+                  bearing,
+                  needleColor: ThalabPalette.accent(context),
+                ),
+              ),
             ),
             const Color(0xFFC9E6DC),
             size: 56,
@@ -407,8 +412,8 @@ extension _RafiqTabDoors on _RafiqTabState {
                   child: Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF36B21),
+                    decoration: BoxDecoration(
+                      color: ThalabPalette.accent(context),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -587,14 +592,14 @@ extension _RafiqTabDoors on _RafiqTabState {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: i == 2
-                          ? const Color(0xFFF36B21)
+                          ? ThalabPalette.accent(context)
                           : const Color(0xFF9DB38A),
                       width: 4,
                     ),
                     boxShadow: i == 2
                         ? [
                             BoxShadow(
-                              color: const Color(0xFFF36B21)
+                              color: ThalabPalette.accent(context)
                                   .withValues(alpha: 0.14),
                               blurRadius: 0,
                               spreadRadius: 7,
@@ -643,7 +648,10 @@ extension _RafiqTabDoors on _RafiqTabState {
               Icon(
                 Icons.local_fire_department_rounded,
                 size: 16,
-                color: ThalabPalette.readable(context, const Color(0xFFB83A18)),
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accentReadable(context),
+                ),
               ),
               const SizedBox(width: 4),
               Expanded(

@@ -151,9 +151,9 @@ void main() {
       'android/app/src/main/kotlin/com/au7md/thalab_app/'
       'ThalabWidgetTheme.kt',
     );
-    // الويدجت الأربع بالكحلي العملي رقم ١ كما اعتمده أحمد:
-    // افتراضي كحلي ولمسة برتقالية، والتخصيص من قاعدة «المزيد»
-    // لا من وضع التطبيق أو لونه مباشرة.
+    // الويدجت الثلاث بالكحلي العملي رقم ١ كما اعتمده أحمد:
+    // افتراضي كحلي ولمسة برتقالية، ولمستها تتبع لون التطبيق
+    // المؤكد عبر مزامنة التخصيص لا قراءة أصلية مباشرة.
     expect(widgetTheme, isNot(contains('flutter.app_theme_mode')));
     expect(widgetTheme, isNot(contains('flutter.app_accent_preset')));
     expect(widgetTheme, contains('0xFFF2A65A'));
@@ -176,5 +176,75 @@ void main() {
       'android/app/src/main/res/drawable/widget_navy_cell_on_navy.xml',
     );
     expect(cellOn, contains('#0E1830'));
+    final customization = read('lib/home_widgets/widget_customization.dart');
+    expect(customization, contains('syncAccentFromAppPreset'));
+    expect(customization, contains("'emerald' => 'teal'"));
+  });
+
+  testWidgets('الأخضر المؤكد يلوّن الهوية فاتحًا وداكنًا لا برتقالي', (
+    t,
+  ) async {
+    for (final dark in [false, true]) {
+      late Color readableEmber;
+      late Color identityOrange;
+      late Color identityClay;
+      late Color primary;
+      await t.pumpWidget(
+        MaterialApp(
+          theme: dark
+              ? ThalabTheme.buildDarkTheme(ThalabAccentPreset.emerald)
+              : ThalabTheme.buildLightTheme(ThalabAccentPreset.emerald),
+          home: Builder(
+            builder: (context) {
+              readableEmber = ThalabPalette.readable(
+                context,
+                ThalabPalette.ember,
+              );
+              identityOrange = ThalabPalette.identity(
+                context,
+                ThalabPalette.orange,
+              );
+              identityClay = ThalabPalette.identity(
+                context,
+                ThalabPalette.clay,
+              );
+              primary = ThalabPalette.accent(context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      // انتقال الثيم المتحرك يستقر قبل القياس.
+      await t.pump(const Duration(milliseconds: 400));
+      expect(identityOrange, primary, reason: 'dark=$dark');
+      // عائلة خضراء: الأخضر أعلى من الأحمر، لا جمر برتقالي.
+      expect(
+        readableEmber.g,
+        greaterThan(readableEmber.r),
+        reason: 'dark=$dark',
+      );
+      expect(identityClay.g, greaterThan(identityClay.r), reason: 'dark=$dark');
+      final surfaces = ThalabAccentPreset.emerald.surfaces(dark);
+      expect(
+        _ratio(readableEmber, surfaces.card),
+        greaterThanOrEqualTo(4.5),
+        reason: 'dark=$dark',
+      );
+    }
+    // برتقالي الثعلب يبقى حرفيًا كما اعتُمد.
+    late Color foxReadable;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThalabTheme.buildLightTheme(ThalabAccentPreset.foxOrange),
+        home: Builder(
+          builder: (context) {
+            foxReadable = ThalabPalette.readable(context, ThalabPalette.ember);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 400));
+    expect(foxReadable, ThalabPalette.ember);
   });
 }

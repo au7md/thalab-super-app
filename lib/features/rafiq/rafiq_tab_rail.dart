@@ -45,7 +45,7 @@ extension _RafiqTabRail on _RafiqTabState {
                 padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 6),
                 decoration: BoxDecoration(
                   color: e.$1 == highlighted
-                      ? const Color(0xFFF36B21)
+                      ? ThalabPalette.accent(context)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(14),
                 ),

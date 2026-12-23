@@ -632,7 +632,10 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                   tooltip: l.musicRadioDeleteStation(station.name),
                   icon: Icon(
                     Icons.delete_outline_rounded,
-                    color: ThalabPalette.readable(context, MusicSunny.ember),
+                    color: ThalabPalette.readable(
+                      context,
+                      ThalabPalette.accentReadable(context),
+                    ),
                   ),
                   onPressed: () async {
                     final messenger = ScaffoldMessenger.of(context);
@@ -670,7 +673,10 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
     final isFav = widget.favorites.contains(t.id);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final colors = t.sourceType == 'recording'
-        ? <Color>[ThalabPalette.accent(context), MusicSunny.peach]
+        ? <Color>[
+            ThalabPalette.accent(context),
+            ThalabPalette.accentSecondary(context),
+          ]
         : audioCoverColors(t.coverSeed);
     final dur = t.durationSeconds > 0 ? fmtClockSeconds(t.durationSeconds) : '';
     return Semantics(
@@ -767,7 +773,10 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                       : Icons.favorite_border_rounded,
                   size: 22,
                   color: isFav
-                      ? ThalabPalette.readable(context, MusicSunny.ember)
+                      ? ThalabPalette.readable(
+                          context,
+                          ThalabPalette.accentReadable(context),
+                        )
                       : MusicSunny.muted(context),
                 ),
                 onPressed: () => widget.onToggleFavorite(t.id),

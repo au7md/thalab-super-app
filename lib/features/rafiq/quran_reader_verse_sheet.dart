@@ -12,13 +12,16 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
   /// واحد، نص الآية في المنتصف، وصف أزرار واحد (نسخ / تحرير
   /// للمشاركة / علامة). بلا طول مهدور؛ الآية الطويلة تُمرَّر
   /// داخل حدّ أقصى بدل ما تمدّ الورقة على الشاشة كلها.
-  void _openVerseSheet(int surahNum, int verseNum) {
+  Future<void> _openVerseSheet(int surahNum, int verseNum) async {
     final l10n = AppLocalizations.of(context);
     final verseText = quran.getVerse(surahNum, verseNum, verseEndSymbol: false);
     Haptics.selectionClick();
-    setState(() => _selectedVerse = (surahNum, verseNum, verseText));
+    setState(() {
+      _selectedVerse = (surahNum, verseNum, verseText);
+      _verseSheetOpen = true;
+    });
     _savePageVisit(_currentPage, surah: surahNum, verse: verseNum);
-    showModalBottomSheet<void>(
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -237,6 +240,7 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
         ),
       ),
     );
+    if (mounted) setState(() => _verseSheetOpen = false);
   }
 
   /// زر فعل واحد في شيت الآية: أيقونة فوق النص في مربع هادئ،

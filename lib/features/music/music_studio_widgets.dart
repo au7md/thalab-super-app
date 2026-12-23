@@ -34,7 +34,10 @@ class _TrackTile extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final border = dark ? MusicSunny.borderDark : MusicSunny.borderLight;
     final colors = track.sourceType == 'recording'
-        ? <Color>[ThalabPalette.accent(context), MusicSunny.peach]
+        ? <Color>[
+            ThalabPalette.accent(context),
+            ThalabPalette.accentSecondary(context),
+          ]
         : audioCoverColors(track.coverSeed);
     final dur = track.durationSeconds > 0
         ? fmtClockSeconds(track.durationSeconds)
@@ -157,7 +160,10 @@ class _TrackTile extends StatelessWidget {
                       : Icons.favorite_border_rounded,
                   size: 20,
                   color: isFav
-                      ? ThalabPalette.readable(context, MusicSunny.ember)
+                      ? ThalabPalette.readable(
+                          context,
+                          ThalabPalette.accentReadable(context),
+                        )
                       : MusicSunny.muted(context),
                 ),
                 onPressed: onFav,
@@ -235,6 +241,7 @@ class _TopActionCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
@@ -245,7 +252,7 @@ class _TopActionCard extends StatelessWidget {
                     ),
                     child: Icon(icon, color: accent, size: 18),
                   ),
-                  const Spacer(),
+                  const SizedBox(height: 18),
                   Text(
                     title,
                     maxLines: 1,

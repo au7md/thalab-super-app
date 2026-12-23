@@ -52,6 +52,7 @@ extension _PhotoEditorPreview on _ProPhotoEditorScreenState {
                       draft: showDrawUi ? _draft : null,
                       fontFamily: fontFamily,
                       selectedText: showDrawUi ? _selectedText : null,
+                      selectionColor: ThalabPalette.accent(context),
                     ),
                   ),
                 ),
@@ -122,11 +123,12 @@ extension _PhotoEditorPreview on _ProPhotoEditorScreenState {
         // أيقونة صغيرة بصريًا وهدف لمس كامل 48.
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         padding: EdgeInsets.zero,
-        color: active ? GallerySunny.orange : Colors.white70,
+        color: active ? ThalabPalette.accent(context) : Colors.white70,
         disabledColor: Colors.white24,
         style: active
             ? IconButton.styleFrom(
-                backgroundColor: GallerySunny.orange.withValues(alpha: 0.16),
+                backgroundColor: ThalabPalette.accent(context)
+                    .withValues(alpha: 0.16),
               )
             : null,
         onPressed: onPressed,

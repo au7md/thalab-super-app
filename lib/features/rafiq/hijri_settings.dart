@@ -34,9 +34,9 @@ extension _HijriSettings on _HijriEventsScreenState {
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(
+                leading: Icon(
                   Icons.calendar_view_week_rounded,
-                  color: Color(0xFFB83A18),
+                  color: ThalabPalette.accentReadable(context),
                 ),
                 title: Text(l10n.calendarWeekStart),
                 trailing: SegmentedButton<int>(
@@ -60,9 +60,9 @@ extension _HijriSettings on _HijriEventsScreenState {
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(
+                leading: Icon(
                   Icons.nightlight_round,
-                  color: Color(0xFFB83A18),
+                  color: ThalabPalette.accentReadable(context),
                 ),
                 title: Text(l10n.hijriOffsetLabel),
                 subtitle: Text(
@@ -119,9 +119,9 @@ extension _HijriSettings on _HijriEventsScreenState {
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(
+                leading: Icon(
                   Icons.notifications_rounded,
-                  color: Color(0xFFB83A18),
+                  color: ThalabPalette.accentReadable(context),
                 ),
                 title: Text(l10n.calendarEventNotifications),
                 subtitle: Text(l10n.calendarEventNotificationsSub),

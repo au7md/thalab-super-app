@@ -71,14 +71,17 @@ Future<void> showSleepSheet(BuildContext context) {
                     },
                     icon: Icon(
                       Icons.timer_off_rounded,
-                      color: ThalabPalette.readable(context, MusicSunny.ember),
+                      color: ThalabPalette.readable(
+                        context,
+                        ThalabPalette.accentReadable(context),
+                      ),
                     ),
                     label: Text(
                       AppLocalizations.of(ctx).musicStopSleepTimer,
                       style: TextStyle(
                         color: ThalabPalette.readable(
                           context,
-                          MusicSunny.ember,
+                          ThalabPalette.accentReadable(context),
                         ),
                       ),
                     ),
@@ -236,12 +239,18 @@ Future<void> showRelaxSheet(BuildContext context) {
                   },
                   icon: Icon(
                     Icons.timer_off_rounded,
-                    color: ThalabPalette.readable(context, MusicSunny.ember),
+                    color: ThalabPalette.readable(
+                      context,
+                      ThalabPalette.accentReadable(context),
+                    ),
                   ),
                   label: Text(
                     AppLocalizations.of(ctx).musicStopSleepTimer,
                     style: TextStyle(
-                      color: ThalabPalette.readable(context, MusicSunny.ember),
+                      color: ThalabPalette.readable(
+                        context,
+                        ThalabPalette.accentReadable(context),
+                      ),
                     ),
                   ),
                 );

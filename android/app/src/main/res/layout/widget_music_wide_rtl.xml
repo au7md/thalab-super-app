@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_navy_surface" android:orientation="vertical" android:padding="14dp" android:gravity="center_vertical" android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <FrameLayout android:id="@+id/w_cover" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/widget_navy_cover_navy">
+            <ImageView android:id="@+id/w_cover_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/widget_navy_ic_music" android:tint="#FFFFFF" android:scaleType="fitCenter" android:contentDescription="@null" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView android:id="@+id/w_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFFF" android:textSize="18sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false" android:ellipsize="end" />
+            <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#C7D2E8" android:textSize="13sp" android:fontFamily="sans-serif" android:maxLines="1" android:includeFontPadding="false" android:ellipsize="end" android:layout_marginTop="3dp" />
+        </LinearLayout>
+        <ImageView android:id="@+id/w_fox" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="8dp" android:src="@drawable/widget_fox" android:scaleType="fitCenter" android:contentDescription="@null" />
+    </LinearLayout>
+    <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="7dp" android:max="1000" android:progressDrawable="@drawable/widget_navy_progress_navy_orange" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:orientation="horizontal">
+        <TextView android:id="@+id/w_pos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="" android:textColor="#C7D2E8" android:textSize="11.5sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:includeFontPadding="false" android:ellipsize="end" android:layoutDirection="ltr" android:textDirection="ltr" />
+        <TextView android:id="@+id/w_dur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#C7D2E8" android:textSize="11.5sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:includeFontPadding="false" android:ellipsize="end" android:layoutDirection="ltr" android:textDirection="ltr" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <FrameLayout android:id="@+id/w_prev" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="Previous track"><ImageView android:id="@+id/w_prev_icon" android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:src="@drawable/widget_navy_ic_prev" android:tint="#FFFFFF" android:scaleType="fitCenter" android:contentDescription="@null" /></FrameLayout>
+            <FrameLayout android:id="@+id/w_action" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="Play or pause">
+                <FrameLayout android:id="@+id/w_play_bg" android:layout_width="52dp" android:layout_height="52dp" android:layout_gravity="center" android:background="@drawable/widget_navy_play_orange">
+                    <ImageView android:id="@+id/w_play_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/widget_navy_ic_play" android:tint="#231303" android:scaleType="fitCenter" android:contentDescription="@null" />
+                </FrameLayout>
+            </FrameLayout>
+            <FrameLayout android:id="@+id/w_next" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="Next track"><ImageView android:id="@+id/w_next_icon" android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center" android:src="@drawable/widget_navy_ic_next" android:tint="#FFFFFF" android:scaleType="fitCenter" android:contentDescription="@null" /></FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

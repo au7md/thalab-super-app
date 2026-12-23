@@ -10,6 +10,7 @@ import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/system/app_settings_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
+import 'package:thalab_app/main.dart' show effectiveTextScale;
 
 import 'support/screen_harness.dart';
 
@@ -64,6 +65,15 @@ Future<void> _tapVisible(WidgetTester t, Finder finder) async {
 }
 
 void main() {
+  test('حجم الخط الفعلي: أصغر يصغّر فعلًا والسقف يمنع الفيض', () {
+    expect(effectiveTextScale(1, 0.85), 0.85);
+    expect(effectiveTextScale(0.85, 0.85), closeTo(0.8, 0.001));
+    expect(effectiveTextScale(1.15, 0.85), lessThan(1.15));
+    expect(effectiveTextScale(1, 1.3), 1.3);
+    expect(effectiveTextScale(1.4, 1.3), 1.6);
+    expect(ThemeController.textScaleChoices, [0.85, 1.0, 1.15, 1.3]);
+  });
+
   setUpAll(loadFonts);
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});

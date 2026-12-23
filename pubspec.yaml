@@ -57,6 +57,8 @@ flutter:
   assets:
     - assets/images/fox_icon.webp
     - assets/images/fox_moods/
+    # صور القرّاء التسعة الحقيقية الموثقة الحقوق (docs/sources/RECITER_PHOTOS.md).
+    - assets/images/reciters/
     - assets/google_fonts/
     # نقرة سبحة مولّدة داخل المشروع (لا مصدر خارجي).
     - assets/audio/tasbih_click.wav

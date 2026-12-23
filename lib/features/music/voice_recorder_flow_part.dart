@@ -79,43 +79,69 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
     _stopwatch
       ..reset()
       ..start();
+    _elapsed.value = Duration.zero;
+    _waveLevel = waveFloorLevel;
     for (var i = 0; i < _waveBars.length; i++) {
-      _waveBars[i] = 0.12;
+      _waveBars[i] = waveFloorLevel;
     }
+    _waveTick.value++;
     setState(() {
       _isRecording = true;
       _isPaused = false;
       _bookmarksSec.clear();
     });
     Haptics.mediumImpact();
+    _startLiveTickers();
+  }
 
-    // مؤقّت واحد 150ms للوقت والموجة معًا: كان مؤقّتان (100 و110)
-    // يعيدان بناء الشاشة ~19 مرة/ثانية. أعشار الثانية ما زالت
-    // تتحرك بسلاسة والموجة تتقدم بنفس الإيقاع تقريبًا.
+  /// نبضتان منفصلتان لا تعيدان بناء الشاشة:
+  /// عدّاد كل 50ms من ساعة الإيقاف مباشرة (لا ينتظر قناة النظام
+  /// فلا يتجمد أبدًا)، وسعة حقيقية كل 90ms بلا تداخل نداءات —
+  /// getMaxAmplitude يعيد ذروة ما منذ آخر قراءة، فإيقاع ثابت
+  /// يعطي أعمدة صادقة عن كل نافذة صوت.
+  void _startLiveTickers() {
     _uiTimer?.cancel();
     _ampTimer?.cancel();
-    _ampTimer = null;
-    _uiTimer = Timer.periodic(const Duration(milliseconds: 150), (_) async {
+    _uiTimer = Timer.periodic(const Duration(milliseconds: 50), (_) {
       if (!mounted || !_isRecording || _isPaused) return;
-      var amp = 0.2;
-      try {
-        amp =
-            await AudioChannelHub.channel.invokeMethod<double>(
-              'getAmplitude',
-            ) ??
-            0.2;
-      } catch (e) {
-        if (kDebugMode) {
-          debugPrint('voice_recorder_screen.dart: getAmplitude failed: $e');
-        }
-      }
-      if (mounted && _isRecording && !_isPaused) {
-        setState(() {
-          _waveBars.removeAt(0);
-          _waveBars.add(amp.clamp(0.1, 1.0).toDouble());
-        });
-      }
+      _elapsed.value = _stopwatch.elapsed;
     });
+    _ampTimer = Timer.periodic(const Duration(milliseconds: 90), (_) {
+      if (!mounted || !_isRecording || _isPaused || _ampInFlight) return;
+      _ampInFlight = true;
+      AudioChannelHub.channel
+          .invokeMethod<int>('getAmplitude')
+          .timeout(const Duration(milliseconds: 500))
+          .then((raw) {
+            if (!mounted || !_isRecording || _isPaused) return;
+            _waveLevel = smoothWaveLevel(
+              _waveLevel,
+              amplitudeToWaveLevel(raw ?? 0),
+            );
+            pushWaveLevel(_waveBars, _waveLevel);
+            _waveTick.value++;
+          })
+          .catchError((Object e) {
+            // فشل قراءة واحدة لا يجمّد الموجة: تنحسر للأرضية
+            // بصدق حتى تعود القراءات، والعدّاد لا يتأثر أصلًا.
+            if (!mounted || !_isRecording || _isPaused) return;
+            _waveLevel = smoothWaveLevel(_waveLevel, waveFloorLevel);
+            pushWaveLevel(_waveBars, _waveLevel);
+            _waveTick.value++;
+            if (kDebugMode) {
+              debugPrint('voice_recorder_screen.dart: getAmplitude: $e');
+            }
+          })
+          .whenComplete(() => _ampInFlight = false);
+    });
+  }
+
+  void _stopLiveTickers({bool resetElapsed = false}) {
+    _uiTimer?.cancel();
+    _ampTimer?.cancel();
+    _uiTimer = null;
+    _ampTimer = null;
+    if (resetElapsed) _elapsed.value = Duration.zero;
   }
 
   Future<void> _togglePause() async {
@@ -126,11 +152,13 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
         final ok = await _hub.invoke<bool>('resumeRecord') ?? false;
         if (!ok) return;
         _stopwatch.start();
+        _elapsed.value = _stopwatch.elapsed;
         if (mounted) setState(() => _isPaused = false);
       } else {
         final ok = await _hub.invoke<bool>('pauseRecord') ?? false;
         if (!ok) return;
         _stopwatch.stop();
+        _elapsed.value = _stopwatch.elapsed;
         if (mounted) setState(() => _isPaused = true);
       }
     } finally {
@@ -150,9 +178,9 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
   }
 
   Future<void> _stopAndSaveInner() async {
-    _uiTimer?.cancel();
-    _ampTimer?.cancel();
+    _stopLiveTickers();
     _stopwatch.stop();
+    _elapsed.value = _stopwatch.elapsed;
     final marks = List<int>.from(_bookmarksSec);
     String saved = '';
     try {
@@ -165,10 +193,12 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       }
     }
     _stopwatch.reset();
+    _elapsed.value = Duration.zero;
     if (!mounted) return;
     setState(() {
       _isRecording = false;
       _isPaused = false;
+      _bookmarksSec.clear();
     });
     Haptics.mediumImpact();
     if (saved.isNotEmpty) {
@@ -215,8 +245,7 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       ),
     );
     if (ok != true) return;
-    _uiTimer?.cancel();
-    _ampTimer?.cancel();
+    _stopLiveTickers(resetElapsed: true);
     _stopwatch
       ..stop()
       ..reset();
@@ -233,14 +262,15 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
     if (!mounted) return;
     if (action == 'paused') {
       _stopwatch.stop();
+      _elapsed.value = _stopwatch.elapsed;
       setState(() => _isPaused = true);
     } else if (action == 'resumed') {
       _stopwatch.start();
+      _elapsed.value = _stopwatch.elapsed;
       setState(() => _isPaused = false);
     } else if (action.startsWith('stopped:')) {
       final path = action.substring('stopped:'.length);
-      _uiTimer?.cancel();
-      _ampTimer?.cancel();
+      _stopLiveTickers(resetElapsed: true);
       _stopwatch
         ..stop()
         ..reset();
@@ -248,6 +278,7 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       setState(() {
         _isRecording = false;
         _isPaused = false;
+        _bookmarksSec.clear();
       });
       if (path.isNotEmpty) {
         AudioStudioUtils.saveBookmarks(path, marks);
@@ -257,8 +288,7 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       }
       _loadRecordings();
     } else if (action == 'cancelled') {
-      _uiTimer?.cancel();
-      _ampTimer?.cancel();
+      _stopLiveTickers(resetElapsed: true);
       _stopwatch
         ..stop()
         ..reset();
@@ -268,16 +298,6 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
         _bookmarksSec.clear();
       });
     }
-  }
-
-  String _fmtStopwatch() {
-    final ms = _stopwatch.elapsedMilliseconds;
-    final totalSec = ms ~/ 1000;
-    final h = totalSec ~/ 3600;
-    final m = ((totalSec % 3600) ~/ 60).toString().padLeft(2, '0');
-    final s = (totalSec % 60).toString().padLeft(2, '0');
-    final tenths = (ms % 1000) ~/ 100;
-    return h > 0 ? '$h:$m:$s.$tenths' : '$m:$s.$tenths';
   }
 
   // ------------------------------------------------------------------
@@ -338,6 +358,7 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       ThalabPageRoute<bool>(
         builder: (_) => AudioTrimmerStudioScreen(
           filePath: r.path,
+          fileUri: r.uri,
           initialTitle: _titleOf(r),
         ),
       ),
@@ -351,6 +372,22 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
           'voice_recorder_screen.dart: loadLibrary after delete failed: $e',
         );
       }
+    }
+  }
+
+  Future<void> _share(_Rec r) async {
+    // مشاركة بمسار فارغ/محذوف كانت ترمي بصمت من share_plus.
+    if (r.path.isEmpty || !File(r.path).existsSync()) {
+      _toast(l10n.recorderShareFailed);
+      return;
+    }
+    try {
+      await Share.shareXFiles([XFile(r.path)], text: _titleOf(r));
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('voice_recorder_screen.dart: share failed: $e');
+      }
+      _toast(l10n.recorderShareFailed);
     }
   }
 
@@ -378,11 +415,17 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       ),
     );
     ctrl.dispose();
-    if (newName == null || newName.isEmpty) return;
+    if (newName == null) return;
+    final clean = cleanRecordingName(newName);
+    if (clean.isEmpty) {
+      _toast(l10n.recorderNameEmpty);
+      return;
+    }
     final map = Map<String, String>.from(_titles);
-    map[r.id] = newName;
+    map[r.id] = clean;
     await AudioStudioUtils.saveCustomTitles(map);
     if (mounted) setState(() => _titles = map);
+    _toast(l10n.recorderRenamed);
   }
 
   Future<void> _delete(_Rec r) async {
@@ -454,7 +497,15 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
         }
       }
     }
-    if (done) await AudioStudioUtils.removeBookmarks(r.path);
+    if (done) {
+      await AudioStudioUtils.removeBookmarks(r.path);
+      // عنوان مخصص يتيم لا يبقى لملف محذوف.
+      if (_titles.containsKey(r.id)) {
+        final map = Map<String, String>.from(_titles)..remove(r.id);
+        await AudioStudioUtils.saveCustomTitles(map);
+        if (mounted) setState(() => _titles = map);
+      }
+    }
     _toast(done ? l10n.recorderDeleted : l10n.recorderDeleteFailed);
     await _loadRecordings();
   }
@@ -547,9 +598,7 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
   }
 
   void _showInfo(_Rec r) {
-    final size = r.sizeBytes >= 1024 * 1024
-        ? '${(r.sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB'
-        : '${(r.sizeBytes / 1024).toStringAsFixed(0)} KB';
+    final size = formatRecordingBytes(r.sizeBytes);
     final d = DateTime.fromMillisecondsSinceEpoch(r.dateMs);
     String two(int v) => v.toString().padLeft(2, '0');
     showModalBottomSheet<void>(

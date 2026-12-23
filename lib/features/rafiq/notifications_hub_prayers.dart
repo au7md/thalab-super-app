@@ -24,6 +24,10 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
         : muezzins.first.id;
     final before = _before[p.key] ?? 0;
     final after = _after[p.key] ?? 0;
+    final adhkarOn = _prayerAdhkar[p.key] ?? true;
+    final adhkarMins =
+        _prayerAdhkarMins[p.key] ??
+        RafiqNotificationsService.afterPrayerDefaultMins;
     final time = _timesMap()?[p.key];
     final isFajr = p.key == 'fajr';
     final fajrPreLabel = !_fajrPre.enabled
@@ -183,6 +187,17 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                         color: p.color,
                         muted: !on || after == 0,
                       ),
+                      // أذكار بعد هذه الصلاة بحالها ودقائقها،
+                      // وتُضبط من تخصيص الصلاة نفسها.
+                      _infoChip(
+                        icon: Icons.self_improvement_rounded,
+                        label: adhkarOn
+                            ? '${l10n.notifAfterPrayer} • '
+                                  '${l10n.notifChipAfter('$adhkarMins')}'
+                            : l10n.notifAfterPrayer,
+                        color: p.color,
+                        muted: !adhkarOn,
+                      ),
                       if (isFajr)
                         _infoChip(
                           icon: Icons.alarm_rounded,
@@ -224,6 +239,14 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
       // الفجر بلا تنبيه قبل: لا يُنسخ إليه قبلُ غيره أبدًا.
       _before[p.key] = p.key == 'fajr' ? 0 : (_before[source.key] ?? 0);
       _after[p.key] = _after[source.key] ?? 0;
+      // أذكار بعد الصلاة تُنسخ لغير الفجر كما يقول الزر
+      // «عدا الفجر»؛ إعداد الفجر يبقى كما ضبطه وحده.
+      if (p.key != 'fajr') {
+        _prayerAdhkar[p.key] = _prayerAdhkar[source.key] ?? true;
+        _prayerAdhkarMins[p.key] =
+            _prayerAdhkarMins[source.key] ??
+            RafiqNotificationsService.afterPrayerDefaultMins;
+      }
       await _save('prayer_muezzin_${p.key}', _muezzin[p.key]!, resync: false);
       await _save(
         'prayer_notif_${p.key}_before',
@@ -231,6 +254,18 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
         resync: false,
       );
       await _save('prayer_notif_${p.key}_after', _after[p.key]!, resync: false);
+      if (p.key != 'fajr') {
+        await _save(
+          RafiqNotificationsService.afterPrayerEnabledKey(p.key),
+          _prayerAdhkar[p.key]!,
+          resync: false,
+        );
+        await _save(
+          RafiqNotificationsService.afterPrayerMinsKey(p.key),
+          _prayerAdhkarMins[p.key]!,
+          resync: false,
+        );
+      }
     }
     RafiqNotificationsService.instance.requestResyncFromSavedLocation();
     _diagStale = true;

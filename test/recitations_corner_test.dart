@@ -1,7 +1,7 @@
 // ركن التلاوات: بحث القرّاء/السور، مفضلة وقوائم واستكمال
 // بحفظ محلي، وتسعة قرّاء من مصدرين موثقين، وشاشة الركن
 // تفتح بلا فيض.
-import 'package:flutter/material.dart' show TextField;
+import 'package:flutter/material.dart' show Icons, TextField;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +29,68 @@ void main() {
     );
     expect(searchReciters('الدوسري').single.edition, 'mp3quran.yasser-dosari');
     expect(searchReciters('qatami').single.edition, 'mp3quran.nasser-qatami');
+  });
+
+  test('ثماني صور موثقة والشاطري وحده بديل حرفي', () {
+    final withPhoto = kQuranReciters.where((r) => r.photoAsset != null);
+    expect(withPhoto, hasLength(8));
+    for (final r in withPhoto) {
+      expect(r.photoAsset, startsWith('assets/images/reciters/'));
+      expect(r.photoAsset, endsWith('.jpg'));
+    }
+    final shatri = kQuranReciters.singleWhere(
+      (r) => r.edition == 'mp3quran.abubakr-shatri',
+    );
+    expect(shatri.photoAsset, isNull, reason: 'لا صورة حرة موثقة للشاطري');
+  });
+
+  test('ورد اليوم ثابت لكل يوم والكهف الجمعة', () {
+    expect(wirdSurahForWeekday(DateTime.friday), 18);
+    for (var d = 1; d <= 7; d++) {
+      expect(wirdSurahForWeekday(d), inInclusiveRange(1, 114));
+    }
+  });
+
+  test('الأذان يوقف التلاوة ويستكملها إن كان الإيقاف بسببه', () {
+    expect(
+      adhanPauseDecision(
+        adhanActive: true,
+        playing: true,
+        pausedForAdhan: false,
+      ),
+      AdhanPauseDecision.pause,
+    );
+    expect(
+      adhanPauseDecision(
+        adhanActive: false,
+        playing: false,
+        pausedForAdhan: true,
+      ),
+      AdhanPauseDecision.resume,
+    );
+    // إيقاف يدوي لا يُستكمل وحده، وتشغيل يدوي أثناء الأذان لا يُكرر.
+    expect(
+      adhanPauseDecision(
+        adhanActive: false,
+        playing: false,
+        pausedForAdhan: false,
+      ),
+      AdhanPauseDecision.none,
+    );
+    expect(
+      adhanPauseDecision(
+        adhanActive: false,
+        playing: true,
+        pausedForAdhan: true,
+      ),
+      AdhanPauseDecision.none,
+    );
+  });
+
+  test('أفعال السماعة لمالك جلسة الوسائط وحده', () {
+    expect(recitationsHandleMediaAction('recitations'), isTrue);
+    expect(recitationsHandleMediaAction('music'), isFalse);
+    expect(recitationsHandleMediaAction(null), isFalse);
   });
 
   test('بحث القرّاء والسور عربيًا وإنجليزيًا وبالرقم', () {
@@ -75,9 +137,13 @@ void main() {
     seedPreferences();
     await renderScreen(tester, const RecitationsScreen());
     expect(find.text('التلاوات القرآنية'), findsWidgets);
-    expect(find.text('مشاري راشد العفاسي'), findsWidgets);
+    expect(find.textContaining('العفاسي'), findsWidgets);
+    expect(find.textContaining('ورد اليوم'), findsWidgets);
+    expect(find.text('مكتبتي'), findsWidgets);
     expect(tester.takeException(), isNull);
 
+    await tester.tap(find.byIcon(Icons.search_rounded).first);
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(find.byType(TextField).first, 'الكهف');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('الكهف'), findsWidgets);

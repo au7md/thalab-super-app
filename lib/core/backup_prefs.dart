@@ -116,6 +116,7 @@ const Set<String> _allowedBoolKeys = <String>{
   'notif_azkar_evening',
   'notif_azkar_morning',
   'notif_azkar_sleep',
+  'notif_azkar_waking',
   'notif_daily_dhikr',
   'notif_fajr_special',
   'fajr_pre_enabled',
@@ -178,6 +179,8 @@ const Set<String> _allowedIntKeys = <String>{
   'notif_sleep_min',
   'notif_wird_hour',
   'notif_wird_min',
+  'notif_waking_hour',
+  'notif_waking_min',
   'adhkar_completed_today',
   'quran_last_page',
   'khatmah_goal_days',
@@ -233,11 +236,13 @@ const Set<String> _allowedListKeys = <String>{
 
 const String _prayers = '(fajr|sunrise|dhuhr|asr|maghrib|isha)';
 final RegExp _muezzinKey = RegExp('^prayer_muezzin_$_prayers\$');
-final RegExp _prayerNotifBoolKey = RegExp('^prayer_notif_${_prayers}_adhan\$');
+final RegExp _prayerNotifBoolKey = RegExp(
+  '^prayer_notif_${_prayers}_(adhan|adhkar)\$',
+);
 // قبل لغير الفجر فقط (الفجر بلا تنبيه قبل بقرار أحمد فلا تعيده
 // نسخة قديمة)، وبعد للكل.
 final RegExp _prayerNotifIntKey = RegExp(
-  '^prayer_notif_((dhuhr|asr|maghrib|isha)_before|${_prayers}_after)\$',
+  '^prayer_notif_((dhuhr|asr|maghrib|isha)_before|${_prayers}_(after|adhkar_mins))\$',
 );
 final RegExp _prayerOffsetKey = RegExp('^prayer_offset_$_prayers\$');
 final RegExp _adhkarDayKey = RegExp(
@@ -382,7 +387,9 @@ int _clampRestoredInt(String key, int value) {
   }
   if (key.startsWith('prayer_offset_')) return clamp(-30, 30);
   if (key.startsWith('prayer_notif_') &&
-      (key.endsWith('_before') || key.endsWith('_after'))) {
+      (key.endsWith('_before') ||
+          key.endsWith('_after') ||
+          key.endsWith('_adhkar_mins'))) {
     return clamp(0, 120);
   }
   if (key == 'notif_after_prayer_mins') return clamp(0, 120);

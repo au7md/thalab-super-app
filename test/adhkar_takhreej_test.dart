@@ -34,8 +34,8 @@ void main() {
         );
       }
     }
-    expect(AdhkarRepository.verifiedSourceCount, 89);
-    expect(AdhkarRepository.unverifiedSourceCount, 29);
+    expect(AdhkarRepository.verifiedSourceCount, 91);
+    expect(AdhkarRepository.unverifiedSourceCount, 27);
     expect(
       AdhkarRepository.verifiedSourceCount +
           AdhkarRepository.unverifiedSourceCount,
@@ -47,6 +47,13 @@ void main() {
     expect(AdhkarRepository.morningAdhkar[2].source, 'صحيح مسلم 2723');
     expect(AdhkarRepository.morningAdhkar[4].source, 'صحيح البخاري 6306');
     expect(AdhkarRepository.afterPrayerAdhkar[0].source, 'صحيح مسلم 591');
+    // أذكار الاستيقاظ الأربعة كلها موثّقة بمصدرها ورقمه.
+    expect(
+      AdhkarRepository.wakingUpAdhkar.every((d) => d.hasVerifiedSource),
+      isTrue,
+    );
+    expect(AdhkarRepository.wakingUpAdhkar[1].source, 'صحيح البخاري 1154');
+    expect(AdhkarRepository.wakingUpAdhkar[2].source, 'جامع الترمذي 3401');
   });
 
   test('الأسماء الحسنى بلا حالة تخريج (ليست أذكارًا مروية)', () {

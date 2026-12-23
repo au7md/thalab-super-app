@@ -143,6 +143,15 @@ Future<void> main() async {
 /// سقف تكبير خط النظام على مستوى التطبيق كله.
 const double textScaleCap = 1.6;
 
+/// الحجم الفعلي: تكبير الجهاز × اختيار المستخدم، محصورًا
+/// بسقف يمنع الفيض وأرضية تجعل «أصغر» أصغر فعلًا حتى لو
+/// كان تكبير الجهاز نفسه صغيرًا (كان يُرفع ل١٫٠ قبل الضرب
+/// فلا يصغر شيء عند كثيرين).
+double effectiveTextScale(double systemScale, double userScale) =>
+    (systemScale.clamp(0.85, textScaleCap) * userScale)
+        .clamp(0.8, textScaleCap)
+        .toDouble();
+
 /// غلاف جذر التطبيق: خلفية الثعلب + سقف تكبير خط النظام.
 ///
 /// بعض الشاشات مبنية على مقاسات ثابتة، وتكبير أندرويد XXL كان
@@ -158,9 +167,10 @@ Widget buildAppShell(BuildContext context, Widget? child) =>
           final media = MediaQuery.of(context);
           // تكبير النظام × اختيار المستخدم، محصورًا حتى لا
           // تفيض الشاشات ثابتة المقاسات ولا يصغر النص عبثًا.
-          final effective =
-              (media.textScaler.scale(1).clamp(1.0, textScaleCap) * userScale)
-                  .clamp(0.9, textScaleCap);
+          final effective = effectiveTextScale(
+            media.textScaler.scale(1),
+            userScale,
+          );
           return MediaQuery(
             data: media.copyWith(
               textScaler: TextScaler.linear(effective),
@@ -586,6 +596,8 @@ class _MainShellScreenState extends State<MainShellScreen>
       'more' => const MoreHubScreen(),
       'notifications' => const NotificationsHubScreen(),
       'music:play' => const _WidgetMusicScreen(autoPlay: true),
+      'music:next' => const _WidgetMusicScreen(nextTrack: true),
+      'music:prev' => const _WidgetMusicScreen(previousTrack: true),
       'music:ff' => const _WidgetMusicScreen(fastForward: true),
       'music:rw' => const _WidgetMusicScreen(rewind: true),
       'pocket_capsule' => const Vault2Screen(),
@@ -690,7 +702,7 @@ class _MainShellScreenState extends State<MainShellScreen>
           NavQuickAction(
             l10n.quickQibla,
             Icons.explore_rounded,
-            const Color(0xFFC65B3C),
+            ThalabPalette.accent(context),
             () => _openScreen(const QiblaScreen()),
           ),
           NavQuickAction(
@@ -702,7 +714,7 @@ class _MainShellScreenState extends State<MainShellScreen>
           NavQuickAction(
             l10n.ramadanTitle,
             Icons.nightlight_round,
-            const Color(0xFFB83A18),
+            ThalabPalette.accentReadable(context),
             () => _openScreen(const RamadanModeScreen()),
           ),
         ];
@@ -711,13 +723,13 @@ class _MainShellScreenState extends State<MainShellScreen>
           NavQuickAction(
             l10n.quickPhotos,
             Icons.photo_library_rounded,
-            const Color(0xFFB83A18),
+            ThalabPalette.accentReadable(context),
             () => _openScreen(const GalleryScreen(initialCategoryIndex: 1)),
           ),
           NavQuickAction(
             l10n.quickVideos,
             Icons.movie_rounded,
-            const Color(0xFF9A4A2F),
+            ThalabPalette.accentClay(context),
             () => _openScreen(const GalleryScreen(initialCategoryIndex: 2)),
           ),
           NavQuickAction(
@@ -729,7 +741,7 @@ class _MainShellScreenState extends State<MainShellScreen>
           NavQuickAction(
             l10n.quickFavorites,
             Icons.favorite_rounded,
-            const Color(0xFFB83A18),
+            ThalabPalette.accentReadable(context),
             () => _openScreen(const GalleryScreen(initialCategoryIndex: 4)),
           ),
         ];
@@ -738,19 +750,19 @@ class _MainShellScreenState extends State<MainShellScreen>
           NavQuickAction(
             l10n.quickFavorites,
             Icons.favorite_rounded,
-            const Color(0xFFB83A18),
+            ThalabPalette.accentReadable(context),
             () => _openScreen(const MusicStudioScreen(initialTabIndex: 2)),
           ),
           NavQuickAction(
             l10n.quickPlaylists,
             Icons.queue_music_rounded,
-            const Color(0xFF9A4A2F),
+            ThalabPalette.accentClay(context),
             () => _openScreen(const MusicStudioScreen(initialTabIndex: 3)),
           ),
           NavQuickAction(
             l10n.quickFolders,
             Icons.folder_rounded,
-            const Color(0xFFC65B3C),
+            ThalabPalette.accent(context),
             () => _openScreen(const MusicStudioScreen(initialTabIndex: 1)),
           ),
           NavQuickAction(
@@ -777,7 +789,7 @@ class _MainShellScreenState extends State<MainShellScreen>
           NavQuickAction(
             l10n.quickVault,
             Icons.enhanced_encryption_rounded,
-            const Color(0xFF8A2E14),
+            ThalabPalette.accentDeep(context),
             () => _openScreen(const Vault2Screen()),
           ),
           NavQuickAction(
@@ -904,15 +916,13 @@ class _MainShellScreenState extends State<MainShellScreen>
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: theme.brightness == Brightness.dark
-                              ? const Color(0xFF2C2F36)
-                              : const Color(0xFF3A322C),
+                          color: theme.colorScheme.inverseSurface,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           AppLocalizations.of(context).navExitHint,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: theme.colorScheme.onInverseSurface,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1015,14 +1025,19 @@ class _WidgetWirdScreenState extends State<_WidgetWirdScreen> {
 }
 
 /// وجهة صوتيات الويدجت عندما كان التطبيق مقتولًا: تفتح
-/// الصوتيات وتشغّل/تقدّم/ترجع بعد استرجاع آخر مقطع، بدل زر ويدجت
-/// يرسل بثًا لا يسمعه أحد.
+/// الصوتيات وتشغّل أو تنقل لمقطع تالٍ/سابق بعد استرجاع آخر
+/// مقطع، بدل زر ويدجت يرسل بثًا لا يسمعه أحد. التقديم/الإرجاع
+/// باقيان لحمولتين قديمتين فقط.
 class _WidgetMusicScreen extends StatefulWidget {
   final bool autoPlay;
+  final bool nextTrack;
+  final bool previousTrack;
   final bool fastForward;
   final bool rewind;
   const _WidgetMusicScreen({
     this.autoPlay = false,
+    this.nextTrack = false,
+    this.previousTrack = false,
     this.fastForward = false,
     this.rewind = false,
   });
@@ -1041,7 +1056,11 @@ class _WidgetMusicScreenState extends State<_WidgetMusicScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 600));
       if (!mounted) return;
       final music = MusicController.instance;
-      if (widget.fastForward) {
+      if (widget.nextTrack) {
+        music.next();
+      } else if (widget.previousTrack) {
+        music.previous(forceTrack: true);
+      } else if (widget.fastForward) {
         music.seekRelative(10);
       } else if (widget.rewind) {
         music.seekRelative(-10);

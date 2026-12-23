@@ -1,6 +1,6 @@
 // سقف تكبير خط النظام: الشاشات مبنية على مقاسات ثابتة، وتكبير
 // أندرويد XXL كان يفيض فيها. الغلاف الجذري يقصّ التكبير عند 1.6
-// بلا لمس من صغّر الخط عن 1.0.
+// و«أصغر» يصغّر فعلًا حتى أرضية 0.85 بلا انهيار مقاسات.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +43,7 @@ void main() {
   ) async {
     expect(await _effectiveScale(t, 1.3), closeTo(1.3, 0.001));
     expect(await _effectiveScale(t, 1.0), closeTo(1.0, 0.001));
-    expect(await _effectiveScale(t, 0.8), closeTo(1.0, 0.001));
+    expect(await _effectiveScale(t, 0.85), closeTo(0.85, 0.001));
+    expect(await _effectiveScale(t, 0.8), closeTo(0.85, 0.001));
   });
 }

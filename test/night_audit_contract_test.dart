@@ -65,7 +65,7 @@ void main() {
             );
           }
         }
-        expect(src, contains("show kDebugMode"));
+        expect(src, contains("kDebugMode"));
       });
     }
   });

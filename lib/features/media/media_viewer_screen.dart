@@ -352,7 +352,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     height: 22,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: GallerySunny.orange,
+                      color: ThalabPalette.accent(context),
                     ),
                   ),
                 ),
@@ -381,14 +381,16 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.72),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: GallerySunny.orange),
+                        border: Border.all(
+                          color: ThalabPalette.accent(context),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.lock_rounded,
-                            color: GallerySunny.orange,
+                            color: ThalabPalette.accent(context),
                             size: 18,
                           ),
                           const SizedBox(width: 6),

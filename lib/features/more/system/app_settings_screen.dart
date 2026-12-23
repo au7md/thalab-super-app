@@ -19,6 +19,8 @@ import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/update_checker.dart';
 import '../../../core/vault_visibility.dart';
+import '../../../home_widgets/widget_customization.dart';
+import '../../../home_widgets/widget_snapshot_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../developer_sheet.dart';
 import '../licenses_screen.dart';
@@ -160,18 +162,35 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       label.replaceAll(RegExp(r'[^\p{L}\p{N} ]', unicode: true), '').trim();
 
   // ---------------------------------------------------------- صفوف موحدة
-  /// لون هادئ خاص بكل مجموعة، يوحّد أيقونتها وصفوفها وحالاتها
-  /// في الفاتح والداكن بدل لون واحد لكل الشاشة.
-  Color _sectionAccent(SettingsSection section) => switch (section) {
-    SettingsSection.appearance => MoreCornerColors.settings,
-    SettingsSection.language => const Color(0xFF2F5DA8),
-    SettingsSection.notifications => ThalabPalette.sageDeep,
-    SettingsSection.dataPrivacy => const Color(0xFF7C3F96),
-    SettingsSection.experience => ThalabPalette.goldDeep,
-    SettingsSection.aboutHelp => ThalabPalette.clay,
-  };
+  /// لون هادئ خاص بكل مجموعة من عائلة لون الثيم المختار
+  /// نفسه بدرجات مختلفة، يوحّد أيقونتها وصفوفها وحالاتها في
+  /// الفاتح والداكن؛ اختيار الأخضر يلوّن الإعدادات كلها
+  /// أخضر فور التأكيد لا مجموعة المظهر وحدها.
+  Color _sectionAccent(SettingsSection section) {
+    // برتقالي الثعلب بألوان مجموعاته المعتمدة حرفيًا؛ لون آخر
+    // مختار يلوّن المجموعات كلها بدرجات عائلته.
+    if (ThalabPalette.isFoxAccent(context)) {
+      return switch (section) {
+        SettingsSection.appearance => MoreCornerColors.settings,
+        SettingsSection.language => const Color(0xFF2F5DA8),
+        SettingsSection.notifications => ThalabPalette.sageDeep,
+        SettingsSection.dataPrivacy => const Color(0xFF7C3F96),
+        SettingsSection.experience => ThalabPalette.goldDeep,
+        SettingsSection.aboutHelp => ThalabPalette.accentClay(context),
+      };
+    }
+    return switch (section) {
+      SettingsSection.appearance => ThalabPalette.accentReadable(context),
+      SettingsSection.language => ThalabPalette.accent(context),
+      SettingsSection.notifications => ThalabPalette.accentClay(context),
+      SettingsSection.dataPrivacy => ThalabPalette.accentDeep(context),
+      SettingsSection.experience => ThalabPalette.accentSecondary(context),
+      SettingsSection.aboutHelp => ThalabPalette.accentClay(context),
+    };
+  }
 
   Widget _valuePill(String label, Color accent) {
+    accent = ThalabPalette.identity(context, accent);
     final dark = ThalabPalette.isDark(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -203,6 +222,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     Widget? trailing,
     VoidCallback? onTap,
   }) {
+    accent = ThalabPalette.identity(context, accent);
     final dark = ThalabPalette.isDark(context);
     final content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),

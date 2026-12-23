@@ -1,4 +1,4 @@
-// نواة البحث الشامل: التطبيع، الترتيب، حدود كل تصنيف، والتظليل.
+// نواة بحث رفيق: التطبيع، الترتيب، حدود كل تصنيف، والتظليل.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/arabic_text.dart';
@@ -27,7 +27,7 @@ void main() {
         'مُصْطَفَى',
         'مدرسة',
         'مسؤول',
-        'قائمة المشتريات',
+        'أذكار المساء',
       ]) {
         expect(unifiedNormalize(s), normalizeArabic(s), reason: s);
       }
@@ -55,7 +55,7 @@ void main() {
     });
 
     test('مفيش مطابقة ترجّع null', () {
-      expect(findUnifiedMatch('قائمة المشتريات', 'سورة'), isNull);
+      expect(findUnifiedMatch('أذكار المساء', 'سورة'), isNull);
       expect(findUnifiedMatch('', 'سورة'), isNull);
       expect(findUnifiedMatch('سورة الكهف', ''), isNull);
     });
@@ -86,29 +86,23 @@ void main() {
             body: 'اللهم أنت السلام ومنك السلام',
           ),
           doc(
-            'n1',
-            UnifiedSearchKind.note,
-            'قائمة المشتريات',
-            body: 'لازم أزور جدتي وأقرأ لها الفاتحة ورحمة الله عليها',
+            'd2',
+            UnifiedSearchKind.dhikr,
+            'دعاء',
+            body: 'اللهم ارزقنا رحمة من عندك',
           ),
-          doc(
-            't1',
-            UnifiedSearchKind.tool,
-            'الختمة',
-            body: 'متابعة ختمة القرآن',
-            keywords: 'رحمة',
-          ),
-          doc('t2', UnifiedSearchKind.tool, 'رحمة', body: 'أداة اسمها رحمة'),
+          doc('s1', UnifiedSearchKind.section, 'المصحف', keywords: 'رحمة'),
+          doc('s2', UnifiedSearchKind.section, 'رحمة'),
         ]);
     });
 
     test('تطابق العنوان الكامل يتقدّم داخل تصنيفه', () {
-      final tools = index
+      final sections = index
           .search('رحمة', perKind: 10)
-          .where((h) => h.doc.kind == UnifiedSearchKind.tool)
+          .where((h) => h.doc.kind == UnifiedSearchKind.section)
           .toList();
-      expect(tools.map((h) => h.doc.id), ['t2', 't1']);
-      expect(tools.first.score, greaterThan(tools.last.score));
+      expect(sections.map((h) => h.doc.id), ['s2', 's1']);
+      expect(sections.first.score, greaterThan(sections.last.score));
     });
 
     test('النتائج مجمّعة بترتيب التصنيفات', () {
@@ -116,15 +110,18 @@ void main() {
       final kinds = hits.map((h) => h.doc.kind).toList();
       expect(kinds, [
         UnifiedSearchKind.ayah,
-        UnifiedSearchKind.note,
-        UnifiedSearchKind.tool,
-        UnifiedSearchKind.tool,
+        UnifiedSearchKind.dhikr,
+        UnifiedSearchKind.section,
+        UnifiedSearchKind.section,
       ]);
     });
 
     test('حد لكل تصنيف بيتحترم', () {
       final hits = index.search('رحمة', perKind: 1);
-      expect(hits.where((h) => h.doc.kind == UnifiedSearchKind.tool).length, 1);
+      expect(
+        hits.where((h) => h.doc.kind == UnifiedSearchKind.section).length,
+        1,
+      );
       expect(hits.length, 3);
     });
 
@@ -162,21 +159,16 @@ void main() {
     test('مطابقة العنوان وحدها مابتظللش النص', () {
       final index = UnifiedSearchIndex()
         ..add(
-          doc(
-            'a',
-            UnifiedSearchKind.tool,
-            'الختمة',
-            body: 'متابعة الورد اليومي',
-          ),
+          doc('a', UnifiedSearchKind.section, 'القبلة', body: 'اتجاه الصلاة'),
         );
-      final hit = index.search('الختمة').single;
+      final hit = index.search('القبلة').single;
       expect(hit.snippetMatch, isNull);
-      expect(hit.snippet, 'متابعة الورد اليومي');
+      expect(hit.snippet, 'اتجاه الصلاة');
     });
 
     test('مقتطف النص القصير زي ما هو', () {
       final index = UnifiedSearchIndex()
-        ..add(doc('a', UnifiedSearchKind.note, 'ملاحظة', body: 'رحمة'));
+        ..add(doc('a', UnifiedSearchKind.dhikr, 'دعاء', body: 'رحمة'));
       final hit = index.search('رحمة').single;
       expect(hit.snippet, 'رحمة');
       expect(hit.snippetMatch, const UnifiedMatchRange(0, 4));

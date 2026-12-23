@@ -1,7 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../../core/design/thalab_design.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 import 'qr_screen.dart';
@@ -17,7 +16,7 @@ class QrCornerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: ThalabPalette.background(context),
+      backgroundColor: Colors.transparent, // خلفية التطبيق الموحّدة
       body: SafeArea(
         child: Column(
           children: [

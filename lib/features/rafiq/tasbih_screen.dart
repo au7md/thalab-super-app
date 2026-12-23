@@ -335,7 +335,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               width: double.infinity,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: ThalabPalette.ember,
+                  backgroundColor: ThalabPalette.accentReadable(context),
                   foregroundColor: ThalabPalette.onAccent(context),
                   minimumSize: const Size(0, 50),
                   shape: RoundedRectangleBorder(
@@ -431,7 +431,7 @@ class _TasbihScreenState extends State<TasbihScreen>
     final phrase = _phrases[_selected];
     final dark = ThalabPalette.isDark(context);
     return Scaffold(
-      backgroundColor: ThalabPalette.background(context),
+      backgroundColor: Colors.transparent, // خلفية التطبيق الموحّدة
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -542,7 +542,10 @@ class _TasbihScreenState extends State<TasbihScreen>
               ),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: _border),
-              boxShadow: ThalabElevation.card(ThalabPalette.ember, dark: dark),
+              boxShadow: ThalabElevation.card(
+                ThalabPalette.accentReadable(context),
+                dark: dark,
+              ),
             ),
             child: Stack(
               children: [
@@ -674,7 +677,10 @@ class _TasbihScreenState extends State<TasbihScreen>
               color: _card,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: _border),
-              boxShadow: ThalabElevation.card(ThalabPalette.ember, dark: dark),
+              boxShadow: ThalabElevation.card(
+                ThalabPalette.accentReadable(context),
+                dark: dark,
+              ),
             ),
             child: Row(
               children: [
@@ -1116,7 +1122,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       Icons.add_rounded,
                       color: ThalabPalette.readable(
                         context,
-                        ThalabPalette.ember,
+                        ThalabPalette.accentReadable(context),
                       ),
                     ),
                     onPressed: () {
@@ -1161,7 +1167,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                             : Icons.radio_button_unchecked_rounded,
                         color: ThalabPalette.readable(
                           context,
-                          ThalabPalette.ember,
+                          ThalabPalette.accentReadable(context),
                         ),
                       ),
                       title: Text(

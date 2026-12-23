@@ -64,10 +64,10 @@ class UpdateBanner extends StatelessWidget {
         null,
       ),
       UpdateCheckState.available => (
-        const Icon(
+        Icon(
           Icons.system_update_rounded,
           size: 20,
-          color: MoreSunny.orange,
+          color: ThalabPalette.accent(context),
         ),
         l10n.updateAvailableTitle(version ?? ''),
         l10n.updateAvailableSub,

@@ -8,12 +8,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/arabic_text.dart';
 import '../../core/error_log.dart';
+import '../../core/locale_controller.dart';
+import '../../l10n/app_localizations.dart';
+import '../music/audio_channel_hub.dart';
 import '../music/music_controller.dart';
 import 'quran_screen.dart';
 
@@ -92,6 +96,37 @@ List<int> searchSurahs(String query) {
       .toList();
 }
 
+/// أفعال السماعة/القفل تذهب لمالك جلسة الوسائط وحده.
+bool recitationsHandleMediaAction(String? owner) => owner == 'recitations';
+
+/// قرار الأذان أثناء التلاوة: إيقاف مؤقت عند بدئه واستكمال
+/// آمن عند انتهائه إن كان الإيقاف بسببه وحده.
+enum AdhanPauseDecision { none, pause, resume }
+
+AdhanPauseDecision adhanPauseDecision({
+  required bool adhanActive,
+  required bool playing,
+  required bool pausedForAdhan,
+}) {
+  if (adhanActive && playing) return AdhanPauseDecision.pause;
+  if (!adhanActive && pausedForAdhan && !playing) {
+    return AdhanPauseDecision.resume;
+  }
+  return AdhanPauseDecision.none;
+}
+
+/// ورد اليوم: سورة ثابتة لكل يوم (الكهف الجمعة)، بلا ادعاء
+/// فضل مخصص؛ اختيار استماع يومي هادئ فقط.
+int wirdSurahForWeekday(int weekday) => switch (weekday) {
+  DateTime.monday => 55, // الرحمن
+  DateTime.tuesday => 56, // الواقعة
+  DateTime.wednesday => 36, // يس
+  DateTime.thursday => 67, // الملك
+  DateTime.friday => 18, // الكهف
+  DateTime.saturday => 32, // السجدة
+  _ => 78, // النبأ (الأحد)
+};
+
 class RecitationsController extends ChangeNotifier {
   RecitationsController._();
   static final RecitationsController instance = RecitationsController._();
@@ -128,6 +163,22 @@ class RecitationsController extends ChangeNotifier {
   StreamSubscription<Duration>? _posSub;
   StreamSubscription<PlayerState>? _stateSub;
   StreamSubscription<int?>? _indexSub;
+  StreamSubscription<Map<String, dynamic>>? _mediaSub;
+  StreamSubscription<String?>? _ownerSub;
+  StreamSubscription<Duration?>? _durationSub;
+
+  /// جلسة وسائط الجهاز نفسها التي تستعملها الصوتيات
+  /// (MediaSession + إشعار + خدمة أمامية في MainActivity):
+  /// التلاوة تملكها أثناء تشغيلها فتصلها أفعال السماعة
+  /// والبلوتوث وشاشة القفل وسحب التقدم، بلا جلسة ثانية.
+  final AudioChannelHub _hub = AudioChannelHub.instance;
+  static const MethodChannel _adhanChannel = MethodChannel(
+    'com.au7md.thalab_app/adhan',
+  );
+  Timer? _adhanTimer;
+  bool _pausedForAdhan = false;
+  bool get pausedForAdhan => _pausedForAdhan;
+  DateTime _lastMediaPush = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// آيات قائمة التشغيل المتتابعة الحالية (وضع آية بآية
   /// بلا تكرار/وقفة): تُحمَّل كلها في ConcatenatingAudioSource
@@ -220,14 +271,32 @@ class RecitationsController extends ChangeNotifier {
       }
       currentVerse = verse;
       notifyListeners();
+      _pushMediaNotification();
       unawaited(_saveResumeNow());
     });
     _stateSub ??= player.playerStateStream.listen((state) {
       notifyListeners();
+      _pushMediaNotification();
+      _syncAdhanWatch();
       if (state.processingState == ProcessingState.completed) {
         unawaited(_onCompleted());
       }
     });
+    _hub.init();
+    _mediaSub ??= _hub.mediaActions.listen(_onMediaAction);
+    _ownerSub ??= _hub.mediaOwnerChanges.listen((owner) {
+      // الصوتيات بدأت: صوت واحد في التطبيق، التلاوة تقف
+      // وتحفظ موضعها ولا تخطف الإشعار بإيقافها.
+      if (owner == 'music' && player.playing) {
+        _pausedForAdhan = false;
+        unawaited(player.pause());
+        unawaited(_saveResumeNow());
+        notifyListeners();
+      }
+    });
+    _durationSub ??= player.durationStream.listen(
+      (_) => _pushMediaNotification(),
+    );
     _loaded = true;
     notifyListeners();
   }
@@ -303,6 +372,16 @@ class RecitationsController extends ChangeNotifier {
     _resetRepeats();
     await next.save();
     await player.setSpeed(next.speed);
+    notifyListeners();
+  }
+
+  /// اختيار قارئ الشريط في الرئيسية: يُحفظ ويُستعمل في
+  /// تشغيل السور، بلا بدء تشغيل من مجرد الاختيار.
+  Future<void> selectReciter(String edition) async {
+    await ensureLoaded();
+    if (settings.reciterEdition == edition) return;
+    settings = settings.copyWith(reciterEdition: edition);
+    await settings.save();
     notifyListeners();
   }
 
@@ -514,6 +593,15 @@ class RecitationsController extends ChangeNotifier {
       await playResume();
       return;
     }
+    if (_pausedForAdhan && !player.playing) {
+      // ضغطة أثناء انتظار انتهاء الأذان تلغي الاستكمال
+      // التلقائي وتبقى التلاوة واقفة كما قصد المستخدم.
+      _pausedForAdhan = false;
+      _syncAdhanWatch();
+      _pushMediaNotification();
+      notifyListeners();
+      return;
+    }
     if (player.playing) {
       await player.pause();
       await _saveResumeNow();
@@ -531,9 +619,13 @@ class RecitationsController extends ChangeNotifier {
   Future<void> seekBy(int seconds) async {
     final target = player.position + Duration(seconds: seconds);
     await player.seek(target < Duration.zero ? Duration.zero : target);
+    _pushMediaNotification();
   }
 
-  Future<void> seekTo(Duration position) => player.seek(position);
+  Future<void> seekTo(Duration position) async {
+    await player.seek(position);
+    _pushMediaNotification();
+  }
 
   /// السابق/التالي: آية بآية داخل السورة ثم عنصر الطابور،
   /// وسورة كاملة تنتقل لعنصر الطابور المجاور.
@@ -649,9 +741,157 @@ class RecitationsController extends ChangeNotifier {
 
   void _saveResumeThrottled() {
     final now = DateTime.now();
-    if (now.difference(_lastResumeSave) < const Duration(seconds: 5)) return;
-    _lastResumeSave = now;
-    unawaited(_saveResumeNow());
+    if (now.difference(_lastResumeSave) >= const Duration(seconds: 5)) {
+      _lastResumeSave = now;
+      unawaited(_saveResumeNow());
+    }
+    // تصحيح تقدم إشعار الجهاز دوريًا؛ بينهما يستكمل النظام
+    // الموضع بسرعة التشغيل المعلنة في PlaybackState.
+    if (player.playing &&
+        now.difference(_lastMediaPush) >= const Duration(seconds: 15)) {
+      _pushMediaNotification();
+    }
+  }
+
+  // ---- جلسة وسائط الجهاز (إشعار/قفل/سماعة) ----
+
+  void _pushMediaNotification() {
+    final item = current;
+    if (item == null) return;
+    if (player.playing) {
+      _hub.claimMedia('recitations');
+    } else if (_hub.mediaOwner != 'recitations') {
+      return;
+    }
+    _lastMediaPush = DateTime.now();
+    final locale = LocaleController.instance.locale.value;
+    final ar = locale.languageCode == 'ar';
+    final l10n = lookupAppLocalizations(locale);
+    final surah = ar
+        ? quran.getSurahNameArabic(item.surah)
+        : quran.getSurahName(item.surah);
+    final reciter = ar ? item.reciter.nameAr : item.reciter.nameEn;
+    final total = quran.getVerseCount(item.surah);
+    _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
+      'title': surah,
+      'subtitle':
+          '$reciter · ${l10n.recitationsVerseOf('$currentVerse', '$total')}',
+      'artist': reciter,
+      'album': '${l10n.recitationsBrand} · ${l10n.recitationsTitle}',
+      'path': '',
+      'uri': '',
+      'artAsset': item.reciter.photoAsset ?? '',
+      'isPlaying': player.playing,
+      'durationMs': (player.duration ?? Duration.zero).inMilliseconds,
+      'positionMs': player.position.inMilliseconds,
+      'speed': settings.speed,
+    });
+  }
+
+  void _onMediaAction(Map<String, dynamic> m) {
+    if (!recitationsHandleMediaAction(_hub.mediaOwner)) return;
+    switch (m['action']?.toString() ?? '') {
+      case 'play_pause':
+        unawaited(togglePlay());
+      case 'play':
+        if (!player.playing) {
+          _pausedForAdhan = false;
+          unawaited(togglePlay());
+        }
+      case 'pause':
+        if (player.playing) unawaited(togglePlay());
+      case 'stop':
+        unawaited(stopMediaSession());
+      case 'next':
+        unawaited(step(1));
+      case 'prev':
+        unawaited(step(-1));
+      case 'rewind':
+        unawaited(seekBy(-10));
+      case 'fastForward':
+        unawaited(seekBy(10));
+      case 'seekTo':
+        unawaited(
+          seekTo(
+            Duration(milliseconds: (m['positionMs'] as num?)?.toInt() ?? 0),
+          ),
+        );
+    }
+  }
+
+  /// إيقاف من السماعة/القفل: حفظ الموضع وإخفاء الإشعار
+  /// وتحرير الجلسة، والاستكمال يبقى في الركن.
+  Future<void> stopMediaSession() async {
+    _pausedForAdhan = false;
+    if (player.playing) await player.pause();
+    await _saveResumeNow();
+    await _hub.invoke<bool>('hideMediaNotification');
+    _hub.releaseMedia('recitations');
+    notifyListeners();
+  }
+
+  // ---- الأذان أثناء التلاوة ----
+
+  void _syncAdhanWatch() {
+    final shouldWatch = player.playing || _pausedForAdhan;
+    if (shouldWatch && _adhanTimer == null) {
+      _adhanTimer = Timer.periodic(
+        const Duration(seconds: 4),
+        (_) => unawaited(_checkAdhan()),
+      );
+      unawaited(_checkAdhan());
+    } else if (!shouldWatch) {
+      _adhanTimer?.cancel();
+      _adhanTimer = null;
+    }
+  }
+
+  Future<void> _checkAdhan() async {
+    bool active;
+    try {
+      final state = await _adhanChannel.invokeMapMethod<String, dynamic>(
+        'state',
+      );
+      active = state?['active'] == true;
+    } catch (e) {
+      // غياب القناة (اختبار/منصة أخرى): لا إيقاف ولا استكمال
+      // وهمي، والتلاوة تكمل كما هي.
+      ErrorLog.instance.record(
+        'recitations: adhan state unavailable',
+        StackTrace.current,
+        kind: 'recitations',
+        where: 'recitations:adhan-state',
+        errorType: '${e.runtimeType}',
+      );
+      return;
+    }
+    switch (adhanPauseDecision(
+      adhanActive: active,
+      playing: player.playing,
+      pausedForAdhan: _pausedForAdhan,
+    )) {
+      case AdhanPauseDecision.pause:
+        _pausedForAdhan = true;
+        await player.pause();
+        await _saveResumeNow();
+        _pushMediaNotification();
+        notifyListeners();
+      case AdhanPauseDecision.resume:
+        _pausedForAdhan = false;
+        if (current != null && _hub.mediaOwner == 'recitations') {
+          await MusicController.instance.pause();
+          await player.play();
+          _pushMediaNotification();
+        }
+        notifyListeners();
+        _syncAdhanWatch();
+      case AdhanPauseDecision.none:
+        if (!active && _pausedForAdhan && player.playing) {
+          // المستخدم شغّل بنفسه أثناء الأذان: لا استكمال مكرر.
+          _pausedForAdhan = false;
+          _syncAdhanWatch();
+        }
+    }
   }
 
   Future<void> _saveResumeNow() async {

@@ -304,12 +304,12 @@ class _AlarmScreenState extends State<AlarmScreen> {
         ? _alarms
         : _alarms.where((a) => a.profile == _profile).toList();
     return Scaffold(
-      backgroundColor: ThalabPalette.background(context),
+      backgroundColor: Colors.transparent, // خلفية التطبيق الموحّدة
       floatingActionButton: FloatingActionButton(
         key: const ValueKey('alarm-add'),
         onPressed: () => _edit(),
-        backgroundColor: ThalabPalette.orange,
-        foregroundColor: ThalabPalette.ink,
+        backgroundColor: ThalabPalette.accent(context),
+        foregroundColor: ThalabPalette.onAccent(context),
         child: const Icon(Icons.add_rounded, size: 30),
       ),
       body: SafeArea(
@@ -330,24 +330,19 @@ class _AlarmScreenState extends State<AlarmScreen> {
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
                       children: [
-                        Container(
+                        ThalabCardSurface(
+                          color: _accent,
+                          seed: 'alarm-hero',
+                          pattern: 3,
                           padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF1D2C4D), Color(0xFF2C4470)],
-                              begin: AlignmentDirectional.topEnd,
-                              end: AlignmentDirectional.bottomStart,
-                            ),
-                            borderRadius: BorderRadius.circular(28),
-                          ),
                           child: next == null
                               ? Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       l10n.alarmNoNext,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: ThalabPalette.text(context),
                                         fontSize: 24,
                                         fontWeight: FontWeight.w900,
                                       ),
@@ -355,8 +350,8 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                     const SizedBox(height: 6),
                                     Text(
                                       l10n.alarmNoNextSub,
-                                      style: const TextStyle(
-                                        color: Color(0xFFDCE6F5),
+                                      style: TextStyle(
+                                        color: ThalabPalette.muted(context),
                                       ),
                                     ),
                                   ],
@@ -366,8 +361,8 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                   children: [
                                     Text(
                                       '${l10n.alarmNext} · ${_relativeDay(l10n, next.$2)}',
-                                      style: const TextStyle(
-                                        color: Color(0xFFDCE6F5),
+                                      style: TextStyle(
+                                        color: ThalabPalette.muted(context),
                                         fontSize: 13,
                                       ),
                                     ),
@@ -386,8 +381,10 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                                 next.$2.hour,
                                                 next.$2.minute,
                                               ),
-                                              style: const TextStyle(
-                                                color: Colors.white,
+                                              style: TextStyle(
+                                                color: ThalabPalette.text(
+                                                  context,
+                                                ),
                                                 fontSize: 54,
                                                 fontWeight: FontWeight.w900,
                                                 height: 1.1,
@@ -402,18 +399,27 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                             vertical: 7,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: const Color(0x33FFFFFF),
+                                            color: ThalabCardSurface.calmColor(
+                                              context,
+                                              _accent,
+                                            ).withValues(alpha: 0.14),
                                             borderRadius: BorderRadius.circular(
                                               999,
                                             ),
                                             border: Border.all(
-                                              color: const Color(0x55FFFFFF),
+                                              color:
+                                                  ThalabCardSurface.calmColor(
+                                                    context,
+                                                    _accent,
+                                                  ).withValues(alpha: 0.30),
                                             ),
                                           ),
                                           child: Text(
                                             _inLabel(l10n, next.$2),
-                                            style: const TextStyle(
-                                              color: Colors.white,
+                                            style: TextStyle(
+                                              color: ThalabPalette.text(
+                                                context,
+                                              ),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -425,8 +431,8 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                       '${next.$1.label.isEmpty ? alarmProfileName(l10n, next.$1.profile) : next.$1.label} · ${alarmSoundName(l10n, next.$1.soundId, importedNames: _importedNames)}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Color(0xFFDCE6F5),
+                                      style: TextStyle(
+                                        color: ThalabPalette.muted(context),
                                       ),
                                     ),
                                   ],
@@ -840,8 +846,8 @@ class _AlarmSystemScreenState extends State<AlarmSystemScreen> {
           onPressed: () => Navigator.pop(context, _settings),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
-            backgroundColor: ThalabPalette.orange,
-            foregroundColor: ThalabPalette.ink,
+            backgroundColor: ThalabPalette.accent(context),
+            foregroundColor: ThalabPalette.onAccent(context),
           ),
           child: Text(l10n.commonSave),
         ),

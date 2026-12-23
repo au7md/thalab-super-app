@@ -138,7 +138,10 @@ Future<void> showTrackMenu(
                     : l10n.musicAddToFavorites,
                 () => c.toggleFavorite(track.id),
                 color: isFav
-                    ? ThalabPalette.readable(context, MusicSunny.ember)
+                    ? ThalabPalette.readable(
+                        context,
+                        ThalabPalette.accentReadable(context),
+                      )
                     : null,
               ),
               item(
@@ -197,7 +200,10 @@ Future<void> showTrackMenu(
                 Icons.delete_outline_rounded,
                 l10n.musicDeleteFromDevice,
                 () => confirmDeleteTracks(context, <ThalabAudioTrack>[track]),
-                color: ThalabPalette.readable(context, MusicSunny.ember),
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accentReadable(context),
+                ),
               ),
             ],
           ),

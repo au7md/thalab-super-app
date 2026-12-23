@@ -28,6 +28,7 @@ import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -50,6 +51,10 @@ class MainActivity : FlutterFragmentActivity() {
     private var currentRecordPath: String? = null
     private var currentRecordTitle: String? = null
     private var isRecPaused: Boolean = false
+    // زمن التسجيل الفعلي لعدّاد الإشعار: متراكم قبل الإيقاف المؤقت
+    // وبداية المقطع الجاري، حتى لا يحسب الإشعار زمن الإيقاف.
+    private var recAccumulatedMs: Long = 0L
+    private var recSegmentStartElapsed: Long = 0L
     private var studioChannel: MethodChannel? = null
 
     // حمولة فتح من إشعار الأذان الأصلي/ودجت المواقيت («prayer»):
@@ -68,6 +73,8 @@ class MainActivity : FlutterFragmentActivity() {
     private var mediaArtPath: String? = null
     private var mediaArtBitmap: Bitmap? = null
     private var mediaArtLoadingKey: String? = null
+    private var assetArtPath: String? = null
+    private var assetArtBitmap: Bitmap? = null
     // أحدث وسائط معروضة: إعادة عرض الإشعار بعد فك الغلاف في
     // الخلفية تتم بها لا بالملتقطة وقت بدء الفك.
     private var lastMediaArgs: Array<Any>? = null
@@ -342,7 +349,10 @@ class MainActivity : FlutterFragmentActivity() {
                     val path = call.argument<String>("path") ?: ""
                     val uri = call.argument<String>("uri") ?: ""
                     val speed = (call.argument<Double>("speed") ?: 1.0).toFloat()
-                    showMediaNotification(title, subtitle, artist, album, path, uri, isPlaying, durationMs, positionMs, speed)
+                    // صورة مدمجة في الأصول (صورة القارئ في التلاوات):
+                    // بديل الغلاف المضمّن حين لا ملف صوت محلي.
+                    val artAsset = call.argument<String>("artAsset") ?: ""
+                    showMediaNotification(title, subtitle, artist, album, path, uri, isPlaying, durationMs, positionMs, speed, artAsset)
                     result.success(true)
                 }
                 "hideMediaNotification" -> {
@@ -540,6 +550,8 @@ class MainActivity : FlutterFragmentActivity() {
                         currentRecordPath = path
                         currentRecordTitle = title
                         isRecPaused = false
+                        recAccumulatedMs = 0L
+                        recSegmentStartElapsed = SystemClock.elapsedRealtime()
                         showRecordingNotification(title, false)
                         // خدمة أمامية بنوع الميكروفون: التسجيل يكمل وإحنا في الخلفية أو الشاشة مقفولة
                         AudioForegroundService.start(this, AudioForegroundService.MODE_REC)
@@ -552,13 +564,26 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
                 "getAmplitude" -> {
+                    // سعة خام 0..32767 (ذروة ما منذ آخر قراءة):
+                    // التحويل لمستوى موجة بالديسيبل في Dart حيث
+                    // يُختبَر. القسمة الخطية القديمة أظهرت الكلام
+                    // العادي نقاطًا جامدة عند الأرضية.
                     try {
-                        val amp = mediaRecorder?.maxAmplitude ?: 0
-                        result.success((amp / 32767.0).coerceIn(0.08, 1.0))
+                        val amp = if (isRecPaused) 0
+                            else mediaRecorder?.maxAmplitude ?: 0
+                        result.success(amp.coerceIn(0, 32767))
                     } catch (e: Exception) {
                         android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
-                        result.success(0.15)
+                        result.success(0)
                     }
+                }
+                "getAudioDurationMs" -> {
+                    val path = call.argument<String>("path") ?: ""
+                    val uri = call.argument<String>("uri") ?: ""
+                    Thread {
+                        val ms = AudioStudioTools.durationMs(this, path, uri)
+                        runOnUiThread { result.success(ms) }
+                    }.start()
                 }
                 "pauseRecord" -> result.success(pauseRecordingInternal())
                 "resumeRecord" -> result.success(resumeRecordingInternal())
@@ -588,12 +613,13 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "processAudioEdit" -> {
                     val srcPath = call.argument<String>("srcPath") ?: ""
+                    val srcUri = call.argument<String>("srcUri") ?: ""
                     val dstPath = call.argument<String>("dstPath") ?: ""
                     val mode = call.argument<String>("mode") ?: "keep"
                     val startMs = (call.argument<Int>("startMs") ?: 0).toLong()
                     val endMs = (call.argument<Int>("endMs") ?: 0).toLong()
                     when {
-                        !File(srcPath).exists() ->
+                        !File(srcPath).exists() && srcUri.isEmpty() ->
                             result.error("EDIT_ERR", ThalabLocale.pick(this, "الملف غير موجود", "File not found"), null)
                         // وضع مجهول أو نطاق فاسد خطأ صريح: قبل كده كان
                         // أي وضع غير keep يتحول لحذف، ونطاق فاسد في
@@ -602,20 +628,38 @@ class MainActivity : FlutterFragmentActivity() {
                             result.error("EDIT_ERR", ThalabLocale.pick(this, "وضع تحرير غير معروف", "Unknown edit mode"), null)
                         dstPath.isEmpty() || startMs < 0L || endMs <= startMs ->
                             result.error("EDIT_ERR", ThalabLocale.pick(this, "نطاق التحديد غير صالح", "Invalid selection range"), null)
-                        AudioStudioTools.isAacSource(srcPath) -> {
+                        AudioStudioTools.isAacSource(this, srcPath, srcUri) -> {
                             // نسخ مضغوط سريع لكنه قد يطول مع الملفات الكبيرة:
                             // خيط خلفي حتى لا تتجمد الواجهة.
                             Thread {
                                 try {
                                     editAudioTrack(
-                                        srcPath, dstPath, mode,
+                                        srcPath, srcUri, dstPath, mode,
                                         startMs * 1000L, endMs * 1000L
                                     )
                                     runOnUiThread { result.success(true) }
                                 } catch (e: Exception) {
                                     try { File(dstPath).delete() } catch (_: Exception) {}
-                                    runOnUiThread {
-                                        result.error("EDIT_ERR", e.message, null)
+                                    if (mode == "keep") {
+                                        // نسخ AAC المضغوط فشل أو ناتجه
+                                        // غير صالح: إعادة ترميز Media3
+                                        // بديل حقيقي بدل ملف تالف.
+                                        runOnUiThread {
+                                            AudioStudioTools.transcodeToM4a(
+                                                this, srcPath, dstPath, startMs, endMs
+                                            ) { ok, err ->
+                                                if (ok) {
+                                                    result.success(true)
+                                                } else {
+                                                    try { File(dstPath).delete() } catch (_: Exception) {}
+                                                    result.error("EDIT_ERR", err ?: e.message, null)
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        runOnUiThread {
+                                            result.error("EDIT_ERR", e.message, null)
+                                        }
                                     }
                                 }
                             }.start()
@@ -642,11 +686,12 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "getWaveform" -> {
                     val path = call.argument<String>("path") ?: ""
+                    val uri = call.argument<String>("uri") ?: ""
                     val bars = (call.argument<Int>("bars") ?: 64).coerceIn(1, 512)
                     // فك الترميز على خيط خلفي: الملفات الطويلة ما تجمّدش الواجهة.
                     Thread {
                         val wave = try {
-                            AudioStudioTools.computeWaveform(path, bars).toList()
+                            AudioStudioTools.computeWaveform(this, path, uri, bars).toList()
                         } catch (e: Exception) {
                             android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                             List(bars) { 0.0 }
@@ -855,12 +900,30 @@ class MainActivity : FlutterFragmentActivity() {
                         args[2] as String, args[3] as String,
                         args[4] as String, args[5] as String,
                         args[6] as Boolean, args[7] as Long,
-                        args[8] as Long, args[9] as Float
+                        args[8] as Long, args[9] as Float,
+                        if (args.size > 10) args[10] as String else ""
                     )
                 }
             }
         }.start()
         return null
+    }
+
+    /** صورة أصل مدمج (قارئ التلاوات) مخزّنة بمسارها؛ فشل الفك
+     *  يرجع null فيظهر شعار التطبيق بدل صورة مكسورة. */
+    private fun assetArtwork(asset: String): Bitmap? {
+        if (asset == assetArtPath) return assetArtBitmap
+        val decoded = try {
+            assets.open("flutter_assets/$asset").use {
+                BitmapFactory.decodeStream(it)
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "MainActivity: asset artwork failed", e)
+            null
+        }
+        assetArtPath = asset
+        assetArtBitmap = decoded
+        return decoded
     }
 
     private fun showMediaNotification(
@@ -873,15 +936,17 @@ class MainActivity : FlutterFragmentActivity() {
         isPlaying: Boolean,
         durationMs: Long,
         positionMs: Long,
-        speed: Float
+        speed: Float,
+        artAsset: String = ""
     ) {
         val session = mediaSession ?: return
         session.isActive = true
         lastMediaArgs = arrayOf(
             title, subtitle, artist, album, path, uri,
-            isPlaying, durationMs, positionMs, speed
+            isPlaying, durationMs, positionMs, speed, artAsset
         )
-        val artwork = mediaArtwork(path, uri)
+        val artwork = if (artAsset.isNotEmpty()) assetArtwork(artAsset)
+            else mediaArtwork(path, uri)
         val metadata = MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
@@ -987,9 +1052,13 @@ class MainActivity : FlutterFragmentActivity() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mediaRecorder?.pause()
+                recAccumulatedMs +=
+                    (SystemClock.elapsedRealtime() - recSegmentStartElapsed)
+                        .coerceAtLeast(0L)
                 isRecPaused = true
                 showRecordingNotification(currentRecordTitle ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording"), true)
-                AudioForegroundService.detach(this, AudioForegroundService.MODE_REC)
+                // الخدمة الأمامية تبقى أثناء الإيقاف المؤقت: فصلها
+                // كان يعرّض العملية للقتل فيضيع التسجيل الموقوف.
                 return true
             }
             return false
@@ -1003,6 +1072,7 @@ class MainActivity : FlutterFragmentActivity() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mediaRecorder?.resume()
+                recSegmentStartElapsed = SystemClock.elapsedRealtime()
                 isRecPaused = false
                 showRecordingNotification(currentRecordTitle ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording"), false)
                 AudioForegroundService.start(this, AudioForegroundService.MODE_REC)
@@ -1017,17 +1087,31 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun stopAndExportRecordingInternal(): String {
         AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
+        var stopFailed = false
         try {
             mediaRecorder?.stop()
-            mediaRecorder?.release()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            // إيقاف فوري بعد البدء يرمي ويترك ملفًا بلا ترويسة
+            // مكتملة: لا يُصدَّر كتسجيل سليم.
+            stopFailed = true
+        }
+        try { mediaRecorder?.release() } catch (_: Exception) {}
         mediaRecorder = null
         isRecPaused = false
+        recAccumulatedMs = 0L
         dismissRecordingNotification()
         val src = currentRecordPath ?: return ""
         val title = currentRecordTitle ?: File(src).nameWithoutExtension
         currentRecordPath = null
         currentRecordTitle = null
+        val srcFile = File(src)
+        val valid = !stopFailed && srcFile.exists() &&
+            srcFile.length() > 512L &&
+            AudioStudioTools.durationMs(this, src, "") > 0L
+        if (!valid) {
+            try { srcFile.delete() } catch (_: Exception) {}
+            return ""
+        }
         val exported = saveAudioToPublicMusic(src, title, "Thalab Recordings")
         if (exported.isNotEmpty() && exported != src) {
             try { File(src).delete() } catch (_: Exception) {}
@@ -1044,6 +1128,7 @@ class MainActivity : FlutterFragmentActivity() {
         } catch (_: Exception) {}
         mediaRecorder = null
         isRecPaused = false
+        recAccumulatedMs = 0L
         dismissRecordingNotification()
         currentRecordPath?.let { File(it).delete() }
         currentRecordPath = null
@@ -1157,12 +1242,20 @@ class MainActivity : FlutterFragmentActivity() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val elapsedMs = recAccumulatedMs + if (paused) 0L else
+            (SystemClock.elapsedRealtime() - recSegmentStartElapsed)
+                .coerceAtLeast(0L)
         val builder = NotificationCompat.Builder(this, "thalab_voice_rec_channel")
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle(if (paused) ThalabLocale.pick(this, "التسجيل متوقف مؤقتاً • الثعلب", "Recording paused • Thalab") else ThalabLocale.pick(this, "جاري التسجيل الصوتي • الثعلب", "Recording audio • Thalab"))
             .setContentText(title)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
+            // عدّاد حي في الإشعار بزمن التسجيل الفعلي (بلا زمن
+            // الإيقاف المؤقت): when = الآن - المنقضي.
+            .setWhen(System.currentTimeMillis() - elapsedMs)
+            .setShowWhen(true)
+            .setUsesChronometer(!paused)
             .setContentIntent(openPending)
             .addAction(0, if (paused) ThalabLocale.pick(this, "استئناف", "Resume") else ThalabLocale.pick(this, "إيقاف مؤقت", "Pause"), pauseIntent)
             .addAction(0, ThalabLocale.pick(this, "حفظ وإنهاء", "Save and finish"), stopIntent)
@@ -1181,13 +1274,14 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun editAudioTrack(
         srcPath: String,
+        srcUri: String,
         dstPath: String,
         mode: String,
         startUs: Long,
         endUs: Long
     ) {
         val extractor = MediaExtractor()
-        extractor.setDataSource(srcPath)
+        AudioStudioTools.setExtractorSource(this, extractor, srcPath, srcUri)
         var audioTrackIndex = -1
         var format: MediaFormat? = null
         for (i in 0 until extractor.trackCount) {
@@ -1206,7 +1300,37 @@ class MainActivity : FlutterFragmentActivity() {
         extractor.selectTrack(audioTrackIndex)
         val muxer = MediaMuxer(dstPath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         try {
-        val outTrack = muxer.addTrack(format)
+        // صيغة نظيفة للمازج: صيغة المستخرج تحمل مدة الملف الأصلي
+        // وحدّ إدخال ومعرّفات مسار، وتمريرها كما هي قد يكتب مدة
+        // خاطئة أو يرفضه المازج على بعض الأجهزة. اللازم فقط:
+        // النوع والمعدل والقنوات وملف AAC وبيانات التهيئة csd-0.
+        val sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+            format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+        } else 44100
+        val channelCount = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+            format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+        } else 1
+        val outFormat = MediaFormat.createAudioFormat(
+            format.getString(MediaFormat.KEY_MIME) ?: "audio/mp4a-latm",
+            sampleRate,
+            channelCount
+        )
+        if (format.containsKey(MediaFormat.KEY_AAC_PROFILE)) {
+            outFormat.setInteger(
+                MediaFormat.KEY_AAC_PROFILE,
+                format.getInteger(MediaFormat.KEY_AAC_PROFILE)
+            )
+        }
+        if (format.containsKey(MediaFormat.KEY_BIT_RATE)) {
+            outFormat.setInteger(
+                MediaFormat.KEY_BIT_RATE,
+                format.getInteger(MediaFormat.KEY_BIT_RATE)
+            )
+        }
+        format.getByteBuffer("csd-0")?.let { csd ->
+            outFormat.setByteBuffer("csd-0", csd.duplicate())
+        }
+        val outTrack = muxer.addTrack(outFormat)
         muxer.start()
 
         val maxInput = if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
@@ -1216,6 +1340,32 @@ class MainActivity : FlutterFragmentActivity() {
         val info = MediaCodec.BufferInfo()
         var written = 0
         val cutGapUs = (endUs - startUs).coerceAtLeast(0L)
+        // إطار AAC واحد 1024 عيّنة: حد أدنى لتباعد الطوابع الزمنية.
+        val frameDurUs = (1024L * 1_000_000L / sampleRate.coerceAtLeast(8000))
+            .coerceAtLeast(1L)
+        var firstPtsUs: Long? = null
+        var lastPtsUs = -frameDurUs
+
+        fun writeSample(sampleSize: Int, computedPtsUs: Long) {
+            // أول طابع يبدأ من صفر، والطوابع متزايدة حتمًا: مازج
+            // MP4 يرفض أو يفسد ملفًا بطابع مكرر/راجع عند نقطة الدمج.
+            val base = firstPtsUs ?: computedPtsUs.also { firstPtsUs = it }
+            var pts = (computedPtsUs - base).coerceAtLeast(0L)
+            if (pts <= lastPtsUs) pts = lastPtsUs + frameDurUs
+            lastPtsUs = pts
+            buffer.position(0)
+            buffer.limit(sampleSize)
+            info.offset = 0
+            info.size = sampleSize
+            info.presentationTimeUs = pts
+            // أعلام المستخرج ليست أعلام BufferInfo كلها: نمرر
+            // الإطار المفتاحي فقط حتى لا يُقرأ علم جزئي كنهاية بث.
+            info.flags = if (
+                (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0
+            ) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+            muxer.writeSampleData(outTrack, buffer, info)
+            written++
+        }
 
         if (mode == "keep") {
             extractor.seekTo(startUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
@@ -1225,12 +1375,7 @@ class MainActivity : FlutterFragmentActivity() {
                 val sampleTime = extractor.sampleTime
                 if (sampleTime > endUs) break
                 if (sampleTime >= startUs) {
-                    info.offset = 0
-                    info.size = sampleSize
-                    info.presentationTimeUs = sampleTime - startUs
-                    info.flags = extractor.sampleFlags
-                    muxer.writeSampleData(outTrack, buffer, info)
-                    written++
+                    writeSample(sampleSize, sampleTime - startUs)
                 }
                 extractor.advance()
             }
@@ -1241,19 +1386,12 @@ class MainActivity : FlutterFragmentActivity() {
                 if (sampleSize < 0) break
                 val sampleTime = extractor.sampleTime
                 if (sampleTime < startUs) {
-                    info.offset = 0
-                    info.size = sampleSize
-                    info.presentationTimeUs = sampleTime
-                    info.flags = extractor.sampleFlags
-                    muxer.writeSampleData(outTrack, buffer, info)
-                    written++
+                    writeSample(sampleSize, sampleTime)
                 } else if (sampleTime > endUs) {
-                    info.offset = 0
-                    info.size = sampleSize
-                    info.presentationTimeUs = (sampleTime - cutGapUs).coerceAtLeast(0L)
-                    info.flags = extractor.sampleFlags
-                    muxer.writeSampleData(outTrack, buffer, info)
-                    written++
+                    writeSample(
+                        sampleSize,
+                        (sampleTime - cutGapUs).coerceAtLeast(0L)
+                    )
                 }
                 extractor.advance()
             }
@@ -1264,6 +1402,17 @@ class MainActivity : FlutterFragmentActivity() {
         } finally {
             try { muxer.release() } catch (_: Exception) {}
             try { extractor.release() } catch (_: Exception) {}
+        }
+        // تحقق الناتج قبل إعلان النجاح: ملف بلا مدة معروفة تالف
+        // مهما قال المازج، فيفشل التحرير هنا ويبقى الأصل سالمًا
+        // (أو تتولى إعادة الترميز في وضع القص).
+        val outFile = File(dstPath)
+        if (!outFile.exists() || outFile.length() <= 512L ||
+            AudioStudioTools.durationMs(this, dstPath, "") <= 0L
+        ) {
+            throw IllegalStateException(
+                ThalabLocale.pick(this, "ناتج التحرير غير صالح", "Edited output is invalid")
+            )
         }
     }
 
@@ -1342,7 +1491,8 @@ class MainActivity : FlutterFragmentActivity() {
         val fixed = setOf(
             "prayer", "mushaf", "wird", "khatma", "tasbih", "qibla",
             "calendar", "ramadan", "gallery", "music", "more",
-            "notifications", "music:play", "music:ff", "music:rw",
+            "notifications", "music:play", "music:next", "music:prev",
+            "music:ff", "music:rw",
             "qr", "rafiqi", "sadaqah", "alarm"
         )
         val adhkarOk = payload.startsWith("adhkar:") &&

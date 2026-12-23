@@ -366,8 +366,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontTitle => 'App font';
 
   @override
-  String get settingsFontSub =>
-      'Cairo is the official font; Alexandria and Readex Pro are options for your comfort. Quran verses and adhkar keep their Quranic font.';
+  String get settingsFontSub => 'Cairo is official, with two comfort options';
 
   @override
   String get settingsFontOfficial => 'Official';
@@ -381,7 +380,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsWidgetsSub =>
-      'Practical navy: prayer, audio, shortcuts and Ramadan in their approved form and size';
+      'Practical navy: prayer, audio and shortcuts in their approved form and size';
 
   @override
   String get widgetCustomTitle => 'Widget customization';
@@ -395,7 +394,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetCustomPreviewHint =>
-      'Prayer 4×2 · Audio 4×1 · Shortcuts and Ramadan 2×2';
+      'Prayer and Audio 4×2 · Shortcuts and Ramadan 2×2';
 
   @override
   String get widgetCustomSurface => 'Surface';
@@ -438,6 +437,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetCustomAccentRose => 'Rose';
+
+  @override
+  String get widgetCustomAccentPurple => 'Purple';
 
   @override
   String get widgetCustomRadius => 'Corner radius';
@@ -3545,6 +3547,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trimmerSaveAsIsSub => 'Ignore the current selection';
+
+  @override
+  String get trimmerNameTitle => 'Name the new recording';
+
+  @override
+  String get trimmerNameBody =>
+      'Nothing is saved until you confirm the name. Edit the suggestion or write another name.';
+
+  @override
+  String get trimmerNameHint => 'Enter the recording name';
+
+  @override
+  String get trimmerNameEmpty => 'Enter a name first';
 
   @override
   String get trimmerSaved => 'Saved to Music/Thalab Recordings ✓';
@@ -7236,6 +7251,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recorderSavedToMusic =>
       'Recording saved in Music/Thalab Recordings ✓';
+
+  @override
+  String get recorderNameEmpty => 'Enter a name first';
+
+  @override
+  String get recorderRenamed => 'Name changed ✓';
+
+  @override
+  String get recorderShareFailed => 'Could not share this recording';
+
+  @override
+  String recorderSummary(int count, String duration, String size) {
+    return '$count recordings • $duration • $size';
+  }
 
   @override
   String get recorderSaveFailed => 'Could not save the recording';
@@ -11110,7 +11139,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTextSizeSub =>
-      'Interface text size on top of your device scaling, safely capped';
+      'Applies everywhere right after you confirm';
 
   @override
   String get settingsTextSizeSmall => 'Smaller';
@@ -11385,7 +11414,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmSoundSub =>
-      'Five real alarm sounds or a sound from your phone';
+      'Five real alarm tones or a sound from your phone';
 
   @override
   String get alarmGradual => 'Gradual volume';
@@ -11542,19 +11571,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your stats will appear after you first stop an alarm';
 
   @override
-  String get alarmSoundClassic => 'Classic digital';
+  String get alarmSoundMarimbaMorning => 'Marimba morning';
 
   @override
-  String get alarmSoundTwinBell => 'Twin metal bell';
+  String get alarmSoundGlassBells => 'Glass bells';
 
   @override
-  String get alarmSoundRapid => 'Rapid beep';
+  String get alarmSoundKalimbaWalk => 'Calm kalimba';
 
   @override
-  String get alarmSoundTwoTone => 'Strong two-tone';
+  String get alarmSoundMusicBox => 'Music box';
 
   @override
-  String get alarmSoundBuzzer => 'Heavy buzzer';
+  String get alarmSoundClassicRing => 'Strong classic ring';
 
   @override
   String get alarmSoundBundled => 'Built in — works offline';
@@ -11697,7 +11726,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmSourceNote =>
-      'The five alarm sounds are generated inside the Thalab project: one is built in and four download once, then work offline.';
+      'The five alarm tones are from Clipabay under CC0 (public domain): one is built in and four download once, then work offline.';
 
   @override
   String get recitationsTitle => 'Quran Recitations';
@@ -11876,7 +11905,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationsSourceNote =>
-      'Audio comes from AlQuran Cloud and MP3Quran and is kept on your device; recordings belong to their reciters.';
+      'Audio comes from AlQuran Cloud and MP3Quran and is kept on your device; recordings belong to their reciters. Reciter photos come from Wikimedia Commons under documented free licences; a reciter without a verified photo is shown by his initial.';
+
+  @override
+  String get recitationsMyLibrary => 'My Library';
+
+  @override
+  String get recitationsWirdToday => 'Today\'s Wird';
+
+  @override
+  String get recitationsListen => 'Listen';
+
+  @override
+  String get recitationsFilterAll => 'All';
+
+  @override
+  String get recitationsAdhanNote =>
+      'At adhan time the recitation pauses, then resumes where it stopped';
 
   @override
   String get rafiqSearchKeywordsRecitations =>

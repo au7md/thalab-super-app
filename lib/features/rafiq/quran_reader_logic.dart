@@ -21,6 +21,7 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
     if (!mounted) return;
     setState(() {
       _docsPath = dir?.path ?? '';
+      _docsPathReady = true;
       // ترحيل «تلقائي» القديم مرة واحدة: يُحسم الآن بحسب سطوع
       // التطبيق الحالي ثم يبقى فاتحًا أو ليليًا صريحًا بعدها.
       final storedTheme = prefs.getString('quran_reader_theme');
@@ -74,40 +75,16 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
   /// دائم، ولا يُحسب في اكتمال الأوفلاين. الجاهزية والعلم
   /// يُزامنان مع نتيجة الفحص في الاتجاهين.
   Future<void> _scanLocalPages(String docsPath) async {
-    final pages = <int>{};
+    var pages = <int>{};
     try {
-      final dir = Directory('$docsPath/$kMushafPagesDirName');
-      if (await dir.exists()) {
-        final candidates = <int, File>{};
-        await for (final entry in dir.list()) {
-          if (entry is! File) continue;
-          final name = entry.path.split('/').last;
-          final match = RegExp(r'^page_(\d+)\.webp$').firstMatch(name);
-          if (match == null) continue;
-          final page = int.parse(match.group(1)!);
-          if (page >= 1 && page <= 604) candidates[page] = entry;
-        }
-        // الصفحة المفتوحة أولًا: تظهر محلية فور تحققها بدل
-        // انتظار مسح ٦٠٤ ملفات أو بدء تحميل شبكة بلا داعٍ.
-        final current = candidates[_currentPage];
-        if (current != null && await isValidMushafPageFile(current)) {
-          pages.add(_currentPage);
-          if (mounted) setState(() => _localPages = {...pages});
-        }
-        final numbers = candidates.keys.toList();
-        for (var from = 0; from < numbers.length; from += 32) {
-          final batch = numbers.sublist(
-            from,
-            (from + 32).clamp(0, numbers.length),
-          );
-          final results = await Future.wait([
-            for (final page in batch) isValidMushafPageFile(candidates[page]!),
-          ]);
-          for (var i = 0; i < batch.length; i++) {
-            if (results[i]) pages.add(batch[i]);
-          }
-        }
+      // الصفحة المفتوحة أولًا بفحص واحد سريع، ثم المسح
+      // الكامل في عزلة خلفية حتى لا يثقل فتح القارئ.
+      final current = MushafDownloadEngine.pageFile(docsPath, _currentPage);
+      if (await isValidMushafPageFile(current)) {
+        pages = {_currentPage};
+        if (mounted) setState(() => _localPages = {...pages});
       }
+      pages = await compute(scanMushafLocalPagesSync, docsPath);
     } catch (e) {
       debugPrint('mushaf local pages scan: $e');
     }
@@ -122,6 +99,19 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
         _offlineReady = ready;
       });
     }
+    // صفحات منزّلة من إصدار سابق بلا مضلعات: تُستكمل في
+    // الخلفية حتى يعمل ضغط الآية دون اتصال كما يُنتظر من
+    // صفحة منزّلة، بلا تغيير حالة التنزيل المعروضة.
+    if (pages.isNotEmpty) {
+      unawaited(MushafDownloadEngine.repairPolygons(docsPath, pages));
+    }
+  }
+
+  /// إعادة مسح الصفحات المنزّلة بعد تنزيل أو حذف من داخل
+  /// القارئ، فتتحدث علامات الصح وحالة «المزيد» فورًا.
+  Future<void> _refreshLocalPages() async {
+    if (_docsPath.isEmpty) return;
+    await _scanLocalPages(_docsPath);
   }
 
   /// كارت تنزيل المصحف أول مرة: بطاقة واحدة جميلة متكاملة
@@ -206,11 +196,12 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
                     ),
                   ),
                   onPressed: () {
+                    final messenger = ScaffoldMessenger.of(context);
                     Navigator.pop(ctx);
-                    widget.onDownloadAllRequested();
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       SnackBar(content: Text(l10n.mushafDownloadStartedBg)),
                     );
+                    unawaited(_downloadFullAndReport(messenger));
                   },
                   icon: const Icon(Icons.download_rounded, size: 20),
                   label: Text(l10n.mushafDownloadNow),
@@ -234,6 +225,31 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
         ),
       ),
     );
+  }
+
+  /// تنزيل كامل من حوار أول مرة مع رسالة نتيجة صادقة،
+  /// وإعادة المحاولة تعرض نتيجتها هي الأخرى.
+  Future<void> _downloadFullAndReport(ScaffoldMessengerState messenger) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await widget.onDownloadAllRequested();
+    await _refreshLocalPages();
+    if (!mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: result.complete
+              ? const Duration(seconds: 4)
+              : const Duration(seconds: 10),
+          content: Text(_downloadResultMessage(result)),
+          action: result.complete
+              ? null
+              : SnackBarAction(
+                  label: l10n.commonRetry,
+                  onPressed: () => unawaited(_downloadFullAndReport(messenger)),
+                ),
+        ),
+      );
   }
 
   Future<void> _savePageVisit(int page, {int? surah, int? verse}) {
@@ -305,14 +321,37 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
   Future<void> _loadKhatmaPlan() async {
     final prefs = await SharedPreferences.getInstance();
     final plan = await _resolveKhatmaPlan(prefs);
-    if (mounted) setState(() => _khatmaPlan = plan);
+    if (mounted) {
+      setState(() {
+        _khatmaPlan = plan;
+        _noteKhatmaPage(_currentPage);
+      });
+    }
   }
 
-  /// إتمام الصفحة الحالية في وضع الختمة: تُعلَّم منجزة فعلًا في
-  /// الخطة ويُحسب التقدم، ثم تنتقل لصفحة الورد التالية. إن
-  /// كانت آخر صفحة متبقية في الورد يُختم الورد كله (عدّاده
-  /// وتاريخه، بنفس حقول شاشة الختمة) وتظهر تهنئة هادئة وتبقى
-  /// مكانك. صفحة خارج الورد لا تُعلَّم أبدًا من هنا.
+  /// تسجيل أبعد صفحة وصلها القارئ بقلب الصفحات يدويًا في
+  /// هذه الجلسة، بترتيب تسلسل الختمة لا برقم الصفحة وحده
+  /// (الورد قد يلتف بعد ٦٠٤ لبداية المصحف).
+  void _noteKhatmaPage(int page) {
+    if (!widget.isKhatmahMode) return;
+    final plan = _khatmaPlan;
+    final furthest = _khatmaFurthestPage;
+    if (plan == null || furthest == null) {
+      _khatmaFurthestPage = page;
+      return;
+    }
+    final sequence = plan.sequencePages;
+    if (sequence.indexOf(page) > sequence.indexOf(furthest)) {
+      _khatmaFurthestPage = page;
+    }
+  }
+
+  /// إتمام ما مرّ به القارئ في ورد اليوم بضغطة صح واحدة:
+  /// قلب الصفحات يدويًا بلا صح ثم ضغطها قبل نهاية الورد أو
+  /// عندها أو بعدها يحسب كل صفحات الورد حتى أبعد موضع وصله،
+  /// فلا صح لكل صفحة ولا رجوع لبداية الورد. عند إتمام الورد
+  /// يبقى مكانه، وإلا ينتقل لأول صفحة متبقية بعد ما مرّ به.
+  /// قبل الورد فقط تعيد الضغطة لصفحة الورد الحالية بلا احتساب.
   Future<void> _completeKhatmaPage() async {
     if (_khatmaBusy || !widget.isKhatmahMode) return;
     setState(() => _khatmaBusy = true);
@@ -324,12 +363,25 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
       final index = plans.indexWhere((plan) => plan.id == current.id);
       if (index < 0) return;
       final ward = current.currentWardChunkPages;
-      if (!ward.contains(_currentPage) ||
-          current.completedPages.contains(_currentPage)) {
+      final throughCurrent = current.wardPagesThrough(_currentPage);
+      final furthest = _khatmaFurthestPage;
+      final throughFurthest = furthest == null
+          ? const <int>[]
+          : current.wardPagesThrough(furthest);
+      final through = throughFurthest.length > throughCurrent.length
+          ? throughFurthest
+          : throughCurrent;
+      final newlyPassed = through
+          .where((page) => !current.completedPages.contains(page))
+          .toList();
+      if (newlyPassed.isEmpty) {
         if (mounted) setState(() => _khatmaPlan = current);
+        if (current.isBeforeCurrentWard(_currentPage)) {
+          _goToReaderPage(current.currentPage);
+        }
         return;
       }
-      final completed = {...current.completedPages, _currentPage};
+      final completed = {...current.completedPages, ...through};
       final pending = ward.where((page) => !completed.contains(page)).toList();
       final wardDone = pending.isEmpty;
       final now = DateTime.now();
@@ -351,7 +403,12 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
       next[index] = updated;
       await _MushafStore.saveKhatmas(prefs, next, activeId: updated.id);
       if (!mounted) return;
-      setState(() => _khatmaPlan = updated);
+      setState(() {
+        _khatmaPlan = updated;
+        // موضعه الحالي بداية حساب الورد التالي إن تجاوزه،
+        // وأبعد موضع مرّ به يبقى مرجعًا لما لم يُحسب بعد.
+        if (wardDone) _khatmaFurthestPage = _currentPage;
+      });
       unawaited(Haptics.selectionClick());
       if (wardDone) {
         ScaffoldMessenger.of(context)
@@ -368,9 +425,8 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
           );
         return;
       }
-      // التالية في الورد بعد الحالية، وإلا أول متبقية فيه.
-      final after = pending.where((page) => page > _currentPage);
-      _goToReaderPage(after.isEmpty ? pending.first : after.first);
+      // أول متبقية بعد ما مرّ به، لا بداية الورد أبدًا.
+      _goToReaderPage(pending.first);
     } finally {
       if (mounted) setState(() => _khatmaBusy = false);
     }

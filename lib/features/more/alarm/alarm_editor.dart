@@ -25,14 +25,14 @@ String alarmSoundName(
   String id, {
   Map<String, String> importedNames = const {},
 }) => switch (id) {
-  'classic_digital' => l10n.alarmSoundClassic,
-  'twin_bell' => l10n.alarmSoundTwinBell,
-  'rapid_beep' => l10n.alarmSoundRapid,
-  'two_tone' => l10n.alarmSoundTwoTone,
-  'heavy_buzzer' => l10n.alarmSoundBuzzer,
+  'marimba_morning' => l10n.alarmSoundMarimbaMorning,
+  'glass_bells' => l10n.alarmSoundGlassBells,
+  'kalimba_walk' => l10n.alarmSoundKalimbaWalk,
+  'music_box' => l10n.alarmSoundMusicBox,
+  'classic_ring' => l10n.alarmSoundClassicRing,
   // صوت هاتف مستورد باسمه الحقيقي لا بمعرّفه الخام، وغيابه
   // (حُذف ملفه) يرجع للمدمج الذي سيرنّ فعلًا.
-  _ => importedNames[id] ?? l10n.alarmSoundClassic,
+  _ => importedNames[id] ?? l10n.alarmSoundMarimbaMorning,
 };
 
 String alarmTimeLabel(BuildContext context, int hour, int minute) =>
@@ -383,7 +383,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
             Icon(
               selected ? Icons.check_circle_rounded : Icons.circle_outlined,
               color: selected
-                  ? ThalabPalette.orange
+                  ? ThalabPalette.accent(context)
                   : ThalabPalette.muted(context),
             ),
           ],
@@ -427,8 +427,8 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
           label: Text(l10n.alarmSave),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
-            backgroundColor: ThalabPalette.orange,
-            foregroundColor: ThalabPalette.ink,
+            backgroundColor: ThalabPalette.accent(context),
+            foregroundColor: ThalabPalette.onAccent(context),
             textStyle: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w900,
@@ -444,22 +444,17 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
           key: const ValueKey('alarm-time-picker'),
           onTap: _pickTime,
           borderRadius: BorderRadius.circular(28),
-          child: Container(
+          child: ThalabCardSurface(
+            color: _accent,
+            seed: 'alarm-editor-hero',
+            pattern: 3,
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF1D2C4D), Color(0xFF2C4470)],
-                begin: AlignmentDirectional.topEnd,
-                end: AlignmentDirectional.bottomStart,
-              ),
-              borderRadius: BorderRadius.circular(24),
-            ),
             child: Column(
               children: [
                 Text(
                   alarmTimeLabel(context, _alarm.hour, _alarm.minute),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: ThalabPalette.text(context),
                     fontSize: 54,
                     fontWeight: FontWeight.w900,
                     height: 1.1,
@@ -470,7 +465,9 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
                   next == null
                       ? l10n.alarmNoNext
                       : '${next.day}/${next.month}/${next.year}',
-                  style: const TextStyle(color: Color(0xFFF2A65A)),
+                  style: TextStyle(
+                    color: ThalabPalette.readable(context, _accent),
+                  ),
                 ),
               ],
             ),
@@ -623,8 +620,8 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
             const SizedBox(height: 6),
             Text(
               l10n.alarmSoundUnavailableFallback,
-              style: const TextStyle(
-                color: Color(0xFFB45309),
+              style: TextStyle(
+                color: ThalabPalette.readable(context, const Color(0xFFB45309)),
                 fontWeight: FontWeight.w800,
               ),
             ),

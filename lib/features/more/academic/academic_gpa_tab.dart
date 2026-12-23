@@ -132,7 +132,10 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
     if (_targetCtrl.text.trim().isNotEmpty) {
       if (needed == null) {
         verdict = l10n.studentsGpaTargetInvalid;
-        verdictColor = ThalabPalette.readable(context, ThalabPalette.ember);
+        verdictColor = ThalabPalette.readable(
+          context,
+          ThalabPalette.accentReadable(context),
+        );
       } else if (needed <= 0 ||
           (expectedCumulative != null &&
               target != null &&
@@ -141,13 +144,19 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
         verdictColor = ThalabPalette.readable(context, ThalabPalette.sage);
       } else if (needed > 4) {
         verdict = l10n.studentsGpaTargetImpossible;
-        verdictColor = ThalabPalette.readable(context, ThalabPalette.ember);
+        verdictColor = ThalabPalette.readable(
+          context,
+          ThalabPalette.accentReadable(context),
+        );
       } else {
         verdict = l10n.studentsGpaNeeded(
           needed.toStringAsFixed(2),
           target!.toStringAsFixed(2),
         );
-        verdictColor = ThalabPalette.readable(context, ThalabPalette.clay);
+        verdictColor = ThalabPalette.readable(
+          context,
+          ThalabPalette.accentClay(context),
+        );
       }
     }
     return _cornerPanel(
@@ -210,8 +219,10 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
     super.build(context);
     final l10n = AppLocalizations.of(context);
     if (!_loaded) {
-      return const Center(
-        child: CircularProgressIndicator(color: ThalabPalette.clay),
+      return Center(
+        child: CircularProgressIndicator(
+          color: ThalabPalette.accentClay(context),
+        ),
       );
     }
     final s = semesterGpa(_courses);
@@ -313,15 +324,15 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
         moreCornerGap,
         _cornerPanel(
           context,
-          accent: ThalabPalette.clay,
+          accent: ThalabPalette.accentClay(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const MoreCornerIcon(
+                  MoreCornerIcon(
                     icon: Icons.history_rounded,
-                    accent: ThalabPalette.clay,
+                    accent: ThalabPalette.accentClay(context),
                     size: 40,
                   ),
                   const SizedBox(width: 11),
@@ -350,7 +361,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                       onChanged: (_) => _change(() {}),
                       decoration: _cornerFieldDecoration(
                         context,
-                        accent: ThalabPalette.clay,
+                        accent: ThalabPalette.accentClay(context),
                         labelText: l10n.studentsGpaPrevCredits,
                       ),
                     ),
@@ -365,7 +376,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                       onChanged: (_) => _change(() {}),
                       decoration: _cornerFieldDecoration(
                         context,
-                        accent: ThalabPalette.clay,
+                        accent: ThalabPalette.accentClay(context),
                         labelText: l10n.studentsGpaPrevValue,
                       ),
                     ),
@@ -382,7 +393,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                       size: 17,
                       color: ThalabPalette.readable(
                         context,
-                        ThalabPalette.ember,
+                        ThalabPalette.accentReadable(context),
                       ),
                     ),
                     const SizedBox(width: 7),
@@ -392,7 +403,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
                         style: TextStyle(
                           color: ThalabPalette.readable(
                             context,
-                            ThalabPalette.ember,
+                            ThalabPalette.accentReadable(context),
                           ),
                           fontSize: ThalabType.bodySm,
                           fontWeight: ThalabType.semibold,
@@ -435,12 +446,13 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
           style: OutlinedButton.styleFrom(
             foregroundColor: ThalabPalette.readable(
               context,
-              ThalabPalette.clay,
+              ThalabPalette.accentClay(context),
             ),
-            backgroundColor: ThalabPalette.clay.withValues(
-              alpha: ThalabPalette.isDark(context) ? 0.16 : 0.08,
+            backgroundColor: ThalabPalette.accentClay(context)
+                .withValues(alpha: ThalabPalette.isDark(context) ? 0.16 : 0.08),
+            side: BorderSide(
+              color: ThalabPalette.accentClay(context).withValues(alpha: 0.5),
             ),
-            side: BorderSide(color: ThalabPalette.clay.withValues(alpha: 0.5)),
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(ThalabRadius.lg),
@@ -462,7 +474,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
             style: TextButton.styleFrom(
               foregroundColor: ThalabPalette.readable(
                 context,
-                ThalabPalette.ember,
+                ThalabPalette.accentReadable(context),
               ),
             ),
             onPressed: () {
@@ -555,7 +567,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
               _cornerIconButton(
                 context,
                 icon: Icons.delete_outline_rounded,
-                accent: ThalabPalette.ember,
+                accent: ThalabPalette.accentReadable(context),
                 tooltip: l10n.studentsDeleteSubject,
                 onPressed: () => _change(() => _courses.removeAt(i)),
               ),

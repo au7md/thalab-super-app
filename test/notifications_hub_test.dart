@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/adhan_sounds.dart';
+import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/rafiq_notifications_service.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/rafiq/notifications_hub_screen.dart';
@@ -417,8 +418,29 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.textContaining('مشاري راشد العفاسي'), findsWidgets);
+      // أذكار بعد الصلاة داخل تخصيص الظهر نفسه، افتراضيًا
+      // بعد 30 دقيقة، لا في تبويب الأذكار.
+      final sheetAdhkar = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('أذكار بعد الصلاة'),
+      );
+      await tester.scrollUntilVisible(
+        sheetAdhkar,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(sheetAdhkar, findsOneWidget);
+      expect(find.text('وقت أذكار بعد الصلاة'), findsOneWidget);
+      expect(find.text('بعد 30 دقيقة'), findsWidgets);
       expect(tester.takeException(), isNull);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(BottomSheet), findsNothing);
       // وضغطة بطاقة الصلاة نفسها تفتح التخصيص أيضًا كما كان.
@@ -431,8 +453,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(BottomSheet), findsNothing);
 
-      // الأذكار: بعد الصلاة افتراضيًا 30 دقيقة، والنص كامل
-      // يلتف، وتذكير رمضان ليس في هذا التبويب. التبويبات أعلى
+      // الأذكار: الاستيقاظ أولها بوقته، وبعد الصلاة ليست هنا
+      // (مكانها تخصيص كل صلاة)، وتذكير رمضان ليس في هذا
+      // التبويب. التبويبات أعلى
       // القائمة الكسولة وقد لا تكون مبنية أصلًا بعد التمرير
       // لبطاقات الصلوات، فـensureVisible وحده يفشل؛ نرجع
       // لأعلى القائمة حتى يظهر التبويب ثم نضغطه.
@@ -448,8 +471,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text('الأذكار').first);
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('أذكار بعد الصلاة'), findsOneWidget);
-      expect(find.textContaining('بعد كل صلاة بـ 30 دقائق'), findsOneWidget);
+      expect(find.text('أذكار الاستيقاظ'), findsOneWidget);
+      expect(find.text('ابدأ يومك بذكره'), findsOneWidget);
+      expect(find.text('أذكار بعد الصلاة'), findsNothing);
       expect(find.textContaining('رمضان'), findsNothing);
       expect(tester.takeException(), isNull);
 
@@ -492,6 +516,70 @@ void main() {
 
       semantics.dispose();
       await unmount(tester);
+    });
+
+    test('هجرة أذكار بعد الصلاة العامة لمفاتيح كل صلاة', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'notif_after_prayer': false,
+        'notif_after_prayer_mins': 10,
+        // اختيار فرض محفوظ لا تكتب الهجرة فوقه.
+        'prayer_notif_maghrib_adhkar': true,
+        'prayer_notif_maghrib_adhkar_mins': 15,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await RafiqNotificationsService.migrateAfterPrayerPrefs(prefs);
+      for (final key in RafiqNotificationsService.afterPrayerPrayerKeys) {
+        expect(prefs.containsKey('prayer_notif_${key}_adhkar'), isTrue);
+        expect(prefs.containsKey('prayer_notif_${key}_adhkar_mins'), isTrue);
+      }
+      expect(
+        RafiqNotificationsService.afterPrayerEnabledFor(prefs, 'dhuhr'),
+        isFalse,
+      );
+      expect(RafiqNotificationsService.afterPrayerMinsFor(prefs, 'dhuhr'), 10);
+      expect(
+        RafiqNotificationsService.afterPrayerEnabledFor(prefs, 'maghrib'),
+        isTrue,
+      );
+      expect(
+        RafiqNotificationsService.afterPrayerMinsFor(prefs, 'maghrib'),
+        15,
+      );
+      expect(prefs.containsKey('notif_after_prayer'), isFalse);
+      expect(prefs.containsKey('notif_after_prayer_mins'), isFalse);
+      // بلا اختيار محفوظ: مفعّلة بعد 30 دقيقة.
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final fresh = await SharedPreferences.getInstance();
+      await RafiqNotificationsService.migrateAfterPrayerPrefs(fresh);
+      expect(
+        RafiqNotificationsService.afterPrayerEnabledFor(fresh, 'fajr'),
+        isTrue,
+      );
+      expect(RafiqNotificationsService.afterPrayerMinsFor(fresh, 'fajr'), 30);
+      expect(fresh.containsKey('prayer_notif_fajr_adhkar'), isFalse);
+    });
+
+    test('وجهة الاستيقاظ ومفاتيح النسخة الاحتياطية', () {
+      expect(
+        RafiqNotificationsService.payloadForId(
+          RafiqNotificationsService.wakingAdhkarNotificationId,
+        ),
+        'adhkar:istiqaz',
+      );
+      expect(RafiqNotificationsService.payloadForId(905), 'adhkar:salah');
+      for (final key in [
+        'prayer_notif_fajr_adhkar',
+        'prayer_notif_isha_adhkar_mins',
+        'notif_azkar_waking',
+        'notif_waking_hour',
+        'notif_waking_min',
+        // العامان القديمتان يبقيان مقبولين من نسخة قديمة
+        // لتهاجرهما الجدولة/المركز لمفاتيح كل صلاة.
+        'notif_after_prayer',
+        'notif_after_prayer_mins',
+      ]) {
+        expect(isBackupAllowedKey(key), isTrue, reason: key);
+      }
     });
 
     testWidgets('الشاشة بالإنجليزية من ARB', (tester) async {

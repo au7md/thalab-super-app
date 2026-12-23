@@ -170,7 +170,14 @@ class SourcesRightsScreen extends StatelessWidget {
           title: l10n.alarmTitle,
           icon: Icons.alarm_rounded,
         ),
-        _card(context, [_body(context, l10n.alarmSourceNote)]),
+        _card(context, [
+          _body(context, l10n.alarmSourceNote),
+          _link(
+            context,
+            label: l10n.sourcesFallbackLink,
+            url: 'https://clipabay.com/free-ringtones',
+          ),
+        ]),
         MoreCornerSectionTitle(
           title: l10n.sourcesTafsirSection,
           icon: Icons.menu_book_rounded,

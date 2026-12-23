@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/rafiq/rafiqi_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
-Widget _app(Locale locale) {
+Widget _app(Locale locale, {ThemeData? theme}) {
   return MaterialApp(
+    theme: theme,
     locale: locale,
     localizationsDelegates: const [
       AppLocalizations.delegate,
@@ -76,7 +78,8 @@ void main() {
     expect(find.text('أهلًا يا أحمد'), findsOneWidget);
     expect(find.text('أذكار المساء بعد العصر'), findsOneWidget);
     expect(find.text('ابدأ أذكار المساء'), findsOneWidget);
-    expect(find.text('بعدين'), findsOneWidget);
+    // زر تأجيل وهمي محذوف: فعل واحد واضح للخطوة التالية.
+    expect(find.text('بعدين'), findsNothing);
     expect(find.text('باقي على الأذان'), findsOneWidget);
     expect(find.text('مسار يومك'), findsOneWidget);
     expect(find.textContaining('أنجزت'), findsOneWidget);
@@ -94,9 +97,12 @@ void main() {
     expect(find.text('١'), findsOneWidget);
     expect(find.textContaining('باقي ٩٩'), findsOneWidget);
 
+    // الورد والختمة والسبحة والأذكار مدمجة في المسار نفسه،
+    // بلا قسم بطاقات منفصل يكررها.
+    expect(find.text('وردك وختمتك'), findsNothing);
     await tester.scrollUntilVisible(
-      find.text('وردك وختمتك'),
-      300,
+      find.text('سبّح مرة'),
+      -300,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.textContaining('٣ من ٢٠ صفحة'), findsOneWidget);
@@ -116,7 +122,7 @@ void main() {
   testWidgets('رفيقي بالإنجليزية وخط أكبر بلا فيض', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     SharedPreferences.setMockInitialValues({'user_name': 'Ahmed'});
@@ -134,5 +140,65 @@ void main() {
     );
     expect(find.text('Your day path'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('الخطوة التالية تتجاوز أذكارًا اكتملت إلى الورد', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final now = DateTime.now();
+    final dateKey = '${now.year}-${now.month}-${now.day}';
+    SharedPreferences.setMockInitialValues({
+      'user_name': 'أحمد',
+      // فوق الإجمالي عمدًا: تُحصر في الإجمالي فتكتمل الخطوتان.
+      'adhkar_v2_sabah_$dateKey': 99,
+      'adhkar_v2_masaa_$dateKey': 99,
+      'adhkar_v2_nawm_$dateKey': 0,
+      'quran_last_page': 10,
+    });
+
+    await tester.pumpWidget(_app(const Locale('ar')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('العصر').first);
+    await tester.pump();
+
+    // أذكار المساء مكتملة، فالخطوة التالية الورد لا تكرارها.
+    expect(find.text('أذكار المساء بعد العصر'), findsNothing);
+    expect(find.text('صفحات من وردك دلوقتي'), findsOneWidget);
+    expect(find.text('أكمل القراءة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('رفيقي داكن وأكبر خط بلا فيض حتى آخر الشاشة', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    SharedPreferences.setMockInitialValues({'user_name': 'أحمد'});
+
+    await tester.pumpWidget(
+      _app(const Locale('ar'), theme: ThalabTheme.darkTheme),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('ذكر وقتك'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('ذكر وقتك'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    // تصفية إعادة تخطيط خط النظام قبل فك الشاشة.
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
   });
 }

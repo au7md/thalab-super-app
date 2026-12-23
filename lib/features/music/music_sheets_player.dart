@@ -158,7 +158,10 @@ class _FullPlayerState extends State<_FullPlayer>
                             ? Icons.favorite_rounded
                             : Icons.favorite_border_rounded,
                         color: isFav
-                            ? ThalabPalette.readable(context, MusicSunny.ember)
+                            ? ThalabPalette.readable(
+                                context,
+                                ThalabPalette.accentReadable(context),
+                              )
                             : MusicSunny.muted(context),
                       ),
                       onPressed: () => c.toggleFavorite(t.id),

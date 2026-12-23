@@ -13,6 +13,10 @@ import android.widget.RemoteViews
 // درجتا تحجيم بنفس النظام والخطوط والتباعدات، بلا زحمة.
 // العدّاد Chronometer من النظام؛ وإخفاء الثواني من قاعدة
 // التخصيص يعرض ساعة:دقيقة يتجدد مع نبضة الدقيقة.
+// الاتجاه بلغة التطبيق لا النظام: العربية _rtl فيبدأ الفجر
+// يمينًا ثم الشروق فالظهر فالعصر فالمغرب فالعشاء، و«الفجر خلال»
+// والثعلب والعدّاد يمينًا والأدوات والموقع يسارًا؛ الأرقام
+// والأيقونات لا تُقلب (العدّاد LTR داخليًا كما هو).
 // اسم الصنف التاريخي باقٍ حتى لا تنكسر النسخ الموجودة.
 // =============================================================================
 class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
@@ -50,7 +54,9 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         manager: AppWidgetManager
     ): RemoteViews {
         val state = readState(context)
-        return ThalabWidgetTheme.responsive(context, manager, appWidgetId) {
+        return ThalabWidgetTheme.responsive(
+            context, manager, appWidgetId, wideMinHeight = 165
+        ) {
             bind(context, it, state)
         }
     }
@@ -111,10 +117,17 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         variant: ThalabWidgetTheme.Variant,
         state: State
     ): RemoteViews {
+        val rtl = !ThalabLocale.isEnglish(context)
         val layout = when (variant) {
-            ThalabWidgetTheme.Variant.WIDE -> R.layout.widget_prayer_wide
-            ThalabWidgetTheme.Variant.SQUARE -> R.layout.widget_prayer_square
-            ThalabWidgetTheme.Variant.STRIP -> R.layout.widget_prayer_strip
+            ThalabWidgetTheme.Variant.WIDE ->
+                if (rtl) R.layout.widget_prayer_wide_rtl
+                else R.layout.widget_prayer_wide
+            ThalabWidgetTheme.Variant.SQUARE ->
+                if (rtl) R.layout.widget_prayer_square_rtl
+                else R.layout.widget_prayer_square
+            ThalabWidgetTheme.Variant.STRIP ->
+                if (rtl) R.layout.widget_prayer_strip_rtl
+                else R.layout.widget_prayer_strip
         }
         val views = RemoteViews(context.packageName, layout)
         val custom = state.custom

@@ -15,6 +15,9 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
     // حذف ملفات القديم المنزَّلة بلا انتظار: IO قرص لا يعلّق الشاشة.
     unawaited(AdhanSounds.deleteLegacyFiles());
     final prefs = await SharedPreferences.getInstance();
+    // اختيار أذكار بعد الصلاة العام القديم يُهاجَر لمفاتيح كل
+    // صلاة قبل القراءة، فتعرض البطاقات ما ستجدوله المزامنة.
+    await RafiqNotificationsService.migrateAfterPrayerPrefs(prefs);
     if (!_migrationNoticeShown &&
         (prefs.getBool(AdhanSounds.migrationNoticeKey) ?? false)) {
       _migrationNoticeShown = true;
@@ -70,12 +73,24 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
         _after[k] =
             (prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15))
                 .clamp(0, 120);
+        _prayerAdhkar[k] = RafiqNotificationsService.afterPrayerEnabledFor(
+          prefs,
+          k,
+        );
+        // الافتراضي 30 دقيقة بعد الأذان لمن لم يغيّرها.
+        _prayerAdhkarMins[k] = RafiqNotificationsService.afterPrayerMinsFor(
+          prefs,
+          k,
+        );
       }
       _azkarMorning = prefs.getBool('notif_azkar_morning') ?? true;
       _azkarEvening = prefs.getBool('notif_azkar_evening') ?? true;
       _azkarSleep = prefs.getBool('notif_azkar_sleep') ?? true;
+      _azkarWaking = prefs.getBool('notif_azkar_waking') ?? true;
       _wird = prefs.getBool('notif_quran_wird') ?? true;
       _hijriEvents = prefs.getBool('notif_hijri_events') ?? true;
+      _wkH = (prefs.getInt('notif_waking_hour') ?? 5).clamp(0, 23);
+      _wkM = (prefs.getInt('notif_waking_min') ?? 30).clamp(0, 59);
       _mH = (prefs.getInt('notif_morning_hour') ?? 6).clamp(0, 23);
       _mM = (prefs.getInt('notif_morning_min') ?? 0).clamp(0, 59);
       _eH = (prefs.getInt('notif_evening_hour') ?? 16).clamp(0, 23);
@@ -86,12 +101,6 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
       _wM = (prefs.getInt('notif_wird_min') ?? 0).clamp(0, 59);
       _fajrSpecial = prefs.getBool('notif_fajr_special') ?? false;
       _fajrPre = FajrPreAlarmSettings.load(prefs);
-      _afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
-      // الافتراضي 30 دقيقة بعد الأذان لمن لم يغيّرها.
-      _afterPrayerMins =
-          (prefs.getInt('notif_after_prayer_mins') ??
-                  RafiqNotificationsService.afterPrayerDefaultMins)
-              .clamp(0, 120);
       _dailyDhikr = prefs.getBool('notif_daily_dhikr') ?? true;
       _dhikrH = (prefs.getInt('notif_daily_dhikr_hour') ?? 9).clamp(0, 23);
       _dhikrM = (prefs.getInt('notif_daily_dhikr_min') ?? 0).clamp(0, 59);

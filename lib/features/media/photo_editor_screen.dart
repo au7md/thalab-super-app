@@ -76,6 +76,7 @@ void _paintAnnotations(
   FilterQuality quality, {
   String? fontFamily,
   int? selectedIndex,
+  Color selectionColor = GallerySunny.orange,
 }) {
   if (annotations.isEmpty) return;
   final f = s.frameSize(Size(img.width.toDouble(), img.height.toDouble()));
@@ -234,7 +235,7 @@ void _paintAnnotations(
           c.drawRRect(
             rrect.inflate(fontPx * 0.08),
             Paint()
-              ..color = GallerySunny.orange
+              ..color = selectionColor
               ..style = PaintingStyle.stroke
               ..strokeWidth = math.max(1.5, f.width * 0.003),
           );
@@ -243,7 +244,7 @@ void _paintAnnotations(
           c.drawCircle(
             handle,
             math.max(10.0, fontPx * 0.24),
-            Paint()..color = GallerySunny.orange,
+            Paint()..color = selectionColor,
           );
           c.drawCircle(
             handle,
@@ -495,7 +496,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                       _compare
                           ? Icons.visibility_rounded
                           : Icons.visibility_outlined,
-                      color: _compare ? GallerySunny.orange : Colors.white70,
+                      color: _compare
+                          ? ThalabPalette.accent(context)
+                          : Colors.white70,
                       size: 23,
                     ),
                   ),
@@ -515,7 +518,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                         }
                       },
                 style: FilledButton.styleFrom(
-                  backgroundColor: GallerySunny.orange,
+                  backgroundColor: ThalabPalette.accent(context),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(999),
@@ -567,7 +570,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
               )
             : _img == null
             ? Center(
-                child: CircularProgressIndicator(color: GallerySunny.orange),
+                child: CircularProgressIndicator(
+                  color: ThalabPalette.accent(context),
+                ),
               )
             : IgnorePointer(
                 // أثناء الحفظ لا لمس للمعاينة ولا للأدوات: الحالة

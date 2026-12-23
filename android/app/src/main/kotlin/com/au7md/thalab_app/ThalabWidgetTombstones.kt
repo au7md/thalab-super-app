@@ -110,12 +110,21 @@ class ThalabHijriWidgetReceiver : ThalabWidgetBase() {
         ThalabPrayerNightWidgetReceiver().build(context, appWidgetId, manager)
 }
 
-// رمضان ليلية قديمة ← عدّاد رمضان
+// رمضان المحذوفة نهائيًا (والليلية القديمة) ← اختصارات:
+// النسخة الموضوعة على الشاشة ترسم الاختصارات بدل خطأ التحميل،
+// ولا تظهر في المنتقي لأن مزوّدها keyguard.
+class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}
+
 class ThalabRamadanNightWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
     ): RemoteViews =
-        ThalabRamadanWidgetReceiver().build(context, appWidgetId, manager)
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
 // آية قديمة ← اختصارات

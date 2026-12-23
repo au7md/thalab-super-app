@@ -131,11 +131,9 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
 
     // إعدادات رفيق الجديدة (كانت تُحفظ ولا تُستهلك):
     final fajrSpecial = prefs.getBool('notif_fajr_special') ?? false;
-    final afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
-    final afterPrayerMins =
-        (prefs.getInt('notif_after_prayer_mins') ??
-                RafiqNotificationsService.afterPrayerDefaultMins)
-            .clamp(0, 120);
+    // أذكار بعد الصلاة لكل فرض بمفاتيحه؛ الاختيار العام القديم
+    // يُهاجَر إليها مرة واحدة قبل أي قراءة للجدولة.
+    await RafiqNotificationsService.migrateAfterPrayerPrefs(prefs);
     final ramadanNotif = prefs.getBool('notif_ramadan') ?? true;
     final hijriOffsetAll = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
     final quietEnabled = prefs.getBool('notif_quiet_hours') ?? false;
@@ -303,10 +301,16 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
           );
         }
 
-        // أذكار بعد الصلاة: بعد كل صلاة بالدقائق المضبوطة.
-        final adhkarAt = adhanAt.add(Duration(minutes: afterPrayerMins));
-        if (adhanEnabled &&
-            afterPrayer &&
+        // أذكار بعد الصلاة: تفعيل ودقائق هذا الفرض وحده،
+        // والضغطة تفتح قسم «salah» (معرّفات 900–999).
+        final adhkarAt = adhanAt.add(
+          Duration(
+            minutes: RafiqNotificationsService.afterPrayerMinsFor(prefs, key),
+          ),
+        );
+        // مستقلة عن مفتاح الأذان: لها مفتاحها الخاص في
+        // تخصيص الصلاة، فإطفاء الأذان لا يلغيها بصمت.
+        if (RafiqNotificationsService.afterPrayerEnabledFor(prefs, key) &&
             dayOffset < RafiqNotificationsService._daysAhead &&
             !inQuiet(adhkarAt)) {
           await _schedule(
@@ -398,6 +402,21 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
     // موعد يومي داخل ساعات الهدوء لا يُجدوَل أصلًا.
     bool dailyQuiet(int h, int m) =>
         inQuiet(DateTime(today.year, today.month, today.day, h, m));
+    // أذكار الاستيقاظ: تذكير يومي بوقته الخاص (افتراضي ٥:٣٠
+    // قبل الصباح)، وضغطته تفتح قسم «istiqaz» مباشرة.
+    if ((prefs.getBool('notif_azkar_waking') ?? true) &&
+        !dailyQuiet(
+          prefs.getInt('notif_waking_hour') ?? 5,
+          prefs.getInt('notif_waking_min') ?? 30,
+        )) {
+      await scheduleDailyAzkar(
+        id: RafiqNotificationsService.wakingAdhkarNotificationId,
+        title: _l10n.adhkarCatIstiqazTitle,
+        body: _l10n.adhkarCatIstiqazSubtitle,
+        hour: prefs.getInt('notif_waking_hour') ?? 5,
+        minute: prefs.getInt('notif_waking_min') ?? 30,
+      );
+    }
     if ((prefs.getBool('notif_azkar_morning') ?? true) &&
         !dailyQuiet(
           prefs.getInt('notif_morning_hour') ?? 6,

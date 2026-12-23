@@ -36,7 +36,9 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
               tooltip: l10n.editorFlip,
               icon: Icon(
                 Icons.flip_rounded,
-                color: _state.flip ? GallerySunny.orange : Colors.white,
+                color: _state.flip
+                    ? ThalabPalette.accent(context)
+                    : Colors.white,
               ),
               onPressed: () => _commit(_state.flipped()),
             ),
@@ -57,7 +59,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                   child: Text(
                     '\u200E${_state.angleDeg.round()}°',
                     style: TextStyle(
-                      color: GallerySunny.orange,
+                      color: ThalabPalette.accent(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -83,7 +85,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
               value: _state.angleDeg,
               min: -45,
               max: 45,
-              activeColor: GallerySunny.orange,
+              activeColor: ThalabPalette.accent(context),
               inactiveColor: Colors.white24,
               semanticFormatterCallback: (v) => '${v.round()}°',
               onChanged: (v) =>
@@ -109,12 +111,12 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: _state.aspectIdx == i
-                            ? GallerySunny.orange
+                            ? ThalabPalette.accent(context)
                             : GallerySunny.nightCard,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: _state.aspectIdx == i
-                              ? GallerySunny.orange
+                              ? ThalabPalette.accent(context)
                               : Colors.white24,
                         ),
                       ),
@@ -206,7 +208,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                     value: v,
                     min: min,
                     max: max,
-                    activeColor: GallerySunny.orange,
+                    activeColor: ThalabPalette.accent(context),
                     inactiveColor: Colors.white24,
                     semanticFormatterCallback: (_) =>
                         '${pct > 0 ? '+' : ''}$pct',
@@ -232,7 +234,9 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                   '\u200E${pct > 0 ? '+' : ''}$pct',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: pct == 0 ? Colors.white38 : GallerySunny.orange,
+                    color: pct == 0
+                        ? Colors.white38
+                        : ThalabPalette.accent(context),
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -408,7 +412,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: active
-                                  ? GallerySunny.orange
+                                  ? ThalabPalette.accent(context)
                                   : Colors.transparent,
                               width: 2,
                             ),
@@ -430,7 +434,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                           names[i],
                           style: TextStyle(
                             color: active
-                                ? GallerySunny.orange
+                                ? ThalabPalette.accent(context)
                                 : Colors.white70,
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
@@ -462,7 +466,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                     value: _state.filterStrength,
                     min: 0,
                     max: 1,
-                    activeColor: GallerySunny.orange,
+                    activeColor: ThalabPalette.accent(context),
                     inactiveColor: Colors.white24,
                     semanticFormatterCallback: (v) => '${(v * 100).round()}%',
                     onChanged: (v) => _live(_state.copyWith(filterStrength: v)),
@@ -477,7 +481,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                 '‎${(_state.filterStrength * 100).round()}%',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: GallerySunny.orange,
+                  color: ThalabPalette.accent(context),
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),

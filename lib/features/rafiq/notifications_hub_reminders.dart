@@ -32,8 +32,12 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
     /// سطر إشعار فعلي (الافتراضي) تُبوَّب قيمته وتفعيله بإذن
     /// أندرويد؛ سطرا الهدوء/الصامت ليسا إشعارًا بذاتهما فبلا بوابة.
     bool notificationSwitch = true,
+
+    /// لون هادئ خاص بالذكر (فجر/صباح/مساء/نوم) بدل لون واحد
+    /// لكل البطاقات؛ بلا قيمة يبقى لون التطبيق.
+    Color? accentColor,
   }) {
-    final accent = ThalabPalette.accent(context);
+    final accent = accentColor ?? ThalabPalette.accent(context);
     final readable = ThalabPalette.readable(context, accent);
     final row = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -145,192 +149,156 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
   }
 
   Widget _adhkarTab(AppLocalizations l10n) {
+    // ترتيب اليوم نفسه بهدوء: استيقاظ، صباح، مساء، نوم، ثم
+    // الذكر اليومي والورد. أذكار بعد الصلاة ليست هنا؛ مكانها
+    // تخصيص كل صلاة بتفعيلها ودقائقها. لكل ذكر لونه الخفيف
+    // ووصفه القصير من مركز الأذكار نفسه، والوقت في حبته فقط.
+    Widget daily({
+      required String title,
+      required String subtitle,
+      required IconData icon,
+      required Color color,
+      required bool value,
+      required int hour,
+      required int minute,
+      required String enabledKey,
+      required String hourKey,
+      required String minuteKey,
+      required ValueChanged<bool> applyEnabled,
+      required void Function(int, int) applyTime,
+    }) {
+      return _reminderTile(
+        l10n: l10n,
+        standalone: true,
+        title: title,
+        subtitle: subtitle,
+        icon: icon,
+        accentColor: color,
+        value: value,
+        timeLabel: _timeLabel(l10n, hour, minute),
+        onChanged: (v) {
+          setState(() => applyEnabled(v));
+          _save(enabledKey, v);
+        },
+        onTimeTap: () async {
+          final picked = await _pickTime(hourKey, minuteKey, hour, minute, (
+            h,
+            m,
+          ) {
+            applyTime(h, m);
+          });
+          if (picked && await _gateAutoEnable(value)) {
+            setState(() => applyEnabled(true));
+            await _save(enabledKey, true);
+          }
+        },
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _sectionTitle(l10n.notifAdhkarSection, l10n.notifTapTimeChange),
-        // كل ذكر بطاقته المستقلة بنفس أسلوب بطاقات الصلوات؛
-        // الوقت في حبته بجوار المفتاح فقط، لا مكررًا في
-        // الوصف. تذكير رمضان ليس هنا: مكانه تبويب «المزيد»
-        // ضمن «تنبيهات أخرى».
-        _reminderTile(
-          l10n: l10n,
-          standalone: true,
+        daily(
+          title: l10n.adhkarCatIstiqazTitle,
+          subtitle: l10n.adhkarCatIstiqazSubtitle,
+          icon: Icons.wb_twilight_rounded,
+          color: const Color(0xFF7A6AAE),
+          value: _azkarWaking,
+          hour: _wkH,
+          minute: _wkM,
+          enabledKey: 'notif_azkar_waking',
+          hourKey: 'notif_waking_hour',
+          minuteKey: 'notif_waking_min',
+          applyEnabled: (v) => _azkarWaking = v,
+          applyTime: (h, m) {
+            _wkH = h;
+            _wkM = m;
+          },
+        ),
+        daily(
           title: l10n.notifMorning,
-          subtitle: '',
+          subtitle: l10n.adhkarCatSabahSubtitle,
           icon: Icons.wb_sunny_outlined,
+          color: const Color(0xFFC58A1B),
           value: _azkarMorning,
-          timeLabel: _timeLabel(l10n, _mH, _mM),
-          onChanged: (v) {
-            setState(() => _azkarMorning = v);
-            _save('notif_azkar_morning', v);
-          },
-          onTimeTap: () async {
-            final picked = await _pickTime(
-              'notif_morning_hour',
-              'notif_morning_min',
-              _mH,
-              _mM,
-              (h, m) {
-                _mH = h;
-                _mM = m;
-              },
-            );
-            if (picked && await _gateAutoEnable(_azkarMorning)) {
-              setState(() => _azkarMorning = true);
-              await _save('notif_azkar_morning', true);
-            }
+          hour: _mH,
+          minute: _mM,
+          enabledKey: 'notif_azkar_morning',
+          hourKey: 'notif_morning_hour',
+          minuteKey: 'notif_morning_min',
+          applyEnabled: (v) => _azkarMorning = v,
+          applyTime: (h, m) {
+            _mH = h;
+            _mM = m;
           },
         ),
-        _reminderTile(
-          l10n: l10n,
-          standalone: true,
+        daily(
           title: l10n.notifEvening,
-          subtitle: '',
+          subtitle: l10n.adhkarCatMasaaSubtitle,
           icon: Icons.nights_stay_outlined,
+          color: const Color(0xFFB85C38),
           value: _azkarEvening,
-          timeLabel: _timeLabel(l10n, _eH, _eM),
-          onChanged: (v) {
-            setState(() => _azkarEvening = v);
-            _save('notif_azkar_evening', v);
-          },
-          onTimeTap: () async {
-            final picked = await _pickTime(
-              'notif_evening_hour',
-              'notif_evening_min',
-              _eH,
-              _eM,
-              (h, m) {
-                _eH = h;
-                _eM = m;
-              },
-            );
-            if (picked && await _gateAutoEnable(_azkarEvening)) {
-              setState(() => _azkarEvening = true);
-              await _save('notif_azkar_evening', true);
-            }
+          hour: _eH,
+          minute: _eM,
+          enabledKey: 'notif_azkar_evening',
+          hourKey: 'notif_evening_hour',
+          minuteKey: 'notif_evening_min',
+          applyEnabled: (v) => _azkarEvening = v,
+          applyTime: (h, m) {
+            _eH = h;
+            _eM = m;
           },
         ),
-        _reminderTile(
-          l10n: l10n,
-          standalone: true,
-          title: l10n.notifAfterPrayer,
-          subtitle: l10n.notifAfterPrayerSub('$_afterPrayerMins'),
-          icon: Icons.self_improvement_rounded,
-          value: _afterPrayer,
-          timeLabel: l10n.notifChipAfter('$_afterPrayerMins'),
-          onChanged: (v) {
-            setState(() => _afterPrayer = v);
-            _save('notif_after_prayer', v);
-          },
-          onTimeTap: () async {
-            final chosen = await _popupChoice<int>(
-              title: l10n.notifAfterPrayerMinsTitle,
-              subtitle: l10n.notifAfterPrayer,
-              options: [
-                for (final v in _afterPrayerOptions)
-                  (v, l10n.notifChipAfter('$v'), ''),
-              ],
-              selected: _afterPrayerMins,
-            );
-            if (chosen != null) {
-              // الدقائق تُحفظ دائمًا؛ التفعيل وحده ببوابة الإذن.
-              final enable = await _gateAutoEnable(_afterPrayer);
-              if (!mounted) return;
-              setState(() {
-                _afterPrayerMins = chosen;
-                if (enable) _afterPrayer = true;
-              });
-              await _save('notif_after_prayer_mins', chosen, resync: false);
-              if (enable) await _save('notif_after_prayer', true);
-            }
-          },
-        ),
-        _reminderTile(
-          l10n: l10n,
-          standalone: true,
+        daily(
           title: l10n.notifSleep,
-          subtitle: '',
+          subtitle: l10n.adhkarCatNawmSubtitle,
           icon: Icons.dark_mode_outlined,
+          color: const Color(0xFF5B6FA6),
           value: _azkarSleep,
-          timeLabel: _timeLabel(l10n, _sH, _sM),
-          onChanged: (v) {
-            setState(() => _azkarSleep = v);
-            _save('notif_azkar_sleep', v);
-          },
-          onTimeTap: () async {
-            final picked = await _pickTime(
-              'notif_sleep_hour',
-              'notif_sleep_min',
-              _sH,
-              _sM,
-              (h, m) {
-                _sH = h;
-                _sM = m;
-              },
-            );
-            if (picked && await _gateAutoEnable(_azkarSleep)) {
-              setState(() => _azkarSleep = true);
-              await _save('notif_azkar_sleep', true);
-            }
+          hour: _sH,
+          minute: _sM,
+          enabledKey: 'notif_azkar_sleep',
+          hourKey: 'notif_sleep_hour',
+          minuteKey: 'notif_sleep_min',
+          applyEnabled: (v) => _azkarSleep = v,
+          applyTime: (h, m) {
+            _sH = h;
+            _sM = m;
           },
         ),
-        _reminderTile(
-          l10n: l10n,
-          standalone: true,
+        daily(
           title: l10n.notifDailyDhikr,
           subtitle: l10n.notifDailyDhikrSub,
           icon: Icons.favorite_rounded,
+          color: const Color(0xFF9A5B7A),
           value: _dailyDhikr,
-          timeLabel: _timeLabel(l10n, _dhikrH, _dhikrM),
-          onChanged: (v) {
-            setState(() => _dailyDhikr = v);
-            _save('notif_daily_dhikr', v);
-          },
-          onTimeTap: () async {
-            final picked = await _pickTime(
-              'notif_daily_dhikr_hour',
-              'notif_daily_dhikr_min',
-              _dhikrH,
-              _dhikrM,
-              (h, m) {
-                _dhikrH = h;
-                _dhikrM = m;
-              },
-            );
-            if (picked && await _gateAutoEnable(_dailyDhikr)) {
-              setState(() => _dailyDhikr = true);
-              await _save('notif_daily_dhikr', true);
-            }
+          hour: _dhikrH,
+          minute: _dhikrM,
+          enabledKey: 'notif_daily_dhikr',
+          hourKey: 'notif_daily_dhikr_hour',
+          minuteKey: 'notif_daily_dhikr_min',
+          applyEnabled: (v) => _dailyDhikr = v,
+          applyTime: (h, m) {
+            _dhikrH = h;
+            _dhikrM = m;
           },
         ),
-        _reminderTile(
-          l10n: l10n,
-          standalone: true,
+        daily(
           title: l10n.notifWird,
           subtitle: '',
           icon: Icons.menu_book_rounded,
+          color: const Color(0xFF4E7A5A),
           value: _wird,
-          timeLabel: _timeLabel(l10n, _wH, _wM),
-          onChanged: (v) {
-            setState(() => _wird = v);
-            _save('notif_quran_wird', v);
-          },
-          onTimeTap: () async {
-            final picked = await _pickTime(
-              'notif_wird_hour',
-              'notif_wird_min',
-              _wH,
-              _wM,
-              (h, m) {
-                _wH = h;
-                _wM = m;
-              },
-            );
-            if (picked && await _gateAutoEnable(_wird)) {
-              setState(() => _wird = true);
-              await _save('notif_quran_wird', true);
-            }
+          hour: _wH,
+          minute: _wM,
+          enabledKey: 'notif_quran_wird',
+          hourKey: 'notif_wird_hour',
+          minuteKey: 'notif_wird_min',
+          applyEnabled: (v) => _wird = v,
+          applyTime: (h, m) {
+            _wH = h;
+            _wM = m;
           },
         ),
         const SizedBox(height: 4),

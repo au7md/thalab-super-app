@@ -480,12 +480,18 @@ class _LyricsSheetState extends State<_LyricsSheet> {
         onPressed: _busy ? null : _remove,
         icon: Icon(
           Icons.delete_outline_rounded,
-          color: ThalabPalette.readable(context, MusicSunny.ember),
+          color: ThalabPalette.readable(
+            context,
+            ThalabPalette.accentReadable(context),
+          ),
         ),
         label: Text(
           l.musicLyricsRemove,
           style: TextStyle(
-            color: ThalabPalette.readable(context, MusicSunny.ember),
+            color: ThalabPalette.readable(
+              context,
+              ThalabPalette.accentReadable(context),
+            ),
           ),
         ),
       ),

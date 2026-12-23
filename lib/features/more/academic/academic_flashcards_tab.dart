@@ -88,7 +88,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
               controller: frontCtrl,
               decoration: _cornerFieldDecoration(
                 ctx,
-                accent: ThalabPalette.peach,
+                accent: ThalabPalette.accentSecondary(context),
                 labelText: l10n.studentsCardsFront,
               ),
             ),
@@ -111,7 +111,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
             onPressed: () => Navigator.pop(ctx),
           ),
           _cornerConfirmButton(
-            accent: ThalabPalette.peach,
+            accent: ThalabPalette.accentSecondary(context),
             label: editing ? l10n.commonSave : l10n.commonAdd,
             onPressed: () async {
               final front = frontCtrl.text.trim();
@@ -147,7 +147,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
           maxLines: 8,
           decoration: _cornerFieldDecoration(
             ctx,
-            accent: ThalabPalette.peach,
+            accent: ThalabPalette.accentSecondary(context),
             hintText: l10n.studentsCardsBulkHint,
           ),
         ),
@@ -158,7 +158,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
             onPressed: () => Navigator.pop(ctx),
           ),
           _cornerConfirmButton(
-            accent: ThalabPalette.peach,
+            accent: ThalabPalette.accentSecondary(context),
             label: l10n.commonAdd,
             onPressed: () async {
               final parsed = parseBulkFlashcards(ctrl.text);
@@ -248,8 +248,10 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
     super.build(context);
     final l10n = AppLocalizations.of(context);
     if (!_loaded) {
-      return const Center(
-        child: CircularProgressIndicator(color: ThalabPalette.peach),
+      return Center(
+        child: CircularProgressIndicator(
+          color: ThalabPalette.accentSecondary(context),
+        ),
       );
     }
     if (_studying && _cards.isNotEmpty) return _studyView(context);
@@ -262,7 +264,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: _cornerAddFab(
-        accent: ThalabPalette.peach,
+        accent: ThalabPalette.accentSecondary(context),
         label: l10n.studentsCardsAdd,
         onPressed: () => _cardDialog(),
       ),
@@ -275,7 +277,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
           if (_cards.isEmpty) {
             return _cornerPanel(
               context,
-              accent: ThalabPalette.peach,
+              accent: ThalabPalette.accentSecondary(context),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: FoxEmptyState(
                 mood: FoxMood.studying,
@@ -329,7 +331,10 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
           avatar: Icon(
             icon,
             size: 16,
-            color: ThalabPalette.readable(context, ThalabPalette.peach),
+            color: ThalabPalette.readable(
+              context,
+              ThalabPalette.accentSecondary(context),
+            ),
           ),
           label: Text(label),
           backgroundColor: ThalabPalette.card(context),
@@ -358,12 +363,15 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
                 size: 16,
                 color: _reversed
                     ? ThalabPalette.ink
-                    : ThalabPalette.readable(context, ThalabPalette.peach),
+                    : ThalabPalette.readable(
+                        context,
+                        ThalabPalette.accentSecondary(context),
+                      ),
               ),
               label: Text(l10n.studentsCardsReverse),
               selected: _reversed,
               showCheckmark: false,
-              selectedColor: ThalabPalette.peach,
+              selectedColor: ThalabPalette.accentSecondary(context),
               backgroundColor: ThalabPalette.card(context),
               side: BorderSide(color: ThalabPalette.border(context)),
               labelStyle: TextStyle(
@@ -387,7 +395,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
           decoration:
               _cornerFieldDecoration(
                 context,
-                accent: ThalabPalette.peach,
+                accent: ThalabPalette.accentSecondary(context),
                 hintText: l10n.studentsCardsSearch,
               ).copyWith(
                 prefixIcon: Icon(
@@ -411,7 +419,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
                 label: Text(label),
                 selected: _filter == value,
                 showCheckmark: false,
-                selectedColor: ThalabPalette.peach,
+                selectedColor: ThalabPalette.accentSecondary(context),
                 backgroundColor: ThalabPalette.card(context),
                 side: BorderSide(color: ThalabPalette.border(context)),
                 labelStyle: TextStyle(
@@ -431,16 +439,16 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
   Widget _summaryCard(BuildContext context, AppLocalizations l10n, int known) {
     return _cornerPanel(
       context,
-      accent: ThalabPalette.peach,
+      accent: ThalabPalette.accentSecondary(context),
       emphasized: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const MoreCornerIcon(
+              MoreCornerIcon(
                 icon: Icons.style_rounded,
-                accent: ThalabPalette.peach,
+                accent: ThalabPalette.accentSecondary(context),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -506,7 +514,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
               _cornerIconButton(
                 context,
                 icon: Icons.restart_alt_rounded,
-                accent: ThalabPalette.clay,
+                accent: ThalabPalette.accentClay(context),
                 tooltip: l10n.studentsCardsResetKnown,
                 onPressed: () async {
                   setState(() {
@@ -528,7 +536,9 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
     final l10n = AppLocalizations.of(context);
     final card = _cards[i];
     final known = card['known'] == true;
-    final accent = known ? ThalabPalette.sage : ThalabPalette.peach;
+    final accent = known
+        ? ThalabPalette.sage
+        : ThalabPalette.accentSecondary(context);
     final dark = ThalabPalette.isDark(context);
     return _cornerPanel(
       context,
@@ -603,7 +613,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
           _cornerIconButton(
             context,
             icon: Icons.delete_outline_rounded,
-            accent: ThalabPalette.ember,
+            accent: ThalabPalette.accentReadable(context),
             tooltip: l10n.studentsCardsDelete,
             onPressed: () async {
               final removed = Map<String, dynamic>.from(card);
@@ -634,7 +644,9 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
     final second = _reversed ? '${card['front']}' : '${card['back']}';
     final text = _flipped ? second : first;
     final showingAnswer = _flipped != _reversed;
-    final accent = showingAnswer ? ThalabPalette.sage : ThalabPalette.peach;
+    final accent = showingAnswer
+        ? ThalabPalette.sage
+        : ThalabPalette.accentSecondary(context);
     final dark = ThalabPalette.isDark(context);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 24),
@@ -645,7 +657,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
               _cornerIconButton(
                 context,
                 icon: Icons.close_rounded,
-                accent: ThalabPalette.clay,
+                accent: ThalabPalette.accentClay(context),
                 tooltip: l10n.commonClose,
                 onPressed: () => setState(() => _studying = false),
               ),
@@ -812,7 +824,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
               _cornerIconButton(
                 context,
                 icon: Icons.arrow_back_rounded,
-                accent: ThalabPalette.peach,
+                accent: ThalabPalette.accentSecondary(context),
                 tooltip: l10n.studentsCardsPrev,
                 onPressed: () => _move(-1),
               ),
@@ -822,10 +834,11 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ThalabPalette.readable(
                       context,
-                      ThalabPalette.ember,
+                      ThalabPalette.accentReadable(context),
                     ),
                     side: BorderSide(
-                      color: ThalabPalette.ember.withValues(alpha: 0.5),
+                      color: ThalabPalette.accentReadable(context)
+                          .withValues(alpha: 0.5),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(
@@ -858,7 +871,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab>
               _cornerIconButton(
                 context,
                 icon: Icons.arrow_forward_rounded,
-                accent: ThalabPalette.peach,
+                accent: ThalabPalette.accentSecondary(context),
                 tooltip: l10n.studentsCardsNext,
                 onPressed: () => _move(1),
               ),

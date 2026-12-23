@@ -122,9 +122,9 @@ extension _QiblaCitySheet on _QiblaScreenState {
                             borderRadius: BorderRadius.circular(14),
                           ),
                           tileColor: _innerBg,
-                          leading: const Icon(
+                          leading: Icon(
                             Icons.location_city_rounded,
-                            color: Color(0xFFB83A18),
+                            color: ThalabPalette.accentReadable(context),
                           ),
                           title: Text(
                             isEn ? c.nameEn : c.name,
@@ -135,9 +135,9 @@ extension _QiblaCitySheet on _QiblaScreenState {
                           ),
                           trailing: Text(
                             '$bearing°',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFFB83A18),
+                              color: ThalabPalette.accentReadable(context),
                             ),
                           ),
                           onTap: () async {

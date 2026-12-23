@@ -199,7 +199,13 @@ void main() {
         initialPage: 2,
         focusSurah: 2,
         focusVerse: 5,
-        onDownloadAllRequested: () {},
+        onDownloadAllRequested: ({onProgress}) async =>
+            const MushafDownloadResult(
+              fromPage: 1,
+              toPage: 604,
+              downloaded: 604,
+              missing: 0,
+            ),
       ),
     );
     await _pump(tester, 8);

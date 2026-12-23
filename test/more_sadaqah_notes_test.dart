@@ -81,6 +81,50 @@ void main() {
       expect(sadaqahDayKey(DateTime(2026, 1, 5)), '2026-01-05');
       expect(sadaqahDayKey(DateTime(2026, 12, 31)), '2026-12-31');
     });
+
+    test('بديلا البذرة من نوعين مختلفين عنها وعن بعضهما', () {
+      for (var day = 1; day <= 28; day++) {
+        final date = DateTime(2026, 2, day);
+        final alternatives = sadaqahAlternativeIdeas(date);
+        expect(alternatives, hasLength(2));
+        final kinds = {
+          sadaqahIdeaKind(sadaqahIdeaIndexOfDay(date)),
+          for (final index in alternatives) sadaqahIdeaKind(index),
+        };
+        expect(kinds, hasLength(3), reason: 'يوم $day');
+      }
+    });
+
+    test('الأثر المصنف يعدّ أيام السجل بأنواعها فقط', () {
+      final counts = sadaqahKindCounts({
+        '2026-12-10': 0, // كلمة طيبة
+        '2026-12-11': 6, // كلمة طيبة
+        '2026-12-12': 1, // غرس
+        '2026-12-13': 5, // علم نافع
+      });
+      expect(counts[sadaqahIdeaKind(0)], 2);
+      expect(counts[sadaqahIdeaKind(1)], 1);
+      expect(counts[sadaqahIdeaKind(5)], 1);
+      expect(counts.length, 3);
+      expect(sadaqahKindCounts(const {}), isEmpty);
+    });
+
+    test('تقدم الأسبوع يعدّ آخر سبعة أيام من السجل وآخر يوم قديم', () {
+      final log = {
+        sadaqahDayKey(DateTime(2026, 12, 17)): 0,
+        sadaqahDayKey(DateTime(2026, 12, 15)): 1,
+        sadaqahDayKey(DateTime(2026, 12, 10)): 2, // خارج الأسبوع
+      };
+      expect(
+        sadaqahDoneInLastDays(
+          log: log,
+          lastDoneDate: '2026-12-16',
+          now: now,
+          days: 7,
+        ),
+        3,
+      );
+    });
   });
 
   group('ملاحظات سريعة: حفظ وترتيب', () {
@@ -188,6 +232,14 @@ void main() {
           sadaqahDayKey(now): sadaqahIdeaIndexOfDay(now),
         });
 
+        // البطاقة تقصر بعد الإتمام باختفاء البديلين، فيُمرَّر
+        // لزر التراجع قبل ضغطه.
+        await tester.scrollUntilVisible(
+          find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'),
+          -300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pump(const Duration(milliseconds: 300));
         await tester.tap(find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'));
         await tester.pump(const Duration(milliseconds: 300));
         prefs = await SharedPreferences.getInstance();
@@ -251,6 +303,12 @@ void main() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       await renderScreen(tester, const SadaqahScreen());
 
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.enterText(find.byType(TextField).first, 'نية أكتبها بنفسي');
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pump(const Duration(milliseconds: 300));
@@ -267,6 +325,114 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(SadaqahPrefs.intention), 'كلمة طيبة لشخص');
+      await unmountScreen(tester);
+    });
+
+    testWidgets('اختيار بديل البذرة يُسجل هو عند الإتمام لا الافتراضي', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await renderScreen(tester, const SadaqahScreen());
+      final ar = lookupAppLocalizations(const Locale('ar'));
+      final now = DateTime.now();
+      final alternative = sadaqahAlternativeIdeas(now).first;
+      final alternativeText = sadaqahIdeas(ar)[alternative];
+
+      await tester.ensureVisible(find.text(alternativeText));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.tap(find.text(alternativeText));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.ensureVisible(find.text('فعلت خيرًا اليوم'));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.tap(find.text('فعلت خيرًا اليوم'));
+      await tester.pump(const Duration(milliseconds: 300));
+      final prefs = await SharedPreferences.getInstance();
+      expect(sadaqahParseLog(prefs.getString(SadaqahPrefs.doneLog)), {
+        sadaqahDayKey(now): alternative,
+      });
+      await unmountScreen(tester);
+    });
+
+    testWidgets('أثر مصنف بعدّات السجل وتذكير واحد بلا تكرار', (tester) async {
+      final now = DateTime.now();
+      String dayKey(int daysAgo) =>
+          sadaqahDayKey(DateTime(now.year, now.month, now.day - daysAgo));
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        SadaqahPrefs.streakDays: 2,
+        SadaqahPrefs.totalDays: 4,
+        SadaqahPrefs.lastDoneDate: dayKey(1),
+        SadaqahPrefs.doneLog:
+            '{"${dayKey(1)}":0,"${dayKey(2)}":6,"${dayKey(3)}":1}',
+      });
+      await renderScreen(tester, const SadaqahScreen());
+
+      await tester.scrollUntilVisible(
+        find.text('سجل أثرك'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      // كلمة طيبة يومان وغرس يوم، من السجل وحده.
+      expect(find.text('كلمة طيبة'), findsWidgets);
+      expect(find.text('2'), findsWidgets);
+      expect(find.text('غرس'), findsWidgets);
+
+      await tester.scrollUntilVisible(
+        find.text('ذكّرني كل يوم'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      // بطاقة تذكير واحدة: مفتاح واحد ووقت واحد، بلا عنوان قسم.
+      expect(find.byType(Switch), findsOneWidget);
+      expect(find.textContaining('وقت التذكير'), findsOneWidget);
+      expect(find.text('التذكير اليومي'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await unmountScreen(tester);
+    });
+
+    testWidgets('داكن وأكبر خط بلا فيض حتى آخر الشاشة', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        SadaqahPrefs.streakDays: 3,
+        SadaqahPrefs.totalDays: 9,
+        SadaqahPrefs.intention: 'عمل خير يومي',
+      });
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThalabTheme.darkTheme,
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            // ignore: deprecated_member_use
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            // ignore: deprecated_member_use
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.6)),
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: const SadaqahScreen(),
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await tester.scrollUntilVisible(
+        find.text('ذكّرني كل يوم'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('ذكّرني كل يوم'), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await unmountScreen(tester);
     });
   });

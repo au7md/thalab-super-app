@@ -99,7 +99,7 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   }
 
   Color get _strengthColor {
-    if (_bits < 40) return ThalabPalette.ember;
+    if (_bits < 40) return ThalabPalette.accentReadable(context);
     if (_bits < 60) return ThalabPalette.goldDeep;
     return ThalabPalette.sageDeep;
   }

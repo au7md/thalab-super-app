@@ -1,41 +1,17 @@
-// تغذية البحث الشامل: الأذكار، الملاحظات، الأدوات، والآيات.
+// تغذية بحث رفيق: الآيات، الأذكار، وأقسام رفيق التسعة — لا غير.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/unified_search.dart';
-import 'package:thalab_app/core/vault2_models.dart';
-import 'package:thalab_app/features/more/more_registry.dart';
-import 'package:thalab_app/features/search/unified_search_controller.dart';
 import 'package:thalab_app/features/search/unified_search_feeds.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
-Vault2Item item({
-  required String id,
-  required Vault2Kind kind,
-  required String name,
-  String text = '',
-  String tag = 'note',
-  String secretUser = '',
-  String secretPass = '',
-}) => Vault2Item(
-  id: id,
-  kind: kind,
-  name: name,
-  mime: '',
-  size: 0,
-  addedAtMs: 0,
-  text: text,
-  tag: tag,
-  pinned: false,
-  openAtMs: 0,
-  secretUser: secretUser,
-  secretPass: secretPass,
-);
-
 void main() {
+  final l10n = lookupAppLocalizations(const Locale('ar'));
+
   group('الأذكار', () {
     test('كل الأذكار بقت مستندات، والمعرّفات فريدة', () {
-      final docs = adhkarSearchDocs();
+      final docs = adhkarSearchDocs(l10n: l10n);
       expect(docs.length, greaterThan(100));
       final ids = docs.map((d) => d.id).toSet();
       expect(ids.length, docs.length);
@@ -47,204 +23,111 @@ void main() {
       expect(docs.every((d) => RegExp(r'^[a-z]+#\d+$').hasMatch(d.id)), isTrue);
     });
 
+    test('أبواب مركز الأذكار كلها موجودة بما فيها الأسماء الحسنى', () {
+      final docs = adhkarSearchDocs(l10n: l10n);
+      final groups = docs.map((d) => d.id.split('#').first).toSet();
+      expect(groups, {
+        'sabah',
+        'masaa',
+        'istiqaz',
+        'nawm',
+        'salah',
+        'asma',
+        'ruqyah',
+        'safar',
+        'manzil',
+        'taam',
+        'hamm',
+        'istighfar',
+        'qurani',
+      });
+      expect(docs.where((d) => d.id.startsWith('asma#')).length, 99);
+      final index = UnifiedSearchIndex()..addAll(docs);
+      expect(
+        index
+            .search('القدوس', perKind: 10)
+            .any((h) => h.doc.id.startsWith('asma#')),
+        isTrue,
+      );
+      expect(
+        index
+            .search('الأسماء الحسنى', perKind: 200, maxTotal: 1000)
+            .where((h) => h.doc.id.startsWith('asma#'))
+            .length,
+        99,
+      );
+    });
+
     test('ذكر معروف بيتلاقى بكلمة من نصه', () {
-      final index = UnifiedSearchIndex()..addAll(adhkarSearchDocs());
+      final index = UnifiedSearchIndex()..addAll(adhkarSearchDocs(l10n: l10n));
       final hits = index.search('الكريم');
       expect(hits, isNotEmpty);
       expect(hits.first.doc.kind, UnifiedSearchKind.dhikr);
     });
 
     test('نص الذكر بيتفهرس كاملًا بلا قصّ', () {
-      final docs = adhkarSearchDocs();
-      // فيه أذكار أطول من سقف مقتطف الملاحظات، ونصها الكامل
-      // لازم يفضل مفهرسًا حتى تُوجد كلمة في آخره.
-      expect(docs.any((d) => d.body.length > kSearchDocBodyCap + 1), isTrue);
-    });
-
-    test('نص الملاحظة الطويل بيتقص عند السقف', () {
-      final docs = noteSearchDocs([
-        item(
-          id: 'n1',
-          kind: Vault2Kind.note,
-          name: 'طويلة',
-          text: 'أ' * (kSearchDocBodyCap + 50),
-        ),
-      ], nowMs: 0);
-      expect(docs.single.body.length, kSearchDocBodyCap + 1);
+      final docs = adhkarSearchDocs(l10n: l10n);
+      // فيه أذكار أطول من طول المقتطف المعروض، ونصها الكامل لازم
+      // يفضل مفهرسًا حتى تُوجد كلمة في آخره.
+      expect(
+        docs.any((d) => d.body.length > kUnifiedSnippetLength + 1),
+        isTrue,
+      );
     });
   });
 
-  group('الملاحظات', () {
-    test('الملاحظة بتدخل والكبسولة والحساب لأ', () {
-      final docs = noteSearchDocs([
-        item(
-          id: 'n1',
-          kind: Vault2Kind.note,
-          name: 'مشتريات',
-          text: 'لبن وخبز',
-        ),
-        item(
-          id: 'c1',
-          kind: Vault2Kind.capsule,
-          name: 'كبسولة',
-          text: 'سر مقفول',
-        ),
-        item(
-          id: 'a1',
-          kind: Vault2Kind.account,
-          name: 'حساب بنك',
-          secretUser: 'ahmed',
-          secretPass: 'super-secret',
-        ),
-        item(id: 'p1', kind: Vault2Kind.photo, name: 'صورة'),
-      ], nowMs: 1000);
-      expect(docs.map((d) => d.id), ['n1']);
-      expect(docs.single.kind, UnifiedSearchKind.note);
-    });
-
-    test('كلمة السر مش بتظهر في أي مستند', () {
-      final docs = noteSearchDocs([
-        item(
-          id: 'a1',
-          kind: Vault2Kind.account,
-          name: 'حساب',
-          secretPass: 'super-secret',
-        ),
-      ], nowMs: 0);
-      expect(docs, isEmpty);
-    });
-
-    test('البحث في الملاحظات بيلاقي بالوسم', () {
-      final index = UnifiedSearchIndex()
-        ..addAll(
-          noteSearchDocs([
-            item(
-              id: 'n1',
-              kind: Vault2Kind.note,
-              name: 'قائمة',
-              text: 'لبن وخبز',
-              tag: 'shopping',
-            ),
-          ], nowMs: 0),
-        );
-      expect(index.search('لبن'), isNotEmpty);
-    });
-  });
-
-  group('الأدوات', () {
-    test('كل أداة بقت مستند بعنوانها المترجم', () {
-      final l10n = lookupAppLocalizations(const Locale('ar'));
-      final docs = toolSearchDocs(l10n, MoreRegistry.all);
-      expect(docs.length, MoreRegistry.all.length);
-      expect(docs.every((d) => d.kind == UnifiedSearchKind.tool), isTrue);
-      expect(docs.every((d) => d.title.isNotEmpty), isTrue);
-      final ids = docs.map((d) => d.id).toSet();
-      expect(ids.length, docs.length);
-    });
-
-    test('البحث باسم الأداة بيلاقيها', () {
-      final l10n = lookupAppLocalizations(const Locale('ar'));
-      final index = UnifiedSearchIndex()
-        ..addAll(toolSearchDocs(l10n, MoreRegistry.all));
-      final first = MoreRegistry.all.first;
-      final hits = index.search(first.titleFor(l10n));
-      expect(hits, isNotEmpty);
-      expect(hits.first.doc.id, first.id);
-    });
-  });
-
-  group('أقسام رفيق والإعدادات والملاحظات السريعة', () {
-    test(
-      'أقسام رفيق الستة ورفيقي وصدقة جارية والتلاوات بمعرّفات مسبوقة فريدة',
-      () {
-        final l10n = lookupAppLocalizations(const Locale('ar'));
-        final docs = rafiqSectionSearchDocs(l10n);
-        expect(docs.length, 9);
-        expect(docs.every((d) => d.id.startsWith(kRafiqDocPrefix)), isTrue);
-        expect(docs.map((d) => d.id).toSet().length, docs.length);
-        final index = UnifiedSearchIndex()..addAll(docs);
-        expect(index.search('القبلة').first.doc.id, '${kRafiqDocPrefix}qibla');
-        expect(
-          index.search('ramadan').first.doc.id,
-          '${kRafiqDocPrefix}ramadan',
-        );
-        expect(index.search('صدقة').first.doc.id, '${kRafiqDocPrefix}sadaqah');
-        expect(
-          index.search('تلاوات').first.doc.id,
-          '${kRafiqDocPrefix}recitations',
-        );
-      },
-    );
-
-    test('الإعدادات من خريطتها بلا تكرار نسخ احتياطي', () {
-      final l10n = lookupAppLocalizations(const Locale('ar'));
-      final docs = settingsSearchDocs(l10n);
-      expect(docs.any((d) => d.id == '${kSettingsDocPrefix}backup'), isFalse);
-      final index = UnifiedSearchIndex()..addAll(docs);
-      expect(
-        index.search('المؤذن').map((h) => h.doc.id),
-        contains('${kSettingsDocPrefix}notifications_center'),
-      );
-      expect(
-        index.search('dark').map((h) => h.doc.id),
-        contains('${kSettingsDocPrefix}theme_mode'),
-      );
-    });
-
-    test('خزنة مخفية: إدخالا إعداداتها لا يظهران', () {
-      final l10n = lookupAppLocalizations(const Locale('ar'));
-      final docs = settingsSearchDocs(l10n, vaultHidden: true);
-      expect(
-        docs.any(
-          (d) =>
-              d.id == '${kSettingsDocPrefix}vault_secure' ||
-              d.id == '${kSettingsDocPrefix}vault_hidden',
-        ),
-        isFalse,
-      );
-    });
-
-    test('ملاحظة سريعة بعنوان أول سطر، والفارغة تسقط', () {
-      final l10n = lookupAppLocalizations(const Locale('ar'));
-      final docs = quickNoteSearchDocs(l10n, [
-        (id: 'q1', text: 'شراء لبن\nمن السوق'),
-        (id: 'q2', text: '   '),
+  group('أقسام رفيق', () {
+    test('التسعة الحقيقية فقط، بمعرّفات مسبوقة فريدة وبلا نص فارغ', () {
+      final docs = rafiqSectionSearchDocs(l10n);
+      expect(docs.map((d) => d.id), [
+        '${kRafiqDocPrefix}mushaf',
+        '${kRafiqDocPrefix}adhkar',
+        '${kRafiqDocPrefix}tasbih',
+        '${kRafiqDocPrefix}qibla',
+        '${kRafiqDocPrefix}calendar',
+        '${kRafiqDocPrefix}ramadan',
+        '${kRafiqDocPrefix}recitations',
+        '${kRafiqDocPrefix}rafiqi',
+        '${kRafiqDocPrefix}sadaqah',
       ]);
-      expect(docs.length, 1);
-      expect(docs.single.id, '${kQuickNoteDocPrefix}q1');
-      expect(docs.single.title, 'شراء لبن');
-      expect(docs.single.kind, UnifiedSearchKind.note);
-      final index = UnifiedSearchIndex()..addAll(docs);
-      expect(index.search('السوق'), isNotEmpty);
+      expect(docs.every((d) => d.kind == UnifiedSearchKind.section), isTrue);
+      expect(docs.every((d) => d.title.isNotEmpty), isTrue);
+      // لا مقتطف مكرر تحت العنوان: البطاقة عنوان القسم وحده.
+      expect(docs.every((d) => d.body.isEmpty), isTrue);
     });
 
-    test('إجمالي تصنيف فوق ٢٠٠ هو العدد الفعلي لا سقف مقصوص', () {
-      final l10n = lookupAppLocalizations(const Locale('ar'));
-      final controller = UnifiedSearchController()
-        ..ensureLoaded(
-          l10n: l10n,
-          vaultItems: const [],
-          nowMs: 0,
-          quickNotes: [
-            for (var i = 0; i < 250; i++)
-              (id: 'q$i', text: 'ملاحظة مشتركة رقم $i'),
-          ],
+    test('كل قسم بيتلاقى باسمه وبكلماته البديلة', () {
+      final docs = rafiqSectionSearchDocs(l10n);
+      final index = UnifiedSearchIndex()..addAll(docs);
+      for (final doc in docs) {
+        expect(
+          index.search(doc.title, perKind: 10).first.doc.id,
+          doc.id,
+          reason: doc.title,
         );
-      final results = controller.search('مشتركة');
-      expect(results.totalOf(UnifiedSearchKind.note), 250);
-      // حد العرض الافتراضي يبقى صغيرًا رغم صدق الإجمالي.
+      }
+      expect(index.search('القبلة').first.doc.id, '${kRafiqDocPrefix}qibla');
+      expect(index.search('ramadan').first.doc.id, '${kRafiqDocPrefix}ramadan');
+      expect(index.search('صدقة').first.doc.id, '${kRafiqDocPrefix}sadaqah');
       expect(
-        results.hits.where((h) => h.doc.kind == UnifiedSearchKind.note).length,
-        3,
+        index.search('تلاوات').first.doc.id,
+        '${kRafiqDocPrefix}recitations',
       );
-      final expanded = controller.search(
-        'مشتركة',
-        limits: {UnifiedSearchKind.note: 100000},
-      );
-      expect(
-        expanded.hits.where((h) => h.doc.kind == UnifiedSearchKind.note).length,
-        250,
-      );
+      // بحث «رفيق» نفسه يجيب الأقسام التسعة كلها.
+      expect(index.search('رفيق', perKind: 10).length, 9);
+    });
+
+    test('لا أداة ولا إعداد ولا ملاحظة في تغذية الأقسام', () {
+      final index = UnifiedSearchIndex()..addAll(rafiqSectionSearchDocs(l10n));
+      for (final query in [
+        'الإعدادات',
+        'ملاحظات',
+        'الخزنة',
+        'المزيد',
+        'نسخ احتياطي',
+      ]) {
+        expect(index.search(query, perKind: 10), isEmpty, reason: query);
+      }
     });
   });
 

@@ -238,7 +238,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              const Color(0xFFB83A18)
+                              ThalabPalette.accentReadable(context)
                                   .withValues(alpha: _isDark ? 0.24 : 0.14),
                               _cardBg,
                             ],
@@ -287,7 +287,9 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                       Icon(
                                         Icons.location_on_rounded,
                                         size: 14,
-                                        color: const Color(0xFFB83A18),
+                                        color: ThalabPalette.accentReadable(
+                                          context,
+                                        ),
                                       ),
                                       const SizedBox(width: 4),
                                       Flexible(
@@ -307,12 +309,12 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               ),
                             ),
                             if (_isUpdating)
-                              const SizedBox(
+                              SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Color(0xFFB83A18),
+                                  color: ThalabPalette.accentReadable(context),
                                 ),
                               )
                             else
@@ -414,7 +416,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                         : Icons.turn_left_rounded),
                               color: isAligned
                                   ? const Color(0xFF78836A)
-                                  : const Color(0xFFB83A18),
+                                  : ThalabPalette.accentReadable(context),
                               size: 20,
                             ),
                           if (hasCompass) const SizedBox(width: 8),
@@ -439,7 +441,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 fontSize: 14,
                                 color: isAligned
                                     ? const Color(0xFF78836A)
-                                    : const Color(0xFFB83A18),
+                                    : ThalabPalette.accentReadable(context),
                               ),
                             ),
                           ),
@@ -600,7 +602,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 tipRadius: _needleTipRadius,
                                 color: isAligned
                                     ? const Color(0xFF2E7D4F)
-                                    : const Color(0xFFB83A18),
+                                    : ThalabPalette.accentReadable(context),
                               ),
                             ),
                             Container(
@@ -612,7 +614,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                     : const Color(0xFFFFFDF7),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: const Color(0xFFB83A18),
+                                  color: ThalabPalette.accentReadable(context),
                                   width: 3,
                                 ),
                                 boxShadow: [
@@ -713,7 +715,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                             children: [
                               Icon(
                                 Icons.explore_off_rounded,
-                                color: const Color(0xFFB83A18),
+                                color: ThalabPalette.accentReadable(context),
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
@@ -807,7 +809,7 @@ class _QiblaActionRow extends StatelessWidget {
                 : ThalabTheme.softBorder,
           ),
         ),
-        leading: Icon(icon, color: const Color(0xFFB83A18)),
+        leading: Icon(icon, color: ThalabPalette.accentReadable(context)),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
         subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
         trailing: Row(
@@ -854,7 +856,7 @@ class _QiblaInfoTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: const Color(0xFFB83A18), size: 22),
+            Icon(icon, color: ThalabPalette.accentReadable(context), size: 22),
             const SizedBox(width: 10),
             Flexible(
               child: Column(
@@ -1085,7 +1087,10 @@ class _FigureEightState extends State<_FigureEight>
       animation: _controller,
       builder: (context, _) => CustomPaint(
         size: const Size(120, 64),
-        painter: _FigureEightPainter(progress: _controller.value),
+        painter: _FigureEightPainter(
+          progress: _controller.value,
+          color: ThalabPalette.accentReadable(context),
+        ),
       ),
     );
   }
@@ -1093,7 +1098,8 @@ class _FigureEightState extends State<_FigureEight>
 
 class _FigureEightPainter extends CustomPainter {
   final double progress;
-  _FigureEightPainter({required this.progress});
+  final Color color;
+  _FigureEightPainter({required this.progress, required this.color});
 
   Offset _point(Size size, double t) {
     final a = t * 2 * math.pi;
@@ -1122,14 +1128,10 @@ class _FigureEightPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = const Color(0xFFD59A2A).withValues(alpha: 0.55),
     );
-    canvas.drawCircle(
-      _point(size, progress),
-      6,
-      Paint()..color = const Color(0xFFB83A18),
-    );
+    canvas.drawCircle(_point(size, progress), 6, Paint()..color = color);
   }
 
   @override
   bool shouldRepaint(covariant _FigureEightPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }

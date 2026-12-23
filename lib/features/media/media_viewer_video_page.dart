@@ -522,9 +522,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: Text(l10n.commonRetry),
               style: OutlinedButton.styleFrom(
-                foregroundColor: GallerySunny.orange,
+                foregroundColor: ThalabPalette.accent(context),
                 side: BorderSide(
-                  color: GallerySunny.orange.withValues(alpha: 0.6),
+                  color: ThalabPalette.accent(context).withValues(alpha: 0.6),
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -537,7 +537,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     }
     if (!_isReady || _controller == null) {
       return Center(
-        child: CircularProgressIndicator(color: GallerySunny.orange),
+        child: CircularProgressIndicator(color: ThalabPalette.accent(context)),
       );
     }
 
@@ -652,7 +652,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             : _deviceVolume!.fraction < 0.5
                             ? Icons.volume_down_rounded
                             : Icons.volume_up_rounded,
-                        color: GallerySunny.orange,
+                        color: ThalabPalette.accent(context),
                         size: 32,
                       ),
                       const SizedBox(height: 8),
@@ -665,7 +665,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             minHeight: 6,
                             backgroundColor: Colors.white24,
                             valueColor: AlwaysStoppedAnimation(
-                              GallerySunny.orange,
+                              ThalabPalette.accent(context),
                             ),
                           ),
                         ),
@@ -716,7 +716,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                     height: 26,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: GallerySunny.orange,
+                      color: ThalabPalette.accent(context),
                     ),
                   ),
                 ),
@@ -734,7 +734,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [GallerySunny.orange, GallerySunny.peach],
+                          colors: [
+                            ThalabPalette.accent(context),
+                            ThalabPalette.accentSecondary(context),
+                          ],
                         ),
                       ),
                       child: Icon(
@@ -777,7 +780,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                                 overlayShape: const RoundSliderOverlayShape(
                                   overlayRadius: 15,
                                 ),
-                                activeTrackColor: GallerySunny.orange,
+                                activeTrackColor: ThalabPalette.accent(context),
                                 inactiveTrackColor: Colors.white24,
                                 thumbColor: Colors.white,
                               ),
@@ -883,8 +886,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                                     // gradientEnd لا secondary: يبقى onAccent
                                     // فوق AA عند طرفي التدرّج معًا.
                                     colors: [
-                                      GallerySunny.orange,
-                                      GallerySunny.peach,
+                                      ThalabPalette.accent(context),
+                                      ThalabPalette.accentSecondary(context),
                                     ],
                                   ),
                                 ),

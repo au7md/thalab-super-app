@@ -61,7 +61,7 @@ extension _PomodoroStats on _PomodoroProScreenState {
               _statTile(
                 context,
                 icon: Icons.local_fire_department_rounded,
-                accent: ThalabPalette.ember,
+                accent: ThalabPalette.accentReadable(context),
                 label: l10n.focusStatStreak,
                 value: '${_hub.focusStreakDays}',
               ),
@@ -90,7 +90,7 @@ extension _PomodoroStats on _PomodoroProScreenState {
               _statTile(
                 context,
                 icon: Icons.flag_rounded,
-                accent: ThalabPalette.ember,
+                accent: ThalabPalette.accentReadable(context),
                 label: l10n.focusStatGoalDaysRange,
                 value:
                     '${focusGoalHitDaysLastDays(_hub.focusHistory, DateTime.now(), rangeDays, _hub.dailyFocusGoalMinutes)}',

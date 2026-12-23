@@ -24,11 +24,14 @@ import 'adhkar_hub_screen.dart';
 import 'prayer_times_screen.dart';
 import 'prayer_times_ui.dart';
 import 'quran_screen.dart';
+import 'tasbih_screen.dart';
 
-/// «رفيقي» بمحاكاة أحمد المعتمدة: رفيق يومي بمحتوى مختلف، لا
-/// تجميع كروت أركان. خطوتك الجاية حسب وقتك، الصلاة الجاية بعدّاد
-/// حي، مسار يومك القابل للتعليم، ذكر وقتك بعدّاد فعلي، ووردك
-/// وختمتك وسبحتك وأذكار وقتك بتقدم حي من بيانات التطبيق نفسها.
+/// «رفيقي»: رفيق يومي منظم بلا تكرار. خطوة تالية واحدة
+/// حقيقية من مسار يومك (أول ما لم يكتمل بترتيب الفترة)،
+/// الصلاة الجاية بعدّاد حي، والمسار نفسه مدمج فيه الورد
+/// والختمة والسبحة والأذكار بتقدم حي وفتح مباشر — بلا
+/// بطاقات منفصلة تكرر الخطوات، وبألوان هادئة خفيفة في
+/// الفاتح والداكن.
 class RafiqiScreen extends StatefulWidget {
   const RafiqiScreen({super.key});
 
@@ -150,12 +153,6 @@ class _RafiqiScreenState extends State<RafiqiScreen>
     if (hour >= 18 && hour < 20) return _RafiqiPeriod.maghrib;
     return _RafiqiPeriod.night;
   }
-
-  String _adhkarKeyFor(_RafiqiPeriod period) => switch (period) {
-    _RafiqiPeriod.fajr || _RafiqiPeriod.morning => 'sabah',
-    _RafiqiPeriod.asr || _RafiqiPeriod.maghrib => 'masaa',
-    _RafiqiPeriod.night => 'nawm',
-  };
 
   Future<void> _refresh() async {
     final prefs = await SharedPreferences.getInstance();
@@ -449,6 +446,11 @@ class _RafiqiScreenState extends State<RafiqiScreen>
     setState(() {
       _tasbihToday++;
       _tasbihLifetime++;
+      // بلوغ هدف اليوم يكمل خطوة السبحة في المسار فورًا،
+      // فتتقدم الخطوة التالية بلا إعادة فتح الشاشة.
+      if (_tasbihToday == _tasbihTarget && !_steps[3]) {
+        _steps = [..._steps]..[3] = true;
+      }
       if (_tasbihOpenTarget) {
         _tasbihCurrent++;
       } else if (_tasbihCurrent + 1 >= _tasbihTarget) {
@@ -507,22 +509,33 @@ class _RafiqiScreenState extends State<RafiqiScreen>
     return _digits('$hour:$minute $period');
   }
 
+  /// الخطوة التالية الواحدة: أول خطوة لم تكتمل بترتيب يناسب
+  /// الفترة المعروضة، من تقدم اليوم الحقيقي لا من نص ثابت —
+  /// فلا يقترح أذكارًا أتمها ولا وردًا أكمله. الكل مكتمل:
+  /// لا بطاقة خطوة أصلًا.
+  int? _nextStepIndex(_RafiqiPeriod period) {
+    final order = switch (period) {
+      _RafiqiPeriod.fajr || _RafiqiPeriod.morning => const [0, 1, 3, 2, 4],
+      _RafiqiPeriod.asr => const [2, 1, 3, 4, 0],
+      _RafiqiPeriod.maghrib => const [2, 1, 4, 3, 0],
+      _RafiqiPeriod.night => const [4, 3, 1, 0, 2],
+    };
+    for (final index in order) {
+      if (!_steps[index]) return index;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isDark = ThalabPalette.isDark(context);
     final pageInk = ThalabPalette.text(context);
-    final muted = isDark ? ThalabPalette.mutedDark : const Color(0xFF8A6D4A);
-    final card = isDark ? ThalabPalette.nightCard : const Color(0xFFFFFDF7);
-    final border = isDark ? ThalabPalette.borderDark : const Color(0xFFEEE0C4);
+    final muted = ThalabPalette.muted(context);
+    final card = ThalabPalette.card(context);
+    final border = ThalabPalette.border(context);
     final period = _selectedPeriod ?? _actualPeriod(_prayerTimes);
     final copy = _periodCopy(l10n, period);
-    final adhkarKey = _adhkarKeyFor(period);
-    final adhkarCategory = adhkarCategories(l10n: l10n)
-        .where((category) => category.key == adhkarKey)
-        .firstOrNull;
-    final adhkarDone = _adhkarDone[adhkarKey] ?? 0;
-    final adhkarTotal = _adhkarTotal[adhkarKey] ?? 0;
     final dhikrCount = _dhikrCounts[period] ?? 0;
 
     final pt = _prayerTimes;
@@ -556,6 +569,19 @@ class _RafiqiScreenState extends State<RafiqiScreen>
     final surahName = Localizations.localeOf(context).languageCode == 'ar'
         ? quran.getSurahNameArabic(surahNumber)
         : quran.getSurahName(surahNumber);
+
+    // مسار اليوم مدمجًا: كل خطوة تحمل تقدمها الحقيقي وفتحها،
+    // والورد والختمة في خطوة واحدة، فلا بطاقات مكررة تحتها.
+    String adhkarSub(String when, String key) => l10n.rafiqiAdhkarCardValue(
+      when,
+      _digits(_adhkarDone[key] ?? 0),
+      _digits(_adhkarTotal[key] ?? 0),
+    );
+    double adhkarProgress(String key) {
+      final total = _adhkarTotal[key] ?? 0;
+      return total == 0 ? 0 : (_adhkarDone[key] ?? 0) / total;
+    }
+
     final stepTitles = [
       l10n.adhkarCatSabahTitle,
       l10n.rafiqiStepWirdTitle,
@@ -564,134 +590,209 @@ class _RafiqiScreenState extends State<RafiqiScreen>
       l10n.rafiqiStepNightTitle,
     ];
     final stepSubs = [
-      l10n.rafiqiStepSabahSub,
-      l10n.rafiqiStepWirdSub(_digits(_wirdTotal)),
-      l10n.rafiqiStepMasaaSub,
-      l10n.rafiqiStepTasbihSub(_digits(_tasbihTarget)),
-      l10n.rafiqiStepNightSub,
+      adhkarSub(l10n.rafiqiStepSabahSub, 'sabah'),
+      _hasKhatma
+          ? l10n.rafiqiWirdCardValue(
+              _digits(_wirdDone),
+              _digits(_wirdTotal),
+              surahName,
+            )
+          : l10n.rafiqiWirdCardPageValue(_digits(_lastMushafPage), surahName),
+      adhkarSub(l10n.rafiqiStepMasaaSub, 'masaa'),
+      l10n.rafiqiTasbihCardValue(
+        _digits(_tasbihCurrent),
+        _digits(_tasbihTarget),
+        _tasbihPhrase,
+      ),
+      adhkarSub(l10n.rafiqiStepNightSub, 'nawm'),
+    ];
+    final stepDetails = <String?>[
+      null,
+      _hasKhatma
+          ? l10n.rafiqiKhatmaCardValue(
+              l10n.mushafJuzOrdinal('$_khatmaJuz'),
+              _digits(_khatmaPercent),
+            )
+          : l10n.rafiqiKhatmaNone,
+      null,
+      null,
+      null,
+    ];
+    final stepProgress = <double>[
+      adhkarProgress('sabah'),
+      _hasKhatma
+          ? (_wirdTotal == 0 ? 0 : _wirdDone / _wirdTotal)
+          : _lastMushafPage / 604,
+      adhkarProgress('masaa'),
+      _tasbihTarget == 0 ? 0 : (_tasbihToday / _tasbihTarget).clamp(0.0, 1.0),
+      adhkarProgress('nawm'),
+    ];
+    final stepAccents = [
+      ThalabPalette.gold,
+      ThalabPalette.sage,
+      ThalabPalette.clay,
+      ThalabPalette.peach,
+      ThalabPalette.ink,
+    ];
+    final stepDestinations = <Widget>[
+      const AdhkarHubScreen(initialCategoryKey: 'sabah'),
+      QuranScreen(initialPage: _lastMushafPage),
+      const AdhkarHubScreen(initialCategoryKey: 'masaa'),
+      const TasbihScreen(),
+      const AdhkarHubScreen(initialCategoryKey: 'nawm'),
     ];
     final doneSteps = _steps.where((done) => done).length;
-    final nowStep = _steps.indexOf(false);
+    final nextStep = _nextStepIndex(period);
+
+    // نص الخطوة التالية من الخطوة نفسها وتقدمها، لا من
+    // الفترة وحدها.
+    final hero = nextStep == null
+        ? null
+        : switch (nextStep) {
+            0 => (
+              title: l10n.adhkarCatSabahTitle,
+              body: l10n.rafiqiHeroFajrBody,
+              go: l10n.rafiqiHeroFajrGo,
+              icon: Icons.wb_sunny_rounded,
+            ),
+            1 => (
+              title: l10n.rafiqiHeroMorningTitle,
+              body: _hasKhatma
+                  ? l10n.rafiqiHeroMorningBody(
+                      _digits(_wirdDone),
+                      _digits(_wirdTotal),
+                    )
+                  : l10n.rafiqiWirdCardPageValue(
+                      _digits(_lastMushafPage),
+                      surahName,
+                    ),
+              go: l10n.rafiqiHeroMorningGo,
+              icon: Icons.menu_book_rounded,
+            ),
+            2 => (
+              title: l10n.rafiqiHeroAsrTitle,
+              body: l10n.rafiqiHeroAsrBody,
+              go: l10n.rafiqiHeroAsrGo,
+              icon: Icons.wb_cloudy_rounded,
+            ),
+            3 => (
+              title: l10n.rafiqiTasbihCardTitle,
+              body: stepSubs[3],
+              go: l10n.rafiqiTasbihOnce,
+              icon: Icons.radio_button_checked_rounded,
+            ),
+            _ => (
+              title: l10n.rafiqiHeroNightTitle,
+              body: l10n.rafiqiHeroNightBody,
+              go: l10n.rafiqiHeroNightGo,
+              icon: Icons.bedtime_rounded,
+            ),
+          };
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.transparent,
-              Colors.transparent,
-              Colors.transparent,
-            ],
-            stops: const [0, 0.55, 1],
-          ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: ThalabTouch.min,
-                      height: ThalabTouch.min,
-                      child: Center(
-                        child: Material(
-                          color: card,
-                          shape: CircleBorder(
-                            side: BorderSide(
-                              color: isDark ? border : const Color(0xFFE5D3AE),
-                            ),
-                          ),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: () => Navigator.maybePop(context),
-                            child: SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: Icon(
-                                thalabBackChevron(context),
-                                color: isDark
-                                    ? ThalabPalette.peach
-                                    : const Color(0xFF9A6A1F),
-                                size: 24,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: ThalabTouch.min,
+                    height: ThalabTouch.min,
+                    child: Center(
+                      child: Material(
+                        color: card,
+                        shape: CircleBorder(side: BorderSide(color: border)),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => Navigator.maybePop(context),
+                          child: SizedBox(
+                            width: 40,
+                            height: 40,
+                            child: Icon(
+                              thalabBackChevron(context),
+                              color: ThalabPalette.readable(
+                                context,
+                                ThalabPalette.accentSecondary(context),
                               ),
+                              size: 24,
                             ),
                           ),
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Text(
-                            l10n.rafiqHomeTileRafiqi,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: pageInk,
-                              fontSize: 20,
-                              height: 1.25,
-                              fontWeight: FontWeight.w900,
-                            ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          l10n.rafiqHomeTileRafiqi,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: pageInk,
+                            fontSize: 20,
+                            height: 1.25,
+                            fontWeight: FontWeight.w900,
                           ),
-                          Text(
-                            l10n.rafiqiSubtitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: muted,
-                              fontSize: 11,
-                              height: 1.35,
-                            ),
+                        ),
+                        Text(
+                          l10n.rafiqiSubtitle,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 11,
+                            height: 1.35,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: ThalabTouch.min),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: ThalabTouch.min),
+                ],
               ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                  children: [
-                    FadeSlideIn(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 8),
-                          Text(
-                            copy.greeting,
-                            style: TextStyle(
-                              color: pageInk,
-                              fontSize: 24,
-                              height: 1.35,
-                              fontWeight: FontWeight.w900,
-                            ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                children: [
+                  FadeSlideIn(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 8),
+                        Text(
+                          copy.greeting,
+                          style: TextStyle(
+                            color: pageInk,
+                            fontSize: 24,
+                            height: 1.35,
+                            fontWeight: FontWeight.w900,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            copy.sub,
-                            style: TextStyle(
-                              color: muted,
-                              fontSize: 13,
-                              height: 1.7,
-                            ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          copy.sub,
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 13,
+                            height: 1.7,
                           ),
-                          const SizedBox(height: 14),
-                          Row(
+                        ),
+                        const SizedBox(height: 14),
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               for (final item in _RafiqiPeriod.values) ...[
                                 Expanded(
                                   child: _PeriodChip(
                                     label: _periodLabel(l10n, item),
                                     selected: item == period,
+                                    accent: _periodAccent(item),
                                     card: card,
-                                    border: isDark
-                                        ? border
-                                        : const Color(0xFFE5D3AE),
+                                    border: border,
                                     muted: muted,
                                     onTap: () =>
                                         setState(() => _selectedPeriod = item),
@@ -702,367 +803,322 @@ class _RafiqiScreenState extends State<RafiqiScreen>
                               ],
                             ],
                           ),
+                        ),
+                        if (hero != null && nextStep != null) ...[
                           const SizedBox(height: 14),
                           _HeroCard(
-                            title: copy.heroTitle,
-                            body: copy.heroBody,
-                            goLabel: copy.goLabel,
-                            laterLabel: l10n.rafiqiLater,
+                            title: hero.title,
+                            body: hero.body,
+                            goLabel: hero.go,
                             nextStepLabel: l10n.rafiqiNextStepLabel,
-                            onGo: () => _open(copy.destination),
-                            onLater: () => _toast(l10n.rafiqiLaterToast),
+                            icon: hero.icon,
+                            accent: stepAccents[nextStep],
+                            onGo: nextStep == 3
+                                ? _countTasbih
+                                : () => _open(stepDestinations[nextStep]),
                           ),
-                          const SizedBox(height: 14),
-                          PressableScale(
-                            semanticLabel:
-                                '${_prayerName(nextPrayer)}${l10n.commonSemanticSeparator}$prayerWhen${l10n.commonSemanticSeparator}${l10n.rafiqiRemainingToAdhan} $countdown',
-                            onTap: () => _open(const PrayerTimesScreen()),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 14,
-                              ),
-                              decoration: BoxDecoration(
-                                color: card,
-                                border: Border.all(color: border),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? ThalabPalette.orange.withValues(
-                                              alpha: 0.18,
-                                            )
-                                          : const Color(0xFFFFF1DE),
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: const Icon(
-                                      Icons.nightlight_round,
-                                      color: Color(0xFFD95D14),
-                                      size: 22,
-                                    ),
+                        ],
+                        const SizedBox(height: 14),
+                        PressableScale(
+                          semanticLabel:
+                              '${_prayerName(nextPrayer)}${l10n.commonSemanticSeparator}$prayerWhen${l10n.commonSemanticSeparator}${l10n.rafiqiRemainingToAdhan} $countdown',
+                          onTap: () => _open(const PrayerTimesScreen()),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: card,
+                              border: Border.all(color: border),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: ThalabPalette.accentSecondary(
+                                      context,
+                                    ).withValues(alpha: isDark ? 0.18 : 0.14),
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          _prayerName(nextPrayer),
-                                          style: TextStyle(
-                                            color: pageInk,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          prayerWhen,
-                                          style: TextStyle(
-                                            color: muted,
-                                            fontSize: 12,
-                                            height: 1.45,
-                                          ),
-                                        ),
-                                      ],
+                                  child: Icon(
+                                    Icons.nightlight_round,
+                                    color: ThalabPalette.readable(
+                                      context,
+                                      ThalabPalette.accentSecondary(context),
                                     ),
+                                    size: 22,
                                   ),
-                                  const SizedBox(width: 10),
-                                  Column(
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        countdown,
-                                        textDirection: TextDirection.ltr,
-                                        style: const TextStyle(
-                                          color: Color(0xFFD95D14),
-                                          fontSize: 19,
+                                        _prayerName(nextPrayer),
+                                        style: TextStyle(
+                                          color: pageInk,
+                                          fontSize: 15,
                                           fontWeight: FontWeight.w900,
-                                          fontFeatures: [
-                                            FontFeature.tabularFigures(),
-                                          ],
                                         ),
                                       ),
+                                      const SizedBox(height: 2),
                                       Text(
-                                        l10n.rafiqiRemainingToAdhan,
+                                        prayerWhen,
                                         style: TextStyle(
                                           color: muted,
-                                          fontSize: 11,
+                                          fontSize: 12,
+                                          height: 1.45,
                                         ),
                                       ),
                                     ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          _SectionTitle(
-                            title: l10n.rafiqiPathTitle,
-                            trailing: l10n.rafiqiPathProgress(
-                              _digits(doneSteps),
-                              _digits(_steps.length),
-                            ),
-                            ink: pageInk,
-                            muted: muted,
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: card,
-                              border: Border.all(color: border),
-                              borderRadius: BorderRadius.circular(22),
-                            ),
-                            child: Column(
-                              children: [
-                                for (var i = 0; i < _steps.length; i++)
-                                  _PathStep(
-                                    title: stepTitles[i],
-                                    subtitle: stepSubs[i],
-                                    done: _steps[i],
-                                    now: i == nowStep,
-                                    last: i == _steps.length - 1,
-                                    ink: pageInk,
-                                    muted: muted,
-                                    border: border,
-                                    nowLabel: l10n.rafiqiNowBadge,
-                                    onTap: () => _toggleStep(i, stepTitles[i]),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Container(
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topRight,
-                                end: Alignment.bottomLeft,
-                                colors: [Color(0xFF14532D), Color(0xFF1D6A44)],
-                              ),
-                              borderRadius: BorderRadius.circular(22),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  l10n.rafiqiDhikrTitle,
-                                  style: const TextStyle(
-                                    color: Color(0xFFBFE8CF),
-                                    fontSize: 12.5,
-                                  ),
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  copy.dhikr,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Color(0xFFEAFFF2),
-                                    fontSize: 20,
-                                    height: 1.8,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                                Text(
-                                  copy.dhikrSource,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Color(0xFFBFE8CF),
-                                    fontSize: 12.5,
-                                    height: 1.6,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Material(
-                                  color: Colors.white.withValues(alpha: 0.08),
-                                  shape: const CircleBorder(
-                                    side: BorderSide(
-                                      color: Color(0xFFF5C86B),
-                                      width: 3,
-                                    ),
-                                  ),
-                                  child: InkWell(
-                                    customBorder: const CircleBorder(),
-                                    onTap: () => _countDhikr(period),
-                                    child: SizedBox(
-                                      width: 76,
-                                      height: 76,
-                                      child: Center(
-                                        child: Text(
-                                          _digits(dhikrCount),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.w900,
-                                            fontFeatures: [
-                                              FontFeature.tabularFigures(),
-                                            ],
+                                const SizedBox(width: 10),
+                                Column(
+                                  children: [
+                                    Text(
+                                      countdown,
+                                      textDirection: TextDirection.ltr,
+                                      style: TextStyle(
+                                        color: ThalabPalette.readable(
+                                          context,
+                                          ThalabPalette.accentSecondary(
+                                            context,
                                           ),
                                         ),
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.w900,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  dhikrCount >= 100
-                                      ? l10n.rafiqiDhikrDone
-                                      : dhikrCount == 0
-                                      ? l10n.rafiqiDhikrTap(_digits(100))
-                                      : l10n.rafiqiDhikrLeft(
-                                          _digits(100 - dhikrCount),
-                                        ),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Color(0xFFBFE8CF),
-                                    fontSize: 12.5,
-                                  ),
+                                    Text(
+                                      l10n.rafiqiRemainingToAdhan,
+                                      style: TextStyle(
+                                        color: muted,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
                           ),
-                          _SectionTitle(
-                            title: l10n.rafiqiCardsTitle,
-                            ink: pageInk,
-                            muted: muted,
+                        ),
+                        _SectionTitle(
+                          title: l10n.rafiqiPathTitle,
+                          trailing: l10n.rafiqiPathProgress(
+                            _digits(doneSteps),
+                            _digits(_steps.length),
                           ),
-                          IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(
-                                  child: _ProgressCard(
-                                    icon: Icons.menu_book_rounded,
-                                    title: l10n.rafiqiWirdCardTitle,
-                                    value: _hasKhatma
-                                        ? l10n.rafiqiWirdCardValue(
-                                            _digits(_wirdDone),
-                                            _digits(_wirdTotal),
-                                            surahName,
-                                          )
-                                        : l10n.rafiqiWirdCardPageValue(
-                                            _digits(_lastMushafPage),
-                                            surahName,
-                                          ),
-                                    progress: _hasKhatma
-                                        ? (_wirdTotal == 0
-                                              ? 0
-                                              : _wirdDone / _wirdTotal)
-                                        : _lastMushafPage / 604,
-                                    buttonLabel: l10n.rafiqiCompletePage,
-                                    card: card,
-                                    border: border,
-                                    ink: pageInk,
-                                    muted: muted,
-                                    onTap: () => _open(
-                                      QuranScreen(initialPage: _lastMushafPage),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 11),
-                                Expanded(
-                                  child: _ProgressCard(
-                                    icon: Icons.track_changes_rounded,
-                                    title: l10n.rafiqiKhatmaCardTitle,
-                                    value: _hasKhatma
-                                        ? l10n.rafiqiKhatmaCardValue(
-                                            l10n.mushafJuzOrdinal(
-                                              '$_khatmaJuz',
+                          ink: pageInk,
+                          muted: muted,
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: card,
+                            border: Border.all(color: border),
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < _steps.length; i++)
+                                _PathStep(
+                                  title: stepTitles[i],
+                                  subtitle: stepSubs[i],
+                                  detail: stepDetails[i],
+                                  progress: _steps[i] ? 1 : stepProgress[i],
+                                  accent: stepAccents[i],
+                                  done: _steps[i],
+                                  now: i == nextStep,
+                                  last: i == _steps.length - 1,
+                                  ink: pageInk,
+                                  muted: muted,
+                                  border: border,
+                                  nowLabel: l10n.rafiqiNowBadge,
+                                  onToggle: () => _toggleStep(i, stepTitles[i]),
+                                  onOpen: () => _open(stepDestinations[i]),
+                                  trailing: i == 3
+                                      ? FilledButton(
+                                          onPressed: _countTasbih,
+                                          style: FilledButton.styleFrom(
+                                            backgroundColor:
+                                                ThalabPalette.accentSecondary(
+                                                  context,
+                                                ).withValues(
+                                                  alpha: isDark ? 0.22 : 0.16,
+                                                ),
+                                            foregroundColor:
+                                                ThalabPalette.readable(
+                                                  context,
+                                                  ThalabPalette.accentSecondary(
+                                                    context,
+                                                  ),
+                                                ),
+                                            minimumSize: const Size(
+                                              0,
+                                              ThalabTouch.min,
                                             ),
-                                            _digits(_khatmaPercent),
-                                          )
-                                        : l10n.rafiqiKhatmaNone,
-                                    progress: _khatmaPercent / 100,
-                                    buttonLabel: l10n.rafiqiOpenKhatma,
-                                    card: card,
-                                    border: border,
-                                    ink: pageInk,
-                                    muted: muted,
-                                    onTap: () => _open(
-                                      const QuranScreen(openKhatma: true),
-                                    ),
-                                  ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 10,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(13),
+                                            ),
+                                            elevation: 0,
+                                          ),
+                                          child: Text(
+                                            l10n.rafiqiTasbihOnce,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w900,
+                                            ),
+                                          ),
+                                        )
+                                      : null,
                                 ),
-                              ],
-                            ),
+                            ],
                           ),
-                          const SizedBox(height: 11),
-                          IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(
-                                  child: _ProgressCard(
-                                    icon: Icons.radio_button_checked_rounded,
-                                    title: l10n.rafiqiTasbihCardTitle,
-                                    value: l10n.rafiqiTasbihCardValue(
-                                      _digits(_tasbihCurrent),
-                                      _digits(_tasbihTarget),
-                                      _tasbihPhrase,
+                        ),
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: Color.alphaBlend(
+                              ThalabPalette.sage.withValues(
+                                alpha: isDark ? 0.16 : 0.12,
+                              ),
+                              card,
+                            ),
+                            border: Border.all(
+                              color: ThalabPalette.sage.withValues(
+                                alpha: isDark ? 0.4 : 0.3,
+                              ),
+                            ),
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                l10n.rafiqiDhikrTitle,
+                                style: TextStyle(
+                                  color: ThalabPalette.readable(
+                                    context,
+                                    ThalabPalette.sage,
+                                  ),
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                copy.dhikr,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: pageInk,
+                                  fontSize: 20,
+                                  height: 1.8,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              Text(
+                                copy.dhikrSource,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: muted,
+                                  fontSize: 12.5,
+                                  height: 1.6,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Material(
+                                color: card,
+                                shape: CircleBorder(
+                                  side: BorderSide(
+                                    color: ThalabPalette.readable(
+                                      context,
+                                      ThalabPalette.sage,
                                     ),
-                                    progress: _tasbihOpenTarget
-                                        ? 1
-                                        : _tasbihCurrent / _tasbihTarget,
-                                    buttonLabel: l10n.rafiqiTasbihOnce,
-                                    card: card,
-                                    border: border,
-                                    ink: pageInk,
-                                    muted: muted,
-                                    onTap: _countTasbih,
+                                    width: 3,
                                   ),
                                 ),
-                                const SizedBox(width: 11),
-                                Expanded(
-                                  child: _ProgressCard(
-                                    icon: Icons.wb_sunny_rounded,
-                                    title: l10n.rafiqiAdhkarCardTitle,
-                                    value: l10n.rafiqiAdhkarCardValue(
-                                      adhkarCategory?.titleFor(l10n) ?? '',
-                                      _digits(adhkarDone),
-                                      _digits(adhkarTotal),
-                                    ),
-                                    progress: adhkarTotal == 0
-                                        ? 0
-                                        : adhkarDone / adhkarTotal,
-                                    buttonLabel: l10n.rafiqiCompleteAdhkar,
-                                    card: card,
-                                    border: border,
-                                    ink: pageInk,
-                                    muted: muted,
-                                    onTap: () => _open(
-                                      AdhkarHubScreen(
-                                        initialCategoryKey: adhkarKey,
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: () => _countDhikr(period),
+                                  child: SizedBox(
+                                    width: 76,
+                                    height: 76,
+                                    child: Center(
+                                      child: Text(
+                                        _digits(dhikrCount),
+                                        style: TextStyle(
+                                          color: pageInk,
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w900,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                dhikrCount >= 100
+                                    ? l10n.rafiqiDhikrDone
+                                    : dhikrCount == 0
+                                    ? l10n.rafiqiDhikrTap(_digits(100))
+                                    : l10n.rafiqiDhikrLeft(
+                                        _digits(100 - dhikrCount),
+                                      ),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: muted, fontSize: 12.5),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            l10n.rafiqiNote,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: muted,
-                              fontSize: 12,
-                              height: 1.8,
-                            ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.rafiqiNote,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 12,
+                            height: 1.8,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Color _periodAccent(_RafiqiPeriod period) => switch (period) {
+    _RafiqiPeriod.fajr => ThalabPalette.gold,
+    _RafiqiPeriod.morning => ThalabPalette.peach,
+    _RafiqiPeriod.asr => ThalabPalette.clay,
+    _RafiqiPeriod.maghrib => ThalabPalette.ember,
+    _RafiqiPeriod.night => ThalabPalette.ink,
+  };
 
   String _periodLabel(AppLocalizations l10n, _RafiqiPeriod period) =>
       switch (period) {
@@ -1081,63 +1137,40 @@ class _RafiqiScreenState extends State<RafiqiScreen>
             ? l10n.rafiqiGreetFajrNamed(_userName)
             : l10n.rafiqiGreetFajr,
         sub: l10n.rafiqiSubFajr,
-        heroTitle: l10n.rafiqiHeroFajrTitle,
-        heroBody: l10n.rafiqiHeroFajrBody,
-        goLabel: l10n.rafiqiHeroFajrGo,
         dhikr: l10n.rafiqiDhikrFajr,
         dhikrSource: l10n.rafiqiDhikrFajrSource,
-        destination: const AdhkarHubScreen(initialCategoryKey: 'sabah'),
       ),
       _RafiqiPeriod.morning => _PeriodCopy(
         greeting: named
             ? l10n.rafiqiGreetMorningNamed(_userName)
             : l10n.rafiqiGreetMorning,
         sub: l10n.rafiqiSubMorning,
-        heroTitle: l10n.rafiqiHeroMorningTitle,
-        heroBody: l10n.rafiqiHeroMorningBody(
-          _digits(_wirdDone),
-          _digits(_wirdTotal),
-        ),
-        goLabel: l10n.rafiqiHeroMorningGo,
         dhikr: l10n.rafiqiDhikrMorning,
         dhikrSource: l10n.rafiqiDhikrMorningSource,
-        destination: QuranScreen(initialPage: _lastMushafPage),
       ),
       _RafiqiPeriod.asr => _PeriodCopy(
         greeting: named
             ? l10n.rafiqiGreetAsrNamed(_userName)
             : l10n.rafiqiGreetAsr,
         sub: l10n.rafiqiSubAsr,
-        heroTitle: l10n.rafiqiHeroAsrTitle,
-        heroBody: l10n.rafiqiHeroAsrBody,
-        goLabel: l10n.rafiqiHeroAsrGo,
         dhikr: l10n.rafiqiDhikrAsr,
         dhikrSource: l10n.rafiqiDhikrAsrSource,
-        destination: const AdhkarHubScreen(initialCategoryKey: 'masaa'),
       ),
       _RafiqiPeriod.maghrib => _PeriodCopy(
         greeting: named
             ? l10n.rafiqiGreetMaghribNamed(_userName)
             : l10n.rafiqiGreetMaghrib,
         sub: l10n.rafiqiSubMaghrib,
-        heroTitle: l10n.rafiqiHeroMaghribTitle,
-        heroBody: l10n.rafiqiHeroMaghribBody,
-        goLabel: l10n.rafiqiHeroMaghribGo,
         dhikr: l10n.rafiqiDhikrMaghrib,
         dhikrSource: l10n.rafiqiDhikrMaghribSource,
-        destination: QuranScreen(initialPage: _lastMushafPage),
       ),
       _RafiqiPeriod.night => _PeriodCopy(
         greeting: named
             ? l10n.rafiqiGreetNightNamed(_userName)
             : l10n.rafiqiGreetNight,
         sub: l10n.rafiqiSubNight,
-        heroTitle: l10n.rafiqiHeroNightTitle,
-        heroBody: l10n.rafiqiHeroNightBody,
-        goLabel: l10n.rafiqiHeroNightGo,
         dhikr: l10n.rafiqiDhikrNight,
         dhikrSource: l10n.rafiqiDhikrNightSource,
-        destination: const AdhkarHubScreen(initialCategoryKey: 'nawm'),
       ),
     };
   }
@@ -1146,28 +1179,21 @@ class _RafiqiScreenState extends State<RafiqiScreen>
 class _PeriodCopy {
   final String greeting;
   final String sub;
-  final String heroTitle;
-  final String heroBody;
-  final String goLabel;
   final String dhikr;
   final String dhikrSource;
-  final Widget destination;
 
   const _PeriodCopy({
     required this.greeting,
     required this.sub,
-    required this.heroTitle,
-    required this.heroBody,
-    required this.goLabel,
     required this.dhikr,
     required this.dhikrSource,
-    required this.destination,
   });
 }
 
 class _PeriodChip extends StatelessWidget {
   final String label;
   final bool selected;
+  final Color accent;
   final Color card;
   final Color border;
   final Color muted;
@@ -1176,6 +1202,7 @@ class _PeriodChip extends StatelessWidget {
   const _PeriodChip({
     required this.label,
     required this.selected,
+    required this.accent,
     required this.card,
     required this.border,
     required this.muted,
@@ -1184,33 +1211,36 @@ class _PeriodChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: ThalabTouch.min,
-      child: Center(
-        child: Material(
-          color: selected ? ThalabPalette.orange : card,
-          shape: StadiumBorder(
-            side: BorderSide(color: selected ? ThalabPalette.orange : border),
-          ),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: onTap,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-              alignment: Alignment.center,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    color: selected ? Colors.white : muted,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
+    final dark = ThalabPalette.isDark(context);
+    final readable = ThalabPalette.readable(context, accent);
+    return Material(
+      color: selected
+          ? Color.alphaBlend(accent.withValues(alpha: dark ? 0.24 : 0.16), card)
+          : card,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected
+              ? accent.withValues(alpha: dark ? 0.65 : 0.5)
+              : border,
+          width: selected ? 1.4 : 1,
+        ),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: ThalabTouch.min),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: TextStyle(
+              color: selected ? readable : muted,
+              fontSize: 12.5,
+              height: 1.3,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ),
@@ -1219,152 +1249,112 @@ class _PeriodChip extends StatelessWidget {
   }
 }
 
+/// الخطوة التالية الواحدة بطابع لوني خفيف من لون خطوتها،
+/// وزر فعل واحد واضح — بلا زر تأجيل وهمي.
 class _HeroCard extends StatelessWidget {
   final String nextStepLabel;
   final String title;
   final String body;
   final String goLabel;
-  final String laterLabel;
+  final IconData icon;
+  final Color accent;
   final VoidCallback onGo;
-  final VoidCallback onLater;
 
   const _HeroCard({
     required this.nextStepLabel,
     required this.title,
     required this.body,
     required this.goLabel,
-    required this.laterLabel,
+    required this.icon,
+    required this.accent,
     required this.onGo,
-    required this.onLater,
   });
 
   @override
   Widget build(BuildContext context) {
+    final dark = ThalabPalette.isDark(context);
+    final readable = ThalabPalette.readable(context, accent);
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Color(0xFF1D2A4A), Color(0xFF3B2A6E), Color(0xFF5A3468)],
-          stops: [0, 0.7, 1],
-        ),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF3B2A6E).withValues(alpha: 0.2),
-            blurRadius: 36,
-            offset: const Offset(0, 18),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: -90,
-            end: -70,
-            child: Container(
-              width: 170,
-              height: 170,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFFF5C86B).withValues(alpha: 0.2),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topEnd,
+          end: AlignmentDirectional.bottomStart,
+          colors: [
+            Color.alphaBlend(
+              accent.withValues(alpha: dark ? 0.22 : 0.15),
+              ThalabPalette.card(context),
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            ThalabPalette.card(context),
+          ],
+        ),
+        border: Border.all(color: accent.withValues(alpha: dark ? 0.5 : 0.35)),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Text(
-                nextStepLabel,
-                style: const TextStyle(
-                  color: Color(0xFFF5C86B),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.4,
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: dark ? 0.24 : 0.16),
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                child: Icon(icon, color: readable, size: 22),
               ),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Color(0xFFFDF3DF),
-                  fontSize: 23,
-                  height: 1.45,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                body,
-                style: const TextStyle(
-                  color: Color(0xFFE8D9BD),
-                  fontSize: 13.5,
-                  height: 1.8,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: onGo,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: ThalabPalette.orange,
-                        foregroundColor: ThalabPalette.onAccent(context),
-                        minimumSize: const Size(0, ThalabTouch.min),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 14,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: Text(
-                        goLabel,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Text(
+                  nextStepLabel,
+                  style: TextStyle(
+                    color: readable,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.4,
                   ),
-                  const SizedBox(width: 9),
-                  OutlinedButton(
-                    onPressed: onLater,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFFDF3DF),
-                      backgroundColor: Colors.white.withValues(alpha: 0.11),
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.2),
-                      ),
-                      minimumSize: const Size(0, ThalabTouch.min),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: Text(
-                      laterLabel,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            style: TextStyle(
+              color: ThalabPalette.text(context),
+              fontSize: 21,
+              height: 1.45,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            body,
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: 13.5,
+              height: 1.75,
+            ),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            onPressed: onGo,
+            style: FilledButton.styleFrom(
+              backgroundColor: readable,
+              foregroundColor: dark ? ThalabPalette.ink : ThalabPalette.ivory,
+              minimumSize: const Size(0, ThalabTouch.min),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: Text(
+              goLabel,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+            ),
           ),
         ],
       ),
@@ -1416,9 +1406,15 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+/// خطوة مسار مدمجة: دائرة تعليم يدوي، عنوان وتقدم حقيقي
+/// وشريط، وفتح القسم بضغط الصف — الورد والختمة والسبحة
+/// والأذكار هنا، بلا بطاقات منفصلة تكررها.
 class _PathStep extends StatelessWidget {
   final String title;
   final String subtitle;
+  final String? detail;
+  final double progress;
+  final Color accent;
   final bool done;
   final bool now;
   final bool last;
@@ -1426,11 +1422,16 @@ class _PathStep extends StatelessWidget {
   final Color muted;
   final Color border;
   final String nowLabel;
-  final VoidCallback onTap;
+  final VoidCallback onToggle;
+  final VoidCallback onOpen;
+  final Widget? trailing;
 
   const _PathStep({
     required this.title,
     required this.subtitle,
+    required this.detail,
+    required this.progress,
+    required this.accent,
     required this.done,
     required this.now,
     required this.last,
@@ -1438,206 +1439,169 @@ class _PathStep extends StatelessWidget {
     required this.muted,
     required this.border,
     required this.nowLabel,
-    required this.onTap,
+    required this.onToggle,
+    required this.onOpen,
+    required this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
+    final readable = ThalabPalette.readable(context, accent);
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
+        onTap: onOpen,
         child: Container(
           constraints: const BoxConstraints(minHeight: ThalabTouch.min),
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            border: last
-                ? null
-                : Border(
-                    bottom: BorderSide(color: border, style: BorderStyle.solid),
-                  ),
+            border: last ? null : Border(bottom: BorderSide(color: border)),
           ),
           child: Row(
             children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: done ? const Color(0xFF2E9E6B) : Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: done
-                        ? const Color(0xFF2E9E6B)
-                        : now
-                        ? ThalabPalette.orange
-                        : const Color(0xFFE5D3AE),
-                    width: 2,
-                  ),
-                  boxShadow: now
-                      ? [
-                          BoxShadow(
-                            color: ThalabPalette.orange.withValues(alpha: 0.13),
-                            blurRadius: 0,
-                            spreadRadius: 5,
+              Semantics(
+                button: true,
+                checked: done,
+                label: title,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onToggle,
+                  child: SizedBox(
+                    width: ThalabTouch.min,
+                    height: ThalabTouch.min,
+                    child: Center(
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: done
+                              ? ThalabPalette.readable(
+                                  context,
+                                  ThalabPalette.sage,
+                                )
+                              : ThalabPalette.card(context),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: done
+                                ? ThalabPalette.readable(
+                                    context,
+                                    ThalabPalette.sage,
+                                  )
+                                : now
+                                ? readable
+                                : border,
+                            width: 2,
                           ),
-                        ]
-                      : null,
+                          boxShadow: now && !done
+                              ? [
+                                  BoxShadow(
+                                    color: accent.withValues(alpha: 0.16),
+                                    blurRadius: 0,
+                                    spreadRadius: 5,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: done
+                            ? Icon(
+                                Icons.check_rounded,
+                                color: ThalabPalette.isDark(context)
+                                    ? ThalabPalette.ink
+                                    : ThalabPalette.ivory,
+                                size: 17,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
                 ),
-                child: done
-                    ? const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 17,
-                      )
-                    : null,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 6),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: done ? muted : ink,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                        decoration: done ? TextDecoration.lineThrough : null,
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            color: done ? muted : ink,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            decoration: done
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                        if (now)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: accent.withValues(
+                                alpha: ThalabPalette.isDark(context)
+                                    ? 0.24
+                                    : 0.16,
+                              ),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              nowLabel,
+                              style: TextStyle(
+                                color: readable,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: TextStyle(color: muted, fontSize: 12),
+                      style: TextStyle(color: muted, fontSize: 12, height: 1.5),
+                    ),
+                    if (detail != null)
+                      Text(
+                        detail!,
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12,
+                          height: 1.5,
+                        ),
+                      ),
+                    const SizedBox(height: 7),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        value: progress.clamp(0.0, 1.0),
+                        minHeight: 6,
+                        backgroundColor: border,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          done
+                              ? ThalabPalette.readable(
+                                  context,
+                                  ThalabPalette.sage,
+                                )
+                              : readable,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-              if (now) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ThalabPalette.accent(context)
-                        .withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    nowLabel,
-                    style: TextStyle(
-                      color: ThalabPalette.readable(
-                        context,
-                        ThalabPalette.accent(context),
-                      ),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ],
+              const SizedBox(width: 8),
+              trailing ??
+                  Icon(Icons.chevron_left_rounded, size: 22, color: muted),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ProgressCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String value;
-  final double progress;
-  final String buttonLabel;
-  final Color card;
-  final Color border;
-  final Color ink;
-  final Color muted;
-  final VoidCallback onTap;
-
-  const _ProgressCard({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.progress,
-    required this.buttonLabel,
-    required this.card,
-    required this.border,
-    required this.ink,
-    required this.muted,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: card,
-        border: Border.all(color: border),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Icon(icon, color: const Color(0xFFD95D14), size: 22),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            title,
-            style: TextStyle(
-              color: ink,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            style: TextStyle(color: muted, fontSize: 12, height: 1.6),
-          ),
-          const SizedBox(height: 11),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: progress.clamp(0.0, 1.0),
-              minHeight: 7,
-              backgroundColor: ThalabPalette.border(context),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                ThalabPalette.accent(context),
-              ),
-            ),
-          ),
-          const SizedBox(height: 11),
-          const Spacer(),
-          FilledButton(
-            onPressed: onTap,
-            style: FilledButton.styleFrom(
-              backgroundColor: ThalabPalette.accent(context)
-                  .withValues(alpha: 0.16),
-              foregroundColor: ThalabPalette.readable(
-                context,
-                ThalabPalette.accent(context),
-              ),
-              minimumSize: const Size(0, ThalabTouch.min),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(13),
-              ),
-              elevation: 0,
-            ),
-            child: Text(
-              buttonLabel,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
-            ),
-          ),
-        ],
       ),
     );
   }

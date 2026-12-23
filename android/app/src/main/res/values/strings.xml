@@ -2,13 +2,11 @@
 <resources>
     <string name="app_name">Althalab</string>
     <string name="widget_prayer_label">Prayer times</string>
-    <string name="widget_ramadan_label">Ramadan countdown</string>
     <string name="widget_music_label">Audio</string>
     <string name="widget_shortcuts_label">Thalab shortcuts</string>
     <string name="widget_maghrib">Maghrib</string>
     <string name="widget_mushaf">Mushaf</string>
     <string name="widget_adhkar">Adhkar</string>
-    <string name="widget_ramadan">Ramadan</string>
     <string name="widget_shortcuts">Shortcuts</string>
     <string name="widget_qibla">Qibla</string>
     <string name="widget_remaining">left</string>
@@ -23,9 +21,8 @@
     <string name="widget_countdown_sample">5:25:44</string>
     <string name="widget_track_sample">Surah Al-Kahf</string>
     <string name="widget_artist_sample">Mishary Rashid Alafasy</string>
-    <string name="widget_ramadan_days_sample">58</string>
-    <string name="widget_ramadan_label_sample">days to Ramadan</string>
-    <string name="widget_ramadan_dua">O Allah, let us reach Ramadan</string>
+    <string name="widget_pos_sample">2:18</string>
+    <string name="widget_dur_sample">7:01</string>
     <string name="widget_prayer_fajr">Fajr</string>
     <string name="widget_prayer_sunrise">Sunrise</string>
     <string name="widget_prayer_dhuhr">Dhuhr</string>

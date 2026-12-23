@@ -126,11 +126,113 @@ abstract final class ThalabPalette {
   static Color accentIcon(BuildContext context) =>
       readable(context, accent(context));
 
+  /// الطرف الثاني من لون الثيم المختار (خوخي البرتقالي،
+  /// ودرجاته الهادئة ليلًا لأي لون آخر).
+  static Color accentSecondary(BuildContext context) =>
+      Theme.of(context).colorScheme.secondary;
+
+  /// هل لون الثيم المفعّل هو برتقالي الثعلب نفسه؟ أساسي
+  /// الفاتح الخام، وبنّيه الدافئ الهادئ ليلًا. عندها تبقى
+  /// ألوان الهوية المشمسة حرفيًا كما اعتُمدت.
+  static bool isFoxAccent(BuildContext context) {
+    final primary = accent(context);
+    return primary == orange || primary == const Color(0xFF96653A);
+  }
+
+  static double _ratio(Color a, Color b) {
+    final l1 = a.computeLuminance();
+    final l2 = b.computeLuminance();
+    return l1 > l2 ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05);
+  }
+
+  /// يضبط [color] حتى يجتاز 4.5:1 فوق خلفية الثيم وبطاقته
+  /// معًا: يُغمَّق فاتحًا ويُفتَّح داكنًا مع بقاء الهوية.
+  static Color _aaOnSurfaces(BuildContext context, Color color) {
+    final bg = background(context);
+    final cardSurface = card(context);
+    var adjusted = color;
+    for (
+      var i = 0;
+      i < 40 &&
+          (_ratio(adjusted, bg) < 4.5 || _ratio(adjusted, cardSurface) < 4.5);
+      i++
+    ) {
+      adjusted = Color.lerp(
+        adjusted,
+        isDark(context) ? Colors.white : Colors.black,
+        0.08,
+      )!;
+    }
+    return adjusted;
+  }
+
+  /// لون الثيم كنص/أيقونة صغيرة مقروءة (بديل الجمر عند اختيار
+  /// لون آخر): فاتحًا الأساسي مضبوطًا، وداكنًا لمسته الثانوية
+  /// الهادئة مضبوطة، فلا يبقى برتقالي فوق اختيار أخضر.
+  static Color accentReadable(BuildContext context) => isFoxAccent(context)
+      ? (isDark(context) ? apricot : ember)
+      : _aaOnSurfaces(
+          context,
+          isDark(context) ? accentSecondary(context) : accent(context),
+        );
+
+  /// أغمق درجات عائلة الثيم (بديل الجمر العميق).
+  static Color accentDeep(BuildContext context) => isFoxAccent(context)
+      ? (isDark(context) ? apricot : emberDeep)
+      : _aaOnSurfaces(
+          context,
+          Color.lerp(
+            isDark(context) ? accentSecondary(context) : accent(context),
+            isDark(context) ? Colors.white : Colors.black,
+            0.22,
+          )!,
+        );
+
+  /// درجة طينية من عائلة الثيم: لونها ممزوجًا بخافت النص
+  /// (بديل الطيني عند اختيار لون آخر).
+  static Color accentClay(BuildContext context) => isFoxAccent(context)
+      ? (isDark(context) ? apricot : clay)
+      : _aaOnSurfaces(
+          context,
+          Color.lerp(accentReadable(context), muted(context), 0.32)!,
+        );
+
+  /// يعيد توجيه لون هوية مشمس ثابت إلى ما يقابله من عائلة
+  /// لون الثيم المختار، فأي بطاقة/أيقونة/رقعة تأخذ لون ركن
+  /// ثابتًا (جمر الإعدادات مثلًا) تتلون فورًا بلون المستخدم
+  /// بدل بقائها برتقالية. ألوان الفئات الأخرى (مريمية/ذهبي/
+  /// حبر) تبقى كما هي تمييزًا بين الأركان، ومع برتقالي
+  /// الثعلب لا يتغير شيء حرفيًا.
+  static Color identity(BuildContext context, Color sunny) {
+    if (isFoxAccent(context)) return sunny;
+    return switch (sunny) {
+      orange => accent(context),
+      peach => accentSecondary(context),
+      ember => accentReadable(context),
+      emberDeep => accentDeep(context),
+      clay => accentClay(context),
+      _ => sunny,
+    };
+  }
+
   /// لون فئة/شارة قابل للقراءة نصًا صغيرًا في الوضعين. الألوان
   /// المشمسة المعروفة لها بدائل مدروسة، وأي لون آخر (لون الثيم
   /// المختار مثلًا) يُغمَّق فاتحًا ويُفتَّح داكنًا حتى يجتاز
   /// 4.5:1 فوق خلفية الثيم، فلا يفشل البرتقالي/الزمردي الخام.
   static Color readable(BuildContext context, Color sunny) {
+    // لون هوية مشمس مع لون ثيم آخر مختار: المقروء من عائلة
+    // المختار نفسه لا الجمر الثابت، وإلا بقيت الشاشات
+    // برتقالية رغم تأكيد الأخضر (لقطات 2026-12-23).
+    if (!isFoxAccent(context) &&
+        (sunny == orange ||
+            sunny == peach ||
+            sunny == ember ||
+            sunny == emberDeep ||
+            sunny == clay)) {
+      return sunny == orange || sunny == peach
+          ? accentReadable(context)
+          : identity(context, sunny);
+    }
     final known = switch (sunny) {
       // ليلًا المشمشي الهادئ بدل الخوخي/الجمر الصارخين:
       // apricotLight فوق البطاقة 8.4:1 وapricot فوقها 7.6:1.
@@ -500,4 +602,207 @@ abstract final class ThalabGlass {
 
   /// ليلًا حافة فاتحة شفافة خفيفة كحدود الداكن الهادئ (نحو 10%).
   static const double rimAlphaDark = 0.10;
+}
+
+/// سطح بطاقة واحد لكل الواجهات (تأكيد أحمد 2026-12-23):
+/// شكل واحد — زاوية وحدّ وظل وحشو موحّدة — ولون هوية هادئ
+/// خفيف مشتق من لون البطاقة نفسه بلا صراخ، ونقش خلفية
+/// ديناميكي مميز لكل بطاقة (من [seed] ثابت: أقواس/نقط/
+/// موجات/حلقات/خطوط مائلة/شبكة) بعتامة لا تنافس النص،
+/// ويتكيّف فاتحًا وداكنًا من أسطح الثيم نفسها. أي بطاقة
+/// جديدة في أي قسم تأخذ هذا السطح بدل تدرّج/صبغة مرقّعة.
+class ThalabCardSurface extends StatelessWidget {
+  const ThalabCardSurface({
+    super.key,
+    required this.color,
+    required this.seed,
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+    this.minHeight,
+    this.pattern,
+  });
+
+  /// لون هوية البطاقة (يُهدَّأ هنا، لا يُستعمل خامًا).
+  final Color color;
+
+  /// بذرة ثابتة (معرّف البطاقة) تختار نقشها واتجاه تدرّجها.
+  final String seed;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double? minHeight;
+
+  /// نقش صريح (0–5) حين تريد الصفحة تسلسلًا بلا تكرار بين
+  /// الجارات؛ غيابه يختار من [seed].
+  final int? pattern;
+
+  /// تهدئة أي لون هوية: تشبّع محصور وإضاءة مرفوعة فاتحًا
+  /// ومحتواة داكنًا، فتبقى العائلة معروفة بلا إشعاع.
+  static Color calmColor(BuildContext context, Color color) {
+    final dark = ThalabPalette.isDark(context);
+    final hsl = HSLColor.fromColor(ThalabPalette.identity(context, color));
+    return hsl
+        .withSaturation(hsl.saturation.clamp(0.0, dark ? 0.34 : 0.42))
+        .withLightness(
+          dark
+              ? hsl.lightness.clamp(0.42, 0.62)
+              : hsl.lightness.clamp(0.42, 0.68),
+        )
+        .toColor();
+  }
+
+  int get _variant {
+    var hash = 0;
+    for (final unit in seed.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7fffffff;
+    }
+    return hash % 6;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = ThalabPalette.isDark(context);
+    final calm = calmColor(context, color);
+    final card = ThalabPalette.card(context);
+    final variant = (pattern ?? _variant) % 6;
+    // اتجاه التدرّج يتبع النقش: تمييز خفيف بين البطاقات
+    // المتجاورة بلا خروج عن الشكل الواحد.
+    final begins = [
+      AlignmentDirectional.topStart,
+      AlignmentDirectional.topEnd,
+      AlignmentDirectional.centerStart,
+      AlignmentDirectional.bottomStart,
+      AlignmentDirectional.topCenter,
+      AlignmentDirectional.centerEnd,
+    ];
+    final ends = [
+      AlignmentDirectional.bottomEnd,
+      AlignmentDirectional.bottomStart,
+      AlignmentDirectional.centerEnd,
+      AlignmentDirectional.topEnd,
+      AlignmentDirectional.bottomCenter,
+      AlignmentDirectional.centerStart,
+    ];
+    return Container(
+      constraints: minHeight == null
+          ? null
+          : BoxConstraints(minHeight: minHeight!),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color.alphaBlend(calm.withValues(alpha: dark ? 0.16 : 0.11), card),
+            Color.alphaBlend(calm.withValues(alpha: dark ? 0.05 : 0.03), card),
+          ],
+          begin: begins[variant],
+          end: ends[variant],
+        ),
+        borderRadius: BorderRadius.circular(ThalabRadius.xxl),
+        border: Border.all(
+          color: Color.alphaBlend(
+            calm.withValues(alpha: dark ? 0.28 : 0.20),
+            ThalabPalette.border(context),
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? 0.24 : 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(ThalabRadius.xxl),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _ThalabCardPatternPainter(
+                  variant: variant,
+                  color: calm.withValues(alpha: dark ? 0.10 : 0.08),
+                  rtl: Directionality.of(context) == TextDirection.rtl,
+                ),
+              ),
+            ),
+            Padding(padding: padding, child: child),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// نقش خلفية البطاقة: ستة أساليب هندسية هادئة جدًا، تُرسم
+/// مرة واحدة (لا حركة) وتُقصّ بزاوية البطاقة.
+class _ThalabCardPatternPainter extends CustomPainter {
+  const _ThalabCardPatternPainter({
+    required this.variant,
+    required this.color,
+    required this.rtl,
+  });
+
+  final int variant;
+  final Color color;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    final fill = Paint()..color = color;
+    // ركن الزخرفة: نهاية الصف علوية (يسار في RTL).
+    final corner = Offset(rtl ? 0 : size.width, 0);
+    switch (variant) {
+      case 0: // أقواس متحدة المركز من الركن
+        for (var r = 18.0; r <= 90; r += 18) {
+          canvas.drawCircle(corner, r, paint);
+        }
+      case 1: // نقط منتظمة خفيفة
+        for (var x = 14.0; x < size.width; x += 26) {
+          for (var y = 12.0; y < size.height; y += 26) {
+            canvas.drawCircle(Offset(x, y), 1.6, fill);
+          }
+        }
+      case 2: // موجات أفقية
+        for (var y = 14.0; y < size.height + 10; y += 22) {
+          final path = Path()..moveTo(-10, y);
+          for (var x = -10.0; x < size.width + 30; x += 40) {
+            path.quadraticBezierTo(x + 10, y - 7, x + 20, y);
+            path.quadraticBezierTo(x + 30, y + 7, x + 40, y);
+          }
+          canvas.drawPath(path, paint);
+        }
+      case 3: // حلقات متناثرة
+        final spots = [
+          Offset(size.width * 0.82, size.height * 0.24),
+          Offset(size.width * 0.62, size.height * 0.78),
+          Offset(size.width * 0.16, size.height * 0.62),
+        ];
+        for (final spot in spots) {
+          canvas.drawCircle(spot, 16, paint);
+          canvas.drawCircle(spot, 8, paint);
+        }
+      case 4: // خطوط مائلة
+        for (var x = -size.height; x < size.width; x += 24) {
+          canvas.drawLine(
+            Offset(x, size.height),
+            Offset(x + size.height, 0),
+            paint,
+          );
+        }
+      default: // شبكة ناعمة
+        for (var x = 22.0; x < size.width; x += 30) {
+          canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+        }
+        for (var y = 20.0; y < size.height; y += 30) {
+          canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ThalabCardPatternPainter old) =>
+      old.variant != variant || old.color != color || old.rtl != rtl;
 }

@@ -11,8 +11,9 @@ import android.view.View
 import android.widget.RemoteViews
 
 // =============================================================================
-// نظام الويدجت الأربع «الكحلي العملي» رقم ١ كما اعتمده أحمد:
-// الصلاة ٤×٢، الصوتيات ٤×١، الاختصارات ٢×٢، رمضان ٢×٢.
+// نظام الويدجت الثلاث «الكحلي العملي» رقم ١ كما اعتمده أحمد:
+// الصلاة ٤×٢، الصوتيات ٤×٢ متكاملة، الاختصارات ٢×٢ في المنتقي،
+// ورمضان محذوفة نهائيًا من المنتقي والتخصيص.
 // الافتراضي كحلي #1D2C4D ← #14213D، حواف 26dp، لمسة برتقالية
 // #F2A65A، وثعلب شفاف صغير في عدّاد الصلاة. لا سبحة ولا يومي.
 // قاعدة التخصيص في إعدادات «المزيد» تغيّر السطح (كحلي/فاتح/داكن)
@@ -37,7 +38,6 @@ data class ThalabWidgetCustom(
     val countdownSeconds: Boolean = true,
     val showAudioProgress: Boolean = true,
     val showShortcutLabels: Boolean = true,
-    val showRamadanDua: Boolean = true,
     val shortcuts: List<String> = listOf("mushaf", "adhkar", "gallery", "more")
 ) {
     val ink: Int
@@ -60,6 +60,7 @@ data class ThalabWidgetCustom(
             "teal" -> 0xFF39C2A5.toInt()
             "blue" -> 0xFF6EA8FE.toInt()
             "rose" -> 0xFFF28BA8.toInt()
+            "purple" -> 0xFFB79CFF.toInt()
             else -> 0xFFF2A65A.toInt()
         }
 
@@ -77,7 +78,7 @@ object ThalabWidgetTheme {
 
     private val shortcutOptions = setOf(
         "mushaf", "adhkar", "gallery", "more", "qibla",
-        "calendar", "qr", "music", "ramadan"
+        "calendar", "qr", "music"
     )
     private val defaultShortcuts =
         listOf("mushaf", "adhkar", "gallery", "more")
@@ -113,7 +114,7 @@ object ThalabWidgetTheme {
             ),
             accent = choice(
                 "accent",
-                setOf("orange", "gold", "teal", "blue", "rose"),
+                setOf("orange", "gold", "teal", "blue", "rose", "purple"),
                 "orange"
             ),
             radius = choice(
@@ -131,7 +132,6 @@ object ThalabWidgetTheme {
             countdownSeconds = json.optBoolean("countdownSeconds", true),
             showAudioProgress = json.optBoolean("showAudioProgress", true),
             showShortcutLabels = json.optBoolean("showShortcutLabels", true),
-            showRamadanDua = json.optBoolean("showRamadanDua", true),
             shortcuts = shortcuts.take(4)
         )
     }
@@ -243,6 +243,7 @@ object ThalabWidgetTheme {
             "teal" -> R.drawable.widget_navy_play_teal
             "blue" -> R.drawable.widget_navy_play_blue
             "rose" -> R.drawable.widget_navy_play_rose
+            "purple" -> R.drawable.widget_navy_play_purple
             else -> R.drawable.widget_navy_play_orange
         }
 
@@ -300,13 +301,16 @@ object ThalabWidgetTheme {
      * يبني الويدجت بدرجاتها الثلاث: على أندرويد ١٢+ تُسلَّم كلها
      * دفعة واحدة فيختار النظام بالمقاس الفعلي عند التحجيم؛ وقبل
      * ذلك يُختار بالمقاس الفعلي من خيارات اللانشر واتجاه الشاشة.
-     * الافتراضيات المعتمدة: صلاة واسعة، صوتيات شريط، اختصارات
-     * ورمضان مربعان.
+     * [wideMinHeight] أدنى ارتفاع تتسع له الدرجة الواسعة فعلًا:
+     * واسعتا الصلاة والصوتيات ~١٧٠dp، فعتبة ١٠٠ القديمة رسمت
+     * الواسعة مضغوطة مقصوصة الأزرار في صف واحد طويل الخلية؛
+     * تحت العتبة يُرسم الشريط المتكامل بدل القص.
      */
     fun responsive(
         context: Context,
         manager: AppWidgetManager,
         appWidgetId: Int,
+        wideMinHeight: Int = 100,
         bind: (Variant) -> RemoteViews
     ): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -314,7 +318,7 @@ object ThalabWidgetTheme {
                 SizeF(110f, 70f) to bind(Variant.STRIP),
                 SizeF(140f, 150f) to bind(Variant.SQUARE),
                 SizeF(250f, 70f) to bind(Variant.STRIP),
-                SizeF(250f, 100f) to bind(Variant.WIDE)
+                SizeF(250f, wideMinHeight.toFloat()) to bind(Variant.WIDE)
             )
             return RemoteViews(variants)
         }
@@ -329,13 +333,17 @@ object ThalabWidgetTheme {
             if (portrait) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
             else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
         )
-        return bind(variantFor(width, height))
+        return bind(variantFor(width, height, wideMinHeight))
     }
 
-    fun variantFor(width: Int, height: Int): Variant = when {
+    fun variantFor(
+        width: Int,
+        height: Int,
+        wideMinHeight: Int = 100
+    ): Variant = when {
         width <= 0 || height <= 0 -> Variant.WIDE
-        height < 100 && width >= 200 -> Variant.STRIP
-        width >= 250 -> Variant.WIDE
+        width >= 250 && height >= wideMinHeight -> Variant.WIDE
+        width >= 200 && height < wideMinHeight -> Variant.STRIP
         else -> Variant.SQUARE
     }
 }

@@ -153,9 +153,15 @@ class ListeningStatsView extends StatelessWidget {
       (i) => OutlinedButton.icon(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
-          foregroundColor: ThalabPalette.readable(context, MusicSunny.ember),
+          foregroundColor: ThalabPalette.readable(
+            context,
+            ThalabPalette.accentReadable(context),
+          ),
           side: BorderSide(
-            color: ThalabPalette.readable(context, MusicSunny.ember),
+            color: ThalabPalette.readable(
+              context,
+              ThalabPalette.accentReadable(context),
+            ),
           ),
           shape: RoundedRectangleBorder(borderRadius: ThalabRadius.mdAll),
         ),

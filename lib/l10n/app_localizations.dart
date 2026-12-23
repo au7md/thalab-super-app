@@ -740,7 +740,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsFontSub.
   ///
   /// In ar, this message translates to:
-  /// **'Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.'**
+  /// **'Cairo الرسمي، وخياران لراحة عينك'**
   String get settingsFontSub;
 
   /// No description provided for @settingsFontOfficial.
@@ -764,7 +764,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWidgetsSub.
   ///
   /// In ar, this message translates to:
-  /// **'الكحلي العملي: الصلاة والصوتيات والاختصارات ورمضان، بشكلها وحجمها المعتمدين'**
+  /// **'الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين'**
   String get settingsWidgetsSub;
 
   /// No description provided for @widgetCustomTitle.
@@ -788,7 +788,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetCustomPreviewHint.
   ///
   /// In ar, this message translates to:
-  /// **'الصلاة ٤×٢ · الصوتيات ٤×١ · الاختصارات ورمضان ٢×٢'**
+  /// **'الصلاة والصوتيات ٤×٢ · الاختصارات ورمضان ٢×٢'**
   String get widgetCustomPreviewHint;
 
   /// No description provided for @widgetCustomSurface.
@@ -874,6 +874,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وردي'**
   String get widgetCustomAccentRose;
+
+  /// No description provided for @widgetCustomAccentPurple.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنفسجي'**
+  String get widgetCustomAccentPurple;
 
   /// No description provided for @widgetCustomRadius.
   ///
@@ -6285,6 +6291,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تجاهل التحديد الحالي'**
   String get trimmerSaveAsIsSub;
+
+  /// No description provided for @trimmerNameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم التسجيل الجديد'**
+  String get trimmerNameTitle;
+
+  /// No description provided for @trimmerNameBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يُحفظ أي ملف قبل تأكيد الاسم. عدّل المقترح أو اكتب اسمًا آخر.'**
+  String get trimmerNameBody;
+
+  /// No description provided for @trimmerNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم التسجيل'**
+  String get trimmerNameHint;
+
+  /// No description provided for @trimmerNameEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمًا أولًا'**
+  String get trimmerNameEmpty;
 
   /// No description provided for @trimmerSaved.
   ///
@@ -12430,6 +12460,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم حفظ التسجيل في Music/Thalab Recordings ✓'**
   String get recorderSavedToMusic;
+
+  /// No description provided for @recorderNameEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمًا أولًا'**
+  String get recorderNameEmpty;
+
+  /// No description provided for @recorderRenamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير الاسم ✓'**
+  String get recorderRenamed;
+
+  /// No description provided for @recorderShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر مشاركة هذا التسجيل'**
+  String get recorderShareFailed;
+
+  /// No description provided for @recorderSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} تسجيل • {duration} • {size}'**
+  String recorderSummary(int count, String duration, String size);
 
   /// No description provided for @recorderSaveFailed.
   ///
@@ -19070,7 +19124,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTextSizeSub.
   ///
   /// In ar, this message translates to:
-  /// **'حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات'**
+  /// **'يطبق بعد التأكيد على كل الشاشات فورًا'**
   String get settingsTextSizeSub;
 
   /// No description provided for @settingsTextSizeSmall.
@@ -19550,7 +19604,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmSoundSub.
   ///
   /// In ar, this message translates to:
-  /// **'خمسة أصوات منبّه حقيقية أو صوت من هاتفك'**
+  /// **'خمس نغمات منبّه حقيقية أو صوت من هاتفك'**
   String get alarmSoundSub;
 
   /// No description provided for @alarmGradual.
@@ -19829,35 +19883,35 @@ abstract class AppLocalizations {
   /// **'ستظهر إحصاءاتك بعد أول إيقاف للمنبّه'**
   String get alarmNoStats;
 
-  /// No description provided for @alarmSoundClassic.
+  /// No description provided for @alarmSoundMarimbaMorning.
   ///
   /// In ar, this message translates to:
-  /// **'الرقمي الكلاسيكي'**
-  String get alarmSoundClassic;
+  /// **'ماريمبا الصباح'**
+  String get alarmSoundMarimbaMorning;
 
-  /// No description provided for @alarmSoundTwinBell.
+  /// No description provided for @alarmSoundGlassBells.
   ///
   /// In ar, this message translates to:
-  /// **'جرس معدني مزدوج'**
-  String get alarmSoundTwinBell;
+  /// **'أجراس زجاجية'**
+  String get alarmSoundGlassBells;
 
-  /// No description provided for @alarmSoundRapid.
+  /// No description provided for @alarmSoundKalimbaWalk.
   ///
   /// In ar, this message translates to:
-  /// **'صفير سريع'**
-  String get alarmSoundRapid;
+  /// **'كاليمبا هادئة'**
+  String get alarmSoundKalimbaWalk;
 
-  /// No description provided for @alarmSoundTwoTone.
+  /// No description provided for @alarmSoundMusicBox.
   ///
   /// In ar, this message translates to:
-  /// **'نغمة ثنائية قوية'**
-  String get alarmSoundTwoTone;
+  /// **'صندوق الموسيقى'**
+  String get alarmSoundMusicBox;
 
-  /// No description provided for @alarmSoundBuzzer.
+  /// No description provided for @alarmSoundClassicRing.
   ///
   /// In ar, this message translates to:
-  /// **'طنين ثقيل'**
-  String get alarmSoundBuzzer;
+  /// **'رنين كلاسيكي قوي'**
+  String get alarmSoundClassicRing;
 
   /// No description provided for @alarmSoundBundled.
   ///
@@ -20102,7 +20156,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmSourceNote.
   ///
   /// In ar, this message translates to:
-  /// **'أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال.'**
+  /// **'نغمات المنبّه الخمس من Clipabay بترخيص CC0 (ملك عام): واحدة مدمجة وأربع تُنزّل مرة واحدة ثم تعمل دون اتصال.'**
   String get alarmSourceNote;
 
   /// No description provided for @recitationsTitle.
@@ -20426,8 +20480,38 @@ abstract class AppLocalizations {
   /// No description provided for @recitationsSourceNote.
   ///
   /// In ar, this message translates to:
-  /// **'الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها.'**
+  /// **'الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها. صور القرّاء من Wikimedia Commons بتراخيص حرة موثقة، ومن تعذّرت صورته يظهر بحرفه الأول.'**
   String get recitationsSourceNote;
+
+  /// No description provided for @recitationsMyLibrary.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتبتي'**
+  String get recitationsMyLibrary;
+
+  /// No description provided for @recitationsWirdToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم'**
+  String get recitationsWirdToday;
+
+  /// No description provided for @recitationsListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع'**
+  String get recitationsListen;
+
+  /// No description provided for @recitationsFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get recitationsFilterAll;
+
+  /// No description provided for @recitationsAdhanNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الأذان تقف التلاوة مؤقتًا ثم تستكمل من موضعها'**
+  String get recitationsAdhanNote;
 
   /// No description provided for @rafiqSearchKeywordsRecitations.
   ///

@@ -39,6 +39,7 @@ extension _QuranReaderIndex on _QuranPageReaderScreenState {
           currentSurah: firstSurah,
           currentJuz: currentJuz,
           isNight: _isNight,
+          localPages: _localPages,
         ),
       ),
     );
@@ -57,11 +58,15 @@ class _ReaderIndexSheet extends StatefulWidget {
   final int currentJuz;
   final bool isNight;
 
+  /// الصفحات المنزّلة، لعلامة صح بجانب السورة/الجزء المنزّل.
+  final Set<int> localPages;
+
   const _ReaderIndexSheet({
     required this.juz,
     required this.currentSurah,
     required this.currentJuz,
     required this.isNight,
+    required this.localPages,
   });
 
   @override
@@ -169,6 +174,9 @@ class _ReaderIndexSheetState extends State<_ReaderIndexSheet> {
                   final number = index + 1;
                   final page = _startPage(number);
                   final current = index == _currentIndex;
+                  final downloaded = widget.juz
+                      ? mushafJuzDownloaded(widget.localPages, number)
+                      : mushafSurahDownloaded(widget.localPages, number);
                   final title = widget.juz
                       ? _uiDigits(context, l10n.mushafJuzTitle(number))
                       : quran.getSurahNameArabic(number);
@@ -236,15 +244,27 @@ class _ReaderIndexSheetState extends State<_ReaderIndexSheet> {
                                         ),
                                 ),
                               ),
-                              if (current) ...[
-                                Icon(
-                                  Icons.check_rounded,
-                                  size: 19,
-                                  color: night
-                                      ? ThalabPalette.peach
-                                      : ThalabPalette.ember,
+                              if (downloaded) ...[
+                                Semantics(
+                                  label: l10n.onboardingPromiseOffline,
+                                  child: Container(
+                                    key: Key(
+                                      'mushaf_index_downloaded_check_$number',
+                                    ),
+                                    width: 24,
+                                    height: 24,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: ThalabPalette.sageDeep,
+                                    ),
+                                    child: const Icon(
+                                      Icons.check_rounded,
+                                      size: 15,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 8),
                               ],
                               Text(
                                 _uiDigits(context, l10n.mushafPageShort(page)),

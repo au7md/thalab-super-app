@@ -1,15 +1,10 @@
-// شاشة البحث الشامل — مسار مستقل.
-//
-// مفيش تاب ولا أيقونة هنا عن قصد: مكان الدخول قرار المستخدم. الشاشة
-// جاهزة إن الربط يبقى سطر واحد (`AppRoutes.push(context, AppRoute.search)`
-// أو زرار في أي شاشة).
+// شاشة بحث رفيق — تُفتح من بانر رفيق (`AppRoute.search`).
 //
 // قواعد ظاهرة للمستخدم:
-// - البحث في: الآيات، الأذكار، الملاحظات (خزنة مفتوحة + سريعة)،
-//   الأدوات وأقسام رفيق والإعدادات.
-// - ملاحظات الخزنة بتظهر بس لو الجيب مفتوح في الذاكرة؛ الشاشة
-//   **مابتفتحش** الجيب ولا بتطلب PIN، فمفيش فك تشفير من ورا
-//   المستخدم. الملاحظات السريعة محلية غير مشفّرة فتظهر دائمًا.
+// - البحث في رفيق فقط: الآيات، الأذكار، وأقسام رفيق التسعة.
+//   لا ملاحظات ولا أدوات «المزيد» ولا إعدادات هنا.
+// - شاشة الدخول بطاقات أقسام رفيق التسعة نفسها بوجهاتها الفعلية،
+//   فلا بطاقة فارغة ولا بوابة لتصنيف لا وجهة له.
 // - «آخر ما بحثت» محلي على الجهاز وبيتمسح بزرار.
 
 import 'dart:async';
@@ -20,19 +15,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_routes.dart';
 import '../../core/search_history.dart';
 import '../../core/theme.dart';
 import '../../core/unified_search.dart';
-import '../../core/vault2_models.dart';
-import '../../core/vault2_store.dart';
-import '../../core/vault_visibility.dart';
 import '../../l10n/app_localizations.dart';
-import '../more/more_registry.dart';
-import '../more/quick_notes_screen.dart';
-import '../more/system/app_settings_screen.dart';
 import '../rafiq/adhkar_hub_screen.dart';
 import '../rafiq/adhkar_reader_screen.dart';
 import '../rafiq/quran_screen.dart';
@@ -65,98 +53,25 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
   @override
   void initState() {
     super.initState();
-    // قفل الخزنة أو إخفاؤها أثناء فتح الشاشة ينعكس فورًا: الملاحظات
-    // تُمسح من الفهرس والنتائج، وأداة الخزنة المخفية تختفي.
-    Vault2Store.instance.addListener(_onVaultLockChanged);
-    VaultVisibility.hidden.addListener(_onVaultHiddenChanged);
     // بعد أول إطار: الترجمة والـTheme محتاجين الـcontext يكون جاهز.
     WidgetsBinding.instance.addPostFrameCallback((_) => _boot());
   }
 
-  void _onVaultLockChanged() {
-    if (Vault2Store.instance.unlocked) return;
-    _controller.wipeVaultNotes();
-    // الملاحظات السريعة ليست خزنة: تبقى معروضة بعد قفل الجيب.
-    _purgeResults(
-      (hit) =>
-          hit.doc.kind == UnifiedSearchKind.note &&
-          !hit.doc.id.startsWith(kQuickNoteDocPrefix),
-    );
-  }
-
-  void _onVaultHiddenChanged() {
-    if (!VaultVisibility.hidden.value) return;
-    _controller.wipeVaultTool();
-    _purgeResults(
-      (hit) =>
-          hit.doc.kind == UnifiedSearchKind.tool &&
-          (hit.doc.id == 'vault' ||
-              hit.doc.id == '${kSettingsDocPrefix}vault_secure' ||
-              hit.doc.id == '${kSettingsDocPrefix}vault_hidden'),
-    );
-  }
-
-  /// حذف نتائج معروضة فورًا (قفل/إخفاء) بلا انتظار بحث جديد،
-  /// وتحديث إجمالي تصنيفها حتى لا يبقى «شوف الكل» بعدد شبح.
-  void _purgeResults(bool Function(UnifiedSearchHit hit) test) {
-    final results = _results;
-    if (results == null || !results.hits.any(test)) return;
-    final hits = results.hits.where((hit) => !test(hit)).toList();
-    final totals = Map<UnifiedSearchKind, int>.of(results.totalsByKind);
-    for (final kind in UnifiedSearchKind.values) {
-      final removed = results.hits
-          .where((hit) => hit.doc.kind == kind && test(hit))
-          .length;
-      if (removed == 0) continue;
-      final remaining = hits.where((hit) => hit.doc.kind == kind).length;
-      final total = (totals[kind] ?? remaining + removed) - removed;
-      if (total <= 0) {
-        totals.remove(kind);
-      } else {
-        totals[kind] = total < remaining ? remaining : total;
-      }
-    }
-    if (!mounted) {
-      _results = UnifiedSearchResults(hits, totals);
-      return;
-    }
-    setState(() => _results = UnifiedSearchResults(hits, totals));
-  }
-
   Future<void> _boot() async {
     final l10n = AppLocalizations.of(context);
-    final store = Vault2Store.instance;
-    // حالة الإخفاء المحفوظة قبل بناء الفهرس، وإلا أداة خزنة مخفية
-    // تظهر لأن القيمة الحية لسه بافتراضيها قبل أول تحميل.
-    final vaultHidden = await VaultVisibility.load();
-    if (!mounted) return;
-    // ملاحظات الخزنة بتروح للبحث بس لو الجيب مفتوح أصلًا — بلا فتح
-    // ولا PIN. الملاحظات السريعة من تخزينها المحلي المعتمد مباشرة.
-    final items = store.unlocked ? store.items : const <Vault2Item>[];
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    final quickNotes = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-    _controller.ensureLoaded(
-      l10n: l10n,
-      vaultItems: items,
-      nowMs: DateTime.now().millisecondsSinceEpoch,
-      vaultHidden: vaultHidden,
-      quickNotes: [for (final n in quickNotes) (id: n.id, text: n.text)],
-    );
+    _controller.ensureLoaded(l10n: l10n);
     final recent = await SearchHistory.load();
     if (!mounted) return;
     setState(() {
       _recent = recent;
       _ready = true;
     });
-    // لا نفتح الكيبورد تلقائيًا: شاشة الدخول نفسها فيها اختصارات
+    // لا نفتح الكيبورد تلقائيًا: شاشة الدخول نفسها فيها أقسام رفيق
     // وآخر بحث، والكيبورد كان بيغطيها ويخليها تبان فاضية.
   }
 
   @override
   void dispose() {
-    Vault2Store.instance.removeListener(_onVaultLockChanged);
-    VaultVisibility.hidden.removeListener(_onVaultHiddenChanged);
     _timer?.cancel();
     _input.dispose();
     _focus.dispose();
@@ -180,10 +95,6 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
   }
 
   Future<void> _run(String query, {required bool remember}) async {
-    // دفاع أخير لو القفل حصل بلا إشعار وصلنا: لا بحث في ملاحظات
-    // خزنة مقفولة أبدًا.
-    if (!Vault2Store.instance.unlocked) _controller.wipeVaultNotes();
-    if (VaultVisibility.hidden.value) _controller.wipeVaultTool();
     // «شوف الكل» يعرض الكل فعلًا لا خمسين: سقف الآيات وحده ١٠٠٠
     // لأن كل نتيجة آية مقتطف مبني، وباقي التصنيفات محدودة بحجم
     // فهرسها المحلي أصلًا. العرض كسول (ListView.builder) فلا
@@ -242,10 +153,8 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         return;
       }
     }
-    if (hit.doc.kind == UnifiedSearchKind.tool &&
-        !MoreRegistry.all.any((t) => t.id == hit.doc.id) &&
-        !hit.doc.id.startsWith(kRafiqDocPrefix) &&
-        !hit.doc.id.startsWith(kSettingsDocPrefix)) {
+    if (hit.doc.kind == UnifiedSearchKind.section &&
+        !_sectionIds.contains(hit.doc.id)) {
       return;
     }
     await _rememberCurrentQuery();
@@ -269,21 +178,8 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
             ),
           ),
         );
-      case UnifiedSearchKind.tool:
-        await _openToolHit(hit.doc.id);
-      case UnifiedSearchKind.note:
-        if (hit.doc.id.startsWith(kQuickNoteDocPrefix)) {
-          await Navigator.push<void>(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => QuickNotesScreen(
-                initialNoteId: hit.doc.id.substring(kQuickNoteDocPrefix.length),
-              ),
-            ),
-          );
-        } else {
-          await AppRoutes.push(context, AppRoute.vault2);
-        }
+      case UnifiedSearchKind.section:
+        await _openSectionHit(hit.doc.id);
       case UnifiedSearchKind.dhikr:
         await _openDhikrHit(hit.doc.id);
     }
@@ -316,68 +212,73 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     await AppRoutes.push(context, AppRoute.adhkar);
   }
 
-  /// فتح نتيجة «أدوات وأقسام»: أداة «المزيد» بمسارها، وقسم رفيق
-  /// بشاشته، وإدخال إعدادات بشاشة الإعدادات (أو شاشته الأصلية
-  /// لمركز الإشعارات وسجل الأخطاء). شاشة الإعدادات لا تقبل مرساة
-  /// تمرير من خارجها، فتُفتح من أولها وبحثها الداخلي يكمل.
-  Future<void> _openToolHit(String id) async {
-    if (id.startsWith(kRafiqDocPrefix)) {
-      switch (id.substring(kRafiqDocPrefix.length)) {
-        case 'mushaf':
-          await AppRoutes.push(context, AppRoute.quran);
-        case 'adhkar':
-          await AppRoutes.push(context, AppRoute.adhkar);
-        case 'tasbih':
-          await AppRoutes.push(context, AppRoute.tasbih);
-        case 'qibla':
-          await AppRoutes.push(context, AppRoute.qibla);
-        case 'calendar':
-          await AppRoutes.push(context, AppRoute.hijriEvents);
-        case 'ramadan':
-          await AppRoutes.push(context, AppRoute.ramadanMode);
-        case 'rafiqi':
-          await Navigator.push<void>(
-            context,
-            MaterialPageRoute<void>(builder: (_) => const RafiqiScreen()),
-          );
-        case 'sadaqah':
-          await Navigator.push<void>(
-            context,
-            MaterialPageRoute<void>(builder: (_) => const SadaqahScreen()),
-          );
-        case 'recitations':
-          await Navigator.push<void>(
-            context,
-            MaterialPageRoute<void>(builder: (_) => const RecitationsScreen()),
-          );
-      }
-      return;
+  /// معرّفات أقسام رفيق التسعة كما في التغذية — نتيجة قسم خارجها
+  /// لا تُفتح ولا تدخل سجل البحث.
+  static const Set<String> _sectionIds = {
+    '${kRafiqDocPrefix}mushaf',
+    '${kRafiqDocPrefix}adhkar',
+    '${kRafiqDocPrefix}tasbih',
+    '${kRafiqDocPrefix}qibla',
+    '${kRafiqDocPrefix}calendar',
+    '${kRafiqDocPrefix}ramadan',
+    '${kRafiqDocPrefix}recitations',
+    '${kRafiqDocPrefix}rafiqi',
+    '${kRafiqDocPrefix}sadaqah',
+  };
+
+  /// فتح قسم رفيق بشاشته الفعلية نفسها التي يفتحها رفيق.
+  Future<void> _openSectionHit(String id) async {
+    switch (id) {
+      case '${kRafiqDocPrefix}mushaf':
+        await AppRoutes.push(context, AppRoute.quran);
+      case '${kRafiqDocPrefix}adhkar':
+        await AppRoutes.push(context, AppRoute.adhkar);
+      case '${kRafiqDocPrefix}tasbih':
+        await AppRoutes.push(context, AppRoute.tasbih);
+      case '${kRafiqDocPrefix}qibla':
+        await AppRoutes.push(context, AppRoute.qibla);
+      case '${kRafiqDocPrefix}calendar':
+        await AppRoutes.push(context, AppRoute.hijriEvents);
+      case '${kRafiqDocPrefix}ramadan':
+        await AppRoutes.push(context, AppRoute.ramadanMode);
+      case '${kRafiqDocPrefix}recitations':
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const RecitationsScreen()),
+        );
+      case '${kRafiqDocPrefix}rafiqi':
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const RafiqiScreen()),
+        );
+      case '${kRafiqDocPrefix}sadaqah':
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const SadaqahScreen()),
+        );
     }
-    if (id.startsWith(kSettingsDocPrefix)) {
-      switch (id.substring(kSettingsDocPrefix.length)) {
-        case 'notifications_center':
-          await AppRoutes.push(context, AppRoute.notificationsHub);
-        case 'error_log':
-          await AppRoutes.push(context, AppRoute.errorLog);
-        default:
-          await Navigator.push<void>(
-            context,
-            MaterialPageRoute<void>(builder: (_) => const AppSettingsScreen()),
-          );
-      }
-      return;
-    }
-    final match = MoreRegistry.all.where((t) => t.id == id);
-    if (match.isEmpty) return;
-    await match.first.open(context);
   }
+
+  /// أيقونة كل قسم في بطاقات شاشة الدخول ونتائجه.
+  IconData _sectionIcon(String id) => switch (id) {
+    '${kRafiqDocPrefix}mushaf' => Icons.menu_book_rounded,
+    '${kRafiqDocPrefix}adhkar' => Icons.spa_rounded,
+    '${kRafiqDocPrefix}tasbih' => Icons.donut_large_rounded,
+    '${kRafiqDocPrefix}qibla' => Icons.explore_rounded,
+    '${kRafiqDocPrefix}calendar' => Icons.calendar_month_rounded,
+    '${kRafiqDocPrefix}ramadan' => Icons.wb_twilight_rounded,
+    '${kRafiqDocPrefix}recitations' => Icons.headphones_rounded,
+    '${kRafiqDocPrefix}rafiqi' => Icons.favorite_rounded,
+    '${kRafiqDocPrefix}sadaqah' => Icons.volunteer_activism_rounded,
+    _ => Icons.grid_view_rounded,
+  };
 
   String _groupTitle(AppLocalizations l10n, UnifiedSearchKind kind) =>
       switch (kind) {
         UnifiedSearchKind.ayah => l10n.searchGroupAyahs,
         UnifiedSearchKind.dhikr => l10n.searchGroupAdhkar,
-        UnifiedSearchKind.note => l10n.searchGroupNotes,
-        UnifiedSearchKind.tool => l10n.searchGroupTools,
+        // أقسام رفيق تحت اسمه نفسه: لا «أدوات» في بحث رفيق.
+        UnifiedSearchKind.section => l10n.onboardingFeatureRafiqTitle,
       };
 
   String _digits(int value) => String.fromCharCodes(
@@ -498,38 +399,18 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
   IconData _kindIcon(UnifiedSearchKind kind) => switch (kind) {
     UnifiedSearchKind.ayah => Icons.menu_book_rounded,
     UnifiedSearchKind.dhikr => Icons.spa_rounded,
-    UnifiedSearchKind.note => Icons.sticky_note_2_rounded,
-    UnifiedSearchKind.tool => Icons.grid_view_rounded,
+    UnifiedSearchKind.section => Icons.grid_view_rounded,
   };
 
-  Future<void> _openKind(UnifiedSearchKind kind) async {
-    switch (kind) {
-      case UnifiedSearchKind.ayah:
-        await AppRoutes.push(context, AppRoute.quran);
-      case UnifiedSearchKind.dhikr:
-        await AppRoutes.push(context, AppRoute.adhkar);
-      case UnifiedSearchKind.note:
-        await Navigator.push<void>(
-          context,
-          MaterialPageRoute<void>(builder: (_) => const QuickNotesScreen()),
-        );
-      case UnifiedSearchKind.tool:
-        await Navigator.push<void>(
-          context,
-          MaterialPageRoute<void>(builder: (_) => const AppSettingsScreen()),
-        );
-    }
-  }
-
-  /// شاشة دخول كاملة حتى من غير سجل بحث: عنوان واضح، أربع بوابات
-  /// لتصنيفات البحث، آخر بحث إن وجد، وتذكير خصوصية هادئ. لا تعرض
-  /// أي محتوى خزنة؛ ملاحظاتها لا تدخل الفهرس إلا وهي مفتوحة أصلًا.
+  /// شاشة دخول كاملة حتى من غير سجل بحث: عنوان واضح، بطاقات أقسام
+  /// رفيق التسعة نفسها من التغذية (٣×٣ بلا خلية فارغة) وكل بطاقة
+  /// تفتح وجهتها الفعلية، آخر بحث إن وجد، وتذكير خصوصية هادئ.
   Widget _buildHome(AppLocalizations l10n, ThemeData theme) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
       children: [
         Text(
-          l10n.searchTitle,
+          l10n.rafiqBannerSearch,
           style: TextStyle(
             fontSize: 24,
             height: 1.25,
@@ -539,43 +420,48 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         ),
         const SizedBox(height: 18),
         GridView.count(
-          crossAxisCount: 2,
+          crossAxisCount: 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          childAspectRatio: 1.55,
+          childAspectRatio: 1.05,
           children: [
-            for (final kind in UnifiedSearchKind.values)
+            for (final doc in rafiqSectionSearchDocs(l10n))
               Material(
                 color: theme.cardColor,
                 borderRadius: BorderRadius.circular(20),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
-                  onTap: () => _openKind(kind),
+                  onTap: () => _openSectionHit(doc.id),
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         CircleAvatar(
-                          radius: 19,
+                          radius: 18,
                           backgroundColor: theme.colorScheme.primary.withValues(
                             alpha: 0.12,
                           ),
                           child: Icon(
-                            _kindIcon(kind),
+                            _sectionIcon(doc.id),
                             size: 20,
                             color: theme.colorScheme.primary,
                           ),
                         ),
+                        const SizedBox(height: 8),
                         Text(
-                          _groupTitle(l10n, kind),
-                          maxLines: 1,
+                          doc.title,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 13.5,
+                            height: 1.3,
                             fontWeight: FontWeight.w900,
                             color: ThalabPalette.text(context),
                           ),
@@ -658,8 +544,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  '${l10n.onboardingPromiseDataOnDevice} • '
-                  '${l10n.vaultEncryptedOnDevice}',
+                  l10n.onboardingPromiseDataOnDevice,
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.5,
@@ -677,7 +562,10 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
 
   Widget _buildResults(AppLocalizations l10n, ThemeData theme, String query) {
     final results = _results;
-    if (results == null) return const SizedBox.shrink();
+    // أثناء مهلة الكتابة لا منطقة فارغة: مؤشر هادئ حتى تصل النتائج.
+    if (results == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (results.isEmpty) {
       return Center(
         child: Padding(
@@ -843,7 +731,9 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                     alpha: 0.10,
                   ),
                   child: Icon(
-                    _kindIcon(hit.doc.kind),
+                    hit.doc.kind == UnifiedSearchKind.section
+                        ? _sectionIcon(hit.doc.id)
+                        : _kindIcon(hit.doc.kind),
                     size: 18,
                     color: theme.colorScheme.primary,
                   ),

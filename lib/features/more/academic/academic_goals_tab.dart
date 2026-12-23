@@ -198,7 +198,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
                 controller: nameCtrl,
                 decoration: _cornerFieldDecoration(
                   ctx,
-                  accent: ThalabPalette.ember,
+                  accent: ThalabPalette.accentReadable(context),
                   labelText: l10n.studentsExamNameHint,
                 ),
               ),
@@ -209,10 +209,11 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ThalabPalette.readable(
                       ctx,
-                      ThalabPalette.ember,
+                      ThalabPalette.accentReadable(context),
                     ),
                     side: BorderSide(
-                      color: ThalabPalette.ember.withValues(alpha: 0.5),
+                      color: ThalabPalette.accentReadable(context)
+                          .withValues(alpha: 0.5),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(
@@ -246,7 +247,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
               onPressed: () => Navigator.pop(ctx),
             ),
             _cornerConfirmButton(
-              accent: ThalabPalette.peach,
+              accent: ThalabPalette.accentSecondary(context),
               label: l10n.commonSave,
               onPressed: () async {
                 final name = nameCtrl.text.trim();
@@ -408,9 +409,9 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
       children: [
         Row(
           children: [
-            const MoreCornerIcon(
+            MoreCornerIcon(
               icon: Icons.event_note_rounded,
-              accent: ThalabPalette.ember,
+              accent: ThalabPalette.accentReadable(context),
               size: 42,
             ),
             const SizedBox(width: 11),
@@ -428,7 +429,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
               style: TextButton.styleFrom(
                 foregroundColor: ThalabPalette.readable(
                   context,
-                  ThalabPalette.ember,
+                  ThalabPalette.accentReadable(context),
                 ),
                 textStyle: const TextStyle(fontWeight: ThalabType.heavy),
               ),
@@ -442,7 +443,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
         if (upcoming.isEmpty)
           _cornerPanel(
             context,
-            accent: ThalabPalette.ember,
+            accent: ThalabPalette.accentReadable(context),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
@@ -484,12 +485,12 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
   }
 
   Color _examAccent(int days) => days < 0
-      ? ThalabPalette.clay
+      ? ThalabPalette.accentClay(context)
       : days <= 3
-      ? ThalabPalette.ember
+      ? ThalabPalette.accentReadable(context)
       : days <= 10
       ? ThalabPalette.gold
-      : ThalabPalette.orange;
+      : ThalabPalette.accent(context);
 
   Widget _examRow(BuildContext context, Map<String, dynamic> e, DateTime now) {
     final l10n = AppLocalizations.of(context);
@@ -543,7 +544,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
           _cornerIconButton(
             context,
             icon: Icons.delete_outline_rounded,
-            accent: ThalabPalette.ember,
+            accent: ThalabPalette.accentReadable(context),
             tooltip: l10n.studentsDeleteExam,
             onPressed: () async {
               final removed = Map<String, dynamic>.from(e);
@@ -876,7 +877,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
               _cornerIconButton(
                 context,
                 icon: Icons.delete_outline_rounded,
-                accent: ThalabPalette.ember,
+                accent: ThalabPalette.accentReadable(context),
                 tooltip: l10n.studentsDeleteSubject,
                 onPressed: () => _confirmRemoveSubject(i, name),
               ),
@@ -985,7 +986,10 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
           ),
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: ThalabPalette.readable(ctx, ThalabPalette.ember),
+              foregroundColor: ThalabPalette.readable(
+                ctx,
+                ThalabPalette.accentReadable(context),
+              ),
               textStyle: const TextStyle(fontWeight: ThalabType.heavy),
             ),
             onPressed: () => Navigator.pop(ctx, true),

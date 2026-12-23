@@ -99,9 +99,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   FajrPreAlarmSettings _fajrPre = const FajrPreAlarmSettings();
 
-  bool _afterPrayer = true;
+  /// أذكار بعد الصلاة لكل فرض: تفعيله ودقائقه داخل تخصيص
+  /// صلاته، لا سطرًا عامًا في تبويب الأذكار.
+  final Map<String, bool> _prayerAdhkar = {};
 
-  int _afterPrayerMins = RafiqNotificationsService.afterPrayerDefaultMins;
+  final Map<String, int> _prayerAdhkarMins = {};
 
   bool _dailyDhikr = true;
 
@@ -125,11 +127,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   bool _azkarSleep = true;
 
+  bool _azkarWaking = true;
+
   bool _wird = true;
 
   bool _hijriEvents = true;
 
-  int _mH = 6,
+  int _wkH = 5,
+      _wkM = 30,
+      _mH = 6,
       _mM = 0,
       _eH = 16,
       _eM = 30,

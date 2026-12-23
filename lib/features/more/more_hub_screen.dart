@@ -206,27 +206,31 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ],
                 const SizedBox(height: 14),
                 enter(_buildIdentity(context)),
-                const SizedBox(height: 13),
+                const SizedBox(height: 12),
                 enter(
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: MoreCornerCard(
-                          tool: student,
-                          badge: _cornerBadge(l10n, student.id),
-                          onTap: () => _openTool(student),
+                  // البطاقتان نفس الحجم حرفيًا: ارتفاع الصف
+                  // لأطولهما وتمتدّان إليه معًا.
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: MoreCornerCard(
+                            tool: student,
+                            badge: _cornerBadge(l10n, student.id),
+                            onTap: () => _openTool(student),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 13),
-                      Expanded(
-                        child: MoreCornerCard(
-                          tool: focus,
-                          badge: _cornerBadge(l10n, focus.id),
-                          onTap: () => _openTool(focus),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: MoreCornerCard(
+                            tool: focus,
+                            badge: _cornerBadge(l10n, focus.id),
+                            onTap: () => _openTool(focus),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 // إخفاء الخزنة من «المزيد» بطلب المستخدم: البطاقة
@@ -238,17 +242,18 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                       ? const SizedBox.shrink()
                       : Column(
                           children: [
-                            const SizedBox(height: 13),
+                            const SizedBox(height: 12),
                             enter(
                               MorePocketCard(
                                 tool: pocket,
+                                pattern: 3,
                                 onTap: () => _openTool(pocket),
                               ),
                             ),
                           ],
                         ),
                 ),
-                const SizedBox(height: 13),
+                const SizedBox(height: 12),
                 enter(
                   MoreToolCard(
                     key: const ValueKey('more-tool-alarm'),
@@ -256,6 +261,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     color: alarm.color,
                     title: alarm.titleFor(l10n),
                     subtitle: alarm.subtitleFor(l10n),
+                    seed: alarm.id,
+                    pattern: 4,
                     onTap: () => _openTool(alarm),
                   ),
                 ),
@@ -267,7 +274,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                for (final tool in toolbox) ...[
+                for (final (index, tool) in toolbox.indexed) ...[
                   enter(
                     MoreToolCard(
                       key: ValueKey('more-tool-${tool.id}'),
@@ -275,6 +282,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                       color: tool.color,
                       title: tool.titleFor(l10n),
                       subtitle: tool.subtitleFor(l10n),
+                      seed: tool.id,
+                      pattern: (5 + index) % 6,
                       onTap: () => _openTool(tool),
                     ),
                   ),
@@ -284,9 +293,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   MoreToolCard(
                     key: const ValueKey('more-tool-share'),
                     icon: Icons.share_rounded,
-                    color: MoreSunny.ember,
+                    color: ThalabPalette.accentReadable(context),
                     title: l10n.moreHubShareApp,
                     subtitle: l10n.moreHubShareSubtitle,
+                    seed: 'share',
+                    pattern: 4,
                     onTap: () => showShareAppSheet(context),
                   ),
                 ),
@@ -317,7 +328,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
           context,
           key: const ValueKey('more-shortcut-settings'),
           icon: Icons.settings_rounded,
-          color: MoreSunny.ember,
+          color: ThalabPalette.accentReadable(context),
           tooltip: l10n.commonSettings,
           onTap: () => _pushAndRefresh(const AppSettingsScreen()),
         ),
@@ -409,22 +420,13 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         if (mounted) _hub.refresh();
       },
       semanticLabel: l10n.profileTitle,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-        decoration: BoxDecoration(
-          gradient: ThalabPalette.heroGradient(context),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              // ليلًا ظل أسود هادئ لا توهّج بلون التمييز.
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.black.withValues(alpha: 0.22)
-                  : Colors.black.withValues(alpha: 0.06),
-              blurRadius: 18,
-              offset: const Offset(0, 7),
-            ),
-          ],
-        ),
+      // نفس سطح وشكل كل بطاقات الصفحة، بنقشها الخاص.
+      child: ThalabCardSurface(
+        color: ThalabPalette.accent(context),
+        seed: 'identity',
+        pattern: 0,
+        minHeight: 76,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
             // صورة المستخدم من جهازه إن اختارها، وإلا تعبير الثعلب؛
@@ -470,8 +472,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: ThalabPalette.onHero(context),
-                      fontSize: 18,
+                      color: ThalabPalette.text(context),
+                      fontSize: 17,
                       fontWeight: FontWeight.w900,
                       height: 1.35,
                     ),
@@ -482,8 +484,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: ThalabPalette.onHero(context)
-                          .withValues(alpha: 0.85),
+                      color: ThalabPalette.muted(context),
                       fontSize: 13,
                       height: 1.5,
                     ),
@@ -492,7 +493,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               ),
             ),
             const SizedBox(width: 8),
-            const MoreOpenArrow(color: MoreSunny.emberDeep),
+            MoreOpenArrow(color: ThalabPalette.accentDeep(context)),
           ],
         ),
       ),

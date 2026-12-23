@@ -82,19 +82,19 @@ extension _RamadanTimetable on _RamadanModeScreenState {
               ),
               Text(
                 imsak,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFFB83A18),
+                  color: ThalabPalette.accentReadable(context),
                 ),
               ),
               const SizedBox(width: 14),
               Text(
                 iftar,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFFF18A3C),
+                  color: ThalabPalette.accentSecondary(context),
                 ),
               ),
             ],
@@ -130,11 +130,11 @@ extension _RamadanTimetable on _RamadanModeScreenState {
             const SizedBox(height: 8),
             Text(
               l10n.ramadanSourceDefaultLocation,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 height: 1.6,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFFB83A18),
+                color: ThalabPalette.accentReadable(context),
               ),
             ),
           ],

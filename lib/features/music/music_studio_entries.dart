@@ -194,7 +194,8 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  MusicSunny.ember.withValues(alpha: _isDark ? 0.24 : 0.12),
+                  ThalabPalette.accentReadable(context)
+                      .withValues(alpha: _isDark ? 0.24 : 0.12),
                   _cardBg,
                 ],
                 begin: Alignment.topRight,
@@ -202,14 +203,18 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: MusicSunny.ember.withValues(alpha: 0.35),
+                color: ThalabPalette.accentReadable(context)
+                    .withValues(alpha: 0.35),
               ),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.headphones_rounded,
-                  color: MusicSunny.readable(context, MusicSunny.ember),
+                  color: MusicSunny.readable(
+                    context,
+                    ThalabPalette.accentReadable(context),
+                  ),
                   size: 26,
                 ),
                 const SizedBox(width: 12),

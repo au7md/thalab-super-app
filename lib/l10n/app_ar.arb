@@ -126,15 +126,15 @@
   "settingsThemeModeSub": "فاتح أو ليلي، بتأكيد قبل التفعيل",
   "settingsAccentTitle": "لون الثيم",
   "settingsFontTitle": "خط التطبيق",
-  "settingsFontSub": "Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.",
+  "settingsFontSub": "Cairo الرسمي، وخياران لراحة عينك",
   "settingsFontOfficial": "الرسمي",
   "settingsFontPreview": "الثعلب رفيقك في الصلاة والذكر · 12:30",
   "settingsWidgetsTitle": "ويدجت الشاشة الرئيسية",
-  "settingsWidgetsSub": "الكحلي العملي: الصلاة والصوتيات والاختصارات ورمضان، بشكلها وحجمها المعتمدين",
+  "settingsWidgetsSub": "الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين",
   "widgetCustomTitle": "قاعدة تخصيص الويدجت",
   "widgetCustomSub": "معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا",
   "widgetCustomPreview": "المعاينة",
-  "widgetCustomPreviewHint": "الصلاة ٤×٢ · الصوتيات ٤×١ · الاختصارات ورمضان ٢×٢",
+  "widgetCustomPreviewHint": "الصلاة والصوتيات ٤×٢ · الاختصارات ورمضان ٢×٢",
   "widgetCustomSurface": "السطح",
   "widgetCustomSurfaceNavy": "كحلي",
   "widgetCustomSurfaceLight": "فاتح",
@@ -149,6 +149,7 @@
   "widgetCustomAccentTeal": "أخضر مائي",
   "widgetCustomAccentBlue": "أزرق",
   "widgetCustomAccentRose": "وردي",
+  "widgetCustomAccentPurple": "بنفسجي",
   "widgetCustomRadius": "استدارة الحواف",
   "widgetCustomRadiusCompact": "أقل",
   "widgetCustomRadiusBalanced": "معتمدة",
@@ -2089,6 +2090,10 @@
   "trimmerSaveSelectedOnlySub": "قص الأطراف ثم الحفظ",
   "trimmerSaveAsIs": "احفظ الملف كما هو",
   "trimmerSaveAsIsSub": "تجاهل التحديد الحالي",
+  "trimmerNameTitle": "اسم التسجيل الجديد",
+  "trimmerNameBody": "لن يُحفظ أي ملف قبل تأكيد الاسم. عدّل المقترح أو اكتب اسمًا آخر.",
+  "trimmerNameHint": "اكتب اسم التسجيل",
+  "trimmerNameEmpty": "اكتب اسمًا أولًا",
   "trimmerSaved": "تم الحفظ في Music/Thalab Recordings ✓",
   "trimmerSaveFailed": "تعذر حفظ الملف، حاول مرة أخرى",
   "trimmerDiscardTitle": "تجاهل التعديلات؟",
@@ -4615,6 +4620,23 @@
     }
   },
   "recorderSavedToMusic": "تم حفظ التسجيل في Music/Thalab Recordings ✓",
+  "recorderNameEmpty": "اكتب اسمًا أولًا",
+  "recorderRenamed": "تم تغيير الاسم ✓",
+  "recorderShareFailed": "تعذر مشاركة هذا التسجيل",
+  "recorderSummary": "{count} تسجيل • {duration} • {size}",
+  "@recorderSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "recorderSaveFailed": "تعذر حفظ التسجيل",
   "recorderCancelTitle": "إلغاء التسجيل؟",
   "recorderCancelBody": "سيُحذف التسجيل الحالي ولا يمكن استرجاعه.",
@@ -7217,7 +7239,7 @@
   "settingsEnabled": "مفعّل",
   "settingsDisabled": "معطّل",
   "settingsTextSizeTitle": "حجم خط التطبيق",
-  "settingsTextSizeSub": "حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات",
+  "settingsTextSizeSub": "يطبق بعد التأكيد على كل الشاشات فورًا",
   "settingsTextSizeSmall": "أصغر",
   "settingsTextSizeNormal": "عادي",
   "settingsTextSizeLarge": "أكبر",
@@ -7342,7 +7364,7 @@
   "alarmPickDate": "اختر التاريخ",
   "alarmWake": "الاستيقاظ",
   "alarmSound": "الصوت",
-  "alarmSoundSub": "خمسة أصوات منبّه حقيقية أو صوت من هاتفك",
+  "alarmSoundSub": "خمس نغمات منبّه حقيقية أو صوت من هاتفك",
   "alarmGradual": "صوت متدرّج",
   "alarmGradualSub": "يبدأ أوضح تدريجيًا حتى يصل لقوته الكاملة",
   "alarmSunrise": "إضاءة الشروق",
@@ -7431,11 +7453,11 @@
     }
   },
   "alarmNoStats": "ستظهر إحصاءاتك بعد أول إيقاف للمنبّه",
-  "alarmSoundClassic": "الرقمي الكلاسيكي",
-  "alarmSoundTwinBell": "جرس معدني مزدوج",
-  "alarmSoundRapid": "صفير سريع",
-  "alarmSoundTwoTone": "نغمة ثنائية قوية",
-  "alarmSoundBuzzer": "طنين ثقيل",
+  "alarmSoundMarimbaMorning": "ماريمبا الصباح",
+  "alarmSoundGlassBells": "أجراس زجاجية",
+  "alarmSoundKalimbaWalk": "كاليمبا هادئة",
+  "alarmSoundMusicBox": "صندوق الموسيقى",
+  "alarmSoundClassicRing": "رنين كلاسيكي قوي",
   "alarmSoundBundled": "مدمج — يعمل دون اتصال",
   "alarmSoundDownload": "تنزيل مرة واحدة",
   "alarmSoundDownloaded": "منزّل — يعمل دون اتصال",
@@ -7528,7 +7550,7 @@
   "alarmWeekdayShortWed": "ر",
   "alarmWeekdayShortThu": "خ",
   "alarmWeekdayShortFri": "ج",
-  "alarmSourceNote": "أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال.",
+  "alarmSourceNote": "نغمات المنبّه الخمس من Clipabay بترخيص CC0 (ملك عام): واحدة مدمجة وأربع تُنزّل مرة واحدة ثم تعمل دون اتصال.",
   "recitationsTitle": "التلاوات القرآنية",
   "recitationsBrand": "الثعلب رفيق",
   "recitationsTagline": "استمع بهدوء",
@@ -7626,6 +7648,11 @@
     }
   },
   "recitationsCardSubEmpty": "تسعة قرّاء · سورة كاملة متصلة وآية بآية",
-  "recitationsSourceNote": "الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها.",
+  "recitationsSourceNote": "الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها. صور القرّاء من Wikimedia Commons بتراخيص حرة موثقة، ومن تعذّرت صورته يظهر بحرفه الأول.",
+  "recitationsMyLibrary": "مكتبتي",
+  "recitationsWirdToday": "ورد اليوم",
+  "recitationsListen": "استمع",
+  "recitationsFilterAll": "الكل",
+  "recitationsAdhanNote": "عند الأذان تقف التلاوة مؤقتًا ثم تستكمل من موضعها",
   "rafiqSearchKeywordsRecitations": "تلاوات تلاوة قراء استماع recitations"
 }

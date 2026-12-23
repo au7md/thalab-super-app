@@ -387,7 +387,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final favorites = AdhkarCategory(
       key: 'favorites',
       icon: Icons.favorite_rounded,
-      color: const Color(0xFFB83A18),
+      color: ThalabPalette.accentReadable(context),
       items: _favoriteItems,
     );
     final banner = _bannerCategory(l10n);
@@ -986,7 +986,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFFB83A18),
+                color: ThalabPalette.accentReadable(context),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(

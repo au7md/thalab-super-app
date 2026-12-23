@@ -91,7 +91,7 @@ data class AlarmEntry(
             title = o.optString("title"),
             body = o.optString("body"),
             soundKind = o.optString("soundKind", "raw"),
-            soundValue = o.optString("soundValue", "alarm_classic_digital"),
+            soundValue = o.optString("soundValue", "alarm_marimba_morning"),
             gradualVolume = o.optBoolean("gradualVolume", true),
             sunrise = o.optBoolean("sunrise", true),
             vibration = o.optString("vibration", "pulse"),
@@ -118,7 +118,7 @@ data class AlarmEntry(
                 wall = s("wall"),
                 title = s("title"), body = s("body"),
                 soundKind = s("soundKind", "raw"),
-                soundValue = s("soundValue", "alarm_classic_digital"),
+                soundValue = s("soundValue", "alarm_marimba_morning"),
                 gradualVolume = b("gradualVolume", true),
                 sunrise = b("sunrise", true), vibration = s("vibration", "pulse"),
                 snoozeMinutes = i("snoozeMinutes", 5).coerceIn(0, 30),
@@ -575,7 +575,7 @@ class AlarmService : Service() {
             AlarmScheduler.ACTION_SNOOZE -> snoozeRinging()
             "preview" -> preview(
                 intent.getStringExtra("soundKind") ?: "raw",
-                intent.getStringExtra("soundValue") ?: "alarm_classic_digital"
+                intent.getStringExtra("soundValue") ?: "alarm_marimba_morning"
             )
             "stopPreview" -> stopPreview()
             else -> {
@@ -680,9 +680,14 @@ class AlarmService : Service() {
             when {
                 kind == "file" && File(value).exists() -> mp.setDataSource(value)
                 else -> {
-                    val resId = resources.getIdentifier(
-                        "alarm_classic_digital", "raw", packageName
-                    )
+                    // الصوت المختار نفسه، والبديل المدمج عند
+                    // غياب المورد (اسم قديم محذوف مثلًا).
+                    var resId = resources.getIdentifier(value, "raw", packageName)
+                    if (resId == 0) {
+                        resId = resources.getIdentifier(
+                            "alarm_marimba_morning", "raw", packageName
+                        )
+                    }
                     mp.setDataSource(
                         this,
                         Uri.parse("android.resource://$packageName/$resId")
@@ -697,7 +702,7 @@ class AlarmService : Service() {
             if (gradual) rampVolume()
         } catch (e: Exception) {
             Log.e(ALARM_TAG, "alarm playback failed, trying bundled", e)
-            if (kind != "raw") play("raw", "alarm_classic_digital", gradual)
+            if (kind != "raw") play("raw", "alarm_marimba_morning", gradual)
         }
     }
 
@@ -779,9 +784,14 @@ class AlarmService : Service() {
             when {
                 kind == "file" && File(value).exists() -> mp.setDataSource(value)
                 else -> {
-                    val resId = resources.getIdentifier(
-                        "alarm_classic_digital", "raw", packageName
-                    )
+                    // الصوت المختار نفسه، والبديل المدمج عند
+                    // غياب المورد (اسم قديم محذوف مثلًا).
+                    var resId = resources.getIdentifier(value, "raw", packageName)
+                    if (resId == 0) {
+                        resId = resources.getIdentifier(
+                            "alarm_marimba_morning", "raw", packageName
+                        )
+                    }
                     mp.setDataSource(
                         this,
                         Uri.parse("android.resource://$packageName/$resId")
@@ -792,7 +802,7 @@ class AlarmService : Service() {
             mp.start()
         } catch (e: Exception) {
             Log.e(ALARM_TAG, "preview playback failed, trying bundled", e)
-            if (kind != "raw") playPreview("raw", "alarm_classic_digital")
+            if (kind != "raw") playPreview("raw", "alarm_marimba_morning")
         }
     }
 
@@ -1103,7 +1113,7 @@ object AlarmChannel {
                         } else {
                             val kind = call.argument<String>("kind") ?: "raw"
                             val value = call.argument<String>("value")
-                                ?: "alarm_classic_digital"
+                                ?: "alarm_marimba_morning"
                             val intent = Intent(activity, AlarmService::class.java)
                                 .setAction("preview")
                                 .putExtra("soundKind", kind)

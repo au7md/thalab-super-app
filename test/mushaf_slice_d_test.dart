@@ -70,7 +70,13 @@ void main() {
         initialPage: 20,
         isKhatmahMode: true,
         khatmaPlanId: 'khatma-1',
-        onDownloadAllRequested: () {},
+        onDownloadAllRequested: ({onProgress}) async =>
+            const MushafDownloadResult(
+              fromPage: 1,
+              toPage: 604,
+              downloaded: 604,
+              missing: 0,
+            ),
       ),
     );
     // وضع الختمة داخل صفحة القراءة: حبة «صفحة ٢٠ / ٦٠٤ •
@@ -112,29 +118,27 @@ void main() {
     await _pump(tester);
     expect(find.text('اكتب رقمًا من ١ إلى ٦٠٤'), findsOneWidget);
 
-    // رقم صحيح بأرقام عربية: انتقال فعلي لصفحة ٢٢. هي خارج
-    // ورد اليوم (١–٢١) فلا تُعلَّم من هنا: الزر يعيد لصفحة
-    // الورد الحالية ٢٠ بدل أي زر إتمام.
+    // رقم صحيح بأرقام عربية: انتقال فعلي لصفحة ٢٢، وهي بعد
+    // نهاية ورد اليوم (١–٢١) وقد مرّ بصفحتيه المتبقيتين
+    // ٢٠ و٢١، فالزر «إتمام الورد» لا عودة لبداية الورد.
     await tester.enterText(find.byType(TextField), '٢٢');
     await tester.tap(find.text('انتقال'));
     await _pump(tester, 8);
     expect(find.text('الانتقال لصفحة'), findsNothing);
     expect(find.text('٢٢'), findsOneWidget);
-    expect(find.bySemanticsLabel('أكمل ورد اليوم من صفحة ٢٠'), findsOneWidget);
-    expect(find.bySemanticsLabel('أكملت الصفحة'), findsNothing);
-    expect(find.bySemanticsLabel('إتمام الورد ✓'), findsNothing);
-
-    // الرجوع لصفحة الورد ثم إتمامها ينقل للتالية ٢١، وعندها
-    // فقط يصبح الزر «إتمام الورد» لأنها آخر متبقية.
-    await tester.tap(find.bySemanticsLabel('أكمل ورد اليوم من صفحة ٢٠'));
-    await _pump(tester, 8);
-    expect(find.text('٢٠'), findsOneWidget);
-    expect(find.bySemanticsLabel('أكملت الصفحة'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('أكملت الصفحة'));
-    await _pump(tester, 8);
-    expect(find.text('٢١'), findsOneWidget);
     expect(find.bySemanticsLabel('إتمام الورد ✓'), findsOneWidget);
     expect(find.bySemanticsLabel('أكملت الصفحة'), findsNothing);
+
+    // صح واحدة تحسب ٢٠ و٢١ معًا وتبقى مكانها في ٢٢.
+    await tester.tap(find.bySemanticsLabel('إتمام الورد ✓'));
+    await _pump(tester, 8);
+    expect(find.text('٢٢'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    final plan =
+        (jsonDecode(prefs.getString('khatma_plan_v1')!) as List).single as Map;
+    expect(plan['completedPages'], [
+      for (var page = 1; page <= 21; page++) page,
+    ]);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
@@ -165,7 +169,16 @@ void main() {
 
     await renderScreen(
       tester,
-      QuranPageReaderScreen(initialPage: 20, onDownloadAllRequested: () {}),
+      QuranPageReaderScreen(
+        initialPage: 20,
+        onDownloadAllRequested: ({onProgress}) async =>
+            const MushafDownloadResult(
+              fromPage: 1,
+              toPage: 604,
+              downloaded: 604,
+              missing: 0,
+            ),
+      ),
     );
     // نفس الصفحة والخطة، لكن بلا وضع ختمة: لا «أكملت الصفحة»
     // ولا «إتمام الورد» ولا تقدم ورد، والشريط السفلي الهادئ

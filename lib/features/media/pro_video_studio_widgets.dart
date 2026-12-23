@@ -64,9 +64,13 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                 height: 50,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: GallerySunny.orange.withValues(alpha: 0.18),
+                    color: ThalabPalette.accent(context)
+                        .withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: GallerySunny.orange, width: 2.5),
+                    border: Border.all(
+                      color: ThalabPalette.accent(context),
+                      width: 2.5,
+                    ),
                   ),
                 ),
               ),
@@ -129,7 +133,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: GallerySunny.orange,
+                        color: ThalabPalette.accent(context),
                         borderRadius: BorderRadius.horizontal(
                           left: Radius.circular(10),
                         ),
@@ -184,7 +188,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: GallerySunny.orange,
+                        color: ThalabPalette.accent(context),
                         borderRadius: BorderRadius.horizontal(
                           right: Radius.circular(10),
                         ),
@@ -265,14 +269,18 @@ class _ToolTabBtn extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: selected
                 ? LinearGradient(
-                    colors: [GallerySunny.orange, GallerySunny.peach],
+                    colors: [
+                      ThalabPalette.accent(context),
+                      ThalabPalette.accentSecondary(context),
+                    ],
                   )
                 : null,
             borderRadius: BorderRadius.circular(18),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: GallerySunny.orange.withValues(alpha: 0.35),
+                      color: ThalabPalette.accent(context)
+                          .withValues(alpha: 0.35),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),

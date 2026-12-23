@@ -510,8 +510,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               l10n.videoStudioDiscard,
-              style: const TextStyle(
-                color: GallerySunny.ember,
+              style: TextStyle(
+                color: ThalabPalette.accentReadable(context),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -567,11 +567,14 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
           actions: [
             TextButton.icon(
               onPressed: (_ready && !_exporting) ? _exportVideo : null,
-              icon: Icon(Icons.check_rounded, color: GallerySunny.orange),
+              icon: Icon(
+                Icons.check_rounded,
+                color: ThalabPalette.accent(context),
+              ),
               label: Text(
                 l10n.commonSave,
                 style: TextStyle(
-                  color: GallerySunny.orange,
+                  color: ThalabPalette.accent(context),
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
@@ -602,9 +605,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
                           icon: const Icon(Icons.refresh_rounded, size: 18),
                           label: Text(l10n.commonRetry),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: GallerySunny.orange,
+                            foregroundColor: ThalabPalette.accent(context),
                             side: BorderSide(
-                              color: GallerySunny.orange.withValues(alpha: 0.6),
+                              color: ThalabPalette.accent(context)
+                                  .withValues(alpha: 0.6),
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -617,7 +621,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
                 : !_ready
                 ? Center(
                     child: CircularProgressIndicator(
-                      color: GallerySunny.orange,
+                      color: ThalabPalette.accent(context),
                     ),
                   )
                 : _buildEditor(currentPosSec),
@@ -635,7 +639,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
                     height: 26,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: GallerySunny.orange,
+                      color: ThalabPalette.accent(context),
                     ),
                   ),
                 ),

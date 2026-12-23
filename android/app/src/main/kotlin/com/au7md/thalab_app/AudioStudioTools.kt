@@ -21,11 +21,51 @@ import kotlin.math.pow
 /** أدوات الاستوديو الصوتي: الموجة الحقيقية + التحويل إلى AAC لأي صيغة. */
 object AudioStudioTools {
 
+    /** يفتح مصدرًا بمساره إن كان مقروءًا، وإلا برابط محتواه. */
+    fun setExtractorSource(
+        context: Context,
+        extractor: MediaExtractor,
+        path: String,
+        uri: String
+    ) {
+        val file = File(path)
+        if (path.isNotEmpty() && file.canRead()) {
+            extractor.setDataSource(path)
+        } else if (uri.isNotEmpty()) {
+            extractor.setDataSource(context, Uri.parse(uri), null)
+        } else {
+            extractor.setDataSource(path)
+        }
+    }
+
+    /** مدة ملف صوتي بالمللي ثانية من النظام، أو 0 إن تعذرت معرفتها. */
+    fun durationMs(context: Context, path: String, uri: String): Long {
+        val retriever = android.media.MediaMetadataRetriever()
+        return try {
+            val file = File(path)
+            if (path.isNotEmpty() && file.canRead()) {
+                retriever.setDataSource(path)
+            } else if (uri.isNotEmpty()) {
+                retriever.setDataSource(context, Uri.parse(uri))
+            } else {
+                return 0L
+            }
+            retriever.extractMetadata(
+                android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
+            )?.toLongOrNull() ?: 0L
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "AudioStudioTools: duration failed", e)
+            0L
+        } finally {
+            try { retriever.release() } catch (_: Exception) {}
+        }
+    }
+
     /** هل أول مسار صوتي في الملف AAC (يمكن قصه بدون إعادة ترميز)؟ */
-    fun isAacSource(path: String): Boolean {
+    fun isAacSource(context: Context, path: String, uri: String = ""): Boolean {
         val extractor = MediaExtractor()
         return try {
-            extractor.setDataSource(path)
+            setExtractorSource(context, extractor, path, uri)
             var aac = false
             for (i in 0 until extractor.trackCount) {
                 val mime = extractor.getTrackFormat(i).getString(MediaFormat.KEY_MIME) ?: ""
@@ -48,12 +88,12 @@ object AudioStudioTools {
      * ويأخذ أعلى سعة، فيكون سريعاً حتى مع الملفات الطويلة.
      * القيم المرجعة بين 0 و 1 (مُطبَّعة).
      */
-    fun computeWaveform(path: String, bars: Int): DoubleArray {
+    fun computeWaveform(context: Context, path: String, uri: String, bars: Int): DoubleArray {
         val out = DoubleArray(bars)
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
-            extractor.setDataSource(path)
+            setExtractorSource(context, extractor, path, uri)
             var trackIdx = -1
             var fmt: MediaFormat? = null
             for (i in 0 until extractor.trackCount) {

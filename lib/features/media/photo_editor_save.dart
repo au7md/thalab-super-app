@@ -47,7 +47,7 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
               child: Text(
                 l10n.editorSaveCopyAnyway,
                 style: TextStyle(
-                  color: GallerySunny.orange,
+                  color: ThalabPalette.accent(context),
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -170,8 +170,8 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               l10n.editorDiscard,
-              style: const TextStyle(
-                color: GallerySunny.ember,
+              style: TextStyle(
+                color: ThalabPalette.accentReadable(context),
                 fontWeight: FontWeight.bold,
               ),
             ),

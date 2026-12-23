@@ -137,9 +137,9 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: Text(l10n.commonRetry),
               style: OutlinedButton.styleFrom(
-                foregroundColor: GallerySunny.orange,
+                foregroundColor: ThalabPalette.accent(context),
                 side: BorderSide(
-                  color: GallerySunny.orange.withValues(alpha: 0.6),
+                  color: ThalabPalette.accent(context).withValues(alpha: 0.6),
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -152,7 +152,7 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
     }
     if (_file == null) {
       return Center(
-        child: CircularProgressIndicator(color: GallerySunny.orange),
+        child: CircularProgressIndicator(color: ThalabPalette.accent(context)),
       );
     }
     return GestureDetector(
@@ -202,9 +202,10 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: Text(AppLocalizations.of(context).commonRetry),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: GallerySunny.orange,
+                      foregroundColor: ThalabPalette.accent(context),
                       side: BorderSide(
-                        color: GallerySunny.orange.withValues(alpha: 0.6),
+                        color: ThalabPalette.accent(context)
+                            .withValues(alpha: 0.6),
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),

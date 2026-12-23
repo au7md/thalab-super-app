@@ -47,8 +47,10 @@ const Map<String, int> _silentKotlinCatches = <String, int>{
   'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt': 9,
   'android/app/src/main/kotlin/com/au7md/thalab_app/AudioForegroundService.kt':
       5,
-  'android/app/src/main/kotlin/com/au7md/thalab_app/AudioStudioTools.kt': 6,
-  'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt': 18,
+  'android/app/src/main/kotlin/com/au7md/thalab_app/AudioStudioTools.kt':
+      7, // +تحرير retriever عند فحص مدة
+  'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt':
+      21, // +تنظيف ملفات/تحرير مسجل
   'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgetUpdater.kt': 1,
   'android/app/src/main/kotlin/com/au7md/thalab_app/Vault2Picker.kt': 3,
 };
