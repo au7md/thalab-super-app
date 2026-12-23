@@ -449,6 +449,8 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
             _importFlow();
           },
         ),
+        const SizedBox(height: 14),
+        _vaultSettingsGroup(context, l10n.vaultSettingsDanger),
         const SizedBox(height: 8),
         _vaultActionRow(
           context,

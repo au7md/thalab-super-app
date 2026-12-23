@@ -41,12 +41,15 @@ extension _Vault2HomePart on _Vault2ScreenState {
           onPressed: _lockNow,
         ),
       ],
-      bottomBar: _vaultPrimaryButton(
-        context,
-        label: l10n.vaultAddToVault,
-        icon: Icons.add_rounded,
-        onPressed: _busy ? null : _showAddSheet,
-      ),
+      // عند الفراغ زر الحالة الفارغة وحده يكفي — بلا ازدواج.
+      bottomBar: items.isEmpty
+          ? null
+          : _vaultPrimaryButton(
+              context,
+              label: l10n.vaultAddToVault,
+              icon: Icons.add_rounded,
+              onPressed: _busy ? null : _showAddSheet,
+            ),
       body: items.isEmpty
           ? _vaultEmptyState(
               context,

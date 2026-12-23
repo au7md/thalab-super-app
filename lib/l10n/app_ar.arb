@@ -3178,15 +3178,6 @@
   "vaultCodeReenter": "أعد إدخال الرمز للتأكيد",
   "vaultDrawPatternHint": "ارسم النمط بتمرير إصبعك على النقاط",
   "vaultTextCodeHint": "اكتب النص أو العبارة السرية",
-  "vaultOpenSubtitleMinutes": "مفتوحة الآن — تُقفل بعد {minutes} دقائق خمول",
-  "@vaultOpenSubtitleMinutes": {"placeholders": {"minutes": {"type": "int"}}},
-  "vaultSettingsSecurity": "الأمان",
-  "vaultSettingsBackup": "النسخ المشفرة",
-  "vaultBioSettingsSub": "اختيارية فقط — لا تُفعَّل إلا بطلبك",
-  "vaultAutoLock": "القفل التلقائي",
-  "vaultAutoLockSub": "يُقفل الجيب بعد مدة الخمول دي",
-  "vaultAutoLockMinutes": "{minutes} د",
-  "@vaultAutoLockMinutes": {"placeholders": {"minutes": {"type": "int"}}},
   "vaultSearchInsideHint": "ابحث داخل الخزنة…",
   "vaultEncryptedOnDevice": "مشفّرة على جهازك",
   "vaultItemsInDrawers": "{count} عنصرًا محفوظًا في ٤ أدراج",
@@ -7239,5 +7230,27 @@
   "settingsGroupNotificationsSub": "الأذان والأذكار والتنبيهات",
   "settingsGroupDataSub": "النسخ والجيب والخصوصية",
   "settingsGroupExperienceSub": "الاهتزاز والحركة والتحديثات والتركيز",
-  "settingsGroupAboutSub": "المصادر والتراخيص والمساعدة والإصدار"
+  "settingsGroupAboutSub": "المصادر والتراخيص والمساعدة والإصدار",
+  "vaultOpenSubtitleMinutes": "{minutes, plural, =1{مفتوحة الآن — تُقفل بعد دقيقة خمول} other{مفتوحة الآن — تُقفل بعد {minutes} دقائق خمول}}",
+  "@vaultOpenSubtitleMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultSettingsSecurity": "الأمان",
+  "vaultSettingsBackup": "النسخ المشفرة",
+  "vaultSettingsDanger": "منطقة الخطر",
+  "vaultBioSettingsSub": "اختيارية فقط — لا تُفعَّل إلا بطلبك",
+  "vaultAutoLock": "القفل التلقائي",
+  "vaultAutoLockSub": "يُقفل الجيب بعد مدة الخمول هذه",
+  "vaultAutoLockMinutes": "{minutes} د",
+  "@vaultAutoLockMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

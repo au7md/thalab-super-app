@@ -355,6 +355,8 @@ extension _Vault2DesignPart on _Vault2ScreenState {
         borderRadius: BorderRadius.circular(99),
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),
@@ -364,6 +366,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
                 Icon(
