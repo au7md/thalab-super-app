@@ -13,9 +13,18 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
 
-Widget _app() => MaterialApp(
-  theme: ThalabTheme.lightTheme,
-  locale: LocaleController.arabic,
+Widget _app({
+  Locale locale = LocaleController.arabic,
+  bool dark = false,
+  double textScale = 1,
+}) => MaterialApp(
+  theme: dark ? ThalabTheme.darkTheme : ThalabTheme.lightTheme,
+  locale: locale,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: TextScaler.linear(textScale)),
+    child: child!,
+  ),
   supportedLocales: LocaleController.supported,
   localizationsDelegates: const [
     AppLocalizations.delegate,
@@ -26,11 +35,17 @@ Widget _app() => MaterialApp(
   home: const AppSettingsScreen(),
 );
 
-Future<void> _pump(WidgetTester t) async {
-  t.view.physicalSize = const Size(1080, 2340);
+Future<void> _pump(
+  WidgetTester t, {
+  Locale locale = LocaleController.arabic,
+  bool dark = false,
+  double textScale = 1,
+  Size size = const Size(1080, 2340),
+}) async {
+  t.view.physicalSize = size;
   t.view.devicePixelRatio = 2.75;
   addTearDown(t.view.reset);
-  await t.pumpWidget(_app());
+  await t.pumpWidget(_app(locale: locale, dark: dark, textScale: textScale));
   for (var i = 0; i < 5; i++) {
     await t.pump(const Duration(milliseconds: 200));
   }
@@ -56,6 +71,7 @@ void main() {
     ThemeController.instance.mode.value = ThemeMode.light;
     ThemeController.instance.font.value = ThalabFont.cairo;
     ThemeController.instance.textScale.value = 1.0;
+    ThemeController.instance.accent.value = ThalabAccentPreset.foxOrange;
     ThemeController.instance.reduceMotion.value = false;
   });
 
@@ -74,6 +90,8 @@ void main() {
       expect(find.text(group), findsOneWidget, reason: group);
     }
     // مجموعة المظهر مفتوحة، وباقي المحتوى مطوي لا يزحم الشاشة.
+    expect(find.text('كل شيء مرتب في ست مجموعات'), findsOneWidget);
+    expect(find.text('فاتح · Cairo · عادي'), findsOneWidget);
     expect(find.text('وضع المظهر'), findsOneWidget);
     expect(find.text('تفعيل كل التنبيهات'), findsNothing);
     expect(t.takeException(), isNull);
@@ -118,6 +136,47 @@ void main() {
     expect(ThemeController.instance.textScale.value, 1.15);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('app_text_scale'), 1.15);
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
+
+  testWidgets('الإلغاء يرد المعلّق، واللون واللغة بالتأكيد فقط', (t) async {
+    await _pump(t);
+    await _tapVisible(t, find.text('ليلي'));
+    expect(find.text('بانتظار التأكيد'), findsWidgets);
+    await _tapVisible(t, find.text('إلغاء').first);
+    expect(ThemeController.instance.mode.value, ThemeMode.light);
+    expect(find.text('بانتظار التأكيد'), findsNothing);
+
+    await _tapVisible(t, find.bySemanticsLabel('الأزرق الملكي'));
+    expect(ThemeController.instance.accent.value, ThalabAccentPreset.foxOrange);
+    await _tapVisible(t, find.text('تأكيد وتفعيل').first);
+    expect(ThemeController.instance.accent.value, ThalabAccentPreset.royalBlue);
+
+    await _tapVisible(t, find.text('اللغة / Language'));
+    await _tapVisible(t, find.text('English').last);
+    expect(LocaleController.instance.locale.value, LocaleController.arabic);
+    await _tapVisible(t, find.text('إلغاء').first);
+    expect(LocaleController.instance.locale.value, LocaleController.arabic);
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
+
+  testWidgets('إنجليزي داكن بأكبر خط وضيق بلا فيض', (t) async {
+    ThemeController.instance.mode.value = ThemeMode.dark;
+    LocaleController.instance.locale.value = LocaleController.english;
+    await _pump(
+      t,
+      locale: LocaleController.english,
+      dark: true,
+      textScale: 1.6,
+      size: const Size(880, 2340),
+    );
+    expect(find.text('Everything arranged in six groups'), findsOneWidget);
+    expect(find.text('Dark · Cairo · Normal'), findsOneWidget);
+    await _tapVisible(t, find.text('اللغة / Language'));
+    expect(find.text('App language'), findsOneWidget);
+    expect(find.text('العربية'), findsWidgets);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });

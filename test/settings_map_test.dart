@@ -242,12 +242,12 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('معاينة الثيم المصغّرة تعرض كل لون قبل التفعيل', (t) async {
+    testWidgets('نقاط لون الهوية تعرض كل لون قبل التفعيل', (t) async {
       await _pump(t);
-      // شاشات مصغّرة للوضع (فاتح/ليلي/نظام) ولكل لون من الخمسة.
+      // نقاط الألوان الخمسة بدلالاتها، واسم الحالي ظاهر كقيمة.
       expect(find.text('برتقالي الثعلب'), findsOneWidget);
-      expect(find.text('الأزرق الملكي'), findsOneWidget);
-      expect(find.text('الياقوتي الدافئ'), findsOneWidget);
+      expect(find.bySemanticsLabel('الأزرق الملكي'), findsOneWidget);
+      expect(find.bySemanticsLabel('الياقوتي الدافئ'), findsOneWidget);
       expect(find.textContaining('فاتح'), findsWidgets);
       expect(t.takeException(), isNull);
       await unmountScreen(t);

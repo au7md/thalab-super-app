@@ -11094,6 +11094,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose, then confirm — nothing changes before that';
 
   @override
+  String get settingsSubtitle => 'Everything arranged in six groups';
+
+  @override
+  String get settingsAwaitingConfirmation => 'Awaiting confirmation';
+
+  @override
+  String get settingsEnabled => 'Enabled';
+
+  @override
+  String get settingsDisabled => 'Disabled';
+
+  @override
   String get settingsTextSizeTitle => 'App text size';
 
   @override

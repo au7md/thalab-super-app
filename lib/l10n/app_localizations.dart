@@ -19037,6 +19037,30 @@ abstract class AppLocalizations {
   /// **'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد'**
   String get settingsPendingHint;
 
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل شيء مرتب في ست مجموعات'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsAwaitingConfirmation.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التأكيد'**
+  String get settingsAwaitingConfirmation;
+
+  /// No description provided for @settingsEnabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل'**
+  String get settingsEnabled;
+
+  /// No description provided for @settingsDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'معطّل'**
+  String get settingsDisabled;
+
   /// No description provided for @settingsTextSizeTitle.
   ///
   /// In ar, this message translates to:
