@@ -274,6 +274,24 @@ class _KhatmaPlan {
         chunk.every((item) => item == page || completedPages.contains(item));
   }
 
+  /// صفحات ورد اليوم التي مرّ بها القارئ حتى [page]: قلب
+  /// الصفحات يدويًا بلا صح ثم ضغطة صح قبل نهاية الورد أو
+  /// عندها أو بعدها تحسبها كلها مرة واحدة.
+  List<int> wardPagesThrough(int page) => mushafKhatmaPagesThrough(
+    sequence: sequencePages,
+    ward: currentWardChunkPages,
+    page: page,
+  );
+
+  /// هل [page] قبل ورد اليوم في تسلسل القراءة (لم يصل إليه
+  /// بعد)؟ عندها فقط تعيد علامة الصح لبداية الورد.
+  bool isBeforeCurrentWard(int page) {
+    final chunk = currentWardChunkPages;
+    if (chunk.isEmpty) return false;
+    final sequence = sequencePages;
+    return sequence.indexOf(page) < sequence.indexOf(chunk.first);
+  }
+
   _KhatmaPlan copyWith({
     String? mode,
     int? goalDays,

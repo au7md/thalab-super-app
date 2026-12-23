@@ -23,7 +23,7 @@ import '../core/corrupt_json_quarantine.dart';
 import '../core/error_log.dart';
 
 /// دفع لقطة بيانات حقيقية للويدجت الأربع المعتمدة فقط (الصلاة،
-/// الصوتيات، الاختصارات، عدّاد رمضان) عبر
+/// الصوتيات، الاختصارات) عبر
 /// نفس قناة الويدجت القائمة. أفعال ويدجت محذوفة قديمة متراكمة
 /// (عدّ سبحة، «التالي» في الأذكار، «آمين» الصدقة) تُزامَن مرة
 /// واحدة إلى تخزين التطبيق نفسه عند فتحه، فلا يضيع فعل سابق.
@@ -35,7 +35,7 @@ import '../core/error_log.dart';
 /// أيامًا. لا صور معرض ولا محتوى جيب في أي لقطة؛ وصورة «ذكرى
 /// المعرض» القديمة (ويدجت محذوفة) تُمسح من الجهاز عند أول دفع.
 /// اللقطة تحمل فقط ما ترسمه الأربع: موقع وهجري 14 يومًا للصلاة،
-/// رمضان، صوتيات بموضعها ومدتها، وقاعدة التخصيص من «المزيد».
+/// صوتيات بموضعها ومدتها، وقاعدة التخصيص من «المزيد».
 abstract final class WidgetSnapshotService {
   static const MethodChannel _channel = MethodChannel(
     'com.au7md.thalab_app/widgets',
@@ -63,6 +63,12 @@ abstract final class WidgetSnapshotService {
       do {
         _dirty = false;
         await _purgeDeletedMemoryThumb();
+        // من اختار لون ثيمه قبل مزامنة الويدجت: لمستها تلحق
+        // لونه مرة واحدة، ثم يبقى تخصيصه اليدوي حرًا.
+        final prefs = await SharedPreferences.getInstance();
+        await WidgetCustomization.syncAccentFromAppPreset(
+          prefs.getString('app_accent_preset') ?? 'foxOrange',
+        );
         await _applyPendingActions();
         final snapshot = await _build();
         await _channel.invokeMethod('saveSnapshot', {
@@ -326,7 +332,6 @@ abstract final class WidgetSnapshotService {
         ? ''
         : lastAudioPath.split('/').last.replaceAll(RegExp(r'\.[^.]+$'), '');
 
-    final ramadan = widgetRamadanState(now, hijriOffset);
     final custom = await WidgetCustomization.load();
     final hijriDays = [
       for (var i = 0; i < 14; i++) _hijriEntry(now, i, hijriOffset),
@@ -348,14 +353,6 @@ abstract final class WidgetSnapshotService {
         'percent': khatmaPercent,
         'currentPage': currentPage,
         'juz': juz,
-      },
-      'ramadan': {
-        'inRamadan': ramadan.inRamadan,
-        'hijriDay': ramadan.hijriDay,
-        'daysUntil': ramadan.daysUntil,
-        // يوم الحساب: الويدجت تنقص العدّاد بنفسها بعد منتصف
-        // الليل من هذا الأساس، بلا حاجة لفتح التطبيق.
-        'computedDay': _dayKey(now),
       },
       'music': {
         'title': musicTitle,

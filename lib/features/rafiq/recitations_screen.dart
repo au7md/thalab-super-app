@@ -78,11 +78,34 @@ class RecitationsScreen extends StatefulWidget {
 class _RecitationsScreenState extends State<RecitationsScreen> {
   final _search = TextEditingController();
   String _query = '';
+  bool _searchOpen = false;
+  int _segment = 0; // 0 السور، 1 مكتبتي
+  int _filter = 0; // الكل/المكية/المدنية/المنزّلة/المفضلة
+  Set<String> _downloadedKeys = {};
+  final _downloading = <String, double>{};
 
   @override
   void initState() {
     super.initState();
     unawaited(RecitationsController.instance.ensureLoaded());
+    unawaited(_refreshDownloaded());
+  }
+
+  Future<void> _refreshDownloaded() async {
+    try {
+      final items = await RecitationsController.instance.downloadedItems();
+      if (!mounted) return;
+      setState(() => _downloadedKeys = items.map((i) => i.key).toSet());
+    } catch (e) {
+      // تعذّر قراءة المنزّلات لا يعطّل الركن؛ الفلتر يظهر فارغًا.
+      ErrorLog.instance.record(
+        'recitations: downloaded list failed',
+        StackTrace.current,
+        kind: 'recitations',
+        where: 'recitations:downloaded-list',
+        errorType: '${e.runtimeType}',
+      );
+    }
   }
 
   @override
@@ -96,39 +119,66 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     final l10n = AppLocalizations.of(context);
     final c = RecitationsController.instance;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.recitationsTitle)),
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.recitationsTitle),
+            Text(
+              '${l10n.recitationsBrand} · ${l10n.recitationsRecitersCount}',
+              style: TextStyle(
+                fontSize: 11.5,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: l10n.recitationsSearchHint,
+            icon: Icon(
+              _searchOpen ? Icons.close_rounded : Icons.search_rounded,
+            ),
+            onPressed: () => setState(() {
+              _searchOpen = !_searchOpen;
+              if (!_searchOpen) {
+                _query = '';
+                _search.clear();
+              }
+            }),
+          ),
+        ],
+      ),
       body: AnimatedBuilder(
         animation: c,
         builder: (context, _) {
-          final searching = _query.trim().isNotEmpty;
+          final searching = _searchOpen && _query.trim().isNotEmpty;
           return Column(
             children: [
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
-                    Text(
-                      '${l10n.recitationsBrand} · ${l10n.recitationsTagline}',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _search,
-                      decoration: InputDecoration(
-                        hintText: l10n.recitationsSearchHint,
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(99),
+                    if (_searchOpen) ...[
+                      TextField(
+                        controller: _search,
+                        autofocus: true,
+                        decoration: InputDecoration(
+                          hintText: l10n.recitationsSearchHint,
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
+                        onChanged: (v) => setState(() => _query = v),
                       ),
-                      onChanged: (v) => setState(() => _query = v),
-                    ),
+                      const SizedBox(height: 8),
+                    ],
                     if (searching) ..._searchResults(context, l10n),
                     if (!searching) ...[
-                      if (c.resume != null) _continueCard(context, l10n, c),
+                      if (c.resume != null) _resumeStrip(context, l10n, c),
+                      _wirdRow(context, l10n, c),
                       _section(
                         context,
                         l10n.recitationsReciters,
@@ -139,65 +189,33 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                           ),
                         ),
                       ),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 10,
-                              crossAxisSpacing: 10,
-                              childAspectRatio: 1.72,
-                            ),
-                        itemCount: 6,
-                        itemBuilder: (context, i) =>
-                            _reciterTile(context, kQuranReciters[i], i),
-                      ),
-                      _section(context, l10n.recitationsExplore),
-                      GridView.count(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        mainAxisExtent: 54,
-                        children: [
-                          _chip(
-                            context,
-                            l10n.recitationsBySurah,
-                            Icons.menu_book_rounded,
-                            () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const _SurahsScreen(),
-                              ),
-                            ),
+                      _reciterRail(context, c),
+                      const SizedBox(height: 14),
+                      SegmentedButton<int>(
+                        key: const Key('recitations_segment'),
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: 0,
+                            label: Text(l10n.recitationsSurahs),
                           ),
-                          _chip(
-                            context,
-                            l10n.recitationsFavorites,
-                            Icons.favorite_rounded,
-                            () => _openLibrary(context, 0),
-                          ),
-                          _chip(
-                            context,
-                            l10n.recitationsPlaylists,
-                            Icons.queue_music_rounded,
-                            () => _openLibrary(context, 1),
-                          ),
-                          _chip(
-                            context,
-                            l10n.recitationsDownloaded,
-                            Icons.download_done_rounded,
-                            () => _openLibrary(context, 2),
+                          ButtonSegment(
+                            value: 1,
+                            label: Text(l10n.recitationsMyLibrary),
                           ),
                         ],
+                        selected: {_segment},
+                        onSelectionChanged: (s) =>
+                            setState(() => _segment = s.single),
                       ),
-                      _section(context, l10n.recitationsFeatured),
-                      _itemTile(
-                        context,
-                        RecitationItem(kQuranReciters.first.edition, 55),
-                      ),
-                      const SizedBox(height: 12),
+                      if (_segment == 0) ...[
+                        const SizedBox(height: 10),
+                        _filters(context, l10n),
+                        const SizedBox(height: 10),
+                        _surahRows(context, l10n, c),
+                      ] else
+                        ..._libraryRows(context, l10n, c),
+                      const SizedBox(height: 14),
                       Text(
                         l10n.recitationsSourceNote,
                         style: TextStyle(
@@ -244,95 +262,453 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     ];
   }
 
-  Widget _continueCard(
+  /// شريط استكمال نحيف بضغطة واحدة كما في التصوّر المدمج.
+  Widget _resumeStrip(
     BuildContext context,
     AppLocalizations l10n,
     RecitationsController c,
   ) {
     final resume = c.resume!;
     final total = quran.getVerseCount(resume.item.surah);
+    final fraction = total == 0 ? 0.0 : (resume.verse / total).clamp(0.0, 1.0);
     return Container(
-      margin: const EdgeInsets.only(top: 14),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 6),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [_greenDeep, _green, Color(0xFFD98A2B)],
-          stops: [0, 0.72, 1.35],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: _greenDeep,
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.recitationsContinue,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _surahName(context, resume.item.surah),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          Text(
-            '${_reciterName(context, resume.item.reciter)} · ${l10n.recitationsMurattalHafs} · ${l10n.recitationsVerseOf('${resume.verse}', '$total')}',
-            style: const TextStyle(color: Colors.white70, fontSize: 12.5),
-          ),
-          const SizedBox(height: 12),
-          Row(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () async {
+          unawaited(c.playResume());
+          await _openPlayer(context);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          child: Row(
             children: [
-              IconButton.filled(
-                tooltip: l10n.quranAudioPlay,
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: _greenDeep,
-                  minimumSize: const Size(48, 48),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
                 ),
-                onPressed: () async {
-                  unawaited(c.playResume());
-                  await _openPlayer(context);
-                },
-                icon: const Icon(Icons.play_arrow_rounded),
+                child: const Icon(Icons.play_arrow_rounded, color: _greenDeep),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 11),
               Expanded(
-                child: Container(
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: Colors.white30,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FractionallySizedBox(
-                    widthFactor: total == 0
-                        ? 0
-                        : (resume.verse / total).clamp(0.0, 1.0),
-                    child: Container(
-                      decoration: BoxDecoration(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${l10n.recitationsContinue}: ${_surahName(context, resume.item.surah)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(99),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
-                  ),
+                    Text(
+                      '${_reciterName(context, resume.item.reciter)} · ${l10n.recitationsVerseOf('${resume.verse}', '$total')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        value: fraction,
+                        minHeight: 4,
+                        backgroundColor: Colors.white24,
+                        valueColor: const AlwaysStoppedAnimation(
+                          Color(0xFFEEBD7D),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: 10),
               Text(
-                l10n.recitationsStoppedHere,
-                style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                '${(fraction * 100).round()}%',
+                style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _wirdRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    RecitationsController c,
+  ) {
+    final surah = wirdSurahForWeekday(DateTime.now().weekday);
+    final reciter = quranReciterByEdition(c.settings.reciterEdition);
+    final item = RecitationItem(reciter.edition, surah);
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+        border: Border.all(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.eco_rounded, size: 19, color: _green),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: l10n.recitationsWirdToday,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  TextSpan(
+                    text:
+                        ' · ${_surahName(context, surah)} · ${_reciterName(context, reciter)}',
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: _greenDeep,
+              foregroundColor: Colors.white,
+              visualDensity: VisualDensity.compact,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+            onPressed: () => _playAndOpen(context, item, queue: [item]),
+            child: Text(l10n.recitationsListen),
           ),
         ],
       ),
     );
+  }
+
+  String _shortName(BuildContext context, QuranReciter r) {
+    final words = _reciterName(context, r).split(' ');
+    return words.length > 2
+        ? words.sublist(words.length - 2).join(' ')
+        : words.last;
+  }
+
+  Widget _reciterRail(BuildContext context, RecitationsController c) {
+    return SizedBox(
+      height: 88,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: kQuranReciters.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final r = kQuranReciters[i];
+          final selected = c.settings.reciterEdition == r.edition;
+          return InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => c.selectReciter(r.edition),
+            onLongPress: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => _ReciterScreen(reciter: r)),
+            ),
+            child: SizedBox(
+              width: 68,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(
+                        color: selected ? _greenDeep : Colors.transparent,
+                        width: 2.5,
+                      ),
+                    ),
+                    child: _avatar(context, r, i, size: 46),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    _shortName(context, r),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                      color: selected
+                          ? _green
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _filters(BuildContext context, AppLocalizations l10n) {
+    final labels = [
+      l10n.recitationsFilterAll,
+      l10n.recitationsMakki,
+      l10n.recitationsMadani,
+      '${l10n.recitationsDownloaded} ✓',
+      '${l10n.recitationsFavorites} ♡',
+    ];
+    return SizedBox(
+      height: 38,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: labels.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 7),
+        itemBuilder: (context, i) => ChoiceChip(
+          label: Text(labels[i]),
+          selected: _filter == i,
+          showCheckmark: false,
+          onSelected: (_) => setState(() => _filter = i),
+        ),
+      ),
+    );
+  }
+
+  List<int> _filteredSurahs(RecitationsController c) {
+    final edition = c.settings.reciterEdition;
+    return [
+      for (var s = 1; s <= 114; s++)
+        if (switch (_filter) {
+          1 => quran.getPlaceOfRevelation(s) == 'Makkah',
+          2 => quran.getPlaceOfRevelation(s) != 'Makkah',
+          3 => _downloadedKeys.contains('$edition|$s'),
+          4 => c.favItems.contains('$edition|$s'),
+          _ => true,
+        })
+          s,
+    ];
+  }
+
+  Widget _surahRows(
+    BuildContext context,
+    AppLocalizations l10n,
+    RecitationsController c,
+  ) {
+    final surahs = _filteredSurahs(c);
+    if (surahs.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(l10n.recitationsNoResults, textAlign: TextAlign.center),
+      );
+    }
+    final reciter = quranReciterByEdition(c.settings.reciterEdition);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < surahs.length; i++) ...[
+            if (i > 0) const Divider(height: 1, indent: 58),
+            _compactSurahRow(context, l10n, c, reciter, surahs[i]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _compactSurahRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    RecitationsController c,
+    QuranReciter reciter,
+    int surah,
+  ) {
+    final item = RecitationItem(reciter.edition, surah);
+    final makki = quran.getPlaceOfRevelation(surah) == 'Makkah';
+    final playing = c.current == item && c.isPlaying;
+    final downloaded = _downloadedKeys.contains(item.key);
+    final progress = _downloading[item.key];
+    return InkWell(
+      onTap: () => _playAndOpen(
+        context,
+        item,
+        queue: [
+          for (var s = surah; s <= 114; s++) RecitationItem(reciter.edition, s),
+        ],
+      ),
+      onLongPress: () => _chooseReciterForSurah(context, surah),
+      child: Container(
+        color: playing ? _green.withValues(alpha: 0.10) : null,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        child: Row(
+          children: [
+            _numBadge(context, surah),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _surahName(context, surah),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  Text(
+                    '${makki ? l10n.recitationsMakki : l10n.recitationsMadani} · ${l10n.recitationsVersesCount('${quran.getVerseCount(surah)}')} · ${_shortName(context, reciter)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (playing)
+              const Icon(Icons.graphic_eq_rounded, color: _green, size: 20)
+            else if (progress != null)
+              SizedBox(
+                width: 40,
+                child: LinearProgressIndicator(value: progress),
+              )
+            else if (downloaded)
+              Tooltip(
+                message: l10n.recitationsDownloadedMark,
+                child: const Icon(
+                  Icons.download_done_rounded,
+                  color: _green,
+                  size: 20,
+                ),
+              )
+            else
+              IconButton(
+                tooltip: l10n.recitationsDownload,
+                icon: const Icon(Icons.download_rounded, size: 20),
+                onPressed: () async {
+                  setState(() => _downloading[item.key] = 0);
+                  try {
+                    await c.download(
+                      item,
+                      onProgress: (f) {
+                        if (mounted) {
+                          setState(() => _downloading[item.key] = f);
+                        }
+                      },
+                    );
+                  } catch (e) {
+                    ErrorLog.instance.record(
+                      'recitations: surah download failed',
+                      StackTrace.current,
+                      kind: 'recitations',
+                      where: 'recitations:download-surah',
+                      errorType: '${e.runtimeType}',
+                    );
+                    if (mounted && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.quranAudioPlayFailed)),
+                      );
+                    }
+                  } finally {
+                    if (mounted) {
+                      setState(() => _downloading.remove(item.key));
+                    }
+                    await _refreshDownloaded();
+                  }
+                },
+              ),
+            IconButton(
+              tooltip: l10n.recitationsFavorites,
+              icon: Icon(
+                c.favItems.contains(item.key)
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                size: 20,
+                color: c.favItems.contains(item.key)
+                    ? const Color(0xFFC2410C)
+                    : null,
+              ),
+              onPressed: () => c.toggleFavItem(item),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _libraryRows(
+    BuildContext context,
+    AppLocalizations l10n,
+    RecitationsController c,
+  ) {
+    final entries = <(IconData, String, String, int)>[
+      (
+        Icons.favorite_rounded,
+        l10n.recitationsFavorites,
+        '${c.favReciters.length + c.favItems.length}',
+        0,
+      ),
+      (
+        Icons.queue_music_rounded,
+        l10n.recitationsPlaylists,
+        '${c.playlists.length}',
+        1,
+      ),
+      (
+        Icons.download_done_rounded,
+        l10n.recitationsDownloaded,
+        '${_downloadedKeys.length}',
+        2,
+      ),
+    ];
+    return [
+      const SizedBox(height: 12),
+      Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (var i = 0; i < entries.length; i++) ...[
+              if (i > 0) const Divider(height: 1, indent: 58),
+              ListTile(
+                leading: _numBadgeIcon(context, entries[i].$1),
+                title: Text(
+                  entries[i].$2,
+                  style: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+                subtitle: Text(entries[i].$3),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _openLibrary(context, entries[i].$4),
+              ),
+            ],
+          ],
+        ),
+      ),
+      _section(context, l10n.recitationsFeatured),
+      _itemTile(context, RecitationItem(kQuranReciters.first.edition, 55)),
+    ];
   }
 
   Widget _section(
@@ -342,13 +718,13 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     VoidCallback? onAction,
   }) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 18, 2, 10),
+      padding: const EdgeInsets.fromLTRB(2, 16, 2, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
             ),
           ),
           if (action != null)
@@ -358,96 +734,18 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     );
   }
 
-  Widget _chip(
+  Widget _avatar(
     BuildContext context,
-    String label,
-    IconData icon,
-    VoidCallback onTap,
-  ) {
-    return OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        alignment: AlignmentDirectional.centerStart,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      icon: Icon(icon, size: 19),
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      onPressed: onTap,
-    );
-  }
-
-  Widget _avatar(BuildContext context, QuranReciter r, int index) {
-    final name = _reciterName(context, r);
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: _reciterColors[index % _reciterColors.length],
-        borderRadius: BorderRadius.circular(14),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        name.characters.first,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-    );
-  }
-
-  Widget _reciterTile(BuildContext context, QuranReciter r, int index) {
-    final l10n = AppLocalizations.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => _ReciterScreen(reciter: r))),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              _avatar(context, r, index),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _reciterName(context, r),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w900,
-                        height: 1.35,
-                      ),
-                    ),
-                    Text(
-                      l10n.recitationsMurattalHafs,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    QuranReciter r,
+    int index, {
+    double size = 44,
+  }) => _reciterAvatar(context, r, size: size);
 
   Widget _reciterRow(BuildContext context, QuranReciter r, int index) {
     final l10n = AppLocalizations.of(context);
     final c = RecitationsController.instance;
     return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         leading: _avatar(context, r, index),
         title: Text(
@@ -480,6 +778,7 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     final l10n = AppLocalizations.of(context);
     final makki = quran.getPlaceOfRevelation(surah) == 'Makkah';
     return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         leading: _numBadge(context, surah),
         title: Text(
@@ -498,8 +797,13 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
   Widget _itemTile(BuildContext context, RecitationItem item) {
     final c = RecitationsController.instance;
     return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
-        leading: _numBadge(context, item.surah),
+        leading: _avatar(
+          context,
+          item.reciter,
+          kQuranReciters.indexOf(item.reciter),
+        ),
         title: Text(
           _surahName(context, item.surah),
           style: const TextStyle(fontWeight: FontWeight.w900),
@@ -551,6 +855,58 @@ Widget _numBadge(BuildContext context, int n) {
   );
 }
 
+/// صورة القارئ الحقيقية الموثقة، أو بديل حرفي آمن عند
+/// تعذّر حقّ الصورة (الشاطري) أو فشل تحميل الأصل.
+Widget _reciterAvatar(
+  BuildContext context,
+  QuranReciter r, {
+  double size = 44,
+}) {
+  final index = kQuranReciters.indexOf(r);
+  final letter = Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: _reciterColors[index % _reciterColors.length],
+      borderRadius: BorderRadius.circular(size * 0.32),
+    ),
+    alignment: Alignment.center,
+    child: Text(
+      _reciterName(context, r).characters.first,
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: size * 0.42,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+  );
+  final asset = r.photoAsset;
+  if (asset == null) return letter;
+  return ClipRRect(
+    borderRadius: BorderRadius.circular(size * 0.32),
+    child: Image.asset(
+      asset,
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => letter,
+    ),
+  );
+}
+
+Widget _numBadgeIcon(BuildContext context, IconData icon) {
+  return Container(
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(
+      color: _green.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(13),
+    ),
+    alignment: Alignment.center,
+    child: Icon(icon, color: _green, size: 20),
+  );
+}
+
 Widget _miniPlayer(
   BuildContext context,
   AppLocalizations l10n,
@@ -561,59 +917,92 @@ Widget _miniPlayer(
     top: false,
     child: Container(
       margin: const EdgeInsets.fromLTRB(14, 6, 14, 12),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: _greenDeep,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
       ),
-      child: Row(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton.filled(
-            tooltip: c.isPlaying ? l10n.quranAudioPause : l10n.quranAudioPlay,
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: _greenDeep,
-            ),
-            onPressed: c.togglePlay,
-            icon: Icon(
-              c.loadingSource
-                  ? Icons.hourglass_top_rounded
-                  : c.isPlaying
-                  ? Icons.pause_rounded
-                  : Icons.play_arrow_rounded,
-            ),
+          StreamBuilder<Duration>(
+            stream: c.player.positionStream,
+            builder: (context, snap) {
+              final duration = c.player.duration ?? Duration.zero;
+              final fraction = duration.inMilliseconds == 0
+                  ? 0.0
+                  : ((snap.data ?? c.player.position).inMilliseconds /
+                            duration.inMilliseconds)
+                        .clamp(0.0, 1.0);
+              return LinearProgressIndicator(
+                value: fraction,
+                minHeight: 3,
+                backgroundColor: Colors.white24,
+                valueColor: const AlwaysStoppedAnimation(Color(0xFFEEBD7D)),
+              );
+            },
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: InkWell(
-              onTap: () => _openPlayer(context),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${_surahName(context, item.surah)} · ${_reciterName(context, item.reciter)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 13.5,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                _reciterAvatar(context, item.reciter, size: 40),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _openPlayer(context),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${_surahName(context, item.surah)} · ${_reciterName(context, item.reciter)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        Text(
+                          '${l10n.recitationsVerseOf('${c.currentVerse}', '${quran.getVerseCount(item.surah)}')} · ${l10n.recitationsPlayingBackground}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    '${l10n.recitationsVerseOf('${c.currentVerse}', '${quran.getVerseCount(item.surah)}')} · ${l10n.recitationsPlayingBackground}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+                IconButton.filled(
+                  tooltip: c.isPlaying
+                      ? l10n.quranAudioPause
+                      : l10n.quranAudioPlay,
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: _greenDeep,
                   ),
-                ],
-              ),
+                  onPressed: c.togglePlay,
+                  icon: Icon(
+                    c.loadingSource
+                        ? Icons.hourglass_top_rounded
+                        : c.isPlaying
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.recitationsUpNext,
+                  color: Colors.white,
+                  onPressed: () => _openPlayer(context),
+                  icon: const Icon(Icons.keyboard_arrow_up_rounded),
+                ),
+              ],
             ),
-          ),
-          IconButton(
-            tooltip: l10n.recitationsUpNext,
-            color: Colors.white,
-            onPressed: () => _openPlayer(context),
-            icon: const Icon(Icons.keyboard_arrow_up_rounded),
           ),
         ],
       ),
@@ -623,33 +1012,71 @@ Widget _miniPlayer(
 
 Future<void> _chooseReciterForSurah(BuildContext context, int surah) async {
   final l10n = AppLocalizations.of(context);
+  final c = RecitationsController.instance;
   final chosen = await showModalBottomSheet<QuranReciter>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (context) => SafeArea(
-      child: ListView(
-        shrinkWrap: true,
-        children: [
-          ListTile(
-            title: Text(
-              '${_surahName(context, surah)} · ${l10n.recitationsReciters}',
-              style: const TextStyle(fontWeight: FontWeight.w900),
-            ),
-          ),
-          for (final r in kQuranReciters)
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.82,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
             ListTile(
-              title: Text(_reciterName(context, r)),
-              subtitle: Text(
-                '${l10n.recitationsMurattalHafs} · ${r.hasFullSurahFile ? l10n.quranAudioModeSurah : l10n.quranAudioModeAyah}',
+              title: Text(
+                '${_surahName(context, surah)} · ${l10n.recitationsReciters}',
+                style: const TextStyle(fontWeight: FontWeight.w900),
               ),
-              onTap: () => Navigator.pop(context, r),
             ),
-        ],
+            for (final r in kQuranReciters)
+              ListTile(
+                leading: _reciterAvatar(context, r),
+                title: Text(
+                  _reciterName(context, r),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                subtitle: Text(
+                  '${l10n.recitationsMurattalHafs} · ${r.hasFullSurahFile ? l10n.quranAudioModeSurah : l10n.quranAudioModeAyah}',
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FutureBuilder<bool>(
+                      future: c.isDownloaded(RecitationItem(r.edition, surah)),
+                      builder: (context, snap) => snap.data == true
+                          ? const Icon(
+                              Icons.download_done_rounded,
+                              color: _green,
+                              size: 19,
+                            )
+                          : const SizedBox(width: 19),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      c.settings.reciterEdition == r.edition
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      color: c.settings.reciterEdition == r.edition
+                          ? _green
+                          : null,
+                    ),
+                  ],
+                ),
+                onTap: () => Navigator.pop(context, r),
+              ),
+          ],
+        ),
       ),
     ),
   );
   if (chosen != null && context.mounted) {
-    await _playAndOpen(context, RecitationItem(chosen.edition, surah));
+    await c.selectReciter(chosen.edition);
+    if (context.mounted) {
+      await _playAndOpen(context, RecitationItem(chosen.edition, surah));
+    }
   }
 }
 
@@ -750,6 +1177,7 @@ class _ReciterScreenState extends State<_ReciterScreen> {
                 children: [
                   Card(
                     child: ListTile(
+                      leading: _reciterAvatar(context, r, size: 52),
                       title: Text(
                         _reciterName(context, r),
                         style: const TextStyle(fontWeight: FontWeight.w900),
@@ -1353,6 +1781,20 @@ class _RecitationPlayerScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+              const SizedBox(height: 14),
+              Card(
+                child: ListTile(
+                  leading: _numBadgeIcon(
+                    context,
+                    Icons.notifications_paused_rounded,
+                  ),
+                  title: Text(
+                    l10n.recitationsAdhanNote,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: Text(l10n.recitationsPlayingBackground),
+                ),
+              ),
             ],
           );
         },
@@ -1383,16 +1825,38 @@ class _RecitationPlayerScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              '${l10n.recitationsBrand} · ${_surahName(context, item.surah)} · ${l10n.recitationsVerseOf('$verse', '$total')}',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+          Row(
+            children: [
+              _reciterAvatar(context, item.reciter, size: 46),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${_surahName(context, item.surah)} · ${l10n.recitationsVerseOf('$verse', '$total')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      '${l10n.recitationsBrand} · ${_reciterName(context, item.reciter)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
           if (c.settings.showVerseText) ...[
             const SizedBox(height: 10),
@@ -1479,15 +1943,16 @@ class _RecitationPlayerScreen extends StatelessWidget {
               IconButton(
                 tooltip: l10n.quranAudioBack,
                 color: Colors.white,
-                onPressed: ayahMode ? () => c.step(-1) : () => c.seekBy(-10),
-                icon: Icon(
-                  ayahMode
-                      ? Icons.skip_previous_rounded
-                      : Icons.replay_10_rounded,
-                  size: 30,
-                ),
+                onPressed: () => c.step(-1),
+                icon: const Icon(Icons.skip_previous_rounded, size: 28),
               ),
-              const SizedBox(width: 18),
+              IconButton(
+                tooltip: l10n.quranAudioBack,
+                color: Colors.white,
+                onPressed: () => c.seekBy(-10),
+                icon: const Icon(Icons.replay_10_rounded, size: 27),
+              ),
+              const SizedBox(width: 8),
               IconButton.filled(
                 tooltip: c.isPlaying
                     ? l10n.quranAudioPause
@@ -1507,15 +1972,18 @@ class _RecitationPlayerScreen extends StatelessWidget {
                   size: 30,
                 ),
               ),
-              const SizedBox(width: 18),
+              const SizedBox(width: 8),
               IconButton(
                 tooltip: l10n.quranAudioForward,
                 color: Colors.white,
-                onPressed: ayahMode ? () => c.step(1) : () => c.seekBy(10),
-                icon: Icon(
-                  ayahMode ? Icons.skip_next_rounded : Icons.forward_10_rounded,
-                  size: 30,
-                ),
+                onPressed: () => c.seekBy(10),
+                icon: const Icon(Icons.forward_10_rounded, size: 27),
+              ),
+              IconButton(
+                tooltip: l10n.quranAudioForward,
+                color: Colors.white,
+                onPressed: () => c.step(1),
+                icon: const Icon(Icons.skip_next_rounded, size: 28),
               ),
             ],
           ),

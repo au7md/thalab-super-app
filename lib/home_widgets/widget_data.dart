@@ -100,28 +100,6 @@ const List<(String, int, int)> widgetHijriEvents = [
   return (id: bestId, daysUntil: bestDays == 1 << 30 ? 0 : bestDays);
 }
 
-/// حالة رمضان للويدجت: داخل الشهر (اليوم الهجري) أو الأيام
-/// الباقية على أوله، بإزاحة الهلال نفسها التي تفتح ركن رمضان.
-({bool inRamadan, int hijriDay, int daysUntil}) widgetRamadanState(
-  DateTime now,
-  int hijriOffset,
-) {
-  final adjusted = DateTime(now.year, now.month, now.day + hijriOffset);
-  final h = HijriCalendar.fromDate(adjusted);
-  if (h.hMonth == 9) {
-    return (inRamadan: true, hijriDay: h.hDay, daysUntil: 0);
-  }
-  final targetYear = h.hMonth > 9 ? h.hYear + 1 : h.hYear;
-  final g = HijriCalendar().hijriToGregorian(targetYear, 9, 1);
-  final start = DateTime(g.year, g.month, g.day - hijriOffset);
-  final days = DateTime.utc(
-    start.year,
-    start.month,
-    start.day,
-  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
-  return (inRamadan: false, hijriDay: h.hDay, daysUntil: days < 0 ? 0 : days);
-}
-
 /// خطوة رفيقي الجاية: أول خطوة لم تتم من خطوات اليوم الخمس
 /// (صباح، ورد، مساء، سبحة، نوم) أو -1 لو تمت كلها. نفس ترتيب
 
@@ -143,6 +121,10 @@ bool isWidgetPayload(String payload) {
     'more',
     'notifications',
     'music:play',
+    'music:next',
+    'music:prev',
+    // قديمتان من نسخ ويدجت قبل تحويل الزرين لمقطع تالٍ/سابق:
+    // تبقيان مقبولتين حتى لا تنكسر نية في الطريق.
     'music:ff',
     'music:rw',
     'qr',

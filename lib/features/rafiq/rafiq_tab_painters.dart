@@ -136,7 +136,11 @@ class _AlivePulseState extends State<_AlivePulse>
 /// اتجاه القبلة الحقيقي ومربع كعبة صغير عند طرفها.
 class _QiblaCompassPainter extends CustomPainter {
   final double bearing;
-  const _QiblaCompassPainter(this.bearing);
+  final Color needleColor;
+  const _QiblaCompassPainter(
+    this.bearing, {
+    this.needleColor = const Color(0xFFF36B21),
+  });
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -171,7 +175,7 @@ class _QiblaCompassPainter extends CustomPainter {
       ..lineTo(center.dx - dir.dx * 7, center.dy - dir.dy * 7)
       ..lineTo(center.dx + dir.dy * 4, center.dy - dir.dx * 4)
       ..close();
-    canvas.drawPath(needle, Paint()..color = const Color(0xFFF36B21));
+    canvas.drawPath(needle, Paint()..color = needleColor);
     canvas.drawCircle(center, 3, Paint()..color = const Color(0xFF211A14));
     canvas.drawCircle(center, 1.4, Paint()..color = Colors.white);
     // الكعبة: مربع داكن بشريط ذهبي عند طرف الإبرة.
@@ -211,5 +215,6 @@ class _QiblaCompassPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_QiblaCompassPainter old) => old.bearing != bearing;
+  bool shouldRepaint(_QiblaCompassPainter old) =>
+      old.bearing != bearing || old.needleColor != needleColor;
 }

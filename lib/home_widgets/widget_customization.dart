@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// قاعدة تخصيص الويدجت الأربع «الكحلي العملي» رقم ١.
+/// قاعدة تخصيص الويدجت الثلاث «الكحلي العملي» رقم ١.
 ///
 /// الافتراضي هو التصميم المعتمد حرفيًا: سطح كحلي صلب، لمسة
 /// برتقالية، حواف 26، خط متوازن، وكل العناصر العملية ظاهرة،
@@ -23,7 +23,6 @@ class WidgetCustomization {
     this.countdownSeconds = true,
     this.showAudioProgress = true,
     this.showShortcutLabels = true,
-    this.showRamadanDua = true,
     this.shortcuts = defaultShortcuts,
   });
 
@@ -39,7 +38,6 @@ class WidgetCustomization {
   final bool countdownSeconds;
   final bool showAudioProgress;
   final bool showShortcutLabels;
-  final bool showRamadanDua;
   final List<String> shortcuts;
 
   static const List<String> surfaceOptions = ['navy', 'light', 'dark'];
@@ -50,6 +48,7 @@ class WidgetCustomization {
     'teal',
     'blue',
     'rose',
+    'purple',
   ];
   static const List<String> radiusOptions = ['compact', 'balanced', 'round'];
   static const List<String> textSizeOptions = ['compact', 'balanced', 'large'];
@@ -62,7 +61,6 @@ class WidgetCustomization {
     'calendar',
     'qr',
     'music',
-    'ramadan',
   ];
   static const List<String> defaultShortcuts = [
     'mushaf',
@@ -96,6 +94,7 @@ class WidgetCustomization {
     'teal' => const Color(0xFF39C2A5),
     'blue' => const Color(0xFF6EA8FE),
     'rose' => const Color(0xFFF28BA8),
+    'purple' => const Color(0xFFB79CFF),
     _ => const Color(0xFFF2A65A),
   };
 
@@ -153,7 +152,6 @@ class WidgetCustomization {
     bool? countdownSeconds,
     bool? showAudioProgress,
     bool? showShortcutLabels,
-    bool? showRamadanDua,
     List<String>? shortcuts,
   }) {
     return WidgetCustomization(
@@ -169,7 +167,6 @@ class WidgetCustomization {
       countdownSeconds: countdownSeconds ?? this.countdownSeconds,
       showAudioProgress: showAudioProgress ?? this.showAudioProgress,
       showShortcutLabels: showShortcutLabels ?? this.showShortcutLabels,
-      showRamadanDua: showRamadanDua ?? this.showRamadanDua,
       shortcuts: shortcuts ?? this.shortcuts,
     );
   }
@@ -187,7 +184,6 @@ class WidgetCustomization {
     'countdownSeconds': countdownSeconds,
     'showAudioProgress': showAudioProgress,
     'showShortcutLabels': showShortcutLabels,
-    'showRamadanDua': showRamadanDua,
     'shortcuts': shortcuts,
   };
 
@@ -246,7 +242,6 @@ class WidgetCustomization {
       showAudioProgress: prefs.getBool('${_prefix}show_audio_progress') ?? true,
       showShortcutLabels:
           prefs.getBool('${_prefix}show_shortcut_labels') ?? true,
-      showRamadanDua: prefs.getBool('${_prefix}show_ramadan_dua') ?? true,
       shortcuts: normalizeShortcuts(
         prefs.getStringList('${_prefix}shortcuts') ?? defaultShortcuts,
       ),
@@ -267,8 +262,39 @@ class WidgetCustomization {
     await prefs.setBool('${_prefix}countdown_seconds', countdownSeconds);
     await prefs.setBool('${_prefix}show_audio_progress', showAudioProgress);
     await prefs.setBool('${_prefix}show_shortcut_labels', showShortcutLabels);
-    await prefs.setBool('${_prefix}show_ramadan_dua', showRamadanDua);
     await prefs.setStringList('${_prefix}shortcuts', shortcuts);
+  }
+
+  /// لمسة الويدجت المقابلة للون ثيم التطبيق المختار: تأكيد
+  /// الأخضر في الإعدادات يلوّن الويدجت أخضر مائيًا فورًا،
+  /// والأزرق أزرق والبنفسجي بنفسجيًا والياقوتي ورديًا،
+  /// وبرتقالي الثعلب يرجع بلمسة الكحلي المعتمدة. تخصيص
+  /// الويدجت اليدوي بعدها يبقى حتى تأكيد لون تطبيق جديد.
+  static String accentForAppPreset(String presetName) => switch (presetName) {
+    'emerald' => 'teal',
+    'royalBlue' => 'blue',
+    'amethyst' => 'purple',
+    'crimson' => 'rose',
+    _ => 'orange',
+  };
+
+  static const String _accentSyncFlag = 'widget_custom_accent_synced_v1';
+
+  /// مزامنة لمسة الويدجت مع لون التطبيق. [force] عند تأكيد
+  /// لون جديد في الإعدادات؛ وبلا قوة مرة واحدة فقط لمن اختار
+  /// لونه قبل هذه المزامنة فبقيت ويدجته برتقالية.
+  static Future<void> syncAccentFromAppPreset(
+    String presetName, {
+    bool force = false,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!force && (prefs.getBool(_accentSyncFlag) ?? false)) return;
+    final current = await load();
+    final next = accentForAppPreset(presetName);
+    if (current.accent != next) {
+      await current.copyWith(accent: next).save();
+    }
+    await prefs.setBool(_accentSyncFlag, true);
   }
 
   static Future<WidgetCustomization> reset() async {
@@ -276,6 +302,9 @@ class WidgetCustomization {
     for (final key in prefs.getKeys().where((key) => key.startsWith(_prefix))) {
       await prefs.remove(key);
     }
+    // الرجوع للكحلي المعتمد قرار صريح بلمسته البرتقالية:
+    // علم المزامنة يبقى حتى لا يعيد دفع اللقطة تلوينها.
+    await prefs.setBool(_accentSyncFlag, true);
     return const WidgetCustomization();
   }
 }
