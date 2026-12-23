@@ -50,12 +50,12 @@ List<Color> audioCoverColors(String seed) {
   final palettes = <List<Color>>[
     // أغلفة هادئة على طريقة رفيق: طيني/مريمية/ذهبي مطفي،
     // بلا جمر أو برتقالي صارخ.
-    [const Color(0xFF8A6A52), const Color(0xFFB08A68)],
-    [const Color(0xFF66725A), const Color(0xFF8A9678)],
-    [const Color(0xFF9A7A45), const Color(0xFFB99A62)],
-    [const Color(0xFF4A4038), const Color(0xFF6B5D50)],
-    [const Color(0xFF96755E), const Color(0xFFB28F72)],
-    [const Color(0xFF5F6D55), const Color(0xFF8C7A4E)],
+    [const Color(0xFF6E5540), const Color(0xFF86664C)],
+    [const Color(0xFF4F5B45), const Color(0xFF68755A)],
+    [const Color(0xFF7A5F33), const Color(0xFF85683C)],
+    [const Color(0xFF3E362F), const Color(0xFF574A3F)],
+    [const Color(0xFF7A5B47), const Color(0xFF82634D)],
+    [const Color(0xFF4C5844), const Color(0xFF6E5F3D)],
   ];
   final h = seed.codeUnits.fold<int>(0, (a, b) => a + b);
   return palettes[h % palettes.length];
