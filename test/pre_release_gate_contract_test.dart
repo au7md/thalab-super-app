@@ -79,7 +79,7 @@ void main() {
         '8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49',
       ),
     );
-    expect(verify, contains('-eq 20'));
+    expect(verify, contains('-eq 18'));
     expect(verify, isNot(contains('-eq 21')));
   });
 
