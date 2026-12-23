@@ -11,6 +11,7 @@ import 'package:thalab_app/features/rafiq/recitations_screen.dart';
 import 'support/screen_harness.dart';
 
 void main() {
+  setUpAll(loadFonts);
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('خمسة قرّاء حاليين فقط، بلا غير المتحقق منهم', () {
@@ -61,7 +62,6 @@ void main() {
   });
 
   testWidgets('شاشة الركن: بحث واستكمال وقرّاء بلا فيض', (tester) async {
-    await loadFonts();
     seedPreferences();
     tester.view.physicalSize = const Size(375 * 3, 812 * 3);
     tester.view.devicePixelRatio = 3;
@@ -73,7 +73,7 @@ void main() {
     expect(find.text('مشاري راشد العفاسي'), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
   });
 }
