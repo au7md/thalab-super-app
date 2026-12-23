@@ -32,7 +32,7 @@ object AudioStudioTools {
         if (path.isNotEmpty() && file.canRead()) {
             extractor.setDataSource(path)
         } else if (uri.isNotEmpty()) {
-            extractor.setDataSource(context, Uri.parse(uri))
+            extractor.setDataSource(context, Uri.parse(uri), null)
         } else {
             extractor.setDataSource(path)
         }
