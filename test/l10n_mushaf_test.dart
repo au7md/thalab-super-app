@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/rafiq/quran_screen.dart';
-import 'package:thalab_app/features/search/unified_search_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
@@ -84,8 +83,10 @@ void main() {
       expect(find.text('Quran'), findsWidgets);
       expect(find.text('My verses'), findsNothing);
       expect(find.byTooltip('Khatma'), findsOneWidget);
-      expect(find.byTooltip('Search everything'), findsOneWidget);
-      expect(find.byIcon(Icons.manage_search_rounded), findsOneWidget);
+      // بحث رفيق الشامل لا يسكن رئيسية المصحف (أمر أحمد build84)؛
+      // بحث المصحف نفسه وحده يبقى.
+      expect(find.byTooltip('Search everything'), findsNothing);
+      expect(find.byIcon(Icons.manage_search_rounded), findsNothing);
       await unmountScreen(t);
     });
 
@@ -96,15 +97,14 @@ void main() {
       expect(find.text('القرآن'), findsWidgets);
       expect(find.text('آياتي'), findsNothing);
       expect(find.byTooltip('الختمة'), findsOneWidget);
-      expect(find.byTooltip('البحث الشامل'), findsOneWidget);
-      await t.tap(find.byTooltip('البحث الشامل'));
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 500));
-      expect(find.byType(UnifiedSearchScreen), findsOneWidget);
+      expect(find.byTooltip('البحث الشامل'), findsNothing);
+      expect(find.byIcon(Icons.manage_search_rounded), findsNothing);
       await unmountScreen(t);
     });
 
-    testWidgets('بحث شامل بلا فيض: ضيق وداكن وأكبر خط باللغتين', (t) async {
+    testWidgets('رئيسية المصحف بلا فيض: ضيق وداكن وأكبر خط باللغتين', (
+      t,
+    ) async {
       t.view.physicalSize = const Size(320, 700);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
@@ -130,7 +130,7 @@ void main() {
         );
         await t.pump();
         await t.pump(const Duration(milliseconds: 500));
-        expect(find.byIcon(Icons.manage_search_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.manage_search_rounded), findsNothing);
         expect(t.takeException(), isNull);
         await unmountScreen(t);
       }
