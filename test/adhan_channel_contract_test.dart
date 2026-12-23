@@ -251,6 +251,10 @@ void main() {
     expect(adhanKotlin, contains('val previous = load(ctx)'));
     expect(
       adhanKotlin,
+      contains('it.prayerKey == e.prayerKey && it.whenMs == e.whenMs'),
+    );
+    expect(
+      adhanKotlin,
       contains('AdhanScheduler.rearm(context, intent.getIntExtra("id", -1))'),
     );
   });
