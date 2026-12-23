@@ -219,22 +219,21 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                               final (_, phrase) = _bannerPhrase();
                               return Align(
                                 alignment: AlignmentDirectional.centerStart,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: Text(
-                                    phrase,
-                                    key: const ValueKey('rafiq_banner_phrase'),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w800,
-                                      color: isDark
-                                          ? FoxBrand.nightInk
-                                          : FoxBrand.charcoal,
-                                    ),
+                                // الجملة أكبر درجتين وكاملة دائمًا:
+                                // العربية القصيرة سطر واحد، والإنجليزية
+                                // الأطول تلتف لسطر ثانٍ بهدوء بدل أن
+                                // تصغر حتى لا تُقرأ أو تُقص.
+                                child: Text(
+                                  phrase,
+                                  key: const ValueKey('rafiq_banner_phrase'),
+                                  maxLines: 2,
+                                  style: TextStyle(
+                                    fontSize: 15.5,
+                                    height: 1.35,
+                                    fontWeight: FontWeight.w800,
+                                    color: isDark
+                                        ? FoxBrand.nightInk
+                                        : FoxBrand.charcoal,
                                   ),
                                 ),
                               );
