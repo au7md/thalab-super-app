@@ -157,14 +157,20 @@ void main() {
     // نفس الارتفاع، بلا مساحة زيادة فوق الأركان.
     expect((fox.dy - bell.dy).abs(), lessThan(2));
     expect((search.dy - fox.dy).abs(), lessThan(2));
-    // المحتوى أطول من الشاشة عمدًا: رفيقي والملخص تحت،
-    // ويظهران بالتمرير بلا قصّ من الجنب.
-    expect(t.getTopLeft(find.text('وردك اليوم')).dy, greaterThan(800));
+    // المحتوى أطول من الشاشة عمدًا: رفيقي وصدقة جارية جنب
+    // بعض تحت، ويظهران بالتمرير بلا قصّ من الجنب، وبطاقة
+    // «وردك اليوم» محذوفة نهائيًا.
+    expect(t.getTopLeft(find.text('صدقة جارية')).dy, greaterThan(800));
     await t.drag(find.byType(ListView), const Offset(0, -900));
     await t.pump(const Duration(milliseconds: 600));
     expect(t.takeException(), isNull);
     expect(find.text('رفيقي'), findsOneWidget);
-    expect(find.text('وردك اليوم'), findsOneWidget);
+    expect(find.text('صدقة جارية'), findsOneWidget);
+    expect(find.text('وردك اليوم'), findsNothing);
+    // جنب بعض فعلًا: نفس الارتفاع تقريبًا.
+    final rafiqiY = t.getTopLeft(find.text('رفيقي')).dy;
+    final sadaqahY = t.getTopLeft(find.text('صدقة جارية')).dy;
+    expect((rafiqiY - sadaqahY).abs(), lessThan(2));
     await unmountScreen(t);
   });
 

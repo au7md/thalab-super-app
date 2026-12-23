@@ -2267,15 +2267,7 @@
   "@developerDuaBody": {
     "description": "دعاء — محتوى ديني يبقى عربيًا في كل اللغات"
   },
-  "developerDuaButton": "آمين • دعوة صادقة ({count})",
-  "@developerDuaButton": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
+  "developerDuaButton": "آمين • دعوة صادقة",
   "developerContactTitle": "التواصل المباشر مع المطور:",
   "developerWhatsapp": "واتساب",
   "developerFacebook": "فيسبوك",
@@ -5117,14 +5109,6 @@
   "rafiqBannerKindDua": "دعوة",
   "rafiqBannerKindSalawat": "صلاة على النبي",
   "rafiqHomeArkanak": "أركانك",
-  "rafiqHomePageLabel": "صفحة {page}",
-  "@rafiqHomePageLabel": {
-    "placeholders": {
-      "page": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqHomeTimelyMiddayShort": "أذكار الظهيرة",
   "rafiqHomeMushafSurahSub": "{surah} • أكمل وردك",
   "@rafiqHomeMushafSurahSub": {
@@ -5771,9 +5755,6 @@
       }
     }
   },
-  "rafiqHomeTodayWird": "وردك اليوم",
-  "rafiqHomeTodayWirdSub": "ملخص هادي ليومك",
-  "rafiqHomeTasbihCountLabel": "تسبيحات",
   "rafiqHomeEndTitle": "تقبل الله منك يا أحمد",
   "calendarGregorianMonthYear": "{month} {year} م",
   "@calendarGregorianMonthYear": {
@@ -6649,7 +6630,6 @@
   "studentsMarkTaskUndone": "إلغاء إنجاز المهمة اليوم",
   "settingsAccentApply": "تفعيل اللون",
   "settingsAccentActive": "اللون الحالي",
-  "sadaqahLocalNote": "عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.",
   "studentsUndo": "تراجع",
   "studentsSummarySubjects": "المواد: {count}",
   "@studentsSummarySubjects": {
@@ -6898,9 +6878,8 @@
   },
   "focusStatWeekDeltaSame": "أسبوعك مساوٍ للأسبوع السابق",
   "moreHubShareSubtitle": "شارك الثعلب مع من تحب",
-  "moreSadaqahTitle": "صدقة جارية 🌿",
+  "moreSadaqahTitle": "صدقة جارية",
   "moreSadaqahSubtitle": "عمل خير يستمر أثره",
-  "moreSadaqahTodayIdea": "فكرة خير اليوم",
   "moreSadaqahIdea1": "ابتسم في وجه من تقابله وسلّم عليه بحرارة",
   "moreSadaqahIdea2": "اسقِ نبتة أو شجرة قريبة منك",
   "moreSadaqahIdea3": "اتصل بقريب أو صديق لم تسأل عنه منذ زمن",
@@ -6931,7 +6910,6 @@
   "moreNotesUnpin": "إلغاء التثبيت",
   "moreNotesEdit": "تحرير",
   "moreNotesNoResults": "لا نتائج مطابقة لبحثك",
-  "moreSadaqahStreakTitle": "استمراريتك",
   "moreSadaqahStreakDays": "{count} يوم متتالٍ",
   "@moreSadaqahStreakDays": {
     "placeholders": {
@@ -7200,5 +7178,38 @@
   "focusRange30": "٣٠ يومًا",
   "focusRangeAll": "الكل",
   "focusStatAllMinutes": "دقائق كل السجل",
-  "focusStatGoalDaysRange": "أيام حققت الهدف"
+  "focusStatGoalDaysRange": "أيام حققت الهدف",
+  "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
+  "sadaqahSeedTitle": "بذرة اليوم",
+  "sadaqahWeekPath": "طريقك هذا الأسبوع",
+  "sadaqahPlantFromRafiq": "ازرع من داخل رفيق",
+  "sadaqahPlantShareVerse": "شارك آية",
+  "sadaqahPlantDuaParents": "ادعُ لوالديك",
+  "sadaqahPlantDedicateTasbih": "اهدِ تسبيحك",
+  "sadaqahKindKnowledge": "علم ينتفع به",
+  "sadaqahKindDua": "دعوة",
+  "sadaqahKindHelp": "مساعدة",
+  "sadaqahKindHarm": "إزالة أذى",
+  "sadaqahKindFeed": "إطعام وسقي",
+  "sadaqahKindKinship": "صلة رحم",
+  "sadaqahKindWord": "كلمة طيبة",
+  "sadaqahKindPlant": "غرس",
+  "sadaqahLogTitle": "سجل أثرك",
+  "sadaqahLogEmpty": "لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.",
+  "sadaqahKindsPlanted": "{count} أنواع خير زرعتها",
+  "@sadaqahKindsPlanted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sadaqahAdherence": "مداومتك آخر ٣٠ يوم: {percent}٪",
+  "@sadaqahAdherence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -9,7 +9,6 @@ import '../../core/design/thalab_design.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'quick_notes_screen.dart';
-import 'sadaqah_screen.dart';
 import 'utilities/qr_corner_screen.dart';
 import 'utilities/quick_utilities.dart';
 
@@ -19,8 +18,6 @@ import 'utilities/quick_utilities.dart';
 /// ولا أخيرة ولا شرائح تصنيفات، فحُذفت كلمات البحث والتصنيف
 /// والمضيف (parentId) وchildrenOf معها. ما بقي هنا هو مداخل
 /// «المزيد» نفسها فقط: ركن الطلاب، واحة التركيز، جيب الثعلب
-/// السري، صدقة جارية، ركن QR، الأداتان الصغيرتان، النسخ
-/// الاحتياطي، والملاحظات السريعة مكان محلل النصوص المحذوف.
 /// الأركان الباقية داخل أقسامها (محطة مكتبتي ورف الصوتيات
 /// الطويلة واستوديو التدريب ومكتب التفريغ ولوحاتي في الموسيقى/
 /// المعرض، وسجل الأخطاء في الإعدادات) مدخلها اليومي في قسمها،
@@ -45,7 +42,6 @@ class MoreTool {
     'qr' => l10n.moreToolQrTitle,
     'age' => l10n.moreToolAgeTitle,
     'password' => l10n.moreToolPasswordTitle,
-    'sadaqah' => l10n.moreSadaqahTitle,
     'notes' => l10n.moreNotesTitle,
     'backup' => l10n.moreToolBackupTitle,
     _ => id,
@@ -58,7 +54,6 @@ class MoreTool {
     'qr' => l10n.moreToolQrSubtitle,
     'age' => l10n.moreToolAgeSubtitle,
     'password' => l10n.moreToolPasswordSubtitle,
-    'sadaqah' => l10n.moreSadaqahSubtitle,
     'notes' => l10n.moreNotesSubtitle,
     'backup' => l10n.moreToolBackupSubtitle,
     _ => '',
@@ -94,14 +89,6 @@ class MoreRegistry {
       icon: Icons.enhanced_encryption_rounded,
       color: MoreSunny.emberDeep,
       open: (c) => AppRoutes.push(c, AppRoute.vault2),
-    ),
-
-    // صدقة جارية: كارت عريض أخضر هادئ واختصار ورقة أعلى الصفحة.
-    MoreTool(
-      id: 'sadaqah',
-      icon: Icons.eco_rounded,
-      color: MoreSunny.sageDeep,
-      open: (c) => _push(c, const SadaqahScreen()),
     ),
 
     // ---------- الأدوات ----------

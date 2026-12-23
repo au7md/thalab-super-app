@@ -132,6 +132,13 @@ extension _RafiqTabLogic on _RafiqTabState {
       _adhkarTotal = timelyCat?.items.length ?? 0;
       _adhkarDoneCount = (prefs.getInt('adhkar_v2_${timelyKey}_$dateKey') ?? 0)
           .clamp(0, _adhkarTotal);
+      _sadaqahStreak = sadaqahEffectiveStreak(
+        storedStreak: prefs.getInt(SadaqahPrefs.streakDays) ?? 0,
+        lastDoneDate: prefs.getString(SadaqahPrefs.lastDoneDate),
+        now: now,
+      );
+      _sadaqahDoneToday =
+          prefs.getString(SadaqahPrefs.lastDoneDate) == sadaqahDayKey(now);
       _hijriOffset = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
       _locationName = locLabel;
       _prayerTimes = pt;

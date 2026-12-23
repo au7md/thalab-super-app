@@ -42,7 +42,7 @@ import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/rafiqi_screen.dart';
 import 'features/rafiq/rafiq_tab.dart';
 import 'features/more/more_hub_screen.dart';
-import 'features/more/sadaqah_screen.dart';
+import 'features/rafiq/sadaqah_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/focus/pomodoro_screen.dart';
 import 'core/vault_visibility.dart';
@@ -457,11 +457,10 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _select(
-      payload == 'pocket_capsule' ||
-              payload == 'sadaqah' ||
-              payload == 'age' ||
-              payload == 'pomodoro'
+      payload == 'pocket_capsule' || payload == 'age' || payload == 'pomodoro'
           ? 3
+          : payload == 'sadaqah'
+          ? 0
           : widgetPayloadTab(payload),
     );
     final screen = switch (payload) {

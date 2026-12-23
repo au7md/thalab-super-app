@@ -49,7 +49,6 @@ extension ThalabHubLoad on ThalabHubService {
     pomodoroCount = prefs.getInt('pomodoro_count') ?? 0;
     totalFocusMinutes =
         prefs.getInt('total_focus_minutes') ?? (pomodoroCount * 25);
-    sadaqahDuaCount = prefs.getInt('sadaqah_dua_count') ?? 0;
 
     final now = DateTime.now();
     final today = ThalabHubService.dayKey(now);

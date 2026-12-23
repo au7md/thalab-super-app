@@ -1,35 +1,38 @@
-// ركن «صدقة جارية» الموحّد: لوحة الأركان الحية هيكلًا، وفيها
-// استمرارية/إجمالي ونية قابلة للحفظ واقتراحات، وفكرة خير يومية
-// (١٤ فكرة تدور بيوم السنة) بزر «فعلت خيرًا اليوم»، وبطاقة دعاء
-// «آمين» بعدّاد محلي على هذا الجهاز فقط. لا جمع تبرعات ولا روابط
-// دفع ولا ادعاءات: الركن يساعد على المداومة على عمل يختاره صاحبه.
+// «صدقة جارية» في رفيق جنب «رفيقي» (نُقلت من المزيد بقرار
+// أحمد 2026-12-23): بذرة خير يومية مصنفة، وازرع من داخل رفيق
+// (مشاركة آية/دعاء للوالدين/إهداء تسبيح)، ونية مستمرة بنسبة
+// مداومة، وطريق أسبوع وسجل أثر وإحصاءات هادئة. لا جمع تبرعات
+// ولا روابط دفع ولا عدّاد «آمين» (حُذف نهائيًا بقراره).
 //
-// مفاتيح الحفظ واحدة فقط: more_sadaqah_* (نية/استمرارية/إجمالي/
-// آخر يوم/تذكير) + sadaqah_dua_count لعدّاد آمين، وكلها في قائمة
-// سماح النسخ الاحتياطي. التذكير اليومي واحد بمعرّف 508 تجدوله
-// خدمة إشعارات رفيق (syncSadaqahReminder) وتعيد جدولته المزامنة
-// الكاملة في نهايتها؛ الشاشة لا تجدول بنفسها أبدًا.
+// مفاتيح الحفظ: more_sadaqah_* كما هي (نية/استمرارية/إجمالي/
+// آخر يوم/تذكير) حفاظًا على بيانات المستخدم، ويُضاف سجل الأثر
+// more_sadaqah_done_log (يوم -> رقم الفكرة) وكلها في قائمة سماح
+// النسخ الاحتياطي. التذكير اليومي واحد بمعرّف 508 تجدوله خدمة
+// إشعارات رفيق (syncSadaqahReminder)؛ الشاشة لا تجدول بنفسها.
 //
 // آلية الافتراضي: التذكير مفعّل ٨ صباحًا لمن لم يغيّره قط — غياب
 // مفتاح more_sadaqah_reminder_enabled يعني «لم يُلمس» فيُقرأ
-// مفعّلًا، وغياب الساعة يعني ٨. أي تبديل صريح من المستخدم يكتب
-// المفتاح (true/false) فيُحترم كما هو، وإطفاؤه الصريح لا يعود
-// مفعّلًا أبدًا. أول فتح للشاشة بلا مفتاح يطلب مزامنة الجدولة
-// فورًا، والمزامنة الكاملة عند إقلاع التطبيق تجدوله كذلك.
+// مفعّلًا، وغياب الساعة يعني ٨. أي تبديل صريح يكتب المفتاح
+// فيُحترم كما هو. أول فتح بلا مفتاح يطلب مزامنة الجدولة فورًا.
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
+import 'dart:convert';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 import '../../core/haptics.dart';
 import '../../core/rafiq_notifications_service.dart';
-import '../../core/thalab_hub_service.dart';
-import '../../home_widgets/widget_snapshot_service.dart';
+import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
-import 'more_corner_design.dart';
+import '../more/more_corner_design.dart';
+import 'adhkar_hub_screen.dart';
+import 'quran_screen.dart';
+import 'tasbih_screen.dart';
 
 /// مفاتيح الحفظ الموحّدة (SharedPreferences).
 abstract final class SadaqahPrefs {
@@ -41,8 +44,8 @@ abstract final class SadaqahPrefs {
   static const reminderHour = 'more_sadaqah_reminder_hour';
   static const reminderMinute = 'more_sadaqah_reminder_minute';
 
-  /// عدّاد «آمين» المحلي؛ يملكه ThalabHubService ويقرأه الويدجت.
-  static const duaCount = 'sadaqah_dua_count';
+  /// سجل الأثر: JSON {yyyy-MM-dd: رقم فكرة اليوم} لأيام الإتمام.
+  static const doneLog = 'more_sadaqah_done_log';
 }
 
 /// مفتاح يوم محلي بصيغة yyyy-MM-dd (بلا منطقة زمنية: يوم الجهاز).
@@ -109,14 +112,72 @@ List<String> sadaqahIdeas(AppLocalizations l10n) => [
   l10n.moreSadaqahIdea14,
 ];
 
-String sadaqahIdeaOfDay(AppLocalizations l10n, DateTime day) {
-  final ideas = sadaqahIdeas(l10n);
+int sadaqahIdeaIndexOfDay(DateTime day) {
   final dayOfYear = DateTime(
     day.year,
     day.month,
     day.day,
   ).difference(DateTime(day.year)).inDays;
-  return ideas[dayOfYear % ideas.length];
+  return dayOfYear % 14;
+}
+
+String sadaqahIdeaOfDay(AppLocalizations l10n, DateTime day) =>
+    sadaqahIdeas(l10n)[sadaqahIdeaIndexOfDay(day)];
+
+/// نوع كل فكرة من الأفكار الأربع عشرة بترتيبها: علم نافع/كلمة
+/// طيبة/غرس/صلة رحم/مساعدة/إزالة أذى/إطعام وسقي — محاور الخير
+/// المترابطة بباقي رفيق، والدعوة محور فعل «ازرع من داخل رفيق».
+String sadaqahIdeaCategory(AppLocalizations l10n, int index) =>
+    switch (index % 14) {
+      1 || 12 => l10n.sadaqahKindPlant,
+      2 => l10n.sadaqahKindKinship,
+      3 || 7 || 9 => l10n.sadaqahKindHelp,
+      4 => l10n.sadaqahKindHarm,
+      5 || 10 => l10n.sadaqahKindKnowledge,
+      8 => l10n.sadaqahKindFeed,
+      _ => l10n.sadaqahKindWord,
+    };
+
+/// قراءة سجل الأثر بأمان: أي تلف يرجع سجلًا فارغًا لا انهيارًا.
+Map<String, int> sadaqahParseLog(String? raw) {
+  if (raw == null || raw.isEmpty) return {};
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) return {};
+    return {
+      for (final e in decoded.entries)
+        if (e.key is String && e.value is num)
+          e.key as String: (e.value as num).toInt().clamp(0, 13),
+    };
+  } catch (e) {
+    ErrorLog.recordSwallowed(e, where: 'sadaqah:done-log-decode');
+    return {};
+  }
+}
+
+/// تقليم السجل لآخر ٣٧٠ يومًا حتى لا ينمو بلا حد.
+Map<String, int> sadaqahPruneLog(Map<String, int> log, DateTime now) {
+  final cutoff = sadaqahDayKey(DateTime(now.year, now.month, now.day - 370));
+  return {
+    for (final e in log.entries)
+      if (e.key.compareTo(cutoff) >= 0) e.key: e.value,
+  };
+}
+
+/// أيام الإتمام داخل آخر [days] يومًا (اليوم ضمنها) من السجل،
+/// مع آخر يوم محفوظ قديمًا قبل وجود السجل.
+int sadaqahDoneInLastDays({
+  required Map<String, int> log,
+  required String? lastDoneDate,
+  required DateTime now,
+  required int days,
+}) {
+  var count = 0;
+  for (var i = 0; i < days; i++) {
+    final key = sadaqahDayKey(DateTime(now.year, now.month, now.day - i));
+    if (log.containsKey(key) || key == lastDoneDate) count++;
+  }
+  return count;
 }
 
 class SadaqahScreen extends StatefulWidget {
@@ -136,6 +197,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
   int _streak = 0;
   int _total = 0;
   String? _lastDoneDate;
+  Map<String, int> _log = {};
   bool _reminderEnabled = true;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 8, minute: 0);
   bool _busy = false;
@@ -161,9 +223,6 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    // عدّاد آمين يعيش في الـ hub؛ تحميله قبل العرض حتى لا تزيد
-    // أول ضغطة من صفر فوق عدّاد محفوظ.
-    await ThalabHubService.instance.init();
     if (!mounted) return;
     setState(() {
       _savedIntention = prefs.getString(SadaqahPrefs.intention) ?? '';
@@ -171,6 +230,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
       _streak = prefs.getInt(SadaqahPrefs.streakDays) ?? 0;
       _total = prefs.getInt(SadaqahPrefs.totalDays) ?? 0;
       _lastDoneDate = prefs.getString(SadaqahPrefs.lastDoneDate);
+      _log = sadaqahParseLog(prefs.getString(SadaqahPrefs.doneLog));
       // غياب المفتاح = لم يغيّره المستخدم: مفعّل افتراضيًا ٨ صباحًا.
       // وجوده (ولو false) قرار صريح يُحترم حرفيًا.
       _reminderEnabled = prefs.getBool(SadaqahPrefs.reminderEnabled) ?? true;
@@ -220,6 +280,8 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           : null;
       await prefs.setInt(SadaqahPrefs.streakDays, streak);
       await prefs.setInt(SadaqahPrefs.totalDays, total);
+      final log = {..._log}..remove(sadaqahDayKey(now));
+      await prefs.setString(SadaqahPrefs.doneLog, jsonEncode(log));
       if (last == null) {
         await prefs.remove(SadaqahPrefs.lastDoneDate);
       } else {
@@ -230,6 +292,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           _streak = streak;
           _total = total;
           _lastDoneDate = last;
+          _log = log;
         });
       }
     } else {
@@ -243,11 +306,17 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
       await prefs.setInt(SadaqahPrefs.streakDays, streak);
       await prefs.setInt(SadaqahPrefs.totalDays, total);
       await prefs.setString(SadaqahPrefs.lastDoneDate, last);
+      final log = sadaqahPruneLog({
+        ..._log,
+        last: sadaqahIdeaIndexOfDay(now),
+      }, now);
+      await prefs.setString(SadaqahPrefs.doneLog, jsonEncode(log));
       if (mounted) {
         setState(() {
           _streak = streak;
           _total = total;
           _lastDoneDate = last;
+          _log = log;
         });
         _snack(AppLocalizations.of(context).moreSadaqahDoneSnack(_streak));
       }
@@ -321,13 +390,15 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             child: Center(child: CircularProgressIndicator()),
           )
         else ...[
-          _streakCard(l10n),
+          _summaryCard(l10n),
           moreCornerGap,
           _ideaCard(l10n),
           moreCornerGap,
+          _plantFromRafiqCard(l10n),
+          moreCornerGap,
           _intentionCard(l10n),
           moreCornerGap,
-          _duaCard(l10n),
+          _logCard(l10n),
           moreCornerGap,
           _reminderCards(l10n),
         ],
@@ -335,61 +406,126 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     );
   }
 
-  Widget _streakCard(AppLocalizations l10n) {
+  /// ملخص مضغوط: استمرارية وإجمالي وطريق آخر سبعة أيام في
+  /// بطاقة واحدة، بلا مشهد كبير يأكل الشاشة.
+  Widget _summaryCard(AppLocalizations l10n) {
     final streak = _effectiveStreak;
+    final now = DateTime.now();
+    final narrow = MaterialLocalizations.of(context).narrowWeekdays;
     return Container(
       decoration: moreCornerCardDecoration(
         context,
         accent: _accent,
         emphasized: true,
       ),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
-      child: Row(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const MoreCornerIcon(
-            icon: Icons.volunteer_activism_rounded,
-            accent: _accent,
-            size: 52,
+          Row(
+            children: [
+              const MoreCornerIcon(
+                icon: Icons.eco_rounded,
+                accent: _accent,
+                size: 46,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.moreSadaqahStreakDays(streak),
+                      style: TextStyle(
+                        fontSize: ThalabType.headline,
+                        fontWeight: ThalabType.heavy,
+                        color: ThalabPalette.text(context),
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.moreSadaqahTotalDays(_total),
+                      style: TextStyle(
+                        fontSize: ThalabType.bodySm,
+                        fontWeight: ThalabType.medium,
+                        color: ThalabPalette.muted(context),
+                        height: ThalabType.captionLineHeight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.moreSadaqahStreakTitle,
-                  style: TextStyle(
-                    fontSize: ThalabType.bodySm,
-                    fontWeight: ThalabType.medium,
-                    color: ThalabPalette.muted(context),
-                    height: ThalabType.captionLineHeight,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.moreSadaqahStreakDays(streak),
-                  style: TextStyle(
-                    fontSize: ThalabType.headline,
-                    fontWeight: ThalabType.heavy,
-                    color: ThalabPalette.text(context),
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.moreSadaqahTotalDays(_total),
-                  style: TextStyle(
-                    fontSize: ThalabType.bodySm,
-                    fontWeight: ThalabType.medium,
-                    color: ThalabPalette.muted(context),
-                    height: ThalabType.captionLineHeight,
-                  ),
-                ),
-              ],
+          const SizedBox(height: 14),
+          Text(
+            l10n.sadaqahWeekPath,
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.muted(context),
             ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (var i = 6; i >= 0; i--) ...[
+                if (i < 6) const SizedBox(width: 6),
+                Expanded(child: _weekDay(narrow, now, i)),
+              ],
+            ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _weekDay(List<String> narrow, DateTime now, int daysAgo) {
+    final day = DateTime(now.year, now.month, now.day - daysAgo);
+    final key = sadaqahDayKey(day);
+    final done = _log.containsKey(key) || key == _lastDoneDate;
+    final isToday = daysAgo == 0;
+    final accent = ThalabPalette.readable(context, _accent);
+    return Column(
+      children: [
+        Container(
+          height: 34,
+          decoration: BoxDecoration(
+            color: done
+                ? accent.withValues(
+                    alpha: ThalabPalette.isDark(context) ? 0.32 : 0.18,
+                  )
+                : ThalabPalette.background(context),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isToday ? accent : ThalabPalette.border(context),
+              width: isToday ? 1.6 : 1,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: done
+              ? Icon(Icons.check_rounded, size: 17, color: accent)
+              : Text(
+                  '${day.day}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: ThalabType.semibold,
+                    color: ThalabPalette.muted(context),
+                  ),
+                ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          narrow[day.weekday % 7],
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: isToday ? ThalabType.heavy : ThalabType.medium,
+            color: isToday ? accent : ThalabPalette.muted(context),
+          ),
+        ),
+      ],
     );
   }
 
@@ -412,7 +548,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  l10n.moreSadaqahTodayIdea,
+                  l10n.sadaqahSeedTitle,
                   style: TextStyle(
                     fontSize: ThalabType.bodyLg,
                     fontWeight: ThalabType.heavy,
@@ -423,6 +559,24 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             ],
           ),
           const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: _accent.withValues(
+                alpha: ThalabPalette.isDark(context) ? 0.24 : 0.13,
+              ),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              sadaqahIdeaCategory(l10n, sadaqahIdeaIndexOfDay(DateTime.now())),
+              style: TextStyle(
+                fontSize: ThalabType.bodySm,
+                fontWeight: ThalabType.heavy,
+                color: ThalabPalette.readable(context, _accent),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           Text(
             sadaqahIdeaOfDay(l10n, DateTime.now()),
             style: TextStyle(
@@ -612,101 +766,236 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
               ),
             ),
           ),
+          if (_savedIntention.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              l10n.sadaqahAdherence(
+                (sadaqahDoneInLastDays(
+                          log: _log,
+                          lastDoneDate: _lastDoneDate,
+                          now: DateTime.now(),
+                          days: 30,
+                        ) *
+                        100 /
+                        30)
+                    .round(),
+              ),
+              style: TextStyle(
+                fontSize: ThalabType.bodySm,
+                fontWeight: ThalabType.semibold,
+                color: ThalabPalette.muted(context),
+                height: ThalabType.captionLineHeight,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  /// بطاقة دعاء «آمين»: عدّاد محلي على هذا الجهاز فقط، وهو نفسه
-  /// عدّاد بطاقة «عن المطور» وويدجت صدقة — مصدر واحد لا نسخ.
-  Widget _duaCard(AppLocalizations l10n) {
-    final hub = ThalabHubService.instance;
+  /// «ازرع من داخل رفيق»: الصدقة مربوطة بأقسام رفيق فعليًا —
+  /// مشاركة آية من المصحف (علم ينتفع به)، دعاء للوالدين من
+  /// الأذكار، وإهداء تسبيح من السبحة. الضغط يفتح القسم نفسه،
+  /// والإتمام يبقى بزر بذرة اليوم حتى لا يتكرر الإتمام.
+  Widget _plantFromRafiqCard(AppLocalizations l10n) {
+    Widget action(IconData icon, String title, String sub, Widget page) {
+      return Expanded(
+        child: PressableScale(
+          semanticLabel: title,
+          onTap: () {
+            Haptics.selectionClick();
+            Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+          },
+          child: Container(
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 12),
+            decoration: BoxDecoration(
+              color: ThalabPalette.background(context),
+              borderRadius: BorderRadius.circular(ThalabRadius.md),
+              border: Border.all(color: ThalabPalette.border(context)),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  icon,
+                  size: 24,
+                  color: ThalabPalette.readable(context, _accent),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: ThalabType.bodySm,
+                    fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.text(context),
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  sub,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: ThalabType.medium,
+                    color: ThalabPalette.muted(context),
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       decoration: moreCornerCardDecoration(context, accent: _accent),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
-      child: AnimatedBuilder(
-        animation: hub,
-        builder: (ctx, _) {
-          final l10n = AppLocalizations.of(ctx);
-          return Column(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              ExcludeSemantics(
-                child: Icon(
-                  Icons.volunteer_activism_rounded,
-                  color: ThalabPalette.readable(ctx, _accent),
-                  size: 40,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.developerDuaTitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: ThalabType.bodyLg,
-                  fontWeight: ThalabType.heavy,
-                  color: ThalabPalette.text(ctx),
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.developerDuaBody,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: ThalabPalette.muted(ctx),
-                  fontSize: ThalabType.bodySm,
-                  height: ThalabType.bodyLineHeight,
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: ThalabPalette.readable(ctx, _accent),
-                  foregroundColor: ThalabPalette.isDark(ctx)
-                      ? ThalabPalette.ink
-                      : ThalabPalette.ivory,
-                  minimumSize: const Size(0, 52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(ThalabRadius.md),
-                  ),
-                  textStyle: const TextStyle(
+              const MoreCornerIcon(icon: Icons.spa_rounded, accent: _accent),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.sadaqahPlantFromRafiq,
+                  style: TextStyle(
                     fontSize: ThalabType.bodyLg,
                     fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.text(context),
                   ),
-                ),
-                onPressed: () async {
-                  Haptics.lightImpact();
-                  await hub.incrementDua();
-                  // عدّاد الويدجت يلحق العدّاد الحقيقي فورًا.
-                  await WidgetSnapshotService.push();
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.favorite_rounded, size: 18),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        l10n.developerDuaButton(hub.sadaqahDuaCount),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.sadaqahLocalNote,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: ThalabPalette.muted(ctx),
-                  fontSize: ThalabType.bodySm,
-                  height: ThalabType.bodyLineHeight,
                 ),
               ),
             ],
-          );
-        },
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              action(
+                Icons.menu_book_rounded,
+                l10n.sadaqahPlantShareVerse,
+                l10n.sadaqahKindKnowledge,
+                const QuranScreen(),
+              ),
+              const SizedBox(width: 8),
+              action(
+                Icons.volunteer_activism_rounded,
+                l10n.sadaqahPlantDuaParents,
+                l10n.sadaqahKindDua,
+                const AdhkarHubScreen(),
+              ),
+              const SizedBox(width: 8),
+              action(
+                Icons.circle_outlined,
+                l10n.sadaqahPlantDedicateTasbih,
+                l10n.sadaqahKindDua,
+                const TasbihScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// سجل الأثر وإحصاءات هادئة: آخر أيام الإتمام بأنواعها،
+  /// وأنواع الخير المزروعة، من السجل المحلي وحده.
+  Widget _logCard(AppLocalizations l10n) {
+    final entries = _log.entries.toList()
+      ..sort((x, y) => y.key.compareTo(x.key));
+    final kinds = {for (final e in entries) sadaqahIdeaCategory(l10n, e.value)}
+        .length;
+    final recent = entries.take(5).toList();
+    return Container(
+      decoration: moreCornerCardDecoration(context, accent: _accent),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const MoreCornerIcon(
+                icon: Icons.history_rounded,
+                accent: _accent,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.sadaqahLogTitle,
+                  style: TextStyle(
+                    fontSize: ThalabType.bodyLg,
+                    fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.text(context),
+                  ),
+                ),
+              ),
+              if (kinds > 0)
+                Text(
+                  l10n.sadaqahKindsPlanted(kinds),
+                  style: TextStyle(
+                    fontSize: ThalabType.bodySm,
+                    fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.readable(context, _accent),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (recent.isEmpty)
+            Text(
+              l10n.sadaqahLogEmpty,
+              style: TextStyle(
+                fontSize: ThalabType.bodySm,
+                fontWeight: ThalabType.medium,
+                color: ThalabPalette.muted(context),
+                height: ThalabType.bodyLineHeight,
+              ),
+            )
+          else
+            for (var i = 0; i < recent.length; i++) ...[
+              if (i > 0)
+                Divider(height: 17, color: ThalabPalette.border(context)),
+              Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: ThalabPalette.readable(context, _accent),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      sadaqahIdeas(l10n)[recent[i].value],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: ThalabType.bodySm,
+                        fontWeight: ThalabType.semibold,
+                        color: ThalabPalette.text(context),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    sadaqahIdeaCategory(l10n, recent[i].value),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: ThalabType.medium,
+                      color: ThalabPalette.muted(context),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+        ],
       ),
     );
   }

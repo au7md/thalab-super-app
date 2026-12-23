@@ -54,12 +54,11 @@ void main() {
     'report_problem',
   ];
 
-  test('السجل للباقي فقط: طلاب/تركيز/جيب/صدقة/أدوات/نسخ/ملاحظات', () {
+  test('السجل للباقي فقط: طلاب/تركيز/جيب/أدوات/نسخ/ملاحظات (صدقة في رفيق)', () {
     expect(MoreRegistry.all.map((t) => t.id), [
       'student_hub',
       'focus',
       'vault',
-      'sadaqah',
       'age',
       'password',
       'notes',

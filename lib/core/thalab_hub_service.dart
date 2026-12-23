@@ -72,7 +72,6 @@ class ThalabHubService extends ChangeNotifier {
   /// إدخاله، ولا يُوزَّع الماضي عليه. يدخل النسخة الاحتياطية عبر
   /// لقطة الإعدادات (بيانات إنجاز، لا أسرار). انظر focus_stats.dart.
   Map<String, FocusDay> focusHistory = {};
-  int sadaqahDuaCount = 0;
 
   // --- البيانات الموحدة ---
   List<Map<String, dynamic>> subjects = [];

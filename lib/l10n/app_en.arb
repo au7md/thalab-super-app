@@ -1430,7 +1430,7 @@
   "developerHandleCopied": "Handle copied",
   "developerDuaTitle": "Ongoing charity & a prayer in absence",
   "developerDuaBody": "اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.",
-  "developerDuaButton": "Ameen • A sincere prayer ({count})",
+  "developerDuaButton": "Ameen • A sincere prayer",
   "developerContactTitle": "Contact the developer directly:",
   "developerWhatsapp": "WhatsApp",
   "developerFacebook": "Facebook",
@@ -4020,14 +4020,6 @@
   "rafiqBannerKindDua": "Supplication",
   "rafiqBannerKindSalawat": "Blessings on the Prophet",
   "rafiqHomeArkanak": "Your corners",
-  "rafiqHomePageLabel": "Page {page}",
-  "@rafiqHomePageLabel": {
-    "placeholders": {
-      "page": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqHomeTimelyMiddayShort": "Midday adhkar",
   "rafiqHomeMushafSurahSub": "{surah} • Continue your wird",
   "@rafiqHomeMushafSurahSub": {
@@ -4674,9 +4666,6 @@
       }
     }
   },
-  "rafiqHomeTodayWird": "Your wird today",
-  "rafiqHomeTodayWirdSub": "A calm summary of your day",
-  "rafiqHomeTasbihCountLabel": "Tasbih count",
   "rafiqHomeEndTitle": "May Allah accept it from you, Ahmed",
   "calendarGregorianMonthYear": "{month} {year}",
   "@calendarGregorianMonthYear": {
@@ -5473,7 +5462,6 @@
   "studentsMarkTaskUndone": "Mark task not done today",
   "settingsAccentApply": "Apply color",
   "settingsAccentActive": "Current color",
-  "sadaqahLocalNote": "The Ameen counter is local to this device only; the app collects no donations.",
   "studentsUndo": "Undo",
   "studentsSummarySubjects": "Subjects: {count}",
   "@studentsSummarySubjects": {
@@ -5722,9 +5710,8 @@
   },
   "focusStatWeekDeltaSame": "This week matches last week",
   "moreHubShareSubtitle": "Share Thalab with someone you love",
-  "moreSadaqahTitle": "Ongoing charity 🌿",
+  "moreSadaqahTitle": "Ongoing charity",
   "moreSadaqahSubtitle": "A good deed whose effect lasts",
-  "moreSadaqahTodayIdea": "Today's good-deed idea",
   "moreSadaqahIdea1": "Smile at someone you meet and greet them warmly",
   "moreSadaqahIdea2": "Water a plant or a tree near you",
   "moreSadaqahIdea3": "Call a relative or friend you have not checked on in a while",
@@ -5755,7 +5742,6 @@
   "moreNotesUnpin": "Unpin",
   "moreNotesEdit": "Edit",
   "moreNotesNoResults": "No notes match your search",
-  "moreSadaqahStreakTitle": "Your streak",
   "moreSadaqahStreakDays": "{count} days in a row",
   "@moreSadaqahStreakDays": {
     "placeholders": {
@@ -6024,5 +6010,38 @@
   "focusRange30": "30 days",
   "focusRangeAll": "All",
   "focusStatAllMinutes": "Minutes, all time",
-  "focusStatGoalDaysRange": "Goal days"
+  "focusStatGoalDaysRange": "Goal days",
+  "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
+  "sadaqahSeedTitle": "Today's seed",
+  "sadaqahWeekPath": "Your path this week",
+  "sadaqahPlantFromRafiq": "Plant from within Rafiq",
+  "sadaqahPlantShareVerse": "Share a verse",
+  "sadaqahPlantDuaParents": "Pray for your parents",
+  "sadaqahPlantDedicateTasbih": "Dedicate your tasbih",
+  "sadaqahKindKnowledge": "Beneficial knowledge",
+  "sadaqahKindDua": "A prayer",
+  "sadaqahKindHelp": "Helping",
+  "sadaqahKindHarm": "Removing harm",
+  "sadaqahKindFeed": "Feeding & watering",
+  "sadaqahKindKinship": "Keeping kinship",
+  "sadaqahKindWord": "A kind word",
+  "sadaqahKindPlant": "Planting",
+  "sadaqahLogTitle": "Your impact log",
+  "sadaqahLogEmpty": "Nothing planted here yet; today's seed is the first step.",
+  "sadaqahKindsPlanted": "{count} kinds of good planted",
+  "@sadaqahKindsPlanted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sadaqahAdherence": "Your consistency over 30 days: {percent}%",
+  "@sadaqahAdherence": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

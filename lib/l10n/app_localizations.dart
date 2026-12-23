@@ -6739,8 +6739,8 @@ abstract class AppLocalizations {
   /// No description provided for @developerDuaButton.
   ///
   /// In ar, this message translates to:
-  /// **'آمين • دعوة صادقة ({count})'**
-  String developerDuaButton(int count);
+  /// **'آمين • دعوة صادقة'**
+  String get developerDuaButton;
 
   /// No description provided for @developerContactTitle.
   ///
@@ -13709,12 +13709,6 @@ abstract class AppLocalizations {
   /// **'أركانك'**
   String get rafiqHomeArkanak;
 
-  /// No description provided for @rafiqHomePageLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحة {page}'**
-  String rafiqHomePageLabel(String page);
-
   /// No description provided for @rafiqHomeTimelyMiddayShort.
   ///
   /// In ar, this message translates to:
@@ -15358,24 +15352,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'باقي {days} يومًا على الشهر الكريم'**
   String rafiqHomeRamadanRemainingLong(int days);
-
-  /// No description provided for @rafiqHomeTodayWird.
-  ///
-  /// In ar, this message translates to:
-  /// **'وردك اليوم'**
-  String get rafiqHomeTodayWird;
-
-  /// No description provided for @rafiqHomeTodayWirdSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملخص هادي ليومك'**
-  String get rafiqHomeTodayWirdSub;
-
-  /// No description provided for @rafiqHomeTasbihCountLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسبيحات'**
-  String get rafiqHomeTasbihCountLabel;
 
   /// No description provided for @rafiqHomeEndTitle.
   ///
@@ -17483,12 +17459,6 @@ abstract class AppLocalizations {
   /// **'اللون الحالي'**
   String get settingsAccentActive;
 
-  /// No description provided for @sadaqahLocalNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.'**
-  String get sadaqahLocalNote;
-
   /// No description provided for @studentsUndo.
   ///
   /// In ar, this message translates to:
@@ -18002,7 +17972,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreSadaqahTitle.
   ///
   /// In ar, this message translates to:
-  /// **'صدقة جارية 🌿'**
+  /// **'صدقة جارية'**
   String get moreSadaqahTitle;
 
   /// No description provided for @moreSadaqahSubtitle.
@@ -18010,12 +17980,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عمل خير يستمر أثره'**
   String get moreSadaqahSubtitle;
-
-  /// No description provided for @moreSadaqahTodayIdea.
-  ///
-  /// In ar, this message translates to:
-  /// **'فكرة خير اليوم'**
-  String get moreSadaqahTodayIdea;
 
   /// No description provided for @moreSadaqahIdea1.
   ///
@@ -18196,12 +18160,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا نتائج مطابقة لبحثك'**
   String get moreNotesNoResults;
-
-  /// No description provided for @moreSadaqahStreakTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'استمراريتك'**
-  String get moreSadaqahStreakTitle;
 
   /// No description provided for @moreSadaqahStreakDays.
   ///
@@ -18964,6 +18922,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أيام حققت الهدف'**
   String get focusStatGoalDaysRange;
+
+  /// No description provided for @rafiqSearchKeywordsSadaqah.
+  ///
+  /// In ar, this message translates to:
+  /// **'sadaqah charity صدقة جارية خير بذرة'**
+  String get rafiqSearchKeywordsSadaqah;
+
+  /// No description provided for @sadaqahSeedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بذرة اليوم'**
+  String get sadaqahSeedTitle;
+
+  /// No description provided for @sadaqahWeekPath.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقك هذا الأسبوع'**
+  String get sadaqahWeekPath;
+
+  /// No description provided for @sadaqahPlantFromRafiq.
+  ///
+  /// In ar, this message translates to:
+  /// **'ازرع من داخل رفيق'**
+  String get sadaqahPlantFromRafiq;
+
+  /// No description provided for @sadaqahPlantShareVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك آية'**
+  String get sadaqahPlantShareVerse;
+
+  /// No description provided for @sadaqahPlantDuaParents.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعُ لوالديك'**
+  String get sadaqahPlantDuaParents;
+
+  /// No description provided for @sadaqahPlantDedicateTasbih.
+  ///
+  /// In ar, this message translates to:
+  /// **'اهدِ تسبيحك'**
+  String get sadaqahPlantDedicateTasbih;
+
+  /// No description provided for @sadaqahKindKnowledge.
+  ///
+  /// In ar, this message translates to:
+  /// **'علم ينتفع به'**
+  String get sadaqahKindKnowledge;
+
+  /// No description provided for @sadaqahKindDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة'**
+  String get sadaqahKindDua;
+
+  /// No description provided for @sadaqahKindHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساعدة'**
+  String get sadaqahKindHelp;
+
+  /// No description provided for @sadaqahKindHarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة أذى'**
+  String get sadaqahKindHarm;
+
+  /// No description provided for @sadaqahKindFeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطعام وسقي'**
+  String get sadaqahKindFeed;
+
+  /// No description provided for @sadaqahKindKinship.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلة رحم'**
+  String get sadaqahKindKinship;
+
+  /// No description provided for @sadaqahKindWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة طيبة'**
+  String get sadaqahKindWord;
+
+  /// No description provided for @sadaqahKindPlant.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرس'**
+  String get sadaqahKindPlant;
+
+  /// No description provided for @sadaqahLogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل أثرك'**
+  String get sadaqahLogTitle;
+
+  /// No description provided for @sadaqahLogEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.'**
+  String get sadaqahLogEmpty;
+
+  /// No description provided for @sadaqahKindsPlanted.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أنواع خير زرعتها'**
+  String sadaqahKindsPlanted(int count);
+
+  /// No description provided for @sadaqahAdherence.
+  ///
+  /// In ar, this message translates to:
+  /// **'مداومتك آخر ٣٠ يوم: {percent}٪'**
+  String sadaqahAdherence(int percent);
 }
 
 class _AppLocalizationsDelegate

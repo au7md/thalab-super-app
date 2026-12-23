@@ -150,6 +150,7 @@ List<UnifiedSearchDoc> rafiqSectionSearchDocs(AppLocalizations l10n) {
     ),
     doc('ramadan', l10n.ramadanTitle, l10n.rafiqSearchKeywordsRamadan),
     doc('rafiqi', l10n.rafiqHomeTileRafiqi, l10n.rafiqSearchKeywordsRafiqi),
+    doc('sadaqah', l10n.moreSadaqahTitle, l10n.rafiqSearchKeywordsSadaqah),
   ];
 }
 
