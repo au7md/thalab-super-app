@@ -96,6 +96,7 @@ const Set<String> _allowedStringKeys = <String>{
 
 const Set<String> _allowedBoolKeys = <String>{
   'settings_haptic',
+  'settings_reduce_motion',
   // إخفاء بطاقة الخزنة من «المزيد» إعداد عرض فقط، لا سر خزنة.
   'vault_hidden_from_more',
   'adhan_follow_ringer',
@@ -203,6 +204,7 @@ const Set<String> _allowedDoubleKeys = <String>{
   'prayer_lat',
   'prayer_lng',
   'adhkar_font_size',
+  'app_text_scale',
   'audio_speed',
   'video_player_speed',
 };

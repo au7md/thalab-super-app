@@ -123,7 +123,7 @@
   "settingsNoResultsTitle": "لا إعداد بهذا الاسم",
   "settingsNoResultsSub": "جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.",
   "settingsThemeModeTitle": "وضع المظهر",
-  "settingsThemeModeSub": "فاتح أو ليلي أو حسب نظام الجهاز",
+  "settingsThemeModeSub": "فاتح أو ليلي، بتأكيد قبل التفعيل",
   "settingsAccentTitle": "لون الثيم",
   "settingsFontTitle": "خط التطبيق",
   "settingsFontSub": "Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.",
@@ -198,7 +198,7 @@
   "onboardingPermsRequired": "فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.",
   "settingsAccentSub": "لون التمييز المستخدم في التطبيق كله",
   "settingsLanguageTitle": "لغة التطبيق",
-  "settingsLanguageSub": "العربية أو الإنجليزية (تجريبي)",
+  "settingsLanguageSub": "العربية أو الإنجليزية، بتأكيد قبل التفعيل",
   "settingsDataPrivacyGroup": "البيانات والخصوصية",
   "settingsAboutGroup": "حول التطبيق والمساعدة",
   "settingsLicensesTitle": "التراخيص والإسناد",
@@ -286,7 +286,6 @@
       }
     }
   },
-  "themeSystem": "📱 حسب النظام",
   "gallerySearchHint": "ابحث بالاسم أو المجلد أو الشهر أو النوع…",
   "gallerySearchEnd": "إنهاء البحث",
   "gallerySearchClear": "مسح البحث",
@@ -7211,5 +7210,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsConfirmApply": "تأكيد وتفعيل",
+  "settingsCurrentChoice": "الحالي",
+  "settingsPendingHint": "اختر ثم أكّد، ولن يتغير شيء قبل التأكيد",
+  "settingsTextSizeTitle": "حجم خط التطبيق",
+  "settingsTextSizeSub": "حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات",
+  "settingsTextSizeSmall": "أصغر",
+  "settingsTextSizeNormal": "عادي",
+  "settingsTextSizeLarge": "أكبر",
+  "settingsTextSizeLargest": "الأكبر",
+  "settingsReduceMotion": "تقليل الحركة",
+  "settingsReduceMotionSub": "حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك",
+  "settingsVaultOpenTitle": "جيب الثعلب السري",
+  "settingsVaultOpenSub": "حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها",
+  "settingsFocusTitle": "واحة التركيز",
+  "settingsFocusSub": "مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه",
+  "settingsGroupAppearanceSub": "الوضع واللون والخط وحجمه والويدجت",
+  "settingsGroupLanguageSub": "عربي أو إنجليزي بتأكيد",
+  "settingsGroupNotificationsSub": "الأذان والأذكار والتنبيهات",
+  "settingsGroupDataSub": "النسخ والجيب والخصوصية",
+  "settingsGroupExperienceSub": "الاهتزاز والحركة والتحديثات والتركيز",
+  "settingsGroupAboutSub": "المصادر والتراخيص والمساعدة والإصدار"
 }

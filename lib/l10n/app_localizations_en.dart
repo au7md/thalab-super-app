@@ -357,7 +357,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeModeTitle => 'Appearance mode';
 
   @override
-  String get settingsThemeModeSub => 'Light, dark, or follow the device system';
+  String get settingsThemeModeSub => 'Light or dark, confirmed before applying';
 
   @override
   String get settingsAccentTitle => 'Theme color';
@@ -589,7 +589,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageTitle => 'App language';
 
   @override
-  String get settingsLanguageSub => 'Arabic or English (experimental)';
+  String get settingsLanguageSub =>
+      'Arabic or English, confirmed before applying';
 
   @override
   String get settingsDataPrivacyGroup => 'Data & privacy';
@@ -787,9 +788,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingReadyTitle(String name) {
     return 'You\'re all set, $name!';
   }
-
-  @override
-  String get themeSystem => '📱 System';
 
   @override
   String get gallerySearchHint => 'Search by name, folder, month, or type…';
@@ -11090,4 +11088,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String sadaqahAdherence(int percent) {
     return 'Your consistency over 30 days: $percent%';
   }
+
+  @override
+  String get settingsConfirmApply => 'Confirm & apply';
+
+  @override
+  String get settingsCurrentChoice => 'Current';
+
+  @override
+  String get settingsPendingHint =>
+      'Choose, then confirm — nothing changes before that';
+
+  @override
+  String get settingsTextSizeTitle => 'App text size';
+
+  @override
+  String get settingsTextSizeSub =>
+      'Interface text size on top of your device scaling, safely capped';
+
+  @override
+  String get settingsTextSizeSmall => 'Smaller';
+
+  @override
+  String get settingsTextSizeNormal => 'Normal';
+
+  @override
+  String get settingsTextSizeLarge => 'Larger';
+
+  @override
+  String get settingsTextSizeLargest => 'Largest';
+
+  @override
+  String get settingsReduceMotion => 'Reduce motion';
+
+  @override
+  String get settingsReduceMotionSub =>
+      'Calmer, shorter motion in the app, on top of your device setting';
+
+  @override
+  String get settingsVaultOpenTitle => 'Secret fox pocket';
+
+  @override
+  String get settingsVaultOpenSub =>
+      'Your accounts, notes, files and capsules behind their lock';
+
+  @override
+  String get settingsFocusTitle => 'Focus oasis';
+
+  @override
+  String get settingsFocusSub =>
+      'The focus timer, its customization and stats, in its place';
+
+  @override
+  String get settingsGroupAppearanceSub =>
+      'Mode, color, font, text size and widgets';
+
+  @override
+  String get settingsGroupLanguageSub => 'Arabic or English, with confirmation';
+
+  @override
+  String get settingsGroupNotificationsSub => 'Adhan, adhkar and notifications';
+
+  @override
+  String get settingsGroupDataSub => 'Backup, pocket and privacy';
+
+  @override
+  String get settingsGroupExperienceSub => 'Haptics, motion, updates and focus';
+
+  @override
+  String get settingsGroupAboutSub => 'Sources, licenses, help and version';
 }
