@@ -44,7 +44,7 @@ void main() {
     expect(screen, contains('kMushafPaperNight = Color(0xFF211A14)'));
     expect(page, contains('ColorFiltered'));
     expect(page, isNot(contains('maxStretch')));
-    expect(page, contains('final height = constraints.maxHeight;'));
+    expect(page, contains('Size(constraints.maxWidth, constraints.maxHeight)'));
   });
 
   test('استماع فوري بلا شيت تلاوة وبشريط إعادة وتقديم', () {

@@ -137,10 +137,11 @@ void main() {
     );
   });
 
-  test('المسجل بمؤقّت واحد مهدّأ لا مؤقّتين', () {
+  test('المسجل: عداد 50ms مستقل وموجة 90ms لا تحجبانه', () {
     final recorder = read('lib/features/music/voice_recorder_screen.dart');
-    expect(recorder, contains('Duration(milliseconds: 150)'));
-    expect(recorder, isNot(contains('Duration(milliseconds: 100)')));
-    expect(recorder, isNot(contains('Duration(milliseconds: 110)')));
+    expect(recorder, contains('Duration(milliseconds: 50)'));
+    expect(recorder, contains('Duration(milliseconds: 90)'));
+    expect(recorder, contains('Duration(milliseconds: 500)'));
+    expect(recorder, isNot(contains('Duration(milliseconds: 150)')));
   });
 }

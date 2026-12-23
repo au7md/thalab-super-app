@@ -52,7 +52,8 @@ void main() {
     );
     expect(screen, contains("Key('recitations_playback_mode')"));
     expect(screen, contains('fullSurah = true'));
-    expect(screen, contains('itemCount: 6'));
+    // شريط القرّاء التسعة بالصور في الرئيسية المدمجة.
+    expect(screen, contains('itemCount: kQuranReciters.length'));
     expect(controller, contains('ConcatenatingAudioSource'));
     expect(controller, contains('bool? fullSurah'));
   });

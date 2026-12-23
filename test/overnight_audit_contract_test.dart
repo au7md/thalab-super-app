@@ -12,7 +12,7 @@ void main() {
     expect(s.contains('biometricOnly: false'), isFalse);
   });
   test('overnight: mushaf download progress is throttled', () {
-    final s = libSource('lib/features/rafiq/quran_screen.dart');
-    expect('p % 10 == 0'.allMatches(s).length, greaterThanOrEqualTo(2));
+    final s = libSource('lib/features/rafiq/quran_mushaf_logic.dart');
+    expect(s, contains('done % 10 != 0'));
   });
 }

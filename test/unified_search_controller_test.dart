@@ -1,104 +1,104 @@
-// مُجمِّع البحث الشامل: الترتيب، الحدود، والكسل.
+// مُجمِّع بحث رفيق: الترتيب، الحدود، والكسل — رفيق فقط.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/unified_search.dart';
-import 'package:thalab_app/core/vault2_models.dart';
 import 'package:thalab_app/features/search/unified_search_controller.dart';
+import 'package:thalab_app/features/search/unified_search_feeds.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
-
-Vault2Item note(String id, String name, String text) => Vault2Item(
-  id: id,
-  kind: Vault2Kind.note,
-  name: name,
-  mime: '',
-  size: 0,
-  addedAtMs: 0,
-  text: text,
-  tag: 'note',
-  pinned: false,
-  openAtMs: 0,
-  secretUser: '',
-  secretPass: '',
-);
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('ar'));
 
+  UnifiedSearchController loaded() =>
+      UnifiedSearchController()..ensureLoaded(l10n: l10n);
+
   test('الفهرس بيتبني مرة واحدة بس', () {
     final controller = UnifiedSearchController();
     expect(controller.isLoaded, isFalse);
-    controller.ensureLoaded(l10n: l10n, vaultItems: const [], nowMs: 0);
+    controller.ensureLoaded(l10n: l10n);
     expect(controller.isLoaded, isTrue);
     final first = controller.buildMillis;
-    controller.ensureLoaded(
-      l10n: l10n,
-      vaultItems: [note('n1', 'مشتريات', 'لبن')],
-      nowMs: 0,
-    );
+    controller.ensureLoaded(l10n: l10n);
     expect(controller.buildMillis, first);
   });
 
-  test('البحث بيرجّع الملاحظة والتصنيف بتاعها', () {
-    final controller = UnifiedSearchController()
-      ..ensureLoaded(
-        l10n: l10n,
-        vaultItems: [note('n1', 'قائمة المشتريات', 'لبن وخبز')],
-        nowMs: 0,
-      );
-    final results = controller.search('لبن');
-    expect(results.isEmpty, isFalse);
-    expect(
-      results.hits.any((h) => h.doc.kind == UnifiedSearchKind.note),
-      isTrue,
-    );
-    expect(results.totalOf(UnifiedSearchKind.note), greaterThan(0));
-  });
-
   test('الآيات بتظهر من فهرس المصحف المشترك', () {
-    final controller = UnifiedSearchController()
-      ..ensureLoaded(l10n: l10n, vaultItems: const [], nowMs: 0);
-    final results = controller.search('الرحمن');
+    final results = loaded().search('الرحمن');
     expect(
       results.hits.any((h) => h.doc.kind == UnifiedSearchKind.ayah),
       isTrue,
     );
   });
 
-  test('الحد لكل تصنيف بيتحترم', () {
-    final controller = UnifiedSearchController()
-      ..ensureLoaded(
-        l10n: l10n,
-        vaultItems: [
-          note('n1', 'مشتريات', 'لبن وخبز'),
-          note('n2', 'طلبات', 'لبن وزبادي'),
-          note('n3', 'سوق', 'لبن صغير'),
-        ],
-        nowMs: 0,
-      );
-    final one = controller.search('لبن', perKind: 1);
+  test('الأذكار وأقسام رفيق في الفهرس', () {
+    final controller = loaded();
+    final dhikr = controller.search('الكريم');
     expect(
-      one.hits.where((h) => h.doc.kind == UnifiedSearchKind.note).length,
+      dhikr.hits.any((h) => h.doc.kind == UnifiedSearchKind.dhikr),
+      isTrue,
+    );
+    final section = controller.search('القبلة');
+    expect(
+      section.hits.any(
+        (h) =>
+            h.doc.kind == UnifiedSearchKind.section &&
+            h.doc.id == '${kRafiqDocPrefix}qibla',
+      ),
+      isTrue,
+    );
+  });
+
+  test('لا ملاحظات ولا أدوات ولا إعدادات في النتائج', () {
+    final controller = loaded();
+    // كلمات من خارج رفيق: لا قسم يطابقها، ولا تصنيف رابع أصلًا.
+    for (final query in ['الإعدادات', 'ملاحظات سريعة', 'الخزنة', 'المزيد']) {
+      final results = controller.search(query, perKind: 10);
+      expect(
+        results.hits.where((h) => h.doc.kind == UnifiedSearchKind.section),
+        isEmpty,
+        reason: query,
+      );
+      expect(
+        results.hits.every(
+          (h) => UnifiedSearchKind.values.contains(h.doc.kind),
+        ),
+        isTrue,
+        reason: query,
+      );
+    }
+    expect(UnifiedSearchKind.values, [
+      UnifiedSearchKind.ayah,
+      UnifiedSearchKind.dhikr,
+      UnifiedSearchKind.section,
+    ]);
+  });
+
+  test('الحد لكل تصنيف بيتحترم والإجمالي فعلي', () {
+    final controller = loaded();
+    final one = controller.search('الله', perKind: 1);
+    expect(
+      one.hits.where((h) => h.doc.kind == UnifiedSearchKind.dhikr).length,
       1,
     );
-    expect(one.totalOf(UnifiedSearchKind.note), 3);
+    expect(one.totalOf(UnifiedSearchKind.dhikr), greaterThan(3));
+    final expanded = controller.search(
+      'الله',
+      limits: {UnifiedSearchKind.dhikr: 100000},
+    );
+    expect(
+      expanded.hits.where((h) => h.doc.kind == UnifiedSearchKind.dhikr).length,
+      expanded.totalOf(UnifiedSearchKind.dhikr),
+    );
   });
 
   test('استعلام فاضي مابيرجّعش حاجة', () {
-    final controller = UnifiedSearchController()
-      ..ensureLoaded(l10n: l10n, vaultItems: const [], nowMs: 0);
-    expect(controller.search('').isEmpty, isTrue);
+    expect(loaded().search('').isEmpty, isTrue);
   });
 
-  test('ترتيب التصنيفات ثابت: آية ثم ذكر ثم ملاحظة ثم أداة', () {
-    final controller = UnifiedSearchController()
-      ..ensureLoaded(
-        l10n: l10n,
-        vaultItems: [note('n1', 'رحمة الله', 'رحمة')],
-        nowMs: 0,
-      );
-    final kinds = controller
-        .search('رحمة', perKind: 3)
+  test('ترتيب التصنيفات ثابت: آية ثم ذكر ثم قسم رفيق', () {
+    final kinds = loaded()
+        .search('الأذكار', perKind: 3)
         .hits
         .map((h) => h.doc.kind)
         .toList();
@@ -111,5 +111,6 @@ void main() {
         if (order.contains(kind)) kind,
     ];
     expect(order, expected);
+    expect(order, contains(UnifiedSearchKind.section));
   });
 }

@@ -1,0 +1,683 @@
+part of 'quran_screen.dart';
+
+// منطق المصحف القابل للاختبار وحده: مضلعات الآيات بصيغتيها
+// الحقيقيتين، نطاقات تنزيل السورة/الجزء، وحساب صفحات الورد
+// التي مرّ بها القارئ قبل ضغط علامة الصح.
+
+const String kMushafPolygonsBaseUrl =
+    'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc';
+const String kMushafPolygonsDirName = 'mushaf_polygons_v1';
+
+/// مضلع آية واحد كما يأتي من المصدر: حلقة نقاط واحدة لصفحتي
+/// الافتتاح، أو حلقات مستطيلة متعددة الأسطر لباقي الصفحات.
+/// الاحتفاظ بالنقاط نفسها (لا مستطيل شامل) هو ما يجعل اللمس
+/// والتظليل على الآية لا على جاراتها المتداخلة معها.
+class MushafVersePolygon {
+  final int surah;
+  final int verse;
+  final List<List<Offset>> rings;
+
+  const MushafVersePolygon(this.surah, this.verse, this.rings);
+
+  Rect get bounds {
+    var left = double.infinity;
+    var top = double.infinity;
+    var right = double.negativeInfinity;
+    var bottom = double.negativeInfinity;
+    for (final ring in rings) {
+      for (final point in ring) {
+        if (point.dx < left) left = point.dx;
+        if (point.dy < top) top = point.dy;
+        if (point.dx > right) right = point.dx;
+        if (point.dy > bottom) bottom = point.dy;
+      }
+    }
+    return Rect.fromLTRB(left, top, right, bottom);
+  }
+
+  bool contains(Offset point) {
+    for (final ring in rings) {
+      if (_ringContains(ring, point)) return true;
+      // حدّ المضلع نفسه جزء من الآية، لا فراغ بين آيتين.
+      for (var i = 0; i < ring.length; i++) {
+        final a = ring[i];
+        final b = ring[(i + 1) % ring.length];
+        if (_distanceToSegment(point, a, b) <= 1.5) return true;
+      }
+    }
+    return false;
+  }
+
+  double distanceTo(Offset point) {
+    if (contains(point)) return 0;
+    var best = double.infinity;
+    for (final ring in rings) {
+      for (var i = 0; i < ring.length; i++) {
+        final d = _distanceToSegment(
+          point,
+          ring[i],
+          ring[(i + 1) % ring.length],
+        );
+        if (d < best) best = d;
+      }
+    }
+    return best;
+  }
+
+  static bool _ringContains(List<Offset> ring, Offset point) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      final a = ring[i];
+      final b = ring[j];
+      final crosses =
+          (a.dy > point.dy) != (b.dy > point.dy) &&
+          point.dx < (b.dx - a.dx) * (point.dy - a.dy) / (b.dy - a.dy) + a.dx;
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  }
+
+  static double _distanceToSegment(Offset point, Offset a, Offset b) {
+    final ab = b - a;
+    final lengthSquared = ab.dx * ab.dx + ab.dy * ab.dy;
+    if (lengthSquared == 0) return (point - a).distance;
+    final t =
+        (((point.dx - a.dx) * ab.dx + (point.dy - a.dy) * ab.dy) /
+                lengthSquared)
+            .clamp(0.0, 1.0);
+    return (point - Offset(a.dx + ab.dx * t, a.dy + ab.dy * t)).distance;
+  }
+}
+
+/// يفك مضلعات صفحة بصيغتي المصدر:
+/// - صفحات عادية: `M x y L x y ... Z M ... Z` حلقة لكل سطر.
+/// - صفحتا الافتتاح: نقاط `x,y x,y ...` بلا M/Z، حلقة واحدة
+///   متعرجة تتبع أسطر الآية.
+/// الصيغة الثانية كانت تُقرأ مستطيلًا شاملًا واحدًا، فتتداخل
+/// الآيات متعددة الأسطر ويختار اللمس أولها لا المضغوطة.
+List<MushafVersePolygon> parseMushafVersePolygons(String jsonText) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(jsonText);
+  } catch (e) {
+    ErrorLog.recordSwallowed(e, where: 'mushaf');
+    return const [];
+  }
+  if (decoded is! List) return const [];
+  final out = <MushafVersePolygon>[];
+  for (final item in decoded) {
+    if (item is! Map) continue;
+    final surah = item['surahNumber'];
+    final verse = item['ayahNumber'];
+    final polygon = item['polygon'];
+    if (surah is! int || verse is! int || polygon is! String) continue;
+    final rings = <List<Offset>>[];
+    for (final chunk in polygon.split('Z')) {
+      final nums = RegExp(r'-?\d+(?:\.\d+)?')
+          .allMatches(chunk)
+          .map((match) => double.parse(match.group(0)!))
+          .toList();
+      if (nums.length < 6) continue;
+      rings.add([
+        for (var i = 0; i + 1 < nums.length; i += 2)
+          Offset(nums[i], nums[i + 1]),
+      ]);
+    }
+    if (rings.isNotEmpty) out.add(MushafVersePolygon(surah, verse, rings));
+  }
+  return out;
+}
+
+/// فضاء إحداثيات مضلعات الصفحة في المصدر.
+Size mushafPolygonSpace(int pageNum) =>
+    pageNum <= 2 ? const Size(242, 242) : const Size(342.5, 547.46);
+
+/// مستطيل عرض فضاء المضلعات داخل منطقة القراءة. الصفحات
+/// العادية تملأ المنطقة، أما صفحتا الافتتاح فكتلة نصهما في
+/// الصورة المصوّرة وسط الصفحة لا ملء الشاشة (كما في لقطة
+/// الفاتحة: النص بين ١٧٪–٨٤٪ عرضًا و٣٦٪–٨٠٪ ارتفاعًا)،
+/// فمطابقتهما على المنطقة كلها كانت تنقل اللمس والتظليل
+/// بعيدًا عن الآية المضغوطة.
+Rect mushafPolygonDisplayRect(int pageNum, Size display) {
+  if (pageNum > 2) return Offset.zero & display;
+  return Rect.fromLTWH(
+    display.width * 0.171,
+    display.height * 0.359,
+    display.width * 0.668,
+    display.height * 0.437,
+  );
+}
+
+/// الآية عند نقطة لمس داخل منطقة القراءة: داخل مضلعها فعلًا،
+/// أو أقرب آية بهامش صغير فقط حتى لا تختار ضغطة الفراغ آية
+/// بعيدة. عند تداخل الحدود تُختار الأصغر مساحة (الأدق).
+MushafVersePolygon? mushafVerseAtPoint(
+  List<MushafVersePolygon> polygons,
+  int pageNum,
+  Offset local,
+  Size display,
+) {
+  if (polygons.isEmpty || display.isEmpty) return null;
+  final rect = mushafPolygonDisplayRect(pageNum, display);
+  final space = mushafPolygonSpace(pageNum);
+  final point = Offset(
+    (local.dx - rect.left) / rect.width * space.width,
+    (local.dy - rect.top) / rect.height * space.height,
+  );
+  MushafVersePolygon? containing;
+  var containingArea = double.infinity;
+  MushafVersePolygon? nearest;
+  var nearestDistance = double.infinity;
+  for (final polygon in polygons) {
+    if (polygon.contains(point)) {
+      final bounds = polygon.bounds;
+      final area = bounds.width * bounds.height;
+      if (area < containingArea) {
+        containingArea = area;
+        containing = polygon;
+      }
+      continue;
+    }
+    final distance = polygon.distanceTo(point);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearest = polygon;
+    }
+  }
+  if (containing != null) return containing;
+  return nearestDistance <= 10 ? nearest : null;
+}
+
+/// مضلعات صفحتي الافتتاح محزومة من المصدر نفسه (CC BY 4.0،
+/// الإسناد في شاشة المصادر): ضغط الفاتحة وبداية البقرة يعمل
+/// فورًا وبلا شبكة، لا ينتظر جلب ملف مضلعات من نطاق آخر.
+const String _kOpeningPage1PolygonsJson =
+    '[{"surahNumber":1,"ayahNumber":1,"polygon":"181.08,18.31 57.54,18.31 57.54,48.94 181.08,48.94"},'
+    '{"surahNumber":1,"ayahNumber":2,"polygon":"203.87,49.07 36.74,49.07 36.74,76.22 203.87,76.22"},'
+    '{"surahNumber":1,"ayahNumber":3,"polygon":"229.77,76.22 128.52,76.22 128.52,103.24 229.77,103.24"},'
+    '{"surahNumber":1,"ayahNumber":4,"polygon":"128.52,76.22 12.95,76.22 12.59,103.24 128.52,103.24"},'
+    '{"surahNumber":1,"ayahNumber":5,"polygon":"229.77,103.24 56.04,103.24 56.04,130.26 229.52,131.26"},'
+    '{"surahNumber":1,"ayahNumber":6,"polygon":"56.04,103.24 8.09,103.24 8.09,129.77 229.52,131.26 229.52,160.65 114.20,160.65 114.20,130.39 55.79,130.02"},'
+    '{"surahNumber":1,"ayahNumber":7,"polygon":"113.70,130.39 13.82,130.39 13.82,162.77 37.11,162.77 37.11,189.05 73.48,189.05 73.48,214.95 171.86,214.95 171.86,191.54 204.99,191.54 204.99,160.65 113.70,160.28 113.70,130.39"}]';
+const String _kOpeningPage2PolygonsJson =
+    '[{"surahNumber":2,"ayahNumber":1,"polygon":"206.48,46.08 172.36,46.08 172.36,72.23 206.48,72.23"},'
+    '{"surahNumber":2,"ayahNumber":2,"polygon":"172.36,46.08 33.75,46.08 33.75,72.23 225.78,72.36 225.78,102.49 172.36,102.49 172.36,71.98 172.36,72.23"},'
+    '{"surahNumber":2,"ayahNumber":3,"polygon":"172.36,72.23 12.08,72.23 12.08,101.66 113.95,101.66 113.95,133.88 228.16,133.88 228.16,103.66 172.36,103.66 172.36,72.36"},'
+    '{"surahNumber":2,"ayahNumber":4,"polygon":"113.95,101.66 11.46,101.66 11.46,160.15 228.52,160.15 228.52,133.63 113.95,133.63 113.95,101.66"},'
+    '{"surahNumber":2,"ayahNumber":5,"polygon":"200.01,158.53 37.73,158.53 37.73,187.05 69.37,187.05 69.37,216.20 168.87,216.20 168.87,188.17 200.01,188.17 200.01,158.53"}]';
+
+List<MushafVersePolygon> mushafOpeningPolygons(int pageNum) =>
+    switch (pageNum) {
+      1 => parseMushafVersePolygons(_kOpeningPage1PolygonsJson),
+      2 => parseMushafVersePolygons(_kOpeningPage2PolygonsJson),
+      _ => const [],
+    };
+
+/// أول وآخر صفحة فيها آية من السورة (الصفحة المشتركة مع
+/// جارتها تُحسب للاثنتين، فعلامة التنزيل صادقة للسورة كلها).
+(int, int) mushafSurahPageRange(int surah) {
+  final pages = quran.getSurahPages(surah);
+  return (pages.first, pages.last);
+}
+
+/// أول وآخر صفحة فيها آية من الجزء. قبلًا كانت تُحسب الصفحات
+/// التي أول آيتها من الجزء فقط، فتسقط صفحة بدايته المشتركة
+/// مع الجزء السابق ويُدّعى تنزيل جزء ناقص أوله.
+(int, int) mushafJuzPageRange(int juz) {
+  final verses = quran.getSurahAndVersesFromJuz(juz);
+  final firstSurah = verses.keys.first;
+  final lastSurah = verses.keys.last;
+  return (
+    quran.getPageNumber(firstSurah, verses[firstSurah]!.first),
+    quran.getPageNumber(lastSurah, verses[lastSurah]!.last),
+  );
+}
+
+int mushafDownloadedInRange(Set<int> localPages, int fromPage, int toPage) {
+  var count = 0;
+  for (var page = fromPage; page <= toPage; page++) {
+    if (localPages.contains(page)) count++;
+  }
+  return count;
+}
+
+bool mushafRangeDownloaded(Set<int> localPages, int fromPage, int toPage) =>
+    fromPage <= toPage &&
+    mushafDownloadedInRange(localPages, fromPage, toPage) ==
+        toPage - fromPage + 1;
+
+bool mushafSurahDownloaded(Set<int> localPages, int surah) {
+  final range = mushafSurahPageRange(surah);
+  return mushafRangeDownloaded(localPages, range.$1, range.$2);
+}
+
+bool mushafJuzDownloaded(Set<int> localPages, int juz) {
+  final range = mushafJuzPageRange(juz);
+  return mushafRangeDownloaded(localPages, range.$1, range.$2);
+}
+
+/// نتيجة جولة تنزيل نطاق: ما اكتمل فعلًا وما نقص، بلا ادعاء
+/// اكتمال المصحف عند تنزيل سورة أو جزء.
+class MushafDownloadResult {
+  final int fromPage;
+  final int toPage;
+  final int downloaded;
+  final int missing;
+
+  const MushafDownloadResult({
+    required this.fromPage,
+    required this.toPage,
+    required this.downloaded,
+    required this.missing,
+  });
+
+  int get total => toPage - fromPage + 1;
+  bool get complete => missing == 0;
+  bool get isFullMushaf => fromPage == 1 && toPage == 604;
+}
+
+/// صفحات الورد التي مرّ بها القارئ حتى [page] بترتيب تسلسل
+/// الختمة: داخل الورد حتى موضعه، وبعد نهايته الورد كله،
+/// وقبل بدايته لا شيء. بهذا ضغطة صح واحدة بعد قلب صفحات
+/// يدويًا تحسب ما مرّ به كله، لا صح لكل صفحة ولا رجوع للبداية.
+List<int> mushafKhatmaPagesThrough({
+  required List<int> sequence,
+  required List<int> ward,
+  required int page,
+}) {
+  if (ward.isEmpty) return const [];
+  final pageIndex = sequence.indexOf(page);
+  if (pageIndex < 0) return const [];
+  final wardStart = sequence.indexOf(ward.first);
+  final wardEnd = sequence.indexOf(ward.last);
+  if (pageIndex < wardStart) return const [];
+  if (pageIndex >= wardEnd) return List.of(ward);
+  return ward.where((item) => sequence.indexOf(item) <= pageIndex).toList();
+}
+
+/// محرك تنزيل صفحات المصحف ومضلعات آياتها معًا: الصفحة لا
+/// تُعدّ منزّلة للقراءة دون اتصال إلا بصورتها ومضلعاتها،
+/// فلا يعمل ضغط الآية بالشبكة فوق صفحة «منزّلة». الجولات
+/// متسلسلة (طلب أثناء جولة ينتظرها ثم يبدأ)، والاستكمال
+/// يتخطى الصالح الموجود فلا يعيد تنزيله، والفشل يُعدّ نقصًا
+/// صريحًا قابلًا لإعادة المحاولة بنفس النطاق.
+abstract final class MushafDownloadEngine {
+  static Future<void> _tail = Future<void>.value();
+  static int _activeCount = 0;
+
+  static bool get isDownloading => _activeCount > 0;
+
+  static File polygonFile(String docsPath, int page) =>
+      File('$docsPath/$kMushafPolygonsDirName/page_$page.json');
+
+  static File pageFile(String docsPath, int page) =>
+      File('$docsPath/$kMushafPagesDirName/page_$page.webp');
+
+  /// مضلعات محفوظة صالحة وتغطي آيات الصفحة كلها فعلًا، لا
+  /// مجرد ملف موجود أو JSON ناقص الآيات.
+  static Future<bool> hasValidPolygons(String docsPath, int page) async {
+    if (page <= 2) return true;
+    try {
+      final file = polygonFile(docsPath, page);
+      if (!await file.exists() || await file.length() > 512 * 1024) {
+        return false;
+      }
+      return _polygonsCoverPage(
+        parseMushafVersePolygons(await file.readAsString()),
+        page,
+      );
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'mushaf');
+      return false;
+    }
+  }
+
+  static bool _polygonsCoverPage(List<MushafVersePolygon> polygons, int page) {
+    if (polygons.isEmpty) return false;
+    final found = {for (final p in polygons) '${p.surah}:${p.verse}'};
+    for (final segment in quran.getPageData(page)) {
+      final surah = segment['surah'] as int;
+      for (
+        var verse = segment['start'] as int;
+        verse <= (segment['end'] as int);
+        verse++
+      ) {
+        if (!found.contains('$surah:$verse')) return false;
+      }
+    }
+    return true;
+  }
+
+  /// يجلب مضلعات صفحة ويحفظها ذريًا إن لم تكن صالحة محليًا.
+  static Future<bool> ensurePolygons(
+    HttpClient client,
+    String docsPath,
+    int page,
+  ) async {
+    if (page <= 2) return true;
+    if (await hasValidPolygons(docsPath, page)) return true;
+    try {
+      final name = page.toString().padLeft(3, '0');
+      final request = await client
+          .getUrl(Uri.parse('$kMushafPolygonsBaseUrl/$name.json'))
+          .timeout(const Duration(seconds: 15));
+      final response = await request.close().timeout(
+        const Duration(seconds: 20),
+      );
+      if (response.statusCode != 200) {
+        await response.drain<void>().timeout(const Duration(seconds: 15));
+        return false;
+      }
+      final bytes = <int>[];
+      await for (final chunk in response.timeout(const Duration(seconds: 20))) {
+        bytes.addAll(chunk);
+        if (bytes.length > 512 * 1024) return false;
+      }
+      final text = utf8.decode(bytes);
+      if (!_polygonsCoverPage(parseMushafVersePolygons(text), page)) {
+        return false;
+      }
+      final file = polygonFile(docsPath, page);
+      await file.parent.create(recursive: true);
+      final tmp = File('${file.path}.part');
+      await tmp.writeAsString(text, flush: true);
+      await tmp.rename(file.path);
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('mushaf polygons download $page: $e');
+      return false;
+    }
+  }
+
+  /// إصلاح صامت لمضلعات صفحات منزّلة من إصدار سابق (صورة
+  /// بلا مضلعات): دفعات صغيرة بلا ادعاء حالة جديدة.
+  static Future<void> repairPolygons(
+    String docsPath,
+    Iterable<int> pages,
+  ) async {
+    // فحص الغياب في عزلة خلفية بلا قراءة ٦٠٤ ملفات مضلعات
+    // على خيط الواجهة عند كل فتح للقارئ.
+    final missing = await compute(missingMushafPolygonPagesSync, (
+      docsPath,
+      pages.toList(),
+    ));
+    if (missing.isEmpty) return;
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
+    try {
+      for (var from = 0; from < missing.length; from += 6) {
+        final batch = missing.sublist(
+          from,
+          (from + 6).clamp(0, missing.length),
+        );
+        await Future.wait([
+          for (final page in batch) ensurePolygons(client, docsPath, page),
+        ]);
+      }
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  static Future<MushafDownloadResult> downloadRange({
+    required int fromPage,
+    required int toPage,
+    void Function(int done, int total)? onProgress,
+  }) {
+    final from = fromPage.clamp(1, 604);
+    final to = toPage.clamp(from, 604);
+    _activeCount++;
+    final run = _tail.then(
+      (_) => _downloadRange(from, to, onProgress: onProgress),
+    );
+    _tail = run.then<void>(
+      (_) => _activeCount--,
+      onError: (_) => _activeCount--,
+    );
+    return run;
+  }
+
+  static Future<MushafDownloadResult> _downloadRange(
+    int fromPage,
+    int toPage, {
+    void Function(int done, int total)? onProgress,
+  }) async {
+    final total = toPage - fromPage + 1;
+    final verified = <int>{};
+    var lastReported = -1;
+    void report({bool force = false}) {
+      final done = verified.length;
+      if (!force && done != total && done % 10 != 0) return;
+      if (done == lastReported) return;
+      lastReported = done;
+      onProgress?.call(done, total);
+    }
+
+    report(force: true);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final manifest = await fetchMushafManifest(client);
+      final dir = await getApplicationDocumentsDirectory();
+      final docsPath = dir.path;
+      final quranDir = Directory('$docsPath/$kMushafPagesDirName');
+      await quranDir.create(recursive: true);
+      var consecutiveFailures = 0;
+      for (var page = fromPage; page <= toPage; page++) {
+        final file = pageFile(docsPath, page);
+        final imageOk = await isValidMushafPageFile(
+          file,
+          manifest: manifest,
+          page: page,
+        );
+        // الصورة والمضلعات معًا: تنزيل سورة يجهّز ضغط آياتها
+        // دون اتصال، وفشل أيٍّ منهما نقص صريح لا اكتمال مدّعى.
+        final polygonsFuture = ensurePolygons(client, docsPath, page);
+        final imageDownloaded =
+            imageOk || await _downloadPageImage(client, file, page, manifest);
+        final polygonsOk = await polygonsFuture;
+        if (imageDownloaded && polygonsOk) {
+          verified.add(page);
+          consecutiveFailures = 0;
+        } else {
+          consecutiveFailures++;
+          if (consecutiveFailures >= 5) break;
+        }
+        report();
+      }
+      // ما بعد كسر الحلقة أو فشلها قد يكون صالحًا أصلًا:
+      // يُفحص فعليًا قبل عدّ النقص، فلا نقص مدّعى ولا اكتمال.
+      var missing = 0;
+      for (var page = fromPage; page <= toPage; page++) {
+        if (verified.contains(page)) continue;
+        final imageOk = await isValidMushafPageFile(
+          pageFile(docsPath, page),
+          manifest: manifest,
+          page: page,
+        );
+        if (imageOk && await hasValidPolygons(docsPath, page)) {
+          verified.add(page);
+        } else {
+          missing++;
+        }
+      }
+      report(force: true);
+      return MushafDownloadResult(
+        fromPage: fromPage,
+        toPage: toPage,
+        downloaded: total - missing,
+        missing: missing,
+      );
+    } catch (e) {
+      if (kDebugMode) debugPrint('mushaf download range: $e');
+      return MushafDownloadResult(
+        fromPage: fromPage,
+        toPage: toPage,
+        downloaded: verified.length,
+        missing: total - verified.length,
+      );
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  static Future<bool> _downloadPageImage(
+    HttpClient client,
+    File file,
+    int page,
+    Map<int, String>? manifest,
+  ) async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final request = await client
+            .getUrl(Uri.parse(_mushafPageUrl(page)))
+            .timeout(const Duration(seconds: 15));
+        final response = await request.close().timeout(
+          const Duration(seconds: 30),
+        );
+        if (response.statusCode != 200) {
+          await response.drain<void>().timeout(const Duration(seconds: 15));
+        } else {
+          final tmp = File('${file.path}.part');
+          final sink = tmp.openWrite();
+          var received = 0;
+          var tooBig = false;
+          try {
+            await for (final chunk in response.timeout(
+              const Duration(seconds: 30),
+            )) {
+              received += chunk.length;
+              if (received > kMushafPageMaxBytes) {
+                tooBig = true;
+                break;
+              }
+              sink.add(chunk);
+            }
+          } finally {
+            await sink.close();
+          }
+          final truncated =
+              response.contentLength > 0 && received != response.contentLength;
+          if (!tooBig &&
+              !truncated &&
+              await isValidMushafPageFile(
+                tmp,
+                manifest: manifest,
+                page: page,
+              )) {
+            await tmp.rename(file.path);
+            await FileImage(file).evict();
+            return true;
+          }
+          if (await tmp.exists()) await tmp.delete();
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('quran download page $page: $e');
+        final tmp = File('${file.path}.part');
+        try {
+          if (await tmp.exists()) await tmp.delete();
+        } catch (e) {
+          ErrorLog.recordSwallowed(e, where: 'mushaf:cleanup');
+        }
+      }
+      if (attempt < 2) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+    }
+    return false;
+  }
+
+  /// حذف صفحات منزّلة بصورها ومضلعاتها وبقاياها المؤقتة.
+  /// يرجع عدد الصفحات التي حُذف ملف صورتها فعلًا.
+  static Future<int> deletePages(String docsPath, Iterable<int> pages) async {
+    final list = pages.toList();
+    final deleted = await compute(deleteMushafPagesSync, (docsPath, list));
+    await Future.wait([
+      for (final page in list) FileImage(pageFile(docsPath, page)).evict(),
+    ]);
+    return deleted;
+  }
+}
+
+/// مسح الصفحات المنزّلة متزامنًا داخل عزلة خلفية عبر
+/// [compute]: فحص ٦٠٤ ملفات لا يجري على خيط الواجهة ولا
+/// يعلّق فتح القارئ أو تحديث حالة التنزيل.
+Set<int> scanMushafLocalPagesSync(String docsPath) {
+  final pages = <int>{};
+  final dir = Directory('$docsPath/$kMushafPagesDirName');
+  if (!dir.existsSync()) return pages;
+  for (final entry in dir.listSync()) {
+    if (entry is! File) continue;
+    final name = entry.path.split('/').last;
+    final match = RegExp(r'^page_(\d+)\.webp$').firstMatch(name);
+    if (match == null) continue;
+    final page = int.parse(match.group(1)!);
+    if (page < 1 || page > 604) continue;
+    try {
+      final length = entry.lengthSync();
+      if (length <= 1024 || length > kMushafPageMaxBytes) continue;
+      final raf = entry.openSync();
+      try {
+        final head = raf.readSync(20);
+        if (MushafPageIntegrity.isStructurallyCompleteWebp(head, length)) {
+          pages.add(page);
+        }
+      } finally {
+        raf.closeSync();
+      }
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'mushaf');
+      // ملف يختفي أو يفسد أثناء المسح لا يُحسب منزّلًا.
+    }
+  }
+  return pages;
+}
+
+/// حذف صفحات منزّلة متزامنًا داخل عزلة خلفية عبر [compute].
+int deleteMushafPagesSync((String, List<int>) args) {
+  final (docsPath, pages) = args;
+  var deleted = 0;
+  for (final page in pages) {
+    final image = MushafDownloadEngine.pageFile(docsPath, page);
+    var removedImage = false;
+    for (final file in [
+      image,
+      File('${image.path}.part'),
+      MushafDownloadEngine.polygonFile(docsPath, page),
+      File('${MushafDownloadEngine.polygonFile(docsPath, page).path}.part'),
+    ]) {
+      try {
+        if (file.existsSync()) {
+          file.deleteSync();
+          if (file.path == image.path) removedImage = true;
+        }
+      } catch (e) {
+        ErrorLog.recordSwallowed(e, where: 'mushaf:cleanup');
+      }
+    }
+    if (removedImage) deleted++;
+  }
+  return deleted;
+}
+
+/// صفحات منزّلة بلا ملف مضلعات صالح الحجم، لاستكمالها في
+/// الخلفية. فحص المحتوى الكامل يحدث عند الجلب/الضغط نفسه.
+List<int> missingMushafPolygonPagesSync((String, List<int>) args) {
+  final (docsPath, pages) = args;
+  final missing = <int>[];
+  for (final page in pages) {
+    if (page <= 2) continue;
+    final file = MushafDownloadEngine.polygonFile(docsPath, page);
+    try {
+      if (!file.existsSync() ||
+          file.lengthSync() == 0 ||
+          file.lengthSync() > 512 * 1024) {
+        missing.add(page);
+      }
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'mushaf');
+      missing.add(page);
+    }
+  }
+  return missing;
+}

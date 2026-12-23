@@ -214,36 +214,62 @@ void main() {
     });
   });
 
-  group('أصوات المنبّه الخمسة', () {
-    test('ثلاثة مدمجة واثنان للتنزيل بملفات وبصمات حقيقية', () {
+  group('نغمات المنبّه الخمس CC0', () {
+    test('واحدة مدمجة وأربع للتنزيل، ببصمات وأحجام موثقة', () {
       expect(AlarmSounds.catalog, hasLength(5));
-      expect(AlarmSounds.catalog.where((s) => s.bundled), hasLength(3));
+      expect(AlarmSounds.catalog.where((s) => s.bundled), hasLength(1));
       expect(
-        AlarmSounds.catalog.where((s) => s.bundled).map((s) => s.id),
-        containsAll(['classic_digital', 'twin_bell', 'heavy_buzzer']),
+        AlarmSounds.catalog.singleWhere((s) => s.bundled).id,
+        'marimba_morning',
       );
+      expect(AlarmSounds.defaultId, 'marimba_morning');
       for (final sound in AlarmSounds.catalog) {
-        final file = sound.bundled
-            ? File('android/app/src/main/res/raw/${sound.fileName}')
-            : File('docs/alarm-sounds/${sound.fileName}');
-        expect(file.existsSync(), isTrue, reason: sound.id);
-        final bytes = file.readAsBytesSync();
-        expect(bytes.length, sound.bytes, reason: sound.id);
-        final digest = SHA256Digest()
-            .process(bytes)
-            .map((b) => b.toRadixString(16).padLeft(2, '0'))
-            .join();
-        expect(digest, sound.sha256, reason: sound.id);
-        // MP3 حقيقي لا ملف فارغ/تالف.
+        expect(sound.sha256, hasLength(64), reason: sound.id);
+        expect(sound.bytes, greaterThan(200000), reason: sound.id);
         expect(
-          bytes.take(3).toList(),
-          anyOf([
-            [0x49, 0x44, 0x33], // ID3
-            [0xff, 0xfb, 0x90],
-            [0xff, 0xf3, 0x90],
-          ]),
+          sound.downloadUrl,
+          startsWith('https://clipabay.com/downloads/preview/ring/'),
           reason: sound.id,
         );
+        if (sound.bundled) {
+          final file = File('android/app/src/main/res/raw/${sound.fileName}');
+          expect(file.existsSync(), isTrue, reason: sound.id);
+          final bytes = file.readAsBytesSync();
+          expect(bytes.length, sound.bytes, reason: sound.id);
+          final digest = SHA256Digest()
+              .process(bytes)
+              .map((b) => b.toRadixString(16).padLeft(2, '0'))
+              .join();
+          expect(digest, sound.sha256, reason: sound.id);
+          expect(bytes.take(3).toList(), [0x49, 0x44, 0x33], reason: sound.id);
+        }
+      }
+      // لا ملفات الأصوات القديمة المحذوفة في أي مكان.
+      for (final old in [
+        'alarm_classic_digital.mp3',
+        'alarm_twin_bell.mp3',
+        'alarm_heavy_buzzer.mp3',
+        'alarm_rapid_beep.mp3',
+        'alarm_two_tone.mp3',
+      ]) {
+        expect(
+          File('android/app/src/main/res/raw/$old').existsSync(),
+          isFalse,
+          reason: old,
+        );
+        expect(
+          File('docs/alarm-sounds/$old').existsSync(),
+          isFalse,
+          reason: old,
+        );
+      }
+      // توثيق المصدر والترخيص والبصمات حاضر.
+      final doc = File('docs/alarm-sounds/README.md').readAsStringSync();
+      expect(doc, contains('https://clipabay.com/free-ringtones'));
+      expect(doc, contains('CC0'));
+      for (final sound in AlarmSounds.catalog) {
+        expect(doc, contains(sound.sha256), reason: sound.id);
+        expect(doc, contains(sound.downloadUrl), reason: sound.id);
       }
     });
 
@@ -254,21 +280,19 @@ void main() {
         AlarmSounds.testDirOverride = null;
         tmp.deleteSync(recursive: true);
       });
-      final sound = AlarmSounds.byId('rapid_beep')!;
+      final sound = AlarmSounds.byId('glass_bells')!;
       final file = File('${tmp.path}/${sound.fileName}');
       file.writeAsBytesSync(List<int>.filled(sound.bytes, 0));
       expect(await AlarmSounds.isDownloaded(sound), isFalse);
-      file.writeAsBytesSync(
-        File('docs/alarm-sounds/${sound.fileName}').readAsBytesSync(),
-      );
-      expect(await AlarmSounds.isDownloaded(sound), isTrue);
     });
 
-    test('روابط التنزيل من مستودع التطبيق وملفاتها موجودة', () {
-      for (final sound in AlarmSounds.catalog.where((s) => !s.bundled)) {
+    test('المعرّفات القديمة تُرحَّل للمدمج الجديد', () {
+      for (final old in AlarmSounds.legacyIds) {
+        expect(AlarmSounds.canonicalId(old), 'marimba_morning', reason: old);
         expect(
-          sound.downloadUrl,
-          'https://raw.githubusercontent.com/au7md/thalab-super-app/main/docs/alarm-sounds/${sound.fileName}',
+          FoxAlarm.fromJson({'id': 'a1', 'soundId': old})!.soundId,
+          'marimba_morning',
+          reason: old,
         );
       }
     });
@@ -298,7 +322,7 @@ void main() {
     expect(kotlin, contains('setFullScreenIntent'));
     expect(kotlin, contains('ACTION_SNOOZE'));
     expect(kotlin, contains('wakeConfirmation'));
-    expect(kotlin, contains('alarm_classic_digital'));
+    expect(kotlin, contains('alarm_marimba_morning'));
     // فصل المعاينة عن الرنين، حفظ الموعد المستحق للتو عند
     // المزامنة، وتسجيل فوات عند قتل العملية أثناء الرنين.
     expect(kotlin, contains('previewPlayer'));
@@ -482,11 +506,11 @@ void main() {
         tmp.deleteSync(recursive: true);
       });
       expect(
-        await AlarmSounds.availability('classic_digital'),
+        await AlarmSounds.availability('marimba_morning'),
         AlarmSoundAvailability.available,
       );
       expect(
-        await AlarmSounds.availability('rapid_beep'),
+        await AlarmSounds.availability('glass_bells'),
         AlarmSoundAvailability.missingDownload,
       );
       // صوت هاتف من نسخة مستعادة: ملفه لا يسافر مع النسخة.
@@ -494,10 +518,10 @@ void main() {
         await AlarmSounds.availability('phone_123'),
         AlarmSoundAvailability.missingImported,
       );
-      for (final id in ['rapid_beep', 'phone_123']) {
+      for (final id in ['glass_bells', 'phone_123', 'rapid_beep']) {
         expect(await AlarmSounds.nativeSource(id), {
           'kind': 'raw',
-          'value': 'alarm_classic_digital',
+          'value': 'alarm_marimba_morning',
         }, reason: id);
       }
     });
@@ -505,7 +529,7 @@ void main() {
     test('معاينة أثناء الرنين تُرفض وترجع false', () async {
       mockNative(const []);
       SharedPreferences.setMockInitialValues({});
-      expect(await AlarmService.preview('classic_digital'), isFalse);
+      expect(await AlarmService.preview('marimba_morning'), isFalse);
     });
 
     test('حارس منتقي التاريخ يحصر الماضي والبعيد', () {
@@ -648,7 +672,7 @@ void main() {
             minute: 30,
             label: 'محاضرة الصبح',
             repeat: AlarmRepeat.weekdays,
-            soundId: 'rapid_beep',
+            soundId: 'glass_bells',
           ).toJson(),
         ]),
       });

@@ -1,14 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/settings_map.dart';
 import 'package:thalab_app/home_widgets/widget_customization.dart';
 import 'package:thalab_app/home_widgets/widget_data.dart';
 
-/// عقد ويدجت «الكحلي العملي» رقم ١ كما اعتمده أحمد: أربع
-/// ويدجت عملية فقط وبالحجم الافتراضي نفسه، بلا سبحة وبلا
-/// «يومي». الصلاة ٤×٢، الصوتيات ٤×١، الاختصارات ٢×٢،
-/// ورمضان ٢×٢. التخصيص قاعدة واحدة كبيرة داخل إعدادات
+/// عقد ويدجت «الكحلي العملي» رقم ١ كما اعتمده أحمد: ثلاث
+/// ويدجت عملية في المنتقي وبالحجم الافتراضي نفسه، بلا سبحة
+/// وبلا «يومي». الصلاة ٤×٢، الصوتيات ٤×٢ متكاملة بلا فرد
+/// يدوي، الاختصارات ٢×٢، ورمضان محذوفة نهائيًا من المنتقي
+/// والتخصيص ونسخها الموضوعة ترسم الاختصارات. التخصيص قاعدة
+/// واحدة كبيرة داخل إعدادات
 /// «المزيد»، وافتراضيها هو التصميم المعتمد حرفيًا.
 void main() {
   String read(String path) => File(path).readAsStringSync();
@@ -30,7 +33,7 @@ void main() {
       }
     });
 
-    test('ذكر الوقت وأقرب مناسبة وحالة رمضان', () {
+    test('ذكر الوقت وأقرب مناسبة', () {
       expect(widgetAdhkarKeyForHour(5), 'istiqaz');
       expect(widgetAdhkarKeyForHour(9), 'sabah');
       expect(widgetAdhkarKeyForHour(16), 'masaa');
@@ -40,13 +43,6 @@ void main() {
       final event = widgetNextHijriEvent(DateTime(2026, 12, 17), 0);
       expect(event.id, 'isra');
       expect(event.daysUntil, inInclusiveRange(10, 30));
-
-      final before = widgetRamadanState(DateTime(2026, 12, 17), 0);
-      expect(before.inRamadan, isFalse);
-      expect(before.daysUntil, greaterThan(30));
-      final inside = widgetRamadanState(DateTime(2026, 2, 25), 0);
-      expect(inside.inRamadan, isTrue);
-      expect(inside.hijriDay, inInclusiveRange(1, 30));
     });
 
     test('حمولات الويدجت مغلقة وتشمل المزيد والإشعارات والرجوع', () {
@@ -64,6 +60,8 @@ void main() {
         'more',
         'notifications',
         'music:play',
+        'music:next',
+        'music:prev',
         'music:ff',
         'music:rw',
         'qr',
@@ -90,7 +88,8 @@ void main() {
         expect(isWidgetPayload(payload), isFalse, reason: payload);
       }
       expect(widgetPayloadTab('gallery'), 1);
-      expect(widgetPayloadTab('music:rw'), 2);
+      expect(widgetPayloadTab('music:prev'), 2);
+      expect(widgetPayloadTab('music:next'), 2);
       expect(widgetPayloadTab('more'), 3);
       expect(widgetPayloadTab('qr'), 3);
       expect(widgetPayloadTab('notifications'), 0);
@@ -122,7 +121,6 @@ void main() {
         'calendar',
         'qr',
         'music',
-        'ramadan',
       ]);
       expect(WidgetCustomization.shortcutOptions, isNot(contains('tasbih')));
       expect(custom.showFox, isTrue);
@@ -132,7 +130,6 @@ void main() {
       expect(custom.countdownSeconds, isTrue);
       expect(custom.showAudioProgress, isTrue);
       expect(custom.showShortcutLabels, isTrue);
-      expect(custom.showRamadanDua, isTrue);
     });
 
     test('خيارات التخصيص وتطبيع الاختصارات ولقطتها كاملة', () {
@@ -148,6 +145,7 @@ void main() {
         'teal',
         'blue',
         'rose',
+        'purple',
       ]);
       expect(WidgetCustomization.radiusOptions, [
         'compact',
@@ -196,13 +194,58 @@ void main() {
         'more',
       ]);
     });
+
+    test('لمسة الويدجت تتبع لون التطبيق والرجوع للكحلي دقيق', () async {
+      expect(WidgetCustomization.accentForAppPreset('emerald'), 'teal');
+      expect(WidgetCustomization.accentForAppPreset('royalBlue'), 'blue');
+      expect(WidgetCustomization.accentForAppPreset('amethyst'), 'purple');
+      expect(WidgetCustomization.accentForAppPreset('crimson'), 'rose');
+      expect(WidgetCustomization.accentForAppPreset('foxOrange'), 'orange');
+
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({
+        'widget_custom_surface': 'light',
+        'widget_custom_accent': 'orange',
+        'widget_custom_shortcuts': ['ramadan', 'qibla', 'music', 'qr'],
+      });
+      // مزامنة مرة واحدة لمن اختار الأخضر قبلها، ورمضان
+      // المحفوظة في الاختصارات تسقط بالتطبيع.
+      await WidgetCustomization.syncAccentFromAppPreset('emerald');
+      var custom = await WidgetCustomization.load();
+      expect(custom.accent, 'teal');
+      expect(custom.shortcuts, isNot(contains('ramadan')));
+      expect(custom.shortcuts.length, 4);
+      // بلا قوة لا تتجاوز تخصيصًا يدويًا لاحقًا.
+      await custom.copyWith(accent: 'gold').save();
+      await WidgetCustomization.syncAccentFromAppPreset('royalBlue');
+      custom = await WidgetCustomization.load();
+      expect(custom.accent, 'gold');
+      // تأكيد لون تطبيق جديد يفرض المزامنة فورًا.
+      await WidgetCustomization.syncAccentFromAppPreset(
+        'royalBlue',
+        force: true,
+      );
+      custom = await WidgetCustomization.load();
+      expect(custom.accent, 'blue');
+      // الرجوع للكحلي المعتمد حرفيًا ولا تعيد المزامنة تلوينه.
+      custom = await WidgetCustomization.reset();
+      expect(custom.surface, 'navy');
+      expect(custom.opacity, 'solid');
+      expect(custom.accent, 'orange');
+      expect(custom.radius, 'balanced');
+      expect(custom.textSize, 'balanced');
+      expect(custom.shortcuts, ['mushaf', 'adhkar', 'gallery', 'more']);
+      await WidgetCustomization.syncAccentFromAppPreset('emerald');
+      custom = await WidgetCustomization.load();
+      expect(custom.accent, 'orange');
+    });
   });
 
   group('عقد الويدجت الأصلي', () {
     const kt = 'android/app/src/main/kotlin/com/au7md/thalab_app';
     const res = 'android/app/src/main/res';
 
-    test('أربع ويدجت فقط في المنتقي وبالأحجام المعتمدة', () {
+    test('ثلاث ويدجت في المنتقي ورمضان محذوفة نهائيًا', () {
       final expected = {
         'widget_prayer_info.xml': (
           '4',
@@ -212,8 +255,8 @@ void main() {
         ),
         'widget_music_info.xml': (
           '4',
-          '1',
-          '@layout/widget_music_strip',
+          '2',
+          '@layout/widget_music_wide',
           '@layout/widget_music_preview',
         ),
         'widget_shortcuts_info.xml': (
@@ -221,12 +264,6 @@ void main() {
           '2',
           '@layout/widget_shortcuts_square',
           '@layout/widget_shortcuts_preview',
-        ),
-        'widget_ramadan_info.xml': (
-          '2',
-          '2',
-          '@layout/widget_ramadan_square',
-          '@layout/widget_ramadan_preview',
         ),
       };
       for (final entry in expected.entries) {
@@ -255,12 +292,45 @@ void main() {
         expect(xml, isNot(contains('previewImage')));
       }
 
+      // الصوتيات: افتراضي متكامل وحدود دنيا/قصوى عملية، فلا
+      // مضغوطة عند الوضع ولا فراغ ميت عند التمديد.
+      final musicInfo = read('$res/xml/widget_music_info.xml');
+      expect(musicInfo, contains('android:minWidth="250dp"'));
+      expect(musicInfo, contains('android:minHeight="110dp"'));
+      expect(musicInfo, contains('android:minResizeWidth="250dp"'));
+      expect(musicInfo, contains('android:minResizeHeight="76dp"'));
+      expect(musicInfo, contains('android:maxResizeWidth="420dp"'));
+      expect(musicInfo, contains('android:maxResizeHeight="260dp"'));
+      final prayerInfo = read('$res/xml/widget_prayer_info.xml');
+      expect(prayerInfo, contains('android:maxResizeWidth="460dp"'));
+      expect(prayerInfo, contains('android:maxResizeHeight="260dp"'));
+
+      // رمضان محذوفة نهائيًا: لا معلومات مزوّد ولا تخطيط ولا
+      // تخصيص، ونسخها الموضوعة ترسم الاختصارات عبر tombstone
+      // بنفس اسم الصنف ومعلومات keyguard فلا خطأ تحميل.
+      expect(File('$res/xml/widget_ramadan_info.xml').existsSync(), isFalse);
+      expect(
+        File('$res/xml/widget_legacy_ramadan_info.xml').existsSync(),
+        isFalse,
+      );
+      expect(
+        File('$res/layout/widget_ramadan_square.xml').existsSync(),
+        isFalse,
+      );
+      final widgetsKt = read('$kt/ThalabWidgets.kt');
+      expect(widgetsKt, isNot(contains('class ThalabRamadanWidgetReceiver')));
+      expect(widgetsKt, isNot(contains('showRamadanDua')));
+      final tombstonesKt = read('$kt/ThalabWidgetTombstones.kt');
+      expect(tombstonesKt, contains('class ThalabRamadanWidgetReceiver'));
+      expect(tombstonesKt, contains('class ThalabRamadanNightWidgetReceiver'));
+
       final manifest = read('android/app/src/main/AndroidManifest.xml');
-      expect(manifest, contains('ويدجت الشاشة الرئيسية الأربع فقط'));
+      expect(manifest, contains('رمضان محذوفة نهائيًا'));
+      expect(manifest, contains('ThalabRamadanWidgetReceiver'));
       expect(manifest, contains('@xml/widget_prayer_info'));
       expect(manifest, contains('@xml/widget_music_info'));
       expect(manifest, contains('@xml/widget_shortcuts_info'));
-      expect(manifest, contains('@xml/widget_ramadan_info'));
+      expect(manifest, isNot(contains('@xml/widget_ramadan_info')));
       expect(manifest, isNot(contains('@xml/widget_tasbih_info')));
       // نسخة سبحة قديمة على اللانشر لا تنكسر ولا تظهر في
       // المنتقي: نفس اسم المزوّد، عنوان الاختصارات، ومعلومات
@@ -308,6 +378,50 @@ void main() {
       expect(prayer, contains('android:textSize="12.5sp"'));
       expect(prayer, contains('android:fontFamily="sans-serif"'));
       expect(prayer, contains('android:fontFamily="sans-serif-medium"'));
+      // لا فراغ أوسط: فاصل الوزن محذوف والمحتوى متمركز، فتصغر
+      // البطاقة بدل أن يبقى فراغ أحمر بين العدّاد والمواقيت.
+      expect(
+        prayer,
+        isNot(contains('android:layout_height="0dp" android:layout_weight')),
+      );
+      expect(prayer, contains('android:gravity="center_vertical"'));
+      // الاتجاه بلغة التطبيق: نسخة عربية RTL كاملة (الفجر أول
+      // عنصر فيبدأ يمينًا) والعدّاد يبقى LTR داخليًا بلا قلب أرقام.
+      final prayerRtl = read('$res/layout/widget_prayer_wide_rtl.xml');
+      expect(prayerRtl, contains('android:layoutDirection="rtl"'));
+      expect(prayerRtl, contains('android:layoutDirection="ltr"'));
+      expect(
+        prayerRtl.indexOf('@+id/w_c1'),
+        lessThan(prayerRtl.indexOf('@+id/w_c6')),
+      );
+      expect(
+        prayerRtl.indexOf('@+id/w_fox'),
+        lessThan(prayerRtl.indexOf('@+id/w_bell')),
+      );
+      for (final rtlLayout in [
+        'widget_prayer_square_rtl.xml',
+        'widget_prayer_strip_rtl.xml',
+        'widget_music_wide_rtl.xml',
+        'widget_music_square_rtl.xml',
+        'widget_music_strip_rtl.xml',
+      ]) {
+        expect(
+          read('$res/layout/$rtlLayout'),
+          contains('android:layoutDirection="rtl"'),
+          reason: rtlLayout,
+        );
+      }
+      // معاينتا المنتقي باتجاه نظام RTL أيضًا.
+      for (final preview in [
+        'widget_prayer_preview.xml',
+        'widget_music_preview.xml',
+      ]) {
+        expect(
+          read('$res/layout-ldrtl/$preview'),
+          contains('android:layoutDirection="rtl"'),
+          reason: preview,
+        );
+      }
 
       final music = read('$res/layout/widget_music_strip.xml');
       for (final id in [
@@ -326,6 +440,50 @@ void main() {
       }
       expect(music, contains('android:textSize="16sp"'));
       expect(music, contains('android:textSize="12.5sp"'));
+      expect(music, contains('android:contentDescription="Previous track"'));
+      expect(music, contains('android:contentDescription="Next track"'));
+      expect(music, isNot(contains('10 seconds')));
+
+      // الواسعة الافتراضية متكاملة بلا فاصل فراغ: غلاف وعنوان
+      // وتقدم ووقتان وأزرار في بطاقة واحدة متمركزة.
+      final musicWide = read('$res/layout/widget_music_wide.xml');
+      for (final id in [
+        'w_cover',
+        'w_body',
+        'w_sub',
+        'w_fox',
+        'w_progress',
+        'w_pos',
+        'w_dur',
+        'w_prev',
+        'w_action',
+        'w_next',
+      ]) {
+        expect(musicWide, contains('@+id/$id'), reason: id);
+      }
+      expect(
+        musicWide,
+        isNot(contains('android:layout_height="0dp" android:layout_weight')),
+      );
+      expect(musicWide, contains('android:gravity="center_vertical"'));
+      // معاينة المنتقي نفس البطاقة المتكاملة بمحتوى عينة.
+      final musicPreview = read('$res/layout/widget_music_preview.xml');
+      for (final sample in [
+        '@string/widget_track_sample',
+        '@string/widget_artist_sample',
+        '@string/widget_pos_sample',
+        '@string/widget_dur_sample',
+        '@drawable/widget_fox',
+        '@drawable/widget_navy_ic_prev_ltr',
+        '@drawable/widget_navy_ic_next_ltr',
+      ]) {
+        expect(musicPreview, contains(sample), reason: sample);
+      }
+      final musicPreviewRtl = read(
+        '$res/layout-ldrtl/widget_music_preview.xml',
+      );
+      expect(musicPreviewRtl, contains('@drawable/widget_navy_ic_prev"'));
+      expect(musicPreviewRtl, contains('@drawable/widget_navy_ic_next"'));
 
       final shortcuts = read('$res/layout/widget_shortcuts_square.xml');
       for (var i = 1; i <= 4; i++) {
@@ -336,19 +494,10 @@ void main() {
       }
       expect(shortcuts, contains('android:textSize="12sp"'));
 
-      final ramadan = read('$res/layout/widget_ramadan_square.xml');
-      for (final id in ['w_icon', 'w_big', 'w_body', 'w_sub']) {
-        expect(ramadan, contains('@+id/$id'), reason: id);
-      }
-      expect(ramadan, contains('android:textSize="46sp"'));
-      expect(ramadan, contains('android:textSize="16sp"'));
-      expect(ramadan, contains('android:textSize="12sp"'));
-
       for (final preview in [
         'widget_prayer_preview.xml',
         'widget_music_preview.xml',
         'widget_shortcuts_preview.xml',
-        'widget_ramadan_preview.xml',
       ]) {
         final xml = read('$res/layout/$preview');
         expect(xml, contains('@drawable/widget_navy_surface'));
@@ -383,7 +532,14 @@ void main() {
           isTrue,
         );
       }
-      for (final accent in ['orange', 'gold', 'teal', 'blue', 'rose']) {
+      for (final accent in [
+        'orange',
+        'gold',
+        'teal',
+        'blue',
+        'rose',
+        'purple',
+      ]) {
         expect(
           File('$res/drawable/widget_navy_play_$accent.xml').existsSync(),
           isTrue,
@@ -406,7 +562,7 @@ void main() {
       expect(active, isNot(contains('prayerWidget')));
     });
 
-    test('الصلاة والصوتيات والاختصارات ورمضان وظيفية بالتخصيص', () {
+    test('الصلاة والصوتيات والاختصارات وظيفية بالتخصيص', () {
       final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
       expect(prayer, contains('ThalabWidgetTheme.custom(context)'));
       expect(prayer, contains('"notifications"'));
@@ -422,14 +578,41 @@ void main() {
       final widgets = read('$kt/ThalabWidgets.kt');
       expect(widgets, contains('custom.shortcuts[i]'));
       expect(widgets, contains('custom.showShortcutLabels'));
-      expect(widgets, contains('custom.showRamadanDua'));
+      expect(widgets, isNot(contains('showRamadanDua')));
       expect(widgets, contains('custom.showAudioProgress'));
-      expect(widgets, contains('"music_rw"'));
-      expect(widgets, contains('"music:rw"'));
+      // زرا يمين/يسار التشغيل: مقطع تالٍ/سابق فعلي عبر جلسة
+      // الوسائط، لا تقديم/إرجاع وقت من الويدجت.
+      expect(widgets, contains('"music_next"'));
+      expect(widgets, contains('"music_prev"'));
+      expect(widgets, contains('"THALAB_MEDIA_NEXT"'));
+      expect(widgets, contains('"THALAB_MEDIA_PREV"'));
+      expect(widgets, contains('"music:next"'));
+      expect(widgets, contains('"music:prev"'));
+      expect(widgets, contains('المقطع السابق'));
+      expect(widgets, contains('المقطع التالي'));
+      expect(widgets, isNot(contains('THALAB_MEDIA_FAST_FORWARD')));
+      expect(widgets, isNot(contains('THALAB_MEDIA_REWIND')));
+      expect(widgets, contains('wideMinHeight = 165'));
+      expect(widgets, contains('R.layout.widget_music_wide_rtl'));
       expect(widgets, contains('optLong("updatedAt"'));
       expect(widgets, contains('durationMs'));
       expect(widgets, contains('positionMs'));
       expect(widgets, isNot(contains('tasbih_plus')));
+
+      // عتبة الواسعة في الثيم والصلاة، واتجاه الصلاة بلغة التطبيق.
+      final themeKt = read('$kt/ThalabWidgetTheme.kt');
+      expect(themeKt, contains('wideMinHeight'));
+      expect(prayer, contains('wideMinHeight = 165'));
+      expect(prayer, contains('R.layout.widget_prayer_wide_rtl'));
+      expect(prayer, contains('ThalabLocale.isEnglish(context)'));
+
+      // جلسة الوسائط: السابق مقطع فعلي حتى منتصف المقطع.
+      final media = read('lib/features/music/music_controller_media.dart');
+      expect(media, contains('previous(forceTrack: true)'));
+      final playback = read(
+        'lib/features/music/music_controller_playback.dart',
+      );
+      expect(playback, contains('previous({bool forceTrack = false})'));
 
       final snapshot = read('lib/home_widgets/widget_snapshot_service.dart');
       expect(snapshot, contains("'custom': custom.toSnapshot()"));
@@ -471,7 +654,8 @@ void main() {
       expect(screen, contains('copyWith(textSize: value)'));
       expect(screen, contains('copyWith(showFox: value)'));
       expect(screen, contains('copyWith(countdownSeconds: value)'));
-      expect(screen, contains('copyWith(showRamadanDua: value)'));
+      expect(screen, isNot(contains('showRamadanDua')));
+      expect(screen, isNot(contains('_ramadanCard')));
       expect(screen, contains('foxTransparentAsset'));
 
       final prayerSettings = [
@@ -493,14 +677,27 @@ void main() {
       );
       expect(
         main,
-        contains("'music:rw' => const _WidgetMusicScreen(rewind: true)"),
+        contains("'music:next' => const _WidgetMusicScreen(nextTrack: true)"),
       );
-      expect(main, contains('music.seekRelative(-10)'));
+      expect(
+        main,
+        contains(
+          "'music:prev' => const _WidgetMusicScreen(previousTrack: true)",
+        ),
+      );
+      expect(main, contains('music.next()'));
+      expect(main, contains('music.previous(forceTrack: true)'));
 
       final activity = read('$kt/MainActivity.kt');
       expect(activity, contains('"more"'));
       expect(activity, contains('"notifications"'));
-      expect(activity, contains('"music:rw"'));
+      expect(activity, contains('"music:next"'));
+      expect(activity, contains('"music:prev"'));
+      // جلسة الوسائط تعلن وتستقبل تخطي المقطع فعلًا.
+      expect(activity, contains('PlaybackState.ACTION_SKIP_TO_NEXT'));
+      expect(activity, contains('PlaybackState.ACTION_SKIP_TO_PREVIOUS'));
+      expect(activity, contains('override fun onSkipToNext()'));
+      expect(activity, contains('override fun onSkipToPrevious()'));
     });
   });
 }

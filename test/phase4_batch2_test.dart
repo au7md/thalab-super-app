@@ -119,8 +119,9 @@ void main() {
     final viewer = _library('lib/features/media', 'media_viewer');
     expect(viewer.contains('effectiveSize'), isTrue);
     expect(viewer.contains('width: 44'), isFalse);
-    // زر التشغيل: تدرج برتقالي←خوخي ثابت بدل gradientEnd التمييز.
-    expect(viewer.contains('GallerySunny.peach'), isTrue);
+    // زر التشغيل يتبع لون التمييز المختار فعليًا، لا برتقالي ثابت.
+    expect(viewer.contains('ThalabPalette.accent(context)'), isTrue);
+    expect(viewer.contains('GallerySunny.peach'), isFalse);
 
     final trash = File('lib/features/media/gallery_trash_screen.dart')
         .readAsStringSync();

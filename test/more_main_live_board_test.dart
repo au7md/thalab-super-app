@@ -183,6 +183,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     await tester.tap(find.text('فعلت خيرًا اليوم'));
     await tester.pump(const Duration(milliseconds: 300));
+    // البطاقة تقصر بعد الإتمام باختفاء البديلين، فيُمرَّر
+    // لزر التراجع قبل التأكد منه.
+    await tester.scrollUntilVisible(
+      find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'),
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('3 يوم متتالٍ'),
