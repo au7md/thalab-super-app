@@ -6099,5 +6099,249 @@
   "quranAudioRangeVerse": "Verse",
   "quranAudioRangePage": "Page",
   "quranAudioRangeSurah": "Surah",
-  "quranAudioRangeJuz": "Juz’"
+  "quranAudioRangeJuz": "Juz’",
+  "moreToolAlarmTitle": "Fox Alarm",
+  "moreToolAlarmSubtitle": "Precise wake-ups with strong sounds and challenges",
+  "alarmTitle": "Alarm",
+  "alarmNext": "Next alarm",
+  "alarmNoNext": "No upcoming alarm",
+  "alarmNoNextSub": "Add an alarm and the nearest time will appear here",
+  "alarmIn": "In {hours}h {minutes}m",
+  "@alarmIn": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmInMinutes": "In {minutes} minutes",
+  "@alarmInMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmProfiles": "My profiles",
+  "alarmMyAlarms": "My alarms",
+  "alarmProfileAll": "All",
+  "alarmProfileStudy": "Study",
+  "alarmProfileWork": "Work",
+  "alarmProfileLate": "Late night",
+  "alarmProfileTravel": "Travel",
+  "alarmProfileGeneral": "General",
+  "alarmEmpty": "No alarms in this profile yet",
+  "alarmEmptySub": "Tap + to create your first alarm",
+  "alarmNew": "New alarm",
+  "alarmEdit": "Edit alarm",
+  "alarmLabel": "Alarm name",
+  "alarmLabelHint": "Morning lecture",
+  "alarmRepeat": "Repeat",
+  "alarmRepeatOnce": "Once",
+  "alarmRepeatDaily": "Every day",
+  "alarmRepeatWeekdays": "Study days",
+  "alarmRepeatCustom": "Custom days",
+  "alarmRepeatInterval": "Every {days} days",
+  "@alarmRepeatInterval": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmRepeatDate": "Specific date",
+  "alarmIntervalDays": "Interval in days",
+  "alarmPickDate": "Pick a date",
+  "alarmWake": "Wake-up",
+  "alarmSound": "Sound",
+  "alarmSoundSub": "Five real alarm sounds or a sound from your phone",
+  "alarmGradual": "Gradual volume",
+  "alarmGradualSub": "Starts clearer step by step until full strength",
+  "alarmSunrise": "Sunrise light",
+  "alarmSunriseSub": "The ringing screen brightens gradually",
+  "alarmVibration": "Vibration",
+  "alarmVibrationOff": "No vibration",
+  "alarmVibrationLight": "Light",
+  "alarmVibrationStrong": "Strong",
+  "alarmVibrationPulse": "Pulses",
+  "alarmSnoozeChallenge": "Snooze and challenge",
+  "alarmSnoozeMinutes": "Snooze {minutes} minutes",
+  "@alarmSnoozeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSnoozeMax": "Up to {count} times",
+  "@alarmSnoozeMax": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmNoSnooze": "No snooze",
+  "alarmChallengeNone": "No challenge",
+  "alarmChallengeMath": "Math challenge",
+  "alarmChallengeTyping": "Type a sentence",
+  "alarmChallengeMemory": "Remember the digits",
+  "alarmWakeConfirm": "Wake confirmation",
+  "alarmWakeConfirmSub": "Rings after 10 minutes so you do not fall back asleep",
+  "alarmSkipHolidays": "Skip holidays",
+  "alarmSkipHolidaysSub": "Egypt public holidays and your special days",
+  "alarmSave": "Save alarm",
+  "alarmSaved": "Alarm saved",
+  "alarmDeleted": "Alarm deleted",
+  "alarmUndo": "Undo",
+  "alarmDuplicate": "Duplicate",
+  "alarmSkipNext": "Skip next occurrence",
+  "alarmSkippedNext": "The next occurrence will be skipped",
+  "alarmSystem": "My system and stats",
+  "alarmVacation": "Vacation mode",
+  "alarmVacationSub": "Repeating alarms rest until the chosen date",
+  "alarmVacationUntil": "Vacation until {date}",
+  "@alarmVacationUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmCustomSkipDays": "Special skip days",
+  "alarmAddSkipDay": "Add a day",
+  "alarmNoSkipDays": "No special days yet",
+  "alarmBedtime": "Bedtime reminder",
+  "alarmBedtimeSub": "{hours}.5 hours before the next alarm",
+  "@alarmBedtimeSub": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmBedtimeTitle": "Bedtime",
+  "alarmBedtimeBody": "Your next alarm is {time} — sleep well",
+  "@alarmBedtimeBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmStats": "My wake-ups",
+  "alarmStatStreak": "No-snooze streak",
+  "alarmStatAverage": "Average wake-up",
+  "alarmStatWeek": "Stops this week",
+  "alarmStatSnoozes": "Snoozes this week",
+  "alarmDaysUnit": "{count} days",
+  "@alarmDaysUnit": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmNoStats": "Your stats will appear after you first stop an alarm",
+  "alarmSoundClassic": "Classic digital",
+  "alarmSoundTwinBell": "Twin metal bell",
+  "alarmSoundRapid": "Rapid beep",
+  "alarmSoundTwoTone": "Strong two-tone",
+  "alarmSoundBuzzer": "Heavy buzzer",
+  "alarmSoundBundled": "Built in — works offline",
+  "alarmSoundDownload": "Download once",
+  "alarmSoundDownloaded": "Downloaded — works offline",
+  "alarmSoundDownloading": "Downloading…",
+  "alarmSoundDownloadFailed": "Download failed — the built-in sound will ring instead",
+  "alarmSoundUnavailableFallback": "Chosen sound unavailable — built-in will ring",
+  "alarmPreviewWhileRinging": "Alarm is ringing — preview is paused until it ends",
+  "alarmSoundFromPhone": "Sound from phone",
+  "alarmSoundFromPhoneSub": "Choose an audio file from your device",
+  "alarmSoundPreview": "Preview",
+  "alarmSoundDeleteDownload": "Delete download",
+  "alarmSoundImported": "From your phone",
+  "alarmSoundTooLarge": "The file is larger than the allowed limit",
+  "alarmSoundUnsupported": "Unsupported audio format",
+  "alarmSoundImportFailed": "Could not import the sound",
+  "alarmRinging": "Time to wake up",
+  "alarmSnooze": "Snooze {minutes} minutes",
+  "@alarmSnooze": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSnoozeLeft": "{count} left",
+  "@alarmSnoozeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmStop": "Stop",
+  "alarmStopAfterChallenge": "Stop after solving the challenge",
+  "alarmMathPrompt": "Solve to stop: {a} + {b} = ?",
+  "@alarmMathPrompt": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmTypingPrompt": "Type the sentence to stop: {phrase}",
+  "@alarmTypingPrompt": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmTypingPhrase": "I am awake now",
+  "alarmMemoryPrompt": "Remember the digits, then type them: {digits}",
+  "@alarmMemoryPrompt": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmAnswerHint": "Answer",
+  "alarmWrongAnswer": "Wrong answer — try again",
+  "alarmConfirmTitle": "Are you really awake?",
+  "alarmConfirmBody": "Confirm you are awake, or take one last snooze",
+  "alarmConfirmAwake": "I am awake",
+  "alarmPermissionNote": "Works while the app is closed and after restart. If the ringing screen does not appear over the lock screen, allow Thalab full-screen notifications in system settings.",
+  "alarmOnceDone": "Done",
+  "alarmEveryDaysShort": "Every {days} days",
+  "@alarmEveryDaysShort": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmOnDate": "{date}",
+  "@alarmOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmWeekdayShortSat": "Sa",
+  "alarmWeekdayShortSun": "Su",
+  "alarmWeekdayShortMon": "Mo",
+  "alarmWeekdayShortTue": "Tu",
+  "alarmWeekdayShortWed": "We",
+  "alarmWeekdayShortThu": "Th",
+  "alarmWeekdayShortFri": "Fr",
+  "alarmSourceNote": "The five alarm sounds are generated inside the Thalab project: one is built in and four download once, then work offline."
 }

@@ -71,7 +71,7 @@ void main() {
     );
   });
 
-  test('verify_apk يثبّت بصمة الشهادة و17 ملف mp3', () {
+  test('verify_apk يثبّت بصمة الشهادة و20 ملف mp3', () {
     final verify = read('tools/verify_apk.sh');
     expect(
       verify,
@@ -79,7 +79,7 @@ void main() {
         '8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49',
       ),
     );
-    expect(verify, contains('-eq 17'));
+    expect(verify, contains('-eq 20'));
     expect(verify, isNot(contains('-eq 21')));
   });
 

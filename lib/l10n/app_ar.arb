@@ -7267,5 +7267,249 @@
   "quranAudioRangeVerse": "آية",
   "quranAudioRangePage": "صفحة",
   "quranAudioRangeSurah": "سورة",
-  "quranAudioRangeJuz": "جزء"
+  "quranAudioRangeJuz": "جزء",
+  "moreToolAlarmTitle": "منبّه الثعلب",
+  "moreToolAlarmSubtitle": "استيقاظ دقيق بأصوات قوية وتحدّيات",
+  "alarmTitle": "المنبّه",
+  "alarmNext": "المنبّه القادم",
+  "alarmNoNext": "لا منبّه قادم",
+  "alarmNoNextSub": "أضف منبّهًا وسيظهر هنا أقرب موعد",
+  "alarmIn": "بعد {hours} س {minutes} د",
+  "@alarmIn": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmInMinutes": "بعد {minutes} دقيقة",
+  "@alarmInMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmProfiles": "ملفاتي",
+  "alarmMyAlarms": "منبّهاتي",
+  "alarmProfileAll": "الكل",
+  "alarmProfileStudy": "دراسة",
+  "alarmProfileWork": "شغل",
+  "alarmProfileLate": "سهر",
+  "alarmProfileTravel": "سفر",
+  "alarmProfileGeneral": "عام",
+  "alarmEmpty": "لا منبّهات في هذا الملف بعد",
+  "alarmEmptySub": "اضغط + لإنشاء أول منبّه",
+  "alarmNew": "منبّه جديد",
+  "alarmEdit": "تعديل المنبّه",
+  "alarmLabel": "اسم المنبّه",
+  "alarmLabelHint": "محاضرة الصبح",
+  "alarmRepeat": "التكرار",
+  "alarmRepeatOnce": "مرة",
+  "alarmRepeatDaily": "كل يوم",
+  "alarmRepeatWeekdays": "أيام الدراسة",
+  "alarmRepeatCustom": "أيام مخصصة",
+  "alarmRepeatInterval": "كل {days} أيام",
+  "@alarmRepeatInterval": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmRepeatDate": "تاريخ محدد",
+  "alarmIntervalDays": "الفاصل بالأيام",
+  "alarmPickDate": "اختر التاريخ",
+  "alarmWake": "الاستيقاظ",
+  "alarmSound": "الصوت",
+  "alarmSoundSub": "خمسة أصوات منبّه حقيقية أو صوت من هاتفك",
+  "alarmGradual": "صوت متدرّج",
+  "alarmGradualSub": "يبدأ أوضح تدريجيًا حتى يصل لقوته الكاملة",
+  "alarmSunrise": "إضاءة الشروق",
+  "alarmSunriseSub": "شاشة الرنين تنوّر تدريجيًا",
+  "alarmVibration": "الاهتزاز",
+  "alarmVibrationOff": "بلا اهتزاز",
+  "alarmVibrationLight": "خفيف",
+  "alarmVibrationStrong": "قوي",
+  "alarmVibrationPulse": "نبضات",
+  "alarmSnoozeChallenge": "الغفوة والتحدّي",
+  "alarmSnoozeMinutes": "غفوة {minutes} دقائق",
+  "@alarmSnoozeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSnoozeMax": "{count} مرات كحد أقصى",
+  "@alarmSnoozeMax": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmNoSnooze": "بلا غفوة",
+  "alarmChallengeNone": "بلا تحدّي",
+  "alarmChallengeMath": "تحدّي حسابي",
+  "alarmChallengeTyping": "كتابة جملة",
+  "alarmChallengeMemory": "تذكّر الأرقام",
+  "alarmWakeConfirm": "تأكيد الاستيقاظ",
+  "alarmWakeConfirmSub": "يرنّ بعد ١٠ دقائق حتى لا تعود للنوم",
+  "alarmSkipHolidays": "تخطّي العطلات",
+  "alarmSkipHolidaysSub": "عطلات مصر الرسمية وأيامك الخاصة",
+  "alarmSave": "حفظ المنبّه",
+  "alarmSaved": "تم حفظ المنبّه",
+  "alarmDeleted": "تم حذف المنبّه",
+  "alarmUndo": "تراجع",
+  "alarmDuplicate": "نسخ",
+  "alarmSkipNext": "تخطّي المرة القادمة",
+  "alarmSkippedNext": "سيُتخطّى الموعد القادم",
+  "alarmSystem": "نظامي وإحصائي",
+  "alarmVacation": "وضع الإجازة",
+  "alarmVacationSub": "المنبّهات المتكررة تستريح حتى التاريخ المختار",
+  "alarmVacationUntil": "إجازة حتى {date}",
+  "@alarmVacationUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmCustomSkipDays": "أيام خاصة للتخطّي",
+  "alarmAddSkipDay": "إضافة يوم",
+  "alarmNoSkipDays": "لا أيام خاصة بعد",
+  "alarmBedtime": "تذكير النوم",
+  "alarmBedtimeSub": "قبل المنبّه القادم بـ {hours} ساعات ونصف",
+  "@alarmBedtimeSub": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmBedtimeTitle": "وقت النوم",
+  "alarmBedtimeBody": "منبّهك القادم {time} — نوم هادئ",
+  "@alarmBedtimeBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmStats": "استيقاظي",
+  "alarmStatStreak": "سلسلة بلا غفوة",
+  "alarmStatAverage": "متوسط الاستيقاظ",
+  "alarmStatWeek": "إيقافات هذا الأسبوع",
+  "alarmStatSnoozes": "غفوات هذا الأسبوع",
+  "alarmDaysUnit": "{count} أيام",
+  "@alarmDaysUnit": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmNoStats": "ستظهر إحصاءاتك بعد أول إيقاف للمنبّه",
+  "alarmSoundClassic": "الرقمي الكلاسيكي",
+  "alarmSoundTwinBell": "جرس معدني مزدوج",
+  "alarmSoundRapid": "صفير سريع",
+  "alarmSoundTwoTone": "نغمة ثنائية قوية",
+  "alarmSoundBuzzer": "طنين ثقيل",
+  "alarmSoundBundled": "مدمج — يعمل دون اتصال",
+  "alarmSoundDownload": "تنزيل مرة واحدة",
+  "alarmSoundDownloaded": "منزّل — يعمل دون اتصال",
+  "alarmSoundDownloading": "جارٍ التنزيل…",
+  "alarmSoundDownloadFailed": "تعذّر التنزيل — سيبقى الصوت المدمج هو الذي يرنّ",
+  "alarmSoundUnavailableFallback": "الصوت المختار غير متاح — سيرنّ المدمج",
+  "alarmPreviewWhileRinging": "المنبّه يرنّ الآن — المعاينة متوقفة حتى ينتهي",
+  "alarmSoundFromPhone": "صوت من الهاتف",
+  "alarmSoundFromPhoneSub": "اختر ملفًا صوتيًا من جهازك",
+  "alarmSoundPreview": "معاينة",
+  "alarmSoundDeleteDownload": "حذف التنزيل",
+  "alarmSoundImported": "من هاتفك",
+  "alarmSoundTooLarge": "الملف أكبر من الحد المسموح",
+  "alarmSoundUnsupported": "صيغة الصوت غير مدعومة",
+  "alarmSoundImportFailed": "تعذّر استيراد الصوت",
+  "alarmRinging": "حان وقت الاستيقاظ",
+  "alarmSnooze": "غفوة {minutes} دقائق",
+  "@alarmSnooze": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmSnoozeLeft": "باقي {count}",
+  "@alarmSnoozeLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmStop": "إيقاف",
+  "alarmStopAfterChallenge": "إيقاف بعد حلّ التحدّي",
+  "alarmMathPrompt": "حلّ لتُوقف: {a} + {b} = ؟",
+  "@alarmMathPrompt": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmTypingPrompt": "اكتب الجملة لتُوقف: {phrase}",
+  "@alarmTypingPrompt": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmTypingPhrase": "أنا مستيقظ الآن",
+  "alarmMemoryPrompt": "تذكّر الأرقام ثم اكتبها: {digits}",
+  "@alarmMemoryPrompt": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmAnswerHint": "الإجابة",
+  "alarmWrongAnswer": "إجابة غير صحيحة — حاول مجددًا",
+  "alarmConfirmTitle": "هل استيقظت فعلًا؟",
+  "alarmConfirmBody": "أكّد أنك مستيقظ، أو خذ غفوة أخيرة",
+  "alarmConfirmAwake": "أنا مستيقظ",
+  "alarmPermissionNote": "يعمل والتطبيق مقفول وبعد إعادة التشغيل. إن لم تظهر شاشة الرنين فوق القفل، اسمح للثعلب بالتنبيهات كاملة الشاشة من إعدادات النظام.",
+  "alarmOnceDone": "انتهى",
+  "alarmEveryDaysShort": "كل {days} أيام",
+  "@alarmEveryDaysShort": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmOnDate": "{date}",
+  "@alarmOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmWeekdayShortSat": "س",
+  "alarmWeekdayShortSun": "ح",
+  "alarmWeekdayShortMon": "ن",
+  "alarmWeekdayShortTue": "ث",
+  "alarmWeekdayShortWed": "ر",
+  "alarmWeekdayShortThu": "خ",
+  "alarmWeekdayShortFri": "ج",
+  "alarmSourceNote": "أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال."
 }

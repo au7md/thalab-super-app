@@ -11234,4 +11234,427 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranAudioRangeJuz => 'Juz’';
+
+  @override
+  String get moreToolAlarmTitle => 'Fox Alarm';
+
+  @override
+  String get moreToolAlarmSubtitle =>
+      'Precise wake-ups with strong sounds and challenges';
+
+  @override
+  String get alarmTitle => 'Alarm';
+
+  @override
+  String get alarmNext => 'Next alarm';
+
+  @override
+  String get alarmNoNext => 'No upcoming alarm';
+
+  @override
+  String get alarmNoNextSub =>
+      'Add an alarm and the nearest time will appear here';
+
+  @override
+  String alarmIn(String hours, String minutes) {
+    return 'In ${hours}h ${minutes}m';
+  }
+
+  @override
+  String alarmInMinutes(String minutes) {
+    return 'In $minutes minutes';
+  }
+
+  @override
+  String get alarmProfiles => 'My profiles';
+
+  @override
+  String get alarmMyAlarms => 'My alarms';
+
+  @override
+  String get alarmProfileAll => 'All';
+
+  @override
+  String get alarmProfileStudy => 'Study';
+
+  @override
+  String get alarmProfileWork => 'Work';
+
+  @override
+  String get alarmProfileLate => 'Late night';
+
+  @override
+  String get alarmProfileTravel => 'Travel';
+
+  @override
+  String get alarmProfileGeneral => 'General';
+
+  @override
+  String get alarmEmpty => 'No alarms in this profile yet';
+
+  @override
+  String get alarmEmptySub => 'Tap + to create your first alarm';
+
+  @override
+  String get alarmNew => 'New alarm';
+
+  @override
+  String get alarmEdit => 'Edit alarm';
+
+  @override
+  String get alarmLabel => 'Alarm name';
+
+  @override
+  String get alarmLabelHint => 'Morning lecture';
+
+  @override
+  String get alarmRepeat => 'Repeat';
+
+  @override
+  String get alarmRepeatOnce => 'Once';
+
+  @override
+  String get alarmRepeatDaily => 'Every day';
+
+  @override
+  String get alarmRepeatWeekdays => 'Study days';
+
+  @override
+  String get alarmRepeatCustom => 'Custom days';
+
+  @override
+  String alarmRepeatInterval(String days) {
+    return 'Every $days days';
+  }
+
+  @override
+  String get alarmRepeatDate => 'Specific date';
+
+  @override
+  String get alarmIntervalDays => 'Interval in days';
+
+  @override
+  String get alarmPickDate => 'Pick a date';
+
+  @override
+  String get alarmWake => 'Wake-up';
+
+  @override
+  String get alarmSound => 'Sound';
+
+  @override
+  String get alarmSoundSub =>
+      'Five real alarm sounds or a sound from your phone';
+
+  @override
+  String get alarmGradual => 'Gradual volume';
+
+  @override
+  String get alarmGradualSub =>
+      'Starts clearer step by step until full strength';
+
+  @override
+  String get alarmSunrise => 'Sunrise light';
+
+  @override
+  String get alarmSunriseSub => 'The ringing screen brightens gradually';
+
+  @override
+  String get alarmVibration => 'Vibration';
+
+  @override
+  String get alarmVibrationOff => 'No vibration';
+
+  @override
+  String get alarmVibrationLight => 'Light';
+
+  @override
+  String get alarmVibrationStrong => 'Strong';
+
+  @override
+  String get alarmVibrationPulse => 'Pulses';
+
+  @override
+  String get alarmSnoozeChallenge => 'Snooze and challenge';
+
+  @override
+  String alarmSnoozeMinutes(String minutes) {
+    return 'Snooze $minutes minutes';
+  }
+
+  @override
+  String alarmSnoozeMax(String count) {
+    return 'Up to $count times';
+  }
+
+  @override
+  String get alarmNoSnooze => 'No snooze';
+
+  @override
+  String get alarmChallengeNone => 'No challenge';
+
+  @override
+  String get alarmChallengeMath => 'Math challenge';
+
+  @override
+  String get alarmChallengeTyping => 'Type a sentence';
+
+  @override
+  String get alarmChallengeMemory => 'Remember the digits';
+
+  @override
+  String get alarmWakeConfirm => 'Wake confirmation';
+
+  @override
+  String get alarmWakeConfirmSub =>
+      'Rings after 10 minutes so you do not fall back asleep';
+
+  @override
+  String get alarmSkipHolidays => 'Skip holidays';
+
+  @override
+  String get alarmSkipHolidaysSub =>
+      'Egypt public holidays and your special days';
+
+  @override
+  String get alarmSave => 'Save alarm';
+
+  @override
+  String get alarmSaved => 'Alarm saved';
+
+  @override
+  String get alarmDeleted => 'Alarm deleted';
+
+  @override
+  String get alarmUndo => 'Undo';
+
+  @override
+  String get alarmDuplicate => 'Duplicate';
+
+  @override
+  String get alarmSkipNext => 'Skip next occurrence';
+
+  @override
+  String get alarmSkippedNext => 'The next occurrence will be skipped';
+
+  @override
+  String get alarmSystem => 'My system and stats';
+
+  @override
+  String get alarmVacation => 'Vacation mode';
+
+  @override
+  String get alarmVacationSub => 'Repeating alarms rest until the chosen date';
+
+  @override
+  String alarmVacationUntil(String date) {
+    return 'Vacation until $date';
+  }
+
+  @override
+  String get alarmCustomSkipDays => 'Special skip days';
+
+  @override
+  String get alarmAddSkipDay => 'Add a day';
+
+  @override
+  String get alarmNoSkipDays => 'No special days yet';
+
+  @override
+  String get alarmBedtime => 'Bedtime reminder';
+
+  @override
+  String alarmBedtimeSub(String hours) {
+    return '$hours.5 hours before the next alarm';
+  }
+
+  @override
+  String get alarmBedtimeTitle => 'Bedtime';
+
+  @override
+  String alarmBedtimeBody(String time) {
+    return 'Your next alarm is $time — sleep well';
+  }
+
+  @override
+  String get alarmStats => 'My wake-ups';
+
+  @override
+  String get alarmStatStreak => 'No-snooze streak';
+
+  @override
+  String get alarmStatAverage => 'Average wake-up';
+
+  @override
+  String get alarmStatWeek => 'Stops this week';
+
+  @override
+  String get alarmStatSnoozes => 'Snoozes this week';
+
+  @override
+  String alarmDaysUnit(String count) {
+    return '$count days';
+  }
+
+  @override
+  String get alarmNoStats =>
+      'Your stats will appear after you first stop an alarm';
+
+  @override
+  String get alarmSoundClassic => 'Classic digital';
+
+  @override
+  String get alarmSoundTwinBell => 'Twin metal bell';
+
+  @override
+  String get alarmSoundRapid => 'Rapid beep';
+
+  @override
+  String get alarmSoundTwoTone => 'Strong two-tone';
+
+  @override
+  String get alarmSoundBuzzer => 'Heavy buzzer';
+
+  @override
+  String get alarmSoundBundled => 'Built in — works offline';
+
+  @override
+  String get alarmSoundDownload => 'Download once';
+
+  @override
+  String get alarmSoundDownloaded => 'Downloaded — works offline';
+
+  @override
+  String get alarmSoundDownloading => 'Downloading…';
+
+  @override
+  String get alarmSoundDownloadFailed =>
+      'Download failed — the built-in sound will ring instead';
+
+  @override
+  String get alarmSoundUnavailableFallback =>
+      'Chosen sound unavailable — built-in will ring';
+
+  @override
+  String get alarmPreviewWhileRinging =>
+      'Alarm is ringing — preview is paused until it ends';
+
+  @override
+  String get alarmSoundFromPhone => 'Sound from phone';
+
+  @override
+  String get alarmSoundFromPhoneSub => 'Choose an audio file from your device';
+
+  @override
+  String get alarmSoundPreview => 'Preview';
+
+  @override
+  String get alarmSoundDeleteDownload => 'Delete download';
+
+  @override
+  String get alarmSoundImported => 'From your phone';
+
+  @override
+  String get alarmSoundTooLarge => 'The file is larger than the allowed limit';
+
+  @override
+  String get alarmSoundUnsupported => 'Unsupported audio format';
+
+  @override
+  String get alarmSoundImportFailed => 'Could not import the sound';
+
+  @override
+  String get alarmRinging => 'Time to wake up';
+
+  @override
+  String alarmSnooze(String minutes) {
+    return 'Snooze $minutes minutes';
+  }
+
+  @override
+  String alarmSnoozeLeft(String count) {
+    return '$count left';
+  }
+
+  @override
+  String get alarmStop => 'Stop';
+
+  @override
+  String get alarmStopAfterChallenge => 'Stop after solving the challenge';
+
+  @override
+  String alarmMathPrompt(String a, String b) {
+    return 'Solve to stop: $a + $b = ?';
+  }
+
+  @override
+  String alarmTypingPrompt(String phrase) {
+    return 'Type the sentence to stop: $phrase';
+  }
+
+  @override
+  String get alarmTypingPhrase => 'I am awake now';
+
+  @override
+  String alarmMemoryPrompt(String digits) {
+    return 'Remember the digits, then type them: $digits';
+  }
+
+  @override
+  String get alarmAnswerHint => 'Answer';
+
+  @override
+  String get alarmWrongAnswer => 'Wrong answer — try again';
+
+  @override
+  String get alarmConfirmTitle => 'Are you really awake?';
+
+  @override
+  String get alarmConfirmBody =>
+      'Confirm you are awake, or take one last snooze';
+
+  @override
+  String get alarmConfirmAwake => 'I am awake';
+
+  @override
+  String get alarmPermissionNote =>
+      'Works while the app is closed and after restart. If the ringing screen does not appear over the lock screen, allow Thalab full-screen notifications in system settings.';
+
+  @override
+  String get alarmOnceDone => 'Done';
+
+  @override
+  String alarmEveryDaysShort(String days) {
+    return 'Every $days days';
+  }
+
+  @override
+  String alarmOnDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String get alarmWeekdayShortSat => 'Sa';
+
+  @override
+  String get alarmWeekdayShortSun => 'Su';
+
+  @override
+  String get alarmWeekdayShortMon => 'Mo';
+
+  @override
+  String get alarmWeekdayShortTue => 'Tu';
+
+  @override
+  String get alarmWeekdayShortWed => 'We';
+
+  @override
+  String get alarmWeekdayShortThu => 'Th';
+
+  @override
+  String get alarmWeekdayShortFri => 'Fr';
+
+  @override
+  String get alarmSourceNote =>
+      'The five alarm sounds are generated inside the Thalab project: one is built in and four download once, then work offline.';
 }

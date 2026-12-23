@@ -11147,4 +11147,420 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranAudioRangeJuz => 'جزء';
+
+  @override
+  String get moreToolAlarmTitle => 'منبّه الثعلب';
+
+  @override
+  String get moreToolAlarmSubtitle => 'استيقاظ دقيق بأصوات قوية وتحدّيات';
+
+  @override
+  String get alarmTitle => 'المنبّه';
+
+  @override
+  String get alarmNext => 'المنبّه القادم';
+
+  @override
+  String get alarmNoNext => 'لا منبّه قادم';
+
+  @override
+  String get alarmNoNextSub => 'أضف منبّهًا وسيظهر هنا أقرب موعد';
+
+  @override
+  String alarmIn(String hours, String minutes) {
+    return 'بعد $hours س $minutes د';
+  }
+
+  @override
+  String alarmInMinutes(String minutes) {
+    return 'بعد $minutes دقيقة';
+  }
+
+  @override
+  String get alarmProfiles => 'ملفاتي';
+
+  @override
+  String get alarmMyAlarms => 'منبّهاتي';
+
+  @override
+  String get alarmProfileAll => 'الكل';
+
+  @override
+  String get alarmProfileStudy => 'دراسة';
+
+  @override
+  String get alarmProfileWork => 'شغل';
+
+  @override
+  String get alarmProfileLate => 'سهر';
+
+  @override
+  String get alarmProfileTravel => 'سفر';
+
+  @override
+  String get alarmProfileGeneral => 'عام';
+
+  @override
+  String get alarmEmpty => 'لا منبّهات في هذا الملف بعد';
+
+  @override
+  String get alarmEmptySub => 'اضغط + لإنشاء أول منبّه';
+
+  @override
+  String get alarmNew => 'منبّه جديد';
+
+  @override
+  String get alarmEdit => 'تعديل المنبّه';
+
+  @override
+  String get alarmLabel => 'اسم المنبّه';
+
+  @override
+  String get alarmLabelHint => 'محاضرة الصبح';
+
+  @override
+  String get alarmRepeat => 'التكرار';
+
+  @override
+  String get alarmRepeatOnce => 'مرة';
+
+  @override
+  String get alarmRepeatDaily => 'كل يوم';
+
+  @override
+  String get alarmRepeatWeekdays => 'أيام الدراسة';
+
+  @override
+  String get alarmRepeatCustom => 'أيام مخصصة';
+
+  @override
+  String alarmRepeatInterval(String days) {
+    return 'كل $days أيام';
+  }
+
+  @override
+  String get alarmRepeatDate => 'تاريخ محدد';
+
+  @override
+  String get alarmIntervalDays => 'الفاصل بالأيام';
+
+  @override
+  String get alarmPickDate => 'اختر التاريخ';
+
+  @override
+  String get alarmWake => 'الاستيقاظ';
+
+  @override
+  String get alarmSound => 'الصوت';
+
+  @override
+  String get alarmSoundSub => 'خمسة أصوات منبّه حقيقية أو صوت من هاتفك';
+
+  @override
+  String get alarmGradual => 'صوت متدرّج';
+
+  @override
+  String get alarmGradualSub => 'يبدأ أوضح تدريجيًا حتى يصل لقوته الكاملة';
+
+  @override
+  String get alarmSunrise => 'إضاءة الشروق';
+
+  @override
+  String get alarmSunriseSub => 'شاشة الرنين تنوّر تدريجيًا';
+
+  @override
+  String get alarmVibration => 'الاهتزاز';
+
+  @override
+  String get alarmVibrationOff => 'بلا اهتزاز';
+
+  @override
+  String get alarmVibrationLight => 'خفيف';
+
+  @override
+  String get alarmVibrationStrong => 'قوي';
+
+  @override
+  String get alarmVibrationPulse => 'نبضات';
+
+  @override
+  String get alarmSnoozeChallenge => 'الغفوة والتحدّي';
+
+  @override
+  String alarmSnoozeMinutes(String minutes) {
+    return 'غفوة $minutes دقائق';
+  }
+
+  @override
+  String alarmSnoozeMax(String count) {
+    return '$count مرات كحد أقصى';
+  }
+
+  @override
+  String get alarmNoSnooze => 'بلا غفوة';
+
+  @override
+  String get alarmChallengeNone => 'بلا تحدّي';
+
+  @override
+  String get alarmChallengeMath => 'تحدّي حسابي';
+
+  @override
+  String get alarmChallengeTyping => 'كتابة جملة';
+
+  @override
+  String get alarmChallengeMemory => 'تذكّر الأرقام';
+
+  @override
+  String get alarmWakeConfirm => 'تأكيد الاستيقاظ';
+
+  @override
+  String get alarmWakeConfirmSub => 'يرنّ بعد ١٠ دقائق حتى لا تعود للنوم';
+
+  @override
+  String get alarmSkipHolidays => 'تخطّي العطلات';
+
+  @override
+  String get alarmSkipHolidaysSub => 'عطلات مصر الرسمية وأيامك الخاصة';
+
+  @override
+  String get alarmSave => 'حفظ المنبّه';
+
+  @override
+  String get alarmSaved => 'تم حفظ المنبّه';
+
+  @override
+  String get alarmDeleted => 'تم حذف المنبّه';
+
+  @override
+  String get alarmUndo => 'تراجع';
+
+  @override
+  String get alarmDuplicate => 'نسخ';
+
+  @override
+  String get alarmSkipNext => 'تخطّي المرة القادمة';
+
+  @override
+  String get alarmSkippedNext => 'سيُتخطّى الموعد القادم';
+
+  @override
+  String get alarmSystem => 'نظامي وإحصائي';
+
+  @override
+  String get alarmVacation => 'وضع الإجازة';
+
+  @override
+  String get alarmVacationSub =>
+      'المنبّهات المتكررة تستريح حتى التاريخ المختار';
+
+  @override
+  String alarmVacationUntil(String date) {
+    return 'إجازة حتى $date';
+  }
+
+  @override
+  String get alarmCustomSkipDays => 'أيام خاصة للتخطّي';
+
+  @override
+  String get alarmAddSkipDay => 'إضافة يوم';
+
+  @override
+  String get alarmNoSkipDays => 'لا أيام خاصة بعد';
+
+  @override
+  String get alarmBedtime => 'تذكير النوم';
+
+  @override
+  String alarmBedtimeSub(String hours) {
+    return 'قبل المنبّه القادم بـ $hours ساعات ونصف';
+  }
+
+  @override
+  String get alarmBedtimeTitle => 'وقت النوم';
+
+  @override
+  String alarmBedtimeBody(String time) {
+    return 'منبّهك القادم $time — نوم هادئ';
+  }
+
+  @override
+  String get alarmStats => 'استيقاظي';
+
+  @override
+  String get alarmStatStreak => 'سلسلة بلا غفوة';
+
+  @override
+  String get alarmStatAverage => 'متوسط الاستيقاظ';
+
+  @override
+  String get alarmStatWeek => 'إيقافات هذا الأسبوع';
+
+  @override
+  String get alarmStatSnoozes => 'غفوات هذا الأسبوع';
+
+  @override
+  String alarmDaysUnit(String count) {
+    return '$count أيام';
+  }
+
+  @override
+  String get alarmNoStats => 'ستظهر إحصاءاتك بعد أول إيقاف للمنبّه';
+
+  @override
+  String get alarmSoundClassic => 'الرقمي الكلاسيكي';
+
+  @override
+  String get alarmSoundTwinBell => 'جرس معدني مزدوج';
+
+  @override
+  String get alarmSoundRapid => 'صفير سريع';
+
+  @override
+  String get alarmSoundTwoTone => 'نغمة ثنائية قوية';
+
+  @override
+  String get alarmSoundBuzzer => 'طنين ثقيل';
+
+  @override
+  String get alarmSoundBundled => 'مدمج — يعمل دون اتصال';
+
+  @override
+  String get alarmSoundDownload => 'تنزيل مرة واحدة';
+
+  @override
+  String get alarmSoundDownloaded => 'منزّل — يعمل دون اتصال';
+
+  @override
+  String get alarmSoundDownloading => 'جارٍ التنزيل…';
+
+  @override
+  String get alarmSoundDownloadFailed =>
+      'تعذّر التنزيل — سيبقى الصوت المدمج هو الذي يرنّ';
+
+  @override
+  String get alarmSoundUnavailableFallback =>
+      'الصوت المختار غير متاح — سيرنّ المدمج';
+
+  @override
+  String get alarmPreviewWhileRinging =>
+      'المنبّه يرنّ الآن — المعاينة متوقفة حتى ينتهي';
+
+  @override
+  String get alarmSoundFromPhone => 'صوت من الهاتف';
+
+  @override
+  String get alarmSoundFromPhoneSub => 'اختر ملفًا صوتيًا من جهازك';
+
+  @override
+  String get alarmSoundPreview => 'معاينة';
+
+  @override
+  String get alarmSoundDeleteDownload => 'حذف التنزيل';
+
+  @override
+  String get alarmSoundImported => 'من هاتفك';
+
+  @override
+  String get alarmSoundTooLarge => 'الملف أكبر من الحد المسموح';
+
+  @override
+  String get alarmSoundUnsupported => 'صيغة الصوت غير مدعومة';
+
+  @override
+  String get alarmSoundImportFailed => 'تعذّر استيراد الصوت';
+
+  @override
+  String get alarmRinging => 'حان وقت الاستيقاظ';
+
+  @override
+  String alarmSnooze(String minutes) {
+    return 'غفوة $minutes دقائق';
+  }
+
+  @override
+  String alarmSnoozeLeft(String count) {
+    return 'باقي $count';
+  }
+
+  @override
+  String get alarmStop => 'إيقاف';
+
+  @override
+  String get alarmStopAfterChallenge => 'إيقاف بعد حلّ التحدّي';
+
+  @override
+  String alarmMathPrompt(String a, String b) {
+    return 'حلّ لتُوقف: $a + $b = ؟';
+  }
+
+  @override
+  String alarmTypingPrompt(String phrase) {
+    return 'اكتب الجملة لتُوقف: $phrase';
+  }
+
+  @override
+  String get alarmTypingPhrase => 'أنا مستيقظ الآن';
+
+  @override
+  String alarmMemoryPrompt(String digits) {
+    return 'تذكّر الأرقام ثم اكتبها: $digits';
+  }
+
+  @override
+  String get alarmAnswerHint => 'الإجابة';
+
+  @override
+  String get alarmWrongAnswer => 'إجابة غير صحيحة — حاول مجددًا';
+
+  @override
+  String get alarmConfirmTitle => 'هل استيقظت فعلًا؟';
+
+  @override
+  String get alarmConfirmBody => 'أكّد أنك مستيقظ، أو خذ غفوة أخيرة';
+
+  @override
+  String get alarmConfirmAwake => 'أنا مستيقظ';
+
+  @override
+  String get alarmPermissionNote =>
+      'يعمل والتطبيق مقفول وبعد إعادة التشغيل. إن لم تظهر شاشة الرنين فوق القفل، اسمح للثعلب بالتنبيهات كاملة الشاشة من إعدادات النظام.';
+
+  @override
+  String get alarmOnceDone => 'انتهى';
+
+  @override
+  String alarmEveryDaysShort(String days) {
+    return 'كل $days أيام';
+  }
+
+  @override
+  String alarmOnDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String get alarmWeekdayShortSat => 'س';
+
+  @override
+  String get alarmWeekdayShortSun => 'ح';
+
+  @override
+  String get alarmWeekdayShortMon => 'ن';
+
+  @override
+  String get alarmWeekdayShortTue => 'ث';
+
+  @override
+  String get alarmWeekdayShortWed => 'ر';
+
+  @override
+  String get alarmWeekdayShortThu => 'خ';
+
+  @override
+  String get alarmWeekdayShortFri => 'ج';
+
+  @override
+  String get alarmSourceNote =>
+      'أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال.';
 }

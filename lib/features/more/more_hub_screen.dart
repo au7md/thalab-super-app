@@ -168,6 +168,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final student = MoreRegistry.byId('student_hub')!;
     final focus = MoreRegistry.byId('focus')!;
     final pocket = MoreRegistry.byId('vault')!;
+    final alarm = MoreRegistry.byId('alarm')!;
     // كروت صندوق الأدوات بترتيب التصميم، والملاحظات والمشاركة
     // كروت عادية ضمن نفس التتابع بلا عنوان فاصل.
     final toolbox = [
@@ -246,6 +247,17 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                             ),
                           ],
                         ),
+                ),
+                const SizedBox(height: 13),
+                enter(
+                  MoreToolCard(
+                    key: const ValueKey('more-tool-alarm'),
+                    icon: alarm.icon,
+                    color: alarm.color,
+                    title: alarm.titleFor(l10n),
+                    subtitle: alarm.subtitleFor(l10n),
+                    onTap: () => _openTool(alarm),
+                  ),
                 ),
                 const SizedBox(height: 22),
                 enter(

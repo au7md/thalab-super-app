@@ -58,6 +58,7 @@ void main() {
     expect(MoreRegistry.all.map((t) => t.id), [
       'student_hub',
       'focus',
+      'alarm',
       'vault',
       'age',
       'password',
