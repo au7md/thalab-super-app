@@ -71,7 +71,7 @@ void main() {
     );
   });
 
-  test('verify_apk يثبّت بصمة الشهادة و20 ملف mp3', () {
+  test('verify_apk يثبّت بصمة الشهادة و18 ملف mp3', () {
     final verify = read('tools/verify_apk.sh');
     expect(
       verify,
