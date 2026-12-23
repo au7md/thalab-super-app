@@ -133,7 +133,7 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                               crossAxisCount: 2,
                               mainAxisSpacing: 10,
                               crossAxisSpacing: 10,
-                              childAspectRatio: 2.05,
+                              childAspectRatio: 1.9,
                             ),
                         itemCount: 4,
                         itemBuilder: (context, i) =>
@@ -285,11 +285,24 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: LinearProgressIndicator(
-                  value: total == 0 ? 0 : resume.verse / total,
-                  color: Colors.white,
-                  backgroundColor: Colors.white30,
-                  borderRadius: BorderRadius.circular(99),
+                child: Container(
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: Colors.white30,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FractionallySizedBox(
+                    widthFactor: total == 0
+                        ? 0
+                        : (resume.verse / total).clamp(0.0, 1.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
