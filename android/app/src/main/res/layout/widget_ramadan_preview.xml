@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_navy_surface" android:orientation="vertical" android:padding="16dp" android:gravity="center" android:layoutDirection="locale">
-    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/widget_navy_ic_lantern" android:tint="#F2A65A" android:scaleType="fitCenter" android:contentDescription="@null" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/widget_ramadan_days_sample" android:textColor="#FFFFFF" android:textSize="46sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="@string/widget_ramadan_label_sample" android:textColor="#FFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:maxLines="1" android:includeFontPadding="false" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/widget_ramadan_dua" android:textColor="#C7D2E8" android:textSize="12sp" android:fontFamily="sans-serif" android:maxLines="1" android:includeFontPadding="false" />
-</LinearLayout>
