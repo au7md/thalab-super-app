@@ -164,24 +164,14 @@ class _SplashScreenState extends State<SplashScreen> {
     );
     final minShow = floor > hold ? floor : hold;
     final boot = widget.boot ?? Future<void>.value();
-    var bootFinished = false;
-    final tracked = boot.whenComplete(() => bootFinished = true);
     await Future.wait<void>([
       Future<void>.delayed(minShow),
       // التهيئة لا تمدّ الافتتاحية إلا بمهلة قصيرة فوق البقاء:
       // كانت تنتظر حتى 3 ثوانٍ فتطول ثم تقفز فجأة للرئيسية.
-      tracked.timeout(minShow + SplashScreen.bootGrace, onTimeout: () {}),
+      // إعادة جدولة الأذان نفسها داخل boot عند كل فتح بلا شرط،
+      // لا هنا بشرط تأخر الإقلاع.
+      boot.timeout(minShow + SplashScreen.bootGrace, onTimeout: () {}),
     ]);
-    if (!bootFinished) {
-      boot
-          .then(
-            (_) => RafiqNotificationsService.instance
-                .requestResyncFromSavedLocation(),
-          )
-          .catchError((Object e) {
-            ErrorLog.recordSwallowed(e, where: 'splash:notification-resync');
-          });
-    }
     if (!mounted) return;
     // المرحلة الأولى: تلاشي الافتتاحية فوق خلفية التطبيق نفسها.
     setState(() => _leaving = true);
