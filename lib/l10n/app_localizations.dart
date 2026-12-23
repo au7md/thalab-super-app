@@ -19325,6 +19325,48 @@ abstract class AppLocalizations {
   /// **'المنبّه'**
   String get alarmTitle;
 
+  /// No description provided for @alarmSubtitleCalm.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيقاظ دقيق، بلا ازدحام'**
+  String get alarmSubtitleCalm;
+
+  /// No description provided for @alarmToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get alarmToday;
+
+  /// No description provided for @alarmTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'غدًا'**
+  String get alarmTomorrow;
+
+  /// No description provided for @alarmSystemCalm.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظامك بهدوء'**
+  String get alarmSystemCalm;
+
+  /// No description provided for @alarmCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لا منبّهات} =1{منبّه واحد} =2{منبّهات اثنان} few{{count} منبّهات} many{{count} منبّهًا} other{{count} منبّه}}'**
+  String alarmCount(int count);
+
+  /// No description provided for @alarmLongPressNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل مقفولًا وبعد إعادة التشغيل. اضغط مطولًا لتخطّي التالي أو النسخ أو الحذف.'**
+  String get alarmLongPressNote;
+
+  /// No description provided for @alarmVacationOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف · تخطّي العطلات حسب كل منبّه'**
+  String get alarmVacationOff;
+
   /// No description provided for @alarmNext.
   ///
   /// In ar, this message translates to:
