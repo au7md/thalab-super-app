@@ -7252,5 +7252,20 @@
         "type": "int"
       }
     }
-  }
+  },
+  "mushafSearchShort": "بحث",
+  "mushafMoreTools": "أدوات الصفحة",
+  "mushafSavePageBookmark": "حفظ الصفحة كعلامة",
+  "mushafPageBookmarkSaved": "حُفظت الصفحة كعلامة",
+  "mushafPageBookmarkRemoved": "أُزيلت علامة الصفحة",
+  "mushafTafsirPage": "تفسير الصفحة",
+  "mushafHighlightColor": "لون تظليل الآية",
+  "mushafCardAddTafsir": "إضافة تفسير الآية",
+  "mushafCardAddTafsirSub": "يظهر التفسير داخل الكارت كما في المعاينة",
+  "mushafSharePageFailed": "تعذّرت مشاركة الصفحة، جرّب تاني",
+  "quranAudioRange": "نطاق الاستماع",
+  "quranAudioRangeVerse": "آية",
+  "quranAudioRangePage": "صفحة",
+  "quranAudioRangeSurah": "سورة",
+  "quranAudioRangeJuz": "جزء"
 }

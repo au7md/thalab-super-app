@@ -142,6 +142,12 @@ void main() {
     expect(find.text('أركانك'), findsOneWidget);
     expect(find.textContaining('السلام عليكم'), findsNothing);
     expect(find.text('مرّر لتحت ↓'), findsOneWidget);
+    final phraseText = t.widget<Text>(
+      find.byKey(const ValueKey('rafiq_banner_phrase')),
+    );
+    expect(phraseText.style!.fontSize, 13.5);
+    expect(phraseText.softWrap, isFalse);
+    expect(phraseText.overflow, isNot(TextOverflow.ellipsis));
     // الثعلب يمين بخلفية شفافة مندمجًا مع الخلفية، والبحث
     // بجوار الإشعارات يسارًا في سطر البانر نفسه.
     final fox = t.getCenter(find.byType(FoxMascot));

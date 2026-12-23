@@ -12,43 +12,6 @@ part of 'quran_screen.dart';
 /// وضع التشغيل في شيت التلاوة.
 enum _QuranAudioMode { ayah, surah }
 
-extension _QuranReaderAudioSheet on _QuranPageReaderScreenState {
-  /// يفتح شيت التلاوة للسورة الحالية. [surahNum] سورة الصفحة المفتوحة،
-  /// و[startVerse] الآية اللي الوضع الافتراضي يبدأ منها.
-  Future<void> _openQuranAudioSheet(
-    int surahNum, {
-    int startVerse = 1,
-    bool autoPlay = false,
-  }) async {
-    final l10n = AppLocalizations.of(context);
-    final surahName = quran.getSurahNameArabic(surahNum);
-    Haptics.selectionClick();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: _isNight
-          ? ThalabPalette.nightCard
-          : const Color(0xFFFFFDF8),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          return _QuranAudioSheetBody(
-            surahNum: surahNum,
-            startVerse: startVerse,
-            surahName: surahName,
-            isNight: _isNight,
-            l10n: l10n,
-            autoPlay: autoPlay,
-            onChanged: () => setSheetState(() {}),
-          );
-        },
-      ),
-    );
-  }
-}
-
 extension _QuranHomeRecitation on _QuranScreenState {
   /// اختصار التلاوة في رئيسية المصحف بجانب الثلاثة: يفتح شيت
   /// التلاوة نفسه من موضع آخر صفحة قرأها المستخدم.
@@ -90,7 +53,6 @@ class _QuranAudioSheetBody extends StatefulWidget {
   final String surahName;
   final bool isNight;
   final AppLocalizations l10n;
-  final bool autoPlay;
   final VoidCallback onChanged;
 
   const _QuranAudioSheetBody({
@@ -99,7 +61,6 @@ class _QuranAudioSheetBody extends StatefulWidget {
     required this.surahName,
     required this.isNight,
     required this.l10n,
-    this.autoPlay = false,
     required this.onChanged,
   });
 
@@ -121,15 +82,14 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   // الوضع الافتراضي: آية بآية — بيشتغل من غير أي تنزيل مسبق.
   // يُستبدل بالوضع المحفوظ عند تحميل الإعدادات.
   _QuranAudioMode _mode = _QuranAudioMode.ayah;
-  late final int _ayahCount = quran.getVerseCount(widget.surahNum);
-  late int _ayah = widget.startVerse.clamp(
-    1,
-    quran.getVerseCount(widget.surahNum),
-  );
+  late int _surah = widget.surahNum.clamp(1, 114);
+  int get _ayahCount => quran.getVerseCount(_surah);
+  late int _ayah = widget.startVerse.clamp(1, quran.getVerseCount(_surah));
 
   /// الآية المحمَّلة حاليًا في المشغّل (بالترقيم داخل السورة)، أو null
   /// لو المحمَّل سورة كاملة. بيمنع إعادة تحميل نفس المصدر.
   int? _loadedAyah;
+  int? _loadedSurahNum;
   bool _loadedSurah = false;
   bool _advancing = false;
   File? _protectedFile;
@@ -144,6 +104,10 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   /// جيل التشغيل: أي إيقاف/تنقّل/تبديل وضع يلغى أي انتقال
   /// مؤجَّل (وقفة بين الآيات) كان منتظرًا.
   int _playGeneration = 0;
+
+  /// آية بداية الاستماع الحالية: حدّ النطاق (صفحة/سورة/جزء)
+  /// يُحسب منها فلا ينزلق مع كل انتقال تلقائي.
+  (int, int)? _rangeAnchor;
 
   /// موضع السحب على شريط التقدّم بالثواني أثناء السحب فقط،
   /// حتى لا يتصارع مع بثّ الموضع.
@@ -218,18 +182,11 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     if (!mounted) return;
     setState(() {
       _settings = loaded;
-      // استماع الآية من شريطها يشتغل على الآية نفسها فورًا،
-      // فلا يفرض وضع السورة المحفوظ نفسه على هذه الضغطة.
-      _mode = widget.autoPlay
-          ? _QuranAudioMode.ayah
-          : loaded.ayahMode
-          ? _QuranAudioMode.ayah
-          : _QuranAudioMode.surah;
+      _mode = loaded.ayahMode ? _QuranAudioMode.ayah : _QuranAudioMode.surah;
       _resetRepeats();
     });
     await _player.setSpeed(loaded.speed);
     _refresh();
-    if (widget.autoPlay && mounted) await _togglePlay();
   }
 
   void _resetRepeats() {
@@ -262,6 +219,17 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     _playGeneration++;
     _player.stop();
     _protectFile(null);
+    // تبديل الشيخ يفرّغ المصدر المحمَّل تمامًا: قبلًا كان
+    // _loadedAyah/_loadedSurah يبقيان فتستأنف ضغطة التشغيل
+    // صوت الشيخ السابق (العفاسي غالبًا) لكل المشايخ.
+    setState(() {
+      _loadedAyah = null;
+      _loadedSurahNum = null;
+      _loadedSurah = false;
+      _playing = false;
+      _position = Duration.zero;
+      _duration = null;
+    });
     _updateSettings(_settings.copyWith(reciterEdition: edition));
     _refresh();
   }
@@ -286,19 +254,20 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       // ضغطة تشغيل أثناء وقفة بين الآيات تلغي الانتقال المنتظر.
       _playGeneration++;
       if (_mode == _QuranAudioMode.ayah) {
-        if (_loadedAyah == _ayah) {
+        if (_loadedAyah == _ayah && _loadedSurahNum == _surah) {
           if (_player.processingState == ProcessingState.completed) {
             await _player.seek(Duration.zero);
           }
           await _player.play();
         } else {
-          await _playAyah(_ayah);
+          _rangeAnchor = (_surah, _ayah);
+          await _playAyah(_surah, _ayah);
         }
         return;
       }
       if (!_loadedSurah) {
         final file = await QuranAudioStore.fileForSurah(
-          widget.surahNum,
+          _surah,
           edition: _settings.reciterEdition,
         );
         if (await file.exists()) {
@@ -307,13 +276,11 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
         } else {
           _protectFile(null);
           await _player.setUrl(
-            quranSurahAudioUrl(
-              widget.surahNum,
-              edition: _settings.reciterEdition,
-            ),
+            quranSurahAudioUrl(_surah, edition: _settings.reciterEdition),
           );
         }
         _loadedAyah = null;
+        _loadedSurahNum = null;
         _loadedSurah = true;
         await _player.setSpeed(_settings.speed);
       } else if (_player.processingState == ProcessingState.completed) {
@@ -327,9 +294,11 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   }
 
   /// يحمّل آية (من الكاش لو موجودة، وإلا بث) ويشغّلها.
-  Future<void> _playAyah(int verse) async {
-    final global = quranGlobalAyahNumber(widget.surahNum, verse);
+  Future<void> _playAyah(int surah, int verse) async {
+    final surahChanged = surah != _surah;
+    final global = quranGlobalAyahNumber(surah, verse);
     setState(() {
+      _surah = surah;
       _ayah = verse;
       _position = Duration.zero;
       _duration = null;
@@ -349,9 +318,12 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       );
     }
     _loadedAyah = verse;
+    _loadedSurahNum = surah;
     _loadedSurah = false;
     await _player.setSpeed(_settings.speed);
     await _player.play();
+    // كاش آيات السورة المعروض يتبع السورة الحالية بعد تجاوز حدّها.
+    if (surahChanged) _refresh();
   }
 
   /// إعادة المحمَّل الحالي من أوله (تكرار آية أو سورة).
@@ -374,18 +346,39 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       await _replayLoaded();
       return;
     }
-    if (_ayah >= _ayahCount) {
-      if (_settings.repeat == QuranAudioRepeat.surah) {
-        await _advanceTo(1);
+    final anchor = _rangeAnchor ?? (_surah, _ayah);
+    final next = quranAudioNextInRange(
+      range: _settings.range,
+      anchorSurah: anchor.$1,
+      anchorVerse: anchor.$2,
+      surah: _surah,
+      verse: _ayah,
+    );
+    if (next == null) {
+      // حدّ النطاق (أو آخر آية في المصحف): تكرار السورة
+      // يعيد سورة البداية من أولها بدل التوقف الصامت،
+      // وغير ذلك يقف عند الحدّ تمامًا.
+      if (_settings.range == QuranAudioRange.surah &&
+          _settings.repeat == QuranAudioRepeat.surah) {
+        _rangeAnchor = (_surah, 1);
+        await _advanceTo(_surah, 1);
       }
       return;
     }
-    await _advanceTo(_ayah + 1);
+    await _advanceTo(next.$1, next.$2);
+  }
+
+  (int, int)? _nextVerse(int surah, int verse) => quranNextVerse(surah, verse);
+
+  (int, int)? _previousVerse(int surah, int verse) {
+    if (verse > 1) return (surah, verse - 1);
+    if (surah <= 1) return null;
+    return (surah - 1, quran.getVerseCount(surah - 1));
   }
 
   /// انتقال تلقائي لآية، مع وقفة ما بين الآيات إن فُعّلت.
   /// أي تدخّل من المستخدم أثناء الوقفة يلغي الانتقال.
-  Future<void> _advanceTo(int verse) async {
+  Future<void> _advanceTo(int surah, int verse) async {
     if (_advancing) return;
     _advancing = true;
     final generation = _playGeneration;
@@ -398,7 +391,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
           return;
         }
       }
-      await _playAyah(verse);
+      await _playAyah(surah, verse);
     } catch (e) {
       debugPrint('quran audio advance: $e');
       _playFailedSnack();
@@ -408,13 +401,16 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   }
 
   Future<void> _stepAyah(int delta) async {
-    final next = (_ayah + delta).clamp(1, _ayahCount);
-    if (next == _ayah) return;
+    final target = delta > 0
+        ? _nextVerse(_surah, _ayah)
+        : _previousVerse(_surah, _ayah);
+    if (target == null) return;
     Haptics.selectionClick();
     _playGeneration++;
+    _rangeAnchor = target;
     if (_playing) {
       try {
-        await _playAyah(next);
+        await _playAyah(target.$1, target.$2);
         return;
       } catch (e) {
         debugPrint('quran audio step ayah: $e');
@@ -422,16 +418,21 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
         return;
       }
     }
+    final surahChanged = target.$1 != _surah;
     setState(() {
-      _ayah = next;
+      _surah = target.$1;
+      _ayah = target.$2;
       _position = Duration.zero;
       _duration = null;
       _resetRepeats();
     });
+    if (surahChanged) _refresh();
   }
 
   /// تقديم/تأخير عشر ثوانٍ داخل السورة الكاملة.
   Future<void> _seekBy(int seconds) async {
+    // قبل تحميل ملف السورة لا مصدر يُقدَّم أو يُؤخَّر.
+    if (!_loadedSurah) return;
     Haptics.selectionClick();
     final duration = _duration;
     var target = _position + Duration(seconds: seconds);
@@ -451,6 +452,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     _player.stop();
     _protectFile(null);
     _loadedAyah = null;
+    _loadedSurahNum = null;
     _loadedSurah = false;
     setState(() {
       _mode = mode;
@@ -479,7 +481,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     final bytes = await QuranAudioStore.totalBytes();
     final ayahs = _mode == _QuranAudioMode.ayah
         ? await QuranAudioStore.cachedAyahsOfSurah(
-            widget.surahNum,
+            _surah,
             edition: _settings.reciterEdition,
           )
         : const <int>{};
@@ -500,7 +502,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     });
     try {
       await QuranAudioStore.downloadSurah(
-        widget.surahNum,
+        _surah,
         edition: _settings.reciterEdition,
         onProgress: (received, total) {
           if (!mounted) return;
@@ -533,10 +535,14 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       _ayahDownloadCancelled = false;
       _ayahDone = 0;
     });
+    // تثبيت السورة: التشغيل قد يعبر حدّها أثناء التنزيل
+    // فلا ينتقل التنزيل لآيات سورة أخرى في منتصفه.
+    final downloadSurah = _surah;
+    final downloadCount = quran.getVerseCount(downloadSurah);
     try {
-      for (var v = 1; v <= _ayahCount; v++) {
+      for (var v = 1; v <= downloadCount; v++) {
         if (_ayahDownloadCancelled) break;
-        final global = quranGlobalAyahNumber(widget.surahNum, v);
+        final global = quranGlobalAyahNumber(downloadSurah, v);
         if (!_cachedAyahs.contains(global)) {
           await QuranAudioStore.downloadAyah(
             global,
@@ -572,7 +578,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
 
   /// تنزيل الآية الحالية وحدها للاستماع دون إنترنت.
   Future<void> _downloadCurrentAyah() async {
-    final global = quranGlobalAyahNumber(widget.surahNum, _ayah);
+    final global = quranGlobalAyahNumber(_surah, _ayah);
     try {
       await QuranAudioStore.downloadAyah(
         global,
@@ -597,6 +603,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     _player.stop();
     _protectFile(null);
     _loadedAyah = null;
+    _loadedSurahNum = null;
     _loadedSurah = false;
     if (mounted) {
       setState(() {
@@ -608,7 +615,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   }
 
   Future<void> _delete(int surah) async {
-    if (_loadedSurah && surah == widget.surahNum) _stopAndUnload();
+    if (_loadedSurah && surah == _surah) _stopAndUnload();
     await QuranAudioStore.deleteSurah(surah, edition: _settings.reciterEdition);
     await _refresh();
     widget.onChanged();
@@ -617,7 +624,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   Future<void> _deleteAyahs() async {
     if (_loadedAyah != null) _stopAndUnload();
     await QuranAudioStore.deleteAyahsOfSurah(
-      widget.surahNum,
+      _surah,
       edition: _settings.reciterEdition,
     );
     await _refresh();
@@ -625,8 +632,8 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   }
 
   Future<void> _deleteCurrentAyah() async {
-    if (_loadedAyah == _ayah) _stopAndUnload();
-    final global = quranGlobalAyahNumber(widget.surahNum, _ayah);
+    if (_loadedAyah == _ayah && _loadedSurahNum == _surah) _stopAndUnload();
+    final global = quranGlobalAyahNumber(_surah, _ayah);
     await QuranAudioStore.deleteAyah(global, edition: _settings.reciterEdition);
     await _refresh();
     widget.onChanged();
@@ -702,7 +709,67 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       selected: selected,
       selectedColor: ThalabPalette.orange,
       showCheckmark: false,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       onSelected: (_) => onTap(),
+    );
+  }
+
+  /// اختيار القارئ مرة واحدة فقط في شبكة هادئة من عمودين:
+  /// الاسم كامل، والمختار بعلامة واضحة، بلا شريط مكرر فوق
+  /// المشغّل وبلا سطر قارئ آخر أسفل الشاشة.
+  Widget _reciterPill(String label, bool selected, VoidCallback onTap) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: selected ? ThalabPalette.orange : _softCard,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            height: 46,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: selected
+                    ? ThalabPalette.orange
+                    : _ink.withValues(alpha: 0.16),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (selected) ...[
+                  Icon(
+                    Icons.check_rounded,
+                    size: 17,
+                    color: ThalabTheme.onAccent,
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: selected ? ThalabTheme.onAccent : _ink,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -726,30 +793,78 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   Widget _customizeCard(AppLocalizations l10n) {
     final ayahMode = _mode == _QuranAudioMode.ayah;
     return Container(
+      key: const ValueKey('quran_audio_customize_card'),
       padding: const EdgeInsets.fromLTRB(14, 2, 14, 14),
       decoration: BoxDecoration(
         color: _softCard,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _ink.withValues(alpha: 0.10)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _customizeLabel(l10n.quranAudioReciterLine('').split(':').first),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final reciter in kQuranReciters)
-                _choiceChip(
-                  Localizations.localeOf(context).languageCode == 'ar'
-                      ? reciter.nameAr
-                      : reciter.nameEn,
-                  _settings.reciterEdition == reciter.edition,
-                  () => _setReciter(reciter.edition),
-                ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final pillWidth = (constraints.maxWidth - 8) / 2;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final reciter in kQuranReciters)
+                    SizedBox(
+                      width: pillWidth,
+                      child: _reciterPill(
+                        Localizations.localeOf(context).languageCode == 'ar'
+                            ? reciter.nameAr
+                            : reciter.nameEn,
+                        _settings.reciterEdition == reciter.edition,
+                        () => _setReciter(reciter.edition),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
+          const SizedBox(height: 14),
+          Divider(height: 1, color: _ink.withValues(alpha: 0.10)),
+          if (ayahMode) ...[
+            _customizeLabel(l10n.quranAudioRange),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _choiceChip(
+                  l10n.quranAudioRangeVerse,
+                  _settings.range == QuranAudioRange.verse,
+                  () => _updateSettings(
+                    _settings.copyWith(range: QuranAudioRange.verse),
+                  ),
+                ),
+                _choiceChip(
+                  l10n.quranAudioRangePage,
+                  _settings.range == QuranAudioRange.page,
+                  () => _updateSettings(
+                    _settings.copyWith(range: QuranAudioRange.page),
+                  ),
+                ),
+                _choiceChip(
+                  l10n.quranAudioRangeSurah,
+                  _settings.range == QuranAudioRange.surah,
+                  () => _updateSettings(
+                    _settings.copyWith(range: QuranAudioRange.surah),
+                  ),
+                ),
+                _choiceChip(
+                  l10n.quranAudioRangeJuz,
+                  _settings.range == QuranAudioRange.juz,
+                  () => _updateSettings(
+                    _settings.copyWith(range: QuranAudioRange.juz),
+                  ),
+                ),
+              ],
+            ),
+          ],
           _customizeLabel(l10n.quranAudioSpeed),
           Wrap(
             spacing: 8,
@@ -932,7 +1047,9 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
         IconButton(
           tooltip: ayahMode ? l10n.quranAudioAyahPrev : l10n.quranAudioBack,
           onPressed: ayahMode
-              ? (_ayah > 1 ? () => _stepAyah(-1) : null)
+              ? (_previousVerse(_surah, _ayah) != null
+                    ? () => _stepAyah(-1)
+                    : null)
               : () => _seekBy(-10),
           icon: Icon(
             ayahMode ? Icons.skip_previous_rounded : Icons.replay_10_rounded,
@@ -966,7 +1083,7 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
         IconButton(
           tooltip: ayahMode ? l10n.quranAudioAyahNext : l10n.quranAudioForward,
           onPressed: ayahMode
-              ? (_ayah < _ayahCount ? () => _stepAyah(1) : null)
+              ? (_nextVerse(_surah, _ayah) != null ? () => _stepAyah(1) : null)
               : () => _seekBy(10),
           icon: Icon(
             ayahMode ? Icons.skip_next_rounded : Icons.forward_10_rounded,
@@ -978,45 +1095,184 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     );
   }
 
-  /// بطاقة الآية الحالية في وضع التتبّع: مرجع، نص (قابل
-  /// للإخفاء من التخصيص)، وشريط تقدّم قابل للسحب.
-  Widget _ayahCard(AppLocalizations l10n) {
-    final verseText = quran.getVerse(
-      widget.surahNum,
-      _ayah,
-      verseEndSymbol: false,
+  /// محتوى الآية الحالية داخل لوحة المشغّل الواحدة: مرجع
+  /// ونص قابل للإخفاء، والتقدّم وأزرار التشغيل تحتها في
+  /// اللوحة نفسها بلا بطاقات متداخلة.
+  Widget _ayahContent(AppLocalizations l10n) {
+    final verseText = quran.getVerse(_surah, _ayah, verseEndSymbol: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.quranAudioAyahLine(_num(_ayah), _num(_ayahCount)),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: _ink,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        if (_settings.showVerseText) ...[
+          const SizedBox(height: 6),
+          Text(
+            verseText,
+            textAlign: TextAlign.center,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: _ink, fontSize: 15, height: 1.9),
+          ),
+        ],
+      ],
     );
+  }
+
+  /// بطاقة «دون اتصال» الواحدة: التنزيل والحذف والمحفوظ
+  /// ومصدر الصوت في مكان واحد، بدل أزرار مبعثرة وبطاقة
+  /// قارئ مكررة في آخر الشاشة.
+  Widget _offlineCard(
+    AppLocalizations l10n, {
+    required bool ayahMode,
+    required bool isDownloaded,
+    required double? progress,
+    required int cachedAyahCount,
+    required bool currentCached,
+  }) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+      key: const ValueKey('quran_audio_offline_card'),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
       decoration: BoxDecoration(
         color: _softCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _ink.withValues(alpha: 0.12)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _ink.withValues(alpha: 0.10)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.quranAudioAyahLine(_num(_ayah), _num(_ayahCount)),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: _ink,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w900,
-            ),
+          Row(
+            children: [
+              Icon(Icons.download_done_rounded, size: 19, color: _ink),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.quranAudioCachedTotal(_size(_cachedBytes)),
+                  style: TextStyle(
+                    color: _ink,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (_cachedBytes > 0)
+                TextButton(
+                  onPressed: _deleteAll,
+                  child: Text(l10n.quranAudioDeleteAll),
+                ),
+            ],
           ),
-          if (_settings.showVerseText) ...[
-            const SizedBox(height: 6),
-            Text(
-              verseText,
-              textAlign: TextAlign.center,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: _ink, fontSize: 15, height: 1.9),
+          const SizedBox(height: 8),
+          if (ayahMode) ...[
+            if (_ayahDownloading) ...[
+              LinearProgressIndicator(
+                value: _ayahCount > 0
+                    ? (_ayahDone / _ayahCount).clamp(0.0, 1.0)
+                    : null,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.quranAudioAyahDownloading(
+                  _num(_ayahDone),
+                  _num(_ayahCount),
+                ),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: _muted, fontSize: 12),
+              ),
+              const SizedBox(height: 6),
+              OutlinedButton.icon(
+                onPressed: () => setState(() => _ayahDownloadCancelled = true),
+                icon: const Icon(Icons.stop_rounded, size: 18),
+                label: Text(l10n.quranAudioStopDownload),
+              ),
+            ] else ...[
+              Text(
+                l10n.quranAudioAyahCached(
+                  _num(cachedAyahCount),
+                  _num(_ayahCount),
+                ),
+                style: TextStyle(color: _muted, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              if (cachedAyahCount < _ayahCount)
+                FilledButton.icon(
+                  onPressed: _downloadAyahs,
+                  icon: const Icon(Icons.download_rounded, size: 18),
+                  label: Text(l10n.quranAudioAyahDownload),
+                ),
+              if (cachedAyahCount > 0) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _deleteAyahs,
+                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  label: Text(l10n.quranAudioAyahDelete),
+                ),
+              ],
+              const SizedBox(height: 2),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: currentCached
+                      ? _deleteCurrentAyah
+                      : _downloadCurrentAyah,
+                  icon: Icon(
+                    currentCached
+                        ? Icons.delete_outline_rounded
+                        : Icons.download_rounded,
+                    size: 16,
+                  ),
+                  label: Text(
+                    currentCached
+                        ? l10n.quranAudioAyahDeleteCurrent
+                        : l10n.quranAudioAyahDownloadCurrent,
+                  ),
+                ),
+              ),
+            ],
+          ] else if (_busy) ...[
+            LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(4),
             ),
-          ],
-          const SizedBox(height: 4),
-          _progressBar(),
+            const SizedBox(height: 8),
+            Text(
+              progress == null
+                  ? l10n.quranAudioDownloadingUnknown
+                  : l10n.quranAudioDownloadingPercent(
+                      _uiDigits(context, '${(progress * 100).round()}'),
+                    ),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: _muted, fontSize: 12),
+            ),
+          ] else if (isDownloaded)
+            OutlinedButton.icon(
+              onPressed: () => _delete(_surah),
+              icon: const Icon(Icons.delete_outline_rounded, size: 18),
+              label: Text(l10n.quranAudioDeleteSurah),
+            )
+          else
+            FilledButton.icon(
+              onPressed: _download,
+              icon: const Icon(Icons.download_rounded, size: 18),
+              label: Text(l10n.quranAudioDownloadSurah),
+            ),
+          const SizedBox(height: 10),
+          Divider(height: 1, color: _ink.withValues(alpha: 0.10)),
+          const SizedBox(height: 8),
+          Text(
+            l10n.quranAudioNote,
+            style: TextStyle(color: _muted, fontSize: 11.5, height: 1.7),
+          ),
         ],
       ),
     );
@@ -1025,11 +1281,11 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = widget.l10n;
-    final isDownloaded = _downloaded.contains(widget.surahNum);
+    final isDownloaded = _downloaded.contains(_surah);
     final progress = _total > 0 ? (_received / _total).clamp(0.0, 1.0) : null;
     final ayahMode = _mode == _QuranAudioMode.ayah;
     final cachedAyahCount = ayahMode ? _cachedAyahs.length : 0;
-    final currentGlobal = quranGlobalAyahNumber(widget.surahNum, _ayah);
+    final currentGlobal = quranGlobalAyahNumber(_surah, _ayah);
     final currentCached = _cachedAyahs.contains(currentGlobal);
     return SafeArea(
       child: ConstrainedBox(
@@ -1043,139 +1299,83 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.quranAudioTitle,
-                  style: TextStyle(
-                    color: _ink,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  ayahMode
-                      ? l10n.quranAudioSurahLineAyah(widget.surahName)
-                      : l10n.quranAudioSurahLine(widget.surahName),
-                  style: TextStyle(color: _muted, fontSize: 12.5),
-                ),
-                const SizedBox(height: 10),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final reciter in kQuranReciters) ...[
-                        _choiceChip(
-                          Localizations.localeOf(context).languageCode == 'ar'
-                              ? reciter.nameAr
-                              : reciter.nameEn,
-                          _settings.reciterEdition == reciter.edition,
-                          () => _setReciter(reciter.edition),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
                 Row(
                   children: [
-                    _modeTab(_QuranAudioMode.ayah, l10n.quranAudioModeAyah),
-                    const SizedBox(width: 8),
-                    _modeTab(_QuranAudioMode.surah, l10n.quranAudioModeSurah),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.quranAudioTitle,
+                            style: TextStyle(
+                              color: _ink,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            ayahMode
+                                ? l10n.quranAudioSurahLineAyah(
+                                    quran.getSurahNameArabic(_surah),
+                                  )
+                                : l10n.quranAudioSurahLine(
+                                    quran.getSurahNameArabic(_surah),
+                                  ),
+                            style: TextStyle(color: _muted, fontSize: 12.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: _softCard,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: _ink.withValues(alpha: 0.10)),
+                      ),
+                      child: Icon(
+                        Icons.headphones_rounded,
+                        color: _ink,
+                        size: 21,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                if (ayahMode) ...[
-                  _ayahCard(l10n),
-                  const SizedBox(height: 10),
-                  _playerRow(l10n),
-                  const SizedBox(height: 14),
-                  _customizeCard(l10n),
-                  const SizedBox(height: 14),
-                  if (_ayahDownloading) ...[
-                    LinearProgressIndicator(
-                      value: _ayahCount > 0
-                          ? (_ayahDone / _ayahCount).clamp(0.0, 1.0)
-                          : null,
-                      minHeight: 6,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.quranAudioAyahDownloading(
-                        _num(_ayahDone),
-                        _num(_ayahCount),
+                // لوحة مشغّل واحدة متكاملة: الوضع والمحتوى
+                // والتقدّم والتشغيل، بلا قارئ مكرر فوقها.
+                Container(
+                  key: const ValueKey('quran_audio_player_panel'),
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  decoration: BoxDecoration(
+                    color: _softCard,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _ink.withValues(alpha: 0.12)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          _modeTab(
+                            _QuranAudioMode.ayah,
+                            l10n.quranAudioModeAyah,
+                          ),
+                          const SizedBox(width: 8),
+                          _modeTab(
+                            _QuranAudioMode.surah,
+                            l10n.quranAudioModeSurah,
+                          ),
+                        ],
                       ),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: _muted, fontSize: 12),
-                    ),
-                    const SizedBox(height: 6),
-                    OutlinedButton.icon(
-                      onPressed: () =>
-                          setState(() => _ayahDownloadCancelled = true),
-                      icon: const Icon(Icons.stop_rounded, size: 18),
-                      label: Text(l10n.quranAudioStopDownload),
-                    ),
-                  ] else ...[
-                    Text(
-                      l10n.quranAudioAyahCached(
-                        _num(cachedAyahCount),
-                        _num(_ayahCount),
-                      ),
-                      style: TextStyle(color: _muted, fontSize: 12),
-                    ),
-                    const SizedBox(height: 6),
-                    if (cachedAyahCount < _ayahCount)
-                      FilledButton.icon(
-                        onPressed: _downloadAyahs,
-                        icon: const Icon(Icons.download_rounded, size: 18),
-                        label: Text(l10n.quranAudioAyahDownload),
-                      ),
-                    if (cachedAyahCount > 0) ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: _deleteAyahs,
-                        icon: const Icon(
-                          Icons.delete_outline_rounded,
-                          size: 18,
-                        ),
-                        label: Text(l10n.quranAudioAyahDelete),
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        onPressed: currentCached
-                            ? _deleteCurrentAyah
-                            : _downloadCurrentAyah,
-                        icon: Icon(
-                          currentCached
-                              ? Icons.delete_outline_rounded
-                              : Icons.download_rounded,
-                          size: 16,
-                        ),
-                        label: Text(
-                          currentCached
-                              ? l10n.quranAudioAyahDeleteCurrent
-                              : l10n.quranAudioAyahDownloadCurrent,
-                        ),
-                      ),
-                    ),
-                  ],
-                ] else ...[
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-                    decoration: BoxDecoration(
-                      color: _softCard,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: _ink.withValues(alpha: 0.12)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                      const SizedBox(height: 14),
+                      if (ayahMode)
+                        _ayahContent(l10n)
+                      else
                         Text(
-                          widget.surahName,
+                          quran.getSurahNameArabic(_surah),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: _ink,
@@ -1183,96 +1383,23 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
                             fontWeight: FontWeight.w900,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        _progressBar(),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  _playerRow(l10n),
-                  const SizedBox(height: 14),
-                  _customizeCard(l10n),
-                  const SizedBox(height: 14),
-                  if (_busy) ...[
-                    LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 6,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      progress == null
-                          ? l10n.quranAudioDownloadingUnknown
-                          : l10n.quranAudioDownloadingPercent(
-                              _uiDigits(context, '${(progress * 100).round()}'),
-                            ),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: _muted, fontSize: 12),
-                    ),
-                  ] else if (isDownloaded)
-                    OutlinedButton.icon(
-                      onPressed: () => _delete(widget.surahNum),
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                      label: Text(l10n.quranAudioDeleteSurah),
-                    )
-                  else
-                    FilledButton.icon(
-                      onPressed: _download,
-                      icon: const Icon(Icons.download_rounded, size: 18),
-                      label: Text(l10n.quranAudioDownloadSurah),
-                    ),
-                ],
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: _softCard,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        l10n.quranAudioReciterLine(
-                          Localizations.localeOf(context).languageCode == 'ar'
-                              ? quranReciterByEdition(_settings.reciterEdition)
-                                    .nameAr
-                              : quranReciterByEdition(_settings.reciterEdition)
-                                    .nameEn,
-                        ),
-                        style: TextStyle(
-                          color: _ink,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.quranAudioNote,
-                        style: TextStyle(
-                          color: _muted,
-                          fontSize: 11.5,
-                          height: 1.7,
-                        ),
-                      ),
+                      const SizedBox(height: 4),
+                      _progressBar(),
+                      const SizedBox(height: 4),
+                      _playerRow(l10n),
                     ],
                   ),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.quranAudioCachedTotal(_size(_cachedBytes)),
-                        style: TextStyle(color: _muted, fontSize: 12),
-                      ),
-                    ),
-                    if (_cachedBytes > 0)
-                      TextButton(
-                        onPressed: _deleteAll,
-                        child: Text(l10n.quranAudioDeleteAll),
-                      ),
-                  ],
+                _customizeCard(l10n),
+                const SizedBox(height: 12),
+                _offlineCard(
+                  l10n,
+                  ayahMode: ayahMode,
+                  isDownloaded: isDownloaded,
+                  progress: progress,
+                  cachedAyahCount: cachedAyahCount,
+                  currentCached: currentCached,
                 ),
               ],
             ),

@@ -11188,4 +11188,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String vaultAutoLockMinutes(int minutes) {
     return '$minutes min';
   }
+
+  @override
+  String get mushafSearchShort => 'Search';
+
+  @override
+  String get mushafMoreTools => 'Page tools';
+
+  @override
+  String get mushafSavePageBookmark => 'Save page as bookmark';
+
+  @override
+  String get mushafPageBookmarkSaved => 'Page saved as bookmark';
+
+  @override
+  String get mushafPageBookmarkRemoved => 'Page bookmark removed';
+
+  @override
+  String get mushafTafsirPage => 'Page tafsir';
+
+  @override
+  String get mushafHighlightColor => 'Verse highlight color';
+
+  @override
+  String get mushafCardAddTafsir => 'Add verse tafsir';
+
+  @override
+  String get mushafCardAddTafsirSub =>
+      'The tafsir appears inside the card as previewed';
+
+  @override
+  String get mushafSharePageFailed => 'Couldn\'t share the page, try again';
+
+  @override
+  String get quranAudioRange => 'Listening range';
+
+  @override
+  String get quranAudioRangeVerse => 'Verse';
+
+  @override
+  String get quranAudioRangePage => 'Page';
+
+  @override
+  String get quranAudioRangeSurah => 'Surah';
+
+  @override
+  String get quranAudioRangeJuz => 'Juz’';
 }

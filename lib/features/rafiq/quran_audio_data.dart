@@ -104,6 +104,49 @@ class QuranAudioException implements Exception {
 /// أو إعادة السورة من أولها عند انتهائها.
 enum QuranAudioRepeat { none, ayah, surah }
 
+/// نطاق الاستماع آية بآية: آية واحدة، الصفحة، السورة، أو الجزء.
+enum QuranAudioRange { verse, page, surah, juz }
+
+/// الآية التالية في المصحف، عابرةً حدّ السورة، أو null عند
+/// آخر آية (114:6).
+(int, int)? quranNextVerse(int surah, int verse) {
+  if (verse < quran.getVerseCount(surah)) return (surah, verse + 1);
+  if (surah >= 114) return null;
+  return (surah + 1, 1);
+}
+
+/// الآية التالية داخل نطاق الاستماع المحفوظ، أو null عند
+/// حدّ النطاق فيقف التشغيل. النطاق يُحسب من آية البداية
+/// [anchorSurah]/[anchorVerse] (الآية التي بدأ منها
+/// الاستماع)، لا من الآية الحالية، فلا ينزلق الحدّ مع كل
+/// انتقال: نطاق الصفحة/الجزء يعبر حدود السور داخل الصفحة/
+/// الجزء نفسه ويقف عند آخر آية فيهما، ونطاق السورة يقف
+/// عند آخر آية في سورة البداية، ونطاق الآية لا يتقدّم أصلًا.
+/// يستخدمها شيت التلاوة والمشغّل الفوري معًا فلا يختلف
+/// سلوكهما.
+(int, int)? quranAudioNextInRange({
+  required QuranAudioRange range,
+  required int anchorSurah,
+  required int anchorVerse,
+  required int surah,
+  required int verse,
+}) {
+  if (range == QuranAudioRange.verse) return null;
+  final next = quranNextVerse(surah, verse);
+  if (next == null) return null;
+  final inside = switch (range) {
+    QuranAudioRange.page =>
+      quran.getPageNumber(next.$1, next.$2) ==
+          quran.getPageNumber(anchorSurah, anchorVerse),
+    QuranAudioRange.surah => next.$1 == anchorSurah,
+    QuranAudioRange.juz =>
+      quran.getJuzNumber(next.$1, next.$2) ==
+          quran.getJuzNumber(anchorSurah, anchorVerse),
+    QuranAudioRange.verse => false,
+  };
+  return inside ? next : null;
+}
+
 /// إعدادات التلاوة المحفوظة على الجهاز (SharedPreferences
 /// نفس آلية بقية رفيق): الوضع والسرعة والتكرار ووقفة ما
 /// بين الآيات وإظهار نص الآية، فلا يعيد المستخدم ضبطها
@@ -120,6 +163,7 @@ class QuranAudioSettings {
   final int pauseSeconds;
   final bool showVerseText;
   final String reciterEdition;
+  final QuranAudioRange range;
 
   const QuranAudioSettings({
     this.ayahMode = true,
@@ -130,6 +174,7 @@ class QuranAudioSettings {
     this.pauseSeconds = 2,
     this.showVerseText = true,
     this.reciterEdition = kQuranAudioEdition,
+    this.range = QuranAudioRange.surah,
   });
 
   /// السرعات المعروضة في الشيت (من المحاكاة ١١).
@@ -141,6 +186,7 @@ class QuranAudioSettings {
     final prefs = await SharedPreferences.getInstance();
     final speed = prefs.getDouble('${_prefix}speed') ?? 1.0;
     final repeatIndex = prefs.getInt('${_prefix}repeat') ?? 0;
+    final rangeIndex = prefs.getInt('${_prefix}range') ?? 2;
     return QuranAudioSettings(
       ayahMode: prefs.getBool('${_prefix}ayah_mode') ?? true,
       speed: speeds.contains(speed) ? speed : 1.0,
@@ -156,6 +202,8 @@ class QuranAudioSettings {
       reciterEdition: quranReciterByEdition(
         prefs.getString('${_prefix}reciter') ?? kQuranAudioEdition,
       ).edition,
+      range: QuranAudioRange
+          .values[rangeIndex.clamp(0, QuranAudioRange.values.length - 1)],
     );
   }
 
@@ -169,6 +217,7 @@ class QuranAudioSettings {
     await prefs.setInt('${_prefix}pause_seconds', pauseSeconds);
     await prefs.setBool('${_prefix}show_text', showVerseText);
     await prefs.setString('${_prefix}reciter', reciterEdition);
+    await prefs.setInt('${_prefix}range', range.index);
   }
 
   QuranAudioSettings copyWith({
@@ -180,6 +229,7 @@ class QuranAudioSettings {
     int? pauseSeconds,
     bool? showVerseText,
     String? reciterEdition,
+    QuranAudioRange? range,
   }) {
     return QuranAudioSettings(
       ayahMode: ayahMode ?? this.ayahMode,
@@ -190,6 +240,7 @@ class QuranAudioSettings {
       pauseSeconds: pauseSeconds ?? this.pauseSeconds,
       showVerseText: showVerseText ?? this.showVerseText,
       reciterEdition: reciterEdition ?? this.reciterEdition,
+      range: range ?? this.range,
     );
   }
 }
