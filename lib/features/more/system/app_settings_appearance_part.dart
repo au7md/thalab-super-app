@@ -4,386 +4,178 @@ part of 'app_settings_screen.dart';
 // _AppSettingsScreenState وsetState داخلها نداء مشروع.
 // ignore_for_file: invalid_use_of_protected_member
 
-/// كروت المظهر واللغة: كل اختيار معلّق بمعاينته ولا يُفعَّل
-/// إلا بزر تأكيد، وبلا «حسب الجهاز».
+/// كتل المظهر واللغة بتصميم الإعدادات المنظمة المعتمد: صف أيقونة
+/// وحالة حالية، ثم اختيارات مدمجة، وكل تغيير معلّق لا يُفعَّل
+/// إلا بزر تأكيد مع إلغاء صريح، وبلا «حسب الجهاز».
 extension _AppSettingsAppearancePart on _AppSettingsScreenState {
-  /// صف التأكيد الموحد: الاختيار المعلّق لا يُفعَّل إلا بهذا
-  /// الزر، وإن كان هو الحالي ظهرت شارة «الحالي» بدل الزر.
+  /// تأكيد/إلغاء موحدان: المعلّق المختلف عن الحالي ينتظر التأكيد،
+  /// والمساوي له شارة «الحالي» فقط.
   Widget _confirmRow(
     AppLocalizations l10n, {
     required bool isCurrent,
     required VoidCallback onApply,
+    required VoidCallback onCancel,
+    Color? accent,
+    Color foreground = Colors.white,
   }) {
+    final color = accent ?? MoreCornerColors.settings;
     if (isCurrent) {
       return Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: MoreCornerColors.settings.withValues(alpha: 0.14),
-            borderRadius: ThalabRadius.pillAll,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.check_circle_rounded,
-                size: 17,
-                color: ThalabPalette.readable(
-                  context,
-                  MoreCornerColors.settings,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                l10n.settingsCurrentChoice,
-                style: TextStyle(
-                  fontWeight: ThalabType.heavy,
-                  fontSize: ThalabType.bodySm,
-                  color: ThalabPalette.readable(
-                    context,
-                    MoreCornerColors.settings,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: _valuePill('${l10n.settingsCurrentChoice} ✓', color),
       );
     }
-    return FilledButton.icon(
-      onPressed: onApply,
-      icon: const Icon(Icons.check_rounded, size: 18),
-      label: Text(
-        l10n.settingsConfirmApply,
-        style: const TextStyle(fontWeight: ThalabType.heavy),
-      ),
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: color,
+              foregroundColor: foreground,
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            onPressed: onApply,
+            child: Text(
+              l10n.settingsConfirmApply,
+              style: const TextStyle(fontWeight: ThalabType.heavy),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: ThalabPalette.border(context),
+              foregroundColor: ThalabPalette.text(context),
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            onPressed: onCancel,
+            child: Text(
+              l10n.commonCancel,
+              style: const TextStyle(fontWeight: ThalabType.heavy),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _pendingHint(AppLocalizations l10n) => Padding(
-    padding: const EdgeInsets.only(top: 3),
-    child: Text(
-      l10n.settingsPendingHint,
-      style: TextStyle(
-        fontSize: ThalabType.bodySm,
-        color: ThalabPalette.muted(context),
-      ),
-    ),
-  );
-  // ---------------------------------------------------------- المظهر
-  /// معاينة مصغّرة لشاشة تطبيق: ترويسة وكروت وشريط تنقل،
-  /// مرسومة بلون الثيم ووضع الإضاءة قبل التفعيل فعليًا.
-  /// بطاقة خط: الاسم والمعاينة بخطّه نفسه، فالفرق يُرى قبل الاختيار.
-  Widget _fontCard(AppLocalizations l10n, ThalabFont font, bool selected) {
-    final accent = ThemeController.instance.accent.value;
+  /// كتلة إعداد واحدة: صفها المنظم ثم أدوات اختيارها تحتها،
+  /// بلا بطاقة داخلية ثانية داخل بطاقة المجموعة.
+  Widget _settingBlock({
+    required IconData icon,
+    required Color accent,
+    required String title,
+    required String subtitle,
+    required String currentLabel,
+    required Widget child,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _organizedRow(
+          icon: icon,
+          accent: accent,
+          title: title,
+          subtitle: subtitle,
+          trailing: _valuePill(currentLabel, accent),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 49, bottom: 12),
+          child: child,
+        ),
+      ],
+    );
+  }
+
+  /// اختيار مقسّم مدمج: الحالي مصمت، والمعلّق المختلف مميز
+  /// بحدّ أسمك وشارة «بانتظار التأكيد» داخل زرّه نفسه.
+  Widget _choiceButton({
+    required String label,
+    required bool isCurrent,
+    required bool isPending,
+    required Color accent,
+    required VoidCallback onTap,
+    IconData? icon,
+    String? fontFamily,
+    AppLocalizations? l10n,
+  }) {
     final dark = ThalabPalette.isDark(context);
-    final primary = accent.primaryOnSurface(dark);
+    final readable = ThalabPalette.readable(context, accent);
+    final awaiting = isPending && !isCurrent;
     return PressableScale(
       onTap: () {
         Haptics.selectionClick();
-        setState(() => _pendingFont = font);
+        onTap();
       },
-      semanticLabel: font.family,
-      selected: selected,
-      child: AnimatedContainer(
-        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: selected
-              ? accent.primary.withValues(alpha: 0.12)
-              : Theme.of(context).cardColor,
-          borderRadius: ThalabRadius.xlAll,
-          border: Border.all(
-            color: selected ? accent.primary : ThalabPalette.border(context),
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        font.family,
-                        style: TextStyle(
-                          fontFamily: font.family,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: ThalabPalette.text(context),
-                        ),
-                      ),
-                      if (font == ThalabFont.cairo) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: accent.primary.withValues(alpha: 0.16),
-                            borderRadius: ThalabRadius.pillAll,
-                          ),
-                          child: Text(
-                            l10n.settingsFontOfficial,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.settingsFontPreview,
-                    style: TextStyle(
-                      fontFamily: font.family,
-                      fontSize: 13.5,
-                      color: ThalabPalette.muted(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              selected
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              color: selected ? primary : ThalabPalette.muted(context),
-              size: 24,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _miniAppPreview({
-    required ThalabAccentPreset preset,
-    required bool dark,
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    // المعاينة بنفس أسطح الثيم الفعلية (خلفية/كارت/حد/نص مشتقة
-    // من اللون) فما يراه المستخدم هنا هو ما سيُطبق حرفيًا.
-    // المعاينة الداكنة تعرض الداكن الهادئ الفعلي: نشط بني
-    // دافئ ولمسة مشمشية، لا الخام الصارخ.
-    final accent = preset.primaryFor(dark);
-    final touch = dark ? preset.darkSecondary : preset.primary;
-    final surfaces = preset.surfaces(dark);
-    final bg = surfaces.background;
-    final card = surfaces.card;
-    final line = surfaces.border;
-    final text = surfaces.text;
-    final muted = surfaces.muted;
-    // خطوط نسبية العرض حتى لا تفيض المعاينة في أضيق كارت.
-    Widget bar(double factor, Color c, {double h = 5}) => FractionallySizedBox(
-      alignment: AlignmentDirectional.centerStart,
-      widthFactor: factor,
-      child: Container(
-        height: h,
-        decoration: BoxDecoration(
-          color: c,
-          borderRadius: BorderRadius.circular(3),
-        ),
-      ),
-    );
-    return PressableScale(
-      onTap: onTap,
       semanticLabel: label,
-      selected: selected,
+      selected: isPending,
       child: AnimatedContainer(
         duration: ThalabMotion.effective(context, ThalabMotion.navItem),
         curve: ThalabMotion.enter,
-        padding: const EdgeInsets.all(8),
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
         decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(ThalabRadius.xl),
+          color: isPending
+              ? accent.withValues(alpha: dark ? 0.24 : 0.13)
+              : ThalabPalette.card(context),
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: selected ? accent : ThalabPalette.border(context),
-            width: selected ? 2.2 : 1,
+            color: isPending ? accent : ThalabPalette.border(context),
+            width: isPending ? 2 : 1.2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: dark
-                  ? Colors.black.withValues(alpha: selected ? 0.34 : 0.22)
-                  : accent.withValues(alpha: selected ? 0.22 : 0.07),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
-            ),
-          ],
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // ترويسة الشاشة المصغّرة: نقطة الثعلب بلون الثيم واسم التطبيق.
-            Row(
-              children: [
-                Container(
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: accent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.pets_rounded,
-                    size: 11,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(child: bar(0.55, text, h: 6)),
-                const SizedBox(width: 6),
-                Icon(Icons.notifications_none_rounded, size: 13, color: muted),
-              ],
-            ),
-            const SizedBox(height: 8),
-            // كارت مميز بلون الثيم.
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: AlignmentDirectional.topEnd,
-                  end: AlignmentDirectional.bottomStart,
-                  colors: [
-                    accent,
-                    dark ? preset.darkGradientEnd : preset.gradientEnd,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: accent.withValues(alpha: 0.45)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: touch.withValues(alpha: dark ? 0.11 : 0.22),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(Icons.mosque_rounded, size: 13, color: touch),
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        bar(0.85, text, h: 6),
-                        const SizedBox(height: 4),
-                        bar(0.6, muted),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: card,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: line),
-                    ),
-                    child: Icon(
-                      Icons.chevron_left_rounded,
-                      size: 12,
-                      color: touch,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 7),
-            // كارت عادي.
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: card,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: line),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: touch.withValues(alpha: dark ? 0.11 : 0.16),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.photo_library_rounded,
-                      size: 13,
-                      color: touch,
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        bar(0.65, text, h: 6),
-                        const SizedBox(height: 4),
-                        bar(0.9, muted),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            // شريط تنقل سفلي: النقطة المفعّلة بلون الثيم.
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              decoration: BoxDecoration(
-                color: card,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: line),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  for (var i = 0; i < 4; i++)
-                    Container(
-                      width: i == 0 ? 18 : 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: i == 0 ? accent : line,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (selected) ...[
-                  Icon(Icons.check_circle_rounded, size: 15, color: accent),
-                  const SizedBox(width: 4),
+                if (icon != null) ...[
+                  Icon(icon, size: 16, color: readable),
+                  const SizedBox(width: 5),
                 ],
                 Flexible(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: ThalabType.bodySm,
+                      fontFamily: fontFamily,
+                      fontSize: 13,
                       fontWeight: ThalabType.heavy,
-                      color: text,
+                      color: isPending
+                          ? readable
+                          : ThalabPalette.muted(context),
                     ),
                   ),
                 ),
+                if (isCurrent) ...[
+                  const SizedBox(width: 4),
+                  Icon(Icons.check_rounded, size: 15, color: readable),
+                ],
               ],
             ),
+            if (awaiting && l10n != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                l10n.settingsAwaitingConfirmation,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: ThalabType.caption,
+                  fontWeight: ThalabType.bold,
+                  color: readable,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -391,156 +183,237 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
   }
 
   Widget _appearanceCard(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: moreCornerCardDecoration(
-        context,
-        accent: MoreCornerColors.settings,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.settingsThemeModeTitle,
-            style: TextStyle(
-              fontSize: ThalabType.bodyLg,
-              fontWeight: ThalabType.heavy,
-              color: ThalabPalette.text(context),
-            ),
-          ),
-          _pendingHint(l10n),
-          const SizedBox(height: 10),
-          ValueListenableBuilder<ThemeMode>(
-            valueListenable: ThemeController.instance.mode,
-            builder: (_, mode, __) =>
-                ValueListenableBuilder<ThalabAccentPreset>(
-                  valueListenable: ThemeController.instance.accent,
-                  // بطاقتا الوضع تعاينان بلون التمييز المعلّق نفسه،
-                  // فتُرى التركيبة كاملة قبل تأكيد أيٍّ منهما.
-                  // وضعان صريحان فقط، بلا «حسب الجهاز».
-                  builder: (_, accent, __) {
-                    final pending = _pendingMode ?? mode;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: _miniAppPreview(
-                                preset: _pendingAccent ?? accent,
-                                dark: false,
-                                label: _plainLabel(l10n.themeLight),
-                                selected: pending == ThemeMode.light,
-                                onTap: () {
-                                  Haptics.selectionClick();
-                                  setState(
-                                    () => _pendingMode = ThemeMode.light,
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _miniAppPreview(
-                                preset: _pendingAccent ?? accent,
-                                dark: true,
-                                label: _plainLabel(l10n.themeDark),
-                                selected: pending == ThemeMode.dark,
-                                onTap: () {
-                                  Haptics.selectionClick();
-                                  setState(() => _pendingMode = ThemeMode.dark);
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        _confirmRow(
-                          l10n,
-                          isCurrent: pending == mode,
-                          onApply: () {
-                            ThemeController.instance.setTheme(pending);
-                            setState(() => _pendingMode = null);
-                          },
-                        ),
-                      ],
-                    );
-                  },
-                ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            l10n.settingsFontTitle,
-            style: TextStyle(
-              fontSize: ThalabType.bodyLg,
-              fontWeight: ThalabType.heavy,
-              color: ThalabPalette.text(context),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            l10n.settingsFontSub,
-            style: TextStyle(
-              fontSize: ThalabType.bodySm,
-              color: ThalabPalette.muted(context),
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ValueListenableBuilder<ThalabFont>(
-            valueListenable: ThemeController.instance.font,
-            builder: (_, currentFont, __) {
-              final pending = _pendingFont ?? currentFont;
-              return Column(
+    final accent = _sectionAccent(SettingsSection.appearance);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // الوضع: فاتح/ليلي صريحان فقط، بلا «حسب الجهاز».
+        ValueListenableBuilder<ThemeMode>(
+          valueListenable: ThemeController.instance.mode,
+          builder: (_, mode, __) {
+            final pending = _pendingMode ?? mode;
+            return _settingBlock(
+              icon: Icons.light_mode_rounded,
+              accent: accent,
+              title: l10n.settingsThemeModeTitle,
+              subtitle: l10n.settingsPendingHint,
+              currentLabel: _plainLabel(
+                mode == ThemeMode.dark ? l10n.themeDark : l10n.themeLight,
+              ),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final font in ThalabFont.values) ...[
-                    _fontCard(l10n, font, pending == font),
-                    const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _choiceButton(
+                          label: _plainLabel(l10n.themeLight),
+                          icon: Icons.light_mode_rounded,
+                          isCurrent: mode == ThemeMode.light,
+                          isPending: pending == ThemeMode.light,
+                          accent: accent,
+                          l10n: l10n,
+                          onTap: () =>
+                              setState(() => _pendingMode = ThemeMode.light),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _choiceButton(
+                          label: _plainLabel(l10n.themeDark),
+                          icon: Icons.dark_mode_rounded,
+                          isCurrent: mode == ThemeMode.dark,
+                          isPending: pending == ThemeMode.dark,
+                          accent: accent,
+                          l10n: l10n,
+                          onTap: () =>
+                              setState(() => _pendingMode = ThemeMode.dark),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _confirmRow(
+                    l10n,
+                    isCurrent: pending == mode,
+                    accent: accent,
+                    onApply: () {
+                      ThemeController.instance.setTheme(pending);
+                      setState(() => _pendingMode = null);
+                    },
+                    onCancel: () => setState(() => _pendingMode = null),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        Divider(height: 1, color: ThalabPalette.border(context)),
+        // لون الهوية: نقاط الألوان الخمسة الحقيقية، اختيارها
+        // معاينة معلّقة والتأكيد وحده يفعّل.
+        ValueListenableBuilder<ThalabAccentPreset>(
+          valueListenable: ThemeController.instance.accent,
+          builder: (_, currentAccent, __) {
+            final pending = _pendingAccent ?? currentAccent;
+            return _settingBlock(
+              icon: Icons.palette_rounded,
+              accent: accent,
+              title: l10n.settingsAccentTitle,
+              subtitle: l10n.settingsAccentSub,
+              currentLabel: _accentLabel(l10n, currentAccent),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final preset in ThalabAccentPreset.values)
+                        Semantics(
+                          button: true,
+                          selected: pending == preset,
+                          label: _accentLabel(l10n, preset),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () {
+                              Haptics.selectionClick();
+                              setState(() => _pendingAccent = preset);
+                            },
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: preset.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: pending == preset
+                                      ? ThalabPalette.text(context)
+                                      : ThalabPalette.border(context),
+                                  width: pending == preset ? 3 : 1.5,
+                                ),
+                              ),
+                              child: pending == preset
+                                  ? Icon(
+                                      Icons.check_rounded,
+                                      size: 19,
+                                      color: preset.onAccent,
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (pending != currentAccent) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      '${_accentLabel(l10n, pending)} · '
+                      '${l10n.settingsAwaitingConfirmation}',
+                      style: TextStyle(
+                        fontSize: ThalabType.captionLg,
+                        fontWeight: ThalabType.bold,
+                        color: ThalabPalette.readable(context, accent),
+                      ),
+                    ),
                   ],
+                  const SizedBox(height: 10),
+                  _confirmRow(
+                    l10n,
+                    isCurrent: pending == currentAccent,
+                    accent: pending.primary,
+                    foreground: pending.onAccent,
+                    onApply: () {
+                      ThemeController.instance.setAccent(pending);
+                      setState(() => _pendingAccent = null);
+                    },
+                    onCancel: () => setState(() => _pendingAccent = null),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        Divider(height: 1, color: ThalabPalette.border(context)),
+        // الخط: كل اسم بخطّه نفسه معاينة حية قبل التأكيد.
+        ValueListenableBuilder<ThalabFont>(
+          valueListenable: ThemeController.instance.font,
+          builder: (_, currentFont, __) {
+            final pending = _pendingFont ?? currentFont;
+            return _settingBlock(
+              icon: Icons.text_fields_rounded,
+              accent: accent,
+              title: l10n.settingsFontTitle,
+              subtitle: l10n.settingsFontSub,
+              currentLabel: currentFont.family,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final font in ThalabFont.values)
+                        SizedBox(
+                          width: 118,
+                          child: _choiceButton(
+                            label: font == ThalabFont.cairo
+                                ? '${font.family} · ${l10n.settingsFontOfficial}'
+                                : font.family,
+                            fontFamily: font.family,
+                            isCurrent: currentFont == font,
+                            isPending: pending == font,
+                            accent: accent,
+                            l10n: l10n,
+                            onTap: () => setState(() => _pendingFont = font),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.settingsFontPreview,
+                    style: TextStyle(
+                      fontFamily: pending.family,
+                      fontSize: 13.5,
+                      color: ThalabPalette.muted(context),
+                      height: ThalabType.captionLineHeight,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   _confirmRow(
                     l10n,
                     isCurrent: pending == currentFont,
+                    accent: accent,
                     onApply: () {
                       ThemeController.instance.setFont(pending);
                       setState(() => _pendingFont = null);
                     },
+                    onCancel: () => setState(() => _pendingFont = null),
                   ),
                 ],
-              );
-            },
-          ),
-          const SizedBox(height: 18),
-          Text(
-            l10n.settingsTextSizeTitle,
-            style: TextStyle(
-              fontSize: ThalabType.bodyLg,
-              fontWeight: ThalabType.heavy,
-              color: ThalabPalette.text(context),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            l10n.settingsTextSizeSub,
-            style: TextStyle(
-              fontSize: ThalabType.bodySm,
-              color: ThalabPalette.muted(context),
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ValueListenableBuilder<double>(
-            valueListenable: ThemeController.instance.textScale,
-            builder: (_, currentScale, __) {
-              final pending = _pendingTextScale ?? currentScale;
-              final labels = [
-                l10n.settingsTextSizeSmall,
-                l10n.settingsTextSizeNormal,
-                l10n.settingsTextSizeLarge,
-                l10n.settingsTextSizeLargest,
-              ];
-              return Column(
+              ),
+            );
+          },
+        ),
+        Divider(height: 1, color: ThalabPalette.border(context)),
+        // حجم الخط: أربع درجات مدمجة فوق تكبير الجهاز.
+        ValueListenableBuilder<double>(
+          valueListenable: ThemeController.instance.textScale,
+          builder: (_, currentScale, __) {
+            final pending = _pendingTextScale ?? currentScale;
+            final labels = [
+              l10n.settingsTextSizeSmall,
+              l10n.settingsTextSizeNormal,
+              l10n.settingsTextSizeLarge,
+              l10n.settingsTextSizeLargest,
+            ];
+            return _settingBlock(
+              icon: Icons.format_size_rounded,
+              accent: accent,
+              title: l10n.settingsTextSizeTitle,
+              subtitle: l10n.settingsTextSizeSub,
+              currentLabel: _textSizeLabel(l10n, currentScale),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
@@ -551,304 +424,124 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                         i++
                       ) ...[
                         Expanded(
-                          child: PressableScale(
-                            onTap: () {
-                              Haptics.selectionClick();
-                              setState(
-                                () => _pendingTextScale =
-                                    ThemeController.textScaleChoices[i],
-                              );
-                            },
-                            semanticLabel: labels[i],
-                            selected:
+                          child: _choiceButton(
+                            label: labels[i],
+                            isCurrent:
+                                currentScale ==
+                                ThemeController.textScaleChoices[i],
+                            isPending:
                                 pending == ThemeController.textScaleChoices[i],
-                            child: AnimatedContainer(
-                              duration: ThalabMotion.effective(
-                                context,
-                                ThalabMotion.navItem,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                                horizontal: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    pending ==
-                                        ThemeController.textScaleChoices[i]
-                                    ? MoreCornerColors.settings.withValues(
-                                        alpha: 0.16,
-                                      )
-                                    : Theme.of(context).cardColor,
-                                borderRadius: ThalabRadius.xlAll,
-                                border: Border.all(
-                                  color:
-                                      pending ==
-                                          ThemeController.textScaleChoices[i]
-                                      ? MoreCornerColors.settings
-                                      : ThalabPalette.border(context),
-                                  width:
-                                      pending ==
-                                          ThemeController.textScaleChoices[i]
-                                      ? 2
-                                      : 1,
-                                ),
-                              ),
-                              child: Text(
-                                labels[i],
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize:
-                                      13 * ThemeController.textScaleChoices[i],
-                                  fontWeight: ThalabType.heavy,
-                                  color: ThalabPalette.text(context),
-                                ),
-                              ),
+                            accent: accent,
+                            l10n: l10n,
+                            onTap: () => setState(
+                              () => _pendingTextScale =
+                                  ThemeController.textScaleChoices[i],
                             ),
                           ),
                         ),
                         if (i != ThemeController.textScaleChoices.length - 1)
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   _confirmRow(
                     l10n,
                     isCurrent: pending == currentScale,
+                    accent: accent,
                     onApply: () {
                       ThemeController.instance.setTextScale(pending);
                       setState(() => _pendingTextScale = null);
                     },
+                    onCancel: () => setState(() => _pendingTextScale = null),
                   ),
                 ],
-              );
-            },
-          ),
-          const SizedBox(height: 18),
-          Text(
-            l10n.settingsAccentTitle,
-            style: TextStyle(
-              fontSize: ThalabType.bodyLg,
-              fontWeight: ThalabType.heavy,
-              color: ThalabPalette.text(context),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            l10n.settingsAccentSub,
-            style: TextStyle(
-              fontSize: ThalabType.bodySm,
-              color: ThalabPalette.muted(context),
-            ),
-          ),
-          const SizedBox(height: 10),
-          // كل لون يعرض شاشة التطبيق المصغّرة به قبل التفعيل:
-          // النقر يعاين فقط (لون معلّق)، وزر التفعيل وحده يطبّق.
-          ValueListenableBuilder<ThalabAccentPreset>(
-            valueListenable: ThemeController.instance.accent,
-            builder: (_, currentAccent, __) {
-              final pending = _pendingAccent ?? currentAccent;
-              final dark = ThalabPalette.isDark(context);
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final w = (constraints.maxWidth - 20) / 3;
-                      return Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: [
-                          for (final preset in ThalabAccentPreset.values)
-                            SizedBox(
-                              width: w,
-                              child: _miniAppPreview(
-                                preset: preset,
-                                dark: dark,
-                                label: _accentLabel(l10n, preset),
-                                selected: pending == preset,
-                                onTap: () {
-                                  Haptics.selectionClick();
-                                  setState(() => _pendingAccent = preset);
-                                },
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  if (pending == currentAccent)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: pending.primary.withValues(alpha: 0.14),
-                          borderRadius: ThalabRadius.pillAll,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.check_circle_rounded,
-                              size: 17,
-                              color: pending.primaryOnSurface(dark),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              l10n.settingsAccentActive,
-                              style: TextStyle(
-                                fontWeight: ThalabType.heavy,
-                                fontSize: ThalabType.bodySm,
-                                color: pending.primaryOnSurface(dark),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  else
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: pending.primary,
-                        foregroundColor: pending.onAccent,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 13,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(ThalabRadius.lg),
-                        ),
-                      ),
-                      onPressed: () {
-                        ThemeController.instance.setAccent(pending);
-                        setState(() => _pendingAccent = null);
-                      },
-                      icon: const Icon(Icons.check_rounded, size: 18),
-                      label: Text(
-                        '${l10n.settingsAccentApply} — '
-                        '${_accentLabel(l10n, pending)}',
-                        style: const TextStyle(fontWeight: ThalabType.heavy),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 
   // ---------------------------------------------------------- اللغة
   Widget _languageCard(AppLocalizations l10n) {
+    final accent = _sectionAccent(SettingsSection.language);
     return ValueListenableBuilder<Locale>(
       valueListenable: LocaleController.instance.locale,
       builder: (_, current, __) {
         final pending = _pendingLocale ?? current;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _languageChoice(
-                    l10n.settingsLanguageArabic,
-                    pending.languageCode != 'en',
-                    () {
-                      Haptics.selectionClick();
-                      setState(() => _pendingLocale = LocaleController.arabic);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _languageChoice(
-                    l10n.settingsLanguageEnglish,
-                    pending.languageCode == 'en',
-                    () {
-                      Haptics.selectionClick();
-                      setState(() => _pendingLocale = LocaleController.english);
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            _pendingHint(l10n),
-            const SizedBox(height: 12),
-            _confirmRow(
-              l10n,
-              isCurrent: pending.languageCode == current.languageCode,
-              onApply: () async {
-                await LocaleController.instance.setLocale(pending);
-                if (mounted) setState(() => _pendingLocale = null);
-                // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
-                // حتى تصل باللغة الجديدة لا القديمة.
-                RafiqNotificationsService.instance
-                    .requestResyncFromSavedLocation();
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _languageChoice(String label, bool selected, VoidCallback onTap) {
-    const accent = MoreCornerColors.settings;
-    return PressableScale(
-      onTap: onTap,
-      semanticLabel: label,
-      selected: selected,
-      child: AnimatedContainer(
-        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        curve: ThalabMotion.enter,
-        constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-        decoration: moreCornerCardDecoration(
-          context,
+        final currentIsEnglish = current.languageCode == 'en';
+        return _settingBlock(
+          icon: Icons.translate_rounded,
           accent: accent,
-          emphasized: selected,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            MoreCornerIcon(
-              icon: Icons.language_rounded,
-              accent: accent,
-              size: 36,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+          title: l10n.settingsLanguageTitle,
+          subtitle: l10n.settingsLanguageSub,
+          currentLabel: currentIsEnglish
+              ? l10n.settingsLanguageEnglish
+              : l10n.settingsLanguageArabic,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _choiceButton(
+                      label: l10n.settingsLanguageArabic,
+                      icon: Icons.language_rounded,
+                      isCurrent: !currentIsEnglish,
+                      isPending: pending.languageCode != 'en',
+                      accent: accent,
+                      l10n: l10n,
+                      onTap: () => setState(
+                        () => _pendingLocale = LocaleController.arabic,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _choiceButton(
+                      label: l10n.settingsLanguageEnglish,
+                      icon: Icons.language_rounded,
+                      isCurrent: currentIsEnglish,
+                      isPending: pending.languageCode == 'en',
+                      accent: accent,
+                      l10n: l10n,
+                      onTap: () => setState(
+                        () => _pendingLocale = LocaleController.english,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.settingsPendingHint,
                 style: TextStyle(
-                  fontSize: ThalabType.bodyLg,
-                  fontWeight: ThalabType.heavy,
-                  color: ThalabPalette.text(context),
+                  fontSize: ThalabType.captionLg,
+                  color: ThalabPalette.muted(context),
+                  height: ThalabType.captionLineHeight,
                 ),
               ),
-            ),
-            if (selected) ...[
-              const SizedBox(width: 6),
-              Icon(
-                Icons.check_circle_rounded,
-                size: 18,
-                color: ThalabPalette.readable(context, accent),
+              const SizedBox(height: 10),
+              _confirmRow(
+                l10n,
+                isCurrent: pending.languageCode == current.languageCode,
+                accent: accent,
+                onApply: () async {
+                  await LocaleController.instance.setLocale(pending);
+                  if (mounted) setState(() => _pendingLocale = null);
+                  // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
+                  // حتى تصل باللغة الجديدة لا القديمة.
+                  RafiqNotificationsService.instance
+                      .requestResyncFromSavedLocation();
+                },
+                onCancel: () => setState(() => _pendingLocale = null),
               ),
             ],
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

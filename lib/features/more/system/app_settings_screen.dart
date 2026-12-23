@@ -160,6 +160,118 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       label.replaceAll(RegExp(r'[^\p{L}\p{N} ]', unicode: true), '').trim();
 
   // ---------------------------------------------------------- صفوف موحدة
+  /// لون هادئ خاص بكل مجموعة، يوحّد أيقونتها وصفوفها وحالاتها
+  /// في الفاتح والداكن بدل لون واحد لكل الشاشة.
+  Color _sectionAccent(SettingsSection section) => switch (section) {
+    SettingsSection.appearance => MoreCornerColors.settings,
+    SettingsSection.language => const Color(0xFF2F5DA8),
+    SettingsSection.notifications => ThalabPalette.sageDeep,
+    SettingsSection.dataPrivacy => const Color(0xFF7C3F96),
+    SettingsSection.experience => ThalabPalette.goldDeep,
+    SettingsSection.aboutHelp => ThalabPalette.clay,
+  };
+
+  Widget _valuePill(String label, Color accent) {
+    final dark = ThalabPalette.isDark(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: dark ? 0.24 : 0.13),
+        borderRadius: ThalabRadius.pillAll,
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: ThalabType.captionLg,
+          fontWeight: ThalabType.bold,
+          color: ThalabPalette.readable(context, accent),
+        ),
+      ),
+    );
+  }
+
+  /// صف التصميم المعتمد: أيقونة 36 موحدة + عنوان وشرح + قيمة
+  /// حالية أو مفتاح أو سهم، داخل بطاقة المجموعة الواحدة وبفاصل
+  /// خفيف بين الصفوف — لا بطاقة منفصلة لكل إعداد.
+  Widget _organizedRow({
+    required IconData icon,
+    required Color accent,
+    required String title,
+    required String subtitle,
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) {
+    final dark = ThalabPalette.isDark(context);
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: dark ? 0.24 : 0.13),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              icon,
+              size: 18,
+              color: ThalabPalette.readable(context, accent),
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: ThalabType.bold,
+                    color: ThalabPalette.text(context),
+                    height: 1.4,
+                  ),
+                ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 1),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: ThalabType.captionLg,
+                      fontWeight: ThalabType.medium,
+                      color: ThalabPalette.muted(context),
+                      height: ThalabType.captionLineHeight,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 10), trailing],
+        ],
+      ),
+    );
+    if (onTap == null) return content;
+    return Semantics(
+      button: true,
+      label: subtitle.isEmpty ? title : '$title · $subtitle',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            Haptics.selectionClick();
+            onTap();
+          },
+          child: content,
+        ),
+      ),
+    );
+  }
+
   Widget _switchRow(
     IconData icon,
     Color accent,
@@ -169,7 +281,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     ValueChanged<bool> onChanged, {
     bool feedback = true,
   }) {
-    return MoreCornerSettingRow(
+    return _organizedRow(
       icon: icon,
       accent: accent,
       title: title,
@@ -190,14 +302,23 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     Color accent,
     String title,
     String subtitle,
-    VoidCallback onTap,
-  ) {
-    return MoreCornerCard(
+    VoidCallback onTap, {
+    String? valueLabel,
+  }) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return _organizedRow(
       icon: icon,
       accent: accent,
       title: title,
       subtitle: subtitle,
       onTap: onTap,
+      trailing: valueLabel != null
+          ? _valuePill(valueLabel, accent)
+          : Icon(
+              rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+              size: 20,
+              color: ThalabPalette.muted(context),
+            ),
     );
   }
 
@@ -246,7 +367,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       };
 
   IconData _sectionIcon(SettingsSection section) => switch (section) {
-    SettingsSection.appearance => Icons.palette_rounded,
+    SettingsSection.appearance => Icons.contrast_rounded,
     SettingsSection.language => Icons.language_rounded,
     SettingsSection.notifications => Icons.notifications_rounded,
     SettingsSection.dataPrivacy => Icons.shield_rounded,
@@ -329,12 +450,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     _ => Icons.settings_rounded,
   };
 
-  Color _entryAccent(SettingsEntry e) => switch (e.section) {
-    SettingsSection.notifications => ThalabPalette.goldDeep,
-    SettingsSection.dataPrivacy => MoreCornerColors.backup,
-    SettingsSection.experience => ThalabPalette.sage,
-    _ => MoreCornerColors.settings,
-  };
+  Color _entryAccent(SettingsEntry e) => _sectionAccent(e.section);
 
   /// فتح إدخال من نتيجة بحث: تمرير لموضعه هنا، أو رابط عميق لشاشته
   /// الأصلية — بلا نسخ أي حالة إعداد إلى هذه الشاشة.
@@ -482,56 +598,117 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     }
     return [
       for (final (section, entries) in groupSettingsEntries(results)) ...[
-        MoreCornerSectionTitle(
-          title: _sectionTitleText(l10n, section),
-          icon: _sectionIcon(section),
-        ),
-        for (final e in entries) ...[
-          MoreCornerCard(
-            icon: _entryIcon(e),
-            accent: _entryAccent(e),
-            title: _entryText(l10n, e).$1,
-            subtitle: _entryText(l10n, e).$2,
-            onTap: () => _openEntry(e),
-            trailing: e.destination == SettingsDestination.inPlace
-                ? Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
+        Container(
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: _sectionAccent(section),
+            radius: ThalabRadius.xxl,
+          ),
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 2),
+                child: Row(
+                  children: [
+                    Icon(
+                      _sectionIcon(section),
+                      size: 19,
+                      color: ThalabPalette.readable(
+                        context,
+                        _sectionAccent(section),
+                      ),
                     ),
-                    decoration: BoxDecoration(
-                      color: MoreCornerColors.settings.withValues(alpha: 0.14),
-                      borderRadius: ThalabRadius.pillAll,
-                    ),
-                    child: Text(
-                      l10n.settingsHereBadge,
-                      style: TextStyle(
-                        fontSize: ThalabType.caption,
-                        fontWeight: ThalabType.bold,
-                        color: ThalabPalette.readable(
-                          context,
-                          MoreCornerColors.settings,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _sectionTitleText(l10n, section),
+                        style: TextStyle(
+                          fontSize: ThalabType.bodyLg,
+                          fontWeight: ThalabType.heavy,
+                          color: ThalabPalette.text(context),
                         ),
                       ),
                     ),
-                  )
-                : null,
+                  ],
+                ),
+              ),
+              for (var i = 0; i < entries.length; i++) ...[
+                if (i > 0)
+                  Divider(height: 1, color: ThalabPalette.border(context)),
+                _organizedRow(
+                  icon: _entryIcon(entries[i]),
+                  accent: _entryAccent(entries[i]),
+                  title: _entryText(l10n, entries[i]).$1,
+                  subtitle: _entryText(l10n, entries[i]).$2,
+                  onTap: () => _openEntry(entries[i]),
+                  trailing:
+                      entries[i].destination == SettingsDestination.inPlace
+                      ? _valuePill(
+                          l10n.settingsHereBadge,
+                          _entryAccent(entries[i]),
+                        )
+                      : Icon(
+                          Directionality.of(context) == TextDirection.rtl
+                              ? Icons.chevron_left_rounded
+                              : Icons.chevron_right_rounded,
+                          size: 20,
+                          color: ThalabPalette.muted(context),
+                        ),
+                ),
+              ],
+            ],
           ),
-          if (e != entries.last) moreCornerGap,
-        ],
+        ),
+        const SizedBox(height: 10),
       ],
     ];
   }
 
-  String _groupSub(AppLocalizations l10n, SettingsSection section) =>
-      switch (section) {
-        SettingsSection.appearance => l10n.settingsGroupAppearanceSub,
-        SettingsSection.language => l10n.settingsGroupLanguageSub,
-        SettingsSection.notifications => l10n.settingsGroupNotificationsSub,
-        SettingsSection.dataPrivacy => l10n.settingsGroupDataSub,
-        SettingsSection.experience => l10n.settingsGroupExperienceSub,
-        SettingsSection.aboutHelp => l10n.settingsGroupAboutSub,
-      };
+  /// سطر الحالة الحالية تحت عنوان كل مجموعة كما في التصور:
+  /// ما هو مفعّل الآن فعلًا، لا وصف عام للمجموعة.
+  String _groupSub(AppLocalizations l10n, SettingsSection section) {
+    final theme = ThemeController.instance;
+    return switch (section) {
+      SettingsSection.appearance =>
+        '${_plainLabel(theme.mode.value == ThemeMode.dark ? l10n.themeDark : l10n.themeLight)}'
+            ' · ${theme.font.value.family}'
+            ' · ${_textSizeLabel(l10n, theme.textScale.value)}',
+      SettingsSection.language =>
+        '${LocaleController.instance.locale.value.languageCode == 'en' ? l10n.settingsLanguageEnglish : l10n.settingsLanguageArabic}'
+            ' · ${l10n.settingsCurrentChoice}',
+      SettingsSection.notifications =>
+        '${l10n.settingsAllNotifications}: '
+            '${_notifMaster ? l10n.settingsEnabled : l10n.settingsDisabled}',
+      SettingsSection.dataPrivacy =>
+        '${l10n.settingsBackupTitle} · ${l10n.settingsVaultOpenTitle}',
+      SettingsSection.experience =>
+        '${l10n.settingsHaptics}: '
+            '${_haptic ? l10n.settingsEnabled : l10n.settingsDisabled}'
+            ' · ${l10n.settingsReduceMotion}: '
+            '${theme.reduceMotion.value ? l10n.settingsEnabled : l10n.settingsDisabled}',
+      SettingsSection.aboutHelp =>
+        '${l10n.settingsSourcesRightsTitle} · ${AppInfo.display}',
+    };
+  }
+
+  String _textSizeLabel(AppLocalizations l10n, double scale) {
+    final labels = [
+      l10n.settingsTextSizeSmall,
+      l10n.settingsTextSizeNormal,
+      l10n.settingsTextSizeLarge,
+      l10n.settingsTextSizeLargest,
+    ];
+    var best = 0;
+    for (var i = 1; i < ThemeController.textScaleChoices.length; i++) {
+      if ((scale - ThemeController.textScaleChoices[i]).abs() <
+          (scale - ThemeController.textScaleChoices[best]).abs()) {
+        best = i;
+      }
+    }
+    return labels[best];
+  }
 
   SettingsAnchor? _groupAnchor(SettingsSection section) => switch (section) {
     SettingsSection.appearance => SettingsAnchor.appearance,
@@ -542,8 +719,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     SettingsSection.aboutHelp => null,
   };
 
-  /// مجموعة مطوية بعنوانها وملخصها؛ فتح واحدة يطوي الباقي،
-  /// فكل شيء مع بعضه والشاشة قصيرة بلا زحمة.
+  /// مجموعة واحدة كبطاقة التصور: ترويسة بأيقونة 42 ملونة وحالة
+  /// حالية وسهم يدور، وجسمها صفوف مفصولة بخطوط خفيفة داخل
+  /// البطاقة نفسها. فتح واحدة يطوي الباقي، وضغطة المفتوحة تطويها.
   Widget _group(
     AppLocalizations l10n,
     SettingsSection section,
@@ -551,58 +729,70 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   ) {
     final open = _openGroup == section;
     final anchor = _groupAnchor(section);
+    final accent = _sectionAccent(section);
+    final dark = ThalabPalette.isDark(context);
     final header = PressableScale(
       onTap: () {
         Haptics.selectionClick();
-        // ضغطة المجموعة المفتوحة تطويها، والمطوية تفتحها
-        // وتطوي غيرها: كل مجموعة تفتح وتنطوي بثبات.
         setState(() => _openGroup = open ? null : section);
       },
       semanticLabel: _sectionTitleText(l10n, section),
       selected: open,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: moreCornerCardDecoration(
-          context,
-          accent: MoreCornerColors.settings,
-          emphasized: open,
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            MoreCornerIcon(
-              icon: _sectionIcon(section),
-              accent: MoreCornerColors.settings,
-              size: 44,
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: dark ? 0.24 : 0.13),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                _sectionIcon(section),
+                size: 21,
+                color: ThalabPalette.readable(context, accent),
+              ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     _sectionTitleText(l10n, section),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: ThalabType.title,
+                      fontSize: 15.5,
                       fontWeight: ThalabType.heavy,
                       color: ThalabPalette.text(context),
+                      height: 1.35,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     _groupSub(l10n, section),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: ThalabType.bodySm,
+                      fontSize: ThalabType.captionLg,
+                      fontWeight: ThalabType.medium,
                       color: ThalabPalette.muted(context),
+                      height: ThalabType.captionLineHeight,
                     ),
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: 8),
             AnimatedRotation(
               turns: open ? 0.5 : 0,
               duration: ThalabMotion.effective(context, ThalabMotion.navItem),
               child: Icon(
                 Icons.expand_more_rounded,
+                size: 20,
                 color: ThalabPalette.muted(context),
               ),
             ),
@@ -610,38 +800,65 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         ),
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (anchor != null)
-          KeyedSubtree(key: _anchorKeys[anchor], child: header)
-        else
+    final card = Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: accent,
+        radius: ThalabRadius.xxl,
+        emphasized: open,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           header,
-        // المحتوى المطوي لا يُبنى أصلًا: أخف، ولا يقرأه قارئ
-        // الشاشة وهو مخفي.
-        AnimatedSize(
-          duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-          curve: ThalabMotion.enter,
-          alignment: Alignment.topCenter,
-          child: open
-              ? Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Column(
+          // المحتوى المطوي لا يُبنى أصلًا: أخف، ولا يقرأه قارئ
+          // الشاشة وهو مخفي.
+          AnimatedSize(
+            duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+            curve: ThalabMotion.enter,
+            alignment: Alignment.topCenter,
+            child: open
+                ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-      ],
+                    children: [
+                      Divider(
+                        height: 1,
+                        indent: 14,
+                        endIndent: 14,
+                        color: ThalabPalette.border(context),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 2, 14, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < children.length; i++) ...[
+                              if (i > 0)
+                                Divider(
+                                  height: 1,
+                                  color: ThalabPalette.border(context),
+                                ),
+                              children[i],
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
     );
+    return anchor == null
+        ? card
+        : KeyedSubtree(key: _anchorKeys[anchor], child: card);
   }
 
   List<Widget> _allGroups(AppLocalizations l10n) {
     return [
       _group(l10n, SettingsSection.appearance, [
         _appearanceCard(l10n),
-        moreCornerGap,
         _navRow(
           Icons.widgets_rounded,
           MoreCornerColors.settings,
@@ -654,163 +871,159 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           ),
         ),
       ]),
-      moreCornerGap,
+      const SizedBox(height: 10),
       _group(l10n, SettingsSection.language, [_languageCard(l10n)]),
-      moreCornerGap,
+      const SizedBox(height: 10),
       _group(l10n, SettingsSection.notifications, [
         _switchRow(
           Icons.notifications_rounded,
-          ThalabPalette.goldDeep,
+          _sectionAccent(SettingsSection.notifications),
           l10n.settingsAllNotifications,
           l10n.settingsAllNotificationsSub,
           _notifMaster,
           _setMaster,
         ),
-        moreCornerGap,
         _switchRow(
           Icons.volume_off_rounded,
-          ThalabPalette.goldDeep,
+          _sectionAccent(SettingsSection.notifications),
           l10n.settingsFollowRinger,
           l10n.settingsFollowRingerSub,
           _followRinger,
           _setFollowRinger,
         ),
-        moreCornerGap,
         _navRow(
           Icons.notifications_active_rounded,
-          ThalabPalette.goldDeep,
+          _sectionAccent(SettingsSection.notifications),
           l10n.settingsNotificationsCenter,
           l10n.settingsNotificationsCenterSub,
           () => AppRoutes.push(context, AppRoute.notificationsHub),
+          valueLabel: _notifMaster
+              ? l10n.settingsEnabled
+              : l10n.settingsDisabled,
         ),
       ]),
-      moreCornerGap,
+      const SizedBox(height: 10),
       _group(l10n, SettingsSection.dataPrivacy, [
         _navRow(
           Icons.cloud_sync_rounded,
-          MoreCornerColors.backup,
+          _sectionAccent(SettingsSection.dataPrivacy),
           l10n.settingsBackupTitle,
           l10n.settingsBackupSub,
           () => AppRoutes.push(context, AppRoute.backup),
         ),
-        moreCornerGap,
         _navRow(
           Icons.lock_rounded,
-          MoreCornerColors.vault,
+          _sectionAccent(SettingsSection.dataPrivacy),
           l10n.settingsVaultOpenTitle,
           l10n.settingsVaultOpenSub,
           () => AppRoutes.push(context, AppRoute.vault2),
         ),
-        moreCornerGap,
         _switchRow(
           Icons.shield_rounded,
-          MoreCornerColors.vault,
+          _sectionAccent(SettingsSection.dataPrivacy),
           l10n.settingsVaultSecure,
           l10n.settingsVaultSecureSub,
           _vaultSecure,
           _setVaultSecure,
         ),
-        moreCornerGap,
         _switchRow(
           Icons.visibility_off_rounded,
-          MoreCornerColors.vault,
+          _sectionAccent(SettingsSection.dataPrivacy),
           l10n.settingsVaultHidden,
           l10n.settingsVaultHiddenSub,
           _vaultHidden,
           _setVaultHidden,
         ),
       ]),
-      moreCornerGap,
+      const SizedBox(height: 10),
       _group(l10n, SettingsSection.experience, [
         _switchRow(
           Icons.vibration_rounded,
-          ThalabPalette.sage,
+          _sectionAccent(SettingsSection.experience),
           l10n.settingsHaptics,
           l10n.settingsHapticsSub,
           _haptic,
           _setHaptic,
           feedback: false,
         ),
-        moreCornerGap,
         ValueListenableBuilder<bool>(
           valueListenable: ThemeController.instance.reduceMotion,
           builder: (_, reduceMotion, __) => _switchRow(
             Icons.motion_photos_off_rounded,
-            ThalabPalette.sage,
+            _sectionAccent(SettingsSection.experience),
             l10n.settingsReduceMotion,
             l10n.settingsReduceMotionSub,
             reduceMotion,
             (v) => ThemeController.instance.setReduceMotion(v),
           ),
         ),
-        moreCornerGap,
         _navRow(
           Icons.timer_rounded,
-          ThalabPalette.sage,
+          _sectionAccent(SettingsSection.experience),
           l10n.settingsFocusTitle,
           l10n.settingsFocusSub,
           () => AppRoutes.push(context, AppRoute.pomodoro),
         ),
-        moreCornerGap,
         _switchRow(
           Icons.system_update_rounded,
-          ThalabPalette.sage,
+          _sectionAccent(SettingsSection.experience),
           l10n.settingsUpdateCheck,
           l10n.settingsUpdateCheckSub,
           _updateCheck,
           _setUpdateCheck,
         ),
-        _updateCheckRow(l10n),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 49, bottom: 8),
+          child: _updateCheckRow(l10n),
+        ),
       ]),
-      moreCornerGap,
+      const SizedBox(height: 10),
       _group(l10n, SettingsSection.aboutHelp, [
         _navRow(
           Icons.verified_user_rounded,
-          MoreCornerColors.settings,
+          _sectionAccent(SettingsSection.aboutHelp),
           l10n.settingsSourcesRightsTitle,
           l10n.settingsSourcesRightsSub,
           () => showSourcesRights(context),
         ),
-        moreCornerGap,
         _navRow(
           Icons.description_rounded,
-          MoreCornerColors.settings,
+          _sectionAccent(SettingsSection.aboutHelp),
           l10n.settingsLicensesTitle,
           l10n.settingsLicensesSub,
           () => showThalabLicenses(context),
         ),
-        moreCornerGap,
         _navRow(
           Icons.bug_report_rounded,
-          MoreCornerColors.settings,
+          _sectionAccent(SettingsSection.aboutHelp),
           l10n.settingsErrorLogTitle,
           l10n.settingsErrorLogSub,
           () => AppRoutes.push(context, AppRoute.errorLog),
         ),
-        moreCornerGap,
         _navRow(
           Icons.support_agent_rounded,
-          MoreCornerColors.settings,
+          _sectionAccent(SettingsSection.aboutHelp),
           l10n.settingsReportTitle,
           l10n.settingsReportSub,
           () => showReportProblemSheet(context),
         ),
-        moreCornerGap,
         _navRow(
           Icons.code_rounded,
-          MoreCornerColors.settings,
+          _sectionAccent(SettingsSection.aboutHelp),
           l10n.settingsAboutDeveloperTitle,
           l10n.settingsAboutDeveloperSub,
           () => showDeveloperSheet(context),
         ),
-        moreCornerGap,
         // الإصدار عرض فقط: فتح ورقة المطوّر له مدخله الواحد أعلاه.
-        MoreCornerSettingRow(
+        _organizedRow(
           icon: Icons.info_outline_rounded,
-          accent: MoreCornerColors.settings,
+          accent: _sectionAccent(SettingsSection.aboutHelp),
           title: l10n.settingsVersionTitle,
-          subtitle: AppInfo.display,
-          trailing: const SizedBox.shrink(),
+          subtitle: '',
+          trailing: _valuePill(
+            AppInfo.display,
+            _sectionAccent(SettingsSection.aboutHelp),
+          ),
         ),
       ]),
     ];
@@ -822,16 +1035,31 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final searching = _query.trim().isNotEmpty;
     return MoreCornerScaffold(
       title: l10n.settingsTitle,
+      subtitle: l10n.settingsSubtitle,
       children: [
         _searchField(l10n),
-        AnimatedSwitcher(
-          duration: ThalabMotion.effective(context, ThalabMotion.navIndicator),
-          switchInCurve: ThalabMotion.enter,
-          switchOutCurve: ThalabMotion.exit,
-          child: Column(
-            key: ValueKey(searching),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: searching ? _searchResults(l10n) : _allGroups(l10n),
+        const SizedBox(height: 14),
+        AnimatedBuilder(
+          animation: Listenable.merge([
+            ThemeController.instance.mode,
+            ThemeController.instance.accent,
+            ThemeController.instance.font,
+            ThemeController.instance.textScale,
+            ThemeController.instance.reduceMotion,
+            LocaleController.instance.locale,
+          ]),
+          builder: (_, __) => AnimatedSwitcher(
+            duration: ThalabMotion.effective(
+              context,
+              ThalabMotion.navIndicator,
+            ),
+            switchInCurve: ThalabMotion.enter,
+            switchOutCurve: ThalabMotion.exit,
+            child: Column(
+              key: ValueKey(searching),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: searching ? _searchResults(l10n) : _allGroups(l10n),
+            ),
           ),
         ),
       ],
