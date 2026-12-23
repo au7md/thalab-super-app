@@ -35,6 +35,10 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
         unawaited(prefs.setString('quran_reader_theme', _readerTheme));
       }
       _keepAwake = prefs.getBool('mushaf_keep_awake') ?? false;
+      _savedPageBookmarks = {
+        for (final raw in prefs.getStringList('quran_bookmarks') ?? const [])
+          ?int.tryParse(raw),
+      };
       _highlightColorIndex = (prefs.getInt('mushaf_highlight_color') ?? 0)
           .clamp(0, 2);
       // وضع القراءة الغامر: يُفتح بالأدوات ظاهرة أول مرة، وبعدها

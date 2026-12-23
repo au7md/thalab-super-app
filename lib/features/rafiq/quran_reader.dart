@@ -134,6 +134,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   Map<String, _VerseMark> _verseMarks = {};
 
+  /// الصفحات المحفوظة كعلامات، لحالة أيقونة «حفظ الصفحة»
+  /// في «المزيد» (ممتلئة إن كانت الصفحة محفوظة فعلًا).
+  Set<int> _savedPageBookmarks = const {};
+
   String _docsPath = '';
 
   /// الصفحات المنزّلة محليًا، تُمسح مرة واحدة عند الفتح بدل
@@ -163,7 +167,27 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   bool _instantLoading = false;
   Duration _instantPosition = Duration.zero;
   Duration? _instantDuration;
+  // موضع سحب شريط التقدّم أثناء السحب فقط، حتى لا يتصارع
+  // مع بثّ الموضع ولا يُطلب seek مع كل حركة.
+  double? _instantDragMs;
   File? _instantProtectedFile;
+
+  /// آية بداية الاستماع الفوري: حدّ النطاق المحفوظ
+  /// (آية/صفحة/سورة/جزء) يُحسب منها، فالمشغّل الفوري
+  /// يلتزم بنفس نطاق شيت التلاوة ويعبر حدود السور داخل
+  /// الصفحة/الجزء ويقف عند حدّ النطاق.
+  (int, int)? _instantAnchor;
+
+  /// إعدادات التلاوة كما قُرئت آخر مرة، وطبعة الشيخ
+  /// المحمَّلة فعليًا في المشغّل: تغيير الشيخ من
+  /// الإعدادات يُكتشف بهما فيُعاد تحميل الآية بصوته.
+  QuranAudioSettings _instantSettings = const QuranAudioSettings();
+  String? _instantLoadedEdition;
+  int _instantRepeatsLeft = 0;
+
+  /// جيل التشغيل الفوري: إيقاف/تنقّل/إغلاق يلغي أي
+  /// انتقال مؤجَّل (وقفة بين الآيات).
+  int _instantGeneration = 0;
 
   bool get _isNight => _readerTheme == 'dark';
 
@@ -196,7 +220,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       );
     }
     _instantPlayer.positionStream.listen((position) {
-      if (mounted && _instantVerse != null) {
+      if (mounted && _instantVerse != null && _instantDragMs == null) {
         setState(() => _instantPosition = position);
       }
     });
@@ -214,6 +238,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             state.processingState == ProcessingState.loading ||
             state.processingState == ProcessingState.buffering;
       });
+      if (completed) unawaited(_onInstantCompleted());
     });
     _initReaderPrefs();
     if (widget.isKhatmahMode) unawaited(_loadKhatmaPlan());
@@ -644,7 +669,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       ),
                       _moreIconAction(
                         key: const Key('mushaf_more_save_page_bookmark'),
-                        icon: Icons.bookmark_border_rounded,
+                        icon: _savedPageBookmarks.contains(_currentPage)
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        selected: _savedPageBookmarks.contains(_currentPage),
                         label: l10n.mushafSavePageBookmark,
                         onTap: () {
                           Navigator.pop(sheetContext);
@@ -673,10 +701,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
+    bool selected = false,
   }) {
     return Expanded(
       child: Semantics(
         button: true,
+        selected: selected,
         label: label,
         child: InkWell(
           key: key,
@@ -790,6 +820,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   Future<void> _stopInstantListen({bool clear = false}) async {
+    _instantGeneration++;
     await _instantPlayer.stop();
     if (_instantProtectedFile != null) {
       QuranAudioStore.unprotect(_instantProtectedFile!);
@@ -798,6 +829,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     if (mounted && clear) {
       setState(() {
         _instantVerse = null;
+        _instantAnchor = null;
+        _instantLoadedEdition = null;
         _instantPlaying = false;
         _instantLoading = false;
         _instantPosition = Duration.zero;
@@ -808,11 +841,35 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   /// استماع فوري: يشغّل الآية الآن بصوت الشيخ المحفوظ فعلًا
   /// (رابط وكاش طبعة الشيخ نفسه)، بلا فتح شيت التلاوة.
-  Future<void> _playVerseInstant(int surah, int verse) async {
+  Future<void> _playVerseInstant(
+    int rawSurah,
+    int rawVerse, {
+    bool resetAnchor = true,
+    bool autoplay = true,
+  }) async {
+    // حدود صارمة: سورة 1..114 وآية داخل عدد آياتها، فلا يصل
+    // رقم آية عالمي خارج المصحف لأي رابط أو ملف كاش.
+    final surah = rawSurah.clamp(1, 114);
+    final verse = rawVerse.clamp(1, quran.getVerseCount(surah));
     Haptics.selectionClick();
+    if (resetAnchor) _instantAnchor = (surah, verse);
+    // تثبيت الآية والحالة فورًا قبل أي انتظار، فلا يقرأ
+    // السابق/التالي السريع آية قديمة ويقفز خطأ.
+    if (mounted) {
+      setState(() {
+        _instantVerse = (surah, verse);
+        _instantLoading = true;
+        _instantPosition = Duration.zero;
+        _instantDuration = null;
+        _instantDragMs = null;
+      });
+    }
     final l10n = AppLocalizations.of(context);
     try {
       final settings = await QuranAudioSettings.load();
+      _instantSettings = settings;
+      final times = settings.repeatAyahTimes;
+      _instantRepeatsLeft = times > 0 ? times - 1 : 0;
       final reciter = quranReciterByEdition(settings.reciterEdition);
       final global = quranGlobalAyahNumber(surah, verse);
       final file = await QuranAudioStore.fileForAyah(
@@ -850,8 +907,18 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           quranAyahAudioUrl(global, edition: settings.reciterEdition),
         );
       }
+      _instantLoadedEdition = settings.reciterEdition;
       await _instantPlayer.setSpeed(settings.speed);
-      await _instantPlayer.play();
+      if (autoplay) {
+        await _instantPlayer.play();
+      } else if (mounted) {
+        // تحميل صامت بعد تغيير الشيخ أثناء الإيقاف: الكارت
+        // يعرض الشيخ الجديد والضغطة التالية تشغّل صوته هو.
+        setState(() {
+          _instantLoading = false;
+          _instantPlaying = false;
+        });
+      }
     } catch (e) {
       debugPrint('mushaf instant listen: $e');
       if (!mounted) return;
@@ -863,6 +930,63 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.quranAudioPlayFailed)));
     }
+  }
+
+  /// انتهت آية في المشغّل الفوري: نفس قواعد شيت التلاوة —
+  /// تكرار الآية إن طُلب، وإلا التالية داخل النطاق المحفوظ
+  /// (عابرةً حدود السور في الصفحة/الجزء) بعد وقفة اختيارية،
+  /// والوقوف عند حدّ النطاق، وتكرار السورة يعيدها من أولها.
+  Future<void> _onInstantCompleted() async {
+    final current = _instantVerse;
+    if (current == null) return;
+    final settings = _instantSettings;
+    if (settings.repeat == QuranAudioRepeat.ayah &&
+        (settings.repeatAyahTimes == 0 || _instantRepeatsLeft > 0)) {
+      if (_instantRepeatsLeft > 0) _instantRepeatsLeft--;
+      try {
+        await _instantPlayer.seek(Duration.zero);
+        await _instantPlayer.play();
+      } catch (e) {
+        debugPrint('mushaf instant repeat: $e');
+      }
+      return;
+    }
+    final anchor = _instantAnchor ?? current;
+    final next = quranAudioNextInRange(
+      range: settings.range,
+      anchorSurah: anchor.$1,
+      anchorVerse: anchor.$2,
+      surah: current.$1,
+      verse: current.$2,
+    );
+    if (next == null) {
+      if (settings.range == QuranAudioRange.surah &&
+          settings.repeat == QuranAudioRepeat.surah) {
+        await _advanceInstantTo(current.$1, 1, resetAnchor: true);
+      }
+      return;
+    }
+    await _advanceInstantTo(next.$1, next.$2);
+  }
+
+  /// انتقال تلقائي في المشغّل الفوري مع وقفة ما بين
+  /// الآيات إن فُعّلت؛ أي تدخّل أثناء الوقفة يلغيه،
+  /// والصفحة تتبع الآية عند عبور حدّها.
+  Future<void> _advanceInstantTo(
+    int surah,
+    int verse, {
+    bool resetAnchor = false,
+  }) async {
+    final generation = _instantGeneration;
+    if (_instantSettings.pauseBetweenAyahs) {
+      await Future<void>.delayed(
+        Duration(seconds: _instantSettings.pauseSeconds),
+      );
+      if (!mounted || generation != _instantGeneration) return;
+    }
+    final page = quran.getPageNumber(surah, verse);
+    if (page != _currentPage) _pageController.jumpToPage(page - 1);
+    await _playVerseInstant(surah, verse, resetAnchor: resetAnchor);
   }
 
   String _instantClock(Duration d) {
@@ -945,11 +1069,23 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     if (chosen == null || chosen.edition == settings.reciterEdition) return;
     await settings.copyWith(reciterEdition: chosen.edition).save();
     final verse = _instantVerse;
-    if (verse != null) await _playVerseInstant(verse.$1, verse.$2);
+    if (verse != null) {
+      // كان شغالًا يكمل بصوت الشيخ الجديد، وكان واقفًا
+      // يُحمَّل صوته صامتًا فلا يفاجئ المستخدم بتشغيل.
+      await _playVerseInstant(
+        verse.$1,
+        verse.$2,
+        resetAnchor: false,
+        autoplay: _instantPlaying,
+      );
+    }
   }
 
   Future<void> _openInstantRecitationSettings() async {
     final verse = _instantVerse ?? _shortcutVerse();
+    final wasPlaying = _instantPlaying;
+    final loadedEdition = _instantLoadedEdition;
+    _instantGeneration++;
     await _instantPlayer.pause();
     if (!mounted) return;
     await showModalBottomSheet<void>(
@@ -972,6 +1108,31 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         ),
       ),
     );
+    if (!mounted || _instantVerse == null) return;
+    // ما غيّره المستخدم في الإعدادات ينعكس على الكارت:
+    // اسم الشيخ وسرعته، وإن بدّل الشيخ تُعاد الآية بصوته،
+    // وإن كان الصوت شغالًا قبل الفتح يستأنف بدل أن يموت.
+    final settings = await QuranAudioSettings.load();
+    if (!mounted || _instantVerse == null) return;
+    _instantSettings = settings;
+    final reciter = quranReciterByEdition(settings.reciterEdition);
+    setState(() {
+      _instantReciterName = Localizations.localeOf(context).languageCode == 'ar'
+          ? reciter.nameAr
+          : reciter.nameEn;
+    });
+    if (settings.reciterEdition != loadedEdition) {
+      final current = _instantVerse!;
+      await _playVerseInstant(
+        current.$1,
+        current.$2,
+        resetAnchor: false,
+        autoplay: wasPlaying,
+      );
+    } else {
+      await _instantPlayer.setSpeed(settings.speed);
+      if (wasPlaying) await _instantPlayer.play();
+    }
   }
 
   /// كارت المشغّل رقم ١ «الأصل المظلّل» بلون أخف: زجاج داكن
@@ -981,10 +1142,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final l10n = AppLocalizations.of(context);
     final duration = _instantDuration;
     final total = duration?.inMilliseconds.toDouble() ?? 0;
-    final value = _instantPosition.inMilliseconds.toDouble().clamp(
-      0.0,
-      total > 0 ? total : 1.0,
-    );
+    final value = (_instantDragMs ?? _instantPosition.inMilliseconds.toDouble())
+        .clamp(0.0, total > 0 ? total : 1.0);
     const violet = Color(0xFFB9A7E6);
     return ClipRRect(
       key: const Key('mushaf_instant_player_card'),
@@ -1072,10 +1231,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   ),
                 ],
               ),
+              // الوقت المنقضي في جهة البداية والمدة الكلية
+              // في جهة النهاية، في الاتجاهين.
               Row(
                 children: [
                   Text(
-                    _instantClock(duration ?? Duration.zero),
+                    _instantClock(Duration(milliseconds: value.round())),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.72),
                       fontSize: 11.5,
@@ -1099,17 +1260,29 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         activeColor: violet,
                         inactiveColor: Colors.white.withValues(alpha: 0.28),
                         onChanged: total > 0
-                            ? (v) => unawaited(
-                                _instantPlayer.seek(
-                                  Duration(milliseconds: v.round()),
-                                ),
-                              )
+                            ? (v) => setState(() => _instantDragMs = v)
+                            : null,
+                        onChangeEnd: total > 0
+                            ? (v) {
+                                final target = v.clamp(0.0, total);
+                                setState(() {
+                                  _instantPosition = Duration(
+                                    milliseconds: target.round(),
+                                  );
+                                  _instantDragMs = null;
+                                });
+                                unawaited(
+                                  _instantPlayer.seek(
+                                    Duration(milliseconds: target.round()),
+                                  ),
+                                );
+                              }
                             : null,
                       ),
                     ),
                   ),
                   Text(
-                    _instantClock(_instantPosition),
+                    _instantClock(duration ?? Duration.zero),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.72),
                       fontSize: 11.5,
@@ -1123,7 +1296,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 children: [
                   IconButton(
                     tooltip: l10n.quranAudioAyahPrev,
-                    onPressed: () => unawaited(_stepInstantVerse(-1)),
+                    onPressed:
+                        (_instantVerse != null &&
+                            !(_instantVerse!.$1 == 1 && _instantVerse!.$2 == 1))
+                        ? () => unawaited(_stepInstantVerse(-1))
+                        : null,
                     icon: const Icon(
                       Icons.skip_previous_rounded,
                       color: violet,
@@ -1140,7 +1317,18 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       customBorder: const CircleBorder(),
                       onTap: () async {
                         if (_instantPlaying) {
+                          _instantGeneration++;
                           await _instantPlayer.pause();
+                        } else if (_instantLoadedEdition !=
+                            _instantSettings.reciterEdition) {
+                          final verse = _instantVerse;
+                          if (verse != null) {
+                            await _playVerseInstant(
+                              verse.$1,
+                              verse.$2,
+                              resetAnchor: false,
+                            );
+                          }
                         } else {
                           if (_instantPlayer.processingState ==
                               ProcessingState.completed) {
@@ -1173,7 +1361,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   const SizedBox(width: 18),
                   IconButton(
                     tooltip: l10n.quranAudioAyahNext,
-                    onPressed: () => unawaited(_stepInstantVerse(1)),
+                    onPressed:
+                        (_instantVerse != null &&
+                            !(_instantVerse!.$1 == 114 &&
+                                _instantVerse!.$2 == quran.getVerseCount(114)))
+                        ? () => unawaited(_stepInstantVerse(1))
+                        : null,
                     icon: const Icon(
                       Icons.skip_next_rounded,
                       color: violet,

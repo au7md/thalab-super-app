@@ -106,11 +106,11 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     setState(() {
       _template = (prefs.getInt('mushaf_card_template') ?? 0).clamp(
         0,
-        _templates.length - 1,
+        _visibleTemplates - 1,
       );
       _size = (prefs.getInt('mushaf_card_size') ?? 0).clamp(
         0,
-        _ratios.length - 1,
+        _visibleSizes - 1,
       );
       _fontSize = (prefs.getDouble('mushaf_card_font') ?? 25.0).clamp(
         18.0,
@@ -151,6 +151,13 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   }
 
   static const _ratios = [1.0, 4 / 5, 9 / 16, 16 / 9];
+
+  /// ما يعرضه صف الاختصارات فعلًا: أربعة قوالب وثلاثة
+  /// مقاسات. قالب/مقاس محفوظ قديم خارجها (٥/٦ أو ١٦:٩)
+  /// يُقصّ لآخر اختيار ظاهر، فلا يفتح المحرر بلا اختيار
+  /// مرئي يطابق الكارت المعروض.
+  static const _visibleTemplates = 4;
+  static const _visibleSizes = 3;
 
   // (background gradient, ink, accent)
   static const _templates = <(List<Color>, Color, Color)>[
@@ -637,7 +644,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (var i = 0; i < 4; i++) ...[
+          for (var i = 0; i < _visibleTemplates; i++) ...[
             Semantics(
               button: true,
               selected: _template == i,

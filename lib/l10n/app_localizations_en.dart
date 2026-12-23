@@ -357,7 +357,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeModeTitle => 'Appearance mode';
 
   @override
-  String get settingsThemeModeSub => 'Light, dark, or follow the device system';
+  String get settingsThemeModeSub => 'Light or dark, confirmed before applying';
 
   @override
   String get settingsAccentTitle => 'Theme color';
@@ -589,7 +589,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageTitle => 'App language';
 
   @override
-  String get settingsLanguageSub => 'Arabic or English (experimental)';
+  String get settingsLanguageSub =>
+      'Arabic or English, confirmed before applying';
 
   @override
   String get settingsDataPrivacyGroup => 'Data & privacy';
@@ -787,9 +788,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingReadyTitle(String name) {
     return 'You\'re all set, $name!';
   }
-
-  @override
-  String get themeSystem => '📱 System';
 
   @override
   String get gallerySearchHint => 'Search by name, folder, month, or type…';
@@ -3263,9 +3261,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickPasswordTitle => 'Password generator';
 
   @override
-  String get quickTextTitle => 'Text analyzer';
-
-  @override
   String get passwordNotStored =>
       'Generated on your device only; never stored, logged, or backed up.';
 
@@ -3816,9 +3811,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
 
   @override
-  String developerDuaButton(int count) {
-    return 'Ameen • A sincere prayer ($count)';
-  }
+  String get developerDuaButton => 'Ameen • A sincere prayer';
 
   @override
   String get developerContactTitle => 'Contact the developer directly:';
@@ -4696,12 +4689,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreToolPasswordSubtitle => 'Strong password generator';
 
   @override
-  String get moreToolTextTitle => 'Text analyzer';
-
-  @override
-  String get moreToolTextSubtitle => 'Words, characters, and reading time';
-
-  @override
   String get moreToolQrTitle => 'QR code maker';
 
   @override
@@ -5107,10 +5094,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultTextCodeHint => 'Type your secret text or phrase';
-
-  @override
-  String get vaultOpenSubtitle =>
-      'Open now — locks automatically after 3 idle minutes';
 
   @override
   String get vaultSearchInsideHint => 'Search inside the vault…';
@@ -7546,73 +7529,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Exclude similar characters (O 0 l 1 I)';
 
   @override
-  String textSecondsShort(int seconds) {
-    return '${seconds}s';
-  }
-
-  @override
-  String textMinutesShort(int minutes) {
-    return '${minutes}m';
-  }
-
-  @override
-  String textMinutesSecondsShort(int minutes, int seconds) {
-    return '${minutes}m ${seconds}s';
-  }
-
-  @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
-    return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
-  }
-
-  @override
-  String get textInputLabel => 'Text';
-
-  @override
-  String get textInputHint => 'Type or paste text here...';
-
-  @override
-  String get textPaste => 'Paste';
-
-  @override
-  String get textClear => 'Clear';
-
-  @override
-  String get textStatWords => 'Words';
-
-  @override
-  String get textStatChars => 'Characters';
-
-  @override
-  String get textStatNoSpaces => 'Without spaces';
-
-  @override
-  String get textStatSentences => 'Sentences';
-
-  @override
-  String get textStatParagraphs => 'Paragraphs';
-
-  @override
-  String get textStatLines => 'Lines';
-
-  @override
-  String get textStatReadingTime => 'Reading time';
-
-  @override
-  String get textStatSpeakingTime => 'Speaking time';
-
-  @override
-  String get textTimesHint =>
-      'Reading and speaking times are approximate (180 and 130 words/minute), and characters are counted by Unicode code points so emoji are not double-counted.';
-
-  @override
   String percentValue(String value) {
     return '$value%';
   }
@@ -8065,11 +7981,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rafiqHomeArkanak => 'Your corners';
-
-  @override
-  String rafiqHomePageLabel(String page) {
-    return 'Page $page';
-  }
 
   @override
   String get rafiqHomeTimelyMiddayShort => 'Midday adhkar';
@@ -9043,15 +8954,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rafiqHomeTodayWird => 'Your wird today';
-
-  @override
-  String get rafiqHomeTodayWirdSub => 'A calm summary of your day';
-
-  @override
-  String get rafiqHomeTasbihCountLabel => 'Tasbih count';
-
-  @override
   String get rafiqHomeEndTitle => 'May Allah accept it from you, Ahmed';
 
   @override
@@ -9152,37 +9054,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafSearchTitle => 'Search the Mushaf';
-
-  @override
-  String get mushafSearchShort => 'Search';
-
-  @override
-  String get mushafMoreTools => 'Page tools';
-
-  @override
-  String get mushafSavePageBookmark => 'Save page as bookmark';
-
-  @override
-  String get mushafPageBookmarkSaved => 'Page saved as bookmark';
-
-  @override
-  String get mushafPageBookmarkRemoved => 'Page bookmark removed';
-
-  @override
-  String get mushafTafsirPage => 'Page tafsir';
-
-  @override
-  String get mushafHighlightColor => 'Verse highlight color';
-
-  @override
-  String get mushafCardAddTafsir => 'Add verse tafsir';
-
-  @override
-  String get mushafCardAddTafsirSub =>
-      'The tafsir appears inside the card as previewed';
-
-  @override
-  String get mushafSharePageFailed => 'Couldn\'t share the page, try again';
 
   @override
   String get mushafSearchScannedNote =>
@@ -10308,10 +10179,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccentActive => 'Current color';
 
   @override
-  String get sadaqahLocalNote =>
-      'The Ameen counter is local to this device only; the app collects no donations.';
-
-  @override
   String get studentsUndo => 'Undo';
 
   @override
@@ -10611,13 +10478,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreHubShareSubtitle => 'Share Thalab with someone you love';
 
   @override
-  String get moreSadaqahTitle => 'Ongoing charity 🌿';
+  String get moreSadaqahTitle => 'Ongoing charity';
 
   @override
   String get moreSadaqahSubtitle => 'A good deed whose effect lasts';
-
-  @override
-  String get moreSadaqahTodayIdea => 'Today\'s good-deed idea';
 
   @override
   String get moreSadaqahIdea1 =>
@@ -10717,9 +10581,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreNotesNoResults => 'No notes match your search';
 
   @override
-  String get moreSadaqahStreakTitle => 'Your streak';
-
-  @override
   String moreSadaqahStreakDays(int count) {
     return '$count days in a row';
   }
@@ -10815,7 +10676,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get developerAboutBody =>
-      'Ahmed Mohamed Ahmed, developer of Thalab: one Arabic home for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.';
+      'Ahmed Mohamed Ahmed, developer of Thalab: one home in Arabic and English for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.';
 
   @override
   String get developerSectionsTitle => 'The four sections of Thalab';
@@ -11130,6 +10991,234 @@ class AppLocalizationsEn extends AppLocalizations {
   String mushafKhatmaCompleteWardBody(int start, int end) {
     return 'Today\'s ward pages ($start – $end) will be marked done and your ward moves to the next day.';
   }
+
+  @override
+  String get focusCustomizeSubtitle => 'Cycle, auto-start, alerts and calm';
+
+  @override
+  String get focusStatsSubtitle => 'Your streak, minutes and goal days';
+
+  @override
+  String get focusGroupTimeCycle => 'Time and cycle';
+
+  @override
+  String get focusGroupAutoStart => 'Auto-start';
+
+  @override
+  String get focusGroupAlertsCalm => 'Alerts and calm';
+
+  @override
+  String get focusRange7 => '7 days';
+
+  @override
+  String get focusRange30 => '30 days';
+
+  @override
+  String get focusRangeAll => 'All';
+
+  @override
+  String get focusStatAllMinutes => 'Minutes, all time';
+
+  @override
+  String get focusStatGoalDaysRange => 'Goal days';
+
+  @override
+  String get rafiqSearchKeywordsSadaqah =>
+      'sadaqah charity صدقة جارية خير بذرة';
+
+  @override
+  String get sadaqahSeedTitle => 'Today\'s seed';
+
+  @override
+  String get sadaqahWeekPath => 'Your path this week';
+
+  @override
+  String get sadaqahPlantFromRafiq => 'Plant from within Rafiq';
+
+  @override
+  String get sadaqahPlantShareVerse => 'Share a verse';
+
+  @override
+  String get sadaqahPlantDuaParents => 'Pray for your parents';
+
+  @override
+  String get sadaqahPlantDedicateTasbih => 'Dedicate your tasbih';
+
+  @override
+  String get sadaqahKindKnowledge => 'Beneficial knowledge';
+
+  @override
+  String get sadaqahKindDua => 'A prayer';
+
+  @override
+  String get sadaqahKindHelp => 'Helping';
+
+  @override
+  String get sadaqahKindHarm => 'Removing harm';
+
+  @override
+  String get sadaqahKindFeed => 'Feeding & watering';
+
+  @override
+  String get sadaqahKindKinship => 'Keeping kinship';
+
+  @override
+  String get sadaqahKindWord => 'A kind word';
+
+  @override
+  String get sadaqahKindPlant => 'Planting';
+
+  @override
+  String get sadaqahLogTitle => 'Your impact log';
+
+  @override
+  String get sadaqahLogEmpty =>
+      'Nothing planted here yet; today\'s seed is the first step.';
+
+  @override
+  String sadaqahKindsPlanted(int count) {
+    return '$count kinds of good planted';
+  }
+
+  @override
+  String sadaqahAdherence(int percent) {
+    return 'Your consistency over 30 days: $percent%';
+  }
+
+  @override
+  String get settingsConfirmApply => 'Confirm & apply';
+
+  @override
+  String get settingsCurrentChoice => 'Current';
+
+  @override
+  String get settingsPendingHint =>
+      'Choose, then confirm — nothing changes before that';
+
+  @override
+  String get settingsTextSizeTitle => 'App text size';
+
+  @override
+  String get settingsTextSizeSub =>
+      'Interface text size on top of your device scaling, safely capped';
+
+  @override
+  String get settingsTextSizeSmall => 'Smaller';
+
+  @override
+  String get settingsTextSizeNormal => 'Normal';
+
+  @override
+  String get settingsTextSizeLarge => 'Larger';
+
+  @override
+  String get settingsTextSizeLargest => 'Largest';
+
+  @override
+  String get settingsReduceMotion => 'Reduce motion';
+
+  @override
+  String get settingsReduceMotionSub =>
+      'Calmer, shorter motion in the app, on top of your device setting';
+
+  @override
+  String get settingsVaultOpenTitle => 'Secret fox pocket';
+
+  @override
+  String get settingsVaultOpenSub =>
+      'Your accounts, notes, files and capsules behind their lock';
+
+  @override
+  String get settingsFocusTitle => 'Focus oasis';
+
+  @override
+  String get settingsFocusSub =>
+      'The focus timer, its customization and stats, in its place';
+
+  @override
+  String get settingsGroupAppearanceSub =>
+      'Mode, color, font, text size and widgets';
+
+  @override
+  String get settingsGroupLanguageSub => 'Arabic or English, with confirmation';
+
+  @override
+  String get settingsGroupNotificationsSub => 'Adhan, adhkar and notifications';
+
+  @override
+  String get settingsGroupDataSub => 'Backup, pocket and privacy';
+
+  @override
+  String get settingsGroupExperienceSub => 'Haptics, motion, updates and focus';
+
+  @override
+  String get settingsGroupAboutSub => 'Sources, licenses, help and version';
+
+  @override
+  String vaultOpenSubtitleMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Open now — locks after $minutes idle minutes',
+      one: 'Open now — locks after 1 idle minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSettingsSecurity => 'Security';
+
+  @override
+  String get vaultSettingsBackup => 'Encrypted copies';
+
+  @override
+  String get vaultSettingsDanger => 'Danger zone';
+
+  @override
+  String get vaultBioSettingsSub =>
+      'Optional only — never enabled without your request';
+
+  @override
+  String get vaultAutoLock => 'Auto-lock';
+
+  @override
+  String get vaultAutoLockSub => 'The pocket locks after this idle time';
+
+  @override
+  String vaultAutoLockMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get mushafSearchShort => 'Search';
+
+  @override
+  String get mushafMoreTools => 'Page tools';
+
+  @override
+  String get mushafSavePageBookmark => 'Save page as bookmark';
+
+  @override
+  String get mushafPageBookmarkSaved => 'Page saved as bookmark';
+
+  @override
+  String get mushafPageBookmarkRemoved => 'Page bookmark removed';
+
+  @override
+  String get mushafTafsirPage => 'Page tafsir';
+
+  @override
+  String get mushafHighlightColor => 'Verse highlight color';
+
+  @override
+  String get mushafCardAddTafsir => 'Add verse tafsir';
+
+  @override
+  String get mushafCardAddTafsirSub =>
+      'The tafsir appears inside the card as previewed';
+
+  @override
+  String get mushafSharePageFailed => 'Couldn\'t share the page, try again';
 
   @override
   String get quranAudioRange => 'Listening range';

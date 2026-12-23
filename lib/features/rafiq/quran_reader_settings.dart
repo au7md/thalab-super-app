@@ -139,6 +139,9 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
     }
     await prefs.setStringList('quran_bookmarks', raw);
     if (!mounted) return;
+    setState(() {
+      _savedPageBookmarks = {for (final entry in raw) ?int.tryParse(entry)};
+    });
     thalabToast(
       context,
       saved ? l10n.mushafPageBookmarkRemoved : l10n.mushafPageBookmarkSaved,

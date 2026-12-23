@@ -36,6 +36,7 @@ import 'ramadan_mode_screen.dart';
 import 'adhkar_hub_screen.dart';
 import 'notifications_hub_screen.dart';
 import 'rafiqi_screen.dart';
+import 'sadaqah_screen.dart';
 
 part 'rafiq_tab_logic.dart';
 part 'rafiq_tab_doors.dart';
@@ -77,6 +78,10 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
   int _adhkarDoneCount = 0;
 
   int _adhkarTotal = 0;
+
+  int _sadaqahStreak = 0;
+
+  bool _sadaqahDoneToday = false;
 
   final ScrollController _homeScroll = ScrollController();
 
