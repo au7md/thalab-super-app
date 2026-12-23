@@ -19282,6 +19282,762 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جزء'**
   String get quranAudioRangeJuz;
+
+  /// No description provided for @moreToolAlarmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّه الثعلب'**
+  String get moreToolAlarmTitle;
+
+  /// No description provided for @moreToolAlarmSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيقاظ دقيق بأصوات قوية وتحدّيات'**
+  String get moreToolAlarmSubtitle;
+
+  /// No description provided for @alarmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّه'**
+  String get alarmTitle;
+
+  /// No description provided for @alarmNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّه القادم'**
+  String get alarmNext;
+
+  /// No description provided for @alarmNoNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا منبّه قادم'**
+  String get alarmNoNext;
+
+  /// No description provided for @alarmNoNextSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف منبّهًا وسيظهر هنا أقرب موعد'**
+  String get alarmNoNextSub;
+
+  /// No description provided for @alarmIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {hours} س {minutes} د'**
+  String alarmIn(String hours, String minutes);
+
+  /// No description provided for @alarmInMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {minutes} دقيقة'**
+  String alarmInMinutes(String minutes);
+
+  /// No description provided for @alarmProfiles.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفاتي'**
+  String get alarmProfiles;
+
+  /// No description provided for @alarmMyAlarms.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّهاتي'**
+  String get alarmMyAlarms;
+
+  /// No description provided for @alarmProfileAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get alarmProfileAll;
+
+  /// No description provided for @alarmProfileStudy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دراسة'**
+  String get alarmProfileStudy;
+
+  /// No description provided for @alarmProfileWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغل'**
+  String get alarmProfileWork;
+
+  /// No description provided for @alarmProfileLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهر'**
+  String get alarmProfileLate;
+
+  /// No description provided for @alarmProfileTravel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سفر'**
+  String get alarmProfileTravel;
+
+  /// No description provided for @alarmProfileGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'عام'**
+  String get alarmProfileGeneral;
+
+  /// No description provided for @alarmEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا منبّهات في هذا الملف بعد'**
+  String get alarmEmpty;
+
+  /// No description provided for @alarmEmptySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط + لإنشاء أول منبّه'**
+  String get alarmEmptySub;
+
+  /// No description provided for @alarmNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّه جديد'**
+  String get alarmNew;
+
+  /// No description provided for @alarmEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المنبّه'**
+  String get alarmEdit;
+
+  /// No description provided for @alarmLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المنبّه'**
+  String get alarmLabel;
+
+  /// No description provided for @alarmLabelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاضرة الصبح'**
+  String get alarmLabelHint;
+
+  /// No description provided for @alarmRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار'**
+  String get alarmRepeat;
+
+  /// No description provided for @alarmRepeatOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة'**
+  String get alarmRepeatOnce;
+
+  /// No description provided for @alarmRepeatDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل يوم'**
+  String get alarmRepeatDaily;
+
+  /// No description provided for @alarmRepeatWeekdays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الدراسة'**
+  String get alarmRepeatWeekdays;
+
+  /// No description provided for @alarmRepeatCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام مخصصة'**
+  String get alarmRepeatCustom;
+
+  /// No description provided for @alarmRepeatInterval.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل {days} أيام'**
+  String alarmRepeatInterval(String days);
+
+  /// No description provided for @alarmRepeatDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ محدد'**
+  String get alarmRepeatDate;
+
+  /// No description provided for @alarmIntervalDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاصل بالأيام'**
+  String get alarmIntervalDays;
+
+  /// No description provided for @alarmPickDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get alarmPickDate;
+
+  /// No description provided for @alarmWake.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستيقاظ'**
+  String get alarmWake;
+
+  /// No description provided for @alarmSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت'**
+  String get alarmSound;
+
+  /// No description provided for @alarmSoundSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'خمسة أصوات منبّه حقيقية أو صوت من هاتفك'**
+  String get alarmSoundSub;
+
+  /// No description provided for @alarmGradual.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت متدرّج'**
+  String get alarmGradual;
+
+  /// No description provided for @alarmGradualSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ أوضح تدريجيًا حتى يصل لقوته الكاملة'**
+  String get alarmGradualSub;
+
+  /// No description provided for @alarmSunrise.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضاءة الشروق'**
+  String get alarmSunrise;
+
+  /// No description provided for @alarmSunriseSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاشة الرنين تنوّر تدريجيًا'**
+  String get alarmSunriseSub;
+
+  /// No description provided for @alarmVibration.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز'**
+  String get alarmVibration;
+
+  /// No description provided for @alarmVibrationOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا اهتزاز'**
+  String get alarmVibrationOff;
+
+  /// No description provided for @alarmVibrationLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'خفيف'**
+  String get alarmVibrationLight;
+
+  /// No description provided for @alarmVibrationStrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوي'**
+  String get alarmVibrationStrong;
+
+  /// No description provided for @alarmVibrationPulse.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبضات'**
+  String get alarmVibrationPulse;
+
+  /// No description provided for @alarmSnoozeChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغفوة والتحدّي'**
+  String get alarmSnoozeChallenge;
+
+  /// No description provided for @alarmSnoozeMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'غفوة {minutes} دقائق'**
+  String alarmSnoozeMinutes(String minutes);
+
+  /// No description provided for @alarmSnoozeMax.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مرات كحد أقصى'**
+  String alarmSnoozeMax(String count);
+
+  /// No description provided for @alarmNoSnooze.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا غفوة'**
+  String get alarmNoSnooze;
+
+  /// No description provided for @alarmChallengeNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا تحدّي'**
+  String get alarmChallengeNone;
+
+  /// No description provided for @alarmChallengeMath.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّي حسابي'**
+  String get alarmChallengeMath;
+
+  /// No description provided for @alarmChallengeTyping.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتابة جملة'**
+  String get alarmChallengeTyping;
+
+  /// No description provided for @alarmChallengeMemory.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكّر الأرقام'**
+  String get alarmChallengeMemory;
+
+  /// No description provided for @alarmWakeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الاستيقاظ'**
+  String get alarmWakeConfirm;
+
+  /// No description provided for @alarmWakeConfirmSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرنّ بعد ١٠ دقائق حتى لا تعود للنوم'**
+  String get alarmWakeConfirmSub;
+
+  /// No description provided for @alarmSkipHolidays.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّي العطلات'**
+  String get alarmSkipHolidays;
+
+  /// No description provided for @alarmSkipHolidaysSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عطلات مصر الرسمية وأيامك الخاصة'**
+  String get alarmSkipHolidaysSub;
+
+  /// No description provided for @alarmSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المنبّه'**
+  String get alarmSave;
+
+  /// No description provided for @alarmSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ المنبّه'**
+  String get alarmSaved;
+
+  /// No description provided for @alarmDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف المنبّه'**
+  String get alarmDeleted;
+
+  /// No description provided for @alarmUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get alarmUndo;
+
+  /// No description provided for @alarmDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get alarmDuplicate;
+
+  /// No description provided for @alarmSkipNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّي المرة القادمة'**
+  String get alarmSkipNext;
+
+  /// No description provided for @alarmSkippedNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُتخطّى الموعد القادم'**
+  String get alarmSkippedNext;
+
+  /// No description provided for @alarmSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظامي وإحصائي'**
+  String get alarmSystem;
+
+  /// No description provided for @alarmVacation.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الإجازة'**
+  String get alarmVacation;
+
+  /// No description provided for @alarmVacationSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّهات المتكررة تستريح حتى التاريخ المختار'**
+  String get alarmVacationSub;
+
+  /// No description provided for @alarmVacationUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجازة حتى {date}'**
+  String alarmVacationUntil(String date);
+
+  /// No description provided for @alarmCustomSkipDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام خاصة للتخطّي'**
+  String get alarmCustomSkipDays;
+
+  /// No description provided for @alarmAddSkipDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة يوم'**
+  String get alarmAddSkipDay;
+
+  /// No description provided for @alarmNoSkipDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أيام خاصة بعد'**
+  String get alarmNoSkipDays;
+
+  /// No description provided for @alarmBedtime.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير النوم'**
+  String get alarmBedtime;
+
+  /// No description provided for @alarmBedtimeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل المنبّه القادم بـ {hours} ساعات ونصف'**
+  String alarmBedtimeSub(String hours);
+
+  /// No description provided for @alarmBedtimeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت النوم'**
+  String get alarmBedtimeTitle;
+
+  /// No description provided for @alarmBedtimeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّهك القادم {time} — نوم هادئ'**
+  String alarmBedtimeBody(String time);
+
+  /// No description provided for @alarmStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيقاظي'**
+  String get alarmStats;
+
+  /// No description provided for @alarmStatStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة بلا غفوة'**
+  String get alarmStatStreak;
+
+  /// No description provided for @alarmStatAverage.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط الاستيقاظ'**
+  String get alarmStatAverage;
+
+  /// No description provided for @alarmStatWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقافات هذا الأسبوع'**
+  String get alarmStatWeek;
+
+  /// No description provided for @alarmStatSnoozes.
+  ///
+  /// In ar, this message translates to:
+  /// **'غفوات هذا الأسبوع'**
+  String get alarmStatSnoozes;
+
+  /// No description provided for @alarmDaysUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أيام'**
+  String alarmDaysUnit(String count);
+
+  /// No description provided for @alarmNoStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر إحصاءاتك بعد أول إيقاف للمنبّه'**
+  String get alarmNoStats;
+
+  /// No description provided for @alarmSoundClassic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقمي الكلاسيكي'**
+  String get alarmSoundClassic;
+
+  /// No description provided for @alarmSoundTwinBell.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرس معدني مزدوج'**
+  String get alarmSoundTwinBell;
+
+  /// No description provided for @alarmSoundRapid.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفير سريع'**
+  String get alarmSoundRapid;
+
+  /// No description provided for @alarmSoundTwoTone.
+  ///
+  /// In ar, this message translates to:
+  /// **'نغمة ثنائية قوية'**
+  String get alarmSoundTwoTone;
+
+  /// No description provided for @alarmSoundBuzzer.
+  ///
+  /// In ar, this message translates to:
+  /// **'طنين ثقيل'**
+  String get alarmSoundBuzzer;
+
+  /// No description provided for @alarmSoundBundled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدمج — يعمل دون اتصال'**
+  String get alarmSoundBundled;
+
+  /// No description provided for @alarmSoundDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل مرة واحدة'**
+  String get alarmSoundDownload;
+
+  /// No description provided for @alarmSoundDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'منزّل — يعمل دون اتصال'**
+  String get alarmSoundDownloaded;
+
+  /// No description provided for @alarmSoundDownloading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التنزيل…'**
+  String get alarmSoundDownloading;
+
+  /// No description provided for @alarmSoundDownloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التنزيل — سيبقى الصوت المدمج هو الذي يرنّ'**
+  String get alarmSoundDownloadFailed;
+
+  /// No description provided for @alarmSoundUnavailableFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت المختار غير متاح — سيرنّ المدمج'**
+  String get alarmSoundUnavailableFallback;
+
+  /// No description provided for @alarmPreviewWhileRinging.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّه يرنّ الآن — المعاينة متوقفة حتى ينتهي'**
+  String get alarmPreviewWhileRinging;
+
+  /// No description provided for @alarmSoundFromPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت من الهاتف'**
+  String get alarmSoundFromPhone;
+
+  /// No description provided for @alarmSoundFromPhoneSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ملفًا صوتيًا من جهازك'**
+  String get alarmSoundFromPhoneSub;
+
+  /// No description provided for @alarmSoundPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة'**
+  String get alarmSoundPreview;
+
+  /// No description provided for @alarmSoundDeleteDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التنزيل'**
+  String get alarmSoundDeleteDownload;
+
+  /// No description provided for @alarmSoundImported.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هاتفك'**
+  String get alarmSoundImported;
+
+  /// No description provided for @alarmSoundTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أكبر من الحد المسموح'**
+  String get alarmSoundTooLarge;
+
+  /// No description provided for @alarmSoundUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة الصوت غير مدعومة'**
+  String get alarmSoundUnsupported;
+
+  /// No description provided for @alarmSoundImportFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر استيراد الصوت'**
+  String get alarmSoundImportFailed;
+
+  /// No description provided for @alarmRinging.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان وقت الاستيقاظ'**
+  String get alarmRinging;
+
+  /// No description provided for @alarmSnooze.
+  ///
+  /// In ar, this message translates to:
+  /// **'غفوة {minutes} دقائق'**
+  String alarmSnooze(String minutes);
+
+  /// No description provided for @alarmSnoozeLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {count}'**
+  String alarmSnoozeLeft(String count);
+
+  /// No description provided for @alarmStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get alarmStop;
+
+  /// No description provided for @alarmStopAfterChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف بعد حلّ التحدّي'**
+  String get alarmStopAfterChallenge;
+
+  /// No description provided for @alarmMathPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلّ لتُوقف: {a} + {b} = ؟'**
+  String alarmMathPrompt(String a, String b);
+
+  /// No description provided for @alarmTypingPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الجملة لتُوقف: {phrase}'**
+  String alarmTypingPrompt(String phrase);
+
+  /// No description provided for @alarmTypingPhrase.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا مستيقظ الآن'**
+  String get alarmTypingPhrase;
+
+  /// No description provided for @alarmMemoryPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكّر الأرقام ثم اكتبها: {digits}'**
+  String alarmMemoryPrompt(String digits);
+
+  /// No description provided for @alarmAnswerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابة'**
+  String get alarmAnswerHint;
+
+  /// No description provided for @alarmWrongAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجابة غير صحيحة — حاول مجددًا'**
+  String get alarmWrongAnswer;
+
+  /// No description provided for @alarmConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل استيقظت فعلًا؟'**
+  String get alarmConfirmTitle;
+
+  /// No description provided for @alarmConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد أنك مستيقظ، أو خذ غفوة أخيرة'**
+  String get alarmConfirmBody;
+
+  /// No description provided for @alarmConfirmAwake.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا مستيقظ'**
+  String get alarmConfirmAwake;
+
+  /// No description provided for @alarmPermissionNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل والتطبيق مقفول وبعد إعادة التشغيل. إن لم تظهر شاشة الرنين فوق القفل، اسمح للثعلب بالتنبيهات كاملة الشاشة من إعدادات النظام.'**
+  String get alarmPermissionNote;
+
+  /// No description provided for @alarmOnceDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى'**
+  String get alarmOnceDone;
+
+  /// No description provided for @alarmEveryDaysShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل {days} أيام'**
+  String alarmEveryDaysShort(String days);
+
+  /// No description provided for @alarmOnDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date}'**
+  String alarmOnDate(String date);
+
+  /// No description provided for @alarmWeekdayShortSat.
+  ///
+  /// In ar, this message translates to:
+  /// **'س'**
+  String get alarmWeekdayShortSat;
+
+  /// No description provided for @alarmWeekdayShortSun.
+  ///
+  /// In ar, this message translates to:
+  /// **'ح'**
+  String get alarmWeekdayShortSun;
+
+  /// No description provided for @alarmWeekdayShortMon.
+  ///
+  /// In ar, this message translates to:
+  /// **'ن'**
+  String get alarmWeekdayShortMon;
+
+  /// No description provided for @alarmWeekdayShortTue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ث'**
+  String get alarmWeekdayShortTue;
+
+  /// No description provided for @alarmWeekdayShortWed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ر'**
+  String get alarmWeekdayShortWed;
+
+  /// No description provided for @alarmWeekdayShortThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خ'**
+  String get alarmWeekdayShortThu;
+
+  /// No description provided for @alarmWeekdayShortFri.
+  ///
+  /// In ar, this message translates to:
+  /// **'ج'**
+  String get alarmWeekdayShortFri;
+
+  /// No description provided for @alarmSourceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال.'**
+  String get alarmSourceNote;
 }
 
 class _AppLocalizationsDelegate

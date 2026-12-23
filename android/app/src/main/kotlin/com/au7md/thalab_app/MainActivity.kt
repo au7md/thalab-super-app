@@ -161,6 +161,7 @@ class MainActivity : FlutterFragmentActivity() {
         createNotificationChannels()
         initMediaSession()
         AdhanChannel.register(flutterEngine, this)
+        AlarmChannel.register(flutterEngine, this)
         VideoEditChannel.register(flutterEngine, this)
         MediaToolsChannel.register(flutterEngine, this)
         Vault2Picker.register(flutterEngine, this)
@@ -1342,7 +1343,7 @@ class MainActivity : FlutterFragmentActivity() {
             "prayer", "mushaf", "wird", "khatma", "tasbih", "qibla",
             "calendar", "ramadan", "gallery", "music", "more",
             "notifications", "music:play", "music:ff", "music:rw",
-            "qr", "rafiqi", "sadaqah"
+            "qr", "rafiqi", "sadaqah", "alarm"
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")
@@ -1352,14 +1353,20 @@ class MainActivity : FlutterFragmentActivity() {
         val adhanOk = adhanParts.size == 3 && adhanParts[0] == "adhan" &&
             adhanParts[1] in setOf("fajr", "dhuhr", "asr", "maghrib", "isha") &&
             (adhanParts[2].toLongOrNull() ?: 0L) > 0L
+        // شاشة رنين المنبّه: alarm:<id>:<whenMs>:<alarm|snooze|confirm>
+        val alarmParts = payload.split(":")
+        val alarmOk = alarmParts.size == 4 && alarmParts[0] == "alarm" &&
+            alarmParts[1].matches(Regex("[a-zA-Z0-9_-]{1,64}")) &&
+            (alarmParts[2].toLongOrNull() ?: 0L) > 0L &&
+            alarmParts[3] in setOf("alarm", "snooze", "confirm")
         val verseParts = payload.split(":")
         val verseOk = verseParts.size == 3 && verseParts[0] == "verse" &&
             (verseParts[1].toIntOrNull() ?: 0) in 1..114 &&
             (verseParts[2].toIntOrNull() ?: 0) in 1..286
-        if (payload !in fixed && !adhkarOk && !verseOk && !adhanOk) return
+        if (payload !in fixed && !adhkarOk && !verseOk && !adhanOk && !alarmOk) return
         // فوق القفل لشاشة الأذان فقط، ويُطفأ عند إغلاقها من Dart
         // أو عند وصول حمولة أخرى؛ لا يبقى وضعًا دائمًا للتطبيق.
-        setAdhanLockScreen(adhanOk)
+        setAdhanLockScreen(adhanOk || alarmOk)
         val channel = openPayloadChannel
         if (channel != null && openPayloadDartReady) {
             channel.invokeMethod("onPayload", payload)

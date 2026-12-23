@@ -205,6 +205,13 @@ extension ThalabHubBackup on ThalabHubService {
     try {
       await PrayerSettings.load();
       await RafiqNotificationsService.instance.resyncFromSavedLocation();
+      // المنبّهات المستعادة تُجدوَل فورًا، وما حذفته الاستعادة
+      // يُلغى من النظام الأصلي بدل أن يرنّ من جدولة قديمة.
+      final alarmBundle = await AlarmService.load();
+      await AlarmService.syncNative(
+        alarms: alarmBundle.alarms,
+        settings: alarmBundle.settings,
+      );
     } catch (e) {
       ErrorLog.instance.record(
         'backup import: resync after restore failed',

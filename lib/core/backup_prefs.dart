@@ -72,6 +72,10 @@ const Set<String> _allowedStringKeys = <String>{
   'focus_history_v1_json',
   // ملاحظات سريعة (محتوى مستخدم، لا أسرار)
   'more_quick_notes_v1',
+  // منبّه الثعلب: المنبّهات والإعدادات والسجل (أصوات الهاتف نفسها لا تسافر)
+  'alarm_alarms_v1',
+  'alarm_settings_v1',
+  'alarm_history_v1',
   'thalab_focus_today_date',
   // موسيقى باقية (قوائم/عناوين/إحصاء/رف طويل/محطة/فصول)
   'audio_custom_playlists',

@@ -167,6 +167,11 @@ class SourcesRightsScreen extends StatelessWidget {
           ),
         ]),
         MoreCornerSectionTitle(
+          title: l10n.alarmTitle,
+          icon: Icons.alarm_rounded,
+        ),
+        _card(context, [_body(context, l10n.alarmSourceNote)]),
+        MoreCornerSectionTitle(
           title: l10n.sourcesTafsirSection,
           icon: Icons.menu_book_rounded,
         ),

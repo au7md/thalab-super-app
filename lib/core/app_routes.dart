@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../features/more/academic/academic_hub.dart';
+import '../features/more/alarm/alarm_screen.dart';
 import '../features/more/backup/backup_screen.dart';
 import '../features/more/focus/pomodoro_screen.dart';
 import '../features/more/system/error_log_screen.dart';
@@ -36,6 +37,7 @@ enum AppRoute {
   vault2,
 
   pomodoro,
+  alarm,
   studentHub,
   errorLog,
   search,
@@ -70,6 +72,8 @@ class AppRoutes {
         return const Vault2Screen();
       case AppRoute.pomodoro:
         return const PomodoroProScreen();
+      case AppRoute.alarm:
+        return const AlarmScreen();
       case AppRoute.studentHub:
         return const StudentHubScreen();
       case AppRoute.search:

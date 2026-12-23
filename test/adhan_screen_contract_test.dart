@@ -211,7 +211,10 @@ void main() {
     test('أذان الفتح البارد مباشر بلا افتتاحية وفتح التطبيق سليم', () {
       expect(main, contains('initialAdhanPayload'));
       expect(main, contains('parseAdhanPayload(payload) != null'));
-      expect(main, contains('home: _adhanPayload != null'));
+      // المنبّه الرنّان يسبق الأذان في الفتح البارد، وكلاهما
+      // مباشر بلا افتتاحية.
+      expect(main, contains('home: _alarmPayload != null'));
+      expect(main, contains(': _adhanPayload != null'));
       expect(main, contains('onClose: _closeRootAdhan'));
       // غير الأذان يبقى لقشرة التطبيق، وإغلاق الجذر يرجع
       // لمسار الافتتاحية الطبيعي.

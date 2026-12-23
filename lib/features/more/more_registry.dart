@@ -8,6 +8,7 @@ import '../../core/app_routes.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'alarm/alarm_screen.dart';
 import 'quick_notes_screen.dart';
 import 'utilities/qr_corner_screen.dart';
 import 'utilities/quick_utilities.dart';
@@ -38,6 +39,7 @@ class MoreTool {
   String titleFor(AppLocalizations l10n) => switch (id) {
     'student_hub' => l10n.moreToolStudentHubTitle,
     'focus' => l10n.moreToolFocusTitle,
+    'alarm' => l10n.moreToolAlarmTitle,
     'vault' => l10n.moreToolVaultTitle,
     'qr' => l10n.moreToolQrTitle,
     'age' => l10n.moreToolAgeTitle,
@@ -50,6 +52,7 @@ class MoreTool {
   String subtitleFor(AppLocalizations l10n) => switch (id) {
     'student_hub' => l10n.moreToolStudentHubSubtitle,
     'focus' => l10n.moreToolFocusSubtitle,
+    'alarm' => l10n.moreToolAlarmSubtitle,
     'vault' => l10n.moreToolVaultSubtitle,
     'qr' => l10n.moreToolQrSubtitle,
     'age' => l10n.moreToolAgeSubtitle,
@@ -81,6 +84,12 @@ class MoreRegistry {
       icon: Icons.timer_rounded,
       color: MoreSunny.sage,
       open: (c) => AppRoutes.push(c, AppRoute.pomodoro),
+    ),
+    MoreTool(
+      id: 'alarm',
+      icon: Icons.alarm_rounded,
+      color: const Color(0xFF2C4470),
+      open: (c) => _push(c, const AlarmScreen()),
     ),
     // جيب واحد مقفول يسكن «المزيد» كبطاقة داكنة عريضة؛ لا نسخة
     // ثانية مخفية ولا بلاطات متناثرة.

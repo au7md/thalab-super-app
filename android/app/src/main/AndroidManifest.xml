@@ -106,6 +106,24 @@
         <receiver
             android:name="com.au7md.thalab_app.AdhanReceiver"
             android:exported="false" />
+        <!-- منبّه الثعلب: خدمة رنين أمامية ومستقبلات إعادة تسليح -->
+        <service
+            android:name="com.au7md.thalab_app.AlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <receiver
+            android:name="com.au7md.thalab_app.AlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.au7md.thalab_app.AlarmBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name="com.au7md.thalab_app.AdhanBootReceiver"
             android:exported="false">

@@ -44,6 +44,9 @@ import 'features/rafiq/rafiq_tab.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/rafiq/sadaqah_screen.dart';
 import 'features/more/academic/academic_hub.dart';
+import 'features/more/alarm/alarm_ringing.dart';
+import 'features/more/alarm/alarm_screen.dart';
+import 'features/more/alarm/alarm_service.dart';
 import 'features/more/focus/pomodoro_screen.dart';
 import 'core/vault_visibility.dart';
 import 'features/more/vault2/vault2_screen.dart';
@@ -102,6 +105,7 @@ Future<void> main() async {
   // شاشته مباشرة جذرًا بلا افتتاحية، وغيرها يُحفظ لقشرة
   // التطبيق كما كان حتى لا يتغير فتح الويدجت/الإشعارات.
   String? initialAdhanPayload;
+  String? initialAlarmPayload;
   try {
     final payload =
         await const MethodChannel('com.au7md.thalab_app/open_payload')
@@ -110,6 +114,8 @@ Future<void> main() async {
     if (payload != null && payload.isNotEmpty) {
       if (parseAdhanPayload(payload) != null) {
         initialAdhanPayload = payload;
+      } else if (parseAlarmPayload(payload) != null) {
+        initialAlarmPayload = payload;
       } else {
         RafiqNotificationsService.pendingPayload = payload;
       }
@@ -118,7 +124,11 @@ Future<void> main() async {
     ErrorLog.recordSwallowed(e, where: 'app:initial-payload-root');
   }
   runApp(
-    ThalabApp(boot: boot.future, initialAdhanPayload: initialAdhanPayload),
+    ThalabApp(
+      boot: boot.future,
+      initialAdhanPayload: initialAdhanPayload,
+      initialAlarmPayload: initialAlarmPayload,
+    ),
   );
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     await Future<void>.delayed(const Duration(milliseconds: 450));
@@ -168,6 +178,11 @@ Future<void> _bootServices() async {
     await RafiqNotificationsService.instance.init().timeout(
       const Duration(seconds: 8),
     );
+    final alarmBundle = await AlarmService.load();
+    await AlarmService.syncNative(
+      alarms: alarmBundle.alarms,
+      settings: alarmBundle.settings,
+    );
   } catch (e) {
     // مهلة التجهيز انتهت: الأذان ممكن ما يتجدولش في هذا التشغيل،
     // فالمستخدم لازم يلاقي السبب مسجّلًا لا مطبوعًا في الـconsole فقط.
@@ -197,7 +212,13 @@ class ThalabApp extends StatefulWidget {
 
   /// أذان الفتح البارد: شاشته جذر التطبيق مباشرة بلا افتتاحية.
   final String? initialAdhanPayload;
-  const ThalabApp({super.key, this.boot, this.initialAdhanPayload});
+  final String? initialAlarmPayload;
+  const ThalabApp({
+    super.key,
+    this.boot,
+    this.initialAdhanPayload,
+    this.initialAlarmPayload,
+  });
 
   @override
   State<ThalabApp> createState() => _ThalabAppState();
@@ -209,11 +230,13 @@ class _ThalabAppState extends State<ThalabApp> {
   );
 
   String? _adhanPayload;
+  String? _alarmPayload;
 
   @override
   void initState() {
     super.initState();
     _adhanPayload = widget.initialAdhanPayload;
+    _alarmPayload = widget.initialAlarmPayload;
     // أذان يصل أثناء الافتتاحية (فتح دافئ): يستبدل الجذر
     // فورًا فلا تظهر الافتتاحية قبله. بعد دخول القشرة
     // تستلم هي القناة وتفتحه فوق الشاشة الحالية كما كان.
@@ -222,12 +245,22 @@ class _ThalabAppState extends State<ThalabApp> {
         final payload = call.arguments as String;
         if (parseAdhanPayload(payload) != null) {
           if (mounted) setState(() => _adhanPayload = payload);
+        } else if (parseAlarmPayload(payload) != null) {
+          if (mounted) setState(() => _alarmPayload = payload);
         } else {
           RafiqNotificationsService.pendingPayload = payload;
         }
       }
       return null;
     });
+  }
+
+  void _closeRootAlarm() {
+    _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((Object e) {
+      ErrorLog.recordSwallowed(e, where: 'app:clear-alarm-lock-root');
+      return null;
+    });
+    if (mounted) setState(() => _alarmPayload = null);
   }
 
   void _closeRootAdhan() {
@@ -292,7 +325,12 @@ class _ThalabAppState extends State<ThalabApp> {
                       // ignore: deprecated_member_use
                       GlobalCupertinoLocalizations.delegate,
                     ],
-                    home: _adhanPayload != null
+                    home: _alarmPayload != null
+                        ? _RootAlarmScreen(
+                            payload: _alarmPayload!,
+                            onClose: _closeRootAlarm,
+                          )
+                        : _adhanPayload != null
                         ? AdhanScreen(
                             prayerKey: parseAdhanPayload(_adhanPayload!)!
                                 .prayerKey,
@@ -315,6 +353,19 @@ class _ThalabAppState extends State<ThalabApp> {
           ),
         );
       },
+    );
+  }
+}
+
+class _RootAlarmScreen extends StatelessWidget {
+  const _RootAlarmScreen({required this.payload, required this.onClose});
+  final String payload;
+  final VoidCallback onClose;
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      child: AlarmRingingScreen(payload: payload, onClose: onClose),
     );
   }
 }
@@ -419,12 +470,35 @@ class _MainShellScreenState extends State<MainShellScreen>
   /// شاشة أذان مفتوحة الآن؟ إشعار كامل الشاشة + ضغطة إشعار
   /// معًا كانا يدفعان شاشتين فوق بعضهما.
   bool _adhanScreenOpen = false;
+  bool _alarmScreenOpen = false;
 
   void _openNotificationPayload(String payload) {
     if (!mounted) return;
     // شاشة الأذان عند وقته (إشعار كامل الشاشة/ضغطته): تُفتح
     // فوق أي شاشة حالية، وإغلاقها يطفئ وضع فوق القفل في
     // MainActivity حتى لا يبقى التطبيق ظاهرًا فوق القفل.
+    if (parseAlarmPayload(payload) != null) {
+      if (_alarmScreenOpen) return;
+      _alarmScreenOpen = true;
+      Navigator.of(context)
+          .push(
+            ThalabPageRoute(
+              builder: (_) => AlarmRingingScreen(payload: payload),
+              fullscreenDialog: true,
+              type: ThalabAxisType.scaled,
+            ),
+          )
+          .whenComplete(() {
+            _alarmScreenOpen = false;
+            _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((
+              Object e,
+            ) {
+              ErrorLog.recordSwallowed(e, where: 'app:clear-alarm-lock');
+              return null;
+            });
+          });
+      return;
+    }
     final adhan = parseAdhanPayload(payload);
     if (adhan != null) {
       if (_adhanScreenOpen) return;
@@ -460,6 +534,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'sadaqah',
       'age',
       'pomodoro',
+      'alarm',
       'adhkar:salah',
     };
     if (!notificationOnly.contains(payload) && !isWidgetPayload(payload)) {
@@ -470,7 +545,10 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _select(
-      payload == 'pocket_capsule' || payload == 'age' || payload == 'pomodoro'
+      payload == 'pocket_capsule' ||
+              payload == 'age' ||
+              payload == 'pomodoro' ||
+              payload == 'alarm'
           ? 3
           : payload == 'sadaqah'
           ? 0
@@ -496,6 +574,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'music:rw' => const _WidgetMusicScreen(rewind: true),
       'pocket_capsule' => const Vault2Screen(),
       'pomodoro' => const PomodoroProScreen(),
+      'alarm' => const AlarmScreen(),
       'qr' => const QrCornerScreen(),
       'sadaqah' => const SadaqahScreen(),
       'age' => const AgeCalculatorScreen(),
