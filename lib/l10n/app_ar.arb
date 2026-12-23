@@ -234,9 +234,9 @@
   "sourcesFallbackLink": "صفحة التسجيل ورخصته",
   "sourcesFajrPreNote": "ثلاثة مقاطع مدمجة تعمل بدون نت، رفعها مالك التطبيق بنفسه؛ مؤدوها غير مذكورين، وحقوق كل مقطع لأصحابه.",
   "sourcesTafsirSection": "نص التفسير",
-  "sourcesTafsirNote": "«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.",
+  "sourcesTafsirNote": "«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، ونُزِّل نصه من مورد QUL (Quranic Universal Library) التابع لـTarteel، محزَّم بلا أي تعديل على نصه.",
   "sourcesTafsirLink": "بيان حقوق المجمع",
-  "sourcesTafsirSourceLink": "صفحة المورد اللي نُزِّل منها النص",
+  "sourcesTafsirSourceLink": "مورد QUL/Tarteel اللي نُزِّل منه النص",
   "sourcesAudioSection": "التلاوة الصوتية",
   "sourcesAudioNote": "التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. الشروط تسمح بالتنزيل للاستخدام الشخصي والتعليمي، والتسجيلات تبقى ملك قرّائها.",
   "sourcesAudioReciter": "القارئ: {name}",
@@ -2266,7 +2266,6 @@
   "@developerDuaBody": {
     "description": "دعاء — محتوى ديني يبقى عربيًا في كل اللغات"
   },
-  "developerDuaButton": "آمين • دعوة صادقة",
   "developerContactTitle": "التواصل المباشر مع المطور:",
   "developerWhatsapp": "واتساب",
   "developerFacebook": "فيسبوك",
@@ -2996,7 +2995,7 @@
   "vaultOrphanDeleted": "حُذف الفهرس اليتيم. يمكنك الآن إنشاء خزنة جديدة.",
   "mushafActionShare": "مشاركة",
   "mushafTafsirTitle": "التفسير الميسر",
-  "mushafTafsirRights": "المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.",
+  "mushafTafsirRights": "المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.",
   "quranAudioTitle": "التلاوة",
   "quranAudioSurahLine": "سورة {name} — تنزيل للسورة كاملة",
   "@quranAudioSurahLine": {
@@ -4960,7 +4959,7 @@
   "backupCryptoOutOfRange": "خارج الحدود",
   "releaseNote120Sky": "خلفية «تدرّج سماوي» هادئة ووضع داكن متناسق في كل الأقسام.",
   "releaseNote120Fajr": "منبّه قبل الفجر بثلاثة أصوات، وأذان يحترم الصامت وزر الصوت.",
-  "releaseNote120Widgets": "تسع ويدجت للشاشة الرئيسية تتبع وضع التطبيق ولونه.",
+  "releaseNote120Widgets": "أربع ويدجت عملية للشاشة الرئيسية تتبع وضع التطبيق ولونه.",
   "releaseNote120Hardening": "تقوية أمن واستقرار وتخفيف حجم دون حذف أي صوت.",
   "releaseNote111Split": "نسخة مقسومة حسب نوع المعالج، فحجم التحميل أصغر لكل جهاز.",
   "releaseNote111Size": "تقليل حجم التطبيق بـR8 وتقليص الموارد.",
@@ -7560,7 +7559,13 @@
   "recitationsDownload": "تنزيل",
   "recitationsStorageNote": "المحفوظ على الجهاز يُعرض بمساحته الحقيقية، والتنزيل كامل أو لا شيء مع حدّ تخزين واضح.",
   "recitationsVersesCount": "{count} آية",
-  "@recitationsVersesCount": {"placeholders": {"count": {"type": "String"}}},
+  "@recitationsVersesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "recitationsMakki": "مكية",
   "recitationsMadani": "مدنية",
   "recitationsRecitersCount": "٥ قرّاء",
@@ -7571,7 +7576,13 @@
   "recitationsSleepTimer": "مؤقّت النوم",
   "recitationsShuffle": "تشغيل عشوائي",
   "recitationsMinutes": "{count} دقيقة",
-  "@recitationsMinutes": {"placeholders": {"count": {"type": "String"}}},
+  "@recitationsMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "recitationsOff": "إيقاف",
   "recitationsAddToPlaylist": "أضف لقائمة تشغيل",
   "recitationsNewPlaylist": "قائمة جديدة",
@@ -7581,12 +7592,39 @@
   "recitationsEmptyDownloaded": "لا تنزيلات بعد",
   "recitationsDeleteDownload": "حذف التنزيل",
   "recitationsPageJuz": "صفحة {page} · جزء {juz}",
-  "@recitationsPageJuz": {"placeholders": {"page": {"type": "String"}, "juz": {"type": "String"}}},
+  "@recitationsPageJuz": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
   "recitationsVerseOf": "الآية {verse} من {total}",
-  "@recitationsVerseOf": {"placeholders": {"verse": {"type": "String"}, "total": {"type": "String"}}},
+  "@recitationsVerseOf": {
+    "placeholders": {
+      "verse": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "recitationsPlayingBackground": "يعمل في الخلفية",
   "recitationsCardSub": "استكمل {surah} · {reciter}",
-  "@recitationsCardSub": {"placeholders": {"surah": {"type": "String"}, "reciter": {"type": "String"}}},
+  "@recitationsCardSub": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "reciter": {
+        "type": "String"
+      }
+    }
+  },
   "recitationsCardSubEmpty": "خمسة قرّاء · آية بآية وسورة كاملة",
   "recitationsSourceNote": "الصوت من AlQuran Cloud ويُحفظ على جهازك، والتسجيلات ملك قرّائها.",
   "rafiqSearchKeywordsRecitations": "تلاوات تلاوة قراء استماع recitations"

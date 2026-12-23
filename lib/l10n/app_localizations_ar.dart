@@ -660,13 +660,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sourcesTafsirNote =>
-      '«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.';
+      '«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، ونُزِّل نصه من مورد QUL (Quranic Universal Library) التابع لـTarteel، محزَّم بلا أي تعديل على نصه.';
 
   @override
   String get sourcesTafsirLink => 'بيان حقوق المجمع';
 
   @override
-  String get sourcesTafsirSourceLink => 'صفحة المورد اللي نُزِّل منها النص';
+  String get sourcesTafsirSourceLink => 'مورد QUL/Tarteel اللي نُزِّل منه النص';
 
   @override
   String get sourcesAudioSection => 'التلاوة الصوتية';
@@ -3783,9 +3783,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
 
   @override
-  String get developerDuaButton => 'آمين • دعوة صادقة';
-
-  @override
   String get developerContactTitle => 'التواصل المباشر مع المطور:';
 
   @override
@@ -4763,7 +4760,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafTafsirRights =>
-      'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.';
+      'المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.';
 
   @override
   String get quranAudioTitle => 'التلاوة';
@@ -7679,7 +7676,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get releaseNote120Widgets =>
-      'تسع ويدجت للشاشة الرئيسية تتبع وضع التطبيق ولونه.';
+      'أربع ويدجت عملية للشاشة الرئيسية تتبع وضع التطبيق ولونه.';
 
   @override
   String get releaseNote120Hardening =>
