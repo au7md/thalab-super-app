@@ -8,6 +8,13 @@ part of 'quran_screen.dart';
 // educational use» و«Please cache audio on your side»، والتسجيلات تبقى
 // ملك قرّائها. التطبيق مجاني وغير ربحي، فنسبة القارئ والمصدر مطلوبة في
 // شاشة «المصادر والحقوق».
+//
+// القرّاء الإضافيون (ياسر الدوسري/ناصر القطامي/أبو بكر الشاطري/
+// سعد الغامدي) من كتالوج mp3quran الرسمي (docs.mp3quran.net،
+// تحقق 2026-12-23): ملف سورة كاملة لكل سورة من ١١٤، وروابط آية
+// من خدمة clip الرسمية نفسها. بيان حقوق mp3quran يسمح بنسخ
+// موادها واستعمالها مع بقاء التسجيلات ملك قرّائها ونسبة المصدر
+// في شاشة «المصادر والحقوق»؛ لا إعادة استضافة ولا صوت محزَّم.
 
 /// مجلد الكاش داخل مستندات التطبيق.
 const String kQuranAudioDirName = 'quran_audio';
@@ -54,13 +61,23 @@ class QuranReciter {
   /// جودة ملف السورة الكاملة، أو null إن لم يوفر المصدر
   /// ملف سورة لهذا القارئ (السديس) فيُسمع آية بآية بنطاق سورة.
   final int? surahBitrate;
+
+  /// كود تلاوة mp3quran وقاعدة ملفات السورة، لقرّاء خارج
+  /// AlQuran Cloud. عند وجودهما تُبنى روابط السورة/الآية
+  /// من المصدر الرسمي بدل CDN islamic.network.
+  final String? mp3QuranCode;
+  final String? surahBaseUrl;
   const QuranReciter(
     this.edition,
     this.nameAr,
     this.nameEn, {
     this.ayahBitrate = 128,
     this.surahBitrate = 128,
+    this.mp3QuranCode,
+    this.surahBaseUrl,
   });
+
+  bool get hasFullSurahFile => surahBitrate != null || surahBaseUrl != null;
 }
 
 const List<QuranReciter> kQuranReciters = [
@@ -80,6 +97,34 @@ const List<QuranReciter> kQuranReciters = [
     ayahBitrate: 192,
     surahBitrate: null,
   ),
+  QuranReciter(
+    'mp3quran.yasser-dosari',
+    'ياسر الدوسري',
+    'Yasser Al-Dosari',
+    mp3QuranCode: 'yasser-dosari/r1',
+    surahBaseUrl: 'https://server11.mp3quran.net/yasser/',
+  ),
+  QuranReciter(
+    'mp3quran.nasser-qatami',
+    'ناصر القطامي',
+    'Nasser Al-Qatami',
+    mp3QuranCode: 'nasser-qatami/r1',
+    surahBaseUrl: 'https://server6.mp3quran.net/qtm/',
+  ),
+  QuranReciter(
+    'mp3quran.abubakr-shatri',
+    'أبو بكر الشاطري',
+    'Abu Bakr Al-Shatri',
+    mp3QuranCode: 'abubakr-shatri/r1',
+    surahBaseUrl: 'https://server11.mp3quran.net/shatri/',
+  ),
+  QuranReciter(
+    'mp3quran.saad-ghamdi',
+    'سعد الغامدي',
+    'Saad Al-Ghamdi',
+    mp3QuranCode: 'saad-ghamdi/r1',
+    surahBaseUrl: 'https://server7.mp3quran.net/s_gmd/',
+  ),
 ];
 
 QuranReciter quranReciterByEdition(String edition) => kQuranReciters.firstWhere(
@@ -89,9 +134,22 @@ QuranReciter quranReciterByEdition(String edition) => kQuranReciters.firstWhere(
 
 /// رابط سورة كاملة بجودة القارئ عند المصدر.
 String quranSurahAudioUrl(int surah, {String edition = kQuranAudioEdition}) {
-  final bitrate = quranReciterByEdition(edition).surahBitrate ?? 128;
+  final reciter = quranReciterByEdition(edition);
+  if (reciter.surahBaseUrl != null) {
+    return '${reciter.surahBaseUrl}${surah.toString().padLeft(3, '0')}.mp3';
+  }
+  final bitrate = reciter.surahBitrate ?? 128;
   return 'https://cdn.islamic.network/quran/audio-surah/$bitrate/'
       '$edition/$surah.mp3';
+}
+
+/// رابط آية لقارئ mp3quran من خدمة clip الرسمية، أو null
+/// لقرّاء AlQuran Cloud (رابطهم بالترقيم العام أدناه).
+String? quranMp3QuranAyahUrl(int surah, int verse, {required String edition}) {
+  final code = quranReciterByEdition(edition).mp3QuranCode;
+  if (code == null) return null;
+  return 'https://api.mp3quran.net/v4/recitations/$code'
+      '/surahs/$surah/clip?ayah=$verse';
 }
 
 /// رابط آية واحدة بالترقيم العام للمصحف بجودة القارئ عند
@@ -188,7 +246,7 @@ class QuranAudioSettings {
   final QuranAudioRange range;
 
   const QuranAudioSettings({
-    this.ayahMode = true,
+    this.ayahMode = false,
     this.speed = 1.0,
     this.repeat = QuranAudioRepeat.none,
     this.repeatAyahTimes = 3,
@@ -210,7 +268,7 @@ class QuranAudioSettings {
     final repeatIndex = prefs.getInt('${_prefix}repeat') ?? 0;
     final rangeIndex = prefs.getInt('${_prefix}range') ?? 2;
     return QuranAudioSettings(
-      ayahMode: prefs.getBool('${_prefix}ayah_mode') ?? true,
+      ayahMode: prefs.getBool('${_prefix}ayah_mode') ?? false,
       speed: speeds.contains(speed) ? speed : 1.0,
       repeat: QuranAudioRepeat
           .values[repeatIndex.clamp(0, QuranAudioRepeat.values.length - 1)],

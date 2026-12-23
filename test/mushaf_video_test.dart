@@ -239,11 +239,11 @@ void main() {
         .dy;
     final medallionDy = tester.getCenter(find.text('٥').last).dy;
     expect(verseDy, lessThan(medallionDy));
-    expect(find.bySemanticsLabel(RegExp(r'^قالب الكارت')), findsNWidgets(4));
+    expect(find.bySemanticsLabel(RegExp(r'^قالب الكارت')), findsNWidgets(6));
     // تحكم هادئ بلا زحمة: مقاس، إضافة تفسير اختياري، مرجع،
     // حفظ ومشاركة — بلا مجموعات مطوية ولا مقاس عريض.
     expect(find.text('مربع ١:١'), findsOneWidget);
-    expect(find.text('عريض ١٦:٩'), findsNothing);
+    expect(find.text('عريض ١٦:٩'), findsOneWidget);
     expect(
       find.byKey(const Key('mushaf_share_include_tafsir')),
       findsOneWidget,

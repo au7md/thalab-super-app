@@ -24,6 +24,10 @@ const _reciterColors = [
   Color(0xFF31579E),
   Color(0xFF7C4A12),
   Color(0xFF0F766E),
+  Color(0xFF6D28D9),
+  Color(0xFF9A3412),
+  Color(0xFF166534),
+  Color(0xFF854D0E),
 ];
 
 String _surahName(BuildContext context, int surah) =>
@@ -49,9 +53,18 @@ Future<void> _playAndOpen(
   BuildContext context,
   RecitationItem item, {
   List<RecitationItem>? queue,
+  bool fullSurah = true,
 }) async {
   unawaited(Haptics.selectionClick());
-  unawaited(RecitationsController.instance.playItem(item, inQueue: queue));
+  // الضغط على سورة يعني تشغيلها كاملة متصلة افتراضيًا؛
+  // آية بآية اختيار صريح من المشغّل فقط.
+  unawaited(
+    RecitationsController.instance.playItem(
+      item,
+      inQueue: queue,
+      fullSurah: fullSurah,
+    ),
+  );
   await _openPlayer(context);
 }
 
@@ -134,16 +147,20 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                               crossAxisCount: 2,
                               mainAxisSpacing: 10,
                               crossAxisSpacing: 10,
-                              childAspectRatio: 1.9,
+                              childAspectRatio: 1.72,
                             ),
-                        itemCount: 4,
+                        itemCount: 6,
                         itemBuilder: (context, i) =>
                             _reciterTile(context, kQuranReciters[i], i),
                       ),
                       _section(context, l10n.recitationsExplore),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                      GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        mainAxisExtent: 54,
                         children: [
                           _chip(
                             context,
@@ -347,9 +364,14 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     IconData icon,
     VoidCallback onTap,
   ) {
-    return ActionChip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      icon: Icon(icon, size: 19),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       onPressed: onTap,
     );
   }
@@ -433,7 +455,7 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
           style: const TextStyle(fontWeight: FontWeight.w900),
         ),
         subtitle: Text(
-          '${l10n.recitationsMurattalHafs} · ${r.surahBitrate == null ? l10n.recitationsAyahOnly : l10n.recitationsAyahAndSurah}',
+          '${l10n.recitationsMurattalHafs} · ${!r.hasFullSurahFile ? l10n.recitationsAyahOnly : l10n.recitationsAyahAndSurah}',
         ),
         trailing: IconButton(
           tooltip: l10n.recitationsFavorites,
@@ -482,7 +504,9 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
           _surahName(context, item.surah),
           style: const TextStyle(fontWeight: FontWeight.w900),
         ),
-        subtitle: Text(_reciterName(context, item.reciter)),
+        subtitle: Text(
+          '${_reciterName(context, item.reciter)} · ${AppLocalizations.of(context).quranAudioModeSurah}',
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -615,7 +639,9 @@ Future<void> _chooseReciterForSurah(BuildContext context, int surah) async {
           for (final r in kQuranReciters)
             ListTile(
               title: Text(_reciterName(context, r)),
-              subtitle: Text(l10n.recitationsMurattalHafs),
+              subtitle: Text(
+                '${l10n.recitationsMurattalHafs} · ${r.hasFullSurahFile ? l10n.quranAudioModeSurah : l10n.quranAudioModeAyah}',
+              ),
               onTap: () => Navigator.pop(context, r),
             ),
         ],
@@ -788,7 +814,7 @@ class _ReciterScreenState extends State<_ReciterScreen> {
           style: const TextStyle(fontWeight: FontWeight.w900),
         ),
         subtitle: Text(
-          '${l10n.recitationsVersesCount('${quran.getVerseCount(surah)}')} · ${makki ? l10n.recitationsMakki : l10n.recitationsMadani}',
+          '${l10n.recitationsVersesCount('${quran.getVerseCount(surah)}')} · ${makki ? l10n.recitationsMakki : l10n.recitationsMadani} · ${widget.reciter.hasFullSurahFile ? l10n.quranAudioModeSurah : l10n.quranAudioModeAyah}',
         ),
         trailing: progress != null
             ? SizedBox(
@@ -1190,7 +1216,7 @@ class _RecitationPlayerScreen extends StatelessWidget {
               : c.currentVerse;
           final total = quran.getVerseCount(item.surah);
           final ayahMode =
-              c.settings.ayahMode || item.reciter.surahBitrate == null;
+              c.settings.ayahMode || !item.reciter.hasFullSurahFile;
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -1204,6 +1230,42 @@ class _RecitationPlayerScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
+              SegmentedButton<bool>(
+                key: const Key('recitations_playback_mode'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: true,
+                    enabled: item.reciter.hasFullSurahFile,
+                    icon: const Icon(Icons.play_circle_fill_rounded),
+                    label: Text(l10n.quranAudioModeSurah),
+                  ),
+                  ButtonSegment(
+                    value: false,
+                    icon: const Icon(Icons.format_list_numbered_rounded),
+                    label: Text(l10n.quranAudioModeAyah),
+                  ),
+                ],
+                selected: {!ayahMode},
+                onSelectionChanged: (selection) {
+                  final fullSurah = selection.single;
+                  if (c.current == null) {
+                    unawaited(
+                      c.saveSettings(c.settings.copyWith(ayahMode: !fullSurah)),
+                    );
+                  } else {
+                    unawaited(
+                      c.playItem(
+                        item,
+                        inQueue: c.queue,
+                        verse: fullSurah ? 1 : verse,
+                        fullSurah: fullSurah,
+                      ),
+                    );
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -1216,20 +1278,21 @@ class _RecitationPlayerScreen extends StatelessWidget {
                         QuranAudioRange.surah => l10n.quranAudioRangeSurah,
                         QuranAudioRange.juz => l10n.quranAudioRangeJuz,
                       }),
-                      selected: c.settings.range == range,
-                      onSelected: (_) => c.saveSettings(
-                        c.settings.copyWith(range: range, ayahMode: true),
-                      ),
+                      selected: ayahMode && c.settings.range == range,
+                      onSelected: (_) async {
+                        await c.saveSettings(
+                          c.settings.copyWith(range: range, ayahMode: true),
+                        );
+                        if (c.current != null) {
+                          await c.playItem(
+                            item,
+                            inQueue: c.queue,
+                            verse: verse,
+                            fullSurah: false,
+                          );
+                        }
+                      },
                     ),
-                  ChoiceChip(
-                    label: Text(l10n.quranAudioModeSurah),
-                    selected: !c.settings.ayahMode,
-                    onSelected: item.reciter.surahBitrate == null
-                        ? null
-                        : (_) => c.saveSettings(
-                            c.settings.copyWith(ayahMode: false),
-                          ),
-                  ),
                   FilterChip(
                     label: Text(l10n.recitationsShuffle),
                     selected: c.shuffle,
@@ -1269,7 +1332,7 @@ class _RecitationPlayerScreen extends StatelessWidget {
                         '${_surahName(context, item.surah)} · ${l10n.recitationsVerseOf('$v', '$total')}',
                       ),
                       subtitle: Text(_reciterName(context, item.reciter)),
-                      onTap: () => c.playItem(item, verse: v),
+                      onTap: () => c.playItem(item, verse: v, fullSurah: false),
                     ),
                   )
               else
@@ -1283,7 +1346,11 @@ class _RecitationPlayerScreen extends StatelessWidget {
                       leading: _numBadge(context, c.queue[i].surah),
                       title: Text(_surahName(context, c.queue[i].surah)),
                       subtitle: Text(_reciterName(context, c.queue[i].reciter)),
-                      onTap: () => c.playItem(c.queue[i], inQueue: c.queue),
+                      onTap: () => c.playItem(
+                        c.queue[i],
+                        inQueue: c.queue,
+                        fullSurah: true,
+                      ),
                     ),
                   ),
             ],

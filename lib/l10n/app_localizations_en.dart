@@ -683,7 +683,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourcesAudioNote =>
-      'Recitations are downloaded on demand from AlQuran Cloud (an islamic.network service) and kept on your device; no audio is bundled in the app. The terms allow downloading for personal and educational use, and each recitation stays the property of its reciter.';
+      'Recitations are downloaded on demand from AlQuran Cloud (an islamic.network service) and MP3Quran and kept on your device; no audio is bundled in the app. AlQuran Cloud terms allow downloading for personal and educational use, and the MP3Quran rights statement allows any visitor or developer to copy any material or use any link; each recitation stays the property of its reciter.';
 
   @override
   String sourcesAudioReciter(String name) {
@@ -4817,7 +4817,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranAudioNote =>
-      'Audio is downloaded from AlQuran Cloud and kept on your device; no audio is bundled in the app.';
+      'Audio is downloaded from AlQuran Cloud or MP3Quran and kept on your device; no audio is bundled in the app.';
 
   @override
   String get quranAudioDownloadSurah => 'Download surah';
@@ -11758,7 +11758,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationsPendingNote =>
-      'Yasser Al-Dosari and Nasser Al-Qatami will join after a trusted source and recording rights are verified — they are not shown as available before that.';
+      'Yasser Al-Dosari, Nasser Al-Qatami, Abu Bakr Al-Shatri and Saad Al-Ghamdi come from the official MP3Quran catalogue, whose rights statement allows copying its material and using its links; recordings remain their reciters’ property.';
 
   @override
   String get recitationsPlayAll => 'Play all';
@@ -11801,7 +11801,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recitationsMadani => 'Madani';
 
   @override
-  String get recitationsRecitersCount => '5 reciters';
+  String get recitationsRecitersCount => '9 reciters';
 
   @override
   String get recitationsNoResults => 'No matching results';
@@ -11872,11 +11872,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationsCardSubEmpty =>
-      'Five reciters · verse by verse and full surah';
+      'Nine reciters · continuous full surah and verse by verse';
 
   @override
   String get recitationsSourceNote =>
-      'Audio comes from AlQuran Cloud and is kept on your device; recordings belong to their reciters.';
+      'Audio comes from AlQuran Cloud and MP3Quran and is kept on your device; recordings belong to their reciters.';
 
   @override
   String get rafiqSearchKeywordsRecitations =>

@@ -24,17 +24,24 @@ const String kFallbackAdhanSourceUrl =
 /// اسم مؤلف التسجيل الاحتياطي كما نشره المصدر.
 const String kFallbackAdhanAuthor = 'Adam-synagda';
 
-/// التلاوة الصوتية: القرّاء والمصدر والشروط (AlQuran Cloud /
-/// islamic.network). القائمة الفعلية في kQuranReciters.
+/// التلاوة الصوتية: القرّاء والمصدر والشروط. خمسة من
+/// AlQuran Cloud/islamic.network وأربعة من mp3quran الرسمي
+/// (بيان حقوقه يسمح لأي زائر/مطوّر بنسخ أي مادة أو استعمال
+/// أي رابط). القائمة الفعلية في kQuranReciters.
 const String kQuranAudioEdition = 'ar.alafasy';
 const String kQuranAudioReciterAr =
     'مشاري راشد العفاسي، ماهر المعيقلي، محمود خليل الحصري، '
-    'عبد الباسط عبد الصمد، عبد الرحمن السديس';
+    'عبد الباسط عبد الصمد، عبد الرحمن السديس، ياسر الدوسري، '
+    'ناصر القطامي، أبو بكر الشاطري، سعد الغامدي';
 const String kQuranAudioReciterEn =
     'Mishary Rashid Alafasy, Maher Al Muaiqly, Mahmoud Khalil '
-    'Al-Husary, Abdul Basit Abdul Samad, Abdul Rahman Al-Sudais';
+    'Al-Husary, Abdul Basit Abdul Samad, Abdul Rahman Al-Sudais, '
+    'Yasser Al-Dosari, Nasser Al-Qatami, Abu Bakr Al-Shatri, '
+    'Saad Al-Ghamdi';
 const String kQuranAudioSourceUrl = 'https://alquran.cloud/api';
 const String kQuranAudioTermsUrl = 'https://alquran.cloud/terms-and-conditions';
+const String kMp3QuranSourceUrl = 'https://www.mp3quran.net/';
+const String kMp3QuranRightsUrl = 'https://www.mp3quran.net/ar/privacy';
 
 /// استضافة صور صفحات المصحف: تُنزَّل عند الطلب من GitHub Pages
 /// وتُحفظ على الجهاز. لازم يطابق kMushafPagesBaseUrl في

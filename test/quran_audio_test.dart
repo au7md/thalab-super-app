@@ -27,17 +27,34 @@ void main() {
     expect(src, contains('cdn.islamic.network/quran/audio/'));
     expect(src, contains('alquran.cloud/terms-and-conditions'));
     expect(sources, contains('kQuranAudioReciterAr'));
+    expect(sources, contains('kMp3QuranRightsUrl'));
+    expect(src, contains('server11.mp3quran.net/yasser/'));
+    expect(src, contains('server6.mp3quran.net/qtm/'));
+    expect(
+      quranSurahAudioUrl(2, edition: 'mp3quran.yasser-dosari'),
+      'https://server11.mp3quran.net/yasser/002.mp3',
+    );
+    expect(
+      quranMp3QuranAyahUrl(2, 255, edition: 'mp3quran.nasser-qatami'),
+      'https://api.mp3quran.net/v4/recitations/nasser-qatami/r1'
+      '/surahs/2/clip?ayah=255',
+    );
   });
 
-  test('شاشة التلاوة منظمة بلا تكرار قارئ', () {
-    final sheet = libSource('lib/features/rafiq/quran_audio_sheet.dart');
-    // اختيار القارئ مرة واحدة فقط، وثلاث مناطق واضحة:
-    // مشغّل وتخصيص وتنزيل دون اتصال.
-    expect('for (final reciter in kQuranReciters)'.allMatches(sheet).length, 1);
-    expect(sheet, contains("ValueKey('quran_audio_player_panel')"));
-    expect(sheet, contains("ValueKey('quran_audio_customize_card')"));
-    expect(sheet, contains("ValueKey('quran_audio_offline_card')"));
-    expect(sheet, isNot(contains('_ayahCard')));
+  test('ركن التلاوات هو الوصول الوحيد والسورة كاملة واضحة', () {
+    expect(
+      File('lib/features/rafiq/quran_audio_sheet.dart').existsSync(),
+      isFalse,
+    );
+    final screen = libSource('lib/features/rafiq/recitations_screen.dart');
+    final controller = libSource(
+      'lib/features/rafiq/recitations_controller.dart',
+    );
+    expect(screen, contains("Key('recitations_playback_mode')"));
+    expect(screen, contains('fullSurah = true'));
+    expect(screen, contains('itemCount: 6'));
+    expect(controller, contains('ConcatenatingAudioSource'));
+    expect(controller, contains('bool? fullSurah'));
   });
 
   test('مفيش صوت تلاوة محزَّم في الـAPK', () {

@@ -61,14 +61,15 @@ void main() {
     );
   });
 
-  test('تبديل الشيخ يفرغ المصدر السابق فلا يبقى العفاسي للكل', () {
-    final sheet = libSource('lib/features/rafiq/quran_audio_sheet.dart');
-    expect(sheet, contains('_loadedAyah = null'));
-    expect(sheet, contains('_loadedSurah = false'));
+  test('تبديل الشيخ يعيد الآية بصوته من مصدره الحقيقي', () {
+    final reader = libSource('lib/features/rafiq/quran_reader.dart');
+    expect(reader, contains('settings.reciterEdition != loadedEdition'));
+    expect(reader, contains('quranMp3QuranAyahUrl('));
     expect(
-      sheet,
-      contains('quranAyahAudioUrl(global, edition: _settings.reciterEdition)'),
+      reader,
+      contains('quranAyahAudioUrl(global, edition: settings.reciterEdition)'),
     );
+    expect(reader, contains('const RecitationsScreen()'));
   });
 
   test('كارت مشاركة جديد بقوس وتذييل', () {
@@ -77,5 +78,14 @@ void main() {
     expect(share, contains('Radius.circular(90)'));
     expect(share, contains("Key('mushaf_share_include_tafsir')"));
     expect(share, contains('_includeTafsir && _tafsirText != null'));
+    expect(share, contains('mushafCardShowApp'));
+    expect(share, contains('mushafCardShowRef'));
+    expect(share, contains('mushafCardGoldFrame'));
+    expect(share, contains('mushafCardMedallion'));
+    expect(share, contains('mushafCardFontSize'));
+    expect(share, contains('mushafCardLineHeight'));
+    expect(share, contains('mushafCardPadding'));
+    expect(share, contains('mushafCardAlign'));
+    expect(share, contains('_showSurahTitle'));
   });
 }
