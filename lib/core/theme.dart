@@ -208,12 +208,17 @@ enum ThalabAccentPreset {
         border: blend(primary, 0.14, const Color(0xFFE8DCC8)),
         text: const Color(0xFF3A2C1B),
         muted: blend(primary, 0.16, const Color(0xFF7A6A55)),
+        // بطاقة بارزة هادئة على طريقة رفيق: لمسة لون خفيفة فوق
+        // سطح كريمي بدل تدرج مشبع يوجع العين، ونص داكن مقروء.
         heroGradient: LinearGradient(
-          colors: [primary, gradientEnd],
+          colors: [
+            blend(primary, 0.16, const Color(0xFFFFF8EC)),
+            blend(secondary, 0.07, const Color(0xFFFFFDF7)),
+          ],
           begin: AlignmentDirectional.topEnd,
           end: AlignmentDirectional.bottomStart,
         ),
-        onHero: onAccent,
+        onHero: const Color(0xFF3A2C1B),
       );
     }
     // الداكن الهادئ المعتمد: أسطح ناعمة محايدة دافئة

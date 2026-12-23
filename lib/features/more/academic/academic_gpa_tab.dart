@@ -240,8 +240,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab>
             borderRadius: BorderRadius.circular(ThalabRadius.card),
             boxShadow: [
               BoxShadow(
-                color: Theme.of(context).colorScheme.primary
-                    .withValues(alpha: 0.28),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 22,
                 offset: const Offset(0, 8),
               ),

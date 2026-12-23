@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/theme.dart';
@@ -48,7 +47,7 @@ class MoreSectionHeader extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  primary.withValues(alpha: 0.35),
+                  primary.withValues(alpha: 0.18),
                   primary.withValues(alpha: 0.0),
                 ],
                 begin: AlignmentDirectional.centerStart,
@@ -123,10 +122,10 @@ class MoreCornerCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: tool.color.withValues(
-            alpha: theme.brightness == Brightness.dark ? 0.14 : 0.07,
+            alpha: theme.brightness == Brightness.dark ? 0.10 : 0.045,
           ),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: tool.color.withValues(alpha: 0.22)),
+          border: Border.all(color: tool.color.withValues(alpha: 0.14)),
         ),
         child: Stack(
           children: [
@@ -253,9 +252,9 @@ class MoreToolCard extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 70),
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: dark ? 0.15 : 0.08),
+          color: color.withValues(alpha: dark ? 0.10 : 0.045),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.22)),
+          border: Border.all(color: color.withValues(alpha: 0.14)),
         ),
         child: Row(
           children: [
@@ -321,28 +320,30 @@ class MorePocketCard extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 88),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          // داكن دائمًا كهوية الجيب، لكنه يحمل صبغة لون الثيم
-          // المفعّل فلا يبقى غريبًا عن بقية المشهد.
+          // بطاقة هادئة كبطاقات رفيق: سطح فاتح/ليلي بلمسة طينية
+          // خفيفة وحد ناعم، بلا بني داكن صارخ أو توهّج.
           gradient: LinearGradient(
             colors: [
               Color.alphaBlend(
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.22),
-                MoreSunny.ink,
+                tool.color.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark
+                      ? 0.16
+                      : 0.10,
+                ),
+                ThalabPalette.card(context),
               ),
-              Color.alphaBlend(
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.38),
-                MoreSunny.emberDeep,
-              ),
+              ThalabPalette.card(context),
             ],
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
           ),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: ThalabPalette.border(context)),
           boxShadow: [
             BoxShadow(
-              color: MoreSunny.ink.withValues(alpha: 0.28),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -358,8 +359,8 @@ class MorePocketCard extends StatelessWidget {
                     tool.titleFor(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: MoreSunny.ivory,
+                    style: TextStyle(
+                      color: ThalabPalette.text(context),
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
                     ),
@@ -369,8 +370,8 @@ class MorePocketCard extends StatelessWidget {
                     tool.subtitleFor(l10n),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: MoreSunny.mutedDark,
+                    style: TextStyle(
+                      color: ThalabPalette.muted(context),
                       fontSize: 12,
                       height: 1.5,
                     ),
@@ -379,9 +380,13 @@ class MorePocketCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.lock_rounded, color: MoreSunny.peach, size: 20),
+            Icon(
+              Icons.lock_rounded,
+              color: ThalabPalette.readable(context, tool.color),
+              size: 20,
+            ),
             const SizedBox(width: 8),
-            const MoreOpenArrow(color: MoreSunny.peach),
+            MoreOpenArrow(color: tool.color),
           ],
         ),
       ),

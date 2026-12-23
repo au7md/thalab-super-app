@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../core/design/thalab_design.dart';
 
 // أنماط ثابتة تُبنى مرة واحدة: التنظيف والتطبيع يعملان على كل
 // عنوان في فلترة وفرز المكتبات الكبيرة.
@@ -49,12 +48,14 @@ String normalizeArabic(String input) {
 /// غلاف ثابت لكل مقطع: نفس الاسم يعطي دايماً نفس الألوان.
 List<Color> audioCoverColors(String seed) {
   final palettes = <List<Color>>[
-    [MusicSunny.emberDeep, MusicSunny.ember],
-    [MusicSunny.sageDeep, MusicSunny.clay],
-    [MusicSunny.goldDeep, MusicSunny.emberDeep],
-    [MusicSunny.night, MusicSunny.nightSoft],
-    [MusicSunny.clay, MusicSunny.ember],
-    [MusicSunny.sageDeep, MusicSunny.goldDeep],
+    // أغلفة هادئة على طريقة رفيق: طيني/مريمية/ذهبي مطفي،
+    // بلا جمر أو برتقالي صارخ.
+    [const Color(0xFF6E5540), const Color(0xFF86664C)],
+    [const Color(0xFF4F5B45), const Color(0xFF68755A)],
+    [const Color(0xFF7A5F33), const Color(0xFF85683C)],
+    [const Color(0xFF3E362F), const Color(0xFF574A3F)],
+    [const Color(0xFF7A5B47), const Color(0xFF82634D)],
+    [const Color(0xFF4C5844), const Color(0xFF6E5F3D)],
   ];
   final h = seed.codeUnits.fold<int>(0, (a, b) => a + b);
   return palettes[h % palettes.length];

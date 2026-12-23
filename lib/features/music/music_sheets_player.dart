@@ -246,8 +246,8 @@ class _FullPlayerState extends State<_FullPlayer>
             ),
             boxShadow: [
               BoxShadow(
-                color: colors[0].withValues(alpha: 0.32),
-                blurRadius: 24,
+                color: Colors.black.withValues(alpha: 0.10),
+                blurRadius: 16,
                 offset: const Offset(0, 8),
               ),
             ],
@@ -429,7 +429,7 @@ class _FullPlayerState extends State<_FullPlayer>
                 BoxShadow(
                   color: Theme.of(context).brightness == Brightness.dark
                       ? Colors.black.withValues(alpha: 0.36)
-                      : ThalabTheme.foxOrange.withValues(alpha: 0.38),
+                      : Colors.black.withValues(alpha: 0.10),
                   blurRadius: 18,
                   offset: const Offset(0, 7),
                 ),
