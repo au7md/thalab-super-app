@@ -5,8 +5,6 @@
 // تخزين where/نوع الخطأ منقّحين، وظهورهم في التصدير — وإن التسجيل فعلاً
 // موجود في التسع مواضع بتاعة البيانات بس.
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -311,9 +309,6 @@ void main() {
       'lib/features/rafiq/quran_tafsir_data.dart': [
         'quran:tafsir-asset',
         'quran:tafsir-docs',
-      ],
-      'lib/features/rafiq/quran_reader_verse_sheet.dart': [
-        'quran:tafsir-rights-link',
       ],
       'lib/features/rafiq/quran_mushaf_data.dart': [
         'quran:recent-decode',

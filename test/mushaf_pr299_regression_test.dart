@@ -1,0 +1,187 @@
+// انحدار مراجعة PR #299: نطاق الاستماع في المشغّل الفوري
+// والشيت معًا، ومصالحة l10n مع مفاتيح الويدجت (#300/#301)
+// فلا يمسح دفع المصحف مفاتيح غيره، والأخطاء الصغيرة
+// الموثقة (عنوان/تنزيل الشيت، استئناف الإعدادات وانعكاس
+// الشيخ، حالة أيقونة العلامة، قالب/مقاس المشاركة القديم).
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:thalab_app/features/rafiq/quran_screen.dart';
+
+import 'support/lib_source.dart';
+
+void main() {
+  group('نطاق الاستماع', () {
+    test('نطاق الآية لا يتقدّم أبدًا', () {
+      expect(
+        quranAudioNextInRange(
+          range: QuranAudioRange.verse,
+          anchorSurah: 2,
+          anchorVerse: 255,
+          surah: 2,
+          verse: 255,
+        ),
+        isNull,
+      );
+    });
+
+    test('نطاق الصفحة يعبر حدّ السورة داخل الصفحة ويقف عند آخرها', () {
+      // صفحة ٦٠٤ فيها الإخلاص والفلق والناس.
+      expect(
+        quranAudioNextInRange(
+          range: QuranAudioRange.page,
+          anchorSurah: 112,
+          anchorVerse: 1,
+          surah: 112,
+          verse: 4,
+        ),
+        (113, 1),
+      );
+      // صفحة ٢ تنتهي عند البقرة ٥، فلا عبور لصفحة ٣.
+      expect(
+        quranAudioNextInRange(
+          range: QuranAudioRange.page,
+          anchorSurah: 2,
+          anchorVerse: 1,
+          surah: 2,
+          verse: 5,
+        ),
+        isNull,
+      );
+    });
+
+    test('نطاق السورة يقف عند آخر آية فيها', () {
+      expect(
+        quranAudioNextInRange(
+          range: QuranAudioRange.surah,
+          anchorSurah: 112,
+          anchorVerse: 1,
+          surah: 112,
+          verse: 3,
+        ),
+        (112, 4),
+      );
+      expect(
+        quranAudioNextInRange(
+          range: QuranAudioRange.surah,
+          anchorSurah: 112,
+          anchorVerse: 1,
+          surah: 112,
+          verse: 4,
+        ),
+        isNull,
+      );
+    });
+
+    test('نطاق الجزء يعبر السور ويقف عند حدّ الجزء', () {
+      expect(
+        quranAudioNextInRange(
+          range: QuranAudioRange.juz,
+          anchorSurah: 112,
+          anchorVerse: 1,
+          surah: 113,
+          verse: 5,
+        ),
+        (114, 1),
+      );
+      // الجزء الأول ينتهي عند البقرة ١٤١.
+      expect(
+        quranAudioNextInRange(
+          range: QuranAudioRange.juz,
+          anchorSurah: 2,
+          anchorVerse: 1,
+          surah: 2,
+          verse: 141,
+        ),
+        isNull,
+      );
+      // آخر آية في المصحف لا تالية لها في أي نطاق.
+      expect(
+        quranAudioNextInRange(
+          range: QuranAudioRange.juz,
+          anchorSurah: 114,
+          anchorVerse: 1,
+          surah: 114,
+          verse: 6,
+        ),
+        isNull,
+      );
+    });
+
+    test('المشغّل الفوري والشيت يستخدمان دالة النطاق نفسها', () {
+      final reader = libSource('lib/features/rafiq/quran_reader.dart');
+      final sheet = libSource('lib/features/rafiq/quran_audio_sheet.dart');
+      expect(reader, contains('quranAudioNextInRange('));
+      expect(reader, contains('_onInstantCompleted'));
+      expect(sheet, contains('quranAudioNextInRange('));
+    });
+  });
+
+  group('مصالحة l10n مع الويدجت', () {
+    Map<String, dynamic> arb(String lang) =>
+        jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync())
+            as Map<String, dynamic>;
+
+    test('لا مفتاح مفقودًا بين العربية والإنجليزية', () {
+      final ar = arb('ar').keys.where((k) => !k.startsWith('@')).toSet();
+      final en = arb('en').keys.where((k) => !k.startsWith('@')).toSet();
+      expect(ar.difference(en), isEmpty);
+      expect(en.difference(ar), isEmpty);
+    });
+
+    test('مفاتيح تخصيص الويدجت باقية ومفاتيح أسلوب الصلاة القديمة محذوفة مع مفاتيح المصحف', () {
+      for (final lang in ['ar', 'en']) {
+        final keys = arb(lang).keys.toSet();
+        expect(
+          keys.where((k) => k.startsWith('widgetCustom')).length,
+          greaterThanOrEqualTo(45),
+          reason: 'widgetCustom في $lang',
+        );
+        for (final key in [
+          'quranAudioRange',
+          'quranAudioRangeJuz',
+          'mushafSavePageBookmark',
+          'mushafCardAddTafsir',
+        ]) {
+          expect(keys, contains(key), reason: '$key في $lang');
+        }
+      }
+      final generated = libSource('lib/l10n/app_localizations.dart');
+      expect(generated, contains('widgetCustomTitle'));
+      expect(generated, isNot(contains('prayerWidgetStyle')));
+      expect(generated, contains('quranAudioRange'));
+    });
+  });
+
+  group('الأخطاء الصغيرة الموثقة', () {
+    test('عنوان الشيت وتنزيله يتبعان السورة الحالية بعد عبور حدّها', () {
+      final sheet = libSource('lib/features/rafiq/quran_audio_sheet.dart');
+      expect(sheet, contains('_delete(_surah)'));
+      expect(sheet, contains('quran.getSurahNameArabic(_surah)'));
+      expect(sheet, isNot(contains('downloadSurah(\n        widget.surahNum')));
+      expect(sheet, contains('final downloadSurah = _surah;'));
+    });
+
+    test('إعدادات المشغّل تستأنف الصوت وتعكس تغيير الشيخ على الكارت', () {
+      final reader = libSource('lib/features/rafiq/quran_reader.dart');
+      expect(reader, contains('final wasPlaying = _instantPlaying;'));
+      expect(reader, contains('if (wasPlaying) await _instantPlayer.play();'));
+      expect(reader, contains('settings.reciterEdition != loadedEdition'));
+      expect(reader, contains('autoplay: _instantPlaying'));
+    });
+
+    test('أيقونة حفظ الصفحة لها حالة ممتلئة عند الحفظ', () {
+      final reader = libSource('lib/features/rafiq/quran_reader.dart');
+      expect(reader, contains('_savedPageBookmarks.contains(_currentPage)'));
+      expect(reader, contains('Icons.bookmark_rounded'));
+    });
+
+    test('قالب/مقاس مشاركة محفوظان قديمان يُقصّان لاختيار ظاهر', () {
+      final share = libSource('lib/features/rafiq/quran_reader_share.dart');
+      expect(share, contains('_visibleTemplates - 1'));
+      expect(share, contains('_visibleSizes - 1'));
+    });
+  });
+}

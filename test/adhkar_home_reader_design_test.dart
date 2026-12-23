@@ -68,7 +68,7 @@ void main() {
     );
     expect(t.takeException(), isNull);
     expect(find.byType(AdhkarScene), findsOneWidget);
-    expect(find.textContaining('أتممت 0 من'), findsOneWidget);
+    expect(find.textContaining('أتممت 0 من'), findsNothing);
     // الاختصارات ثلاثة فقط في سطر المصدر.
     expect(find.byTooltip('تصغير الخط'), findsOneWidget);
     expect(find.byTooltip('تكبير الخط'), findsOneWidget);

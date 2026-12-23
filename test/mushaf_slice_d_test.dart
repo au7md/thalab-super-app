@@ -88,7 +88,7 @@ void main() {
     expect(find.text('تلاوة'), findsNothing);
     expect(find.text('إعدادات المصحف'), findsOneWidget);
     expect(find.text('مظهر الصفحة'), findsOneWidget);
-    expect(find.textContaining('بحث'), findsNothing);
+    expect(find.text('بحث'), findsOneWidget);
     await tester.tapAt(const Offset(20, 20));
     await _pump(tester);
 
@@ -177,9 +177,10 @@ void main() {
     await tester.tap(find.byKey(const Key('mushaf_more_lines')));
     await _pump(tester);
     expect(find.text('تلاوة'), findsNothing);
-    expect(find.text('تفسير'), findsOneWidget);
+    expect(find.text('تفسير الصفحة'), findsOneWidget);
+    expect(find.text('حفظ الصفحة كعلامة'), findsOneWidget);
     expect(find.text('إعدادات المصحف'), findsOneWidget);
-    expect(find.textContaining('بحث'), findsNothing);
+    expect(find.text('بحث'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

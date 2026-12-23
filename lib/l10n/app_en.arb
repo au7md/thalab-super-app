@@ -6084,5 +6084,20 @@
         "type": "int"
       }
     }
-  }
+  },
+  "mushafSearchShort": "Search",
+  "mushafMoreTools": "Page tools",
+  "mushafSavePageBookmark": "Save page as bookmark",
+  "mushafPageBookmarkSaved": "Page saved as bookmark",
+  "mushafPageBookmarkRemoved": "Page bookmark removed",
+  "mushafTafsirPage": "Page tafsir",
+  "mushafHighlightColor": "Verse highlight color",
+  "mushafCardAddTafsir": "Add verse tafsir",
+  "mushafCardAddTafsirSub": "The tafsir appears inside the card as previewed",
+  "mushafSharePageFailed": "Couldn't share the page, try again",
+  "quranAudioRange": "Listening range",
+  "quranAudioRangeVerse": "Verse",
+  "quranAudioRangePage": "Page",
+  "quranAudioRangeSurah": "Surah",
+  "quranAudioRangeJuz": "Juz’"
 }
