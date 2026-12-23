@@ -240,7 +240,7 @@ const _extractedFiles = [
   'lib/features/music/audio_channel_hub.dart',
   // U9أ: الأدوات السريعة (رموز وحدات ثابتة والعرض من ARB).
   'lib/features/more/utilities/quick_tool_bodies.dart',
-  'lib/features/more/utilities/quick_tool_bodies_text.dart',
+  'lib/features/more/utilities/quick_tool_bodies_password.dart',
   'lib/features/more/utilities/quick_tools_math.dart',
   'lib/features/more/utilities/quick_utilities.dart',
   // U9ب: الملف الشخصي والتراخيص والنسخ الاحتياطي.

@@ -18362,7 +18362,7 @@ abstract class AppLocalizations {
   /// No description provided for @developerAboutBody.
   ///
   /// In ar, this message translates to:
-  /// **'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت عربي واحد يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.'**
+  /// **'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت واحد بالعربية والإنجليزية يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.'**
   String get developerAboutBody;
 
   /// No description provided for @developerSectionsTitle.
