@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
+import '../../core/app_routes.dart';
 import '../../core/transitions.dart';
 
 import 'package:flutter/rendering.dart';
@@ -662,7 +663,7 @@ class _QuranScreenState extends State<QuranScreen>
         elevation: 0,
         centerTitle: false,
         toolbarHeight: 58,
-        leadingWidth: 56,
+        leadingWidth: 48,
         leading: Padding(
           padding: const EdgeInsetsDirectional.only(start: 8),
           child: _MushafCircleButton(
@@ -672,14 +673,20 @@ class _QuranScreenState extends State<QuranScreen>
           ),
         ),
         titleSpacing: 4,
-        title: Text(
-          l10n.mushafQuranTitle,
-          style: TextStyle(
-            color: _mushafInk(context),
-            fontSize: 26,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
+        // خمسة اختصارات دائرية بمساحة لمس كاملة؛ العنوان يصغر
+        // على الشاشات الضيقة بدل ما يزاحمها أو يُقصّ.
+        title: MediaQuery.sizeOf(context).width < 360
+            ? const SizedBox.shrink()
+            : Text(
+                l10n.mushafQuranTitle,
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(
+                  color: _mushafInk(context),
+                  fontSize: MediaQuery.sizeOf(context).width < 390 ? 20 : 26,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
         actions: [
           _MushafCircleButton(
             icon: Icons.headphones_rounded,
@@ -697,12 +704,19 @@ class _QuranScreenState extends State<QuranScreen>
             tooltip: l10n.mushafBookmarksFavoritesTitle,
             onPressed: _openFavorites,
           ),
+          // البحث الشامل جنب بحث المصحف، بأيقونة مختلفة عشان
+          // الفرق بين الوجهتين يبقى واضح من أول نظرة.
+          _MushafCircleButton(
+            icon: Icons.manage_search_rounded,
+            tooltip: l10n.searchTitle,
+            onPressed: () => AppRoutes.push(context, AppRoute.search),
+          ),
           _MushafCircleButton(
             icon: Icons.search_rounded,
             tooltip: l10n.mushafSearchTitle,
             onPressed: _openSearch,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
         ],
       ),
       body: Column(
@@ -1027,72 +1041,116 @@ class _QuranRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final titleStyle = amiriTitle
+        ? GoogleFonts.amiri(
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+            color: _mushafInk(context),
+          )
+        : TextStyle(
+            fontSize: 16.5,
+            fontWeight: FontWeight.w900,
+            color: _mushafInk(context),
+          );
+    final metaStyle = TextStyle(color: _mushafMuted(context), fontSize: 13);
     return _MushafCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       onTap: onTap,
       onLongPress: onLongPress,
-      child: Row(
-        children: [
-          _HexBadge(text: number),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: amiriTitle
-                  ? GoogleFonts.amiri(
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                      color: _mushafInk(context),
-                    )
-                  : TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w900,
-                      color: _mushafInk(context),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // عند أكبر خط أو عرض ضيق تنزل البيانات تحت العنوان بدل
+          // ما تزاحم شارة «أنت هنا» وتفيض الصف.
+          final compact =
+              constraints.maxWidth < 300 ||
+              MediaQuery.textScalerOf(context).scale(1) > 1.3;
+          return Row(
+            children: [
+              _HexBadge(text: number),
+              SizedBox(width: compact ? 10 : 14),
+              Expanded(
+                child: compact
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: titleStyle,
+                          ),
+                          Text(
+                            trailing ?? meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: metaStyle,
+                          ),
+                        ],
+                      )
+                    : Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: titleStyle,
+                      ),
+              ),
+              if (current) ...[
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
                     ),
-            ),
-          ),
-          if (current) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: _mushafPeach(context),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Text(
-                l10n.mushafYouAreHere,
-                style: TextStyle(
-                  color: _mushafIsDark(context)
-                      ? ThalabPalette.peach
-                      : ThalabPalette.ember,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w900,
+                    decoration: BoxDecoration(
+                      color: _mushafPeach(context),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      l10n.mushafYouAreHere,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _mushafIsDark(context)
+                            ? ThalabPalette.peach
+                            : ThalabPalette.ember,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-          ],
-          Text(
-            trailing ?? meta,
-            maxLines: 1,
-            style: TextStyle(color: _mushafMuted(context), fontSize: 13),
-          ),
-          if (onFav != null)
-            IconButton(
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              tooltip: isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
-              icon: Icon(
-                isFav ? Icons.star_rounded : Icons.star_border_rounded,
-                color: isFav
-                    ? ThalabPalette.orange
-                    : _mushafMuted(context).withValues(alpha: 0.55),
-                size: 21,
-              ),
-              onPressed: onFav,
-            ),
-        ],
+                const SizedBox(width: 8),
+              ],
+              if (!compact)
+                Flexible(
+                  child: Text(
+                    trailing ?? meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: metaStyle,
+                  ),
+                ),
+              if (onFav != null)
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  tooltip: isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
+                  icon: Icon(
+                    isFav ? Icons.star_rounded : Icons.star_border_rounded,
+                    color: isFav
+                        ? ThalabPalette.orange
+                        : _mushafMuted(context).withValues(alpha: 0.55),
+                    size: 21,
+                  ),
+                  onPressed: onFav,
+                ),
+            ],
+          );
+        },
       ),
     );
   }

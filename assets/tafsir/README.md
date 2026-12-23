@@ -6,7 +6,7 @@
 ## من فين جاء
 
 - الجهة: مجمع الملك فهد لطباعة المصحف الشريف (المدينة المنورة).
-- المصدر الذي نُزِّل منه: صفحة المورد على Quranic Universal Library،
+- المصدر الذي نُزِّل منه: صفحة المورد على Quranic Universal Library (QUL) التابعة لـTarteel،
   `https://qul.tarteel.ai/resources/tafsir/tafsir-muyassar`.
 - تاريخ التنزيل: 2026-12-21.
 - بصمة الملف كما نُزِّل: `sha256 091e857e8f88142b20e7a38ffc0075cb9c3b92a07dcf66376dbe1cdd1fa2848e`.

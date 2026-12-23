@@ -1304,7 +1304,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourcesTafsirNote.
   ///
   /// In ar, this message translates to:
-  /// **'«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.'**
+  /// **'«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، ونُزِّل نصه من مورد QUL (Quranic Universal Library) التابع لـTarteel، محزَّم بلا أي تعديل على نصه.'**
   String get sourcesTafsirNote;
 
   /// No description provided for @sourcesTafsirLink.
@@ -1316,7 +1316,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourcesTafsirSourceLink.
   ///
   /// In ar, this message translates to:
-  /// **'صفحة المورد اللي نُزِّل منها النص'**
+  /// **'مورد QUL/Tarteel اللي نُزِّل منه النص'**
   String get sourcesTafsirSourceLink;
 
   /// No description provided for @sourcesAudioSection.
@@ -6730,12 +6730,6 @@ abstract class AppLocalizations {
   /// **'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.'**
   String get developerDuaBody;
 
-  /// No description provided for @developerDuaButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'آمين • دعوة صادقة'**
-  String get developerDuaButton;
-
   /// No description provided for @developerContactTitle.
   ///
   /// In ar, this message translates to:
@@ -8372,7 +8366,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafTafsirRights.
   ///
   /// In ar, this message translates to:
-  /// **'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.'**
+  /// **'المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.'**
   String get mushafTafsirRights;
 
   /// No description provided for @quranAudioTitle.
@@ -13238,7 +13232,7 @@ abstract class AppLocalizations {
   /// No description provided for @releaseNote120Widgets.
   ///
   /// In ar, this message translates to:
-  /// **'تسع ويدجت للشاشة الرئيسية تتبع وضع التطبيق ولونه.'**
+  /// **'أربع ويدجت عملية للشاشة الرئيسية تتبع وضع التطبيق ولونه.'**
   String get releaseNote120Widgets;
 
   /// No description provided for @releaseNote120Hardening.

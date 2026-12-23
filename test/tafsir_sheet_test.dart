@@ -1,5 +1,5 @@
-// التفسير الميسر: النص الكامل محزَّم داخل التطبيق كما نُزِّل من مجمع
-// الملك فهد لطباعة المصحف الشريف، بلا أي تعديل، ويُعرض بنسبة صريحة
+// التفسير الميسر: عمل مجمع الملك فهد، والنص الكامل محزَّم داخل
+// التطبيق كما نُزِّل من مورد QUL/Tarteel، بلا أي تعديل، ويُعرض بنسبة صريحة
 // مع سطر حقوق ورابط بيان. الاختبار بيثبت الحزمة والقراءة والنسبة
 // وغياب حالة «مش متاح» القديمة.
 
@@ -42,7 +42,8 @@ void main() {
   test('كارت تفسير هادئ بمصدر فقط وأيقونة نسخ صغيرة', () {
     final ar = File('lib/l10n/app_ar.arb').readAsStringSync();
     expect(ar, contains('mushafTafsirRights'));
-    expect(ar, contains('مجمع الملك فهد لطباعة المصحف الشريف'));
+    expect(ar, contains('مجمع الملك فهد'));
+    expect(ar, contains('QUL/Tarteel'));
     expect(ar, contains('mushafCardAddTafsir'));
     final sources = libSource('lib/core/content_sources.dart');
     expect(
