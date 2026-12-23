@@ -80,6 +80,19 @@ void main() {
     await unmountScreen(t);
   });
 
+  testWidgets('كل مجموعة تفتح وتنطوي بضغطتها، وبلا اختصارات علوية', (t) async {
+    await _pump(t);
+    expect(find.text('وضع المظهر'), findsOneWidget);
+    // ضغطة المجموعة المفتوحة تطويها فعلًا.
+    await _tapVisible(t, find.text('المظهر والهوية اللونية'));
+    expect(find.text('وضع المظهر'), findsNothing);
+    // وضغطة ثانية تفتحها من جديد.
+    await _tapVisible(t, find.text('المظهر والهوية اللونية'));
+    expect(find.text('وضع المظهر'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
+
   testWidgets('الوضع الليلي لا يُفعَّل إلا بالتأكيد', (t) async {
     await _pump(t);
     await _tapVisible(t, find.text('ليلي'));

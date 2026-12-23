@@ -500,38 +500,37 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final option in WidgetCustomization.shortcutOptions) ...[
-                  _choiceChip(
-                    context: context,
-                    label: _shortcutLabel(l10n, option),
-                    icon: _shortcutIcon(option),
-                    selected: _custom.shortcuts[slot] == option,
-                    enabled:
-                        _custom.shortcuts[slot] == option ||
-                        !_custom.shortcuts.contains(option),
-                    onTap: _loaded
-                        ? () {
-                            final next = [..._custom.shortcuts];
-                            next[slot] = option;
-                            _update(
-                              _custom.copyWith(
-                                shortcuts:
-                                    WidgetCustomization.normalizeShortcuts(
-                                      next,
-                                    ),
+          // الاختصارات تلتف على سطرين كاملة بلا تمرير أفقي
+          // يقصّها أو يخفي آخرها.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final option in WidgetCustomization.shortcutOptions) ...[
+                _choiceChip(
+                  context: context,
+                  label: _shortcutLabel(l10n, option),
+                  icon: _shortcutIcon(option),
+                  selected: _custom.shortcuts[slot] == option,
+                  enabled:
+                      _custom.shortcuts[slot] == option ||
+                      !_custom.shortcuts.contains(option),
+                  onTap: _loaded
+                      ? () {
+                          final next = [..._custom.shortcuts];
+                          next[slot] = option;
+                          _update(
+                            _custom.copyWith(
+                              shortcuts: WidgetCustomization.normalizeShortcuts(
+                                next,
                               ),
-                            );
-                          }
-                        : null,
-                  ),
-                  const SizedBox(width: 8),
-                ],
+                            ),
+                          );
+                        }
+                      : null,
+                ),
               ],
-            ),
+            ],
           ),
         ],
       ],
@@ -641,7 +640,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
       (Icons.dark_mode_rounded, l10n.prayerIsha, times[5]),
     ];
     return Container(
-      height: 178,
+      constraints: const BoxConstraints(minHeight: 178),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: _widgetDecoration(),
       child: Column(
@@ -748,7 +747,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
               ),
             ],
           ),
-          const Spacer(),
+          const SizedBox(height: 14),
           Row(
             children: [
               for (var i = 0; i < prayers.length; i++) ...[
@@ -814,7 +813,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
   Widget _audioPreview(BuildContext context, AppLocalizations l10n) {
     final palette = _custom.palette;
     return Container(
-      height: 80,
+      constraints: const BoxConstraints(minHeight: 80),
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       decoration: _widgetDecoration(),
       child: Row(
@@ -900,7 +899,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
   Widget _shortcutsPreview(BuildContext context, AppLocalizations l10n) {
     final palette = _custom.palette;
     return Container(
-      height: 178,
+      constraints: const BoxConstraints(minHeight: 178),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: _widgetDecoration(),
       child: Column(
@@ -964,7 +963,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
   Widget _ramadanPreview(BuildContext context, AppLocalizations l10n) {
     final palette = _custom.palette;
     return Container(
-      height: 178,
+      constraints: const BoxConstraints(minHeight: 178),
       padding: const EdgeInsets.all(16),
       decoration: _widgetDecoration(),
       child: Column(

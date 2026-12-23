@@ -397,107 +397,104 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final photoBytes = _profilePhotoBytes;
     final greeting = LocaleFormat.greeting(l10n, DateTime.now().hour);
     final bio = _hub.profileBio.trim();
-    // بطاقة الهوية تتمدد لتصبح شاشة الملف (OpenContainer)،
-    // وعند الرجوع تتحدث بياناتها كما كان الدفع العادي يفعل.
-    return ThalabOpenCard(
-      openBuilder: (_) => const UserProfileScreen(),
-      onClosed: () {
+    // فتح الملف بانتقال هادئ بسيط بلا تمدد بطاقة يقفز،
+    // وعند الرجوع تتحدث بيانات الهوية.
+    return PressableScale(
+      key: const ValueKey('more-identity'),
+      onTap: () async {
+        await Navigator.push(
+          context,
+          ThalabPageRoute(builder: (_) => const UserProfileScreen()),
+        );
         if (mounted) _hub.refresh();
       },
-      closedBuilder: (context, open) => PressableScale(
-        key: const ValueKey('more-identity'),
-        onTap: open,
-        semanticLabel: l10n.profileTitle,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-          decoration: BoxDecoration(
-            gradient: ThalabPalette.heroGradient(context),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                // ليلًا ظل أسود هادئ لا توهّج بلون التمييز.
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.black.withValues(alpha: 0.36)
-                    : Theme.of(context).colorScheme.primary
-                          .withValues(alpha: 0.30),
-                blurRadius: 18,
-                offset: const Offset(0, 7),
+      semanticLabel: l10n.profileTitle,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: ThalabPalette.heroGradient(context),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              // ليلًا ظل أسود هادئ لا توهّج بلون التمييز.
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.black.withValues(alpha: 0.36)
+                  : Theme.of(context).colorScheme.primary
+                        .withValues(alpha: 0.30),
+              blurRadius: 18,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // صورة المستخدم من جهازه إن اختارها، وإلا تعبير الثعلب؛
+            // حذفها من الملف يرجع بالتعبير هنا تلقائيًا.
+            if (photoBytes != null)
+              Stack(
+                alignment: AlignmentDirectional.bottomEnd,
+                children: [
+                  CircleAvatar(
+                    radius: 26,
+                    backgroundImage: MemoryImage(photoBytes),
+                  ),
+                  Container(
+                    width: 18,
+                    height: 18,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: expression.badgeColor.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Icon(
+                      expression.badgeIcon,
+                      size: 11,
+                      color: expression.badgeColor,
+                    ),
+                  ),
+                ],
+              )
+            else
+              FoxExpressionAvatar(expression: expression, size: 44),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _hub.userName.isEmpty
+                        ? greeting
+                        : l10n.moreHubGreetingWithName(greeting, _hub.userName),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ThalabPalette.onHero(context),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    bio.isNotEmpty ? bio : _dateLine(l10n),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ThalabPalette.onHero(context)
+                          .withValues(alpha: 0.85),
+                      fontSize: 13,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // صورة المستخدم من جهازه إن اختارها، وإلا تعبير الثعلب؛
-              // حذفها من الملف يرجع بالتعبير هنا تلقائيًا.
-              if (photoBytes != null)
-                Stack(
-                  alignment: AlignmentDirectional.bottomEnd,
-                  children: [
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundImage: MemoryImage(photoBytes),
-                    ),
-                    Container(
-                      width: 18,
-                      height: 18,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: expression.badgeColor.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: Icon(
-                        expression.badgeIcon,
-                        size: 11,
-                        color: expression.badgeColor,
-                      ),
-                    ),
-                  ],
-                )
-              else
-                FoxExpressionAvatar(expression: expression, size: 44),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _hub.userName.isEmpty
-                          ? greeting
-                          : l10n.moreHubGreetingWithName(
-                              greeting,
-                              _hub.userName,
-                            ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: ThalabPalette.onHero(context),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      bio.isNotEmpty ? bio : _dateLine(l10n),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: ThalabPalette.onHero(context)
-                            .withValues(alpha: 0.85),
-                        fontSize: 13,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              const MoreOpenArrow(color: MoreSunny.emberDeep),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            const MoreOpenArrow(color: MoreSunny.emberDeep),
+          ],
         ),
       ),
     );

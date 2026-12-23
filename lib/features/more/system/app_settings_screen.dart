@@ -31,8 +31,8 @@ import 'widget_customization_screen.dart';
 part 'app_settings_appearance_part.dart';
 
 /// إعدادات جديدة بالكامل بأمر أحمد: مجموعات مرتبة قابلة للطي
-/// (واحدة مفتوحة في كل مرة فلا شاشة طويلة على الفاضي)، وملخص
-/// اختياراتك الحالية في الأعلى، وكل تغيير كبير — الوضع واللون
+/// (واحدة مفتوحة في كل مرة وتُطوى بضغطتها فلا شاشة طويلة)،
+/// وكل تغيير كبير — الوضع واللون
 /// والخط وحجمه واللغة — اختيار معلّق لا يُفعَّل إلا بزر تأكيد،
 /// وبلا «حسب الجهاز» نهائيًا: فاتح أو ليلي صريحان.
 ///
@@ -68,7 +68,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
 
   /// المجموعة المفتوحة وحدها؛ الباقي مطوي بملخصه، فالشاشة
   /// قصيرة مرتبة بدل قائمة طويلة على الفاضي.
-  SettingsSection _openGroup = SettingsSection.appearance;
+  SettingsSection? _openGroup = SettingsSection.appearance;
 
   final _searchCtrl = TextEditingController();
   String _query = '';
@@ -554,7 +554,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final header = PressableScale(
       onTap: () {
         Haptics.selectionClick();
-        setState(() => _openGroup = section);
+        // ضغطة المجموعة المفتوحة تطويها، والمطوية تفتحها
+        // وتطوي غيرها: كل مجموعة تفتح وتنطوي بثبات.
+        setState(() => _openGroup = open ? null : section);
       },
       semanticLabel: _sectionTitleText(l10n, section),
       selected: open,
@@ -635,71 +637,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     );
   }
 
-  /// ملخص اختياراتك الحالية في رقائق هادئة أعلى المجموعات.
-  Widget _summaryChips(AppLocalizations l10n) {
-    Widget chip(IconData icon, String label) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-      decoration: BoxDecoration(
-        color: MoreCornerColors.settings.withValues(alpha: 0.12),
-        borderRadius: ThalabRadius.pillAll,
-        border: Border.all(color: ThalabPalette.border(context)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            size: 15,
-            color: ThalabPalette.readable(context, MoreCornerColors.settings),
-          ),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: ThalabType.bodySm,
-              fontWeight: ThalabType.bold,
-              color: ThalabPalette.text(context),
-            ),
-          ),
-        ],
-      ),
-    );
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: ThemeController.instance.mode,
-      builder: (_, mode, __) => ValueListenableBuilder<ThalabFont>(
-        valueListenable: ThemeController.instance.font,
-        builder: (_, font, __) => ValueListenableBuilder<Locale>(
-          valueListenable: LocaleController.instance.locale,
-          builder: (_, locale, __) => Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              chip(
-                mode == ThemeMode.dark
-                    ? Icons.dark_mode_rounded
-                    : Icons.light_mode_rounded,
-                _plainLabel(
-                  mode == ThemeMode.dark ? l10n.themeDark : l10n.themeLight,
-                ),
-              ),
-              chip(Icons.text_fields_rounded, font.family),
-              chip(
-                Icons.language_rounded,
-                locale.languageCode == 'en'
-                    ? l10n.settingsLanguageEnglish
-                    : l10n.settingsLanguageArabic,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   List<Widget> _allGroups(AppLocalizations l10n) {
     return [
-      _summaryChips(l10n),
-      const SizedBox(height: 16),
       _group(l10n, SettingsSection.appearance, [
         _appearanceCard(l10n),
         moreCornerGap,
