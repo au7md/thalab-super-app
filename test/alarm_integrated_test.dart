@@ -585,6 +585,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const ValueKey('alarm-save')), findsOneWidget);
+      expect(find.text('التكرار'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('alarm-save')));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 300)),
@@ -622,6 +623,8 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(dateButton);
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(dateButton);
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 400));
@@ -689,8 +692,18 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('المنبّه'), findsOneWidget);
+    expect(find.text('استيقاظ دقيق، بلا ازدحام'), findsOneWidget);
     expect(find.textContaining('محاضرة الصبح'), findsWidgets);
     expect(find.text('ملفاتي'), findsOneWidget);
+    expect(find.text('منبّه واحد'), findsOneWidget);
+    // الملفات كلها في صف واحد مرتب كما التصور المعتمد.
+    final allDy = tester.getTopLeft(find.text('الكل')).dy;
+    expect(tester.getTopLeft(find.text('دراسة')).dy, closeTo(allDy, 3));
+    expect(tester.getTopLeft(find.text('عام')).dy, closeTo(allDy, 3));
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('نظامك بهدوء'), findsOneWidget);
+    expect(find.text('وضع الإجازة'), findsOneWidget);
     expect(find.byKey(const ValueKey('alarm-add')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);

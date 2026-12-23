@@ -11258,6 +11258,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmTitle => 'Alarm';
 
   @override
+  String get alarmSubtitleCalm => 'Precise wake-ups, uncluttered';
+
+  @override
+  String get alarmToday => 'Today';
+
+  @override
+  String get alarmTomorrow => 'Tomorrow';
+
+  @override
+  String get alarmSystemCalm => 'Your system, calmly';
+
+  @override
+  String alarmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alarms',
+      one: '1 alarm',
+      zero: 'No alarms',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alarmLongPressNote =>
+      'Works locked and after reboot. Long-press to skip next, duplicate, or delete.';
+
+  @override
+  String get alarmVacationOff => 'Off · holiday skip follows each alarm';
+
+  @override
   String get alarmNext => 'Next alarm';
 
   @override
