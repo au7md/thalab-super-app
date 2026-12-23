@@ -140,11 +140,8 @@ void main() {
         expect(MoreRegistry.byId('notes'), isNotNull);
         expect(MoreRegistry.byId('percent'), isNull);
         expect(MoreRegistry.byId('date_diff'), isNull);
-        expect(MoreRegistry.smallTools.map((t) => t.id), [
-          'age',
-          'password',
-          'text',
-        ]);
+        expect(MoreRegistry.smallTools.map((t) => t.id), ['age', 'password']);
+        expect(MoreRegistry.byId('text'), isNull);
       },
     );
 

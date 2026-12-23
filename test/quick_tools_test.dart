@@ -116,25 +116,7 @@ void main() {
     });
   });
 
-  group('النص', () {
-    test('رموز تعبيرية لا تتضاعف وعلامات الترقيم ليست كلمات', () {
-      final st = analyzeText('مرحبًا 👋 بالعالم !');
-      expect(st.words, 2);
-      expect(st.chars, 'مرحبًا 👋 بالعالم !'.runes.length);
-    });
-    test('فقرات بسطر فارغ وأسطر منفصلة', () {
-      final st = analyzeText('سطر أول\nسطر ثانٍ\n\nفقرة جديدة.');
-      expect(st.paragraphs, 2);
-      expect(st.lines, 3);
-      expect(st.sentences, 3);
-    });
-    test('فارغ كله أصفار', () {
-      final st = analyzeText('   ');
-      expect((st.words, st.chars, st.paragraphs), (0, 0, 0));
-    });
-  });
-
-  testWidgets('الأدوات الثلاث كروت مستقلة وبلا نسبة أو فرق تواريخ', (
+  testWidgets('الأداتان كروت مستقلة وبلا محلل نصوص أو نسبة أو فرق تواريخ', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -153,25 +135,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('حاسبة العمر'), findsOneWidget);
     expect(find.text('كلمات المرور'), findsOneWidget);
-    expect(find.text('محلل النصوص'), findsOneWidget);
+    expect(find.text('محلل النصوص'), findsNothing);
     expect(find.textContaining('النسبة المئوية'), findsNothing);
     expect(find.textContaining('فرق التواريخ'), findsNothing);
     // سهم فتح لكل كارت، وأيقونة موحّدة الأسلوب لكل أداة.
-    expect(find.byIcon(Icons.chevron_left_rounded), findsNWidgets(3));
+    expect(find.byIcon(Icons.chevron_left_rounded), findsNWidgets(2));
     expect(find.byIcon(QuickUtilitiesSheet.ageIcon), findsOneWidget);
     expect(find.byIcon(QuickUtilitiesSheet.passwordIcon), findsOneWidget);
-    expect(find.byIcon(QuickUtilitiesSheet.textIcon), findsOneWidget);
 
     // كل أداة تفتح شاشتها المستقلة.
     await tester.tap(find.text('حاسبة العمر'));
     await tester.pumpAndSettle();
     expect(find.text('حاسبة العمر الدقيق'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('محلل النصوص'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
     await tester.pumpAndSettle();
   });

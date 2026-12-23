@@ -3263,9 +3263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickPasswordTitle => 'Password generator';
 
   @override
-  String get quickTextTitle => 'Text analyzer';
-
-  @override
   String get passwordNotStored =>
       'Generated on your device only; never stored, logged, or backed up.';
 
@@ -4694,12 +4691,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreToolPasswordSubtitle => 'Strong password generator';
-
-  @override
-  String get moreToolTextTitle => 'Text analyzer';
-
-  @override
-  String get moreToolTextSubtitle => 'Words, characters, and reading time';
 
   @override
   String get moreToolQrTitle => 'QR code maker';
@@ -7544,73 +7535,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passwordExcludeAmbiguous =>
       'Exclude similar characters (O 0 l 1 I)';
-
-  @override
-  String textSecondsShort(int seconds) {
-    return '${seconds}s';
-  }
-
-  @override
-  String textMinutesShort(int minutes) {
-    return '${minutes}m';
-  }
-
-  @override
-  String textMinutesSecondsShort(int minutes, int seconds) {
-    return '${minutes}m ${seconds}s';
-  }
-
-  @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
-    return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
-  }
-
-  @override
-  String get textInputLabel => 'Text';
-
-  @override
-  String get textInputHint => 'Type or paste text here...';
-
-  @override
-  String get textPaste => 'Paste';
-
-  @override
-  String get textClear => 'Clear';
-
-  @override
-  String get textStatWords => 'Words';
-
-  @override
-  String get textStatChars => 'Characters';
-
-  @override
-  String get textStatNoSpaces => 'Without spaces';
-
-  @override
-  String get textStatSentences => 'Sentences';
-
-  @override
-  String get textStatParagraphs => 'Paragraphs';
-
-  @override
-  String get textStatLines => 'Lines';
-
-  @override
-  String get textStatReadingTime => 'Reading time';
-
-  @override
-  String get textStatSpeakingTime => 'Speaking time';
-
-  @override
-  String get textTimesHint =>
-      'Reading and speaking times are approximate (180 and 130 words/minute), and characters are counted by Unicode code points so emoji are not double-counted.';
 
   @override
   String percentValue(String value) {
