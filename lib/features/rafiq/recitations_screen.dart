@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
 import 'quran_screen.dart';
@@ -812,7 +813,14 @@ class _ReciterScreenState extends State<_ReciterScreen> {
                         if (mounted) setState(() => _downloading[surah] = f);
                       },
                     );
-                  } catch (_) {
+                  } catch (e) {
+                    ErrorLog.instance.record(
+                      'recitations: surah download failed',
+                      StackTrace.current,
+                      kind: 'recitations',
+                      where: 'recitations:download-surah',
+                      errorType: '${e.runtimeType}',
+                    );
                     if (mounted && context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(l10n.quranAudioPlayFailed)),

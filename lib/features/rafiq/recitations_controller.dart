@@ -12,6 +12,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/arabic_text.dart';
 import '../../core/error_log.dart';
 import '../music/music_controller.dart';
 import 'quran_screen.dart';
@@ -58,22 +59,10 @@ class RecitationResume {
   });
 }
 
-/// تطبيع بحث عربي/إنجليزي بسيط: همزات وتاء مربوطة وتشكيل.
-String recitationsNormalize(String s) {
-  var out = s.toLowerCase().trim();
-  const map = {
-    'إ': 'ا',
-    'أ': 'ا',
-    'آ': 'ا',
-    'ة': 'ه',
-    'ى': 'ي',
-    'ؤ': 'و',
-    'ئ': 'ي',
-  };
-  map.forEach((k, v) => out = out.replaceAll(k, v));
-  out = out.replaceAll(RegExp(r'[\u064B-\u0652\u0640]'), '');
-  return out;
-}
+/// تطبيع بحث عربي/إنجليزي: المرجع الموحّد في arabic_text
+/// (همزات وتاء مربوطة وتشكيل) مع إزالة التطويل.
+String recitationsNormalize(String s) =>
+    normalizeArabic(s).replaceAll('\u0640', '');
 
 /// بحث القرّاء بالاسم عربيًا وإنجليزيًا.
 List<QuranReciter> searchReciters(String query) {
@@ -139,6 +128,12 @@ class RecitationsController extends ChangeNotifier {
   StreamSubscription<Duration>? _posSub;
   StreamSubscription<PlayerState>? _stateSub;
   bool _handlingComplete = false;
+
+  /// آية بداية الاستماع: حدّ النطاق يُحسب منها فلا ينزلق.
+  (int, int)? _rangeAnchor;
+
+  /// مرات تكرار الآية الحالية المتبقية قبل الانتقال.
+  int _repeatsLeft = 0;
 
   bool get isPlaying => player.playing;
   bool get hasCurrent => current != null;
@@ -282,9 +277,15 @@ class RecitationsController extends ChangeNotifier {
 
   Future<void> saveSettings(QuranAudioSettings next) async {
     settings = next;
+    _resetRepeats();
     await next.save();
     await player.setSpeed(next.speed);
     notifyListeners();
+  }
+
+  void _resetRepeats() {
+    final times = settings.repeatAyahTimes;
+    _repeatsLeft = times > 0 ? times - 1 : 0;
   }
 
   void setShuffle(bool value) {
@@ -319,6 +320,8 @@ class RecitationsController extends ChangeNotifier {
       queue = [item];
       queueIndex = 0;
     }
+    _rangeAnchor = (item.surah, verse);
+    _resetRepeats();
     await _start(item, verse: verse, positionSeconds: positionSeconds);
   }
 
@@ -443,6 +446,8 @@ class RecitationsController extends ChangeNotifier {
     if (ayahMode) {
       final nextVerse = currentVerse + delta;
       if (nextVerse >= 1 && nextVerse <= quran.getVerseCount(item.surah)) {
+        _rangeAnchor = (item.surah, nextVerse);
+        _resetRepeats();
         await _start(item, verse: nextVerse);
         return;
       }
@@ -455,6 +460,8 @@ class RecitationsController extends ChangeNotifier {
     }
     if (nextIndex < 0 || nextIndex >= queue.length) return;
     queueIndex = nextIndex;
+    _rangeAnchor = (queue[queueIndex].surah, 1);
+    _resetRepeats();
     await _start(queue[queueIndex]);
   }
 
@@ -464,16 +471,50 @@ class RecitationsController extends ChangeNotifier {
     try {
       final item = current!;
       final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
-      if (settings.repeat == QuranAudioRepeat.ayah && ayahMode) {
+      if (settings.repeat == QuranAudioRepeat.ayah &&
+          ayahMode &&
+          (settings.repeatAyahTimes == 0 || _repeatsLeft > 0)) {
+        if (_repeatsLeft > 0) _repeatsLeft--;
         await _start(item, verse: currentVerse);
         return;
       }
-      if (ayahMode && currentVerse < quran.getVerseCount(item.surah)) {
-        if (settings.pauseBetweenAyahs) {
-          await Future<void>.delayed(Duration(seconds: settings.pauseSeconds));
+      if (ayahMode) {
+        final anchor = _rangeAnchor ?? (item.surah, currentVerse);
+        final next = quranAudioNextInRange(
+          range: settings.range,
+          anchorSurah: anchor.$1,
+          anchorVerse: anchor.$2,
+          surah: item.surah,
+          verse: currentVerse,
+        );
+        if (next != null) {
+          if (settings.pauseBetweenAyahs) {
+            await Future<void>.delayed(
+              Duration(seconds: settings.pauseSeconds),
+            );
+          }
+          _resetRepeats();
+          final nextItem = next.$1 == item.surah
+              ? item
+              : RecitationItem(item.edition, next.$1);
+          if (next.$1 != item.surah) {
+            // عبور حدّ سورة داخل صفحة/جزء: العنصر الحالي يتبع
+            // الآية فلا يبقى اسم السورة القديمة في المشغّل.
+            final idx = queue.indexOf(nextItem);
+            if (idx >= 0) queueIndex = idx;
+          }
+          await _start(nextItem, verse: next.$2);
+          return;
         }
-        await _start(item, verse: currentVerse + 1);
-        return;
+        // حدّ النطاق: آية/صفحة/جزء يقف عند حدّه، أما نطاق
+        // السورة فقد أتمّ عنصر الطابور فينتقل للتالي أدناه،
+        // وتكرار السورة يعالج قبل الطابور.
+        if (settings.range != QuranAudioRange.surah &&
+            settings.repeat != QuranAudioRepeat.surah) {
+          await _saveResumeNow();
+          notifyListeners();
+          return;
+        }
       }
       if (settings.repeat == QuranAudioRepeat.surah) {
         await _start(item);
