@@ -271,7 +271,9 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
                     isFav
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
-                    color: isFav ? GallerySunny.ember : Colors.white,
+                    color: isFav
+                        ? ThalabPalette.accentReadable(context)
+                        : Colors.white,
                   ),
                   onPressed: () => _toggleFavorite(a),
                 ),

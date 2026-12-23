@@ -54,21 +54,26 @@ class _SkyBackdropPainter extends CustomPainter {
     final rect = Offset.zero & size;
 
     if (!dark) {
-      // الأساس المصفرّ المعتمد: دفء خفيف أعلى الشاشة يستقر
-      // على الأبيض المصفرّ قبل منطقة البطاقات.
+      // الأساس المصفرّ المعتمد لبرتقالي الثعلب: دفء خفيف أعلى
+      // الشاشة يستقر على الأبيض المصفرّ قبل منطقة البطاقات.
+      // لون آخر مختار يصبغ الأساس نفسه بلمسته حتى لا تبقى
+      // الخلفية صفراء برتقالية فوق اختيار أخضر/أزرق.
+      final fox = accent == const Color(0xFFF36B21);
+      Color stop(Color base, double a) =>
+          fox ? base : Color.alphaBlend(secondary.withValues(alpha: a), base);
       canvas.drawRect(
         rect,
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFFFF6E3),
-              Color(0xFFFDF1DA),
-              Color(0xFFFBF4E6),
-              Color(0xFFFAF3E7),
+              stop(const Color(0xFFFFF6E3), 0.16),
+              stop(const Color(0xFFFDF1DA), 0.12),
+              stop(const Color(0xFFFBF4E6), 0.08),
+              stop(const Color(0xFFFAF3E7), 0.06),
             ],
-            stops: [0, 0.30, 0.62, 1],
+            stops: const [0, 0.30, 0.62, 1],
           ).createShader(rect),
       );
       // لمسة الثيم السماوية: بيضاوية واسعة فوق الحافة العليا
@@ -83,7 +88,7 @@ class _SkyBackdropPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: [
-              secondary.withValues(alpha: 0.20),
+              secondary.withValues(alpha: fox ? 0.20 : 0.30),
               secondary.withValues(alpha: 0),
             ],
             stops: const [0, 0.70],
@@ -115,7 +120,9 @@ class _SkyBackdropPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            secondary.withValues(alpha: 0.06),
+            secondary.withValues(
+              alpha: accent == const Color(0xFF96653A) ? 0.06 : 0.13,
+            ),
             secondary.withValues(alpha: 0),
           ],
           stops: const [0, 0.72],

@@ -79,7 +79,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                 enabled: safeAvailable,
                 leading: CircleAvatar(
                   backgroundColor: safeAvailable
-                      ? GallerySunny.orange
+                      ? ThalabPalette.accent(context)
                       : GallerySunny.nightCard,
                   child: Icon(
                     Icons.shield_outlined,
@@ -190,8 +190,8 @@ extension _MediaViewerActions on _MediaViewerScreenState {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               l10n.commonDelete,
-              style: const TextStyle(
-                color: GallerySunny.ember,
+              style: TextStyle(
+                color: ThalabPalette.accentReadable(context),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -333,7 +333,8 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: GallerySunny.orange.withValues(alpha: 0.14),
+                      color: ThalabPalette.accent(context)
+                          .withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
@@ -341,7 +342,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                       children: [
                         Icon(
                           Icons.location_on_outlined,
-                          color: GallerySunny.orange,
+                          color: ThalabPalette.accent(context),
                           size: 20,
                         ),
                         const SizedBox(width: 10),

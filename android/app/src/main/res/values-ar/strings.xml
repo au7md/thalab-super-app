@@ -2,13 +2,11 @@
 <resources>
     <string name="app_name">الثعلب</string>
     <string name="widget_prayer_label">مواقيت الصلاة</string>
-    <string name="widget_ramadan_label">عدّاد رمضان</string>
     <string name="widget_music_label">الصوتيات</string>
     <string name="widget_shortcuts_label">اختصارات الثعلب</string>
     <string name="widget_maghrib">المغرب</string>
     <string name="widget_mushaf">المصحف</string>
     <string name="widget_adhkar">الأذكار</string>
-    <string name="widget_ramadan">رمضان</string>
     <string name="widget_shortcuts">اختصارات</string>
     <string name="widget_qibla">القبلة</string>
     <string name="widget_remaining">متبقٍّ</string>
@@ -23,9 +21,8 @@
     <string name="widget_countdown_sample">5:25:44</string>
     <string name="widget_track_sample">سورة الكهف</string>
     <string name="widget_artist_sample">مشاري راشد العفاسي</string>
-    <string name="widget_ramadan_days_sample">٥٨</string>
-    <string name="widget_ramadan_label_sample">يومًا لرمضان</string>
-    <string name="widget_ramadan_dua">اللهم بلّغنا رمضان</string>
+    <string name="widget_pos_sample">2:18</string>
+    <string name="widget_dur_sample">7:01</string>
     <string name="widget_prayer_fajr">الفجر</string>
     <string name="widget_prayer_sunrise">الشروق</string>
     <string name="widget_prayer_dhuhr">الظهر</string>

@@ -80,6 +80,11 @@ class ErrorLog {
     String? where,
     String? errorType,
   }) {
+    // غياب ملف متوقع (صفحة غير منزّلة، مؤقت نُظّف، ملف نُقل)
+    // جواب فحص لا خطأ: لا يزحم السجل ولا يزيح أخطاء حقيقية.
+    if (errorType == 'PathNotFoundException') {
+      return Future<void>.value();
+    }
     final key = (where == null || where.isEmpty) ? message : where;
     final now = DateTime.now();
     final last = _lastWhere[key];

@@ -198,7 +198,10 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: GallerySunny.orange, width: 2.5),
+              border: Border.all(
+                color: ThalabPalette.accent(context),
+                width: 2.5,
+              ),
               boxShadow: const [
                 BoxShadow(color: Colors.black54, blurRadius: 4),
               ],

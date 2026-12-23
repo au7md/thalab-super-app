@@ -212,9 +212,9 @@ class GalleryMediaTile extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.play_arrow_rounded,
-                        color: GallerySunny.peach,
+                        color: ThalabPalette.accentSecondary(context),
                         size: 13,
                       ),
                       const SizedBox(width: 2),

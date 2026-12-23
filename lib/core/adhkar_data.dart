@@ -532,14 +532,16 @@ class AdhkarRepository {
       reference: 'من تعارّ من الليل فقالها ثم دعا استُجيب له — رواه البخاري',
       count: 1,
       category: 'الاستيقاظ',
-      sourceStatus: DhikrSourceStatus.unverified,
+      source: 'صحيح البخاري 1154',
+      sourceStatus: DhikrSourceStatus.verified,
     ),
     DhikrItem(
       text: 'الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لِي بِذِكْرِهِ.',
       reference: 'رواه الترمذي وحسنه',
       count: 1,
       category: 'الاستيقاظ',
-      sourceStatus: DhikrSourceStatus.unverified,
+      source: 'جامع الترمذي 3401',
+      sourceStatus: DhikrSourceStatus.verified,
     ),
     DhikrItem(
       text: 'إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافِ اللَّيْلِ وَالنَّهَارِ لَآيَاتٍ لِّأُولِي الْأَلْبَابِ ۝ الَّذِينَ يَذْكُرُونَ اللَّهَ قِيَامًا وَقُعُودًا وَعَلَىٰ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَاوَاتِ وَالْأَرْضِ رَبَّنَا مَا خَلَقْتَ هَٰذَا بَاطِلًا سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ.',

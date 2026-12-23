@@ -10,10 +10,11 @@ import org.json.JSONObject
 import java.util.Calendar
 
 // =============================================================================
-// ويدجت الثعلب الأربع فقط «الكحلي العملي» رقم ١ كما اعتمدها أحمد:
-// الصلاة ٤×٢ (في ThalabPrayerCombinedWidget)، الصوتيات ٤×١،
-// الاختصارات ٢×٢ (المصحف/الأذكار/المعرض/المزيد افتراضيًا)،
-// وعدّاد رمضان ٢×٢. لا سبحة ولا «يومي» نهائيًا؛ النسخ القديمة
+// ويدجت الثعلب الثلاث فقط «الكحلي العملي» رقم ١ كما اعتمدها أحمد:
+// الصلاة ٤×٢ (في ThalabPrayerCombinedWidget)، الصوتيات ٤×٢ متكاملة،
+// الاختصارات ٢×٢ (المصحف/الأذكار/المعرض/المزيد افتراضيًا) في المنتقي.
+// رمضان محذوفة نهائيًا من المنتقي والتخصيص؛ نسخها الموضوعة ترسم
+// الاختصارات عبر tombstone. لا سبحة ولا «يومي»؛ النسخ القديمة
 // على الشاشة ترسم الاختصارات عبر tombstone بنفس اسم الصنف.
 // كل درجة تحجيم بنفس السطح والخطوط والتباعدات، بلا فراغ ميت
 // أو قص، وأهداف اللمس 48dp والدائرة المرئية كما في التصور.
@@ -28,30 +29,6 @@ private object W {
 
     fun section(context: Context, name: String): JSONObject? =
         snapshot(context)?.optJSONObject(name)
-
-    fun dayDiffFromSnapshot(context: Context): Int {
-        val day = snapshot(context)?.optString("day") ?: return 0
-        val parts = day.split("-")
-        if (parts.size != 3) return 0
-        val y = parts[0].toIntOrNull() ?: return 0
-        val m = parts[1].toIntOrNull() ?: return 0
-        val d = parts[2].toIntOrNull() ?: return 0
-        val then = Calendar.getInstance().apply {
-            set(y, m - 1, d, 0, 0, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        val now = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        return ((now.timeInMillis - then.timeInMillis) / 86400000L).toInt()
-    }
-
-    fun openAppText(context: Context): String = ThalabLocale.pick(
-        context, "افتح الثعلب لتحديث البيانات", "Open Thalab to refresh"
-    )
 
     fun layout(
         variant: ThalabWidgetTheme.Variant,
@@ -75,20 +52,6 @@ private object W {
         }
     }
 
-    /** تاريخ ميلادي قصير «١٨ فبراير» لتوقّع رمضان. */
-    fun shortDate(context: Context, cal: Calendar): String {
-        val monthsAr =
-            java.text.DateFormatSymbols(java.util.Locale("ar")).months
-        val monthsEn =
-            java.text.DateFormatSymbols(java.util.Locale.ENGLISH).months
-        val day = cal.get(Calendar.DAY_OF_MONTH)
-        val month = cal.get(Calendar.MONTH)
-        return ThalabLocale.pick(
-            context,
-            "${digits(context, day)} ${monthsAr[month]}",
-            "$day ${monthsEn[month]}"
-        )
-    }
 }
 
 // -----------------------------------------------------------------------------
@@ -147,11 +110,6 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
                 ThalabLocale.pick(context, "الصوتيات", "Audio"),
                 "music",
                 R.drawable.widget_navy_ic_music
-            )
-            "ramadan" -> Shortcut(
-                ThalabLocale.pick(context, "رمضان", "Ramadan"),
-                "ramadan",
-                R.drawable.widget_navy_ic_lantern
             )
             else -> Shortcut(
                 ThalabLocale.pick(context, "المصحف", "Mushaf"),
@@ -217,217 +175,12 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
 }
 
 // -----------------------------------------------------------------------------
-// عدّاد رمضان ٢×٢: فانوس وعدد كبير و«يومًا لرمضان» ودعاء هادئ
-// كما في التصور، وفي الشهر يومه والإفطار/السحور من المواقيت.
-// -----------------------------------------------------------------------------
-class ThalabRamadanWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews = ThalabWidgetTheme.responsive(
-        context, manager, appWidgetId
-    ) { variant -> bind(context, variant) }
-
-    private fun bind(
-        context: Context,
-        variant: ThalabWidgetTheme.Variant
-    ): RemoteViews {
-        val views = RemoteViews(
-            context.packageName,
-            W.layout(
-                variant,
-                R.layout.widget_ramadan_wide,
-                R.layout.widget_ramadan_square,
-                R.layout.widget_ramadan_strip
-            )
-        )
-        val custom = ThalabWidgetTheme.custom(context)
-        ThalabWidgetTheme.applyRoot(views, custom)
-        views.setOnClickPendingIntent(
-            R.id.w_root, ThalabWidgetUpdater.openApp(context, "ramadan")
-        )
-        ThalabWidgetTheme.tint(views, R.id.w_icon, custom.accentColor)
-        val wide = variant == ThalabWidgetTheme.Variant.WIDE
-        val strip = variant == ThalabWidgetTheme.Variant.STRIP
-        if (wide) {
-            views.setInt(
-                R.id.w_icon_bg, "setBackgroundResource",
-                ThalabWidgetTheme.circleResource(custom)
-            )
-            ThalabWidgetTheme.visible(views, R.id.w_fox, custom.showFox)
-            ThalabWidgetTheme.applyProgress(
-                views, R.id.w_progress, custom
-            )
-        }
-        val bigSp = if (strip) 32f else 46f
-        val bodySp = if (strip) 14f else 16f
-        fun styleTexts() {
-            ThalabWidgetTheme.text(
-                views, R.id.w_big, custom.ink, bigSp, custom
-            )
-            ThalabWidgetTheme.text(
-                views, R.id.w_body, custom.ink, bodySp, custom
-            )
-            ThalabWidgetTheme.text(
-                views, R.id.w_sub, custom.muted, 12f, custom
-            )
-            if (wide) {
-                ThalabWidgetTheme.text(
-                    views, R.id.w_sub2, custom.muted, 12f, custom
-                )
-            }
-        }
-        val dua = ThalabLocale.pick(
-            context,
-            "اللهم بلّغنا رمضان",
-            "O Allah, let us reach Ramadan"
-        )
-        val ramadan = W.section(context, "ramadan")
-        if (ramadan == null) {
-            views.setTextViewText(R.id.w_big, "—")
-            views.setTextViewText(R.id.w_body, W.openAppText(context))
-            views.setTextViewText(R.id.w_sub, dua)
-            ThalabWidgetTheme.visible(
-                views, R.id.w_sub, custom.showRamadanDua
-            )
-            if (wide) {
-                views.setTextViewText(R.id.w_sub2, "")
-                views.setProgressBar(R.id.w_progress, 1000, 0, false)
-            }
-            styleTexts()
-            return views
-        }
-        val diff = W.dayDiffFromSnapshot(context)
-        var inRamadan = ramadan.optBoolean("inRamadan")
-        var hijriDay = ramadan.optInt("hijriDay") + diff
-        var daysUntil = ramadan.optInt("daysUntil") - diff
-        if (!inRamadan && daysUntil <= 0) {
-            inRamadan = true
-            hijriDay = 1 - daysUntil
-        }
-        if (inRamadan && hijriDay > 30) {
-            inRamadan = false
-            daysUntil = 0
-        }
-        if (!inRamadan) {
-            val days = daysUntil.coerceAtLeast(0)
-            val expected = Calendar.getInstance().apply {
-                add(Calendar.DAY_OF_YEAR, days)
-            }
-            val elapsed = (354 - days).coerceIn(0, 354)
-            views.setTextViewText(R.id.w_big, W.digits(context, days))
-            views.setTextViewText(
-                R.id.w_body,
-                ThalabLocale.pick(
-                    context, "يومًا لرمضان", "days to Ramadan"
-                )
-            )
-            when {
-                wide -> {
-                    views.setTextViewText(
-                        R.id.w_sub,
-                        ThalabLocale.pick(
-                            context,
-                            "المتوقع: ${W.shortDate(context, expected)}",
-                            "Expected: ${W.shortDate(context, expected)}"
-                        )
-                    )
-                    views.setTextViewText(
-                        R.id.w_sub2,
-                        if (custom.showRamadanDua) dua
-                        else ThalabLocale.pick(
-                            context,
-                            "مضى ${W.digits(context, elapsed)} يومًا من العام الهجري",
-                            "$elapsed days of the Hijri year have passed"
-                        )
-                    )
-                    views.setProgressBar(
-                        R.id.w_progress, 1000, elapsed * 1000 / 354, false
-                    )
-                }
-                strip -> views.setTextViewText(
-                    R.id.w_sub,
-                    ThalabLocale.pick(
-                        context,
-                        "المتوقع ${W.shortDate(context, expected)}",
-                        "Expected ${W.shortDate(context, expected)}"
-                    )
-                )
-                else -> {
-                    views.setTextViewText(R.id.w_sub, dua)
-                    ThalabWidgetTheme.visible(
-                        views, R.id.w_sub, custom.showRamadanDua
-                    )
-                }
-            }
-            styleTexts()
-            return views
-        }
-        val slots = ThalabWidgetStore.slots(context)
-        val now = System.currentTimeMillis()
-        val maghrib = slots.firstOrNull { it.key == "maghrib" && it.atMs > now }
-        val fajr = slots.firstOrNull { it.key == "fajr" && it.atMs > now }
-        val nextIsIftar = maghrib != null &&
-            (fajr == null || maghrib.atMs < fajr.atMs)
-        val target = if (nextIsIftar) maghrib else fajr
-        val detail = if (target != null) {
-            val label = if (nextIsIftar) {
-                ThalabLocale.pick(context, "الإفطار", "Iftar")
-            } else {
-                ThalabLocale.pick(context, "السحور", "Suhoor")
-            }
-            val mins = ((target.atMs - now) / 60000L).coerceAtLeast(0)
-            ThalabLocale.pick(
-                context,
-                "$label ${ThalabWidgetStore.timeText(context, target.atMs)} · " +
-                    "بعد ${W.digits(context, mins / 60)} س " +
-                    "${W.digits(context, mins % 60)} د",
-                "$label ${ThalabWidgetStore.timeText(context, target.atMs)} · " +
-                    "in ${mins / 60} h ${mins % 60} m"
-            )
-        } else {
-            W.openAppText(context)
-        }
-        views.setTextViewText(R.id.w_big, W.digits(context, hijriDay))
-        views.setTextViewText(
-            R.id.w_body,
-            ThalabLocale.pick(context, "من رمضان", "of Ramadan")
-        )
-        when {
-            wide -> {
-                views.setTextViewText(R.id.w_sub, detail)
-                views.setTextViewText(
-                    R.id.w_sub2,
-                    ThalabLocale.pick(
-                        context,
-                        "تقبل الله صيامك وقيامك",
-                        "May Allah accept your fast"
-                    )
-                )
-                ThalabWidgetTheme.visible(
-                    views, R.id.w_sub2, custom.showRamadanDua
-                )
-                views.setProgressBar(
-                    R.id.w_progress, 1000,
-                    hijriDay.coerceIn(0, 30) * 1000 / 30, false
-                )
-            }
-            strip -> views.setTextViewText(R.id.w_sub, detail)
-            else -> {
-                views.setTextViewText(R.id.w_sub, detail)
-                ThalabWidgetTheme.visible(views, R.id.w_sub, true)
-            }
-        }
-        styleTexts()
-        return views
-    }
-}
-
-// -----------------------------------------------------------------------------
-// الصوتيات ٤×١: غلاف 52dp واسم المقطع والفنان وشريط تقدم رفيع
-// وسابق/تشغيل/تالي كما في التصور. السابق والتالي إرجاع وتقديم
-// ١٠ ثوانٍ بصدق في الوصف، والتشغيل من الشاشة الرئيسية.
+// الصوتيات ٤×٢ افتراضيًا متكاملة: غلاف واسم المقطع والفنان
+// وشريط تقدم ووقتان وسابق/تشغيل/تالي بلا فرد يدوي ولا فراغ؛
+// التصغير لصف واحد يرسم الشريط بنفس الأزرار. السابق والتالي
+// ينقلان مقطعًا فعليًا عبر جلسة الوسائط لا تقديم/إرجاع وقت.
+// الاتجاه بلغة التطبيق لا النظام: العربية _rtl (السابق يمينًا
+// والتالي يسارًا بأيقونتيهما العربيتين) والإنجليزية LTR.
 // -----------------------------------------------------------------------------
 class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
     override fun build(
@@ -435,21 +188,31 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
         appWidgetId: Int,
         manager: AppWidgetManager
     ): RemoteViews = ThalabWidgetTheme.responsive(
-        context, manager, appWidgetId
+        context, manager, appWidgetId, wideMinHeight = 165
     ) { variant -> bind(context, variant) }
 
     private fun bind(
         context: Context,
         variant: ThalabWidgetTheme.Variant
     ): RemoteViews {
+        val rtl = !ThalabLocale.isEnglish(context)
         val views = RemoteViews(
             context.packageName,
-            W.layout(
-                variant,
-                R.layout.widget_music_wide,
-                R.layout.widget_music_square,
-                R.layout.widget_music_strip
-            )
+            if (rtl) {
+                W.layout(
+                    variant,
+                    R.layout.widget_music_wide_rtl,
+                    R.layout.widget_music_square_rtl,
+                    R.layout.widget_music_strip_rtl
+                )
+            } else {
+                W.layout(
+                    variant,
+                    R.layout.widget_music_wide,
+                    R.layout.widget_music_square,
+                    R.layout.widget_music_strip
+                )
+            }
         )
         val custom = ThalabWidgetTheme.custom(context)
         ThalabWidgetTheme.applyRoot(views, custom)
@@ -536,18 +299,30 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
             else R.drawable.widget_navy_ic_play
         )
         ThalabWidgetTheme.tint(views, R.id.w_play_icon, custom.onAccent)
+        // أيقونتا السابق/التالي باتجاه اللغة نفسه: عربيًا السابق
+        // يشير يمينًا والتالي يسارًا، وإنجليزيًا العكس، بلا قلب صورة.
+        views.setImageViewResource(
+            R.id.w_prev_icon,
+            if (rtl) R.drawable.widget_navy_ic_prev
+            else R.drawable.widget_navy_ic_prev_ltr
+        )
+        views.setImageViewResource(
+            R.id.w_next_icon,
+            if (rtl) R.drawable.widget_navy_ic_next
+            else R.drawable.widget_navy_ic_next_ltr
+        )
         ThalabWidgetTheme.tint(views, R.id.w_prev_icon, custom.ink)
         ThalabWidgetTheme.tint(views, R.id.w_next_icon, custom.ink)
         views.setContentDescription(
             R.id.w_prev,
             ThalabLocale.pick(
-                context, "إرجاع ١٠ ثوانٍ", "Back 10 seconds"
+                context, "المقطع السابق", "Previous track"
             )
         )
         views.setContentDescription(
             R.id.w_next,
             ThalabLocale.pick(
-                context, "تقديم ١٠ ثوانٍ", "Forward 10 seconds"
+                context, "المقطع التالي", "Next track"
             )
         )
         views.setContentDescription(
@@ -559,13 +334,13 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
             )
         )
         views.setOnClickPendingIntent(
-            R.id.w_prev, ThalabWidgetUpdater.action(context, "music_rw")
+            R.id.w_prev, ThalabWidgetUpdater.action(context, "music_prev")
         )
         views.setOnClickPendingIntent(
             R.id.w_action, ThalabWidgetUpdater.action(context, "music_toggle")
         )
         views.setOnClickPendingIntent(
-            R.id.w_next, ThalabWidgetUpdater.action(context, "music_ff")
+            R.id.w_next, ThalabWidgetUpdater.action(context, "music_next")
         )
         return views
     }
@@ -598,11 +373,15 @@ class ThalabWidgetActionReceiver : BroadcastReceiver() {
             "music_toggle" -> musicAction(
                 context, "THALAB_MEDIA_PLAY_PAUSE", "music:play"
             )
-            "music_ff" -> musicAction(
-                context, "THALAB_MEDIA_FAST_FORWARD", "music:ff"
+            // السابق/التالي مقطع فعلي عبر نفس بث جلسة الوسائط
+            // (ACTION_SKIP_TO_NEXT/PREVIOUS في MainActivity) لا
+            // تقديم/إرجاع وقت. الاسمان القديمان ff/rw من نسخ
+            // موضوعة قبل التحديث يصلان لنفس الفعل الجديد.
+            "music_next", "music_ff" -> musicAction(
+                context, "THALAB_MEDIA_NEXT", "music:next"
             )
-            "music_rw" -> musicAction(
-                context, "THALAB_MEDIA_REWIND", "music:rw"
+            "music_prev", "music_rw" -> musicAction(
+                context, "THALAB_MEDIA_PREV", "music:prev"
             )
             else -> return
         }

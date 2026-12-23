@@ -303,6 +303,72 @@ class RafiqNotificationsService {
   /// فقط ولا يُكتب فوق اختيار قائم.
   static const int afterPrayerDefaultMins = 30;
 
+  /// مفاتيح أذكار بعد الصلاة لكل فرض على حدة. المفتاحان العامان
+  /// القديمان (`notif_after_prayer`/`notif_after_prayer_mins`) لا
+  /// يُقرآن إلا للهجرة مرة واحدة إلى هذه المفاتيح.
+  static String afterPrayerEnabledKey(String prayerKey) =>
+      'prayer_notif_${prayerKey}_adhkar';
+
+  static String afterPrayerMinsKey(String prayerKey) =>
+      'prayer_notif_${prayerKey}_adhkar_mins';
+
+  static const List<String> afterPrayerPrayerKeys = [
+    'fajr',
+    'dhuhr',
+    'asr',
+    'maghrib',
+    'isha',
+  ];
+
+  /// قيمة الفرض إن حُفظت، وإلا الاختيار العام القديم إن وُجد،
+  /// وإلا مفعّلة افتراضيًا كما كانت قبل فصلها لكل صلاة.
+  static bool afterPrayerEnabledFor(
+    SharedPreferences prefs,
+    String prayerKey,
+  ) =>
+      prefs.getBool(afterPrayerEnabledKey(prayerKey)) ??
+      prefs.getBool('notif_after_prayer') ??
+      true;
+
+  /// دقائق الفرض إن حُفظت، وإلا الدقائق العامة القديمة إن
+  /// وُجدت، وإلا 30 دقيقة لمن لم يغيّر شيئًا.
+  static int afterPrayerMinsFor(SharedPreferences prefs, String prayerKey) =>
+      (prefs.getInt(afterPrayerMinsKey(prayerKey)) ??
+              prefs.getInt('notif_after_prayer_mins') ??
+              afterPrayerDefaultMins)
+          .clamp(0, 120);
+
+  /// هجرة الاختيار العام القديم إلى كل صلاة مرة واحدة: تُملأ
+  /// المفاتيح الناقصة فقط (اختيار فرض محفوظ لا يُكتب فوقه)،
+  /// ثم يُحذف العامان حتى لا يعودا مصدرًا ثانيًا للحقيقة.
+  /// بلا أي مفتاح عام لا يُكتب شيء وتبقى الافتراضيات قراءةً فقط.
+  static Future<void> migrateAfterPrayerPrefs(SharedPreferences prefs) async {
+    final hasLegacy =
+        prefs.containsKey('notif_after_prayer') ||
+        prefs.containsKey('notif_after_prayer_mins');
+    if (!hasLegacy) return;
+    for (final key in afterPrayerPrayerKeys) {
+      if (!prefs.containsKey(afterPrayerEnabledKey(key))) {
+        await prefs.setBool(
+          afterPrayerEnabledKey(key),
+          afterPrayerEnabledFor(prefs, key),
+        );
+      }
+      if (!prefs.containsKey(afterPrayerMinsKey(key))) {
+        await prefs.setInt(
+          afterPrayerMinsKey(key),
+          afterPrayerMinsFor(prefs, key),
+        );
+      }
+    }
+    await prefs.remove('notif_after_prayer');
+    await prefs.remove('notif_after_prayer_mins');
+  }
+
+  /// تذكير أذكار الاستيقاظ اليومي: معرّف ثابت ووجهته قسم
+  /// «istiqaz» نفسه في مركز الأذكار.
+  static const int wakingAdhkarNotificationId = 510;
+
   /// افتراضي «تنبيه قبل الصلاة»: قبل 15 دقيقة لمن لم يختر
   /// أبدًا (لا مفتاح `prayer_notif_<فرض>_before` محفوظ)،
   /// بقرار أحمد (2026-12-20). مصدر واحد تقرأه الجدولة
@@ -457,6 +523,7 @@ class RafiqNotificationsService {
     507 => 'tasbih',
     508 => 'sadaqah',
     509 => 'age',
+    510 => 'adhkar:istiqaz',
     >= 700 && < 800 => 'calendar',
     >= 800 && < 900 => 'ramadan',
     >= 900 && < 1000 => 'adhkar:salah',
