@@ -6014,5 +6014,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "focusCustomizeSubtitle": "Cycle, auto-start, alerts and calm",
+  "focusStatsSubtitle": "Your streak, minutes and goal days",
+  "focusGroupTimeCycle": "Time and cycle",
+  "focusGroupAutoStart": "Auto-start",
+  "focusGroupAlertsCalm": "Alerts and calm",
+  "focusRange7": "7 days",
+  "focusRange30": "30 days",
+  "focusRangeAll": "All",
+  "focusStatAllMinutes": "Minutes, all time",
+  "focusStatGoalDaysRange": "Goal days"
 }

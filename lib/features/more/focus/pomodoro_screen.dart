@@ -162,6 +162,13 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
 
   bool _wired = false;
   FocusDndStatus _dndStatus = FocusDndStatus.unavailable;
+
+  /// نبضة إعادة بناء شاشتي التخصيص/الإحصاءات عند تغيّر حالة
+  /// لا يبلّغ عنها المتحكم (حالة إذن DND، مدى الإحصاءات).
+  final _sectionTick = ValueNotifier<int>(0);
+
+  /// مدى الإحصاءات بالأيام (0 = كل السجل).
+  int _statsRangeDays = 7;
   bool? _keepAwakeApplied;
 
   @override
@@ -177,6 +184,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _c.removeListener(_applyKeepAwake);
+    _sectionTick.dispose();
     // إبقاء الشاشة مرتبط بهذه الشاشة: يُطفأ عند مغادرتها دائمًا.
     ScreenAwake.apply(false);
     super.dispose();
@@ -206,7 +214,9 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
 
   Future<void> _refreshDndStatus() async {
     final status = await FocusDnd.status();
-    if (mounted) setState(() => _dndStatus = status);
+    if (!mounted) return;
+    setState(() => _dndStatus = status);
+    _sectionTick.value++;
   }
 
   Future<void> _customMinutesDialog({
@@ -335,34 +345,124 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
             moreCornerGap,
             _durationsCard(context, l10n),
             moreCornerGap,
-            _customizeCard(context, l10n),
-            moreCornerGap,
-            _statsCard(context, l10n),
-            const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.notifications_active_outlined,
-                  size: 16,
-                  color: ThalabPalette.muted(context),
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    l10n.focusTimerNote,
-                    style: TextStyle(
-                      fontSize: ThalabType.captionLg,
-                      color: ThalabPalette.muted(context),
-                      height: ThalabType.captionLineHeight,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            _sectionsCard(context, l10n),
           ],
         );
       },
+    );
+  }
+
+  /// مدخلا التخصيص والإحصاءات: الشاشة الرئيسية للمؤقّت فقط،
+  /// وكل قسم في شاشته المنظمة بدل تكديس كل شيء في قائمة واحدة.
+  Widget _sectionsCard(BuildContext context, AppLocalizations l10n) {
+    return _panel(
+      context,
+      accent: MoreCornerColors.focus,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: Column(
+        children: [
+          _sectionRow(
+            context,
+            icon: Icons.tune_rounded,
+            accent: MoreCornerColors.focus,
+            title: l10n.focusCustomizeTitle,
+            subtitle: l10n.focusCustomizeSubtitle,
+            onTap: () => _openSection(
+              l10n.focusCustomizeTitle,
+              (ctx, l) => _customizeCard(ctx, l),
+            ),
+          ),
+          Divider(height: 1, indent: 62, color: ThalabPalette.border(context)),
+          _sectionRow(
+            context,
+            icon: Icons.insights_rounded,
+            accent: ThalabPalette.gold,
+            title: l10n.focusStatsTitle,
+            subtitle: l10n.focusStatsSubtitle,
+            onTap: () => _openSection(
+              l10n.focusStatsTitle,
+              (ctx, l) => _statsCard(ctx, l),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionRow(
+    BuildContext context, {
+    required IconData icon,
+    required Color accent,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(ThalabRadius.md),
+        onTap: () {
+          Haptics.selectionClick();
+          onTap();
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          child: Row(
+            children: [
+              MoreCornerIcon(icon: icon, accent: accent, size: 42),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontWeight: ThalabType.heavy,
+                        fontSize: ThalabType.bodyLg,
+                        color: ThalabPalette.text(context),
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: ThalabType.bodySm,
+                        color: ThalabPalette.muted(context),
+                        height: ThalabType.captionLineHeight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
+                color: ThalabPalette.muted(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openSection(
+    String title,
+    Widget Function(BuildContext, AppLocalizations) builder,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => AnimatedBuilder(
+          animation: Listenable.merge([_c, _hub, _sectionTick]),
+          builder: (ctx, _) => MoreCornerScaffold(
+            title: title,
+            children: [builder(ctx, AppLocalizations.of(ctx))],
+          ),
+        ),
+      ),
     );
   }
 }

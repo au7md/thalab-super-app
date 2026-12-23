@@ -67,8 +67,8 @@ abstract class AppLocalizations {
 
   final String localeName;
 
-  static AppLocalizations? of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
@@ -18904,6 +18904,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.'**
   String mushafKhatmaCompleteWardBody(int start, int end);
+
+  /// No description provided for @focusCustomizeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورة والتشغيل التلقائي والتنبيه والهدوء'**
+  String get focusCustomizeSubtitle;
+
+  /// No description provided for @focusStatsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلتك ودقائقك وأيام تحقيق الهدف'**
+  String get focusStatsSubtitle;
+
+  /// No description provided for @focusGroupTimeCycle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت والدورة'**
+  String get focusGroupTimeCycle;
+
+  /// No description provided for @focusGroupAutoStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشغيل التلقائي'**
+  String get focusGroupAutoStart;
+
+  /// No description provided for @focusGroupAlertsCalm.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيه والهدوء'**
+  String get focusGroupAlertsCalm;
+
+  /// No description provided for @focusRange7.
+  ///
+  /// In ar, this message translates to:
+  /// **'٧ أيام'**
+  String get focusRange7;
+
+  /// No description provided for @focusRange30.
+  ///
+  /// In ar, this message translates to:
+  /// **'٣٠ يومًا'**
+  String get focusRange30;
+
+  /// No description provided for @focusRangeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get focusRangeAll;
+
+  /// No description provided for @focusStatAllMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقائق كل السجل'**
+  String get focusStatAllMinutes;
+
+  /// No description provided for @focusStatGoalDaysRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام حققت الهدف'**
+  String get focusStatGoalDaysRange;
 }
 
 class _AppLocalizationsDelegate
