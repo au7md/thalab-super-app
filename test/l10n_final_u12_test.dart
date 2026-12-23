@@ -27,6 +27,8 @@ const _knownArabicFiles = <String, String>{
   'lib/features/rafiq/tasbih_screen.dart': 'default dhikr phrases',
   // بيانات/تطبيع/قيم مخزنة قديمة وكلمات بحث ثنائية اللغة.
   'lib/core/arabic_text.dart': 'normalization letters',
+  'lib/features/more/alarm/alarm_ringing.dart':
+      'challenge answer normalization letters and digits',
   'lib/core/error_log.dart': 'sensitive-field redaction pattern',
   'lib/core/location_places.dart': 'legacy stored location modes',
   'lib/core/settings_map.dart': 'bilingual settings search keywords',
