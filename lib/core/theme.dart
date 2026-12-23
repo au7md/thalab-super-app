@@ -598,6 +598,188 @@ class ThalabTheme {
     );
   }
 
+  /// يطبّق عائلة خط الواجهة المختارة على كل نصوص الثيم.
+  ///
+  /// `TextTheme.apply` وحدها لا تكفي: ثيمات المكونات تحدد أحجامًا
+  /// وأوزانًا بلا عائلة (القوائم والأزرار والخانات والحوارات
+  /// والتلميحات والمنتقيات والتنقل والبحث…)، فكانت تأخذ خط المنصة
+  /// بدل خط التطبيق. هنا تُضاف العائلة فقط؛ لا يتغير لون أو حجم
+  /// أو وزن أو تباعد، وتبقى حالات WidgetState كما هي.
+  static ThemeData applyFontFamily(ThemeData theme, String family) {
+    TextStyle? withFamily(TextStyle? style) =>
+        style == null || style.fontFamily == family
+        ? style
+        : style.copyWith(fontFamily: family);
+
+    WidgetStateProperty<TextStyle?>? stateText(
+      WidgetStateProperty<TextStyle?>? property,
+    ) {
+      if (property == null) return null;
+      return WidgetStateProperty.resolveWith(
+        (states) => withFamily(property.resolve(states)),
+      );
+    }
+
+    ButtonStyle? buttonStyle(ButtonStyle? style) =>
+        style?.copyWith(textStyle: stateText(style.textStyle));
+
+    final input = theme.inputDecorationTheme;
+    final chip = theme.chipTheme;
+    final datePicker = theme.datePickerTheme;
+    final timePicker = theme.timePickerTheme;
+
+    return theme.copyWith(
+      textTheme: theme.textTheme.apply(fontFamily: family),
+      primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: family),
+      appBarTheme: theme.appBarTheme.copyWith(
+        titleTextStyle: withFamily(theme.appBarTheme.titleTextStyle),
+        toolbarTextStyle: withFamily(theme.appBarTheme.toolbarTextStyle),
+      ),
+      badgeTheme: theme.badgeTheme.copyWith(
+        textStyle: withFamily(theme.badgeTheme.textStyle),
+      ),
+      bannerTheme: theme.bannerTheme.copyWith(
+        contentTextStyle: withFamily(theme.bannerTheme.contentTextStyle),
+      ),
+      bottomNavigationBarTheme: theme.bottomNavigationBarTheme.copyWith(
+        selectedLabelStyle: withFamily(
+          theme.bottomNavigationBarTheme.selectedLabelStyle,
+        ),
+        unselectedLabelStyle: withFamily(
+          theme.bottomNavigationBarTheme.unselectedLabelStyle,
+        ),
+      ),
+      chipTheme: chip.copyWith(
+        labelStyle: withFamily(chip.labelStyle),
+        secondaryLabelStyle: withFamily(chip.secondaryLabelStyle),
+      ),
+      dataTableTheme: theme.dataTableTheme.copyWith(
+        dataTextStyle: withFamily(theme.dataTableTheme.dataTextStyle),
+        headingTextStyle: withFamily(theme.dataTableTheme.headingTextStyle),
+      ),
+      datePickerTheme: datePicker.copyWith(
+        headerHeadlineStyle: withFamily(datePicker.headerHeadlineStyle),
+        headerHelpStyle: withFamily(datePicker.headerHelpStyle),
+        weekdayStyle: withFamily(datePicker.weekdayStyle),
+        dayStyle: withFamily(datePicker.dayStyle),
+        yearStyle: withFamily(datePicker.yearStyle),
+        rangePickerHeaderHeadlineStyle: withFamily(
+          datePicker.rangePickerHeaderHeadlineStyle,
+        ),
+        rangePickerHeaderHelpStyle: withFamily(
+          datePicker.rangePickerHeaderHelpStyle,
+        ),
+        cancelButtonStyle: buttonStyle(datePicker.cancelButtonStyle),
+        confirmButtonStyle: buttonStyle(datePicker.confirmButtonStyle),
+        toggleButtonTextStyle: withFamily(datePicker.toggleButtonTextStyle),
+      ),
+      dialogTheme: theme.dialogTheme.copyWith(
+        titleTextStyle: withFamily(theme.dialogTheme.titleTextStyle),
+        contentTextStyle: withFamily(theme.dialogTheme.contentTextStyle),
+      ),
+      dropdownMenuTheme: theme.dropdownMenuTheme.copyWith(
+        textStyle: withFamily(theme.dropdownMenuTheme.textStyle),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: buttonStyle(theme.elevatedButtonTheme.style),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: buttonStyle(theme.filledButtonTheme.style),
+      ),
+      floatingActionButtonTheme: theme.floatingActionButtonTheme.copyWith(
+        extendedTextStyle: withFamily(
+          theme.floatingActionButtonTheme.extendedTextStyle,
+        ),
+      ),
+      inputDecorationTheme: input.copyWith(
+        labelStyle: withFamily(input.labelStyle),
+        floatingLabelStyle: withFamily(input.floatingLabelStyle),
+        helperStyle: withFamily(input.helperStyle),
+        hintStyle: withFamily(input.hintStyle),
+        errorStyle: withFamily(input.errorStyle),
+        prefixStyle: withFamily(input.prefixStyle),
+        suffixStyle: withFamily(input.suffixStyle),
+        counterStyle: withFamily(input.counterStyle),
+      ),
+      listTileTheme: theme.listTileTheme.copyWith(
+        titleTextStyle: withFamily(theme.listTileTheme.titleTextStyle),
+        subtitleTextStyle: withFamily(theme.listTileTheme.subtitleTextStyle),
+        leadingAndTrailingTextStyle: withFamily(
+          theme.listTileTheme.leadingAndTrailingTextStyle,
+        ),
+      ),
+      menuButtonTheme: MenuButtonThemeData(
+        style: buttonStyle(theme.menuButtonTheme.style),
+      ),
+      navigationBarTheme: theme.navigationBarTheme.copyWith(
+        labelTextStyle: stateText(theme.navigationBarTheme.labelTextStyle),
+      ),
+      navigationDrawerTheme: theme.navigationDrawerTheme.copyWith(
+        labelTextStyle: stateText(theme.navigationDrawerTheme.labelTextStyle),
+      ),
+      navigationRailTheme: theme.navigationRailTheme.copyWith(
+        selectedLabelTextStyle: withFamily(
+          theme.navigationRailTheme.selectedLabelTextStyle,
+        ),
+        unselectedLabelTextStyle: withFamily(
+          theme.navigationRailTheme.unselectedLabelTextStyle,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: buttonStyle(theme.outlinedButtonTheme.style),
+      ),
+      popupMenuTheme: theme.popupMenuTheme.copyWith(
+        textStyle: withFamily(theme.popupMenuTheme.textStyle),
+        labelTextStyle: stateText(theme.popupMenuTheme.labelTextStyle),
+      ),
+      searchBarTheme: theme.searchBarTheme.copyWith(
+        textStyle: stateText(theme.searchBarTheme.textStyle),
+        hintStyle: stateText(theme.searchBarTheme.hintStyle),
+      ),
+      searchViewTheme: theme.searchViewTheme.copyWith(
+        headerTextStyle: withFamily(theme.searchViewTheme.headerTextStyle),
+        headerHintStyle: withFamily(theme.searchViewTheme.headerHintStyle),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: buttonStyle(theme.segmentedButtonTheme.style),
+      ),
+      sliderTheme: theme.sliderTheme.copyWith(
+        valueIndicatorTextStyle: withFamily(
+          theme.sliderTheme.valueIndicatorTextStyle,
+        ),
+      ),
+      snackBarTheme: theme.snackBarTheme.copyWith(
+        contentTextStyle: withFamily(theme.snackBarTheme.contentTextStyle),
+      ),
+      tabBarTheme: theme.tabBarTheme.copyWith(
+        labelStyle: withFamily(theme.tabBarTheme.labelStyle),
+        unselectedLabelStyle: withFamily(
+          theme.tabBarTheme.unselectedLabelStyle,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: buttonStyle(theme.textButtonTheme.style),
+      ),
+      timePickerTheme: timePicker.copyWith(
+        cancelButtonStyle: buttonStyle(timePicker.cancelButtonStyle),
+        confirmButtonStyle: buttonStyle(timePicker.confirmButtonStyle),
+        dayPeriodTextStyle: withFamily(timePicker.dayPeriodTextStyle),
+        dialTextStyle: withFamily(timePicker.dialTextStyle),
+        helpTextStyle: withFamily(timePicker.helpTextStyle),
+        hourMinuteTextStyle: withFamily(timePicker.hourMinuteTextStyle),
+        timeSelectorSeparatorTextStyle: stateText(
+          timePicker.timeSelectorSeparatorTextStyle,
+        ),
+      ),
+      toggleButtonsTheme: theme.toggleButtonsTheme.copyWith(
+        textStyle: withFamily(theme.toggleButtonsTheme.textStyle),
+      ),
+      tooltipTheme: theme.tooltipTheme.copyWith(
+        textStyle: withFamily(theme.tooltipTheme.textStyle),
+      ),
+    );
+  }
+
   /// ثيمات مكونات موحدة من رموز التصميم: قبلها كانت البطاقات والأزرار
   /// والحوارات والحقول تأخذ افتراضيات Material من لون البذرة، فتبدو
   /// كل شاشة ترقّع شكلها يدويًا. القيم من الأسلوب الغالب فعليًا في
