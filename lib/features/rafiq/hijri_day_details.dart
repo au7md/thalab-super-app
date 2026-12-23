@@ -154,9 +154,9 @@ extension _HijriDayDetails on _HijriEventsScreenState {
             if (gregorian.weekday == DateTime.friday)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(
+                leading: Icon(
                   Icons.menu_book_rounded,
-                  color: Color(0xFFB83A18),
+                  color: ThalabPalette.accentReadable(context),
                 ),
                 title: Text(l10n.calendarKahf),
                 subtitle: Text(l10n.calendarKahfSub),
@@ -175,9 +175,9 @@ extension _HijriDayDetails on _HijriEventsScreenState {
               ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(
+              leading: Icon(
                 Icons.nights_stay_rounded,
-                color: Color(0xFFB83A18),
+                color: ThalabPalette.accentReadable(context),
               ),
               title: Text(l10n.adhkarCatMasaaTitle),
               subtitle: Text(l10n.calendarEveningAdhkarSub),
@@ -267,8 +267,8 @@ extension _HijriDayDetails on _HijriEventsScreenState {
               occ.daysUntil == 0
                   ? l10n.ramadanToday
                   : l10n.hijriAfterDays(occ.daysUntil),
-              style: const TextStyle(
-                color: Color(0xFFB83A18),
+              style: TextStyle(
+                color: ThalabPalette.accentReadable(context),
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -285,9 +285,9 @@ extension _HijriDayDetails on _HijriEventsScreenState {
             const SizedBox(height: 14),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(
+              leading: Icon(
                 Icons.notifications_rounded,
-                color: Color(0xFFB83A18),
+                color: ThalabPalette.accentReadable(context),
               ),
               title: Text(l10n.calendarEventNotifications),
               subtitle: Text(l10n.calendarEventNotificationsSub),
@@ -299,9 +299,9 @@ extension _HijriDayDetails on _HijriEventsScreenState {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(
+              leading: Icon(
                 Icons.calendar_month_rounded,
-                color: Color(0xFFB83A18),
+                color: ThalabPalette.accentReadable(context),
               ),
               title: Text(l10n.calendarShowInCalendar),
               trailing: Icon(thalabForwardChevron(context)),

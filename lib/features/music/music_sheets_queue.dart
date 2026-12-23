@@ -45,7 +45,7 @@ Future<void> showQueueSheet(BuildContext context) {
                             style: TextStyle(
                               color: ThalabPalette.readable(
                                 context,
-                                MusicSunny.ember,
+                                ThalabPalette.accentReadable(context),
                               ),
                             ),
                           ),

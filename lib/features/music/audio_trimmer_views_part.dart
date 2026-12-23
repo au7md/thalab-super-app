@@ -204,7 +204,10 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
                   icon: Icons.delete_sweep_rounded,
                   label: l10n.trimmerCut,
                   hint: l10n.trimmerCutHint,
-                  color: ThalabPalette.readable(context, MusicSunny.ember),
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accentReadable(context),
+                  ),
                   onTap: () => _apply('cut'),
                 ),
               ),
@@ -321,11 +324,15 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: ThalabPalette.readable(context, MusicSunny.ember),
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accentReadable(context),
+                ),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: MusicSunny.ember.withValues(alpha: 0.3),
+                    color: ThalabPalette.accentReadable(context)
+                        .withValues(alpha: 0.3),
                     blurRadius: 14,
                     offset: const Offset(0, 5),
                   ),

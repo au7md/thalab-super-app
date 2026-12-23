@@ -296,10 +296,10 @@ PrayerVisual prayerTheme(AppLocalizations l10n, Prayer p) {
       );
     case Prayer.maghrib:
       return (
-        gradient: [
+        gradient: const [
           Color(0xFF8A2E14),
           Color(0xFFC65B3C),
-          const Color(0xFFB83A18),
+          Color(0xFFB83A18),
         ],
         skyIcon: Icons.nights_stay_outlined,
         periodBadge: l10n.rafiqHomePeriodMaghrib,
@@ -441,13 +441,13 @@ class NaflRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFFB83A18).withValues(alpha: 0.1),
+            color: ThalabPalette.accentReadable(context).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             timeWindow,
             style: TextStyle(
-              color: const Color(0xFFB83A18),
+              color: ThalabPalette.accentReadable(context),
               fontWeight: FontWeight.bold,
               fontSize: 11.5,
             ),

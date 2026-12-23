@@ -113,9 +113,9 @@ extension _QiblaDetailsSheet on _QiblaScreenState {
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(
+                leading: Icon(
                   Icons.all_inclusive_rounded,
-                  color: Color(0xFFB83A18),
+                  color: ThalabPalette.accentReadable(context),
                 ),
                 title: Text(l10n.qiblaLastCalibration),
                 subtitle: Text(_lastCalibrationText(l10n, accuracy)),

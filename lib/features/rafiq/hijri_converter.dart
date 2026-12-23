@@ -161,8 +161,8 @@ extension _HijriConverter on _HijriEventsScreenState {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
-                    borderSide: const BorderSide(
-                      color: Color(0xFFF36B21),
+                    borderSide: BorderSide(
+                      color: ThalabPalette.accent(context),
                       width: 1.5,
                     ),
                   ),

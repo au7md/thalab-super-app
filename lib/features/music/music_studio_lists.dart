@@ -17,101 +17,26 @@ extension _MusicStudioLists on _MusicStudioScreenState {
         subtitle: l10n.musicEmptyFoldersSub,
       );
     }
-    return GridView.builder(
+    // مجلدات بهدوء رفيق: صفوف فاتحة بلمسة لون لكل مجلد
+    // (AudioFolderRow)، لا شبكة بطاقات داكنة ثقيلة متشابهة.
+    final hues = audioFolderHues(names);
+    return ListView.builder(
       padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPad),
       itemCount: names.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.05,
-      ),
       itemBuilder: (context, idx) {
         final name = names[idx];
         final list = groups[name]!;
-        final colors = audioCoverColors(name);
-        final secs = list.fold<int>(0, (a, t) => a + t.durationSeconds);
         return FadeSlideIn(
           delay: Duration(milliseconds: 30 + (idx < 8 ? idx : 8) * 40),
-          child: PressableScale(
-            onTap: () => _refresh(() => _folder = name),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: colors,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors[0].withValues(alpha: 0.3),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _FolderMosaic(tracks: list),
-                      const Spacer(),
-                      PressableScale(
-                        semanticLabel: l10n.musicPlaylistPlay,
-                        onTap: () => c.playList(list, 0),
-                        child: Container(
-                          width: ThalabTouch.min,
-                          height: ThalabTouch.min,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: MusicSunny.ivory.withValues(alpha: 0.25),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.play_arrow_rounded,
-                            color: MusicSunny.ivory,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Text(
-                    name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: MusicSunny.ivory,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14.5,
-                      height: 1.3,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: MusicSunny.ivory.withValues(alpha: 0.22),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '${tracksCountLocalized(l10n, list.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l10n, secs)}' : ''}',
-                      style: const TextStyle(
-                        color: MusicSunny.ivory,
-                        fontSize: ThalabType.captionLg,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: AudioFolderRow(
+              name: name,
+              trackCount: list.length,
+              totalSeconds: list.fold<int>(0, (a, t) => a + t.durationSeconds),
+              hue: hues[idx],
+              onTap: () => _refresh(() => _folder = name),
+              onPlay: () => c.playList(list, 0),
             ),
           ),
         );
@@ -170,7 +95,10 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                 icon: Icons.trending_up_rounded,
                 title: l.musicSmartTop,
                 count: c.topTracks.length,
-                color: ThalabPalette.readable(context, MusicSunny.ember),
+                color: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accentReadable(context),
+                ),
                 onTap: () => _refresh(() => _smart = 'top'),
               ),
             ),
@@ -370,7 +298,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                           Icons.delete_outline_rounded,
                           color: ThalabPalette.readable(
                             context,
-                            MusicSunny.ember,
+                            ThalabPalette.accentReadable(context),
                           ),
                         ),
                         onPressed: () => _confirmDeletePlaylist(name),

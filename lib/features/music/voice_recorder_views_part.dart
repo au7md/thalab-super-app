@@ -9,7 +9,7 @@ part of 'voice_recorder_screen.dart';
 extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
   Widget _buildRecorderCard() {
     final accent = _isRecording
-        ? MusicSunny.ember
+        ? ThalabPalette.accentReadable(context)
         : ThalabPalette.accent(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
@@ -40,25 +40,34 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            _fmtStopwatch(),
-            textDirection: TextDirection.ltr,
-            style: const TextStyle(
-              fontSize: 46,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.4,
+          // العدّاد والموجة يُبنيان وحدهما من مُبلِّغيهما: لا إعادة
+          // بناء للشاشة كل نبضة، ولا تجميد خلف رد قناة النظام.
+          ValueListenableBuilder<Duration>(
+            valueListenable: _elapsed,
+            builder: (context, elapsed, _) => Text(
+              formatRecordingElapsed(elapsed),
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(
+                fontSize: 46,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.4,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           const SizedBox(height: 10),
           SizedBox(
             height: 56,
             width: double.infinity,
-            child: CustomPaint(
-              painter: _LiveWavePainter(
-                bars: List<double>.from(_waveBars),
-                active: _isRecording && !_isPaused,
-                color: accent,
-                idleColor: _border,
+            child: ValueListenableBuilder<int>(
+              valueListenable: _waveTick,
+              builder: (context, _, _) => CustomPaint(
+                painter: _LiveWavePainter(
+                  bars: List<double>.from(_waveBars),
+                  active: _isRecording && !_isPaused,
+                  color: accent,
+                  idleColor: _border,
+                ),
               ),
             ),
           ),
@@ -133,7 +142,10 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                   iconSize: 28,
                   icon: Icon(
                     Icons.delete_outline_rounded,
-                    color: ThalabPalette.readable(context, MusicSunny.ember),
+                    color: ThalabPalette.readable(
+                      context,
+                      ThalabPalette.accentReadable(context),
+                    ),
                   ),
                   onPressed: _discard,
                 ),
@@ -295,7 +307,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                   color: MusicSunny.muted(context),
                 ),
                 onSelected: (v) {
-                  if (v == 'share') Share.shareXFiles([XFile(r.path)]);
+                  if (v == 'share') _share(r);
                   if (v == 'rename') _rename(r);
                   if (v == 'info') _showInfo(r);
                   if (v == 'delete') _delete(r);
@@ -317,7 +329,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                       style: TextStyle(
                         color: ThalabPalette.readable(
                           context,
-                          MusicSunny.ember,
+                          ThalabPalette.accentReadable(context),
                         ),
                       ),
                     ),

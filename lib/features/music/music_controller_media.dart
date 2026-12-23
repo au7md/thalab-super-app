@@ -5,6 +5,13 @@ extension MusicControllerMedia on MusicController {
   void _pushNotification() {
     final t = current;
     if (t == null) return;
+    // جلسة وسائط واحدة: تشغيل الصوتيات يملكها (فتوقف التلاوة
+    // نفسها)، وإيقافها المؤقت لا يخطف إشعار تلاوة جارية.
+    if (player.playing) {
+      _hub.claimMedia('music');
+    } else if (_hub.mediaOwner == 'recitations') {
+      return;
+    }
     _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
       'title': titleOf(t),
       'subtitle': t.subtitle.trim().isEmpty ? _l10n.appTitle : t.subtitle,
@@ -24,6 +31,9 @@ extension MusicControllerMedia on MusicController {
   }
 
   void _onMediaAction(Map<String, dynamic> m) {
+    // أفعال السماعة/القفل لمالك الجلسة وحده؛ تلاوة جارية تعني
+    // أن الأفعال لها لا للصوتيات.
+    if (_hub.mediaOwner == 'recitations') return;
     final action = m['action']?.toString() ?? '';
     switch (action) {
       case 'play_pause':
@@ -48,7 +58,9 @@ extension MusicControllerMedia on MusicController {
         next();
         break;
       case 'prev':
-        previous();
+        // SKIP_TO_PREVIOUS من الويدجت/الجلسة: مقطع سابق فعلي
+        // حتى منتصف المقطع، لا إعادة من أوله.
+        previous(forceTrack: true);
         break;
       case 'seekTo':
         seek(Duration(milliseconds: (m['positionMs'] as num?)?.toInt() ?? 0));

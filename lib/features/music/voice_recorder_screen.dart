@@ -27,6 +27,7 @@ import 'audio_trimmer_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'music_controller.dart';
 import 'recording_chapters.dart';
+import 'recording_logic.dart';
 import '../../core/error_log.dart';
 
 part 'voice_recorder_flow_part.dart';
@@ -78,7 +79,8 @@ class VoiceRecorderScreen extends StatefulWidget {
   State<VoiceRecorderScreen> createState() => _VoiceRecorderScreenState();
 }
 
-class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
+class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
+    with WidgetsBindingObserver {
   AppLocalizations get l10n => AppLocalizations.of(context);
   static const List<_Quality> _qualities = <_Quality>[
     _Quality('saver', 64000, 44100),
@@ -105,7 +107,18 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   final Stopwatch _stopwatch = Stopwatch();
   Timer? _uiTimer;
   Timer? _ampTimer;
-  final List<double> _waveBars = List<double>.filled(40, 0.12);
+
+  /// العدّاد والموجة لهما مُبلِّغان مستقلان: العدّاد يتحرك من
+  /// ساعة الإيقاف مباشرة بلا انتظار رد قناة النظام، والموجة
+  /// تتقدم كلما وصلت سعة حقيقية. قبلًا كان setState واحدًا خلف
+  /// await getAmplitude، فأي تأخر في الرد جمّد العدّاد والموجة معًا.
+  final ValueNotifier<Duration> _elapsed = ValueNotifier<Duration>(
+    Duration.zero,
+  );
+  final ValueNotifier<int> _waveTick = ValueNotifier<int>(0);
+  bool _ampInFlight = false;
+  double _waveLevel = waveFloorLevel;
+  final List<double> _waveBars = List<double>.filled(40, waveFloorLevel);
   final List<int> _bookmarksSec = <int>[];
 
   List<_Rec> _recs = <_Rec>[];
@@ -123,6 +136,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _hub.init();
     _recSub = _hub.recActions.listen(_onRecAction);
     _prevStateSub = _preview.playerStateStream.listen((st) {
@@ -144,7 +158,21 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    if (_isRecording) {
+      // التسجيل استمر في الخلفية: العدّاد يلحق بساعة الإيقاف فورًا
+      // بدل انتظار نبضة المؤقّت التالية.
+      _elapsed.value = _stopwatch.elapsed;
+    } else {
+      // حفظ/إلغاء من الإشعار أثناء غيابنا ينعكس في القائمة.
+      _loadRecordings();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _recSub?.cancel();
     _prevStateSub?.cancel();
     _prevPosSub?.cancel();
@@ -153,6 +181,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     _stopwatch.stop();
     _preview.dispose();
     _prevPos.dispose();
+    _elapsed.dispose();
+    _waveTick.dispose();
     super.dispose();
   }
 
@@ -239,6 +269,34 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         debugPrint('voice_recorder_screen.dart: private list failed: $e');
       }
     }
+    // مدة صفر من MediaStore أو ملف خاص قديم لا تعني ملفًا بلا مدة:
+    // نقرأها من الملف نفسه حتى لا يظهر التسجيل ناقصًا في القائمة.
+    for (var i = 0; i < list.length; i++) {
+      final r = list[i];
+      if (r.durationSec > 0) continue;
+      try {
+        final ms = await AudioChannelHub.channel.invokeMethod<int>(
+          'getAudioDurationMs',
+          <String, dynamic>{'path': r.path, 'uri': r.uri},
+        );
+        if (ms != null && ms > 0) {
+          list[i] = _Rec(
+            id: r.id,
+            title: r.title,
+            path: r.path,
+            uri: r.uri,
+            durationSec: (ms / 1000).round(),
+            dateMs: r.dateMs,
+            sizeBytes: r.sizeBytes,
+            isPrivate: r.isPrivate,
+          );
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('voice_recorder_screen.dart: duration probe failed: $e');
+        }
+      }
+    }
     list.sort((a, b) => b.dateMs.compareTo(a.dateMs));
     if (!mounted) return;
     setState(() {
@@ -276,7 +334,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 child: Text(
                   l10n.commonDelete,
                   style: TextStyle(
-                    color: ThalabPalette.readable(context, MusicSunny.ember),
+                    color: ThalabPalette.readable(
+                      context,
+                      ThalabPalette.accentReadable(context),
+                    ),
                   ),
                 ),
               ),
@@ -295,8 +356,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           await _stopAndSave();
           nav.pop();
         } else if (choice == 'discard') {
-          _uiTimer?.cancel();
-          _ampTimer?.cancel();
+          _stopLiveTickers(resetElapsed: true);
           _stopwatch
             ..stop()
             ..reset();
@@ -385,6 +445,28 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   fontSize: 11.5,
                 ),
               ),
+              if (_recs.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  l10n.recorderSummary(
+                    _recs.length,
+                    AudioStudioUtils.clock(
+                      _recs
+                          .fold<int>(0, (sum, r) => sum + r.durationSec)
+                          .toDouble(),
+                      hundredths: false,
+                    ),
+                    formatRecordingBytes(
+                      _recs.fold<int>(0, (sum, r) => sum + r.sizeBytes),
+                    ),
+                  ),
+                  style: TextStyle(
+                    color: MusicSunny.muted(context),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
               const SizedBox(height: 10),
               if (_loading)
                 Padding(
@@ -455,8 +537,8 @@ class _LiveWavePainter extends CustomPainter {
     final paint = Paint()..color = active ? color : idleColor;
     for (var i = 0; i < bars.length; i++) {
       final h = active
-          ? (size.height * bars[i]).clamp(6.0, size.height).toDouble()
-          : 8.0;
+          ? (size.height * bars[i]).clamp(3.0, size.height).toDouble()
+          : 6.0;
       final cx = (i + 0.5) * slot;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -473,5 +555,16 @@ class _LiveWavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _LiveWavePainter old) => true;
+  bool shouldRepaint(covariant _LiveWavePainter old) {
+    if (old.active != active ||
+        old.color != color ||
+        old.idleColor != idleColor ||
+        old.bars.length != bars.length) {
+      return true;
+    }
+    for (var i = 0; i < bars.length; i++) {
+      if (old.bars[i] != bars[i]) return true;
+    }
+    return false;
+  }
 }

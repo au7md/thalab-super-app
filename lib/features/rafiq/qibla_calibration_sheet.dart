@@ -30,9 +30,9 @@ extension _QiblaCalibrationSheet on _QiblaScreenState {
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.compass_calibration_rounded,
-                    color: Color(0xFFB83A18),
+                    color: ThalabPalette.accentReadable(context),
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -139,7 +139,10 @@ extension _QiblaCalibrationSheet on _QiblaScreenState {
           children: [
             Row(
               children: [
-                const Icon(Icons.explore_off_rounded, color: Color(0xFFB83A18)),
+                Icon(
+                  Icons.explore_off_rounded,
+                  color: ThalabPalette.accentReadable(context),
+                ),
                 const SizedBox(width: 10),
                 Text(
                   l10n.qiblaNoCompassTitle,

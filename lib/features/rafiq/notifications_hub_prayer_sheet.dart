@@ -278,6 +278,10 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
             ? 0
             : RafiqNotificationsService.beforePrayerDefaultMins);
     var draftAfter = _after[p.key] ?? 0;
+    var draftAdhkar = _prayerAdhkar[p.key] ?? true;
+    var draftAdhkarMins =
+        _prayerAdhkarMins[p.key] ??
+        RafiqNotificationsService.afterPrayerDefaultMins;
     var draftFajrSpecial = _fajrSpecial;
     var draftFajrPre = _fajrPre;
     // قائمة أصوات قبل الفجر من موارد هذا البناء فعلًا؛ للفجر
@@ -503,6 +507,64 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                           }
                         },
                       ),
+                      // أذكار بعد هذه الصلاة: تفعيلها ودقائقها
+                      // هنا داخل تخصيصها، لا في تبويب الأذكار.
+                      SwitchListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                        ),
+                        secondary: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: p.color.withValues(alpha: 0.10),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.self_improvement_rounded,
+                            size: 18,
+                            color: ThalabPalette.readable(context, p.color),
+                          ),
+                        ),
+                        title: Text(
+                          l10n.notifAfterPrayer,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        value: _effectiveNotifValue(draftAdhkar),
+                        onChanged: (v) {
+                          if (!v || (_permChecked && _permOk)) {
+                            setSheet(() => draftAdhkar = v);
+                            return;
+                          }
+                          unawaited(() async {
+                            if (await _ensureNotificationPermission()) {
+                              setSheet(() => draftAdhkar = true);
+                            }
+                          }());
+                        },
+                      ),
+                      _choiceRow(
+                        icon: Icons.schedule_rounded,
+                        label: l10n.notifAfterPrayerMinsTitle,
+                        value: l10n.notifChipAfter('$draftAdhkarMins'),
+                        onTap: () async {
+                          final chosen = await _popupChoice<int>(
+                            title: l10n.notifAfterPrayerMinsTitle,
+                            subtitle: _prayerName(l10n, p.key),
+                            options: [
+                              for (final v in _afterPrayerOptions)
+                                (v, l10n.notifChipAfter('$v'), ''),
+                            ],
+                            selected: draftAdhkarMins,
+                          );
+                          if (chosen != null) {
+                            setSheet(() => draftAdhkarMins = chosen);
+                          }
+                        },
+                      ),
                       if (p.key == 'fajr')
                         SwitchListTile(
                           contentPadding: const EdgeInsets.symmetric(
@@ -563,6 +625,8 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                                     ? 0
                                     : draftBefore;
                                 _after[p.key] = draftAfter;
+                                _prayerAdhkar[p.key] = draftAdhkar;
+                                _prayerAdhkarMins[p.key] = draftAdhkarMins;
                                 _fajrSpecial = draftFajrSpecial;
                                 if (p.key == 'fajr') {
                                   _fajrPre = draftFajrPre;
@@ -581,6 +645,20 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                               await _save(
                                 'prayer_notif_${p.key}_after',
                                 draftAfter,
+                                resync: false,
+                              );
+                              await _save(
+                                RafiqNotificationsService.afterPrayerEnabledKey(
+                                  p.key,
+                                ),
+                                draftAdhkar,
+                                resync: false,
+                              );
+                              await _save(
+                                RafiqNotificationsService.afterPrayerMinsKey(
+                                  p.key,
+                                ),
+                                draftAdhkarMins,
                                 resync: false,
                               );
                               if (p.key == 'fajr') {

@@ -331,9 +331,11 @@ class _SplashScreenState extends State<SplashScreen> {
     final data = _data;
     // الافتتاحية تتبع وضع التطبيق الصريح المفعّل فعليًا
     // (فاتح/داكن)، لا وضعًا ثابتًا.
-    final colors = ThalabPalette.isDark(context)
-        ? _SplashColors.dark
-        : _SplashColors.light;
+    final colors =
+        (ThalabPalette.isDark(context)
+                ? _SplashColors.dark
+                : _SplashColors.light)
+            .withAccent(context);
     final greeting = data == null ? null : _greeting(l10n, data);
     final fadeOutDuration = reduced
         ? SplashScreen.fadeOutReducedMotion
@@ -714,6 +716,48 @@ class _SplashColors {
     required this.orbCut,
     required this.foxFallback,
   });
+
+  /// توهّج الافتتاحية وحبوبها من عائلة لون الثيم المختار،
+  /// والثعلب نفسه يبقى بهويته البرتقالية. مع برتقالي الثعلب
+  /// لا يتغير المشهد المعتمد حرفيًا.
+  _SplashColors withAccent(BuildContext context) {
+    if (ThalabPalette.isFoxAccent(context)) return this;
+    final accent = ThalabPalette.accent(context);
+    final secondary = ThalabPalette.accentSecondary(context);
+    final readable = ThalabPalette.accentReadable(context);
+    Color tint(Color base, Color from) => from.withValues(alpha: base.a);
+    return _SplashColors(
+      isDark: isDark,
+      backdropTop: backdropTop,
+      backdropMid: Color.alphaBlend(
+        secondary.withValues(alpha: isDark ? 0.05 : 0.10),
+        backdropMid,
+      ),
+      backdropBottom: backdropBottom,
+      backdropGlow: tint(backdropGlow, secondary),
+      archTop: archTop,
+      archBottom: Color.alphaBlend(
+        secondary.withValues(alpha: isDark ? 0.06 : 0.10),
+        archBottom,
+      ),
+      archGlow: tint(archGlow, secondary),
+      archBorder: tint(archBorder, accent),
+      archInnerBorder: tint(archInnerBorder, accent),
+      archShadow: archShadow,
+      title: title,
+      sub: sub,
+      pillBackground: tint(pillBackground, secondary),
+      pillBorder: tint(pillBorder, accent),
+      pillIcon: readable,
+      pillText: readable,
+      dotActive: accent,
+      dotIdle: dotIdle,
+      sparkle: tint(sparkle, secondary),
+      orb: orb,
+      orbCut: orbCut,
+      foxFallback: foxFallback,
+    );
+  }
 
   static const dark = _SplashColors(
     isDark: true,

@@ -56,13 +56,13 @@ extension _PrayerTimesCards on _PrayerTimesScreenState {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const Positioned.fill(
+                Positioned.fill(
                   child: CircularProgressIndicator(
                     value: 1,
                     strokeWidth: 8,
                     backgroundColor: Color(0x26B83A18),
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Color(0xFFB83A18),
+                      ThalabPalette.accentReadable(context),
                     ),
                   ),
                 ),
@@ -207,10 +207,10 @@ extension _PrayerTimesCards on _PrayerTimesScreenState {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_rounded,
                       size: 18,
-                      color: Color(0xFFB83A18),
+                      color: ThalabPalette.accentReadable(context),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -226,10 +226,10 @@ extension _PrayerTimesCards on _PrayerTimesScreenState {
                     ),
                     Text(
                       l10n.prayerChange,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 12,
-                        color: Color(0xFFB83A18),
+                        color: ThalabPalette.accentReadable(context),
                       ),
                     ),
                   ],

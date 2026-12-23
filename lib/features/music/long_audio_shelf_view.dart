@@ -257,7 +257,10 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                 tooltip: l10n.musicShelfRemove,
                 icon: Icon(
                   Icons.bookmark_remove_outlined,
-                  color: ThalabPalette.readable(context, MusicSunny.ember),
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accentReadable(context),
+                  ),
                 ),
                 onPressed: () async {
                   await widget.onRemoveItem(item.key);
@@ -394,7 +397,10 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                     ),
                     icon: Icon(
                       Icons.delete_outline_rounded,
-                      color: ThalabPalette.readable(context, MusicSunny.ember),
+                      color: ThalabPalette.readable(
+                        context,
+                        ThalabPalette.accentReadable(context),
+                      ),
                     ),
                     onPressed: () =>
                         widget.onDeleteBookmark(item, bookmark.positionSeconds),

@@ -271,15 +271,18 @@ extension MusicControllerPlayback on MusicController {
     await _playOrderPos(np);
   }
 
-  Future<void> previous() async {
+  /// [forceTrack] لزر الويدجت وجلسة الوسائط: مقطع سابق فعلي
+  /// حتى منتصف المقطع، لا إعادة من أوله ولا رجوع وقت. زر
+  /// الشاشة يبقى بسلوكه المعتاد (إعادة بعد ٣ ثوانٍ).
+  Future<void> previous({bool forceTrack = false}) async {
     if (_order.isEmpty) return;
-    if (position.value.inSeconds > 3) {
+    if (!forceTrack && position.value.inSeconds > 3) {
       await seek(Duration.zero);
       return;
     }
     var pp = _orderPos - 1;
     if (pp < 0) {
-      if (repeat == RepeatMode.all) {
+      if (repeat == RepeatMode.all || forceTrack) {
         pp = _order.length - 1;
       } else {
         await seek(Duration.zero);

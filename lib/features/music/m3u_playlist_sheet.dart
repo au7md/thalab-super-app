@@ -296,7 +296,10 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
                 child: Text(
                   _error!,
                   style: TextStyle(
-                    color: ThalabPalette.readable(context, MusicSunny.ember),
+                    color: ThalabPalette.readable(
+                      context,
+                      ThalabPalette.accentReadable(context),
+                    ),
                   ),
                 ),
               ),

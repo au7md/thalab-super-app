@@ -19,6 +19,7 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trim_logic.dart';
+import 'recording_logic.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/error_log.dart';
 
@@ -43,11 +44,16 @@ class _EditSnapshot {
 /// تشغيل بطيء للقص الدقيق، تراجع متعدد، وعلامات التسجيل المرجعية.
 class AudioTrimmerStudioScreen extends StatefulWidget {
   final String filePath;
+
+  /// رابط محتوى MediaStore إن وُجد: بديل فتح الملف لو مساره الخام
+  /// غير مقروء (تسجيل عام بعد إعادة تثبيت مثلًا).
+  final String fileUri;
   final String initialTitle;
 
   const AudioTrimmerStudioScreen({
     super.key,
     required this.filePath,
+    this.fileUri = '',
     required this.initialTitle,
   });
 
@@ -142,7 +148,13 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     _pos.dispose();
     for (final f in _tempFiles) {
       try {
-        File(f).delete();
+        // حذف متزامن داخل dispose: غير المتزامن كان يفلت من
+        // try/catch فيصل خطؤه للسجل بلا سياق، وغياب ملف
+        // مؤقت حُذف أصلًا حالة متوقعة لا خطأ.
+        final file = File(f);
+        if (file.existsSync()) file.deleteSync();
+      } on PathNotFoundException {
+        // حُذف بين الفحص والحذف: لا شيء يُسجَّل.
       } catch (e) {
         ErrorLog.instance.record(
           'music: trim temp delete failed',
@@ -169,15 +181,46 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   // ------------------------------------------------------------------
   // التحميل والموجة
   // ------------------------------------------------------------------
-  Future<bool> _loadWorking(String path, {double? start, double? end}) async {
+  /// تحميل معاملاتي: حالة الجلسة (_working/_total/_ready) لا
+  /// تتغير إلا بعد نجاح فتح الملف ومعرفة مدته ومطابقتها للمتوقع.
+  /// فشل ناتج تحرير تالف كان يهدم الجلسة كلها ويعرض شاشة
+  /// «تعذر فتح الملف» رغم أن الملف السابق سليم؛ الآن يبقى
+  /// المستخدم على ملفه وتحديده ويُبلَّغ أن التعديل وحده فشل.
+  /// شاشة الخطأ الكاملة للفتح الأول فقط حين لا جلسة أصلًا.
+  Future<bool> _loadWorking(
+    String path, {
+    double? start,
+    double? end,
+    double? expectedDurationSec,
+  }) async {
     final gen = ++_loadGen;
+    final hadSession = _ready;
+    final previousWorking = _working;
+    final previousPos = _pos.value;
     try {
       await _player.stop();
-      final dur = await _player.setFilePath(path);
+      Duration? dur;
+      try {
+        dur = await _player.setFilePath(path);
+      } catch (e) {
+        ErrorLog.recordSwallowed(e, where: 'trimmer');
+        // مسار خام غير مقروء للملف الأصلي: رابط المحتوى بديله.
+        if (path != widget.filePath || widget.fileUri.isEmpty) rethrow;
+        dur = await _player.setAudioSource(
+          AudioSource.uri(Uri.parse(widget.fileUri)),
+        );
+      }
       if (_speed != 1.0) await _player.setSpeed(_speed);
       // مدة مجهولة = خطأ صريح، لا خط زمني مخترع من 10 ثوانٍ.
       final total = trimTotalFromMs((dur ?? _player.duration)?.inMilliseconds);
       if (total == null) throw StateError('unknown duration');
+      if (expectedDurationSec != null &&
+          !editedDurationPlausible(
+            expectedSec: expectedDurationSec,
+            actualSec: total,
+          )) {
+        throw StateError('edited duration mismatch');
+      }
       if (!mounted) return false;
       // الجاهزية لا تنتظر الموجة: حسابها فكّ ترميز عند 96 موضعًا
       // وكان يعلّق فتح المحرر وكل تحرير/تراجع خلف ستارة «جارٍ…»
@@ -210,14 +253,50 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       }
       return true;
     } catch (e) {
-      ErrorLog.instance.record(
-        'audio trimmer: load working file failed',
-        StackTrace.current,
-        kind: 'media',
-        where: 'media:audio-trim-load',
-        errorType: '${e.runtimeType}',
-      );
+      // غياب ملف العمل (حُذف/نُقل، أو مؤقت تحرير نُظّف) حالة
+      // متوقعة تعرضها الواجهة أو تحفظ الجلسة، لا خطأ مزعج في
+      // السجل. PlayerException لملف موجود تالف يبقى مسجلًا.
+      final missingExpected =
+          e is PathNotFoundException ||
+          (!File(path).existsSync() &&
+              (path != widget.filePath || widget.fileUri.isEmpty));
+      if (!missingExpected) {
+        ErrorLog.instance.record(
+          'audio trimmer: load working file failed',
+          StackTrace.current,
+          kind: 'media',
+          where: 'media:audio-trim-load',
+          errorType: '${e.runtimeType}',
+        );
+      }
       if (!mounted) return false;
+      if (hadSession) {
+        // استعادة المشغّل على ملف الجلسة السابق وموضعه؛ الواجهة
+        // والتحديد والعلامات لم تُمس أصلًا.
+        try {
+          await _player.stop();
+          if (previousWorking == widget.filePath && widget.fileUri.isNotEmpty) {
+            try {
+              await _player.setFilePath(previousWorking);
+            } catch (e) {
+              ErrorLog.recordSwallowed(e, where: 'trimmer');
+              await _player.setAudioSource(
+                AudioSource.uri(Uri.parse(widget.fileUri)),
+              );
+            }
+          } else {
+            await _player.setFilePath(previousWorking);
+          }
+          if (_speed != 1.0) await _player.setSpeed(_speed);
+          await _player.seek(_ms(previousPos.clamp(0.0, _total).toDouble()));
+          _pos.value = previousPos.clamp(0.0, _total).toDouble();
+        } catch (e) {
+          ErrorLog.recordSwallowed(e, where: 'trimmer');
+          // حتى لو فشلت الاستعادة تبقى الجلسة معروضة ببياناتها،
+          // والتشغيل التالي سيعيد المحاولة بدل شاشة تالفة.
+        }
+        return false;
+      }
       setState(() {
         _loadError = 'load';
         _ready = false;
@@ -230,7 +309,11 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     try {
       final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>(
         'getWaveform',
-        <String, dynamic>{'path': path, 'bars': _bars},
+        <String, dynamic>{
+          'path': path,
+          'uri': path == widget.filePath ? widget.fileUri : '',
+          'bars': _bars,
+        },
       );
       if (raw != null && raw.length == _bars) {
         final list = raw.map((e) => (e as num).toDouble()).toList();
@@ -359,36 +442,69 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     _tempCounter++;
     final dst =
         '${tmp.path}/thalab_edit_${DateTime.now().microsecondsSinceEpoch}_$_tempCounter.m4a';
-    final ok =
-        await AudioChannelHub.channel.invokeMethod<bool>(
-          'processAudioEdit',
-          <String, dynamic>{
-            'srcPath': src,
-            'dstPath': dst,
-            'mode': mode,
-            'startMs': (startSec * 1000).round(),
-            'endMs': (endSec * 1000).round(),
-          },
-        ) ??
-        false;
-    // نجاح مُدّعى بلا ملف ناتج فعلي لا يُصدَّق.
+    bool ok;
+    try {
+      ok =
+          await AudioChannelHub.channel.invokeMethod<bool>(
+            'processAudioEdit',
+            <String, dynamic>{
+              'srcPath': src,
+              'srcUri': src == widget.filePath ? widget.fileUri : '',
+              'dstPath': dst,
+              'mode': mode,
+              'startMs': (startSec * 1000).round(),
+              'endMs': (endSec * 1000).round(),
+            },
+          ) ??
+          false;
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'trimmer');
+      // ملف ناتج جزئي من محاولة فاشلة لا يبقى ولا يُستخدم.
+      _deleteTempQuietly(dst);
+      rethrow;
+    }
+    // نجاح مُدّعى بلا ملف ناتج فعلي لا يُصدَّق؛ وحاوٍ أصغر من
+    // ترويسة MP4 وإطارات قليلة ليس تسجيلًا قابلًا للتشغيل.
     final outFile = File(dst);
-    if (!ok || !outFile.existsSync() || outFile.lengthSync() == 0) {
-      try {
-        if (outFile.existsSync()) outFile.deleteSync();
-      } catch (e) {
-        ErrorLog.instance.record(
-          'music: trim output delete failed',
-          StackTrace.current,
-          kind: 'music',
-          where: 'music:trim-output-delete',
-          errorType: '${e.runtimeType}',
-        );
-      }
+    if (!ok || !outFile.existsSync() || outFile.lengthSync() <= 512) {
+      _deleteTempQuietly(dst);
       return null;
     }
     _tempFiles.add(dst);
     return dst;
+  }
+
+  void _deleteTempQuietly(String path) {
+    try {
+      final f = File(path);
+      if (f.existsSync()) f.deleteSync();
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: trim output delete failed',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:trim-output-delete',
+        errorType: '${e.runtimeType}',
+      );
+    }
+  }
+
+  /// فحص ناتج تحرير قبل حفظه: مدة حقيقية من النظام تطابق
+  /// المتوقع. ملف تالف لا يصل إلى Music أصلًا.
+  Future<bool> _editedOutputValid(String path, double expectedSec) async {
+    try {
+      final ms = await AudioChannelHub.channel.invokeMethod<int>(
+        'getAudioDurationMs',
+        <String, dynamic>{'path': path, 'uri': ''},
+      );
+      return editedDurationPlausible(
+        expectedSec: expectedSec,
+        actualSec: ms == null ? null : ms / 1000.0,
+      );
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'trimmer');
+      return false;
+    }
   }
 
   String _problemText(AppLocalizations l10n, TrimProblem problem) =>
@@ -424,8 +540,29 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       await _player.stop();
       final out = await _runEdit(_working, mode, _start, _end);
       if (out == null) throw Exception('edit failed');
-      final loaded = await _loadWorking(out);
-      if (!loaded) throw Exception('reload failed');
+      final expected = expectedEditedDurationSec(
+        mode: mode,
+        total: _total,
+        start: _start,
+        end: _end,
+      );
+      final loaded = await _loadWorking(out, expectedDurationSec: expected);
+      if (!loaded) {
+        // ناتج تالف يُحذف والجلسة باقية على الملف السابق.
+        _tempFiles.remove(out);
+        _deleteTempQuietly(out);
+        throw Exception('reload failed');
+      }
+      if (mounted) {
+        setState(() {
+          _bookmarks = remapBookmarksAfterEdit(
+            bookmarks: bookmarksBeforeEdit,
+            mode: mode,
+            start: startBeforeEdit,
+            end: endBeforeEdit,
+          );
+        });
+      }
       _undo.add(
         _EditSnapshot(
           path: workingBeforeEdit,
@@ -446,7 +583,6 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
             ? l10n.trimmerEditFailed
             : l10n.trimmerEditFailedDetail(detail),
       );
-      await _loadWorking(_working, start: _start, end: _end);
     } catch (e) {
       ErrorLog.instance.record(
         'audio trimmer: edit failed',
@@ -456,7 +592,6 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         errorType: '${e.runtimeType}',
       );
       _toast(l10n.trimmerEditFailed);
-      await _loadWorking(_working, start: _start, end: _end);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -487,6 +622,81 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   // ------------------------------------------------------------------
   // الحفظ والخروج
   // ------------------------------------------------------------------
+  /// طلب اسم التسجيل الجديد قبل أي حفظ: الحفظ لا يحدث تلقائيًا
+  /// باسم مخترع. الاسم المقترح قابل للتعديل، وإلغاء الحوار يعني
+  /// لا ملف جديد إطلاقًا والبقاء في المحرر.
+  Future<String?> _askRecordingName(String suggested) async {
+    final l10n = AppLocalizations.of(context);
+    final ctrl = TextEditingController(text: suggested);
+    ctrl.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: ctrl.text.length,
+    );
+    try {
+      return await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            final clean = cleanRecordingName(ctrl.text);
+            return AlertDialog(
+              title: Text(l10n.trimmerNameTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.trimmerNameBody,
+                    style: TextStyle(
+                      color: MusicSunny.muted(ctx),
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: ctrl,
+                    autofocus: true,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setDialogState(() {}),
+                    onSubmitted: (_) {
+                      if (clean.isNotEmpty) Navigator.pop(ctx, clean);
+                    },
+                    decoration: InputDecoration(
+                      hintText: l10n.trimmerNameHint,
+                      errorText: clean.isEmpty ? l10n.trimmerNameEmpty : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(l10n.commonCancel),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: ThalabPalette.accent(context),
+                    foregroundColor: ThalabPalette.onAccent(context),
+                  ),
+                  onPressed: clean.isEmpty
+                      ? null
+                      : () => Navigator.pop(ctx, clean),
+                  child: Text(l10n.commonSave),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    } finally {
+      // بعد أنيميشن إغلاق الحوار حتى لا يُستخدم المتحكم وهو مُتخلَّص منه.
+      Future<void>.delayed(const Duration(milliseconds: 350), ctrl.dispose);
+    }
+  }
+
   Future<void> _save() async {
     if (_busy || !_ready) return;
     final l10n = AppLocalizations.of(context);
@@ -553,42 +763,57 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       choice = picked;
     }
 
+    final willEdit = choice == 'trim';
+    if (willEdit) {
+      final problem = validateTrim(
+        total: _total,
+        start: _start,
+        end: _end,
+        mode: TrimMode.keep,
+      );
+      if (problem != TrimProblem.none) {
+        _toast(_problemText(l10n, problem));
+        return;
+      }
+    }
+    final edited = _hasEdits || willEdit;
+    // الاسم أولًا: مقترح صادق (نطاق القص فيه) يعدّله المستخدم،
+    // ولا يُكتب أي ملف قبل تأكيده.
+    final suggested = cleanRecordingName(
+      exportTitle(
+        base: AudioStudioUtils.safeFileName(widget.initialTitle),
+        suffix: edited ? l10n.trimmerTrimmedSuffix : l10n.trimmerCopySuffix,
+        extension: 'm4a',
+        rangeStart: willEdit ? _start : null,
+        rangeEnd: willEdit ? _end : null,
+      ),
+    );
+    final chosenName = await _askRecordingName(suggested);
+    if (chosenName == null || chosenName.isEmpty || !mounted) return;
+
     setState(() {
       _busy = true;
       _busyLabel = l10n.trimmerBusySave;
     });
     try {
       var src = _working;
-      var edited = _hasEdits;
-      double? rangeStart;
-      double? rangeEnd;
-      if (choice == 'trim') {
-        final problem = validateTrim(
-          total: _total,
-          start: _start,
-          end: _end,
-          mode: TrimMode.keep,
-        );
-        if (problem != TrimProblem.none) {
-          _toast(_problemText(l10n, problem));
-          if (mounted) setState(() => _busy = false);
-          return;
-        }
+      if (willEdit) {
         final out = await _runEdit(_working, 'keep', _start, _end);
         if (out == null) throw Exception('edit failed');
+        // فحص الناتج قبل الحفظ: تالف لا يصل إلى تسجيلاتي.
+        final valid = await _editedOutputValid(out, _end - _start);
+        if (!valid) {
+          _tempFiles.remove(out);
+          _deleteTempQuietly(out);
+          throw Exception('edited output invalid');
+        }
         src = out;
-        edited = true;
-        rangeStart = _start;
-        rangeEnd = _end;
+      } else if (_hasEdits) {
+        final valid = await _editedOutputValid(src, _total);
+        if (!valid) throw Exception('edited output invalid');
       }
-      // اسم صادق: نطاق القص في الاسم، وامتداد يطابق المحتوى فعلًا.
-      final outTitle = exportTitle(
-        base: AudioStudioUtils.safeFileName(widget.initialTitle),
-        suffix: edited ? l10n.trimmerTrimmedSuffix : l10n.trimmerCopySuffix,
-        extension: exportExtension(sourcePath: src, edited: edited),
-        rangeStart: rangeStart,
-        rangeEnd: rangeEnd,
-      );
+      final outTitle =
+          '$chosenName.${exportExtension(sourcePath: src, edited: edited)}';
       final exported =
           await AudioChannelHub.channel.invokeMethod<String>(
             'exportToMusicFolder',

@@ -255,7 +255,10 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
               child: Text(
                 l10n.commonDelete,
                 style: TextStyle(
-                  color: ThalabPalette.readable(context, MusicSunny.ember),
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.accentReadable(context),
+                  ),
                 ),
               ),
             ),
@@ -277,7 +280,10 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
                 title: l10n.musicRecorderTitle,
                 subtitle: l10n.musicRecorderSub,
                 icon: Icons.mic_rounded,
-                accent: ThalabPalette.readable(context, MusicSunny.ember),
+                accent: ThalabPalette.readable(
+                  context,
+                  ThalabPalette.accentReadable(context),
+                ),
                 onTap: _openRecorder,
               ),
             ),

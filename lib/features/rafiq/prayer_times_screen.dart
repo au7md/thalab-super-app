@@ -229,9 +229,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         actions: [
           IconButton(
             tooltip: l10n.prayerNotificationsHubTooltip,
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_active_rounded,
-              color: Color(0xFFB83A18),
+              color: ThalabPalette.accentReadable(context),
             ),
             onPressed: _openNotificationsHub,
           ),
