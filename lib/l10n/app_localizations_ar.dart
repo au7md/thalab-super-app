@@ -3786,9 +3786,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
 
   @override
-  String developerDuaButton(int count) {
-    return 'آمين • دعوة صادقة ($count)';
-  }
+  String get developerDuaButton => 'آمين • دعوة صادقة';
 
   @override
   String get developerContactTitle => 'التواصل المباشر مع المطور:';
@@ -7949,11 +7947,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqHomeArkanak => 'أركانك';
 
   @override
-  String rafiqHomePageLabel(String page) {
-    return 'صفحة $page';
-  }
-
-  @override
   String get rafiqHomeTimelyMiddayShort => 'أذكار الظهيرة';
 
   @override
@@ -8910,15 +8903,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String rafiqHomeRamadanRemainingLong(int days) {
     return 'باقي $days يومًا على الشهر الكريم';
   }
-
-  @override
-  String get rafiqHomeTodayWird => 'وردك اليوم';
-
-  @override
-  String get rafiqHomeTodayWirdSub => 'ملخص هادي ليومك';
-
-  @override
-  String get rafiqHomeTasbihCountLabel => 'تسبيحات';
 
   @override
   String get rafiqHomeEndTitle => 'تقبل الله منك يا أحمد';
@@ -10125,10 +10109,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAccentActive => 'اللون الحالي';
 
   @override
-  String get sadaqahLocalNote =>
-      'عدّاد «آمين» محلي على هذا الجهاز فقط، ولا يجمع التطبيق أي تبرعات.';
-
-  @override
   String get studentsUndo => 'تراجع';
 
   @override
@@ -10428,13 +10408,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreHubShareSubtitle => 'شارك الثعلب مع من تحب';
 
   @override
-  String get moreSadaqahTitle => 'صدقة جارية 🌿';
+  String get moreSadaqahTitle => 'صدقة جارية';
 
   @override
   String get moreSadaqahSubtitle => 'عمل خير يستمر أثره';
-
-  @override
-  String get moreSadaqahTodayIdea => 'فكرة خير اليوم';
 
   @override
   String get moreSadaqahIdea1 => 'ابتسم في وجه من تقابله وسلّم عليه بحرارة';
@@ -10526,9 +10503,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreNotesNoResults => 'لا نتائج مطابقة لبحثك';
-
-  @override
-  String get moreSadaqahStreakTitle => 'استمراريتك';
 
   @override
   String moreSadaqahStreakDays(int count) {
@@ -10971,4 +10945,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get focusStatGoalDaysRange => 'أيام حققت الهدف';
+
+  @override
+  String get rafiqSearchKeywordsSadaqah =>
+      'sadaqah charity صدقة جارية خير بذرة';
+
+  @override
+  String get sadaqahSeedTitle => 'بذرة اليوم';
+
+  @override
+  String get sadaqahWeekPath => 'طريقك هذا الأسبوع';
+
+  @override
+  String get sadaqahPlantFromRafiq => 'ازرع من داخل رفيق';
+
+  @override
+  String get sadaqahPlantShareVerse => 'شارك آية';
+
+  @override
+  String get sadaqahPlantDuaParents => 'ادعُ لوالديك';
+
+  @override
+  String get sadaqahPlantDedicateTasbih => 'اهدِ تسبيحك';
+
+  @override
+  String get sadaqahKindKnowledge => 'علم ينتفع به';
+
+  @override
+  String get sadaqahKindDua => 'دعوة';
+
+  @override
+  String get sadaqahKindHelp => 'مساعدة';
+
+  @override
+  String get sadaqahKindHarm => 'إزالة أذى';
+
+  @override
+  String get sadaqahKindFeed => 'إطعام وسقي';
+
+  @override
+  String get sadaqahKindKinship => 'صلة رحم';
+
+  @override
+  String get sadaqahKindWord => 'كلمة طيبة';
+
+  @override
+  String get sadaqahKindPlant => 'غرس';
+
+  @override
+  String get sadaqahLogTitle => 'سجل أثرك';
+
+  @override
+  String get sadaqahLogEmpty => 'لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.';
+
+  @override
+  String sadaqahKindsPlanted(int count) {
+    return '$count أنواع خير زرعتها';
+  }
+
+  @override
+  String sadaqahAdherence(int percent) {
+    return 'مداومتك آخر ٣٠ يوم: $percent٪';
+  }
 }

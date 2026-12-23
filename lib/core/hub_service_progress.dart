@@ -109,13 +109,6 @@ extension ThalabHubProgress on ThalabHubService {
     _notify();
   }
 
-  Future<void> incrementDua() async {
-    final prefs = await SharedPreferences.getInstance();
-    sadaqahDuaCount++;
-    await prefs.setInt('sadaqah_dua_count', sadaqahDuaCount);
-    _notify();
-  }
-
   Future<void> addSubject(String name, int targetHours) async {
     final prefs = await SharedPreferences.getInstance();
     subjects.add({

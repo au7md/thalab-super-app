@@ -4,11 +4,13 @@
 // وبمفاتيح موحّدة واحدة (more_sadaqah_* وmore_quick_notes_v1).
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_registry.dart';
 import 'package:thalab_app/features/more/quick_notes_screen.dart';
-import 'package:thalab_app/features/more/sadaqah_screen.dart';
+import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
@@ -136,7 +138,7 @@ void main() {
     test(
       'صدقة جارية وملاحظات سريعة موصولتان، والنسبة وفرق التواريخ محذوفان',
       () {
-        expect(MoreRegistry.byId('sadaqah'), isNotNull);
+        expect(MoreRegistry.byId('sadaqah'), isNull);
         expect(MoreRegistry.byId('notes'), isNotNull);
         expect(MoreRegistry.byId('percent'), isNull);
         expect(MoreRegistry.byId('date_diff'), isNull);
@@ -148,11 +150,8 @@ void main() {
     test('عنوانا الركنين ووصفاهما بالعربية والإنجليزية', () {
       final ar = lookupAppLocalizations(const Locale('ar'));
       final en = lookupAppLocalizations(const Locale('en'));
-      expect(MoreRegistry.byId('sadaqah')!.titleFor(ar), ar.moreSadaqahTitle);
-      expect(MoreRegistry.byId('sadaqah')!.titleFor(en), en.moreSadaqahTitle);
       expect(MoreRegistry.byId('notes')!.titleFor(ar), 'ملاحظات سريعة');
       expect(MoreRegistry.byId('notes')!.titleFor(en), 'Quick notes');
-      expect(MoreRegistry.byId('sadaqah')!.subtitleFor(en), isNotEmpty);
       expect(MoreRegistry.byId('notes')!.subtitleFor(en), isNotEmpty);
     });
   });
@@ -170,10 +169,11 @@ void main() {
           SadaqahPrefs.intention: 'عمل محفوظ',
         });
         await renderScreen(tester, const SadaqahScreen());
-        expect(find.text('صدقة جارية 🌿'), findsWidgets);
+        expect(find.text('صدقة جارية'), findsWidgets);
         expect(find.text('4 يوم متتالٍ'), findsOneWidget);
-        // فكرة خير اليوم حاضرة بزر إتمامها الوحيد.
-        expect(find.text('فكرة خير اليوم'), findsOneWidget);
+        // بذرة اليوم حاضرة بزر إتمامها الوحيد وطريق الأسبوع.
+        expect(find.text('بذرة اليوم'), findsOneWidget);
+        expect(find.text('طريقك هذا الأسبوع'), findsOneWidget);
 
         await tester.ensureVisible(find.text('فعلت خيرًا اليوم'));
         await tester.pump(const Duration(milliseconds: 700));
@@ -183,6 +183,10 @@ void main() {
         expect(prefs.getInt(SadaqahPrefs.streakDays), 5);
         expect(prefs.getInt(SadaqahPrefs.totalDays), 11);
         expect(prefs.getString(SadaqahPrefs.lastDoneDate), sadaqahDayKey(now));
+        // سجل الأثر كتب يوم الإتمام برقم فكرته.
+        expect(sadaqahParseLog(prefs.getString(SadaqahPrefs.doneLog)), {
+          sadaqahDayKey(now): sadaqahIdeaIndexOfDay(now),
+        });
 
         await tester.tap(find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'));
         await tester.pump(const Duration(milliseconds: 300));
@@ -193,9 +197,55 @@ void main() {
           prefs.getString(SadaqahPrefs.lastDoneDate),
           sadaqahDayKey(yesterday),
         );
+        expect(sadaqahParseLog(prefs.getString(SadaqahPrefs.doneLog)), isEmpty);
         await unmountScreen(tester);
       },
     );
+
+    testWidgets('إنجليزية وليلي على شاشة ضيقة بلا تجاوز', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        SadaqahPrefs.streakDays: 3,
+        SadaqahPrefs.totalDays: 9,
+        SadaqahPrefs.intention: 'A daily deed',
+      });
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThalabTheme.darkTheme,
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const SadaqahScreen(),
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.text("Today's seed"), findsOneWidget);
+      expect(find.text('Your path this week'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Plant from within Rafiq'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Share a verse'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Your impact log'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      await unmountScreen(tester);
+    });
 
     testWidgets('حفظ النية من الحقل ومن اقتراح جاهز', (tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});

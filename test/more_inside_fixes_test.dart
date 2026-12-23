@@ -9,7 +9,7 @@ import 'package:thalab_app/features/more/focus/focus_dnd.dart';
 import 'package:thalab_app/features/more/focus/focus_stats.dart';
 import 'package:thalab_app/core/thalab_hub_service.dart';
 import 'package:thalab_app/features/more/focus/pomodoro_screen.dart';
-import 'package:thalab_app/features/more/sadaqah_screen.dart';
+import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
@@ -228,14 +228,16 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('بطاقة دعاء آمين في الصدقة الموحّدة تزيد العدّاد المحلي', (
+    testWidgets('صدقة في رفيق: بذرة وازرع وسجل، وبلا عدّاد آمين', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
-        SadaqahPrefs.duaCount: 5,
+        SadaqahPrefs.streakDays: 2,
+        SadaqahPrefs.totalDays: 5,
+        SadaqahPrefs.lastDoneDate: sadaqahDayKey(
+          DateTime.now().subtract(const Duration(days: 1)),
+        ),
       });
-      await ThalabHubService.instance.init(force: true);
-      // مقاس هاتف وخط مكبّر بخطوط الريبو الحقيقية (لا خط الاختبار).
       tester.view.physicalSize = const Size(360, 740);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -244,21 +246,25 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
       }
       final l10n = lookupAppLocalizations(const Locale('ar'));
-      final button = find.text(l10n.developerDuaButton(5));
+      expect(find.text(l10n.sadaqahSeedTitle), findsOneWidget);
+      expect(find.text(l10n.sadaqahWeekPath), findsOneWidget);
       await tester.scrollUntilVisible(
-        button,
+        find.text(l10n.sadaqahPlantFromRafiq),
         300,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(l10n.developerDuaTitle), findsOneWidget);
-      expect(find.text(l10n.sadaqahLocalNote), findsOneWidget);
-
-      await tester.tap(button);
+      expect(find.text(l10n.sadaqahPlantShareVerse), findsOneWidget);
+      expect(find.text(l10n.sadaqahPlantDuaParents), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(l10n.sadaqahLogTitle),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(l10n.developerDuaButton(6)), findsWidgets);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getInt(SadaqahPrefs.duaCount), 6);
+      // عدّاد آمين وبطاقة الدعاء محذوفان نهائيًا من الركن.
+      expect(find.text(l10n.developerDuaTitle), findsNothing);
+      expect(find.textContaining('آمين'), findsNothing);
       expect(tester.takeException(), isNull);
       await unmountScreen(tester);
     });

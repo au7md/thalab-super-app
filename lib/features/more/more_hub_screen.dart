@@ -168,7 +168,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final student = MoreRegistry.byId('student_hub')!;
     final focus = MoreRegistry.byId('focus')!;
     final pocket = MoreRegistry.byId('vault')!;
-    final sadaqah = MoreRegistry.byId('sadaqah')!;
     // كروت صندوق الأدوات بترتيب التصميم، والملاحظات والمشاركة
     // كروت عادية ضمن نفس التتابع بلا عنوان فاصل.
     final toolbox = [
@@ -206,14 +205,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ],
                 const SizedBox(height: 14),
                 enter(_buildIdentity(context)),
-                const SizedBox(height: 13),
-                enter(
-                  MoreSadaqahCard(
-                    key: const ValueKey('more-sadaqah-card'),
-                    tool: sadaqah,
-                    onTap: () => _openTool(sadaqah),
-                  ),
-                ),
                 const SizedBox(height: 13),
                 enter(
                   Row(
@@ -297,7 +288,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 
   /// العنوان وثلاثة اختصارات متناسقة في نهاية الصف (أعلى اليسار
   /// في RTL): ترس إعدادات، ورقة 🌿 تفتح بطاقة تعريف المطوّر
-  /// (صدقة جارية بكارتها المستقل أسفلها)، شمس/قمر يبدّل فعليًا.
+  /// شمس/قمر يبدّل فعليًا.
   Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(

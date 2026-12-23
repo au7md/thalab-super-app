@@ -9,7 +9,7 @@ import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_hub_screen.dart';
 import 'package:thalab_app/features/more/quick_notes_screen.dart';
-import 'package:thalab_app/features/more/sadaqah_screen.dart';
+import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
@@ -48,10 +48,11 @@ void main() {
     // بلا AppBar تقليدي.
     expect(find.byType(AppBar), findsNothing);
 
-    // هوية وصدقة وطلاب/تركيز وجيب.
+    // هوية وطلاب/تركيز وجيب — وصدقة جارية نُقلت لرفيق فلا بطاقة
+    // ولا اسم لها في المزيد.
     expect(find.byKey(const ValueKey('more-identity')), findsOneWidget);
-    expect(find.byKey(const ValueKey('more-sadaqah-card')), findsOneWidget);
-    expect(find.text('صدقة جارية 🌿'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-sadaqah-card')), findsNothing);
+    expect(find.text('صدقة جارية'), findsNothing);
     expect(find.text('ركن الطلاب'), findsOneWidget);
     expect(find.text('واحة التركيز'), findsOneWidget);
     expect(find.text('جيب الثعلب السري'), findsOneWidget);
@@ -324,7 +325,7 @@ void main() {
         SadaqahPrefs.reminderEnabled,
         SadaqahPrefs.reminderHour,
         SadaqahPrefs.reminderMinute,
-        SadaqahPrefs.duaCount,
+        SadaqahPrefs.doneLog,
         quickNotesPrefsKey,
       ]) {
         expect(isBackupAllowedKey(key), isTrue, reason: key);
@@ -337,6 +338,7 @@ void main() {
         'sadaqah_reminder_enabled',
         'sadaqah_reminder_hour',
         'sadaqah_reminder_min',
+        'sadaqah_dua_count',
       ]) {
         expect(isBackupAllowedKey(key), isFalse, reason: key);
       }
@@ -347,14 +349,12 @@ void main() {
         SadaqahPrefs.reminderMinute: 90,
         SadaqahPrefs.streakDays: -3,
         SadaqahPrefs.totalDays: 999999999,
-        SadaqahPrefs.duaCount: -1,
         'sadaqah_streak': 50,
       });
       expect(prefs.getInt(SadaqahPrefs.reminderHour), 23);
       expect(prefs.getInt(SadaqahPrefs.reminderMinute), 59);
       expect(prefs.getInt(SadaqahPrefs.streakDays), 0);
       expect(prefs.getInt(SadaqahPrefs.totalDays), 10000000);
-      expect(prefs.getInt(SadaqahPrefs.duaCount), 0);
       expect(prefs.getInt('sadaqah_streak'), isNull);
     },
   );

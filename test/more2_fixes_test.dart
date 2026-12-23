@@ -11,7 +11,7 @@ import 'package:thalab_app/core/haptics.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/core/update_checker.dart';
 import 'package:thalab_app/features/more/focus/pomodoro_screen.dart';
-import 'package:thalab_app/features/more/sadaqah_screen.dart';
+import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
 import 'package:thalab_app/features/more/utilities/qr_corner_screen.dart';
 
 import 'support/screen_harness.dart';

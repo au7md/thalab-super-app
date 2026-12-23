@@ -91,6 +91,7 @@ const Set<String> _allowedStringKeys = <String>{
   'fajr_pre_sound',
   'more_sadaqah_intention',
   'more_sadaqah_last_done_date',
+  'more_sadaqah_done_log',
 };
 
 const Set<String> _allowedBoolKeys = <String>{
@@ -184,7 +185,6 @@ const Set<String> _allowedIntKeys = <String>{
   'students_adjust_step_min',
   'total_focus_minutes',
   'thalab_focus_today_min',
-  'sadaqah_dua_count',
   'gallery_album_sort',
   'gallery_grid_cols',
   'gallery_grouping',
