@@ -184,11 +184,11 @@ Future<void> _bootServices() async {
     // القادمة بلا منبّه أصلًا (ظهر 11:55 في build84). المنبّه
     // المتكامل مستقل: فشل أحدهما لا يمنع الآخر.
     await Future.wait<void>([
-      RafiqNotificationsService.instance
-          .resyncFromSavedLocation()
-          .catchError((Object e) {
-            ErrorLog.recordSwallowed(e, where: 'boot:adhan-resync');
-          }),
+      RafiqNotificationsService.instance.resyncFromSavedLocation().catchError((
+        Object e,
+      ) {
+        ErrorLog.recordSwallowed(e, where: 'boot:adhan-resync');
+      }),
       () async {
         final alarmBundle = await AlarmService.load();
         await AlarmService.syncNative(

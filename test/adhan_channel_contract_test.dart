@@ -240,9 +240,8 @@ void main() {
     expect(main, contains('.resyncFromSavedLocation()'));
     expect(main, contains("where: 'boot:adhan-resync'"));
     expect(main, contains("where: 'boot:alarm-sync'"));
-    final splash = File(
-      'lib/features/onboarding/splash_screen.dart',
-    ).readAsStringSync();
+    final splash = File('lib/features/onboarding/splash_screen.dart')
+        .readAsStringSync();
     expect(splash, isNot(contains('bootFinished')));
     expect(splash, isNot(contains('requestResyncFromSavedLocation')));
     // مزامنة تعبر موعد الصلاة أو إعادة تشغيل بعدها بدقائق لا

@@ -19,7 +19,6 @@ import '../../core/locale_format.dart';
 import '../../core/motion.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/prayer_settings.dart';
-import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'onboarding_state.dart';
