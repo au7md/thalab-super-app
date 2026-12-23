@@ -669,14 +669,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourcesTafsirNote =>
-      'Tafsir al-Muyassar by the King Fahd Glorious Quran Printing Complex; its text was downloaded from the QUL (Quranic Universal Library) resource by Tarteel and is bundled with no change to its text.';
+      'Tafsir al-Muyassar by the King Fahd Glorious Quran Printing Complex, bundled with no change to its text.';
 
   @override
   String get sourcesTafsirLink => 'The Complex rights statement';
 
   @override
-  String get sourcesTafsirSourceLink =>
-      'The QUL/Tarteel resource the text came from';
+  String get sourcesTafsirSourceLink => 'The resource page the text came from';
 
   @override
   String get sourcesAudioSection => 'Recitations';
@@ -3812,6 +3811,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
 
   @override
+  String get developerDuaButton => 'Ameen • A sincere prayer';
+
+  @override
   String get developerContactTitle => 'Contact the developer directly:';
 
   @override
@@ -4800,7 +4802,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafTafsirRights =>
-      'Source: Tafsir al-Muyassar by the King Fahd Complex, via QUL/Tarteel, unmodified.';
+      'Source: Tafsir al-Muyassar — King Fahd Glorious Quran Printing Complex, unmodified.';
 
   @override
   String get quranAudioTitle => 'Recitation';
@@ -7716,7 +7718,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get releaseNote120Widgets =>
-      'Four practical home-screen widgets that follow the app mode and color.';
+      'Nine home-screen widgets that follow the app mode and color.';
 
   @override
   String get releaseNote120Hardening =>
@@ -11655,4 +11657,187 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get alarmSourceNote =>
       'The five alarm sounds are generated inside the Thalab project: one is built in and four download once, then work offline.';
+
+  @override
+  String get recitationsTitle => 'Quran Recitations';
+
+  @override
+  String get recitationsBrand => 'Thalab Rafiq';
+
+  @override
+  String get recitationsTagline => 'Listen calmly';
+
+  @override
+  String get recitationsSearchHint => 'Search a reciter or surah…';
+
+  @override
+  String get recitationsContinue => 'Continue listening';
+
+  @override
+  String get recitationsStoppedHere => 'Stopped here';
+
+  @override
+  String get recitationsReciters => 'Reciters';
+
+  @override
+  String get recitationsAllReciters => 'All reciters';
+
+  @override
+  String get recitationsExplore => 'Explore';
+
+  @override
+  String get recitationsBySurah => 'By surah';
+
+  @override
+  String get recitationsFavorites => 'My favorites';
+
+  @override
+  String get recitationsPlaylists => 'Playlists';
+
+  @override
+  String get recitationsDownloaded => 'Downloaded';
+
+  @override
+  String get recitationsFeatured => 'Featured recitation';
+
+  @override
+  String get recitationsMurattalHafs => 'Murattal · Hafs';
+
+  @override
+  String get recitationsAyahAndSurah => 'Verse by verse and full surah';
+
+  @override
+  String get recitationsAyahOnly => 'Verse by verse';
+
+  @override
+  String get recitationsLibrary => 'Reciter library';
+
+  @override
+  String get recitationsSortedNote => 'Alphabetical · Hafs narration';
+
+  @override
+  String get recitationsPendingNote =>
+      'Yasser Al-Dosari and Nasser Al-Qatami will join after a trusted source and recording rights are verified — they are not shown as available before that.';
+
+  @override
+  String get recitationsPlayAll => 'Play all';
+
+  @override
+  String get recitationsSurahsAvailable => '114 surahs actually available';
+
+  @override
+  String get recitationsSurahs => 'Surahs';
+
+  @override
+  String get recitationsSurahsNote =>
+      'From Al-Fatiha to An-Nas · choose a reciter per surah';
+
+  @override
+  String get recitationsSearchSurah => 'Search a surah…';
+
+  @override
+  String get recitationsSearchReciter => 'Search a reciter…';
+
+  @override
+  String get recitationsDownloadedMark => 'Downloaded ✓';
+
+  @override
+  String get recitationsDownload => 'Download';
+
+  @override
+  String get recitationsStorageNote =>
+      'On-device storage is shown at its real size; downloads are complete or nothing, with a clear storage cap.';
+
+  @override
+  String recitationsVersesCount(String count) {
+    return '$count verses';
+  }
+
+  @override
+  String get recitationsMakki => 'Makki';
+
+  @override
+  String get recitationsMadani => 'Madani';
+
+  @override
+  String get recitationsRecitersCount => '5 reciters';
+
+  @override
+  String get recitationsNoResults => 'No matching results';
+
+  @override
+  String get recitationsUpNext => 'Up next';
+
+  @override
+  String get recitationsQueue => 'Queue';
+
+  @override
+  String get recitationsRangeComfort => 'Range & comfort';
+
+  @override
+  String get recitationsSleepTimer => 'Sleep timer';
+
+  @override
+  String get recitationsShuffle => 'Shuffle';
+
+  @override
+  String recitationsMinutes(String count) {
+    return '$count min';
+  }
+
+  @override
+  String get recitationsOff => 'Off';
+
+  @override
+  String get recitationsAddToPlaylist => 'Add to playlist';
+
+  @override
+  String get recitationsNewPlaylist => 'New playlist';
+
+  @override
+  String get recitationsPlaylistName => 'Playlist name';
+
+  @override
+  String get recitationsEmptyPlaylists =>
+      'No playlists yet — create the first one';
+
+  @override
+  String get recitationsEmptyFavorites =>
+      'No favorites yet — tap the heart on a reciter or recitation';
+
+  @override
+  String get recitationsEmptyDownloaded => 'No downloads yet';
+
+  @override
+  String get recitationsDeleteDownload => 'Delete download';
+
+  @override
+  String recitationsPageJuz(String page, String juz) {
+    return 'Page $page · Juz $juz';
+  }
+
+  @override
+  String recitationsVerseOf(String verse, String total) {
+    return 'Verse $verse of $total';
+  }
+
+  @override
+  String get recitationsPlayingBackground => 'Playing in background';
+
+  @override
+  String recitationsCardSub(String surah, String reciter) {
+    return 'Continue $surah · $reciter';
+  }
+
+  @override
+  String get recitationsCardSubEmpty =>
+      'Five reciters · verse by verse and full surah';
+
+  @override
+  String get recitationsSourceNote =>
+      'Audio comes from AlQuran Cloud and is kept on your device; recordings belong to their reciters.';
+
+  @override
+  String get rafiqSearchKeywordsRecitations =>
+      'recitations reciter listen تلاوات';
 }

@@ -1,0 +1,614 @@
+// ركن التلاوات القرآنية: متحكم واحد فوق محرك الصوت الحالي
+// (just_audio) ومخزن تنزيلات المصحف نفسه (QuranAudioStore)،
+// فلا مشغّل مكرر ولا كاش ثانٍ. القرّاء الخمسة الحاليون فقط من
+// AlQuran Cloud؛ أي قارئ جديد (ياسر الدوسري/ناصر القطامي)
+// لا ينضم إلا بعد تحقق موثق من مصدره وحقوق تسجيلاته.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:quran/quran.dart' as quran;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/error_log.dart';
+import '../music/music_controller.dart';
+import 'quran_screen.dart';
+
+/// عنصر تلاوة واحد: قارئ + سورة. مفتاحه ثابت للحفظ والقوائم.
+class RecitationItem {
+  final String edition;
+  final int surah;
+  const RecitationItem(this.edition, this.surah);
+
+  String get key => '$edition|$surah';
+  QuranReciter get reciter => quranReciterByEdition(edition);
+
+  static RecitationItem? fromKey(String key) {
+    final parts = key.split('|');
+    if (parts.length != 2) return null;
+    final surah = int.tryParse(parts[1]);
+    if (surah == null || surah < 1 || surah > 114) return null;
+    if (!kQuranReciters.any((r) => r.edition == parts[0])) return null;
+    return RecitationItem(parts[0], surah);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is RecitationItem &&
+      other.edition == edition &&
+      other.surah == surah;
+
+  @override
+  int get hashCode => Object.hash(edition, surah);
+}
+
+/// موضع استكمال الاستماع المحفوظ.
+class RecitationResume {
+  final RecitationItem item;
+  final int verse;
+  final int positionSeconds;
+  final bool ayahMode;
+  const RecitationResume({
+    required this.item,
+    required this.verse,
+    required this.positionSeconds,
+    required this.ayahMode,
+  });
+}
+
+/// تطبيع بحث عربي/إنجليزي بسيط: همزات وتاء مربوطة وتشكيل.
+String recitationsNormalize(String s) {
+  var out = s.toLowerCase().trim();
+  const map = {
+    'إ': 'ا',
+    'أ': 'ا',
+    'آ': 'ا',
+    'ة': 'ه',
+    'ى': 'ي',
+    'ؤ': 'و',
+    'ئ': 'ي',
+  };
+  map.forEach((k, v) => out = out.replaceAll(k, v));
+  out = out.replaceAll(RegExp(r'[\u064B-\u0652\u0640]'), '');
+  return out;
+}
+
+/// بحث القرّاء بالاسم عربيًا وإنجليزيًا.
+List<QuranReciter> searchReciters(String query) {
+  final q = recitationsNormalize(query);
+  if (q.isEmpty) return kQuranReciters;
+  return kQuranReciters
+      .where(
+        (r) =>
+            recitationsNormalize(r.nameAr).contains(q) ||
+            recitationsNormalize(r.nameEn).contains(q),
+      )
+      .toList();
+}
+
+/// بحث السور بالاسم عربيًا وإنجليزيًا أو الرقم.
+List<int> searchSurahs(String query) {
+  final q = recitationsNormalize(query);
+  final all = List<int>.generate(114, (i) => i + 1);
+  if (q.isEmpty) return all;
+  return all
+      .where(
+        (s) =>
+            recitationsNormalize(quran.getSurahNameArabic(s)).contains(q) ||
+            recitationsNormalize(quran.getSurahName(s)).contains(q) ||
+            '$s' == q,
+      )
+      .toList();
+}
+
+class RecitationsController extends ChangeNotifier {
+  RecitationsController._();
+  static final RecitationsController instance = RecitationsController._();
+
+  /// مشغّل الركن الواحد: يبقى حيًا بين شاشات الركن والمصغّر،
+  /// ويوقف مشغّل الصوتيات عند بدء التلاوة فلا صوتان معًا.
+  final AudioPlayer player = AudioPlayer();
+
+  static const _kFavReciters = 'recitations_fav_reciters';
+  static const _kFavItems = 'recitations_fav_items';
+  static const _kPlaylists = 'recitations_playlists';
+  static const _kResume = 'recitations_resume';
+
+  bool _loaded = false;
+  Future<void>? _loading;
+
+  Set<String> favReciters = <String>{};
+  Set<String> favItems = <String>{};
+  Map<String, List<String>> playlists = <String, List<String>>{};
+  RecitationResume? resume;
+
+  QuranAudioSettings settings = const QuranAudioSettings();
+  RecitationItem? current;
+  int currentVerse = 1;
+  List<RecitationItem> queue = <RecitationItem>[];
+  int queueIndex = -1;
+  bool shuffle = false;
+  bool loadingSource = false;
+  String? lastErrorCode;
+  int sleepMinutesLeft = 0;
+  Timer? _sleepTimer;
+  int _gen = 0;
+  DateTime _lastResumeSave = DateTime.fromMillisecondsSinceEpoch(0);
+  StreamSubscription<Duration>? _posSub;
+  StreamSubscription<PlayerState>? _stateSub;
+  bool _handlingComplete = false;
+
+  bool get isPlaying => player.playing;
+  bool get hasCurrent => current != null;
+
+  Future<void> ensureLoaded() {
+    if (_loaded) return Future.value();
+    return _loading ??= _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      favReciters = (prefs.getStringList(_kFavReciters) ?? const [])
+          .where((e) => kQuranReciters.any((r) => r.edition == e))
+          .toSet();
+      favItems = (prefs.getStringList(_kFavItems) ?? const [])
+          .where((k) => RecitationItem.fromKey(k) != null)
+          .toSet();
+      final rawPlaylists = prefs.getString(_kPlaylists);
+      if (rawPlaylists != null && rawPlaylists.isNotEmpty) {
+        final decoded = jsonDecode(rawPlaylists);
+        if (decoded is Map) {
+          playlists = decoded.map(
+            (k, v) => MapEntry(
+              k.toString(),
+              (v as List)
+                  .map((e) => e.toString())
+                  .where((e) => RecitationItem.fromKey(e) != null)
+                  .toList(),
+            ),
+          );
+        }
+      }
+      final rawResume = prefs.getString(_kResume);
+      if (rawResume != null && rawResume.isNotEmpty) {
+        final decoded = jsonDecode(rawResume);
+        if (decoded is Map) {
+          final item = RecitationItem.fromKey('${decoded['item']}');
+          if (item != null) {
+            resume = RecitationResume(
+              item: item,
+              verse:
+                  (decoded['verse'] as num?)?.toInt().clamp(
+                    1,
+                    quran.getVerseCount(item.surah),
+                  ) ??
+                  1,
+              positionSeconds:
+                  (decoded['pos'] as num?)?.toInt().clamp(0, 86400) ?? 0,
+              ayahMode: decoded['ayah'] != false,
+            );
+          }
+        }
+      }
+      settings = await QuranAudioSettings.load();
+    } catch (e) {
+      ErrorLog.instance.record(
+        'recitations: load failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'recitations:load',
+        errorType: '${e.runtimeType}',
+      );
+    }
+    _posSub ??= player.positionStream.listen((_) => _saveResumeThrottled());
+    _stateSub ??= player.playerStateStream.listen((state) {
+      notifyListeners();
+      if (state.processingState == ProcessingState.completed) {
+        unawaited(_onCompleted());
+      }
+    });
+    _loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> _persist() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kFavReciters, favReciters.toList()..sort());
+    await prefs.setStringList(_kFavItems, favItems.toList()..sort());
+    await prefs.setString(_kPlaylists, jsonEncode(playlists));
+    notifyListeners();
+  }
+
+  Future<void> toggleFavReciter(String edition) async {
+    await ensureLoaded();
+    favReciters.contains(edition)
+        ? favReciters.remove(edition)
+        : favReciters.add(edition);
+    await _persist();
+  }
+
+  Future<void> toggleFavItem(RecitationItem item) async {
+    await ensureLoaded();
+    favItems.contains(item.key)
+        ? favItems.remove(item.key)
+        : favItems.add(item.key);
+    await _persist();
+  }
+
+  Future<bool> createPlaylist(String name) async {
+    await ensureLoaded();
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || playlists.containsKey(trimmed)) return false;
+    playlists[trimmed] = <String>[];
+    await _persist();
+    return true;
+  }
+
+  Future<void> deletePlaylist(String name) async {
+    playlists.remove(name);
+    await _persist();
+  }
+
+  Future<void> toggleInPlaylist(String name, RecitationItem item) async {
+    final list = playlists[name];
+    if (list == null) return;
+    list.contains(item.key) ? list.remove(item.key) : list.add(item.key);
+    await _persist();
+  }
+
+  Future<void> moveInPlaylist(String name, int index, int delta) async {
+    final list = playlists[name];
+    if (list == null) return;
+    final target = index + delta;
+    if (index < 0 ||
+        index >= list.length ||
+        target < 0 ||
+        target >= list.length) {
+      return;
+    }
+    final moved = list.removeAt(index);
+    list.insert(target, moved);
+    await _persist();
+  }
+
+  List<RecitationItem> playlistItems(String name) =>
+      (playlists[name] ?? const [])
+          .map(RecitationItem.fromKey)
+          .whereType<RecitationItem>()
+          .toList();
+
+  Future<void> saveSettings(QuranAudioSettings next) async {
+    settings = next;
+    await next.save();
+    await player.setSpeed(next.speed);
+    notifyListeners();
+  }
+
+  void setShuffle(bool value) {
+    shuffle = value;
+    notifyListeners();
+  }
+
+  void setSleepTimer(int minutes) {
+    _sleepTimer?.cancel();
+    sleepMinutesLeft = minutes;
+    if (minutes > 0) {
+      _sleepTimer = Timer(Duration(minutes: minutes), () async {
+        sleepMinutesLeft = 0;
+        await player.pause();
+        notifyListeners();
+      });
+    }
+    notifyListeners();
+  }
+
+  /// تشغيل عنصر داخل طابور (قائمة/سورة تالية) أو وحده.
+  Future<void> playItem(
+    RecitationItem item, {
+    List<RecitationItem>? inQueue,
+    int verse = 1,
+    int positionSeconds = 0,
+  }) async {
+    await ensureLoaded();
+    queue = inQueue ?? [item];
+    queueIndex = queue.indexOf(item);
+    if (queueIndex < 0) {
+      queue = [item];
+      queueIndex = 0;
+    }
+    await _start(item, verse: verse, positionSeconds: positionSeconds);
+  }
+
+  Future<void> playResume() async {
+    await ensureLoaded();
+    final r = resume;
+    if (r == null) return;
+    settings = settings.copyWith(
+      ayahMode: r.ayahMode,
+      reciterEdition: r.item.edition,
+    );
+    await playItem(
+      r.item,
+      verse: r.verse,
+      positionSeconds: r.ayahMode ? 0 : r.positionSeconds,
+    );
+  }
+
+  Future<void> _start(
+    RecitationItem item, {
+    int verse = 1,
+    int positionSeconds = 0,
+  }) async {
+    final gen = ++_gen;
+    current = item;
+    currentVerse = verse.clamp(1, quran.getVerseCount(item.surah));
+    loadingSource = true;
+    lastErrorCode = null;
+    notifyListeners();
+    try {
+      // صوت واحد في التطبيق: التلاوة توقف الصوتيات.
+      await MusicController.instance.pause();
+      final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
+      if (ayahMode) {
+        final global = quranGlobalAyahNumber(item.surah, currentVerse);
+        final file = await QuranAudioStore.fileForAyah(
+          global,
+          edition: item.edition,
+        );
+        if (await file.exists() &&
+            await file.length() >= kQuranAyahAudioMinValidBytes) {
+          await player.setFilePath(file.path);
+          unawaited(QuranAudioStore.markUsed(file));
+        } else {
+          await player.setUrl(quranAyahAudioUrl(global, edition: item.edition));
+        }
+      } else {
+        final file = await QuranAudioStore.fileForSurah(
+          item.surah,
+          edition: item.edition,
+        );
+        if (await QuranAudioStore.isDownloaded(
+          item.surah,
+          edition: item.edition,
+        )) {
+          await player.setFilePath(file.path);
+          unawaited(QuranAudioStore.markUsed(file));
+        } else {
+          await player.setUrl(
+            quranSurahAudioUrl(item.surah, edition: item.edition),
+          );
+        }
+        if (positionSeconds > 0) {
+          await player.seek(Duration(seconds: positionSeconds));
+        }
+      }
+      if (gen != _gen) return;
+      await player.setSpeed(settings.speed);
+      await player.play();
+      await _saveResumeNow();
+    } catch (e) {
+      if (gen == _gen) {
+        lastErrorCode = e is QuranAudioException ? e.code : 'play_failed';
+        ErrorLog.instance.record(
+          'recitations: play failed',
+          StackTrace.current,
+          kind: 'quran',
+          where: 'recitations:play',
+          errorType: '${e.runtimeType}',
+        );
+      }
+    } finally {
+      if (gen == _gen) {
+        loadingSource = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> togglePlay() async {
+    if (current == null) {
+      await playResume();
+      return;
+    }
+    if (player.playing) {
+      await player.pause();
+      await _saveResumeNow();
+    } else {
+      await MusicController.instance.pause();
+      if (player.processingState == ProcessingState.completed) {
+        await _start(current!, verse: currentVerse);
+      } else {
+        await player.play();
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> seekBy(int seconds) async {
+    final target = player.position + Duration(seconds: seconds);
+    await player.seek(target < Duration.zero ? Duration.zero : target);
+  }
+
+  Future<void> seekTo(Duration position) => player.seek(position);
+
+  /// السابق/التالي: آية بآية داخل السورة ثم عنصر الطابور،
+  /// وسورة كاملة تنتقل لعنصر الطابور المجاور.
+  Future<void> step(int delta) async {
+    final item = current;
+    if (item == null) return;
+    final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
+    if (ayahMode) {
+      final nextVerse = currentVerse + delta;
+      if (nextVerse >= 1 && nextVerse <= quran.getVerseCount(item.surah)) {
+        await _start(item, verse: nextVerse);
+        return;
+      }
+    }
+    var nextIndex = queueIndex + delta;
+    if (shuffle && queue.length > 1 && delta > 0) {
+      nextIndex =
+          (queueIndex + 1 + (DateTime.now().millisecond % (queue.length - 1))) %
+          queue.length;
+    }
+    if (nextIndex < 0 || nextIndex >= queue.length) return;
+    queueIndex = nextIndex;
+    await _start(queue[queueIndex]);
+  }
+
+  Future<void> _onCompleted() async {
+    if (_handlingComplete || current == null) return;
+    _handlingComplete = true;
+    try {
+      final item = current!;
+      final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
+      if (settings.repeat == QuranAudioRepeat.ayah && ayahMode) {
+        await _start(item, verse: currentVerse);
+        return;
+      }
+      if (ayahMode && currentVerse < quran.getVerseCount(item.surah)) {
+        if (settings.pauseBetweenAyahs) {
+          await Future<void>.delayed(Duration(seconds: settings.pauseSeconds));
+        }
+        await _start(item, verse: currentVerse + 1);
+        return;
+      }
+      if (settings.repeat == QuranAudioRepeat.surah) {
+        await _start(item);
+        return;
+      }
+      if (queueIndex + 1 < queue.length || shuffle) {
+        await step(1);
+        return;
+      }
+      await _saveResumeNow();
+      notifyListeners();
+    } finally {
+      _handlingComplete = false;
+    }
+  }
+
+  void _saveResumeThrottled() {
+    final now = DateTime.now();
+    if (now.difference(_lastResumeSave) < const Duration(seconds: 5)) return;
+    _lastResumeSave = now;
+    unawaited(_saveResumeNow());
+  }
+
+  Future<void> _saveResumeNow() async {
+    final item = current;
+    if (item == null) return;
+    final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
+    resume = RecitationResume(
+      item: item,
+      verse: currentVerse,
+      positionSeconds: ayahMode ? 0 : player.position.inSeconds,
+      ayahMode: ayahMode,
+    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _kResume,
+        jsonEncode({
+          'item': item.key,
+          'verse': currentVerse,
+          'pos': resume!.positionSeconds,
+          'ayah': ayahMode,
+        }),
+      );
+    } catch (e) {
+      ErrorLog.instance.record(
+        'recitations: resume save failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'recitations:resume-save',
+        errorType: '${e.runtimeType}',
+      );
+    }
+  }
+
+  // ---- التنزيلات فوق مخزن المصحف نفسه ----
+
+  Future<bool> isDownloaded(RecitationItem item) async {
+    if (item.reciter.surahBitrate != null) {
+      return QuranAudioStore.isDownloaded(item.surah, edition: item.edition);
+    }
+    final cached = await QuranAudioStore.cachedAyahsOfSurah(
+      item.surah,
+      edition: item.edition,
+    );
+    return cached.length >= quran.getVerseCount(item.surah);
+  }
+
+  Future<void> download(
+    RecitationItem item, {
+    void Function(double fraction)? onProgress,
+  }) async {
+    if (item.reciter.surahBitrate != null) {
+      await QuranAudioStore.downloadSurah(
+        item.surah,
+        edition: item.edition,
+        onProgress: (received, total) =>
+            onProgress?.call(total > 0 ? received / total : 0),
+      );
+    } else {
+      final total = quran.getVerseCount(item.surah);
+      final cached = await QuranAudioStore.cachedAyahsOfSurah(
+        item.surah,
+        edition: item.edition,
+      );
+      var done = cached.length;
+      onProgress?.call(total == 0 ? 1 : done / total);
+      for (var verse = 1; verse <= total; verse++) {
+        final global = quranGlobalAyahNumber(item.surah, verse);
+        if (cached.contains(global)) continue;
+        await QuranAudioStore.downloadAyah(global, edition: item.edition);
+        done++;
+        onProgress?.call(done / total);
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> deleteDownload(RecitationItem item) async {
+    await QuranAudioStore.deleteSurah(item.surah, edition: item.edition);
+    await QuranAudioStore.deleteAyahsOfSurah(item.surah, edition: item.edition);
+    notifyListeners();
+  }
+
+  Future<List<RecitationItem>> downloadedItems() async {
+    final out = <RecitationItem>[];
+    for (final reciter in kQuranReciters) {
+      final surahs = await QuranAudioStore.downloadedSurahs(
+        edition: reciter.edition,
+      );
+      out.addAll(surahs.map((s) => RecitationItem(reciter.edition, s)));
+      if (reciter.surahBitrate == null) {
+        for (var s = 1; s <= 114; s++) {
+          final cached = await QuranAudioStore.cachedAyahsOfSurah(
+            s,
+            edition: reciter.edition,
+          );
+          if (cached.length >= quran.getVerseCount(s)) {
+            out.add(RecitationItem(reciter.edition, s));
+          }
+        }
+      }
+    }
+    out.sort((a, b) => a.surah.compareTo(b.surah));
+    return out;
+  }
+
+  Future<int> totalDownloadBytes() => QuranAudioStore.totalBytes();
+
+  /// ملف محلي موجود؟ لعرض حالة صادقة بلا ادعاء.
+  Future<bool> hasLocalFile(RecitationItem item) async {
+    final File file = await QuranAudioStore.fileForSurah(
+      item.surah,
+      edition: item.edition,
+    );
+    return file.exists();
+  }
+}

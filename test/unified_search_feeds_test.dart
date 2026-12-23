@@ -154,17 +154,27 @@ void main() {
   });
 
   group('أقسام رفيق والإعدادات والملاحظات السريعة', () {
-    test('أقسام رفيق الستة ورفيقي وصدقة جارية بمعرّفات مسبوقة فريدة', () {
-      final l10n = lookupAppLocalizations(const Locale('ar'));
-      final docs = rafiqSectionSearchDocs(l10n);
-      expect(docs.length, 8);
-      expect(docs.every((d) => d.id.startsWith(kRafiqDocPrefix)), isTrue);
-      expect(docs.map((d) => d.id).toSet().length, docs.length);
-      final index = UnifiedSearchIndex()..addAll(docs);
-      expect(index.search('القبلة').first.doc.id, '${kRafiqDocPrefix}qibla');
-      expect(index.search('ramadan').first.doc.id, '${kRafiqDocPrefix}ramadan');
-      expect(index.search('صدقة').first.doc.id, '${kRafiqDocPrefix}sadaqah');
-    });
+    test(
+      'أقسام رفيق الستة ورفيقي وصدقة جارية والتلاوات بمعرّفات مسبوقة فريدة',
+      () {
+        final l10n = lookupAppLocalizations(const Locale('ar'));
+        final docs = rafiqSectionSearchDocs(l10n);
+        expect(docs.length, 9);
+        expect(docs.every((d) => d.id.startsWith(kRafiqDocPrefix)), isTrue);
+        expect(docs.map((d) => d.id).toSet().length, docs.length);
+        final index = UnifiedSearchIndex()..addAll(docs);
+        expect(index.search('القبلة').first.doc.id, '${kRafiqDocPrefix}qibla');
+        expect(
+          index.search('ramadan').first.doc.id,
+          '${kRafiqDocPrefix}ramadan',
+        );
+        expect(index.search('صدقة').first.doc.id, '${kRafiqDocPrefix}sadaqah');
+        expect(
+          index.search('تلاوات').first.doc.id,
+          '${kRafiqDocPrefix}recitations',
+        );
+      },
+    );
 
     test('الإعدادات من خريطتها بلا تكرار نسخ احتياطي', () {
       final l10n = lookupAppLocalizations(const Locale('ar'));

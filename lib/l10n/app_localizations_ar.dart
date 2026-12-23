@@ -660,13 +660,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sourcesTafsirNote =>
-      '«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، ونُزِّل نصه من مورد QUL (Quranic Universal Library) التابع لـTarteel، محزَّم بلا أي تعديل على نصه.';
+      '«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.';
 
   @override
   String get sourcesTafsirLink => 'بيان حقوق المجمع';
 
   @override
-  String get sourcesTafsirSourceLink => 'مورد QUL/Tarteel اللي نُزِّل منه النص';
+  String get sourcesTafsirSourceLink => 'صفحة المورد اللي نُزِّل منها النص';
 
   @override
   String get sourcesAudioSection => 'التلاوة الصوتية';
@@ -3783,6 +3783,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
 
   @override
+  String get developerDuaButton => 'آمين • دعوة صادقة';
+
+  @override
   String get developerContactTitle => 'التواصل المباشر مع المطور:';
 
   @override
@@ -4760,7 +4763,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafTafsirRights =>
-      'المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.';
+      'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.';
 
   @override
   String get quranAudioTitle => 'التلاوة';
@@ -7676,7 +7679,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get releaseNote120Widgets =>
-      'أربع ويدجت عملية للشاشة الرئيسية تتبع وضع التطبيق ولونه.';
+      'تسع ويدجت للشاشة الرئيسية تتبع وضع التطبيق ولونه.';
 
   @override
   String get releaseNote120Hardening =>
@@ -11560,4 +11563,185 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get alarmSourceNote =>
       'أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال.';
+
+  @override
+  String get recitationsTitle => 'التلاوات القرآنية';
+
+  @override
+  String get recitationsBrand => 'الثعلب رفيق';
+
+  @override
+  String get recitationsTagline => 'استمع بهدوء';
+
+  @override
+  String get recitationsSearchHint => 'ابحث عن قارئ أو سورة…';
+
+  @override
+  String get recitationsContinue => 'استكمل الاستماع';
+
+  @override
+  String get recitationsStoppedHere => 'توقفت هنا';
+
+  @override
+  String get recitationsReciters => 'القرّاء';
+
+  @override
+  String get recitationsAllReciters => 'كل القرّاء';
+
+  @override
+  String get recitationsExplore => 'استكشف';
+
+  @override
+  String get recitationsBySurah => 'حسب السورة';
+
+  @override
+  String get recitationsFavorites => 'مفضلتي';
+
+  @override
+  String get recitationsPlaylists => 'قوائم التشغيل';
+
+  @override
+  String get recitationsDownloaded => 'المُنزّلة';
+
+  @override
+  String get recitationsFeatured => 'تلاوة مميزة';
+
+  @override
+  String get recitationsMurattalHafs => 'مرتّل · حفص';
+
+  @override
+  String get recitationsAyahAndSurah => 'آية بآية وسورة كاملة';
+
+  @override
+  String get recitationsAyahOnly => 'آية بآية';
+
+  @override
+  String get recitationsLibrary => 'مكتبة القرّاء';
+
+  @override
+  String get recitationsSortedNote => 'مرتّبون أبجديًا · الرواية حفص';
+
+  @override
+  String get recitationsPendingNote =>
+      'ياسر الدوسري وناصر القطامي ينضمّان بعد التحقق من مصدر موثوق وحقوق كل تسجيل — لا يظهران كمتاحَين قبل ذلك.';
+
+  @override
+  String get recitationsPlayAll => 'تشغيل الكل';
+
+  @override
+  String get recitationsSurahsAvailable => '١١٤ سورة متاحة فعليًا';
+
+  @override
+  String get recitationsSurahs => 'السور';
+
+  @override
+  String get recitationsSurahsNote =>
+      'من الفاتحة إلى الناس · اختر القارئ لكل سورة';
+
+  @override
+  String get recitationsSearchSurah => 'ابحث عن سورة…';
+
+  @override
+  String get recitationsSearchReciter => 'ابحث عن قارئ…';
+
+  @override
+  String get recitationsDownloadedMark => 'مُنزّلة ✓';
+
+  @override
+  String get recitationsDownload => 'تنزيل';
+
+  @override
+  String get recitationsStorageNote =>
+      'المحفوظ على الجهاز يُعرض بمساحته الحقيقية، والتنزيل كامل أو لا شيء مع حدّ تخزين واضح.';
+
+  @override
+  String recitationsVersesCount(String count) {
+    return '$count آية';
+  }
+
+  @override
+  String get recitationsMakki => 'مكية';
+
+  @override
+  String get recitationsMadani => 'مدنية';
+
+  @override
+  String get recitationsRecitersCount => '٥ قرّاء';
+
+  @override
+  String get recitationsNoResults => 'لا نتائج مطابقة';
+
+  @override
+  String get recitationsUpNext => 'التالي';
+
+  @override
+  String get recitationsQueue => 'قائمة الانتظار';
+
+  @override
+  String get recitationsRangeComfort => 'النطاق والراحة';
+
+  @override
+  String get recitationsSleepTimer => 'مؤقّت النوم';
+
+  @override
+  String get recitationsShuffle => 'تشغيل عشوائي';
+
+  @override
+  String recitationsMinutes(String count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String get recitationsOff => 'إيقاف';
+
+  @override
+  String get recitationsAddToPlaylist => 'أضف لقائمة تشغيل';
+
+  @override
+  String get recitationsNewPlaylist => 'قائمة جديدة';
+
+  @override
+  String get recitationsPlaylistName => 'اسم القائمة';
+
+  @override
+  String get recitationsEmptyPlaylists => 'لا قوائم بعد، أنشئ أول قائمة';
+
+  @override
+  String get recitationsEmptyFavorites =>
+      'لا مفضلة بعد، اضغط القلب على قارئ أو تلاوة';
+
+  @override
+  String get recitationsEmptyDownloaded => 'لا تنزيلات بعد';
+
+  @override
+  String get recitationsDeleteDownload => 'حذف التنزيل';
+
+  @override
+  String recitationsPageJuz(String page, String juz) {
+    return 'صفحة $page · جزء $juz';
+  }
+
+  @override
+  String recitationsVerseOf(String verse, String total) {
+    return 'الآية $verse من $total';
+  }
+
+  @override
+  String get recitationsPlayingBackground => 'يعمل في الخلفية';
+
+  @override
+  String recitationsCardSub(String surah, String reciter) {
+    return 'استكمل $surah · $reciter';
+  }
+
+  @override
+  String get recitationsCardSubEmpty => 'خمسة قرّاء · آية بآية وسورة كاملة';
+
+  @override
+  String get recitationsSourceNote =>
+      'الصوت من AlQuran Cloud ويُحفظ على جهازك، والتسجيلات ملك قرّائها.';
+
+  @override
+  String get rafiqSearchKeywordsRecitations =>
+      'تلاوات تلاوة قراء استماع recitations';
 }

@@ -1304,7 +1304,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourcesTafsirNote.
   ///
   /// In ar, this message translates to:
-  /// **'«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، ونُزِّل نصه من مورد QUL (Quranic Universal Library) التابع لـTarteel، محزَّم بلا أي تعديل على نصه.'**
+  /// **'«التفسير الميسر» لمجمع الملك فهد لطباعة المصحف الشريف، محزَّم بلا أي تعديل على نصه.'**
   String get sourcesTafsirNote;
 
   /// No description provided for @sourcesTafsirLink.
@@ -1316,7 +1316,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourcesTafsirSourceLink.
   ///
   /// In ar, this message translates to:
-  /// **'مورد QUL/Tarteel اللي نُزِّل منه النص'**
+  /// **'صفحة المورد اللي نُزِّل منها النص'**
   String get sourcesTafsirSourceLink;
 
   /// No description provided for @sourcesAudioSection.
@@ -6730,6 +6730,12 @@ abstract class AppLocalizations {
   /// **'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.'**
   String get developerDuaBody;
 
+  /// No description provided for @developerDuaButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'آمين • دعوة صادقة'**
+  String get developerDuaButton;
+
   /// No description provided for @developerContactTitle.
   ///
   /// In ar, this message translates to:
@@ -8366,7 +8372,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafTafsirRights.
   ///
   /// In ar, this message translates to:
-  /// **'المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.'**
+  /// **'المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، بلا أي تعديل.'**
   String get mushafTafsirRights;
 
   /// No description provided for @quranAudioTitle.
@@ -13232,7 +13238,7 @@ abstract class AppLocalizations {
   /// No description provided for @releaseNote120Widgets.
   ///
   /// In ar, this message translates to:
-  /// **'أربع ويدجت عملية للشاشة الرئيسية تتبع وضع التطبيق ولونه.'**
+  /// **'تسع ويدجت للشاشة الرئيسية تتبع وضع التطبيق ولونه.'**
   String get releaseNote120Widgets;
 
   /// No description provided for @releaseNote120Hardening.
@@ -20038,6 +20044,336 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال.'**
   String get alarmSourceNote;
+
+  /// No description provided for @recitationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوات القرآنية'**
+  String get recitationsTitle;
+
+  /// No description provided for @recitationsBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب رفيق'**
+  String get recitationsBrand;
+
+  /// No description provided for @recitationsTagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع بهدوء'**
+  String get recitationsTagline;
+
+  /// No description provided for @recitationsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن قارئ أو سورة…'**
+  String get recitationsSearchHint;
+
+  /// No description provided for @recitationsContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'استكمل الاستماع'**
+  String get recitationsContinue;
+
+  /// No description provided for @recitationsStoppedHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقفت هنا'**
+  String get recitationsStoppedHere;
+
+  /// No description provided for @recitationsReciters.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرّاء'**
+  String get recitationsReciters;
+
+  /// No description provided for @recitationsAllReciters.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل القرّاء'**
+  String get recitationsAllReciters;
+
+  /// No description provided for @recitationsExplore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استكشف'**
+  String get recitationsExplore;
+
+  /// No description provided for @recitationsBySurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب السورة'**
+  String get recitationsBySurah;
+
+  /// No description provided for @recitationsFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفضلتي'**
+  String get recitationsFavorites;
+
+  /// No description provided for @recitationsPlaylists.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوائم التشغيل'**
+  String get recitationsPlaylists;
+
+  /// No description provided for @recitationsDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'المُنزّلة'**
+  String get recitationsDownloaded;
+
+  /// No description provided for @recitationsFeatured.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوة مميزة'**
+  String get recitationsFeatured;
+
+  /// No description provided for @recitationsMurattalHafs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتّل · حفص'**
+  String get recitationsMurattalHafs;
+
+  /// No description provided for @recitationsAyahAndSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية بآية وسورة كاملة'**
+  String get recitationsAyahAndSurah;
+
+  /// No description provided for @recitationsAyahOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية بآية'**
+  String get recitationsAyahOnly;
+
+  /// No description provided for @recitationsLibrary.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتبة القرّاء'**
+  String get recitationsLibrary;
+
+  /// No description provided for @recitationsSortedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتّبون أبجديًا · الرواية حفص'**
+  String get recitationsSortedNote;
+
+  /// No description provided for @recitationsPendingNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ياسر الدوسري وناصر القطامي ينضمّان بعد التحقق من مصدر موثوق وحقوق كل تسجيل — لا يظهران كمتاحَين قبل ذلك.'**
+  String get recitationsPendingNote;
+
+  /// No description provided for @recitationsPlayAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل الكل'**
+  String get recitationsPlayAll;
+
+  /// No description provided for @recitationsSurahsAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'١١٤ سورة متاحة فعليًا'**
+  String get recitationsSurahsAvailable;
+
+  /// No description provided for @recitationsSurahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'السور'**
+  String get recitationsSurahs;
+
+  /// No description provided for @recitationsSurahsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الفاتحة إلى الناس · اختر القارئ لكل سورة'**
+  String get recitationsSurahsNote;
+
+  /// No description provided for @recitationsSearchSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سورة…'**
+  String get recitationsSearchSurah;
+
+  /// No description provided for @recitationsSearchReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن قارئ…'**
+  String get recitationsSearchReciter;
+
+  /// No description provided for @recitationsDownloadedMark.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُنزّلة ✓'**
+  String get recitationsDownloadedMark;
+
+  /// No description provided for @recitationsDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل'**
+  String get recitationsDownload;
+
+  /// No description provided for @recitationsStorageNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظ على الجهاز يُعرض بمساحته الحقيقية، والتنزيل كامل أو لا شيء مع حدّ تخزين واضح.'**
+  String get recitationsStorageNote;
+
+  /// No description provided for @recitationsVersesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} آية'**
+  String recitationsVersesCount(String count);
+
+  /// No description provided for @recitationsMakki.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكية'**
+  String get recitationsMakki;
+
+  /// No description provided for @recitationsMadani.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدنية'**
+  String get recitationsMadani;
+
+  /// No description provided for @recitationsRecitersCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'٥ قرّاء'**
+  String get recitationsRecitersCount;
+
+  /// No description provided for @recitationsNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج مطابقة'**
+  String get recitationsNoResults;
+
+  /// No description provided for @recitationsUpNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get recitationsUpNext;
+
+  /// No description provided for @recitationsQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة الانتظار'**
+  String get recitationsQueue;
+
+  /// No description provided for @recitationsRangeComfort.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطاق والراحة'**
+  String get recitationsRangeComfort;
+
+  /// No description provided for @recitationsSleepTimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقّت النوم'**
+  String get recitationsSleepTimer;
+
+  /// No description provided for @recitationsShuffle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل عشوائي'**
+  String get recitationsShuffle;
+
+  /// No description provided for @recitationsMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} دقيقة'**
+  String recitationsMinutes(String count);
+
+  /// No description provided for @recitationsOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get recitationsOff;
+
+  /// No description provided for @recitationsAddToPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف لقائمة تشغيل'**
+  String get recitationsAddToPlaylist;
+
+  /// No description provided for @recitationsNewPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة جديدة'**
+  String get recitationsNewPlaylist;
+
+  /// No description provided for @recitationsPlaylistName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم القائمة'**
+  String get recitationsPlaylistName;
+
+  /// No description provided for @recitationsEmptyPlaylists.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا قوائم بعد، أنشئ أول قائمة'**
+  String get recitationsEmptyPlaylists;
+
+  /// No description provided for @recitationsEmptyFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مفضلة بعد، اضغط القلب على قارئ أو تلاوة'**
+  String get recitationsEmptyFavorites;
+
+  /// No description provided for @recitationsEmptyDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تنزيلات بعد'**
+  String get recitationsEmptyDownloaded;
+
+  /// No description provided for @recitationsDeleteDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التنزيل'**
+  String get recitationsDeleteDownload;
+
+  /// No description provided for @recitationsPageJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page} · جزء {juz}'**
+  String recitationsPageJuz(String page, String juz);
+
+  /// No description provided for @recitationsVerseOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية {verse} من {total}'**
+  String recitationsVerseOf(String verse, String total);
+
+  /// No description provided for @recitationsPlayingBackground.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل في الخلفية'**
+  String get recitationsPlayingBackground;
+
+  /// No description provided for @recitationsCardSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'استكمل {surah} · {reciter}'**
+  String recitationsCardSub(String surah, String reciter);
+
+  /// No description provided for @recitationsCardSubEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'خمسة قرّاء · آية بآية وسورة كاملة'**
+  String get recitationsCardSubEmpty;
+
+  /// No description provided for @recitationsSourceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت من AlQuran Cloud ويُحفظ على جهازك، والتسجيلات ملك قرّائها.'**
+  String get recitationsSourceNote;
+
+  /// No description provided for @rafiqSearchKeywordsRecitations.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوات تلاوة قراء استماع recitations'**
+  String get rafiqSearchKeywordsRecitations;
 }
 
 class _AppLocalizationsDelegate
