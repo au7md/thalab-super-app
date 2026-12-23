@@ -183,6 +183,10 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
     setState(() {
       _settings = loaded;
       _mode = loaded.ayahMode ? _QuranAudioMode.ayah : _QuranAudioMode.surah;
+      if (_mode == _QuranAudioMode.surah &&
+          quranReciterByEdition(loaded.reciterEdition).surahBitrate == null) {
+        _mode = _QuranAudioMode.ayah;
+      }
       _resetRepeats();
     });
     await _player.setSpeed(loaded.speed);
@@ -231,6 +235,16 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
       _duration = null;
     });
     _updateSettings(_settings.copyWith(reciterEdition: edition));
+    if (_mode == _QuranAudioMode.surah &&
+        quranReciterByEdition(edition).surahBitrate == null) {
+      setState(() => _mode = _QuranAudioMode.ayah);
+      _updateSettings(
+        _settings.copyWith(
+          reciterEdition: edition,
+          range: QuranAudioRange.surah,
+        ),
+      );
+    }
     _refresh();
   }
 
@@ -446,6 +460,13 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
   }
 
   void _setMode(_QuranAudioMode mode) {
+    // قارئ بلا ملف سورة عند المصدر (السديس): وضع السورة
+    // يُسمع آية بآية بنطاق السورة بدل رابط لا يعمل.
+    if (mode == _QuranAudioMode.surah &&
+        quranReciterByEdition(_settings.reciterEdition).surahBitrate == null) {
+      mode = _QuranAudioMode.ayah;
+      _updateSettings(_settings.copyWith(range: QuranAudioRange.surah));
+    }
     if (mode == _mode) return;
     Haptics.selectionClick();
     _playGeneration++;
@@ -1114,12 +1135,17 @@ class _QuranAudioSheetBodyState extends State<_QuranAudioSheetBody> {
         ),
         if (_settings.showVerseText) ...[
           const SizedBox(height: 6),
+          // نص الآية بخط المصحف العثماني كاملًا بلا قصّ،
+          // فحروفه وتشكيله يظهران كما في المصحف لا بخط الواجهة.
           Text(
             verseText,
             textAlign: TextAlign.center,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: _ink, fontSize: 15, height: 1.9),
+            textDirection: TextDirection.rtl,
+            style: GoogleFonts.amiriQuran(
+              color: _ink,
+              fontSize: 20,
+              height: 2.0,
+            ),
           ),
         ],
       ],

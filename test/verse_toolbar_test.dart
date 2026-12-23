@@ -42,6 +42,14 @@ void main() {
     expect(src, contains('verseCopiedToast'));
     expect(src, contains('verseBookmarkSaved'));
     expect(src, contains('mushaf_more_lines'));
+    // المزيد شرطتان مرتبتان لا ثلاث، وبحث المصحف وحده في
+    // رأسه بلا أيقونة بحث شامل، ولمس الآية فوري ويعيد
+    // تحميل مضلعات الصفحة عند انتقالها.
+    expect(src, contains('const [20.0, 13.0]'));
+    expect(src, isNot(contains('manage_search_rounded')));
+    expect(src, contains('didUpdateWidget'));
+    expect(src, contains('onPointerDown'));
+    expect(src, contains('kMushafPaperLight'));
     expect(src, isNot(contains('more_horiz_rounded')));
     expect(src, isNot(contains('_ReaderCapsule')));
     expect(src, contains('_openReaderSearch'));

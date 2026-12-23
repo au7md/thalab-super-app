@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
-import '../../core/app_routes.dart';
 import '../../core/transitions.dart';
 
 import 'package:flutter/rendering.dart';
@@ -58,6 +57,11 @@ part 'quran_reader_search.dart';
 const String kMushafPagesBaseUrl =
     'https://au7md.github.io/thalab-legal/mushaf/v1.1.1';
 const String kMushafPagesDirName = 'mushaf_pages_v2';
+
+/// لون ورق صفحة المصحف الواحد: الشريط العلوي وخلفية الشاشة
+/// وخلفية الصفحة نفسها لون واحد فلا فاصل بينها، فاتحًا وداكنًا.
+const Color kMushafPaperLight = Color(0xFFFDF8EC);
+const Color kMushafPaperNight = Color(0xFF211A14);
 
 String _mushafPageUrl(int page) =>
     '$kMushafPagesBaseUrl/page_${page.toString().padLeft(3, '0')}.webp';
@@ -673,7 +677,7 @@ class _QuranScreenState extends State<QuranScreen>
           ),
         ),
         titleSpacing: 4,
-        // خمسة اختصارات دائرية بمساحة لمس كاملة؛ العنوان يصغر
+        // أربعة اختصارات دائرية بمساحة لمس كاملة؛ العنوان يصغر
         // على الشاشات الضيقة بدل ما يزاحمها أو يُقصّ.
         title: MediaQuery.sizeOf(context).width < 360
             ? const SizedBox.shrink()
@@ -704,13 +708,7 @@ class _QuranScreenState extends State<QuranScreen>
             tooltip: l10n.mushafBookmarksFavoritesTitle,
             onPressed: _openFavorites,
           ),
-          // البحث الشامل جنب بحث المصحف، بأيقونة مختلفة عشان
-          // الفرق بين الوجهتين يبقى واضح من أول نظرة.
-          _MushafCircleButton(
-            icon: Icons.manage_search_rounded,
-            tooltip: l10n.searchTitle,
-            onPressed: () => AppRoutes.push(context, AppRoute.search),
-          ),
+          // بحث المصحف وحده هنا؛ البحث الشامل مكانه بانر رفيق.
           _MushafCircleButton(
             icon: Icons.search_rounded,
             tooltip: l10n.mushafSearchTitle,
