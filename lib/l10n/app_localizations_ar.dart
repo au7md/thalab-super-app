@@ -11167,6 +11167,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmTitle => 'المنبّه';
 
   @override
+  String get alarmSubtitleCalm => 'استيقاظ دقيق، بلا ازدحام';
+
+  @override
+  String get alarmToday => 'اليوم';
+
+  @override
+  String get alarmTomorrow => 'غدًا';
+
+  @override
+  String get alarmSystemCalm => 'نظامك بهدوء';
+
+  @override
+  String alarmCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منبّه',
+      many: '$count منبّهًا',
+      few: '$count منبّهات',
+      two: 'منبّهات اثنان',
+      one: 'منبّه واحد',
+      zero: 'لا منبّهات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alarmLongPressNote =>
+      'يعمل مقفولًا وبعد إعادة التشغيل. اضغط مطولًا لتخطّي التالي أو النسخ أو الحذف.';
+
+  @override
+  String get alarmVacationOff => 'متوقف · تخطّي العطلات حسب كل منبّه';
+
+  @override
   String get alarmNext => 'المنبّه القادم';
 
   @override

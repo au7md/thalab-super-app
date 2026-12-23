@@ -6106,6 +6106,20 @@
   "moreToolAlarmTitle": "Fox Alarm",
   "moreToolAlarmSubtitle": "Precise wake-ups with strong sounds and challenges",
   "alarmTitle": "Alarm",
+  "alarmSubtitleCalm": "Precise wake-ups, uncluttered",
+  "alarmToday": "Today",
+  "alarmTomorrow": "Tomorrow",
+  "alarmSystemCalm": "Your system, calmly",
+  "alarmCount": "{count, plural, =0{No alarms} =1{1 alarm} other{{count} alarms}}",
+  "@alarmCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmLongPressNote": "Works locked and after reboot. Long-press to skip next, duplicate, or delete.",
+  "alarmVacationOff": "Off · holiday skip follows each alarm",
   "alarmNext": "Next alarm",
   "alarmNoNext": "No upcoming alarm",
   "alarmNoNextSub": "Add an alarm and the nearest time will appear here",

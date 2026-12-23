@@ -277,13 +277,117 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
     required ValueChanged<bool> onChanged,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: MoreCornerSettingRow(
-        icon: icon,
-        accent: _accent,
-        title: title,
-        subtitle: subtitle,
-        trailing: Switch(value: value, onChanged: onChanged),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(icon, size: 21, color: ThalabPalette.muted(context)),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: ThalabPalette.muted(context),
+                    fontSize: 12,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+
+  /// مجموعة محرر واحدة ملمومة: عنوان وصفوف، بلا بطاقات متداخلة.
+  Widget _group(String title, IconData icon, List<Widget> children) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: moreCornerCardDecoration(context, accent: _accent),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 19, color: ThalabPalette.muted(context)),
+              const SizedBox(width: 7),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _soundRow({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool selected,
+    required VoidCallback onTap,
+    required Widget trailing,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            Icon(icon, size: 21, color: ThalabPalette.muted(context)),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: ThalabPalette.muted(context),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            trailing,
+            Icon(
+              selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+              color: selected
+                  ? ThalabPalette.orange
+                  : ThalabPalette.muted(context),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -356,7 +460,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
                   alarmTimeLabel(context, _alarm.hour, _alarm.minute),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 46,
+                    fontSize: 54,
                     fontWeight: FontWeight.w900,
                     height: 1.1,
                   ),
@@ -388,168 +492,164 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
             ),
           ),
         ),
-        MoreCornerSectionTitle(
-          title: l10n.alarmProfiles,
-          icon: Icons.folder_rounded,
-        ),
-        _chips(
-          [
-            for (final profile in AlarmProfile.values)
-              (profile, alarmProfileName(l10n, profile)),
-          ],
-          _alarm.profile,
-          (v) => _update(_alarm.copyWith(profile: v)),
-        ),
-        MoreCornerSectionTitle(
-          title: l10n.alarmRepeat,
-          icon: Icons.repeat_rounded,
-        ),
-        _chips(
-          [
-            (AlarmRepeat.once, l10n.alarmRepeatOnce),
-            (AlarmRepeat.weekdays, l10n.alarmRepeatWeekdays),
-            (AlarmRepeat.daily, l10n.alarmRepeatDaily),
-            (AlarmRepeat.custom, l10n.alarmRepeatCustom),
-            (
-              AlarmRepeat.interval,
-              l10n.alarmRepeatInterval(_alarm.intervalDays.toString()),
-            ),
-            (AlarmRepeat.date, l10n.alarmRepeatDate),
-          ],
-          _alarm.repeat,
-          (v) => _update(
-            _alarm.copyWith(
-              repeat: v,
-              weekdays: v == AlarmRepeat.weekdays
-                  ? const {7, 1, 2, 3, 4}
-                  : _alarm.weekdays,
-              anchorDate: _alarm.anchorDate ?? alarmDateOnly(DateTime.now()),
-              clearAnchor:
-                  v == AlarmRepeat.once && _alarm.repeat != AlarmRepeat.once,
-              specificDate:
-                  _alarm.specificDate ??
-                  alarmDateOnly(DateTime.now().add(const Duration(days: 1))),
-            ),
-          ),
-        ),
-        if (_alarm.repeat == AlarmRepeat.custom ||
-            _alarm.repeat == AlarmRepeat.weekdays) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 7,
-            children: [
-              for (final day in [6, 7, 1, 2, 3, 4, 5])
-                FilterChip(
-                  label: Text(_weekdayShort(l10n, day)),
-                  selected: _alarm.weekdays.contains(day),
-                  onSelected: (selected) {
-                    final days = {..._alarm.weekdays};
-                    selected ? days.add(day) : days.remove(day);
-                    if (days.isNotEmpty) {
-                      _update(
-                        _alarm.copyWith(
-                          weekdays: days,
-                          repeat: AlarmRepeat.custom,
-                        ),
-                      );
-                    }
-                  },
-                ),
-            ],
-          ),
-        ],
-        if (_alarm.repeat == AlarmRepeat.interval) ...[
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: Text(l10n.alarmIntervalDays)),
-              IconButton(
-                onPressed: _alarm.intervalDays > 2
-                    ? () => _update(
-                        _alarm.copyWith(intervalDays: _alarm.intervalDays - 1),
-                      )
-                    : null,
-                icon: const Icon(Icons.remove_circle_outline_rounded),
-              ),
-              Text(
-                '${_alarm.intervalDays}',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              IconButton(
-                onPressed: _alarm.intervalDays < 30
-                    ? () => _update(
-                        _alarm.copyWith(intervalDays: _alarm.intervalDays + 1),
-                      )
-                    : null,
-                icon: const Icon(Icons.add_circle_outline_rounded),
-              ),
-            ],
-          ),
-        ],
-        if (_alarm.repeat == AlarmRepeat.date) ...[
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => _pickDate(specific: true),
-            icon: const Icon(Icons.calendar_month_rounded),
-            label: Text(
-              _alarm.specificDate == null
-                  ? l10n.alarmPickDate
-                  : '${_alarm.specificDate!.day}/${_alarm.specificDate!.month}/${_alarm.specificDate!.year}',
-            ),
-          ),
-        ],
-        MoreCornerSectionTitle(
-          title: l10n.alarmWake,
-          icon: Icons.wb_sunny_rounded,
-        ),
-        Text(
-          l10n.alarmSound,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-        ),
-        Text(
-          l10n.alarmSoundSub,
-          style: TextStyle(color: ThalabPalette.muted(context)),
-        ),
-        if (_soundUnavailable) ...[
-          const SizedBox(height: 6),
+        const SizedBox(height: 14),
+        _group(l10n.alarmRepeat, Icons.repeat_rounded, [
           Text(
-            l10n.alarmSoundUnavailableFallback,
-            style: const TextStyle(
-              color: Color(0xFFB45309),
-              fontWeight: FontWeight.w800,
+            l10n.alarmProfiles,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          _chips(
+            [
+              for (final profile in AlarmProfile.values)
+                (profile, alarmProfileName(l10n, profile)),
+            ],
+            _alarm.profile,
+            (v) => _update(_alarm.copyWith(profile: v)),
+          ),
+          const SizedBox(height: 14),
+          _chips(
+            [
+              (AlarmRepeat.once, l10n.alarmRepeatOnce),
+              (AlarmRepeat.weekdays, l10n.alarmRepeatWeekdays),
+              (AlarmRepeat.daily, l10n.alarmRepeatDaily),
+              (AlarmRepeat.custom, l10n.alarmRepeatCustom),
+              (
+                AlarmRepeat.interval,
+                l10n.alarmRepeatInterval(_alarm.intervalDays.toString()),
+              ),
+              (AlarmRepeat.date, l10n.alarmRepeatDate),
+            ],
+            _alarm.repeat,
+            (v) => _update(
+              _alarm.copyWith(
+                repeat: v,
+                weekdays: v == AlarmRepeat.weekdays
+                    ? const {7, 1, 2, 3, 4}
+                    : _alarm.weekdays,
+                anchorDate: _alarm.anchorDate ?? alarmDateOnly(DateTime.now()),
+                clearAnchor:
+                    v == AlarmRepeat.once && _alarm.repeat != AlarmRepeat.once,
+                specificDate:
+                    _alarm.specificDate ??
+                    alarmDateOnly(DateTime.now().add(const Duration(days: 1))),
+              ),
             ),
           ),
-        ],
-        const SizedBox(height: 10),
-        for (final sound in AlarmSounds.catalog)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: MoreCornerSettingRow(
+          if (_alarm.repeat == AlarmRepeat.custom ||
+              _alarm.repeat == AlarmRepeat.weekdays) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 7,
+              children: [
+                for (final day in [6, 7, 1, 2, 3, 4, 5])
+                  FilterChip(
+                    label: Text(_weekdayShort(l10n, day)),
+                    selected: _alarm.weekdays.contains(day),
+                    onSelected: (selected) {
+                      final days = {..._alarm.weekdays};
+                      selected ? days.add(day) : days.remove(day);
+                      if (days.isNotEmpty) {
+                        _update(
+                          _alarm.copyWith(
+                            weekdays: days,
+                            repeat: AlarmRepeat.custom,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ],
+          if (_alarm.repeat == AlarmRepeat.interval) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: Text(l10n.alarmIntervalDays)),
+                IconButton(
+                  onPressed: _alarm.intervalDays > 2
+                      ? () => _update(
+                          _alarm.copyWith(
+                            intervalDays: _alarm.intervalDays - 1,
+                          ),
+                        )
+                      : null,
+                  icon: const Icon(Icons.remove_circle_outline_rounded),
+                ),
+                Text(
+                  '${_alarm.intervalDays}',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                IconButton(
+                  onPressed: _alarm.intervalDays < 30
+                      ? () => _update(
+                          _alarm.copyWith(
+                            intervalDays: _alarm.intervalDays + 1,
+                          ),
+                        )
+                      : null,
+                  icon: const Icon(Icons.add_circle_outline_rounded),
+                ),
+              ],
+            ),
+          ],
+          if (_alarm.repeat == AlarmRepeat.date) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => _pickDate(specific: true),
+              icon: const Icon(Icons.calendar_month_rounded),
+              label: Text(
+                _alarm.specificDate == null
+                    ? l10n.alarmPickDate
+                    : '${_alarm.specificDate!.day}/${_alarm.specificDate!.month}/${_alarm.specificDate!.year}',
+              ),
+            ),
+          ],
+        ]),
+        _group(l10n.alarmWake, Icons.wb_sunny_rounded, [
+          Text(
+            l10n.alarmSound,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          ),
+          Text(
+            l10n.alarmSoundSub,
+            style: TextStyle(color: ThalabPalette.muted(context), fontSize: 12),
+          ),
+          if (_soundUnavailable) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.alarmSoundUnavailableFallback,
+              style: const TextStyle(
+                color: Color(0xFFB45309),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+          const SizedBox(height: 4),
+          for (final sound in AlarmSounds.catalog)
+            _soundRow(
               icon: sound.bundled
                   ? Icons.alarm_rounded
                   : Icons.cloud_download_rounded,
-              accent: _accent,
               title: alarmSoundName(l10n, sound.id),
               subtitle: sound.bundled
                   ? l10n.alarmSoundBundled
                   : _downloaded.contains(sound.id)
                   ? l10n.alarmSoundDownloaded
                   : l10n.alarmSoundDownload,
+              selected: _alarm.soundId == sound.id,
               onTap: () => _chooseSound(sound.id),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_busySound == sound.id)
-                    const SizedBox(
+              trailing: _busySound == sound.id
+                  ? const SizedBox(
                       width: 22,
                       height: 22,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  else
-                    IconButton(
+                  : IconButton(
                       tooltip: l10n.alarmSoundPreview,
                       onPressed: () => _preview(sound.id),
                       icon: Icon(
@@ -558,155 +658,128 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
                             : Icons.play_circle_rounded,
                       ),
                     ),
-                  Icon(
-                    _alarm.soundId == sound.id
-                        ? Icons.check_circle_rounded
-                        : Icons.circle_outlined,
-                    color: _alarm.soundId == sound.id
-                        ? ThalabPalette.orange
-                        : ThalabPalette.muted(context),
-                  ),
-                ],
-              ),
             ),
-          ),
-        for (final sound in _imported)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: MoreCornerSettingRow(
+          for (final sound in _imported)
+            _soundRow(
               icon: Icons.phone_android_rounded,
-              accent: _accent,
               title: sound.name,
               subtitle: l10n.alarmSoundImported,
+              selected: _alarm.soundId == sound.id,
               onTap: () async {
                 _update(_alarm.copyWith(soundId: sound.id));
                 await _refreshSoundAvailability();
               },
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: l10n.alarmSoundPreview,
-                    onPressed: () => _preview(sound.id),
-                    icon: Icon(
-                      _previewing == sound.id
-                          ? Icons.stop_circle_rounded
-                          : Icons.play_circle_rounded,
-                    ),
-                  ),
-                  Icon(
-                    _alarm.soundId == sound.id
-                        ? Icons.check_circle_rounded
-                        : Icons.circle_outlined,
-                    color: _alarm.soundId == sound.id
-                        ? ThalabPalette.orange
-                        : ThalabPalette.muted(context),
-                  ),
-                ],
+              trailing: IconButton(
+                tooltip: l10n.alarmSoundPreview,
+                onPressed: () => _preview(sound.id),
+                icon: Icon(
+                  _previewing == sound.id
+                      ? Icons.stop_circle_rounded
+                      : Icons.play_circle_rounded,
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const ValueKey('alarm-import-phone'),
+            onPressed: _busySound == 'phone' ? null : _importPhone,
+            icon: const Icon(Icons.library_music_rounded),
+            label: Text(l10n.alarmSoundFromPhone),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
               ),
             ),
           ),
-        OutlinedButton.icon(
-          key: const ValueKey('alarm-import-phone'),
-          onPressed: _busySound == 'phone' ? null : _importPhone,
-          icon: const Icon(Icons.library_music_rounded),
-          label: Text(l10n.alarmSoundFromPhone),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
+          const SizedBox(height: 8),
+          _switchRow(
+            icon: Icons.volume_up_rounded,
+            title: l10n.alarmGradual,
+            subtitle: l10n.alarmGradualSub,
+            value: _alarm.gradualVolume,
+            onChanged: (v) => _update(_alarm.copyWith(gradualVolume: v)),
           ),
-        ),
-        const SizedBox(height: 14),
-        _switchRow(
-          icon: Icons.volume_up_rounded,
-          title: l10n.alarmGradual,
-          subtitle: l10n.alarmGradualSub,
-          value: _alarm.gradualVolume,
-          onChanged: (v) => _update(_alarm.copyWith(gradualVolume: v)),
-        ),
-        _switchRow(
-          icon: Icons.wb_twilight_rounded,
-          title: l10n.alarmSunrise,
-          subtitle: l10n.alarmSunriseSub,
-          value: _alarm.sunrise,
-          onChanged: (v) => _update(_alarm.copyWith(sunrise: v)),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.alarmVibration,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 8),
-        _chips(
-          [
-            (AlarmVibration.off, l10n.alarmVibrationOff),
-            (AlarmVibration.light, l10n.alarmVibrationLight),
-            (AlarmVibration.pulse, l10n.alarmVibrationPulse),
-            (AlarmVibration.strong, l10n.alarmVibrationStrong),
-          ],
-          _alarm.vibration,
-          (v) => _update(_alarm.copyWith(vibration: v)),
-        ),
-        MoreCornerSectionTitle(
-          title: l10n.alarmSnoozeChallenge,
-          icon: Icons.snooze_rounded,
-        ),
-        _chips(
-          [
-            (0, l10n.alarmNoSnooze),
-            (5, l10n.alarmSnoozeMinutes('5')),
-            (10, l10n.alarmSnoozeMinutes('10')),
-            (15, l10n.alarmSnoozeMinutes('15')),
-          ],
-          _alarm.snoozeMax == 0 ? 0 : _alarm.snoozeMinutes,
-          (v) => _update(
-            _alarm.copyWith(
-              snoozeMinutes: v == 0 ? _alarm.snoozeMinutes : v,
-              snoozeMax: v == 0
-                  ? 0
-                  : (_alarm.snoozeMax == 0 ? 3 : _alarm.snoozeMax),
-            ),
+          _switchRow(
+            icon: Icons.wb_twilight_rounded,
+            title: l10n.alarmSunrise,
+            subtitle: l10n.alarmSunriseSub,
+            value: _alarm.sunrise,
+            onChanged: (v) => _update(_alarm.copyWith(sunrise: v)),
           ),
-        ),
-        if (_alarm.snoozeMax > 0) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+          Text(
+            l10n.alarmVibration,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
           _chips(
             [
-              for (final count in [1, 2, 3, 5])
-                (count, l10n.alarmSnoozeMax(count.toString())),
+              (AlarmVibration.off, l10n.alarmVibrationOff),
+              (AlarmVibration.light, l10n.alarmVibrationLight),
+              (AlarmVibration.pulse, l10n.alarmVibrationPulse),
+              (AlarmVibration.strong, l10n.alarmVibrationStrong),
             ],
-            _alarm.snoozeMax,
-            (v) => _update(_alarm.copyWith(snoozeMax: v)),
+            _alarm.vibration,
+            (v) => _update(_alarm.copyWith(vibration: v)),
           ),
-        ],
-        const SizedBox(height: 14),
-        _chips(
-          [
-            (AlarmChallenge.none, l10n.alarmChallengeNone),
-            (AlarmChallenge.math, l10n.alarmChallengeMath),
-            (AlarmChallenge.typing, l10n.alarmChallengeTyping),
-            (AlarmChallenge.memory, l10n.alarmChallengeMemory),
+        ]),
+        _group(l10n.alarmSnoozeChallenge, Icons.snooze_rounded, [
+          _chips(
+            [
+              (0, l10n.alarmNoSnooze),
+              (5, l10n.alarmSnoozeMinutes('5')),
+              (10, l10n.alarmSnoozeMinutes('10')),
+              (15, l10n.alarmSnoozeMinutes('15')),
+            ],
+            _alarm.snoozeMax == 0 ? 0 : _alarm.snoozeMinutes,
+            (v) => _update(
+              _alarm.copyWith(
+                snoozeMinutes: v == 0 ? _alarm.snoozeMinutes : v,
+                snoozeMax: v == 0
+                    ? 0
+                    : (_alarm.snoozeMax == 0 ? 3 : _alarm.snoozeMax),
+              ),
+            ),
+          ),
+          if (_alarm.snoozeMax > 0) ...[
+            const SizedBox(height: 10),
+            _chips(
+              [
+                for (final count in [1, 2, 3, 5])
+                  (count, l10n.alarmSnoozeMax(count.toString())),
+              ],
+              _alarm.snoozeMax,
+              (v) => _update(_alarm.copyWith(snoozeMax: v)),
+            ),
           ],
-          _alarm.challenge,
-          (v) => _update(_alarm.copyWith(challenge: v)),
-        ),
-        const SizedBox(height: 14),
-        _switchRow(
-          icon: Icons.how_to_reg_rounded,
-          title: l10n.alarmWakeConfirm,
-          subtitle: l10n.alarmWakeConfirmSub,
-          value: _alarm.wakeConfirmation,
-          onChanged: (v) => _update(_alarm.copyWith(wakeConfirmation: v)),
-        ),
-        _switchRow(
-          icon: Icons.celebration_rounded,
-          title: l10n.alarmSkipHolidays,
-          subtitle: l10n.alarmSkipHolidaysSub,
-          value: _alarm.skipHolidays,
-          onChanged: (v) => _update(_alarm.copyWith(skipHolidays: v)),
-        ),
+          const SizedBox(height: 14),
+          _chips(
+            [
+              (AlarmChallenge.none, l10n.alarmChallengeNone),
+              (AlarmChallenge.math, l10n.alarmChallengeMath),
+              (AlarmChallenge.typing, l10n.alarmChallengeTyping),
+              (AlarmChallenge.memory, l10n.alarmChallengeMemory),
+            ],
+            _alarm.challenge,
+            (v) => _update(_alarm.copyWith(challenge: v)),
+          ),
+          const SizedBox(height: 8),
+          _switchRow(
+            icon: Icons.how_to_reg_rounded,
+            title: l10n.alarmWakeConfirm,
+            subtitle: l10n.alarmWakeConfirmSub,
+            value: _alarm.wakeConfirmation,
+            onChanged: (v) => _update(_alarm.copyWith(wakeConfirmation: v)),
+          ),
+          _switchRow(
+            icon: Icons.celebration_rounded,
+            title: l10n.alarmSkipHolidays,
+            subtitle: l10n.alarmSkipHolidaysSub,
+            value: _alarm.skipHolidays,
+            onChanged: (v) => _update(_alarm.copyWith(skipHolidays: v)),
+          ),
+        ]),
       ],
     );
   }

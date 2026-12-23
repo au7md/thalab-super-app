@@ -7274,6 +7274,20 @@
   "moreToolAlarmTitle": "منبّه الثعلب",
   "moreToolAlarmSubtitle": "استيقاظ دقيق بأصوات قوية وتحدّيات",
   "alarmTitle": "المنبّه",
+  "alarmSubtitleCalm": "استيقاظ دقيق، بلا ازدحام",
+  "alarmToday": "اليوم",
+  "alarmTomorrow": "غدًا",
+  "alarmSystemCalm": "نظامك بهدوء",
+  "alarmCount": "{count, plural, =0{لا منبّهات} =1{منبّه واحد} =2{منبّهات اثنان} few{{count} منبّهات} many{{count} منبّهًا} other{{count} منبّه}}",
+  "@alarmCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alarmLongPressNote": "يعمل مقفولًا وبعد إعادة التشغيل. اضغط مطولًا لتخطّي التالي أو النسخ أو الحذف.",
+  "alarmVacationOff": "متوقف · تخطّي العطلات حسب كل منبّه",
   "alarmNext": "المنبّه القادم",
   "alarmNoNext": "لا منبّه قادم",
   "alarmNoNextSub": "أضف منبّهًا وسيظهر هنا أقرب موعد",
