@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 import '../../core/haptics.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
@@ -148,7 +149,8 @@ Map<String, int> sadaqahParseLog(String? raw) {
         if (e.key is String && e.value is num)
           e.key as String: (e.value as num).toInt().clamp(0, 13),
     };
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.recordSwallowed(e, where: 'sadaqah:done-log-decode');
     return {};
   }
 }
