@@ -2089,7 +2089,6 @@
   "vaultCodeReenter": "Re-enter the code to confirm",
   "vaultDrawPatternHint": "Draw the pattern by sliding your finger over the dots",
   "vaultTextCodeHint": "Type your secret text or phrase",
-  "vaultOpenSubtitle": "Open now — locks automatically after 3 idle minutes",
   "vaultSearchInsideHint": "Search inside the vault…",
   "vaultEncryptedOnDevice": "Encrypted on your device",
   "vaultItemsInDrawers": "{count} items saved in 4 drawers",
@@ -6063,5 +6062,27 @@
   "settingsGroupNotificationsSub": "Adhan, adhkar and notifications",
   "settingsGroupDataSub": "Backup, pocket and privacy",
   "settingsGroupExperienceSub": "Haptics, motion, updates and focus",
-  "settingsGroupAboutSub": "Sources, licenses, help and version"
+  "settingsGroupAboutSub": "Sources, licenses, help and version",
+  "vaultOpenSubtitleMinutes": "{minutes, plural, =1{Open now — locks after 1 idle minute} other{Open now — locks after {minutes} idle minutes}}",
+  "@vaultOpenSubtitleMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultSettingsSecurity": "Security",
+  "vaultSettingsBackup": "Encrypted copies",
+  "vaultSettingsDanger": "Danger zone",
+  "vaultBioSettingsSub": "Optional only — never enabled without your request",
+  "vaultAutoLock": "Auto-lock",
+  "vaultAutoLockSub": "The pocket locks after this idle time",
+  "vaultAutoLockMinutes": "{minutes} min",
+  "@vaultAutoLockMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

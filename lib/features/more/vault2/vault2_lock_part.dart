@@ -30,15 +30,14 @@ extension _Vault2LockPart on _Vault2ScreenState {
       final bio = await _store.biometricEnabled();
       final fails = await _store.failCount();
       final until = await _store.lockUntil();
-      // ملفوف بصمة موجود ولو العلم مطفأ: مسار استرداد شرعي
-      // إن تعذّر مفتاح الجهاز لاحقًا.
-      final wrapped = await _store.hasBiometricWrapped();
+      final autoLock = await _store.autoLockMinutes();
       final method = await _store.credentialMethod();
       if (!mounted) return;
       _setState(() {
         _hasPin = has;
         _orphanIndex = orphan;
         _bioEnabled = bio;
+        _autoLockMinutes = autoLock;
         _credMethod = method;
         _chosenMethod = method;
         // أول فتح: اختيار طريقة الرمز قبل أي إدخال.
@@ -48,7 +47,9 @@ extension _Vault2LockPart on _Vault2ScreenState {
         _ready = true;
       });
       _startTicker();
-      if (has && (bio || wrapped) && until == null) {
+      // موجّه البصمة التلقائي بموافقة صريحة فقط (العلم مفعّل).
+      // ملفوف قديم وحده لا يعني موافقة، فلا موجّه ولا تفعيل ضمني.
+      if (has && bio && until == null) {
         // بعد أول إطار واستقرار الانتقال: موجّه أثناء انتقال
         // الشاشة يلغيه النظام بصمت فلا يظهر.
         WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -81,7 +82,9 @@ extension _Vault2LockPart on _Vault2ScreenState {
 
   Future<void> _biometric({int attempt = 0}) async {
     final l10n = AppLocalizations.of(context);
-    if (_authBusy) return;
+    // حارس موافقة: بلا تفعيل صريح لا موجّه بصمة أبدًا، حتى لو
+    // بقي ملفوف قديم في التخزين من إعداد سابق.
+    if (!_bioEnabled || _authBusy) return;
     _authBusy = true;
     try {
       // المسار الطبيعي: بصمة مربوطة تشفيريًا بفك DEK نفسه
@@ -512,6 +515,8 @@ extension _Vault2LockPart on _Vault2ScreenState {
       _fails = 0;
       _lockUntil = null;
       _bioEnabled = false;
+      _bioWanted = false;
+      _autoLockMinutes = 3;
       _credMethod = Vault2CredentialMethod.pin6;
       _chosenMethod = Vault2CredentialMethod.pin6;
       _choosingMethod = true;

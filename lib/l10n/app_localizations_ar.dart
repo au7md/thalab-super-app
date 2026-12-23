@@ -5056,10 +5056,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultTextCodeHint => 'اكتب النص أو العبارة السرية';
 
   @override
-  String get vaultOpenSubtitle =>
-      'مفتوحة الآن — تُقفل تلقائيًا بعد ٣ دقائق من الخمول';
-
-  @override
   String get vaultSearchInsideHint => 'ابحث داخل الخزنة…';
 
   @override
@@ -11071,4 +11067,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsGroupAboutSub => 'المصادر والتراخيص والمساعدة والإصدار';
+
+  @override
+  String vaultOpenSubtitleMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'مفتوحة الآن — تُقفل بعد $minutes دقائق خمول',
+      one: 'مفتوحة الآن — تُقفل بعد دقيقة خمول',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultSettingsSecurity => 'الأمان';
+
+  @override
+  String get vaultSettingsBackup => 'النسخ المشفرة';
+
+  @override
+  String get vaultSettingsDanger => 'منطقة الخطر';
+
+  @override
+  String get vaultBioSettingsSub => 'اختيارية فقط — لا تُفعَّل إلا بطلبك';
+
+  @override
+  String get vaultAutoLock => 'القفل التلقائي';
+
+  @override
+  String get vaultAutoLockSub => 'يُقفل الجيب بعد مدة الخمول هذه';
+
+  @override
+  String vaultAutoLockMinutes(int minutes) {
+    return '$minutes د';
+  }
 }

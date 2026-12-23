@@ -20,6 +20,7 @@ import '../../../core/screen_secure.dart';
 import '../../../core/transitions.dart';
 import '../../../core/vault_visibility.dart';
 import '../../../core/vault2_models.dart';
+import '../../../core/vault2_search.dart';
 import '../../../core/vault2_store.dart';
 import '../../../core/vault2_keystore.dart';
 import '../../../l10n/app_localizations.dart';
@@ -81,7 +82,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   /// خطوة الإعداد: اختيار الطريقة ثم إدخال الرمز وتأكيده.
   bool _choosingMethod = false;
-  bool _bioWanted = true;
+
+  /// البصمة اختيار صريح فقط: تبدأ مطفأة دائمًا، ولا تُفعَّل
+  /// إلا إن حرّك المستخدم المفتاح بنفسه في الإعداد/الإعدادات.
+  bool _bioWanted = false;
 
   /// التحقق من الرمز الحالي قبل تغيير الطريقة (غير الرقم ٦).
   bool _verifyingCurrent = false;
@@ -97,7 +101,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
   Timer? _clipTimer;
 
   /// قفل تلقائي بعد خمول: أي لمس داخل الجيب المفتوح يعيد التسليح.
-  static const Duration _autoLockAfter = Duration(minutes: 3);
+  /// المدة اختيار المستخدم (١/٣/٥/١٠ دقائق) من إعدادات الجيب.
+  int _autoLockMinutes = 3;
 
   /// الدرج الحالي: 0 حسابات، 1 ملاحظات، 2 ملفات، 3 كبسولات.
   int _tab = 0;
@@ -183,7 +188,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   void _armAutoLock() {
     _autoLockTimer?.cancel();
     if (!_unlocked) return;
-    _autoLockTimer = Timer(_autoLockAfter, () {
+    _autoLockTimer = Timer(Duration(minutes: _autoLockMinutes), () {
       if (_authBusy || _pauseLock) {
         _armAutoLock();
         return;

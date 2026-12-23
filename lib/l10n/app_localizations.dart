@@ -8885,12 +8885,6 @@ abstract class AppLocalizations {
   /// **'اكتب النص أو العبارة السرية'**
   String get vaultTextCodeHint;
 
-  /// No description provided for @vaultOpenSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مفتوحة الآن — تُقفل تلقائيًا بعد ٣ دقائق من الخمول'**
-  String get vaultOpenSubtitle;
-
   /// No description provided for @vaultSearchInsideHint.
   ///
   /// In ar, this message translates to:
@@ -19156,6 +19150,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المصادر والتراخيص والمساعدة والإصدار'**
   String get settingsGroupAboutSub;
+
+  /// No description provided for @vaultOpenSubtitleMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes, plural, =1{مفتوحة الآن — تُقفل بعد دقيقة خمول} other{مفتوحة الآن — تُقفل بعد {minutes} دقائق خمول}}'**
+  String vaultOpenSubtitleMinutes(int minutes);
+
+  /// No description provided for @vaultSettingsSecurity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأمان'**
+  String get vaultSettingsSecurity;
+
+  /// No description provided for @vaultSettingsBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ المشفرة'**
+  String get vaultSettingsBackup;
+
+  /// No description provided for @vaultSettingsDanger.
+  ///
+  /// In ar, this message translates to:
+  /// **'منطقة الخطر'**
+  String get vaultSettingsDanger;
+
+  /// No description provided for @vaultBioSettingsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيارية فقط — لا تُفعَّل إلا بطلبك'**
+  String get vaultBioSettingsSub;
+
+  /// No description provided for @vaultAutoLock.
+  ///
+  /// In ar, this message translates to:
+  /// **'القفل التلقائي'**
+  String get vaultAutoLock;
+
+  /// No description provided for @vaultAutoLockSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُقفل الجيب بعد مدة الخمول هذه'**
+  String get vaultAutoLockSub;
+
+  /// No description provided for @vaultAutoLockMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String vaultAutoLockMinutes(int minutes);
 }
 
 class _AppLocalizationsDelegate

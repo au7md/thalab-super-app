@@ -36,6 +36,7 @@ extension Vault2StoreWipe on Vault2Store {
       Vault2Store.kFails,
       Vault2Store.kLockUntil,
       Vault2Store.kBio,
+      Vault2Store.kAutoLockMinutes,
       Vault2Store.kCredMethod,
       Vault2Store.kCapsuleNotif,
       ...Vault2Store._deadMigrationKeys,
