@@ -11011,6 +11011,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsPendingHint => 'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد';
 
   @override
+  String get settingsSubtitle => 'كل شيء مرتب في ست مجموعات';
+
+  @override
+  String get settingsAwaitingConfirmation => 'بانتظار التأكيد';
+
+  @override
+  String get settingsEnabled => 'مفعّل';
+
+  @override
+  String get settingsDisabled => 'معطّل';
+
+  @override
   String get settingsTextSizeTitle => 'حجم خط التطبيق';
 
   @override
