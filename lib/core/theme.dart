@@ -270,14 +270,41 @@ class ThemeController {
   );
   final ValueNotifier<ThalabFont> font = ValueNotifier(ThalabFont.cairo);
 
+  /// حجم خط الواجهة الذي اختاره المستخدم (يُضرب في تكبير النظام
+  /// ثم يُحصر بسقف التطبيق): ٠٫٩ / ١ / ١٫١٥ / ١٫٣.
+  final ValueNotifier<double> textScale = ValueNotifier(1.0);
+
+  /// تقليل الحركة من داخل التطبيق، فوق تقليل حركة النظام.
+  final ValueNotifier<bool> reduceMotion = ValueNotifier(false);
+
+  static const List<double> textScaleChoices = [0.9, 1.0, 1.15, 1.3];
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
+    // لا «حسب الجهاز» بعد اليوم بأمر أحمد: وضعان صريحان فقط.
+    // من كان على النظام يُرحَّل لما يراه الآن فعلًا (سطوع جهازه
+    // لحظة الترحيل) ويُحفظ صريحًا، فلا يقفز مظهره بلا سبب.
     final saved = prefs.getString('app_theme_mode') ?? 'light';
     mode.value = switch (saved) {
       'dark' => ThemeMode.dark,
-      'system' => ThemeMode.system,
+      'system' =>
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark
+            ? ThemeMode.dark
+            : ThemeMode.light,
       _ => ThemeMode.light,
     };
+    if (saved == 'system') {
+      await prefs.setString(
+        'app_theme_mode',
+        mode.value == ThemeMode.dark ? 'dark' : 'light',
+      );
+    }
+    final savedScale = prefs.getDouble('app_text_scale') ?? 1.0;
+    textScale.value = textScaleChoices.reduce(
+      (a, b) => (savedScale - a).abs() <= (savedScale - b).abs() ? a : b,
+    );
+    reduceMotion.value = prefs.getBool('settings_reduce_motion') ?? false;
 
     final savedAccent = prefs.getString('app_accent_preset') ?? 'foxOrange';
     accent.value = ThalabAccentPreset.values.firstWhere(
@@ -301,14 +328,37 @@ class ThemeController {
 
   Future<void> setTheme(ThemeMode newMode) async {
     Haptics.selectionClick();
-    mode.value = newMode;
+    // أي نداء قديم بوضع النظام يُحسم لما يراه المستخدم الآن.
+    mode.value = switch (newMode) {
+      ThemeMode.dark => ThemeMode.dark,
+      ThemeMode.light => ThemeMode.light,
+      ThemeMode.system =>
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark
+            ? ThemeMode.dark
+            : ThemeMode.light,
+    };
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('app_theme_mode', switch (newMode) {
-      ThemeMode.dark => 'dark',
-      ThemeMode.system => 'system',
-      ThemeMode.light => 'light',
-    });
+    await prefs.setString(
+      'app_theme_mode',
+      mode.value == ThemeMode.dark ? 'dark' : 'light',
+    );
     _refreshWidgets();
+  }
+
+  Future<void> setTextScale(double scale) async {
+    Haptics.selectionClick();
+    textScale.value = textScaleChoices.reduce(
+      (a, b) => (scale - a).abs() <= (scale - b).abs() ? a : b,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('app_text_scale', textScale.value);
+  }
+
+  Future<void> setReduceMotion(bool value) async {
+    reduceMotion.value = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('settings_reduce_motion', value);
   }
 
   Future<void> setAccent(ThalabAccentPreset preset) async {
@@ -352,12 +402,8 @@ class ThemeController {
     );
   }
 
-  /// الداكن فعليًا الآن، بما فيه وضع النظام.
-  bool get isDark =>
-      mode.value == ThemeMode.dark ||
-      (mode.value == ThemeMode.system &&
-          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-              Brightness.dark);
+  /// الداكن فعليًا الآن: وضع صريح واحد من اثنين.
+  bool get isDark => mode.value == ThemeMode.dark;
 }
 
 class ThalabTheme {

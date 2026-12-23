@@ -722,7 +722,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsThemeModeSub.
   ///
   /// In ar, this message translates to:
-  /// **'فاتح أو ليلي أو حسب نظام الجهاز'**
+  /// **'فاتح أو ليلي، بتأكيد قبل التفعيل'**
   String get settingsThemeModeSub;
 
   /// No description provided for @settingsAccentTitle.
@@ -1172,7 +1172,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLanguageSub.
   ///
   /// In ar, this message translates to:
-  /// **'العربية أو الإنجليزية (تجريبي)'**
+  /// **'العربية أو الإنجليزية، بتأكيد قبل التفعيل'**
   String get settingsLanguageSub;
 
   /// No description provided for @settingsDataPrivacyGroup.
@@ -1528,12 +1528,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جاهز يا {name}!'**
   String onboardingReadyTitle(String name);
-
-  /// No description provided for @themeSystem.
-  ///
-  /// In ar, this message translates to:
-  /// **'📱 حسب النظام'**
-  String get themeSystem;
 
   /// No description provided for @gallerySearchHint.
   ///
@@ -19036,6 +19030,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مداومتك آخر ٣٠ يوم: {percent}٪'**
   String sadaqahAdherence(int percent);
+
+  /// No description provided for @settingsConfirmApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد وتفعيل'**
+  String get settingsConfirmApply;
+
+  /// No description provided for @settingsCurrentChoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get settingsCurrentChoice;
+
+  /// No description provided for @settingsPendingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد'**
+  String get settingsPendingHint;
+
+  /// No description provided for @settingsTextSizeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم خط التطبيق'**
+  String get settingsTextSizeTitle;
+
+  /// No description provided for @settingsTextSizeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات'**
+  String get settingsTextSizeSub;
+
+  /// No description provided for @settingsTextSizeSmall.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصغر'**
+  String get settingsTextSizeSmall;
+
+  /// No description provided for @settingsTextSizeNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get settingsTextSizeNormal;
+
+  /// No description provided for @settingsTextSizeLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكبر'**
+  String get settingsTextSizeLarge;
+
+  /// No description provided for @settingsTextSizeLargest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكبر'**
+  String get settingsTextSizeLargest;
+
+  /// No description provided for @settingsReduceMotion.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل الحركة'**
+  String get settingsReduceMotion;
+
+  /// No description provided for @settingsReduceMotionSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك'**
+  String get settingsReduceMotionSub;
+
+  /// No description provided for @settingsVaultOpenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيب الثعلب السري'**
+  String get settingsVaultOpenTitle;
+
+  /// No description provided for @settingsVaultOpenSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها'**
+  String get settingsVaultOpenSub;
+
+  /// No description provided for @settingsFocusTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحة التركيز'**
+  String get settingsFocusTitle;
+
+  /// No description provided for @settingsFocusSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه'**
+  String get settingsFocusSub;
+
+  /// No description provided for @settingsGroupAppearanceSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع واللون والخط وحجمه والويدجت'**
+  String get settingsGroupAppearanceSub;
+
+  /// No description provided for @settingsGroupLanguageSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربي أو إنجليزي بتأكيد'**
+  String get settingsGroupLanguageSub;
+
+  /// No description provided for @settingsGroupNotificationsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان والأذكار والتنبيهات'**
+  String get settingsGroupNotificationsSub;
+
+  /// No description provided for @settingsGroupDataSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ والجيب والخصوصية'**
+  String get settingsGroupDataSub;
+
+  /// No description provided for @settingsGroupExperienceSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز والحركة والتحديثات والتركيز'**
+  String get settingsGroupExperienceSub;
+
+  /// No description provided for @settingsGroupAboutSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصادر والتراخيص والمساعدة والإصدار'**
+  String get settingsGroupAboutSub;
 }
 
 class _AppLocalizationsDelegate

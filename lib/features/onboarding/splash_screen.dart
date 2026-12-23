@@ -340,8 +340,8 @@ class _SplashScreenState extends State<SplashScreen> {
     final l10n = AppLocalizations.of(context);
     final reduced = ThalabMotion.reduced(context);
     final data = _data;
-    // الافتتاحية تتبع سطوع التطبيق المفعّل فعليًا (فاتح/داكن/
-    // حسب النظام بعد حسمه في MaterialApp)، لا وضعًا ثابتًا.
+    // الافتتاحية تتبع وضع التطبيق الصريح المفعّل فعليًا
+    // (فاتح/داكن)، لا وضعًا ثابتًا.
     final colors = ThalabPalette.isDark(context)
         ? _SplashColors.dark
         : _SplashColors.light;

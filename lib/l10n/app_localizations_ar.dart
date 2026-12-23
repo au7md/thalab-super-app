@@ -354,7 +354,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsThemeModeTitle => 'وضع المظهر';
 
   @override
-  String get settingsThemeModeSub => 'فاتح أو ليلي أو حسب نظام الجهاز';
+  String get settingsThemeModeSub => 'فاتح أو ليلي، بتأكيد قبل التفعيل';
 
   @override
   String get settingsAccentTitle => 'لون الثيم';
@@ -585,7 +585,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageTitle => 'لغة التطبيق';
 
   @override
-  String get settingsLanguageSub => 'العربية أو الإنجليزية (تجريبي)';
+  String get settingsLanguageSub => 'العربية أو الإنجليزية، بتأكيد قبل التفعيل';
 
   @override
   String get settingsDataPrivacyGroup => 'البيانات والخصوصية';
@@ -779,9 +779,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String onboardingReadyTitle(String name) {
     return 'جاهز يا $name!';
   }
-
-  @override
-  String get themeSystem => '📱 حسب النظام';
 
   @override
   String get gallerySearchHint => 'ابحث بالاسم أو المجلد أو الشهر أو النوع…';
@@ -11007,4 +11004,71 @@ class AppLocalizationsAr extends AppLocalizations {
   String sadaqahAdherence(int percent) {
     return 'مداومتك آخر ٣٠ يوم: $percent٪';
   }
+
+  @override
+  String get settingsConfirmApply => 'تأكيد وتفعيل';
+
+  @override
+  String get settingsCurrentChoice => 'الحالي';
+
+  @override
+  String get settingsPendingHint => 'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد';
+
+  @override
+  String get settingsTextSizeTitle => 'حجم خط التطبيق';
+
+  @override
+  String get settingsTextSizeSub =>
+      'حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات';
+
+  @override
+  String get settingsTextSizeSmall => 'أصغر';
+
+  @override
+  String get settingsTextSizeNormal => 'عادي';
+
+  @override
+  String get settingsTextSizeLarge => 'أكبر';
+
+  @override
+  String get settingsTextSizeLargest => 'الأكبر';
+
+  @override
+  String get settingsReduceMotion => 'تقليل الحركة';
+
+  @override
+  String get settingsReduceMotionSub =>
+      'حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك';
+
+  @override
+  String get settingsVaultOpenTitle => 'جيب الثعلب السري';
+
+  @override
+  String get settingsVaultOpenSub =>
+      'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها';
+
+  @override
+  String get settingsFocusTitle => 'واحة التركيز';
+
+  @override
+  String get settingsFocusSub => 'مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه';
+
+  @override
+  String get settingsGroupAppearanceSub => 'الوضع واللون والخط وحجمه والويدجت';
+
+  @override
+  String get settingsGroupLanguageSub => 'عربي أو إنجليزي بتأكيد';
+
+  @override
+  String get settingsGroupNotificationsSub => 'الأذان والأذكار والتنبيهات';
+
+  @override
+  String get settingsGroupDataSub => 'النسخ والجيب والخصوصية';
+
+  @override
+  String get settingsGroupExperienceSub =>
+      'الاهتزاز والحركة والتحديثات والتركيز';
+
+  @override
+  String get settingsGroupAboutSub => 'المصادر والتراخيص والمساعدة والإصدار';
 }

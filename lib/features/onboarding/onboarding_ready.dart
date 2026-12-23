@@ -27,7 +27,7 @@ extension _OnboardingReady on _OnboardingScreenState {
     final appearance = switch (mode) {
       ThemeMode.light => l10n.themeLight,
       ThemeMode.dark => l10n.themeDark,
-      ThemeMode.system => l10n.themeSystem,
+      ThemeMode.system => l10n.themeLight,
     };
     return _scrollPage(
       Column(

@@ -120,7 +120,7 @@
   "settingsNoResultsTitle": "No setting by that name",
   "settingsNoResultsSub": "Try another word or part of the name, in Arabic or English.",
   "settingsThemeModeTitle": "Appearance mode",
-  "settingsThemeModeSub": "Light, dark, or follow the device system",
+  "settingsThemeModeSub": "Light or dark, confirmed before applying",
   "settingsAccentTitle": "Theme color",
   "settingsFontTitle": "App font",
   "settingsFontSub": "Cairo is the official font; Alexandria and Readex Pro are options for your comfort. Quran verses and adhkar keep their Quranic font.",
@@ -195,7 +195,7 @@
   "onboardingPermsRequired": "Enable these permissions so adhan and prayer times work correctly, then continue.",
   "settingsAccentSub": "The accent color used across the app",
   "settingsLanguageTitle": "App language",
-  "settingsLanguageSub": "Arabic or English (experimental)",
+  "settingsLanguageSub": "Arabic or English, confirmed before applying",
   "settingsDataPrivacyGroup": "Data & privacy",
   "settingsAboutGroup": "About & help",
   "settingsLicensesTitle": "Licenses & attribution",
@@ -276,7 +276,6 @@
   "accentAmethyst": "Luxury amethyst",
   "accentCrimson": "Warm crimson",
   "onboardingReadyTitle": "You're all set, {name}!",
-  "themeSystem": "📱 System",
   "gallerySearchHint": "Search by name, folder, month, or type…",
   "gallerySearchEnd": "End search",
   "gallerySearchClear": "Clear search",
@@ -6043,5 +6042,26 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsConfirmApply": "Confirm & apply",
+  "settingsCurrentChoice": "Current",
+  "settingsPendingHint": "Choose, then confirm — nothing changes before that",
+  "settingsTextSizeTitle": "App text size",
+  "settingsTextSizeSub": "Interface text size on top of your device scaling, safely capped",
+  "settingsTextSizeSmall": "Smaller",
+  "settingsTextSizeNormal": "Normal",
+  "settingsTextSizeLarge": "Larger",
+  "settingsTextSizeLargest": "Largest",
+  "settingsReduceMotion": "Reduce motion",
+  "settingsReduceMotionSub": "Calmer, shorter motion in the app, on top of your device setting",
+  "settingsVaultOpenTitle": "Secret fox pocket",
+  "settingsVaultOpenSub": "Your accounts, notes, files and capsules behind their lock",
+  "settingsFocusTitle": "Focus oasis",
+  "settingsFocusSub": "The focus timer, its customization and stats, in its place",
+  "settingsGroupAppearanceSub": "Mode, color, font, text size and widgets",
+  "settingsGroupLanguageSub": "Arabic or English, with confirmation",
+  "settingsGroupNotificationsSub": "Adhan, adhkar and notifications",
+  "settingsGroupDataSub": "Backup, pocket and privacy",
+  "settingsGroupExperienceSub": "Haptics, motion, updates and focus",
+  "settingsGroupAboutSub": "Sources, licenses, help and version"
 }
