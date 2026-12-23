@@ -20,7 +20,6 @@ abstract final class MoreCornerColors {
   static const sadaqah = ThalabPalette.sageDeep;
   static const age = ThalabPalette.goldDeep;
   static const password = ThalabPalette.ember;
-  static const text = ThalabPalette.clay;
   static const qr = ThalabPalette.ink;
   static const backup = ThalabPalette.clay;
   static const notes = ThalabPalette.gold;

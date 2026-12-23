@@ -58,11 +58,25 @@ void main() {
 
     // صندوق الأدوات مرة واحدة وكروت مستقلة بترتيب التصميم.
     expect(find.text('صندوق الأدوات'), findsOneWidget);
-    for (final id in ['age', 'password', 'text', 'qr', 'backup', 'notes']) {
+    for (final id in ['age', 'password', 'notes', 'qr', 'backup']) {
       expect(find.byKey(ValueKey('more-tool-$id')), findsOneWidget, reason: id);
     }
     expect(find.byKey(const ValueKey('more-tool-share')), findsOneWidget);
     expect(find.text('ملاحظات سريعة'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-tool-text')), findsNothing);
+    expect(find.text('محلل النصوص'), findsNothing);
+    // الملاحظات السريعة مكان المحلل: بعد كلمات المرور وقبل QR.
+    final notesY = tester
+        .getTopLeft(find.byKey(const ValueKey('more-tool-notes')))
+        .dy;
+    final passwordY = tester
+        .getTopLeft(find.byKey(const ValueKey('more-tool-password')))
+        .dy;
+    final qrY = tester
+        .getTopLeft(find.byKey(const ValueKey('more-tool-qr')))
+        .dy;
+    expect(notesY, greaterThan(passwordY));
+    expect(notesY, lessThan(qrY));
     expect(find.text('مشاركة التطبيق'), findsOneWidget);
 
     // لا عنوان فاصل للملاحظات/المشاركة، ولا محذوفات، ولا تكرار

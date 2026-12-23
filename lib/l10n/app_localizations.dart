@@ -5782,12 +5782,6 @@ abstract class AppLocalizations {
   /// **'مولد كلمات المرور'**
   String get quickPasswordTitle;
 
-  /// No description provided for @quickTextTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'محلل النصوص'**
-  String get quickTextTitle;
-
   /// No description provided for @passwordNotStored.
   ///
   /// In ar, this message translates to:
@@ -8188,18 +8182,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مولّد كلمات قوية'**
   String get moreToolPasswordSubtitle;
-
-  /// No description provided for @moreToolTextTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'محلل النصوص'**
-  String get moreToolTextTitle;
-
-  /// No description provided for @moreToolTextSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلمات وأحرف وزمن القراءة'**
-  String get moreToolTextSubtitle;
 
   /// No description provided for @moreToolQrTitle.
   ///
@@ -12934,115 +12916,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استبعاد الأحرف المتشابهة (O 0 l 1 I)'**
   String get passwordExcludeAmbiguous;
-
-  /// No description provided for @textSecondsShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{seconds} ث'**
-  String textSecondsShort(int seconds);
-
-  /// No description provided for @textMinutesShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{minutes} د'**
-  String textMinutesShort(int minutes);
-
-  /// No description provided for @textMinutesSecondsShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{minutes} د {seconds} ث'**
-  String textMinutesSecondsShort(int minutes, int seconds);
-
-  /// No description provided for @textSummary.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  );
-
-  /// No description provided for @textInputLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'النص'**
-  String get textInputLabel;
-
-  /// No description provided for @textInputHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب أو الصق النص هنا...'**
-  String get textInputHint;
-
-  /// No description provided for @textPaste.
-  ///
-  /// In ar, this message translates to:
-  /// **'لصق'**
-  String get textPaste;
-
-  /// No description provided for @textClear.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح'**
-  String get textClear;
-
-  /// No description provided for @textStatWords.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكلمات'**
-  String get textStatWords;
-
-  /// No description provided for @textStatChars.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأحرف'**
-  String get textStatChars;
-
-  /// No description provided for @textStatNoSpaces.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدون مسافات'**
-  String get textStatNoSpaces;
-
-  /// No description provided for @textStatSentences.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجمل'**
-  String get textStatSentences;
-
-  /// No description provided for @textStatParagraphs.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفقرات'**
-  String get textStatParagraphs;
-
-  /// No description provided for @textStatLines.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأسطر'**
-  String get textStatLines;
-
-  /// No description provided for @textStatReadingTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'زمن القراءة'**
-  String get textStatReadingTime;
-
-  /// No description provided for @textStatSpeakingTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'زمن الإلقاء'**
-  String get textStatSpeakingTime;
-
-  /// No description provided for @textTimesHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.'**
-  String get textTimesHint;
 
   /// No description provided for @percentValue.
   ///
@@ -18549,7 +18422,7 @@ abstract class AppLocalizations {
   /// No description provided for @developerAboutBody.
   ///
   /// In ar, this message translates to:
-  /// **'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت عربي واحد يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.'**
+  /// **'أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت واحد بالعربية والإنجليزية يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.'**
   String get developerAboutBody;
 
   /// No description provided for @developerSectionsTitle.
