@@ -18,49 +18,69 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
     Color? accent,
     Color foreground = Colors.white,
   }) {
-    final color = accent ?? MoreCornerColors.settings;
+    final color = ThalabPalette.identity(
+      context,
+      accent ?? MoreCornerColors.settings,
+    );
     if (isCurrent) {
       return Align(
         alignment: AlignmentDirectional.centerStart,
         child: _valuePill('${l10n.settingsCurrentChoice} ✓', color),
       );
     }
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: color,
-              foregroundColor: foreground,
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            onPressed: onApply,
-            child: Text(
-              l10n.settingsConfirmApply,
-              style: const TextStyle(fontWeight: ThalabType.heavy),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            l10n.settingsAwaitingConfirmation,
+            style: TextStyle(
+              fontSize: ThalabType.caption,
+              fontWeight: ThalabType.bold,
+              color: ThalabPalette.readable(context, color),
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: ThalabPalette.border(context),
-              foregroundColor: ThalabPalette.text(context),
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: color,
+                  foregroundColor: foreground,
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: onApply,
+                child: Text(
+                  l10n.settingsConfirmApply,
+                  style: const TextStyle(fontWeight: ThalabType.heavy),
+                ),
               ),
             ),
-            onPressed: onCancel,
-            child: Text(
-              l10n.commonCancel,
-              style: const TextStyle(fontWeight: ThalabType.heavy),
+            const SizedBox(width: 8),
+            Expanded(
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: ThalabPalette.border(context),
+                  foregroundColor: ThalabPalette.text(context),
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: onCancel,
+                child: Text(
+                  l10n.commonCancel,
+                  style: const TextStyle(fontWeight: ThalabType.heavy),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ],
     );
@@ -75,6 +95,7 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
     required String subtitle,
     required String currentLabel,
     required Widget child,
+    double indent = 49,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,15 +108,16 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
           trailing: _valuePill(currentLabel, accent),
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 49, bottom: 12),
+          padding: EdgeInsetsDirectional.only(start: indent, bottom: 12),
           child: child,
         ),
       ],
     );
   }
 
-  /// اختيار مقسّم مدمج: الحالي مصمت، والمعلّق المختلف مميز
-  /// بحدّ أسمك وشارة «بانتظار التأكيد» داخل زرّه نفسه.
+  /// اختيار مقسّم مدمج بارتفاع واحد ثابت: المعلّق مميز بحدّ
+  /// أسمك وصبغة، وزرا التأكيد/الإلغاء تحته يقولان إنه بانتظار
+  /// التأكيد فلا شارة داخل الزر تزحم الاسم وتقصّه.
   Widget _choiceButton({
     required String label,
     required bool isCurrent,
@@ -105,10 +127,12 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
     IconData? icon,
     String? fontFamily,
     AppLocalizations? l10n,
+    double fontSize = 13,
+    String? sublabel,
   }) {
+    accent = ThalabPalette.identity(context, accent);
     final dark = ThalabPalette.isDark(context);
     final readable = ThalabPalette.readable(context, accent);
-    final awaiting = isPending && !isCurrent;
     return PressableScale(
       onTap: () {
         Haptics.selectionClick();
@@ -119,8 +143,8 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
       child: AnimatedContainer(
         duration: ThalabMotion.effective(context, ThalabMotion.navItem),
         curve: ThalabMotion.enter,
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        constraints: const BoxConstraints(minHeight: 46),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
         decoration: BoxDecoration(
           color: isPending
               ? accent.withValues(alpha: dark ? 0.24 : 0.13)
@@ -142,18 +166,21 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                   const SizedBox(width: 5),
                 ],
                 Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: fontFamily,
-                      fontSize: 13,
-                      fontWeight: ThalabType.heavy,
-                      color: isPending
-                          ? readable
-                          : ThalabPalette.muted(context),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: fontFamily,
+                        fontSize: fontSize,
+                        fontWeight: ThalabType.heavy,
+                        color: isPending
+                            ? readable
+                            : ThalabPalette.muted(context),
+                      ),
                     ),
                   ),
                 ),
@@ -163,16 +190,15 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                 ],
               ],
             ),
-            if (awaiting && l10n != null) ...[
-              const SizedBox(height: 2),
+            if (sublabel != null) ...[
+              const SizedBox(height: 1),
               Text(
-                l10n.settingsAwaitingConfirmation,
+                sublabel,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: ThalabType.caption,
+                  fontSize: 10,
                   fontWeight: ThalabType.bold,
-                  color: readable,
+                  color: readable.withValues(alpha: 0.85),
                 ),
               ),
             ],
@@ -322,9 +348,16 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                     isCurrent: pending == currentAccent,
                     accent: pending.primary,
                     foreground: pending.onAccent,
-                    onApply: () {
-                      ThemeController.instance.setAccent(pending);
-                      setState(() => _pendingAccent = null);
+                    onApply: () async {
+                      await ThemeController.instance.setAccent(pending);
+                      // الويدجت تتلون بلون التطبيق المؤكد فورًا
+                      // (الأخضر أخضر مائي) لا بلمستها القديمة.
+                      await WidgetCustomization.syncAccentFromAppPreset(
+                        pending.name,
+                        force: true,
+                      );
+                      await WidgetSnapshotService.push();
+                      if (mounted) setState(() => _pendingAccent = null);
                     },
                     onCancel: () => setState(() => _pendingAccent = null),
                   ),
@@ -345,38 +378,60 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
               title: l10n.settingsFontTitle,
               subtitle: l10n.settingsFontSub,
               currentLabel: currentFont.family,
+              indent: 0,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  // ثلاثة خطوط في صف واحد متساوٍ مدمج، كل اسم
+                  // بخطّه نفسه و«الرسمي» سطرًا صغيرًا تحت Cairo.
+                  Row(
                     children: [
-                      for (final font in ThalabFont.values)
-                        SizedBox(
-                          width: 118,
+                      for (var i = 0; i < ThalabFont.values.length; i++) ...[
+                        Expanded(
                           child: _choiceButton(
-                            label: font == ThalabFont.cairo
-                                ? '${font.family} · ${l10n.settingsFontOfficial}'
-                                : font.family,
-                            fontFamily: font.family,
-                            isCurrent: currentFont == font,
-                            isPending: pending == font,
+                            label: ThalabFont.values[i].family,
+                            sublabel: ThalabFont.values[i] == ThalabFont.cairo
+                                ? l10n.settingsFontOfficial
+                                : ' ',
+                            fontFamily: ThalabFont.values[i].family,
+                            fontSize: 12.5,
+                            isCurrent: currentFont == ThalabFont.values[i],
+                            isPending: pending == ThalabFont.values[i],
                             accent: accent,
                             l10n: l10n,
-                            onTap: () => setState(() => _pendingFont = font),
+                            onTap: () => setState(
+                              () => _pendingFont = ThalabFont.values[i],
+                            ),
                           ),
                         ),
+                        if (i != ThalabFont.values.length - 1)
+                          const SizedBox(width: 6),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    l10n.settingsFontPreview,
-                    style: TextStyle(
-                      fontFamily: pending.family,
-                      fontSize: 13.5,
-                      color: ThalabPalette.muted(context),
-                      height: ThalabType.captionLineHeight,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ThalabPalette.identity(context, accent).withValues(
+                        alpha: ThalabPalette.isDark(context) ? 0.16 : 0.08,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      l10n.settingsFontPreview,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: pending.family,
+                        fontSize: 13,
+                        color: ThalabPalette.text(context),
+                        height: ThalabType.captionLineHeight,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -413,6 +468,7 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
               title: l10n.settingsTextSizeTitle,
               subtitle: l10n.settingsTextSizeSub,
               currentLabel: _textSizeLabel(l10n, currentScale),
+              indent: 0,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -426,6 +482,9 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                         Expanded(
                           child: _choiceButton(
                             label: labels[i],
+                            // كل درجة بحجمها الفعلي تقريبًا حتى
+                            // تُرى قبل التأكيد بلا قصّ.
+                            fontSize: const [11.5, 13.0, 14.5, 16.0][i],
                             isCurrent:
                                 currentScale ==
                                 ThemeController.textScaleChoices[i],
@@ -443,6 +502,18 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                           const SizedBox(width: 6),
                       ],
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.settingsFontPreview,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13.5 * pending,
+                      color: ThalabPalette.muted(context),
+                      height: ThalabType.captionLineHeight,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   _confirmRow(

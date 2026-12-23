@@ -76,7 +76,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                           _deviceVolume!.isMuted
                               ? Icons.volume_off_rounded
                               : Icons.volume_up_rounded,
-                          color: GallerySunny.orange,
+                          color: ThalabPalette.accent(context),
                         ),
                       ],
                     ),
@@ -85,7 +85,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                       min: 0,
                       max: _deviceVolume!.maxIndex.toDouble(),
                       divisions: _deviceVolume!.maxIndex,
-                      activeColor: GallerySunny.orange,
+                      activeColor: ThalabPalette.accent(context),
                       inactiveColor: Colors.white24,
                       semanticFormatterCallback: (v) =>
                           '${l10n.galleryViewerDeviceVolume} ${v.round()}/${_deviceVolume!.maxIndex}',
@@ -119,7 +119,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                             ),
                           ),
                           selected: _playbackSpeed == sp,
-                          selectedColor: GallerySunny.orange,
+                          selectedColor: ThalabPalette.accent(context),
                           backgroundColor: GallerySunny.nightCard,
                           showCheckmark: false,
                           onSelected: (_) {
@@ -133,7 +133,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    activeThumbColor: GallerySunny.orange,
+                    activeThumbColor: ThalabPalette.accent(context),
                     title: Text(
                       l10n.galleryViewerLoopVideo,
                       style: const TextStyle(color: Colors.white),
@@ -149,7 +149,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    activeThumbColor: GallerySunny.orange,
+                    activeThumbColor: ThalabPalette.accent(context),
                     title: Text(
                       l10n.galleryViewerFillScreen,
                       style: const TextStyle(color: Colors.white),

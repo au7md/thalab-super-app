@@ -73,7 +73,7 @@ extension _MediaViewerTransfer on _MediaViewerScreenState {
             ),
             action: SnackBarAction(
               label: l10n.commonShare,
-              textColor: GallerySunny.orange,
+              textColor: ThalabPalette.accent(context),
               onPressed: () => Share.shareXFiles([XFile(file.path)]),
             ),
           ),
@@ -151,7 +151,7 @@ extension _MediaViewerTransfer on _MediaViewerScreenState {
               ),
               ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: GallerySunny.orange,
+                  backgroundColor: ThalabPalette.accent(context),
                   child: Icon(Icons.add_rounded, color: GallerySunny.ink),
                 ),
                 title: Text(

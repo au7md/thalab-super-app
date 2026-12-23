@@ -11,7 +11,7 @@ import '../more_corner_design.dart';
 
 /// قاعدة تخصيص الويدجت الأربع داخل إعدادات التطبيق في «المزيد».
 ///
-/// معاينة حية بالأحجام المعتمدة نفسها (صلاة ٤×٢، صوتيات ٤×١،
+/// معاينة حية بالأحجام المعتمدة نفسها (صلاة وصوتيات ٤×٢،
 /// اختصارات ورمضان ٢×٢)، وكل اختيار يُحفظ ويُدفع فورًا إلى
 /// الويدجت الموجودة على الشاشة الرئيسية. الخط يرث خط التطبيق
 /// المختار (Cairo/Alexandria/Readex Pro) في المعاينة والإعدادات،
@@ -27,6 +27,10 @@ class WidgetCustomizationScreen extends StatefulWidget {
 class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
   WidgetCustomization _custom = const WidgetCustomization();
   bool _loaded = false;
+
+  /// موضع الاختصار الجاري تعديله: شبكة خيارات واحدة مدمجة
+  /// تخدم المواضع الأربعة بدل أربع شبكات كبيرة مكررة.
+  int _selectedSlot = 0;
 
   @override
   void initState() {
@@ -51,6 +55,29 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
   }
 
   Future<void> _reset() async {
+    // الرجوع للكحلي المعتمد يمسح كل تخصيص: تأكيد صريح أولًا
+    // حتى لا يضيع بلمسة عابرة، ثم الافتراضي المعتمد حرفيًا
+    // (كحلي صلب، لمسة برتقالية، حواف 26، خط متوازن، كل
+    // العناصر ظاهرة، اختصارات المصحف/الأذكار/المعرض/المزيد).
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.widgetCustomReset),
+        content: Text(l10n.widgetCustomResetHint),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.widgetCustomReset),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
     Haptics.selectionClick();
     final next = await WidgetCustomization.reset();
     if (!mounted) return;
@@ -90,8 +117,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
         _audioCard(context, l10n),
         moreCornerGap,
         _shortcutsCard(context, l10n),
-        moreCornerGap,
-        _ramadanCard(context, l10n),
         moreCornerGap,
         MoreCornerCard(
           icon: Icons.restart_alt_rounded,
@@ -234,8 +259,8 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
           child: Opacity(
             opacity: enabled ? 1 : 0.38,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
               decoration: BoxDecoration(
                 color: selected
                     ? accent.withValues(alpha: dark ? 0.28 : 0.16)
@@ -264,7 +289,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
                     const SizedBox(width: 7),
                   ],
                   if (icon != null) ...[
-                    Icon(icon, size: 18, color: accent),
+                    Icon(icon, size: 16, color: accent),
                     const SizedBox(width: 6),
                   ],
                   Text(
@@ -347,6 +372,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
             ('teal', l10n.widgetCustomAccentTeal),
             ('blue', l10n.widgetCustomAccentBlue),
             ('rose', l10n.widgetCustomAccentRose),
+            ('purple', l10n.widgetCustomAccentPurple),
           ],
           selected: _custom.accent,
           dots: const {
@@ -355,6 +381,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
             'teal': Color(0xFF39C2A5),
             'blue': Color(0xFF6EA8FE),
             'rose': Color(0xFFF28BA8),
+            'purple': Color(0xFFB79CFF),
           },
           onSelected: (value) => _update(_custom.copyWith(accent: value)),
         ),
@@ -453,7 +480,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     'calendar' => l10n.widgetShortcutCalendar,
     'qr' => l10n.widgetShortcutQr,
     'music' => l10n.widgetShortcutMusic,
-    'ramadan' => l10n.widgetShortcutRamadan,
     _ => l10n.widgetShortcutMushaf,
   };
 
@@ -465,9 +491,79 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     'calendar' => Icons.calendar_month_rounded,
     'qr' => Icons.qr_code_2_rounded,
     'music' => Icons.music_note_rounded,
-    'ramadan' => Icons.nightlight_round,
     _ => Icons.menu_book_rounded,
   };
+
+  /// بلاطة اختصار مدمجة واحدة للمواضع والخيارات معًا.
+  Widget _shortcutTile({
+    required BuildContext context,
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback? onTap,
+    String? badge,
+  }) {
+    final dark = ThalabPalette.isDark(context);
+    final accent = moreCornerReadable(context, MoreCornerColors.settings);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: badge == null ? label : '$badge · $label',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 54),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            decoration: BoxDecoration(
+              color: selected
+                  ? accent.withValues(alpha: dark ? 0.28 : 0.16)
+                  : ThalabPalette.card(context),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: selected ? accent : ThalabPalette.border(context),
+                width: selected ? 1.8 : 1,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 19, color: accent),
+                const SizedBox(height: 3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: _style(
+                      context,
+                      11.5,
+                      selected ? ThalabType.heavy : ThalabType.semibold,
+                      ThalabPalette.text(context),
+                    ),
+                  ),
+                ),
+                if (badge != null)
+                  Text(
+                    badge,
+                    maxLines: 1,
+                    style: _style(
+                      context,
+                      9.5,
+                      ThalabType.bold,
+                      ThalabPalette.muted(context),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _shortcutsCard(BuildContext context, AppLocalizations l10n) {
     final slotTitles = [
@@ -488,67 +584,61 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
           onChanged: (value) =>
               _update(_custom.copyWith(showShortcutLabels: value)),
         ),
-        for (var slot = 0; slot < 4; slot++) ...[
-          const SizedBox(height: 10),
-          Text(
-            slotTitles[slot],
-            style: _style(
-              context,
-              ThalabType.body,
-              ThalabType.bold,
-              ThalabPalette.text(context),
-            ),
-          ),
-          const SizedBox(height: 8),
-          // الاختصارات تلتف على سطرين كاملة بلا تمرير أفقي
-          // يقصّها أو يخفي آخرها.
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final option in WidgetCustomization.shortcutOptions) ...[
-                _choiceChip(
+        const SizedBox(height: 6),
+        // المواضع الأربعة الحالية في صف واحد: اضغط موضعًا ثم
+        // اختر له من الشبكة المدمجة تحته، واختيار مستعمَل في
+        // موضع آخر يبدّل بينهما بدل تعطيله.
+        Row(
+          children: [
+            for (var slot = 0; slot < 4; slot++) ...[
+              Expanded(
+                child: _shortcutTile(
                   context: context,
-                  label: _shortcutLabel(l10n, option),
-                  icon: _shortcutIcon(option),
-                  selected: _custom.shortcuts[slot] == option,
-                  enabled:
-                      _custom.shortcuts[slot] == option ||
-                      !_custom.shortcuts.contains(option),
-                  onTap: _loaded
-                      ? () {
-                          final next = [..._custom.shortcuts];
-                          next[slot] = option;
-                          _update(
-                            _custom.copyWith(
-                              shortcuts: WidgetCustomization.normalizeShortcuts(
-                                next,
-                              ),
-                            ),
-                          );
-                        }
-                      : null,
+                  label: _shortcutLabel(l10n, _custom.shortcuts[slot]),
+                  icon: _shortcutIcon(_custom.shortcuts[slot]),
+                  badge: slotTitles[slot],
+                  selected: _selectedSlot == slot,
+                  onTap: () => setState(() => _selectedSlot = slot),
                 ),
-              ],
+              ),
+              if (slot != 3) const SizedBox(width: 6),
             ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _ramadanCard(BuildContext context, AppLocalizations l10n) {
-    return _sectionCard(
-      context: context,
-      icon: Icons.nightlight_round,
-      title: l10n.widgetCustomRamadanSection,
-      children: [
-        _switchRow(
-          context: context,
-          title: l10n.widgetCustomShowRamadanDua,
-          value: _custom.showRamadanDua,
-          onChanged: (value) =>
-              _update(_custom.copyWith(showRamadanDua: value)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        GridView.count(
+          crossAxisCount: 4,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 6,
+          crossAxisSpacing: 6,
+          childAspectRatio: 1.35,
+          children: [
+            for (final option in WidgetCustomization.shortcutOptions)
+              _shortcutTile(
+                context: context,
+                label: _shortcutLabel(l10n, option),
+                icon: _shortcutIcon(option),
+                selected: _custom.shortcuts[_selectedSlot] == option,
+                onTap: _loaded
+                    ? () {
+                        final next = [..._custom.shortcuts];
+                        final other = next.indexOf(option);
+                        if (other >= 0 && other != _selectedSlot) {
+                          next[other] = next[_selectedSlot];
+                        }
+                        next[_selectedSlot] = option;
+                        _update(
+                          _custom.copyWith(
+                            shortcuts: WidgetCustomization.normalizeShortcuts(
+                              next,
+                            ),
+                          ),
+                        );
+                      }
+                    : null,
+              ),
+          ],
         ),
       ],
     );
@@ -606,13 +696,8 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
         const SizedBox(height: 10),
         _audioPreview(context, l10n),
         const SizedBox(height: 10),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: _shortcutsPreview(context, l10n)),
-            const SizedBox(width: 10),
-            Expanded(child: _ramadanPreview(context, l10n)),
-          ],
+        Center(
+          child: SizedBox(width: 248, child: _shortcutsPreview(context, l10n)),
         ),
       ],
     );
@@ -952,54 +1037,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
                     ),
                   ],
                 ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _ramadanPreview(BuildContext context, AppLocalizations l10n) {
-    final palette = _custom.palette;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 178),
-      padding: const EdgeInsets.all(16),
-      decoration: _widgetDecoration(),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.nightlight_round, size: 24, color: _custom.accentColor),
-          const SizedBox(height: 2),
-          Text(
-            l10n.widgetPreviewRamadanDays,
-            maxLines: 1,
-            style: _previewStyle(
-              context,
-              46,
-              FontWeight.w700,
-              palette.ink,
-              height: 1.1,
-            ),
-          ),
-          Text(
-            l10n.widgetPreviewRamadanLabel,
-            maxLines: 1,
-            style: _previewStyle(context, 16, FontWeight.w700, palette.ink),
-          ),
-          if (_custom.showRamadanDua) ...[
-            const SizedBox(height: 3),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                l10n.widgetPreviewRamadanDua,
-                maxLines: 1,
-                style: _previewStyle(
-                  context,
-                  12,
-                  FontWeight.w400,
-                  palette.muted,
-                ),
               ),
             ),
           ],

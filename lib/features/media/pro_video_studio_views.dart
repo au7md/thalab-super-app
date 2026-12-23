@@ -20,7 +20,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
             color: GallerySunny.night,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: GallerySunny.orange.withValues(alpha: 0.4),
+              color: ThalabPalette.accent(context).withValues(alpha: 0.4),
             ),
           ),
           child: Column(
@@ -51,7 +51,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
                   value: _progress > 0 ? _progress : null,
                   minHeight: 8,
                   backgroundColor: Colors.white12,
-                  color: GallerySunny.orange,
+                  color: ThalabPalette.accent(context),
                 ),
               ),
               const SizedBox(height: 8),
@@ -66,7 +66,9 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
                 onPressed: _cancelRequested ? null : _cancelExport,
                 child: Text(
                   l10n.commonCancel,
-                  style: const TextStyle(color: GallerySunny.ember),
+                  style: TextStyle(
+                    color: ThalabPalette.accentReadable(context),
+                  ),
                 ),
               ),
             ],
@@ -221,13 +223,13 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: GallerySunny.orange.withValues(alpha: 0.16),
+              color: ThalabPalette.accent(context).withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               l10n.videoStudioDuration(_fmtSec(_endSec - _startSec)),
               style: TextStyle(
-                color: GallerySunny.orange,
+                color: ThalabPalette.accent(context),
                 fontWeight: FontWeight.bold,
                 fontSize: 12.5,
               ),
@@ -292,7 +294,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
           onPressed: _exporting ? null : _exportAudio,
           icon: Icon(
             Icons.audiotrack_rounded,
-            color: GallerySunny.orange,
+            color: ThalabPalette.accent(context),
             size: 19,
           ),
           label: Text(l10n.videoStudioExtractAudio),
@@ -337,7 +339,9 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
               tooltip: l10n.videoStudioFlipHorizontal,
               icon: Icon(
                 Icons.flip_rounded,
-                color: _flipVideoH ? GallerySunny.orange : Colors.white,
+                color: _flipVideoH
+                    ? ThalabPalette.accent(context)
+                    : Colors.white,
               ),
               onPressed: _toggleFlip,
             ),
@@ -368,7 +372,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
                 ),
               ),
               selected: active,
-              selectedColor: GallerySunny.orange,
+              selectedColor: ThalabPalette.accent(context),
               backgroundColor: GallerySunny.nightCard,
               showCheckmark: false,
               onSelected: (_) => _applyAspect(idx),

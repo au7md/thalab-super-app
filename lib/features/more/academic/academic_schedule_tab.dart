@@ -613,7 +613,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab>
           _cornerIconButton(
             context,
             icon: Icons.delete_outline_rounded,
-            accent: ThalabPalette.ember,
+            accent: ThalabPalette.accentReadable(context),
             tooltip: l10n.studentsDeleteTask,
             onPressed: () async {
               final day = _selectedDay;

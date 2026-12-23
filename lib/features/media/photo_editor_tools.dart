@@ -49,10 +49,12 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               curve: ThalabMotion.micro,
               height: 48,
               decoration: BoxDecoration(
-                color: active ? GallerySunny.orange : Colors.white10,
+                color: active ? ThalabPalette.accent(context) : Colors.white10,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: active ? GallerySunny.orange : Colors.white24,
+                  color: active
+                      ? ThalabPalette.accent(context)
+                      : Colors.white24,
                 ),
               ),
               child: ExcludeSemantics(
@@ -189,7 +191,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: selected == i
-                              ? GallerySunny.orange
+                              ? ThalabPalette.accent(context)
                               : Colors.white24,
                           width: selected == i ? 3 : 1,
                         ),
@@ -232,7 +234,9 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: active ? GallerySunny.orange : Colors.transparent,
+                color: active
+                    ? ThalabPalette.accent(context)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -262,10 +266,12 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: active ? GallerySunny.orange : Colors.white10,
+                color: active ? ThalabPalette.accent(context) : Colors.white10,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: active ? GallerySunny.orange : Colors.white24,
+                  color: active
+                      ? ThalabPalette.accent(context)
+                      : Colors.white24,
                 ),
               ),
               child: FittedBox(
@@ -317,7 +323,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: GallerySunny.orange),
+              borderSide: BorderSide(color: ThalabPalette.accent(context)),
             ),
           ),
           onChanged: _onTextChanged,
@@ -437,7 +443,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                   value: value.clamp(min, max).toDouble(),
                   min: min,
                   max: max,
-                  activeColor: GallerySunny.orange,
+                  activeColor: ThalabPalette.accent(context),
                   inactiveColor: Colors.white24,
                   semanticFormatterCallback: (_) => display,
                   onChanged: onChanged,
@@ -452,7 +458,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
             '\u200E$display',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: GallerySunny.orange,
+              color: ThalabPalette.accent(context),
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -492,7 +498,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                 value: value,
                 min: isBlur ? 0.25 : annotationMinWidth,
                 max: isBlur ? 2.0 : annotationMaxWidth,
-                activeColor: GallerySunny.orange,
+                activeColor: ThalabPalette.accent(context),
                 inactiveColor: Colors.white24,
                 semanticFormatterCallback: (_) => display,
                 onChanged: (v) {
@@ -519,7 +525,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
             '\u200E$display',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: GallerySunny.orange,
+              color: ThalabPalette.accent(context),
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -554,7 +560,10 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
           decoration: BoxDecoration(
             gradient: sel
                 ? LinearGradient(
-                    colors: [GallerySunny.orange, GallerySunny.peach],
+                    colors: [
+                      ThalabPalette.accent(context),
+                      ThalabPalette.accentSecondary(context),
+                    ],
                   )
                 : null,
             borderRadius: BorderRadius.circular(18),

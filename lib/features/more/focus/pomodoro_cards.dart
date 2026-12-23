@@ -98,7 +98,7 @@ extension _PomodoroCards on _PomodoroProScreenState {
     AppLocalizations l10n,
     List<String> subjects,
   ) {
-    final accent = ThalabPalette.clay;
+    final accent = ThalabPalette.accentClay(context);
     return _panel(
       context,
       accent: accent,

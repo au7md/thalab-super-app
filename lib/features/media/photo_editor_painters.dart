@@ -8,6 +8,7 @@ class _EditPainter extends CustomPainter {
   final PhotoAnnotation? draft;
   final String? fontFamily;
   final int? selectedText;
+  final Color selectionColor;
   _EditPainter(
     this.img,
     this.state,
@@ -15,6 +16,7 @@ class _EditPainter extends CustomPainter {
     this.draft,
     this.fontFamily,
     this.selectedText,
+    this.selectionColor = GallerySunny.orange,
   });
 
   @override
@@ -44,6 +46,7 @@ class _EditPainter extends CustomPainter {
       FilterQuality.medium,
       fontFamily: fontFamily,
       selectedIndex: selectedText,
+      selectionColor: selectionColor,
     );
     canvas.restore();
   }
@@ -55,7 +58,8 @@ class _EditPainter extends CustomPainter {
       o.showFull != showFull ||
       o.draft != draft ||
       o.fontFamily != fontFamily ||
-      o.selectedText != selectedText;
+      o.selectedText != selectedText ||
+      o.selectionColor != selectionColor;
 }
 
 class _FilterThumbPainter extends CustomPainter {
@@ -148,7 +152,10 @@ class _CropOverlay extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
-                  border: Border.all(color: GallerySunny.orange, width: 2.5),
+                  border: Border.all(
+                    color: ThalabPalette.accent(context),
+                    width: 2.5,
+                  ),
                   boxShadow: const [
                     BoxShadow(color: Colors.black54, blurRadius: 4),
                   ],

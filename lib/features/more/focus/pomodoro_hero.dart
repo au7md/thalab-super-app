@@ -253,13 +253,15 @@ extension _PomodoroHero on _PomodoroProScreenState {
               style: OutlinedButton.styleFrom(
                 foregroundColor: ThalabPalette.readable(
                   context,
-                  ThalabPalette.ember,
+                  ThalabPalette.accentReadable(context),
                 ),
-                backgroundColor: ThalabPalette.ember.withValues(
-                  alpha: ThalabPalette.isDark(context) ? 0.14 : 0.07,
-                ),
+                backgroundColor: ThalabPalette.accentReadable(context)
+                    .withValues(
+                      alpha: ThalabPalette.isDark(context) ? 0.14 : 0.07,
+                    ),
                 side: BorderSide(
-                  color: ThalabPalette.ember.withValues(alpha: 0.45),
+                  color: ThalabPalette.accentReadable(context)
+                      .withValues(alpha: 0.45),
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(

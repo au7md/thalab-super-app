@@ -21,7 +21,7 @@ class FoxAlarm {
     this.intervalDays = 2,
     this.anchorDate,
     this.specificDate,
-    this.soundId = 'classic_digital',
+    this.soundId = 'marimba_morning',
     this.gradualVolume = true,
     this.sunrise = true,
     this.vibration = AlarmVibration.pulse,
@@ -150,7 +150,15 @@ class FoxAlarm {
       intervalDays: ((raw['intervalDays'] as num?)?.toInt() ?? 2).clamp(2, 30),
       anchorDate: date(raw['anchorDate']),
       specificDate: date(raw['specificDate']),
-      soundId: '${raw['soundId'] ?? 'classic_digital'}',
+      soundId: switch ('${raw['soundId'] ?? 'marimba_morning'}') {
+        // أصوات قديمة محذوفة تُرحَّل للمدمج الجديد.
+        'classic_digital' ||
+        'twin_bell' ||
+        'rapid_beep' ||
+        'two_tone' ||
+        'heavy_buzzer' => 'marimba_morning',
+        final id => id,
+      },
       gradualVolume: raw['gradualVolume'] != false,
       sunrise: raw['sunrise'] != false,
       vibration: pick(

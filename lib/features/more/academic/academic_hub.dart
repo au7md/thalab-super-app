@@ -81,11 +81,19 @@ class _StudentHubScreenState extends State<StudentHubScreen>
         l10n.studentsTabSchedule,
         ThalabPalette.gold,
       ),
-      (Icons.calculate_rounded, l10n.studentsTabGpa, ThalabPalette.clay),
-      (Icons.style_rounded, l10n.studentsTabCards, ThalabPalette.peach),
+      (
+        Icons.calculate_rounded,
+        l10n.studentsTabGpa,
+        ThalabPalette.accentClay(context),
+      ),
+      (
+        Icons.style_rounded,
+        l10n.studentsTabCards,
+        ThalabPalette.accentSecondary(context),
+      ),
     ];
     return Scaffold(
-      backgroundColor: ThalabPalette.background(context),
+      backgroundColor: Colors.transparent, // خلفية التطبيق الموحّدة
       body: SafeArea(
         child: Column(
           children: [

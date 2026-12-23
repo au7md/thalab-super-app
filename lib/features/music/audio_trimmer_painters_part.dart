@@ -58,13 +58,13 @@ class _WavePainter extends CustomPainter {
       Offset(px, 0),
       Offset(px, size.height),
       Paint()
-        ..color = MusicSunny.ember
+        ..color = accentColor
         ..strokeWidth = 2.5,
     );
     canvas.drawCircle(
       Offset(px, size.height / 2),
       4,
-      Paint()..color = MusicSunny.ember,
+      Paint()..color = accentColor,
     );
   }
 

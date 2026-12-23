@@ -92,7 +92,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
             child: body,
           );
     return Scaffold(
-      backgroundColor: ThalabPalette.background(context),
+      backgroundColor: Colors.transparent, // خلفية التطبيق الموحّدة
       body: SafeArea(
         child: Column(
           children: [
@@ -162,7 +162,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     bool danger = false,
   }) {
     final color = danger
-        ? ThalabPalette.readable(context, ThalabPalette.ember)
+        ? ThalabPalette.readable(context, ThalabPalette.accentReadable(context))
         : ThalabPalette.accentIcon(context);
     return IconButton(
       tooltip: tooltip,
@@ -217,7 +217,10 @@ extension _Vault2DesignPart on _Vault2ScreenState {
       padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
       backgroundColor: ThalabPalette.card(context),
       foregroundColor: danger
-          ? ThalabPalette.readable(context, ThalabPalette.ember)
+          ? ThalabPalette.readable(
+              context,
+              ThalabPalette.accentReadable(context),
+            )
           : ThalabPalette.text(context),
       side: BorderSide(color: ThalabPalette.border(context)),
       shape: RoundedRectangleBorder(
@@ -713,7 +716,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     int? drawerTab,
   }) {
     final color = danger
-        ? ThalabPalette.readable(context, ThalabPalette.ember)
+        ? ThalabPalette.readable(context, ThalabPalette.accentReadable(context))
         : (drawerTab != null
               ? _drawerTint(context, drawerTab)
               : ThalabPalette.accentIcon(context));
@@ -795,7 +798,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
   }) async {
     final l10n = AppLocalizations.of(context);
     final color = danger
-        ? ThalabPalette.readable(context, ThalabPalette.ember)
+        ? ThalabPalette.readable(context, ThalabPalette.accentReadable(context))
         : ThalabPalette.accentIcon(context);
     final ok = await showDialog<bool>(
       context: context,
@@ -856,7 +859,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
                   onPressed: () => Navigator.pop(ctx, true),
                   style: FilledButton.styleFrom(
                     backgroundColor: danger
-                        ? ThalabPalette.ember
+                        ? ThalabPalette.accentReadable(context)
                         : ThalabPalette.accent(ctx),
                     foregroundColor: danger
                         ? ThalabPalette.ivory

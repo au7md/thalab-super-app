@@ -24,6 +24,27 @@ class AudioChannelHub {
   final StreamController<String> _rec = StreamController<String>.broadcast();
   bool _inited = false;
 
+  /// مالك جلسة وسائط الجهاز الحالية: 'music' للصوتيات أو
+  /// 'recitations' للتلاوات. جلسة وإشعار واحد في التطبيق كله
+  /// (MainActivity) فلا ازدواج؛ من يبدأ التشغيل يملكها، وأفعال
+  /// السماعة/القفل تذهب للمالك وحده، والآخر يوقف نفسه.
+  String? mediaOwner;
+  final StreamController<String?> _owner =
+      StreamController<String?>.broadcast();
+  Stream<String?> get mediaOwnerChanges => _owner.stream;
+
+  void claimMedia(String owner) {
+    if (mediaOwner == owner) return;
+    mediaOwner = owner;
+    _owner.add(owner);
+  }
+
+  void releaseMedia(String owner) {
+    if (mediaOwner != owner) return;
+    mediaOwner = null;
+    _owner.add(null);
+  }
+
   /// أحداث أزرار إشعار التشغيل: {action: play_pause | next | prev | seekTo, positionMs?}
   Stream<Map<String, dynamic>> get mediaActions => _media.stream;
 

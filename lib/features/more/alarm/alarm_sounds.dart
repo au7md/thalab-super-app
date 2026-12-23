@@ -15,21 +15,25 @@ class AlarmSoundInfo {
     required this.id,
     required this.fileName,
     required this.bundled,
-    this.sha256 = '',
-    this.bytes = 0,
+    required this.downloadUrl,
+    required this.sha256,
+    required this.bytes,
   });
   final String id;
   final String fileName;
   final bool bundled;
+
+  /// رابط التنزيل المباشر من مصدر النغمة نفسه (لا من مستودع
+  /// التطبيق): يُنزَّل مرة واحدة ويُتحقق من الحجم وبصمة
+  /// SHA-256 قبل الحفظ، ثم يعمل دون اتصال. أي تغيير عند
+  /// المصدر يفشل التحقق بأمان ويرنّ المدمج بدل ملف مجهول.
+  final String downloadUrl;
   final String sha256;
   final int bytes;
 
-  /// تنبيه قرار متبقٍّ لأحمد (انظر docs/alarm-sounds/README.md):
-  /// الرابط من main، فهو 404 قبل دمج هذه الوحدة وينكسر لو صار
-  /// المستودع خاصًا. الفشل آمن: لا يُختار الصوت ويرنّ المدمج
-  /// مع رسالة واضحة. لا استضافة بديلة مخترعة هنا.
-  String get downloadUrl =>
-      'https://raw.githubusercontent.com/au7md/thalab-super-app/main/docs/alarm-sounds/$fileName';
+  /// صفحة المصدر التي توثّق الترخيص (CC0) لكل النغمات.
+  static const sourcePage = 'https://clipabay.com/free-ringtones';
+  static const license = 'CC0 1.0';
 }
 
 /// توفّر الصوت المختار فعليًا على الجهاز. غيابه (تنزيل لم يتم
@@ -80,55 +84,82 @@ class AlarmSounds {
   static const _importedKey = 'alarm_imported_sounds_v1';
   static Directory? testDirOverride;
 
-  /// خمسة أصوات منبّه حقيقية مولّدة داخل المشروع (لا هادئة ولا
-  /// مجهولة الحقوق): أفضل ثلاثة مدمجة في APK (الرقمي الكلاسيكي
-  /// والجرس المعدني المزدوج والطنين الثقيل)، والباقيان يُنزَّلان
-  /// مرة واحدة من مستودع التطبيق ثم يبقيان دون اتصال.
+  /// خمس نغمات منبّه حقيقية (ماريمبا/أجراس/كاليمبا/صندوق
+  /// موسيقى/رنين كلاسيكي) من Clipabay، كلها CC0 موثّقة في
+  /// صفحة المصدر مرتين (استعمال تجاري + أسئلة شائعة) مع رابط
+  /// صكّ CC0 — التفاصيل والبصمات في docs/alarm-sounds/README.md.
+  /// واحدة مدمجة في التطبيق (ماريمبا الصباح، الافتراضية
+  /// والبديل عند أي فشل) والباقي يُنزَّل مرة واحدة بالإنترنت
+  /// من المصدر ثم يعمل دون اتصال. لا ملفات محمية ولا أصوات
+  /// مولّدة رديئة كما قبل.
+  static const defaultId = 'marimba_morning';
   static const catalog = <AlarmSoundInfo>[
     AlarmSoundInfo(
-      id: 'classic_digital',
-      fileName: 'alarm_classic_digital.mp3',
+      id: 'marimba_morning',
+      fileName: 'alarm_marimba_morning.mp3',
       bundled: true,
+      downloadUrl:
+          'https://clipabay.com/downloads/preview/ring/marimba-morning.mp3',
       sha256:
-          '2e89023754d2acd955633ca8a65d1ef352303764ac41ed1a3cb39ef925363b6f',
-      bytes: 48946,
+          'f71c3dc317ca5577f2a703deb16a10ea1ba4a2704d862a5ab86d04bfeb54a69a',
+      bytes: 303169,
     ),
     AlarmSoundInfo(
-      id: 'twin_bell',
-      fileName: 'alarm_twin_bell.mp3',
-      bundled: true,
-      sha256:
-          'bf370bdbd6fe022d92f9d91006fddb8cc8cadc9ed39541414f13121c514a1392',
-      bytes: 48946,
-    ),
-    AlarmSoundInfo(
-      id: 'rapid_beep',
-      fileName: 'alarm_rapid_beep.mp3',
+      id: 'glass_bells',
+      fileName: 'alarm_glass_bells.mp3',
       bundled: false,
+      downloadUrl:
+          'https://clipabay.com/downloads/preview/ring/glass-bells.mp3',
       sha256:
-          '5be8f7a7d5c796f57f5724be8d89b70eb0fabd4f7a09937f0c15e2bdd310ff4e',
-      bytes: 43930,
+          'd599b6c0024b25f62ee853c51c47d3ffb8fa75cf19b162b0098a36df8e20b634',
+      bytes: 315081,
     ),
     AlarmSoundInfo(
-      id: 'two_tone',
-      fileName: 'alarm_two_tone.mp3',
+      id: 'kalimba_walk',
+      fileName: 'alarm_kalimba_walk.mp3',
       bundled: false,
+      downloadUrl:
+          'https://clipabay.com/downloads/preview/ring/kalimba-walk.mp3',
       sha256:
-          '74c2e6d7e715c33f2df00994c2aeaf0f7db42ef93558c9433a587e56dec138c0',
-      bytes: 48946,
+          '2f587fc5672131d5167b3743d5abfd6abc6d278122684e5d2d8b7dde150d658c',
+      bytes: 327307,
     ),
     AlarmSoundInfo(
-      id: 'heavy_buzzer',
-      fileName: 'alarm_heavy_buzzer.mp3',
-      bundled: true,
+      id: 'music_box',
+      fileName: 'alarm_music_box.mp3',
+      bundled: false,
+      downloadUrl: 'https://clipabay.com/downloads/preview/ring/music-box.mp3',
       sha256:
-          '2c16c2f175e189f88b0bcfbfa61fb99cbadaeb36d405da5ab6681b6e4f6226a1',
-      bytes: 43930,
+          '9b268519e33e1707c6b66e8201a3c6c0da25102a9c6bfbd5cfb484446ea00c15',
+      bytes: 291258,
+    ),
+    AlarmSoundInfo(
+      id: 'classic_ring',
+      fileName: 'alarm_classic_ring.mp3',
+      bundled: false,
+      downloadUrl:
+          'https://clipabay.com/downloads/preview/ring/classic-ring.mp3',
+      sha256:
+          '2b084eb62f115fa2a23d5535a75082c832a7c26d0dde91432a10f5fec4bf52cb',
+      bytes: 291258,
     ),
   ];
 
+  /// معرّفات الأصوات القديمة المحذوفة: اختيار محفوظ لأيٍّ
+  /// منها يُرحَّل للمدمج الجديد بدل «صوت غير متاح» أبدي.
+  static const legacyIds = {
+    'classic_digital',
+    'twin_bell',
+    'rapid_beep',
+    'two_tone',
+    'heavy_buzzer',
+  };
+
+  static String canonicalId(String id) =>
+      legacyIds.contains(id) ? defaultId : id;
+
   static AlarmSoundInfo? byId(String id) =>
-      catalog.where((s) => s.id == id).firstOrNull;
+      catalog.where((s) => s.id == canonicalId(id)).firstOrNull;
 
   static Future<Directory> dir() async {
     final override = testDirOverride;
@@ -357,6 +388,7 @@ class AlarmSounds {
   }
 
   static Future<AlarmSoundAvailability> availability(String soundId) async {
+    soundId = canonicalId(soundId);
     final catalogSound = byId(soundId);
     if (catalogSound != null) {
       if (catalogSound.bundled || await isDownloaded(catalogSound)) {
@@ -382,6 +414,7 @@ class AlarmSounds {
   /// ويُسجَّل مرة لكل صوت في التشغيل بدل الرنين بالمدمج صامتًا
   /// عن السبب؛ الواجهة تُظهر الغياب أيضًا.
   static Future<Map<String, String>> nativeSource(String soundId) async {
+    soundId = canonicalId(soundId);
     final catalogSound = byId(soundId);
     if (catalogSound != null) {
       if (catalogSound.bundled) {
@@ -413,6 +446,6 @@ class AlarmSounds {
         where: 'alarm:sound-fallback',
       );
     }
-    return {'kind': 'raw', 'value': 'alarm_classic_digital'};
+    return {'kind': 'raw', 'value': 'alarm_marimba_morning'};
   }
 }

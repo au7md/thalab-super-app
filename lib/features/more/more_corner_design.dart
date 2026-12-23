@@ -33,6 +33,9 @@ abstract final class MoreCornerColors {
 /// الأيقونات فوق الكارت الليلي؛ هنا تُفتَّح لدرجات دافئة مقروءة
 /// مع بقاء لون الكارت نفسه كما هو نهارًا وليلًا.
 Color moreCornerReadable(BuildContext context, Color accent) {
+  if (!ThalabPalette.isFoxAccent(context)) {
+    return ThalabPalette.readable(context, accent);
+  }
   if (!ThalabPalette.isDark(context)) {
     return ThalabPalette.readable(context, accent);
   }
@@ -49,32 +52,37 @@ Color moreCornerReadable(BuildContext context, Color accent) {
 BoxDecoration moreCornerCardDecoration(
   BuildContext context, {
   required Color accent,
-  double radius = ThalabRadius.card,
+  double radius = ThalabRadius.xxl,
   bool emphasized = false,
 }) {
   final dark = ThalabPalette.isDark(context);
+  // لون ركن من عائلة الهوية يتبع لون الثيم المختار فورًا.
+  // نفس لون/حد/ظل سطح البطاقة الموحّد في كل الواجهات.
+  final calm = ThalabCardSurface.calmColor(context, accent);
   final base = ThalabPalette.card(context);
-  final tint = Color.alphaBlend(
-    accent.withValues(alpha: dark ? 0.11 : 0.05),
-    base,
-  );
   return BoxDecoration(
     gradient: LinearGradient(
       begin: AlignmentDirectional.topEnd,
       end: AlignmentDirectional.bottomStart,
-      colors: [tint, base],
+      colors: [
+        Color.alphaBlend(calm.withValues(alpha: dark ? 0.16 : 0.11), base),
+        Color.alphaBlend(calm.withValues(alpha: dark ? 0.05 : 0.03), base),
+      ],
     ),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(
       color: emphasized
-          ? accent.withValues(alpha: dark ? 0.55 : 0.4)
-          : ThalabPalette.border(context),
+          ? calm.withValues(alpha: dark ? 0.55 : 0.40)
+          : Color.alphaBlend(
+              calm.withValues(alpha: dark ? 0.28 : 0.20),
+              ThalabPalette.border(context),
+            ),
     ),
     boxShadow: [
       BoxShadow(
-        color: Colors.black.withValues(alpha: dark ? 0.18 : 0.04),
-        blurRadius: 12,
-        offset: const Offset(0, 6),
+        color: Colors.black.withValues(alpha: dark ? 0.24 : 0.05),
+        blurRadius: 14,
+        offset: const Offset(0, 5),
       ),
     ],
   );
@@ -86,7 +94,7 @@ class MoreCornerIcon extends StatelessWidget {
     super.key,
     required this.icon,
     required this.accent,
-    this.size = 48,
+    this.size = 44,
   });
 
   final IconData icon;
@@ -100,8 +108,14 @@ class MoreCornerIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: dark ? 0.18 : 0.10),
-        borderRadius: BorderRadius.circular(size * 0.34),
+        color: Color.alphaBlend(
+          ThalabCardSurface.calmColor(
+            context,
+            accent,
+          ).withValues(alpha: dark ? 0.20 : 0.14),
+          ThalabPalette.card(context),
+        ),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Icon(
         icon,
@@ -123,15 +137,18 @@ class MoreCornerArrow extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = ThalabPalette.isDark(context);
     return Container(
-      width: 36,
-      height: 36,
+      width: 31,
+      height: 31,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: ThalabPalette.card(context),
         border: Border.all(color: ThalabPalette.border(context)),
         boxShadow: [
           BoxShadow(
-            color: accent.withValues(alpha: dark ? 0.12 : 0.08),
+            color: ThalabPalette.identity(
+              context,
+              accent,
+            ).withValues(alpha: dark ? 0.12 : 0.08),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -139,7 +156,7 @@ class MoreCornerArrow extends StatelessWidget {
       ),
       child: Icon(
         Icons.chevron_left_rounded,
-        size: 22,
+        size: 18,
         color: moreCornerReadable(context, accent),
       ),
     );
@@ -224,7 +241,7 @@ class MoreCornerCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(ThalabRadius.card),
+          borderRadius: BorderRadius.circular(ThalabRadius.xxl),
           onTap: () {
             Haptics.selectionClick();
             onTap!();
@@ -373,7 +390,8 @@ class MoreCornerScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ThalabPalette.background(context),
+      // شفاف: خلفية التطبيق الموحّدة خلف كل الشاشات.
+      backgroundColor: Colors.transparent,
       bottomNavigationBar: bottomBar,
       body: SafeArea(
         child: Column(
