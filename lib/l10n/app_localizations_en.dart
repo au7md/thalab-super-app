@@ -10708,7 +10708,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get developerAboutBody =>
-      'Ahmed Mohamed Ahmed, developer of Thalab: one Arabic home for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.';
+      'Ahmed Mohamed Ahmed, developer of Thalab: one home in Arabic and English for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.';
 
   @override
   String get developerSectionsTitle => 'The four sections of Thalab';
