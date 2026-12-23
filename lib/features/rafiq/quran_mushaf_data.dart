@@ -633,12 +633,12 @@ class _MushafCircleButton extends StatelessWidget {
               onTap: onPressed,
               child: SizedBox(
                 // زر مرئي ٣٨ كما في المحاكاة، ومساحة لمس ٤٨ حوله.
-                width: 38,
-                height: 38,
+                width: 36,
+                height: 36,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Icon(icon, size: 19, color: _mushafInk(context)),
+                    Icon(icon, size: 18, color: _mushafInk(context)),
                     if (showDot)
                       PositionedDirectional(
                         top: 7,

@@ -1,8 +1,8 @@
 // ركن التلاوات القرآنية: متحكم واحد فوق محرك الصوت الحالي
 // (just_audio) ومخزن تنزيلات المصحف نفسه (QuranAudioStore)،
-// فلا مشغّل مكرر ولا كاش ثانٍ. القرّاء الخمسة الحاليون فقط من
-// AlQuran Cloud؛ أي قارئ جديد (ياسر الدوسري/ناصر القطامي)
-// لا ينضم إلا بعد تحقق موثق من مصدره وحقوق تسجيلاته.
+// فلا مشغّل مكرر ولا كاش ثانٍ. تسعة قرّاء: خمسة من
+// AlQuran Cloud وأربعة من كتالوج mp3quran الرسمي بعد تحقق
+// المصدر وبيان الحقوق المنشور (انظر quran_audio_data).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -127,6 +127,12 @@ class RecitationsController extends ChangeNotifier {
   DateTime _lastResumeSave = DateTime.fromMillisecondsSinceEpoch(0);
   StreamSubscription<Duration>? _posSub;
   StreamSubscription<PlayerState>? _stateSub;
+  StreamSubscription<int?>? _indexSub;
+
+  /// آيات قائمة التشغيل المتتابعة الحالية (وضع آية بآية
+  /// بلا تكرار/وقفة): تُحمَّل كلها في ConcatenatingAudioSource
+  /// فينتقل المشغّل بينها بلا فجوة تحميل بين آية والتالية.
+  List<(int, int)> _playlistVerses = const [];
   bool _handlingComplete = false;
 
   /// آية بداية الاستماع: حدّ النطاق يُحسب منها فلا ينزلق.
@@ -199,6 +205,23 @@ class RecitationsController extends ChangeNotifier {
       );
     }
     _posSub ??= player.positionStream.listen((_) => _saveResumeThrottled());
+    _indexSub ??= player.currentIndexStream.listen((index) {
+      if (index == null ||
+          index < 0 ||
+          index >= _playlistVerses.length ||
+          current == null) {
+        return;
+      }
+      final (surah, verse) = _playlistVerses[index];
+      if (surah != current!.surah) {
+        current = RecitationItem(current!.edition, surah);
+        final idx = queue.indexOf(current!);
+        if (idx >= 0) queueIndex = idx;
+      }
+      currentVerse = verse;
+      notifyListeners();
+      unawaited(_saveResumeNow());
+    });
     _stateSub ??= player.playerStateStream.listen((state) {
       notifyListeners();
       if (state.processingState == ProcessingState.completed) {
@@ -312,8 +335,18 @@ class RecitationsController extends ChangeNotifier {
     List<RecitationItem>? inQueue,
     int verse = 1,
     int positionSeconds = 0,
+    bool? fullSurah,
   }) async {
     await ensureLoaded();
+    if (fullSurah != null) {
+      // اختيار صريح من الواجهة: «السورة كاملة» ملف واحد
+      // متصل، و«آية بآية» قائمة متتابعة بلا فجوات.
+      settings = settings.copyWith(
+        ayahMode: !fullSurah,
+        reciterEdition: item.edition,
+      );
+      await settings.save();
+    }
     queue = inQueue ?? [item];
     queueIndex = queue.indexOf(item);
     if (queueIndex < 0) {
@@ -354,21 +387,11 @@ class RecitationsController extends ChangeNotifier {
     try {
       // صوت واحد في التطبيق: التلاوة توقف الصوتيات.
       await MusicController.instance.pause();
-      final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
+      final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
       if (ayahMode) {
-        final global = quranGlobalAyahNumber(item.surah, currentVerse);
-        final file = await QuranAudioStore.fileForAyah(
-          global,
-          edition: item.edition,
-        );
-        if (await file.exists() &&
-            await file.length() >= kQuranAyahAudioMinValidBytes) {
-          await player.setFilePath(file.path);
-          unawaited(QuranAudioStore.markUsed(file));
-        } else {
-          await player.setUrl(quranAyahAudioUrl(global, edition: item.edition));
-        }
+        await _startAyah(item);
       } else {
+        _playlistVerses = const [];
         final file = await QuranAudioStore.fileForSurah(
           item.surah,
           edition: item.edition,
@@ -411,6 +434,81 @@ class RecitationsController extends ChangeNotifier {
     }
   }
 
+  /// بدء آية بآية: بلا تكرار آية وبلا وقفة بين الآيات
+  /// تُبنى قائمة متتابعة واحدة من الآية الحالية حتى حدّ
+  /// النطاق، فيحمّل المشغّل التالية مسبقًا وينتقل بلا قطع.
+  /// مع التكرار/الوقفة يبقى التشغيل آيةً آية كما اختار
+  /// المستخدم صراحة.
+  Future<void> _startAyah(RecitationItem item) async {
+    final gapless =
+        settings.repeat != QuranAudioRepeat.ayah && !settings.pauseBetweenAyahs;
+    if (!gapless) {
+      _playlistVerses = const [];
+      final global = quranGlobalAyahNumber(item.surah, currentVerse);
+      final file = await QuranAudioStore.fileForAyah(
+        global,
+        edition: item.edition,
+      );
+      if (await file.exists() &&
+          await file.length() >= kQuranAyahAudioMinValidBytes) {
+        await player.setFilePath(file.path);
+        unawaited(QuranAudioStore.markUsed(file));
+      } else {
+        await player.setUrl(
+          quranMp3QuranAyahUrl(
+                item.surah,
+                currentVerse,
+                edition: item.edition,
+              ) ??
+              quranAyahAudioUrl(global, edition: item.edition),
+        );
+      }
+      return;
+    }
+    final anchor = _rangeAnchor ?? (item.surah, currentVerse);
+    final verses = <(int, int)>[(item.surah, currentVerse)];
+    var cursor = verses.first;
+    while (true) {
+      final next = quranAudioNextInRange(
+        range: settings.range,
+        anchorSurah: anchor.$1,
+        anchorVerse: anchor.$2,
+        surah: cursor.$1,
+        verse: cursor.$2,
+      );
+      if (next == null) break;
+      verses.add(next);
+      cursor = next;
+    }
+    _playlistVerses = verses;
+    final sources = <AudioSource>[];
+    for (final (surah, verse) in verses) {
+      final global = quranGlobalAyahNumber(surah, verse);
+      final file = await QuranAudioStore.fileForAyah(
+        global,
+        edition: item.edition,
+      );
+      if (await file.exists() &&
+          await file.length() >= kQuranAyahAudioMinValidBytes) {
+        sources.add(AudioSource.file(file.path));
+      } else {
+        sources.add(
+          AudioSource.uri(
+            Uri.parse(
+              quranMp3QuranAyahUrl(surah, verse, edition: item.edition) ??
+                  quranAyahAudioUrl(global, edition: item.edition),
+            ),
+          ),
+        );
+      }
+    }
+    await player.setAudioSource(
+      ConcatenatingAudioSource(children: sources),
+      initialIndex: 0,
+      initialPosition: Duration.zero,
+    );
+  }
+
   Future<void> togglePlay() async {
     if (current == null) {
       await playResume();
@@ -442,7 +540,15 @@ class RecitationsController extends ChangeNotifier {
   Future<void> step(int delta) async {
     final item = current;
     if (item == null) return;
-    final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
+    final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
+    if (ayahMode && _playlistVerses.isNotEmpty) {
+      if (delta > 0) {
+        await player.seekToNext();
+      } else {
+        await player.seekToPrevious();
+      }
+      return;
+    }
     if (ayahMode) {
       final nextVerse = currentVerse + delta;
       if (nextVerse >= 1 && nextVerse <= quran.getVerseCount(item.surah)) {
@@ -470,7 +576,7 @@ class RecitationsController extends ChangeNotifier {
     _handlingComplete = true;
     try {
       final item = current!;
-      final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
+      final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
       if (settings.repeat == QuranAudioRepeat.ayah &&
           ayahMode &&
           (settings.repeatAyahTimes == 0 || _repeatsLeft > 0)) {
@@ -478,7 +584,17 @@ class RecitationsController extends ChangeNotifier {
         await _start(item, verse: currentVerse);
         return;
       }
-      if (ayahMode) {
+      if (ayahMode && _playlistVerses.isNotEmpty) {
+        // القائمة المتتابعة أتمّت النطاق كله بلا فجوات؛
+        // الباقي تكرار السورة أو عنصر الطابور التالي.
+        _playlistVerses = const [];
+        if (settings.range != QuranAudioRange.surah &&
+            settings.repeat != QuranAudioRepeat.surah) {
+          await _saveResumeNow();
+          notifyListeners();
+          return;
+        }
+      } else if (ayahMode) {
         final anchor = _rangeAnchor ?? (item.surah, currentVerse);
         final next = quranAudioNextInRange(
           range: settings.range,
@@ -541,7 +657,7 @@ class RecitationsController extends ChangeNotifier {
   Future<void> _saveResumeNow() async {
     final item = current;
     if (item == null) return;
-    final ayahMode = settings.ayahMode || item.reciter.surahBitrate == null;
+    final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
     resume = RecitationResume(
       item: item,
       verse: currentVerse,
@@ -573,7 +689,7 @@ class RecitationsController extends ChangeNotifier {
   // ---- التنزيلات فوق مخزن المصحف نفسه ----
 
   Future<bool> isDownloaded(RecitationItem item) async {
-    if (item.reciter.surahBitrate != null) {
+    if (item.reciter.hasFullSurahFile) {
       return QuranAudioStore.isDownloaded(item.surah, edition: item.edition);
     }
     final cached = await QuranAudioStore.cachedAyahsOfSurah(
@@ -587,7 +703,7 @@ class RecitationsController extends ChangeNotifier {
     RecitationItem item, {
     void Function(double fraction)? onProgress,
   }) async {
-    if (item.reciter.surahBitrate != null) {
+    if (item.reciter.hasFullSurahFile) {
       await QuranAudioStore.downloadSurah(
         item.surah,
         edition: item.edition,
@@ -626,7 +742,7 @@ class RecitationsController extends ChangeNotifier {
         edition: reciter.edition,
       );
       out.addAll(surahs.map((s) => RecitationItem(reciter.edition, s)));
-      if (reciter.surahBitrate == null) {
+      if (!reciter.hasFullSurahFile) {
         for (var s = 1; s <= 114; s++) {
           final cached = await QuranAudioStore.cachedAyahsOfSurah(
             s,

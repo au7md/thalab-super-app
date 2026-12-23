@@ -904,7 +904,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         await _instantPlayer.setFilePath(file.path);
       } else {
         await _instantPlayer.setUrl(
-          quranAyahAudioUrl(global, edition: settings.reciterEdition),
+          quranMp3QuranAyahUrl(
+                surah,
+                verse,
+                edition: settings.reciterEdition,
+              ) ??
+              quranAyahAudioUrl(global, edition: settings.reciterEdition),
         );
       }
       _instantLoadedEdition = settings.reciterEdition;
@@ -1082,36 +1087,16 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   Future<void> _openInstantRecitationSettings() async {
-    final verse = _instantVerse ?? _shortcutVerse();
     final wasPlaying = _instantPlaying;
     final loadedEdition = _instantLoadedEdition;
     _instantGeneration++;
     await _instantPlayer.pause();
     if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: _isNight
-          ? ThalabPalette.nightCard
-          : const Color(0xFFFFFDF8),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => _QuranAudioSheetBody(
-          surahNum: verse.$1,
-          startVerse: verse.$2,
-          surahName: quran.getSurahNameArabic(verse.$1),
-          isNight: _isNight,
-          l10n: AppLocalizations.of(context),
-          onChanged: () => setSheetState(() {}),
-        ),
-      ),
-    );
+    // وصول واحد فقط للتلاوة: ركن التلاوات الجديد نفسه،
+    // بلا شيت قديم ولا حالة مشغّل مكررة.
+    await Navigator.of(context)
+        .push(ThalabPageRoute<void>(builder: (_) => const RecitationsScreen()));
     if (!mounted || _instantVerse == null) return;
-    // ما غيّره المستخدم في الإعدادات ينعكس على الكارت:
-    // اسم الشيخ وسرعته، وإن بدّل الشيخ تُعاد الآية بصوته،
-    // وإن كان الصوت شغالًا قبل الفتح يستأنف بدل أن يموت.
     final settings = await QuranAudioSettings.load();
     if (!mounted || _instantVerse == null) return;
     _instantSettings = settings;

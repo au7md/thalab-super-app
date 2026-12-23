@@ -235,7 +235,7 @@
   "sourcesTafsirLink": "The Complex rights statement",
   "sourcesTafsirSourceLink": "The QUL/Tarteel resource the text came from",
   "sourcesAudioSection": "Recitations",
-  "sourcesAudioNote": "Recitations are downloaded on demand from AlQuran Cloud (an islamic.network service) and kept on your device; no audio is bundled in the app. The terms allow downloading for personal and educational use, and each recitation stays the property of its reciter.",
+  "sourcesAudioNote": "Recitations are downloaded on demand from AlQuran Cloud (an islamic.network service) and MP3Quran and kept on your device; no audio is bundled in the app. AlQuran Cloud terms allow downloading for personal and educational use, and the MP3Quran rights statement allows any visitor or developer to copy any material or use any link; each recitation stays the property of its reciter.",
   "sourcesAudioReciter": "Reciter: {name}",
   "@sourcesAudioReciter": {
     "placeholders": {
@@ -1924,7 +1924,7 @@
       }
     }
   },
-  "quranAudioNote": "Audio is downloaded from AlQuran Cloud and kept on your device; no audio is bundled in the app.",
+  "quranAudioNote": "Audio is downloaded from AlQuran Cloud or MP3Quran and kept on your device; no audio is bundled in the app.",
   "quranAudioDownloadSurah": "Download surah",
   "quranAudioDeleteSurah": "Delete surah download",
   "quranAudioDeleteAll": "Delete all downloads",
@@ -6380,7 +6380,7 @@
   "recitationsAyahOnly": "Verse by verse",
   "recitationsLibrary": "Reciter library",
   "recitationsSortedNote": "Alphabetical · Hafs narration",
-  "recitationsPendingNote": "Yasser Al-Dosari and Nasser Al-Qatami will join after a trusted source and recording rights are verified — they are not shown as available before that.",
+  "recitationsPendingNote": "Yasser Al-Dosari, Nasser Al-Qatami, Abu Bakr Al-Shatri and Saad Al-Ghamdi come from the official MP3Quran catalogue, whose rights statement allows copying its material and using its links; recordings remain their reciters’ property.",
   "recitationsPlayAll": "Play all",
   "recitationsSurahsAvailable": "114 surahs actually available",
   "recitationsSurahs": "Surahs",
@@ -6400,7 +6400,7 @@
   },
   "recitationsMakki": "Makki",
   "recitationsMadani": "Madani",
-  "recitationsRecitersCount": "5 reciters",
+  "recitationsRecitersCount": "9 reciters",
   "recitationsNoResults": "No matching results",
   "recitationsUpNext": "Up next",
   "recitationsQueue": "Queue",
@@ -6457,7 +6457,7 @@
       }
     }
   },
-  "recitationsCardSubEmpty": "Five reciters · verse by verse and full surah",
-  "recitationsSourceNote": "Audio comes from AlQuran Cloud and is kept on your device; recordings belong to their reciters.",
+  "recitationsCardSubEmpty": "Nine reciters · continuous full surah and verse by verse",
+  "recitationsSourceNote": "Audio comes from AlQuran Cloud and MP3Quran and is kept on your device; recordings belong to their reciters.",
   "rafiqSearchKeywordsRecitations": "recitations reciter listen تلاوات"
 }

@@ -75,6 +75,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   bool _medallion = true;
   bool _showRef = true;
   bool _showApp = true;
+  bool _showSurahTitle = true;
   bool _includeTafsir = false;
   String? _tafsirText;
   bool _busy = false;
@@ -129,6 +130,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       _medallion = prefs.getBool('mushaf_card_medallion') ?? true;
       _showRef = prefs.getBool('mushaf_card_show_ref') ?? true;
       _showApp = prefs.getBool('mushaf_card_show_app') ?? true;
+      _showSurahTitle = prefs.getBool('mushaf_card_show_surah') ?? true;
     });
   }
 
@@ -145,6 +147,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       await prefs.setBool('mushaf_card_medallion', _medallion);
       await prefs.setBool('mushaf_card_show_ref', _showRef);
       await prefs.setBool('mushaf_card_show_app', _showApp);
+      await prefs.setBool('mushaf_card_show_surah', _showSurahTitle);
     } catch (e) {
       debugPrint('verse card prefs save: $e');
     }
@@ -156,8 +159,8 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   /// مقاسات. قالب/مقاس محفوظ قديم خارجها (٥/٦ أو ١٦:٩)
   /// يُقصّ لآخر اختيار ظاهر، فلا يفتح المحرر بلا اختيار
   /// مرئي يطابق الكارت المعروض.
-  static const _visibleTemplates = 4;
-  static const _visibleSizes = 3;
+  static const _visibleTemplates = 6;
+  static const _visibleSizes = 4;
 
   // (background gradient, ink, accent)
   static const _templates = <(List<Color>, Color, Color)>[
@@ -204,6 +207,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     _medallion = true;
     _showRef = true;
     _showApp = true;
+    _showSurahTitle = true;
     _includeTafsir = false;
   });
 
@@ -436,33 +440,37 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
           children: [
             // كارت مشاركة جديد: قوس علوي هادئ يحمل اسم السورة،
             // والآية تحته في قلب الكارت، وتذييل حبة واحدة.
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(90),
-                  bottom: Radius.circular(18),
+            if (_showSurahTitle)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
                 ),
-                border: Border.all(color: accent.withValues(alpha: 0.55)),
-                color: accent.withValues(alpha: 0.08),
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  l10n.mushafSurahTitle(
-                    quran.getSurahNameArabic(widget.surahNum),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(90),
+                    bottom: Radius.circular(18),
                   ),
-                  maxLines: 1,
-                  softWrap: false,
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
+                  border: Border.all(color: accent.withValues(alpha: 0.55)),
+                  color: accent.withValues(alpha: 0.08),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.mushafSurahTitle(
+                      quran.getSurahNameArabic(widget.surahNum),
+                    ),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
               ),
-            ),
             const SizedBox(height: 10),
             Expanded(
               // آية طويلة أو تفسير طويل: الخط يصغر بالقياس
@@ -639,6 +647,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       _uiDigits(context, l10n.mushafSizeSquare),
       _uiDigits(context, l10n.mushafSizePost),
       _uiDigits(context, l10n.mushafSizeStory),
+      _uiDigits(context, l10n.mushafSizeWide),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -718,6 +727,91 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     );
   }
 
+  Widget _groupTitle(String title) => Padding(
+    padding: const EdgeInsets.fromLTRB(2, 10, 2, 6),
+    child: Text(
+      title,
+      style: TextStyle(
+        color: _editorInk,
+        fontSize: 14,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+  );
+
+  Widget _controlsCard(List<Widget> children) => Container(
+    decoration: BoxDecoration(
+      color: _editorCard,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: ThalabPalette.gold.withValues(alpha: 0.35)),
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+    ),
+  );
+
+  Widget _switchRow({
+    Key? key,
+    required String title,
+    String? subtitle,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+  }) => SwitchListTile(
+    key: key,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+    dense: true,
+    title: Text(
+      title,
+      style: TextStyle(
+        color: _editorInk,
+        fontSize: 14,
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+    subtitle: subtitle == null
+        ? null
+        : Text(subtitle, style: TextStyle(color: _editorMuted, fontSize: 11.5)),
+    activeThumbColor: const Color(0xFF255C49),
+    value: value,
+    onChanged: onChanged,
+  );
+
+  Widget _sliderRow({
+    required String label,
+    required double value,
+    required double min,
+    required double max,
+    required int divisions,
+    required ValueChanged<double> onChanged,
+  }) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 104,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: _editorInk,
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Slider(
+            value: value,
+            min: min,
+            max: max,
+            divisions: divisions,
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -762,67 +856,109 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
               const SizedBox(height: 6),
               _preview(l10n),
               const SizedBox(height: 8),
-              Container(
-                key: const Key('mushaf_share_controls'),
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                decoration: BoxDecoration(
-                  color: _editorCard,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: ThalabPalette.gold.withValues(alpha: 0.35),
-                  ),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SwitchListTile(
+              Expanded(
+                child: ListView(
+                  key: const Key('mushaf_share_controls'),
+                  padding: const EdgeInsets.only(top: 2, bottom: 4),
+                  children: [
+                    _groupTitle(l10n.mushafCardElementsGroup),
+                    _controlsCard([
+                      _switchRow(
                         key: const Key('mushaf_share_include_tafsir'),
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        title: Text(
-                          l10n.mushafCardAddTafsir,
-                          style: TextStyle(
-                            color: _editorInk,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        subtitle: Text(
-                          l10n.mushafCardAddTafsirSub,
-                          style: TextStyle(color: _editorMuted, fontSize: 11.5),
-                        ),
-                        activeThumbColor: const Color(0xFF255C49),
+                        title: l10n.mushafCardAddTafsir,
+                        subtitle: l10n.mushafCardAddTafsirSub,
                         value: _includeTafsir,
                         onChanged: _tafsirText == null
                             ? null
                             : (v) => setState(() => _includeTafsir = v),
                       ),
-                      Divider(
-                        height: 1,
-                        color: _editorMuted.withValues(alpha: 0.18),
+                      _switchRow(
+                        title: l10n.mushafCardShowApp,
+                        value: _showApp,
+                        onChanged: (v) => setState(() => _showApp = v),
                       ),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        title: Text(
-                          l10n.mushafCardShowRef,
-                          style: TextStyle(
-                            color: _editorInk,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        activeThumbColor: const Color(0xFF255C49),
+                      _switchRow(
+                        title: l10n.mushafCardShowRef,
                         value: _showRef,
                         onChanged: (v) => setState(() => _showRef = v),
                       ),
-                    ],
-                  ),
+                      _switchRow(
+                        title: l10n.mushafQuranTitle,
+                        value: _showSurahTitle,
+                        onChanged: (v) => setState(() => _showSurahTitle = v),
+                      ),
+                      _switchRow(
+                        title: l10n.mushafCardGoldFrame,
+                        value: _frame,
+                        onChanged: (v) => setState(() => _frame = v),
+                      ),
+                      _switchRow(
+                        title: l10n.mushafCardMedallion,
+                        value: _medallion,
+                        onChanged: (v) => setState(() => _medallion = v),
+                      ),
+                    ]),
+                    _groupTitle(l10n.mushafCardTextGroup),
+                    _controlsCard([
+                      _sliderRow(
+                        label: l10n.mushafCardFontSize,
+                        value: _fontSize,
+                        min: 18,
+                        max: 34,
+                        divisions: 16,
+                        onChanged: (v) => setState(() => _fontSize = v),
+                      ),
+                      _sliderRow(
+                        label: l10n.mushafCardLineHeight,
+                        value: _lineHeight,
+                        min: 1.6,
+                        max: 2.4,
+                        divisions: 8,
+                        onChanged: (v) => setState(() => _lineHeight = v),
+                      ),
+                      _sliderRow(
+                        label: l10n.mushafCardPadding,
+                        value: _padding,
+                        min: 12,
+                        max: 44,
+                        divisions: 16,
+                        onChanged: (v) => setState(() => _padding = v),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.mushafCardAlign,
+                                style: TextStyle(
+                                  color: _editorInk,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                            for (final (i, label) in [
+                              (0, l10n.mushafAlignCenter),
+                              (1, l10n.mushafAlignStart),
+                              (2, l10n.mushafAlignJustify),
+                            ])
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 6,
+                                ),
+                                child: ChoiceChip(
+                                  label: Text(label),
+                                  selected: _align == i,
+                                  onSelected: (_) => setState(() => _align = i),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ]),
+                  ],
                 ),
               ),
-              const Spacer(),
               const SizedBox(height: 10),
               Row(
                 children: [

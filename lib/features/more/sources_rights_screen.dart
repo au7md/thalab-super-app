@@ -211,6 +211,16 @@ class SourcesRightsScreen extends StatelessWidget {
             label: l10n.sourcesAudioTermsLink,
             url: kQuranAudioTermsUrl,
           ),
+          _link(
+            context,
+            label: '${l10n.sourcesAudioSourceLink} · MP3Quran',
+            url: kMp3QuranSourceUrl,
+          ),
+          _link(
+            context,
+            label: '${l10n.sourcesAudioTermsLink} · MP3Quran',
+            url: kMp3QuranRightsUrl,
+          ),
         ]),
         MoreCornerSectionTitle(
           title: l10n.sourcesMushafSection,

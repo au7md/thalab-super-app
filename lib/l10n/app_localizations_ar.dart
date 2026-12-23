@@ -673,7 +673,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sourcesAudioNote =>
-      'التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. الشروط تسمح بالتنزيل للاستخدام الشخصي والتعليمي، والتسجيلات تبقى ملك قرّائها.';
+      'التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وMP3Quran وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. شروط AlQuran Cloud تسمح بالتنزيل للاستخدام الشخصي والتعليمي، وبيان حقوق MP3Quran يسمح لأي زائر أو مطوّر بنسخ أي مادة أو استعمال أي رابط؛ والتسجيلات تبقى ملك قرّائها.';
 
   @override
   String sourcesAudioReciter(String name) {
@@ -4777,7 +4777,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranAudioNote =>
-      'الصوت بيتنزّل من AlQuran Cloud ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.';
+      'الصوت بيتنزّل من AlQuran Cloud أو MP3Quran ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.';
 
   @override
   String get quranAudioDownloadSurah => 'تنزيل السورة';
@@ -11666,7 +11666,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recitationsPendingNote =>
-      'ياسر الدوسري وناصر القطامي ينضمّان بعد التحقق من مصدر موثوق وحقوق كل تسجيل — لا يظهران كمتاحَين قبل ذلك.';
+      'ياسر الدوسري وناصر القطامي وأبو بكر الشاطري وسعد الغامدي من كتالوج MP3Quran الرسمي، وبيان حقوقه يسمح بنسخ مواده واستعمال روابطه؛ التسجيلات تبقى ملك قرّائها.';
 
   @override
   String get recitationsPlayAll => 'تشغيل الكل';
@@ -11709,7 +11709,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recitationsMadani => 'مدنية';
 
   @override
-  String get recitationsRecitersCount => '٥ قرّاء';
+  String get recitationsRecitersCount => '٩ قرّاء';
 
   @override
   String get recitationsNoResults => 'لا نتائج مطابقة';
@@ -11778,11 +11778,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recitationsCardSubEmpty => 'خمسة قرّاء · آية بآية وسورة كاملة';
+  String get recitationsCardSubEmpty =>
+      'تسعة قرّاء · سورة كاملة متصلة وآية بآية';
 
   @override
   String get recitationsSourceNote =>
-      'الصوت من AlQuran Cloud ويُحفظ على جهازك، والتسجيلات ملك قرّائها.';
+      'الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها.';
 
   @override
   String get rafiqSearchKeywordsRecitations =>

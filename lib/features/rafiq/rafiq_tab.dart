@@ -200,7 +200,7 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                           // تنفّس الثعلب معزول الرسم عن باقي البانر.
                           child: RepaintBoundary(
                             child: FoxMascot(
-                              size: 32,
+                              size: 30,
                               mood: _foxMood(),
                               showBadge: false,
                             ),
@@ -226,17 +226,27 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                                 // العربية القصيرة سطر واحد، والإنجليزية
                                 // الأطول تلتف لسطر ثانٍ بهدوء بدل أن
                                 // تصغر حتى لا تُقرأ أو تُقص.
-                                child: Text(
-                                  phrase,
-                                  key: const ValueKey('rafiq_banner_phrase'),
-                                  maxLines: 2,
-                                  style: TextStyle(
-                                    fontSize: 15.5,
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w800,
-                                    color: isDark
-                                        ? FoxBrand.nightInk
-                                        : FoxBrand.charcoal,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    phrase,
+                                    key: const ValueKey('rafiq_banner_phrase'),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    textScaler: TextScaler.linear(
+                                      MediaQuery.textScalerOf(context)
+                                          .scale(1)
+                                          .clamp(1.0, 1.18),
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 15.5,
+                                      height: 1.25,
+                                      fontWeight: FontWeight.w800,
+                                      color: isDark
+                                          ? FoxBrand.nightInk
+                                          : FoxBrand.charcoal,
+                                    ),
                                   ),
                                 ),
                               );
@@ -579,11 +589,11 @@ class _BannerActionButton extends StatelessWidget {
         height: 48,
         child: Center(
           child: Container(
-            width: 40,
-            height: 40,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: isDark ? ThalabPalette.card(context) : Colors.white,
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(11),
               boxShadow: isDark
                   ? const []
                   : [
@@ -599,7 +609,7 @@ class _BannerActionButton extends StatelessWidget {
               color: ThemeController.instance.accent.value.primaryOnSurface(
                 isDark,
               ),
-              size: 22,
+              size: 18,
             ),
           ),
         ),

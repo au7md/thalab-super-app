@@ -146,8 +146,8 @@ void main() {
       find.byKey(const ValueKey('rafiq_banner_phrase')),
     );
     expect(phraseText.style!.fontSize, 15.5);
-    expect(phraseText.maxLines, 2);
-    expect(phraseText.softWrap, isNot(isFalse));
+    expect(phraseText.maxLines, 1);
+    expect(phraseText.softWrap, isFalse);
     expect(phraseText.overflow, isNot(TextOverflow.ellipsis));
     // الثعلب يمين بخلفية شفافة مندمجًا مع الخلفية، والبحث
     // بجوار الإشعارات يسارًا في سطر البانر نفسه.

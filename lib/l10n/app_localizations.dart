@@ -1328,7 +1328,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourcesAudioNote.
   ///
   /// In ar, this message translates to:
-  /// **'التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. الشروط تسمح بالتنزيل للاستخدام الشخصي والتعليمي، والتسجيلات تبقى ملك قرّائها.'**
+  /// **'التلاوات تُنزَّل عند الطلب من AlQuran Cloud (خدمة islamic.network) وMP3Quran وتُحفظ على جهازك، ومفيش أي صوت محزَّم في التطبيق. شروط AlQuran Cloud تسمح بالتنزيل للاستخدام الشخصي والتعليمي، وبيان حقوق MP3Quran يسمح لأي زائر أو مطوّر بنسخ أي مادة أو استعمال أي رابط؛ والتسجيلات تبقى ملك قرّائها.'**
   String get sourcesAudioNote;
 
   /// No description provided for @sourcesAudioReciter.
@@ -8390,7 +8390,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranAudioNote.
   ///
   /// In ar, this message translates to:
-  /// **'الصوت بيتنزّل من AlQuran Cloud ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.'**
+  /// **'الصوت بيتنزّل من AlQuran Cloud أو MP3Quran ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.'**
   String get quranAudioNote;
 
   /// No description provided for @quranAudioDownloadSurah.
@@ -20222,7 +20222,7 @@ abstract class AppLocalizations {
   /// No description provided for @recitationsPendingNote.
   ///
   /// In ar, this message translates to:
-  /// **'ياسر الدوسري وناصر القطامي ينضمّان بعد التحقق من مصدر موثوق وحقوق كل تسجيل — لا يظهران كمتاحَين قبل ذلك.'**
+  /// **'ياسر الدوسري وناصر القطامي وأبو بكر الشاطري وسعد الغامدي من كتالوج MP3Quran الرسمي، وبيان حقوقه يسمح بنسخ مواده واستعمال روابطه؛ التسجيلات تبقى ملك قرّائها.'**
   String get recitationsPendingNote;
 
   /// No description provided for @recitationsPlayAll.
@@ -20300,7 +20300,7 @@ abstract class AppLocalizations {
   /// No description provided for @recitationsRecitersCount.
   ///
   /// In ar, this message translates to:
-  /// **'٥ قرّاء'**
+  /// **'٩ قرّاء'**
   String get recitationsRecitersCount;
 
   /// No description provided for @recitationsNoResults.
@@ -20420,13 +20420,13 @@ abstract class AppLocalizations {
   /// No description provided for @recitationsCardSubEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'خمسة قرّاء · آية بآية وسورة كاملة'**
+  /// **'تسعة قرّاء · سورة كاملة متصلة وآية بآية'**
   String get recitationsCardSubEmpty;
 
   /// No description provided for @recitationsSourceNote.
   ///
   /// In ar, this message translates to:
-  /// **'الصوت من AlQuran Cloud ويُحفظ على جهازك، والتسجيلات ملك قرّائها.'**
+  /// **'الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها.'**
   String get recitationsSourceNote;
 
   /// No description provided for @rafiqSearchKeywordsRecitations.

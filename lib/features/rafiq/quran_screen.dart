@@ -33,6 +33,7 @@ import '../../core/mushaf_page_integrity.dart';
 import '../../core/screen_awake.dart';
 import '../../l10n/app_localizations.dart';
 import 'quran_search.dart';
+import 'recitations_screen.dart';
 import '../../core/error_log.dart';
 import '../../core/content_sources.dart';
 
@@ -41,7 +42,6 @@ part 'quran_khatma.dart';
 part 'quran_reader_marks.dart';
 part 'quran_tafsir_data.dart';
 part 'quran_audio_data.dart';
-part 'quran_audio_sheet.dart';
 part 'quran_reader.dart';
 part 'quran_reader_logic.dart';
 part 'quran_reader_verse_sheet.dart';
@@ -694,8 +694,15 @@ class _QuranScreenState extends State<QuranScreen>
         actions: [
           _MushafCircleButton(
             icon: Icons.headphones_rounded,
-            tooltip: l10n.quranAudioTitle,
-            onPressed: _openHomeRecitation,
+            tooltip: l10n.recitationsTitle,
+            onPressed: () {
+              Haptics.selectionClick();
+              Navigator.of(context).push(
+                ThalabPageRoute<void>(
+                  builder: (_) => const RecitationsScreen(),
+                ),
+              );
+            },
           ),
           _MushafCircleButton(
             icon: Icons.donut_large_rounded,

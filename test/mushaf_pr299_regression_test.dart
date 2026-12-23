@@ -110,12 +110,15 @@ void main() {
       );
     });
 
-    test('المشغّل الفوري والشيت يستخدمان دالة النطاق نفسها', () {
+    test('المشغّل الفوري وركن التلاوات يستخدمان دالة النطاق نفسها', () {
       final reader = libSource('lib/features/rafiq/quran_reader.dart');
-      final sheet = libSource('lib/features/rafiq/quran_audio_sheet.dart');
+      final controller = libSource(
+        'lib/features/rafiq/recitations_controller.dart',
+      );
       expect(reader, contains('quranAudioNextInRange('));
       expect(reader, contains('_onInstantCompleted'));
-      expect(sheet, contains('quranAudioNextInRange('));
+      expect(controller, contains('quranAudioNextInRange('));
+      expect(controller, contains('ConcatenatingAudioSource'));
     });
   });
 
@@ -156,12 +159,17 @@ void main() {
   });
 
   group('الأخطاء الصغيرة الموثقة', () {
-    test('عنوان الشيت وتنزيله يتبعان السورة الحالية بعد عبور حدّها', () {
-      final sheet = libSource('lib/features/rafiq/quran_audio_sheet.dart');
-      expect(sheet, contains('_delete(_surah)'));
-      expect(sheet, contains('quran.getSurahNameArabic(_surah)'));
-      expect(sheet, isNot(contains('downloadSurah(\n        widget.surahNum')));
-      expect(sheet, contains('final downloadSurah = _surah;'));
+    test('وصول تلاوة واحد فقط والشيت القديم محذوف', () {
+      expect(
+        File('lib/features/rafiq/quran_audio_sheet.dart').existsSync(),
+        isFalse,
+      );
+      final screen = libSource('lib/features/rafiq/quran_screen.dart');
+      final reader = libSource('lib/features/rafiq/quran_reader.dart');
+      expect(screen, contains('const RecitationsScreen()'));
+      expect(screen, isNot(contains('_openHomeRecitation')));
+      expect(reader, contains('const RecitationsScreen()'));
+      expect(reader, isNot(contains('_QuranAudioSheetBody')));
     });
 
     test('إعدادات المشغّل تستأنف الصوت وتعكس تغيير الشيخ على الكارت', () {

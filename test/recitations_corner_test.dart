@@ -1,6 +1,6 @@
 // ركن التلاوات: بحث القرّاء/السور، مفضلة وقوائم واستكمال
-// بحفظ محلي، وخمسة قرّاء حاليين فقط بلا ياسر/ناصر قبل تحقق
-// المصدر والحقوق، وشاشة الركن تفتح بلا فيض.
+// بحفظ محلي، وتسعة قرّاء من مصدرين موثقين، وشاشة الركن
+// تفتح بلا فيض.
 import 'package:flutter/material.dart' show TextField;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -15,11 +15,20 @@ void main() {
   setUpAll(loadFonts);
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('خمسة قرّاء حاليين فقط، بلا غير المتحقق منهم', () {
-    expect(kQuranReciters, hasLength(5));
+  test('تسعة قرّاء موثقو المصدر بينهم الدوسري والقطامي', () {
+    expect(kQuranReciters, hasLength(9));
     final names = kQuranReciters.map((r) => r.nameAr).join(' ');
-    expect(names, isNot(contains('الدوسري')));
-    expect(names, isNot(contains('القطامي')));
+    expect(names, contains('ياسر الدوسري'));
+    expect(names, contains('ناصر القطامي'));
+    expect(names, contains('أبو بكر الشاطري'));
+    expect(names, contains('سعد الغامدي'));
+    expect(
+      kQuranReciters.where((r) => r.hasFullSurahFile),
+      hasLength(8),
+      reason: 'السديس وحده بلا ملف سورة عند مصدره',
+    );
+    expect(searchReciters('الدوسري').single.edition, 'mp3quran.yasser-dosari');
+    expect(searchReciters('qatami').single.edition, 'mp3quran.nasser-qatami');
   });
 
   test('بحث القرّاء والسور عربيًا وإنجليزيًا وبالرقم', () {
