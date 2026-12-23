@@ -418,9 +418,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             BoxShadow(
               // ليلًا ظل أسود هادئ لا توهّج بلون التمييز.
               color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.black.withValues(alpha: 0.36)
-                  : Theme.of(context).colorScheme.primary
-                        .withValues(alpha: 0.30),
+                  ? Colors.black.withValues(alpha: 0.22)
+                  : Colors.black.withValues(alpha: 0.06),
               blurRadius: 18,
               offset: const Offset(0, 7),
             ),

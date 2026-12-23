@@ -171,14 +171,10 @@ extension _GalleryScreenChrome on _GalleryScreenState {
             // الآمنة تباينًا لكل لون.
             gradient: ThalabPalette.heroGradient(context),
             borderRadius: BorderRadius.circular(25),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary
-                  .withValues(alpha: 0.35),
-            ),
+            border: Border.all(color: ThalabPalette.border(context)),
             boxShadow: [
               BoxShadow(
-                color: Theme.of(context).colorScheme.primary
-                    .withValues(alpha: 0.30),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),

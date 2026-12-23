@@ -120,8 +120,10 @@ void main() {
           expect(s.heroGradient.colors.first, isNot(preset.primary));
           expect(s.onHero, const Color(0xFFF2EBE2));
         } else {
-          expect(s.heroGradient.colors.first, preset.primary);
-          expect(s.onHero, preset.onAccent);
+          // بطل فاتح هادئ على طريقة رفيق: لمسة لون فوق كريمي،
+          // لا اللون الخام المشبع، ونص داكن مقروء.
+          expect(s.heroGradient.colors.first, isNot(preset.primary));
+          expect(s.onHero, const Color(0xFF3A2C1B));
         }
       }
     }

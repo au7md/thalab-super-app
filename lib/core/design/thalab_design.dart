@@ -73,10 +73,10 @@ abstract final class ThalabPalette {
   static const navy = ember;
   static const navyEnd = peach;
 
-  /// تدرّج بطل نصي آمن: برتقالي ← خوخي، والحبر فوق طرفيه
-  /// يجتاز 4.5:1 (5.91 و7.19).
+  /// تدرّج بطل هادئ: خوخي شاحب ← عاجي، والحبر فوق طرفيه
+  /// مقروء بوضوح بلا إشعاع برتقالي.
   static const heroTextGradient = LinearGradient(
-    colors: [orange, peach],
+    colors: [Color(0xFFFBE3CB), Color(0xFFFFF8EC)],
     begin: AlignmentDirectional.topEnd,
     end: AlignmentDirectional.bottomStart,
   );

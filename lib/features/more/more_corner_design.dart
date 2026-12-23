@@ -55,7 +55,7 @@ BoxDecoration moreCornerCardDecoration(
   final dark = ThalabPalette.isDark(context);
   final base = ThalabPalette.card(context);
   final tint = Color.alphaBlend(
-    accent.withValues(alpha: dark ? 0.16 : 0.08),
+    accent.withValues(alpha: dark ? 0.11 : 0.05),
     base,
   );
   return BoxDecoration(
@@ -72,8 +72,8 @@ BoxDecoration moreCornerCardDecoration(
     ),
     boxShadow: [
       BoxShadow(
-        color: accent.withValues(alpha: dark ? 0.10 : 0.07),
-        blurRadius: 18,
+        color: Colors.black.withValues(alpha: dark ? 0.18 : 0.04),
+        blurRadius: 12,
         offset: const Offset(0, 6),
       ),
     ],
@@ -100,7 +100,7 @@ class MoreCornerIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: dark ? 0.24 : 0.14),
+        color: accent.withValues(alpha: dark ? 0.18 : 0.10),
         borderRadius: BorderRadius.circular(size * 0.34),
       ),
       child: Icon(

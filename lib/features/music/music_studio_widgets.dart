@@ -72,7 +72,7 @@ class _TrackTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
-                    color: colors[0].withValues(alpha: 0.28),
+                    color: Colors.black.withValues(alpha: 0.08),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -355,8 +355,16 @@ class _SmartCard extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            // طرف ثانٍ أغمق لا أفتح: الأبيض فوقه يبقى فوق AA.
-            colors: [color, Color.lerp(color, MusicSunny.ink, 0.28)!],
+            // سطح هادئ بلمسة لون خفيفة كبطاقات رفيق.
+            colors: [
+              Color.alphaBlend(
+                color.withValues(
+                  alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+                ),
+                ThalabPalette.card(context),
+              ),
+              ThalabPalette.card(context),
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -365,14 +373,14 @@ class _SmartCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: MusicSunny.ivory, size: 24),
+            Icon(icon, color: ThalabPalette.text(context), size: 24),
             const SizedBox(height: 10),
             Text(
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: MusicSunny.ivory,
+              style: TextStyle(
+                color: ThalabPalette.text(context),
                 fontWeight: FontWeight.w900,
                 fontSize: 13,
               ),
@@ -380,8 +388,8 @@ class _SmartCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               tracksCountLocalized(AppLocalizations.of(context), count),
-              style: const TextStyle(
-                color: MusicSunny.ivory,
+              style: TextStyle(
+                color: ThalabPalette.text(context),
                 fontSize: ThalabType.captionLg,
               ),
             ),
