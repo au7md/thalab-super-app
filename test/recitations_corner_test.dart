@@ -73,7 +73,9 @@ void main() {
     expect(find.text('مشاري راشد العفاسي'), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pumpAndSettle();
   });
 }
