@@ -209,16 +209,6 @@ abstract final class WidgetSnapshotService {
         );
       }
     }
-
-    // صدقة جارية: «آمين» من الويدجت تدخل عدّاد الجهاز المحلي نفسه.
-    final ameenDelta = (actions['ameenDelta'] as num?)?.toInt() ?? 0;
-    if (ameenDelta > 0) {
-      await prefs.setInt(
-        'sadaqah_dua_count',
-        ((prefs.getInt('sadaqah_dua_count') ?? 0).clamp(0, 10000000)) +
-            ameenDelta,
-      );
-    }
   }
 
   static List<DhikrItem> _adhkarItems(String key) => switch (key) {

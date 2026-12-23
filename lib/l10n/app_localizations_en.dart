@@ -669,13 +669,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourcesTafsirNote =>
-      'Tafsir al-Muyassar by the King Fahd Glorious Quran Printing Complex, bundled with no change to its text.';
+      'Tafsir al-Muyassar by the King Fahd Glorious Quran Printing Complex; its text was downloaded from the QUL (Quranic Universal Library) resource by Tarteel and is bundled with no change to its text.';
 
   @override
   String get sourcesTafsirLink => 'The Complex rights statement';
 
   @override
-  String get sourcesTafsirSourceLink => 'The resource page the text came from';
+  String get sourcesTafsirSourceLink =>
+      'The QUL/Tarteel resource the text came from';
 
   @override
   String get sourcesAudioSection => 'Recitations';
@@ -3811,9 +3812,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
 
   @override
-  String get developerDuaButton => 'Ameen • A sincere prayer';
-
-  @override
   String get developerContactTitle => 'Contact the developer directly:';
 
   @override
@@ -4802,7 +4800,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafTafsirRights =>
-      'Source: Tafsir al-Muyassar — King Fahd Glorious Quran Printing Complex, unmodified.';
+      'Source: Tafsir al-Muyassar by the King Fahd Complex, via QUL/Tarteel, unmodified.';
 
   @override
   String get quranAudioTitle => 'Recitation';
@@ -7718,7 +7716,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get releaseNote120Widgets =>
-      'Nine home-screen widgets that follow the app mode and color.';
+      'Four practical home-screen widgets that follow the app mode and color.';
 
   @override
   String get releaseNote120Hardening =>

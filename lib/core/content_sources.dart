@@ -7,7 +7,8 @@ library;
 /// بيان حقوق مجمع الملك فهد لطباعة المصحف الشريف.
 const String kQuranComplexRightsUrl = 'https://qurancomplex.gov.sa/';
 
-/// صفحة المورد الذي نُزِّل منه نص «التفسير الميسر».
+/// صفحة مورد QUL/Tarteel الذي نُزِّل منه نص «التفسير الميسر»؛
+/// العمل نفسه لمجمع الملك فهد، لا تنزيل مباشر من المجمع.
 const String kTafsirSourcePageUrl =
     'https://qul.tarteel.ai/resources/tafsir/tafsir-muyassar';
 

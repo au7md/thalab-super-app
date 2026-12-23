@@ -27,7 +27,6 @@ object ThalabWidgetStore {
     private const val KEY_MUTED = "muted_once"
     private const val KEY_TASBIH_DELTA = "pending_tasbih_delta"
     private const val KEY_ADHKAR_PENDING = "pending_adhkar"
-    private const val KEY_AMEEN_PENDING = "pending_ameen_delta"
     private const val KEY_MEDIA_ALIVE = "media_alive"
 
     private val AR_DIGITS = charArrayOf(
@@ -200,9 +199,6 @@ object ThalabWidgetStore {
         return Triple(parts[0], done, parts[2])
     }
 
-    fun ameenDelta(context: Context): Int =
-        prefs(context).getInt(KEY_AMEEN_PENDING, 0)
-
     /** يسحب كل الأفعال الراجعة ويمسحها (تسليم مرة واحدة لـDart). */
     fun takeActions(context: Context): Map<String, Any> {
         val out = HashMap<String, Any>()
@@ -213,12 +209,9 @@ object ThalabWidgetStore {
             out["adhkarDone"] = it.second
             out["adhkarDay"] = it.third
         }
-        val ameen = ameenDelta(context)
-        if (ameen > 0) out["ameenDelta"] = ameen
         prefs(context).edit()
             .remove(KEY_TASBIH_DELTA)
             .remove(KEY_ADHKAR_PENDING)
-            .remove(KEY_AMEEN_PENDING)
             .apply()
         return out
     }
