@@ -1,7 +1,8 @@
 // ركن التلاوات: بحث القرّاء/السور، مفضلة وقوائم واستكمال
 // بحفظ محلي، وخمسة قرّاء حاليين فقط بلا ياسر/ناصر قبل تحقق
 // المصدر والحقوق، وشاشة الركن تفتح بلا فيض.
-import 'package:flutter/material.dart';
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/features/rafiq/quran_screen.dart';
