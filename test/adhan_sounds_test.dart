@@ -54,8 +54,8 @@ void main() {
         .toList();
     // 14 مؤذنًا + 3 مقاطع قبل الفجر + صوت منبّه الثعلب المدمج.
     expect(mp3Names.where((n) => n.startsWith('fajr_pre_')).length, 3);
-    expect(mp3Names.where((n) => n == 'alarm_classic_digital.mp3').length, 1);
-    expect(mp3Names.length, 20);
+    expect(mp3Names.where((n) => n == 'alarm_marimba_morning.mp3').length, 1);
+    expect(mp3Names.length, 18);
   });
 
   test('معرّف قديم أو مجهول يرجع للافتراضي بدون استثناء', () async {

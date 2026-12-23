@@ -363,8 +363,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsFontTitle => 'خط التطبيق';
 
   @override
-  String get settingsFontSub =>
-      'Cairo هو الخط الرسمي، وAlexandria وReadex Pro خياران لراحة عينك. آيات المصحف والأذكار تبقى بخطها القرآني.';
+  String get settingsFontSub => 'Cairo الرسمي، وخياران لراحة عينك';
 
   @override
   String get settingsFontOfficial => 'الرسمي';
@@ -377,7 +376,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsWidgetsSub =>
-      'الكحلي العملي: الصلاة والصوتيات والاختصارات ورمضان، بشكلها وحجمها المعتمدين';
+      'الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين';
 
   @override
   String get widgetCustomTitle => 'قاعدة تخصيص الويدجت';
@@ -391,7 +390,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetCustomPreviewHint =>
-      'الصلاة ٤×٢ · الصوتيات ٤×١ · الاختصارات ورمضان ٢×٢';
+      'الصلاة والصوتيات ٤×٢ · الاختصارات ورمضان ٢×٢';
 
   @override
   String get widgetCustomSurface => 'السطح';
@@ -434,6 +433,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetCustomAccentRose => 'وردي';
+
+  @override
+  String get widgetCustomAccentPurple => 'بنفسجي';
 
   @override
   String get widgetCustomRadius => 'استدارة الحواف';
@@ -3518,6 +3520,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trimmerSaveAsIsSub => 'تجاهل التحديد الحالي';
+
+  @override
+  String get trimmerNameTitle => 'اسم التسجيل الجديد';
+
+  @override
+  String get trimmerNameBody =>
+      'لن يُحفظ أي ملف قبل تأكيد الاسم. عدّل المقترح أو اكتب اسمًا آخر.';
+
+  @override
+  String get trimmerNameHint => 'اكتب اسم التسجيل';
+
+  @override
+  String get trimmerNameEmpty => 'اكتب اسمًا أولًا';
 
   @override
   String get trimmerSaved => 'تم الحفظ في Music/Thalab Recordings ✓';
@@ -7196,6 +7211,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recorderSavedToMusic =>
       'تم حفظ التسجيل في Music/Thalab Recordings ✓';
+
+  @override
+  String get recorderNameEmpty => 'اكتب اسمًا أولًا';
+
+  @override
+  String get recorderRenamed => 'تم تغيير الاسم ✓';
+
+  @override
+  String get recorderShareFailed => 'تعذر مشاركة هذا التسجيل';
+
+  @override
+  String recorderSummary(int count, String duration, String size) {
+    return '$count تسجيل • $duration • $size';
+  }
 
   @override
   String get recorderSaveFailed => 'تعذر حفظ التسجيل';
@@ -11023,8 +11052,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTextSizeTitle => 'حجم خط التطبيق';
 
   @override
-  String get settingsTextSizeSub =>
-      'حجم نصوص الواجهة فوق تكبير خط جهازك، بحد آمن لا يفيض الشاشات';
+  String get settingsTextSizeSub => 'يطبق بعد التأكيد على كل الشاشات فورًا';
 
   @override
   String get settingsTextSizeSmall => 'أصغر';
@@ -11297,7 +11325,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmSound => 'الصوت';
 
   @override
-  String get alarmSoundSub => 'خمسة أصوات منبّه حقيقية أو صوت من هاتفك';
+  String get alarmSoundSub => 'خمس نغمات منبّه حقيقية أو صوت من هاتفك';
 
   @override
   String get alarmGradual => 'صوت متدرّج';
@@ -11451,19 +11479,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmNoStats => 'ستظهر إحصاءاتك بعد أول إيقاف للمنبّه';
 
   @override
-  String get alarmSoundClassic => 'الرقمي الكلاسيكي';
+  String get alarmSoundMarimbaMorning => 'ماريمبا الصباح';
 
   @override
-  String get alarmSoundTwinBell => 'جرس معدني مزدوج';
+  String get alarmSoundGlassBells => 'أجراس زجاجية';
 
   @override
-  String get alarmSoundRapid => 'صفير سريع';
+  String get alarmSoundKalimbaWalk => 'كاليمبا هادئة';
 
   @override
-  String get alarmSoundTwoTone => 'نغمة ثنائية قوية';
+  String get alarmSoundMusicBox => 'صندوق الموسيقى';
 
   @override
-  String get alarmSoundBuzzer => 'طنين ثقيل';
+  String get alarmSoundClassicRing => 'رنين كلاسيكي قوي';
 
   @override
   String get alarmSoundBundled => 'مدمج — يعمل دون اتصال';
@@ -11605,7 +11633,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alarmSourceNote =>
-      'أصوات المنبّه الخمسة مولّدة داخل مشروع الثعلب: واحد مدمج وأربعة تُنزّل مرة واحدة ثم تعمل دون اتصال.';
+      'نغمات المنبّه الخمس من Clipabay بترخيص CC0 (ملك عام): واحدة مدمجة وأربع تُنزّل مرة واحدة ثم تعمل دون اتصال.';
 
   @override
   String get recitationsTitle => 'التلاوات القرآنية';
@@ -11783,7 +11811,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recitationsSourceNote =>
-      'الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها.';
+      'الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها. صور القرّاء من Wikimedia Commons بتراخيص حرة موثقة، ومن تعذّرت صورته يظهر بحرفه الأول.';
+
+  @override
+  String get recitationsMyLibrary => 'مكتبتي';
+
+  @override
+  String get recitationsWirdToday => 'ورد اليوم';
+
+  @override
+  String get recitationsListen => 'استمع';
+
+  @override
+  String get recitationsFilterAll => 'الكل';
+
+  @override
+  String get recitationsAdhanNote =>
+      'عند الأذان تقف التلاوة مؤقتًا ثم تستكمل من موضعها';
 
   @override
   String get rafiqSearchKeywordsRecitations =>
