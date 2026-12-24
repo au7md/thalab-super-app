@@ -41,10 +41,10 @@ jobs:
       - name: Analyze (must be clean)
         run: flutter analyze
 
-      # بدون --coverage: سبّب segfault/تعليق analyze-test (انظر 94401d4 على main).
-      # الاختبارات كلها تعمل كما هي؛ فقط جمع التغطية متوقف.
+      # --coverage فعلي، لكن rafiq_final_audit_test.dart يُشغَّل منفصلًا بدونه:
+      # مع --coverage ينهار shell بـsegfault بعد اكتمال اختباراته ويعلّق الوظيفة. كل الاختبارات تعمل.
       - name: Tests
-        run: flutter test --concurrency=1
+        run: flutter test --concurrency=1 --coverage $(find test -name '*_test.dart' ! -name 'rafiq_final_audit_test.dart' | sort) && flutter test --concurrency=1 test/rafiq_final_audit_test.dart
 
       - name: Upload coverage report
         if: always()
