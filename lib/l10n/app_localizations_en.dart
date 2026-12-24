@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Althalab';
+  String get appTitle => 'الثعلب';
 
   @override
   String get commonCancel => 'Cancel';
