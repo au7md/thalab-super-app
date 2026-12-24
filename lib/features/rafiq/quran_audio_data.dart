@@ -207,7 +207,13 @@ class QuranAyahTiming {
 
 /// فكّ توقيتات mp3quran: آيات موجبة مرتبة فقط (٠ بسملة
 /// و-١ استعاذة لا تُعرضان كآية)، وأي شكل آخر يُرفض كاملًا.
-List<QuranAyahTiming> parseQuranAyahTimings(String jsonText) {
+List<QuranAyahTiming> parseQuranAyahTimings(
+  String jsonText, {
+  int maxVerse = 286,
+}) {
+  // رد شبكة/كاش فاسد أو ضخم لا يُفك أصلًا: أكبر سورة ٢٨٦ آية
+  // وتوقيتاتها JSON صغير، فالسقف واسع ولا يمس بيانات حقيقية.
+  if (jsonText.length > 1024 * 1024) return const [];
   final Object? decoded;
   try {
     decoded = jsonDecode(jsonText);
@@ -218,13 +224,16 @@ List<QuranAyahTiming> parseQuranAyahTimings(String jsonText) {
   final data = decoded['data'];
   if (data is! Map) return const [];
   final ayahs = data['ayahs'];
-  if (ayahs is! List) return const [];
+  if (ayahs is! List || ayahs.length > 300) return const [];
   final out = <QuranAyahTiming>[];
   for (final row in ayahs) {
     if (row is! List || row.length < 3) continue;
     final verse = row[0], start = row[1], end = row[2];
     if (verse is! int || start is! int || end is! int) continue;
-    if (verse < 1 || end <= start) continue;
+    if (verse < 1 || verse > maxVerse || start < 0 || end <= start) {
+      continue;
+    }
+    if (end > const Duration(hours: 24).inMilliseconds) continue;
     out.add(QuranAyahTiming(verse, start, end));
   }
   out.sort((a, b) => a.startMs.compareTo(b.startMs));
@@ -455,7 +464,7 @@ abstract final class QuranAudioStore {
   }
 
   static final RegExp _cacheFileName = RegExp(
-    r'^(surah_(mp3q_)?\d+|ayah_\d+)\.mp3$',
+    r'^(surah_(mp3q_)?([a-z0-9-]+_)*\d+|ayah_([a-z0-9-]+_)*\d+)\.mp3$',
   );
 
   /// يفرض سقف الكاش الإجمالي: يحذف الأقدم استخدامًا (وقت
