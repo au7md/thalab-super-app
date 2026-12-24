@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- السابق باتجاه LTR: شريط يسار ومثلث لليسار. النسخة بلا لاحقة
-     مرسومة للعربية (السابق يمينًا) وتُستعمل في تخطيطات _rtl. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M6,5h2.4v14H6zM20,5.5v13L10,12z" />
-</vector>
