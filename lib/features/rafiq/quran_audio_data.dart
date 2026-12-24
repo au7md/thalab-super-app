@@ -211,7 +211,7 @@ List<QuranAyahTiming> parseQuranAyahTimings(String jsonText) {
   final Object? decoded;
   try {
     decoded = jsonDecode(jsonText);
-  } catch (_) {
+  } on FormatException {
     return const [];
   }
   if (decoded is! Map) return const [];
