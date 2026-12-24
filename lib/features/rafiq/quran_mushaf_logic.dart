@@ -130,7 +130,7 @@ List<MushafVersePolygon> parseMushafVersePolygons(String jsonText) {
 
 /// فضاء إحداثيات مضلعات الصفحة في المصدر.
 Size mushafPolygonSpace(int pageNum) =>
-    pageNum <= 2 ? const Size(242, 242) : const Size(342.5, 547.46);
+    pageNum <= 2 ? const Size(242, 242) : const Size(337.75, 548.72);
 
 /// مستطيل عرض فضاء المضلعات داخل منطقة القراءة. الصفحات
 /// العادية تملأ المنطقة، أما صفحتا الافتتاح فكتلة نصهما في
@@ -138,13 +138,32 @@ Size mushafPolygonSpace(int pageNum) =>
 /// الفاتحة: النص بين ١٧٪–٨٤٪ عرضًا و٣٦٪–٨٠٪ ارتفاعًا)،
 /// فمطابقتهما على المنطقة كلها كانت تنقل اللمس والتظليل
 /// بعيدًا عن الآية المضغوطة.
-Rect mushafPolygonDisplayRect(int pageNum, Size display) {
-  if (pageNum > 2) return Offset.zero & display;
+Rect mushafPolygonDisplayRect(int pageNum, Size display, [Rect? imageRect]) {
+  final base = imageRect ?? (Offset.zero & display);
+  if (pageNum > 2) return base;
   return Rect.fromLTWH(
-    display.width * 0.171,
-    display.height * 0.359,
-    display.width * 0.668,
-    display.height * 0.437,
+    base.left + base.width * 0.171,
+    base.top + base.height * 0.359,
+    base.width * 0.668,
+    base.height * 0.437,
+  );
+}
+
+/// مستطيل صورة الصفحة المعروضة فعلًا داخل منطقة القراءة:
+/// نسبة أبعاد الصورة الحقيقية (1024×1633) بتمدد رأسي محدود
+/// وإطار ورق حولها، لا ملء مشوّه للمنطقة كلها. اللمس
+/// والتظليل يُحسبان على هذا المستطيل نفسه فلا ينزاحان عن
+/// الحروف على أي مقاس شاشة.
+Rect mushafPageImageRect(Size display) {
+  final fill = computeMushafPageFill(
+    area: display,
+    imageAspectRatio: 1024 / 1633,
+  );
+  return Rect.fromLTWH(
+    (display.width - fill.width) / 2,
+    kMushafPageMargin + fill.frameTop,
+    fill.width,
+    fill.height,
   );
 }
 
@@ -155,10 +174,11 @@ MushafVersePolygon? mushafVerseAtPoint(
   List<MushafVersePolygon> polygons,
   int pageNum,
   Offset local,
-  Size display,
-) {
+  Size display, [
+  Rect? imageRect,
+]) {
   if (polygons.isEmpty || display.isEmpty) return null;
-  final rect = mushafPolygonDisplayRect(pageNum, display);
+  final rect = mushafPolygonDisplayRect(pageNum, display, imageRect);
   final space = mushafPolygonSpace(pageNum);
   final point = Offset(
     (local.dx - rect.left) / rect.width * space.width,
@@ -185,7 +205,9 @@ MushafVersePolygon? mushafVerseAtPoint(
     }
   }
   if (containing != null) return containing;
-  return nearestDistance <= 10 ? nearest : null;
+  // هامش نصف سطر تقريبًا: ضغطة بين سطرين تختار أقرب آية
+  // بدل أن تموت صامتة، وضغطة الفراغ البعيد لا تختار شيئًا.
+  return nearestDistance <= (pageNum <= 2 ? 12 : 16) ? nearest : null;
 }
 
 /// مضلعات صفحتي الافتتاح محزومة من المصدر نفسه (CC BY 4.0،
@@ -212,6 +234,47 @@ List<MushafVersePolygon> mushafOpeningPolygons(int pageNum) =>
       2 => parseMushafVersePolygons(_kOpeningPage2PolygonsJson),
       _ => const [],
     };
+
+/// مضلعات بديلة مؤقتة لصفحة عادية لم تصل مضلعاتها بعد
+/// (شبكة بطيئة/مقطوعة): أشرطة أفقية بارتفاع متناسب مع طول
+/// نص كل آية في الصفحة، فيعمل ضغط الآية فورًا بدل موته
+/// صامتًا، وتستبدلها المضلعات الحقيقية لحظة وصولها.
+List<MushafVersePolygon> mushafFallbackPolygons(int pageNum) {
+  if (pageNum <= 2) return mushafOpeningPolygons(pageNum);
+  final verses = <(int, int, int)>[];
+  for (final segment in quran.getPageData(pageNum)) {
+    final surah = segment['surah'] as int;
+    for (
+      var verse = segment['start'] as int;
+      verse <= (segment['end'] as int);
+      verse++
+    ) {
+      verses.add((
+        surah,
+        verse,
+        quran.getVerse(surah, verse, verseEndSymbol: false).length,
+      ));
+    }
+  }
+  if (verses.isEmpty) return const [];
+  final space = mushafPolygonSpace(pageNum);
+  final totalWeight = verses.fold<int>(0, (sum, v) => sum + v.$3 + 24);
+  var top = 0.0;
+  return [
+    for (final (surah, verse, length) in verses)
+      MushafVersePolygon(surah, verse, [
+        [
+          Offset(0, top),
+          Offset(space.width, top),
+          Offset(
+            space.width,
+            top += space.height * (length + 24) / totalWeight,
+          ),
+          Offset(0, top),
+        ],
+      ]),
+  ];
+}
 
 /// أول وآخر صفحة فيها آية من السورة (الصفحة المشتركة مع
 /// جارتها تُحسب للاثنتين، فعلامة التنزيل صادقة للسورة كلها).

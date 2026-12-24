@@ -1741,6 +1741,31 @@ class _RecitationPlayerScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final speed in QuranAudioSettings.speeds)
+                    ChoiceChip(
+                      label: Text('$speed×'),
+                      selected: c.settings.speed == speed,
+                      onSelected: (_) =>
+                          c.saveSettings(c.settings.copyWith(speed: speed)),
+                    ),
+                  for (final repeat in QuranAudioRepeat.values)
+                    ChoiceChip(
+                      label: Text(switch (repeat) {
+                        QuranAudioRepeat.none => l10n.quranAudioRepeatNone,
+                        QuranAudioRepeat.ayah => l10n.quranAudioRepeatAyah,
+                        QuranAudioRepeat.surah => l10n.quranAudioRepeatSurah,
+                      }),
+                      selected: c.settings.repeat == repeat,
+                      onSelected: (_) =>
+                          c.saveSettings(c.settings.copyWith(repeat: repeat)),
+                    ),
+                ],
+              ),
               const SizedBox(height: 18),
               Text(
                 '${l10n.recitationsUpNext} · ${l10n.recitationsQueue}',
@@ -1817,8 +1842,8 @@ class _RecitationPlayerScreen extends StatelessWidget {
         gradient: const LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFF123C26), _green, Color(0xFFB45309)],
-          stops: [0, 0.62, 1.4],
+          colors: [Color(0xFF0E2E1F), _greenDeep, Color(0xFF1D5C3D)],
+          stops: [0, 0.55, 1],
         ),
         borderRadius: BorderRadius.circular(26),
       ),
@@ -1857,19 +1882,24 @@ class _RecitationPlayerScreen extends StatelessWidget {
               ),
             ],
           ),
-          if (c.settings.showVerseText) ...[
-            const SizedBox(height: 10),
-            Text(
+          const SizedBox(height: 14),
+          // الآية مكتوبة دائمًا بخط قرآني كبير وتتبدل بهدوء
+          // مع كل آية تصلها التلاوة، كارت واحد منظم: قارئ
+          // وسورة أعلى، آية في المنتصف، تقدم وتحكم أسفل.
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            child: Text(
               verseText,
+              key: ValueKey('${item.surah}:$verse'),
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
               style: GoogleFonts.amiriQuran(
                 color: Colors.white,
-                fontSize: 21,
-                height: 1.95,
+                fontSize: 27,
+                height: 2.05,
               ),
             ),
-          ],
+          ),
           const SizedBox(height: 12),
           StreamBuilder<Duration>(
             stream: c.player.positionStream,
@@ -1986,47 +2016,6 @@ class _RecitationPlayerScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 7,
-            runSpacing: 7,
-            alignment: WrapAlignment.center,
-            children: [
-              _pill(_reciterName(context, item.reciter)),
-              _pill(l10n.recitationsMurattalHafs),
-              _pill('${c.settings.speed}×'),
-              _pill(switch (c.settings.repeat) {
-                QuranAudioRepeat.none => l10n.quranAudioRepeatNone,
-                QuranAudioRepeat.ayah => l10n.quranAudioRepeatAyah,
-                QuranAudioRepeat.surah => l10n.quranAudioRepeatSurah,
-              }),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final speed in QuranAudioSettings.speeds)
-                ChoiceChip(
-                  label: Text('$speed×'),
-                  selected: c.settings.speed == speed,
-                  onSelected: (_) =>
-                      c.saveSettings(c.settings.copyWith(speed: speed)),
-                ),
-              for (final repeat in QuranAudioRepeat.values)
-                ChoiceChip(
-                  label: Text(switch (repeat) {
-                    QuranAudioRepeat.none => l10n.quranAudioRepeatNone,
-                    QuranAudioRepeat.ayah => l10n.quranAudioRepeatAyah,
-                    QuranAudioRepeat.surah => l10n.quranAudioRepeatSurah,
-                  }),
-                  selected: c.settings.repeat == repeat,
-                  onSelected: (_) =>
-                      c.saveSettings(c.settings.copyWith(repeat: repeat)),
-                ),
-            ],
-          ),
           if (c.lastErrorCode != null) ...[
             const SizedBox(height: 10),
             Text(
@@ -2035,24 +2024,6 @@ class _RecitationPlayerScreen extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _pill(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white24,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
-        ),
       ),
     );
   }

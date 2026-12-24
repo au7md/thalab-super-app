@@ -138,12 +138,21 @@ void main() {
       'https://cdn.islamic.network/quran/audio/192/'
       'ar.abdurrahmaansudais/1.mp3',
     );
+    // ملفات السورة من mp3quran لتطابق توقيتات آياتها،
+    // والسديس صار له ملف سورة كاملة كالباقين.
     expect(
       quranSurahAudioUrl(112, edition: 'ar.abdulbasitmurattal'),
-      'https://cdn.islamic.network/quran/audio-surah/128/'
-      'ar.abdulbasitmurattal/112.mp3',
+      'https://server7.mp3quran.net/basit/112.mp3',
     );
-    expect(quranReciterByEdition('ar.abdurrahmaansudais').surahBitrate, isNull);
+    expect(
+      quranSurahAudioUrl(1, edition: 'ar.abdurrahmaansudais'),
+      'https://server11.mp3quran.net/sds/001.mp3',
+    );
+    expect(
+      quranAyahTimingsUrl(1, edition: 'mp3quran.yasser-dosari'),
+      'https://api.mp3quran.net/v4/recitations/yasser-dosari/r1'
+      '/surahs/1/ayah-timings',
+    );
     final file = await QuranAudioStore.fileForAyah(262);
     expect(file.path.endsWith('/ayah_262.mp3'), isTrue);
     expect(file.path.contains('surah_'), isFalse);
@@ -259,5 +268,19 @@ void main() {
       expect(await foreign.exists(), isTrue);
       expect(await kept.exists(), isTrue);
     });
+  });
+  test('توقيتات الآيات تُفك وتزامن الآية مع الموضع', () {
+    final timings = parseQuranAyahTimings(
+      '{"data":{"surah":1,"ayahs":[[0,0,100],[1,169,3200],'
+      '[2,3369,9320],[7,32194,48013]]}}',
+    );
+    expect(timings.map((t) => t.verse), [1, 2, 7]);
+    expect(quranVerseAtPosition(timings, Duration.zero), 1);
+    expect(
+      quranVerseAtPosition(timings, const Duration(milliseconds: 5000)),
+      2,
+    );
+    expect(quranVerseAtPosition(timings, const Duration(seconds: 60)), 7);
+    expect(parseQuranAyahTimings('not json'), isEmpty);
   });
 }

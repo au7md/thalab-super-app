@@ -24,8 +24,8 @@ void main() {
     expect(names, contains('سعد الغامدي'));
     expect(
       kQuranReciters.where((r) => r.hasFullSurahFile),
-      hasLength(8),
-      reason: 'السديس وحده بلا ملف سورة عند مصدره',
+      hasLength(9),
+      reason: 'التسعة كلهم بملف سورة كاملة من mp3quran مع توقيتات',
     );
     expect(searchReciters('الدوسري').single.edition, 'mp3quran.yasser-dosari');
     expect(searchReciters('qatami').single.edition, 'mp3quran.nasser-qatami');

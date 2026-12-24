@@ -561,4 +561,28 @@ void main() {
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
+  test('بديل مضلعات الصفحة العادية يغطي آياتها كلها', () {
+    final fallback = mushafFallbackPolygons(3);
+    expect(fallback.map((p) => p.verse), [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+    ]);
+    final hit = mushafVerseAtPoint(
+      fallback,
+      3,
+      const Offset(180, 60),
+      const Size(360, 720),
+      mushafPageImageRect(const Size(360, 720)),
+    );
+    expect(hit, isNotNull);
+  });
 }
