@@ -202,6 +202,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
   /// والشريط فورًا بلا إعادة بناء القارئ وPageView والصور.
   (int, int)? _selected;
 
+  bool _hasRealPolygons = false;
   int _loadGeneration = 0;
   Offset? _downAt;
   bool _selectedOnDown = false;
@@ -215,7 +216,14 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
     super.initState();
     _selected = widget.selected;
     _polygons = _cache[widget.pageNum] ?? mushafOpeningPolygons(widget.pageNum);
-    if (_polygons.isNotEmpty) _cache[widget.pageNum] = _polygons;
+    _hasRealPolygons = _polygons.isNotEmpty;
+    if (_hasRealPolygons) {
+      _cache[widget.pageNum] = _polygons;
+    } else {
+      // بديل فوري: ضغط الآية يعمل من أول لحظة، والمضلعات
+      // الحقيقية تستبدله عند وصولها.
+      _polygons = mushafFallbackPolygons(widget.pageNum);
+    }
     _loadPolygons();
   }
 
@@ -230,9 +238,14 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
       _pendingTap = null;
       _polygons =
           _cache[widget.pageNum] ?? mushafOpeningPolygons(widget.pageNum);
-      if (_polygons.isNotEmpty) _cache[widget.pageNum] = _polygons;
+      _hasRealPolygons = _polygons.isNotEmpty;
+      if (_hasRealPolygons) {
+        _cache[widget.pageNum] = _polygons;
+      } else {
+        _polygons = mushafFallbackPolygons(widget.pageNum);
+      }
       _loadPolygons();
-    } else if (_polygons.isEmpty &&
+    } else if (!_hasRealPolygons &&
         (oldWidget.docsPath != widget.docsPath ||
             oldWidget.docsPathReady != widget.docsPathReady)) {
       _loadPolygons();
@@ -240,7 +253,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
   }
 
   Future<void> _loadPolygons() async {
-    if (_polygons.isNotEmpty) return;
+    if (_hasRealPolygons) return;
     final pageNum = widget.pageNum;
     final generation = ++_loadGeneration;
     // قبل حسم مسار الجهاز لا شبكة: النسخة المحفوظة قد تكون
@@ -275,7 +288,10 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
       }
       _cache[pageNum] = parsed;
       if (!mounted || generation != _loadGeneration) return;
-      setState(() => _polygons = parsed);
+      setState(() {
+        _polygons = parsed;
+        _hasRealPolygons = true;
+      });
       final pending = _pendingTap;
       _pendingTap = null;
       if (pending != null) _selectAt(pending.$1, pending.$2);
@@ -286,7 +302,13 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
   }
 
   void _selectAt(Offset local, Size display) {
-    final hit = mushafVerseAtPoint(_polygons, widget.pageNum, local, display);
+    final hit = mushafVerseAtPoint(
+      _polygons,
+      widget.pageNum,
+      local,
+      display,
+      mushafPageImageRect(display),
+    );
     if (hit == null) {
       _selectedOnDown = false;
       if (_selected != null) setState(() => _selected = null);
@@ -300,7 +322,11 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
   }
 
   Rect _displayBounds(MushafVersePolygon polygon, Size display) {
-    final rect = mushafPolygonDisplayRect(widget.pageNum, display);
+    final rect = mushafPolygonDisplayRect(
+      widget.pageNum,
+      display,
+      mushafPageImageRect(display),
+    );
     final space = mushafPolygonSpace(widget.pageNum);
     final bounds = polygon.bounds;
     return Rect.fromLTRB(
@@ -359,11 +385,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                     onPointerDown: (event) {
                       _downAt = event.localPosition;
                       _selectedOnDown = false;
-                      if (_polygons.isEmpty) {
-                        _pendingTap = (event.localPosition, display);
-                        _loadPolygons();
-                        return;
-                      }
+                      if (!_hasRealPolygons) _loadPolygons();
                       _selectAt(event.localPosition, display);
                     },
                     onPointerMove: (event) {
@@ -382,24 +404,27 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        if (widget.isNight)
-                          ColorFiltered(
-                            colorFilter: const ColorFilter.matrix([
-                              0.72, 0.06, 0.02, 0, 12, //
-                              0.04, 0.60, 0.02, 0, 7, //
-                              0.02, 0.03, 0.40, 0, 2, //
-                              0, 0, 0, 1, 0,
-                            ]),
-                            child: image,
-                          )
-                        else
-                          image,
+                        Positioned.fromRect(
+                          rect: mushafPageImageRect(display),
+                          child: widget.isNight
+                              ? ColorFiltered(
+                                  colorFilter: const ColorFilter.matrix([
+                                    0.72, 0.06, 0.02, 0, 12, //
+                                    0.04, 0.60, 0.02, 0, 7, //
+                                    0.02, 0.03, 0.40, 0, 2, //
+                                    0, 0, 0, 1, 0,
+                                  ]),
+                                  child: image,
+                                )
+                              : image,
+                        ),
                         if (selectedPolygon != null)
                           CustomPaint(
                             key: const Key('mushaf_verse_highlight'),
                             painter: _VerseHighlightPainter(
                               polygon: selectedPolygon,
                               pageNum: widget.pageNum,
+                              imageRect: mushafPageImageRect(display),
                               color:
                                   const [
                                         Color(0xFFE58A3C),
@@ -466,17 +491,19 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
 class _VerseHighlightPainter extends CustomPainter {
   final MushafVersePolygon polygon;
   final int pageNum;
+  final Rect imageRect;
   final Color color;
 
   const _VerseHighlightPainter({
     required this.polygon,
     required this.pageNum,
+    required this.imageRect,
     required this.color,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = mushafPolygonDisplayRect(pageNum, size);
+    final rect = mushafPolygonDisplayRect(pageNum, size, imageRect);
     final space = mushafPolygonSpace(pageNum);
     Offset map(Offset point) => Offset(
       rect.left + point.dx / space.width * rect.width,
@@ -497,5 +524,8 @@ class _VerseHighlightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_VerseHighlightPainter old) =>
-      old.polygon != polygon || old.color != color || old.pageNum != pageNum;
+      old.polygon != polygon ||
+      old.color != color ||
+      old.pageNum != pageNum ||
+      old.imageRect != imageRect;
 }

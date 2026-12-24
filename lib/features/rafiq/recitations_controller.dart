@@ -298,6 +298,12 @@ class RecitationsController extends ChangeNotifier {
   /// بلا تكرار/وقفة): تُحمَّل كلها في ConcatenatingAudioSource
   /// فينتقل المشغّل بينها بلا فجوة تحميل بين آية والتالية.
   List<(int, int)> _playlistVerses = const [];
+
+  /// توقيتات آيات ملف السورة الكاملة الحالي من mp3quran،
+  /// فتتزامن الآية المكتوبة مع الصوت. فارغة في آية بآية
+  /// (هناك الآية معروفة من عنصر القائمة نفسه).
+  List<QuranAyahTiming> _surahTimings = const [];
+  String _surahTimingsKey = '';
   bool _handlingComplete = false;
 
   /// آية بداية الاستماع: حدّ النطاق يُحسب منها فلا ينزلق.
@@ -392,7 +398,10 @@ class RecitationsController extends ChangeNotifier {
         errorType: '${e.runtimeType}',
       );
     }
-    _posSub ??= player.positionStream.listen((_) => _saveResumeThrottled());
+    _posSub ??= player.positionStream.listen((position) {
+      _syncVerseFromPosition(position);
+      _saveResumeThrottled();
+    });
     _indexSub ??= player.currentIndexStream.listen((index) {
       if (index == null ||
           index < 0 ||
@@ -598,6 +607,74 @@ class RecitationsController extends ChangeNotifier {
     await _start(item, verse: verse, positionSeconds: positionSeconds);
   }
 
+  /// مزامنة الآية الحالية مع موضع ملف السورة الكاملة
+  /// بتوقيتات mp3quran الرسمية لملف القارئ نفسه.
+  void _syncVerseFromPosition(Duration position) {
+    if (current == null || _surahTimings.isEmpty) return;
+    if (_surahTimingsKey != current!.key) return;
+    final verse = quranVerseAtPosition(_surahTimings, position);
+    if (verse == null || verse == currentVerse) return;
+    currentVerse = verse;
+    notifyListeners();
+    _pushMediaNotification();
+  }
+
+  /// جلب توقيتات آيات السورة (كاش ملف أولًا ثم الشبكة)،
+  /// بلا تعطيل بدء الصوت: تصل فتتزامن الآية من موضعها.
+  Future<void> _loadSurahTimings(RecitationItem item) async {
+    final url = quranAyahTimingsUrl(item.surah, edition: item.edition);
+    if (url == null) return;
+    try {
+      final dir = await QuranAudioStore.dir();
+      final safeEdition = item.edition.replaceAll('.', '_');
+      final file = File(
+        '${dir.path}/timings_${safeEdition}_${item.surah}.json',
+      );
+      String? text;
+      if (await file.exists()) text = await file.readAsString();
+      var timings = text == null
+          ? const <QuranAyahTiming>[]
+          : parseQuranAyahTimings(text);
+      if (timings.isEmpty) {
+        final client = HttpClient()
+          ..connectionTimeout = const Duration(seconds: 10);
+        try {
+          final request = await client
+              .getUrl(Uri.parse(url))
+              .timeout(const Duration(seconds: 15));
+          final response = await request.close().timeout(
+            const Duration(seconds: 20),
+          );
+          if (response.statusCode != 200) {
+            await response.drain<void>();
+            return;
+          }
+          text = await response.transform(utf8.decoder).join();
+        } finally {
+          client.close(force: true);
+        }
+        timings = parseQuranAyahTimings(text);
+        if (timings.isNotEmpty) {
+          final tmp = File('${file.path}.part');
+          await tmp.writeAsString(text, flush: true);
+          await tmp.rename(file.path);
+        }
+      }
+      if (timings.isEmpty || current?.key != item.key) return;
+      _surahTimings = timings;
+      _surahTimingsKey = item.key;
+      _syncVerseFromPosition(player.position);
+    } catch (e) {
+      ErrorLog.instance.record(
+        'recitations: ayah timings load failed',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'recitations:timings',
+        errorType: '${e.runtimeType}',
+      );
+    }
+  }
+
   Future<void> playResume() async {
     await ensureLoaded();
     final r = resume;
@@ -629,9 +706,16 @@ class RecitationsController extends ChangeNotifier {
       await MusicController.instance.pause();
       final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
       if (ayahMode) {
+        _surahTimings = const [];
+        _surahTimingsKey = '';
         await _startAyah(item);
       } else {
         _playlistVerses = const [];
+        if (_surahTimingsKey != item.key) {
+          _surahTimings = const [];
+          _surahTimingsKey = '';
+        }
+        unawaited(_loadSurahTimings(item));
         final file = await QuranAudioStore.fileForSurah(
           item.surah,
           edition: item.edition,
@@ -809,6 +893,20 @@ class RecitationsController extends ChangeNotifier {
         _resetRepeats();
         await _start(item, verse: nextVerse);
         return;
+      }
+    }
+    if (!ayahMode && _surahTimings.isNotEmpty) {
+      final targetVerse = currentVerse + delta;
+      if (targetVerse >= 1 && targetVerse <= quran.getVerseCount(item.surah)) {
+        for (final timing in _surahTimings) {
+          if (timing.verse == targetVerse) {
+            await player.seek(Duration(milliseconds: timing.startMs));
+            currentVerse = targetVerse;
+            notifyListeners();
+            _pushMediaNotification();
+            return;
+          }
+        }
       }
     }
     var nextIndex = queueIndex + delta;

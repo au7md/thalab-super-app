@@ -32,6 +32,7 @@ import '../../core/motion.dart';
 import '../../core/mushaf_page_integrity.dart';
 import '../../core/screen_awake.dart';
 import '../../l10n/app_localizations.dart';
+import 'mushaf_page_fill.dart';
 import 'quran_search.dart';
 import 'recitations_screen.dart';
 import '../../core/error_log.dart';

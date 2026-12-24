@@ -91,18 +91,24 @@ const List<QuranReciter> kQuranReciters = [
     'ar.alafasy',
     'مشاري راشد العفاسي',
     'Mishary Rashid Alafasy',
+    mp3QuranCode: 'mishary-alafasy/r1',
+    surahBaseUrl: 'https://server8.mp3quran.net/afs/',
     photoAsset: 'assets/images/reciters/alafasy.jpg',
   ),
   QuranReciter(
     'ar.mahermuaiqly',
     'ماهر المعيقلي',
     'Maher Al Muaiqly',
+    mp3QuranCode: 'maher-muaiqly/r1',
+    surahBaseUrl: 'https://server12.mp3quran.net/maher/',
     photoAsset: 'assets/images/reciters/muaiqly.jpg',
   ),
   QuranReciter(
     'ar.husary',
     'محمود خليل الحصري',
     'Mahmoud Khalil Al-Husary',
+    mp3QuranCode: 'mahmoud-husary/r1',
+    surahBaseUrl: 'https://server13.mp3quran.net/husr/',
     photoAsset: 'assets/images/reciters/husary.jpg',
   ),
   QuranReciter(
@@ -110,6 +116,8 @@ const List<QuranReciter> kQuranReciters = [
     'عبد الباسط عبد الصمد',
     'Abdul Basit Abdul Samad',
     ayahBitrate: 192,
+    mp3QuranCode: 'abdulbasit-abdulsamad/r3',
+    surahBaseUrl: 'https://server7.mp3quran.net/basit/',
     photoAsset: 'assets/images/reciters/abdulbasit.jpg',
   ),
   QuranReciter(
@@ -117,7 +125,8 @@ const List<QuranReciter> kQuranReciters = [
     'عبد الرحمن السديس',
     'Abdul Rahman Al-Sudais',
     ayahBitrate: 192,
-    surahBitrate: null,
+    mp3QuranCode: 'abdulrahman-sudais/r1',
+    surahBaseUrl: 'https://server11.mp3quran.net/sds/',
     photoAsset: 'assets/images/reciters/sudais.jpg',
   ),
   QuranReciter(
@@ -176,6 +185,62 @@ String? quranMp3QuranAyahUrl(int surah, int verse, {required String edition}) {
   if (code == null) return null;
   return 'https://api.mp3quran.net/v4/recitations/$code'
       '/surahs/$surah/clip?ayah=$verse';
+}
+
+/// رابط توقيتات آيات سورة كاملة من mp3quran الرسمي:
+/// [آية، بداية_ms، نهاية_ms] لملف السورة نفسه عند القارئ،
+/// فتُكتب الآية الحالية متزامنة مع التشغيل لا تخمينًا.
+String? quranAyahTimingsUrl(int surah, {required String edition}) {
+  final code = quranReciterByEdition(edition).mp3QuranCode;
+  if (code == null) return null;
+  return 'https://api.mp3quran.net/v4/recitations/$code'
+      '/surahs/$surah/ayah-timings';
+}
+
+/// توقيت آية واحدة داخل ملف سورة كاملة.
+class QuranAyahTiming {
+  final int verse;
+  final int startMs;
+  final int endMs;
+  const QuranAyahTiming(this.verse, this.startMs, this.endMs);
+}
+
+/// فكّ توقيتات mp3quran: آيات موجبة مرتبة فقط (٠ بسملة
+/// و-١ استعاذة لا تُعرضان كآية)، وأي شكل آخر يُرفض كاملًا.
+List<QuranAyahTiming> parseQuranAyahTimings(String jsonText) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(jsonText);
+  } on FormatException {
+    return const [];
+  }
+  if (decoded is! Map) return const [];
+  final data = decoded['data'];
+  if (data is! Map) return const [];
+  final ayahs = data['ayahs'];
+  if (ayahs is! List) return const [];
+  final out = <QuranAyahTiming>[];
+  for (final row in ayahs) {
+    if (row is! List || row.length < 3) continue;
+    final verse = row[0], start = row[1], end = row[2];
+    if (verse is! int || start is! int || end is! int) continue;
+    if (verse < 1 || end <= start) continue;
+    out.add(QuranAyahTiming(verse, start, end));
+  }
+  out.sort((a, b) => a.startMs.compareTo(b.startMs));
+  return out;
+}
+
+/// الآية المسموعة عند موضع تشغيل: آخر آية بدأت، أو الأولى
+/// قبل بدايتها (بسملة/استعاذة)، أو الأخيرة بعد نهايتها.
+int? quranVerseAtPosition(List<QuranAyahTiming> timings, Duration position) {
+  if (timings.isEmpty) return null;
+  final ms = position.inMilliseconds;
+  var verse = timings.first.verse;
+  for (final timing in timings) {
+    if (ms >= timing.startMs) verse = timing.verse;
+  }
+  return verse;
 }
 
 /// رابط آية واحدة بالترقيم العام للمصحف بجودة القارئ عند
@@ -389,7 +454,9 @@ abstract final class QuranAudioStore {
     }
   }
 
-  static final RegExp _cacheFileName = RegExp(r'^(surah_\d+|ayah_\d+)\.mp3$');
+  static final RegExp _cacheFileName = RegExp(
+    r'^(surah_(mp3q_)?\d+|ayah_\d+)\.mp3$',
+  );
 
   /// يفرض سقف الكاش الإجمالي: يحذف الأقدم استخدامًا (وقت
   /// آخر تعديل) حتى يهبط مجموع ملفات التلاوة إلى [maxBytes]
@@ -498,8 +565,15 @@ abstract final class QuranAudioStore {
   static Future<File> fileForSurah(
     int surah, {
     String edition = kQuranAudioEdition,
-  }) async =>
-      File('${(await dir()).path}/surah_${_editionTag(edition)}$surah.mp3');
+  }) async {
+    // ملفات السورة للقرّاء الخمسة صارت من mp3quran لتطابق
+    // توقيتات آياتها؛ بادئة جديدة حتى لا يُقرأ ملف مصدر قديم
+    // بتوقيتات ملف آخر.
+    final sourceTag = edition.startsWith('ar.') ? 'mp3q_' : '';
+    return File(
+      '${(await dir()).path}/surah_$sourceTag${_editionTag(edition)}$surah.mp3',
+    );
+  }
 
   static Future<File> fileForAyah(
     int globalAyah, {
@@ -686,8 +760,10 @@ abstract final class QuranAudioStore {
     await for (final entity in base.list()) {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
-      final match = RegExp('^surah_${_editionTag(edition)}([0-9]+)[.]mp3\$')
-          .firstMatch(name);
+      final sourceTag = edition.startsWith('ar.') ? 'mp3q_' : '';
+      final match = RegExp(
+        '^surah_$sourceTag${_editionTag(edition)}([0-9]+)[.]mp3\$',
+      ).firstMatch(name);
       if (match == null) continue;
       if (await entity.length() < kQuranAudioMinValidBytes) continue;
       final surah = int.tryParse(match.group(1)!);
