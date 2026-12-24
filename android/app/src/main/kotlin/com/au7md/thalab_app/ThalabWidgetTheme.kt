@@ -11,9 +11,9 @@ import android.view.View
 import android.widget.RemoteViews
 
 // =============================================================================
-// نظام الويدجت الثلاث «الكحلي العملي» رقم ١ كما اعتمده أحمد:
-// الصلاة ٤×٢، الصوتيات ٤×٢ متكاملة، الاختصارات ٢×٢ في المنتقي،
-// ورمضان محذوفة نهائيًا من المنتقي والتخصيص.
+// نظام الويدجت «الكحلي العملي» رقم ١ كما اعتمده أحمد:
+// الصلاة ٤×٢، الاختصارات ٢×٢، واختصارات مفردة في المنتقي،
+// والصوتيات ورمضان محذوفتان نهائيًا من المنتقي والتخصيص.
 // الافتراضي كحلي #1D2C4D ← #14213D، حواف 26dp، لمسة برتقالية
 // #F2A65A، وثعلب شفاف صغير في عدّاد الصلاة. لا سبحة ولا يومي.
 // قاعدة التخصيص في إعدادات «المزيد» تغيّر السطح (كحلي/فاتح/داكن)
@@ -36,7 +36,6 @@ data class ThalabWidgetCustom(
     val showHijri: Boolean = true,
     val showPrayerIcons: Boolean = true,
     val countdownSeconds: Boolean = true,
-    val showAudioProgress: Boolean = true,
     val showShortcutLabels: Boolean = true,
     val shortcuts: List<String> = listOf("mushaf", "adhkar", "gallery", "more")
 ) {
@@ -77,8 +76,9 @@ object ThalabWidgetTheme {
     enum class Variant { WIDE, SQUARE, STRIP }
 
     private val shortcutOptions = setOf(
-        "mushaf", "adhkar", "gallery", "more", "qibla",
-        "calendar", "qr", "music"
+        "mushaf", "adhkar", "recitations", "qibla", "calendar",
+        "gallery", "sadaqah", "alarm", "focus", "notes",
+        "students", "qr", "more", "music"
     )
     private val defaultShortcuts =
         listOf("mushaf", "adhkar", "gallery", "more")
@@ -130,7 +130,6 @@ object ThalabWidgetTheme {
             showHijri = json.optBoolean("showHijri", true),
             showPrayerIcons = json.optBoolean("showPrayerIcons", true),
             countdownSeconds = json.optBoolean("countdownSeconds", true),
-            showAudioProgress = json.optBoolean("showAudioProgress", true),
             showShortcutLabels = json.optBoolean("showShortcutLabels", true),
             shortcuts = shortcuts.take(4)
         )
@@ -230,23 +229,6 @@ object ThalabWidgetTheme {
             else -> R.drawable.widget_navy_circle_navy
         }
 
-    fun coverResource(custom: ThalabWidgetCustom): Int =
-        when (custom.surface) {
-            "light" -> R.drawable.widget_navy_cover_light
-            "dark" -> R.drawable.widget_navy_cover_dark
-            else -> R.drawable.widget_navy_cover_navy
-        }
-
-    fun playResource(custom: ThalabWidgetCustom): Int =
-        when (custom.accent) {
-            "gold" -> R.drawable.widget_navy_play_gold
-            "teal" -> R.drawable.widget_navy_play_teal
-            "blue" -> R.drawable.widget_navy_play_blue
-            "rose" -> R.drawable.widget_navy_play_rose
-            "purple" -> R.drawable.widget_navy_play_purple
-            else -> R.drawable.widget_navy_play_orange
-        }
-
     /**
      * لون شريط التقدم يتبع السطح واللمسة. RemoteViews لا يقبل
      * تبديل ProgressDrawable برقم مورد؛ الطريق الصحيح على
@@ -302,7 +284,7 @@ object ThalabWidgetTheme {
      * دفعة واحدة فيختار النظام بالمقاس الفعلي عند التحجيم؛ وقبل
      * ذلك يُختار بالمقاس الفعلي من خيارات اللانشر واتجاه الشاشة.
      * [wideMinHeight] أدنى ارتفاع تتسع له الدرجة الواسعة فعلًا:
-     * واسعتا الصلاة والصوتيات ~١٧٠dp، فعتبة ١٠٠ القديمة رسمت
+     * واسعة الصلاة ~١٧٠dp، فعتبة ١٠٠ القديمة رسمت
      * الواسعة مضغوطة مقصوصة الأزرار في صف واحد طويل الخلية؛
      * تحت العتبة يُرسم الشريط المتكامل بدل القص.
      */

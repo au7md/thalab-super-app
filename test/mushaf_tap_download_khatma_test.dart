@@ -531,36 +531,40 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('علامة صح المنزّل في قائمة السور وفهرس القارئ، والمزيد ليليًا', (
-    tester,
-  ) async {
-    _docsWithPages([1]);
-    _seed({'quran_last_page': 1, 'quran_reader_theme': 'dark'});
-    await renderScreen(tester, const QuranScreen());
-    await _settleReal(tester);
-    expect(find.byKey(const Key('mushaf_downloaded_check_١')), findsOneWidget);
-    await unmountScreen(tester);
+  testWidgets(
+    'لا صح منزّل في رئيسية السور وصح في فهرس القارئ، والمزيد ليليًا',
+    (tester) async {
+      _docsWithPages([1]);
+      _seed({'quran_last_page': 1, 'quran_reader_theme': 'dark'});
+      await renderScreen(tester, const QuranScreen());
+      await _settleReal(tester);
+      expect(find.byKey(const Key('mushaf_downloaded_check_١')), findsNothing);
+      await unmountScreen(tester);
 
-    await renderScreen(
-      tester,
-      QuranPageReaderScreen(initialPage: 1, onDownloadAllRequested: _fakeFull),
-    );
-    await _settleReal(tester);
-    await tester.tap(find.text('سورة الفاتحة'));
-    await _pump(tester, 8);
-    expect(
-      find.byKey(const Key('mushaf_index_downloaded_check_1')),
-      findsOneWidget,
-    );
-    await tester.tap(find.byTooltip('إغلاق'));
-    await _pump(tester, 8);
-    await tester.tap(find.byKey(const Key('mushaf_more_lines')));
-    await _pump(tester, 8);
-    expect(find.byKey(const Key('mushaf_download_card')), findsOneWidget);
-    expect(find.text('ليلي'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await unmountScreen(tester);
-  });
+      await renderScreen(
+        tester,
+        QuranPageReaderScreen(
+          initialPage: 1,
+          onDownloadAllRequested: _fakeFull,
+        ),
+      );
+      await _settleReal(tester);
+      await tester.tap(find.text('سورة الفاتحة'));
+      await _pump(tester, 8);
+      expect(
+        find.byKey(const Key('mushaf_index_downloaded_check_1')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('إغلاق'));
+      await _pump(tester, 8);
+      await tester.tap(find.byKey(const Key('mushaf_more_lines')));
+      await _pump(tester, 8);
+      expect(find.byKey(const Key('mushaf_download_card')), findsOneWidget);
+      expect(find.text('ليلي'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await unmountScreen(tester);
+    },
+  );
   test('بديل مضلعات الصفحة العادية يغطي آياتها كلها', () {
     final fallback = mushafFallbackPolygons(3);
     expect(fallback.map((p) => p.verse), [

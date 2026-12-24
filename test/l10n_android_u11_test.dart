@@ -49,7 +49,9 @@ void main() {
       expect(english['app_name'], 'Althalab');
       expect(fallback['app_name'], 'Althalab');
       expect(arabic['widget_prayer_label'], 'مواقيت الصلاة');
-      expect(arabic['widget_music_label'], 'الصوتيات');
+      expect(arabic.containsKey('widget_music_label'), isFalse);
+      expect(arabic['widget_single_quran_label'], 'القرآن');
+      expect(arabic['widget_single_alarm_label'], 'المنبّه');
       expect(arabic.containsKey('widget_ramadan_label'), isFalse);
       expect(arabic.containsKey('widget_tasbih_label'), isFalse);
       expect(arabic['widget_shortcuts_label'], 'اختصارات الثعلب');
@@ -75,14 +77,12 @@ void main() {
         'widget_prayer_square.xml',
         'widget_prayer_strip.xml',
         'widget_prayer_preview.xml',
-        'widget_music_strip.xml',
-        'widget_music_wide.xml',
-        'widget_music_square.xml',
-        'widget_music_preview.xml',
         'widget_shortcuts_square.xml',
         'widget_shortcuts_wide.xml',
         'widget_shortcuts_strip.xml',
         'widget_shortcuts_preview.xml',
+        'widget_single.xml',
+        'widget_single_quran_preview.xml',
         'widget_fallback.xml',
       ]) {
         final xml = File('android/app/src/main/res/layout/$layout')

@@ -965,18 +965,6 @@ abstract class AppLocalizations {
   /// **'الثواني في العدّاد'**
   String get widgetCustomCountdownSeconds;
 
-  /// No description provided for @widgetCustomAudioSection.
-  ///
-  /// In ar, this message translates to:
-  /// **'ويدجت الصوتيات'**
-  String get widgetCustomAudioSection;
-
-  /// No description provided for @widgetCustomShowAudioProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'شريط التقدم'**
-  String get widgetCustomShowAudioProgress;
-
   /// No description provided for @widgetCustomShortcutsSection.
   ///
   /// In ar, this message translates to:
@@ -1061,11 +1049,41 @@ abstract class AppLocalizations {
   /// **'الصوتيات'**
   String get widgetShortcutMusic;
 
-  /// No description provided for @widgetShortcutRamadan.
+  /// No description provided for @widgetShortcutRecitations.
   ///
   /// In ar, this message translates to:
-  /// **'رمضان'**
-  String get widgetShortcutRamadan;
+  /// **'التلاوات'**
+  String get widgetShortcutRecitations;
+
+  /// No description provided for @widgetShortcutSadaqah.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقة جارية'**
+  String get widgetShortcutSadaqah;
+
+  /// No description provided for @widgetShortcutAlarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّه'**
+  String get widgetShortcutAlarm;
+
+  /// No description provided for @widgetShortcutFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحة التركيز'**
+  String get widgetShortcutFocus;
+
+  /// No description provided for @widgetShortcutNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات سريعة'**
+  String get widgetShortcutNotes;
+
+  /// No description provided for @widgetShortcutStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركن الطلاب'**
+  String get widgetShortcutStudents;
 
   /// No description provided for @widgetCustomRamadanSection.
   ///
@@ -1126,18 +1144,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هـ'**
   String get widgetHijriSuffix;
-
-  /// No description provided for @widgetPreviewTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة الكهف'**
-  String get widgetPreviewTrack;
-
-  /// No description provided for @widgetPreviewArtist.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاري راشد العفاسي'**
-  String get widgetPreviewArtist;
 
   /// No description provided for @widgetPreviewRamadanDays.
   ///

@@ -9,10 +9,10 @@ import '../../../home_widgets/widget_snapshot_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 
-/// قاعدة تخصيص الويدجت الأربع داخل إعدادات التطبيق في «المزيد».
+/// قاعدة تخصيص الويدجت داخل إعدادات التطبيق في «المزيد».
 ///
-/// معاينة حية بالأحجام المعتمدة نفسها (صلاة وصوتيات ٤×٢،
-/// اختصارات ورمضان ٢×٢)، وكل اختيار يُحفظ ويُدفع فورًا إلى
+/// معاينة حية بالأحجام المعتمدة نفسها (صلاة ٤×٢، اختصارات
+/// ٢×٢، وبلاطات مفردة)، وكل اختيار يُحفظ ويُدفع فورًا إلى
 /// الويدجت الموجودة على الشاشة الرئيسية. الخط يرث خط التطبيق
 /// المختار (Cairo/Alexandria/Readex Pro) في المعاينة والإعدادات،
 /// والألوان والتباعدات من لغة «لوحة حية» فاتحًا وداكنًا.
@@ -47,11 +47,18 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     });
   }
 
+  Future<void> _saveChain = Future<void>.value();
+
   Future<void> _update(WidgetCustomization next) async {
     Haptics.selectionClick();
     setState(() => _custom = next);
-    await next.save();
-    await WidgetSnapshotService.push();
+    // لمسات سريعة متتالية: الحفظ والدفع بالترتيب نفسه حتى لا
+    // يسبق حفظ قديم الأحدث فيرجع اختيار أحمد خطوة للخلف.
+    _saveChain = _saveChain.then((_) async {
+      await next.save();
+      await WidgetSnapshotService.push();
+    });
+    await _saveChain;
   }
 
   Future<void> _reset() async {
@@ -81,7 +88,10 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     Haptics.selectionClick();
     final next = await WidgetCustomization.reset();
     if (!mounted) return;
-    setState(() => _custom = next);
+    setState(() {
+      _custom = next;
+      _selectedSlot = 0;
+    });
     await WidgetSnapshotService.push();
   }
 
@@ -113,8 +123,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
         _appearanceCard(context, l10n),
         moreCornerGap,
         _prayerCard(context, l10n),
-        moreCornerGap,
-        _audioCard(context, l10n),
         moreCornerGap,
         _shortcutsCard(context, l10n),
         moreCornerGap,
@@ -455,23 +463,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     );
   }
 
-  Widget _audioCard(BuildContext context, AppLocalizations l10n) {
-    return _sectionCard(
-      context: context,
-      icon: Icons.headphones_rounded,
-      title: l10n.widgetCustomAudioSection,
-      children: [
-        _switchRow(
-          context: context,
-          title: l10n.widgetCustomShowAudioProgress,
-          value: _custom.showAudioProgress,
-          onChanged: (value) =>
-              _update(_custom.copyWith(showAudioProgress: value)),
-        ),
-      ],
-    );
-  }
-
   String _shortcutLabel(AppLocalizations l10n, String key) => switch (key) {
     'adhkar' => l10n.widgetShortcutAdhkar,
     'gallery' => l10n.widgetShortcutGallery,
@@ -479,6 +470,12 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     'qibla' => l10n.widgetShortcutQibla,
     'calendar' => l10n.widgetShortcutCalendar,
     'qr' => l10n.widgetShortcutQr,
+    'recitations' => l10n.widgetShortcutRecitations,
+    'sadaqah' => l10n.widgetShortcutSadaqah,
+    'alarm' => l10n.widgetShortcutAlarm,
+    'focus' => l10n.widgetShortcutFocus,
+    'notes' => l10n.widgetShortcutNotes,
+    'students' => l10n.widgetShortcutStudents,
     'music' => l10n.widgetShortcutMusic,
     _ => l10n.widgetShortcutMushaf,
   };
@@ -490,6 +487,12 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     'qibla' => Icons.explore_rounded,
     'calendar' => Icons.calendar_month_rounded,
     'qr' => Icons.qr_code_2_rounded,
+    'recitations' => Icons.headphones_rounded,
+    'sadaqah' => Icons.spa_rounded,
+    'alarm' => Icons.alarm_rounded,
+    'focus' => Icons.center_focus_strong_rounded,
+    'notes' => Icons.sticky_note_2_rounded,
+    'students' => Icons.school_rounded,
     'music' => Icons.music_note_rounded,
     _ => Icons.menu_book_rounded,
   };
@@ -694,7 +697,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
         const SizedBox(height: 12),
         _prayerPreview(context, l10n),
         const SizedBox(height: 10),
-        _audioPreview(context, l10n),
+        _singlesPreview(context, l10n),
         const SizedBox(height: 10),
         Center(
           child: SizedBox(width: 248, child: _shortcutsPreview(context, l10n)),
@@ -737,31 +740,16 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        if (_custom.showFox) ...[
-                          Image.asset(
-                            foxTransparentAsset,
-                            width: 34,
-                            height: 34,
-                            fit: BoxFit.contain,
-                          ),
-                          const SizedBox(width: 7),
-                        ],
-                        Flexible(
-                          child: Text(
-                            l10n.widgetPreviewNext,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _previewStyle(
-                              context,
-                              16,
-                              FontWeight.w600,
-                              palette.ink,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      l10n.widgetPreviewNext,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _previewStyle(
+                        context,
+                        16,
+                        FontWeight.w600,
+                        palette.ink,
+                      ),
                     ),
                     Directionality(
                       textDirection: TextDirection.ltr,
@@ -787,8 +775,15 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _toolButton(context, Icons.notifications_none_rounded),
-                      const SizedBox(width: 8),
-                      _toolButton(context, Icons.refresh_rounded),
+                      if (_custom.showFox) ...[
+                        const SizedBox(width: 8),
+                        Image.asset(
+                          foxTransparentAsset,
+                          width: 34,
+                          height: 34,
+                          fit: BoxFit.contain,
+                        ),
+                      ],
                     ],
                   ),
                   if (_custom.showLocation) ...[
@@ -895,89 +890,53 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     );
   }
 
-  Widget _audioPreview(BuildContext context, AppLocalizations l10n) {
+  Widget _singlesPreview(BuildContext context, AppLocalizations l10n) {
     final palette = _custom.palette;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 80),
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      decoration: _widgetDecoration(),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: palette.circle,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(Icons.music_note_rounded, size: 20, color: palette.ink),
-          ),
-          const SizedBox(width: 12),
+    const keys = ['mushaf', 'adhkar', 'recitations', 'alarm'];
+    return Row(
+      children: [
+        for (var i = 0; i < keys.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.widgetPreviewTrack,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _previewStyle(
-                    context,
-                    16,
-                    FontWeight.w700,
-                    palette.ink,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+              decoration: _widgetDecoration(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: palette.circle,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _shortcutIcon(keys[i]),
+                      size: 24,
+                      color: _custom.accentColor,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.widgetPreviewArtist,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _previewStyle(
-                    context,
-                    12.5,
-                    FontWeight.w400,
-                    palette.muted,
-                  ),
-                ),
-                if (_custom.showAudioProgress) ...[
-                  const SizedBox(height: 7),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: 0.38,
-                      minHeight: 5,
-                      backgroundColor: palette.track,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        _custom.accentColor,
+                  const SizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _shortcutLabel(l10n, keys[i]),
+                      maxLines: 1,
+                      style: _previewStyle(
+                        context,
+                        13,
+                        FontWeight.w600,
+                        palette.ink,
                       ),
                     ),
                   ),
                 ],
-              ],
+              ),
             ),
           ),
-          const SizedBox(width: 6),
-          Icon(Icons.skip_previous_rounded, size: 18, color: palette.ink),
-          const SizedBox(width: 10),
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: _custom.accentColor,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.play_arrow_rounded,
-              size: 20,
-              color: _custom.onAccent,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Icon(Icons.skip_next_rounded, size: 18, color: palette.ink),
         ],
-      ),
+      ],
     );
   }
 
@@ -1010,7 +969,7 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
                             child: Icon(
                               _shortcutIcon(_custom.shortcuts[row * 2 + col]),
                               size: 20,
-                              color: palette.ink,
+                              color: _custom.accentColor,
                             ),
                           ),
                           if (_custom.showShortcutLabels) ...[

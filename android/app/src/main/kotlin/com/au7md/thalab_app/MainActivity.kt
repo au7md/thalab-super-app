@@ -359,7 +359,6 @@ class MainActivity : FlutterFragmentActivity() {
                     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                     nm.cancel(9092)
                     mediaSession?.isActive = false
-                    ThalabWidgetStore.setMediaAlive(this, false)
                     AudioForegroundService.stop(this, AudioForegroundService.MODE_PLAY)
                     result.success(true)
                 }
@@ -1493,7 +1492,8 @@ class MainActivity : FlutterFragmentActivity() {
             "calendar", "ramadan", "gallery", "music", "more",
             "notifications", "music:play", "music:next", "music:prev",
             "music:ff", "music:rw",
-            "qr", "rafiqi", "sadaqah", "alarm"
+            "qr", "rafiqi", "sadaqah", "alarm",
+            "recitations", "focus", "notes", "students"
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")

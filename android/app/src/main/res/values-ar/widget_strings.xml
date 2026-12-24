@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_prayer_desc">عدّاد الصلاة القادمة والموقع والتاريخ الهجري والمواقيت الستة</string>
-    <string name="widget_music_desc">غلاف الصوتيات والتقدم وأزرار السابق والتشغيل والتالي</string>
     <string name="widget_shortcuts_desc">أربعة اختصارات عملية تخصصها من إعدادات التطبيق</string>
 </resources>

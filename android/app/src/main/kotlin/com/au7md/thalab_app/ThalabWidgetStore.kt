@@ -27,7 +27,6 @@ object ThalabWidgetStore {
     private const val KEY_MUTED = "muted_once"
     private const val KEY_TASBIH_DELTA = "pending_tasbih_delta"
     private const val KEY_ADHKAR_PENDING = "pending_adhkar"
-    private const val KEY_MEDIA_ALIVE = "media_alive"
 
     private val AR_DIGITS = charArrayOf(
         '\u0660', '\u0661', '\u0662', '\u0663', '\u0664',
@@ -144,38 +143,6 @@ object ThalabWidgetStore {
         }
     }
 
-    /** تحديث حالة الصوتيات وحدها داخل اللقطة عند تغير المقطع. */
-    fun saveMusic(
-        context: Context,
-        title: String,
-        subtitle: String,
-        playing: Boolean,
-        hasTrack: Boolean,
-        positionMs: Long = 0L,
-        durationMs: Long = 0L
-    ) {
-        val root = snapshot(context) ?: JSONObject()
-        val music = JSONObject()
-            .put("title", title)
-            .put("subtitle", subtitle)
-            .put("playing", playing)
-            .put("hasTrack", hasTrack)
-            .put("positionMs", positionMs.coerceAtLeast(0L))
-            .put("durationMs", durationMs.coerceAtLeast(0L))
-            .put("updatedAt", System.currentTimeMillis())
-        root.put("music", music)
-        prefs(context).edit()
-            .putString(KEY_SNAPSHOT, root.toString())
-            .putBoolean(KEY_MEDIA_ALIVE, hasTrack)
-            .apply()
-    }
-
-    fun mediaAlive(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_MEDIA_ALIVE, false)
-
-    fun setMediaAlive(context: Context, alive: Boolean) {
-        prefs(context).edit().putBoolean(KEY_MEDIA_ALIVE, alive).apply()
-    }
 
     // كتم أذان مرة واحدة سابق من ويدجت الصلاة المصغرة المحذوفة:
     // يبقى مفحوصًا في مستقبل الأذان حتى ينقضي يومه، ولا كاتب

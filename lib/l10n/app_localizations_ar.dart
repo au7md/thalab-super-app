@@ -480,12 +480,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetCustomCountdownSeconds => 'الثواني في العدّاد';
 
   @override
-  String get widgetCustomAudioSection => 'ويدجت الصوتيات';
-
-  @override
-  String get widgetCustomShowAudioProgress => 'شريط التقدم';
-
-  @override
   String get widgetCustomShortcutsSection => 'الاختصارات';
 
   @override
@@ -528,7 +522,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetShortcutMusic => 'الصوتيات';
 
   @override
-  String get widgetShortcutRamadan => 'رمضان';
+  String get widgetShortcutRecitations => 'التلاوات';
+
+  @override
+  String get widgetShortcutSadaqah => 'صدقة جارية';
+
+  @override
+  String get widgetShortcutAlarm => 'المنبّه';
+
+  @override
+  String get widgetShortcutFocus => 'واحة التركيز';
+
+  @override
+  String get widgetShortcutNotes => 'ملاحظات سريعة';
+
+  @override
+  String get widgetShortcutStudents => 'ركن الطلاب';
 
   @override
   String get widgetCustomRamadanSection => 'ويدجت رمضان';
@@ -560,12 +569,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetHijriSuffix => 'هـ';
-
-  @override
-  String get widgetPreviewTrack => 'سورة الكهف';
-
-  @override
-  String get widgetPreviewArtist => 'مشاري راشد العفاسي';
 
   @override
   String get widgetPreviewRamadanDays => '٥٨';

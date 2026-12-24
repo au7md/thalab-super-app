@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">الثعلب</string>
     <string name="widget_prayer_label">مواقيت الصلاة</string>
-    <string name="widget_music_label">الصوتيات</string>
     <string name="widget_shortcuts_label">اختصارات الثعلب</string>
     <string name="widget_maghrib">المغرب</string>
     <string name="widget_mushaf">المصحف</string>
@@ -13,16 +12,11 @@
     <string name="widget_gallery">المعرض</string>
     <string name="widget_more">المزيد</string>
     <string name="widget_calendar">التقويم</string>
-    <string name="widget_music">الصوتيات</string>
     <string name="widget_qr">QR</string>
     <string name="widget_location">القاهرة، مصر</string>
     <string name="widget_hijri_sample">١٣ رجب ١٤٤٨ هـ</string>
     <string name="widget_next_sample">الفجر خلال</string>
     <string name="widget_countdown_sample">5:25:44</string>
-    <string name="widget_track_sample">سورة الكهف</string>
-    <string name="widget_artist_sample">مشاري راشد العفاسي</string>
-    <string name="widget_pos_sample">2:18</string>
-    <string name="widget_dur_sample">7:01</string>
     <string name="widget_prayer_fajr">الفجر</string>
     <string name="widget_prayer_sunrise">الشروق</string>
     <string name="widget_prayer_dhuhr">الظهر</string>
@@ -35,4 +29,28 @@
     <string name="widget_time_asr">٢:٤١</string>
     <string name="widget_time_maghrib">٥:٠٠</string>
     <string name="widget_time_isha">٦:٢٣</string>
+    <string name="widget_single_quran_label">القرآن</string>
+    <string name="widget_single_quran_desc">اختصار مباشر إلى القرآن في الثعلب</string>
+    <string name="widget_single_adhkar_label">الأذكار</string>
+    <string name="widget_single_adhkar_desc">اختصار مباشر إلى الأذكار في الثعلب</string>
+    <string name="widget_single_recitations_label">التلاوات</string>
+    <string name="widget_single_recitations_desc">اختصار مباشر إلى التلاوات في الثعلب</string>
+    <string name="widget_single_qibla_label">القبلة</string>
+    <string name="widget_single_qibla_desc">اختصار مباشر إلى القبلة في الثعلب</string>
+    <string name="widget_single_calendar_label">التقويم</string>
+    <string name="widget_single_calendar_desc">اختصار مباشر إلى التقويم في الثعلب</string>
+    <string name="widget_single_gallery_label">المعرض</string>
+    <string name="widget_single_gallery_desc">اختصار مباشر إلى المعرض في الثعلب</string>
+    <string name="widget_single_sadaqah_label">صدقة جارية</string>
+    <string name="widget_single_sadaqah_desc">اختصار مباشر إلى صدقة جارية في الثعلب</string>
+    <string name="widget_single_alarm_label">المنبّه</string>
+    <string name="widget_single_alarm_desc">اختصار مباشر إلى المنبّه في الثعلب</string>
+    <string name="widget_single_focus_label">واحة التركيز</string>
+    <string name="widget_single_focus_desc">اختصار مباشر إلى واحة التركيز في الثعلب</string>
+    <string name="widget_single_notes_label">ملاحظات سريعة</string>
+    <string name="widget_single_notes_desc">اختصار مباشر إلى ملاحظات سريعة في الثعلب</string>
+    <string name="widget_single_students_label">ركن الطلاب</string>
+    <string name="widget_single_students_desc">اختصار مباشر إلى ركن الطلاب في الثعلب</string>
+    <string name="widget_single_qr_label">QR</string>
+    <string name="widget_single_qr_desc">اختصار مباشر إلى QR في الثعلب</string>
 </resources>

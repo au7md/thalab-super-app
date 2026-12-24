@@ -13,7 +13,6 @@ import '../core/adhkar_progress.dart';
 import '../core/locale_controller.dart';
 import '../core/locale_format.dart';
 import '../core/tasbih_stats.dart';
-import '../features/music/music_controller.dart';
 import '../features/rafiq/prayer_times_ui.dart'
     show offlineCityPresets, resolveLocationLabel;
 import '../l10n/app_localizations.dart';
@@ -22,20 +21,20 @@ import 'widget_data.dart';
 import '../core/corrupt_json_quarantine.dart';
 import '../core/error_log.dart';
 
-/// دفع لقطة بيانات حقيقية للويدجت الأربع المعتمدة فقط (الصلاة،
-/// الصوتيات، الاختصارات) عبر
+/// دفع لقطة بيانات حقيقية للويدجت المعتمدة فقط (الصلاة،
+/// الاختصارات، والمفردة) عبر
 /// نفس قناة الويدجت القائمة. أفعال ويدجت محذوفة قديمة متراكمة
 /// (عدّ سبحة، «التالي» في الأذكار، «آمين» الصدقة) تُزامَن مرة
 /// واحدة إلى تخزين التطبيق نفسه عند فتحه، فلا يضيع فعل سابق.
 ///
 /// حدود بصدق: اللقطة تُدفع عند فتح التطبيق والعودة إليه وعند تغير
-/// حالة الصوتيات؛ الويدجت نفسها تتحدث كل دقيقة من اللقطة ومواقيت
+/// الويدجت نفسها تتحدث كل دقيقة من اللقطة ومواقيت
 /// الصلاة المحفوظة (7 أيام)، وآيات وتواريخ هجرية 14 يومًا قادمة
 /// داخل اللقطة، فلا يبلى المحتوى اليومي لو لم يُفتح التطبيق
 /// أيامًا. لا صور معرض ولا محتوى جيب في أي لقطة؛ وصورة «ذكرى
 /// المعرض» القديمة (ويدجت محذوفة) تُمسح من الجهاز عند أول دفع.
-/// اللقطة تحمل فقط ما ترسمه الأربع: موقع وهجري 14 يومًا للصلاة،
-/// صوتيات بموضعها ومدتها، وقاعدة التخصيص من «المزيد».
+/// اللقطة تحمل فقط ما ترسمه الويدجت: موقع وهجري 14 يومًا
+/// للصلاة، وقاعدة التخصيص من «المزيد».
 abstract final class WidgetSnapshotService {
   static const MethodChannel _channel = MethodChannel(
     'com.au7md.thalab_app/widgets',
@@ -91,25 +90,6 @@ abstract final class WidgetSnapshotService {
       if (await thumb.exists()) await thumb.delete();
     } catch (_) {
       // مسح فاشل يُعاد عند الدفع التالي؛ لا يوقف اللقطة.
-    }
-  }
-
-  /// تحديث خفيف لحالة الصوتيات وحدها عند تغير المقطع/التشغيل،
-  /// بلا إعادة بناء اللقطة كلها ولا استعلام معرض.
-  static Future<void> pushMusicState() async {
-    try {
-      final music = MusicController.instance;
-      final track = music.current;
-      await _channel.invokeMethod('saveMusic', {
-        'title': track == null ? '' : music.titleOf(track),
-        'subtitle': track?.subtitle ?? '',
-        'playing': track != null && music.playing.value,
-        'hasTrack': track != null,
-        'positionMs': track == null ? 0 : music.position.value.inMilliseconds,
-        'durationMs': track == null ? 0 : music.duration.value.inMilliseconds,
-      });
-    } catch (e) {
-      debugPrint('widget music push: $e');
     }
   }
 
@@ -293,17 +273,6 @@ abstract final class WidgetSnapshotService {
       pageFirst['start'] as int,
     );
 
-    // الصوتيات: الحالي من المتحكم، أو آخر مقطع محفوظ بلا ادعاء
-    // تشغيل.
-    final music = MusicController.instance;
-    final track = music.current;
-    final lastAudioPath = prefs.getString('last_audio_path') ?? '';
-    final musicTitle = track != null
-        ? music.titleOf(track)
-        : lastAudioPath.isEmpty
-        ? ''
-        : lastAudioPath.split('/').last.replaceAll(RegExp(r'\.[^.]+$'), '');
-
     final custom = await WidgetCustomization.load();
     final hijriDays = [
       for (var i = 0; i < 14; i++) _hijriEntry(now, i, hijriOffset),
@@ -325,15 +294,6 @@ abstract final class WidgetSnapshotService {
         'percent': khatmaPercent,
         'currentPage': currentPage,
         'juz': juz,
-      },
-      'music': {
-        'title': musicTitle,
-        'subtitle': track?.subtitle ?? '',
-        'playing': track != null && music.playing.value,
-        'hasTrack': track != null || lastAudioPath.isNotEmpty,
-        'positionMs': track == null ? 0 : music.position.value.inMilliseconds,
-        'durationMs': track == null ? 0 : music.duration.value.inMilliseconds,
-        'updatedAt': now.millisecondsSinceEpoch,
       },
       'verses': [for (var i = 0; i < 14; i++) _verseEntry(now, i)],
     };

@@ -101,12 +101,24 @@ object ThalabWidgetUpdater {
     private const val REQ_REFRESH = 4242
     private const val REQ_MINUTE = 4243
 
-    /** الويدجت الأربع المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
+    /** الويدجت المعتمدة + انتقالية لنسخ قديمة على الشاشة. */
     val providers: List<Class<out ThalabWidgetBase>> = listOf(
         ThalabPrayerNightWidgetReceiver::class.java,
         ThalabRamadanWidgetReceiver::class.java,
         ThalabMusicWidgetReceiver::class.java,
         ThalabShortcutsWidgetReceiver::class.java,
+        ThalabQuranWidgetReceiver::class.java,
+        ThalabAdhkarSingleWidgetReceiver::class.java,
+        ThalabRecitationsWidgetReceiver::class.java,
+        ThalabQiblaSingleWidgetReceiver::class.java,
+        ThalabCalendarWidgetReceiver::class.java,
+        ThalabGalleryWidgetReceiver::class.java,
+        ThalabSadaqahSingleWidgetReceiver::class.java,
+        ThalabAlarmWidgetReceiver::class.java,
+        ThalabFocusSingleWidgetReceiver::class.java,
+        ThalabNotesWidgetReceiver::class.java,
+        ThalabStudentsSingleWidgetReceiver::class.java,
+        ThalabQrWidgetReceiver::class.java,
         // سبحة محذوفة: tombstone يرسم الاختصارات للنسخ القديمة.
         ThalabTasbihRingWidgetReceiver::class.java,
         // tombstones: مزوّدات محذوفة نهائيًا، تُحدَّث مع النبضة

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_prayer_desc">Next prayer countdown, location, Hijri date and six prayer times</string>
-    <string name="widget_music_desc">Audio cover, progress and previous, play and next controls</string>
     <string name="widget_shortcuts_desc">Four practical shortcuts you can customize in app settings</string>
 </resources>

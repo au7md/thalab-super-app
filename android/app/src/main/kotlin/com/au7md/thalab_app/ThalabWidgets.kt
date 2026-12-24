@@ -10,9 +10,11 @@ import org.json.JSONObject
 import java.util.Calendar
 
 // =============================================================================
-// ويدجت الثعلب الثلاث فقط «الكحلي العملي» رقم ١ كما اعتمدها أحمد:
-// الصلاة ٤×٢ (في ThalabPrayerCombinedWidget)، الصوتيات ٤×٢ متكاملة،
-// الاختصارات ٢×٢ (المصحف/الأذكار/المعرض/المزيد افتراضيًا) في المنتقي.
+// ويدجت الثعلب «الكحلي العملي» رقم ١ كما اعتمدها أحمد:
+// الصلاة ٤×٢ (في ThalabPrayerCombinedWidget)، الاختصارات ٢×٢
+// (المصحف/الأذكار/المعرض/المزيد افتراضيًا)، واختصارات مفردة
+// بلاطة واحدة من أماكن كثيرة بالتطبيق في المنتقي.
+// الصوتيات محذوفة بأمر أحمد؛ نسخها الموضوعة ترسم الاختصارات.
 // رمضان محذوفة نهائيًا من المنتقي والتخصيص؛ نسخها الموضوعة ترسم
 // الاختصارات عبر tombstone. لا سبحة ولا «يومي»؛ النسخ القديمة
 // على الشاشة ترسم الاختصارات عبر tombstone بنفس اسم الصنف.
@@ -68,55 +70,8 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
         context, manager, appWidgetId
     ) { variant -> bind(context, variant) }
 
-    private data class Shortcut(
-        val label: String,
-        val payload: String,
-        val icon: Int
-    )
-
-    private fun shortcut(context: Context, key: String): Shortcut =
-        when (key) {
-            "adhkar" -> Shortcut(
-                ThalabLocale.pick(context, "الأذكار", "Adhkar"),
-                "adhkar:${W.adhkarKeyNow()}",
-                R.drawable.widget_navy_ic_leaf
-            )
-            "gallery" -> Shortcut(
-                ThalabLocale.pick(context, "المعرض", "Gallery"),
-                "gallery",
-                R.drawable.widget_navy_ic_gallery
-            )
-            "more" -> Shortcut(
-                ThalabLocale.pick(context, "المزيد", "More"),
-                "more",
-                R.drawable.widget_navy_ic_more
-            )
-            "qibla" -> Shortcut(
-                ThalabLocale.pick(context, "القبلة", "Qibla"),
-                "qibla",
-                R.drawable.widget_navy_ic_qibla
-            )
-            "calendar" -> Shortcut(
-                ThalabLocale.pick(context, "التقويم", "Calendar"),
-                "calendar",
-                R.drawable.widget_navy_ic_calendar
-            )
-            "qr" -> Shortcut(
-                "QR",
-                "qr",
-                R.drawable.widget_navy_ic_qr
-            )
-            "music" -> Shortcut(
-                ThalabLocale.pick(context, "الصوتيات", "Audio"),
-                "music",
-                R.drawable.widget_navy_ic_music
-            )
-            else -> Shortcut(
-                ThalabLocale.pick(context, "المصحف", "Mushaf"),
-                "mushaf",
-                R.drawable.widget_navy_ic_book
-            )
-        }
+    private fun shortcut(context: Context, key: String): ThalabShortcut =
+        ThalabShortcutCatalog.of(context, key)
 
     private fun bind(
         context: Context,
@@ -156,7 +111,7 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
                 ThalabWidgetTheme.circleResource(custom)
             )
             views.setImageViewResource(iconIds[i], item.icon)
-            ThalabWidgetTheme.tint(views, iconIds[i], custom.ink)
+            ThalabWidgetTheme.tint(views, iconIds[i], custom.accentColor)
             views.setTextViewText(labelIds[i], item.label)
             ThalabWidgetTheme.text(
                 views, labelIds[i], custom.ink, labelSp, custom
@@ -174,196 +129,121 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
     }
 }
 
+
 // -----------------------------------------------------------------------------
-// الصوتيات ٤×٢ افتراضيًا متكاملة: غلاف واسم المقطع والفنان
-// وشريط تقدم ووقتان وسابق/تشغيل/تالي بلا فرد يدوي ولا فراغ؛
-// التصغير لصف واحد يرسم الشريط بنفس الأزرار. السابق والتالي
-// ينقلان مقطعًا فعليًا عبر جلسة الوسائط لا تقديم/إرجاع وقت.
-// الاتجاه بلغة التطبيق لا النظام: العربية _rtl (السابق يمينًا
-// والتالي يسارًا بأيقونتيهما العربيتين) والإنجليزية LTR.
+// كتالوج وجهات الاختصارات الواحد: تخدمه ويدجت الاختصارات ٢×٢
+// والاختصارات المفردة وقاعدة التخصيص، فلا وجهة في مكان وغائبة
+// في آخر. لا سبحة ولا رمضان ولا رفيقي اليوم.
 // -----------------------------------------------------------------------------
-class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
-    override fun build(
-        context: Context,
-        appWidgetId: Int,
-        manager: AppWidgetManager
-    ): RemoteViews = ThalabWidgetTheme.responsive(
-        context, manager, appWidgetId, wideMinHeight = 165
-    ) { variant -> bind(context, variant) }
+data class ThalabShortcut(val label: String, val payload: String, val icon: Int)
 
-    private fun bind(
-        context: Context,
-        variant: ThalabWidgetTheme.Variant
-    ): RemoteViews {
-        val rtl = !ThalabLocale.isEnglish(context)
-        val views = RemoteViews(
-            context.packageName,
-            if (rtl) {
-                W.layout(
-                    variant,
-                    R.layout.widget_music_wide_rtl,
-                    R.layout.widget_music_square_rtl,
-                    R.layout.widget_music_strip_rtl
-                )
-            } else {
-                W.layout(
-                    variant,
-                    R.layout.widget_music_wide,
-                    R.layout.widget_music_square,
-                    R.layout.widget_music_strip
-                )
-            }
+object ThalabShortcutCatalog {
+    fun of(context: Context, key: String): ThalabShortcut = when (key) {
+        "adhkar" -> ThalabShortcut(
+            ThalabLocale.pick(context, "الأذكار", "Adhkar"),
+            "adhkar:${W.adhkarKeyNow()}", R.drawable.widget_navy_ic_leaf
         )
-        val custom = ThalabWidgetTheme.custom(context)
-        ThalabWidgetTheme.applyRoot(views, custom)
-        views.setOnClickPendingIntent(
-            R.id.w_root, ThalabWidgetUpdater.openApp(context, "music")
+        "recitations" -> ThalabShortcut(
+            ThalabLocale.pick(context, "التلاوات", "Recitations"),
+            "recitations", R.drawable.widget_navy_ic_headphones
         )
-        val music = W.section(context, "music")
-        val playing = music?.optBoolean("playing") ?: false
-        val title = music?.optString("title") ?: ""
-        val subtitle = music?.optString("subtitle") ?: ""
-        val durationMs = firstLong(music, "durationMs", "duration", "durMs")
-        var positionMs = firstLong(music, "positionMs", "position", "posMs")
-        val updatedAt = music?.optLong("updatedAt", 0L) ?: 0L
-        if (playing && updatedAt > 0L && durationMs > 0L) {
-            positionMs = (positionMs +
-                (System.currentTimeMillis() - updatedAt).coerceAtLeast(0L))
-                .coerceIn(0L, durationMs)
-        }
-        views.setInt(
-            R.id.w_cover, "setBackgroundResource",
-            ThalabWidgetTheme.coverResource(custom)
+        "gallery" -> ThalabShortcut(
+            ThalabLocale.pick(context, "المعرض", "Gallery"),
+            "gallery", R.drawable.widget_navy_ic_gallery
         )
-        ThalabWidgetTheme.tint(views, R.id.w_cover_icon, custom.ink)
-        views.setTextViewText(
-            R.id.w_body,
-            title.ifEmpty {
-                ThalabLocale.pick(context, "لا مقطع بعد", "No track yet")
-            }
+        "more" -> ThalabShortcut(
+            ThalabLocale.pick(context, "المزيد", "More"),
+            "more", R.drawable.widget_navy_ic_more
         )
-        views.setTextViewText(
-            R.id.w_sub,
-            subtitle.ifEmpty {
-                ThalabLocale.pick(
-                    context,
-                    if (playing) "يُشغَّل الآن" else "افتح الصوتيات",
-                    if (playing) "Playing now" else "Open Audio"
-                )
-            }
+        "qibla" -> ThalabShortcut(
+            ThalabLocale.pick(context, "القبلة", "Qibla"),
+            "qibla", R.drawable.widget_navy_ic_qibla
         )
-        val titleSp = if (variant == ThalabWidgetTheme.Variant.WIDE) {
-            18f
-        } else {
-            16f
-        }
-        ThalabWidgetTheme.text(
-            views, R.id.w_body, custom.ink, titleSp, custom
+        "calendar" -> ThalabShortcut(
+            ThalabLocale.pick(context, "التقويم", "Calendar"),
+            "calendar", R.drawable.widget_navy_ic_calendar
         )
-        ThalabWidgetTheme.text(
-            views, R.id.w_sub, custom.muted, 12.5f, custom
+        "sadaqah" -> ThalabShortcut(
+            ThalabLocale.pick(context, "صدقة جارية", "Sadaqah"),
+            "sadaqah", R.drawable.widget_navy_ic_sadaqah
         )
-        ThalabWidgetTheme.visible(
-            views, R.id.w_progress, custom.showAudioProgress
+        "alarm" -> ThalabShortcut(
+            ThalabLocale.pick(context, "المنبّه", "Alarm"),
+            "alarm", R.drawable.widget_navy_ic_alarm
         )
-        ThalabWidgetTheme.applyProgress(
-            views, R.id.w_progress, custom
+        "focus" -> ThalabShortcut(
+            ThalabLocale.pick(context, "واحة التركيز", "Focus"),
+            "focus", R.drawable.widget_navy_ic_focus
         )
-        views.setProgressBar(
-            R.id.w_progress, 1000,
-            if (durationMs > 0) {
-                (positionMs.coerceIn(0, durationMs) * 1000 / durationMs).toInt()
-            } else {
-                0
-            },
-            false
+        "notes" -> ThalabShortcut(
+            ThalabLocale.pick(context, "ملاحظات سريعة", "Quick notes"),
+            "notes", R.drawable.widget_navy_ic_notes
         )
-        if (variant == ThalabWidgetTheme.Variant.WIDE) {
-            ThalabWidgetTheme.visible(views, R.id.w_fox, custom.showFox)
-            views.setTextViewText(R.id.w_pos, clock(positionMs))
-            views.setTextViewText(R.id.w_dur, clock(durationMs))
-            ThalabWidgetTheme.text(
-                views, R.id.w_pos, custom.muted, 11.5f, custom
-            )
-            ThalabWidgetTheme.text(
-                views, R.id.w_dur, custom.muted, 11.5f, custom
-            )
-        }
-        views.setInt(
-            R.id.w_play_bg, "setBackgroundResource",
-            ThalabWidgetTheme.playResource(custom)
+        "students" -> ThalabShortcut(
+            ThalabLocale.pick(context, "ركن الطلاب", "Students"),
+            "students", R.drawable.widget_navy_ic_students
         )
-        views.setImageViewResource(
-            R.id.w_play_icon,
-            if (playing) R.drawable.widget_navy_ic_pause
-            else R.drawable.widget_navy_ic_play
+        "qr" -> ThalabShortcut("QR", "qr", R.drawable.widget_navy_ic_qr)
+        "music" -> ThalabShortcut(
+            ThalabLocale.pick(context, "الصوتيات", "Audio"),
+            "music", R.drawable.widget_navy_ic_music
         )
-        ThalabWidgetTheme.tint(views, R.id.w_play_icon, custom.onAccent)
-        // أيقونتا السابق/التالي باتجاه اللغة نفسه: عربيًا السابق
-        // يشير يمينًا والتالي يسارًا، وإنجليزيًا العكس، بلا قلب صورة.
-        views.setImageViewResource(
-            R.id.w_prev_icon,
-            if (rtl) R.drawable.widget_navy_ic_prev
-            else R.drawable.widget_navy_ic_prev_ltr
+        else -> ThalabShortcut(
+            ThalabLocale.pick(context, "القرآن", "Quran"),
+            "mushaf", R.drawable.widget_navy_ic_book
         )
-        views.setImageViewResource(
-            R.id.w_next_icon,
-            if (rtl) R.drawable.widget_navy_ic_next
-            else R.drawable.widget_navy_ic_next_ltr
-        )
-        ThalabWidgetTheme.tint(views, R.id.w_prev_icon, custom.ink)
-        ThalabWidgetTheme.tint(views, R.id.w_next_icon, custom.ink)
-        views.setContentDescription(
-            R.id.w_prev,
-            ThalabLocale.pick(
-                context, "المقطع السابق", "Previous track"
-            )
-        )
-        views.setContentDescription(
-            R.id.w_next,
-            ThalabLocale.pick(
-                context, "المقطع التالي", "Next track"
-            )
-        )
-        views.setContentDescription(
-            R.id.w_action,
-            ThalabLocale.pick(
-                context,
-                if (playing) "إيقاف" else "تشغيل",
-                if (playing) "Pause" else "Play"
-            )
-        )
-        views.setOnClickPendingIntent(
-            R.id.w_prev, ThalabWidgetUpdater.action(context, "music_prev")
-        )
-        views.setOnClickPendingIntent(
-            R.id.w_action, ThalabWidgetUpdater.action(context, "music_toggle")
-        )
-        views.setOnClickPendingIntent(
-            R.id.w_next, ThalabWidgetUpdater.action(context, "music_next")
-        )
-        return views
-    }
-
-    private fun firstLong(json: JSONObject?, vararg keys: String): Long {
-        if (json == null) return 0L
-        for (key in keys) {
-            val value = json.optLong(key, 0L)
-            if (value > 0) return value
-        }
-        return 0L
-    }
-
-    /** «11:24» و«—:—» عند غياب البيانات. */
-    private fun clock(ms: Long): String {
-        if (ms <= 0) return "—:—"
-        val totalSeconds = ms / 1000
-        return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
     }
 }
 
 // -----------------------------------------------------------------------------
-// أفعال داخل الويدجت الأربع: تحديث يدوي وتشغيل الصوتيات.
+// اختصارات مفردة بأمر أحمد: بلاطة واحدة زي «القرآن» من أماكن
+// كثيرة بالتطبيق، بنفس سطح التخصيص ولمسته وحوافه وخطه.
+// -----------------------------------------------------------------------------
+abstract class ThalabSingleWidgetReceiver(
+    private val key: String
+) : ThalabWidgetBase() {
+    override fun build(
+        context: Context,
+        appWidgetId: Int,
+        manager: AppWidgetManager
+    ): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_single)
+        val custom = ThalabWidgetTheme.custom(context)
+        val item = ThalabShortcutCatalog.of(context, key)
+        ThalabWidgetTheme.applyRoot(views, custom)
+        views.setInt(
+            R.id.w_single_circle, "setBackgroundResource",
+            ThalabWidgetTheme.circleResource(custom)
+        )
+        views.setImageViewResource(R.id.w_single_icon, item.icon)
+        ThalabWidgetTheme.tint(views, R.id.w_single_icon, custom.accentColor)
+        views.setTextViewText(R.id.w_single_label, item.label)
+        ThalabWidgetTheme.text(
+            views, R.id.w_single_label, custom.ink, 13f, custom
+        )
+        views.setContentDescription(R.id.w_root, item.label)
+        views.setOnClickPendingIntent(
+            R.id.w_root, ThalabWidgetUpdater.openApp(context, item.payload)
+        )
+        return views
+    }
+}
+
+class ThalabQuranWidgetReceiver : ThalabSingleWidgetReceiver("mushaf")
+class ThalabAdhkarSingleWidgetReceiver : ThalabSingleWidgetReceiver("adhkar")
+class ThalabRecitationsWidgetReceiver : ThalabSingleWidgetReceiver("recitations")
+class ThalabQiblaSingleWidgetReceiver : ThalabSingleWidgetReceiver("qibla")
+class ThalabCalendarWidgetReceiver : ThalabSingleWidgetReceiver("calendar")
+class ThalabGalleryWidgetReceiver : ThalabSingleWidgetReceiver("gallery")
+class ThalabSadaqahSingleWidgetReceiver : ThalabSingleWidgetReceiver("sadaqah")
+class ThalabAlarmWidgetReceiver : ThalabSingleWidgetReceiver("alarm")
+class ThalabFocusSingleWidgetReceiver : ThalabSingleWidgetReceiver("focus")
+class ThalabNotesWidgetReceiver : ThalabSingleWidgetReceiver("notes")
+class ThalabStudentsSingleWidgetReceiver : ThalabSingleWidgetReceiver("students")
+class ThalabQrWidgetReceiver : ThalabSingleWidgetReceiver("qr")
+
+// -----------------------------------------------------------------------------
+// أفعال داخل الويدجت: تحديث يدوي، وأفعال صوتيات قديمة في الطريق.
 // -----------------------------------------------------------------------------
 class ThalabWidgetActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -389,22 +269,15 @@ class ThalabWidgetActionReceiver : BroadcastReceiver() {
     }
 
     /**
-     * تشغيل من الويدجت: لو جلسة الوسائط حية يصلها نفس بث أزرار
-     * الإشعار؛ ولو التطبيق مقتول يُفتح على الصوتيات وينفذ القصد
-     * بعد استرجاع آخر مقطع، بدل بث لا يسمعه أحد.
+     * أفعال صوتيات قديمة في الطريق من نسخ موضوعة قبل حذف
+     * الويدجت: تفتح التطبيق على الصوتيات وتنفذ القصد هناك.
      */
     private fun musicAction(context: Context, broadcast: String, payload: String) {
-        if (ThalabWidgetStore.mediaAlive(context)) {
-            context.sendBroadcast(
-                Intent(broadcast).setPackage(context.packageName)
-            )
-        } else {
-            val open = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("thalab_payload", payload)
-            }
-            context.startActivity(open)
+        val open = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("thalab_payload", payload)
         }
+        context.startActivity(open)
     }
 }
