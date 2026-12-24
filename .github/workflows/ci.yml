@@ -41,8 +41,10 @@ jobs:
       - name: Analyze (must be clean)
         run: flutter analyze
 
+      # --coverage فعلي: التقرير المرفوع من هذا التشغيل نفسه.
+      # coverage/ غير متتبَّعة في git، فلا تقرير قديم يُرفع كأنه حالي.
       - name: Tests
-        run: flutter test --concurrency=1
+        run: flutter test --concurrency=1 --coverage
 
       - name: Upload coverage report
         if: always()
