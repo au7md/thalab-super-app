@@ -385,7 +385,13 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                     onPointerDown: (event) {
                       _downAt = event.localPosition;
                       _selectedOnDown = false;
-                      if (!_hasRealPolygons) _loadPolygons();
+                      if (!_hasRealPolygons) {
+                        // اختيار فوري بالبديل، ثم إعادة تقييم نفس
+                        // الضغطة بالمضلعات الحقيقية لحظة وصولها
+                        // حتى لا يثبت اختيار تقريبي خاطئ.
+                        _pendingTap = (event.localPosition, display);
+                        _loadPolygons();
+                      }
                       _selectAt(event.localPosition, display);
                     },
                     onPointerMove: (event) {
@@ -395,6 +401,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                       if (delta.dx.abs() > 24 &&
                           delta.dx.abs() > delta.dy.abs() * 1.2) {
                         _selectedOnDown = false;
+                        _pendingTap = null;
                         setState(() => _selected = null);
                         widget.onClearSelection();
                       }

@@ -253,6 +253,30 @@ void main() {
       expect(await idle.exists(), isFalse);
     });
 
+    test('ملفات كل القراء واليتامى تدخل سقف الكاش', () async {
+      final tagged = await sized(
+        'surah_mp3q_ar_mahermuaiqly_2.mp3',
+        600,
+        DateTime(2026, 1, 1),
+      );
+      final orphan = await sized(
+        'surah_mp3quran_yasser-dosari_2.mp3',
+        600,
+        DateTime(2026, 1, 2),
+      );
+      final ayahTagged = await sized(
+        'ayah_ar_mahermuaiqly_123.mp3',
+        600,
+        DateTime(2026, 1, 3),
+      );
+      final newest = await sized('surah_2.mp3', 600, DateTime(2026, 1, 4));
+      await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      expect(await tagged.exists(), isFalse);
+      expect(await orphan.exists(), isFalse);
+      expect(await ayahTagged.exists(), isFalse);
+      expect(await newest.exists(), isTrue);
+    });
+
     test('part الجاري يبقى والميت يُحذف والغريب لا يُلمس', () async {
       final freshPart = await sized('surah_2.mp3.part', 900, DateTime.now());
       final stalePart = await sized(
@@ -282,5 +306,13 @@ void main() {
     );
     expect(quranVerseAtPosition(timings, const Duration(seconds: 60)), 7);
     expect(parseQuranAyahTimings('not json'), isEmpty);
+    // آية خارج عدد سورها أو توقيت عبثي لا تصل الواجهة.
+    final bounded = parseQuranAyahTimings(
+      '{"data":{"ayahs":[[1,0,100],[99,100,200],[2,-5,50],'
+      '[3,200,999999999]]}}',
+      maxVerse: 7,
+    );
+    expect(bounded.map((t) => t.verse), [1]);
+    expect(parseQuranAyahTimings('x' * (1024 * 1024 + 1)), isEmpty);
   });
 }

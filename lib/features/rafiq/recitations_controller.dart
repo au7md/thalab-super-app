@@ -304,6 +304,7 @@ class RecitationsController extends ChangeNotifier {
   /// (هناك الآية معروفة من عنصر القائمة نفسه).
   List<QuranAyahTiming> _surahTimings = const [];
   int? _verseSyncHold;
+  DateTime? _verseSyncHoldUntil;
   String _surahTimingsKey = '';
   bool _handlingComplete = false;
 
@@ -618,8 +619,12 @@ class RecitationsController extends ChangeNotifier {
     // بعد قفزة يدوية لآية: مواضع ما قبل القفزة لا تعيد
     // المزامنة لآية أخرى حتى يستقر الموضع داخل الهدف.
     if (_verseSyncHold != null) {
-      if (verse == _verseSyncHold) {
+      final expired =
+          _verseSyncHoldUntil != null &&
+          DateTime.now().isAfter(_verseSyncHoldUntil!);
+      if (verse == _verseSyncHold || expired) {
         _verseSyncHold = null;
+        _verseSyncHoldUntil = null;
       } else {
         return;
       }
@@ -645,7 +650,10 @@ class RecitationsController extends ChangeNotifier {
       if (await file.exists()) text = await file.readAsString();
       var timings = text == null
           ? const <QuranAyahTiming>[]
-          : parseQuranAyahTimings(text);
+          : parseQuranAyahTimings(
+              text,
+              maxVerse: quran.getVerseCount(item.surah),
+            );
       if (timings.isEmpty) {
         final client = HttpClient()
           ..connectionTimeout = const Duration(seconds: 10);
@@ -664,7 +672,10 @@ class RecitationsController extends ChangeNotifier {
         } finally {
           client.close(force: true);
         }
-        timings = parseQuranAyahTimings(text);
+        timings = parseQuranAyahTimings(
+          text,
+          maxVerse: quran.getVerseCount(item.surah),
+        );
         if (timings.isNotEmpty) {
           final tmp = File('${file.path}.part');
           await tmp.writeAsString(text, flush: true);
@@ -873,12 +884,16 @@ class RecitationsController extends ChangeNotifier {
   }
 
   Future<void> seekBy(int seconds) async {
+    _verseSyncHold = null;
+    _verseSyncHoldUntil = null;
     final target = player.position + Duration(seconds: seconds);
     await player.seek(target < Duration.zero ? Duration.zero : target);
     _pushMediaNotification();
   }
 
   Future<void> seekTo(Duration position) async {
+    _verseSyncHold = null;
+    _verseSyncHoldUntil = null;
     await player.seek(position);
     _pushMediaNotification();
   }
@@ -912,6 +927,9 @@ class RecitationsController extends ChangeNotifier {
         for (final timing in _surahTimings) {
           if (timing.verse == targetVerse) {
             _verseSyncHold = targetVerse;
+            _verseSyncHoldUntil = DateTime.now().add(
+              const Duration(seconds: 10),
+            );
             currentVerse = targetVerse;
             await player.seek(Duration(milliseconds: timing.startMs));
             notifyListeners();
