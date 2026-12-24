@@ -1898,7 +1898,7 @@ class _RecitationPlayerScreen extends StatelessWidget {
       icon: Icon(icon, size: 18),
       label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 46),
+        minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         backgroundColor: selected
             ? scheme.primaryContainer

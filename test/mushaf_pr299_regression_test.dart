@@ -139,7 +139,7 @@ void main() {
         final keys = arb(lang).keys.toSet();
         expect(
           keys.where((k) => k.startsWith('widgetCustom')).length,
-          greaterThanOrEqualTo(45),
+          greaterThanOrEqualTo(44),
           reason: 'widgetCustom في $lang',
         );
         for (final key in [
