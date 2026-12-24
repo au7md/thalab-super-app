@@ -484,12 +484,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetCustomCountdownSeconds => 'Seconds in countdown';
 
   @override
-  String get widgetCustomAudioSection => 'Audio widget';
-
-  @override
-  String get widgetCustomShowAudioProgress => 'Progress bar';
-
-  @override
   String get widgetCustomShortcutsSection => 'Shortcuts';
 
   @override
@@ -532,7 +526,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetShortcutMusic => 'Audio';
 
   @override
-  String get widgetShortcutRamadan => 'Ramadan';
+  String get widgetShortcutRecitations => 'Recitations';
+
+  @override
+  String get widgetShortcutSadaqah => 'Sadaqah';
+
+  @override
+  String get widgetShortcutAlarm => 'Alarm';
+
+  @override
+  String get widgetShortcutFocus => 'Focus';
+
+  @override
+  String get widgetShortcutNotes => 'Quick notes';
+
+  @override
+  String get widgetShortcutStudents => 'Students';
 
   @override
   String get widgetCustomRamadanSection => 'Ramadan widget';
@@ -564,12 +573,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetHijriSuffix => 'AH';
-
-  @override
-  String get widgetPreviewTrack => 'Surah Al-Kahf';
-
-  @override
-  String get widgetPreviewArtist => 'Mishary Rashid Alafasy';
 
   @override
   String get widgetPreviewRamadanDays => '58';

@@ -26,8 +26,7 @@ extension MusicControllerMedia on MusicController {
       'positionMs': position.value.inMilliseconds,
       'speed': speed,
     });
-    // ويدجت الصوتيات تتبع المقطع والتشغيل لحظيًا.
-    WidgetSnapshotService.pushMusicState();
+    // إشعار الوسائط يتبع المقطع والتشغيل لحظيًا.
   }
 
   void _onMediaAction(Map<String, dynamic> m) {

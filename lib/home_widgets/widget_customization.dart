@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// قاعدة تخصيص الويدجت الثلاث «الكحلي العملي» رقم ١.
+/// قاعدة تخصيص الويدجت «الكحلي العملي» رقم ١.
 ///
 /// الافتراضي هو التصميم المعتمد حرفيًا: سطح كحلي صلب، لمسة
 /// برتقالية، حواف 26، خط متوازن، وكل العناصر العملية ظاهرة،
@@ -21,7 +21,6 @@ class WidgetCustomization {
     this.showHijri = true,
     this.showPrayerIcons = true,
     this.countdownSeconds = true,
-    this.showAudioProgress = true,
     this.showShortcutLabels = true,
     this.shortcuts = defaultShortcuts,
   });
@@ -36,7 +35,6 @@ class WidgetCustomization {
   final bool showHijri;
   final bool showPrayerIcons;
   final bool countdownSeconds;
-  final bool showAudioProgress;
   final bool showShortcutLabels;
   final List<String> shortcuts;
 
@@ -55,11 +53,17 @@ class WidgetCustomization {
   static const List<String> shortcutOptions = [
     'mushaf',
     'adhkar',
-    'gallery',
-    'more',
+    'recitations',
     'qibla',
     'calendar',
+    'gallery',
+    'sadaqah',
+    'alarm',
+    'focus',
+    'notes',
+    'students',
     'qr',
+    'more',
     'music',
   ];
   static const List<String> defaultShortcuts = [
@@ -150,7 +154,6 @@ class WidgetCustomization {
     bool? showHijri,
     bool? showPrayerIcons,
     bool? countdownSeconds,
-    bool? showAudioProgress,
     bool? showShortcutLabels,
     List<String>? shortcuts,
   }) {
@@ -165,7 +168,6 @@ class WidgetCustomization {
       showHijri: showHijri ?? this.showHijri,
       showPrayerIcons: showPrayerIcons ?? this.showPrayerIcons,
       countdownSeconds: countdownSeconds ?? this.countdownSeconds,
-      showAudioProgress: showAudioProgress ?? this.showAudioProgress,
       showShortcutLabels: showShortcutLabels ?? this.showShortcutLabels,
       shortcuts: shortcuts ?? this.shortcuts,
     );
@@ -182,7 +184,6 @@ class WidgetCustomization {
     'showHijri': showHijri,
     'showPrayerIcons': showPrayerIcons,
     'countdownSeconds': countdownSeconds,
-    'showAudioProgress': showAudioProgress,
     'showShortcutLabels': showShortcutLabels,
     'shortcuts': shortcuts,
   };
@@ -239,7 +240,6 @@ class WidgetCustomization {
       showHijri: prefs.getBool('${_prefix}show_hijri') ?? true,
       showPrayerIcons: prefs.getBool('${_prefix}show_prayer_icons') ?? true,
       countdownSeconds: prefs.getBool('${_prefix}countdown_seconds') ?? true,
-      showAudioProgress: prefs.getBool('${_prefix}show_audio_progress') ?? true,
       showShortcutLabels:
           prefs.getBool('${_prefix}show_shortcut_labels') ?? true,
       shortcuts: normalizeShortcuts(
@@ -260,7 +260,6 @@ class WidgetCustomization {
     await prefs.setBool('${_prefix}show_hijri', showHijri);
     await prefs.setBool('${_prefix}show_prayer_icons', showPrayerIcons);
     await prefs.setBool('${_prefix}countdown_seconds', countdownSeconds);
-    await prefs.setBool('${_prefix}show_audio_progress', showAudioProgress);
     await prefs.setBool('${_prefix}show_shortcut_labels', showShortcutLabels);
     await prefs.setStringList('${_prefix}shortcuts', shortcuts);
   }

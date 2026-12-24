@@ -206,6 +206,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   /// الإعدادات يُكتشف بهما فيُعاد تحميل الآية بصوته.
   QuranAudioSettings _instantSettings = const QuranAudioSettings();
   String? _instantLoadedEdition;
+  (int, int)? _instantLoadedVerse;
   int _instantRepeatsLeft = 0;
 
   /// جيل التشغيل الفوري: إيقاف/تنقّل/إغلاق يلغي أي
@@ -947,6 +948,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     // رقم آية عالمي خارج المصحف لأي رابط أو ملف كاش.
     final surah = rawSurah.clamp(1, 114);
     final verse = rawVerse.clamp(1, quran.getVerseCount(surah));
+    // جيل جديد لكل نقل: حدث انتهاء الآية السابقة أو تحميلها
+    // المتأخر لا يتقدم بالآية الحالية خطوة ثانية (١ ← ٣).
+    final generation = ++_instantGeneration;
+    _instantLoadedVerse = null;
     Haptics.selectionClick();
     if (resetAnchor) _instantAnchor = (surah, verse);
     // تثبيت الآية والحالة فورًا قبل أي انتظار، فلا يقرأ
@@ -972,7 +977,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         global,
         edition: settings.reciterEdition,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _instantGeneration) return;
       setState(() {
         _instantVerse = (surah, verse);
         _selectedVerse = (
@@ -1008,7 +1013,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               quranAyahAudioUrl(global, edition: settings.reciterEdition),
         );
       }
+      if (generation != _instantGeneration) return;
       _instantLoadedEdition = settings.reciterEdition;
+      _instantLoadedVerse = (surah, verse);
       await _instantPlayer.setSpeed(settings.speed);
       if (autoplay) {
         await _instantPlayer.play();
@@ -1039,7 +1046,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   /// والوقوف عند حدّ النطاق، وتكرار السورة يعيدها من أولها.
   Future<void> _onInstantCompleted() async {
     final current = _instantVerse;
-    if (current == null) return;
+    // انتهاء يصل أثناء نقل يدوي يخص الآية السابقة لا الحالية:
+    // لا تقدم إلا لآية محمّلة فعلًا هي نفسها المعروضة.
+    if (current == null || _instantLoadedVerse != current) return;
+    _instantLoadedVerse = null;
     final settings = _instantSettings;
     if (settings.repeat == QuranAudioRepeat.ayah &&
         (settings.repeatAyahTimes == 0 || _instantRepeatsLeft > 0)) {

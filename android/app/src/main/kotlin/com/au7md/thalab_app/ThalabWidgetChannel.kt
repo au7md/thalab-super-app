@@ -45,21 +45,6 @@ object ThalabWidgetChannel {
                         ThalabWidgetUpdater.updateAll(context)
                         result.success(true)
                     }
-                    "saveMusic" -> {
-                        ThalabWidgetStore.saveMusic(
-                            context,
-                            call.argument<String>("title") ?: "",
-                            call.argument<String>("subtitle") ?: "",
-                            call.argument<Boolean>("playing") ?: false,
-                            call.argument<Boolean>("hasTrack") ?: false,
-                            (call.argument<Number>("positionMs")?.toLong()
-                                ?: 0L),
-                            (call.argument<Number>("durationMs")?.toLong()
-                                ?: 0L)
-                        )
-                        ThalabWidgetUpdater.updateAll(context)
-                        result.success(true)
-                    }
                     "takeActions" -> {
                         result.success(ThalabWidgetStore.takeActions(context))
                     }

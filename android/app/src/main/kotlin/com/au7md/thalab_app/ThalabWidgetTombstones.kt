@@ -194,3 +194,12 @@ class ThalabTasbihRingWidgetReceiver : ThalabWidgetBase() {
     ): RemoteViews =
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
+
+// الصوتيات المحذوفة بأمر أحمد ← اختصارات: النسخة الموضوعة على
+// الشاشة ترسم الاختصارات بدل خطأ التحميل، ولا تظهر في المنتقي.
+class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}

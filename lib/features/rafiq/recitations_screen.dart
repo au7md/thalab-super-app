@@ -1648,123 +1648,157 @@ class _RecitationPlayerScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               _playerCard(context, l10n, c, item, verse, total, ayahMode),
-              const SizedBox(height: 16),
-              Text(
-                l10n.recitationsRangeComfort,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 10),
-              SegmentedButton<bool>(
-                key: const Key('recitations_playback_mode'),
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: true,
-                    enabled: item.reciter.hasFullSurahFile,
-                    icon: const Icon(Icons.play_circle_fill_rounded),
-                    label: Text(l10n.quranAudioModeSurah),
-                  ),
-                  ButtonSegment(
-                    value: false,
-                    icon: const Icon(Icons.format_list_numbered_rounded),
-                    label: Text(l10n.quranAudioModeAyah),
-                  ),
-                ],
-                selected: {!ayahMode},
-                onSelectionChanged: (selection) {
-                  final fullSurah = selection.single;
-                  if (c.current == null) {
-                    unawaited(
-                      c.saveSettings(c.settings.copyWith(ayahMode: !fullSurah)),
-                    );
-                  } else {
-                    unawaited(
-                      c.playItem(
-                        item,
-                        inQueue: c.queue,
-                        verse: fullSurah ? 1 : verse,
-                        fullSurah: fullSurah,
+              const SizedBox(height: 14),
+              // إعدادات التشغيل في بطاقة واحدة هادئة بصفوف
+              // مسماة، بدل شرائح مبعثرة بلا عناوين تزحم الشاشة.
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SegmentedButton<bool>(
+                        key: const Key('recitations_playback_mode'),
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: true,
+                            enabled: item.reciter.hasFullSurahFile,
+                            icon: const Icon(Icons.play_circle_fill_rounded),
+                            label: Text(l10n.quranAudioModeSurah),
+                          ),
+                          ButtonSegment(
+                            value: false,
+                            icon: const Icon(
+                              Icons.format_list_numbered_rounded,
+                            ),
+                            label: Text(l10n.quranAudioModeAyah),
+                          ),
+                        ],
+                        selected: {!ayahMode},
+                        onSelectionChanged: (selection) {
+                          final fullSurah = selection.single;
+                          if (c.current == null) {
+                            unawaited(
+                              c.saveSettings(
+                                c.settings.copyWith(ayahMode: !fullSurah),
+                              ),
+                            );
+                          } else {
+                            unawaited(
+                              c.playItem(
+                                item,
+                                inQueue: c.queue,
+                                verse: fullSurah ? 1 : verse,
+                                fullSurah: fullSurah,
+                              ),
+                            );
+                          }
+                        },
                       ),
-                    );
-                  }
-                },
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final range in QuranAudioRange.values)
-                    ChoiceChip(
-                      label: Text(switch (range) {
-                        QuranAudioRange.verse => l10n.quranAudioRangeVerse,
-                        QuranAudioRange.page => l10n.quranAudioRangePage,
-                        QuranAudioRange.surah => l10n.quranAudioRangeSurah,
-                        QuranAudioRange.juz => l10n.quranAudioRangeJuz,
-                      }),
-                      selected: ayahMode && c.settings.range == range,
-                      onSelected: (_) async {
-                        await c.saveSettings(
-                          c.settings.copyWith(range: range, ayahMode: true),
-                        );
-                        if (c.current != null) {
-                          await c.playItem(
-                            item,
-                            inQueue: c.queue,
-                            verse: verse,
-                            fullSurah: false,
-                          );
-                        }
-                      },
-                    ),
-                  FilterChip(
-                    label: Text(l10n.recitationsShuffle),
-                    selected: c.shuffle,
-                    onSelected: c.setShuffle,
+                      const SizedBox(height: 14),
+                      _playerOptionRow(context, l10n.recitationsRangeComfort, [
+                        for (final range in QuranAudioRange.values)
+                          ChoiceChip(
+                            label: Text(switch (range) {
+                              QuranAudioRange.verse =>
+                                l10n.quranAudioRangeVerse,
+                              QuranAudioRange.page => l10n.quranAudioRangePage,
+                              QuranAudioRange.surah =>
+                                l10n.quranAudioRangeSurah,
+                              QuranAudioRange.juz => l10n.quranAudioRangeJuz,
+                            }),
+                            selected: ayahMode && c.settings.range == range,
+                            onSelected: (_) async {
+                              await c.saveSettings(
+                                c.settings.copyWith(
+                                  range: range,
+                                  ayahMode: true,
+                                ),
+                              );
+                              if (c.current != null) {
+                                await c.playItem(
+                                  item,
+                                  inQueue: c.queue,
+                                  verse: verse,
+                                  fullSurah: false,
+                                );
+                              }
+                            },
+                          ),
+                      ]),
+                      const SizedBox(height: 12),
+                      _playerOptionRow(context, l10n.quranAudioSpeed, [
+                        for (final speed in QuranAudioSettings.speeds)
+                          ChoiceChip(
+                            label: Text('$speed×'),
+                            selected: c.settings.speed == speed,
+                            onSelected: (_) => c.saveSettings(
+                              c.settings.copyWith(speed: speed),
+                            ),
+                          ),
+                      ]),
+                      const SizedBox(height: 12),
+                      _playerOptionRow(context, l10n.quranAudioRepeat, [
+                        for (final repeat in QuranAudioRepeat.values)
+                          ChoiceChip(
+                            label: Text(switch (repeat) {
+                              QuranAudioRepeat.none =>
+                                l10n.quranAudioRepeatNone,
+                              QuranAudioRepeat.ayah =>
+                                l10n.quranAudioRepeatAyah,
+                              QuranAudioRepeat.surah =>
+                                l10n.quranAudioRepeatSurah,
+                            }),
+                            selected: c.settings.repeat == repeat,
+                            onSelected: (_) => c.saveSettings(
+                              c.settings.copyWith(repeat: repeat),
+                            ),
+                          ),
+                      ]),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _playerAction(
+                              context,
+                              icon: Icons.shuffle_rounded,
+                              label: l10n.recitationsShuffle,
+                              selected: c.shuffle,
+                              onTap: () => c.setShuffle(!c.shuffle),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _playerAction(
+                              context,
+                              icon: Icons.bedtime_rounded,
+                              label: c.sleepMinutesLeft > 0
+                                  ? l10n.recitationsMinutes(
+                                      '${c.sleepMinutesLeft}',
+                                    )
+                                  : l10n.recitationsSleepTimer,
+                              selected: c.sleepMinutesLeft > 0,
+                              onTap: () => _sleepSheet(context, l10n, c),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _playerAction(
+                              context,
+                              icon: Icons.playlist_add_rounded,
+                              label: l10n.recitationsAddToPlaylist,
+                              selected: false,
+                              onTap: () =>
+                                  _playlistSheet(context, l10n, c, item),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  ActionChip(
-                    avatar: const Icon(Icons.bedtime_rounded, size: 18),
-                    label: Text(
-                      c.sleepMinutesLeft > 0
-                          ? l10n.recitationsMinutes('${c.sleepMinutesLeft}')
-                          : l10n.recitationsSleepTimer,
-                    ),
-                    onPressed: () => _sleepSheet(context, l10n, c),
-                  ),
-                  ActionChip(
-                    avatar: const Icon(Icons.playlist_add_rounded, size: 18),
-                    label: Text(l10n.recitationsAddToPlaylist),
-                    onPressed: () => _playlistSheet(context, l10n, c, item),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final speed in QuranAudioSettings.speeds)
-                    ChoiceChip(
-                      label: Text('$speed×'),
-                      selected: c.settings.speed == speed,
-                      onSelected: (_) =>
-                          c.saveSettings(c.settings.copyWith(speed: speed)),
-                    ),
-                  for (final repeat in QuranAudioRepeat.values)
-                    ChoiceChip(
-                      label: Text(switch (repeat) {
-                        QuranAudioRepeat.none => l10n.quranAudioRepeatNone,
-                        QuranAudioRepeat.ayah => l10n.quranAudioRepeatAyah,
-                        QuranAudioRepeat.surah => l10n.quranAudioRepeatSurah,
-                      }),
-                      selected: c.settings.repeat == repeat,
-                      onSelected: (_) =>
-                          c.saveSettings(c.settings.copyWith(repeat: repeat)),
-                    ),
-                ],
+                ),
               ),
               const SizedBox(height: 18),
               Text(
@@ -1775,53 +1809,104 @@ class _RecitationPlayerScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              if (ayahMode)
-                for (var v = verse + 1; v <= total && v <= verse + 3; v++)
-                  Card(
-                    child: ListTile(
-                      leading: _numBadge(context, v),
-                      title: Text(
-                        '${_surahName(context, item.surah)} · ${l10n.recitationsVerseOf('$v', '$total')}',
-                      ),
-                      subtitle: Text(_reciterName(context, item.reciter)),
-                      onTap: () => c.playItem(item, verse: v, fullSurah: false),
-                    ),
-                  )
-              else
-                for (
-                  var i = c.queueIndex + 1;
-                  i < c.queue.length && i <= c.queueIndex + 3;
-                  i++
-                )
-                  Card(
-                    child: ListTile(
-                      leading: _numBadge(context, c.queue[i].surah),
-                      title: Text(_surahName(context, c.queue[i].surah)),
-                      subtitle: Text(_reciterName(context, c.queue[i].reciter)),
-                      onTap: () => c.playItem(
-                        c.queue[i],
-                        inQueue: c.queue,
-                        fullSurah: true,
-                      ),
-                    ),
-                  ),
-              const SizedBox(height: 14),
               Card(
-                child: ListTile(
-                  leading: _numBadgeIcon(
-                    context,
-                    Icons.notifications_paused_rounded,
-                  ),
-                  title: Text(
-                    l10n.recitationsAdhanNote,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  subtitle: Text(l10n.recitationsPlayingBackground),
+                margin: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    if (ayahMode)
+                      for (var v = verse + 1; v <= total && v <= verse + 3; v++)
+                        ListTile(
+                          leading: _numBadge(context, v),
+                          title: Text(
+                            '${_surahName(context, item.surah)} · ${l10n.recitationsVerseOf('$v', '$total')}',
+                          ),
+                          subtitle: Text(_reciterName(context, item.reciter)),
+                          onTap: () =>
+                              c.playItem(item, verse: v, fullSurah: false),
+                        )
+                    else
+                      for (
+                        var i = c.queueIndex + 1;
+                        i < c.queue.length && i <= c.queueIndex + 3;
+                        i++
+                      )
+                        ListTile(
+                          leading: _numBadge(context, c.queue[i].surah),
+                          title: Text(_surahName(context, c.queue[i].surah)),
+                          subtitle: Text(
+                            _reciterName(context, c.queue[i].reciter),
+                          ),
+                          onTap: () => c.playItem(
+                            c.queue[i],
+                            inQueue: c.queue,
+                            fullSurah: true,
+                          ),
+                        ),
+                    ListTile(
+                      leading: _numBadgeIcon(
+                        context,
+                        Icons.notifications_paused_rounded,
+                      ),
+                      title: Text(
+                        l10n.recitationsAdhanNote,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      subtitle: Text(l10n.recitationsPlayingBackground),
+                    ),
+                  ],
                 ),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _playerOptionRow(
+    BuildContext context,
+    String label,
+    List<Widget> chips,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w800,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 7),
+        Wrap(spacing: 8, runSpacing: 8, children: chips),
+      ],
+    );
+  }
+
+  Widget _playerAction(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 18),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        backgroundColor: selected
+            ? scheme.primaryContainer
+            : Colors.transparent,
+        side: BorderSide(
+          color: selected ? scheme.primary : scheme.outlineVariant,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }

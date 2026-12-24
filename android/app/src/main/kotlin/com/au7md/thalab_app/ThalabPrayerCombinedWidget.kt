@@ -15,7 +15,7 @@ import android.widget.RemoteViews
 // التخصيص يعرض ساعة:دقيقة يتجدد مع نبضة الدقيقة.
 // الاتجاه بلغة التطبيق لا النظام: العربية _rtl فيبدأ الفجر
 // يمينًا ثم الشروق فالظهر فالعصر فالمغرب فالعشاء، و«الفجر خلال»
-// والثعلب والعدّاد يمينًا والأدوات والموقع يسارًا؛ الأرقام
+// والعدّاد يمينًا والجرس والثعلب والموقع يسارًا؛ الأرقام
 // والأيقونات لا تُقلب (العدّاد LTR داخليًا كما هو).
 // اسم الصنف التاريخي باقٍ حتى لا تنكسر النسخ الموجودة.
 // =============================================================================
@@ -136,32 +136,25 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             R.id.w_root, ThalabWidgetUpdater.openApp(context, "prayer")
         )
         views.setOnClickPendingIntent(
-            R.id.w_fox, ThalabWidgetUpdater.action(context, "widget_refresh")
+            R.id.w_fox_frame,
+            ThalabWidgetUpdater.openApp(context, "prayer")
         )
         views.setOnClickPendingIntent(
             R.id.w_bell,
             ThalabWidgetUpdater.openApp(context, "notifications")
         )
-        views.setOnClickPendingIntent(
-            R.id.w_refresh,
-            ThalabWidgetUpdater.action(context, "widget_refresh")
-        )
         views.setContentDescription(
             R.id.w_bell,
             ThalabLocale.pick(context, "الإشعارات", "Notifications")
         )
-        views.setContentDescription(
-            R.id.w_refresh,
-            ThalabLocale.pick(context, "تحديث", "Refresh")
-        )
-        ThalabWidgetTheme.visible(views, R.id.w_fox, custom.showFox)
-        for (id in intArrayOf(R.id.w_bell_bg, R.id.w_refresh_bg)) {
+        ThalabWidgetTheme.visible(views, R.id.w_fox_frame, custom.showFox)
+        for (id in intArrayOf(R.id.w_bell_bg)) {
             views.setInt(
                 id, "setBackgroundResource",
                 ThalabWidgetTheme.toolResource(custom)
             )
         }
-        for (id in intArrayOf(R.id.w_bell_icon, R.id.w_refresh_icon)) {
+        for (id in intArrayOf(R.id.w_bell_icon)) {
             ThalabWidgetTheme.tint(views, id, custom.ink)
         }
         val hasData = state.nextName != null && state.nextAtMs > 0L &&

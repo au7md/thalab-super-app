@@ -131,6 +131,11 @@ bool isWidgetPayload(String payload) {
     'qr',
     'sadaqah',
     'rafiqi',
+    'recitations',
+    'alarm',
+    'focus',
+    'notes',
+    'students',
   };
   if (fixed.contains(payload)) return true;
   if (payload.startsWith('adhkar:')) {
@@ -168,7 +173,12 @@ bool isWidgetPayload(String payload) {
 int widgetPayloadTab(String payload) {
   if (payload.startsWith('gallery')) return 1;
   if (payload.startsWith('music')) return 2;
-  if (payload == 'more' || payload == 'qr' || payload == 'sadaqah') {
+  if (payload == 'more' ||
+      payload == 'qr' ||
+      payload == 'alarm' ||
+      payload == 'focus' ||
+      payload == 'notes' ||
+      payload == 'students') {
     return 3;
   }
   return 0;

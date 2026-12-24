@@ -303,6 +303,7 @@ class RecitationsController extends ChangeNotifier {
   /// فتتزامن الآية المكتوبة مع الصوت. فارغة في آية بآية
   /// (هناك الآية معروفة من عنصر القائمة نفسه).
   List<QuranAyahTiming> _surahTimings = const [];
+  int? _verseSyncHold;
   String _surahTimingsKey = '';
   bool _handlingComplete = false;
 
@@ -613,7 +614,17 @@ class RecitationsController extends ChangeNotifier {
     if (current == null || _surahTimings.isEmpty) return;
     if (_surahTimingsKey != current!.key) return;
     final verse = quranVerseAtPosition(_surahTimings, position);
-    if (verse == null || verse == currentVerse) return;
+    if (verse == null) return;
+    // بعد قفزة يدوية لآية: مواضع ما قبل القفزة لا تعيد
+    // المزامنة لآية أخرى حتى يستقر الموضع داخل الهدف.
+    if (_verseSyncHold != null) {
+      if (verse == _verseSyncHold) {
+        _verseSyncHold = null;
+      } else {
+        return;
+      }
+    }
+    if (verse == currentVerse) return;
     currentVerse = verse;
     notifyListeners();
     _pushMediaNotification();
@@ -900,8 +911,9 @@ class RecitationsController extends ChangeNotifier {
       if (targetVerse >= 1 && targetVerse <= quran.getVerseCount(item.surah)) {
         for (final timing in _surahTimings) {
           if (timing.verse == targetVerse) {
-            await player.seek(Duration(milliseconds: timing.startMs));
+            _verseSyncHold = targetVerse;
             currentVerse = targetVerse;
+            await player.seek(Duration(milliseconds: timing.startMs));
             notifyListeners();
             _pushMediaNotification();
             return;

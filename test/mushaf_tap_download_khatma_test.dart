@@ -531,14 +531,14 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('علامة صح المنزّل في قائمة السور وفهرس القارئ، والمزيد ليليًا', (
+  testWidgets('لا صح منزّل في رئيسية السور وصح في فهرس القارئ، والمزيد ليليًا', (
     tester,
   ) async {
     _docsWithPages([1]);
     _seed({'quran_last_page': 1, 'quran_reader_theme': 'dark'});
     await renderScreen(tester, const QuranScreen());
     await _settleReal(tester);
-    expect(find.byKey(const Key('mushaf_downloaded_check_١')), findsOneWidget);
+    expect(find.byKey(const Key('mushaf_downloaded_check_١')), findsNothing);
     await unmountScreen(tester);
 
     await renderScreen(

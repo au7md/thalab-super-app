@@ -49,6 +49,8 @@ import 'features/more/alarm/alarm_ringing.dart';
 import 'features/more/alarm/alarm_screen.dart';
 import 'features/more/alarm/alarm_service.dart';
 import 'features/more/focus/pomodoro_screen.dart';
+import 'features/more/quick_notes_screen.dart';
+import 'features/rafiq/recitations_screen.dart';
 import 'core/vault_visibility.dart';
 import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
@@ -602,6 +604,10 @@ class _MainShellScreenState extends State<MainShellScreen>
       'pomodoro' => const PomodoroProScreen(),
       'alarm' => const AlarmScreen(),
       'qr' => const QrCornerScreen(),
+      'recitations' => const RecitationsScreen(),
+      'focus' => const PomodoroProScreen(),
+      'notes' => const QuickNotesScreen(),
+      'students' => const StudentHubScreen(),
       'sadaqah' => const SadaqahScreen(),
       'age' => const AgeCalculatorScreen(),
       _ when payload.startsWith('adhkar:') => AdhkarHubScreen(

@@ -256,7 +256,6 @@ class _QuranScreenState extends State<QuranScreen>
 
   /// الصفحات المنزّلة فعلًا على الجهاز، لعلامة الصح بجانب
   /// السورة/الجزء المنزّل في القوائم وحالة التنزيل الحقيقية.
-  Set<int> _localPages = const {};
 
   /// المصحف محمّل بالكامل على الجهاز فعلاً (تم التحقق من الملفات لا من العلم فقط)
   bool _offlineReady = false;
@@ -352,7 +351,6 @@ class _QuranScreenState extends State<QuranScreen>
     if (mounted) {
       setState(() {
         _offlineReady = ready;
-        _localPages = pages;
       });
     }
   }
@@ -863,7 +861,6 @@ class _QuranScreenState extends State<QuranScreen>
             ),
           ),
           current: quran.getSurahPages(surahNum).contains(_lastPage),
-          downloaded: mushafSurahDownloaded(_localPages, surahNum),
           isFav: isFavorite,
           onFav: isFavorite ? () => _toggleFavSurah(surahNum) : null,
           onLongPress: () => _toggleFavSurah(surahNum),
@@ -892,7 +889,6 @@ class _QuranScreenState extends State<QuranScreen>
           amiriTitle: false,
           meta: _uiDigits(context, l10n.mushafJuzStartPage(page)),
           current: juzNum == juzNow,
-          downloaded: mushafJuzDownloaded(_localPages, juzNum),
           onTap: () => _openPage(page, surah: firstSurah, verse: firstVerse),
         );
       },
@@ -909,8 +905,6 @@ class _QuranRow extends StatelessWidget {
   final String? trailing;
   final bool current;
 
-  /// منزّلة كاملة على الجهاز: علامة صح بجانبها في القائمة.
-  final bool downloaded;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final bool isFav;
@@ -925,7 +919,6 @@ class _QuranRow extends StatelessWidget {
     this.onLongPress,
     this.trailing,
     this.current = false,
-    this.downloaded = false,
     this.isFav = false,
     this.onFav,
   });
@@ -987,26 +980,6 @@ class _QuranRow extends StatelessWidget {
                         style: titleStyle,
                       ),
               ),
-              if (downloaded) ...[
-                Semantics(
-                  label: l10n.onboardingPromiseOffline,
-                  child: Container(
-                    key: Key('mushaf_downloaded_check_$number'),
-                    width: 24,
-                    height: 24,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: ThalabPalette.sageDeep,
-                    ),
-                    child: const Icon(
-                      Icons.check_rounded,
-                      size: 15,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
               if (current) ...[
                 Flexible(
                   child: Container(
