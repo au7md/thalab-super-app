@@ -69,6 +69,9 @@ void main() {
         'rafiqi',
         'adhkar:masaa',
         'verse:94:6',
+        'verse:1:7',
+        'verse:2:286',
+        'verse:114:6',
       ]) {
         expect(isWidgetPayload(payload), isTrue, reason: payload);
       }
@@ -81,6 +84,21 @@ void main() {
         'adhkar:unknown',
         'verse:999:1',
         'verse:2:999',
+        // مشوّهة/ناقصة: كانت ترمي RangeError في شاشة الفتح.
+        'verse:',
+        'verse:2',
+        'verse:a:b',
+        'verse:999:999',
+        'verse:2:255:extra',
+        'verse:0:1',
+        'verse:2:0',
+        // داخل السقف العام القديم (286) لكن خارج آيات السورة:
+        // الشرح 8 آيات، الفاتحة 7، الناس 6، البقرة 286.
+        'verse:94:9',
+        'verse:1:8',
+        'verse:1:286',
+        'verse:114:7',
+        'verse:2:287',
         'vault:open',
         'https://example.com',
         '',
@@ -94,6 +112,23 @@ void main() {
       expect(widgetPayloadTab('qr'), 3);
       expect(widgetPayloadTab('notifications'), 0);
       expect(widgetPayloadTab('prayer'), 0);
+    });
+
+    test('parseVersePayload يرجع المرجع الصالح وحده بلا رمي', () {
+      expect(parseVersePayload('verse:94:6'), (94, 6));
+      expect(parseVersePayload('verse:2:286'), (2, 286));
+      for (final payload in [
+        'verse:',
+        'verse:2',
+        'verse:a:b',
+        'verse:999:999',
+        'verse:94:9',
+        'verse:1:286',
+        'mushaf',
+        '',
+      ]) {
+        expect(parseVersePayload(payload), isNull, reason: payload);
+      }
     });
 
     test('افتراضي التخصيص هو الكحلي المعتمد بلا سبحة', () {

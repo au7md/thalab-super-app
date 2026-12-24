@@ -421,7 +421,7 @@ extension _PrayerTimesSettingsSheet on _PrayerTimesScreenState {
                                     borderRadius: BorderRadius.circular(18),
                                     onTap: () {
                                       Navigator.of(ctx).push(
-                                        MaterialPageRoute<void>(
+                                        ThalabPageRoute<void>(
                                           builder: (_) =>
                                               const WidgetCustomizationScreen(),
                                         ),

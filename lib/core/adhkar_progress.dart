@@ -160,6 +160,72 @@ abstract final class AdhkarProgress {
     return unified;
   }
 
+  /// يطبّق «التالي» القادم من ويدجت محذوفة: أول [doneCount]
+  /// أذكار بالترتيب مكتملة. العدّات تُكتب بالمفتاح الثابت نفسه
+  /// الذي يكتبه القارئ (لا `hashCode` القديم)، مع دمج أي عدّة
+  /// قديمة/ثابتة موجودة بأخذ الأكبر، فلا ينقص تقدّم مسجّل
+  /// أبدًا: لا عدّة ذكر، ولا عدد المُتمّ في القسم اليوم
+  /// (`max` مع المحفوظ). يعيد عدد المُتمّ الفعلي بعد الدمج.
+  static Future<int> applyWidgetDone(
+    SharedPreferences prefs, {
+    required String categoryKey,
+    required List<DhikrItem> items,
+    required int doneCount,
+    DateTime? now,
+  }) async {
+    final today = dateKey(now ?? DateTime.now());
+    final countsKey = 'adhkar_counts_v1_$categoryKey';
+    final done = doneCount.clamp(0, items.length);
+    final byKey = <String, int>{};
+    final saved = prefs.getString(countsKey) ?? '';
+    final sep = saved.indexOf('|');
+    if (sep > 0 && saved.substring(0, sep) == today) {
+      for (final part in saved.substring(sep + 1).split(',')) {
+        final kv = part.split(':');
+        if (kv.length != 2) continue;
+        final v = int.tryParse(kv[1]);
+        if (v == null || v <= 0) continue;
+        if (v > (byKey[kv[0]] ?? 0)) byKey[kv[0]] = v;
+      }
+    }
+    int effective(DhikrItem item) {
+      final stable = byKey[stableDhikrKey(item.text)] ?? 0;
+      final legacy = byKey[legacyDhikrKey(item.text)] ?? 0;
+      return stable > legacy ? stable : legacy;
+    }
+
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      var count = effective(item);
+      if (i < done && count < item.count) count = item.count;
+      // توحيد على المفتاح الثابت وحده للمعروف، وبقاء أي مدخل
+      // غير معروف كما هو فلا تُحذف بيانات بصمت.
+      byKey.remove(legacyDhikrKey(item.text));
+      if (count > 0) {
+        byKey[stableDhikrKey(item.text)] = count;
+      } else {
+        byKey.remove(stableDhikrKey(item.text));
+      }
+    }
+    final encoded = byKey.entries
+        .where((e) => e.value > 0)
+        .map((e) => '${e.key}:${e.value}')
+        .join(',');
+    await prefs.setString(countsKey, '$today|$encoded');
+    final completed = items
+        .where((item) => effective(item) >= item.count)
+        .length;
+    final previous = prefs.getInt(categoryStoreKey(categoryKey, today)) ?? 0;
+    final merged = completed > previous ? completed : previous;
+    await recordCategoryDone(
+      prefs,
+      categoryKey: categoryKey,
+      doneCount: merged,
+      now: now,
+    );
+    return merged;
+  }
+
   /// يرحّل تقدّم اليوم من الشاشة القديمة (`adhkar_progress_items` بصيغة
   /// `<تبويب>-<hashCode النص>:<نقرات>`) إلى مفاتيح القارئ الموحّد.
   ///

@@ -3842,14 +3842,7 @@
   },
   "backupShareSubject": "Backup - Thalab app",
   "backupCopied": "Data copied to clipboard ✓ (auto-cleared after two minutes)",
-  "backupCreateFailed": "Could not create backup: {error}",
-  "@backupCreateFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "backupCreateFailed": "Could not create the backup",
   "backupSummarySubjects": "Subjects",
   "backupRestoreAction": "Restore",
   "backupPasteFirst": "Paste the backup file content first",

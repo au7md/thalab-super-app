@@ -1,4 +1,4 @@
-// مُجمِّع بحث رفيق: يبني الفهرس مرة واحدة كسولًا ويجمع نتائج
+// مُجمِّع بحث رفيق: يبني الفهرس كسولًا مرة لكل لغة ويجمع نتائج
 // تصنيفات رفيق الثلاثة في ترتيب واحد. مفيش واجهة هنا — الشاشة
 // بتستخدمه.
 
@@ -21,25 +21,32 @@ class UnifiedSearchResults {
 }
 
 class UnifiedSearchController {
-  final UnifiedSearchIndex _index = UnifiedSearchIndex();
-  bool _loaded = false;
+  UnifiedSearchIndex _index = UnifiedSearchIndex();
+  String? _loadedLocaleName;
 
-  /// زمن بناء الفهرس أول مرة بالمللي ثانية — قياس فعلي.
+  /// زمن بناء الفهرس آخر مرة بالمللي ثانية — قياس فعلي.
   int? buildMillis;
 
-  bool get isLoaded => _loaded;
+  bool get isLoaded => _loadedLocaleName != null;
 
-  /// بيبني فهرس الأذكار وأقسام رفيق التسعة مرة واحدة. الآيات مش
+  /// لغة الفهرس الحالي، أو null قبل أول بناء.
+  String? get loadedLocaleName => _loadedLocaleName;
+
+  /// بيبني فهرس الأذكار وأقسام رفيق التسعة مرة لكل لغة: عناوين
+  /// الأقسام وكلماتها من [l10n]، فتبديل العربية/الإنجليزية والشاشة
+  /// مفتوحة يعيد البناء بدل بقاء عناوين اللغة السابقة. الآيات مش
   /// داخلة هنا: ليها فهرسها المشترك (`QuranSearchIndex`) وبتتُسأل
   /// عند كل بحث. لا ملاحظات ولا أدوات ولا إعدادات في هذا الفهرس.
   void ensureLoaded({required AppLocalizations l10n}) {
-    if (_loaded) return;
+    if (_loadedLocaleName == l10n.localeName) return;
     final watch = Stopwatch()..start();
-    _index
+    // فهرس جديد كليًا: مستندات اللغة السابقة لا تبقى مخلوطة
+    // بالجديدة ولا تتضاعف عند كل تبديل.
+    _index = UnifiedSearchIndex()
       ..addAll(adhkarSearchDocs(l10n: l10n))
       ..addAll(rafiqSectionSearchDocs(l10n));
     buildMillis = watch.elapsedMilliseconds;
-    _loaded = true;
+    _loadedLocaleName = l10n.localeName;
   }
 
   /// بحث واحد: نتائج كل تصنيف في مكانه، وبحد [perKind] لكل تصنيف،

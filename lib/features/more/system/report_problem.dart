@@ -13,6 +13,7 @@ import '../../../core/error_log.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import 'error_log_screen.dart';
+import '../../../core/transitions.dart';
 
 enum _ReportAction { cancel, prepare, viewLog }
 
@@ -147,7 +148,7 @@ Future<void> showReportProblemSheet(BuildContext context) async {
 
   if (action == _ReportAction.viewLog) {
     await navigator.push(
-      MaterialPageRoute<void>(builder: (_) => const ErrorLogScreen()),
+      ThalabPageRoute<void>(builder: (_) => const ErrorLogScreen()),
     );
     return;
   }

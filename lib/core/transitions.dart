@@ -2,8 +2,8 @@
 //
 // ثلاث حركات فقط، كلٌّ في مكانها:
 // - SharedAxis: التنقّل العادي بين الشاشات (أفقي، يحترم اتجاه
-//   اللغة)، وهو انتقال الثيم الافتراضي فيسري على كل مسار في
-//   التطبيق حتى الشاشات التي تدفع MaterialPageRoute بنفسها.
+//   اللغة)، وهو انتقال الثيم الافتراضي، وكل دفعات الشاشات تمر
+//   بـThalabPageRoute فتأخذ المدد نفسها من أي مدخل فُتحت.
 // - OpenContainer: البطاقة التي تتمدد لتصبح شاشة كاملة.
 // - Hero: العنصر نفسه ظاهر في الشاشتين فيسافر بينهما.
 //
@@ -40,8 +40,9 @@ abstract final class ThalabTransitions {
   );
 }
 
-/// يجعل كل MaterialPageRoute في التطبيق SharedAxis هادئًا،
-/// وفوريًا تمامًا مع تقليل الحركة.
+/// يجعل أي مسار مادي يصل للثيم SharedAxis هادئًا، وفوريًا
+/// تمامًا مع تقليل الحركة. دفعات التطبيق نفسها على
+/// [ThalabPageRoute] لتوحيد المدد أيضًا، لا الحركة وحدها.
 class ThalabPageTransitionsBuilder extends PageTransitionsBuilder {
   const ThalabPageTransitionsBuilder();
 
@@ -67,27 +68,44 @@ class ThalabPageTransitionsBuilder extends PageTransitionsBuilder {
 /// مسار صفحة بنظام الثعلب: SharedAxis أفقي للتنقّل العادي،
 /// وscaled للشاشات الحوارية الكاملة (كشاشة الأذان)، وفوري
 /// مع تقليل الحركة.
-class ThalabPageRoute<T> extends PageRouteBuilder<T> {
+///
+/// يرث [MaterialPageRoute] قصدًا: دلالات المسار المادي نفسها
+/// (حفظ الحالة، لقطات الانتقال، إيماءات الرجوع) تبقى كما هي،
+/// والموحَّد هنا هو الحركة ومددها فقط — فاستبداله بأي دفع
+/// مادي مباشر لا يغيّر سلوك الشاشة، ويمنع اختلاف الحركة
+/// بحسب المدخل الذي فُتحت منه.
+class ThalabPageRoute<T> extends MaterialPageRoute<T> {
   ThalabPageRoute({
-    required WidgetBuilder builder,
+    required super.builder,
     super.fullscreenDialog = false,
-    SharedAxisTransitionType type = SharedAxisTransitionType.horizontal,
+    this.type = SharedAxisTransitionType.horizontal,
     super.settings,
-  }) : super(
-         pageBuilder: (context, _, __) => builder(context),
-         transitionDuration: ThalabTransitions.page,
-         reverseTransitionDuration: ThalabTransitions.pageReverse,
-         transitionsBuilder: (context, animation, secondary, child) {
-           if (ThalabTransitions.reduced(context)) return child;
-           return SharedAxisTransition(
-             animation: animation,
-             secondaryAnimation: secondary,
-             transitionType: type,
-             fillColor: Colors.transparent,
-             child: child,
-           );
-         },
-       );
+  });
+
+  final SharedAxisTransitionType type;
+
+  @override
+  Duration get transitionDuration => ThalabTransitions.page;
+
+  @override
+  Duration get reverseTransitionDuration => ThalabTransitions.pageReverse;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (ThalabTransitions.reduced(context)) return child;
+    return SharedAxisTransition(
+      animation: animation,
+      secondaryAnimation: secondaryAnimation,
+      transitionType: type,
+      fillColor: Colors.transparent,
+      child: child,
+    );
+  }
 }
 
 /// بطاقة تتمدد لتصبح شاشة (OpenContainer) بشكل البطاقة نفسه:

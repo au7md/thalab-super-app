@@ -7665,9 +7665,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Data copied to clipboard ✓ (auto-cleared after two minutes)';
 
   @override
-  String backupCreateFailed(String error) {
-    return 'Could not create backup: $error';
-  }
+  String get backupCreateFailed => 'Could not create the backup';
 
   @override
   String get backupSummarySubjects => 'Subjects';

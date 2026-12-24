@@ -25,6 +25,7 @@ import 'prayer_times_screen.dart';
 import 'prayer_times_ui.dart';
 import 'quran_screen.dart';
 import 'tasbih_screen.dart';
+import '../../core/transitions.dart';
 
 /// «رفيقي»: رفيق يومي منظم بلا تكرار. خطوة تالية واحدة
 /// حقيقية من مسار يومك (أول ما لم يكتمل بترتيب الفترة)،
@@ -391,7 +392,7 @@ class _RafiqiScreenState extends State<RafiqiScreen>
   }
 
   Future<void> _open(Widget screen) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    await Navigator.push(context, ThalabPageRoute(builder: (_) => screen));
     if (mounted) _refresh();
   }
 

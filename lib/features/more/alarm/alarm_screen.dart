@@ -9,6 +9,7 @@ import 'alarm_editor.dart';
 import 'alarm_models.dart';
 import 'alarm_service.dart';
 import 'alarm_sounds.dart';
+import '../../../core/transitions.dart';
 
 class AlarmScreen extends StatefulWidget {
   const AlarmScreen({super.key});
@@ -86,7 +87,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
   Future<void> _edit([FoxAlarm? alarm]) async {
     final result = await Navigator.push<FoxAlarm>(
       context,
-      MaterialPageRoute(builder: (_) => AlarmEditorScreen(initial: alarm)),
+      ThalabPageRoute(builder: (_) => AlarmEditorScreen(initial: alarm)),
     );
     if (result == null || !mounted) return;
     final index = _alarms.indexWhere((a) => a.id == result.id);
@@ -215,7 +216,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
   Future<void> _openSystem() async {
     final settings = await Navigator.push<AlarmSettings>(
       context,
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) =>
             AlarmSystemScreen(settings: _settings, history: _history),
       ),

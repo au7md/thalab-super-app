@@ -199,6 +199,8 @@ extension MusicControllerLibrary on MusicController {
     bool restoreLast = false,
     bool silent = false,
   }) async {
+    final gen = ++_libraryLoadGen;
+    bool stale() => gen != _libraryLoadGen;
     if (!silent) {
       isLoading = true;
       _notify();
@@ -212,110 +214,122 @@ extension MusicControllerLibrary on MusicController {
     } catch (e) {
       debugPrint('music_controller.dart: requestAudioPermission failed: $e');
     }
+    if (stale()) return;
     permissionDenied = !granted;
 
     final collected = <ThalabAudioTrack>[];
     final seenPaths = <String>{};
     final deviceRecNames = <String>{};
+    var deviceScanFailed = false;
 
     if (granted) {
       try {
         final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>(
           'getDeviceAudios',
         );
+        if (stale()) return;
         for (final item in raw ?? <dynamic>[]) {
-          if (item is! Map) continue;
-          final path = item['path']?.toString() ?? '';
-          final uri = item['uri']?.toString() ?? '';
-          // مقطع بلا مسار خام لكن برابط محتوى صالح يُشغَّل بالرابط؛
-          // إسقاطه كان يخفي صوتيات موجودة فعلًا في مكتبة الجهاز.
-          final dedupeKey = uri.isNotEmpty ? uri : path;
-          if (dedupeKey.isEmpty || !seenPaths.add(dedupeKey)) continue;
-          final folder =
-              item['folder']?.toString() ?? _l10n.musicFolderAudioFiles;
-          final isRec = folder == 'Thalab Recordings';
-          if (isRec) deviceRecNames.add(AudioStudioUtils.bookmarkKey(path));
-          // الفنان/الألبوم من وسوم الملف نفسه؛ التسجيلات بلا وسوم صادقة.
-          final artist = isRec ? '' : sanitizeAudioMeta(item['artist']);
-          final album = isRec ? '' : sanitizeAudioMeta(item['album']);
-          collected.add(
-            ThalabAudioTrack(
-              id: item['id']?.toString() ?? path,
-              title: cleanAudioTitle(
-                item['title']?.toString() ?? _l10n.musicFallbackTrackTitle,
-              ),
-              subtitle: isRec
-                  ? _l10n.musicRecordingsSubtitle
-                  : (artist.isEmpty ? folder : artist),
-              folder: folder,
-              path: path,
-              uri: uri,
-              durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
-              dateAdded: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
-              sourceType: isRec ? 'recording' : 'device',
-              sizeBytes: (item['size'] as num?)?.toInt() ?? 0,
-              artist: artist,
-              album: album,
-            ),
-          );
+          // عنصر واحد مشوّه لا يُفرغ المكتبة: فكّ متسامح لكل
+          // عنصر على حدة، والسليم حوله يظهر كما هو.
+          try {
+            final track = trackFromDeviceAudioItem(
+              item,
+              fallbackFolder: _l10n.musicFolderAudioFiles,
+              fallbackTitle: _l10n.musicFallbackTrackTitle,
+              recordingsSubtitle: _l10n.musicRecordingsSubtitle,
+            );
+            if (track == null) continue;
+            final dedupeKey = track.uri.isNotEmpty ? track.uri : track.path;
+            if (!seenPaths.add(dedupeKey)) continue;
+            if (track.folder == 'Thalab Recordings') {
+              deviceRecNames.add(AudioStudioUtils.bookmarkKey(track.path));
+            }
+            collected.add(track);
+          } catch (e) {
+            ErrorLog.instance.record(
+              'music: library item decode failed',
+              StackTrace.current,
+              kind: 'music',
+              where: 'music:library-item-decode',
+              errorType: '${e.runtimeType}',
+            );
+          }
         }
       } catch (e) {
+        deviceScanFailed = true;
         ErrorLog.instance.record(
-          'music: library item restore failed',
+          'music: library device scan failed',
           StackTrace.current,
           kind: 'music',
-          where: 'music:library-restore-item',
+          where: 'music:library-device-scan',
           errorType: '${e.runtimeType}',
         );
       }
     }
+    if (stale()) return;
 
     try {
       final dir = await getApplicationDocumentsDirectory();
-      // تسجيلات قديمة داخل التطبيق فقط (بدون نسخة عامة)
-      final recDir = Directory('${dir.path}/voice_recordings');
-      if (await recDir.exists()) {
-        for (final f in recDir.listSync().whereType<File>()) {
-          if (!seenPaths.add(f.path)) continue;
-          final key = AudioStudioUtils.bookmarkKey(f.path);
-          if (deviceRecNames.contains(key)) continue;
-          final st = f.statSync();
-          collected.add(
-            ThalabAudioTrack(
-              id: f.path,
-              title: key,
-              subtitle: _l10n.musicRecordingsSubtitle,
-              folder: 'Thalab Recordings',
-              path: f.path,
-              durationSeconds: 0,
-              dateAdded: st.modified.millisecondsSinceEpoch,
-              sourceType: 'recording',
-              sizeBytes: st.size,
-            ),
-          );
+      if (stale()) return;
+      // تسجيلات قديمة داخل التطبيق فقط (بدون نسخة عامة)،
+      // ومقاطع مستخرجة من الفيديو (من المعرض). ملف واحد
+      // يفشل فحصه لا يُسقط بقية المسح المحلي.
+      Future<void> scanLocalDir(
+        String name, {
+        required String folder,
+        required String subtitle,
+        required String sourceType,
+        required bool skipDeviceRecordings,
+      }) async {
+        final localDir = Directory('${dir.path}/$name');
+        if (!await localDir.exists()) return;
+        for (final f in localDir.listSync().whereType<File>()) {
+          try {
+            if (!seenPaths.add(f.path)) continue;
+            final key = AudioStudioUtils.bookmarkKey(f.path);
+            if (skipDeviceRecordings && deviceRecNames.contains(key)) {
+              continue;
+            }
+            final st = f.statSync();
+            collected.add(
+              ThalabAudioTrack(
+                id: f.path,
+                title: key,
+                subtitle: subtitle,
+                folder: folder,
+                path: f.path,
+                durationSeconds: 0,
+                dateAdded: st.modified.millisecondsSinceEpoch,
+                sourceType: sourceType,
+                sizeBytes: st.size,
+              ),
+            );
+          } catch (e) {
+            ErrorLog.instance.record(
+              'music: local library file scan failed',
+              StackTrace.current,
+              kind: 'music',
+              where: 'music:library-local-file',
+              errorType: '${e.runtimeType}',
+            );
+          }
         }
       }
-      // مقاطع صوت مستخرجة من الفيديو (من المعرض)
-      final extDir = Directory('${dir.path}/extracted_audios');
-      if (await extDir.exists()) {
-        for (final f in extDir.listSync().whereType<File>()) {
-          if (!seenPaths.add(f.path)) continue;
-          final st = f.statSync();
-          collected.add(
-            ThalabAudioTrack(
-              id: f.path,
-              title: AudioStudioUtils.bookmarkKey(f.path),
-              subtitle: _l10n.musicExtractedSubtitle,
-              folder: 'Thalab Extracted',
-              path: f.path,
-              durationSeconds: 0,
-              dateAdded: st.modified.millisecondsSinceEpoch,
-              sourceType: 'extracted',
-              sizeBytes: st.size,
-            ),
-          );
-        }
-      }
+
+      await scanLocalDir(
+        'voice_recordings',
+        folder: 'Thalab Recordings',
+        subtitle: _l10n.musicRecordingsSubtitle,
+        sourceType: 'recording',
+        skipDeviceRecordings: true,
+      );
+      await scanLocalDir(
+        'extracted_audios',
+        folder: 'Thalab Extracted',
+        subtitle: _l10n.musicExtractedSubtitle,
+        sourceType: 'extracted',
+        skipDeviceRecordings: false,
+      );
     } catch (e) {
       // فشل مسح مجلد: مكتبة ناقصة في العرض، والمستخدم مش هيعرف.
       ErrorLog.instance.record(
@@ -326,7 +340,15 @@ extension MusicControllerLibrary on MusicController {
         errorType: '${e.runtimeType}',
       );
     }
+    if (stale()) return;
 
+    if (deviceScanFailed && tracks.isNotEmpty) {
+      // فشل كلي في مسح الجهاز مع مكتبة سابقة معروضة: إبقاء
+      // السابقة أصدق من إفراغها بمحلية وحدها وكأن الجهاز خالٍ.
+      isLoading = false;
+      _notify();
+      return;
+    }
     collected.sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
     tracks = collected;
     // لا تنظيف تلقائي لإحصاء مقاطع غائبة عن هذه القراءة: غياب مؤقت

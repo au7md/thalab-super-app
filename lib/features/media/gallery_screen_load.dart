@@ -9,26 +9,36 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     if (!silent) {
       _refresh(() => _isLoading = true);
     }
-    final prefs = await SharedPreferences.getInstance();
-    final savedFavs = (prefs.getStringList(_GalleryScreenState._favKey) ?? [])
-        .toSet();
-    final savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
-    final savedCols = (prefs.getInt('gallery_grid_cols') ?? 3)
-        .clamp(2, 6)
-        .toInt();
-    final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
-    final savedGrouping =
-        GalleryGrouping.values[(prefs.getInt('gallery_grouping') ?? 0).clamp(
-          0,
-          GalleryGrouping.values.length - 1,
-        )];
-    final savedAlbumSort =
-        GalleryAlbumSort.values[(prefs.getInt('gallery_album_sort') ?? 0).clamp(
-          0,
-          GalleryAlbumSort.values.length - 1,
-        )];
+    late final SharedPreferences prefs;
+    late final PermissionState ps;
+    late final Set<String> savedFavs;
+    late final GalleryTags savedTags;
+    late final int savedCols;
+    late final int savedSortIdx;
+    late final GalleryGrouping savedGrouping;
+    late final GalleryAlbumSort savedAlbumSort;
+    try {
+      prefs = await SharedPreferences.getInstance();
+      savedFavs = (prefs.getStringList(_GalleryScreenState._favKey) ?? [])
+          .toSet();
+      savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
+      savedCols = (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
+      savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
+      savedGrouping =
+          GalleryGrouping.values[(prefs.getInt('gallery_grouping') ?? 0).clamp(
+            0,
+            GalleryGrouping.values.length - 1,
+          )];
+      savedAlbumSort =
+          GalleryAlbumSort.values[(prefs.getInt('gallery_album_sort') ?? 0)
+              .clamp(0, GalleryAlbumSort.values.length - 1)];
 
-    final ps = await PhotoManager.requestPermissionExtend();
+      ps = await PhotoManager.requestPermissionExtend();
+    } catch (e) {
+      debugPrint('gallery permission load failed: $e');
+      if (mounted) _refresh(() => _isLoading = false);
+      return;
+    }
     if (!ps.isAuth && !ps.hasAccess) {
       if (!mounted) return;
       _refresh(() {
@@ -72,6 +82,7 @@ extension _GalleryScreenLoad on _GalleryScreenState {
         }
       }
 
+      final loadedFromPath = loaded.length;
       // لو الفهرس لسه ما شافش أصل اتحفظ دلوقتي، نحتفظ بيه في القائمة
       if (loaded.isNotEmpty || _recentSaves.isNotEmpty) {
         final ids = loaded.map((a) => a.id).toSet();
@@ -117,6 +128,7 @@ extension _GalleryScreenLoad on _GalleryScreenState {
         _isLimited = ps == PermissionState.limited;
         _allPath = allPath;
         _allAssets = loaded;
+        _allLoadedFromPath = loadedFromPath;
         _allTotal = total;
         _imageTotal = imgs;
         _videoTotal = vids;
@@ -174,7 +186,7 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     if (_loadingMore) return;
     final inAlbum = _selectedCategory == 3 && _selectedAlbum != null;
     final path = inAlbum ? _selectedAlbum!.path : _allPath;
-    final have = inAlbum ? _albumAssets.length : _allAssets.length;
+    final have = inAlbum ? _albumLoadedFromPath : _allLoadedFromPath;
     final total = inAlbum ? _albumTotal : _allTotal;
     if (path == null || have >= total) return;
     _loadingMore = true;
@@ -183,6 +195,11 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       final more = await path.getAssetListRange(start: have, end: end);
       if (!mounted) return;
       _refresh(() {
+        if (inAlbum) {
+          _albumLoadedFromPath = end;
+        } else {
+          _allLoadedFromPath = end;
+        }
         final target = inAlbum ? _albumAssets : _allAssets;
         final known = target.map((e) => e.id).toSet();
         target.addAll(more.where((e) => !known.contains(e.id)));
@@ -198,7 +215,7 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     final inAlbum = _selectedCategory == 3 && _selectedAlbum != null;
     var guard = 0;
     while (mounted && guard++ < 80) {
-      final have = inAlbum ? _albumAssets.length : _allAssets.length;
+      final have = inAlbum ? _albumLoadedFromPath : _allLoadedFromPath;
       final total = inAlbum ? _albumTotal : _allTotal;
       if (have >= total || _loadingMore) break;
       await _loadMore();
@@ -231,6 +248,7 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     if (!mounted) return;
     _refresh(() {
       _albumAssets = list;
+      _albumLoadedFromPath = list.length;
       _albumTotal = total;
     });
   }

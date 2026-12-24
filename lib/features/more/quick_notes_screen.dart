@@ -18,6 +18,9 @@ import '../../l10n/app_localizations.dart';
 import 'more_corner_design.dart';
 import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
+import '../../core/arabic_text.dart';
+
+import 'dart:math' as math;
 
 /// مفتاح حفظ الملاحظات (JSON) وحدود حماية التخزين.
 const quickNotesPrefsKey = 'more_quick_notes_v1';
@@ -136,7 +139,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
     if (q.isEmpty) return _notes;
     return [
       for (final n in _notes)
-        if (n.text.contains(q)) n,
+        if (normalizeArabic(n.text).contains(normalizeArabic(q))) n,
     ];
   }
 
@@ -195,7 +198,7 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
     Haptics.selectionClick();
     final now = DateTime.now().millisecondsSinceEpoch;
     final note = QuickNote(
-      id: '$now-${_notes.length}',
+      id: '$now-${math.Random().nextInt(1 << 32)}',
       text: text,
       pinned: false,
       createdAtMs: now,

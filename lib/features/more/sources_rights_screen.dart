@@ -13,6 +13,7 @@ import '../../core/muezzin_catalog.dart';
 import '../../l10n/app_localizations.dart';
 import 'licenses_screen.dart';
 import 'more_corner_design.dart';
+import '../../core/transitions.dart';
 
 /// شاشة «المصادر والحقوق»: تسمّي المؤذنين المدمجين ومقاطع منبّه
 /// قبل الفجر الثلاثة، وتوضح إن التطبيق مجاني وغير ربحي، وتذكر
@@ -20,9 +21,8 @@ import 'more_corner_design.dart';
 /// التراخيص الكاملة للمكتبات. ويُفصح عن جلب صفحات المصحف
 /// والتلاوة من خوادم خارجية عند الطلب وما يعنيه ذلك للخصوصية.
 void showSourcesRights(BuildContext context) {
-  Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const SourcesRightsScreen()));
+  Navigator.of(context)
+      .push(ThalabPageRoute<void>(builder: (_) => const SourcesRightsScreen()));
 }
 
 class SourcesRightsScreen extends StatelessWidget {

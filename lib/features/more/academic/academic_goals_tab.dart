@@ -957,7 +957,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab>
               ),
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(
+                ThalabPageRoute(
                   builder: (_) => PomodoroProScreen(initialSubject: name),
                 ),
               ),

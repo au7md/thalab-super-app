@@ -12,7 +12,7 @@ Future<void> openTrimmerFor(
   if (!context.mounted) return;
   final saved = await Navigator.push<bool>(
     context,
-    MaterialPageRoute<bool>(
+    ThalabPageRoute<bool>(
       builder: (_) => AudioTrimmerStudioScreen(
         filePath: track.path,
         initialTitle: c.titleOf(track),

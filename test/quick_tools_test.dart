@@ -147,7 +147,7 @@ void main() {
     await tester.tap(find.text('حاسبة العمر'));
     await tester.pumpAndSettle();
     expect(find.text('حاسبة العمر الدقيق'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
   });
 

@@ -168,7 +168,8 @@ abstract final class WidgetSnapshotService {
     }
 
     // أذكار: «التالي» من الويدجت أكمل أذكارًا بالترتيب؛ تُزرع
-    // عدّاتها كاملة في مفتاح القارئ نفسه فلا يرجع القارئ للخلف.
+    // عدّاتها كاملة في مفتاح القارئ نفسه وبالمفتاح الثابت الذي
+    // يكتبه، وبأخذ الأكبر دائمًا فلا يرجع التقدّم للخلف أبدًا.
     final adhkarKey = actions['adhkarKey'] as String?;
     final adhkarDone = (actions['adhkarDone'] as num?)?.toInt() ?? 0;
     final adhkarDay = actions['adhkarDay'] as String?;
@@ -177,41 +178,12 @@ abstract final class WidgetSnapshotService {
         adhkarDay == '${now.year}-${now.month}-${now.day}') {
       final items = _adhkarItems(adhkarKey);
       if (items.isNotEmpty) {
-        final done = adhkarDone.clamp(0, items.length);
-        final countsKey = 'adhkar_counts_v1_$adhkarKey';
-        final dateKey = '${now.year}-${now.month}-${now.day}';
-        final byHash = <String, int>{};
-        final saved = prefs.getString(countsKey) ?? '';
-        final sep = saved.indexOf('|');
-        if (sep > 0 && saved.substring(0, sep) == dateKey) {
-          for (final part in saved.substring(sep + 1).split(',')) {
-            final kv = part.split(':');
-            if (kv.length == 2) {
-              byHash[kv[0]] = int.tryParse(kv[1]) ?? 0;
-            }
-          }
-        }
-        for (var i = 0; i < done; i++) {
-          final hash = items[i].text.hashCode.toString();
-          if ((byHash[hash] ?? 0) < items[i].count) {
-            byHash[hash] = items[i].count;
-          }
-        }
-        final encoded = byHash.entries
-            .where((e) => e.value > 0)
-            .map((e) => '${e.key}:${e.value}')
-            .join(',');
-        await prefs.setString(countsKey, '$dateKey|$encoded');
-        final completed = items
-            .where(
-              (item) =>
-                  (byHash[item.text.hashCode.toString()] ?? 0) >= item.count,
-            )
-            .length;
-        await AdhkarProgress.recordCategoryDone(
+        await AdhkarProgress.applyWidgetDone(
           prefs,
           categoryKey: adhkarKey,
-          doneCount: completed,
+          items: items,
+          doneCount: adhkarDone,
+          now: now,
         );
       }
     }

@@ -7625,9 +7625,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)';
 
   @override
-  String backupCreateFailed(String error) {
-    return 'تعذر إنشاء النسخة: $error';
-  }
+  String get backupCreateFailed => 'تعذر إنشاء النسخة الاحتياطية';
 
   @override
   String get backupSummarySubjects => 'المواد';

@@ -165,7 +165,7 @@ extension _HijriDayDetails on _HijriEventsScreenState {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
+                    ThalabPageRoute<void>(
                       builder: (_) => QuranScreen(
                         initialPage: quran.getSurahPages(18).first,
                       ),
@@ -186,7 +186,7 @@ extension _HijriDayDetails on _HijriEventsScreenState {
                 Navigator.pop(ctx);
                 Navigator.push(
                   context,
-                  MaterialPageRoute<void>(
+                  ThalabPageRoute<void>(
                     builder: (_) =>
                         const AdhkarHubScreen(initialCategoryKey: 'masaa'),
                   ),

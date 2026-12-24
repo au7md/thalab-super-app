@@ -82,7 +82,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                   final assets = _selected.values.toList();
                   await Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    ThalabPageRoute(
                       builder: (_) => GalleryCollageScreen(assets: assets),
                     ),
                   );
@@ -299,7 +299,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             if (v == 'trash') {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const GalleryTrashScreen()),
+                ThalabPageRoute(builder: (_) => const GalleryTrashScreen()),
               ).then((_) {
                 if (mounted) _loadAssets(silent: true);
               });

@@ -12,6 +12,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import 'more_corner_design.dart';
+import '../../core/transitions.dart';
 
 bool _registered = false;
 
@@ -95,7 +96,7 @@ void showThalabLicenses(BuildContext context) {
   registerThalabLicenses();
   Navigator.of(
     context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const ThalabLicensesScreen()));
+  ).push(ThalabPageRoute<void>(builder: (_) => const ThalabLicensesScreen()));
 }
 
 class ThalabLicensesScreen extends StatefulWidget {

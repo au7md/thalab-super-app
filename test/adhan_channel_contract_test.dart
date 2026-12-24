@@ -237,9 +237,20 @@ void main() {
     // ترك ظهر build84 بلا منبّه. الإقلاع نفسه يعيد الجدولة دائمًا،
     // والمنبّه المتكامل مستقل عنه فلا يمنع أحدهما الآخر.
     final main = File('lib/main.dart').readAsStringSync();
-    expect(main, contains('.resyncFromSavedLocation()'));
-    expect(main, contains("where: 'boot:adhan-resync'"));
-    expect(main, contains("where: 'boot:alarm-sync'"));
+    expect(
+      main,
+      contains(
+        'resyncAdhan: RafiqNotificationsService.instance.resyncFromSavedLocation',
+      ),
+    );
+    expect(
+      File('lib/core/boot_services.dart').readAsStringSync(),
+      contains("'adhan-resync'"),
+    );
+    expect(
+      File('lib/core/boot_services.dart').readAsStringSync(),
+      contains("'alarm-sync'"),
+    );
     final splash = File('lib/features/onboarding/splash_screen.dart')
         .readAsStringSync();
     expect(splash, isNot(contains('bootFinished')));

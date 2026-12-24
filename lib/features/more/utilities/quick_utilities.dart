@@ -20,6 +20,7 @@ import '../more_corner_design.dart';
 import 'quick_tools_math.dart';
 import 'tool_kit.dart';
 import '../../../core/error_log.dart';
+import '../../../core/transitions.dart';
 
 part 'quick_tool_bodies.dart';
 part 'quick_tool_bodies_password.dart';
@@ -45,7 +46,7 @@ class QuickUtilitiesSheet {
 
   static void _open(BuildContext context, Widget screen) {
     Haptics.selectionClick();
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    Navigator.push(context, ThalabPageRoute(builder: (_) => screen));
   }
 }
 

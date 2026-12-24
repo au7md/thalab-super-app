@@ -358,7 +358,7 @@ class MoreCornerHeader extends StatelessWidget {
               side: BorderSide(color: ThalabPalette.border(context)),
             ),
             child: IconButton(
-              icon: const Icon(Icons.arrow_forward_rounded),
+              icon: const Icon(Icons.arrow_back_rounded),
               color: ThalabPalette.text(context),
               onPressed: () => Navigator.maybePop(context),
             ),

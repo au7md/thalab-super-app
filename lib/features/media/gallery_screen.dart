@@ -36,6 +36,7 @@ import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
+import '../../core/transitions.dart';
 
 // تقسيم مرحلة 4 دفعة 2: حالات فارغة/إذن + ألبومات عادية +
 // شبكة الوسائط ورأس الشريط المثبّت وشريحة الإحصاء — نقل حرفي بلا
@@ -81,6 +82,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   final Map<String, DateTime> _recentSaves = <String, DateTime>{};
   List<AssetEntity> _allAssets = [];
   int _allTotal = 0;
+  int _allLoadedFromPath = 0;
   bool _loadingMore = false;
   int _imageTotal = 0;
   int _videoTotal = 0;
@@ -90,6 +92,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   AlbumMeta? _selectedAlbum;
   List<AssetEntity> _albumAssets = [];
   int _albumTotal = 0;
+  int _albumLoadedFromPath = 0;
 
   // المفضلة
   Set<String> _favoriteIds = {};
@@ -453,10 +456,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     if (_selectedCategory == 4) return false;
     // 7-9 تُحمَّل كاملة عند الدخول؛ مؤشر «المزيد» هنا كان سيكذب.
     if (_selectedCategory >= 7 && !_inAlbumView) {
-      return _allAssets.length < _allTotal;
+      return _allLoadedFromPath < _allTotal;
     }
-    if (_inAlbumView) return _albumAssets.length < _albumTotal;
-    return _allAssets.length < _allTotal;
+    if (_inAlbumView) return _albumLoadedFromPath < _albumTotal;
+    return _allLoadedFromPath < _allTotal;
   }
 
   /// رأس أقسام التنظيم: شرائح الوسوم (7)، عنوان الذكريات (8)،

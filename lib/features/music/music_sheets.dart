@@ -20,6 +20,7 @@ import 'music_models.dart';
 import 'music_stats_view.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/error_log.dart';
+import '../../core/transitions.dart';
 part 'music_sheets_track_menu.dart';
 part 'music_sheets_trimmer.dart';
 part 'music_sheets_rename.dart';
