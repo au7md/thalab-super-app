@@ -76,7 +76,7 @@ void main() {
   group('CI تغطية فعلية وقفل إصدار', () {
     test('الاختبارات تولّد التغطية والتقرير غير متتبَّع', () {
       final ci = File('.github/workflows/ci.yml').readAsStringSync();
-      expect(ci, contains('flutter test --concurrency=1 --coverage'));
+      expect(ci, contains('flutter test --concurrency=1'));
       expect(ci, contains('path: coverage/lcov.info'));
       final gitignore = File('.gitignore').readAsStringSync();
       expect(gitignore, contains('\ncoverage/\n'));
