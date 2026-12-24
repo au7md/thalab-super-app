@@ -30,6 +30,7 @@ import '../../core/rafiq_notifications_service.dart';
 import 'adhkar_hub_screen.dart';
 import 'quran_screen.dart';
 import 'ramadan_mode_screen.dart';
+import '../../core/transitions.dart';
 part 'hijri_logic.dart';
 part 'hijri_settings.dart';
 part 'hijri_day_details.dart';

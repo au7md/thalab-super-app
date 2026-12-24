@@ -71,7 +71,7 @@ void main() {
     );
   });
 
-  test('verify_apk يثبّت بصمة الشهادة و20 ملف mp3', () {
+  test('verify_apk يثبّت بصمة الشهادة و18 ملف mp3 بلا انحراف', () {
     final verify = read('tools/verify_apk.sh');
     expect(
       verify,
@@ -79,8 +79,26 @@ void main() {
         '8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49',
       ),
     );
-    expect(verify, contains('-eq 20'));
-    expect(verify, isNot(contains('-eq 21')));
+    // 14 أذان + 3 قبل الفجر + صوت منبّه واحد مدمج (الأربعة
+    // الباقية تُنزَّل). الرقم واحد في السكربت والوثائق والواقع:
+    // كان السكربت يطلب 20 والـworkflow يقول 17 والملفات 18،
+    // فبوابة الإصدار الموقّع كانت ستفشل دائمًا.
+    expect(verify, contains('-eq 18'));
+    expect(verify, isNot(contains('-eq 20')));
+    expect(verify, contains('18 ملف mp3'));
+    final release = read('docs/RELEASE.md');
+    expect(release, contains('18 ملف mp3'));
+    expect(release, isNot(contains('20 ملف mp3')));
+    final workflow = read('.github/workflows/release-signed-apk.yml');
+    expect(workflow, contains('18 ملف mp3'));
+    expect(workflow, isNot(contains('17 ملف mp3')));
+    expect(workflow, isNot(contains('20 ملف mp3')));
+    final rawMp3 = Directory('android/app/src/main/res/raw')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.mp3'))
+        .length;
+    expect(rawMp3, 18);
   });
 
   test('صلاحيات release: البناء قراءة والكتابة للـdraft وحده', () {

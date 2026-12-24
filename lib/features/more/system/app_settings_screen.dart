@@ -29,6 +29,7 @@ import 'report_problem.dart';
 import '../sources_rights_screen.dart';
 import 'update_banner.dart';
 import 'widget_customization_screen.dart';
+import '../../../core/transitions.dart';
 
 part 'app_settings_appearance_part.dart';
 
@@ -508,7 +509,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         showSourcesRights(context);
       case SettingsDestination.widgetCustomization:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
+          ThalabPageRoute<void>(
             builder: (_) => const WidgetCustomizationScreen(),
           ),
         );
@@ -885,7 +886,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           l10n.settingsWidgetsTitle,
           l10n.settingsWidgetsSub,
           () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            ThalabPageRoute<void>(
               builder: (_) => const WidgetCustomizationScreen(),
             ),
           ),

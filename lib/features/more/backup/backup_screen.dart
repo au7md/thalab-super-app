@@ -21,6 +21,17 @@ import '../vault2/vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
 import '../../../core/error_log.dart';
 
+/// اسم ملف النسخة المؤقت: بالثواني وأجزائها حتى لا تتصادم
+/// نسختان في الدقيقة نفسها على الملف نفسه.
+@visibleForTesting
+String backupExportFileName(DateTime now, {bool encrypted = false}) {
+  String p(int v) => v.toString().padLeft(2, '0');
+  final millis = now.millisecond.toString().padLeft(3, '0');
+  final suffix = encrypted ? '-encrypted' : '';
+  return 'thalab-backup-${now.year}${p(now.month)}${p(now.day)}'
+      '-${p(now.hour)}${p(now.minute)}${p(now.second)}-$millis$suffix.json';
+}
+
 /// النسخ الاحتياطي بلغة «لوحة حية»: كارت حالة صادق (آخر نسخة
 /// ووقتها وتشفيرها)، تصدير فعلي مشاركةً ملفًا أو نسخًا للحافظة
 /// مع تشفير افتراضي بكلمة مرور، واستيراد فعلي من ملف الجهاز أو بلصق
@@ -122,11 +133,41 @@ class _BackupScreenState extends State<BackupScreen> {
       ..showSnackBar(SnackBar(content: Text(m)));
   }
 
-  String _fileName({bool encrypted = false}) {
-    final n = DateTime.now();
-    String p(int v) => v.toString().padLeft(2, '0');
-    final suffix = encrypted ? '-encrypted' : '';
-    return 'thalab-backup-${n.year}${p(n.month)}${p(n.day)}-${p(n.hour)}${p(n.minute)}$suffix.json';
+  /// تسجيل «آخر نسخة» بعد نجاح فعلي فقط: مشاركة أُلغيت أو
+  /// نتيجة غير مؤكدة من المنصة لا تُحسب نسخة، ونسخ للحافظة
+  /// يُحسب بعد كتابته لا قبلها. فشل كتابة الحالة نفسها يُسجَّل
+  /// داخليًا ولا يحوّل نسخة نجحت فعلًا إلى رسالة فشل.
+  Future<void> _recordLastBackup({
+    required bool encrypted,
+    required int jsonLength,
+    required AppLocalizations l10n,
+  }) async {
+    final now = DateTime.now();
+    try {
+      // وقت آخر نسخة وحالة تشفيرها فقط لويدجت النسخ الاحتياطي؛
+      // لا محتوى ولا كلمة مرور تُحفظ.
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('last_backup_at_ms', now.millisecondsSinceEpoch);
+      await prefs.setBool('last_backup_encrypted', encrypted);
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup: recording last backup failed',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:record-last',
+        errorType: '${e.runtimeType}',
+      );
+      return;
+    }
+    Haptics.mediumImpact();
+    if (mounted) {
+      setState(
+        () => _lastInfo = l10n.backupLastInfo(
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+          (jsonLength / 1024).toStringAsFixed(1),
+        ),
+      );
+    }
   }
 
   Future<void> _export({required bool share}) async {
@@ -142,46 +183,68 @@ class _BackupScreenState extends State<BackupScreen> {
         return;
       }
     }
+    // التقط حالة التشفير قبل أي await: التسجيل والاسم يصفان
+    // النسخة التي أُنشئت فعلًا لا حالة مبدّل قد تتغير أثناءها.
+    final encrypted = _encrypt;
     setState(() => _busy = true);
     try {
       // المشفّرة تلفّ نفس حمولة العادية (من غير خزنة/أسرار)؛
       // كلمة المرور لا تُحفظ في أي مكان وتُمسح من الحقول بعد الإنشاء.
-      final json = _encrypt
+      final json = encrypted
           ? await _hub.exportEncryptedBackupJson(_passwordCtrl.text)
           : await _hub.exportBackupJson();
-      if (_encrypt && mounted) {
+      if (encrypted && mounted) {
         // الخروج من الشاشة أثناء التشفير يخلّص المتحكمات في
         // dispose؛ مسحها بعدها يرمي على متحكم منتهٍ.
         _passwordCtrl.clear();
         _passwordConfirmCtrl.clear();
       }
-      // وقت آخر نسخة وحالة تشفيرها فقط لويدجت النسخ الاحتياطي؛
-      // لا محتوى ولا كلمة مرور تُحفظ.
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(
-        'last_backup_at_ms',
-        DateTime.now().millisecondsSinceEpoch,
-      );
-      await prefs.setBool('last_backup_encrypted', _encrypt);
-      Haptics.mediumImpact();
-      if (mounted) {
-        setState(
-          () => _lastInfo = l10n.backupLastInfo(
-            '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}',
-            (json.length / 1024).toStringAsFixed(1),
-          ),
-        );
-      }
       if (share) {
-        // الملف المؤقت بيتكتب بس عند المشاركة، مش عند النسخ للحافظة.
-        final dir = await getTemporaryDirectory();
-        final file = File('${dir.path}/${_fileName(encrypted: _encrypt)}');
-        await file.writeAsString(json, flush: true);
-        await Share.shareXFiles([
-          XFile(file.path),
-        ], subject: l10n.backupShareSubject);
+        // الملف المؤقت بيتكتب بس عند المشاركة، مش عند النسخ للحافظة،
+        // ويُحذف دائمًا بعدها — نجاحًا أو إلغاءً أو فشلًا — فلا
+        // تبقى نسخة (قد تكون غير مشفرة) في مجلد مؤقت.
+        File? tempFile;
+        try {
+          final dir = await getTemporaryDirectory();
+          tempFile = File(
+            '${dir.path}/${backupExportFileName(DateTime.now(), encrypted: encrypted)}',
+          );
+          await tempFile.writeAsString(json, flush: true);
+          final result = await Share.shareXFiles([
+            XFile(tempFile.path),
+          ], subject: l10n.backupShareSubject);
+          // الإلغاء (dismissed) أو نتيجة لا تستطيع المنصة تأكيدها
+          // (unavailable) لا تُسجَّل «آخر نسخة» ولا تُعرض كخطأ.
+          if (result.status == ShareResultStatus.success) {
+            await _recordLastBackup(
+              encrypted: encrypted,
+              jsonLength: json.length,
+              l10n: l10n,
+            );
+          }
+        } finally {
+          if (tempFile != null) {
+            try {
+              if (await tempFile.exists()) await tempFile.delete();
+            } catch (e) {
+              // فشل الحذف لا يخفي نتيجة المشاركة ولا يحوّلها لفشل.
+              ErrorLog.instance.record(
+                'backup: deleting temp export file failed',
+                StackTrace.current,
+                kind: 'backup',
+                where: 'backup:temp-delete',
+                errorType: '${e.runtimeType}',
+              );
+            }
+          }
+        }
       } else {
         await Clipboard.setData(ClipboardData(text: json));
+        await _recordLastBackup(
+          encrypted: encrypted,
+          jsonLength: json.length,
+          l10n: l10n,
+        );
         _toast(l10n.backupCopied);
         _clipTimer?.cancel();
         _clipTimer = Timer(const Duration(minutes: 2), () async {
@@ -203,7 +266,16 @@ class _BackupScreenState extends State<BackupScreen> {
         });
       }
     } catch (e) {
-      _toast(l10n.backupCreateFailed('$e'));
+      ErrorLog.instance.record(
+        'backup export failed',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:export',
+        errorType: '${e.runtimeType}',
+      );
+      // لا نعرض نص الاستثناء الخام (مسار/تفاصيل منصة) للمستخدم،
+      // كما في مسار الاستيراد نفسه.
+      _toast(l10n.backupCreateFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

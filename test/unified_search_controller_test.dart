@@ -23,6 +23,42 @@ void main() {
     expect(controller.buildMillis, first);
   });
 
+  test('تبديل اللغة يعيد بناء الفهرس بعناوينها بلا تضاعف', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final controller = loaded();
+    expect(controller.loadedLocaleName, 'ar');
+    String qiblaTitle(String query) => controller
+        .search(query, perKind: 10)
+        .hits
+        .firstWhere(
+          (h) =>
+              h.doc.kind == UnifiedSearchKind.section &&
+              h.doc.id == '${kRafiqDocPrefix}qibla',
+        )
+        .doc
+        .title;
+    expect(qiblaTitle('القبلة'), l10n.rafiqHomeTileQibla);
+
+    controller.ensureLoaded(l10n: en);
+    expect(controller.loadedLocaleName, 'en');
+    expect(qiblaTitle('Qibla'), en.rafiqHomeTileQibla);
+    // قسم واحد لا نسختان (عربية + إنجليزية) بعد إعادة البناء.
+    final sections = controller
+        .search('qibla', perKind: 100)
+        .hits
+        .where(
+          (h) =>
+              h.doc.kind == UnifiedSearchKind.section &&
+              h.doc.id == '${kRafiqDocPrefix}qibla',
+        );
+    expect(sections, hasLength(1));
+
+    // والرجوع للعربية يعيد العناوين العربية.
+    controller.ensureLoaded(l10n: l10n);
+    expect(controller.loadedLocaleName, 'ar');
+    expect(qiblaTitle('القبلة'), l10n.rafiqHomeTileQibla);
+  });
+
   test('الآيات بتظهر من فهرس المصحف المشترك', () {
     final results = loaded().search('الرحمن');
     expect(

@@ -14,6 +14,7 @@ import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/arabic_text.dart';
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
@@ -61,6 +62,119 @@ class RecitationResume {
     required this.positionSeconds,
     required this.ayahMode,
   });
+}
+
+/// فكّ متسامح لقوائم التلاوات المحفوظة: قائمة واحدة مشوّهة
+/// النوع تُتخطى وحدها ولا تُسقط بقية القوائم، والنص الخام
+/// يُحجر قبل أي حفظ لاحق يكتب فوقه فلا يضيع الأصل بصمت.
+Map<String, List<String>> decodeRecitationPlaylists(String? raw) {
+  final out = <String, List<String>>{};
+  if (raw == null || raw.isEmpty) return out;
+  Object? decoded;
+  try {
+    decoded = jsonDecode(raw);
+  } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'recitations:playlists-decode',
+      raw: raw,
+    );
+    ErrorLog.instance.record(
+      'recitations: playlists JSON unreadable',
+      StackTrace.current,
+      kind: 'quran',
+      where: 'recitations:playlists-decode',
+      errorType: '${e.runtimeType}',
+    );
+    return out;
+  }
+  if (decoded is! Map) {
+    CorruptJsonQuarantine.preserve(
+      where: 'recitations:playlists-decode',
+      raw: raw,
+    );
+    return out;
+  }
+  var droppedEntry = false;
+  for (final entry in decoded.entries) {
+    final name = entry.key.toString();
+    final value = entry.value;
+    final List<Object?> values;
+    if (value is List) {
+      values = value;
+    } else if (value is String) {
+      // صيغة قديمة/معدّلة: عنصر واحد نصًا بدل قائمة.
+      values = [value];
+    } else {
+      droppedEntry = true;
+      continue;
+    }
+    final items = <String>[];
+    final seen = <String>{};
+    for (final v in values) {
+      if (v is String && RecitationItem.fromKey(v) != null && seen.add(v)) {
+        items.add(v);
+      }
+    }
+    out[name] = items;
+  }
+  if (droppedEntry) {
+    // مدخل سقط بنوع مشوّه: الأصل محجور للاسترداد اليدوي قبل
+    // أن يكتب الحفظ التالي فوقه بالقوائم السليمة وحدها.
+    CorruptJsonQuarantine.preserve(
+      where: 'recitations:playlists-decode',
+      raw: raw,
+    );
+  }
+  return out;
+}
+
+/// فكّ متسامح لموضع الاستكمال: أرقام نصية/عشرية تُقبل،
+/// وموضع غير قابل للفكّ يُحجر خامًا ويرجع null وحده دون
+/// إسقاط المفضلة والقوائم والإعدادات معه.
+RecitationResume? decodeRecitationResume(String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  Object? decoded;
+  try {
+    decoded = jsonDecode(raw);
+  } catch (e) {
+    CorruptJsonQuarantine.preserve(
+      where: 'recitations:resume-decode',
+      raw: raw,
+    );
+    ErrorLog.instance.record(
+      'recitations: resume JSON unreadable',
+      StackTrace.current,
+      kind: 'quran',
+      where: 'recitations:resume-decode',
+      errorType: '${e.runtimeType}',
+    );
+    return null;
+  }
+  final itemRaw = decoded is Map ? decoded['item'] : null;
+  final item = itemRaw is String ? RecitationItem.fromKey(itemRaw) : null;
+  if (decoded is! Map || item == null) {
+    CorruptJsonQuarantine.preserve(
+      where: 'recitations:resume-decode',
+      raw: raw,
+    );
+    return null;
+  }
+  int tolerantInt(Object? v, int fallback) {
+    if (v is num && v.isFinite) return v.toInt();
+    if (v is String) return int.tryParse(v.trim()) ?? fallback;
+    return fallback;
+  }
+
+  final ayahRaw = decoded['ayah'];
+  return RecitationResume(
+    item: item,
+    verse: tolerantInt(
+      decoded['verse'],
+      1,
+    ).clamp(1, quran.getVerseCount(item.surah)),
+    positionSeconds: tolerantInt(decoded['pos'], 0).clamp(0, 86400),
+    ayahMode: ayahRaw is bool ? ayahRaw : ayahRaw?.toString() != 'false',
+  );
 }
 
 /// تطبيع بحث عربي/إنجليزي: المرجع الموحّد في arabic_text
@@ -200,52 +314,75 @@ class RecitationsController extends ChangeNotifier {
     return _loading ??= _load();
   }
 
+  /// إعادة ضبط حالة التحميل للاختبارات فقط (المتحكم مفرد).
+  @visibleForTesting
+  void debugResetForTest() {
+    _loaded = false;
+    _loading = null;
+    favReciters = <String>{};
+    favItems = <String>{};
+    playlists = <String, List<String>>{};
+    resume = null;
+    settings = const QuranAudioSettings();
+  }
+
+  /// مجموعة نصوص من قيمة محفوظة بأي نوع: قائمة تُصفّى لعناصرها
+  /// النصية الصالحة، وقيمة غير قائمة تُحجر وتُعامل كغيابها —
+  /// مفتاح مشوّه واحد لا يُسقط بقية المحفوظ.
+  Set<String> _favSetFromRaw(
+    Object? raw, {
+    required String where,
+    required bool Function(String) valid,
+  }) {
+    if (raw == null) return <String>{};
+    if (raw is! List) {
+      CorruptJsonQuarantine.preserve(where: where, raw: raw.toString());
+      return <String>{};
+    }
+    return raw.whereType<String>().where(valid).toSet();
+  }
+
+  String? _rawString(SharedPreferences prefs, String key, String where) {
+    final raw = prefs.get(key);
+    if (raw == null || raw is String) return raw as String?;
+    CorruptJsonQuarantine.preserve(where: where, raw: raw.toString());
+    return null;
+  }
+
   Future<void> _load() async {
+    var prefsOk = false;
     try {
       final prefs = await SharedPreferences.getInstance();
-      favReciters = (prefs.getStringList(_kFavReciters) ?? const [])
-          .where((e) => kQuranReciters.any((r) => r.edition == e))
-          .toSet();
-      favItems = (prefs.getStringList(_kFavItems) ?? const [])
-          .where((k) => RecitationItem.fromKey(k) != null)
-          .toSet();
-      final rawPlaylists = prefs.getString(_kPlaylists);
-      if (rawPlaylists != null && rawPlaylists.isNotEmpty) {
-        final decoded = jsonDecode(rawPlaylists);
-        if (decoded is Map) {
-          playlists = decoded.map(
-            (k, v) => MapEntry(
-              k.toString(),
-              (v as List)
-                  .map((e) => e.toString())
-                  .where((e) => RecitationItem.fromKey(e) != null)
-                  .toList(),
-            ),
-          );
-        }
+      prefsOk = true;
+      // كل مفتاح يُفكّ مستقلًا بتسامح: تلف واحد لا يمسح الباقي.
+      favReciters = _favSetFromRaw(
+        prefs.get(_kFavReciters),
+        where: 'recitations:fav-reciters-decode',
+        valid: (e) => kQuranReciters.any((r) => r.edition == e),
+      );
+      favItems = _favSetFromRaw(
+        prefs.get(_kFavItems),
+        where: 'recitations:fav-items-decode',
+        valid: (k) => RecitationItem.fromKey(k) != null,
+      );
+      playlists = decodeRecitationPlaylists(
+        _rawString(prefs, _kPlaylists, 'recitations:playlists-decode'),
+      );
+      resume = decodeRecitationResume(
+        _rawString(prefs, _kResume, 'recitations:resume-decode'),
+      );
+      try {
+        settings = await QuranAudioSettings.load();
+      } catch (e) {
+        // إعدادات مشوّهة النوع: الافتراضي، والمحفوظ الباقي سليم.
+        ErrorLog.instance.record(
+          'recitations: settings load failed',
+          StackTrace.current,
+          kind: 'quran',
+          where: 'recitations:settings-load',
+          errorType: '${e.runtimeType}',
+        );
       }
-      final rawResume = prefs.getString(_kResume);
-      if (rawResume != null && rawResume.isNotEmpty) {
-        final decoded = jsonDecode(rawResume);
-        if (decoded is Map) {
-          final item = RecitationItem.fromKey('${decoded['item']}');
-          if (item != null) {
-            resume = RecitationResume(
-              item: item,
-              verse:
-                  (decoded['verse'] as num?)?.toInt().clamp(
-                    1,
-                    quran.getVerseCount(item.surah),
-                  ) ??
-                  1,
-              positionSeconds:
-                  (decoded['pos'] as num?)?.toInt().clamp(0, 86400) ?? 0,
-              ayahMode: decoded['ayah'] != false,
-            );
-          }
-        }
-      }
-      settings = await QuranAudioSettings.load();
     } catch (e) {
       ErrorLog.instance.record(
         'recitations: load failed',
@@ -297,11 +434,29 @@ class RecitationsController extends ChangeNotifier {
     _durationSub ??= player.durationStream.listen(
       (_) => _pushMediaNotification(),
     );
-    _loaded = true;
+    if (prefsOk) {
+      _loaded = true;
+    } else {
+      // فشل كلي: لا نعلّم التحميل منجزًا، والمحاولة التالية
+      // تعيد القراءة بدل الكتابة فوق محفوظ لم يُقرأ أصلًا.
+      _loading = null;
+    }
     notifyListeners();
   }
 
   Future<void> _persist() async {
+    if (!_loaded) {
+      // ذاكرة لم تُحمَّل (أو فشل تحميلها) قد تكون فارغة؛ كتابتها
+      // تمسح مفضلة وقوائم محفوظة، فلا كتابة قبل تحميل ناجح.
+      ErrorLog.instance.record(
+        'recitations: persist skipped before successful load',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'recitations:persist-unloaded',
+        errorType: 'StateError',
+      );
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_kFavReciters, favReciters.toList()..sort());
     await prefs.setStringList(_kFavItems, favItems.toList()..sort());
@@ -328,18 +483,22 @@ class RecitationsController extends ChangeNotifier {
   Future<bool> createPlaylist(String name) async {
     await ensureLoaded();
     final trimmed = name.trim();
-    if (trimmed.isEmpty || playlists.containsKey(trimmed)) return false;
+    if (!_loaded || trimmed.isEmpty || playlists.containsKey(trimmed)) {
+      return false;
+    }
     playlists[trimmed] = <String>[];
     await _persist();
     return true;
   }
 
   Future<void> deletePlaylist(String name) async {
+    await ensureLoaded();
     playlists.remove(name);
     await _persist();
   }
 
   Future<void> toggleInPlaylist(String name, RecitationItem item) async {
+    await ensureLoaded();
     final list = playlists[name];
     if (list == null) return;
     list.contains(item.key) ? list.remove(item.key) : list.add(item.key);
@@ -347,6 +506,7 @@ class RecitationsController extends ChangeNotifier {
   }
 
   Future<void> moveInPlaylist(String name, int index, int delta) async {
+    await ensureLoaded();
     final list = playlists[name];
     if (list == null) return;
     final target = index + delta;
@@ -368,6 +528,7 @@ class RecitationsController extends ChangeNotifier {
           .toList();
 
   Future<void> saveSettings(QuranAudioSettings next) async {
+    await ensureLoaded();
     settings = next;
     _resetRepeats();
     await next.save();

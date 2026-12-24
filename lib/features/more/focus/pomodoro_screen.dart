@@ -22,6 +22,7 @@ import '../more_corner_design.dart';
 import '../../../core/design/thalab_design.dart';
 import '../../../core/corrupt_json_quarantine.dart';
 import '../../../core/error_log.dart';
+import '../../../core/transitions.dart';
 part 'pomodoro_timer_controller.dart';
 part 'pomodoro_hero.dart';
 part 'pomodoro_cards.dart';
@@ -454,7 +455,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen>
     Widget Function(BuildContext, AppLocalizations) builder,
   ) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      ThalabPageRoute<void>(
         builder: (routeContext) => AnimatedBuilder(
           animation: Listenable.merge([_c, _hub, _sectionTick]),
           builder: (ctx, _) => MoreCornerScaffold(

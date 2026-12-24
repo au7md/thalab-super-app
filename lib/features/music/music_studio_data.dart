@@ -121,7 +121,7 @@ extension _MusicStudioData on _MusicStudioScreenState {
     if (!mounted) return;
     await Navigator.push<void>(
       context,
-      MaterialPageRoute<void>(builder: (_) => const VoiceRecorderScreen()),
+      ThalabPageRoute<void>(builder: (_) => const VoiceRecorderScreen()),
     );
     if (mounted) await c.loadLibrary(silent: true);
   }

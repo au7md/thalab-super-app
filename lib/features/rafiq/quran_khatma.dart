@@ -256,7 +256,7 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     }
     await Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) => _KhatmaDetailsScreen(
           onOpenPage: widget.onOpenPage,
           initialPlanId: saved.id,
@@ -728,7 +728,7 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     if (!mounted) return;
     final createdId = await Navigator.push<String>(
       context,
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) => _KhatmaSetupScreen(
           initialStartPage: prefs.getInt('quran_last_page') ?? 1,
           onOpenPage: widget.onOpenPage,
@@ -744,7 +744,7 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) => _KhatmaSetupScreen(
           initialStartPage: prefs.getInt('quran_last_page') ?? 1,
           existingPlan: plan,

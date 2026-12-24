@@ -166,6 +166,56 @@ List<ThalabAudioTrack> sortTracksByNormalizedMeta(
   return [for (final e in decorated) e.$6];
 }
 
+/// عدد صحيح متسامح من قيمة قناة أصلية: رقم أو نص رقمي يُقبل،
+/// وأي نوع آخر (أو سالب/غير منتهٍ) يرجع صفرًا بدل أن يرمي
+/// ويُفرغ مكتبة الصوتيات كلها لعنصر واحد مشوّه.
+int tolerantAudioInt(Object? raw) {
+  final value = switch (raw) {
+    num v when v.isFinite => v.toInt(),
+    String v =>
+      int.tryParse(v.trim()) ?? double.tryParse(v.trim())?.toInt() ?? 0,
+    _ => 0,
+  };
+  return value < 0 ? 0 : value;
+}
+
+/// عنصر مكتبة جهاز واحد من القناة الأصلية، بفكّ متسامح لكل
+/// حقل: عنصر مشوّه الحقول يبقى مقطعًا بقيم آمنة ما دام له
+/// مسار أو رابط محتوى، ولا يرمي أبدًا فيُسقط بقية المكتبة.
+/// يرجع null لغير الخريطة ولمن لا مسار ولا رابط له.
+ThalabAudioTrack? trackFromDeviceAudioItem(
+  Object? item, {
+  required String fallbackFolder,
+  required String fallbackTitle,
+  required String recordingsSubtitle,
+}) {
+  if (item is! Map) return null;
+  final path = item['path']?.toString() ?? '';
+  final uri = item['uri']?.toString() ?? '';
+  // مقطع بلا مسار خام لكن برابط محتوى صالح يُشغَّل بالرابط؛
+  // إسقاطه كان يخفي صوتيات موجودة فعلًا في مكتبة الجهاز.
+  if (path.isEmpty && uri.isEmpty) return null;
+  final folder = item['folder']?.toString() ?? fallbackFolder;
+  final isRec = folder == 'Thalab Recordings';
+  // الفنان/الألبوم من وسوم الملف نفسه؛ التسجيلات بلا وسوم صادقة.
+  final artist = isRec ? '' : sanitizeAudioMeta(item['artist']);
+  final album = isRec ? '' : sanitizeAudioMeta(item['album']);
+  return ThalabAudioTrack(
+    id: item['id']?.toString() ?? (path.isNotEmpty ? path : uri),
+    title: cleanAudioTitle(item['title']?.toString() ?? fallbackTitle),
+    subtitle: isRec ? recordingsSubtitle : (artist.isEmpty ? folder : artist),
+    folder: folder,
+    path: path,
+    uri: uri,
+    durationSeconds: tolerantAudioInt(item['durationSec']),
+    dateAdded: tolerantAudioInt(item['dateAdded']) * 1000,
+    sourceType: isRec ? 'recording' : 'device',
+    sizeBytes: tolerantAudioInt(item['size']),
+    artist: artist,
+    album: album,
+  );
+}
+
 class ThalabAudioTrack {
   final String id;
   final String title;

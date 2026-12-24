@@ -110,7 +110,7 @@ extension _OnboardingChrome on _OnboardingScreenState {
                     onPressed: () => _go(OnboardingState.previousPage(_page)),
                     child: Semantics(
                       label: l10n.commonBack,
-                      child: const Icon(Icons.arrow_forward_rounded),
+                      child: const Icon(Icons.arrow_back_rounded),
                     ),
                   )
                 : const SizedBox.shrink(),
@@ -141,7 +141,7 @@ extension _OnboardingChrome on _OnboardingScreenState {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.arrow_back_rounded, size: 20),
+                  const Icon(Icons.arrow_forward_rounded, size: 20),
                 ],
               ),
             ),

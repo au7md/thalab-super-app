@@ -15,6 +15,7 @@ import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
 import 'quran_screen.dart';
 import 'recitations_controller.dart';
+import '../../core/transitions.dart';
 
 const _green = Color(0xFF1D7A4F);
 const _greenDeep = Color(0xFF14532D);
@@ -46,7 +47,7 @@ String _clock(Duration d) {
 
 Future<void> _openPlayer(BuildContext context) {
   return Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => const _RecitationPlayerScreen()));
+      .push(ThalabPageRoute(builder: (_) => const _RecitationPlayerScreen()));
 }
 
 Future<void> _playAndOpen(
@@ -184,7 +185,7 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                         l10n.recitationsReciters,
                         action: l10n.recitationsAllReciters,
                         onAction: () => Navigator.of(context).push(
-                          MaterialPageRoute(
+                          ThalabPageRoute(
                             builder: (_) => const _RecitersScreen(),
                           ),
                         ),
@@ -237,9 +238,8 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
   }
 
   void _openLibrary(BuildContext context, int tab) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => _LibraryScreen(initialTab: tab)));
+    Navigator.of(context)
+        .push(ThalabPageRoute(builder: (_) => _LibraryScreen(initialTab: tab)));
   }
 
   List<Widget> _searchResults(BuildContext context, AppLocalizations l10n) {
@@ -425,9 +425,9 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
           return InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => c.selectReciter(r.edition),
-            onLongPress: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => _ReciterScreen(reciter: r)),
-            ),
+            onLongPress: () => Navigator.of(
+              context,
+            ).push(ThalabPageRoute(builder: (_) => _ReciterScreen(reciter: r))),
             child: SizedBox(
               width: 68,
               child: Column(
@@ -767,9 +767,8 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                 : null,
           ),
         ),
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => _ReciterScreen(reciter: r))),
+        onTap: () => Navigator.of(context)
+            .push(ThalabPageRoute(builder: (_) => _ReciterScreen(reciter: r))),
       ),
     );
   }

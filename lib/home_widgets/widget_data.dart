@@ -1,4 +1,5 @@
 import 'package:hijri/hijri_calendar.dart';
+import 'package:quran/quran.dart' as quran;
 
 /// منطق نقي لويدجت الشاشة الرئيسية الأربع: اختيار آية اليوم، ذكر
 /// الوقت، أقرب مناسبة هجرية، ووجهات اللمس.
@@ -141,18 +142,25 @@ bool isWidgetPayload(String payload) {
     }.contains(payload.substring(7));
   }
   if (payload.startsWith('verse:')) {
-    final parts = payload.split(':');
-    if (parts.length != 3) return false;
-    final surah = int.tryParse(parts[1]);
-    final verse = int.tryParse(parts[2]);
-    return surah != null &&
-        verse != null &&
-        surah >= 1 &&
-        surah <= 114 &&
-        verse >= 1 &&
-        verse <= 286;
+    return parseVersePayload(payload) != null;
   }
   return false;
+}
+
+/// حمولة آية `verse:<سورة>:<آية>` من ويدجت/إشعار: مرجع صالح
+/// فقط، وإلا `null`. الحدّ هو عدد آيات السورة نفسها لا سقف
+/// عام (286): `verse:94:9` و`verse:1:286` كانتا تمرّان بسقف
+/// عام ثم ترميان/تخطئان عند حساب صفحة المصحف، وحمولة ناقصة
+/// (`verse:`/`verse:2`) كانت ترمي RangeError في شاشة الفتح.
+(int, int)? parseVersePayload(String payload) {
+  final parts = payload.split(':');
+  if (parts.length != 3 || parts[0] != 'verse') return null;
+  final surah = int.tryParse(parts[1]);
+  final verse = int.tryParse(parts[2]);
+  if (surah == null || verse == null) return null;
+  if (surah < 1 || surah > 114) return null;
+  if (verse < 1 || verse > quran.getVerseCount(surah)) return null;
+  return (surah, verse);
 }
 
 /// تبويب القسم الذي تهبط فيه وجهة الويدجت عند الرجوع منها:

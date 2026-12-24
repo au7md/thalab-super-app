@@ -100,6 +100,11 @@ class MusicController extends ChangeNotifier {
   // ---------------- المكتبة ----------------
   List<ThalabAudioTrack> tracks = <ThalabAudioTrack>[];
   bool isLoading = true;
+
+  /// جيل تحميل المكتبة: تحميلان متزامنان (استئناف + تحديث
+  /// يدوي مثلًا) يفوز فيهما الأحدث، ونتيجة الأبطأ الأقدم
+  /// تُهمل بدل أن تكتب فوق مكتبة أحدث منها.
+  int _libraryLoadGen = 0;
   bool permissionDenied = false;
   Set<String> favorites = <String>{};
   Map<String, List<String>> playlists = <String, List<String>>{};

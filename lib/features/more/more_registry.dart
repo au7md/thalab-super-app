@@ -12,6 +12,7 @@ import 'alarm/alarm_screen.dart';
 import 'quick_notes_screen.dart';
 import 'utilities/qr_corner_screen.dart';
 import 'utilities/quick_utilities.dart';
+import '../../core/transitions.dart';
 
 /// عنصر واحد باقٍ في قسم «المزيد» بعد إعادة البناء.
 ///
@@ -64,7 +65,7 @@ class MoreTool {
 }
 
 Future<void> _push(BuildContext context, Widget page) async {
-  await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  await Navigator.push(context, ThalabPageRoute(builder: (_) => page));
 }
 
 /// مداخل «المزيد» الباقية فقط، بترتيب ظهورها في المحاكاة.

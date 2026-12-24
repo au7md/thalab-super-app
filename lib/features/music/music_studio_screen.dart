@@ -26,6 +26,7 @@ import 'music_models.dart';
 import 'music_sheets.dart';
 import 'music_stats_view.dart';
 import 'voice_recorder_screen.dart';
+import '../../core/transitions.dart';
 
 // نصدّر هذه الأنواع لأن ملفات أخرى (المزيد/المعرض) كانت تستوردها من هنا.
 export 'music_models.dart' show ThalabAudioTrack, cleanAudioTitle;

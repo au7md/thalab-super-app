@@ -37,6 +37,7 @@ import '../more/more_corner_design.dart';
 import 'adhkar_hub_screen.dart';
 import 'quran_screen.dart';
 import 'tasbih_screen.dart';
+import '../../core/transitions.dart';
 
 /// مفاتيح الحفظ الموحّدة (SharedPreferences).
 abstract final class SadaqahPrefs {
@@ -1036,7 +1037,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           semanticLabel: title,
           onTap: () {
             Haptics.selectionClick();
-            Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+            Navigator.push(context, ThalabPageRoute(builder: (_) => page));
           },
           child: Container(
             padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 12),

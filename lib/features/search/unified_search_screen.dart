@@ -29,6 +29,7 @@ import '../rafiq/recitations_screen.dart';
 import '../rafiq/sadaqah_screen.dart';
 import 'unified_search_controller.dart';
 import 'unified_search_feeds.dart';
+import '../../core/transitions.dart';
 
 class UnifiedSearchScreen extends StatefulWidget {
   const UnifiedSearchScreen({super.key});
@@ -68,6 +69,27 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     });
     // لا نفتح الكيبورد تلقائيًا: شاشة الدخول نفسها فيها أقسام رفيق
     // وآخر بحث، والكيبورد كان بيغطيها ويخليها تبان فاضية.
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // تبديل اللغة والشاشة مفتوحة (أو تحت شاشة إعدادات): الفهرس
+    // يُعاد بناؤه بلغة الواجهة الجديدة والنتائج الظاهرة تُعاد
+    // بالاستعلام نفسه، بدل عناوين اللغة السابقة حتى إعادة الفتح.
+    // قبل أول بناء يتولّى _boot الأمر باللغة الحالية أصلًا.
+    if (!_controller.isLoaded) return;
+    final l10n = AppLocalizations.of(context);
+    if (_controller.loadedLocaleName == l10n.localeName) return;
+    _controller.ensureLoaded(l10n: l10n);
+    final query = _input.text.trim();
+    if (query.isNotEmpty && _results != null) {
+      // بعد اكتمال إعادة البناء الحالي حتى لا setState أثناء
+      // تغيّر التبعيات نفسه.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _run(query, remember: false);
+      });
+    }
   }
 
   @override
@@ -168,7 +190,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
         if (surah == null || verse == null) return;
         await Navigator.push<void>(
           context,
-          MaterialPageRoute<void>(
+          ThalabPageRoute<void>(
             // صفحة الآية نفسها تُفتح مباشرة ومركّزة عليها؛
             // بلا initialPage كانت النتيجة تقف عند بيت المصحف.
             builder: (_) => QuranScreen(
@@ -196,7 +218,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
       if (index < 0 || index >= category.items.length) break;
       await Navigator.push<void>(
         context,
-        MaterialPageRoute<void>(
+        ThalabPageRoute<void>(
           builder: (_) => AdhkarReaderScreen(
             title: category.titleFor(AppLocalizations.of(context)),
             categoryKey: category.key,
@@ -244,17 +266,17 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
       case '${kRafiqDocPrefix}recitations':
         await Navigator.push<void>(
           context,
-          MaterialPageRoute<void>(builder: (_) => const RecitationsScreen()),
+          ThalabPageRoute<void>(builder: (_) => const RecitationsScreen()),
         );
       case '${kRafiqDocPrefix}rafiqi':
         await Navigator.push<void>(
           context,
-          MaterialPageRoute<void>(builder: (_) => const RafiqiScreen()),
+          ThalabPageRoute<void>(builder: (_) => const RafiqiScreen()),
         );
       case '${kRafiqDocPrefix}sadaqah':
         await Navigator.push<void>(
           context,
-          MaterialPageRoute<void>(builder: (_) => const SadaqahScreen()),
+          ThalabPageRoute<void>(builder: (_) => const SadaqahScreen()),
         );
     }
   }

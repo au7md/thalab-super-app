@@ -4944,14 +4944,7 @@
   },
   "backupShareSubject": "نسخة احتياطية - تطبيق الثعلب",
   "backupCopied": "تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)",
-  "backupCreateFailed": "تعذر إنشاء النسخة: {error}",
-  "@backupCreateFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "backupCreateFailed": "تعذر إنشاء النسخة الاحتياطية",
   "backupSummarySubjects": "المواد",
   "backupRestoreAction": "استعادة",
   "backupPasteFirst": "الصق محتوى ملف النسخة الاحتياطية أولاً",

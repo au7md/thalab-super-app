@@ -147,7 +147,7 @@ extension _RafiqTabLogic on _RafiqTabState {
 
   Future<void> _open(Widget screen) async {
     if (!mounted) return;
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    await Navigator.push(context, ThalabPageRoute(builder: (_) => screen));
     _refreshWidgets();
   }
 

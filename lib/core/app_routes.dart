@@ -18,6 +18,7 @@ import '../features/rafiq/quran_screen.dart';
 import '../features/rafiq/ramadan_mode_screen.dart';
 import '../features/rafiq/tasbih_screen.dart';
 import '../features/search/unified_search_screen.dart';
+import 'transitions.dart';
 
 /// خريطة المسارات المركزية: الشاشات التي تُفتح بـ[AppRoutes.push] فقط.
 /// التبويبات الرئيسية (رفيق/المعرض/الموسيقى/المزيد) وشاشة الإعدادات
@@ -85,9 +86,9 @@ class AppRoutes {
 
   /// Route جاهز للاستخدام مع Navigator.
   static Route<T> route<T>(AppRoute r) =>
-      MaterialPageRoute<T>(builder: (_) => build(r));
+      ThalabPageRoute<T>(builder: (_) => build(r));
 
-  /// التنقّل القياسي: بديل `Navigator.push(context, MaterialPageRoute(...))`.
+  /// التنقّل القياسي بانتقال الثعلب الموحّد لأي مسار مسجّل هنا.
   static Future<T?> push<T>(BuildContext context, AppRoute r) =>
       Navigator.push<T>(context, route<T>(r));
 
@@ -95,7 +96,7 @@ class AppRoutes {
   static Future<void> pushNotifications(BuildContext context, {int tab = 0}) =>
       Navigator.push<void>(
         context,
-        MaterialPageRoute<void>(
+        ThalabPageRoute<void>(
           builder: (_) => NotificationsHubScreen(initialTab: tab),
         ),
       );

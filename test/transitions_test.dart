@@ -1,6 +1,8 @@
 // نظام انتقالات الثعلب الموحّد: SharedAxis للتنقّل،
 // OpenContainer للبطاقة، Hero للعنصر المشترك، وتقليل
 // الحركة يوقف الثلاثة.
+import 'dart:io';
+
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,6 +134,31 @@ void main() {
     );
     expect(find.byType(Hero), findsNothing);
     expect(find.byIcon(Icons.pets), findsOneWidget);
+  });
+
+  test('لا دفع مادي مباشر خارج تعريف الانتقال الموحّد', () {
+    // أي MaterialPageRoute مباشر يأخذ مدد المنصة لا مدد الثعلب،
+    // فتختلف حركة الشاشة نفسها بحسب مدخلها. الاستثناء الوحيد
+    // تعريف ThalabPageRoute نفسه (يرثه حفاظًا على دلالاته).
+    final offenders = <String>[];
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      if (entity.path.endsWith('core/transitions.dart')) continue;
+      if (entity.readAsStringSync().contains('MaterialPageRoute')) {
+        offenders.add(entity.path);
+      }
+    }
+    expect(offenders, isEmpty);
+  });
+
+  test('مسار الثعلب مادي الدلالات بمدد النظام الموحّدة', () {
+    final route = ThalabPageRoute<void>(
+      builder: (_) => const SizedBox.shrink(),
+    );
+    expect(route, isA<MaterialPageRoute<void>>());
+    expect(route.transitionDuration, ThalabTransitions.page);
+    expect(route.reverseTransitionDuration, ThalabTransitions.pageReverse);
+    expect(route.maintainState, isTrue);
   });
 
   test('مدد النظام قصيرة وثابتة', () {

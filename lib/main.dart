@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
 
+import 'core/boot_services.dart';
 import 'core/corrupt_json_quarantine.dart';
 import 'core/error_log.dart';
 import 'core/locale_controller.dart';
@@ -183,44 +184,41 @@ Widget buildAppShell(BuildContext context, Widget? child) =>
     );
 
 /// تهيئة الخدمات الثقيلة بالتوازي مع شاشة الافتتاح. لا تُرمي أخطاء أبداً.
-Future<void> _bootServices() async {
-  try {
-    await RafiqNotificationsService.instance.init().timeout(
-      const Duration(seconds: 8),
-    );
-    // إعادة جدولة الأذان عند كل فتح بارد بلا شرط: تحديث التطبيق
-    // يمسح منبّهات النظام، والافتتاحية كانت تطلب إعادة الجدولة
-    // فقط لو تأخر الإقلاع، فإقلاع سريع بعد تحديث يترك الصلاة
-    // القادمة بلا منبّه أصلًا (ظهر 11:55 في build84). المنبّه
-    // المتكامل مستقل: فشل أحدهما لا يمنع الآخر.
-    await Future.wait<void>([
-      RafiqNotificationsService.instance.resyncFromSavedLocation().catchError((
-        Object e,
-      ) {
-        ErrorLog.recordSwallowed(e, where: 'boot:adhan-resync');
-      }),
-      () async {
-        final alarmBundle = await AlarmService.load();
-        await AlarmService.syncNative(
-          alarms: alarmBundle.alarms,
-          settings: alarmBundle.settings,
+///
+/// إعادة جدولة الأذان عند كل فتح بارد بلا شرط: تحديث التطبيق
+/// يمسح منبّهات النظام، والافتتاحية كانت تطلب إعادة الجدولة
+/// فقط لو تأخر الإقلاع، فإقلاع سريع بعد تحديث يترك الصلاة
+/// القادمة بلا منبّه أصلًا (ظهر 11:55 في build84). والمهام
+/// مستقلة المصير (انظر [runBootServices]): مهلة تهيئة
+/// الإشعارات لا تمنع مزامنة المنبّه ولا محاولة إعادة الجدولة.
+Future<void> _bootServices() {
+  return runBootServices(
+    initNotifications: RafiqNotificationsService.instance.init,
+    resyncAdhan: RafiqNotificationsService.instance.resyncFromSavedLocation,
+    syncAlarm: () async {
+      final alarmBundle = await AlarmService.load();
+      await AlarmService.syncNative(
+        alarms: alarmBundle.alarms,
+        settings: alarmBundle.settings,
+      );
+    },
+    onError: (label, e, stackTrace) {
+      if (label == 'notifications-init') {
+        // مهلة التجهيز انتهت: الأذان ممكن ما يتجدولش في هذا التشغيل،
+        // فالمستخدم لازم يلاقي السبب مسجّلًا لا مطبوعًا في الـconsole فقط.
+        ErrorLog.instance.record(
+          'notifications: init timed out during boot',
+          stackTrace,
+          kind: 'notifications',
+          where: 'notifications:init-timeout',
+          errorType: '${e.runtimeType}',
         );
-      }().catchError((Object e) {
-        ErrorLog.recordSwallowed(e, where: 'boot:alarm-sync');
-      }),
-    ]);
-  } catch (e) {
-    // مهلة التجهيز انتهت: الأذان ممكن ما يتجدولش في هذا التشغيل،
-    // فالمستخدم لازم يلاقي السبب مسجّلًا لا مطبوعًا في الـconsole فقط.
-    ErrorLog.instance.record(
-      'notifications: init timed out during boot',
-      StackTrace.current,
-      kind: 'notifications',
-      where: 'notifications:init-timeout',
-      errorType: '${e.runtimeType}',
-    );
-    debugPrint('Notifications init failed: $e');
-  }
+        debugPrint('Notifications init failed: $e');
+      } else {
+        ErrorLog.recordSwallowed(e, where: 'boot:$label');
+      }
+    },
+  );
 }
 
 /// خط الواجهة المختار (Cairo رسميًا افتراضيًا)؛ النصوص بلا
@@ -617,9 +615,19 @@ class _MainShellScreenState extends State<MainShellScreen>
   }
 
   Widget _verseScreen(String payload) {
-    final parts = payload.split(':');
-    final surah = int.tryParse(parts[1]) ?? 1;
-    final verse = int.tryParse(parts[2]) ?? 1;
+    // حمولة مشوّهة/قديمة لا تُسقط الفتح: مرجع خارج عدد آيات
+    // سورته أو ناقص الأجزاء يهبط في رفيقي كأي وجهة مجهولة،
+    // مع تسجيل السبب. (الحارس في isWidgetPayload يرفضها قبل
+    // الوصول هنا أصلًا؛ هذا دفاع ثانٍ لو تغيّر مسار الفتح.)
+    final ref = parseVersePayload(payload);
+    if (ref == null) {
+      ErrorLog.recordSwallowed(
+        const FormatException('invalid verse payload'),
+        where: 'payload:verse-invalid',
+      );
+      return const RafiqiScreen();
+    }
+    final (surah, verse) = ref;
     return QuranScreen(
       initialPage: quran.getPageNumber(surah, verse),
       initialSurah: surah,

@@ -41,7 +41,9 @@ extension MusicControllerQueue on MusicController {
   }
 
   void moveInQueue(int oldIdx, int newIdx) {
-    if (_orderPos < 0) return;
+    if (_orderPos < 0 || _orderPos >= _order.length) return;
+    if (oldIdx < 0 || oldIdx >= _order.length) return;
+    if (newIdx < 0 || newIdx >= _order.length) return;
     final curQ = _order[_orderPos];
     final v = _order.removeAt(oldIdx);
     _order.insert(newIdx, v);

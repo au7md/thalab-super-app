@@ -31,7 +31,7 @@ void main() {
     });
 
     test('لا مسح متحكم ولا setState بعد await بلا mounted', () {
-      expect(backup, contains('if (_encrypt && mounted) {'));
+      expect(backup, contains('if (encrypted && mounted) {'));
       expect(backup, contains('if (ok != true || !mounted) return;'));
     });
 

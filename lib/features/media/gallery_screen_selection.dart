@@ -378,7 +378,7 @@ extension _GalleryScreenSelection on _GalleryScreenState {
   Future<void> _openViewer(List<AssetEntity> list, int initialIndex) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
+      ThalabPageRoute(
         builder: (_) =>
             MediaViewerScreen(assets: list, initialIndex: initialIndex),
       ),

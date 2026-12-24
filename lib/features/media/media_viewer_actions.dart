@@ -438,7 +438,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       if (asset.type == AssetType.image) {
         final saved = await Navigator.push<AssetEntity?>(
           context,
-          MaterialPageRoute(
+          ThalabPageRoute(
             builder: (_) => ProPhotoEditorScreen(imageFile: file),
           ),
         );
@@ -450,7 +450,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       } else if (asset.type == AssetType.video) {
         final saved = await Navigator.push<AssetEntity?>(
           context,
-          MaterialPageRoute(
+          ThalabPageRoute(
             builder: (_) => _ProVideoStudioScreen(videoFile: file),
           ),
         );

@@ -13148,8 +13148,8 @@ abstract class AppLocalizations {
   /// No description provided for @backupCreateFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر إنشاء النسخة: {error}'**
-  String backupCreateFailed(String error);
+  /// **'تعذر إنشاء النسخة الاحتياطية'**
+  String get backupCreateFailed;
 
   /// No description provided for @backupSummarySubjects.
   ///
