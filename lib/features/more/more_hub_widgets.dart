@@ -66,20 +66,20 @@ class MoreSectionHeader extends StatelessWidget {
 Widget _iconBadge(BuildContext context, IconData icon, Color color) {
   final calm = ThalabCardSurface.calmColor(context, color);
   return Container(
-    width: 44,
-    height: 44,
+    width: 54,
+    height: 54,
     decoration: BoxDecoration(
       color: Color.alphaBlend(
         calm.withValues(
-          alpha: Theme.of(context).brightness == Brightness.dark ? 0.20 : 0.14,
+          alpha: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.34,
         ),
         ThalabPalette.card(context),
       ),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(17),
     ),
     child: Icon(
       icon,
-      size: 23,
+      size: 27,
       color: thalabColorOnSurface(
         calm,
         Theme.of(context).brightness == Brightness.dark,
@@ -88,11 +88,6 @@ Widget _iconBadge(BuildContext context, IconData icon, Color color) {
     ),
   );
 }
-
-IconData _chevron(BuildContext context) =>
-    Directionality.of(context) == TextDirection.rtl
-    ? Icons.chevron_left_rounded
-    : Icons.chevron_right_rounded;
 
 /// بطاقة ركن (طلاب/تركيز): نفس سطح وشكل كل بطاقات الصفحة،
 /// وتملأ ارتفاع صفّها كاملًا فتتساوى البطاقتان مهما اختلف
@@ -123,117 +118,71 @@ class MoreCornerCard extends StatelessWidget {
         color: tool.color,
         seed: tool.id,
         pattern: pattern,
-        minHeight: 150,
-        child: Stack(
+        vivid: true,
+        minHeight: 158,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PositionedDirectional(
-              top: 0,
-              end: 0,
-              child: MoreOpenArrow(color: tool.color),
+            _iconBadge(context, tool.icon, tool.color),
+            const SizedBox(height: 10),
+            Text(
+              tool.titleFor(l10n),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _iconBadge(context, tool.icon, tool.color),
-                const SizedBox(height: 10),
-                Text(
-                  tool.titleFor(l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  tool.subtitleFor(l10n),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: thalabMuted(context),
-                    fontSize: 12,
-                    height: 1.45,
-                  ),
-                ),
-                const Spacer(),
-                const SizedBox(height: 8),
-                // موضع شارة ثابت الارتفاع في البطاقتين حتى لو
-                // فرغت واحدة: لا قفز ولا اختلاف حجم.
-                SizedBox(
-                  height: 24,
-                  child: badge.isEmpty
-                      ? null
-                      : Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: ThalabCardSurface.calmColor(
-                                context,
-                                tool.color,
-                              ).withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              badge,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                color: thalabColorOnSurface(
-                                  ThalabCardSurface.calmColor(
-                                    context,
-                                    tool.color,
-                                  ),
-                                  theme.brightness == Brightness.dark,
-                                  4.5,
-                                ),
-                              ),
+            const SizedBox(height: 3),
+            Text(
+              tool.subtitleFor(l10n),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: thalabMuted(context),
+                fontSize: 12,
+                height: 1.45,
+              ),
+            ),
+            const Spacer(),
+            const SizedBox(height: 8),
+            // موضع شارة ثابت الارتفاع في البطاقتين حتى لو
+            // فرغت واحدة: لا قفز ولا اختلاف حجم.
+            SizedBox(
+              height: 24,
+              child: badge.isEmpty
+                  ? null
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ThalabCardSurface.calmColor(
+                            context,
+                            tool.color,
+                          ).withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: thalabColorOnSurface(
+                              ThalabCardSurface.calmColor(context, tool.color),
+                              theme.brightness == Brightness.dark,
+                              4.5,
                             ),
                           ),
                         ),
-                ),
-              ],
+                      ),
+                    ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// سهم فتح دائري في الجنب الفاضي من الكارت.
-class MoreOpenArrow extends StatelessWidget {
-  final Color color;
-
-  const MoreOpenArrow({super.key, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = ThalabPalette.identity(context, this.color);
-    return Container(
-      width: 31,
-      height: 31,
-      decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.85),
-        shape: BoxShape.circle,
-        border: Border.all(color: color.withValues(alpha: 0.25)),
-      ),
-      child: Icon(
-        _chevron(context),
-        size: 18,
-        color: thalabColorOnSurface(
-          color,
-          theme.brightness == Brightness.dark,
-          3.2,
-        ),
-        textDirection: TextDirection.ltr,
       ),
     );
   }
@@ -274,7 +223,8 @@ class MoreToolCard extends StatelessWidget {
         color: color,
         seed: seed ?? title,
         pattern: pattern,
-        minHeight: 76,
+        vivid: true,
+        minHeight: 84,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
@@ -290,7 +240,7 @@ class MoreToolCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 17,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -308,8 +258,6 @@ class MoreToolCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            MoreOpenArrow(color: color),
           ],
         ),
       ),
@@ -335,7 +283,7 @@ class MorePocketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return MoreToolCard(
-      icon: Icons.lock_rounded,
+      icon: tool.icon,
       color: tool.color,
       title: tool.titleFor(l10n),
       subtitle: tool.subtitleFor(l10n),
@@ -433,8 +381,7 @@ Future<void> showShareAppSheet(BuildContext context) async {
                     onPressed: () async {
                       await Clipboard.setData(
                         const ClipboardData(
-                          text:
-                              'https://github.com/au7md/thalab/releases/latest',
+                          text: 'https://au7md.github.io/thalab/',
                         ),
                       );
                       if (!ctx.mounted) return;

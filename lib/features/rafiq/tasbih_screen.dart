@@ -452,7 +452,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 padding: EdgeInsets.zero,
                 icon: Icon(thalabBackChevron(context), size: 20),
-                color: ThalabPalette.goldDeep,
+                color: ThalabPalette.readable(context, ThalabPalette.goldDeep),
                 onPressed: () => Navigator.maybePop(context),
               ),
             ),
@@ -506,15 +506,21 @@ class _TasbihScreenState extends State<TasbihScreen>
                             _ => Icons.volume_off_rounded,
                           },
                           size: 16,
-                          color: ThalabPalette.goldDeep,
+                          color: ThalabPalette.readable(
+                            context,
+                            ThalabPalette.goldDeep,
+                          ),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           _feelLabel(l10n),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: ThalabPalette.goldDeep,
+                            color: ThalabPalette.readable(
+                              context,
+                              ThalabPalette.goldDeep,
+                            ),
                           ),
                         ),
                       ],
@@ -593,7 +599,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                           l10n.tasbihNowLabel,
                           maxLines: 1,
                           softWrap: false,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             color: Color(0xFFA07A45),

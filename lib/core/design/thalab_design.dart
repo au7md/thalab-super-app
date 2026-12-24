@@ -620,6 +620,7 @@ class ThalabCardSurface extends StatelessWidget {
     this.padding = const EdgeInsets.all(14),
     this.minHeight,
     this.pattern,
+    this.vivid = false,
   });
 
   /// لون هوية البطاقة (يُهدَّأ هنا، لا يُستعمل خامًا).
@@ -634,6 +635,11 @@ class ThalabCardSurface extends StatelessWidget {
   /// نقش صريح (0–5) حين تريد الصفحة تسلسلًا بلا تكرار بين
   /// الجارات؛ غيابه يختار من [seed].
   final int? pattern;
+
+  /// صبغة باستيل أوضح كبطاقات «رفيق» (طلب أحمد 2026-12-24
+  /// لبطاقات «المزيد»): لون هوية حاضر بهدوء ونقش أخف، بلا
+  /// خروج عن الشكل الواحد ولا إشعاع.
+  final bool vivid;
 
   /// تهدئة أي لون هوية: تشبّع محصور وإضاءة مرفوعة فاتحًا
   /// ومحتواة داكنًا، فتبقى العائلة معروفة بلا إشعاع.
@@ -689,8 +695,18 @@ class ThalabCardSurface extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color.alphaBlend(calm.withValues(alpha: dark ? 0.16 : 0.11), card),
-            Color.alphaBlend(calm.withValues(alpha: dark ? 0.05 : 0.03), card),
+            Color.alphaBlend(
+              calm.withValues(
+                alpha: vivid ? (dark ? 0.30 : 0.34) : (dark ? 0.16 : 0.11),
+              ),
+              card,
+            ),
+            Color.alphaBlend(
+              calm.withValues(
+                alpha: vivid ? (dark ? 0.16 : 0.18) : (dark ? 0.05 : 0.03),
+              ),
+              card,
+            ),
           ],
           begin: begins[variant],
           end: ends[variant],
@@ -718,7 +734,9 @@ class ThalabCardSurface extends StatelessWidget {
               child: CustomPaint(
                 painter: _ThalabCardPatternPainter(
                   variant: variant,
-                  color: calm.withValues(alpha: dark ? 0.10 : 0.08),
+                  color: calm.withValues(
+                    alpha: vivid ? 0.045 : (dark ? 0.10 : 0.08),
+                  ),
                   rtl: Directionality.of(context) == TextDirection.rtl,
                 ),
               ),

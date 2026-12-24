@@ -131,6 +131,54 @@ abstract class AppLocalizations {
   /// **'رجوع'**
   String get commonBack;
 
+  /// No description provided for @commonPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get commonPrevious;
+
+  /// No description provided for @commonIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة'**
+  String get commonIncrease;
+
+  /// No description provided for @commonDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص'**
+  String get commonDecrease;
+
+  /// No description provided for @commonMoveUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل لأعلى'**
+  String get commonMoveUp;
+
+  /// No description provided for @commonMoveDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل لأسفل'**
+  String get commonMoveDown;
+
+  /// No description provided for @commonShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار'**
+  String get commonShow;
+
+  /// No description provided for @commonHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get commonHide;
+
+  /// No description provided for @commonPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get commonPlay;
+
   /// No description provided for @commonSearch.
   ///
   /// In ar, this message translates to:
@@ -8258,7 +8306,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreHubShareText.
   ///
   /// In ar, this message translates to:
-  /// **'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest'**
+  /// **'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/'**
   String get moreHubShareText;
 
   /// No description provided for @moreHubShareSubject.

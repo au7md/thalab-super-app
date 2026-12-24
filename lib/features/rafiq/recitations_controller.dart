@@ -668,7 +668,12 @@ class RecitationsController extends ChangeNotifier {
             await response.drain<void>();
             return;
           }
-          text = await response.transform(utf8.decoder).join();
+          final chunks = <int>[];
+          await for (final chunk in response) {
+            chunks.addAll(chunk);
+            if (chunks.length > 1024 * 1024) return;
+          }
+          text = utf8.decode(chunks);
         } finally {
           client.close(force: true);
         }

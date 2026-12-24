@@ -82,8 +82,7 @@ class UpdateChecker {
   UpdateChecker._();
 
   /// آخر إصدار منشور بيتقرأ من إصدارات مستودع التحميل العام.
-  static const String releasesUrl =
-      'https://github.com/au7md/thalab/releases/latest';
+  static const String releasesUrl = 'https://au7md.github.io/thalab/';
   static const String _api =
       'https://api.github.com/repos/au7md/thalab/releases/latest';
 

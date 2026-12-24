@@ -173,6 +173,7 @@ extension _HijriSettings on _HijriEventsScreenState {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
+                    tooltip: l10n.commonPrevious,
                     icon: Icon(thalabBackChevron(context)),
                     onPressed: () => setSheet(() => year--),
                   ),
@@ -184,6 +185,7 @@ extension _HijriSettings on _HijriEventsScreenState {
                     ),
                   ),
                   IconButton(
+                    tooltip: l10n.commonNext,
                     icon: Icon(thalabForwardChevron(context)),
                     onPressed: () => setSheet(() => year++),
                   ),

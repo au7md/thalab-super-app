@@ -28,6 +28,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonBack => 'Back';
 
   @override
+  String get commonPrevious => 'Previous';
+
+  @override
+  String get commonIncrease => 'Increase';
+
+  @override
+  String get commonDecrease => 'Decrease';
+
+  @override
+  String get commonMoveUp => 'Move up';
+
+  @override
+  String get commonMoveDown => 'Move down';
+
+  @override
+  String get commonShow => 'Show';
+
+  @override
+  String get commonHide => 'Hide';
+
+  @override
+  String get commonPlay => 'Play';
+
+  @override
   String get commonSearch => 'Search';
 
   @override
@@ -4732,7 +4756,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubShareText =>
-      'Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Fox Secret Pocket, gallery and audio, focus oasis and study tools. Most features work offline.\nGet it here: https://github.com/au7md/thalab/releases/latest';
+      'Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Fox Secret Pocket, gallery and audio, focus oasis and study tools. Most features work offline.\nGet it here: https://au7md.github.io/thalab/';
 
   @override
   String get moreHubShareSubject => 'The Thalab app';

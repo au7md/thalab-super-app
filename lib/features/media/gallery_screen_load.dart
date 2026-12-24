@@ -194,6 +194,12 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       final end = math.min(total, have + _GalleryScreenState._pageSize);
       final more = await path.getAssetListRange(start: have, end: end);
       if (!mounted) return;
+      // تبديل الألبوم أثناء التحميل: نتيجة الألبوم القديم لا
+      // تُضاف لقائمة الجديد ولا تحدّث عدّاده.
+      if (inAlbum &&
+          (_selectedCategory != 3 || _selectedAlbum?.path.id != path.id)) {
+        return;
+      }
       _refresh(() {
         if (inAlbum) {
           _albumLoadedFromPath = end;
@@ -213,12 +219,15 @@ extension _GalleryScreenLoad on _GalleryScreenState {
 
   Future<void> _loadEverything() async {
     final inAlbum = _selectedCategory == 3 && _selectedAlbum != null;
-    var guard = 0;
-    while (mounted && guard++ < 80) {
+    // بلا سقف صامت: المكتبة كلها مهما كبرت، والتوقف فقط
+    // عند الاكتمال أو غياب أي تقدم (حماية من حلقة لا تنتهي).
+    while (mounted) {
       final have = inAlbum ? _albumLoadedFromPath : _allLoadedFromPath;
       final total = inAlbum ? _albumTotal : _allTotal;
       if (have >= total || _loadingMore) break;
       await _loadMore();
+      final after = inAlbum ? _albumLoadedFromPath : _allLoadedFromPath;
+      if (after <= have) break;
     }
   }
 

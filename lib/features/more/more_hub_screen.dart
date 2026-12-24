@@ -119,6 +119,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     if (active && !_wasActive) {
       _hub.refresh();
       _loadHijriOffset();
+      _checkForUpdate();
     }
     _wasActive = active;
   }
@@ -217,6 +218,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                         Expanded(
                           child: MoreCornerCard(
                             tool: student,
+                            pattern: 1,
                             badge: _cornerBadge(l10n, student.id),
                             onTap: () => _openTool(student),
                           ),
@@ -225,6 +227,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                         Expanded(
                           child: MoreCornerCard(
                             tool: focus,
+                            pattern: 2,
                             badge: _cornerBadge(l10n, focus.id),
                             onTap: () => _openTool(focus),
                           ),
@@ -293,7 +296,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   MoreToolCard(
                     key: const ValueKey('more-tool-share'),
                     icon: Icons.share_rounded,
-                    color: ThalabPalette.accentReadable(context),
+                    color: const Color(0xFF3E9B6B),
                     title: l10n.moreHubShareApp,
                     subtitle: l10n.moreHubShareSubtitle,
                     seed: 'share',
@@ -425,7 +428,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         color: ThalabPalette.accent(context),
         seed: 'identity',
         pattern: 0,
-        minHeight: 76,
+        vivid: true,
+        minHeight: 84,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
@@ -492,8 +496,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            MoreOpenArrow(color: ThalabPalette.accentDeep(context)),
           ],
         ),
       ),
