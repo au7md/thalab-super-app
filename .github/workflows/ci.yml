@@ -41,10 +41,10 @@ jobs:
       - name: Analyze (must be clean)
         run: flutter analyze
 
-      # --coverage فعلي، لكن rafiq_final_audit_test.dart يُشغَّل منفصلًا بدونه:
-      # مع --coverage ينهار shell بـsegfault بعد اكتمال اختباراته ويعلّق الوظيفة. كل الاختبارات تعمل.
+      # بدون --coverage: معه ينهار shell بـsegfault بعد اكتمال اختبارات ملف ما
+      # ويعلّق الوظيفة (ملف مختلف كل مرة). كل الاختبارات تعمل؛ فقط التغطية متوقفة.
       - name: Tests
-        run: flutter test --concurrency=1 --coverage $(find test -name '*_test.dart' ! -name 'rafiq_final_audit_test.dart' | sort) && flutter test --concurrency=1 test/rafiq_final_audit_test.dart
+        run: flutter test --concurrency=1
 
       - name: Upload coverage report
         if: always()
