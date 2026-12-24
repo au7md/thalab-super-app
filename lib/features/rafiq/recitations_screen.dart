@@ -1527,12 +1527,14 @@ class _LibraryScreenState extends State<_LibraryScreen> {
                         trailing: Wrap(
                           children: [
                             IconButton(
+                              tooltip: l10n.commonMoveUp,
                               onPressed: i == 0
                                   ? null
                                   : () => c.moveInPlaylist(entry.key, i, -1),
                               icon: const Icon(Icons.arrow_upward_rounded),
                             ),
                             IconButton(
+                              tooltip: l10n.commonMoveDown,
                               onPressed: i == entry.value.length - 1
                                   ? null
                                   : () => c.moveInPlaylist(entry.key, i, 1),

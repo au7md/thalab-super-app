@@ -28,6 +28,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonBack => 'رجوع';
 
   @override
+  String get commonPrevious => 'السابق';
+
+  @override
+  String get commonIncrease => 'زيادة';
+
+  @override
+  String get commonDecrease => 'إنقاص';
+
+  @override
+  String get commonMoveUp => 'نقل لأعلى';
+
+  @override
+  String get commonMoveDown => 'نقل لأسفل';
+
+  @override
+  String get commonShow => 'إظهار';
+
+  @override
+  String get commonHide => 'إخفاء';
+
+  @override
+  String get commonPlay => 'تشغيل';
+
+  @override
   String get commonSearch => 'بحث';
 
   @override
@@ -4691,7 +4715,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreHubShareText =>
-      'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest';
+      'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/';
 
   @override
   String get moreHubShareSubject => 'تطبيق الثعلب';

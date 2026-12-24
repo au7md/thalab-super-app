@@ -113,8 +113,10 @@ extension _MusicStudioData on _MusicStudioScreenState {
     });
   }
 
+  // الإجراءات على كل المحدد من المكتبة، لا الظاهر بعد البحث
+  // فقط: العدّاد والفعل يتكلمان عن الشيء نفسه.
   List<ThalabAudioTrack> _selectedTracks() =>
-      _visibleTracks().where((t) => _selected.contains(t.id)).toList();
+      c.tracks.where((t) => _selected.contains(t.id)).toList();
 
   Future<void> _openRecorder() async {
     await c.pause();

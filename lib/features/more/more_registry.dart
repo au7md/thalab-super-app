@@ -5,8 +5,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_routes.dart';
-import '../../core/design/thalab_design.dart';
-import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'alarm/alarm_screen.dart';
 import 'quick_notes_screen.dart';
@@ -77,13 +75,13 @@ class MoreRegistry {
     MoreTool(
       id: 'student_hub',
       icon: Icons.school_rounded,
-      color: ThalabTheme.foxOrange,
+      color: const Color(0xFFE07B39),
       open: (c) => AppRoutes.push(c, AppRoute.studentHub),
     ),
     MoreTool(
       id: 'focus',
       icon: Icons.timer_rounded,
-      color: MoreSunny.sage,
+      color: const Color(0xFF5F8F5A),
       open: (c) => AppRoutes.push(c, AppRoute.pomodoro),
     ),
     MoreTool(
@@ -96,8 +94,8 @@ class MoreRegistry {
     // ثانية مخفية ولا بلاطات متناثرة.
     MoreTool(
       id: 'vault',
-      icon: Icons.enhanced_encryption_rounded,
-      color: MoreSunny.emberDeep,
+      icon: Icons.lock_rounded,
+      color: const Color(0xFF7C5CBF),
       open: (c) => AppRoutes.push(c, AppRoute.vault2),
     ),
 
@@ -106,32 +104,32 @@ class MoreRegistry {
     MoreTool(
       id: 'age',
       icon: QuickUtilitiesSheet.ageIcon,
-      color: MoreSunny.goldDeep,
+      color: const Color(0xFFD9A441),
       open: (c) async => QuickUtilitiesSheet.showAgeCalculator(c),
     ),
     MoreTool(
       id: 'password',
       icon: QuickUtilitiesSheet.passwordIcon,
-      color: MoreSunny.ember,
+      color: const Color(0xFF2E8C83),
       open: (c) async => QuickUtilitiesSheet.showPasswordGenerator(c),
     ),
     MoreTool(
       id: 'notes',
       icon: Icons.sticky_note_2_rounded,
-      color: MoreSunny.goldDeep,
+      color: const Color(0xFFE3B505),
       open: (c) => _push(c, const QuickNotesScreen()),
     ),
     // ركن QR واحد (إنشاء وقراءة بتبويبين داخل شاشته).
     MoreTool(
       id: 'qr',
       icon: Icons.qr_code_2_rounded,
-      color: MoreSunny.ink,
+      color: const Color(0xFF5B6ABF),
       open: (c) => _push(c, const QrCornerScreen()),
     ),
     MoreTool(
       id: 'backup',
       icon: Icons.cloud_sync_rounded,
-      color: MoreSunny.clay,
+      color: const Color(0xFF4A90C2),
       open: (c) => AppRoutes.push(c, AppRoute.backup),
     ),
   ];
@@ -142,13 +140,6 @@ class MoreRegistry {
     }
     return null;
   }
-
-  /// الأركان الثلاثة بترتيب المحاكاة: طلاب، تركيز، جيب.
-  static List<MoreTool> get corners => [
-    byId('student_hub')!,
-    byId('focus')!,
-    byId('vault')!,
-  ];
 
   /// الأداتان الصغيرتان وحدهما.
   static List<MoreTool> get smallTools => [byId('age')!, byId('password')!];

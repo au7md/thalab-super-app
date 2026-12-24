@@ -565,6 +565,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
               children: [
                 Expanded(child: Text(l10n.alarmIntervalDays)),
                 IconButton(
+                  tooltip: l10n.commonDecrease,
                   onPressed: _alarm.intervalDays > 2
                       ? () => _update(
                           _alarm.copyWith(
@@ -582,6 +583,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
                   ),
                 ),
                 IconButton(
+                  tooltip: l10n.commonIncrease,
                   onPressed: _alarm.intervalDays < 30
                       ? () => _update(
                           _alarm.copyWith(

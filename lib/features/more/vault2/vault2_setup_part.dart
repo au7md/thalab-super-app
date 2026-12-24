@@ -926,6 +926,9 @@ class _TextCodeFieldState extends State<_TextCodeField> {
               ),
             ),
             suffixIcon: IconButton(
+              tooltip: _obscure
+                  ? AppLocalizations.of(context).commonShow
+                  : AppLocalizations.of(context).commonHide,
               onPressed: () => setState(() => _obscure = !_obscure),
               icon: Icon(
                 _obscure

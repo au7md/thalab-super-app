@@ -189,7 +189,6 @@ class MoreCornerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
     final content = Container(
       decoration: moreCornerCardDecoration(
         context,
@@ -246,13 +245,7 @@ class MoreCornerCard extends StatelessWidget {
             Haptics.selectionClick();
             onTap!();
           },
-          child: AnimatedScale(
-            scale: 1,
-            duration: reduceMotion
-                ? Duration.zero
-                : const Duration(milliseconds: 140),
-            child: content,
-          ),
+          child: content,
         ),
       ),
     );
@@ -358,6 +351,7 @@ class MoreCornerHeader extends StatelessWidget {
               side: BorderSide(color: ThalabPalette.border(context)),
             ),
             child: IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               icon: const Icon(Icons.arrow_back_rounded),
               color: ThalabPalette.text(context),
               onPressed: () => Navigator.maybePop(context),

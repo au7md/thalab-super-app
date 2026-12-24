@@ -525,18 +525,30 @@ extension _RafiqTabDoors on _RafiqTabState {
                   ],
                 ),
               ),
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: isDark ? ThalabPalette.card(context) : Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: ThalabPalette.readable(
-                    context,
-                    const Color(0xFF14532D),
+              Semantics(
+                button: true,
+                label: l10n.commonPlay,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: resume == null
+                      ? () => _open(const RecitationsScreen())
+                      : () => RecitationsController.instance.playResume(),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? ThalabPalette.card(context)
+                          : Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.play_arrow_rounded,
+                      color: ThalabPalette.readable(
+                        context,
+                        const Color(0xFF14532D),
+                      ),
+                    ),
                   ),
                 ),
               ),
