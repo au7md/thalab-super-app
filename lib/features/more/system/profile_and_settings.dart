@@ -86,7 +86,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   String _photoB64 = '';
   int _colorValue = kProfileColors.first;
-  int _focusGoalMin = 60;
   UserGender _gender = UserGender.male;
   FoxExpression _expression = FoxExpression.laughing;
   DateTime? _birthdate;
@@ -106,7 +105,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _colorValue = _hub.profileColorValue == 0
             ? kProfileColors.first
             : _hub.profileColorValue;
-        _focusGoalMin = _hub.dailyFocusGoalMinutes.clamp(15, 240);
         _gender = _hub.userGender;
         _expression = FoxExpression.fromId(_hub.profileMoodId);
         _birthdate = DateTime.tryParse(_hub.profileBirthdate);
@@ -209,7 +207,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       bio: _bioCtrl.text,
       photoB64: _photoB64,
       colorValue: _colorValue,
-      focusGoalMin: _focusGoalMin,
       gender: _gender,
       moodId: _expression.id,
       birthdate: _birthdate == null ? '' : ThalabHubService.dayKey(_birthdate!),
@@ -667,48 +664,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 onPressed: _pickBirthdate,
                 icon: const Icon(Icons.cake_rounded),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.profileFocusGoal,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              Text(
-                l10n.profileFocusGoalMinutes(_focusGoalMin),
-                style: TextStyle(color: primary, fontWeight: FontWeight.w900),
-              ),
-            ],
-          ),
-          Slider(
-            value: _focusGoalMin.toDouble(),
-            min: 15,
-            max: 240,
-            divisions: 15,
-            activeColor: primary,
-            onChanged: (v) {
-              setState(() => _focusGoalMin = v.round());
-              _markDirty();
-            },
-          ),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final m in const [15, 30, 60, 90, 120])
-                ChoiceChip(
-                  label: Text(l10n.profileFocusGoalMinutes(m)),
-                  selected: _focusGoalMin == m,
-                  onSelected: (_) {
-                    Haptics.selectionClick();
-                    setState(() => _focusGoalMin = m);
-                    _markDirty();
-                  },
-                ),
             ],
           ),
         ],

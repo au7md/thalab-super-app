@@ -7,21 +7,20 @@ import 'package:flutter/material.dart';
 import '../../core/app_routes.dart';
 import '../../l10n/app_localizations.dart';
 import 'alarm/alarm_screen.dart';
+import 'developer_sheet.dart';
+import 'more_corner_design.dart';
 import 'quick_notes_screen.dart';
-import 'utilities/qr_corner_screen.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/transitions.dart';
 
-/// عنصر واحد باقٍ في قسم «المزيد» بعد إعادة البناء.
+/// عنصر واحد باقٍ في قسم «المزيد» بعد إعادة التنظيم
+/// (تصور 2026-12-25): منبّه الثعلب، ملاحظات سريعة، خزنة
+/// الثعلب السرية، حاسبة العمر، كلمات المرور، النسخ
+/// الاحتياطي، عن المطوّر. ركن الطلاب وواحة التركيز ومنشئ
+/// QR خرجوا من «المزيد» نهائيًا فلا مدخل لهم هنا.
 ///
-/// السجل لم يعد سجل بحث: المحاكاة المعتمدة بلا بحث أدوات ولا مفضلة
-/// ولا أخيرة ولا شرائح تصنيفات، فحُذفت كلمات البحث والتصنيف
-/// والمضيف (parentId) وchildrenOf معها. ما بقي هنا هو مداخل
-/// «المزيد» نفسها فقط: ركن الطلاب، واحة التركيز، جيب الثعلب
-/// الأركان الباقية داخل أقسامها (محطة مكتبتي ورف الصوتيات
-/// الطويلة واستوديو التدريب ومكتب التفريغ ولوحاتي في الموسيقى/
-/// المعرض، وسجل الأخطاء في الإعدادات) مدخلها اليومي في قسمها،
-/// فلا مدخل مكرر لها هنا ولا حذف لميزاتها.
+/// لون كل عنصر هو لون هويته من [MoreCornerColors] نفسه:
+/// بطاقته في الرئيسية وترويسة قسمه من الداخل بلون واحد.
 class MoreTool {
   final String id;
   final IconData icon;
@@ -36,28 +35,24 @@ class MoreTool {
   });
 
   String titleFor(AppLocalizations l10n) => switch (id) {
-    'student_hub' => l10n.moreToolStudentHubTitle,
-    'focus' => l10n.moreToolFocusTitle,
     'alarm' => l10n.moreToolAlarmTitle,
+    'notes' => l10n.moreNotesTitle,
     'vault' => l10n.moreToolVaultTitle,
-    'qr' => l10n.moreToolQrTitle,
     'age' => l10n.moreToolAgeTitle,
     'password' => l10n.moreToolPasswordTitle,
-    'notes' => l10n.moreNotesTitle,
     'backup' => l10n.moreToolBackupTitle,
+    'developer' => l10n.settingsAboutDeveloperTitle,
     _ => id,
   };
 
   String subtitleFor(AppLocalizations l10n) => switch (id) {
-    'student_hub' => l10n.moreToolStudentHubSubtitle,
-    'focus' => l10n.moreToolFocusSubtitle,
     'alarm' => l10n.moreToolAlarmSubtitle,
+    'notes' => l10n.moreNotesSubtitle,
     'vault' => l10n.moreToolVaultSubtitle,
-    'qr' => l10n.moreToolQrSubtitle,
     'age' => l10n.moreToolAgeSubtitle,
     'password' => l10n.moreToolPasswordSubtitle,
-    'notes' => l10n.moreNotesSubtitle,
     'backup' => l10n.moreToolBackupSubtitle,
+    'developer' => l10n.settingsAboutDeveloperSub,
     _ => '',
   };
 }
@@ -66,71 +61,54 @@ Future<void> _push(BuildContext context, Widget page) async {
   await Navigator.push(context, ThalabPageRoute(builder: (_) => page));
 }
 
-/// مداخل «المزيد» الباقية فقط، بترتيب ظهورها في المحاكاة.
+/// مداخل «المزيد» الباقية فقط، بترتيب ظهورها في التصور
+/// المعتمد: منبّه عريض، ملاحظات عريضة، خزنة عريضة،
+/// عمر/كلمات مرور صفًا، نسخ/مطوّر صفًا أسفل.
 class MoreRegistry {
   MoreRegistry._();
 
   static final List<MoreTool> all = [
-    // ---------- الأركان ----------
-    MoreTool(
-      id: 'student_hub',
-      icon: Icons.school_rounded,
-      color: const Color(0xFFE07B39),
-      open: (c) => AppRoutes.push(c, AppRoute.studentHub),
-    ),
-    MoreTool(
-      id: 'focus',
-      icon: Icons.timer_rounded,
-      color: const Color(0xFF5F8F5A),
-      open: (c) => AppRoutes.push(c, AppRoute.pomodoro),
-    ),
     MoreTool(
       id: 'alarm',
       icon: Icons.alarm_rounded,
-      color: const Color(0xFF2C4470),
+      color: MoreCornerColors.alarm,
       open: (c) => _push(c, const AlarmScreen()),
     ),
-    // جيب واحد مقفول يسكن «المزيد» كبطاقة داكنة عريضة؛ لا نسخة
-    // ثانية مخفية ولا بلاطات متناثرة.
+    MoreTool(
+      id: 'notes',
+      icon: Icons.sticky_note_2_rounded,
+      color: MoreCornerColors.notes,
+      open: (c) => _push(c, const QuickNotesScreen()),
+    ),
     MoreTool(
       id: 'vault',
       icon: Icons.lock_rounded,
-      color: const Color(0xFF7C5CBF),
+      color: MoreCornerColors.vault,
       open: (c) => AppRoutes.push(c, AppRoute.vault2),
     ),
-
-    // ---------- الأدوات ----------
-    // الأداتان الصغيرتان، والملاحظات السريعة مكان محلل النصوص.
     MoreTool(
       id: 'age',
       icon: QuickUtilitiesSheet.ageIcon,
-      color: const Color(0xFFD9A441),
+      color: MoreCornerColors.age,
       open: (c) async => QuickUtilitiesSheet.showAgeCalculator(c),
     ),
     MoreTool(
       id: 'password',
       icon: QuickUtilitiesSheet.passwordIcon,
-      color: const Color(0xFF2E8C83),
+      color: MoreCornerColors.password,
       open: (c) async => QuickUtilitiesSheet.showPasswordGenerator(c),
-    ),
-    MoreTool(
-      id: 'notes',
-      icon: Icons.sticky_note_2_rounded,
-      color: const Color(0xFFE3B505),
-      open: (c) => _push(c, const QuickNotesScreen()),
-    ),
-    // ركن QR واحد (إنشاء وقراءة بتبويبين داخل شاشته).
-    MoreTool(
-      id: 'qr',
-      icon: Icons.qr_code_2_rounded,
-      color: const Color(0xFF5B6ABF),
-      open: (c) => _push(c, const QrCornerScreen()),
     ),
     MoreTool(
       id: 'backup',
       icon: Icons.cloud_sync_rounded,
-      color: const Color(0xFF4A90C2),
+      color: MoreCornerColors.backup,
       open: (c) => AppRoutes.push(c, AppRoute.backup),
+    ),
+    MoreTool(
+      id: 'developer',
+      icon: Icons.eco_rounded,
+      color: MoreCornerColors.developer,
+      open: (c) async => showDeveloperSheet(c),
     ),
   ];
 

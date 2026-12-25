@@ -38,47 +38,49 @@ void main() {
       find.byKey(const ValueKey('more-shortcut-settings')),
       findsOneWidget,
     );
-    expect(
-      find.byKey(const ValueKey('more-shortcut-developer')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('more-shortcut-share')), findsOneWidget);
     expect(find.byKey(const ValueKey('more-shortcut-theme')), findsOneWidget);
     expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
     expect(find.text('المزيد'), findsOneWidget);
     // بلا AppBar تقليدي.
     expect(find.byType(AppBar), findsNothing);
 
-    // هوية وطلاب/تركيز وجيب — وصدقة جارية نُقلت لرفيق فلا بطاقة
-    // ولا اسم لها في المزيد.
+    // هوية وجيب — وصدقة جارية نُقلت لرفيق فلا بطاقة ولا اسم
+    // لها في المزيد، وركن الطلاب وواحة التركيز حُذفتا نهائيًا.
     expect(find.byKey(const ValueKey('more-identity')), findsOneWidget);
     expect(find.byKey(const ValueKey('more-sadaqah-card')), findsNothing);
     expect(find.text('صدقة جارية'), findsNothing);
-    expect(find.text('ركن الطلاب'), findsOneWidget);
-    expect(find.text('واحة التركيز'), findsOneWidget);
-    expect(find.text('جيب الثعلب السري'), findsOneWidget);
+    expect(find.text('ركن الطلاب'), findsNothing);
+    expect(find.text('واحة التركيز'), findsNothing);
+    expect(find.text('خزنة الثعلب السرية'), findsOneWidget);
 
-    // صندوق الأدوات مرة واحدة وكروت مستقلة بترتيب التصميم.
-    expect(find.text('صندوق الأدوات'), findsOneWidget);
-    for (final id in ['age', 'password', 'notes', 'qr', 'backup']) {
+    // بلا صندوق أدوات: بطاقات مشهد بترتيب التصور المعتمد.
+    expect(find.text('صندوق الأدوات'), findsNothing);
+    for (final id in [
+      'alarm',
+      'notes',
+      'vault',
+      'age',
+      'password',
+      'backup',
+      'developer',
+    ]) {
       expect(find.byKey(ValueKey('more-tool-$id')), findsOneWidget, reason: id);
     }
-    expect(find.byKey(const ValueKey('more-tool-share')), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-tool-share')), findsNothing);
     expect(find.text('ملاحظات سريعة'), findsOneWidget);
     expect(find.byKey(const ValueKey('more-tool-text')), findsNothing);
     expect(find.text('محلل النصوص'), findsNothing);
-    // الملاحظات السريعة مكان المحلل: بعد كلمات المرور وقبل QR.
-    final notesY = tester
-        .getTopLeft(find.byKey(const ValueKey('more-tool-notes')))
-        .dy;
-    final passwordY = tester
-        .getTopLeft(find.byKey(const ValueKey('more-tool-password')))
-        .dy;
-    final qrY = tester
-        .getTopLeft(find.byKey(const ValueKey('more-tool-qr')))
-        .dy;
-    expect(notesY, greaterThan(passwordY));
-    expect(notesY, lessThan(qrY));
-    expect(find.text('مشاركة التطبيق'), findsOneWidget);
+    // الترتيب: منبّه ثم ملاحظات ثم خزنة ثم أدوات ثم نسخ/مطوّر،
+    // ومنشئ QR محذوف نهائيًا والمشاركة اختصار فوق لا بطاقة.
+    expect(find.byKey(const ValueKey('more-tool-qr')), findsNothing);
+    double y(String id) =>
+        tester.getTopLeft(find.byKey(ValueKey('more-tool-$id'))).dy;
+    expect(y('notes'), greaterThan(y('alarm')));
+    expect(y('vault'), greaterThan(y('notes')));
+    expect(y('age'), greaterThan(y('vault')));
+    expect(y('backup'), greaterThan(y('age')));
+    expect(find.text('عن المطوّر'), findsOneWidget);
 
     // لا عنوان فاصل للملاحظات/المشاركة، ولا محذوفات، ولا تكرار
     // ملف/إعدادات أسفل الصفحة (نصوصهما ليست عناصر قائمة).
@@ -86,7 +88,7 @@ void main() {
     expect(find.text('حاسبة النسبة المئوية'), findsNothing);
     expect(find.text('فرق التواريخ'), findsNothing);
     expect(find.text('الإعدادات'), findsNothing);
-    expect(find.text('الملف الشخصي والهوية'), findsNothing);
+    expect(find.text('الملف الشخصي والهوية'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
@@ -287,23 +289,31 @@ void main() {
     expect(find.text('شراء خبز'), findsOneWidget);
     expect(find.text('موعد الطبيب'), findsOneWidget);
 
-    // بحث بسيط يصفّي (حقل البحث الثاني بعد حقل الإضافة).
-    await tester.enterText(find.byType(TextField).at(1), 'خبز');
+    // بحث بسيط يصفّي.
+    await tester.enterText(find.byType(TextField).first, 'خبز');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('شراء خبز'), findsOneWidget);
     expect(find.text('موعد الطبيب'), findsNothing);
-    await tester.enterText(find.byType(TextField).at(1), '');
+    await tester.enterText(find.byType(TextField).first, '');
     await tester.pump(const Duration(milliseconds: 300));
 
-    // إضافة ملاحظة جديدة من حقل الإضافة تحفظ فعليًا.
-    await tester.enterText(find.byType(TextField).first, 'فكرة مشروع');
-    await tester.tap(find.text('إضافة'));
+    // إضافة ملاحظة جديدة عبر المحرر تحفظ فعليًا.
+    await tester.tap(find.text('ملاحظة جديدة'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.enterText(find.byType(TextField).last, 'فكرة مشروع');
     await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded).last);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.text('فكرة مشروع'), findsOneWidget);
     var prefs = await SharedPreferences.getInstance();
     expect(
-      quickNotesDecode(prefs.getString(quickNotesPrefsKey)).map((n) => n.text),
-      contains('فكرة مشروع'),
+      quickNotesDecode(prefs.getString(quickNotesPrefsKey))
+          .any((n) => '${n.title} ${n.text}'.contains('فكرة مشروع')),
+      isTrue,
     );
 
     // حذف بلا تأكيد لكن بتراجع فوري.

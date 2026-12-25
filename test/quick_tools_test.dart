@@ -132,7 +132,9 @@ void main() {
         home: const SmallToolsScreen(),
       ),
     );
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.text('حاسبة العمر'), findsOneWidget);
     expect(find.text('كلمات المرور'), findsOneWidget);
     expect(find.text('محلل النصوص'), findsNothing);
@@ -145,10 +147,14 @@ void main() {
 
     // كل أداة تفتح شاشتها المستقلة.
     await tester.tap(find.text('حاسبة العمر'));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.text('حاسبة العمر الدقيق'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   });
 
   testWidgets('كلمة المرور شاشة مستقلة وبلا زر مشاركة', (tester) async {
@@ -174,7 +180,9 @@ void main() {
       ),
     );
     await tester.tap(find.text('password'));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.text('مولد كلمات المرور'), findsOneWidget);
     // كلمة المرور نسخ فقط: لا مشاركة أبدًا، وتنبيه عدم الحفظ ظاهر.
     expect(find.byIcon(Icons.share_rounded), findsNothing);

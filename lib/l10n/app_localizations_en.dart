@@ -107,7 +107,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingFeatureMoreTitle => 'More';
 
   @override
-  String get onboardingFeatureMoreDesc => 'Your tools and secret pocket';
+  String get onboardingFeatureMoreDesc => 'Your tools and secret vault';
 
   @override
   String get onboardingAboutTitle => 'What shall we call you?';
@@ -216,7 +216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingDoorMoreDetail =>
-      'Students corner, focus oasis, the fox secret pocket, QR, small tools, backup, sharing, profile, and settings.';
+      'The secret fox vault, quick notes, alarm, small tools, backup, sharing, profile, and settings.';
 
   @override
   String get onboardingKeyName => 'Second key · Your name on the door';
@@ -544,9 +544,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetShortcutCalendar => 'Calendar';
 
   @override
-  String get widgetShortcutQr => 'QR';
-
-  @override
   String get widgetShortcutMusic => 'Audio';
 
   @override
@@ -559,13 +556,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetShortcutAlarm => 'Alarm';
 
   @override
-  String get widgetShortcutFocus => 'Focus';
-
-  @override
   String get widgetShortcutNotes => 'Quick notes';
-
-  @override
-  String get widgetShortcutStudents => 'Students';
 
   @override
   String get widgetCustomRamadanSection => 'Ramadan widget';
@@ -954,225 +945,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicSortByAlbum => 'By album';
-
-  @override
-  String get qrKindText => 'Text';
-
-  @override
-  String get qrKindUrl => 'Link';
-
-  @override
-  String get qrKindWifi => 'Wi-Fi';
-
-  @override
-  String get qrKindContact => 'Contact';
-
-  @override
-  String get qrTextLabel => 'Text';
-
-  @override
-  String get qrTextHint => 'Type any text…';
-
-  @override
-  String get qrUrlLabel => 'Link';
-
-  @override
-  String get qrUrlHint => 'example.com';
-
-  @override
-  String get qrWifiSsid => 'Network name (SSID)';
-
-  @override
-  String get qrWifiPassword => 'Network password';
-
-  @override
-  String get qrWifiSecurity => 'Security type';
-
-  @override
-  String get qrWifiWpa => 'WPA/WPA2';
-
-  @override
-  String get qrWifiWep => 'WEP';
-
-  @override
-  String get qrWifiNone => 'No password';
-
-  @override
-  String get qrWifiHidden => 'Hidden network';
-
-  @override
-  String get qrWifiHiddenSub =>
-      'Turn on if the network name does not show in search';
-
-  @override
-  String get qrContactName => 'Name';
-
-  @override
-  String get qrContactPhone => 'Phone number';
-
-  @override
-  String get qrContactEmail => 'Email';
-
-  @override
-  String get qrContactOrg => 'Organization / company';
-
-  @override
-  String get qrContactUrl => 'Website';
-
-  @override
-  String get qrPreviewEmpty =>
-      'Type your content and the code appears here instantly';
-
-  @override
-  String qrPreviewSemantics(String title) {
-    return 'Scannable QR code: $title';
-  }
-
-  @override
-  String get qrErrorEmpty => 'Content is empty — type something first';
-
-  @override
-  String get qrErrorInvalidUrl => 'That link is not valid — check its format';
-
-  @override
-  String get qrErrorMissingSsid => 'Enter the Wi-Fi network name';
-
-  @override
-  String get qrErrorMissingWifiPassword =>
-      'Enter the network password or choose “No password”';
-
-  @override
-  String get qrErrorMissingContactName => 'Enter the contact name';
-
-  @override
-  String get qrErrorInvalidEmail => 'That email address is not valid';
-
-  @override
-  String get qrErrorTooLong =>
-      'Content is longer than one code can hold — shorten it or lower error correction';
-
-  @override
-  String get qrStyleTitle => 'Style & quality';
-
-  @override
-  String get qrModuleSquare => 'Squares';
-
-  @override
-  String get qrModuleRounded => 'Soft corners';
-
-  @override
-  String get qrColorLabel => 'Code color';
-
-  @override
-  String get qrColorBlack => 'Black';
-
-  @override
-  String get qrColorNavy => 'Navy';
-
-  @override
-  String get qrColorGreen => 'Dark green';
-
-  @override
-  String get qrColorBrown => 'Brown';
-
-  @override
-  String get qrColorPurple => 'Dark purple';
-
-  @override
-  String get qrStyleHint =>
-      'The background stays white and colors stay dark, so any scanner reads the code reliably.';
-
-  @override
-  String get qrErrorLevelLabel => 'Error correction';
-
-  @override
-  String get qrLevelLow => 'Low';
-
-  @override
-  String get qrLevelMedium => 'Medium';
-
-  @override
-  String get qrLevelQuartile => 'High';
-
-  @override
-  String get qrLevelHigh => 'Highest';
-
-  @override
-  String get qrLevelHint =>
-      'Higher levels survive scratches and covering better, but make the code denser.';
-
-  @override
-  String get qrExportSize => 'Image size';
-
-  @override
-  String get qrShareImage => 'Share image';
-
-  @override
-  String get qrSaveImage => 'Save to gallery';
-
-  @override
-  String get qrCopyPayload => 'Copy content';
-
-  @override
-  String get qrSaveToHistory => 'Save to history';
-
-  @override
-  String get qrFavorite => 'Add to favorites';
-
-  @override
-  String get qrUnfavorite => 'Remove from favorites';
-
-  @override
-  String get qrSavedToHistory => 'Saved to history ✓';
-
-  @override
-  String get qrSavedToGallery => 'Image saved to the Thalab album ✓';
-
-  @override
-  String get qrSaveFailed =>
-      'Could not save the image — check photo permission and try again';
-
-  @override
-  String get qrShareFailed => 'Could not share the image, please try again';
-
-  @override
-  String get qrCopied => 'Content copied ✓';
-
-  @override
-  String get qrHistoryTitle => 'History';
-
-  @override
-  String get qrFavoritesTitle => 'Favorites';
-
-  @override
-  String get qrHistoryEmpty =>
-      'No saved codes yet — make one and save it to see it here.';
-
-  @override
-  String get qrHistoryPrivacy =>
-      'History stays on your device only and is excluded from backups (it may hold Wi-Fi passwords).';
-
-  @override
-  String get qrClearHistory => 'Clear history';
-
-  @override
-  String get qrClearHistoryTitle => 'Clear all history?';
-
-  @override
-  String get qrClearHistoryBody =>
-      'All saved and favorite codes will be deleted from this device.';
-
-  @override
-  String get qrDeleteEntry => 'Delete from history';
-
-  @override
-  String qrCharsCount(String count) {
-    return '$count characters';
-  }
-
-  @override
-  String get qrLocalNote =>
-      'The code is made entirely on your device, with no internet and no data sent anywhere.';
 
   @override
   String get qiblaTitle => 'Qibla direction';
@@ -2025,135 +1797,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryTrashItemImage => 'Image in trash';
 
   @override
-  String get focusTitle => 'Focus Oasis (Pomodoro)';
-
-  @override
-  String focusTodayGoal(String today, String goal) {
-    return 'Today: $today of $goal min';
-  }
-
-  @override
-  String get focusGoalReached => 'Daily focus goal reached';
-
-  @override
-  String get focusGeneral => 'General focus (no subject)';
-
-  @override
-  String focusStudySubject(String name) {
-    return '📚 Study: $name';
-  }
-
-  @override
-  String get focusWorkSession => 'Work session (minutes)';
-
-  @override
-  String get focusBreak => 'Break (minutes)';
-
-  @override
-  String focusMinutesShort(String minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String get focusPhaseWork => 'Focus';
-
-  @override
-  String get focusPhaseBreak => 'Break';
-
-  @override
-  String get focusPhaseLongBreak => 'Long break';
-
-  @override
-  String focusSessionsThisRun(String count) {
-    return 'Sessions this run: $count';
-  }
-
-  @override
-  String get focusStart => 'Start';
-
-  @override
-  String get focusPause => 'Pause';
-
-  @override
-  String get focusResume => 'Resume';
-
-  @override
-  String get focusReset => 'Reset';
-
-  @override
-  String get focusFinishEarly => 'Finish session now';
-
-  @override
-  String get focusSkipBreak => 'Skip break';
-
-  @override
-  String get focusTimerNote =>
-      'The timer runs to a fixed deadline with a finish alert and vibration even in the background; if the app is closed a finished session is counted once when you return.';
-
-  @override
-  String focusTimerSemantics(String phase, String time) {
-    return '$phase, $time remaining';
-  }
-
-  @override
-  String get focusStatsTitle => 'Focus statistics';
-
-  @override
-  String get focusStatTodaySessions => 'Sessions today';
-
-  @override
-  String get focusStatWeek => 'Minutes, last 7 days';
-
-  @override
-  String get focusStatStreak => 'Focus streak (days)';
-
-  @override
-  String get focusStatTotal => 'Total (sessions / minutes)';
-
-  @override
-  String get focusStatBestDay => 'Best day (minutes)';
-
-  @override
-  String get focusStatLongestStreak => 'Longest streak (days)';
-
-  @override
-  String get focusLast7Days => 'Last 7 days';
-
-  @override
-  String focusDayBarSemantics(String day, String minutes) {
-    return '$day: $minutes minutes';
-  }
-
-  @override
-  String get focusNoHistory =>
-      'No sessions in the daily log yet — finish your first session and your stats and streak will appear here.';
-
-  @override
-  String get focusHistoryNote =>
-      'The daily log starts with your first session after this update; the overall total includes your older sessions.';
-
-  @override
-  String get focusWeekdayMon => 'Monday';
-
-  @override
-  String get focusWeekdayTue => 'Tuesday';
-
-  @override
-  String get focusWeekdayWed => 'Wednesday';
-
-  @override
-  String get focusWeekdayThu => 'Thursday';
-
-  @override
-  String get focusWeekdayFri => 'Friday';
-
-  @override
-  String get focusWeekdaySat => 'Saturday';
-
-  @override
-  String get focusWeekdaySun => 'Sunday';
-
-  @override
   String get notifHubTitle => 'Notifications center';
 
   @override
@@ -2916,268 +2559,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonAdd => 'Add';
-
-  @override
-  String get studentsTitle => 'Student hub';
-
-  @override
-  String get studentsPomodoroTooltip => 'Study timer (Pomodoro)';
-
-  @override
-  String get studentsTabGoals => 'Goals';
-
-  @override
-  String get studentsTabSchedule => 'Schedule';
-
-  @override
-  String get studentsTabGpa => 'GPA calculator';
-
-  @override
-  String get studentsTabCards => 'Flashcards';
-
-  @override
-  String get studentsAddSubject => 'Add subject';
-
-  @override
-  String get studentsSubjectNameHint =>
-      'Subject name (e.g. GIS, plane surveying)';
-
-  @override
-  String get studentsTargetHours => 'Target hours';
-
-  @override
-  String get studentsAddExam => 'Add exam';
-
-  @override
-  String get studentsExamNameHint => 'Subject / exam name';
-
-  @override
-  String get studentsPickDate => 'Pick a date';
-
-  @override
-  String get studentsUpcomingExams => 'Upcoming exams';
-
-  @override
-  String get studentsPastExams => 'Past exams';
-
-  @override
-  String get studentsNoExams => 'No exams recorded';
-
-  @override
-  String get studentsDeleteExam => 'Delete exam';
-
-  @override
-  String get studentsExamToday => 'Today';
-
-  @override
-  String get studentsExamTomorrow => 'Tomorrow';
-
-  @override
-  String get studentsDaysUnit => 'days';
-
-  @override
-  String studentsExamInDays(String days) {
-    return 'In $days days';
-  }
-
-  @override
-  String get studentsEmptyTitle => 'Start your study journey 📚';
-
-  @override
-  String get studentsEmptySubtitle =>
-      'Add your subjects, set target study hours, and link them straight to the Pomodoro timer.';
-
-  @override
-  String get studentsDeleteSubject => 'Delete subject';
-
-  @override
-  String get studentsDeleteSubjectTitle => 'Delete subject?';
-
-  @override
-  String studentsDeleteSubjectBody(String name) {
-    return 'Progress for “$name” will be permanently deleted.';
-  }
-
-  @override
-  String studentsDoneOfTarget(String done, String target) {
-    return '$done of $target hours done';
-  }
-
-  @override
-  String get studentsStartFocus => 'Start a focus session for this subject';
-
-  @override
-  String studentsMinutesShort(String value) {
-    return '$value min';
-  }
-
-  @override
-  String studentsHoursShort(String value) {
-    return '$value h';
-  }
-
-  @override
-  String studentsHoursMinutesShort(String hours, String minutes) {
-    return '$hours h $minutes min';
-  }
-
-  @override
-  String get studentsDaySat => 'Saturday';
-
-  @override
-  String get studentsDaySun => 'Sunday';
-
-  @override
-  String get studentsDayMon => 'Monday';
-
-  @override
-  String get studentsDayTue => 'Tuesday';
-
-  @override
-  String get studentsDayWed => 'Wednesday';
-
-  @override
-  String get studentsDayThu => 'Thursday';
-
-  @override
-  String get studentsDayFri => 'Friday';
-
-  @override
-  String studentsScheduleHint(String day) {
-    return 'Add a class or task for $day... (start with a time like 09:00 to sort)';
-  }
-
-  @override
-  String get studentsAddTask => 'Add task';
-
-  @override
-  String studentsNoTasksDay(String day) {
-    return 'No tasks for $day';
-  }
-
-  @override
-  String get studentsNoTasksSubtitle =>
-      'Add your classes and tasks and follow them day by day.';
-
-  @override
-  String get studentsDeleteTask => 'Delete task';
-
-  @override
-  String get studentsGpaSemester => 'This semester\'s GPA';
-
-  @override
-  String get studentsGpaCumulative => 'Expected cumulative GPA';
-
-  @override
-  String studentsGpaSemesterCredits(String credits) {
-    return '$credits credits this semester';
-  }
-
-  @override
-  String studentsGpaSemesterPart(String gpa) {
-    return 'Semester: $gpa';
-  }
-
-  @override
-  String get studentsGpaPrevTitle => 'Previous GPA (optional, for cumulative)';
-
-  @override
-  String get studentsGpaPrevCredits => 'Previously earned credits';
-
-  @override
-  String get studentsGpaPrevValue => 'Your previous GPA';
-
-  @override
-  String get studentsGpaPrevInvalid =>
-      'Enter credits above zero and a GPA between 0 and 4 to compute the cumulative.';
-
-  @override
-  String get studentsGpaCourseName => 'Subject name';
-
-  @override
-  String studentsGpaCourseFallback(String number) {
-    return 'Subject $number';
-  }
-
-  @override
-  String studentsGpaCreditsUnit(String credits) {
-    return '$credits cr';
-  }
-
-  @override
-  String get studentsGpaCreditsLabel => 'Credit hours';
-
-  @override
-  String get studentsGpaGradeLabel => 'Grade';
-
-  @override
-  String get studentsGpaAddCourse => 'Add subject';
-
-  @override
-  String get studentsGpaNote =>
-      'Saved automatically on your device. Cumulative = (previous GPA × its credits + semester GPA × its credits) ÷ total credits. Grade scale is out of 4.0.';
-
-  @override
-  String get studentsCardsEmptyTitle => 'No cards yet';
-
-  @override
-  String get studentsCardsEmptySubtitle =>
-      'Add a card with a question and its answer, and review by flipping until you know it.';
-
-  @override
-  String get studentsCardsAdd => 'Add card';
-
-  @override
-  String get studentsCardsFront => 'Front (question)';
-
-  @override
-  String get studentsCardsBack => 'Back (answer)';
-
-  @override
-  String studentsCardsKnownCount(String known, String total) {
-    return 'You know $known of $total cards';
-  }
-
-  @override
-  String get studentsCardsStudy => 'Start review';
-
-  @override
-  String get studentsCardsShuffle => 'Shuffle cards';
-
-  @override
-  String get studentsCardsFlipHint => 'Tap to flip the card';
-
-  @override
-  String get studentsCardsShowAnswer => 'Show answer';
-
-  @override
-  String get studentsCardsShowQuestion => 'Show question';
-
-  @override
-  String get studentsCardsKnow => 'I know it ✓';
-
-  @override
-  String get studentsCardsDontKnow => 'Not yet';
-
-  @override
-  String get studentsCardsNext => 'Next card';
-
-  @override
-  String get studentsCardsPrev => 'Previous card';
-
-  @override
-  String studentsCardsPosition(String current, String total) {
-    return 'Card $current of $total';
-  }
-
-  @override
-  String get studentsCardsDelete => 'Delete card';
-
-  @override
-  String get studentsCardsKnownBadge => 'Known';
-
-  @override
-  String get studentsCardsResetKnown => 'Reset known marks';
 
   @override
   String get vaultSearchClear => 'Clear search';
@@ -4280,12 +3661,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickRecordings => 'Recordings';
 
   @override
-  String get quickStudents => 'Students\' corner';
-
-  @override
-  String get quickFocus => 'Focus oasis';
-
-  @override
   String get quickVault => 'Vault';
 
   @override
@@ -4721,20 +4096,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubFutureMessageTitle => 'Message to the future';
 
   @override
-  String get moreToolStudentHubTitle => 'Student corner';
-
-  @override
-  String get moreToolStudentHubSubtitle =>
-      'Goals, schedule, and a GPA calculator';
-
-  @override
-  String get moreToolFocusTitle => 'Focus oasis';
-
-  @override
-  String get moreToolFocusSubtitle => 'Pomodoro with timer and finish alert';
-
-  @override
-  String get moreToolVaultTitle => 'The Fox Secret Pocket';
+  String get moreToolVaultTitle => 'The Secret Fox Vault';
 
   @override
   String get moreToolVaultSubtitle =>
@@ -4751,13 +4113,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreToolPasswordSubtitle => 'Strong password generator';
-
-  @override
-  String get moreToolQrTitle => 'QR code maker';
-
-  @override
-  String get moreToolQrSubtitle =>
-      'Text, link, Wi-Fi, and contact — on your device';
 
   @override
   String get moreToolBackupTitle => 'Backup';
@@ -4780,7 +4135,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubShareText =>
-      'Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Fox Secret Pocket, gallery and audio, focus oasis and study tools. Most features work offline.\nGet it here: https://au7md.github.io/thalab/';
+      'Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Secret Fox Vault, gallery and audio, notes, alarm and small tools. Most features work offline.\nGet it here: https://au7md.github.io/thalab/';
 
   @override
   String get moreHubShareSubject => 'The Thalab app';
@@ -4791,20 +4146,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String moreHubModuleSubjects(int count, int percent) {
-    return '$count subjects • $percent%';
-  }
-
-  @override
-  String moreHubModuleFocusToday(int minutes) {
-    return '$minutes min today';
-  }
-
-  @override
   String get commonSemanticSeparator => ', ';
 
   @override
-  String get vaultTitle => 'Fox Secret Pocket';
+  String get vaultTitle => 'Secret Fox Vault';
 
   @override
   String get vaultBiometricReason => 'Unlock the vault';
@@ -7636,14 +6981,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileFemale => 'Female';
 
   @override
-  String get profileFocusGoal => 'Target focus goal:';
-
-  @override
-  String profileFocusGoalMinutes(int minutes) {
-    return '$minutes minutes';
-  }
-
-  @override
   String get profileSaveChanges => 'Save new changes';
 
   @override
@@ -7716,9 +7053,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupCreateFailed => 'Could not create the backup';
 
   @override
-  String get backupSummarySubjects => 'Subjects';
-
-  @override
   String get backupRestoreAction => 'Restore';
 
   @override
@@ -7756,7 +7090,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupIncludes =>
-      'Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup uses its own password. The pocket has its own encrypted export.';
+      'Includes: profile, statistics, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Secret Fox Vault: it is encrypted with your PIN, and the backup uses its own password. The vault has its own encrypted export.';
 
   @override
   String get backupUnencryptedWarning =>
@@ -10144,9 +9478,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreSmallToolsTitle => 'Small tools';
 
   @override
-  String get qrCornerTitle => 'QR corner';
-
-  @override
   String get ageDeleteBirthDate => 'Delete saved birth date';
 
   @override
@@ -10154,25 +9485,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will be cleared from the clipboard after a minute';
 
   @override
-  String get focusWorkDoneTitle => 'Focus session done';
+  String get pocketExport => 'Encrypted vault export';
 
   @override
-  String get focusWorkDoneBody => 'Well done, take your break';
-
-  @override
-  String get focusBreakDoneTitle => 'Break over';
-
-  @override
-  String get focusBreakDoneBody => 'Ready for a new session?';
-
-  @override
-  String get focusNotifChannelName => 'Focus timer';
-
-  @override
-  String get pocketExport => 'Encrypted pocket export';
-
-  @override
-  String get pocketImport => 'Import encrypted pocket';
+  String get pocketImport => 'Import encrypted vault';
 
   @override
   String get profileBio => 'Bio';
@@ -10240,312 +9556,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileIdCardShareFailed => 'Could not share the ID card';
 
   @override
-  String get studentsMarkTaskDone => 'Mark task done today';
-
-  @override
-  String get studentsMarkTaskUndone => 'Mark task not done today';
-
-  @override
   String get settingsAccentApply => 'Apply color';
 
   @override
   String get settingsAccentActive => 'Current color';
-
-  @override
-  String get studentsUndo => 'Undo';
-
-  @override
-  String studentsSummarySubjects(String count) {
-    return 'Subjects: $count';
-  }
-
-  @override
-  String studentsSummaryProgress(String done, String target) {
-    return 'Done $done of $target';
-  }
-
-  @override
-  String studentsNearestExam(String name, String when) {
-    return 'Nearest exam: $name ($when)';
-  }
-
-  @override
-  String get studentsEditSubject => 'Edit subject';
-
-  @override
-  String get studentsSubjectExists => 'A subject with this name already exists';
-
-  @override
-  String get studentsEditExam => 'Edit exam';
-
-  @override
-  String get studentsExamDeleted => 'Exam deleted';
-
-  @override
-  String get studentsSearchSubjects => 'Search your subjects…';
-
-  @override
-  String get studentsNoSearchResults => 'No matches for your search';
-
-  @override
-  String get studentsSortLabel => 'Sort';
-
-  @override
-  String get studentsSortOriginal => 'As added';
-
-  @override
-  String get studentsSortProgress => 'Least progress first';
-
-  @override
-  String get studentsSortName => 'By name';
-
-  @override
-  String get studentsAdjustStep => 'Adjust step';
-
-  @override
-  String studentsAdjustMinus(String minutes) {
-    return 'Subtract $minutes minutes';
-  }
-
-  @override
-  String studentsAdjustPlus(String minutes) {
-    return 'Add $minutes minutes';
-  }
-
-  @override
-  String studentsRemainingOfTarget(String remaining) {
-    return '$remaining left';
-  }
-
-  @override
-  String get studentsSubjectDoneBadge => 'Goal complete ✓';
-
-  @override
-  String get studentsToday => 'Today';
-
-  @override
-  String studentsWeekOverview(String tasks, String days) {
-    return 'Your week: $tasks tasks across $days days';
-  }
-
-  @override
-  String studentsTodayProgress(String done, String total) {
-    return 'Today: $done of $total done';
-  }
-
-  @override
-  String get studentsTaskTime => 'Time (optional)';
-
-  @override
-  String get studentsTaskNoTime => 'No time';
-
-  @override
-  String get studentsCopyDay => 'Copy this day\'s tasks to…';
-
-  @override
-  String studentsCopiedTasks(String count, String day) {
-    return 'Copied $count tasks to $day';
-  }
-
-  @override
-  String get studentsEditTask => 'Edit task';
-
-  @override
-  String get studentsTaskDeleted => 'Task deleted';
-
-  @override
-  String studentsGpaPoints(String points) {
-    return 'Semester points: $points';
-  }
-
-  @override
-  String get studentsGpaTargetTitle => 'Cumulative GPA target';
-
-  @override
-  String get studentsGpaTargetHint => 'GPA you want';
-
-  @override
-  String studentsGpaNeeded(String gpa, String target) {
-    return 'You need a semester GPA of at least $gpa to reach $target';
-  }
-
-  @override
-  String get studentsGpaTargetReached =>
-      'Your target is already met by the expected GPA';
-
-  @override
-  String get studentsGpaTargetImpossible =>
-      'Not possible this semester: it would need a GPA above 4.00';
-
-  @override
-  String get studentsGpaTargetInvalid =>
-      'Enter a target between 0 and 4 and valid previous credits to compute what\'s needed';
-
-  @override
-  String get studentsGpaNoCourses => 'No courses yet — add one to start';
-
-  @override
-  String get studentsGpaClearAll => 'Clear all courses';
-
-  @override
-  String get studentsGpaCleared => 'Semester courses cleared';
-
-  @override
-  String get studentsGpaDuplicateCourse => 'Duplicate course';
-
-  @override
-  String get studentsCardsEdit => 'Edit card';
-
-  @override
-  String get studentsCardsBulkAdd => 'Bulk add';
-
-  @override
-  String get studentsCardsBulkHint => 'One card per line: question | answer';
-
-  @override
-  String studentsCardsBulkAdded(String count) {
-    return 'Added $count cards';
-  }
-
-  @override
-  String get studentsCardsBulkNone =>
-      'No valid lines: write “question | answer” on each line';
-
-  @override
-  String get studentsCardsStudyUnknown => 'Review not-known only';
-
-  @override
-  String get studentsCardsReverse => 'Reverse (answer first)';
-
-  @override
-  String get studentsCardsSearch => 'Search your cards…';
-
-  @override
-  String get studentsCardsFilterKnown => 'Known';
-
-  @override
-  String get studentsCardsFilterUnknown => 'Not known yet';
-
-  @override
-  String get studentsCardsDeleted => 'Card deleted';
-
-  @override
-  String get studentsCardsAllKnown => 'All your cards are known ✓';
-
-  @override
-  String studentsCardsSessionResult(String known, String unknown) {
-    return 'This round: knew $known, didn\'t know $unknown';
-  }
-
-  @override
-  String get focusCustomMinutes => 'Custom';
-
-  @override
-  String get focusCustomWorkTitle => 'Custom session length (minutes)';
-
-  @override
-  String get focusCustomBreakTitle => 'Custom break length (minutes)';
-
-  @override
-  String get focusCustomizeTitle => 'Customize the oasis';
-
-  @override
-  String get focusLongBreak => 'Long break (minutes)';
-
-  @override
-  String get focusSessionsPerCycle => 'Sessions before the long break';
-
-  @override
-  String get focusSessionGoal => 'Session goal for this run';
-
-  @override
-  String get focusSessionGoalNone => 'No goal';
-
-  @override
-  String focusSessionGoalProgress(String done, String goal) {
-    return 'Run goal: $done of $goal sessions';
-  }
-
-  @override
-  String get focusSessionGoalReached => 'Run session goal reached ✓';
-
-  @override
-  String focusCycleProgress(String done, String total) {
-    return 'Cycle: $done of $total sessions';
-  }
-
-  @override
-  String focusElapsedOfTotal(String elapsed, String total) {
-    return '$elapsed of $total elapsed';
-  }
-
-  @override
-  String focusEndsAt(String time) {
-    return 'Ends at $time';
-  }
-
-  @override
-  String get focusDailyGoalEdit => 'Daily goal (minutes)';
-
-  @override
-  String get focusAutoStartBreak => 'Start break automatically';
-
-  @override
-  String get focusAutoStartWork => 'Start next session automatically';
-
-  @override
-  String get focusFinishSound => 'Sound when finished';
-
-  @override
-  String get focusFinishVibration => 'Vibration when finished';
-
-  @override
-  String get focusKeepAwake => 'Keep screen on during the session';
-
-  @override
-  String get focusDndTitle => 'Silence notifications while focusing';
-
-  @override
-  String get focusDndNote =>
-      'Turns on Android\'s real Do Not Disturb during work sessions only and restores it on pause, break, or finish. Alarms and whatever your system settings allow may still come through, and the session-end alert itself may arrive silently.';
-
-  @override
-  String get focusDndNeedsAccess =>
-      'Needs Do Not Disturb access from system settings';
-
-  @override
-  String get focusDndOpenSettings => 'Open permission settings';
-
-  @override
-  String get focusDndActiveNow => 'Do Not Disturb is on for this session';
-
-  @override
-  String get focusDndUnavailable => 'Not available on this device/system';
-
-  @override
-  String get focusStatMonth => 'Minutes, last 30 days';
-
-  @override
-  String get focusStatAvgSession => 'Average session (minutes)';
-
-  @override
-  String get focusStatAvgActiveDay => 'Average active day (minutes)';
-
-  @override
-  String get focusStatGoalDays => 'Goal days (last 7)';
-
-  @override
-  String focusStatWeekDeltaUp(String minutes) {
-    return 'This week is $minutes min above last week';
-  }
-
-  @override
-  String focusStatWeekDeltaDown(String minutes) {
-    return 'This week is $minutes min below last week';
-  }
-
-  @override
-  String get focusStatWeekDeltaSame => 'This week matches last week';
 
   @override
   String get moreHubShareSubtitle => 'Share Thalab with someone you love';
@@ -11066,36 +10080,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get focusCustomizeSubtitle => 'Cycle, auto-start, alerts and calm';
-
-  @override
-  String get focusStatsSubtitle => 'Your streak, minutes and goal days';
-
-  @override
-  String get focusGroupTimeCycle => 'Time and cycle';
-
-  @override
-  String get focusGroupAutoStart => 'Auto-start';
-
-  @override
-  String get focusGroupAlertsCalm => 'Alerts and calm';
-
-  @override
-  String get focusRange7 => '7 days';
-
-  @override
-  String get focusRange30 => '30 days';
-
-  @override
-  String get focusRangeAll => 'All';
-
-  @override
-  String get focusStatAllMinutes => 'Minutes, all time';
-
-  @override
-  String get focusStatGoalDaysRange => 'Goal days';
-
-  @override
   String get rafiqSearchKeywordsSadaqah =>
       'sadaqah charity صدقة جارية خير بذرة';
 
@@ -11224,18 +10208,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Calmer, shorter motion in the app, on top of your device setting';
 
   @override
-  String get settingsVaultOpenTitle => 'Secret fox pocket';
+  String get settingsVaultOpenTitle => 'Secret fox vault';
 
   @override
   String get settingsVaultOpenSub =>
       'Your accounts, notes, files and capsules behind their lock';
-
-  @override
-  String get settingsFocusTitle => 'Focus oasis';
-
-  @override
-  String get settingsFocusSub =>
-      'The focus timer, its customization and stats, in its place';
 
   @override
   String get settingsGroupAppearanceSub =>
@@ -11248,10 +10225,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupNotificationsSub => 'Adhan, adhkar and notifications';
 
   @override
-  String get settingsGroupDataSub => 'Backup, pocket and privacy';
+  String get settingsGroupDataSub => 'Backup, vault and privacy';
 
   @override
-  String get settingsGroupExperienceSub => 'Haptics, motion, updates and focus';
+  String get settingsGroupExperienceSub => 'Haptics, motion and updates';
 
   @override
   String get settingsGroupAboutSub => 'Sources, licenses, help and version';
@@ -11284,7 +10261,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultAutoLock => 'Auto-lock';
 
   @override
-  String get vaultAutoLockSub => 'The pocket locks after this idle time';
+  String get vaultAutoLockSub => 'The vault locks after this idle time';
 
   @override
   String vaultAutoLockMinutes(int minutes) {
@@ -12111,4 +11088,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTourEnterApp => 'Enter Thalab';
+
+  @override
+  String get moreNotesTitleHint => 'Title';
+
+  @override
+  String get moreNotesFilterAll => 'All';
+
+  @override
+  String get moreNotesFilterPinned => 'Pinned';
+
+  @override
+  String get moreNotesFilterReminders => 'Reminders';
+
+  @override
+  String get moreNotesFilterLabels => 'Labels';
+
+  @override
+  String get moreNotesFilterArchive => 'Archive';
+
+  @override
+  String get moreNotesOthers => 'Others';
+
+  @override
+  String get moreNotesArchive => 'Archive';
+
+  @override
+  String get moreNotesUnarchive => 'Unarchive';
+
+  @override
+  String get moreNotesArchived => 'Note archived';
+
+  @override
+  String get moreNotesUnarchived => 'Restored from archive';
+
+  @override
+  String get moreNotesColor => 'Note color';
+
+  @override
+  String get moreNotesLabelAdd => 'Add label';
+
+  @override
+  String get moreNotesLabelHint => 'Label name';
+
+  @override
+  String get moreNotesReminder => 'Reminder';
+
+  @override
+  String get moreNotesReminderSet => 'Reminder set';
+
+  @override
+  String get moreNotesReminderChange => 'Change reminder';
+
+  @override
+  String get moreNotesReminderClear => 'Remove reminder';
+
+  @override
+  String get moreNotesReminderChannel => 'Note reminders';
+
+  @override
+  String get moreNotesReminderTitle => 'Note reminder';
+
+  @override
+  String get moreNotesChecklist => 'Checklist';
+
+  @override
+  String get moreNotesChecklistAdd => 'Add item';
+
+  @override
+  String get moreNotesChecklistItemHint => 'New item';
+
+  @override
+  String get moreNotesToChecklist => 'Turn into checklist';
+
+  @override
+  String get moreNotesToText => 'Turn into text';
+
+  @override
+  String get moreNotesEmptyPinned => 'No pinned notes';
+
+  @override
+  String get moreNotesEmptyReminders => 'No reminders';
+
+  @override
+  String get moreNotesEmptyLabels => 'No labels yet';
+
+  @override
+  String get moreNotesEmptyArchive => 'No archived notes';
+
+  @override
+  String moreNotesEdited(String date) {
+    return 'Edited $date';
+  }
+
+  @override
+  String get backupSummaryNotes => 'Notes';
 }

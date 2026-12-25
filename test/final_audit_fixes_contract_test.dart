@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/rafiq_notifications_service.dart';
 import 'package:thalab_app/home_widgets/widget_data.dart';
@@ -12,7 +10,7 @@ import 'support/lib_source.dart';
 void main() {
   String read(String path) => libSource(path);
 
-  group('H1 مزامنة الإشعارات لا تمسح الكبسولات والتركيز', () {
+  group('H1 مزامنة الإشعارات لا تمسح الكبسولات', () {
     final service = read('lib/core/rafiq_notifications_service.dart');
 
     test('الاستعادة تُستدعى بعد cancelAll مباشرة', () {
@@ -22,7 +20,7 @@ void main() {
       );
       expect(cancel, greaterThanOrEqualTo(0));
       expect(restore, greaterThan(cancel));
-      // قبل خروج «الإشعارات مقفولة» المبكر حتى لا يضيع التركيز.
+      // قبل خروج «الإشعارات مقفولة» المبكر حتى لا تضيع الكبسولات.
       final masterOff = service.indexOf(
         "if (!(prefs.getBool('notif_master_enabled')",
         cancel,
@@ -34,14 +32,6 @@ void main() {
       expect(service, contains('forceReschedule: true'));
       expect(service, contains('if (!forceReschedule &&'));
       expect(service, contains('_decodePocketCapsuleMap(raw)'));
-    });
-
-    test('التركيز يُعاد بنفس معرّفه وحمولته من حالته المحفوظة', () {
-      expect(service, contains("prefs.getString('focus_timer_state_v1')"));
-      expect(service, contains("payload: 'pomodoro'"));
-      expect(service, contains('3900,'));
-      // مرحلة موقوفة/منتهية لا تُبعث من جديد.
-      expect(service, contains("state['running'] != true"));
     });
   });
 
@@ -69,13 +59,13 @@ void main() {
     });
   });
 
-  group('M1 حمولتا التركيز وأذكار الصلاة تصلان وجهتهما', () {
+  group('M1 حمولة أذكار الصلاة تصل وجهتها والتركيز محذوف', () {
     final main = read('lib/main.dart');
 
-    test('الحمولتان معروفتان في موجّه الإشعارات', () {
-      expect(main, contains("'pomodoro',"));
+    test('حمولة أذكار الصلاة معروفة وحمولة التركيز المحذوفة غائبة', () {
       expect(main, contains("'adhkar:salah',"));
-      expect(main, contains("'pomodoro' => const PomodoroProScreen()"));
+      expect(main, isNot(contains("'pomodoro'")));
+      expect(main, isNot(contains('PomodoroProScreen')));
     });
 
     test('أذكار الصلاة تفتح قسمها داخل مركز الأذكار', () {
@@ -84,8 +74,9 @@ void main() {
     });
 
     test('قائمة الويدجت المغلقة لم تتسع بالحمولتين', () {
-      // وجهات ويدجت ≠ وجهات إشعار: pomodoro/adhkar:salah ليستا
-      // وجهتي ويدجت، وتوسيع القائمة يكسر عقد Kotlin.
+      // وجهات ويدجت ≠ وجهات إشعار: adhkar:salah ليست وجهة
+      // ويدجت، وحمولة التركيز المحذوفة لا تعود، وتوسيع القائمة
+      // يكسر عقد Kotlin.
       expect(isWidgetPayload('pomodoro'), isFalse);
       expect(isWidgetPayload('adhkar:salah'), isFalse);
     });

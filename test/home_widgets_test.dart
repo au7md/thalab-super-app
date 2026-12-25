@@ -64,14 +64,11 @@ void main() {
         'music:prev',
         'music:ff',
         'music:rw',
-        'qr',
         'sadaqah',
         'rafiqi',
         'recitations',
         'alarm',
-        'focus',
         'notes',
-        'students',
         'adhkar:masaa',
         'verse:94:6',
         'verse:1:7',
@@ -82,7 +79,11 @@ void main() {
       }
       for (final payload in [
         'gallery:memories',
+        // حمولات المحذوفات نهائيًا لا تعود وجهات ويدجت.
         'pomodoro',
+        'focus',
+        'students',
+        'qr',
         'pocket',
         'backup',
         'adhkar:unknown',
@@ -113,7 +114,8 @@ void main() {
       expect(widgetPayloadTab('music:prev'), 2);
       expect(widgetPayloadTab('music:next'), 2);
       expect(widgetPayloadTab('more'), 3);
-      expect(widgetPayloadTab('qr'), 3);
+      expect(widgetPayloadTab('notes'), 3);
+      expect(widgetPayloadTab('alarm'), 3);
       expect(widgetPayloadTab('notifications'), 0);
       expect(widgetPayloadTab('prayer'), 0);
     });
@@ -160,14 +162,18 @@ void main() {
         'gallery',
         'sadaqah',
         'alarm',
-        'focus',
         'notes',
-        'students',
-        'qr',
         'more',
         'music',
       ]);
       expect(WidgetCustomization.shortcutOptions, isNot(contains('tasbih')));
+      for (final gone in ['focus', 'students', 'qr']) {
+        expect(
+          WidgetCustomization.shortcutOptions,
+          isNot(contains(gone)),
+          reason: gone,
+        );
+      }
       expect(custom.showFox, isTrue);
       expect(custom.showLocation, isTrue);
       expect(custom.showHijri, isTrue);
@@ -250,14 +256,15 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'widget_custom_surface': 'light',
         'widget_custom_accent': 'orange',
-        'widget_custom_shortcuts': ['ramadan', 'qibla', 'music', 'qr'],
+        'widget_custom_shortcuts': ['ramadan', 'qibla', 'music', 'focus'],
       });
       // مزامنة مرة واحدة لمن اختار الأخضر قبلها، ورمضان
-      // المحفوظة في الاختصارات تسقط بالتطبيع.
+      // والتركيز المحفوظان في الاختصارات يسقطان بالتطبيع.
       await WidgetCustomization.syncAccentFromAppPreset('emerald');
       var custom = await WidgetCustomization.load();
       expect(custom.accent, 'teal');
       expect(custom.shortcuts, isNot(contains('ramadan')));
+      expect(custom.shortcuts, isNot(contains('focus')));
       expect(custom.shortcuts.length, 4);
       // بلا قوة لا تتجاوز تخصيصًا يدويًا لاحقًا.
       await custom.copyWith(accent: 'gold').save();
@@ -336,7 +343,8 @@ void main() {
         // ونسخها الموضوعة ترسم الاختصارات عبر tombstone.
         expect(File('$res/xml/widget_music_info.xml').existsSync(), isFalse);
         expect(File('$res/layout/widget_music_wide.xml').existsSync(), isFalse);
-        // اختصارات مفردة من أماكن كثيرة بالتطبيق، بلا رمضان/سبحة.
+        // اختصارات مفردة من أماكن كثيرة بالتطبيق، بلا
+        // رمضان/سبحة/تركيز/طلاب/QR (محذوفة نهائيًا).
         for (final key in [
           'quran',
           'adhkar',
@@ -346,10 +354,7 @@ void main() {
           'gallery',
           'sadaqah',
           'alarm',
-          'focus',
           'notes',
-          'students',
-          'qr',
         ]) {
           final info = read('$res/xml/widget_single_${key}_info.xml');
           expect(info, contains('android:targetCellWidth="1"'), reason: key);
@@ -380,7 +385,34 @@ void main() {
         final widgetsKt = read('$kt/ThalabWidgets.kt');
         expect(widgetsKt, isNot(contains('class ThalabRamadanWidgetReceiver')));
         expect(widgetsKt, isNot(contains('showRamadanDua')));
+        // بلاطات التركيز/الطلاب/QR المفردة محذوفة نهائيًا: لا
+        // معلومات مزوّد ولا معاينة ولا أيقونة، ونسخها الموضوعة
+        // ترسم الاختصارات عبر tombstone بنفس أسماء الأصناف.
+        for (final key in ['focus', 'students', 'qr']) {
+          expect(
+            File('$res/xml/widget_single_${key}_info.xml').existsSync(),
+            isFalse,
+            reason: key,
+          );
+          expect(
+            File('$res/layout/widget_single_${key}_preview.xml').existsSync(),
+            isFalse,
+            reason: key,
+          );
+          expect(
+            File('$res/drawable/widget_navy_ic_$key.xml').existsSync(),
+            isFalse,
+            reason: key,
+          );
+        }
         final tombstonesKt = read('$kt/ThalabWidgetTombstones.kt');
+        for (final cls in [
+          'ThalabFocusSingleWidgetReceiver',
+          'ThalabStudentsSingleWidgetReceiver',
+          'ThalabQrWidgetReceiver',
+        ]) {
+          expect(tombstonesKt, contains('class $cls'), reason: cls);
+        }
         expect(tombstonesKt, contains('class ThalabRamadanWidgetReceiver'));
         expect(
           tombstonesKt,
@@ -394,6 +426,20 @@ void main() {
         expect(manifest, isNot(contains('@xml/widget_music_info')));
         expect(manifest, contains('@xml/widget_single_quran_info'));
         expect(manifest, contains('@xml/widget_single_alarm_info'));
+        for (final key in ['focus', 'students', 'qr']) {
+          expect(
+            manifest,
+            isNot(contains('@xml/widget_single_${key}_info')),
+            reason: key,
+          );
+          expect(
+            manifest,
+            isNot(contains('@string/widget_single_${key}_label')),
+            reason: key,
+          );
+        }
+        // إذن عدم الإزعاج كان لواحة التركيز وحدها فحُذف معها.
+        expect(manifest, isNot(contains('ACCESS_NOTIFICATION_POLICY')));
         expect(manifest, contains('@xml/widget_shortcuts_info'));
         expect(manifest, isNot(contains('@xml/widget_ramadan_info')));
         expect(manifest, isNot(contains('@xml/widget_tasbih_info')));

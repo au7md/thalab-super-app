@@ -1,33 +1,73 @@
-// ركن «ملاحظات سريعة» الموحّد بتصميم الأركان: إضافة وتعديل
-// وتثبيت وحذف (مع تراجع) وبحث، وحفظ محلي كامل على الجهاز
-// بمفتاح more_quick_notes_v1 وحده، وهو في قائمة سماح النسخ
-// الاحتياطي لأنه محتوى المستخدم نفسه لا سر خزنة.
+// ركن «ملاحظات سريعة» بأسلوب Google Keep داخل هوية الثعلب:
+// عنوان ونص أو قائمة مهام، ألوان هادية، تثبيت وأرشفة ووسوم
+// وتذكير بإشعار محلي، بحث وشرائح تصفية وشبكة عمودين ومحرر
+// كامل الشاشة. الحفظ محلي بمفتاح more_quick_notes_v1 وحده
+// (في قائمة سماح النسخ الاحتياطي لأنه محتوى المستخدم نفسه)،
+// والبيانات القديمة {id,text,pinned,createdAtMs,updatedAtMs}
+// تُقرأ كما هي وتُرحّل بإضافة حقول اختيارية بلا أي فقد.
+// لا صور ولا صوت ولا رسم — نص ومهام فقط، بلا تبعيات جديدة.
 import 'dart:convert';
+import 'dart:math' as math;
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
 
+import '../../core/arabic_text.dart';
+import '../../core/corrupt_json_quarantine.dart';
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 import '../../core/haptics.dart';
+import '../../core/transitions.dart';
 import '../../l10n/app_localizations.dart';
 import 'more_corner_design.dart';
-import '../../core/corrupt_json_quarantine.dart';
-import '../../core/error_log.dart';
-import '../../core/arabic_text.dart';
-
-import 'dart:math' as math;
 
 /// مفتاح حفظ الملاحظات (JSON) وحدود حماية التخزين.
 const quickNotesPrefsKey = 'more_quick_notes_v1';
 const quickNotesMaxCount = 500;
 const quickNotesMaxChars = 4000;
+const quickNotesMaxTitleChars = 200;
+const quickNotesMaxItems = 200;
+const quickNotesMaxItemChars = 500;
+const quickNotesMaxLabels = 10;
+const quickNotesMaxLabelChars = 30;
 
-/// ملاحظة واحدة محفوظة محليًا.
+/// عنصر واحد في قائمة مهام ملاحظة.
+class QuickNoteItem {
+  const QuickNoteItem({required this.text, this.done = false});
+
+  final String text;
+  final bool done;
+
+  QuickNoteItem copyWith({String? text, bool? done}) =>
+      QuickNoteItem(text: text ?? this.text, done: done ?? this.done);
+
+  Map<String, Object?> toJson() => {'text': text, 'done': done};
+
+  static QuickNoteItem? fromJson(Object? raw) {
+    if (raw is String) {
+      final t = raw.trim();
+      return t.isEmpty ? null : QuickNoteItem(text: t);
+    }
+    if (raw is! Map) return null;
+    final text = raw['text'];
+    if (text is! String || text.trim().isEmpty) return null;
+    return QuickNoteItem(text: text, done: raw['done'] == true);
+  }
+}
+
+const _unset = Object();
+
+/// ملاحظة واحدة محفوظة محليًا. الحقول الأصلية (id/text/pinned/
+/// createdAtMs/updatedAtMs) كما هي، والباقي اختياري بقيم افتراضية
+/// حتى تُقرأ البيانات القديمة وتُكتب موسّعة بلا فقد.
 class QuickNote {
   const QuickNote({
     required this.id,
@@ -35,6 +75,13 @@ class QuickNote {
     required this.pinned,
     required this.createdAtMs,
     required this.updatedAtMs,
+    this.title = '',
+    this.colorIndex = 0,
+    this.archived = false,
+    this.labels = const [],
+    this.reminderAtMs,
+    this.isChecklist = false,
+    this.items = const [],
   });
 
   final String id;
@@ -43,13 +90,66 @@ class QuickNote {
   final int createdAtMs;
   final int updatedAtMs;
 
-  QuickNote copyWith({String? text, bool? pinned, int? updatedAtMs}) {
+  /// عنوان اختياري فوق النص.
+  final String title;
+
+  /// فهرس لون الملاحظة في [quickNoteColors] (0 = الافتراضي).
+  final int colorIndex;
+  final bool archived;
+  final List<String> labels;
+
+  /// موعد التذكير (epoch ms) أو null بلا تذكير.
+  final int? reminderAtMs;
+
+  /// قائمة مهام بدل نص حر؛ [items] هي المحتوى حينها.
+  final bool isChecklist;
+  final List<QuickNoteItem> items;
+
+  bool get isEmpty =>
+      title.trim().isEmpty &&
+      text.trim().isEmpty &&
+      items.every((i) => i.text.trim().isEmpty);
+
+  /// نص المشاركة/الإشعار: العنوان ثم النص أو عناصر المهام.
+  String get shareText {
+    final body = isChecklist
+        ? items
+              .where((i) => i.text.trim().isNotEmpty)
+              .map((i) => '${i.done ? '☑' : '☐'} ${i.text.trim()}')
+              .join('\n')
+        : text.trim();
+    final t = title.trim();
+    if (t.isEmpty) return body;
+    return body.isEmpty ? t : '$t\n$body';
+  }
+
+  QuickNote copyWith({
+    String? text,
+    bool? pinned,
+    int? updatedAtMs,
+    String? title,
+    int? colorIndex,
+    bool? archived,
+    List<String>? labels,
+    Object? reminderAtMs = _unset,
+    bool? isChecklist,
+    List<QuickNoteItem>? items,
+  }) {
     return QuickNote(
       id: id,
       text: text ?? this.text,
       pinned: pinned ?? this.pinned,
       createdAtMs: createdAtMs,
       updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      title: title ?? this.title,
+      colorIndex: colorIndex ?? this.colorIndex,
+      archived: archived ?? this.archived,
+      labels: labels ?? this.labels,
+      reminderAtMs: identical(reminderAtMs, _unset)
+          ? this.reminderAtMs
+          : reminderAtMs as int?,
+      isChecklist: isChecklist ?? this.isChecklist,
+      items: items ?? this.items,
     );
   }
 
@@ -59,23 +159,59 @@ class QuickNote {
     'pinned': pinned,
     'createdAtMs': createdAtMs,
     'updatedAtMs': updatedAtMs,
+    if (title.isNotEmpty) 'title': title,
+    if (colorIndex != 0) 'color': colorIndex,
+    if (archived) 'archived': true,
+    if (labels.isNotEmpty) 'labels': labels,
+    if (reminderAtMs != null) 'reminderAtMs': reminderAtMs,
+    if (isChecklist) 'checklist': true,
+    if (items.isNotEmpty) 'items': [for (final i in items) i.toJson()],
   };
 
   /// قراءة متسامحة: أي عنصر تالف يُتخطى بدل إسقاط القائمة كلها،
   /// وملاحظات بلا createdAtMs (صيغة أقدم) تُقرأ بصفر لا تُحذف.
+  /// الصيغة القديمة (text فقط) تُرحّل بحقول اختيارية افتراضية.
   static QuickNote? fromJson(Object? raw) {
     if (raw is! Map) return null;
     final id = raw['id'];
-    final text = raw['text'];
     if (id is! String || id.isEmpty) return null;
-    if (text is! String || text.trim().isEmpty) return null;
+    final text = raw['text'] is String ? raw['text'] as String : '';
+    final title = raw['title'] is String ? raw['title'] as String : '';
+    final items = <QuickNoteItem>[
+      if (raw['items'] is List)
+        for (final item in raw['items'] as List)
+          if (QuickNoteItem.fromJson(item) case final parsed?) parsed,
+    ];
+    if (text.trim().isEmpty && title.trim().isEmpty && items.isEmpty) {
+      return null;
+    }
     int ms(Object? v) => v is num ? v.toInt() : 0;
+    final labels = <String>[];
+    if (raw['labels'] is List) {
+      for (final label in raw['labels'] as List) {
+        if (label is String && label.trim().isNotEmpty) {
+          final clean = label.trim();
+          if (!labels.contains(clean)) labels.add(clean);
+        }
+      }
+    }
+    final color = raw['color'];
+    final reminder = raw['reminderAtMs'];
     return QuickNote(
       id: id,
       text: text,
       pinned: raw['pinned'] == true,
       createdAtMs: ms(raw['createdAtMs']),
       updatedAtMs: ms(raw['updatedAtMs']),
+      title: title,
+      colorIndex: color is num
+          ? color.toInt().clamp(0, quickNoteColors.length - 1)
+          : 0,
+      archived: raw['archived'] == true,
+      labels: labels.take(quickNotesMaxLabels).toList(),
+      reminderAtMs: reminder is num && reminder > 0 ? reminder.toInt() : null,
+      isChecklist: raw['checklist'] == true || items.isNotEmpty,
+      items: items.take(quickNotesMaxItems).toList(),
     );
   }
 }
@@ -116,6 +252,40 @@ List<QuickNote> quickNotesSorted(List<QuickNote> notes) {
   return sorted;
 }
 
+/// لوحة ألوان ملاحظة هادية: خلفية فاتحة نهارًا ودرجة عميقة
+/// دافئة ليلًا، والأول افتراضي (سطح البطاقة) بهوية صفراء الركن.
+class QuickNoteColor {
+  const QuickNoteColor(this.light, this.dark);
+  final Color light;
+  final Color dark;
+  Color of(BuildContext context) =>
+      ThalabPalette.isDark(context) ? dark : light;
+}
+
+const quickNoteColors = <QuickNoteColor>[
+  QuickNoteColor(Color(0xFFFFFFFF), Color(0xFF1E1915)),
+  QuickNoteColor(Color(0xFFFFF3C4), Color(0xFF4A3A14)),
+  QuickNoteColor(Color(0xFFFFE3C2), Color(0xFF4A2E16)),
+  QuickNoteColor(Color(0xFFFBDCE0), Color(0xFF47232A)),
+  QuickNoteColor(Color(0xFFDFF0D8), Color(0xFF26391F)),
+  QuickNoteColor(Color(0xFFD6EAF8), Color(0xFF1D3348)),
+  QuickNoteColor(Color(0xFFE6DEF5), Color(0xFF322A4A)),
+  QuickNoteColor(Color(0xFFF1E4D0), Color(0xFF3E3222)),
+];
+
+/// معرّف إشعار تذكير ثابت عبر الإقلاعات (FNV-1a لمعرّف الملاحظة)
+/// في نطاق 20000..29999 بعيدًا عن نطاقات رفيق/التركيز/المنبّه.
+int quickNoteReminderNotificationId(String noteId) {
+  var hash = 0x811c9dc5;
+  for (final unit in noteId.codeUnits) {
+    hash ^= unit;
+    hash = (hash * 0x01000193) & 0x7fffffff;
+  }
+  return 20000 + (hash % 10000);
+}
+
+enum _NotesFilter { all, pinned, reminders, labels, archive }
+
 class QuickNotesScreen extends StatefulWidget {
   /// ملاحظة بعينها تُفتح للتحرير فور التحميل (نتيجة بحث).
   final String? initialNoteId;
@@ -128,20 +298,57 @@ class QuickNotesScreen extends StatefulWidget {
 class _QuickNotesScreenState extends State<QuickNotesScreen> {
   static const _accent = MoreCornerColors.notes;
 
-  final _composerController = TextEditingController();
   final _searchController = TextEditingController();
+  final _notifications = FlutterLocalNotificationsPlugin();
   List<QuickNote> _notes = const [];
   String _query = '';
+  _NotesFilter _filter = _NotesFilter.all;
+  String? _selectedLabel;
   bool _loaded = false;
 
+  List<String> get _allLabels {
+    final labels = <String>{for (final n in _notes) ...n.labels}.toList()
+      ..sort();
+    return labels;
+  }
+
+  bool _matchesQuery(QuickNote n, String normalizedQuery) {
+    if (normalizedQuery.isEmpty) return true;
+    final haystack = normalizeArabic(
+      [n.title, n.text, ...n.labels, for (final i in n.items) i.text].join(' '),
+    );
+    return haystack.contains(normalizedQuery);
+  }
+
   List<QuickNote> get _visible {
-    final q = _query.trim();
-    if (q.isEmpty) return _notes;
+    final q = normalizeArabic(_query.trim());
     return [
       for (final n in _notes)
-        if (normalizeArabic(n.text).contains(normalizeArabic(q))) n,
+        if (_matchesQuery(n, q) &&
+            switch (_filter) {
+              _NotesFilter.all => !n.archived,
+              _NotesFilter.pinned => !n.archived && n.pinned,
+              _NotesFilter.reminders => !n.archived && n.reminderAtMs != null,
+              _NotesFilter.labels =>
+                !n.archived &&
+                    (_selectedLabel == null
+                        ? n.labels.isNotEmpty
+                        : n.labels.contains(_selectedLabel)),
+              _NotesFilter.archive => n.archived,
+            })
+          n,
     ];
   }
+
+  int _countFor(_NotesFilter filter) => switch (filter) {
+    _NotesFilter.all => _notes.where((n) => !n.archived).length,
+    _NotesFilter.pinned => _notes.where((n) => !n.archived && n.pinned).length,
+    _NotesFilter.reminders =>
+      _notes.where((n) => !n.archived && n.reminderAtMs != null).length,
+    _NotesFilter.labels =>
+      _notes.where((n) => !n.archived && n.labels.isNotEmpty).length,
+    _NotesFilter.archive => _notes.where((n) => n.archived).length,
+  };
 
   @override
   void initState() {
@@ -151,7 +358,6 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
 
   @override
   void dispose() {
-    _composerController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -165,11 +371,19 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
       );
       _loaded = true;
     });
+    // إعادة جدولة التذكيرات المستقبلية: الإلغاء ثم الجدولة بنفس
+    // المعرّف الثابت عملية متماثلة تصلح أي جدولة ضاعت.
+    for (final note in _notes) {
+      if (note.reminderAtMs != null &&
+          note.reminderAtMs! > DateTime.now().millisecondsSinceEpoch) {
+        _scheduleReminder(note);
+      }
+    }
     final targetId = widget.initialNoteId;
     if (targetId != null) {
       for (final note in _notes) {
         if (note.id == targetId) {
-          await _editNote(note);
+          await _openEditor(note);
           break;
         }
       }
@@ -188,126 +402,221 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
       ..showSnackBar(SnackBar(content: Text(message), action: action));
   }
 
-  Future<void> _addNote() async {
-    final text = _composerController.text.trim();
-    if (text.isEmpty) return;
-    if (_notes.length >= quickNotesMaxCount) {
-      _snack(AppLocalizations.of(context).moreNotesLimit(quickNotesMaxCount));
-      return;
+  // ---- تذكير بإشعار محلي (نفس بنية مؤقّت التركيز: الإضافة مهيأة
+  // عند الإقلاع، لحظة مطلقة UTC، حمولة 'notes' تفتح هذا الركن) ----
+
+  Future<void> _scheduleReminder(
+    QuickNote note, {
+    bool requestPermission = false,
+  }) async {
+    final atMs = note.reminderAtMs;
+    final id = quickNoteReminderNotificationId(note.id);
+    try {
+      await _notifications.cancel(id);
+      if (atMs == null || atMs <= DateTime.now().millisecondsSinceEpoch) {
+        return;
+      }
+      final android = _notifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (requestPermission) {
+        await android?.requestNotificationsPermission();
+      }
+      final exact = await android?.canScheduleExactNotifications() ?? false;
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      var body = note.shareText.replaceAll('\n', ' · ');
+      if (body == note.title.trim()) body = '';
+      await _notifications.zonedSchedule(
+        id,
+        note.title.trim().isEmpty
+            ? l10n.moreNotesReminderTitle
+            : note.title.trim(),
+        body.length > 140 ? '${body.substring(0, 140)}…' : body,
+        tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, atMs),
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'quick_notes',
+            l10n.moreNotesReminderChannel,
+            importance: Importance.high,
+            priority: Priority.high,
+            category: AndroidNotificationCategory.reminder,
+            autoCancel: true,
+          ),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        payload: 'notes',
+      );
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'notes:reminder-schedule');
     }
-    Haptics.selectionClick();
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final note = QuickNote(
-      id: '$now-${math.Random().nextInt(1 << 32)}',
-      text: text,
-      pinned: false,
-      createdAtMs: now,
-      updatedAtMs: now,
-    );
-    setState(() {
-      _notes = quickNotesSorted([note, ..._notes]);
-      _composerController.clear();
-    });
-    await _persist();
   }
 
-  Future<void> _togglePin(QuickNote note) async {
-    Haptics.selectionClick();
+  Future<void> _cancelReminder(QuickNote note) async {
+    try {
+      await _notifications.cancel(quickNoteReminderNotificationId(note.id));
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'notes:reminder-cancel');
+    }
+  }
+
+  // ---- عمليات القائمة ----
+
+  /// إدخال/تحديث ملاحظة وحفظها، وإعادة جدولة تذكيرها إن تغيّر.
+  void _upsert(QuickNote note, {bool reminderJustSet = false}) {
+    QuickNote? previous;
+    for (final n in _notes) {
+      if (n.id == note.id) previous = n;
+    }
     setState(() {
       _notes = quickNotesSorted([
+        note,
         for (final n in _notes)
-          if (n.id == note.id) n.copyWith(pinned: !n.pinned) else n,
+          if (n.id != note.id) n,
       ]);
     });
-    await _persist();
+    _persist();
+    if (previous?.reminderAtMs != note.reminderAtMs || reminderJustSet) {
+      _scheduleReminder(
+        note,
+        requestPermission: reminderJustSet || previous == null,
+      );
+    }
   }
 
-  Future<void> _deleteNote(QuickNote note) async {
+  void _togglePin(QuickNote note) {
+    Haptics.selectionClick();
+    _upsert(note.copyWith(pinned: !note.pinned));
+  }
+
+  void _toggleArchive(QuickNote note) {
     Haptics.selectionClick();
     final l10n = AppLocalizations.of(context);
-    final removed = note;
+    final updated = note.copyWith(archived: !note.archived);
+    _upsert(updated);
+    _snack(
+      updated.archived ? l10n.moreNotesArchived : l10n.moreNotesUnarchived,
+      action: SnackBarAction(
+        label: l10n.moreNotesUndo,
+        onPressed: () => _upsert(note),
+      ),
+    );
+  }
+
+  void _deleteNote(QuickNote note) {
+    Haptics.selectionClick();
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _notes = [
         for (final n in _notes)
           if (n.id != note.id) n,
       ];
     });
-    await _persist();
+    _persist();
+    _cancelReminder(note);
     _snack(
       l10n.moreNotesDeleted,
       action: SnackBarAction(
         label: l10n.moreNotesUndo,
-        onPressed: () async {
-          if (!mounted) return;
-          setState(() => _notes = quickNotesSorted([removed, ..._notes]));
-          await _persist();
+        onPressed: () {
+          _upsert(note);
+          _scheduleReminder(note);
         },
       ),
     );
   }
 
-  Future<void> _editNote(QuickNote note) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: note.text);
-    final saved = await showDialog<String>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(l10n.moreNotesEdit),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            maxLines: 6,
-            minLines: 3,
-            maxLength: quickNotesMaxChars,
-            onChanged: (_) => setDialogState(() {}),
-            decoration: InputDecoration(
-              hintText: l10n.moreNotesHint,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(ThalabRadius.md),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: controller.text.trim().isEmpty
-                  ? null
-                  : () => Navigator.pop(ctx, controller.text.trim()),
-              child: Text(l10n.commonSave),
-            ),
-          ],
+  void _toggleItem(QuickNote note, int index) {
+    Haptics.selectionClick();
+    final items = [...note.items];
+    if (index < 0 || index >= items.length) return;
+    items[index] = items[index].copyWith(done: !items[index].done);
+    _upsert(
+      note.copyWith(
+        items: items,
+        updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+      ),
+    );
+  }
+
+  Future<void> _newNote({bool checklist = false}) async {
+    if (_notes.length >= quickNotesMaxCount) {
+      _snack(AppLocalizations.of(context).moreNotesLimit(quickNotesMaxCount));
+      return;
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final note = QuickNote(
+      id: '$now-${math.Random().nextInt(1 << 32)}',
+      text: '',
+      pinned: false,
+      createdAtMs: now,
+      updatedAtMs: now,
+      isChecklist: checklist,
+      items: checklist ? const [QuickNoteItem(text: '')] : const [],
+    );
+    await _openEditor(note, isNew: true);
+  }
+
+  Future<void> _openEditor(QuickNote note, {bool isNew = false}) async {
+    Haptics.selectionClick();
+    await Navigator.of(context).push(
+      ThalabPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => _NoteEditorScreen(
+          note: note,
+          isNew: isNew,
+          allLabels: _allLabels,
+          onChanged: (updated, {bool reminderJustSet = false}) {
+            // ملاحظة جديدة فارغة لا تدخل القائمة حتى يصير لها محتوى.
+            if (updated.isEmpty && !_notes.any((n) => n.id == updated.id)) {
+              return;
+            }
+            _upsert(updated, reminderJustSet: reminderJustSet);
+          },
+          onDelete: _deleteNote,
+          onToggleArchive: _toggleArchive,
+          onEmptyClose: (draft) {
+            // إفراغ ملاحظة موجودة ثم الخروج = حذف بتراجع كـKeep،
+            // وجديدة فارغة تُنسى بصمت.
+            final existed = _notes.any((n) => n.id == draft.id);
+            if (existed) {
+              final stored = _notes.firstWhere((n) => n.id == draft.id);
+              _deleteNote(stored);
+            }
+          },
         ),
       ),
     );
-    controller.dispose();
-    if (saved == null || saved == note.text || !mounted) return;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    setState(() {
-      _notes = quickNotesSorted([
-        for (final n in _notes)
-          if (n.id == note.id) n.copyWith(text: saved, updatedAtMs: now) else n,
-      ]);
-    });
-    await _persist();
   }
 
-  String _dateLabel(QuickNote note) {
-    final locale = Localizations.localeOf(context).toString();
-    final at = DateTime.fromMillisecondsSinceEpoch(note.updatedAtMs);
-    return DateFormat.yMMMd(locale).add_Hm().format(at);
-  }
+  // ---- الواجهة ----
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final visible = _visible;
+    final showSections = _filter == _NotesFilter.all && _query.isEmpty;
+    final pinned = [
+      for (final n in visible)
+        if (n.pinned) n,
+    ];
+    final others = [
+      for (final n in visible)
+        if (!n.pinned) n,
+    ];
     return MoreCornerScaffold(
       title: l10n.moreNotesTitle,
       subtitle: l10n.moreNotesSubtitle,
+      bottomBar: _loaded ? _bottomBar(l10n) : null,
       children: [
         if (!_loaded)
           const Padding(
@@ -315,29 +624,139 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
             child: Center(child: CircularProgressIndicator()),
           )
         else ...[
-          _composerCard(l10n),
-          if (_notes.isEmpty) ...[
-            moreCornerGap,
-            MoreCornerCard(
-              icon: Icons.sticky_note_2_rounded,
-              accent: _accent,
-              title: l10n.moreNotesEmpty,
-              subtitle: l10n.moreNotesEmptyHint,
-              trailing: const SizedBox.shrink(),
-            ),
-          ] else ...[
+          _composerBar(l10n),
+          if (_notes.isEmpty)
+            _foxEmpty(l10n.moreNotesEmpty, l10n.moreNotesEmptyHint)
+          else ...[
             moreCornerGap,
             _searchField(l10n),
-            MoreCornerSectionTitle(
-              title: l10n.moreNotesCount(visible.length),
-              icon: Icons.sticky_note_2_rounded,
-            ),
+            const SizedBox(height: 12),
+            _filterChips(l10n),
+            if (_filter == _NotesFilter.labels && _allLabels.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _labelChips(l10n),
+            ],
             if (visible.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
+              _foxEmpty(
+                _query.trim().isNotEmpty
+                    ? l10n.moreNotesNoResults
+                    : switch (_filter) {
+                        _NotesFilter.pinned => l10n.moreNotesEmptyPinned,
+                        _NotesFilter.reminders => l10n.moreNotesEmptyReminders,
+                        _NotesFilter.labels => l10n.moreNotesEmptyLabels,
+                        _NotesFilter.archive => l10n.moreNotesEmptyArchive,
+                        _NotesFilter.all => l10n.moreNotesEmpty,
+                      },
+                null,
+              )
+            else if (showSections &&
+                pinned.isNotEmpty &&
+                others.isNotEmpty) ...[
+              MoreCornerSectionTitle(
+                title: l10n.moreNotesFilterPinned,
+                icon: Icons.push_pin_rounded,
+              ),
+              _grid(pinned, l10n),
+              MoreCornerSectionTitle(
+                title: l10n.moreNotesOthers,
+                icon: Icons.sticky_note_2_rounded,
+              ),
+              _grid(others, l10n),
+            ] else ...[
+              const SizedBox(height: 16),
+              _grid(visible, l10n),
+            ],
+          ],
+        ],
+      ],
+    );
+  }
+
+  Widget _bottomBar(AppLocalizations l10n) {
+    final dark = ThalabPalette.isDark(context);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => _newNote(),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.moreNotesAdd),
+                style: FilledButton.styleFrom(
+                  backgroundColor: ThalabPalette.readable(context, _accent),
+                  foregroundColor: dark
+                      ? ThalabPalette.ink
+                      : ThalabPalette.ivory,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(ThalabRadius.md),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: ThalabType.bodyLg,
+                    fontWeight: ThalabType.heavy,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _newNote(checklist: true),
+                icon: const Icon(Icons.checklist_rounded),
+                label: Text(l10n.moreNotesChecklist),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: ThalabPalette.readable(context, _accent),
+                  side: BorderSide(
+                    color: ThalabPalette.readable(
+                      context,
+                      _accent,
+                    ).withValues(alpha: 0.55),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(ThalabRadius.md),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: ThalabType.bodyLg,
+                    fontWeight: ThalabType.heavy,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// شريط «خذ ملاحظة» كـKeep: ضغطة تفتح المحرر، وأيقونة المهام
+  /// تفتح قائمة مهام مباشرة.
+  Widget _composerBar(AppLocalizations l10n) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(ThalabRadius.xxl),
+        onTap: () => _newNote(),
+        child: Container(
+          decoration: moreCornerCardDecoration(
+            context,
+            accent: _accent,
+            emphasized: true,
+          ),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 8, 10),
+          child: Row(
+            children: [
+              const MoreCornerIcon(
+                icon: Icons.edit_note_rounded,
+                accent: _accent,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
                 child: Text(
-                  l10n.moreNotesNoResults,
-                  textAlign: TextAlign.center,
+                  l10n.moreNotesComposerHint,
                   style: TextStyle(
                     fontSize: ThalabType.bodyLg,
                     fontWeight: ThalabType.medium,
@@ -345,13 +764,18 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
                   ),
                 ),
               ),
-            for (var i = 0; i < visible.length; i++) ...[
-              if (i > 0) moreCornerGap,
-              _noteCard(visible[i], l10n),
+              IconButton(
+                tooltip: l10n.moreNotesChecklist,
+                icon: Icon(
+                  Icons.checklist_rounded,
+                  color: ThalabPalette.readable(context, _accent),
+                ),
+                onPressed: () => _newNote(checklist: true),
+              ),
             ],
-          ],
-        ],
-      ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -370,6 +794,18 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
           Icons.search_rounded,
           color: ThalabPalette.readable(context, _accent),
         ),
+        suffixIcon: _query.isEmpty
+            ? null
+            : IconButton(
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: ThalabPalette.muted(context),
+                ),
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _query = '');
+                },
+              ),
         filled: true,
         fillColor: ThalabPalette.background(context),
         border: OutlineInputBorder(
@@ -391,90 +827,420 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
     );
   }
 
-  Widget _composerCard(AppLocalizations l10n) {
-    return Container(
-      decoration: moreCornerCardDecoration(
-        context,
-        accent: _accent,
-        emphasized: true,
+  Widget _chip(String label, bool selected, VoidCallback onTap) {
+    final readable = ThalabPalette.readable(context, _accent);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) {
+          Haptics.selectionClick();
+          onTap();
+        },
+        showCheckmark: false,
+        labelStyle: TextStyle(
+          fontSize: ThalabType.body,
+          fontWeight: ThalabType.bold,
+          color: selected
+              ? (ThalabPalette.isDark(context)
+                    ? ThalabPalette.ink
+                    : ThalabPalette.ivory)
+              : ThalabPalette.text(context),
+        ),
+        selectedColor: readable,
+        backgroundColor: ThalabPalette.card(context),
+        side: BorderSide(
+          color: selected ? readable : ThalabPalette.border(context),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.pill),
+        ),
+        visualDensity: VisualDensity.standard,
       ),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    );
+  }
+
+  Widget _filterChips(AppLocalizations l10n) {
+    final entries = <(_NotesFilter, String)>[
+      (_NotesFilter.all, l10n.moreNotesFilterAll),
+      (_NotesFilter.pinned, l10n.moreNotesFilterPinned),
+      (_NotesFilter.reminders, l10n.moreNotesFilterReminders),
+      (_NotesFilter.labels, l10n.moreNotesFilterLabels),
+      (_NotesFilter.archive, l10n.moreNotesFilterArchive),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
         children: [
-          Row(
-            children: [
-              const MoreCornerIcon(
-                icon: Icons.edit_note_rounded,
-                accent: _accent,
+          for (final (filter, label) in entries)
+            _chip(
+              '$label (${_countFor(filter)})',
+              _filter == filter,
+              () => setState(() {
+                _filter = filter;
+                if (filter != _NotesFilter.labels) _selectedLabel = null;
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _labelChips(AppLocalizations l10n) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _chip(
+            l10n.moreNotesFilterAll,
+            _selectedLabel == null,
+            () => setState(() => _selectedLabel = null),
+          ),
+          for (final label in _allLabels)
+            _chip(
+              label,
+              _selectedLabel == label,
+              () => setState(() => _selectedLabel = label),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// الثعلب يقرأ في الفراغ وغياب نتائج البحث.
+  Widget _foxEmpty(String title, String? subtitle) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 28, bottom: 12),
+      child: Column(
+        children: [
+          Image.asset(
+            'assets/images/onboarding/fox_read.webp',
+            height: 150,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: ThalabType.title,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.text(context),
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: ThalabType.bodyLg,
+                fontWeight: ThalabType.medium,
+                color: ThalabPalette.muted(context),
+                height: ThalabType.bodyLineHeight,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.moreNotesAdd,
-                  style: TextStyle(
-                    fontSize: ThalabType.bodyLg,
-                    fontWeight: ThalabType.heavy,
-                    color: ThalabPalette.text(context),
-                  ),
-                ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// شبكة عمودين متداخلة الارتفاع كـKeep: توزيع بالتناوب على
+  /// عمودين فيأخذ كل كارت ارتفاع محتواه بلا فراغات قسرية.
+  Widget _grid(List<QuickNote> notes, AppLocalizations l10n) {
+    final columns = <List<QuickNote>>[[], []];
+    for (var i = 0; i < notes.length; i++) {
+      columns[i % 2].add(notes[i]);
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var c = 0; c < 2; c++) ...[
+          if (c > 0) const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              children: [
+                for (var i = 0; i < columns[c].length; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  _noteCard(columns[c][i], l10n),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  String _dateLabel(int ms) {
+    final locale = Localizations.localeOf(context).toString();
+    return DateFormat.yMMMd(locale)
+        .format(DateTime.fromMillisecondsSinceEpoch(ms));
+  }
+
+  String _reminderLabel(int ms) {
+    final locale = Localizations.localeOf(context).toString();
+    return DateFormat.MMMd(locale)
+        .add_Hm()
+        .format(DateTime.fromMillisecondsSinceEpoch(ms));
+  }
+
+  Widget _noteCard(QuickNote note, AppLocalizations l10n) {
+    final dark = ThalabPalette.isDark(context);
+    final bg = note.colorIndex == 0
+        ? null
+        : quickNoteColors[note.colorIndex].of(context);
+    final decoration = bg == null
+        ? moreCornerCardDecoration(
+            context,
+            accent: _accent,
+            radius: ThalabRadius.lg,
+            emphasized: note.pinned,
+          )
+        : BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(ThalabRadius.lg),
+            border: Border.all(
+              color: note.pinned
+                  ? ThalabPalette.readable(
+                      context,
+                      _accent,
+                    ).withValues(alpha: 0.65)
+                  : (dark
+                        ? Colors.white.withValues(alpha: 0.10)
+                        : Colors.black.withValues(alpha: 0.06)),
+              width: note.pinned ? 1.4 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.24 : 0.05),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _composerController,
-            maxLines: 4,
-            minLines: 2,
-            maxLength: quickNotesMaxChars,
-            style: TextStyle(
-              fontSize: ThalabType.bodyLg,
-              color: ThalabPalette.text(context),
-              height: ThalabType.bodyLineHeight,
+          );
+    final previewItems = [
+      for (final item in note.items)
+        if (item.text.trim().isNotEmpty) item,
+    ];
+    return Semantics(
+      button: true,
+      label: note.shareText,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(ThalabRadius.lg),
+          onTap: () => _openEditor(note),
+          onLongPress: () => _cardActions(note, l10n),
+          child: Container(
+            decoration: decoration,
+            padding: const EdgeInsetsDirectional.fromSTEB(10, 12, 10, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (note.title.trim().isNotEmpty) ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          note.title.trim(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: ThalabType.bodyLg,
+                            fontWeight: ThalabType.heavy,
+                            color: ThalabPalette.text(context),
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      if (note.pinned)
+                        Icon(
+                          Icons.push_pin_rounded,
+                          size: 17,
+                          color: ThalabPalette.readable(context, _accent),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                ] else if (note.pinned)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Icon(
+                      Icons.push_pin_rounded,
+                      size: 17,
+                      color: ThalabPalette.readable(context, _accent),
+                    ),
+                  ),
+                if (note.isChecklist)
+                  for (var i = 0; i < previewItems.length && i < 6; i++)
+                    _cardItemRow(note, previewItems[i])
+                else if (note.text.trim().isNotEmpty)
+                  Text(
+                    note.text.trim(),
+                    maxLines: 8,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: ThalabType.bodyLg,
+                      fontWeight: ThalabType.medium,
+                      color: ThalabPalette.text(context),
+                      height: ThalabType.bodyLineHeight,
+                    ),
+                  ),
+                if (note.isChecklist && previewItems.length > 6)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      '+${previewItems.length - 6}',
+                      style: TextStyle(
+                        fontSize: ThalabType.bodySm,
+                        fontWeight: ThalabType.bold,
+                        color: ThalabPalette.muted(context),
+                      ),
+                    ),
+                  ),
+                if (note.reminderAtMs != null) ...[
+                  const SizedBox(height: 10),
+                  _reminderChip(note, l10n),
+                ],
+                if (note.labels.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final label in note.labels)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ThalabPalette.card(context)
+                                .withValues(alpha: dark ? 0.55 : 0.75),
+                            borderRadius: BorderRadius.circular(
+                              ThalabRadius.pill,
+                            ),
+                            border: Border.all(
+                              color: ThalabPalette.border(context),
+                            ),
+                          ),
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: ThalabType.captionLg,
+                              fontWeight: ThalabType.bold,
+                              color: ThalabPalette.text(context),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _dateLabel(note.updatedAtMs),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: ThalabType.captionLg,
+                          fontWeight: ThalabType.medium,
+                          color: ThalabPalette.muted(context),
+                        ),
+                      ),
+                    ),
+                    _cardIconButton(
+                      tooltip: note.pinned
+                          ? l10n.moreNotesUnpin
+                          : l10n.moreNotesPin,
+                      icon: note.pinned
+                          ? Icons.push_pin_rounded
+                          : Icons.push_pin_outlined,
+                      color: ThalabPalette.readable(context, _accent),
+                      onPressed: () => _togglePin(note),
+                    ),
+                    _cardIconButton(
+                      tooltip: note.archived
+                          ? l10n.moreNotesUnarchive
+                          : l10n.moreNotesArchive,
+                      icon: note.archived
+                          ? Icons.unarchive_rounded
+                          : Icons.archive_outlined,
+                      color: ThalabPalette.muted(context),
+                      onPressed: () => _toggleArchive(note),
+                    ),
+                    _cardIconButton(
+                      tooltip: l10n.commonDelete,
+                      icon: Icons.delete_outline_rounded,
+                      color: ThalabPalette.muted(context),
+                      onPressed: () => _deleteNote(note),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            decoration: InputDecoration(
-              hintText: l10n.moreNotesComposerHint,
-              hintStyle: TextStyle(color: ThalabPalette.muted(context)),
-              filled: true,
-              fillColor: ThalabPalette.background(context),
-              counterText: '',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(ThalabRadius.md),
-                borderSide: BorderSide(color: ThalabPalette.border(context)),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(ThalabRadius.md),
-                borderSide: BorderSide(color: ThalabPalette.border(context)),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(ThalabRadius.md),
-                borderSide: BorderSide(
-                  color: ThalabPalette.readable(context, _accent),
-                  width: 1.6,
-                ),
-              ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cardIconButton({
+    required String tooltip,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onPressed,
+  }) {
+    return IconButton(
+      tooltip: tooltip,
+      icon: Icon(icon, size: 19, color: color),
+      onPressed: onPressed,
+      visualDensity: VisualDensity.standard,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+    );
+  }
+
+  Widget _cardItemRow(QuickNote note, QuickNoteItem item) {
+    final index = note.items.indexOf(item);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: () => _toggleItem(note, index),
+            child: Icon(
+              item.done
+                  ? Icons.check_box_rounded
+                  : Icons.check_box_outline_blank_rounded,
+              size: 19,
+              color: item.done
+                  ? ThalabPalette.readable(context, _accent)
+                  : ThalabPalette.muted(context),
             ),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _addNote,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.commonAdd),
-              style: FilledButton.styleFrom(
-                backgroundColor: ThalabPalette.readable(context, _accent),
-                foregroundColor: ThalabPalette.isDark(context)
-                    ? ThalabPalette.ink
-                    : ThalabPalette.ivory,
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(ThalabRadius.md),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: ThalabType.bodyLg,
-                  fontWeight: ThalabType.heavy,
-                ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              item.text.trim(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: ThalabType.body,
+                fontWeight: ThalabType.medium,
+                color: item.done
+                    ? ThalabPalette.muted(context)
+                    : ThalabPalette.text(context),
+                decoration: item.done ? TextDecoration.lineThrough : null,
+                height: 1.45,
               ),
             ),
           ),
@@ -483,87 +1249,989 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
     );
   }
 
-  Widget _noteCard(QuickNote note, AppLocalizations l10n) {
-    return Semantics(
-      button: true,
-      label: note.text,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(ThalabRadius.card),
-          onTap: () => _editNote(note),
-          child: Container(
-            decoration: moreCornerCardDecoration(
-              context,
-              accent: _accent,
-              emphasized: note.pinned,
+  Widget _reminderChip(QuickNote note, AppLocalizations l10n) {
+    final at = note.reminderAtMs!;
+    final future = at > DateTime.now().millisecondsSinceEpoch;
+    final color = future
+        ? ThalabPalette.readable(context, _accent)
+        : ThalabPalette.muted(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(ThalabRadius.pill),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            future
+                ? Icons.notifications_active_rounded
+                : Icons.notifications_none_rounded,
+            size: 15,
+            color: color,
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              _reminderLabel(at),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: ThalabType.captionLg,
+                fontWeight: ThalabType.bold,
+                color: color,
+              ),
             ),
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// إجراءات سريعة بالضغط المطوّل على الكارت، كـKeep.
+  Future<void> _cardActions(QuickNote note, AppLocalizations l10n) async {
+    Haptics.selectionClick();
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        Widget tile(IconData icon, String label, VoidCallback action) {
+          return ListTile(
+            leading: Icon(
+              icon,
+              color: ThalabPalette.readable(sheetContext, _accent),
+            ),
+            title: Text(
+              label,
+              style: const TextStyle(
+                fontSize: ThalabType.bodyLg,
+                fontWeight: ThalabType.bold,
+              ),
+            ),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              action();
+            },
+          );
+        }
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _colorRow(sheetContext, note.colorIndex, (index) {
+                  Navigator.pop(sheetContext);
+                  _upsert(note.copyWith(colorIndex: index));
+                }),
+              ),
+              const SizedBox(height: 8),
+              tile(
+                note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                note.pinned ? l10n.moreNotesUnpin : l10n.moreNotesPin,
+                () => _togglePin(note),
+              ),
+              tile(
+                Icons.notifications_none_rounded,
+                l10n.moreNotesReminder,
+                () async {
+                  final result = await _pickReminder(context, note);
+                  if (result != null) {
+                    _upsert(
+                      note.copyWith(reminderAtMs: result < 0 ? null : result),
+                      reminderJustSet: result >= 0,
+                    );
+                    if (result >= 0) _snack(l10n.moreNotesReminderSet);
+                  }
+                },
+              ),
+              tile(
+                Icons.label_outline_rounded,
+                l10n.moreNotesFilterLabels,
+                () async {
+                  final labels = await _pickLabels(context, note, _allLabels);
+                  if (labels != null) {
+                    _upsert(note.copyWith(labels: labels));
+                  }
+                },
+              ),
+              tile(
+                note.archived
+                    ? Icons.unarchive_rounded
+                    : Icons.archive_outlined,
+                note.archived ? l10n.moreNotesUnarchive : l10n.moreNotesArchive,
+                () => _toggleArchive(note),
+              ),
+              tile(
+                Icons.share_rounded,
+                l10n.commonShare,
+                () => _shareNote(note),
+              ),
+              tile(
+                Icons.delete_outline_rounded,
+                l10n.commonDelete,
+                () => _deleteNote(note),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// صف دوائر ألوان الملاحظة (المحرر وإجراءات الكارت معًا).
+Widget _colorRow(BuildContext context, int selected, ValueChanged<int> onPick) {
+  final dark = ThalabPalette.isDark(context);
+  return Wrap(
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      for (var i = 0; i < quickNoteColors.length; i++)
+        Semantics(
+          button: true,
+          selected: i == selected,
+          label: AppLocalizations.of(context).moreNotesColor,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () {
+              Haptics.selectionClick();
+              onPick(i);
+            },
+            child: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: quickNoteColors[i].of(context),
+                border: Border.all(
+                  color: i == selected
+                      ? ThalabPalette.readable(context, MoreCornerColors.notes)
+                      : (dark
+                            ? Colors.white.withValues(alpha: 0.22)
+                            : Colors.black.withValues(alpha: 0.14)),
+                  width: i == selected ? 2.4 : 1.2,
+                ),
+              ),
+              child: i == selected
+                  ? Icon(
+                      Icons.check_rounded,
+                      size: 20,
+                      color: ThalabPalette.readable(
+                        context,
+                        MoreCornerColors.notes,
+                      ),
+                    )
+                  : (i == 0
+                        ? Icon(
+                            Icons.format_color_reset_rounded,
+                            size: 18,
+                            color: ThalabPalette.muted(context),
+                          )
+                        : null),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+Future<int?> _pickColor(BuildContext context, int current) {
+  final l10n = AppLocalizations.of(context);
+  return showModalBottomSheet<int>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.moreNotesColor,
+              style: TextStyle(
+                fontSize: ThalabType.title,
+                fontWeight: ThalabType.heavy,
+                color: ThalabPalette.text(sheetContext),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _colorRow(
+              sheetContext,
+              current,
+              (index) => Navigator.pop(sheetContext, index),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// اختيار وسوم الملاحظة من الموجود وإضافة وسم جديد.
+Future<List<String>?> _pickLabels(
+  BuildContext context,
+  QuickNote note,
+  List<String> allLabels,
+) {
+  final l10n = AppLocalizations.of(context);
+  final selected = {...note.labels};
+  final known = {...allLabels, ...note.labels}.toList()..sort();
+  final controller = TextEditingController();
+  return showModalBottomSheet<List<String>>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) {
+        void addLabel() {
+          final label = controller.text.trim();
+          if (label.isEmpty) return;
+          final clean = label.length > quickNotesMaxLabelChars
+              ? label.substring(0, quickNotesMaxLabelChars)
+              : label;
+          setSheetState(() {
+            if (!known.contains(clean)) known.add(clean);
+            if (selected.length < quickNotesMaxLabels) {
+              selected.add(clean);
+            }
+            controller.clear();
+          });
+        }
+
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              20,
+              4,
+              20,
+              20 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+            ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  l10n.moreNotesFilterLabels,
+                  style: TextStyle(
+                    fontSize: ThalabType.title,
+                    fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.text(sheetContext),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 Row(
                   children: [
-                    MoreCornerIcon(
-                      icon: note.pinned
-                          ? Icons.push_pin_rounded
-                          : Icons.sticky_note_2_rounded,
-                      accent: _accent,
-                      size: 40,
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        _dateLabel(note),
-                        style: TextStyle(
-                          fontSize: ThalabType.bodySm,
-                          fontWeight: ThalabType.medium,
-                          color: ThalabPalette.muted(context),
+                      child: TextField(
+                        controller: controller,
+                        maxLength: quickNotesMaxLabelChars,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => addLabel(),
+                        decoration: InputDecoration(
+                          hintText: l10n.moreNotesLabelHint,
+                          counterText: '',
+                          prefixIcon: const Icon(Icons.label_outline_rounded),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              ThalabRadius.md,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: note.pinned
-                          ? l10n.moreNotesUnpin
-                          : l10n.moreNotesPin,
-                      icon: Icon(
-                        note.pinned
-                            ? Icons.push_pin_rounded
-                            : Icons.push_pin_outlined,
-                        color: ThalabPalette.readable(context, _accent),
-                      ),
-                      onPressed: () => _togglePin(note),
+                    const SizedBox(width: 10),
+                    FilledButton(
+                      onPressed: addLabel,
+                      child: Text(l10n.commonAdd),
                     ),
-                    IconButton(
-                      tooltip: l10n.commonDelete,
-                      icon: Icon(
-                        Icons.delete_outline_rounded,
-                        color: ThalabPalette.muted(context),
-                      ),
-                      onPressed: () => _deleteNote(note),
-                    ),
-                    const MoreCornerArrow(accent: _accent),
-                    const SizedBox(width: 8),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: Text(
-                    note.text,
-                    style: TextStyle(
-                      fontSize: ThalabType.bodyLg,
-                      fontWeight: ThalabType.medium,
-                      color: ThalabPalette.text(context),
-                      height: ThalabType.bodyLineHeight,
-                    ),
+                if (known.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final label in known)
+                        FilterChip(
+                          label: Text(label),
+                          selected: selected.contains(label),
+                          onSelected: (on) => setSheetState(() {
+                            if (on) {
+                              if (selected.length < quickNotesMaxLabels) {
+                                selected.add(label);
+                              }
+                            } else {
+                              selected.remove(label);
+                            }
+                          }),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () =>
+                        Navigator.pop(sheetContext, selected.toList()),
+                    child: Text(l10n.commonSave),
                   ),
                 ),
               ],
             ),
           ),
+        );
+      },
+    ),
+  ).whenComplete(controller.dispose);
+}
+
+/// اختيار موعد تذكير: يعيد epoch ms، أو -1 للإزالة، أو null للإلغاء.
+Future<int?> _pickReminder(BuildContext context, QuickNote note) async {
+  final l10n = AppLocalizations.of(context);
+  var action = 'change';
+  if (note.reminderAtMs != null) {
+    final locale = Localizations.localeOf(context).toString();
+    final label = DateFormat.yMMMd(locale)
+        .add_Hm()
+        .format(DateTime.fromMillisecondsSinceEpoch(note.reminderAtMs!));
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(
+                Icons.notifications_active_rounded,
+                color: ThalabPalette.readable(
+                  sheetContext,
+                  MoreCornerColors.notes,
+                ),
+              ),
+              title: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: ThalabType.bodyLg,
+                  fontWeight: ThalabType.heavy,
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.schedule_rounded),
+              title: Text(l10n.moreNotesReminderChange),
+              onTap: () => Navigator.pop(sheetContext, 'change'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.notifications_off_rounded),
+              title: Text(l10n.moreNotesReminderClear),
+              onTap: () => Navigator.pop(sheetContext, 'clear'),
+            ),
+            const SizedBox(height: 8),
+          ],
         ),
       ),
+    );
+    if (picked == null) return null;
+    action = picked;
+  }
+  if (action == 'clear') return -1;
+  if (!context.mounted) return null;
+  final now = DateTime.now();
+  final initial = note.reminderAtMs != null
+      ? DateTime.fromMillisecondsSinceEpoch(note.reminderAtMs!)
+      : now.add(const Duration(hours: 1));
+  final date = await showDatePicker(
+    context: context,
+    initialDate: initial.isBefore(now) ? now : initial,
+    firstDate: now.subtract(const Duration(days: 1)),
+    lastDate: now.add(const Duration(days: 365 * 3)),
+  );
+  if (date == null || !context.mounted) return null;
+  final time = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(initial),
+  );
+  if (time == null) return null;
+  final at = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  // موعد ماضٍ اليوم يعني غدًا بنفس الوقت، لا تذكيرًا ميتًا.
+  final effective = at.isAfter(now) ? at : at.add(const Duration(days: 1));
+  return effective.millisecondsSinceEpoch;
+}
+
+Future<void> _shareNote(QuickNote note) async {
+  final text = note.shareText;
+  if (text.trim().isEmpty) return;
+  try {
+    await Share.share(
+      text,
+      subject: note.title.trim().isEmpty ? null : note.title.trim(),
+    );
+  } catch (e) {
+    ErrorLog.recordSwallowed(e, where: 'notes:share');
+  }
+}
+
+/// محرر ملاحظة كامل الشاشة بأدوات Keep: حفظ تلقائي مع كل تغيير،
+/// وشريط أدوات سفلي (لون/وسم/مهام/تذكير/أرشفة/مشاركة/حذف)
+/// وتثبيت في الأعلى، وخلفية بلون الملاحظة نفسه.
+class _NoteEditorScreen extends StatefulWidget {
+  const _NoteEditorScreen({
+    required this.note,
+    required this.isNew,
+    required this.allLabels,
+    required this.onChanged,
+    required this.onDelete,
+    required this.onToggleArchive,
+    required this.onEmptyClose,
+  });
+
+  final QuickNote note;
+  final bool isNew;
+  final List<String> allLabels;
+  final void Function(QuickNote note, {bool reminderJustSet}) onChanged;
+  final ValueChanged<QuickNote> onDelete;
+  final ValueChanged<QuickNote> onToggleArchive;
+  final ValueChanged<QuickNote> onEmptyClose;
+
+  @override
+  State<_NoteEditorScreen> createState() => _NoteEditorScreenState();
+}
+
+class _NoteEditorScreenState extends State<_NoteEditorScreen> {
+  static const _accent = MoreCornerColors.notes;
+
+  late QuickNote _draft;
+  late final TextEditingController _titleController;
+  late final TextEditingController _bodyController;
+  final _itemControllers = <TextEditingController>[];
+  final _itemFocusNodes = <FocusNode>[];
+  bool _closingWithAction = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _draft = widget.note;
+    _titleController = TextEditingController(text: _draft.title);
+    _bodyController = TextEditingController(text: _draft.text);
+    _syncItemControllers();
+  }
+
+  void _syncItemControllers() {
+    for (final c in _itemControllers) {
+      c.dispose();
+    }
+    for (final f in _itemFocusNodes) {
+      f.dispose();
+    }
+    _itemControllers
+      ..clear()
+      ..addAll([
+        for (final item in _draft.items) TextEditingController(text: item.text),
+      ]);
+    _itemFocusNodes
+      ..clear()
+      ..addAll([for (final _ in _draft.items) FocusNode()]);
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _bodyController.dispose();
+    for (final c in _itemControllers) {
+      c.dispose();
+    }
+    for (final f in _itemFocusNodes) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  void _apply(QuickNote updated, {bool reminderJustSet = false}) {
+    setState(() => _draft = updated);
+    widget.onChanged(updated, reminderJustSet: reminderJustSet);
+  }
+
+  QuickNote _touched(QuickNote note) =>
+      note.copyWith(updatedAtMs: DateTime.now().millisecondsSinceEpoch);
+
+  void _onTitleChanged(String value) {
+    _draft = _touched(_draft.copyWith(title: value));
+    widget.onChanged(_draft);
+  }
+
+  void _onBodyChanged(String value) {
+    _draft = _touched(_draft.copyWith(text: value));
+    widget.onChanged(_draft);
+  }
+
+  void _onItemChanged(int index, String value) {
+    final items = [..._draft.items];
+    items[index] = items[index].copyWith(text: value);
+    _draft = _touched(_draft.copyWith(items: items));
+    widget.onChanged(_draft);
+  }
+
+  void _toggleItem(int index) {
+    Haptics.selectionClick();
+    final items = [..._draft.items];
+    items[index] = items[index].copyWith(done: !items[index].done);
+    _apply(_touched(_draft.copyWith(items: items)));
+  }
+
+  void _addItem({int? afterIndex}) {
+    if (_draft.items.length >= quickNotesMaxItems) return;
+    Haptics.selectionClick();
+    final items = [..._draft.items];
+    final at = afterIndex == null ? items.length : afterIndex + 1;
+    items.insert(at, const QuickNoteItem(text: ''));
+    _draft = _touched(_draft.copyWith(items: items));
+    _itemControllers.insert(at, TextEditingController());
+    _itemFocusNodes.insert(at, FocusNode());
+    setState(() {});
+    widget.onChanged(_draft);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && at < _itemFocusNodes.length) {
+        _itemFocusNodes[at].requestFocus();
+      }
+    });
+  }
+
+  void _removeItem(int index) {
+    Haptics.selectionClick();
+    final items = [..._draft.items]..removeAt(index);
+    _itemControllers.removeAt(index).dispose();
+    _itemFocusNodes.removeAt(index).dispose();
+    _apply(_touched(_draft.copyWith(items: items)));
+  }
+
+  /// تحويل نص حر إلى قائمة مهام (سطر لكل عنصر) والعكس.
+  void _toggleChecklist() {
+    Haptics.selectionClick();
+    if (_draft.isChecklist) {
+      final text = _draft.items
+          .where((i) => i.text.trim().isNotEmpty)
+          .map((i) => i.text.trim())
+          .join('\n');
+      _bodyController.text = text;
+      _apply(_touched(_draft.copyWith(isChecklist: false, text: text)));
+    } else {
+      final items = <QuickNoteItem>[
+        for (final line in _draft.text.split('\n'))
+          if (line.trim().isNotEmpty)
+            QuickNoteItem(
+              text: line.trim().replaceFirst(RegExp(r'^[☐☑\-•*]\s*'), ''),
+              done: line.trim().startsWith('☑'),
+            ),
+      ];
+      if (items.isEmpty) items.add(const QuickNoteItem(text: ''));
+      _draft = _touched(_draft.copyWith(isChecklist: true, items: items));
+      _syncItemControllers();
+      setState(() {});
+      widget.onChanged(_draft);
+    }
+  }
+
+  Future<void> _pickColorAction() async {
+    final index = await _pickColor(context, _draft.colorIndex);
+    if (index != null && mounted) {
+      _apply(_draft.copyWith(colorIndex: index));
+    }
+  }
+
+  Future<void> _pickLabelsAction() async {
+    final labels = await _pickLabels(context, _draft, widget.allLabels);
+    if (labels != null && mounted) {
+      _apply(_draft.copyWith(labels: labels));
+    }
+  }
+
+  Future<void> _pickReminderAction() async {
+    final l10n = AppLocalizations.of(context);
+    final result = await _pickReminder(context, _draft);
+    if (result == null || !mounted) return;
+    _apply(
+      _draft.copyWith(reminderAtMs: result < 0 ? null : result),
+      reminderJustSet: result >= 0,
+    );
+    if (result >= 0 && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.moreNotesReminderSet)));
+    }
+  }
+
+  void _archiveAndClose() {
+    _closingWithAction = true;
+    final draft = _draft;
+    Navigator.pop(context);
+    if (draft.isEmpty) {
+      if (!widget.isNew) widget.onEmptyClose(draft);
+    } else {
+      widget.onToggleArchive(draft);
+    }
+  }
+
+  void _deleteAndClose() {
+    _closingWithAction = true;
+    final draft = _draft;
+    Navigator.pop(context);
+    if (draft.isEmpty) {
+      if (!widget.isNew) widget.onEmptyClose(draft);
+    } else {
+      widget.onDelete(draft);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final dark = ThalabPalette.isDark(context);
+    final bg = _draft.colorIndex == 0
+        ? Colors.transparent
+        : quickNoteColors[_draft.colorIndex].of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final editedLabel = l10n.moreNotesEdited(
+      DateFormat.yMMMd(locale)
+          .add_Hm()
+          .format(DateTime.fromMillisecondsSinceEpoch(_draft.updatedAtMs)),
+    );
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && !_closingWithAction && _draft.isEmpty) {
+          widget.onEmptyClose(_draft);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: bg,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    color: ThalabPalette.text(context),
+                    onPressed: () => Navigator.maybePop(context),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: _draft.pinned
+                        ? l10n.moreNotesUnpin
+                        : l10n.moreNotesPin,
+                    icon: Icon(
+                      _draft.pinned
+                          ? Icons.push_pin_rounded
+                          : Icons.push_pin_outlined,
+                      color: _draft.pinned
+                          ? ThalabPalette.readable(context, _accent)
+                          : ThalabPalette.muted(context),
+                    ),
+                    onPressed: () {
+                      Haptics.selectionClick();
+                      _apply(_draft.copyWith(pinned: !_draft.pinned));
+                    },
+                  ),
+                ],
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: _titleController,
+                        maxLength: quickNotesMaxTitleChars,
+                        maxLines: null,
+                        onChanged: _onTitleChanged,
+                        style: TextStyle(
+                          fontSize: ThalabType.headline,
+                          fontWeight: ThalabType.heavy,
+                          color: ThalabPalette.text(context),
+                          height: 1.35,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: l10n.moreNotesTitleHint,
+                          hintStyle: TextStyle(
+                            color: ThalabPalette.muted(context),
+                          ),
+                          border: InputBorder.none,
+                          counterText: '',
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                      if (_draft.reminderAtMs != null ||
+                          _draft.labels.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            if (_draft.reminderAtMs != null)
+                              InputChip(
+                                avatar: Icon(
+                                  Icons.notifications_active_rounded,
+                                  size: 16,
+                                  color: ThalabPalette.readable(
+                                    context,
+                                    _accent,
+                                  ),
+                                ),
+                                label: Text(
+                                  DateFormat.MMMd(locale).add_Hm().format(
+                                    DateTime.fromMillisecondsSinceEpoch(
+                                      _draft.reminderAtMs!,
+                                    ),
+                                  ),
+                                ),
+                                onPressed: _pickReminderAction,
+                                onDeleted: () =>
+                                    _apply(_draft.copyWith(reminderAtMs: null)),
+                              ),
+                            for (final label in _draft.labels)
+                              InputChip(
+                                avatar: const Icon(
+                                  Icons.label_outline_rounded,
+                                  size: 16,
+                                ),
+                                label: Text(label),
+                                onPressed: _pickLabelsAction,
+                                onDeleted: () => _apply(
+                                  _draft.copyWith(
+                                    labels: [
+                                      for (final l in _draft.labels)
+                                        if (l != label) l,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      if (_draft.isChecklist)
+                        _checklistBody(l10n)
+                      else
+                        TextField(
+                          controller: _bodyController,
+                          autofocus: widget.isNew,
+                          maxLength: quickNotesMaxChars,
+                          maxLines: null,
+                          minLines: 6,
+                          onChanged: _onBodyChanged,
+                          style: TextStyle(
+                            fontSize: ThalabType.bodyLg,
+                            fontWeight: ThalabType.medium,
+                            color: ThalabPalette.text(context),
+                            height: ThalabType.bodyLineHeight,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: l10n.moreNotesHint,
+                            hintStyle: TextStyle(
+                              color: ThalabPalette.muted(context),
+                            ),
+                            border: InputBorder.none,
+                            counterText: '',
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 4),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    editedLabel,
+                    style: TextStyle(
+                      fontSize: ThalabType.captionLg,
+                      fontWeight: ThalabType.medium,
+                      color: ThalabPalette.muted(context),
+                    ),
+                  ),
+                ),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: ThalabPalette.card(context)
+                      .withValues(alpha: dark ? 0.55 : 0.8),
+                  border: Border(
+                    top: BorderSide(color: ThalabPalette.border(context)),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _toolButton(
+                      tooltip: l10n.moreNotesColor,
+                      icon: Icons.palette_outlined,
+                      onPressed: _pickColorAction,
+                    ),
+                    _toolButton(
+                      tooltip: l10n.moreNotesLabelAdd,
+                      icon: Icons.label_outline_rounded,
+                      onPressed: _pickLabelsAction,
+                    ),
+                    _toolButton(
+                      tooltip: _draft.isChecklist
+                          ? l10n.moreNotesToText
+                          : l10n.moreNotesToChecklist,
+                      icon: _draft.isChecklist
+                          ? Icons.notes_rounded
+                          : Icons.checklist_rounded,
+                      onPressed: _toggleChecklist,
+                    ),
+                    _toolButton(
+                      tooltip: l10n.moreNotesReminder,
+                      icon: _draft.reminderAtMs != null
+                          ? Icons.notifications_active_rounded
+                          : Icons.notifications_none_rounded,
+                      active: _draft.reminderAtMs != null,
+                      onPressed: _pickReminderAction,
+                    ),
+                    _toolButton(
+                      tooltip: _draft.archived
+                          ? l10n.moreNotesUnarchive
+                          : l10n.moreNotesArchive,
+                      icon: _draft.archived
+                          ? Icons.unarchive_rounded
+                          : Icons.archive_outlined,
+                      onPressed: _archiveAndClose,
+                    ),
+                    _toolButton(
+                      tooltip: l10n.commonShare,
+                      icon: Icons.share_rounded,
+                      onPressed: () => _shareNote(_draft),
+                    ),
+                    _toolButton(
+                      tooltip: l10n.commonDelete,
+                      icon: Icons.delete_outline_rounded,
+                      onPressed: _deleteAndClose,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _toolButton({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool active = false,
+  }) {
+    return IconButton(
+      tooltip: tooltip,
+      icon: Icon(icon, size: 23),
+      color: active
+          ? ThalabPalette.readable(context, _accent)
+          : ThalabPalette.text(context),
+      onPressed: onPressed,
+    );
+  }
+
+  Widget _checklistBody(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < _draft.items.length; i++)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconButton(
+                visualDensity: VisualDensity.standard,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  _draft.items[i].done
+                      ? Icons.check_box_rounded
+                      : Icons.check_box_outline_blank_rounded,
+                  size: 24,
+                  color: _draft.items[i].done
+                      ? ThalabPalette.readable(context, _accent)
+                      : ThalabPalette.muted(context),
+                ),
+                onPressed: () => _toggleItem(i),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: _itemControllers[i],
+                  focusNode: _itemFocusNodes[i],
+                  autofocus: widget.isNew && i == 0,
+                  maxLength: quickNotesMaxItemChars,
+                  maxLines: null,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (value) => _onItemChanged(i, value),
+                  onSubmitted: (_) => _addItem(afterIndex: i),
+                  style: TextStyle(
+                    fontSize: ThalabType.bodyLg,
+                    fontWeight: ThalabType.medium,
+                    color: _draft.items[i].done
+                        ? ThalabPalette.muted(context)
+                        : ThalabPalette.text(context),
+                    decoration: _draft.items[i].done
+                        ? TextDecoration.lineThrough
+                        : null,
+                    height: ThalabType.bodyLineHeight,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: l10n.moreNotesChecklistItemHint,
+                    hintStyle: TextStyle(color: ThalabPalette.muted(context)),
+                    border: InputBorder.none,
+                    counterText: '',
+                    isDense: true,
+                    contentPadding: const EdgeInsets.only(top: 8),
+                  ),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.standard,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 19,
+                  color: ThalabPalette.muted(context),
+                ),
+                onPressed: () => _removeItem(i),
+              ),
+            ],
+          ),
+        TextButton.icon(
+          onPressed: () => _addItem(),
+          icon: Icon(
+            Icons.add_rounded,
+            color: ThalabPalette.readable(context, _accent),
+          ),
+          label: Text(
+            l10n.moreNotesChecklistAdd,
+            style: TextStyle(
+              fontSize: ThalabType.bodyLg,
+              fontWeight: ThalabType.bold,
+              color: ThalabPalette.readable(context, _accent),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

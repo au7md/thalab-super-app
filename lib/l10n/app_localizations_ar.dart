@@ -107,7 +107,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingFeatureMoreTitle => 'المزيد';
 
   @override
-  String get onboardingFeatureMoreDesc => 'أدواتك وجيبك السري';
+  String get onboardingFeatureMoreDesc => 'أدواتك وخزنتك السرية';
 
   @override
   String get onboardingAboutTitle => 'نناديك بإيه؟';
@@ -214,7 +214,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingDoorMoreDetail =>
-      'ركن الطلاب، واحة التركيز، جيب الثعلب السري، QR، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.';
+      'خزنة الثعلب السرية، ملاحظات سريعة، منبّه، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.';
 
   @override
   String get onboardingKeyName => 'المفتاح الثاني · اسمك على الباب';
@@ -540,9 +540,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetShortcutCalendar => 'التقويم';
 
   @override
-  String get widgetShortcutQr => 'QR';
-
-  @override
   String get widgetShortcutMusic => 'الصوتيات';
 
   @override
@@ -555,13 +552,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetShortcutAlarm => 'المنبّه';
 
   @override
-  String get widgetShortcutFocus => 'واحة التركيز';
-
-  @override
   String get widgetShortcutNotes => 'ملاحظات سريعة';
-
-  @override
-  String get widgetShortcutStudents => 'ركن الطلاب';
 
   @override
   String get widgetCustomRamadanSection => 'ويدجت رمضان';
@@ -945,223 +936,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicSortByAlbum => 'حسب الألبوم';
-
-  @override
-  String get qrKindText => 'نص';
-
-  @override
-  String get qrKindUrl => 'رابط';
-
-  @override
-  String get qrKindWifi => 'واي فاي';
-
-  @override
-  String get qrKindContact => 'جهة اتصال';
-
-  @override
-  String get qrTextLabel => 'النص';
-
-  @override
-  String get qrTextHint => 'اكتب أي نص…';
-
-  @override
-  String get qrUrlLabel => 'الرابط';
-
-  @override
-  String get qrUrlHint => 'example.com';
-
-  @override
-  String get qrWifiSsid => 'اسم الشبكة (SSID)';
-
-  @override
-  String get qrWifiPassword => 'كلمة سر الشبكة';
-
-  @override
-  String get qrWifiSecurity => 'نوع الحماية';
-
-  @override
-  String get qrWifiWpa => 'WPA/WPA2';
-
-  @override
-  String get qrWifiWep => 'WEP';
-
-  @override
-  String get qrWifiNone => 'بدون كلمة سر';
-
-  @override
-  String get qrWifiHidden => 'شبكة مخفية';
-
-  @override
-  String get qrWifiHiddenSub => 'فعّلها لو اسم الشبكة لا يظهر في البحث';
-
-  @override
-  String get qrContactName => 'الاسم';
-
-  @override
-  String get qrContactPhone => 'رقم الهاتف';
-
-  @override
-  String get qrContactEmail => 'البريد الإلكتروني';
-
-  @override
-  String get qrContactOrg => 'الجهة / الشركة';
-
-  @override
-  String get qrContactUrl => 'موقع إلكتروني';
-
-  @override
-  String get qrPreviewEmpty => 'اكتب المحتوى وسيظهر الرمز هنا فورًا';
-
-  @override
-  String qrPreviewSemantics(String title) {
-    return 'رمز QR جاهز للمسح: $title';
-  }
-
-  @override
-  String get qrErrorEmpty => 'المحتوى فارغ — اكتب شيئًا أولًا';
-
-  @override
-  String get qrErrorInvalidUrl => 'الرابط غير صالح — تأكد من صيغته';
-
-  @override
-  String get qrErrorMissingSsid => 'اكتب اسم شبكة الواي فاي';
-
-  @override
-  String get qrErrorMissingWifiPassword =>
-      'اكتب كلمة سر الشبكة أو اختر «بدون كلمة سر»';
-
-  @override
-  String get qrErrorMissingContactName => 'اكتب اسم جهة الاتصال';
-
-  @override
-  String get qrErrorInvalidEmail => 'البريد الإلكتروني غير صالح';
-
-  @override
-  String get qrErrorTooLong =>
-      'المحتوى أطول مما يستوعبه رمز واحد — قصّره أو اختر تصحيح خطأ أقل';
-
-  @override
-  String get qrStyleTitle => 'الشكل والجودة';
-
-  @override
-  String get qrModuleSquare => 'مربعات';
-
-  @override
-  String get qrModuleRounded => 'زوايا ناعمة';
-
-  @override
-  String get qrColorLabel => 'لون الرمز';
-
-  @override
-  String get qrColorBlack => 'أسود';
-
-  @override
-  String get qrColorNavy => 'كحلي';
-
-  @override
-  String get qrColorGreen => 'أخضر غامق';
-
-  @override
-  String get qrColorBrown => 'بني';
-
-  @override
-  String get qrColorPurple => 'بنفسجي غامق';
-
-  @override
-  String get qrStyleHint =>
-      'الخلفية بيضاء دائمًا والألوان غامقة، حتى يقرأ أي ماسح الرمز بثقة.';
-
-  @override
-  String get qrErrorLevelLabel => 'تصحيح الخطأ';
-
-  @override
-  String get qrLevelLow => 'منخفض';
-
-  @override
-  String get qrLevelMedium => 'متوسط';
-
-  @override
-  String get qrLevelQuartile => 'عالٍ';
-
-  @override
-  String get qrLevelHigh => 'الأعلى';
-
-  @override
-  String get qrLevelHint =>
-      'الأعلى يتحمّل الخدش والحجب أكثر، لكنه يكثّف الرمز.';
-
-  @override
-  String get qrExportSize => 'حجم الصورة';
-
-  @override
-  String get qrShareImage => 'مشاركة الصورة';
-
-  @override
-  String get qrSaveImage => 'حفظ في المعرض';
-
-  @override
-  String get qrCopyPayload => 'نسخ المحتوى';
-
-  @override
-  String get qrSaveToHistory => 'حفظ في السجل';
-
-  @override
-  String get qrFavorite => 'إضافة للمفضلة';
-
-  @override
-  String get qrUnfavorite => 'إزالة من المفضلة';
-
-  @override
-  String get qrSavedToHistory => 'حُفظ في السجل ✓';
-
-  @override
-  String get qrSavedToGallery => 'حُفظت الصورة في ألبوم Thalab ✓';
-
-  @override
-  String get qrSaveFailed =>
-      'تعذّر حفظ الصورة — تأكد من إذن الصور وجرّب مرة أخرى';
-
-  @override
-  String get qrShareFailed => 'تعذّرت مشاركة الصورة، جرّب مرة أخرى';
-
-  @override
-  String get qrCopied => 'تم نسخ المحتوى ✓';
-
-  @override
-  String get qrHistoryTitle => 'السجل';
-
-  @override
-  String get qrFavoritesTitle => 'المفضلة';
-
-  @override
-  String get qrHistoryEmpty =>
-      'لا رموز محفوظة بعد — أنشئ رمزًا واحفظه ليظهر هنا.';
-
-  @override
-  String get qrHistoryPrivacy =>
-      'السجل يبقى على جهازك فقط، ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).';
-
-  @override
-  String get qrClearHistory => 'مسح السجل';
-
-  @override
-  String get qrClearHistoryTitle => 'مسح كل السجل؟';
-
-  @override
-  String get qrClearHistoryBody =>
-      'ستُحذف كل الرموز المحفوظة والمفضلة من هذا الجهاز.';
-
-  @override
-  String get qrDeleteEntry => 'حذف من السجل';
-
-  @override
-  String qrCharsCount(String count) {
-    return '$count حرف';
-  }
-
-  @override
-  String get qrLocalNote =>
-      'يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات.';
 
   @override
   String get qiblaTitle => 'اتجاه القبلة';
@@ -2011,135 +1785,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryTrashItemImage => 'صورة في السلة';
 
   @override
-  String get focusTitle => 'واحة التركيز (بومودورو)';
-
-  @override
-  String focusTodayGoal(String today, String goal) {
-    return 'اليوم: $today د من $goal د';
-  }
-
-  @override
-  String get focusGoalReached => 'وصلت لهدف التركيز اليومي';
-
-  @override
-  String get focusGeneral => 'تركيز عام (بدون مادة)';
-
-  @override
-  String focusStudySubject(String name) {
-    return '📚 مذاكرة: $name';
-  }
-
-  @override
-  String get focusWorkSession => 'جلسة العمل (دقيقة)';
-
-  @override
-  String get focusBreak => 'الاستراحة (دقيقة)';
-
-  @override
-  String focusMinutesShort(String minutes) {
-    return '$minutes د';
-  }
-
-  @override
-  String get focusPhaseWork => 'تركيز';
-
-  @override
-  String get focusPhaseBreak => 'استراحة';
-
-  @override
-  String get focusPhaseLongBreak => 'استراحة طويلة';
-
-  @override
-  String focusSessionsThisRun(String count) {
-    return 'جلسات هذه الجولة: $count';
-  }
-
-  @override
-  String get focusStart => 'ابدأ';
-
-  @override
-  String get focusPause => 'إيقاف مؤقت';
-
-  @override
-  String get focusResume => 'استئناف';
-
-  @override
-  String get focusReset => 'إعادة';
-
-  @override
-  String get focusFinishEarly => 'إنهاء الجلسة الآن';
-
-  @override
-  String get focusSkipBreak => 'تخطي الاستراحة';
-
-  @override
-  String get focusTimerNote =>
-      'المؤقت يعمل بموعد نهائي ثابت ويصلك إشعار واهتزاز عند الانتهاء حتى في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.';
-
-  @override
-  String focusTimerSemantics(String phase, String time) {
-    return '$phase، المتبقي $time';
-  }
-
-  @override
-  String get focusStatsTitle => 'إحصاء التركيز';
-
-  @override
-  String get focusStatTodaySessions => 'جلسات اليوم';
-
-  @override
-  String get focusStatWeek => 'دقائق آخر 7 أيام';
-
-  @override
-  String get focusStatStreak => 'سلسلة التركيز (يوم)';
-
-  @override
-  String get focusStatTotal => 'الإجمالي (جلسة / دقيقة)';
-
-  @override
-  String get focusStatBestDay => 'أفضل يوم (دقيقة)';
-
-  @override
-  String get focusStatLongestStreak => 'أطول سلسلة (يوم)';
-
-  @override
-  String get focusLast7Days => 'آخر 7 أيام';
-
-  @override
-  String focusDayBarSemantics(String day, String minutes) {
-    return '$day: $minutes دقيقة';
-  }
-
-  @override
-  String get focusNoHistory =>
-      'لا جلسات مسجلة في السجل اليومي بعد — أكمل أول جلسة وستظهر هنا إحصاءاتك وسلسلتك.';
-
-  @override
-  String get focusHistoryNote =>
-      'السجل اليومي يبدأ من أول جلسة بعد هذا التحديث؛ الإجمالي العام يشمل جلساتك الأقدم.';
-
-  @override
-  String get focusWeekdayMon => 'الاثنين';
-
-  @override
-  String get focusWeekdayTue => 'الثلاثاء';
-
-  @override
-  String get focusWeekdayWed => 'الأربعاء';
-
-  @override
-  String get focusWeekdayThu => 'الخميس';
-
-  @override
-  String get focusWeekdayFri => 'الجمعة';
-
-  @override
-  String get focusWeekdaySat => 'السبت';
-
-  @override
-  String get focusWeekdaySun => 'الأحد';
-
-  @override
   String get notifHubTitle => 'مركز الإشعارات';
 
   @override
@@ -2898,266 +2543,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonAdd => 'إضافة';
-
-  @override
-  String get studentsTitle => 'ركن الطلاب المتكامل';
-
-  @override
-  String get studentsPomodoroTooltip => 'مؤقت المذاكرة (بومودورو)';
-
-  @override
-  String get studentsTabGoals => 'الأهداف';
-
-  @override
-  String get studentsTabSchedule => 'الجدول';
-
-  @override
-  String get studentsTabGpa => 'حاسبة GPA';
-
-  @override
-  String get studentsTabCards => 'بطاقات المراجعة';
-
-  @override
-  String get studentsAddSubject => 'إضافة مادة';
-
-  @override
-  String get studentsSubjectNameHint => 'اسم المادة (مثال: GIS، مساحة مستوية)';
-
-  @override
-  String get studentsTargetHours => 'الساعات المستهدفة';
-
-  @override
-  String get studentsAddExam => 'إضافة امتحان';
-
-  @override
-  String get studentsExamNameHint => 'اسم المادة / الامتحان';
-
-  @override
-  String get studentsPickDate => 'اختر التاريخ';
-
-  @override
-  String get studentsUpcomingExams => 'الامتحانات القادمة';
-
-  @override
-  String get studentsPastExams => 'امتحانات سابقة';
-
-  @override
-  String get studentsNoExams => 'لا توجد امتحانات مسجلة';
-
-  @override
-  String get studentsDeleteExam => 'حذف الامتحان';
-
-  @override
-  String get studentsExamToday => 'اليوم';
-
-  @override
-  String get studentsExamTomorrow => 'غدًا';
-
-  @override
-  String get studentsDaysUnit => 'يوم';
-
-  @override
-  String studentsExamInDays(String days) {
-    return 'بعد $days يوم';
-  }
-
-  @override
-  String get studentsEmptyTitle => 'ابدأ رحلتك الدراسية 📚';
-
-  @override
-  String get studentsEmptySubtitle =>
-      'أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.';
-
-  @override
-  String get studentsDeleteSubject => 'حذف المادة';
-
-  @override
-  String get studentsDeleteSubjectTitle => 'حذف المادة؟';
-
-  @override
-  String studentsDeleteSubjectBody(String name) {
-    return 'سيُحذف تقدم «$name» نهائياً.';
-  }
-
-  @override
-  String studentsDoneOfTarget(String done, String target) {
-    return 'تم $done من $target ساعة';
-  }
-
-  @override
-  String get studentsStartFocus => 'ابدأ جلسة تركيز لهذه المادة';
-
-  @override
-  String studentsMinutesShort(String value) {
-    return '$value د';
-  }
-
-  @override
-  String studentsHoursShort(String value) {
-    return '$value س';
-  }
-
-  @override
-  String studentsHoursMinutesShort(String hours, String minutes) {
-    return '$hours س $minutes د';
-  }
-
-  @override
-  String get studentsDaySat => 'السبت';
-
-  @override
-  String get studentsDaySun => 'الأحد';
-
-  @override
-  String get studentsDayMon => 'الإثنين';
-
-  @override
-  String get studentsDayTue => 'الثلاثاء';
-
-  @override
-  String get studentsDayWed => 'الأربعاء';
-
-  @override
-  String get studentsDayThu => 'الخميس';
-
-  @override
-  String get studentsDayFri => 'الجمعة';
-
-  @override
-  String studentsScheduleHint(String day) {
-    return 'أضف حصة أو مهمة ليوم $day... (اكتب الوقت أولًا مثل 09:00 للترتيب)';
-  }
-
-  @override
-  String get studentsAddTask => 'إضافة المهمة';
-
-  @override
-  String studentsNoTasksDay(String day) {
-    return 'لا توجد مهام ليوم $day';
-  }
-
-  @override
-  String get studentsNoTasksSubtitle => 'أضف حصصك ومهامك واتابعها يوماً بيوم.';
-
-  @override
-  String get studentsDeleteTask => 'حذف المهمة';
-
-  @override
-  String get studentsGpaSemester => 'معدل هذا الفصل (GPA)';
-
-  @override
-  String get studentsGpaCumulative => 'المعدل التراكمي المتوقع';
-
-  @override
-  String studentsGpaSemesterCredits(String credits) {
-    return '$credits ساعة في هذا الفصل';
-  }
-
-  @override
-  String studentsGpaSemesterPart(String gpa) {
-    return 'فصل: $gpa';
-  }
-
-  @override
-  String get studentsGpaPrevTitle => 'المعدل السابق (اختياري، لحساب التراكمي)';
-
-  @override
-  String get studentsGpaPrevCredits => 'الساعات المكتسبة سابقاً';
-
-  @override
-  String get studentsGpaPrevValue => 'معدلك السابق';
-
-  @override
-  String get studentsGpaPrevInvalid =>
-      'أدخل ساعات أكبر من صفر ومعدلًا بين 0 و4 ليُحسب التراكمي.';
-
-  @override
-  String get studentsGpaCourseName => 'اسم المادة';
-
-  @override
-  String studentsGpaCourseFallback(String number) {
-    return 'مادة $number';
-  }
-
-  @override
-  String studentsGpaCreditsUnit(String credits) {
-    return '$credits س';
-  }
-
-  @override
-  String get studentsGpaCreditsLabel => 'الساعات المعتمدة';
-
-  @override
-  String get studentsGpaGradeLabel => 'التقدير';
-
-  @override
-  String get studentsGpaAddCourse => 'إضافة مادة';
-
-  @override
-  String get studentsGpaNote =>
-      'المعدل يُحفظ تلقائياً على جهازك. التراكمي = (المعدل السابق × ساعاته + معدل الفصل × ساعاته) ÷ إجمالي الساعات. سلّم التقدير من 4.0.';
-
-  @override
-  String get studentsCardsEmptyTitle => 'لا بطاقات بعد';
-
-  @override
-  String get studentsCardsEmptySubtitle =>
-      'أضف بطاقة بسؤال وجوابه، وراجعها بقلبها حتى تحفظها.';
-
-  @override
-  String get studentsCardsAdd => 'إضافة بطاقة';
-
-  @override
-  String get studentsCardsFront => 'الوجه (السؤال)';
-
-  @override
-  String get studentsCardsBack => 'الظهر (الجواب)';
-
-  @override
-  String studentsCardsKnownCount(String known, String total) {
-    return 'تعرف $known من $total بطاقة';
-  }
-
-  @override
-  String get studentsCardsStudy => 'ابدأ المراجعة';
-
-  @override
-  String get studentsCardsShuffle => 'خلط البطاقات';
-
-  @override
-  String get studentsCardsFlipHint => 'اضغط لقلب البطاقة';
-
-  @override
-  String get studentsCardsShowAnswer => 'إظهار الجواب';
-
-  @override
-  String get studentsCardsShowQuestion => 'إظهار السؤال';
-
-  @override
-  String get studentsCardsKnow => 'أعرفها ✓';
-
-  @override
-  String get studentsCardsDontKnow => 'لا أعرفها بعد';
-
-  @override
-  String get studentsCardsNext => 'البطاقة التالية';
-
-  @override
-  String get studentsCardsPrev => 'البطاقة السابقة';
-
-  @override
-  String studentsCardsPosition(String current, String total) {
-    return 'بطاقة $current من $total';
-  }
-
-  @override
-  String get studentsCardsDelete => 'حذف البطاقة';
-
-  @override
-  String get studentsCardsKnownBadge => 'محفوظة';
-
-  @override
-  String get studentsCardsResetKnown => 'إعادة تعيين «أعرفها»';
 
   @override
   String get vaultSearchClear => 'مسح البحث';
@@ -4246,12 +3631,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickRecordings => 'التسجيلات';
 
   @override
-  String get quickStudents => 'ركن الطلاب';
-
-  @override
-  String get quickFocus => 'واحة التركيز';
-
-  @override
   String get quickVault => 'الخزنة';
 
   @override
@@ -4683,19 +4062,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hubFutureMessageTitle => 'رسالة إلى المستقبل';
 
   @override
-  String get moreToolStudentHubTitle => 'ركن الطلاب';
-
-  @override
-  String get moreToolStudentHubSubtitle => 'أهداف، جدول، وحاسبة GPA';
-
-  @override
-  String get moreToolFocusTitle => 'واحة التركيز';
-
-  @override
-  String get moreToolFocusSubtitle => 'بومودورو بمؤقت وإشعار انتهاء';
-
-  @override
-  String get moreToolVaultTitle => 'جيب الثعلب السري';
+  String get moreToolVaultTitle => 'خزنة الثعلب السرية';
 
   @override
   String get moreToolVaultSubtitle =>
@@ -4712,12 +4079,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreToolPasswordSubtitle => 'مولّد كلمات قوية';
-
-  @override
-  String get moreToolQrTitle => 'منشئ رمز QR';
-
-  @override
-  String get moreToolQrSubtitle => 'نص ورابط وواي فاي وجهة اتصال — على جهازك';
 
   @override
   String get moreToolBackupTitle => 'النسخ الاحتياطي';
@@ -4739,7 +4100,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreHubShareText =>
-      'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/';
+      'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، خزنة الثعلب السرية، المعرض والصوتيات، ملاحظات ومنبّه وأدوات صغيرة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/';
 
   @override
   String get moreHubShareSubject => 'تطبيق الثعلب';
@@ -4750,20 +4111,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String moreHubModuleSubjects(int count, int percent) {
-    return '$count مواد • $percent%';
-  }
-
-  @override
-  String moreHubModuleFocusToday(int minutes) {
-    return '$minutes د اليوم';
-  }
-
-  @override
   String get commonSemanticSeparator => '، ';
 
   @override
-  String get vaultTitle => 'جيب الثعلب السري';
+  String get vaultTitle => 'خزنة الثعلب السرية';
 
   @override
   String get vaultBiometricReason => 'افتح الخزنة';
@@ -7597,14 +6948,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileFemale => 'أنثى';
 
   @override
-  String get profileFocusGoal => 'هدف التركيز المستهدف:';
-
-  @override
-  String profileFocusGoalMinutes(int minutes) {
-    return '$minutes دقيقة';
-  }
-
-  @override
   String get profileSaveChanges => 'حفظ التغييرات الجديدة';
 
   @override
@@ -7676,9 +7019,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupCreateFailed => 'تعذر إنشاء النسخة الاحتياطية';
 
   @override
-  String get backupSummarySubjects => 'المواد';
-
-  @override
   String get backupRestoreAction => 'استعادة';
 
   @override
@@ -7716,7 +7056,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupIncludes =>
-      'يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للجيب تصديره المشفر المستقل.';
+      'يشمل: الملف الشخصي، الإحصائيات، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل خزنة الثعلب السرية: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للخزنة تصديرها المشفر المستقل.';
 
   @override
   String get backupUnencryptedWarning =>
@@ -10067,34 +9407,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreSmallToolsTitle => 'أدوات صغيرة';
 
   @override
-  String get qrCornerTitle => 'ركن QR';
-
-  @override
   String get ageDeleteBirthDate => 'حذف تاريخ الميلاد المحفوظ';
 
   @override
   String get passwordClipboardClears => 'ستُمسح من الحافظة بعد دقيقة';
 
   @override
-  String get focusWorkDoneTitle => 'انتهت جلسة التركيز';
+  String get pocketExport => 'تصدير مشفر للخزنة';
 
   @override
-  String get focusWorkDoneBody => 'أحسنت، خذ استراحتك';
-
-  @override
-  String get focusBreakDoneTitle => 'انتهت الاستراحة';
-
-  @override
-  String get focusBreakDoneBody => 'جاهز لجلسة جديدة؟';
-
-  @override
-  String get focusNotifChannelName => 'مؤقت التركيز';
-
-  @override
-  String get pocketExport => 'تصدير مشفر للجيب';
-
-  @override
-  String get pocketImport => 'استيراد جيب مشفر';
+  String get pocketImport => 'استيراد خزنة مشفرة';
 
   @override
   String get profileBio => 'نبذة';
@@ -10162,312 +9484,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileIdCardShareFailed => 'تعذّرت مشاركة كارت التعريف';
 
   @override
-  String get studentsMarkTaskDone => 'تعليم المهمة كمُنجزة اليوم';
-
-  @override
-  String get studentsMarkTaskUndone => 'إلغاء إنجاز المهمة اليوم';
-
-  @override
   String get settingsAccentApply => 'تفعيل اللون';
 
   @override
   String get settingsAccentActive => 'اللون الحالي';
-
-  @override
-  String get studentsUndo => 'تراجع';
-
-  @override
-  String studentsSummarySubjects(String count) {
-    return 'المواد: $count';
-  }
-
-  @override
-  String studentsSummaryProgress(String done, String target) {
-    return 'أنجزت $done من $target';
-  }
-
-  @override
-  String studentsNearestExam(String name, String when) {
-    return 'أقرب امتحان: $name ($when)';
-  }
-
-  @override
-  String get studentsEditSubject => 'تعديل المادة';
-
-  @override
-  String get studentsSubjectExists => 'يوجد مادة بهذا الاسم أصلًا';
-
-  @override
-  String get studentsEditExam => 'تعديل الامتحان';
-
-  @override
-  String get studentsExamDeleted => 'حُذف الامتحان';
-
-  @override
-  String get studentsSearchSubjects => 'ابحث في موادك…';
-
-  @override
-  String get studentsNoSearchResults => 'لا نتائج مطابقة لبحثك';
-
-  @override
-  String get studentsSortLabel => 'الترتيب';
-
-  @override
-  String get studentsSortOriginal => 'كما أضفتها';
-
-  @override
-  String get studentsSortProgress => 'الأقل تقدمًا أولًا';
-
-  @override
-  String get studentsSortName => 'بالاسم';
-
-  @override
-  String get studentsAdjustStep => 'خطوة التعديل';
-
-  @override
-  String studentsAdjustMinus(String minutes) {
-    return 'إنقاص $minutes دقيقة';
-  }
-
-  @override
-  String studentsAdjustPlus(String minutes) {
-    return 'إضافة $minutes دقيقة';
-  }
-
-  @override
-  String studentsRemainingOfTarget(String remaining) {
-    return 'المتبقي $remaining';
-  }
-
-  @override
-  String get studentsSubjectDoneBadge => 'اكتمل الهدف ✓';
-
-  @override
-  String get studentsToday => 'اليوم';
-
-  @override
-  String studentsWeekOverview(String tasks, String days) {
-    return 'أسبوعك: $tasks مهمة في $days أيام';
-  }
-
-  @override
-  String studentsTodayProgress(String done, String total) {
-    return 'اليوم: أنجزت $done من $total';
-  }
-
-  @override
-  String get studentsTaskTime => 'وقت (اختياري)';
-
-  @override
-  String get studentsTaskNoTime => 'بلا وقت';
-
-  @override
-  String get studentsCopyDay => 'نسخ مهام هذا اليوم إلى…';
-
-  @override
-  String studentsCopiedTasks(String count, String day) {
-    return 'نُسخت $count مهمة إلى $day';
-  }
-
-  @override
-  String get studentsEditTask => 'تعديل المهمة';
-
-  @override
-  String get studentsTaskDeleted => 'حُذفت المهمة';
-
-  @override
-  String studentsGpaPoints(String points) {
-    return 'نقاط الفصل: $points';
-  }
-
-  @override
-  String get studentsGpaTargetTitle => 'هدف المعدل التراكمي';
-
-  @override
-  String get studentsGpaTargetHint => 'المعدل الذي تريده';
-
-  @override
-  String studentsGpaNeeded(String gpa, String target) {
-    return 'تحتاج معدل فصل $gpa على الأقل للوصول إلى $target';
-  }
-
-  @override
-  String get studentsGpaTargetReached =>
-      'هدفك محقق أصلًا بالمعدل الحالي المتوقع';
-
-  @override
-  String get studentsGpaTargetImpossible =>
-      'غير ممكن هذا الفصل: يحتاج معدلًا فوق 4.00';
-
-  @override
-  String get studentsGpaTargetInvalid =>
-      'أدخل هدفًا بين 0 و4 وساعات سابقة صالحة لحساب المطلوب';
-
-  @override
-  String get studentsGpaNoCourses => 'لا مواد بعد — أضف مادة للبدء';
-
-  @override
-  String get studentsGpaClearAll => 'مسح كل المواد';
-
-  @override
-  String get studentsGpaCleared => 'مُسحت مواد الفصل';
-
-  @override
-  String get studentsGpaDuplicateCourse => 'تكرار المادة';
-
-  @override
-  String get studentsCardsEdit => 'تعديل البطاقة';
-
-  @override
-  String get studentsCardsBulkAdd => 'إضافة جماعية';
-
-  @override
-  String get studentsCardsBulkHint => 'سطر لكل بطاقة: السؤال | الجواب';
-
-  @override
-  String studentsCardsBulkAdded(String count) {
-    return 'أُضيفت $count بطاقة';
-  }
-
-  @override
-  String get studentsCardsBulkNone =>
-      'لا أسطر صالحة: اكتب «السؤال | الجواب» في كل سطر';
-
-  @override
-  String get studentsCardsStudyUnknown => 'مراجعة غير المحفوظة فقط';
-
-  @override
-  String get studentsCardsReverse => 'عكس الاتجاه (الجواب أولًا)';
-
-  @override
-  String get studentsCardsSearch => 'ابحث في بطاقاتك…';
-
-  @override
-  String get studentsCardsFilterKnown => 'المحفوظة';
-
-  @override
-  String get studentsCardsFilterUnknown => 'غير المحفوظة';
-
-  @override
-  String get studentsCardsDeleted => 'حُذفت البطاقة';
-
-  @override
-  String get studentsCardsAllKnown => 'كل بطاقاتك محفوظة ✓';
-
-  @override
-  String studentsCardsSessionResult(String known, String unknown) {
-    return 'في هذه الجولة: عرفت $known ولم تعرف $unknown';
-  }
-
-  @override
-  String get focusCustomMinutes => 'مخصصة';
-
-  @override
-  String get focusCustomWorkTitle => 'مدة جلسة مخصصة (دقائق)';
-
-  @override
-  String get focusCustomBreakTitle => 'مدة استراحة مخصصة (دقائق)';
-
-  @override
-  String get focusCustomizeTitle => 'تخصيص الواحة';
-
-  @override
-  String get focusLongBreak => 'الاستراحة الطويلة (دقائق)';
-
-  @override
-  String get focusSessionsPerCycle => 'جلسات قبل الاستراحة الطويلة';
-
-  @override
-  String get focusSessionGoal => 'هدف جلسات هذه الجولة';
-
-  @override
-  String get focusSessionGoalNone => 'بلا هدف';
-
-  @override
-  String focusSessionGoalProgress(String done, String goal) {
-    return 'هدف الجولة: $done من $goal جلسة';
-  }
-
-  @override
-  String get focusSessionGoalReached => 'حققت هدف جلسات الجولة ✓';
-
-  @override
-  String focusCycleProgress(String done, String total) {
-    return 'الدورة: $done من $total جلسة';
-  }
-
-  @override
-  String focusElapsedOfTotal(String elapsed, String total) {
-    return 'مرّ $elapsed من $total';
-  }
-
-  @override
-  String focusEndsAt(String time) {
-    return 'تنتهي $time';
-  }
-
-  @override
-  String get focusDailyGoalEdit => 'هدف اليوم (دقائق)';
-
-  @override
-  String get focusAutoStartBreak => 'بدء الاستراحة تلقائيًا';
-
-  @override
-  String get focusAutoStartWork => 'بدء الجلسة التالية تلقائيًا';
-
-  @override
-  String get focusFinishSound => 'صوت عند الانتهاء';
-
-  @override
-  String get focusFinishVibration => 'اهتزاز عند الانتهاء';
-
-  @override
-  String get focusKeepAwake => 'إبقاء الشاشة مضيئة أثناء الجلسة';
-
-  @override
-  String get focusDndTitle => 'كتم الإشعارات أثناء التركيز';
-
-  @override
-  String get focusDndNote =>
-      'يُفعّل «عدم الإزعاج» الحقيقي في أندرويد أثناء جلسة العمل فقط ويُعاد كما كان عند الإيقاف أو الاستراحة أو الانتهاء. المنبّهات وما سمحت به إعدادات النظام قد يصل رغم ذلك، وتنبيه انتهاء الجلسة نفسه قد يصل صامتًا.';
-
-  @override
-  String get focusDndNeedsAccess =>
-      'يحتاج إذن «الوصول إلى عدم الإزعاج» من إعدادات النظام';
-
-  @override
-  String get focusDndOpenSettings => 'فتح إعدادات الإذن';
-
-  @override
-  String get focusDndActiveNow => 'عدم الإزعاج مفعّل الآن لهذه الجلسة';
-
-  @override
-  String get focusDndUnavailable => 'غير متاح على هذا الجهاز/النظام';
-
-  @override
-  String get focusStatMonth => 'دقائق آخر 30 يومًا';
-
-  @override
-  String get focusStatAvgSession => 'متوسط الجلسة (دقائق)';
-
-  @override
-  String get focusStatAvgActiveDay => 'متوسط اليوم النشط (دقائق)';
-
-  @override
-  String get focusStatGoalDays => 'أيام حققت الهدف (7 أيام)';
-
-  @override
-  String focusStatWeekDeltaUp(String minutes) {
-    return 'أسبوعك أعلى من السابق بـ$minutes دقيقة';
-  }
-
-  @override
-  String focusStatWeekDeltaDown(String minutes) {
-    return 'أسبوعك أقل من السابق بـ$minutes دقيقة';
-  }
-
-  @override
-  String get focusStatWeekDeltaSame => 'أسبوعك مساوٍ للأسبوع السابق';
 
   @override
   String get moreHubShareSubtitle => 'شارك الثعلب مع من تحب';
@@ -10981,37 +10001,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get focusCustomizeSubtitle =>
-      'الدورة والتشغيل التلقائي والتنبيه والهدوء';
-
-  @override
-  String get focusStatsSubtitle => 'سلسلتك ودقائقك وأيام تحقيق الهدف';
-
-  @override
-  String get focusGroupTimeCycle => 'الوقت والدورة';
-
-  @override
-  String get focusGroupAutoStart => 'التشغيل التلقائي';
-
-  @override
-  String get focusGroupAlertsCalm => 'التنبيه والهدوء';
-
-  @override
-  String get focusRange7 => '٧ أيام';
-
-  @override
-  String get focusRange30 => '٣٠ يومًا';
-
-  @override
-  String get focusRangeAll => 'الكل';
-
-  @override
-  String get focusStatAllMinutes => 'دقائق كل السجل';
-
-  @override
-  String get focusStatGoalDaysRange => 'أيام حققت الهدف';
-
-  @override
   String get rafiqSearchKeywordsSadaqah =>
       'sadaqah charity صدقة جارية خير بذرة';
 
@@ -11097,7 +10086,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsResetConfirmBody =>
-      'يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الجيب لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.';
+      'يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الخزنة لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.';
 
   @override
   String get settingsResetDone => 'رجعت الإعدادات للافتراضي';
@@ -11137,17 +10126,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك';
 
   @override
-  String get settingsVaultOpenTitle => 'جيب الثعلب السري';
+  String get settingsVaultOpenTitle => 'خزنة الثعلب السرية';
 
   @override
   String get settingsVaultOpenSub =>
       'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها';
-
-  @override
-  String get settingsFocusTitle => 'واحة التركيز';
-
-  @override
-  String get settingsFocusSub => 'مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه';
 
   @override
   String get settingsGroupAppearanceSub => 'الوضع واللون والخط وحجمه والويدجت';
@@ -11159,11 +10142,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGroupNotificationsSub => 'الأذان والأذكار والتنبيهات';
 
   @override
-  String get settingsGroupDataSub => 'النسخ والجيب والخصوصية';
+  String get settingsGroupDataSub => 'النسخ والخزنة والخصوصية';
 
   @override
-  String get settingsGroupExperienceSub =>
-      'الاهتزاز والحركة والتحديثات والتركيز';
+  String get settingsGroupExperienceSub => 'الاهتزاز والحركة والتحديثات';
 
   @override
   String get settingsGroupAboutSub => 'المصادر والتراخيص والمساعدة والإصدار';
@@ -11195,7 +10177,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultAutoLock => 'القفل التلقائي';
 
   @override
-  String get vaultAutoLockSub => 'يُقفل الجيب بعد مدة الخمول هذه';
+  String get vaultAutoLockSub => 'تُقفل الخزنة بعد مدة الخمول هذه';
 
   @override
   String vaultAutoLockMinutes(int minutes) {
@@ -12013,4 +10995,99 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingTourEnterApp => 'ادخل الثعلب';
+
+  @override
+  String get moreNotesTitleHint => 'العنوان';
+
+  @override
+  String get moreNotesFilterAll => 'الكل';
+
+  @override
+  String get moreNotesFilterPinned => 'مثبتة';
+
+  @override
+  String get moreNotesFilterReminders => 'تذكيرات';
+
+  @override
+  String get moreNotesFilterLabels => 'وسوم';
+
+  @override
+  String get moreNotesFilterArchive => 'الأرشيف';
+
+  @override
+  String get moreNotesOthers => 'أخرى';
+
+  @override
+  String get moreNotesArchive => 'أرشفة';
+
+  @override
+  String get moreNotesUnarchive => 'إلغاء الأرشفة';
+
+  @override
+  String get moreNotesArchived => 'أُرشفت الملاحظة';
+
+  @override
+  String get moreNotesUnarchived => 'أُعيدت من الأرشيف';
+
+  @override
+  String get moreNotesColor => 'لون الملاحظة';
+
+  @override
+  String get moreNotesLabelAdd => 'إضافة وسم';
+
+  @override
+  String get moreNotesLabelHint => 'اسم الوسم';
+
+  @override
+  String get moreNotesReminder => 'تذكير';
+
+  @override
+  String get moreNotesReminderSet => 'تم ضبط التذكير';
+
+  @override
+  String get moreNotesReminderChange => 'تغيير التذكير';
+
+  @override
+  String get moreNotesReminderClear => 'إزالة التذكير';
+
+  @override
+  String get moreNotesReminderChannel => 'تذكيرات الملاحظات';
+
+  @override
+  String get moreNotesReminderTitle => 'تذكير بملاحظة';
+
+  @override
+  String get moreNotesChecklist => 'قائمة مهام';
+
+  @override
+  String get moreNotesChecklistAdd => 'إضافة عنصر';
+
+  @override
+  String get moreNotesChecklistItemHint => 'عنصر جديد';
+
+  @override
+  String get moreNotesToChecklist => 'تحويل إلى قائمة مهام';
+
+  @override
+  String get moreNotesToText => 'تحويل إلى نص';
+
+  @override
+  String get moreNotesEmptyPinned => 'لا ملاحظات مثبتة';
+
+  @override
+  String get moreNotesEmptyReminders => 'لا تذكيرات';
+
+  @override
+  String get moreNotesEmptyLabels => 'لا وسوم بعد';
+
+  @override
+  String get moreNotesEmptyArchive => 'لا ملاحظات مؤرشفة';
+
+  @override
+  String moreNotesEdited(String date) {
+    return 'عُدّلت $date';
+  }
+
+  @override
+  String get backupSummaryNotes => 'الملاحظات';
 }

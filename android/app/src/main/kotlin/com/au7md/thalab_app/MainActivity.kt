@@ -174,7 +174,6 @@ class MainActivity : FlutterFragmentActivity() {
         Vault2Picker.register(flutterEngine, this)
         VaultKeystoreChannel.register(flutterEngine, this)
         ThalabWidgetChannel.register(flutterEngine, applicationContext)
-        FocusDndChannel.register(flutterEngine, this)
         val openPayload = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "com.au7md.thalab_app/open_payload"
@@ -381,7 +380,7 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
                 "openUserConfirmedUrl" -> {
-                    // محتوى QR أكّده المستخدم صراحةً بعد تصنيف Dart:
+                    // رابط أكّده المستخدم صراحةً بعد تصنيف Dart:
                     // مخططات آمنة فقط على الناحية الأصلية كمان.
                     val url = call.argument<String>("url")
                         ?.takeIf { ExternalLinkPolicy.isUserConfirmedAllowed(it) }
@@ -1492,8 +1491,8 @@ class MainActivity : FlutterFragmentActivity() {
             "calendar", "ramadan", "gallery", "music", "more",
             "notifications", "music:play", "music:next", "music:prev",
             "music:ff", "music:rw",
-            "qr", "rafiqi", "sadaqah", "alarm",
-            "recitations", "focus", "notes", "students"
+            "rafiqi", "sadaqah", "alarm",
+            "recitations", "notes"
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")

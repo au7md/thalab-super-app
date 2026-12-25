@@ -11,15 +11,18 @@ import 'error_log.dart';
 /// يدخل النسخة العادية تلقائيًا ما لم يُضف يدويًا لقائمة الحظر،
 /// فمفتاح حساس مستقبلي كان سيتسرّب بصمت. الآن العكس: لا يخرج
 /// ولا يُستورد إلا مفتاح معروف هنا بنوعه، وكل ما عداه محجوب في
-/// الاتجاهين — أسرار الخزنة القديمة والجديدة («جيب الثعلب
+/// الاتجاهين — أسرار الخزنة القديمة والجديدة («خزنة الثعلب
 /// السري»)، ومفاتيح كل المحذوفات (إسلاميات مكررة بلا مفاتيح
 /// أصلًا، GIS والمساحة وجدول الميزانية، مصروفات، أدوية، عادات،
 /// زكاة، استوديو صوت، صانع نغمات، ألبوم خاص، ماسح، قارن وصفِّ،
 /// صندوق وارد، حاسبة النسبة المئوية (لم تحفظ مفاتيح أصلًا،
 /// وأي مفتاح باسمها في نسخة قديمة/معدّلة محجوب كغيره)، وضع
-/// تركيز الموسيقى وأصوات التركيز، مفضلة/أخيرة/
-/// لوحتي)، ومفاتيح الجهاز المحلية (سجل أخطاء، مسارات ملفات،
-/// سجلات QR، وسوم معرض، سلة، حالة مؤقت جارٍ، أعلام أذونات)،
+/// تركيز الموسيقى وأصوات التركيز، مفضلة/أخيرة/لوحتي،
+/// وركن الطلاب وواحة التركيز ومنشئ QR المحذوفة نهائيًا
+/// بأمر أحمد — مفاتيحها القديمة تبقى على الجهاز كما هي
+/// ولا تسافر ولا تُزرع من نسخة عتيقة)، ومفاتيح الجهاز
+/// المحلية (سجل أخطاء، مسارات ملفات، وسوم معرض، سلة،
+/// أعلام أذونات)،
 /// ومفاتيح التحديث المحلية و«شوهد» (update_* وlast_seen_version:
 /// سفرها كان يكتم تنبيه نسخة على جهاز آخر).
 ///
@@ -62,21 +65,12 @@ const Set<String> _allowedStringKeys = <String>{
   'khatma_plan_v1',
   'khatma_tasks_v1',
   'ramadan_khatma_plan',
-  // طلاب وتركيز
-  'student_subjects_json',
-  'student_schedule_json',
-  'thalab_exams_json',
-  'thalab_flashcards_json',
-  'thalab_gpa_courses_v2',
-  'thalab_gpa_prev_v1',
-  'focus_history_v1_json',
   // ملاحظات سريعة (محتوى مستخدم، لا أسرار)
   'more_quick_notes_v1',
   // منبّه الثعلب: المنبّهات والإعدادات والسجل (أصوات الهاتف نفسها لا تسافر)
   'alarm_alarms_v1',
   'alarm_settings_v1',
   'alarm_history_v1',
-  'thalab_focus_today_date',
   // موسيقى باقية (قوائم/عناوين/إحصاء/رف طويل/محطة/فصول)
   'audio_custom_playlists',
   'audio_custom_titles',
@@ -154,7 +148,6 @@ const Set<String> _allowedBoolKeys = <String>{
 
 const Set<String> _allowedIntKeys = <String>{
   'profile_color',
-  'daily_focus_goal_min',
   'age_birth_date_ms',
   'age_birthday_reminder_hour',
   'age_birthday_reminder_min',
@@ -191,11 +184,6 @@ const Set<String> _allowedIntKeys = <String>{
   'tasbih_lifetime',
   'tasbih_phrase_idx',
   'tasbih_rounds',
-  'pomodoro_count',
-  'students_subject_sort',
-  'students_adjust_step_min',
-  'total_focus_minutes',
-  'thalab_focus_today_min',
   'gallery_album_sort',
   'gallery_grid_cols',
   'gallery_grouping',
@@ -363,7 +351,7 @@ const Set<String> _roundedCoordKeys = <String>{
 double _roundCoord3(double v) => (v * 1000).round() / 1000;
 
 /// حصر قيمة عددية مستعادة في نطاقها المعروف. نسخة معدّلة يدويًا
-/// قد تحمل هدف تركيز سالبًا أو عدّادًا هائلًا أو ساعة 25: تُحصر
+/// قد تحمل عدّادًا هائلًا أو ساعة 25: تُحصر
 /// هنا مرة واحدة بدل أن تنفجر في منزلق/جدولة لاحقًا.
 int _clampRestoredInt(String key, int value) {
   int clamp(int lo, int hi) => value.clamp(lo, hi);
@@ -399,11 +387,9 @@ int _clampRestoredInt(String key, int value) {
   if (key == 'age_birthday_reminder_hour') return clamp(0, 23);
   if (key == 'age_birthday_reminder_min') return clamp(0, 59);
   if (key == 'more_sadaqah_reminder_minute') return clamp(0, 59);
-  if (key == 'daily_focus_goal_min') return clamp(15, 480);
   if (key == 'quran_last_page') return clamp(1, 604);
   if (key == 'khatmah_goal_days') return clamp(1, 3650);
   if (key == 'khatmah_pages_read') return clamp(0, 604);
-  if (key == 'thalab_focus_today_min') return clamp(0, 1440);
   if (key == 'gallery_grid_cols') return clamp(2, 6);
   if (key.startsWith('gallery_')) return clamp(0, 20);
   if (key == 'audio_repeat_mode') return clamp(0, 2);

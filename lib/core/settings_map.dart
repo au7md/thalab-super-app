@@ -55,11 +55,8 @@ enum SettingsDestination {
   /// قاعدة تخصيص ويدجت الشاشة الرئيسية داخل إعدادات «المزيد».
   widgetCustomization,
 
-  /// جيب الثعلب نفسه (قفلُه وإعداداته يعيشان داخله).
+  /// خزنة الثعلب نفسه (قفلُه وإعداداته يعيشان داخله).
   vault,
-
-  /// واحة التركيز (تخصيص المؤقّت يعيش داخلها).
-  focus,
 }
 
 /// مجموعات داخل شاشة الإعدادات يمكن التمرير إليها من نتيجة بحث.
@@ -264,7 +261,7 @@ const List<SettingsEntry> kSettingsMap = [
     section: SettingsSection.dataPrivacy,
     destination: SettingsDestination.vault,
     keywords: [
-      'جيب الثعلب',
+      'خزنة الثعلب',
       'الخزنة',
       'كلمات السر',
       'pocket',
@@ -292,20 +289,6 @@ const List<SettingsEntry> kSettingsMap = [
       'reduce motion',
       'animation',
       'motion',
-    ],
-  ),
-  SettingsEntry(
-    id: 'focus_oasis',
-    section: SettingsSection.experience,
-    destination: SettingsDestination.focus,
-    keywords: [
-      'واحة التركيز',
-      'التركيز',
-      'المؤقت',
-      'بومودورو',
-      'focus',
-      'pomodoro',
-      'timer',
     ],
   ),
   SettingsEntry(

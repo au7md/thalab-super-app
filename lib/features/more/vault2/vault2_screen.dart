@@ -13,7 +13,6 @@ import 'package:local_auth/local_auth.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/backup_crypto.dart';
-import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/screen_secure.dart';
@@ -24,6 +23,7 @@ import '../../../core/vault2_search.dart';
 import '../../../core/vault2_store.dart';
 import '../../../core/vault2_keystore.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_corner_design.dart';
 import 'vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
 import '../../../core/error_log.dart';
@@ -37,7 +37,7 @@ part 'vault2_lists_part.dart';
 part 'vault2_setup_part.dart';
 part 'vault2_home_part.dart';
 
-/// «جيب الثعلب السري» — خزنة واحدة بنظام بصري واحد «رفّ واحد»
+/// «خزنة الثعلب السرية» — خزنة واحدة بنظام بصري واحد «رفّ واحد»
 /// (vault2_design_part.dart): هيكل ورفّ أدراج وبطاقات وأزرار
 /// وأوراق وحوارات واحدة عبر الإعداد والقفل والرئيسية والأدراج
 /// والقوائم، بلا أي بقايا لغة «أركان المزيد» القديمة.

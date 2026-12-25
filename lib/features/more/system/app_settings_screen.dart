@@ -469,7 +469,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       l10n.settingsReduceMotion,
       l10n.settingsReduceMotionSub,
     ),
-    'focus_oasis' => (l10n.settingsFocusTitle, l10n.settingsFocusSub),
     'language' => (l10n.settingsLanguageTitle, l10n.settingsLanguageSub),
     'all_notifications' => (
       l10n.settingsAllNotifications,
@@ -514,7 +513,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     'text_size' => Icons.format_size_rounded,
     'vault_open' => Icons.lock_rounded,
     'reduce_motion' => Icons.motion_photos_off_rounded,
-    'focus_oasis' => Icons.timer_rounded,
     'language' => Icons.language_rounded,
     'all_notifications' => Icons.notifications_rounded,
     'follow_ringer' => Icons.volume_off_rounded,
@@ -577,8 +575,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         );
       case SettingsDestination.vault:
         AppRoutes.push(context, AppRoute.vault2);
-      case SettingsDestination.focus:
-        AppRoutes.push(context, AppRoute.pomodoro);
     }
   }
 
@@ -1039,13 +1035,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             reduceMotion,
             (v) => ThemeController.instance.setReduceMotion(v),
           ),
-        ),
-        _navRow(
-          Icons.timer_rounded,
-          _sectionAccent(SettingsSection.experience),
-          l10n.settingsFocusTitle,
-          l10n.settingsFocusSub,
-          () => AppRoutes.push(context, AppRoute.pomodoro),
         ),
         _switchRow(
           Icons.system_update_rounded,

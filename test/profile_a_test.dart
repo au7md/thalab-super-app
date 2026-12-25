@@ -87,7 +87,6 @@ void main() {
       bio: 'نبذة',
       photoB64: '',
       colorValue: 0,
-      focusGoalMin: 60,
       gender: UserGender.female,
       moodId: 'shy',
       birthdate: '2000-05-04',

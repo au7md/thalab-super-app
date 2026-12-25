@@ -290,7 +290,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingFeatureMoreDesc.
   ///
   /// In ar, this message translates to:
-  /// **'أدواتك وجيبك السري'**
+  /// **'أدواتك وخزنتك السرية'**
   String get onboardingFeatureMoreDesc;
 
   /// No description provided for @onboardingAboutTitle.
@@ -476,7 +476,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDoorMoreDetail.
   ///
   /// In ar, this message translates to:
-  /// **'ركن الطلاب، واحة التركيز، جيب الثعلب السري، QR، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.'**
+  /// **'خزنة الثعلب السرية، ملاحظات سريعة، منبّه، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.'**
   String get onboardingDoorMoreDetail;
 
   /// No description provided for @onboardingKeyName.
@@ -1085,12 +1085,6 @@ abstract class AppLocalizations {
   /// **'التقويم'**
   String get widgetShortcutCalendar;
 
-  /// No description provided for @widgetShortcutQr.
-  ///
-  /// In ar, this message translates to:
-  /// **'QR'**
-  String get widgetShortcutQr;
-
   /// No description provided for @widgetShortcutMusic.
   ///
   /// In ar, this message translates to:
@@ -1115,23 +1109,11 @@ abstract class AppLocalizations {
   /// **'المنبّه'**
   String get widgetShortcutAlarm;
 
-  /// No description provided for @widgetShortcutFocus.
-  ///
-  /// In ar, this message translates to:
-  /// **'واحة التركيز'**
-  String get widgetShortcutFocus;
-
   /// No description provided for @widgetShortcutNotes.
   ///
   /// In ar, this message translates to:
   /// **'ملاحظات سريعة'**
   String get widgetShortcutNotes;
-
-  /// No description provided for @widgetShortcutStudents.
-  ///
-  /// In ar, this message translates to:
-  /// **'ركن الطلاب'**
-  String get widgetShortcutStudents;
 
   /// No description provided for @widgetCustomRamadanSection.
   ///
@@ -1846,414 +1828,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حسب الألبوم'**
   String get musicSortByAlbum;
-
-  /// No description provided for @qrKindText.
-  ///
-  /// In ar, this message translates to:
-  /// **'نص'**
-  String get qrKindText;
-
-  /// No description provided for @qrKindUrl.
-  ///
-  /// In ar, this message translates to:
-  /// **'رابط'**
-  String get qrKindUrl;
-
-  /// No description provided for @qrKindWifi.
-  ///
-  /// In ar, this message translates to:
-  /// **'واي فاي'**
-  String get qrKindWifi;
-
-  /// No description provided for @qrKindContact.
-  ///
-  /// In ar, this message translates to:
-  /// **'جهة اتصال'**
-  String get qrKindContact;
-
-  /// No description provided for @qrTextLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'النص'**
-  String get qrTextLabel;
-
-  /// No description provided for @qrTextHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب أي نص…'**
-  String get qrTextHint;
-
-  /// No description provided for @qrUrlLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرابط'**
-  String get qrUrlLabel;
-
-  /// No description provided for @qrUrlHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'example.com'**
-  String get qrUrlHint;
-
-  /// No description provided for @qrWifiSsid.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم الشبكة (SSID)'**
-  String get qrWifiSsid;
-
-  /// No description provided for @qrWifiPassword.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلمة سر الشبكة'**
-  String get qrWifiPassword;
-
-  /// No description provided for @qrWifiSecurity.
-  ///
-  /// In ar, this message translates to:
-  /// **'نوع الحماية'**
-  String get qrWifiSecurity;
-
-  /// No description provided for @qrWifiWpa.
-  ///
-  /// In ar, this message translates to:
-  /// **'WPA/WPA2'**
-  String get qrWifiWpa;
-
-  /// No description provided for @qrWifiWep.
-  ///
-  /// In ar, this message translates to:
-  /// **'WEP'**
-  String get qrWifiWep;
-
-  /// No description provided for @qrWifiNone.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدون كلمة سر'**
-  String get qrWifiNone;
-
-  /// No description provided for @qrWifiHidden.
-  ///
-  /// In ar, this message translates to:
-  /// **'شبكة مخفية'**
-  String get qrWifiHidden;
-
-  /// No description provided for @qrWifiHiddenSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'فعّلها لو اسم الشبكة لا يظهر في البحث'**
-  String get qrWifiHiddenSub;
-
-  /// No description provided for @qrContactName.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاسم'**
-  String get qrContactName;
-
-  /// No description provided for @qrContactPhone.
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم الهاتف'**
-  String get qrContactPhone;
-
-  /// No description provided for @qrContactEmail.
-  ///
-  /// In ar, this message translates to:
-  /// **'البريد الإلكتروني'**
-  String get qrContactEmail;
-
-  /// No description provided for @qrContactOrg.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجهة / الشركة'**
-  String get qrContactOrg;
-
-  /// No description provided for @qrContactUrl.
-  ///
-  /// In ar, this message translates to:
-  /// **'موقع إلكتروني'**
-  String get qrContactUrl;
-
-  /// No description provided for @qrPreviewEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب المحتوى وسيظهر الرمز هنا فورًا'**
-  String get qrPreviewEmpty;
-
-  /// No description provided for @qrPreviewSemantics.
-  ///
-  /// In ar, this message translates to:
-  /// **'رمز QR جاهز للمسح: {title}'**
-  String qrPreviewSemantics(String title);
-
-  /// No description provided for @qrErrorEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'المحتوى فارغ — اكتب شيئًا أولًا'**
-  String get qrErrorEmpty;
-
-  /// No description provided for @qrErrorInvalidUrl.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرابط غير صالح — تأكد من صيغته'**
-  String get qrErrorInvalidUrl;
-
-  /// No description provided for @qrErrorMissingSsid.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب اسم شبكة الواي فاي'**
-  String get qrErrorMissingSsid;
-
-  /// No description provided for @qrErrorMissingWifiPassword.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب كلمة سر الشبكة أو اختر «بدون كلمة سر»'**
-  String get qrErrorMissingWifiPassword;
-
-  /// No description provided for @qrErrorMissingContactName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب اسم جهة الاتصال'**
-  String get qrErrorMissingContactName;
-
-  /// No description provided for @qrErrorInvalidEmail.
-  ///
-  /// In ar, this message translates to:
-  /// **'البريد الإلكتروني غير صالح'**
-  String get qrErrorInvalidEmail;
-
-  /// No description provided for @qrErrorTooLong.
-  ///
-  /// In ar, this message translates to:
-  /// **'المحتوى أطول مما يستوعبه رمز واحد — قصّره أو اختر تصحيح خطأ أقل'**
-  String get qrErrorTooLong;
-
-  /// No description provided for @qrStyleTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشكل والجودة'**
-  String get qrStyleTitle;
-
-  /// No description provided for @qrModuleSquare.
-  ///
-  /// In ar, this message translates to:
-  /// **'مربعات'**
-  String get qrModuleSquare;
-
-  /// No description provided for @qrModuleRounded.
-  ///
-  /// In ar, this message translates to:
-  /// **'زوايا ناعمة'**
-  String get qrModuleRounded;
-
-  /// No description provided for @qrColorLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'لون الرمز'**
-  String get qrColorLabel;
-
-  /// No description provided for @qrColorBlack.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسود'**
-  String get qrColorBlack;
-
-  /// No description provided for @qrColorNavy.
-  ///
-  /// In ar, this message translates to:
-  /// **'كحلي'**
-  String get qrColorNavy;
-
-  /// No description provided for @qrColorGreen.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخضر غامق'**
-  String get qrColorGreen;
-
-  /// No description provided for @qrColorBrown.
-  ///
-  /// In ar, this message translates to:
-  /// **'بني'**
-  String get qrColorBrown;
-
-  /// No description provided for @qrColorPurple.
-  ///
-  /// In ar, this message translates to:
-  /// **'بنفسجي غامق'**
-  String get qrColorPurple;
-
-  /// No description provided for @qrStyleHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخلفية بيضاء دائمًا والألوان غامقة، حتى يقرأ أي ماسح الرمز بثقة.'**
-  String get qrStyleHint;
-
-  /// No description provided for @qrErrorLevelLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'تصحيح الخطأ'**
-  String get qrErrorLevelLabel;
-
-  /// No description provided for @qrLevelLow.
-  ///
-  /// In ar, this message translates to:
-  /// **'منخفض'**
-  String get qrLevelLow;
-
-  /// No description provided for @qrLevelMedium.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوسط'**
-  String get qrLevelMedium;
-
-  /// No description provided for @qrLevelQuartile.
-  ///
-  /// In ar, this message translates to:
-  /// **'عالٍ'**
-  String get qrLevelQuartile;
-
-  /// No description provided for @qrLevelHigh.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأعلى'**
-  String get qrLevelHigh;
-
-  /// No description provided for @qrLevelHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأعلى يتحمّل الخدش والحجب أكثر، لكنه يكثّف الرمز.'**
-  String get qrLevelHint;
-
-  /// No description provided for @qrExportSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'حجم الصورة'**
-  String get qrExportSize;
-
-  /// No description provided for @qrShareImage.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاركة الصورة'**
-  String get qrShareImage;
-
-  /// No description provided for @qrSaveImage.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ في المعرض'**
-  String get qrSaveImage;
-
-  /// No description provided for @qrCopyPayload.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ المحتوى'**
-  String get qrCopyPayload;
-
-  /// No description provided for @qrSaveToHistory.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ في السجل'**
-  String get qrSaveToHistory;
-
-  /// No description provided for @qrFavorite.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة للمفضلة'**
-  String get qrFavorite;
-
-  /// No description provided for @qrUnfavorite.
-  ///
-  /// In ar, this message translates to:
-  /// **'إزالة من المفضلة'**
-  String get qrUnfavorite;
-
-  /// No description provided for @qrSavedToHistory.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُفظ في السجل ✓'**
-  String get qrSavedToHistory;
-
-  /// No description provided for @qrSavedToGallery.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُفظت الصورة في ألبوم Thalab ✓'**
-  String get qrSavedToGallery;
-
-  /// No description provided for @qrSaveFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر حفظ الصورة — تأكد من إذن الصور وجرّب مرة أخرى'**
-  String get qrSaveFailed;
-
-  /// No description provided for @qrShareFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّرت مشاركة الصورة، جرّب مرة أخرى'**
-  String get qrShareFailed;
-
-  /// No description provided for @qrCopied.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم نسخ المحتوى ✓'**
-  String get qrCopied;
-
-  /// No description provided for @qrHistoryTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل'**
-  String get qrHistoryTitle;
-
-  /// No description provided for @qrFavoritesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'المفضلة'**
-  String get qrFavoritesTitle;
-
-  /// No description provided for @qrHistoryEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا رموز محفوظة بعد — أنشئ رمزًا واحفظه ليظهر هنا.'**
-  String get qrHistoryEmpty;
-
-  /// No description provided for @qrHistoryPrivacy.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل يبقى على جهازك فقط، ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).'**
-  String get qrHistoryPrivacy;
-
-  /// No description provided for @qrClearHistory.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح السجل'**
-  String get qrClearHistory;
-
-  /// No description provided for @qrClearHistoryTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح كل السجل؟'**
-  String get qrClearHistoryTitle;
-
-  /// No description provided for @qrClearHistoryBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستُحذف كل الرموز المحفوظة والمفضلة من هذا الجهاز.'**
-  String get qrClearHistoryBody;
-
-  /// No description provided for @qrDeleteEntry.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف من السجل'**
-  String get qrDeleteEntry;
-
-  /// No description provided for @qrCharsCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} حرف'**
-  String qrCharsCount(String count);
-
-  /// No description provided for @qrLocalNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات.'**
-  String get qrLocalNote;
 
   /// No description provided for @qiblaTitle.
   ///
@@ -3689,234 +3263,6 @@ abstract class AppLocalizations {
   /// **'صورة في السلة'**
   String get galleryTrashItemImage;
 
-  /// No description provided for @focusTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'واحة التركيز (بومودورو)'**
-  String get focusTitle;
-
-  /// No description provided for @focusTodayGoal.
-  ///
-  /// In ar, this message translates to:
-  /// **'اليوم: {today} د من {goal} د'**
-  String focusTodayGoal(String today, String goal);
-
-  /// No description provided for @focusGoalReached.
-  ///
-  /// In ar, this message translates to:
-  /// **'وصلت لهدف التركيز اليومي'**
-  String get focusGoalReached;
-
-  /// No description provided for @focusGeneral.
-  ///
-  /// In ar, this message translates to:
-  /// **'تركيز عام (بدون مادة)'**
-  String get focusGeneral;
-
-  /// No description provided for @focusStudySubject.
-  ///
-  /// In ar, this message translates to:
-  /// **'📚 مذاكرة: {name}'**
-  String focusStudySubject(String name);
-
-  /// No description provided for @focusWorkSession.
-  ///
-  /// In ar, this message translates to:
-  /// **'جلسة العمل (دقيقة)'**
-  String get focusWorkSession;
-
-  /// No description provided for @focusBreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاستراحة (دقيقة)'**
-  String get focusBreak;
-
-  /// No description provided for @focusMinutesShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{minutes} د'**
-  String focusMinutesShort(String minutes);
-
-  /// No description provided for @focusPhaseWork.
-  ///
-  /// In ar, this message translates to:
-  /// **'تركيز'**
-  String get focusPhaseWork;
-
-  /// No description provided for @focusPhaseBreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'استراحة'**
-  String get focusPhaseBreak;
-
-  /// No description provided for @focusPhaseLongBreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'استراحة طويلة'**
-  String get focusPhaseLongBreak;
-
-  /// No description provided for @focusSessionsThisRun.
-  ///
-  /// In ar, this message translates to:
-  /// **'جلسات هذه الجولة: {count}'**
-  String focusSessionsThisRun(String count);
-
-  /// No description provided for @focusStart.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابدأ'**
-  String get focusStart;
-
-  /// No description provided for @focusPause.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف مؤقت'**
-  String get focusPause;
-
-  /// No description provided for @focusResume.
-  ///
-  /// In ar, this message translates to:
-  /// **'استئناف'**
-  String get focusResume;
-
-  /// No description provided for @focusReset.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة'**
-  String get focusReset;
-
-  /// No description provided for @focusFinishEarly.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنهاء الجلسة الآن'**
-  String get focusFinishEarly;
-
-  /// No description provided for @focusSkipBreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'تخطي الاستراحة'**
-  String get focusSkipBreak;
-
-  /// No description provided for @focusTimerNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'المؤقت يعمل بموعد نهائي ثابت ويصلك إشعار واهتزاز عند الانتهاء حتى في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.'**
-  String get focusTimerNote;
-
-  /// No description provided for @focusTimerSemantics.
-  ///
-  /// In ar, this message translates to:
-  /// **'{phase}، المتبقي {time}'**
-  String focusTimerSemantics(String phase, String time);
-
-  /// No description provided for @focusStatsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'إحصاء التركيز'**
-  String get focusStatsTitle;
-
-  /// No description provided for @focusStatTodaySessions.
-  ///
-  /// In ar, this message translates to:
-  /// **'جلسات اليوم'**
-  String get focusStatTodaySessions;
-
-  /// No description provided for @focusStatWeek.
-  ///
-  /// In ar, this message translates to:
-  /// **'دقائق آخر 7 أيام'**
-  String get focusStatWeek;
-
-  /// No description provided for @focusStatStreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'سلسلة التركيز (يوم)'**
-  String get focusStatStreak;
-
-  /// No description provided for @focusStatTotal.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإجمالي (جلسة / دقيقة)'**
-  String get focusStatTotal;
-
-  /// No description provided for @focusStatBestDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'أفضل يوم (دقيقة)'**
-  String get focusStatBestDay;
-
-  /// No description provided for @focusStatLongestStreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'أطول سلسلة (يوم)'**
-  String get focusStatLongestStreak;
-
-  /// No description provided for @focusLast7Days.
-  ///
-  /// In ar, this message translates to:
-  /// **'آخر 7 أيام'**
-  String get focusLast7Days;
-
-  /// No description provided for @focusDayBarSemantics.
-  ///
-  /// In ar, this message translates to:
-  /// **'{day}: {minutes} دقيقة'**
-  String focusDayBarSemantics(String day, String minutes);
-
-  /// No description provided for @focusNoHistory.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا جلسات مسجلة في السجل اليومي بعد — أكمل أول جلسة وستظهر هنا إحصاءاتك وسلسلتك.'**
-  String get focusNoHistory;
-
-  /// No description provided for @focusHistoryNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل اليومي يبدأ من أول جلسة بعد هذا التحديث؛ الإجمالي العام يشمل جلساتك الأقدم.'**
-  String get focusHistoryNote;
-
-  /// No description provided for @focusWeekdayMon.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاثنين'**
-  String get focusWeekdayMon;
-
-  /// No description provided for @focusWeekdayTue.
-  ///
-  /// In ar, this message translates to:
-  /// **'الثلاثاء'**
-  String get focusWeekdayTue;
-
-  /// No description provided for @focusWeekdayWed.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأربعاء'**
-  String get focusWeekdayWed;
-
-  /// No description provided for @focusWeekdayThu.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخميس'**
-  String get focusWeekdayThu;
-
-  /// No description provided for @focusWeekdayFri.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجمعة'**
-  String get focusWeekdayFri;
-
-  /// No description provided for @focusWeekdaySat.
-  ///
-  /// In ar, this message translates to:
-  /// **'السبت'**
-  String get focusWeekdaySat;
-
-  /// No description provided for @focusWeekdaySun.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأحد'**
-  String get focusWeekdaySun;
-
   /// No description provided for @notifHubTitle.
   ///
   /// In ar, this message translates to:
@@ -5187,462 +4533,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة'**
   String get commonAdd;
-
-  /// No description provided for @studentsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ركن الطلاب المتكامل'**
-  String get studentsTitle;
-
-  /// No description provided for @studentsPomodoroTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'مؤقت المذاكرة (بومودورو)'**
-  String get studentsPomodoroTooltip;
-
-  /// No description provided for @studentsTabGoals.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأهداف'**
-  String get studentsTabGoals;
-
-  /// No description provided for @studentsTabSchedule.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجدول'**
-  String get studentsTabSchedule;
-
-  /// No description provided for @studentsTabGpa.
-  ///
-  /// In ar, this message translates to:
-  /// **'حاسبة GPA'**
-  String get studentsTabGpa;
-
-  /// No description provided for @studentsTabCards.
-  ///
-  /// In ar, this message translates to:
-  /// **'بطاقات المراجعة'**
-  String get studentsTabCards;
-
-  /// No description provided for @studentsAddSubject.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة مادة'**
-  String get studentsAddSubject;
-
-  /// No description provided for @studentsSubjectNameHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم المادة (مثال: GIS، مساحة مستوية)'**
-  String get studentsSubjectNameHint;
-
-  /// No description provided for @studentsTargetHours.
-  ///
-  /// In ar, this message translates to:
-  /// **'الساعات المستهدفة'**
-  String get studentsTargetHours;
-
-  /// No description provided for @studentsAddExam.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة امتحان'**
-  String get studentsAddExam;
-
-  /// No description provided for @studentsExamNameHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم المادة / الامتحان'**
-  String get studentsExamNameHint;
-
-  /// No description provided for @studentsPickDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر التاريخ'**
-  String get studentsPickDate;
-
-  /// No description provided for @studentsUpcomingExams.
-  ///
-  /// In ar, this message translates to:
-  /// **'الامتحانات القادمة'**
-  String get studentsUpcomingExams;
-
-  /// No description provided for @studentsPastExams.
-  ///
-  /// In ar, this message translates to:
-  /// **'امتحانات سابقة'**
-  String get studentsPastExams;
-
-  /// No description provided for @studentsNoExams.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد امتحانات مسجلة'**
-  String get studentsNoExams;
-
-  /// No description provided for @studentsDeleteExam.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف الامتحان'**
-  String get studentsDeleteExam;
-
-  /// No description provided for @studentsExamToday.
-  ///
-  /// In ar, this message translates to:
-  /// **'اليوم'**
-  String get studentsExamToday;
-
-  /// No description provided for @studentsExamTomorrow.
-  ///
-  /// In ar, this message translates to:
-  /// **'غدًا'**
-  String get studentsExamTomorrow;
-
-  /// No description provided for @studentsDaysUnit.
-  ///
-  /// In ar, this message translates to:
-  /// **'يوم'**
-  String get studentsDaysUnit;
-
-  /// No description provided for @studentsExamInDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'بعد {days} يوم'**
-  String studentsExamInDays(String days);
-
-  /// No description provided for @studentsEmptyTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابدأ رحلتك الدراسية 📚'**
-  String get studentsEmptyTitle;
-
-  /// No description provided for @studentsEmptySubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.'**
-  String get studentsEmptySubtitle;
-
-  /// No description provided for @studentsDeleteSubject.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف المادة'**
-  String get studentsDeleteSubject;
-
-  /// No description provided for @studentsDeleteSubjectTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف المادة؟'**
-  String get studentsDeleteSubjectTitle;
-
-  /// No description provided for @studentsDeleteSubjectBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيُحذف تقدم «{name}» نهائياً.'**
-  String studentsDeleteSubjectBody(String name);
-
-  /// No description provided for @studentsDoneOfTarget.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم {done} من {target} ساعة'**
-  String studentsDoneOfTarget(String done, String target);
-
-  /// No description provided for @studentsStartFocus.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابدأ جلسة تركيز لهذه المادة'**
-  String get studentsStartFocus;
-
-  /// No description provided for @studentsMinutesShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{value} د'**
-  String studentsMinutesShort(String value);
-
-  /// No description provided for @studentsHoursShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{value} س'**
-  String studentsHoursShort(String value);
-
-  /// No description provided for @studentsHoursMinutesShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{hours} س {minutes} د'**
-  String studentsHoursMinutesShort(String hours, String minutes);
-
-  /// No description provided for @studentsDaySat.
-  ///
-  /// In ar, this message translates to:
-  /// **'السبت'**
-  String get studentsDaySat;
-
-  /// No description provided for @studentsDaySun.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأحد'**
-  String get studentsDaySun;
-
-  /// No description provided for @studentsDayMon.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإثنين'**
-  String get studentsDayMon;
-
-  /// No description provided for @studentsDayTue.
-  ///
-  /// In ar, this message translates to:
-  /// **'الثلاثاء'**
-  String get studentsDayTue;
-
-  /// No description provided for @studentsDayWed.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأربعاء'**
-  String get studentsDayWed;
-
-  /// No description provided for @studentsDayThu.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخميس'**
-  String get studentsDayThu;
-
-  /// No description provided for @studentsDayFri.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجمعة'**
-  String get studentsDayFri;
-
-  /// No description provided for @studentsScheduleHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف حصة أو مهمة ليوم {day}... (اكتب الوقت أولًا مثل 09:00 للترتيب)'**
-  String studentsScheduleHint(String day);
-
-  /// No description provided for @studentsAddTask.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة المهمة'**
-  String get studentsAddTask;
-
-  /// No description provided for @studentsNoTasksDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد مهام ليوم {day}'**
-  String studentsNoTasksDay(String day);
-
-  /// No description provided for @studentsNoTasksSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف حصصك ومهامك واتابعها يوماً بيوم.'**
-  String get studentsNoTasksSubtitle;
-
-  /// No description provided for @studentsDeleteTask.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف المهمة'**
-  String get studentsDeleteTask;
-
-  /// No description provided for @studentsGpaSemester.
-  ///
-  /// In ar, this message translates to:
-  /// **'معدل هذا الفصل (GPA)'**
-  String get studentsGpaSemester;
-
-  /// No description provided for @studentsGpaCumulative.
-  ///
-  /// In ar, this message translates to:
-  /// **'المعدل التراكمي المتوقع'**
-  String get studentsGpaCumulative;
-
-  /// No description provided for @studentsGpaSemesterCredits.
-  ///
-  /// In ar, this message translates to:
-  /// **'{credits} ساعة في هذا الفصل'**
-  String studentsGpaSemesterCredits(String credits);
-
-  /// No description provided for @studentsGpaSemesterPart.
-  ///
-  /// In ar, this message translates to:
-  /// **'فصل: {gpa}'**
-  String studentsGpaSemesterPart(String gpa);
-
-  /// No description provided for @studentsGpaPrevTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'المعدل السابق (اختياري، لحساب التراكمي)'**
-  String get studentsGpaPrevTitle;
-
-  /// No description provided for @studentsGpaPrevCredits.
-  ///
-  /// In ar, this message translates to:
-  /// **'الساعات المكتسبة سابقاً'**
-  String get studentsGpaPrevCredits;
-
-  /// No description provided for @studentsGpaPrevValue.
-  ///
-  /// In ar, this message translates to:
-  /// **'معدلك السابق'**
-  String get studentsGpaPrevValue;
-
-  /// No description provided for @studentsGpaPrevInvalid.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل ساعات أكبر من صفر ومعدلًا بين 0 و4 ليُحسب التراكمي.'**
-  String get studentsGpaPrevInvalid;
-
-  /// No description provided for @studentsGpaCourseName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم المادة'**
-  String get studentsGpaCourseName;
-
-  /// No description provided for @studentsGpaCourseFallback.
-  ///
-  /// In ar, this message translates to:
-  /// **'مادة {number}'**
-  String studentsGpaCourseFallback(String number);
-
-  /// No description provided for @studentsGpaCreditsUnit.
-  ///
-  /// In ar, this message translates to:
-  /// **'{credits} س'**
-  String studentsGpaCreditsUnit(String credits);
-
-  /// No description provided for @studentsGpaCreditsLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الساعات المعتمدة'**
-  String get studentsGpaCreditsLabel;
-
-  /// No description provided for @studentsGpaGradeLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'التقدير'**
-  String get studentsGpaGradeLabel;
-
-  /// No description provided for @studentsGpaAddCourse.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة مادة'**
-  String get studentsGpaAddCourse;
-
-  /// No description provided for @studentsGpaNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'المعدل يُحفظ تلقائياً على جهازك. التراكمي = (المعدل السابق × ساعاته + معدل الفصل × ساعاته) ÷ إجمالي الساعات. سلّم التقدير من 4.0.'**
-  String get studentsGpaNote;
-
-  /// No description provided for @studentsCardsEmptyTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا بطاقات بعد'**
-  String get studentsCardsEmptyTitle;
-
-  /// No description provided for @studentsCardsEmptySubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف بطاقة بسؤال وجوابه، وراجعها بقلبها حتى تحفظها.'**
-  String get studentsCardsEmptySubtitle;
-
-  /// No description provided for @studentsCardsAdd.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة بطاقة'**
-  String get studentsCardsAdd;
-
-  /// No description provided for @studentsCardsFront.
-  ///
-  /// In ar, this message translates to:
-  /// **'الوجه (السؤال)'**
-  String get studentsCardsFront;
-
-  /// No description provided for @studentsCardsBack.
-  ///
-  /// In ar, this message translates to:
-  /// **'الظهر (الجواب)'**
-  String get studentsCardsBack;
-
-  /// No description provided for @studentsCardsKnownCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعرف {known} من {total} بطاقة'**
-  String studentsCardsKnownCount(String known, String total);
-
-  /// No description provided for @studentsCardsStudy.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابدأ المراجعة'**
-  String get studentsCardsStudy;
-
-  /// No description provided for @studentsCardsShuffle.
-  ///
-  /// In ar, this message translates to:
-  /// **'خلط البطاقات'**
-  String get studentsCardsShuffle;
-
-  /// No description provided for @studentsCardsFlipHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط لقلب البطاقة'**
-  String get studentsCardsFlipHint;
-
-  /// No description provided for @studentsCardsShowAnswer.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار الجواب'**
-  String get studentsCardsShowAnswer;
-
-  /// No description provided for @studentsCardsShowQuestion.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار السؤال'**
-  String get studentsCardsShowQuestion;
-
-  /// No description provided for @studentsCardsKnow.
-  ///
-  /// In ar, this message translates to:
-  /// **'أعرفها ✓'**
-  String get studentsCardsKnow;
-
-  /// No description provided for @studentsCardsDontKnow.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا أعرفها بعد'**
-  String get studentsCardsDontKnow;
-
-  /// No description provided for @studentsCardsNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'البطاقة التالية'**
-  String get studentsCardsNext;
-
-  /// No description provided for @studentsCardsPrev.
-  ///
-  /// In ar, this message translates to:
-  /// **'البطاقة السابقة'**
-  String get studentsCardsPrev;
-
-  /// No description provided for @studentsCardsPosition.
-  ///
-  /// In ar, this message translates to:
-  /// **'بطاقة {current} من {total}'**
-  String studentsCardsPosition(String current, String total);
-
-  /// No description provided for @studentsCardsDelete.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف البطاقة'**
-  String get studentsCardsDelete;
-
-  /// No description provided for @studentsCardsKnownBadge.
-  ///
-  /// In ar, this message translates to:
-  /// **'محفوظة'**
-  String get studentsCardsKnownBadge;
-
-  /// No description provided for @studentsCardsResetKnown.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة تعيين «أعرفها»'**
-  String get studentsCardsResetKnown;
 
   /// No description provided for @vaultSearchClear.
   ///
@@ -7462,18 +6352,6 @@ abstract class AppLocalizations {
   /// **'التسجيلات'**
   String get quickRecordings;
 
-  /// No description provided for @quickStudents.
-  ///
-  /// In ar, this message translates to:
-  /// **'ركن الطلاب'**
-  String get quickStudents;
-
-  /// No description provided for @quickFocus.
-  ///
-  /// In ar, this message translates to:
-  /// **'واحة التركيز'**
-  String get quickFocus;
-
   /// No description provided for @quickVault.
   ///
   /// In ar, this message translates to:
@@ -8231,34 +7109,10 @@ abstract class AppLocalizations {
   /// **'رسالة إلى المستقبل'**
   String get hubFutureMessageTitle;
 
-  /// No description provided for @moreToolStudentHubTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ركن الطلاب'**
-  String get moreToolStudentHubTitle;
-
-  /// No description provided for @moreToolStudentHubSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أهداف، جدول، وحاسبة GPA'**
-  String get moreToolStudentHubSubtitle;
-
-  /// No description provided for @moreToolFocusTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'واحة التركيز'**
-  String get moreToolFocusTitle;
-
-  /// No description provided for @moreToolFocusSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'بومودورو بمؤقت وإشعار انتهاء'**
-  String get moreToolFocusSubtitle;
-
   /// No description provided for @moreToolVaultTitle.
   ///
   /// In ar, this message translates to:
-  /// **'جيب الثعلب السري'**
+  /// **'خزنة الثعلب السرية'**
   String get moreToolVaultTitle;
 
   /// No description provided for @moreToolVaultSubtitle.
@@ -8290,18 +7144,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مولّد كلمات قوية'**
   String get moreToolPasswordSubtitle;
-
-  /// No description provided for @moreToolQrTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'منشئ رمز QR'**
-  String get moreToolQrTitle;
-
-  /// No description provided for @moreToolQrSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'نص ورابط وواي فاي وجهة اتصال — على جهازك'**
-  String get moreToolQrSubtitle;
 
   /// No description provided for @moreToolBackupTitle.
   ///
@@ -8342,7 +7184,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreHubShareText.
   ///
   /// In ar, this message translates to:
-  /// **'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/'**
+  /// **'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، خزنة الثعلب السرية، المعرض والصوتيات، ملاحظات ومنبّه وأدوات صغيرة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/'**
   String get moreHubShareText;
 
   /// No description provided for @moreHubShareSubject.
@@ -8357,18 +7199,6 @@ abstract class AppLocalizations {
   /// **'{greeting}، {name}'**
   String moreHubGreetingWithName(String greeting, String name);
 
-  /// No description provided for @moreHubModuleSubjects.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} مواد • {percent}%'**
-  String moreHubModuleSubjects(int count, int percent);
-
-  /// No description provided for @moreHubModuleFocusToday.
-  ///
-  /// In ar, this message translates to:
-  /// **'{minutes} د اليوم'**
-  String moreHubModuleFocusToday(int minutes);
-
   /// No description provided for @commonSemanticSeparator.
   ///
   /// In ar, this message translates to:
@@ -8378,7 +7208,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultTitle.
   ///
   /// In ar, this message translates to:
-  /// **'جيب الثعلب السري'**
+  /// **'خزنة الثعلب السرية'**
   String get vaultTitle;
 
   /// No description provided for @vaultBiometricReason.
@@ -13097,18 +11927,6 @@ abstract class AppLocalizations {
   /// **'أنثى'**
   String get profileFemale;
 
-  /// No description provided for @profileFocusGoal.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدف التركيز المستهدف:'**
-  String get profileFocusGoal;
-
-  /// No description provided for @profileFocusGoalMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'{minutes} دقيقة'**
-  String profileFocusGoalMinutes(int minutes);
-
   /// No description provided for @profileSaveChanges.
   ///
   /// In ar, this message translates to:
@@ -13235,12 +12053,6 @@ abstract class AppLocalizations {
   /// **'تعذر إنشاء النسخة الاحتياطية'**
   String get backupCreateFailed;
 
-  /// No description provided for @backupSummarySubjects.
-  ///
-  /// In ar, this message translates to:
-  /// **'المواد'**
-  String get backupSummarySubjects;
-
   /// No description provided for @backupRestoreAction.
   ///
   /// In ar, this message translates to:
@@ -13310,7 +12122,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupIncludes.
   ///
   /// In ar, this message translates to:
-  /// **'يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للجيب تصديره المشفر المستقل.'**
+  /// **'يشمل: الملف الشخصي، الإحصائيات، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل خزنة الثعلب السرية: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للخزنة تصديرها المشفر المستقل.'**
   String get backupIncludes;
 
   /// No description provided for @backupUnencryptedWarning.
@@ -17369,12 +16181,6 @@ abstract class AppLocalizations {
   /// **'أدوات صغيرة'**
   String get moreSmallToolsTitle;
 
-  /// No description provided for @qrCornerTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ركن QR'**
-  String get qrCornerTitle;
-
   /// No description provided for @ageDeleteBirthDate.
   ///
   /// In ar, this message translates to:
@@ -17387,46 +16193,16 @@ abstract class AppLocalizations {
   /// **'ستُمسح من الحافظة بعد دقيقة'**
   String get passwordClipboardClears;
 
-  /// No description provided for @focusWorkDoneTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهت جلسة التركيز'**
-  String get focusWorkDoneTitle;
-
-  /// No description provided for @focusWorkDoneBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'أحسنت، خذ استراحتك'**
-  String get focusWorkDoneBody;
-
-  /// No description provided for @focusBreakDoneTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهت الاستراحة'**
-  String get focusBreakDoneTitle;
-
-  /// No description provided for @focusBreakDoneBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'جاهز لجلسة جديدة؟'**
-  String get focusBreakDoneBody;
-
-  /// No description provided for @focusNotifChannelName.
-  ///
-  /// In ar, this message translates to:
-  /// **'مؤقت التركيز'**
-  String get focusNotifChannelName;
-
   /// No description provided for @pocketExport.
   ///
   /// In ar, this message translates to:
-  /// **'تصدير مشفر للجيب'**
+  /// **'تصدير مشفر للخزنة'**
   String get pocketExport;
 
   /// No description provided for @pocketImport.
   ///
   /// In ar, this message translates to:
-  /// **'استيراد جيب مشفر'**
+  /// **'استيراد خزنة مشفرة'**
   String get pocketImport;
 
   /// No description provided for @profileBio.
@@ -17555,18 +16331,6 @@ abstract class AppLocalizations {
   /// **'تعذّرت مشاركة كارت التعريف'**
   String get profileIdCardShareFailed;
 
-  /// No description provided for @studentsMarkTaskDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعليم المهمة كمُنجزة اليوم'**
-  String get studentsMarkTaskDone;
-
-  /// No description provided for @studentsMarkTaskUndone.
-  ///
-  /// In ar, this message translates to:
-  /// **'إلغاء إنجاز المهمة اليوم'**
-  String get studentsMarkTaskUndone;
-
   /// No description provided for @settingsAccentApply.
   ///
   /// In ar, this message translates to:
@@ -17578,510 +16342,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اللون الحالي'**
   String get settingsAccentActive;
-
-  /// No description provided for @studentsUndo.
-  ///
-  /// In ar, this message translates to:
-  /// **'تراجع'**
-  String get studentsUndo;
-
-  /// No description provided for @studentsSummarySubjects.
-  ///
-  /// In ar, this message translates to:
-  /// **'المواد: {count}'**
-  String studentsSummarySubjects(String count);
-
-  /// No description provided for @studentsSummaryProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنجزت {done} من {target}'**
-  String studentsSummaryProgress(String done, String target);
-
-  /// No description provided for @studentsNearestExam.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقرب امتحان: {name} ({when})'**
-  String studentsNearestExam(String name, String when);
-
-  /// No description provided for @studentsEditSubject.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل المادة'**
-  String get studentsEditSubject;
-
-  /// No description provided for @studentsSubjectExists.
-  ///
-  /// In ar, this message translates to:
-  /// **'يوجد مادة بهذا الاسم أصلًا'**
-  String get studentsSubjectExists;
-
-  /// No description provided for @studentsEditExam.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل الامتحان'**
-  String get studentsEditExam;
-
-  /// No description provided for @studentsExamDeleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُذف الامتحان'**
-  String get studentsExamDeleted;
-
-  /// No description provided for @studentsSearchSubjects.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث في موادك…'**
-  String get studentsSearchSubjects;
-
-  /// No description provided for @studentsNoSearchResults.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا نتائج مطابقة لبحثك'**
-  String get studentsNoSearchResults;
-
-  /// No description provided for @studentsSortLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الترتيب'**
-  String get studentsSortLabel;
-
-  /// No description provided for @studentsSortOriginal.
-  ///
-  /// In ar, this message translates to:
-  /// **'كما أضفتها'**
-  String get studentsSortOriginal;
-
-  /// No description provided for @studentsSortProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأقل تقدمًا أولًا'**
-  String get studentsSortProgress;
-
-  /// No description provided for @studentsSortName.
-  ///
-  /// In ar, this message translates to:
-  /// **'بالاسم'**
-  String get studentsSortName;
-
-  /// No description provided for @studentsAdjustStep.
-  ///
-  /// In ar, this message translates to:
-  /// **'خطوة التعديل'**
-  String get studentsAdjustStep;
-
-  /// No description provided for @studentsAdjustMinus.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنقاص {minutes} دقيقة'**
-  String studentsAdjustMinus(String minutes);
-
-  /// No description provided for @studentsAdjustPlus.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة {minutes} دقيقة'**
-  String studentsAdjustPlus(String minutes);
-
-  /// No description provided for @studentsRemainingOfTarget.
-  ///
-  /// In ar, this message translates to:
-  /// **'المتبقي {remaining}'**
-  String studentsRemainingOfTarget(String remaining);
-
-  /// No description provided for @studentsSubjectDoneBadge.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتمل الهدف ✓'**
-  String get studentsSubjectDoneBadge;
-
-  /// No description provided for @studentsToday.
-  ///
-  /// In ar, this message translates to:
-  /// **'اليوم'**
-  String get studentsToday;
-
-  /// No description provided for @studentsWeekOverview.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسبوعك: {tasks} مهمة في {days} أيام'**
-  String studentsWeekOverview(String tasks, String days);
-
-  /// No description provided for @studentsTodayProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'اليوم: أنجزت {done} من {total}'**
-  String studentsTodayProgress(String done, String total);
-
-  /// No description provided for @studentsTaskTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'وقت (اختياري)'**
-  String get studentsTaskTime;
-
-  /// No description provided for @studentsTaskNoTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'بلا وقت'**
-  String get studentsTaskNoTime;
-
-  /// No description provided for @studentsCopyDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ مهام هذا اليوم إلى…'**
-  String get studentsCopyDay;
-
-  /// No description provided for @studentsCopiedTasks.
-  ///
-  /// In ar, this message translates to:
-  /// **'نُسخت {count} مهمة إلى {day}'**
-  String studentsCopiedTasks(String count, String day);
-
-  /// No description provided for @studentsEditTask.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل المهمة'**
-  String get studentsEditTask;
-
-  /// No description provided for @studentsTaskDeleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُذفت المهمة'**
-  String get studentsTaskDeleted;
-
-  /// No description provided for @studentsGpaPoints.
-  ///
-  /// In ar, this message translates to:
-  /// **'نقاط الفصل: {points}'**
-  String studentsGpaPoints(String points);
-
-  /// No description provided for @studentsGpaTargetTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدف المعدل التراكمي'**
-  String get studentsGpaTargetTitle;
-
-  /// No description provided for @studentsGpaTargetHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'المعدل الذي تريده'**
-  String get studentsGpaTargetHint;
-
-  /// No description provided for @studentsGpaNeeded.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحتاج معدل فصل {gpa} على الأقل للوصول إلى {target}'**
-  String studentsGpaNeeded(String gpa, String target);
-
-  /// No description provided for @studentsGpaTargetReached.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدفك محقق أصلًا بالمعدل الحالي المتوقع'**
-  String get studentsGpaTargetReached;
-
-  /// No description provided for @studentsGpaTargetImpossible.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير ممكن هذا الفصل: يحتاج معدلًا فوق 4.00'**
-  String get studentsGpaTargetImpossible;
-
-  /// No description provided for @studentsGpaTargetInvalid.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل هدفًا بين 0 و4 وساعات سابقة صالحة لحساب المطلوب'**
-  String get studentsGpaTargetInvalid;
-
-  /// No description provided for @studentsGpaNoCourses.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا مواد بعد — أضف مادة للبدء'**
-  String get studentsGpaNoCourses;
-
-  /// No description provided for @studentsGpaClearAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح كل المواد'**
-  String get studentsGpaClearAll;
-
-  /// No description provided for @studentsGpaCleared.
-  ///
-  /// In ar, this message translates to:
-  /// **'مُسحت مواد الفصل'**
-  String get studentsGpaCleared;
-
-  /// No description provided for @studentsGpaDuplicateCourse.
-  ///
-  /// In ar, this message translates to:
-  /// **'تكرار المادة'**
-  String get studentsGpaDuplicateCourse;
-
-  /// No description provided for @studentsCardsEdit.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل البطاقة'**
-  String get studentsCardsEdit;
-
-  /// No description provided for @studentsCardsBulkAdd.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة جماعية'**
-  String get studentsCardsBulkAdd;
-
-  /// No description provided for @studentsCardsBulkHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'سطر لكل بطاقة: السؤال | الجواب'**
-  String get studentsCardsBulkHint;
-
-  /// No description provided for @studentsCardsBulkAdded.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُضيفت {count} بطاقة'**
-  String studentsCardsBulkAdded(String count);
-
-  /// No description provided for @studentsCardsBulkNone.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا أسطر صالحة: اكتب «السؤال | الجواب» في كل سطر'**
-  String get studentsCardsBulkNone;
-
-  /// No description provided for @studentsCardsStudyUnknown.
-  ///
-  /// In ar, this message translates to:
-  /// **'مراجعة غير المحفوظة فقط'**
-  String get studentsCardsStudyUnknown;
-
-  /// No description provided for @studentsCardsReverse.
-  ///
-  /// In ar, this message translates to:
-  /// **'عكس الاتجاه (الجواب أولًا)'**
-  String get studentsCardsReverse;
-
-  /// No description provided for @studentsCardsSearch.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث في بطاقاتك…'**
-  String get studentsCardsSearch;
-
-  /// No description provided for @studentsCardsFilterKnown.
-  ///
-  /// In ar, this message translates to:
-  /// **'المحفوظة'**
-  String get studentsCardsFilterKnown;
-
-  /// No description provided for @studentsCardsFilterUnknown.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير المحفوظة'**
-  String get studentsCardsFilterUnknown;
-
-  /// No description provided for @studentsCardsDeleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُذفت البطاقة'**
-  String get studentsCardsDeleted;
-
-  /// No description provided for @studentsCardsAllKnown.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل بطاقاتك محفوظة ✓'**
-  String get studentsCardsAllKnown;
-
-  /// No description provided for @studentsCardsSessionResult.
-  ///
-  /// In ar, this message translates to:
-  /// **'في هذه الجولة: عرفت {known} ولم تعرف {unknown}'**
-  String studentsCardsSessionResult(String known, String unknown);
-
-  /// No description provided for @focusCustomMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'مخصصة'**
-  String get focusCustomMinutes;
-
-  /// No description provided for @focusCustomWorkTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مدة جلسة مخصصة (دقائق)'**
-  String get focusCustomWorkTitle;
-
-  /// No description provided for @focusCustomBreakTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مدة استراحة مخصصة (دقائق)'**
-  String get focusCustomBreakTitle;
-
-  /// No description provided for @focusCustomizeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تخصيص الواحة'**
-  String get focusCustomizeTitle;
-
-  /// No description provided for @focusLongBreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاستراحة الطويلة (دقائق)'**
-  String get focusLongBreak;
-
-  /// No description provided for @focusSessionsPerCycle.
-  ///
-  /// In ar, this message translates to:
-  /// **'جلسات قبل الاستراحة الطويلة'**
-  String get focusSessionsPerCycle;
-
-  /// No description provided for @focusSessionGoal.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدف جلسات هذه الجولة'**
-  String get focusSessionGoal;
-
-  /// No description provided for @focusSessionGoalNone.
-  ///
-  /// In ar, this message translates to:
-  /// **'بلا هدف'**
-  String get focusSessionGoalNone;
-
-  /// No description provided for @focusSessionGoalProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدف الجولة: {done} من {goal} جلسة'**
-  String focusSessionGoalProgress(String done, String goal);
-
-  /// No description provided for @focusSessionGoalReached.
-  ///
-  /// In ar, this message translates to:
-  /// **'حققت هدف جلسات الجولة ✓'**
-  String get focusSessionGoalReached;
-
-  /// No description provided for @focusCycleProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'الدورة: {done} من {total} جلسة'**
-  String focusCycleProgress(String done, String total);
-
-  /// No description provided for @focusElapsedOfTotal.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرّ {elapsed} من {total}'**
-  String focusElapsedOfTotal(String elapsed, String total);
-
-  /// No description provided for @focusEndsAt.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنتهي {time}'**
-  String focusEndsAt(String time);
-
-  /// No description provided for @focusDailyGoalEdit.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدف اليوم (دقائق)'**
-  String get focusDailyGoalEdit;
-
-  /// No description provided for @focusAutoStartBreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدء الاستراحة تلقائيًا'**
-  String get focusAutoStartBreak;
-
-  /// No description provided for @focusAutoStartWork.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدء الجلسة التالية تلقائيًا'**
-  String get focusAutoStartWork;
-
-  /// No description provided for @focusFinishSound.
-  ///
-  /// In ar, this message translates to:
-  /// **'صوت عند الانتهاء'**
-  String get focusFinishSound;
-
-  /// No description provided for @focusFinishVibration.
-  ///
-  /// In ar, this message translates to:
-  /// **'اهتزاز عند الانتهاء'**
-  String get focusFinishVibration;
-
-  /// No description provided for @focusKeepAwake.
-  ///
-  /// In ar, this message translates to:
-  /// **'إبقاء الشاشة مضيئة أثناء الجلسة'**
-  String get focusKeepAwake;
-
-  /// No description provided for @focusDndTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كتم الإشعارات أثناء التركيز'**
-  String get focusDndTitle;
-
-  /// No description provided for @focusDndNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'يُفعّل «عدم الإزعاج» الحقيقي في أندرويد أثناء جلسة العمل فقط ويُعاد كما كان عند الإيقاف أو الاستراحة أو الانتهاء. المنبّهات وما سمحت به إعدادات النظام قد يصل رغم ذلك، وتنبيه انتهاء الجلسة نفسه قد يصل صامتًا.'**
-  String get focusDndNote;
-
-  /// No description provided for @focusDndNeedsAccess.
-  ///
-  /// In ar, this message translates to:
-  /// **'يحتاج إذن «الوصول إلى عدم الإزعاج» من إعدادات النظام'**
-  String get focusDndNeedsAccess;
-
-  /// No description provided for @focusDndOpenSettings.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح إعدادات الإذن'**
-  String get focusDndOpenSettings;
-
-  /// No description provided for @focusDndActiveNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'عدم الإزعاج مفعّل الآن لهذه الجلسة'**
-  String get focusDndActiveNow;
-
-  /// No description provided for @focusDndUnavailable.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير متاح على هذا الجهاز/النظام'**
-  String get focusDndUnavailable;
-
-  /// No description provided for @focusStatMonth.
-  ///
-  /// In ar, this message translates to:
-  /// **'دقائق آخر 30 يومًا'**
-  String get focusStatMonth;
-
-  /// No description provided for @focusStatAvgSession.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوسط الجلسة (دقائق)'**
-  String get focusStatAvgSession;
-
-  /// No description provided for @focusStatAvgActiveDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوسط اليوم النشط (دقائق)'**
-  String get focusStatAvgActiveDay;
-
-  /// No description provided for @focusStatGoalDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام حققت الهدف (7 أيام)'**
-  String get focusStatGoalDays;
-
-  /// No description provided for @focusStatWeekDeltaUp.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسبوعك أعلى من السابق بـ{minutes} دقيقة'**
-  String focusStatWeekDeltaUp(String minutes);
-
-  /// No description provided for @focusStatWeekDeltaDown.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسبوعك أقل من السابق بـ{minutes} دقيقة'**
-  String focusStatWeekDeltaDown(String minutes);
-
-  /// No description provided for @focusStatWeekDeltaSame.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسبوعك مساوٍ للأسبوع السابق'**
-  String get focusStatWeekDeltaSame;
 
   /// No description provided for @moreHubShareSubtitle.
   ///
@@ -18983,66 +17243,6 @@ abstract class AppLocalizations {
   /// **'ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.'**
   String mushafKhatmaCompleteWardBody(int start, int end);
 
-  /// No description provided for @focusCustomizeSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الدورة والتشغيل التلقائي والتنبيه والهدوء'**
-  String get focusCustomizeSubtitle;
-
-  /// No description provided for @focusStatsSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'سلسلتك ودقائقك وأيام تحقيق الهدف'**
-  String get focusStatsSubtitle;
-
-  /// No description provided for @focusGroupTimeCycle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الوقت والدورة'**
-  String get focusGroupTimeCycle;
-
-  /// No description provided for @focusGroupAutoStart.
-  ///
-  /// In ar, this message translates to:
-  /// **'التشغيل التلقائي'**
-  String get focusGroupAutoStart;
-
-  /// No description provided for @focusGroupAlertsCalm.
-  ///
-  /// In ar, this message translates to:
-  /// **'التنبيه والهدوء'**
-  String get focusGroupAlertsCalm;
-
-  /// No description provided for @focusRange7.
-  ///
-  /// In ar, this message translates to:
-  /// **'٧ أيام'**
-  String get focusRange7;
-
-  /// No description provided for @focusRange30.
-  ///
-  /// In ar, this message translates to:
-  /// **'٣٠ يومًا'**
-  String get focusRange30;
-
-  /// No description provided for @focusRangeAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get focusRangeAll;
-
-  /// No description provided for @focusStatAllMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'دقائق كل السجل'**
-  String get focusStatAllMinutes;
-
-  /// No description provided for @focusStatGoalDaysRange.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام حققت الهدف'**
-  String get focusStatGoalDaysRange;
-
   /// No description provided for @rafiqSearchKeywordsSadaqah.
   ///
   /// In ar, this message translates to:
@@ -19202,7 +17402,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsResetConfirmBody.
   ///
   /// In ar, this message translates to:
-  /// **'يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الجيب لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.'**
+  /// **'يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الخزنة لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.'**
   String get settingsResetConfirmBody;
 
   /// No description provided for @settingsResetDone.
@@ -19280,7 +17480,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVaultOpenTitle.
   ///
   /// In ar, this message translates to:
-  /// **'جيب الثعلب السري'**
+  /// **'خزنة الثعلب السرية'**
   String get settingsVaultOpenTitle;
 
   /// No description provided for @settingsVaultOpenSub.
@@ -19288,18 +17488,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها'**
   String get settingsVaultOpenSub;
-
-  /// No description provided for @settingsFocusTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'واحة التركيز'**
-  String get settingsFocusTitle;
-
-  /// No description provided for @settingsFocusSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه'**
-  String get settingsFocusSub;
 
   /// No description provided for @settingsGroupAppearanceSub.
   ///
@@ -19322,13 +17510,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsGroupDataSub.
   ///
   /// In ar, this message translates to:
-  /// **'النسخ والجيب والخصوصية'**
+  /// **'النسخ والخزنة والخصوصية'**
   String get settingsGroupDataSub;
 
   /// No description provided for @settingsGroupExperienceSub.
   ///
   /// In ar, this message translates to:
-  /// **'الاهتزاز والحركة والتحديثات والتركيز'**
+  /// **'الاهتزاز والحركة والتحديثات'**
   String get settingsGroupExperienceSub;
 
   /// No description provided for @settingsGroupAboutSub.
@@ -19376,7 +17564,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultAutoLockSub.
   ///
   /// In ar, this message translates to:
-  /// **'يُقفل الجيب بعد مدة الخمول هذه'**
+  /// **'تُقفل الخزنة بعد مدة الخمول هذه'**
   String get vaultAutoLockSub;
 
   /// No description provided for @vaultAutoLockMinutes.
@@ -20842,6 +19030,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ادخل الثعلب'**
   String get onboardingTourEnterApp;
+
+  /// No description provided for @moreNotesTitleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get moreNotesTitleHint;
+
+  /// No description provided for @moreNotesFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get moreNotesFilterAll;
+
+  /// No description provided for @moreNotesFilterPinned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثبتة'**
+  String get moreNotesFilterPinned;
+
+  /// No description provided for @moreNotesFilterReminders.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات'**
+  String get moreNotesFilterReminders;
+
+  /// No description provided for @moreNotesFilterLabels.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسوم'**
+  String get moreNotesFilterLabels;
+
+  /// No description provided for @moreNotesFilterArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرشيف'**
+  String get moreNotesFilterArchive;
+
+  /// No description provided for @moreNotesOthers.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get moreNotesOthers;
+
+  /// No description provided for @moreNotesArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة'**
+  String get moreNotesArchive;
+
+  /// No description provided for @moreNotesUnarchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الأرشفة'**
+  String get moreNotesUnarchive;
+
+  /// No description provided for @moreNotesArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرشفت الملاحظة'**
+  String get moreNotesArchived;
+
+  /// No description provided for @moreNotesUnarchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُعيدت من الأرشيف'**
+  String get moreNotesUnarchived;
+
+  /// No description provided for @moreNotesColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الملاحظة'**
+  String get moreNotesColor;
+
+  /// No description provided for @moreNotesLabelAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة وسم'**
+  String get moreNotesLabelAdd;
+
+  /// No description provided for @moreNotesLabelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الوسم'**
+  String get moreNotesLabelHint;
+
+  /// No description provided for @moreNotesReminder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير'**
+  String get moreNotesReminder;
+
+  /// No description provided for @moreNotesReminderSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم ضبط التذكير'**
+  String get moreNotesReminderSet;
+
+  /// No description provided for @moreNotesReminderChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير التذكير'**
+  String get moreNotesReminderChange;
+
+  /// No description provided for @moreNotesReminderClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة التذكير'**
+  String get moreNotesReminderClear;
+
+  /// No description provided for @moreNotesReminderChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات الملاحظات'**
+  String get moreNotesReminderChannel;
+
+  /// No description provided for @moreNotesReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بملاحظة'**
+  String get moreNotesReminderTitle;
+
+  /// No description provided for @moreNotesChecklist.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة مهام'**
+  String get moreNotesChecklist;
+
+  /// No description provided for @moreNotesChecklistAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنصر'**
+  String get moreNotesChecklistAdd;
+
+  /// No description provided for @moreNotesChecklistItemHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنصر جديد'**
+  String get moreNotesChecklistItemHint;
+
+  /// No description provided for @moreNotesToChecklist.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل إلى قائمة مهام'**
+  String get moreNotesToChecklist;
+
+  /// No description provided for @moreNotesToText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل إلى نص'**
+  String get moreNotesToText;
+
+  /// No description provided for @moreNotesEmptyPinned.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ملاحظات مثبتة'**
+  String get moreNotesEmptyPinned;
+
+  /// No description provided for @moreNotesEmptyReminders.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تذكيرات'**
+  String get moreNotesEmptyReminders;
+
+  /// No description provided for @moreNotesEmptyLabels.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا وسوم بعد'**
+  String get moreNotesEmptyLabels;
+
+  /// No description provided for @moreNotesEmptyArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ملاحظات مؤرشفة'**
+  String get moreNotesEmptyArchive;
+
+  /// No description provided for @moreNotesEdited.
+  ///
+  /// In ar, this message translates to:
+  /// **'عُدّلت {date}'**
+  String moreNotesEdited(String date);
+
+  /// No description provided for @backupSummaryNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظات'**
+  String get backupSummaryNotes;
 }
 
 class _AppLocalizationsDelegate

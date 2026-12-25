@@ -203,3 +203,28 @@ class ThalabMusicWidgetReceiver : ThalabWidgetBase() {
     ): RemoteViews =
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
+
+// بلاطات مفردة محذوفة نهائيًا بأمر أحمد (واحة التركيز وركن
+// الطلاب ومنشئ QR): النسخ الموضوعة على الشاشة ترسم
+// الاختصارات بدل خطأ التحميل، ولا تظهر في المنتقي لأن
+// معلومات مزوّدها keyguard (widget_legacy_shortcuts_info).
+class ThalabFocusSingleWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}
+
+class ThalabStudentsSingleWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}
+
+class ThalabQrWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}

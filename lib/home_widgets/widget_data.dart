@@ -128,14 +128,11 @@ bool isWidgetPayload(String payload) {
     // تبقيان مقبولتين حتى لا تنكسر نية في الطريق.
     'music:ff',
     'music:rw',
-    'qr',
     'sadaqah',
     'rafiqi',
     'recitations',
     'alarm',
-    'focus',
     'notes',
-    'students',
   };
   if (fixed.contains(payload)) return true;
   if (payload.startsWith('adhkar:')) {
@@ -173,12 +170,7 @@ bool isWidgetPayload(String payload) {
 int widgetPayloadTab(String payload) {
   if (payload.startsWith('gallery')) return 1;
   if (payload.startsWith('music')) return 2;
-  if (payload == 'more' ||
-      payload == 'qr' ||
-      payload == 'alarm' ||
-      payload == 'focus' ||
-      payload == 'notes' ||
-      payload == 'students') {
+  if (payload == 'more' || payload == 'alarm' || payload == 'notes') {
     return 3;
   }
   return 0;

@@ -141,11 +141,6 @@ void main() {
     expect('ListView.builder'.allMatches(code).length, greaterThanOrEqualTo(2));
     expect(code, contains('_normalizedSurahNames'));
     expect(code, isNot(contains('for (final hit in results.hits)')));
-    // بطاقات الطلاب غير المحدودة كسولة أيضًا.
-    expect(
-      src('lib/features/more/academic/academic_flashcards_tab.dart'),
-      contains('ListView.builder'),
-    );
   });
 
   test('المعرض يخزّن حسابات البناء الثقيلة بمفاتيح مدخلاتها', () {

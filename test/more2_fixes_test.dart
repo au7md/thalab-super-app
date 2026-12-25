@@ -1,6 +1,6 @@
 // إصلاحات المزيد/الإعدادات: صدقة افتراضية ٨ صباحًا مع احترام
-// الإطفاء الصريح، رقاقة مخصصة واحدة في التركيز، QR بلا تحليل،
-// ثيم شامل الأسطح، فحص تحديث كل ١٠ أيام، اهتزاز حقيقي بالمفتاح.
+// الإطفاء الصريح، ثيم شامل الأسطح، فحص تحديث كل ١٠ أيام،
+// اهتزاز حقيقي بالمفتاح. (واحة التركيز وQR حُذفتا نهائيًا.)
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,9 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/haptics.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/core/update_checker.dart';
-import 'package:thalab_app/features/more/focus/pomodoro_screen.dart';
 import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
-import 'package:thalab_app/features/more/utilities/qr_corner_screen.dart';
 
 import 'support/screen_harness.dart';
 
@@ -48,57 +46,6 @@ void main() {
     await _pump(tester, const SadaqahScreen());
     final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
     expect(switches.single.value, isFalse);
-    expect(tester.takeException(), isNull);
-    await unmountScreen(tester);
-  });
-
-  testWidgets('التركيز: رقاقة مخصصة واحدة لكل صف مدد لا مكررة', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await _pump(tester, const PomodoroProScreen());
-    // الرئيسية الهادئة: صفا العمل والاستراحة فقط، ولكلٍّ مخصصة
-    // واحدة؛ قبل الإصلاح كانت تتكرر بعد كل مدة.
-    expect(find.text('مخصصة'), findsNWidgets(2));
-    // التخصيص في شاشته المنفصلة: الاستراحة الطويلة وهدف اليوم.
-    await tester.tap(find.text('تخصيص الواحة'));
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    expect(find.text('الوقت والدورة'), findsOneWidget);
-    expect(find.text('التشغيل التلقائي'), findsOneWidget);
-    expect(find.text('التنبيه والهدوء'), findsOneWidget);
-    expect(find.text('مخصصة'), findsNWidgets(2));
-    expect(tester.takeException(), isNull);
-    await unmountScreen(tester);
-  });
-
-  testWidgets('التركيز: الإحصاءات في شاشتها وبمدى ٧/٣٠/الكل', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await _pump(tester, const PomodoroProScreen());
-    // الرئيسية بلا إحصاءات مكدسة؛ المدخل فقط.
-    expect(find.text('إحصاء التركيز'), findsOneWidget);
-    expect(find.text('جلسات اليوم'), findsNothing);
-    await tester.tap(find.text('إحصاء التركيز'));
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    expect(find.text('جلسات اليوم'), findsOneWidget);
-    expect(find.text('دقائق آخر 7 أيام'), findsOneWidget);
-    await tester.tap(find.text('٣٠ يومًا'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('دقائق آخر 30 يومًا'), findsOneWidget);
-    await tester.tap(find.text('الكل'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('دقائق كل السجل'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await unmountScreen(tester);
-  });
-
-  testWidgets('QR: إنشاء فقط بلا تبويب تحليل محتوى', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await _pump(tester, const QrCornerScreen());
-    expect(find.text('تحليل المحتوى'), findsNothing);
-    expect(find.byType(TabBar), findsNothing);
-    expect(find.byType(TabBarView), findsNothing);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

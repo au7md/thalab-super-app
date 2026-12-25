@@ -171,7 +171,6 @@ extension RafiqNotificationsCapsule on RafiqNotificationsService {
           }
         }
       }
-      await _restoreFocusEndNotification(prefs);
       await _restoreAdhanLaterReminder(prefs);
     } catch (e) {
       await _logError('restore foreign notifications', e);

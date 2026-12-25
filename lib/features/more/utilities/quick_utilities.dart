@@ -60,6 +60,9 @@ class AgeCalculatorScreen extends StatelessWidget {
     return MoreCornerScaffold(
       title: l10n.quickAgeTitle,
       subtitle: l10n.moreToolAgeSubtitle,
+      // ذهبي هوية حاسبة العمر، والثعلب يحتفل في الترويسة.
+      accent: MoreCornerColors.age,
+      foxAsset: 'assets/images/onboarding/fox_celebrate.webp',
       children: const [_AgeCalculatorBody()],
     );
   }
@@ -75,6 +78,9 @@ class PasswordGeneratorScreen extends StatelessWidget {
     return MoreCornerScaffold(
       title: l10n.quickPasswordTitle,
       subtitle: l10n.moreToolPasswordSubtitle,
+      // فيروزي هوية كلمات المرور، والثعلب بالمفتاح يحرسها.
+      accent: MoreCornerColors.password,
+      foxAsset: 'assets/images/onboarding/fox_key.webp',
       children: const [_PasswordGeneratorBody()],
     );
   }

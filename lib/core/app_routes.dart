@@ -3,10 +3,8 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../features/more/academic/academic_hub.dart';
 import '../features/more/alarm/alarm_screen.dart';
 import '../features/more/backup/backup_screen.dart';
-import '../features/more/focus/pomodoro_screen.dart';
 import '../features/more/system/error_log_screen.dart';
 import '../features/more/system/profile_and_settings.dart';
 import '../features/more/vault2/vault2_screen.dart';
@@ -37,9 +35,7 @@ enum AppRoute {
   backup,
   vault2,
 
-  pomodoro,
   alarm,
-  studentHub,
   errorLog,
   search,
 }
@@ -71,12 +67,8 @@ class AppRoutes {
         return const BackupScreen();
       case AppRoute.vault2:
         return const Vault2Screen();
-      case AppRoute.pomodoro:
-        return const PomodoroProScreen();
       case AppRoute.alarm:
         return const AlarmScreen();
-      case AppRoute.studentHub:
-        return const StudentHubScreen();
       case AppRoute.search:
         return const UnifiedSearchScreen();
       case AppRoute.errorLog:

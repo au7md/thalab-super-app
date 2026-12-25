@@ -35,7 +35,7 @@
   "onboardingFeatureAudioTitle": "الصوتيات",
   "onboardingFeatureAudioDesc": "مشغل ومسجّل",
   "onboardingFeatureMoreTitle": "المزيد",
-  "onboardingFeatureMoreDesc": "أدواتك وجيبك السري",
+  "onboardingFeatureMoreDesc": "أدواتك وخزنتك السرية",
   "onboardingAboutTitle": "نناديك بإيه؟",
   "onboardingNameQuestion": "اسمك (اختياري)",
   "onboardingNameHint": "مثال: أحمد",
@@ -66,7 +66,7 @@
   "onboardingDoorRafiqDetail": "المصحف المصوّر، الأذكار، السبحة، القبلة، التقويم، رمضان — وبطاقة رفيقي ترتّب يومك حول صلاتك.",
   "onboardingDoorGalleryDetail": "صورك وفيديوهاتك بتعديل وتنظيم ومشاركة، وصوت الجهاز في الفيديو بإيماءة.",
   "onboardingDoorAudioDetail": "مشغل جهاز حقيقي من الإشعارات، ومسجّل صوت بقص وتحرير وموجات واضحة.",
-  "onboardingDoorMoreDetail": "ركن الطلاب، واحة التركيز، جيب الثعلب السري، QR، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.",
+  "onboardingDoorMoreDetail": "خزنة الثعلب السرية، ملاحظات سريعة، منبّه، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.",
   "onboardingKeyName": "المفتاح الثاني · اسمك على الباب",
   "onboardingKeyPerms": "المفتاح الثالث · بلا إزعاج",
   "onboardingKeyReady": "بيتك جاهز",
@@ -184,14 +184,11 @@
   "widgetShortcutMore": "المزيد",
   "widgetShortcutQibla": "القبلة",
   "widgetShortcutCalendar": "التقويم",
-  "widgetShortcutQr": "QR",
   "widgetShortcutMusic": "الصوتيات",
   "widgetShortcutRecitations": "التلاوات",
   "widgetShortcutSadaqah": "صدقة جارية",
   "widgetShortcutAlarm": "المنبّه",
-  "widgetShortcutFocus": "واحة التركيز",
   "widgetShortcutNotes": "ملاحظات سريعة",
-  "widgetShortcutStudents": "ركن الطلاب",
   "widgetCustomRamadanSection": "ويدجت رمضان",
   "widgetCustomShowRamadanDua": "سطر الدعاء",
   "widgetCustomReset": "الرجوع للكحلي المعتمد",
@@ -366,88 +363,6 @@
   "musicAlbum": "الألبوم",
   "musicSortByArtist": "حسب المؤدي",
   "musicSortByAlbum": "حسب الألبوم",
-  "qrKindText": "نص",
-  "qrKindUrl": "رابط",
-  "qrKindWifi": "واي فاي",
-  "qrKindContact": "جهة اتصال",
-  "qrTextLabel": "النص",
-  "qrTextHint": "اكتب أي نص…",
-  "qrUrlLabel": "الرابط",
-  "qrUrlHint": "example.com",
-  "qrWifiSsid": "اسم الشبكة (SSID)",
-  "qrWifiPassword": "كلمة سر الشبكة",
-  "qrWifiSecurity": "نوع الحماية",
-  "qrWifiWpa": "WPA/WPA2",
-  "qrWifiWep": "WEP",
-  "qrWifiNone": "بدون كلمة سر",
-  "qrWifiHidden": "شبكة مخفية",
-  "qrWifiHiddenSub": "فعّلها لو اسم الشبكة لا يظهر في البحث",
-  "qrContactName": "الاسم",
-  "qrContactPhone": "رقم الهاتف",
-  "qrContactEmail": "البريد الإلكتروني",
-  "qrContactOrg": "الجهة / الشركة",
-  "qrContactUrl": "موقع إلكتروني",
-  "qrPreviewEmpty": "اكتب المحتوى وسيظهر الرمز هنا فورًا",
-  "qrPreviewSemantics": "رمز QR جاهز للمسح: {title}",
-  "@qrPreviewSemantics": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "qrErrorEmpty": "المحتوى فارغ — اكتب شيئًا أولًا",
-  "qrErrorInvalidUrl": "الرابط غير صالح — تأكد من صيغته",
-  "qrErrorMissingSsid": "اكتب اسم شبكة الواي فاي",
-  "qrErrorMissingWifiPassword": "اكتب كلمة سر الشبكة أو اختر «بدون كلمة سر»",
-  "qrErrorMissingContactName": "اكتب اسم جهة الاتصال",
-  "qrErrorInvalidEmail": "البريد الإلكتروني غير صالح",
-  "qrErrorTooLong": "المحتوى أطول مما يستوعبه رمز واحد — قصّره أو اختر تصحيح خطأ أقل",
-  "qrStyleTitle": "الشكل والجودة",
-  "qrModuleSquare": "مربعات",
-  "qrModuleRounded": "زوايا ناعمة",
-  "qrColorLabel": "لون الرمز",
-  "qrColorBlack": "أسود",
-  "qrColorNavy": "كحلي",
-  "qrColorGreen": "أخضر غامق",
-  "qrColorBrown": "بني",
-  "qrColorPurple": "بنفسجي غامق",
-  "qrStyleHint": "الخلفية بيضاء دائمًا والألوان غامقة، حتى يقرأ أي ماسح الرمز بثقة.",
-  "qrErrorLevelLabel": "تصحيح الخطأ",
-  "qrLevelLow": "منخفض",
-  "qrLevelMedium": "متوسط",
-  "qrLevelQuartile": "عالٍ",
-  "qrLevelHigh": "الأعلى",
-  "qrLevelHint": "الأعلى يتحمّل الخدش والحجب أكثر، لكنه يكثّف الرمز.",
-  "qrExportSize": "حجم الصورة",
-  "qrShareImage": "مشاركة الصورة",
-  "qrSaveImage": "حفظ في المعرض",
-  "qrCopyPayload": "نسخ المحتوى",
-  "qrSaveToHistory": "حفظ في السجل",
-  "qrFavorite": "إضافة للمفضلة",
-  "qrUnfavorite": "إزالة من المفضلة",
-  "qrSavedToHistory": "حُفظ في السجل ✓",
-  "qrSavedToGallery": "حُفظت الصورة في ألبوم Thalab ✓",
-  "qrSaveFailed": "تعذّر حفظ الصورة — تأكد من إذن الصور وجرّب مرة أخرى",
-  "qrShareFailed": "تعذّرت مشاركة الصورة، جرّب مرة أخرى",
-  "qrCopied": "تم نسخ المحتوى ✓",
-  "qrHistoryTitle": "السجل",
-  "qrFavoritesTitle": "المفضلة",
-  "qrHistoryEmpty": "لا رموز محفوظة بعد — أنشئ رمزًا واحفظه ليظهر هنا.",
-  "qrHistoryPrivacy": "السجل يبقى على جهازك فقط، ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).",
-  "qrClearHistory": "مسح السجل",
-  "qrClearHistoryTitle": "مسح كل السجل؟",
-  "qrClearHistoryBody": "ستُحذف كل الرموز المحفوظة والمفضلة من هذا الجهاز.",
-  "qrDeleteEntry": "حذف من السجل",
-  "qrCharsCount": "{count} حرف",
-  "@qrCharsCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "qrLocalNote": "يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات.",
   "qiblaTitle": "اتجاه القبلة",
   "qiblaEnableGps": "يرجى تفعيل الموقع (GPS) أو اختيار مدينتك من القائمة",
   "qiblaSavedLocation": "موقعك المحفوظ",
@@ -1098,95 +1013,6 @@
   "galleryShareFailed": "تعذّر تجهيز الملفات للمشاركة",
   "galleryTrashItemVideo": "فيديو في السلة",
   "galleryTrashItemImage": "صورة في السلة",
-  "focusTitle": "واحة التركيز (بومودورو)",
-  "focusTodayGoal": "اليوم: {today} د من {goal} د",
-  "@focusTodayGoal": {
-    "placeholders": {
-      "today": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "focusGoalReached": "وصلت لهدف التركيز اليومي",
-  "focusGeneral": "تركيز عام (بدون مادة)",
-  "focusStudySubject": "📚 مذاكرة: {name}",
-  "@focusStudySubject": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "focusWorkSession": "جلسة العمل (دقيقة)",
-  "focusBreak": "الاستراحة (دقيقة)",
-  "focusMinutesShort": "{minutes} د",
-  "@focusMinutesShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "focusPhaseWork": "تركيز",
-  "focusPhaseBreak": "استراحة",
-  "focusPhaseLongBreak": "استراحة طويلة",
-  "focusSessionsThisRun": "جلسات هذه الجولة: {count}",
-  "@focusSessionsThisRun": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "focusStart": "ابدأ",
-  "focusPause": "إيقاف مؤقت",
-  "focusResume": "استئناف",
-  "focusReset": "إعادة",
-  "focusFinishEarly": "إنهاء الجلسة الآن",
-  "focusSkipBreak": "تخطي الاستراحة",
-  "focusTimerNote": "المؤقت يعمل بموعد نهائي ثابت ويصلك إشعار واهتزاز عند الانتهاء حتى في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.",
-  "focusTimerSemantics": "{phase}، المتبقي {time}",
-  "@focusTimerSemantics": {
-    "placeholders": {
-      "phase": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "focusStatsTitle": "إحصاء التركيز",
-  "focusStatTodaySessions": "جلسات اليوم",
-  "focusStatWeek": "دقائق آخر 7 أيام",
-  "focusStatStreak": "سلسلة التركيز (يوم)",
-  "focusStatTotal": "الإجمالي (جلسة / دقيقة)",
-  "focusStatBestDay": "أفضل يوم (دقيقة)",
-  "focusStatLongestStreak": "أطول سلسلة (يوم)",
-  "focusLast7Days": "آخر 7 أيام",
-  "focusDayBarSemantics": "{day}: {minutes} دقيقة",
-  "@focusDayBarSemantics": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "focusNoHistory": "لا جلسات مسجلة في السجل اليومي بعد — أكمل أول جلسة وستظهر هنا إحصاءاتك وسلسلتك.",
-  "focusHistoryNote": "السجل اليومي يبدأ من أول جلسة بعد هذا التحديث؛ الإجمالي العام يشمل جلساتك الأقدم.",
-  "focusWeekdayMon": "الاثنين",
-  "focusWeekdayTue": "الثلاثاء",
-  "focusWeekdayWed": "الأربعاء",
-  "focusWeekdayThu": "الخميس",
-  "focusWeekdayFri": "الجمعة",
-  "focusWeekdaySat": "السبت",
-  "focusWeekdaySun": "الأحد",
   "notifHubTitle": "مركز الإشعارات",
   "notifActiveCount": "أذان مفعّل لـ {active} من 5 صلوات",
   "@notifActiveCount": {
@@ -1709,192 +1535,6 @@
     }
   },
   "commonAdd": "إضافة",
-  "studentsTitle": "ركن الطلاب المتكامل",
-  "studentsPomodoroTooltip": "مؤقت المذاكرة (بومودورو)",
-  "studentsTabGoals": "الأهداف",
-  "studentsTabSchedule": "الجدول",
-  "studentsTabGpa": "حاسبة GPA",
-  "studentsTabCards": "بطاقات المراجعة",
-  "studentsAddSubject": "إضافة مادة",
-  "studentsSubjectNameHint": "اسم المادة (مثال: GIS، مساحة مستوية)",
-  "studentsTargetHours": "الساعات المستهدفة",
-  "studentsAddExam": "إضافة امتحان",
-  "studentsExamNameHint": "اسم المادة / الامتحان",
-  "studentsPickDate": "اختر التاريخ",
-  "studentsUpcomingExams": "الامتحانات القادمة",
-  "studentsPastExams": "امتحانات سابقة",
-  "studentsNoExams": "لا توجد امتحانات مسجلة",
-  "studentsDeleteExam": "حذف الامتحان",
-  "studentsExamToday": "اليوم",
-  "studentsExamTomorrow": "غدًا",
-  "studentsDaysUnit": "يوم",
-  "studentsExamInDays": "بعد {days} يوم",
-  "@studentsExamInDays": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsEmptyTitle": "ابدأ رحلتك الدراسية 📚",
-  "studentsEmptySubtitle": "أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.",
-  "studentsDeleteSubject": "حذف المادة",
-  "studentsDeleteSubjectTitle": "حذف المادة؟",
-  "studentsDeleteSubjectBody": "سيُحذف تقدم «{name}» نهائياً.",
-  "@studentsDeleteSubjectBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsDoneOfTarget": "تم {done} من {target} ساعة",
-  "@studentsDoneOfTarget": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsStartFocus": "ابدأ جلسة تركيز لهذه المادة",
-  "studentsMinutesShort": "{value} د",
-  "@studentsMinutesShort": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsHoursShort": "{value} س",
-  "@studentsHoursShort": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsHoursMinutesShort": "{hours} س {minutes} د",
-  "@studentsHoursMinutesShort": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsDaySat": "السبت",
-  "studentsDaySun": "الأحد",
-  "studentsDayMon": "الإثنين",
-  "studentsDayTue": "الثلاثاء",
-  "studentsDayWed": "الأربعاء",
-  "studentsDayThu": "الخميس",
-  "studentsDayFri": "الجمعة",
-  "studentsScheduleHint": "أضف حصة أو مهمة ليوم {day}... (اكتب الوقت أولًا مثل 09:00 للترتيب)",
-  "@studentsScheduleHint": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsAddTask": "إضافة المهمة",
-  "studentsNoTasksDay": "لا توجد مهام ليوم {day}",
-  "@studentsNoTasksDay": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsNoTasksSubtitle": "أضف حصصك ومهامك واتابعها يوماً بيوم.",
-  "studentsDeleteTask": "حذف المهمة",
-  "studentsGpaSemester": "معدل هذا الفصل (GPA)",
-  "studentsGpaCumulative": "المعدل التراكمي المتوقع",
-  "studentsGpaSemesterCredits": "{credits} ساعة في هذا الفصل",
-  "@studentsGpaSemesterCredits": {
-    "placeholders": {
-      "credits": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsGpaSemesterPart": "فصل: {gpa}",
-  "@studentsGpaSemesterPart": {
-    "placeholders": {
-      "gpa": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsGpaPrevTitle": "المعدل السابق (اختياري، لحساب التراكمي)",
-  "studentsGpaPrevCredits": "الساعات المكتسبة سابقاً",
-  "studentsGpaPrevValue": "معدلك السابق",
-  "studentsGpaPrevInvalid": "أدخل ساعات أكبر من صفر ومعدلًا بين 0 و4 ليُحسب التراكمي.",
-  "studentsGpaCourseName": "اسم المادة",
-  "studentsGpaCourseFallback": "مادة {number}",
-  "@studentsGpaCourseFallback": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsGpaCreditsUnit": "{credits} س",
-  "@studentsGpaCreditsUnit": {
-    "placeholders": {
-      "credits": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsGpaCreditsLabel": "الساعات المعتمدة",
-  "studentsGpaGradeLabel": "التقدير",
-  "studentsGpaAddCourse": "إضافة مادة",
-  "studentsGpaNote": "المعدل يُحفظ تلقائياً على جهازك. التراكمي = (المعدل السابق × ساعاته + معدل الفصل × ساعاته) ÷ إجمالي الساعات. سلّم التقدير من 4.0.",
-  "studentsCardsEmptyTitle": "لا بطاقات بعد",
-  "studentsCardsEmptySubtitle": "أضف بطاقة بسؤال وجوابه، وراجعها بقلبها حتى تحفظها.",
-  "studentsCardsAdd": "إضافة بطاقة",
-  "studentsCardsFront": "الوجه (السؤال)",
-  "studentsCardsBack": "الظهر (الجواب)",
-  "studentsCardsKnownCount": "تعرف {known} من {total} بطاقة",
-  "@studentsCardsKnownCount": {
-    "placeholders": {
-      "known": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsCardsStudy": "ابدأ المراجعة",
-  "studentsCardsShuffle": "خلط البطاقات",
-  "studentsCardsFlipHint": "اضغط لقلب البطاقة",
-  "studentsCardsShowAnswer": "إظهار الجواب",
-  "studentsCardsShowQuestion": "إظهار السؤال",
-  "studentsCardsKnow": "أعرفها ✓",
-  "studentsCardsDontKnow": "لا أعرفها بعد",
-  "studentsCardsNext": "البطاقة التالية",
-  "studentsCardsPrev": "البطاقة السابقة",
-  "studentsCardsPosition": "بطاقة {current} من {total}",
-  "@studentsCardsPosition": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsCardsDelete": "حذف البطاقة",
-  "studentsCardsKnownBadge": "محفوظة",
-  "studentsCardsResetKnown": "إعادة تعيين «أعرفها»",
   "vaultSearchClear": "مسح البحث",
   "vaultSearchResultsCount": "{count} نتيجة في الخزنة",
   "@vaultSearchResultsCount": {
@@ -2685,8 +2325,6 @@
   "quickPlaylists": "قوائم التشغيل",
   "quickFolders": "المجلدات",
   "quickRecordings": "التسجيلات",
-  "quickStudents": "ركن الطلاب",
-  "quickFocus": "واحة التركيز",
   "quickVault": "الخزنة",
   "navShortcutsTitle": "اختصارات {section}",
   "@navShortcutsTitle": {
@@ -2963,25 +2601,19 @@
   "hubTagPersonal": "شخصي",
   "hubQuickNoteTitle": "ملاحظة سريعة",
   "hubFutureMessageTitle": "رسالة إلى المستقبل",
-  "moreToolStudentHubTitle": "ركن الطلاب",
-  "moreToolStudentHubSubtitle": "أهداف، جدول، وحاسبة GPA",
-  "moreToolFocusTitle": "واحة التركيز",
-  "moreToolFocusSubtitle": "بومودورو بمؤقت وإشعار انتهاء",
-  "moreToolVaultTitle": "جيب الثعلب السري",
+  "moreToolVaultTitle": "خزنة الثعلب السرية",
   "moreToolVaultSubtitle": "ملاحظات وصور وملفات وكبسولات — رقم سري واحد",
   "moreToolAgeTitle": "حاسبة العمر",
   "moreToolAgeSubtitle": "عمرك بالسنة والشهر واليوم",
   "moreToolPasswordTitle": "كلمات المرور",
   "moreToolPasswordSubtitle": "مولّد كلمات قوية",
-  "moreToolQrTitle": "منشئ رمز QR",
-  "moreToolQrSubtitle": "نص ورابط وواي فاي وجهة اتصال — على جهازك",
   "moreToolBackupTitle": "النسخ الاحتياطي",
   "moreToolBackupSubtitle": "تصدير واستعادة بياناتك (من غير الخزنة)",
   "moreHubThemeLightTooltip": "الوضع الفاتح",
   "moreHubThemeDarkTooltip": "الوضع الليلي",
   "moreHubToolbox": "صندوق الأدوات",
   "moreHubShareApp": "مشاركة التطبيق",
-  "moreHubShareText": "الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، جيب الثعلب السري، المعرض والصوتيات، واحة التركيز وأدوات الدراسة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/",
+  "moreHubShareText": "الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، خزنة الثعلب السرية، المعرض والصوتيات، ملاحظات ومنبّه وأدوات صغيرة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/",
   "moreHubShareSubject": "تطبيق الثعلب",
   "moreHubGreetingWithName": "{greeting}، {name}",
   "@moreHubGreetingWithName": {
@@ -2994,27 +2626,8 @@
       }
     }
   },
-  "moreHubModuleSubjects": "{count} مواد • {percent}%",
-  "@moreHubModuleSubjects": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubModuleFocusToday": "{minutes} د اليوم",
-  "@moreHubModuleFocusToday": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "commonSemanticSeparator": "، ",
-  "vaultTitle": "جيب الثعلب السري",
+  "vaultTitle": "خزنة الثعلب السرية",
   "vaultBiometricReason": "افتح الخزنة",
   "vaultEnterPinToOpen": "اكتب الرقم السري لفتح الخزنة",
   "vaultPinReenter": "أعد إدخال الرقم للتأكيد",
@@ -4936,15 +4549,6 @@
   "profileGender": "الجنس",
   "profileMale": "ذكر",
   "profileFemale": "أنثى",
-  "profileFocusGoal": "هدف التركيز المستهدف:",
-  "profileFocusGoalMinutes": "{minutes} دقيقة",
-  "@profileFocusGoalMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "profileSaveChanges": "حفظ التغييرات الجديدة",
   "licensesFontAmiri": "خط Amiri",
   "licensesFontAmiriQuran": "خط Amiri Quran",
@@ -4976,7 +4580,6 @@
   "backupShareSubject": "نسخة احتياطية - تطبيق الثعلب",
   "backupCopied": "تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)",
   "backupCreateFailed": "تعذر إنشاء النسخة الاحتياطية",
-  "backupSummarySubjects": "المواد",
   "backupRestoreAction": "استعادة",
   "backupPasteFirst": "الصق محتوى ملف النسخة الاحتياطية أولاً",
   "backupImportTooLarge": "محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات",
@@ -4995,7 +4598,7 @@
   "backupTitle": "النسخ الاحتياطي",
   "backupDataSafe": "بياناتك في أمان",
   "backupNoneThisSession": "لم تُنشأ نسخة في هذه الجلسة بعد",
-  "backupIncludes": "يشمل: الملف الشخصي، الإحصائيات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل جيب الثعلب السري: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للجيب تصديره المشفر المستقل.",
+  "backupIncludes": "يشمل: الملف الشخصي، الإحصائيات، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل خزنة الثعلب السرية: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للخزنة تصديرها المشفر المستقل.",
   "backupUnencryptedWarning": "\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.",
   "backupShareFile": "مشاركة ملف",
   "backupCopyToClipboard": "نسخ للحافظة",
@@ -6631,16 +6234,10 @@
   "rafiqiTasbihPhrase7": "سبحان الله وبحمده، سبحان الله العظيم",
   "rafiqiTasbihPhrase8": "لا حول ولا قوة إلا بالله",
   "moreSmallToolsTitle": "أدوات صغيرة",
-  "qrCornerTitle": "ركن QR",
   "ageDeleteBirthDate": "حذف تاريخ الميلاد المحفوظ",
   "passwordClipboardClears": "ستُمسح من الحافظة بعد دقيقة",
-  "focusWorkDoneTitle": "انتهت جلسة التركيز",
-  "focusWorkDoneBody": "أحسنت، خذ استراحتك",
-  "focusBreakDoneTitle": "انتهت الاستراحة",
-  "focusBreakDoneBody": "جاهز لجلسة جديدة؟",
-  "focusNotifChannelName": "مؤقت التركيز",
-  "pocketExport": "تصدير مشفر للجيب",
-  "pocketImport": "استيراد جيب مشفر",
+  "pocketExport": "تصدير مشفر للخزنة",
+  "pocketImport": "استيراد خزنة مشفرة",
   "profileBio": "نبذة",
   "profileMoodTitle": "تعبير الثعلب",
   "profileMoodLaughing": "ضاحك",
@@ -6669,257 +6266,8 @@
   "profileIdCardBrand": "الثعلب ـ كارت تعريف",
   "profileIdCardShare": "مشاركة كارت التعريف",
   "profileIdCardShareFailed": "تعذّرت مشاركة كارت التعريف",
-  "studentsMarkTaskDone": "تعليم المهمة كمُنجزة اليوم",
-  "studentsMarkTaskUndone": "إلغاء إنجاز المهمة اليوم",
   "settingsAccentApply": "تفعيل اللون",
   "settingsAccentActive": "اللون الحالي",
-  "studentsUndo": "تراجع",
-  "studentsSummarySubjects": "المواد: {count}",
-  "@studentsSummarySubjects": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsSummaryProgress": "أنجزت {done} من {target}",
-  "@studentsSummaryProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsNearestExam": "أقرب امتحان: {name} ({when})",
-  "@studentsNearestExam": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsEditSubject": "تعديل المادة",
-  "studentsSubjectExists": "يوجد مادة بهذا الاسم أصلًا",
-  "studentsEditExam": "تعديل الامتحان",
-  "studentsExamDeleted": "حُذف الامتحان",
-  "studentsSearchSubjects": "ابحث في موادك…",
-  "studentsNoSearchResults": "لا نتائج مطابقة لبحثك",
-  "studentsSortLabel": "الترتيب",
-  "studentsSortOriginal": "كما أضفتها",
-  "studentsSortProgress": "الأقل تقدمًا أولًا",
-  "studentsSortName": "بالاسم",
-  "studentsAdjustStep": "خطوة التعديل",
-  "studentsAdjustMinus": "إنقاص {minutes} دقيقة",
-  "@studentsAdjustMinus": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsAdjustPlus": "إضافة {minutes} دقيقة",
-  "@studentsAdjustPlus": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsRemainingOfTarget": "المتبقي {remaining}",
-  "@studentsRemainingOfTarget": {
-    "placeholders": {
-      "remaining": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsSubjectDoneBadge": "اكتمل الهدف ✓",
-  "studentsToday": "اليوم",
-  "studentsWeekOverview": "أسبوعك: {tasks} مهمة في {days} أيام",
-  "@studentsWeekOverview": {
-    "placeholders": {
-      "tasks": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsTodayProgress": "اليوم: أنجزت {done} من {total}",
-  "@studentsTodayProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsTaskTime": "وقت (اختياري)",
-  "studentsTaskNoTime": "بلا وقت",
-  "studentsCopyDay": "نسخ مهام هذا اليوم إلى…",
-  "studentsCopiedTasks": "نُسخت {count} مهمة إلى {day}",
-  "@studentsCopiedTasks": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsEditTask": "تعديل المهمة",
-  "studentsTaskDeleted": "حُذفت المهمة",
-  "studentsGpaPoints": "نقاط الفصل: {points}",
-  "@studentsGpaPoints": {
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsGpaTargetTitle": "هدف المعدل التراكمي",
-  "studentsGpaTargetHint": "المعدل الذي تريده",
-  "studentsGpaNeeded": "تحتاج معدل فصل {gpa} على الأقل للوصول إلى {target}",
-  "@studentsGpaNeeded": {
-    "placeholders": {
-      "gpa": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsGpaTargetReached": "هدفك محقق أصلًا بالمعدل الحالي المتوقع",
-  "studentsGpaTargetImpossible": "غير ممكن هذا الفصل: يحتاج معدلًا فوق 4.00",
-  "studentsGpaTargetInvalid": "أدخل هدفًا بين 0 و4 وساعات سابقة صالحة لحساب المطلوب",
-  "studentsGpaNoCourses": "لا مواد بعد — أضف مادة للبدء",
-  "studentsGpaClearAll": "مسح كل المواد",
-  "studentsGpaCleared": "مُسحت مواد الفصل",
-  "studentsGpaDuplicateCourse": "تكرار المادة",
-  "studentsCardsEdit": "تعديل البطاقة",
-  "studentsCardsBulkAdd": "إضافة جماعية",
-  "studentsCardsBulkHint": "سطر لكل بطاقة: السؤال | الجواب",
-  "studentsCardsBulkAdded": "أُضيفت {count} بطاقة",
-  "@studentsCardsBulkAdded": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsCardsBulkNone": "لا أسطر صالحة: اكتب «السؤال | الجواب» في كل سطر",
-  "studentsCardsStudyUnknown": "مراجعة غير المحفوظة فقط",
-  "studentsCardsReverse": "عكس الاتجاه (الجواب أولًا)",
-  "studentsCardsSearch": "ابحث في بطاقاتك…",
-  "studentsCardsFilterKnown": "المحفوظة",
-  "studentsCardsFilterUnknown": "غير المحفوظة",
-  "studentsCardsDeleted": "حُذفت البطاقة",
-  "studentsCardsAllKnown": "كل بطاقاتك محفوظة ✓",
-  "studentsCardsSessionResult": "في هذه الجولة: عرفت {known} ولم تعرف {unknown}",
-  "@studentsCardsSessionResult": {
-    "placeholders": {
-      "known": {
-        "type": "String"
-      },
-      "unknown": {
-        "type": "String"
-      }
-    }
-  },
-  "focusCustomMinutes": "مخصصة",
-  "focusCustomWorkTitle": "مدة جلسة مخصصة (دقائق)",
-  "focusCustomBreakTitle": "مدة استراحة مخصصة (دقائق)",
-  "focusCustomizeTitle": "تخصيص الواحة",
-  "focusLongBreak": "الاستراحة الطويلة (دقائق)",
-  "focusSessionsPerCycle": "جلسات قبل الاستراحة الطويلة",
-  "focusSessionGoal": "هدف جلسات هذه الجولة",
-  "focusSessionGoalNone": "بلا هدف",
-  "focusSessionGoalProgress": "هدف الجولة: {done} من {goal} جلسة",
-  "@focusSessionGoalProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "focusSessionGoalReached": "حققت هدف جلسات الجولة ✓",
-  "focusCycleProgress": "الدورة: {done} من {total} جلسة",
-  "@focusCycleProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "focusElapsedOfTotal": "مرّ {elapsed} من {total}",
-  "@focusElapsedOfTotal": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "focusEndsAt": "تنتهي {time}",
-  "@focusEndsAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "focusDailyGoalEdit": "هدف اليوم (دقائق)",
-  "focusAutoStartBreak": "بدء الاستراحة تلقائيًا",
-  "focusAutoStartWork": "بدء الجلسة التالية تلقائيًا",
-  "focusFinishSound": "صوت عند الانتهاء",
-  "focusFinishVibration": "اهتزاز عند الانتهاء",
-  "focusKeepAwake": "إبقاء الشاشة مضيئة أثناء الجلسة",
-  "focusDndTitle": "كتم الإشعارات أثناء التركيز",
-  "focusDndNote": "يُفعّل «عدم الإزعاج» الحقيقي في أندرويد أثناء جلسة العمل فقط ويُعاد كما كان عند الإيقاف أو الاستراحة أو الانتهاء. المنبّهات وما سمحت به إعدادات النظام قد يصل رغم ذلك، وتنبيه انتهاء الجلسة نفسه قد يصل صامتًا.",
-  "focusDndNeedsAccess": "يحتاج إذن «الوصول إلى عدم الإزعاج» من إعدادات النظام",
-  "focusDndOpenSettings": "فتح إعدادات الإذن",
-  "focusDndActiveNow": "عدم الإزعاج مفعّل الآن لهذه الجلسة",
-  "focusDndUnavailable": "غير متاح على هذا الجهاز/النظام",
-  "focusStatMonth": "دقائق آخر 30 يومًا",
-  "focusStatAvgSession": "متوسط الجلسة (دقائق)",
-  "focusStatAvgActiveDay": "متوسط اليوم النشط (دقائق)",
-  "focusStatGoalDays": "أيام حققت الهدف (7 أيام)",
-  "focusStatWeekDeltaUp": "أسبوعك أعلى من السابق بـ{minutes} دقيقة",
-  "@focusStatWeekDeltaUp": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "focusStatWeekDeltaDown": "أسبوعك أقل من السابق بـ{minutes} دقيقة",
-  "@focusStatWeekDeltaDown": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "focusStatWeekDeltaSame": "أسبوعك مساوٍ للأسبوع السابق",
   "moreHubShareSubtitle": "شارك الثعلب مع من تحب",
   "moreSadaqahTitle": "صدقة جارية",
   "moreSadaqahSubtitle": "عمل خير يستمر أثره",
@@ -7212,16 +6560,6 @@
       }
     }
   },
-  "focusCustomizeSubtitle": "الدورة والتشغيل التلقائي والتنبيه والهدوء",
-  "focusStatsSubtitle": "سلسلتك ودقائقك وأيام تحقيق الهدف",
-  "focusGroupTimeCycle": "الوقت والدورة",
-  "focusGroupAutoStart": "التشغيل التلقائي",
-  "focusGroupAlertsCalm": "التنبيه والهدوء",
-  "focusRange7": "٧ أيام",
-  "focusRange30": "٣٠ يومًا",
-  "focusRangeAll": "الكل",
-  "focusStatAllMinutes": "دقائق كل السجل",
-  "focusStatGoalDaysRange": "أيام حققت الهدف",
   "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
   "sadaqahSeedTitle": "بذرة اليوم",
   "sadaqahWeekPath": "طريقك هذا الأسبوع",
@@ -7262,7 +6600,7 @@
   "settingsResetDefaults": "إعادة ضبط الإعدادات",
   "settingsResetDefaultsSub": "المظهر والتنبيهات والتجربة للافتراضي، بلا مساس ببياناتك أو لغتك",
   "settingsResetConfirmTitle": "إعادة الضبط للافتراضي؟",
-  "settingsResetConfirmBody": "يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الجيب لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.",
+  "settingsResetConfirmBody": "يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الخزنة لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.",
   "settingsResetDone": "رجعت الإعدادات للافتراضي",
   "settingsAwaitingConfirmation": "بانتظار التأكيد",
   "settingsEnabled": "مفعّل",
@@ -7275,15 +6613,13 @@
   "settingsTextSizeLargest": "الأكبر",
   "settingsReduceMotion": "تقليل الحركة",
   "settingsReduceMotionSub": "حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك",
-  "settingsVaultOpenTitle": "جيب الثعلب السري",
+  "settingsVaultOpenTitle": "خزنة الثعلب السرية",
   "settingsVaultOpenSub": "حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها",
-  "settingsFocusTitle": "واحة التركيز",
-  "settingsFocusSub": "مؤقّت التركيز وتخصيصه وإحصاءاته في مكانه",
   "settingsGroupAppearanceSub": "الوضع واللون والخط وحجمه والويدجت",
   "settingsGroupLanguageSub": "عربي أو إنجليزي بتأكيد",
   "settingsGroupNotificationsSub": "الأذان والأذكار والتنبيهات",
-  "settingsGroupDataSub": "النسخ والجيب والخصوصية",
-  "settingsGroupExperienceSub": "الاهتزاز والحركة والتحديثات والتركيز",
+  "settingsGroupDataSub": "النسخ والخزنة والخصوصية",
+  "settingsGroupExperienceSub": "الاهتزاز والحركة والتحديثات",
   "settingsGroupAboutSub": "المصادر والتراخيص والمساعدة والإصدار",
   "vaultOpenSubtitleMinutes": "{minutes, plural, =1{مفتوحة الآن — تُقفل بعد دقيقة خمول} other{مفتوحة الآن — تُقفل بعد {minutes} دقائق خمول}}",
   "@vaultOpenSubtitleMinutes": {
@@ -7298,7 +6634,7 @@
   "vaultSettingsDanger": "منطقة الخطر",
   "vaultBioSettingsSub": "اختيارية فقط — لا تُفعَّل إلا بطلبك",
   "vaultAutoLock": "القفل التلقائي",
-  "vaultAutoLockSub": "يُقفل الجيب بعد مدة الخمول هذه",
+  "vaultAutoLockSub": "تُقفل الخزنة بعد مدة الخمول هذه",
   "vaultAutoLockMinutes": "{minutes} د",
   "@vaultAutoLockMinutes": {
     "placeholders": {
@@ -7718,5 +7054,43 @@
   "onboardingTourBubbleAllReady": "كله جاهز! يلا ندخل ونبدأ 🎉",
   "onboardingTourArrivalTitle": "وصلنا!",
   "onboardingTourArrivalSub": "كل حاجة جاهزة: أقسامك، واسمك وخطّك، والمفاتيح اللي فتحتها بنفسك.",
-  "onboardingTourEnterApp": "ادخل الثعلب"
+  "onboardingTourEnterApp": "ادخل الثعلب",
+  "moreNotesTitleHint": "العنوان",
+  "moreNotesFilterAll": "الكل",
+  "moreNotesFilterPinned": "مثبتة",
+  "moreNotesFilterReminders": "تذكيرات",
+  "moreNotesFilterLabels": "وسوم",
+  "moreNotesFilterArchive": "الأرشيف",
+  "moreNotesOthers": "أخرى",
+  "moreNotesArchive": "أرشفة",
+  "moreNotesUnarchive": "إلغاء الأرشفة",
+  "moreNotesArchived": "أُرشفت الملاحظة",
+  "moreNotesUnarchived": "أُعيدت من الأرشيف",
+  "moreNotesColor": "لون الملاحظة",
+  "moreNotesLabelAdd": "إضافة وسم",
+  "moreNotesLabelHint": "اسم الوسم",
+  "moreNotesReminder": "تذكير",
+  "moreNotesReminderSet": "تم ضبط التذكير",
+  "moreNotesReminderChange": "تغيير التذكير",
+  "moreNotesReminderClear": "إزالة التذكير",
+  "moreNotesReminderChannel": "تذكيرات الملاحظات",
+  "moreNotesReminderTitle": "تذكير بملاحظة",
+  "moreNotesChecklist": "قائمة مهام",
+  "moreNotesChecklistAdd": "إضافة عنصر",
+  "moreNotesChecklistItemHint": "عنصر جديد",
+  "moreNotesToChecklist": "تحويل إلى قائمة مهام",
+  "moreNotesToText": "تحويل إلى نص",
+  "moreNotesEmptyPinned": "لا ملاحظات مثبتة",
+  "moreNotesEmptyReminders": "لا تذكيرات",
+  "moreNotesEmptyLabels": "لا وسوم بعد",
+  "moreNotesEmptyArchive": "لا ملاحظات مؤرشفة",
+  "moreNotesEdited": "عُدّلت {date}",
+  "@moreNotesEdited": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSummaryNotes": "الملاحظات"
 }

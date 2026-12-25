@@ -283,10 +283,27 @@ class _BackupScreenState extends State<BackupScreen> {
 
   Map<String, int> _summary(Object? decoded) {
     final m = decoded is Map ? decoded : <String, dynamic>{};
-    int len(String k) => (m[k] is List) ? (m[k] as List).length : 0;
-    return {
-      AppLocalizations.of(context).backupSummarySubjects: len('subjects'),
-    };
+    final prefs = m['prefs'];
+    var notes = 0;
+    if (prefs is Map) {
+      final raw = prefs['more_quick_notes_v1'];
+      if (raw is String && raw.isNotEmpty) {
+        try {
+          final list = jsonDecode(raw);
+          if (list is List) notes = list.length;
+        } catch (e) {
+          ErrorLog.instance.record(
+            'backup summary: notes count decode failed',
+            StackTrace.current,
+            kind: 'backup',
+            where: 'backup:notes-count-decode',
+            errorType: '${e.runtimeType}',
+          );
+          notes = 0;
+        }
+      }
+    }
+    return {AppLocalizations.of(context).backupSummaryNotes: notes};
   }
 
   Object? jsonDecodeSafe(String s) {
@@ -500,6 +517,10 @@ class _BackupScreenState extends State<BackupScreen> {
     final l10n = AppLocalizations.of(context);
     return MoreCornerScaffold(
       title: l10n.backupTitle,
+      // سماوي هوية النسخ: نفس لون بطاقته في «المزيد»،
+      // والثعلب يحتفل مطمئنًا في الترويسة.
+      accent: MoreCornerColors.backup,
+      foxAsset: 'assets/images/onboarding/fox_celebrate.webp',
       children: [
         // كارت الحالة: آخر نسخة فعلية ووقتها، لا شعارًا عامًا.
         Container(

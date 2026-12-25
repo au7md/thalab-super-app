@@ -16,7 +16,7 @@ void main() {
     expect(ar.licensesAdhanBody, contains('17 صوتًا مدمجًا'));
     expect(ar.licensesAdhanBody, contains('تنبيه النظام القياسي'));
     expect(ar.backupTitle, 'النسخ الاحتياطي');
-    expect(ar.backupIncludes, contains('لا يشمل جيب الثعلب السري'));
+    expect(ar.backupIncludes, contains('لا يشمل خزنة الثعلب السرية'));
     expect(
       ar.backupRestoreBody('العادات: 3'),
       'ستُستبدل بياناتك الحالية بالنسخة:\nالعادات: 3\n\nلا يمكن التراجع.',
