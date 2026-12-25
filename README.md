@@ -58,6 +58,8 @@ lib/
 android/app/src/main/    كود Kotlin (الأذان، التسجيل، قص الفيديو) و AndroidManifest
 assets/                  أيقونة الثعلب وتعبيراته (images/) والخطوط المحزومة (google_fonts/)
 tools/                   سكربتات مساعدة للبناء
+docs/                    وثائق العمل، وتقارير التدقيق في docs/audits/
+release-notes/           ملاحظات الإصدارات وتقارير بنائها
 .github/workflows/       بناء الإصدارات
 ```
 
