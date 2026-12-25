@@ -6898,6 +6898,12 @@ abstract class AppLocalizations {
   /// **'سبحان الله وبحمده'**
   String get splashDhikr;
 
+  /// No description provided for @splashGreetingWithName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{greeting}، {name}'**
+  String splashGreetingWithName(Object greeting, Object name);
+
   /// No description provided for @splashRemainingHours.
   ///
   /// In ar, this message translates to:

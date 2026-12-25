@@ -3900,6 +3900,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashDhikr => 'Subhan Allah wa bihamdih';
 
   @override
+  String splashGreetingWithName(Object greeting, Object name) {
+    return '$greeting, $name';
+  }
+
+  @override
   String splashRemainingHours(Object hours, Object minutes) {
     return '${hours}h ${minutes}m left';
   }

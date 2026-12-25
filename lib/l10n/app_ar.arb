@@ -2310,6 +2310,13 @@
   "splashTagline": "رفيقك الهادي كل يوم",
   "splashPreparing": "بنجهز رفيقك…",
   "splashDhikr": "سبحان الله وبحمده",
+  "splashGreetingWithName": "{greeting}، {name}",
+  "@splashGreetingWithName": {
+    "placeholders": {
+      "greeting": {},
+      "name": {}
+    }
+  },
   "splashRemainingHours": "باقي {hours} س و{minutes} دقيقة",
   "@splashRemainingHours": {
     "placeholders": {

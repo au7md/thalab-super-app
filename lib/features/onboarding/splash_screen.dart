@@ -518,7 +518,7 @@ class _SplashScreenState extends State<SplashScreen>
         : l10n.commonGreetingEvening;
     final text = data.name.isEmpty
         ? '$greeting 🌿'
-        : '$greeting، ${data.name} 🌿';
+        : '${l10n.splashGreetingWithName(greeting, data.name)} 🌿';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       decoration: BoxDecoration(

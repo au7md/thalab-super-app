@@ -1457,6 +1457,13 @@
   "splashTagline": "Your calm companion every day",
   "splashPreparing": "Preparing your companion…",
   "splashDhikr": "Subhan Allah wa bihamdih",
+  "splashGreetingWithName": "{greeting}, {name}",
+  "@splashGreetingWithName": {
+    "placeholders": {
+      "greeting": {},
+      "name": {}
+    }
+  },
   "splashRemainingHours": "{hours}h {minutes}m left",
   "@splashRemainingHours": {
     "placeholders": {
