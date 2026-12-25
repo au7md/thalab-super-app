@@ -54,7 +54,6 @@ data class AlarmEntry(
     val soundKind: String,
     val soundValue: String,
     val gradualVolume: Boolean,
-    val volumePct: Int = 100,
     val sunrise: Boolean,
     val vibration: String,
     val snoozeMinutes: Int,
@@ -66,7 +65,8 @@ data class AlarmEntry(
     val snoozeLabel: String,
     val confirmTitle: String,
     val confirmBody: String,
-    val confirmLabel: String
+    val confirmLabel: String,
+    val volumePct: Int = 100
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("occurrenceId", occurrenceId); put("alarmId", alarmId)
