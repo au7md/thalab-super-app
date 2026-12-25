@@ -32,8 +32,12 @@ void main() {
         ),
       );
       final image = tester.widget<Image>(find.byType(Image));
+      var provider = image.image;
+      if (provider is ResizeImage) {
+        provider = provider.imageProvider;
+      }
       expect(
-        (image.image as AssetImage).assetName,
+        (provider as AssetImage).assetName,
         dark ? ThalabBackground.darkAsset : ThalabBackground.lightAsset,
       );
       expect(find.text('محتوى'), findsOneWidget);
