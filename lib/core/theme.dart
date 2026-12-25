@@ -861,7 +861,9 @@ class ThalabTheme {
     );
     return base.copyWith(
       cardTheme: CardThemeData(
-        color: cardBg,
+        // زجاجية خفيفة جدًا فوق خلفية التطبيق المعتمدة: تلمح
+        // الخلفية دون أن يتأثر تباين النص فوق البطاقة.
+        color: cardBg.withValues(alpha: isDark ? 0.92 : 0.94),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: ThalabRadius.cardAll,
