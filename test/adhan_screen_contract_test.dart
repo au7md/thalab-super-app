@@ -346,10 +346,10 @@ void main() {
       expect(screen, isNot(contains('adhanScreenRemains')));
       expect(screen, contains("AdhanDayTime('sunrise', pt.sunrise)"));
       expect(screen, contains('l10n.prayerSunrise'));
-      // Cairo رسمي وAlexandria/Readex Pro في الإعدادات.
+      // Cairo رسمي وReadex Pro في الإعدادات، والإسكندرية محذوف.
       final pubspec = read('pubspec.yaml');
       expect(pubspec, contains('family: Cairo'));
-      expect(pubspec, contains('family: Alexandria'));
+      expect(pubspec, isNot(contains('family: Alexandria')));
       expect(pubspec, contains('family: Readex Pro'));
       expect(main, contains('_withAppFont'));
     });

@@ -20,12 +20,6 @@ extension _OnboardingAbout on _OnboardingScreenState {
         l10n.onboardingFontAsilDesc,
       ),
       (
-        ThalabFont.alexandria,
-        Icons.waves_rounded,
-        l10n.onboardingFontBahr,
-        l10n.onboardingFontBahrDesc,
-      ),
-      (
         ThalabFont.readexPro,
         Icons.eco_rounded,
         l10n.onboardingFontWaraqa,

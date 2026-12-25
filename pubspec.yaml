@@ -71,15 +71,14 @@ flutter:
     # نص «التفسير الميسر» كاملًا كما نُزِّل من مجمع الملك فهد لطباعة
     # المصحف الشريف، بلا أي تعديل (المصدر والبصمة في assets/tafsir/README.md).
     - assets/tafsir/
-    # نصوص OFL لخطي Cairo وAlexandria (الخطان محزومان كخطوط، والنص
-    # المرافق لهما لازم يدخل الحزمة حتى تعرضه شاشة التراخيص).
+    # نص OFL لخط Cairo (محزوم كخط، والنص المرافق له لازم يدخل
+    # الحزمة حتى تعرضه شاشة التراخيص).
     - assets/fonts/OFL-Cairo.txt
-    - assets/fonts/OFL-Alexandria.txt
     # تسجيلات الأذان المدمجة (14 + 3 قبل الفجر) في android/app/src/main/res/raw
     # لا في assets؛ هنا نقرة السبحة فقط.
   fonts:
-    # الخط الرسمي Cairo، وAlexandria وReadex Pro خياران في الإعدادات.
-    # الثلاثة بترخيص OFL (ملفات OFL-*.txt بجانب الخطوط).
+    # الخط الرسمي Cairo «الأصيل»، وReadex Pro «الورقة» خيار في
+    # الإعدادات. الاثنان بترخيص OFL (ملفات OFL-*.txt بجانب الخطوط).
     - family: Cairo
       fonts:
         - asset: assets/fonts/Cairo-Regular.ttf
@@ -89,16 +88,6 @@ flutter:
         - asset: assets/fonts/Cairo-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/Cairo-Bold.ttf
-          weight: 700
-    - family: Alexandria
-      fonts:
-        - asset: assets/fonts/Alexandria-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Alexandria-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Alexandria-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Alexandria-Bold.ttf
           weight: 700
     - family: Readex Pro
       fonts:

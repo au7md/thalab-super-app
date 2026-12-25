@@ -249,21 +249,21 @@ void main() {
     await _next(t);
     expect(find.textContaining('تبويب الخطوط'), findsOneWidget);
     expect(find.text('خط الأصيل'), findsOneWidget);
-    expect(find.text('خط البحر'), findsOneWidget);
+    expect(find.text('خط البحر'), findsNothing);
     expect(find.text('خط الورقة'), findsOneWidget);
     // لا اختيار لغة/وضع ولا ألقاب ولا «بدون اسم» في الجولة.
     expect(find.text('لغة التطبيق'), findsNothing);
     expect(find.textContaining('يا صديقي'), findsNothing);
     expect(find.textContaining('بدون اسم'), findsNothing);
 
-    await t.tap(find.bySemanticsLabel('خط البحر'));
+    await t.tap(find.bySemanticsLabel('خط الورقة'));
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(ThemeController.instance.font.value, ThalabFont.alexandria);
+    expect(ThemeController.instance.font.value, ThalabFont.readexPro);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('app_font_family'), 'alexandria');
-    final node = t.getSemantics(find.bySemanticsLabel('خط البحر'));
+    expect(prefs.getString('app_font_family'), 'readexPro');
+    final node = t.getSemantics(find.bySemanticsLabel('خط الورقة'));
     expect(node.flagsCollection.isSelected, Tristate.isTrue);
     expect(t.takeException(), isNull);
     handle.dispose();

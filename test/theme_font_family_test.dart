@@ -11,7 +11,7 @@ void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
 
   for (final preset in ThalabAccentPreset.values) {
-    for (final family in const ['Cairo', 'Alexandria', 'Readex Pro']) {
+    for (final family in const ['Cairo', 'Readex Pro']) {
       group('${preset.name} + $family', () {
         final theme = ThalabTheme.applyFontFamily(
           ThalabTheme.buildLightTheme(preset),
@@ -68,7 +68,7 @@ void main() {
   }
 
   test('كل ثيمات المكونات النصية بتاخد العائلة وتبقي الحالات', () {
-    const family = 'Alexandria';
+    const family = 'Readex Pro';
     const style = TextStyle(fontSize: 13, fontWeight: FontWeight.w600);
     const selectedStyle = TextStyle(fontSize: 15, fontWeight: FontWeight.w800);
     final stateStyle = WidgetStateProperty.resolveWith<TextStyle?>(
@@ -252,11 +252,11 @@ void main() {
   test('الثيم الداكن بيتظبط كمان', () {
     final themed = ThalabTheme.applyFontFamily(
       ThalabTheme.buildDarkTheme(ThalabAccentPreset.royalBlue),
-      'Alexandria',
+      'Readex Pro',
     );
-    expect(themed.listTileTheme.titleTextStyle?.fontFamily, 'Alexandria');
-    expect(themed.textTheme.bodyLarge?.fontFamily, 'Alexandria');
-    expect(themed.tooltipTheme.textStyle?.fontFamily, 'Alexandria');
-    expect(themed.popupMenuTheme.textStyle?.fontFamily, 'Alexandria');
+    expect(themed.listTileTheme.titleTextStyle?.fontFamily, 'Readex Pro');
+    expect(themed.textTheme.bodyLarge?.fontFamily, 'Readex Pro');
+    expect(themed.tooltipTheme.textStyle?.fontFamily, 'Readex Pro');
+    expect(themed.popupMenuTheme.textStyle?.fontFamily, 'Readex Pro');
   });
 }

@@ -7659,9 +7659,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensesFontCairo => 'Cairo font';
 
   @override
-  String get licensesFontAlexandria => 'Alexandria font';
-
-  @override
   String get licensesQuranTextTitle => 'Quran text';
 
   @override
@@ -11172,7 +11169,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose, then confirm — nothing changes before that';
 
   @override
-  String get settingsSubtitle => 'Everything arranged in six groups';
+  String get settingsSubtitle => 'Six calm, arranged groups';
+
+  @override
+  String get settingsResetDefaults => 'Reset settings';
+
+  @override
+  String get settingsResetDefaultsSub =>
+      'Appearance, notifications and experience to defaults, without touching your data or language';
+
+  @override
+  String get settingsResetConfirmTitle => 'Reset to defaults?';
+
+  @override
+  String get settingsResetConfirmBody =>
+      'Appearance, color, font and its size, notifications, haptics, reduce motion, update checks and vault protection return to their defaults. Your data, language and files are untouched.';
+
+  @override
+  String get settingsResetDone => 'Settings are back to defaults';
 
   @override
   String get settingsAwaitingConfirmation => 'Awaiting confirmation';
@@ -12022,12 +12036,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingFontAsilDesc => 'Clear and familiar';
-
-  @override
-  String get onboardingFontBahr => 'Al-Bahr';
-
-  @override
-  String get onboardingFontBahrDesc => 'Warm and wider';
 
   @override
   String get onboardingFontWaraqa => 'Al-Waraqa';
