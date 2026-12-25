@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/app_info.dart';
-import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_link_policy.dart';
@@ -63,8 +62,9 @@ Future<void> _openDeveloperContact(
   }
 }
 
-/// بطاقة تعريف المطوّر (Bottom Sheet) — تفتح من اختصار 🌿 أعلى
-/// «المزيد» ومن إعدادات «عن المطوّر» بالبطاقة نفسها لا نسختين.
+/// بطاقة تعريف المطوّر (Bottom Sheet) — تفتح من بطاقة
+/// «عن المطوّر» الخضراء أسفل «المزيد» ومن الإعدادات
+/// بالبطاقة نفسها لا نسختين، وبهوية خضراء وثعلب يلوّح.
 ///
 /// تعريف واقعي محدّث بواقع التطبيق الحالي (أقسامه الأربعة، بلا
 /// حساب وبلا إعلانات، البيانات على الجهاز، بالعربية والإنجليزية)
@@ -73,7 +73,6 @@ Future<void> _openDeveloperContact(
 /// الإعدادات والمصادر لا هذا الكارت. لا تشخيص ولا بيانات مستخدم.
 void showDeveloperSheet(BuildContext context) {
   final theme = Theme.of(context);
-  final primary = theme.colorScheme.primary;
 
   showModalBottomSheet(
     context: context,
@@ -122,14 +121,14 @@ void showDeveloperSheet(BuildContext context) {
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
                   decoration: moreCornerCardDecoration(
                     ctx,
-                    accent: MoreCornerColors.sadaqah,
+                    accent: MoreCornerColors.developer,
                     emphasized: true,
                   ),
                   child: Column(
                     children: [
                       ExcludeSemantics(
                         child: Image.asset(
-                          foxTransparentAsset,
+                          'assets/images/onboarding/fox_wave.webp',
                           width: 84,
                           height: 84,
                           cacheWidth:
@@ -147,7 +146,7 @@ void showDeveloperSheet(BuildContext context) {
                           fontWeight: ThalabType.heavy,
                           color: moreCornerReadable(
                             ctx,
-                            MoreCornerColors.sadaqah,
+                            MoreCornerColors.developer,
                           ),
                           height: 1.4,
                         ),
@@ -189,7 +188,10 @@ void showDeveloperSheet(BuildContext context) {
                                 child: Text(
                                   l10n.developerNickname(developerHandle),
                                   style: TextStyle(
-                                    color: primary,
+                                    color: moreCornerReadable(
+                                      ctx,
+                                      MoreCornerColors.developer,
+                                    ),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13.5,
                                     height: 1.4,
@@ -237,7 +239,7 @@ void showDeveloperSheet(BuildContext context) {
                                 vertical: 7,
                               ),
                               decoration: BoxDecoration(
-                                color: MoreCornerColors.sadaqah.withValues(
+                                color: MoreCornerColors.developer.withValues(
                                   alpha: dark ? 0.24 : 0.13,
                                 ),
                                 borderRadius: ThalabRadius.pillAll,
@@ -253,7 +255,7 @@ void showDeveloperSheet(BuildContext context) {
                                     size: 16,
                                     color: moreCornerReadable(
                                       ctx,
-                                      MoreCornerColors.sadaqah,
+                                      MoreCornerColors.developer,
                                     ),
                                   ),
                                   const SizedBox(width: 6),
@@ -280,7 +282,7 @@ void showDeveloperSheet(BuildContext context) {
                   padding: const EdgeInsets.all(16),
                   decoration: moreCornerCardDecoration(
                     ctx,
-                    accent: MoreCornerColors.sadaqah,
+                    accent: MoreCornerColors.developer,
                   ),
                   child: Column(
                     children: [
@@ -292,7 +294,7 @@ void showDeveloperSheet(BuildContext context) {
                               Icons.volunteer_activism_rounded,
                               color: moreCornerReadable(
                                 ctx,
-                                MoreCornerColors.sadaqah,
+                                MoreCornerColors.developer,
                               ),
                               size: 20,
                             ),
@@ -400,7 +402,7 @@ void showDeveloperSheet(BuildContext context) {
                 // بلا فتح رابط حر.
                 MoreCornerCard(
                   icon: Icons.mail_outline_rounded,
-                  accent: MoreCornerColors.sadaqah,
+                  accent: MoreCornerColors.developer,
                   title: l10n.developerEmailLabel,
                   subtitle: AppInfo.developerEmail,
                   onTap: () async {

@@ -1,5 +1,5 @@
-// بطاقات «المزيد» بشكل واحد هادئ (لقطة 2026-12-23): سطح
-// موحّد بنقش مميز لكل بطاقة، وطلاب/تركيز بنفس الحجم حرفيًا،
+// بطاقات «المزيد» بمشاهد مرسومة (تصور 2026-12-25): كل بطاقة
+// بهوية قسمها، وأزواج الصف بنفس الحجم حرفيًا،
 // ومخطط ألوان كامل هادئ لكل الواجهات فاتحًا وداكنًا.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -14,7 +14,9 @@ import 'support/screen_harness.dart';
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('طلاب وتركيز نفس الحجم رغم اختلاف الوصف والشارة', (tester) async {
+  testWidgets('بطاقات المشهد: أزواج الصف نفس الحجم والخزنة عريضة', (
+    tester,
+  ) async {
     seedPreferences();
     tester.view.physicalSize = const Size(1080, 6600);
     tester.view.devicePixelRatio = 2.75;
@@ -23,21 +25,22 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    final corners = find.byType(MoreCornerCard);
-    expect(corners, findsNWidgets(2));
-    final a = tester.getSize(corners.at(0));
-    final b = tester.getSize(corners.at(1));
-    expect(a.width, closeTo(b.width, 0.5));
-    expect(a.height, closeTo(b.height, 0.5));
-    // كل بطاقات الصفحة على السطح الموحّد نفسه.
-    expect(find.byType(ThalabCardSurface), findsAtLeastNWidgets(8));
+    Size sizeOf(String id) =>
+        tester.getSize(find.byKey(ValueKey('more-tool-$id')));
+    // عمر/كلمات مرور ونسخ/مطوّر: كل زوج نفس الحجم حرفيًا.
+    expect(sizeOf('age').width, closeTo(sizeOf('password').width, 0.5));
+    expect(sizeOf('age').height, closeTo(sizeOf('password').height, 0.5));
+    expect(sizeOf('backup').width, closeTo(sizeOf('developer').width, 0.5));
+    expect(sizeOf('backup').height, closeTo(sizeOf('developer').height, 0.5));
+    // المنبّه والملاحظات والخزنة عريضة بعرض الصف كله.
+    expect(sizeOf('alarm').width, greaterThan(sizeOf('age').width * 1.8));
+    expect(sizeOf('vault').width, closeTo(sizeOf('alarm').width, 0.5));
+    expect(find.byType(MoreSceneCard), findsNWidgets(7));
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
 
-  testWidgets('بطاقة أداة وجيب بنفس قالب السطح في الفاتح والداكن', (
-    tester,
-  ) async {
+  testWidgets('بطاقة مشهد وخزنة بنفس القالب في الفاتح والداكن', (tester) async {
     for (final dark in [false, true]) {
       await tester.pumpWidget(
         appFor(
@@ -48,16 +51,18 @@ void main() {
             child: Scaffold(
               body: Column(
                 children: [
-                  MoreToolCard(
-                    icon: Icons.alarm_rounded,
-                    color: const Color(0xFF2C4470),
+                  MoreSceneCard(
+                    kind: MoreSceneKind.alarm,
+                    accent: const Color(0xFF2C4470),
                     title: 'منبّه',
                     subtitle: 'وصف',
-                    seed: 'alarm',
                     onTap: () {},
                   ),
-                  MorePocketCard(
-                    tool: MoreRegistry.byId('vault')!,
+                  MoreSceneCard(
+                    kind: MoreSceneKind.vault,
+                    accent: const Color(0xFF7C5CBF),
+                    title: 'خزنة الثعلب السرية',
+                    subtitle: 'حساباتك وملفاتك في أمان',
                     onTap: () {},
                   ),
                 ],
@@ -67,12 +72,7 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(ThalabCardSurface), findsNWidgets(2));
-      final heights = [
-        tester.getSize(find.byType(MoreToolCard).first).height,
-        tester.getSize(find.byType(MorePocketCard)).height,
-      ];
-      expect(heights[0], closeTo(heights[1], 0.5));
+      expect(find.byType(MoreSceneCard), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     }
   });

@@ -41,51 +41,6 @@ extension ThalabHubLoad on ThalabHubService {
             '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
       }
     }
-    dailyFocusGoalMinutes = (prefs.getInt('daily_focus_goal_min') ?? 60).clamp(
-      15,
-      480,
-    );
-
-    pomodoroCount = prefs.getInt('pomodoro_count') ?? 0;
-    totalFocusMinutes =
-        prefs.getInt('total_focus_minutes') ?? (pomodoroCount * 25);
-
-    final now = DateTime.now();
-    final today = ThalabHubService.dayKey(now);
-
-    // تركيز اليوم
-    if ((prefs.getString('thalab_focus_today_date') ?? '') != today) {
-      focusTodayMinutes = 0;
-      await prefs.setString('thalab_focus_today_date', today);
-      await prefs.setInt('thalab_focus_today_min', 0);
-    } else {
-      focusTodayMinutes = prefs.getInt('thalab_focus_today_min') ?? 0;
-    }
-
-    // سجل التركيز اليومي + بذر دقائق اليوم المعروفة عند أول تشغيل
-    // (عدد جلسات اليوم قبل السجل غير معروف فلا يُخترع: جلسات=0).
-    focusHistory = decodeFocusHistory(prefs.getString('focus_history_v1_json'));
-    if (focusHistory.isEmpty && focusTodayMinutes > 0) {
-      focusHistory = {today: FocusDay(minutes: focusTodayMinutes)};
-      await prefs.setString(
-        'focus_history_v1_json',
-        encodeFocusHistory(focusHistory),
-      );
-    }
-
-    // المواد الدراسية (محصّنة: اسم فارغ/أنواع غريبة لا توقّع الشاشة)
-    subjects = parseSubjects(prefs.getString('student_subjects_json'));
-
-    // الجدول الأسبوعي: مفاتيح رمزية ثابتة (sat..fri)؛ المفاتيح العربية
-    // القديمة تُرحَّل مرة واحدة وتُحفظ بالرموز.
-    final rawSched = prefs.getString('student_schedule_json');
-    schedule = parseSchedule(rawSched);
-    if (rawSched != null &&
-        rawSched.isNotEmpty &&
-        jsonEncode(schedule) != rawSched) {
-      await prefs.setString('student_schedule_json', jsonEncode(schedule));
-    }
-
     // الخزنة القديمة محذوفة: عدّاداها صفر صادق دائمًا (بطاقة المزيد
     // تعرض عدد الجيب الحقيقي وهو مفتوح فقط)، ولا قراءة لأي بقايا.
     vaultNoteCount = 0;

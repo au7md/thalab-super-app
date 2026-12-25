@@ -52,12 +52,10 @@ void main() {
   test('مواضع بيانات المستخدم المؤكدة موصولة بالحجر', () {
     const wired = <String>[
       'lib/features/music/playlist_logic.dart',
-      'lib/core/study_habits_logic.dart',
       'lib/core/location_places.dart',
       'lib/features/more/quick_notes_screen.dart',
       'lib/features/media/gallery_trash.dart',
       'lib/features/media/gallery_organize.dart',
-      'lib/features/more/focus/focus_stats.dart',
       'lib/core/adhkar_progress.dart',
       'lib/features/rafiq/rafiqi_screen.dart',
       'lib/home_widgets/widget_snapshot_service.dart',

@@ -325,7 +325,7 @@ void main() {
       expect(
         await store.setBiometricEnabled(
           true,
-          promptTitle: 'جيب الثعلب السري',
+          promptTitle: 'خزنة الثعلب السرية',
           promptSubtitle: 'افتح الخزنة',
           promptNegativeButton: 'إلغاء',
         ),

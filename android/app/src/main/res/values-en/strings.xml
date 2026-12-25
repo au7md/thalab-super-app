@@ -12,7 +12,6 @@
     <string name="widget_gallery">Gallery</string>
     <string name="widget_more">More</string>
     <string name="widget_calendar">Calendar</string>
-    <string name="widget_qr">QR</string>
     <string name="widget_location">Cairo, Egypt</string>
     <string name="widget_hijri_sample">13 Rajab 1448 AH</string>
     <string name="widget_next_sample">Fajr in</string>
@@ -45,12 +44,6 @@
     <string name="widget_single_sadaqah_desc">Direct shortcut to Sadaqah in Thalab</string>
     <string name="widget_single_alarm_label">Alarm</string>
     <string name="widget_single_alarm_desc">Direct shortcut to Alarm in Thalab</string>
-    <string name="widget_single_focus_label">Focus</string>
-    <string name="widget_single_focus_desc">Direct shortcut to Focus in Thalab</string>
     <string name="widget_single_notes_label">Quick notes</string>
     <string name="widget_single_notes_desc">Direct shortcut to Quick notes in Thalab</string>
-    <string name="widget_single_students_label">Students</string>
-    <string name="widget_single_students_desc">Direct shortcut to Students in Thalab</string>
-    <string name="widget_single_qr_label">QR</string>
-    <string name="widget_single_qr_desc">Direct shortcut to QR in Thalab</string>
 </resources>

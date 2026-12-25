@@ -5,7 +5,7 @@
 // الشامل + الخزنة U2 + المواقيت U3 + المصحف U4 + رفيق U5:
 // هجري/رمضان/أذكار/قبلة/سبحة/رئيسية رفيق + إشعارات U6). أي نص
 // واجهة جديد يروح ARB عربي+إنجليزي معًا. الخزنة القديمة حُذفت
-// نهائيًا (جيب الثعلب السري بدلها) فلا ملف خارج القائمة.
+// نهائيًا (خزنة الثعلب السرية بدلها) فلا ملف خارج القائمة.
 //
 // قائمة السماح المقصودة فقط:
 // - كلمات بحث سجل «المزيد» (keywords): عربية وإنجليزية بالتصميم
@@ -78,7 +78,7 @@ const _extractedFiles = [
   // G4: لوحاتي موطّنة من اليوم الأول.
   'lib/features/media/gallery_collage.dart',
   'lib/features/media/gallery_collage_screen.dart',
-  // جيب الثعلب السري (القديمة محذوفة): شاشة وأجزاؤها + مساعدات +
+  // خزنة الثعلب السرية (القديمة محذوفة): شاشة وأجزاؤها + مساعدات +
   // منتقي + نماذج/مخزن/بحث.
   'lib/features/more/vault2/vault2_screen.dart',
   'lib/features/more/vault2/vault2_lock_part.dart',
@@ -251,7 +251,6 @@ const _extractedFiles = [
   // U10: المشترك المتبقي (ملاحظات إصدار من ARB، وملفات بيانات/تطبيع/
   // كلمات بحث مقصودة بقائمة السماح أدناه).
   'lib/core/release_notes.dart',
-  'lib/core/study_habits_logic.dart',
   'lib/core/arabic_text.dart',
   'lib/core/user_gender.dart',
   'lib/core/settings_map.dart',
@@ -540,8 +539,8 @@ void main() {
         expect(_arabic.hasMatch(t.titleFor(en)), isFalse, reason: t.id);
         expect(_arabic.hasMatch(t.subtitleFor(en)), isFalse, reason: t.id);
       }
-      expect(MoreRegistry.byId('vault')!.titleFor(ar), 'جيب الثعلب السري');
-      expect(MoreRegistry.byId('vault')!.titleFor(en), 'The Fox Secret Pocket');
+      expect(MoreRegistry.byId('vault')!.titleFor(ar), 'خزنة الثعلب السرية');
+      expect(MoreRegistry.byId('vault')!.titleFor(en), 'The Secret Fox Vault');
     });
   });
 
@@ -578,7 +577,7 @@ void main() {
     final en = lookupAppLocalizations(const Locale('en'));
 
     test('العربي مطابق للنصوص الأصلية والإنجليزي بلا عربية', () {
-      expect(ar.vaultTitle, 'جيب الثعلب السري');
+      expect(ar.vaultTitle, 'خزنة الثعلب السرية');
       expect(ar.vaultWipeTitle, 'مسح الخزنة؟');
       expect(ar.vaultPinReenter, 'أعد إدخال الرقم للتأكيد');
       expect(ar.vaultWrongPinAttempts(3), 'الرقم غير صحيح (3 محاولات متبقية)');
@@ -586,7 +585,7 @@ void main() {
         ar.vaultDeleteBody('سرّي'),
         '«سرّي» هيتحذف نهائياً. لا يمكن التراجع.',
       );
-      expect(en.vaultTitle, 'Fox Secret Pocket');
+      expect(en.vaultTitle, 'Secret Fox Vault');
       expect(en.vaultWrongPinAttempts(1), 'Wrong PIN (1 attempt left)');
       expect(en.vaultWrongPinAttempts(3), 'Wrong PIN (3 attempts left)');
       expect(en.vaultImportedCount(2), '2 files encrypted and saved ✓');

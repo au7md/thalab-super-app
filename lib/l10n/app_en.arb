@@ -32,7 +32,7 @@
   "onboardingFeatureAudioTitle": "Audio",
   "onboardingFeatureAudioDesc": "Player and recorder",
   "onboardingFeatureMoreTitle": "More",
-  "onboardingFeatureMoreDesc": "Your tools and secret pocket",
+  "onboardingFeatureMoreDesc": "Your tools and secret vault",
   "onboardingAboutTitle": "What shall we call you?",
   "onboardingNameQuestion": "Your name (optional)",
   "onboardingNameHint": "e.g. Ahmed",
@@ -63,7 +63,7 @@
   "onboardingDoorRafiqDetail": "The scanned Mushaf, adhkar, tasbih, qibla, calendar, Ramadan — and the Rafiqi card orders your day around your prayers.",
   "onboardingDoorGalleryDetail": "Your photos and videos with editing, organizing, and sharing, plus device volume by gesture in video.",
   "onboardingDoorAudioDetail": "A real device player from notifications, and a voice recorder with cutting, editing, and clear waveforms.",
-  "onboardingDoorMoreDetail": "Students corner, focus oasis, the fox secret pocket, QR, small tools, backup, sharing, profile, and settings.",
+  "onboardingDoorMoreDetail": "The secret fox vault, quick notes, alarm, small tools, backup, sharing, profile, and settings.",
   "onboardingKeyName": "Second key · Your name on the door",
   "onboardingKeyPerms": "Third key · No hassle",
   "onboardingKeyReady": "Your house is ready",
@@ -181,14 +181,11 @@
   "widgetShortcutMore": "More",
   "widgetShortcutQibla": "Qibla",
   "widgetShortcutCalendar": "Calendar",
-  "widgetShortcutQr": "QR",
   "widgetShortcutMusic": "Audio",
   "widgetShortcutRecitations": "Recitations",
   "widgetShortcutSadaqah": "Sadaqah",
   "widgetShortcutAlarm": "Alarm",
-  "widgetShortcutFocus": "Focus",
   "widgetShortcutNotes": "Quick notes",
-  "widgetShortcutStudents": "Students",
   "widgetCustomRamadanSection": "Ramadan widget",
   "widgetCustomShowRamadanDua": "Dua line",
   "widgetCustomReset": "Reset to approved navy",
@@ -329,88 +326,6 @@
   "musicAlbum": "Album",
   "musicSortByArtist": "By artist",
   "musicSortByAlbum": "By album",
-  "qrKindText": "Text",
-  "qrKindUrl": "Link",
-  "qrKindWifi": "Wi-Fi",
-  "qrKindContact": "Contact",
-  "qrTextLabel": "Text",
-  "qrTextHint": "Type any text…",
-  "qrUrlLabel": "Link",
-  "qrUrlHint": "example.com",
-  "qrWifiSsid": "Network name (SSID)",
-  "qrWifiPassword": "Network password",
-  "qrWifiSecurity": "Security type",
-  "qrWifiWpa": "WPA/WPA2",
-  "qrWifiWep": "WEP",
-  "qrWifiNone": "No password",
-  "qrWifiHidden": "Hidden network",
-  "qrWifiHiddenSub": "Turn on if the network name does not show in search",
-  "qrContactName": "Name",
-  "qrContactPhone": "Phone number",
-  "qrContactEmail": "Email",
-  "qrContactOrg": "Organization / company",
-  "qrContactUrl": "Website",
-  "qrPreviewEmpty": "Type your content and the code appears here instantly",
-  "qrPreviewSemantics": "Scannable QR code: {title}",
-  "@qrPreviewSemantics": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "qrErrorEmpty": "Content is empty — type something first",
-  "qrErrorInvalidUrl": "That link is not valid — check its format",
-  "qrErrorMissingSsid": "Enter the Wi-Fi network name",
-  "qrErrorMissingWifiPassword": "Enter the network password or choose “No password”",
-  "qrErrorMissingContactName": "Enter the contact name",
-  "qrErrorInvalidEmail": "That email address is not valid",
-  "qrErrorTooLong": "Content is longer than one code can hold — shorten it or lower error correction",
-  "qrStyleTitle": "Style & quality",
-  "qrModuleSquare": "Squares",
-  "qrModuleRounded": "Soft corners",
-  "qrColorLabel": "Code color",
-  "qrColorBlack": "Black",
-  "qrColorNavy": "Navy",
-  "qrColorGreen": "Dark green",
-  "qrColorBrown": "Brown",
-  "qrColorPurple": "Dark purple",
-  "qrStyleHint": "The background stays white and colors stay dark, so any scanner reads the code reliably.",
-  "qrErrorLevelLabel": "Error correction",
-  "qrLevelLow": "Low",
-  "qrLevelMedium": "Medium",
-  "qrLevelQuartile": "High",
-  "qrLevelHigh": "Highest",
-  "qrLevelHint": "Higher levels survive scratches and covering better, but make the code denser.",
-  "qrExportSize": "Image size",
-  "qrShareImage": "Share image",
-  "qrSaveImage": "Save to gallery",
-  "qrCopyPayload": "Copy content",
-  "qrSaveToHistory": "Save to history",
-  "qrFavorite": "Add to favorites",
-  "qrUnfavorite": "Remove from favorites",
-  "qrSavedToHistory": "Saved to history ✓",
-  "qrSavedToGallery": "Image saved to the Thalab album ✓",
-  "qrSaveFailed": "Could not save the image — check photo permission and try again",
-  "qrShareFailed": "Could not share the image, please try again",
-  "qrCopied": "Content copied ✓",
-  "qrHistoryTitle": "History",
-  "qrFavoritesTitle": "Favorites",
-  "qrHistoryEmpty": "No saved codes yet — make one and save it to see it here.",
-  "qrHistoryPrivacy": "History stays on your device only and is excluded from backups (it may hold Wi-Fi passwords).",
-  "qrClearHistory": "Clear history",
-  "qrClearHistoryTitle": "Clear all history?",
-  "qrClearHistoryBody": "All saved and favorite codes will be deleted from this device.",
-  "qrDeleteEntry": "Delete from history",
-  "qrCharsCount": "{count} characters",
-  "@qrCharsCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "qrLocalNote": "The code is made entirely on your device, with no internet and no data sent anywhere.",
   "qiblaTitle": "Qibla direction",
   "qiblaEnableGps": "Please enable location (GPS) or pick your city from the list",
   "qiblaSavedLocation": "Your saved location",
@@ -761,95 +676,6 @@
   "galleryShareFailed": "Could not prepare files for sharing",
   "galleryTrashItemVideo": "Video in trash",
   "galleryTrashItemImage": "Image in trash",
-  "focusTitle": "Focus Oasis (Pomodoro)",
-  "focusTodayGoal": "Today: {today} of {goal} min",
-  "@focusTodayGoal": {
-    "placeholders": {
-      "today": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "focusGoalReached": "Daily focus goal reached",
-  "focusGeneral": "General focus (no subject)",
-  "focusStudySubject": "📚 Study: {name}",
-  "@focusStudySubject": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "focusWorkSession": "Work session (minutes)",
-  "focusBreak": "Break (minutes)",
-  "focusMinutesShort": "{minutes} min",
-  "@focusMinutesShort": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "focusPhaseWork": "Focus",
-  "focusPhaseBreak": "Break",
-  "focusPhaseLongBreak": "Long break",
-  "focusSessionsThisRun": "Sessions this run: {count}",
-  "@focusSessionsThisRun": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "focusStart": "Start",
-  "focusPause": "Pause",
-  "focusResume": "Resume",
-  "focusReset": "Reset",
-  "focusFinishEarly": "Finish session now",
-  "focusSkipBreak": "Skip break",
-  "focusTimerNote": "The timer runs to a fixed deadline with a finish alert and vibration even in the background; if the app is closed a finished session is counted once when you return.",
-  "focusTimerSemantics": "{phase}, {time} remaining",
-  "@focusTimerSemantics": {
-    "placeholders": {
-      "phase": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "focusStatsTitle": "Focus statistics",
-  "focusStatTodaySessions": "Sessions today",
-  "focusStatWeek": "Minutes, last 7 days",
-  "focusStatStreak": "Focus streak (days)",
-  "focusStatTotal": "Total (sessions / minutes)",
-  "focusStatBestDay": "Best day (minutes)",
-  "focusStatLongestStreak": "Longest streak (days)",
-  "focusLast7Days": "Last 7 days",
-  "focusDayBarSemantics": "{day}: {minutes} minutes",
-  "@focusDayBarSemantics": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "focusNoHistory": "No sessions in the daily log yet — finish your first session and your stats and streak will appear here.",
-  "focusHistoryNote": "The daily log starts with your first session after this update; the overall total includes your older sessions.",
-  "focusWeekdayMon": "Monday",
-  "focusWeekdayTue": "Tuesday",
-  "focusWeekdayWed": "Wednesday",
-  "focusWeekdayThu": "Thursday",
-  "focusWeekdayFri": "Friday",
-  "focusWeekdaySat": "Saturday",
-  "focusWeekdaySun": "Sunday",
   "notifHubTitle": "Notifications center",
   "notifActiveCount": "Adhan on for {active} of 5 prayers",
   "notifNextAdhan": "Next adhan: {prayer} {time} • {relative}",
@@ -1084,82 +910,6 @@
   "editorCropHandle": "Crop handle: drag to resize the crop frame",
   "editorCropMove": "Crop frame: drag to move it",
   "commonAdd": "Add",
-  "studentsTitle": "Student hub",
-  "studentsPomodoroTooltip": "Study timer (Pomodoro)",
-  "studentsTabGoals": "Goals",
-  "studentsTabSchedule": "Schedule",
-  "studentsTabGpa": "GPA calculator",
-  "studentsTabCards": "Flashcards",
-  "studentsAddSubject": "Add subject",
-  "studentsSubjectNameHint": "Subject name (e.g. GIS, plane surveying)",
-  "studentsTargetHours": "Target hours",
-  "studentsAddExam": "Add exam",
-  "studentsExamNameHint": "Subject / exam name",
-  "studentsPickDate": "Pick a date",
-  "studentsUpcomingExams": "Upcoming exams",
-  "studentsPastExams": "Past exams",
-  "studentsNoExams": "No exams recorded",
-  "studentsDeleteExam": "Delete exam",
-  "studentsExamToday": "Today",
-  "studentsExamTomorrow": "Tomorrow",
-  "studentsDaysUnit": "days",
-  "studentsExamInDays": "In {days} days",
-  "studentsEmptyTitle": "Start your study journey 📚",
-  "studentsEmptySubtitle": "Add your subjects, set target study hours, and link them straight to the Pomodoro timer.",
-  "studentsDeleteSubject": "Delete subject",
-  "studentsDeleteSubjectTitle": "Delete subject?",
-  "studentsDeleteSubjectBody": "Progress for “{name}” will be permanently deleted.",
-  "studentsDoneOfTarget": "{done} of {target} hours done",
-  "studentsStartFocus": "Start a focus session for this subject",
-  "studentsMinutesShort": "{value} min",
-  "studentsHoursShort": "{value} h",
-  "studentsHoursMinutesShort": "{hours} h {minutes} min",
-  "studentsDaySat": "Saturday",
-  "studentsDaySun": "Sunday",
-  "studentsDayMon": "Monday",
-  "studentsDayTue": "Tuesday",
-  "studentsDayWed": "Wednesday",
-  "studentsDayThu": "Thursday",
-  "studentsDayFri": "Friday",
-  "studentsScheduleHint": "Add a class or task for {day}... (start with a time like 09:00 to sort)",
-  "studentsAddTask": "Add task",
-  "studentsNoTasksDay": "No tasks for {day}",
-  "studentsNoTasksSubtitle": "Add your classes and tasks and follow them day by day.",
-  "studentsDeleteTask": "Delete task",
-  "studentsGpaSemester": "This semester's GPA",
-  "studentsGpaCumulative": "Expected cumulative GPA",
-  "studentsGpaSemesterCredits": "{credits} credits this semester",
-  "studentsGpaSemesterPart": "Semester: {gpa}",
-  "studentsGpaPrevTitle": "Previous GPA (optional, for cumulative)",
-  "studentsGpaPrevCredits": "Previously earned credits",
-  "studentsGpaPrevValue": "Your previous GPA",
-  "studentsGpaPrevInvalid": "Enter credits above zero and a GPA between 0 and 4 to compute the cumulative.",
-  "studentsGpaCourseName": "Subject name",
-  "studentsGpaCourseFallback": "Subject {number}",
-  "studentsGpaCreditsUnit": "{credits} cr",
-  "studentsGpaCreditsLabel": "Credit hours",
-  "studentsGpaGradeLabel": "Grade",
-  "studentsGpaAddCourse": "Add subject",
-  "studentsGpaNote": "Saved automatically on your device. Cumulative = (previous GPA × its credits + semester GPA × its credits) ÷ total credits. Grade scale is out of 4.0.",
-  "studentsCardsEmptyTitle": "No cards yet",
-  "studentsCardsEmptySubtitle": "Add a card with a question and its answer, and review by flipping until you know it.",
-  "studentsCardsAdd": "Add card",
-  "studentsCardsFront": "Front (question)",
-  "studentsCardsBack": "Back (answer)",
-  "studentsCardsKnownCount": "You know {known} of {total} cards",
-  "studentsCardsStudy": "Start review",
-  "studentsCardsShuffle": "Shuffle cards",
-  "studentsCardsFlipHint": "Tap to flip the card",
-  "studentsCardsShowAnswer": "Show answer",
-  "studentsCardsShowQuestion": "Show question",
-  "studentsCardsKnow": "I know it ✓",
-  "studentsCardsDontKnow": "Not yet",
-  "studentsCardsNext": "Next card",
-  "studentsCardsPrev": "Previous card",
-  "studentsCardsPosition": "Card {current} of {total}",
-  "studentsCardsDelete": "Delete card",
-  "studentsCardsKnownBadge": "Known",
-  "studentsCardsResetKnown": "Reset known marks",
   "vaultSearchClear": "Clear search",
   "vaultSearchResultsCount": "{count} results in the vault",
   "@vaultSearchResultsCount": {
@@ -1675,8 +1425,6 @@
   "quickPlaylists": "Playlists",
   "quickFolders": "Folders",
   "quickRecordings": "Recordings",
-  "quickStudents": "Students' corner",
-  "quickFocus": "Focus oasis",
   "quickVault": "Vault",
   "navShortcutsTitle": "{section} shortcuts",
   "@navShortcutsTitle": {
@@ -1874,25 +1622,19 @@
   "hubTagPersonal": "Personal",
   "hubQuickNoteTitle": "Quick note",
   "hubFutureMessageTitle": "Message to the future",
-  "moreToolStudentHubTitle": "Student corner",
-  "moreToolStudentHubSubtitle": "Goals, schedule, and a GPA calculator",
-  "moreToolFocusTitle": "Focus oasis",
-  "moreToolFocusSubtitle": "Pomodoro with timer and finish alert",
-  "moreToolVaultTitle": "The Fox Secret Pocket",
+  "moreToolVaultTitle": "The Secret Fox Vault",
   "moreToolVaultSubtitle": "Notes, photos, files, and capsules — one PIN",
   "moreToolAgeTitle": "Age calculator",
   "moreToolAgeSubtitle": "Your age in years, months, and days",
   "moreToolPasswordTitle": "Passwords",
   "moreToolPasswordSubtitle": "Strong password generator",
-  "moreToolQrTitle": "QR code maker",
-  "moreToolQrSubtitle": "Text, link, Wi-Fi, and contact — on your device",
   "moreToolBackupTitle": "Backup",
   "moreToolBackupSubtitle": "Export and restore your data (excluding the vault)",
   "moreHubThemeLightTooltip": "Light mode",
   "moreHubThemeDarkTooltip": "Dark mode",
   "moreHubToolbox": "Toolbox",
   "moreHubShareApp": "Share the app",
-  "moreHubShareText": "Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Fox Secret Pocket, gallery and audio, focus oasis and study tools. Most features work offline.\nGet it here: https://au7md.github.io/thalab/",
+  "moreHubShareText": "Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Secret Fox Vault, gallery and audio, notes, alarm and small tools. Most features work offline.\nGet it here: https://au7md.github.io/thalab/",
   "moreHubShareSubject": "The Thalab app",
   "moreHubGreetingWithName": "{greeting}, {name}",
   "@moreHubGreetingWithName": {
@@ -1905,27 +1647,8 @@
       }
     }
   },
-  "moreHubModuleSubjects": "{count} subjects • {percent}%",
-  "@moreHubModuleSubjects": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubModuleFocusToday": "{minutes} min today",
-  "@moreHubModuleFocusToday": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "commonSemanticSeparator": ", ",
-  "vaultTitle": "Fox Secret Pocket",
+  "vaultTitle": "Secret Fox Vault",
   "vaultBiometricReason": "Unlock the vault",
   "vaultEnterPinToOpen": "Enter your PIN to open the vault",
   "vaultPinReenter": "Re-enter the PIN to confirm",
@@ -3834,15 +3557,6 @@
   "profileGender": "Gender",
   "profileMale": "Male",
   "profileFemale": "Female",
-  "profileFocusGoal": "Target focus goal:",
-  "profileFocusGoalMinutes": "{minutes} minutes",
-  "@profileFocusGoalMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "profileSaveChanges": "Save new changes",
   "licensesFontAmiri": "Amiri font",
   "licensesFontAmiriQuran": "Amiri Quran font",
@@ -3874,7 +3588,6 @@
   "backupShareSubject": "Backup - Thalab app",
   "backupCopied": "Data copied to clipboard ✓ (auto-cleared after two minutes)",
   "backupCreateFailed": "Could not create the backup",
-  "backupSummarySubjects": "Subjects",
   "backupRestoreAction": "Restore",
   "backupPasteFirst": "Paste the backup file content first",
   "backupImportTooLarge": "The backup content is larger than the allowed limit (10 MB) — nothing was restored",
@@ -3893,7 +3606,7 @@
   "backupTitle": "Backup",
   "backupDataSafe": "Your data is safe",
   "backupNoneThisSession": "No backup created in this session yet",
-  "backupIncludes": "Includes: profile, statistics, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Fox Secret Pocket: it is encrypted with your PIN, and the backup uses its own password. The pocket has its own encrypted export.",
+  "backupIncludes": "Includes: profile, statistics, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Secret Fox Vault: it is encrypted with your PIN, and the backup uses its own password. The vault has its own encrypted export.",
   "backupUnencryptedWarning": "\nWarning: the backup is unencrypted and may include your saved location and birth date if you entered them. Keep it somewhere safe and share it only with yourself.",
   "backupShareFile": "Share file",
   "backupCopyToClipboard": "Copy to clipboard",
@@ -5450,16 +5163,10 @@
   "rafiqiTasbihPhrase7": "SubhanAllahi wa bihamdih, SubhanAllahil-Azim",
   "rafiqiTasbihPhrase8": "La hawla wa la quwwata illa billah",
   "moreSmallToolsTitle": "Small tools",
-  "qrCornerTitle": "QR corner",
   "ageDeleteBirthDate": "Delete saved birth date",
   "passwordClipboardClears": "It will be cleared from the clipboard after a minute",
-  "focusWorkDoneTitle": "Focus session done",
-  "focusWorkDoneBody": "Well done, take your break",
-  "focusBreakDoneTitle": "Break over",
-  "focusBreakDoneBody": "Ready for a new session?",
-  "focusNotifChannelName": "Focus timer",
-  "pocketExport": "Encrypted pocket export",
-  "pocketImport": "Import encrypted pocket",
+  "pocketExport": "Encrypted vault export",
+  "pocketImport": "Import encrypted vault",
   "profileBio": "Bio",
   "profileMoodTitle": "Fox expression",
   "profileMoodLaughing": "Laughing",
@@ -5488,257 +5195,8 @@
   "profileIdCardBrand": "Althalab — ID card",
   "profileIdCardShare": "Share ID card",
   "profileIdCardShareFailed": "Could not share the ID card",
-  "studentsMarkTaskDone": "Mark task done today",
-  "studentsMarkTaskUndone": "Mark task not done today",
   "settingsAccentApply": "Apply color",
   "settingsAccentActive": "Current color",
-  "studentsUndo": "Undo",
-  "studentsSummarySubjects": "Subjects: {count}",
-  "@studentsSummarySubjects": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsSummaryProgress": "Done {done} of {target}",
-  "@studentsSummaryProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsNearestExam": "Nearest exam: {name} ({when})",
-  "@studentsNearestExam": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsEditSubject": "Edit subject",
-  "studentsSubjectExists": "A subject with this name already exists",
-  "studentsEditExam": "Edit exam",
-  "studentsExamDeleted": "Exam deleted",
-  "studentsSearchSubjects": "Search your subjects…",
-  "studentsNoSearchResults": "No matches for your search",
-  "studentsSortLabel": "Sort",
-  "studentsSortOriginal": "As added",
-  "studentsSortProgress": "Least progress first",
-  "studentsSortName": "By name",
-  "studentsAdjustStep": "Adjust step",
-  "studentsAdjustMinus": "Subtract {minutes} minutes",
-  "@studentsAdjustMinus": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsAdjustPlus": "Add {minutes} minutes",
-  "@studentsAdjustPlus": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsRemainingOfTarget": "{remaining} left",
-  "@studentsRemainingOfTarget": {
-    "placeholders": {
-      "remaining": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsSubjectDoneBadge": "Goal complete ✓",
-  "studentsToday": "Today",
-  "studentsWeekOverview": "Your week: {tasks} tasks across {days} days",
-  "@studentsWeekOverview": {
-    "placeholders": {
-      "tasks": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsTodayProgress": "Today: {done} of {total} done",
-  "@studentsTodayProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsTaskTime": "Time (optional)",
-  "studentsTaskNoTime": "No time",
-  "studentsCopyDay": "Copy this day's tasks to…",
-  "studentsCopiedTasks": "Copied {count} tasks to {day}",
-  "@studentsCopiedTasks": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsEditTask": "Edit task",
-  "studentsTaskDeleted": "Task deleted",
-  "studentsGpaPoints": "Semester points: {points}",
-  "@studentsGpaPoints": {
-    "placeholders": {
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsGpaTargetTitle": "Cumulative GPA target",
-  "studentsGpaTargetHint": "GPA you want",
-  "studentsGpaNeeded": "You need a semester GPA of at least {gpa} to reach {target}",
-  "@studentsGpaNeeded": {
-    "placeholders": {
-      "gpa": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsGpaTargetReached": "Your target is already met by the expected GPA",
-  "studentsGpaTargetImpossible": "Not possible this semester: it would need a GPA above 4.00",
-  "studentsGpaTargetInvalid": "Enter a target between 0 and 4 and valid previous credits to compute what's needed",
-  "studentsGpaNoCourses": "No courses yet — add one to start",
-  "studentsGpaClearAll": "Clear all courses",
-  "studentsGpaCleared": "Semester courses cleared",
-  "studentsGpaDuplicateCourse": "Duplicate course",
-  "studentsCardsEdit": "Edit card",
-  "studentsCardsBulkAdd": "Bulk add",
-  "studentsCardsBulkHint": "One card per line: question | answer",
-  "studentsCardsBulkAdded": "Added {count} cards",
-  "@studentsCardsBulkAdded": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "studentsCardsBulkNone": "No valid lines: write “question | answer” on each line",
-  "studentsCardsStudyUnknown": "Review not-known only",
-  "studentsCardsReverse": "Reverse (answer first)",
-  "studentsCardsSearch": "Search your cards…",
-  "studentsCardsFilterKnown": "Known",
-  "studentsCardsFilterUnknown": "Not known yet",
-  "studentsCardsDeleted": "Card deleted",
-  "studentsCardsAllKnown": "All your cards are known ✓",
-  "studentsCardsSessionResult": "This round: knew {known}, didn't know {unknown}",
-  "@studentsCardsSessionResult": {
-    "placeholders": {
-      "known": {
-        "type": "String"
-      },
-      "unknown": {
-        "type": "String"
-      }
-    }
-  },
-  "focusCustomMinutes": "Custom",
-  "focusCustomWorkTitle": "Custom session length (minutes)",
-  "focusCustomBreakTitle": "Custom break length (minutes)",
-  "focusCustomizeTitle": "Customize the oasis",
-  "focusLongBreak": "Long break (minutes)",
-  "focusSessionsPerCycle": "Sessions before the long break",
-  "focusSessionGoal": "Session goal for this run",
-  "focusSessionGoalNone": "No goal",
-  "focusSessionGoalProgress": "Run goal: {done} of {goal} sessions",
-  "@focusSessionGoalProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "focusSessionGoalReached": "Run session goal reached ✓",
-  "focusCycleProgress": "Cycle: {done} of {total} sessions",
-  "@focusCycleProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "focusElapsedOfTotal": "{elapsed} of {total} elapsed",
-  "@focusElapsedOfTotal": {
-    "placeholders": {
-      "elapsed": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "focusEndsAt": "Ends at {time}",
-  "@focusEndsAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "focusDailyGoalEdit": "Daily goal (minutes)",
-  "focusAutoStartBreak": "Start break automatically",
-  "focusAutoStartWork": "Start next session automatically",
-  "focusFinishSound": "Sound when finished",
-  "focusFinishVibration": "Vibration when finished",
-  "focusKeepAwake": "Keep screen on during the session",
-  "focusDndTitle": "Silence notifications while focusing",
-  "focusDndNote": "Turns on Android's real Do Not Disturb during work sessions only and restores it on pause, break, or finish. Alarms and whatever your system settings allow may still come through, and the session-end alert itself may arrive silently.",
-  "focusDndNeedsAccess": "Needs Do Not Disturb access from system settings",
-  "focusDndOpenSettings": "Open permission settings",
-  "focusDndActiveNow": "Do Not Disturb is on for this session",
-  "focusDndUnavailable": "Not available on this device/system",
-  "focusStatMonth": "Minutes, last 30 days",
-  "focusStatAvgSession": "Average session (minutes)",
-  "focusStatAvgActiveDay": "Average active day (minutes)",
-  "focusStatGoalDays": "Goal days (last 7)",
-  "focusStatWeekDeltaUp": "This week is {minutes} min above last week",
-  "@focusStatWeekDeltaUp": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "focusStatWeekDeltaDown": "This week is {minutes} min below last week",
-  "@focusStatWeekDeltaDown": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "focusStatWeekDeltaSame": "This week matches last week",
   "moreHubShareSubtitle": "Share Thalab with someone you love",
   "moreSadaqahTitle": "Ongoing charity",
   "moreSadaqahSubtitle": "A good deed whose effect lasts",
@@ -6031,16 +5489,6 @@
       }
     }
   },
-  "focusCustomizeSubtitle": "Cycle, auto-start, alerts and calm",
-  "focusStatsSubtitle": "Your streak, minutes and goal days",
-  "focusGroupTimeCycle": "Time and cycle",
-  "focusGroupAutoStart": "Auto-start",
-  "focusGroupAlertsCalm": "Alerts and calm",
-  "focusRange7": "7 days",
-  "focusRange30": "30 days",
-  "focusRangeAll": "All",
-  "focusStatAllMinutes": "Minutes, all time",
-  "focusStatGoalDaysRange": "Goal days",
   "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
   "sadaqahSeedTitle": "Today's seed",
   "sadaqahWeekPath": "Your path this week",
@@ -6094,15 +5542,13 @@
   "settingsTextSizeLargest": "Largest",
   "settingsReduceMotion": "Reduce motion",
   "settingsReduceMotionSub": "Calmer, shorter motion in the app, on top of your device setting",
-  "settingsVaultOpenTitle": "Secret fox pocket",
+  "settingsVaultOpenTitle": "Secret fox vault",
   "settingsVaultOpenSub": "Your accounts, notes, files and capsules behind their lock",
-  "settingsFocusTitle": "Focus oasis",
-  "settingsFocusSub": "The focus timer, its customization and stats, in its place",
   "settingsGroupAppearanceSub": "Mode, color, font, text size and widgets",
   "settingsGroupLanguageSub": "Arabic or English, with confirmation",
   "settingsGroupNotificationsSub": "Adhan, adhkar and notifications",
-  "settingsGroupDataSub": "Backup, pocket and privacy",
-  "settingsGroupExperienceSub": "Haptics, motion, updates and focus",
+  "settingsGroupDataSub": "Backup, vault and privacy",
+  "settingsGroupExperienceSub": "Haptics, motion and updates",
   "settingsGroupAboutSub": "Sources, licenses, help and version",
   "vaultOpenSubtitleMinutes": "{minutes, plural, =1{Open now — locks after 1 idle minute} other{Open now — locks after {minutes} idle minutes}}",
   "@vaultOpenSubtitleMinutes": {
@@ -6117,7 +5563,7 @@
   "vaultSettingsDanger": "Danger zone",
   "vaultBioSettingsSub": "Optional only — never enabled without your request",
   "vaultAutoLock": "Auto-lock",
-  "vaultAutoLockSub": "The pocket locks after this idle time",
+  "vaultAutoLockSub": "The vault locks after this idle time",
   "vaultAutoLockMinutes": "{minutes} min",
   "@vaultAutoLockMinutes": {
     "placeholders": {
@@ -6537,5 +5983,43 @@
   "onboardingTourBubbleAllReady": "All ready! Let's go in and start 🎉",
   "onboardingTourArrivalTitle": "We made it!",
   "onboardingTourArrivalSub": "Everything is ready: your sections, your name and font, and the keys you opened yourself.",
-  "onboardingTourEnterApp": "Enter Thalab"
+  "onboardingTourEnterApp": "Enter Thalab",
+  "moreNotesTitleHint": "Title",
+  "moreNotesFilterAll": "All",
+  "moreNotesFilterPinned": "Pinned",
+  "moreNotesFilterReminders": "Reminders",
+  "moreNotesFilterLabels": "Labels",
+  "moreNotesFilterArchive": "Archive",
+  "moreNotesOthers": "Others",
+  "moreNotesArchive": "Archive",
+  "moreNotesUnarchive": "Unarchive",
+  "moreNotesArchived": "Note archived",
+  "moreNotesUnarchived": "Restored from archive",
+  "moreNotesColor": "Note color",
+  "moreNotesLabelAdd": "Add label",
+  "moreNotesLabelHint": "Label name",
+  "moreNotesReminder": "Reminder",
+  "moreNotesReminderSet": "Reminder set",
+  "moreNotesReminderChange": "Change reminder",
+  "moreNotesReminderClear": "Remove reminder",
+  "moreNotesReminderChannel": "Note reminders",
+  "moreNotesReminderTitle": "Note reminder",
+  "moreNotesChecklist": "Checklist",
+  "moreNotesChecklistAdd": "Add item",
+  "moreNotesChecklistItemHint": "New item",
+  "moreNotesToChecklist": "Turn into checklist",
+  "moreNotesToText": "Turn into text",
+  "moreNotesEmptyPinned": "No pinned notes",
+  "moreNotesEmptyReminders": "No reminders",
+  "moreNotesEmptyLabels": "No labels yet",
+  "moreNotesEmptyArchive": "No archived notes",
+  "moreNotesEdited": "Edited {date}",
+  "@moreNotesEdited": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSummaryNotes": "Notes"
 }

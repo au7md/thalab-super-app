@@ -18,7 +18,8 @@ class AlarmScreen extends StatefulWidget {
 }
 
 class _AlarmScreenState extends State<AlarmScreen> {
-  static const _accent = Color(0xFF2C4470);
+  /// كحلي هوية المنبّه: نفس لون بطاقته في «المزيد».
+  static const _accent = MoreCornerColors.alarm;
   List<FoxAlarm> _alarms = const [];
   AlarmSettings _settings = const AlarmSettings();
   List<AlarmHistoryEvent> _history = const [];
@@ -309,8 +310,8 @@ class _AlarmScreenState extends State<AlarmScreen> {
       floatingActionButton: FloatingActionButton(
         key: const ValueKey('alarm-add'),
         onPressed: () => _edit(),
-        backgroundColor: ThalabPalette.accent(context),
-        foregroundColor: ThalabPalette.onAccent(context),
+        backgroundColor: _accent,
+        foregroundColor: Colors.white,
         child: const Icon(Icons.add_rounded, size: 30),
       ),
       body: SafeArea(
@@ -319,6 +320,8 @@ class _AlarmScreenState extends State<AlarmScreen> {
             MoreCornerHeader(
               title: l10n.alarmTitle,
               subtitle: l10n.alarmSubtitleCalm,
+              accent: _accent,
+              foxAsset: 'assets/images/onboarding/fox_wave.webp',
               action: IconButton(
                 tooltip: l10n.alarmSystem,
                 onPressed: _openSystem,
@@ -841,14 +844,16 @@ class _AlarmSystemScreenState extends State<AlarmSystemScreen> {
         : _averageTime(stopped.take(14).toList());
     return MoreCornerScaffold(
       title: l10n.alarmSystem,
+      accent: MoreCornerColors.alarm,
+      foxAsset: 'assets/images/onboarding/fox_wave.webp',
       bottomBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(20, 8, 20, 14),
         child: FilledButton(
           onPressed: () => Navigator.pop(context, _settings),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
-            backgroundColor: ThalabPalette.accent(context),
-            foregroundColor: ThalabPalette.onAccent(context),
+            backgroundColor: MoreCornerColors.alarm,
+            foregroundColor: Colors.white,
           ),
           child: Text(l10n.commonSave),
         ),
@@ -856,7 +861,7 @@ class _AlarmSystemScreenState extends State<AlarmSystemScreen> {
       children: [
         MoreCornerSettingRow(
           icon: Icons.beach_access_rounded,
-          accent: const Color(0xFF2C4470),
+          accent: MoreCornerColors.alarm,
           title: l10n.alarmVacation,
           subtitle: _settings.vacationUntil == null
               ? l10n.alarmVacationSub
@@ -879,7 +884,7 @@ class _AlarmSystemScreenState extends State<AlarmSystemScreen> {
         const SizedBox(height: 10),
         MoreCornerSettingRow(
           icon: Icons.bedtime_rounded,
-          accent: const Color(0xFF2C4470),
+          accent: MoreCornerColors.alarm,
           title: l10n.alarmBedtime,
           subtitle: l10n.alarmBedtimeSub(_settings.bedtimeHours.toString()),
           trailing: Switch(
@@ -983,7 +988,7 @@ class _AlarmSystemScreenState extends State<AlarmSystemScreen> {
       padding: const EdgeInsets.all(14),
       decoration: moreCornerCardDecoration(
         context,
-        accent: const Color(0xFF2C4470),
+        accent: MoreCornerColors.alarm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

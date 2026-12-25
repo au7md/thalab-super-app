@@ -171,19 +171,10 @@ object ThalabShortcutCatalog {
             ThalabLocale.pick(context, "المنبّه", "Alarm"),
             "alarm", R.drawable.widget_navy_ic_alarm
         )
-        "focus" -> ThalabShortcut(
-            ThalabLocale.pick(context, "واحة التركيز", "Focus"),
-            "focus", R.drawable.widget_navy_ic_focus
-        )
         "notes" -> ThalabShortcut(
             ThalabLocale.pick(context, "ملاحظات سريعة", "Quick notes"),
             "notes", R.drawable.widget_navy_ic_notes
         )
-        "students" -> ThalabShortcut(
-            ThalabLocale.pick(context, "ركن الطلاب", "Students"),
-            "students", R.drawable.widget_navy_ic_students
-        )
-        "qr" -> ThalabShortcut("QR", "qr", R.drawable.widget_navy_ic_qr)
         "music" -> ThalabShortcut(
             ThalabLocale.pick(context, "الصوتيات", "Audio"),
             "music", R.drawable.widget_navy_ic_music
@@ -237,10 +228,7 @@ class ThalabCalendarWidgetReceiver : ThalabSingleWidgetReceiver("calendar")
 class ThalabGalleryWidgetReceiver : ThalabSingleWidgetReceiver("gallery")
 class ThalabSadaqahSingleWidgetReceiver : ThalabSingleWidgetReceiver("sadaqah")
 class ThalabAlarmWidgetReceiver : ThalabSingleWidgetReceiver("alarm")
-class ThalabFocusSingleWidgetReceiver : ThalabSingleWidgetReceiver("focus")
 class ThalabNotesWidgetReceiver : ThalabSingleWidgetReceiver("notes")
-class ThalabStudentsSingleWidgetReceiver : ThalabSingleWidgetReceiver("students")
-class ThalabQrWidgetReceiver : ThalabSingleWidgetReceiver("qr")
 
 // -----------------------------------------------------------------------------
 // أفعال داخل الويدجت: تحديث يدوي، وأفعال صوتيات قديمة في الطريق.

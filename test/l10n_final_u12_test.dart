@@ -32,7 +32,6 @@ const _knownArabicFiles = <String, String>{
   'lib/core/error_log.dart': 'sensitive-field redaction pattern',
   'lib/core/location_places.dart': 'legacy stored location modes',
   'lib/core/settings_map.dart': 'bilingual settings search keywords',
-  'lib/core/study_habits_logic.dart': 'digits and legacy weekday names',
   'lib/core/user_gender.dart': 'legacy stored gender values',
   'lib/features/more/utilities/quick_tools_math.dart': 'sentence punctuation',
   'lib/features/music/m3u_playlist.dart': 'normalization letters',

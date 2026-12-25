@@ -27,20 +27,13 @@ extension ThalabHubBackup on ThalabHubService {
         'profileColorValue': profileColorValue,
         'profileMoodId': profileMoodId,
         'profileBirthdate': profileBirthdate,
-        'dailyFocusGoalMinutes': dailyFocusGoalMinutes,
-      },
-      'stats': {
-        'pomodoroCount': pomodoroCount,
-        'totalFocusMinutes': totalFocusMinutes,
       },
       'quran': {
         'bookmarks': qPrefs.getStringList('quran_bookmarks') ?? <String>[],
         'favSurahs': qPrefs.getStringList('quran_fav_surahs') ?? <String>[],
         'lastPage': qPrefs.getInt('quran_last_page') ?? 1,
       },
-      'subjects': subjects,
-      'schedule': schedule,
-      // جيب الثعلب السري لا يدخل أي نسخة عادية أو مشفّرة هنا:
+      // خزنة الثعلب السرية لا يدخل أي نسخة عادية أو مشفّرة هنا:
       // تصديره المشفر المستقل (إن وُجد) من إعدادات الجيب وحده.
       'vaultExcluded': true,
       'prefs': backupSnapshotPrefs(qPrefs),
@@ -138,12 +131,6 @@ extension ThalabHubBackup on ThalabHubService {
         -2147483648,
         2147483647,
       );
-      putClampedInt(
-        'daily_focus_goal_min',
-        p['dailyFocusGoalMinutes'],
-        15,
-        480,
-      );
       // يوم الميلاد الاختياري: نطاق عاقل (1900..2100) لا قيمة خام.
       putClampedInt(
         'age_birth_date_ms',
@@ -152,28 +139,11 @@ extension ThalabHubBackup on ThalabHubService {
         4102444800000,
       );
     }
-    if (decoded['stats'] is Map) {
-      final s = decoded['stats'] as Map;
-      putClampedInt('pomodoro_count', s['pomodoroCount'], 0, 10000000);
-      putClampedInt('total_focus_minutes', s['totalFocusMinutes'], 0, 10000000);
-    }
     if (decoded['quran'] is Map) {
       final q = decoded['quran'] as Map;
       putStringList('quran_bookmarks', q['bookmarks']);
       putStringList('quran_fav_surahs', q['favSurahs']);
       putClampedInt('quran_last_page', q['lastPage'], 1, 604);
-    }
-    if (decoded['subjects'] is List) {
-      // تطبيع بمنطق الطلاب نفسه: أسماء فارغة تُسقَط والأهداف
-      // والدقائق محصورة، بدل زرع JSON خام كما جاء.
-      plan['student_subjects_json'] = jsonEncode(
-        parseSubjects(jsonEncode(decoded['subjects'])),
-      );
-    }
-    if (decoded['schedule'] is Map) {
-      plan['student_schedule_json'] = jsonEncode(
-        parseSchedule(jsonEncode(decoded['schedule'])),
-      );
     }
     if (decoded['prefs'] is Map) {
       plan.addAll(planRestoreBackupPrefs(decoded['prefs'] as Map));

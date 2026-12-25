@@ -281,7 +281,7 @@ void main() {
     });
   });
 
-  group('جيب الثعلب السري', () {
+  group('خزنة الثعلب السرية', () {
     setUp(() async {
       secure.clear();
       tempDir = await Directory.systemTemp.createTemp('thalab_vault2_test_');

@@ -6,12 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/adhan_sounds.dart';
 
 /// عقد جرد الأصوات في NOTICE.md: 14 مؤذنًا مدمجًا رفعهم المالك
-/// واعتمدهم، بلا ترخيص موثّق في المستودع. أصوات التركيز
-/// والأجواء حُذفت نهائيًا فلا روابط بث ولا ذكر لها.
+/// واعتمدهم، بلا ترخيص موثّق في المستودع. واحة التركيز
+/// وأصوات الأجواء حُذفت نهائيًا فلا روابط بث ولا ذكر لها.
 void main() {
   final notice = File('NOTICE.md').readAsStringSync();
-  final pomodoro = File('lib/features/more/focus/pomodoro_screen.dart')
-      .readAsStringSync();
 
   test('14 مؤذنًا مدمجًا باعتماد المالك، والهجرة موثقة', () {
     expect(notice, contains('17 ملف صوت مدمجًا (14 أذان + 3 منبّه قبل الفجر)'));
@@ -50,12 +48,12 @@ void main() {
     }
   });
 
-  test('أصوات التركيز محذوفة: لا روابط بث ولا ذكر أجواء', () {
-    final urls = RegExp(r'''["'](https?://[^"'\s]+)["']''')
-        .allMatches(pomodoro)
-        .map((m) => m.group(1)!)
-        .toSet();
-    expect(urls, isEmpty, reason: 'روابط بث باقية في مؤقّت التركيز');
+  test('واحة التركيز وأصواتها محذوفتان: لا ملف ولا ذكر أجواء', () {
+    expect(
+      Directory('lib/features/more/focus').existsSync(),
+      isFalse,
+      reason: 'واحة التركيز محذوفة نهائيًا بأمر أحمد',
+    );
     expect(notice.toLowerCase(), isNot(contains('pixabay')));
     final arb = libSource('lib/l10n/app_ar.arb');
     expect(arb, isNot(contains('licensesAmbience')));

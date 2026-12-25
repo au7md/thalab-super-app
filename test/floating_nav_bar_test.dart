@@ -370,7 +370,7 @@ void main() {
           );
         }
       }
-      // ألوان التمييز نفسها (السبحة/ركن الطلاب يتبعان الأكسنت).
+      // ألوان التمييز نفسها تتبع الأكسنت.
       for (final preset in ThalabAccentPreset.values) {
         for (final isDark in [false, true]) {
           final card = isDark ? const Color(0xFF1C1E22) : Colors.white;

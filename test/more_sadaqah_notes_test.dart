@@ -445,9 +445,16 @@ void main() {
       await renderScreen(tester, const QuickNotesScreen());
       expect(find.text('لا ملاحظات بعد'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField).first, 'اشتري خبزًا');
-      await tester.tap(find.text('إضافة'));
+      await tester.tap(find.text('ملاحظة جديدة'));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.enterText(find.byType(TextField).last, 'اشتري خبزًا');
       await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded).last);
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(find.text('اشتري خبزًا'), findsOneWidget);
       var prefs = await SharedPreferences.getInstance();
       var saved = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
@@ -529,13 +536,12 @@ void main() {
       expect(find.text('شراء خبز'), findsOneWidget);
       expect(find.text('موعد الطبيب'), findsOneWidget);
 
-      // حقل البحث هو الثاني بعد حقل الإضافة.
-      await tester.enterText(find.byType(TextField).at(1), 'خبز');
+      await tester.enterText(find.byType(TextField).first, 'خبز');
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('شراء خبز'), findsOneWidget);
       expect(find.text('موعد الطبيب'), findsNothing);
 
-      await tester.enterText(find.byType(TextField).at(1), 'لا شيء هنا');
+      await tester.enterText(find.byType(TextField).first, 'لا شيء هنا');
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('لا نتائج مطابقة لبحثك'), findsOneWidget);
       await unmountScreen(tester);

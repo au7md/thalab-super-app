@@ -27,15 +27,12 @@ void main() {
       for (final dead in [
         'MoreCornerCard',
         'MoreCornerIcon',
-        'MoreCornerColors',
         'moreCornerGap',
         'moreCornerCardDecoration',
-        'moreCornerReadable',
         'MoreSunny',
         'Vault2SheetBody',
         'ChoiceChip',
         'ElevatedButton',
-        "import '../more_corner_design.dart'",
       ]) {
         expect(all, isNot(contains(dead)), reason: dead);
       }

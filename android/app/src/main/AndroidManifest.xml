@@ -28,10 +28,6 @@
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
-    <!-- كتم إشعارات واحة التركيز: يحتاج أيضًا منح المستخدم
-         «الوصول إلى عدم الإزعاج» من إعدادات النظام -->
-    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-
     <!-- الصوتيات والتسجيل والوسائط -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
@@ -270,21 +266,23 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_alarm_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabFocusSingleWidgetReceiver" android:exported="true" android:label="@string/widget_single_focus_label">
+        <!-- بلاطة تركيز مفردة محذوفة: tombstone يرسم الاختصارات ولا يظهر في المنتقي -->
+        <receiver android:name="com.au7md.thalab_app.ThalabFocusSingleWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_focus_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>
         <receiver android:name="com.au7md.thalab_app.ThalabNotesWidgetReceiver" android:exported="true" android:label="@string/widget_single_notes_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_notes_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabStudentsSingleWidgetReceiver" android:exported="true" android:label="@string/widget_single_students_label">
+        <!-- بلاطتا طلاب وQR مفردتان محذوفتان: tombstone يرسم الاختصارات ولا يظهر في المنتقي -->
+        <receiver android:name="com.au7md.thalab_app.ThalabStudentsSingleWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_students_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabQrWidgetReceiver" android:exported="true" android:label="@string/widget_single_qr_label">
+        <receiver android:name="com.au7md.thalab_app.ThalabQrWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_qr_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>
         <!-- أفعال داخل الويدجت: تحديث يدوي وأفعال قديمة في الطريق -->
         <receiver android:name="com.au7md.thalab_app.ThalabWidgetActionReceiver" android:exported="false">

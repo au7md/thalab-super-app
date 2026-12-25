@@ -14,9 +14,10 @@ part of 'vault2_screen.dart';
 ///    وداخل الدرج نفسه، فلا «شاشة داخل شاشة» ولا قفزة لغة.
 ///  * بطاقة/صف/زر/حقل/شريحة/حالة فارغة/خطأ/تحميل واحدة للجميع،
 ///    وأوراق وحوارات بنفس الزاوية والحشوة والأزرار.
-///  * ألوان: أسطح الثيم الهادئة من [ThalabPalette] فقط، ولون
-///    درج صغير كشارة أيقونة لا كخلفية صارخة؛ لا ألوان خام جديدة
-///    إلا شارات الأدراج الأربعة المدروسة للتباين في الوضعين.
+///  * ألوان: بنفسجي هوية الخزنة ([MoreCornerColors.vault]،
+///    نفس لون بطاقتها في «المزيد») في الترويسة والأزرار
+///    والشرائح والحقول، والثعلب بالمفتاح في الترويسة؛
+///    وشارات الأدراج الأربعة بألوانها المدروسة للتباين.
 ///
 /// لا شيء هنا يمس التشفير أو التخزين: عرض فقط فوق نفس المتجر.
 extension _Vault2DesignPart on _Vault2ScreenState {
@@ -98,48 +99,91 @@ extension _Vault2DesignPart on _Vault2ScreenState {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(_pagePad, 12, _pagePad, 8),
-              child: Row(
-                children: [
-                  if (onBack != null) ...[
-                    _vaultIconButton(
-                      context,
-                      icon: Icons.arrow_back_rounded,
-                      tooltip: l10n.commonBack,
-                      onPressed: onBack,
-                    ),
-                    const SizedBox(width: 10),
-                  ] else ...[
-                    const FoxMascot(size: 40, showBadge: false),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.vaultTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w800,
-                            color: ThalabPalette.text(context),
-                          ),
+              child: Container(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: [
+                      Color.alphaBlend(
+                        MoreCornerColors.vault.withValues(
+                          alpha: ThalabPalette.isDark(context) ? 0.42 : 0.20,
                         ),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: ThalabPalette.muted(context),
-                          ),
+                        ThalabPalette.card(context),
+                      ),
+                      Color.alphaBlend(
+                        MoreCornerColors.vault.withValues(
+                          alpha: ThalabPalette.isDark(context) ? 0.18 : 0.08,
                         ),
-                      ],
+                        ThalabPalette.card(context),
+                      ),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: MoreCornerColors.vault.withValues(
+                      alpha: ThalabPalette.isDark(context) ? 0.50 : 0.32,
                     ),
                   ),
-                  for (final a in actions) ...[const SizedBox(width: 8), a],
-                ],
+                ),
+                child: Row(
+                  children: [
+                    if (onBack != null) ...[
+                      _vaultIconButton(
+                        context,
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: l10n.commonBack,
+                        onPressed: onBack,
+                      ),
+                      const SizedBox(width: 10),
+                    ] else ...[
+                      ExcludeSemantics(
+                        child: MoreCalmFloat(
+                          pulse: true,
+                          child: Image.asset(
+                            'assets/images/onboarding/fox_key.webp',
+                            width: 46,
+                            height: 46,
+                            fit: BoxFit.contain,
+                            cacheWidth:
+                                (46 * MediaQuery.devicePixelRatioOf(context))
+                                    .ceil()
+                                    .clamp(1, 256),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.vaultTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w800,
+                              color: ThalabPalette.text(context),
+                            ),
+                          ),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: ThalabPalette.muted(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    for (final a in actions) ...[const SizedBox(width: 8), a],
+                  ],
+                ),
               ),
             ),
             Expanded(child: content),
@@ -163,15 +207,24 @@ extension _Vault2DesignPart on _Vault2ScreenState {
   }) {
     final color = danger
         ? ThalabPalette.readable(context, ThalabPalette.accentReadable(context))
-        : ThalabPalette.accentIcon(context);
+        : moreCornerReadable(context, MoreCornerColors.vault);
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        backgroundColor: ThalabPalette.card(context),
+        backgroundColor: Color.alphaBlend(
+          MoreCornerColors.vault.withValues(
+            alpha: ThalabPalette.isDark(context) ? 0.30 : 0.14,
+          ),
+          ThalabPalette.card(context),
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: ThalabPalette.border(context)),
+          side: BorderSide(
+            color: MoreCornerColors.vault.withValues(
+              alpha: ThalabPalette.isDark(context) ? 0.45 : 0.32,
+            ),
+          ),
         ),
         minimumSize: const Size(48, 48),
       ),
@@ -187,6 +240,8 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     required VoidCallback? onPressed,
   }) {
     final style = FilledButton.styleFrom(
+      backgroundColor: MoreCornerColors.vault,
+      foregroundColor: Colors.white,
       padding: const EdgeInsets.symmetric(vertical: 14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(_cardRadius),
@@ -277,7 +332,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     IconData? icon,
     Color? color,
   }) {
-    final c = color ?? ThalabPalette.accentIcon(context);
+    final c = color ?? moreCornerReadable(context, MoreCornerColors.vault);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -324,7 +379,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
           : Icon(
               prefixIcon,
               size: 19,
-              color: ThalabPalette.accentIcon(context),
+              color: moreCornerReadable(context, MoreCornerColors.vault),
             ),
       suffixIcon: suffixIcon,
       filled: true,
@@ -334,7 +389,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(
-          color: ThalabPalette.accent(context),
+          color: moreCornerReadable(context, MoreCornerColors.vault),
           width: 1.6,
         ),
       ),
@@ -350,7 +405,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     required VoidCallback onTap,
     IconData? icon,
   }) {
-    final accent = ThalabPalette.accent(context);
+    const accent = MoreCornerColors.vault;
     return Material(
       color: selected ? accent : ThalabPalette.card(context),
       borderRadius: BorderRadius.circular(99),
@@ -375,9 +430,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
                 Icon(
                   icon,
                   size: 15,
-                  color: selected
-                      ? ThalabPalette.onAccent(context)
-                      : ThalabPalette.muted(context),
+                  color: selected ? Colors.white : ThalabPalette.muted(context),
                 ),
                 const SizedBox(width: 5),
               ],
@@ -386,9 +439,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: selected
-                      ? ThalabPalette.onAccent(context)
-                      : ThalabPalette.text(context),
+                  color: selected ? Colors.white : ThalabPalette.text(context),
                 ),
               ),
             ],

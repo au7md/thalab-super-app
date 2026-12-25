@@ -847,7 +847,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 // طرف البطاقة حتى لا يترك فراغًا بجانبها.
                 _capsuleSegment(
                   tooltip: isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
-                  label: l10n.qrFavoritesTitle,
+                  label: l10n.adhkarCatFavoritesTitle,
                   enabled: true,
                   onTap: () => _toggleFavorite(item),
                   glyph: Icon(

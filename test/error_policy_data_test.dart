@@ -198,14 +198,9 @@ void main() {
         'backup:clipboard-clear',
         'backup:export',
         'backup:json-parse',
+        'backup:notes-count-decode',
       ],
       'lib/core/pdf_export.dart': ['pdf:save-downloads', 'pdf:external-dir'],
-      'lib/features/more/focus/pomodoro_screen.dart': [
-        'focus:pomodoro-state-decode',
-        'notify:pomodoro-schedule',
-        'focus:pomodoro-cancel-notification',
-        'notify:pomodoro-show',
-      ],
       'lib/core/update_checker.dart': ['net:update-check'],
       'lib/core/adhan_sounds.dart': [
         'adhan:migrate-delete',
@@ -227,12 +222,6 @@ void main() {
         'notifications:enabled-check',
         'notifications:adhan-state',
         'notifications:pocket-capsule-decode',
-        'notifications:state-decode',
-      ],
-      'lib/core/study_habits_logic.dart': [
-        'study:list-decode',
-        'study:gpa-parse',
-        'study:tasks-decode',
       ],
       'lib/core/tasbih_stats.dart': ['tasbih:stats-decode'],
       'lib/core/vault2_crypto.dart': [
@@ -291,22 +280,9 @@ void main() {
         'music:playlist-titles-decode',
       ],
       'lib/features/music/recording_chapters.dart': ['music:chapters-decode'],
-      'lib/features/more/academic/academic_gpa_tab.dart': [
-        'study:gpa-target-decode',
-      ],
       'lib/features/more/developer_sheet.dart': ['tools:open-external-url'],
-      'lib/features/more/focus/focus_dnd.dart': [
-        'focus:dnd-status',
-        'focus:dnd-policy-settings',
-        'focus:dnd-set-filter',
-      ],
-      'lib/features/more/focus/focus_stats.dart': ['focus:stats-decode'],
       'lib/features/more/quick_notes_screen.dart': ['notes:decode'],
       'lib/features/more/system/report_problem.dart': ['support:open-mailto'],
-      'lib/features/more/utilities/qr_payload.dart': [
-        'qr:encode-too-long',
-        'qr:history-decode',
-      ],
       'lib/features/more/vault2/vault2_actions_part.dart': [
         'vault:copy-clipboard',
       ],

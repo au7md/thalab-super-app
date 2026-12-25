@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import '../features/more/alarm/alarm_service.dart';
-import '../features/more/focus/focus_stats.dart';
 import 'backup_crypto.dart';
 import 'backup_prefs.dart';
 
@@ -12,7 +11,6 @@ import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'prayer_settings.dart';
 import 'rafiq_notifications_service.dart';
-import 'study_habits_logic.dart';
 import 'user_gender.dart';
 import 'error_log.dart';
 
@@ -21,7 +19,7 @@ part 'hub_service_progress.dart';
 part 'hub_service_backup.dart';
 
 /// خدمة البيانات المركزية والتكامل بين أقسام التطبيق (الملف
-/// الشخصي، ركن الطلاب، واحة التركيز، والنسخ الاحتياطي).
+/// الشخصي والنسخ الاحتياطي).
 
 /// نتيجة استيراد نسخة احتياطية، بدقة تكفي لرسالة صادقة في الواجهة.
 /// في كل حالات الفشل لم يُكتب أي شيء: الفك والتحقق الكامل قبل الاستعادة.
@@ -62,24 +60,9 @@ class ThalabHubService extends ChangeNotifier {
   String? _userFaculty;
   String get userFaculty => _userFaculty ?? _l10n.hubDefaultFaculty;
   set userFaculty(String value) => _userFaculty = value;
-  int dailyFocusGoalMinutes = 60;
-
-  // --- الإحصائيات والالتزام ---
-  int pomodoroCount = 0;
-  int totalFocusMinutes = 0;
-  int focusTodayMinutes = 0;
-
-  /// سجل التركيز اليومي (يوم ← دقائق/جلسات) — يبدأ من أول جلسة بعد
-  /// إدخاله، ولا يُوزَّع الماضي عليه. يدخل النسخة الاحتياطية عبر
-  /// لقطة الإعدادات (بيانات إنجاز، لا أسرار). انظر focus_stats.dart.
-  Map<String, FocusDay> focusHistory = {};
-
-  // --- البيانات الموحدة ---
-  List<Map<String, dynamic>> subjects = [];
-  Map<String, List<String>> schedule = {};
 
   /// بقايا واجهة توافق فقط: الخزنة القديمة حُذفت نهائيًا بأمر أحمد
-  /// وبلا ترحيل، و«جيب الثعلب السري» (Vault2Store) هو الوحيد.
+  /// وبلا ترحيل، و«خزنة الثعلب السرية» (Vault2Store) هو الوحيد.
   /// هذه الحقول تبقى فارغة دائمًا حتى لا تنكسر ملفات خارج شريحة
   /// الجيب (النسخ الاحتياطي يفحص vaultUnlocked قبل زرع ملاحظات
   /// نسخة قديمة — وبقاؤه false يمنع الزرع الصامت نهائيًا، وبطاقة
@@ -93,8 +76,8 @@ class ThalabHubService extends ChangeNotifier {
   /// لا حفظ لملاحظات قديمة بعد حذفها: استدعاء النسخ الاحتياطي
   /// لها صار بلا أثر مقصودًا.
 
-  // --- الملف الشخصي الجديد (صورة/لون/نبذة؛ الاسم وهدف التركيز
-  // بمفتاحيهما القائمين user_name وdaily_focus_goal_min) ---
+  // --- الملف الشخصي الجديد (صورة/لون/نبذة؛ الاسم بمفتاحه
+  // القائم user_name) ---
   String profileBio = '';
   String profilePhotoB64 = '';
   int profileColorValue = 0;
@@ -109,53 +92,6 @@ class ThalabHubService extends ChangeNotifier {
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   /// إعادة قراءة كل شيء (تُستدعى عند العودة من شاشة أو فتح التبويب).
-
-  double get focusTodayProgress => dailyFocusGoalMinutes <= 0
-      ? 0.0
-      : (focusTodayMinutes / dailyFocusGoalMinutes).clamp(0.0, 1.0);
-
-  /// جلسات التركيز المكتملة اليوم (من السجل اليومي).
-  int get focusSessionsToday =>
-      focusHistory[dayKey(DateTime.now())]?.sessions ?? 0;
-
-  int get focusWeekMinutes =>
-      focusMinutesLastDays(focusHistory, DateTime.now(), 7);
-
-  /// سلسلة أيام التركيز المتتالية (غير سلسلة نشاط التطبيق العامة).
-  int get focusStreakDays => focusCurrentStreak(focusHistory, DateTime.now());
-
-  int get focusLongestStreakDays => focusLongestStreak(focusHistory);
-
-  int get focusBestDayMinutesValue => focusBestDayMinutes(focusHistory);
-
-  List<MapEntry<DateTime, FocusDay>> focusLast7Days() =>
-      focusLastDays(focusHistory, DateTime.now(), 7);
-
-  int get totalStudyTargetMinutes => subjects.fold<int>(
-    0,
-    (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60),
-  );
-
-  int get totalStudyDoneMinutes => subjects.fold<int>(
-    0,
-    (sum, s) => sum + ((s['doneMinutes'] as num?)?.toInt() ?? 0),
-  );
-
-  double get studyProgress => totalStudyTargetMinutes == 0
-      ? 0.0
-      : (totalStudyDoneMinutes / totalStudyTargetMinutes).clamp(0.0, 1.0);
-
-  /// تسجيل إتمام جلسة بومودورو (أو إنهاء مبكر بدقائق كاملة منقضية).
-  ///
-  /// إعادة التحميل أولًا تصلح عبور منتصف الليل: قبلها كانت دقائق أمس
-  /// في الذاكرة تُضاف لليوم وتُكتب بتاريخ اليوم. [at] لاستعادة جلسة
-  /// انتهت أثناء إغلاق التطبيق: تُسجَّل في يوم انتهائها الفعلي.
-
-  // --- إدارة الملف الشخصي الموسع ---
-
-  // --- إدارة المواد الدراسية ---
-
-  // --- إدارة الجدول الأسبوعي ---
 
   /// تصدير نسخة احتياطية كاملة بصيغة JSON: قائمة سماح صريحة
   /// (backup_prefs.dart) فلا يخرج سر ولا محذوف ولا مفتاح جهازي.
@@ -181,10 +117,11 @@ class ThalabHubService extends ChangeNotifier {
   static bool _isValidBackupPayload(Map<String, dynamic> d) {
     if (d['app'] != 'Thalab Super App') return false;
     if (d['version'] != null && d['version'] is! num) return false;
-    for (final k in const ['profile', 'stats', 'quran', 'schedule', 'prefs']) {
+    // حقول المحذوفات في نسخ عتيقة (stats/subjects/schedule)
+    // تُتجاهل كليًا عند الاستيراد فلا تُفحص ولا تُزرع.
+    for (final k in const ['profile', 'quran', 'prefs']) {
       if (d[k] != null && d[k] is! Map) return false;
     }
-    if (d['subjects'] != null && d['subjects'] is! List) return false;
     final quran = d['quran'];
     if (quran is Map) {
       for (final k in const ['bookmarks', 'favSurahs']) {

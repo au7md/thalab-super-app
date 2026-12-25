@@ -1,10 +1,11 @@
-// لغة تصميم أركان «المزيد» المعتمدة «لوحة حية».
+// لغة تصميم أركان «المزيد» المعتمدة (تصور 2026-12-25).
 //
-// كل ركن في الشاشة المعتمدة يتكلم اللغة نفسها: كروت مستقلة
-// مخصصة بلون خافت وأيقونة موحدة وسهم فتح في الجنب الفاضي،
-// مساحات تنفس ثابتة، فاتح عاجي وليلي دافئ، وحركة هادئة
-// تتوقف مع تقليل حركة النظام. هذا الملف هو المرجع الوحيد
-// لهذه اللغة داخل الأركان حتى لا تتفرق الشاشات من جديد.
+// كل قسم له لون هوية واحد من [MoreCornerColors]: بطاقته في
+// رئيسية «المزيد» مرسومة المشهد بلونه، وترويسة شاشته من
+// الداخل ملوّنة باللون نفسه مع الثعلب في مكانه المناسب.
+// كروت مستقلة، مساحات تنفس ثابتة، فاتح وليلي متناسقان،
+// وحركة هادئة (طفو/نبض خفيف) تقف مع تقليل حركة النظام.
+// هذا الملف هو المرجع الوحيد لهذه اللغة داخل الأقسام.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
@@ -14,38 +15,36 @@ import '../../core/haptics.dart';
 /// ألوان الأركان الخافتة المتناسقة: لكل ركن لون واحد من اللوحة
 /// المشمسة، ويُشتق منه تدرج الكارت ورقعة الأيقونة في الوضعين.
 abstract final class MoreCornerColors {
-  static const students = ThalabPalette.orange;
-  static const focus = ThalabPalette.sage;
-  static const vault = ThalabPalette.emberDeep;
+  /// كحلي المنبّه (مشهد الشروق في بطاقته).
+  static const alarm = Color(0xFF46598C);
+
+  /// أصفر الملاحظات السريعة.
+  static const notes = Color(0xFFD9A514);
+
+  /// بنفسجي خزنة الثعلب السرية.
+  static const vault = Color(0xFF5B4396);
+
+  /// ذهبي حاسبة العمر.
+  static const age = Color(0xFFC98A2D);
+
+  /// فيروزي كلمات المرور.
+  static const password = Color(0xFF2C8A80);
+
+  /// سماوي النسخ الاحتياطي.
+  static const backup = Color(0xFF4A90C4);
+
+  /// أخضر عن المطوّر.
+  static const developer = Color(0xFF4A9A5C);
+
   static const sadaqah = ThalabPalette.sageDeep;
-  static const age = ThalabPalette.goldDeep;
-  static const password = ThalabPalette.ember;
-  static const qr = ThalabPalette.ink;
-  static const backup = ThalabPalette.clay;
-  static const notes = ThalabPalette.gold;
   static const share = ThalabPalette.peach;
   static const settings = ThalabPalette.ember;
 }
 
-/// لون لون الركن كنص/أيقونة مقروء في الوضعين. ضرورة ليلية:
-/// ألوان الجيب (جمر عميق) والنسخ (طيني) وQR (حبري) غامقة
-/// بطبيعتها، و[ThalabPalette.readable] لا يفتّحها ليلًا فتختفي
-/// الأيقونات فوق الكارت الليلي؛ هنا تُفتَّح لدرجات دافئة مقروءة
-/// مع بقاء لون الكارت نفسه كما هو نهارًا وليلًا.
-Color moreCornerReadable(BuildContext context, Color accent) {
-  if (!ThalabPalette.isFoxAccent(context)) {
-    return ThalabPalette.readable(context, accent);
-  }
-  if (!ThalabPalette.isDark(context)) {
-    return ThalabPalette.readable(context, accent);
-  }
-  return switch (accent) {
-    MoreCornerColors.qr => ThalabPalette.ivory,
-    MoreCornerColors.vault => const Color(0xFFF5A36D),
-    MoreCornerColors.backup => ThalabPalette.peach,
-    _ => ThalabPalette.readable(context, accent),
-  };
-}
+/// لون الركن كنص/أيقونة مقروء في الوضعين: يُغمَّق فاتحًا
+/// ويُفتَّح داكنًا مع بقاء هوية لون البطاقة نفسها.
+Color moreCornerReadable(BuildContext context, Color accent) =>
+    ThalabPalette.readable(context, accent);
 
 /// خلفية كارت ركن: تدرج خافت من لون الركن فوق سطح الكارت،
 /// أفتح نهارًا وأدفأ ليلًا بلا قفزات لونية.
@@ -294,83 +293,240 @@ class MoreCornerSectionTitle extends StatelessWidget {
   }
 }
 
+/// طفو/نبض هادئ موحّد لعناصر هوية الأقسام (ثعلب الترويسة
+/// وبطاقة الخزنة): إزاحة رأسية خفيفة ونبض مقاس طفيف،
+/// ويقف تمامًا مع تقليل حركة النظام.
+class MoreCalmFloat extends StatefulWidget {
+  const MoreCalmFloat({
+    super.key,
+    required this.child,
+    this.amplitude = 2.5,
+    this.pulse = false,
+    this.phase = 0,
+  });
+
+  final Widget child;
+  final double amplitude;
+  final bool pulse;
+
+  /// إزاحة طور 0..1 حتى لا تتحرك العناصر المتجاورة معًا.
+  final double phase;
+
+  @override
+  State<MoreCalmFloat> createState() => _MoreCalmFloatState();
+}
+
+class _MoreCalmFloatState extends State<MoreCalmFloat>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2300),
+  );
+  bool _reduced = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (_reduced) {
+      _controller.stop();
+      _controller.value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.value = widget.phase.clamp(0.0, 1.0);
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_reduced) return widget.child;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_controller.value);
+        return Transform.translate(
+          offset: Offset(0, (t - 0.5) * 2 * widget.amplitude),
+          child: widget.pulse
+              ? Transform.scale(scale: 1 + t * 0.035, child: child)
+              : child,
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
 /// ترويسة ركن موحدة: زر رجوع دائري وعنوان ووصف قصير،
-/// واختصار اختياري في الجنب المقابل.
+/// واختصار اختياري في الجنب المقابل. عند تمرير [accent]
+/// تتلوّن الترويسة بهوية القسم (نفس لون بطاقته في «المزيد»)
+/// ويحضر الثعلب اختياريًا بـ[foxAsset] في مكانه المناسب.
 class MoreCornerHeader extends StatelessWidget {
   const MoreCornerHeader({
     super.key,
     required this.title,
     this.subtitle,
     this.action,
+    this.accent,
+    this.foxAsset,
   });
 
   final String title;
   final String? subtitle;
   final Widget? action;
 
+  /// لون هوية القسم؛ غيابه يبقي الترويسة محايدة كما كانت.
+  final Color? accent;
+
+  /// صورة ثعلب شفافة من assets/images/onboarding/ (اختيارية).
+  final String? foxAsset;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+    final dark = ThalabPalette.isDark(context);
+    final accent = this.accent;
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: ThalabType.headline,
+                  fontWeight: ThalabType.heavy,
+                  color: ThalabPalette.text(context),
+                  height: 1.25,
+                ),
+              ),
+              if (subtitle != null && subtitle!.isNotEmpty) ...[
+                const SizedBox(height: 3),
                 Text(
-                  title,
+                  subtitle!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: ThalabType.headline,
-                    fontWeight: ThalabType.heavy,
-                    color: ThalabPalette.text(context),
-                    height: 1.25,
+                    fontSize: ThalabType.bodySm,
+                    fontWeight: ThalabType.medium,
+                    color: ThalabPalette.muted(context),
+                    height: ThalabType.captionLineHeight,
                   ),
                 ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle!,
-                    style: TextStyle(
-                      fontSize: ThalabType.bodySm,
-                      fontWeight: ThalabType.medium,
-                      color: ThalabPalette.muted(context),
-                      height: ThalabType.captionLineHeight,
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
-          if (action != null) action!,
-          const SizedBox(width: 10),
-          Material(
-            color: ThalabPalette.card(context),
-            shape: CircleBorder(
-              side: BorderSide(color: ThalabPalette.border(context)),
-            ),
-            child: IconButton(
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              icon: const Icon(Icons.arrow_back_rounded),
-              color: ThalabPalette.text(context),
-              onPressed: () => Navigator.maybePop(context),
+        ),
+        if (foxAsset != null) ...[
+          const SizedBox(width: 6),
+          ExcludeSemantics(
+            child: MoreCalmFloat(
+              pulse: true,
+              child: Image.asset(
+                foxAsset!,
+                width: 48,
+                height: 48,
+                fit: BoxFit.contain,
+                cacheWidth: (48 * MediaQuery.devicePixelRatioOf(context))
+                    .ceil()
+                    .clamp(1, 256),
+              ),
             ),
           ),
         ],
+        if (action != null) action!,
+        const SizedBox(width: 10),
+        Material(
+          color: accent == null
+              ? ThalabPalette.card(context)
+              : Color.alphaBlend(
+                  accent.withValues(alpha: dark ? 0.30 : 0.16),
+                  ThalabPalette.card(context),
+                ),
+          shape: CircleBorder(
+            side: BorderSide(
+              color: accent == null
+                  ? ThalabPalette.border(context)
+                  : accent.withValues(alpha: dark ? 0.45 : 0.35),
+            ),
+          ),
+          child: IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: const Icon(Icons.arrow_back_rounded),
+            color: accent == null
+                ? ThalabPalette.text(context)
+                : moreCornerReadable(context, accent),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+        ),
+      ],
+    );
+    if (accent == null) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 6),
+        child: row,
+      );
+    }
+    final calm = ThalabCardSurface.calmColor(context, accent);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 6),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [
+              Color.alphaBlend(
+                calm.withValues(alpha: dark ? 0.34 : 0.30),
+                ThalabPalette.card(context),
+              ),
+              Color.alphaBlend(
+                calm.withValues(alpha: dark ? 0.14 : 0.12),
+                ThalabPalette.card(context),
+              ),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(ThalabRadius.xxl),
+          border: Border.all(
+            color: Color.alphaBlend(
+              calm.withValues(alpha: dark ? 0.40 : 0.32),
+              ThalabPalette.border(context),
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? 0.24 : 0.05),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: row,
       ),
     );
   }
 }
 
-/// هيكل شاشة ركن: خلفية اللوحة وترويسة وقائمة كروت بمساحات
-/// تنفس ثابتة ودخول متتابع هادئ يحترم تقليل الحركة.
+/// هيكل شاشة ركن: خلفية اللوحة وترويسة ملوّنة بهوية القسم
+/// عند تمرير [accent]/[foxAsset]، وقائمة كروت بمساحات تنفس
+/// ثابتة ودخول متتابع هادئ يحترم تقليل الحركة.
 class MoreCornerScaffold extends StatelessWidget {
   const MoreCornerScaffold({
     super.key,
     required this.title,
     this.subtitle,
     this.action,
+    this.accent,
+    this.foxAsset,
     required this.children,
     this.bottomBar,
   });
@@ -378,6 +534,8 @@ class MoreCornerScaffold extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? action;
+  final Color? accent;
+  final String? foxAsset;
   final List<Widget> children;
   final Widget? bottomBar;
 
@@ -390,7 +548,13 @@ class MoreCornerScaffold extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            MoreCornerHeader(title: title, subtitle: subtitle, action: action),
+            MoreCornerHeader(
+              title: title,
+              subtitle: subtitle,
+              action: action,
+              accent: accent,
+              foxAsset: foxAsset,
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 28),

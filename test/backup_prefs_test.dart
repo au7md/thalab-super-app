@@ -37,7 +37,7 @@ void main() {
     // قائمة سماح: الباقي يعدّي والمحذوف/المجهول محجوب.
     expect(isBackupSecretKey('thalab_habits_v2_json'), isTrue);
     expect(isBackupSecretKey('thalab_habit_history_json'), isTrue);
-    expect(isBackupSecretKey('thalab_exams_json'), isFalse);
+    expect(isBackupSecretKey('thalab_exams_json'), isTrue);
     expect(isBackupSecretKey('some_future_key'), isTrue);
     expect(isBackupSecretKey('prayer_muezzin_fajr'), isFalse);
     expect(isBackupSecretKey('prayer_method_override'), isFalse);

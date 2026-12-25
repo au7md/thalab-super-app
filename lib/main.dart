@@ -44,11 +44,9 @@ import 'features/rafiq/rafiqi_screen.dart';
 import 'features/rafiq/rafiq_tab.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/rafiq/sadaqah_screen.dart';
-import 'features/more/academic/academic_hub.dart';
 import 'features/more/alarm/alarm_ringing.dart';
 import 'features/more/alarm/alarm_screen.dart';
 import 'features/more/alarm/alarm_service.dart';
-import 'features/more/focus/pomodoro_screen.dart';
 import 'features/more/quick_notes_screen.dart';
 import 'features/rafiq/recitations_screen.dart';
 import 'core/vault_visibility.dart';
@@ -58,7 +56,6 @@ import 'features/more/system/whats_new.dart';
 import 'features/media/gallery_screen.dart';
 import 'features/music/music_controller.dart';
 import 'features/music/music_studio_screen.dart';
-import 'features/more/utilities/qr_corner_screen.dart';
 import 'features/more/utilities/quick_utilities.dart';
 import 'home_widgets/widget_data.dart';
 import 'home_widgets/widget_snapshot_service.dart';
@@ -552,14 +549,13 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     // حمولات الويدجت قائمة مغلقة؛ وحمولات الإشعارات التي ليست
-    // وجهات ويدجت (كبسولة الجيب، صدقة، ميلاد، انتهاء التركيز،
-    // أذكار بعد الصلاة) لها وجهاتها هنا — بدونها كانت ضغطة
-    // إشعار التركيز/أذكار الصلاة تهبط في رفيقي بدل وجهتها.
+    // وجهات ويدجت (كبسولة الجيب، صدقة، ميلاد، أذكار بعد
+    // الصلاة) لها وجهاتها هنا — بدونها كانت ضغطة إشعار أذكار
+    // الصلاة تهبط في رفيقي بدل وجهتها.
     const notificationOnly = {
       'pocket_capsule',
       'sadaqah',
       'age',
-      'pomodoro',
       'alarm',
       'adhkar:salah',
     };
@@ -571,10 +567,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _select(
-      payload == 'pocket_capsule' ||
-              payload == 'age' ||
-              payload == 'pomodoro' ||
-              payload == 'alarm'
+      payload == 'pocket_capsule' || payload == 'age' || payload == 'alarm'
           ? 3
           : payload == 'sadaqah'
           ? 0
@@ -601,13 +594,9 @@ class _MainShellScreenState extends State<MainShellScreen>
       'music:ff' => const _WidgetMusicScreen(fastForward: true),
       'music:rw' => const _WidgetMusicScreen(rewind: true),
       'pocket_capsule' => const Vault2Screen(),
-      'pomodoro' => const PomodoroProScreen(),
       'alarm' => const AlarmScreen(),
-      'qr' => const QrCornerScreen(),
       'recitations' => const RecitationsScreen(),
-      'focus' => const PomodoroProScreen(),
       'notes' => const QuickNotesScreen(),
-      'students' => const StudentHubScreen(),
       'sadaqah' => const SadaqahScreen(),
       'age' => const AgeCalculatorScreen(),
       _ when payload.startsWith('adhkar:') => AdhkarHubScreen(
@@ -788,18 +777,6 @@ class _MainShellScreenState extends State<MainShellScreen>
         ];
       case 3:
         return [
-          NavQuickAction(
-            l10n.quickStudents,
-            Icons.school_rounded,
-            ThalabTheme.foxOrange,
-            () => _openScreen(const StudentHubScreen()),
-          ),
-          NavQuickAction(
-            l10n.quickFocus,
-            Icons.timer_rounded,
-            const Color(0xFF5F6B52),
-            () => _openScreen(const PomodoroProScreen()),
-          ),
           NavQuickAction(
             l10n.quickVault,
             Icons.enhanced_encryption_rounded,
