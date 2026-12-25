@@ -696,6 +696,48 @@ void main() {
     });
   });
 
+  test('مستوى صوت المنبّه يُحفظ ويُحصر', () {
+    const alarm = FoxAlarm(id: 'v', hour: 6, minute: 0, volumePct: 40);
+    expect(FoxAlarm.fromJson(alarm.toJson())?.volumePct, 40);
+    expect(
+      FoxAlarm.fromJson({'id': 'v', 'hour': 6, 'minute': 0, 'volumePct': 500})
+          ?.volumePct,
+      100,
+    );
+    expect(
+      FoxAlarm.fromJson({'id': 'v', 'hour': 6, 'minute': 0})?.volumePct,
+      100,
+    );
+  });
+
+  test('تخطّي العطل العام يخطّي العطلة الرسمية', () {
+    // ٧ يناير عطلة ثابتة في قائمة عطلات مصر.
+    const alarm = FoxAlarm(
+      id: 'h',
+      hour: 6,
+      minute: 0,
+      repeat: AlarmRepeat.daily,
+    );
+    final now = DateTime(2026, 1, 6, 12);
+    expect(
+      nextAlarmOccurrence(alarm, const AlarmSettings(), now: now),
+      DateTime(2026, 1, 7, 6),
+    );
+    expect(
+      nextAlarmOccurrence(
+        alarm,
+        const AlarmSettings(skipHolidays: true),
+        now: now,
+      ),
+      DateTime(2026, 1, 8, 6),
+    );
+  });
+
+  test('هدف النوم القديم الصحيح يرحل لنصف ساعة', () {
+    expect(AlarmSettings.fromJson({'bedtimeHours': 7}).bedtimeHours, 7.5);
+    expect(AlarmSettings.fromJson({'bedtimeHours': 8.0}).bedtimeHours, 8.0);
+  });
+
   testWidgets('شاشة المنبّه تعرض القادم والملفات والمنبّهات', (tester) async {
     SharedPreferences.setMockInitialValues({
       'alarm_alarms_v1': jsonEncode([
@@ -716,18 +758,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('المنبّه'), findsOneWidget);
-    expect(find.text('استيقاظ دقيق، بلا ازدحام'), findsOneWidget);
-    expect(find.textContaining('محاضرة الصبح'), findsWidgets);
-    expect(find.text('ملفاتي'), findsOneWidget);
-    expect(find.text('منبّه واحد'), findsOneWidget);
+    expect(find.textContaining('القادم'), findsOneWidget);
+    expect(find.text('أيام الأسبوع'), findsWidgets);
     // الملفات كلها في صف واحد مرتب كما التصور المعتمد.
     final allDy = tester.getTopLeft(find.text('الكل')).dy;
     expect(tester.getTopLeft(find.text('دراسة')).dy, closeTo(allDy, 3));
     expect(tester.getTopLeft(find.text('عام')).dy, closeTo(allDy, 3));
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('نظامك بهدوء'), findsOneWidget);
-    expect(find.text('وضع الإجازة'), findsOneWidget);
+    expect(find.text('النوم والإجازة'), findsOneWidget);
     expect(find.byKey(const ValueKey('alarm-add')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);

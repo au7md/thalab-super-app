@@ -17711,6 +17711,156 @@ abstract class AppLocalizations {
   /// **'استيقاظ دقيق بأصوات قوية وتحدّيات'**
   String get moreToolAlarmSubtitle;
 
+  /// No description provided for @alarmNextShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادم'**
+  String get alarmNextShort;
+
+  /// No description provided for @alarmTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get alarmTime;
+
+  /// No description provided for @alarmDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get alarmDetails;
+
+  /// No description provided for @alarmNameShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get alarmNameShort;
+
+  /// No description provided for @alarmRepeatOnceLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة واحدة'**
+  String get alarmRepeatOnceLong;
+
+  /// No description provided for @alarmRepeatWeekdaysLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الأسبوع'**
+  String get alarmRepeatWeekdaysLong;
+
+  /// No description provided for @alarmRepeatCustomShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get alarmRepeatCustomShort;
+
+  /// No description provided for @alarmSleepVacation.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوم والإجازة'**
+  String get alarmSleepVacation;
+
+  /// No description provided for @alarmNoAlarmsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا منبّهات بعد'**
+  String get alarmNoAlarmsYet;
+
+  /// No description provided for @alarmPresetFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'فجر'**
+  String get alarmPresetFajr;
+
+  /// No description provided for @alarmSoundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت المنبّه'**
+  String get alarmSoundTitle;
+
+  /// No description provided for @alarmVolumeLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى الصوت'**
+  String get alarmVolumeLevel;
+
+  /// No description provided for @alarmGradualShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت تدريجي'**
+  String get alarmGradualShort;
+
+  /// No description provided for @alarmWakeHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصحّيك إزاي'**
+  String get alarmWakeHow;
+
+  /// No description provided for @alarmAfterRing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد ما يرن'**
+  String get alarmAfterRing;
+
+  /// No description provided for @alarmChallengeStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي الإيقاف'**
+  String get alarmChallengeStop;
+
+  /// No description provided for @alarmSkipHolidaysShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّي العطل'**
+  String get alarmSkipHolidaysShort;
+
+  /// No description provided for @alarmSleepGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف النوم'**
+  String get alarmSleepGoal;
+
+  /// No description provided for @alarmEveryNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ليلة'**
+  String get alarmEveryNight;
+
+  /// No description provided for @alarmSnoozeShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغفوة'**
+  String get alarmSnoozeShort;
+
+  /// No description provided for @alarmDuplicateLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ المنبّه'**
+  String get alarmDuplicateLong;
+
+  /// No description provided for @alarmCustomSkipShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام تخطٍّ خاصة'**
+  String get alarmCustomSkipShort;
+
+  /// No description provided for @alarmSunriseShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروق الشاشة'**
+  String get alarmSunriseShort;
+
+  /// No description provided for @alarmAwakeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا صحيت ✓'**
+  String get alarmAwakeDone;
+
+  /// No description provided for @alarmHoursShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} س'**
+  String alarmHoursShort(String hours);
+
   /// No description provided for @alarmTitle.
   ///
   /// In ar, this message translates to:

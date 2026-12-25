@@ -3,7 +3,9 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/design/thalab_design.dart';
 import '../../../l10n/app_localizations.dart';
+import 'alarm_design.dart';
 import 'alarm_editor.dart';
 import 'alarm_models.dart';
 import 'alarm_service.dart';
@@ -34,6 +36,7 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
   FoxAlarm? _alarm;
   String? _error;
   bool _showMemoryDigits = true;
+  int? _mathPick;
   late final AnimationController _sunrise;
   Timer? _memoryTimer;
 
@@ -119,7 +122,8 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
     }
     final answer = _westernDigits(_answer.text.trim());
     return switch (challenge) {
-      AlarmChallenge.math => int.tryParse(answer) == _a + _b,
+      AlarmChallenge.math =>
+        _mathPick == _a + _b || int.tryParse(answer) == _a + _b,
       AlarmChallenge.typing =>
         _normalizeTyping(answer) == _normalizeTyping(l10n.alarmTypingPhrase),
       AlarmChallenge.memory => answer.replaceAll(' ', '') == _digits,
@@ -157,6 +161,7 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final confirm = _parsed.kind == 'confirm';
@@ -172,8 +177,14 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
     final canSnooze = snoozeMinutes > 0 && snoozeCount < snoozeMax;
     final sunrise = alarm?.sunrise ?? (_state?['sunrise'] == true);
     final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final dark = ThalabPalette.isDark(context);
+    final textColor = ThalabPalette.text(context);
+    final mutedColor = ThalabPalette.muted(context);
+    // خيارات الحساب: الصحيحة وبجانبها بديلان، بترتيب ثابت من البذرة.
+    final mathOptions = <int>[_a + _b, _a + _b - 1, _a + _b + 1]
+      ..sort((x, y) => ((x * 31 + _seed) % 7).compareTo((y * 31 + _seed) % 7));
     return Scaffold(
-      backgroundColor: const Color(0xFF101A30),
+      backgroundColor: Colors.transparent,
       body: AnimatedBuilder(
         animation: _sunrise,
         builder: (context, child) {
@@ -183,18 +194,20 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Color.lerp(
-                    const Color(0xFF101A30),
-                    const Color(0xFF2C4470),
-                    t,
-                  )!,
-                  Color.lerp(
-                    const Color(0xFF1D2C4D),
-                    const Color(0xFF6B4A2F),
-                    t * 0.65,
-                  )!,
-                ],
+                colors: dark
+                    ? [
+                        Color.lerp(
+                          const Color(0xFF101A30),
+                          const Color(0xFF2C4470),
+                          t,
+                        )!,
+                        Color.lerp(
+                          const Color(0xFF1D2C4D),
+                          const Color(0xFF6B4A2F),
+                          t * 0.65,
+                        )!,
+                      ]
+                    : const [Color(0xFFFBF1E2), Color(0xFFF7E3C8)],
               ),
             ),
             child: child,
@@ -202,30 +215,32 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
         },
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(22, 34, 22, 28),
+            padding: const EdgeInsets.fromLTRB(22, 40, 22, 28),
             children: [
-              const Center(
-                child: Icon(
-                  Icons.alarm_rounded,
-                  size: 64,
-                  color: Color(0xFFF2A65A),
+              Center(
+                child: Container(
+                  width: 132,
+                  height: 132,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        Color(0xFFFFE9B8),
+                        Color(0xFFF2A65A),
+                        Color(0xFFF2994A),
+                      ],
+                      stops: [0, 0.62, 1],
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Image.asset(
+                      'assets/images/onboarding/fox_wave.webp',
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                confirm
-                    ? l10n.alarmConfirmTitle
-                    : (alarm?.label.isNotEmpty == true
-                          ? alarm!.label
-                          : l10n.alarmRinging),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
               Text(
                 alarmTimeLabel(
                   context,
@@ -233,55 +248,49 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
                   DateTime.now().minute,
                 ),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 72,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 64,
                   fontWeight: FontWeight.w900,
                   height: 1.1,
                 ),
               ),
-              if (confirm)
+              Text(
+                confirm
+                    ? l10n.alarmConfirmTitle
+                    : (alarm?.label.isNotEmpty == true
+                          ? alarm!.label
+                          : l10n.alarmRinging),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: mutedColor,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (confirm) ...[
+                const SizedBox(height: 6),
                 Text(
                   l10n.alarmConfirmBody,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFFDCE6F5)),
+                  style: TextStyle(color: mutedColor),
                 ),
-              const SizedBox(height: 26),
-              Container(
-                width: 190,
-                height: 190,
-                margin: const EdgeInsets.symmetric(horizontal: 60),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Color(0xFFFFE9B8),
-                      Color(0xFFF2A65A),
-                      Color(0x00F2A65A),
-                    ],
-                    stops: [0, 0.55, 0.78],
-                  ),
-                ),
-              ),
+              ],
               if (challenge != AlarmChallenge.none) ...[
-                const SizedBox(height: 22),
+                const SizedBox(height: 24),
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.28),
-                    ),
+                    color: ThalabPalette.card(context),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: ThalabPalette.border(context)),
                   ),
                   child: Column(
                     children: [
                       Text(
                         switch (challenge) {
-                          AlarmChallenge.math => l10n.alarmMathPrompt(
-                            '$_a',
-                            '$_b',
-                          ),
+                          AlarmChallenge.math =>
+                            '$_a + $_b = ${Localizations.localeOf(context).languageCode == 'ar' ? '؟' : '?'}',
                           AlarmChallenge.typing => l10n.alarmTypingPrompt(
                             l10n.alarmTypingPhrase,
                           ),
@@ -291,97 +300,115 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
                           AlarmChallenge.none => '',
                         },
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 22,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _answer,
-                        keyboardType: challenge == AlarmChallenge.typing
-                            ? TextInputType.text
-                            : TextInputType.number,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: l10n.alarmAnswerHint,
-                          hintStyle: const TextStyle(color: Color(0xFFB9C7DE)),
-                          filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.10),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18),
-                            borderSide: BorderSide.none,
+                      const SizedBox(height: 14),
+                      if (challenge == AlarmChallenge.math)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final option in mathOptions) ...[
+                              if (option != mathOptions.first)
+                                const SizedBox(width: 10),
+                              InkWell(
+                                onTap: () => setState(() => _mathPick = option),
+                                borderRadius: BorderRadius.circular(16),
+                                child: Container(
+                                  width: 72,
+                                  height: 50,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: _mathPick == option
+                                        ? alarmAccent
+                                        : ThalabPalette.card(context),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: _mathPick == option
+                                          ? Colors.transparent
+                                          : ThalabPalette.border(context),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '$option',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      color: _mathPick == option
+                                          ? Colors.white
+                                          : textColor,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        )
+                      else
+                        TextField(
+                          controller: _answer,
+                          keyboardType: challenge == AlarmChallenge.typing
+                              ? TextInputType.text
+                              : TextInputType.number,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: l10n.alarmAnswerHint,
+                            filled: true,
+                            fillColor: ThalabPalette.card(context),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(18),
+                              borderSide: BorderSide(
+                                color: ThalabPalette.border(context),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
                       if (_error != null) ...[
                         const SizedBox(height: 8),
                         Text(
                           _error!,
-                          style: const TextStyle(color: Color(0xFFFFB4A2)),
+                          style: const TextStyle(color: Color(0xFFD64545)),
                         ),
                       ],
                     ],
                   ),
                 ),
               ],
-              const SizedBox(height: 28),
-              if (canSnooze)
+              const SizedBox(height: 24),
+              if (canSnooze) ...[
                 OutlinedButton(
                   onPressed: _snooze,
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(58),
-                    foregroundColor: Colors.white,
-                    side: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.55),
-                    ),
+                    minimumSize: const Size.fromHeight(56),
+                    backgroundColor: ThalabPalette.card(context),
+                    foregroundColor: textColor,
+                    side: BorderSide(color: ThalabPalette.border(context)),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                   ),
                   child: Text(
-                    '${l10n.alarmSnooze(snoozeMinutes.toString())} · ${l10n.alarmSnoozeLeft((snoozeMax - snoozeCount).toString())}',
+                    l10n.alarmSnooze(snoozeMinutes.toString()),
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
-              const SizedBox(height: 12),
-              FilledButton(
+                const SizedBox(height: 12),
+              ],
+              AlarmOrangeButton(
                 key: const ValueKey('alarm-stop'),
+                label: l10n.alarmAwakeDone,
                 onPressed: _stop,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(62),
-                  backgroundColor: const Color(0xFFF2A65A),
-                  foregroundColor: const Color(0xFF3A2408),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                ),
-                child: Text(
-                  confirm
-                      ? l10n.alarmConfirmAwake
-                      : challenge == AlarmChallenge.none
-                      ? l10n.alarmStop
-                      : l10n.alarmStopAfterChallenge,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.alarmPermissionNote,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFFB9C7DE), height: 1.6),
               ),
             ],
           ),

@@ -23,6 +23,7 @@ class FoxAlarm {
     this.specificDate,
     this.soundId = 'marimba_morning',
     this.gradualVolume = true,
+    this.volumePct = 100,
     this.sunrise = true,
     this.vibration = AlarmVibration.pulse,
     this.snoozeMinutes = 5,
@@ -46,6 +47,7 @@ class FoxAlarm {
   final DateTime? specificDate;
   final String soundId;
   final bool gradualVolume;
+  final int volumePct;
   final bool sunrise;
   final AlarmVibration vibration;
   final int snoozeMinutes;
@@ -69,6 +71,7 @@ class FoxAlarm {
     DateTime? specificDate,
     String? soundId,
     bool? gradualVolume,
+    int? volumePct,
     bool? sunrise,
     AlarmVibration? vibration,
     int? snoozeMinutes,
@@ -93,6 +96,7 @@ class FoxAlarm {
     specificDate: specificDate ?? this.specificDate,
     soundId: soundId ?? this.soundId,
     gradualVolume: gradualVolume ?? this.gradualVolume,
+    volumePct: volumePct ?? this.volumePct,
     sunrise: sunrise ?? this.sunrise,
     vibration: vibration ?? this.vibration,
     snoozeMinutes: snoozeMinutes ?? this.snoozeMinutes,
@@ -117,6 +121,7 @@ class FoxAlarm {
     'specificDate': specificDate?.toIso8601String(),
     'soundId': soundId,
     'gradualVolume': gradualVolume,
+    'volumePct': volumePct,
     'sunrise': sunrise,
     'vibration': vibration.name,
     'snoozeMinutes': snoozeMinutes,
@@ -160,6 +165,7 @@ class FoxAlarm {
         final id => id,
       },
       gradualVolume: raw['gradualVolume'] != false,
+      volumePct: ((raw['volumePct'] as num?)?.toInt() ?? 100).clamp(10, 100),
       sunrise: raw['sunrise'] != false,
       vibration: pick(
         AlarmVibration.values,
@@ -188,24 +194,28 @@ class AlarmSettings {
     this.vacationUntil,
     this.customSkipDates = const {},
     this.bedtimeEnabled = false,
-    this.bedtimeHours = 7,
+    this.bedtimeHours = 7.5,
+    this.skipHolidays = false,
   });
   final DateTime? vacationUntil;
   final Set<String> customSkipDates; // yyyy-mm-dd
   final bool bedtimeEnabled;
-  final int bedtimeHours;
+  final double bedtimeHours;
+  final bool skipHolidays;
 
   AlarmSettings copyWith({
     DateTime? vacationUntil,
     bool clearVacation = false,
     Set<String>? customSkipDates,
     bool? bedtimeEnabled,
-    int? bedtimeHours,
+    double? bedtimeHours,
+    bool? skipHolidays,
   }) => AlarmSettings(
     vacationUntil: clearVacation ? null : (vacationUntil ?? this.vacationUntil),
     customSkipDates: customSkipDates ?? this.customSkipDates,
     bedtimeEnabled: bedtimeEnabled ?? this.bedtimeEnabled,
     bedtimeHours: bedtimeHours ?? this.bedtimeHours,
+    skipHolidays: skipHolidays ?? this.skipHolidays,
   );
 
   Map<String, Object?> toJson() => {
@@ -213,6 +223,7 @@ class AlarmSettings {
     'customSkipDates': customSkipDates.toList()..sort(),
     'bedtimeEnabled': bedtimeEnabled,
     'bedtimeHours': bedtimeHours,
+    'skipHolidays': skipHolidays,
   };
 
   static AlarmSettings fromJson(Object? raw) {
@@ -226,7 +237,13 @@ class AlarmSettings {
           if (d is String && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d)) d,
       },
       bedtimeEnabled: raw['bedtimeEnabled'] == true,
-      bedtimeHours: ((raw['bedtimeHours'] as num?)?.toInt() ?? 7).clamp(5, 10),
+      // قديمًا كان عددًا صحيحًا + نصف ساعة عند الحساب.
+      bedtimeHours: switch (raw['bedtimeHours']) {
+        final int h => (h + 0.5).clamp(6.5, 8.5),
+        final num h => h.toDouble().clamp(6.5, 8.5),
+        _ => 7.5,
+      },
+      skipHolidays: raw['skipHolidays'] == true,
     );
   }
 }
@@ -459,7 +476,9 @@ List<DateTime> alarmOccurrences(
     // مفتاح العطلات للعطلات الرسمية وحدها. قبلها كان اليوم
     // الخاص صامتًا ما لم يُفعَّل مفتاح العطلات لكل منبّه.
     if (settings.customSkipDates.contains(alarmDayKey(day))) continue;
-    if (alarm.skipHolidays && isEgyptHoliday(day)) continue;
+    if ((alarm.skipHolidays || settings.skipHolidays) && isEgyptHoliday(day)) {
+      continue;
+    }
     out.add(when);
     if (alarm.repeat == AlarmRepeat.once || alarm.repeat == AlarmRepeat.date) {
       break;

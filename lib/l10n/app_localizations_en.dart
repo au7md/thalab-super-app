@@ -10342,6 +10342,83 @@ class AppLocalizationsEn extends AppLocalizations {
       'Precise wake-ups with strong sounds and challenges';
 
   @override
+  String get alarmNextShort => 'Next';
+
+  @override
+  String get alarmTime => 'Time';
+
+  @override
+  String get alarmDetails => 'Details';
+
+  @override
+  String get alarmNameShort => 'Name';
+
+  @override
+  String get alarmRepeatOnceLong => 'Once';
+
+  @override
+  String get alarmRepeatWeekdaysLong => 'Weekdays';
+
+  @override
+  String get alarmRepeatCustomShort => 'Custom';
+
+  @override
+  String get alarmSleepVacation => 'Sleep & vacation';
+
+  @override
+  String get alarmNoAlarmsYet => 'No alarms yet';
+
+  @override
+  String get alarmPresetFajr => 'Fajr';
+
+  @override
+  String get alarmSoundTitle => 'Alarm sound';
+
+  @override
+  String get alarmVolumeLevel => 'Volume';
+
+  @override
+  String get alarmGradualShort => 'Gradual volume';
+
+  @override
+  String get alarmWakeHow => 'How it wakes you';
+
+  @override
+  String get alarmAfterRing => 'After it rings';
+
+  @override
+  String get alarmChallengeStop => 'Stop challenge';
+
+  @override
+  String get alarmSkipHolidaysShort => 'Skip holidays';
+
+  @override
+  String get alarmSleepGoal => 'Sleep goal';
+
+  @override
+  String get alarmEveryNight => 'Every night';
+
+  @override
+  String get alarmSnoozeShort => 'Snooze';
+
+  @override
+  String get alarmDuplicateLong => 'Duplicate alarm';
+
+  @override
+  String get alarmCustomSkipShort => 'Special skip days';
+
+  @override
+  String get alarmSunriseShort => 'Sunrise screen';
+
+  @override
+  String get alarmAwakeDone => 'I\'m awake ✓';
+
+  @override
+  String alarmHoursShort(String hours) {
+    return '${hours}h';
+  }
+
+  @override
   String get alarmTitle => 'Alarm';
 
   @override

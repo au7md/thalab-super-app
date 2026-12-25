@@ -10257,6 +10257,83 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreToolAlarmSubtitle => 'استيقاظ دقيق بأصوات قوية وتحدّيات';
 
   @override
+  String get alarmNextShort => 'القادم';
+
+  @override
+  String get alarmTime => 'الوقت';
+
+  @override
+  String get alarmDetails => 'التفاصيل';
+
+  @override
+  String get alarmNameShort => 'الاسم';
+
+  @override
+  String get alarmRepeatOnceLong => 'مرة واحدة';
+
+  @override
+  String get alarmRepeatWeekdaysLong => 'أيام الأسبوع';
+
+  @override
+  String get alarmRepeatCustomShort => 'مخصص';
+
+  @override
+  String get alarmSleepVacation => 'النوم والإجازة';
+
+  @override
+  String get alarmNoAlarmsYet => 'لا منبّهات بعد';
+
+  @override
+  String get alarmPresetFajr => 'فجر';
+
+  @override
+  String get alarmSoundTitle => 'صوت المنبّه';
+
+  @override
+  String get alarmVolumeLevel => 'مستوى الصوت';
+
+  @override
+  String get alarmGradualShort => 'صوت تدريجي';
+
+  @override
+  String get alarmWakeHow => 'يصحّيك إزاي';
+
+  @override
+  String get alarmAfterRing => 'بعد ما يرن';
+
+  @override
+  String get alarmChallengeStop => 'تحدي الإيقاف';
+
+  @override
+  String get alarmSkipHolidaysShort => 'تخطّي العطل';
+
+  @override
+  String get alarmSleepGoal => 'هدف النوم';
+
+  @override
+  String get alarmEveryNight => 'كل ليلة';
+
+  @override
+  String get alarmSnoozeShort => 'الغفوة';
+
+  @override
+  String get alarmDuplicateLong => 'نسخ المنبّه';
+
+  @override
+  String get alarmCustomSkipShort => 'أيام تخطٍّ خاصة';
+
+  @override
+  String get alarmSunriseShort => 'شروق الشاشة';
+
+  @override
+  String get alarmAwakeDone => 'أنا صحيت ✓';
+
+  @override
+  String alarmHoursShort(String hours) {
+    return '$hours س';
+  }
+
+  @override
   String get alarmTitle => 'المنبّه';
 
   @override

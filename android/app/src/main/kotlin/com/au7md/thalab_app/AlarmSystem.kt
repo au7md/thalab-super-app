@@ -54,6 +54,7 @@ data class AlarmEntry(
     val soundKind: String,
     val soundValue: String,
     val gradualVolume: Boolean,
+    val volumePct: Int = 100,
     val sunrise: Boolean,
     val vibration: String,
     val snoozeMinutes: Int,
@@ -73,6 +74,7 @@ data class AlarmEntry(
         put("title", title)
         put("body", body); put("soundKind", soundKind)
         put("soundValue", soundValue); put("gradualVolume", gradualVolume)
+        put("volumePct", volumePct)
         put("sunrise", sunrise); put("vibration", vibration)
         put("snoozeMinutes", snoozeMinutes); put("snoozeMax", snoozeMax)
         put("snoozeCount", snoozeCount); put("challenge", challenge)
@@ -93,6 +95,7 @@ data class AlarmEntry(
             soundKind = o.optString("soundKind", "raw"),
             soundValue = o.optString("soundValue", "alarm_marimba_morning"),
             gradualVolume = o.optBoolean("gradualVolume", true),
+            volumePct = o.optInt("volumePct", 100).coerceIn(10, 100),
             sunrise = o.optBoolean("sunrise", true),
             vibration = o.optString("vibration", "pulse"),
             snoozeMinutes = o.optInt("snoozeMinutes", 5).coerceIn(0, 30),
@@ -120,6 +123,7 @@ data class AlarmEntry(
                 soundKind = s("soundKind", "raw"),
                 soundValue = s("soundValue", "alarm_marimba_morning"),
                 gradualVolume = b("gradualVolume", true),
+                volumePct = i("volumePct", 100).coerceIn(10, 100),
                 sunrise = b("sunrise", true), vibration = s("vibration", "pulse"),
                 snoozeMinutes = i("snoozeMinutes", 5).coerceIn(0, 30),
                 snoozeMax = i("snoozeMax", 3).coerceIn(0, 10),
@@ -566,6 +570,7 @@ class AlarmService : Service() {
     private var focusRequest: AudioFocusRequest? = null
     private val handler = Handler(Looper.getMainLooper())
     private var volumeStep = 0
+    private var maxVolume = 1f
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -657,7 +662,7 @@ class AlarmService : Service() {
         // مسح المؤقتات قبل التشغيل: كان بعده فيلغي مؤقت تدرّج
         // الصوت فيبقى الرنين عند خُمس مستواه إلى الأبد.
         handler.removeCallbacksAndMessages(null)
-        play(e.soundKind, e.soundValue, e.gradualVolume)
+        play(e.soundKind, e.soundValue, e.gradualVolume, e.volumePct)
         vibrate(e.vibration)
         // سقف أمان: لا رنين أبدي إن غاب المستخدم؛ الغفوة/الإيقاف
         // قبلها. انتهاؤه يمرّ بمسار الإيقاف نفسه فيُسجَّل حدثًا
@@ -665,7 +670,7 @@ class AlarmService : Service() {
         handler.postDelayed({ stopRinging(confirmed = false) }, 10 * 60 * 1000L)
     }
 
-    private fun play(kind: String, value: String, gradual: Boolean) {
+    private fun play(kind: String, value: String, gradual: Boolean, volumePct: Int = 100) {
         stopPlayer()
         val mp = MediaPlayer()
         player = mp
@@ -695,14 +700,15 @@ class AlarmService : Service() {
                 }
             }
             volumeStep = if (gradual) 2 else 10
-            val initial = volumeStep / 10f
+            maxVolume = volumePct.coerceIn(10, 100) / 100f
+            val initial = volumeStep / 10f * maxVolume
             mp.setVolume(initial, initial)
             mp.prepare()
             mp.start()
             if (gradual) rampVolume()
         } catch (e: Exception) {
             Log.e(ALARM_TAG, "alarm playback failed, trying bundled", e)
-            if (kind != "raw") play("raw", "alarm_marimba_morning", gradual)
+            if (kind != "raw") play("raw", "alarm_marimba_morning", gradual, volumePct)
         }
     }
 
@@ -711,7 +717,7 @@ class AlarmService : Service() {
             val mp = player ?: return@postDelayed
             if (volumeStep < 10) {
                 volumeStep++
-                val v = volumeStep / 10f
+                val v = volumeStep / 10f * maxVolume
                 try {
                     mp.setVolume(v, v)
                 } catch (e: Exception) {

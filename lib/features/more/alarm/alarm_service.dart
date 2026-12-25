@@ -203,6 +203,7 @@ class AlarmService {
           'soundKind': source['kind'],
           'soundValue': source['value'],
           'gradualVolume': alarm.gradualVolume,
+          'volumePct': alarm.volumePct,
           'sunrise': alarm.sunrise,
           'vibration': alarm.vibration.name,
           'snoozeMinutes': alarm.snoozeMinutes,
@@ -220,7 +221,7 @@ class AlarmService {
         // يستهلك الأربعة عشر كلها فلا يصل الباقي أي تذكير.
         if (settings.bedtimeEnabled && bedtimeCount < 14) {
           final bedtime = when.subtract(
-            Duration(hours: settings.bedtimeHours, minutes: 30),
+            Duration(minutes: (settings.bedtimeHours * 60).round()),
           );
           if (bedtime.isAfter(now) &&
               bedtimeSeen.add(bedtime.millisecondsSinceEpoch)) {
@@ -236,6 +237,7 @@ class AlarmService {
               'soundKind': 'none',
               'soundValue': '',
               'gradualVolume': false,
+              'volumePct': 100,
               'sunrise': false,
               'vibration': 'off',
               'snoozeMinutes': 0,
