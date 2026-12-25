@@ -359,8 +359,11 @@ void main() {
     expect(find.text('الثعلب'), findsOneWidget);
     expect(find.textContaining('Ahmed'), findsWidgets);
     expect(find.textContaining('Next prayer'), findsOneWidget);
-    // شاشة الفتح: القوس حاضر والثعلب الشفاف داخله.
-    expect(find.byKey(const ValueKey('splashArch')), findsOneWidget);
+    expect(find.textContaining('Subhan Allah wa bihamdih'), findsOneWidget);
+    expect(find.textContaining('wird'), findsNothing);
+    // شاشة الفتح المعتمدة: الثعلب الشفاف والبطاقة الزجاجية حاضران.
+    expect(find.byKey(const ValueKey('splashFox')), findsOneWidget);
+    expect(find.byKey(const ValueKey('splashCard')), findsOneWidget);
     // البقاء 450 ثم تلاشي الخروج 340 ثم دخول الرئيسية 560:
     // عند 2100ms وصلنا والانتقال مستقر.
     for (var i = 0; i < 6; i++) {
@@ -420,10 +423,11 @@ void main() {
       final title = t.widget<Text>(find.text('الثعلب'));
       expect(
         title.style?.color,
-        dark ? ThalabPalette.nightText : ThalabPalette.ink,
+        dark ? const Color(0xFFF3EAD9) : const Color(0xFF2B2118),
         reason: dark ? 'داكن' : 'فاتح',
       );
-      expect(find.byKey(const ValueKey('splashArch')), findsOneWidget);
+      expect(find.byKey(const ValueKey('splashFox')), findsOneWidget);
+      expect(find.byKey(const ValueKey('splashCard')), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     }
@@ -469,11 +473,11 @@ void main() {
     // قاعدتا النافذة هما قاعدتا الافتتاحية فاتحًا وداكنًا.
     expect(
       read('android/app/src/main/res/values/colors.xml'),
-      contains('#FFF7ED'),
+      contains('#FBF1E2'),
     );
     expect(
       read('android/app/src/main/res/values-night/colors.xml'),
-      contains('#12100E'),
+      contains('#0E1830'),
     );
     for (final path in [
       'android/app/src/main/res/values/styles.xml',
@@ -493,7 +497,7 @@ void main() {
     }
     final splash = read('lib/features/onboarding/splash_screen.dart');
     // السطوع من الثيم المفعّل، والخروج مسار غير معتم فوق
-    // خلفية التطبيق، والقوس الثابت يُبنى مرة (child) لا كل إطار.
+    // خلفية التطبيق المعتمدة، والثعلب يُفكّ بحجم عرضه.
     expect(splash, contains('ThalabPalette.isDark(context)'));
     expect(splash, contains('opaque: false'));
     expect(splash, contains('cacheWidth: cacheWidth'));

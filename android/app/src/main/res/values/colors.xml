@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- قاعدة الافتتاحية الفاتحة نفسها (ThalabPalette.ivory) حتى
+    <!-- قاعدة الخلفية المعتمدة الفاتحة نفسها (ThalabBackground) حتى
          لا خطوة لون بين نافذة أندرويد الأولى وأول إطار فلاتر.
          النافذة تتبع وضع نظام الجهاز؛ اختيار فاتح/داكن داخل
          التطبيق يظهر من أول إطار فلاتر (الافتتاحية تتبعه). -->
-    <color name="splash_bg">#FFF7ED</color>
+    <color name="splash_bg">#FBF1E2</color>
 </resources>

@@ -3891,6 +3891,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashLoading => 'Preparing Thalab';
 
   @override
+  String get splashTagline => 'Your calm companion every day';
+
+  @override
+  String get splashPreparing => 'Preparing your companion…';
+
+  @override
+  String get splashDhikr => 'Subhan Allah wa bihamdih';
+
+  @override
+  String splashRemainingHours(Object hours, Object minutes) {
+    return '${hours}h ${minutes}m left';
+  }
+
+  @override
+  String splashRemainingMinutes(Object minutes) {
+    return '$minutes minutes left';
+  }
+
+  @override
   String splashGreetFajr1(Object name) {
     return 'Your dawn is light, $name';
   }
