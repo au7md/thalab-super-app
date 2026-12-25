@@ -132,13 +132,15 @@ void main() {
       expect(find.text('الملف الشخصي'), findsNothing);
       expect(find.text('مواقيت الصلاة'), findsNothing);
       expect(find.textContaining('فرق الهلال'), findsNothing);
-      expect(find.text('المظهر والهوية اللونية'), findsOneWidget);
+      expect(find.text('المظهر واللغة'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });
 
     testWidgets('معاينة اللون لا تفعّله حتى زر التفعيل', (t) async {
       await _pump(t, const AppSettingsScreen());
+      await t.tap(find.text('المظهر واللغة'));
+      await t.pumpAndSettle();
       // اختيار نقطة الأزرق يعاين فقط: اللون الحالي لا يتغير.
       await t.scrollUntilVisible(
         find.bySemanticsLabel('الأزرق الملكي'),

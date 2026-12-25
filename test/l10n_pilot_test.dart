@@ -84,14 +84,17 @@ void main() {
 
   testWidgets('الإعدادات بالعربية افتراضيًا مع اختيار اللغة', (t) async {
     await _pump(t, const AppSettingsScreen());
-    expect(find.text('الإعدادات والتخصيص'), findsOneWidget);
-    expect(find.text('المظهر والهوية اللونية'), findsOneWidget);
-    expect(find.text('اللغة / Language'), findsOneWidget);
-    // المجموعات مطوية: فتح مجموعة اللغة يعرض اختياريها.
-    await t.ensureVisible(find.text('اللغة / Language'));
+    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('المظهر واللغة'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    // خمس مجموعات، وفتح المظهر واللغة يعرض اختياري اللغة.
+    await t.tap(find.text('المظهر واللغة'));
     await t.pumpAndSettle();
-    await t.tap(find.text('اللغة / Language'));
-    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('English'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('العربية'), findsWidgets);
     expect(find.text('English'), findsOneWidget);
     expect(t.takeException(), isNull);
@@ -100,9 +103,9 @@ void main() {
 
   testWidgets('الإعدادات بالإنجليزية عند اختيارها', (t) async {
     await _pump(t, const AppSettingsScreen(), locale: LocaleController.english);
-    expect(find.text('Settings & customization'), findsOneWidget);
-    expect(find.text('Appearance & accent color'), findsOneWidget);
-    expect(find.text('اللغة / Language'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Appearance & language'), findsOneWidget);
+    expect(find.text('Prayer & adhan'), findsOneWidget);
     // ملاحظة «اللغة التجريبية» المضللة حُذفت مع إعادة بناء الإعدادات.
     expect(
       find.textContaining('Experimental: English is expanding'),
@@ -115,14 +118,17 @@ void main() {
   testWidgets('التبديل من الإعدادات يغيّر اللغة ويُحفظ', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, const AppSettingsScreen());
-    expect(find.text('الإعدادات والتخصيص'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
 
-    // مجموعة اللغة مطوية: افتحها، اختر English معلّقة، ثم أكّد —
+    // افتح مجموعة المظهر واللغة، اختر English معلّقة، ثم أكّد —
     // مجرد الضغط لا يغيّر اللغة بأمر أحمد.
-    await t.ensureVisible(find.text('اللغة / Language'));
+    await t.tap(find.text('المظهر واللغة'));
     await t.pumpAndSettle();
-    await t.tap(find.text('اللغة / Language'));
-    await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('English'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.ensureVisible(find.text('English'));
     await t.pumpAndSettle();
     await t.tap(find.text('English'));
@@ -137,13 +143,13 @@ void main() {
     expect(LocaleController.instance.locale.value, LocaleController.english);
     // العنوان أعلى القائمة وقد خرج من الشاشة بعد التمرير للغة.
     await t.scrollUntilVisible(
-      find.text('Settings & customization'),
+      find.text('Appearance & language'),
       -300,
       scrollable: find.byType(Scrollable).first,
     );
-    await t.ensureVisible(find.text('Settings & customization'));
+    await t.ensureVisible(find.text('Appearance & language'));
     await t.pumpAndSettle();
-    expect(find.text('Settings & customization'), findsOneWidget);
+    expect(find.text('Appearance & language'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_locale'), 'en');
     expect(t.takeException(), isNull);
