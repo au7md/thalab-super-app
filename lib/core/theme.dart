@@ -295,10 +295,14 @@ class ThemeController {
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    // لا «حسب الجهاز» بعد اليوم بأمر أحمد: وضعان صريحان فقط.
-    // من كان على النظام يُرحَّل لما يراه الآن فعلًا (سطوع جهازه
-    // لحظة الترحيل) ويُحفظ صريحًا، فلا يقفز مظهره بلا سبب.
-    final saved = prefs.getString('app_theme_mode') ?? 'light';
+    // وضعان صريحان فقط، بلا «حسب الجهاز» الدائم. قرار أحمد
+    // 2026-12-25: أول فتح بوضع جهاز المستخدم كما هو ويُحفظ
+    // صريحًا فيعلو اختياره بعدها؛ من أكمل البداية قبل القرار
+    // بلا اختيار محفوظ يبقى فاتحًا كما كان. ومن كان على النظام
+    // يُرحَّل لما يراه الآن فعلًا فلا يقفز مظهره بلا سبب.
+    final firstLaunch = prefs.getBool('first_launch_v1.7') ?? true;
+    final saved =
+        prefs.getString('app_theme_mode') ?? (firstLaunch ? 'system' : 'light');
     mode.value = switch (saved) {
       'dark' => ThemeMode.dark,
       'system' =>

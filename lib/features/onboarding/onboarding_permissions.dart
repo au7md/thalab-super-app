@@ -4,185 +4,304 @@ part of 'onboarding_screen.dart';
 // _OnboardingScreenState، والنداءات على `setState` مش استخدام خارجي.
 // ignore_for_file: invalid_use_of_protected_member
 
-/// صفحة الأذونات وصفوفها.
-/// اتقصّ من onboarding_screen.dart زي ما هو، بلا أي تغيير.
-
+/// خطوة الأذونات: مفاتيح تنوّر وبصمة ثعلب تختم، بلا كلمات
+/// حالة — الحالة تُقرأ بصريًا، والثعلب يقفز ويتكلم بعد كل
+/// مفتاح. كل مفتاح يطلب إذنه الحقيقي؛ الميكروفون اختياري
+/// يُطلب وقت التسجيل فقط.
 extension _OnboardingPermissions on _OnboardingScreenState {
   Widget _permissionsPage(Color muted) {
     final l10n = AppLocalizations.of(context);
+    final bubble = _allPermsDone
+        ? l10n.onboardingTourBubbleAllReady
+        : (_permBubble ?? l10n.onboardingTourPermsBubble);
     return _scrollPage(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(child: _keyLabel(l10n.onboardingKeyPerms)),
-          const SizedBox(height: 8),
-          _title(l10n.onboardingPermissionsTitle),
-          const SizedBox(height: 8),
-          _sub(l10n.onboardingPermissionsSubtitle, muted),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
-              borderRadius: ThalabRadius.xlAll,
-              border: Border.all(
-                color: ThalabTheme.foxOrange.withValues(alpha: 0.35),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  _allPermsDone
-                      ? Icons.check_circle_rounded
-                      : Icons.key_rounded,
-                  color: ThalabTheme.foxOrange,
-                  size: 22,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _allPermsDone
-                        ? l10n.onboardingEnableAllDone
-                        : l10n.onboardingPermsRequired,
-                    style: const TextStyle(
-                      fontWeight: ThalabType.semibold,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-                if (_enablingAll)
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2.4),
-                  ),
-              ],
-            ),
+          _foxHead(
+            'assets/images/onboarding/fox_key.webp',
+            bubble,
+            jump: _foxJump,
           ),
-          const SizedBox(height: 14),
-          _permRow(
-            emoji: '🔔',
+          const SizedBox(height: 18),
+          _permKey(
+            icon: Icons.notifications_rounded,
             title: l10n.onboardingPermNotificationsTitle,
             why: l10n.onboardingPermNotificationsWhy,
-            granted: _notifOk,
-            button: l10n.commonEnable,
-            onTap: _askNotif,
+            done: _notifOk,
+            onTap: () => _tapPerm(
+              done: _notifOk,
+              action: _askNotif,
+              isDone: () => _notifOk,
+              bubble: l10n.onboardingTourBubbleNotif,
+            ),
           ),
-          _permRow(
-            emoji: '🔋',
+          _permKey(
+            icon: Icons.location_on_rounded,
+            title: l10n.onboardingPermLocationTitle,
+            why: _locationAppliedForChosen
+                ? _appliedLocationLabel
+                : l10n.onboardingPermLocationWhy,
+            done:
+                _locationAppliedForChosen &&
+                (_locMethod == _LocationMethod.manual || _locationOk),
+            onTap: _openLocationSheet,
+          ),
+          _permKey(
+            icon: Icons.battery_charging_full_rounded,
             title: l10n.onboardingPermBatteryTitle,
             why: l10n.onboardingPermBatteryWhy,
-            granted: _batteryOk,
-            button: l10n.onboardingPermBatteryButton,
-            onTap: _askBattery,
+            done: _batteryOk,
+            onTap: () => _tapPerm(
+              done: _batteryOk,
+              action: _askBattery,
+              isDone: () => _batteryOk,
+              bubble: l10n.onboardingTourBubbleBattery,
+            ),
           ),
           if (_needsAutoStart)
-            _permRow(
-              emoji: '🚀',
+            _permKey(
+              icon: Icons.rocket_launch_rounded,
               title: l10n.onboardingPermAutoStartTitle,
               why: l10n.onboardingPermAutoStartWhy,
-              granted: _autoStartDone,
-              button: l10n.onboardingPermAutoStartButton,
-              onTap: _askAutoStart,
+              done: _autoStartDone,
+              optional: true,
+              onTap: () => _tapPerm(
+                done: _autoStartDone,
+                action: _askAutoStart,
+                isDone: () => _autoStartDone,
+                bubble: l10n.onboardingTourBubbleAutoStart,
+              ),
             ),
-          _locationCard(muted),
-          const SizedBox(height: 8),
+          _permKey(
+            icon: Icons.mic_rounded,
+            title: l10n.onboardingTourMicTitle,
+            why: l10n.onboardingTourMicWhy,
+            done: _micAck,
+            optional: true,
+            onTap: () {
+              setState(() {
+                _micAck = !_micAck;
+                _foxJump++;
+                _permBubble = _micAck
+                    ? l10n.onboardingTourBubbleMic
+                    : l10n.onboardingTourBubbleLater;
+              });
+            },
+          ),
+          const SizedBox(height: 6),
           Text(
-            l10n.onboardingMicNote,
+            l10n.onboardingTourPermsNote,
             textAlign: TextAlign.center,
-            style: TextStyle(color: muted, fontSize: 12, height: 1.6),
+            style: TextStyle(fontSize: 13, color: muted, height: 1.7),
           ),
         ],
       ),
     );
   }
 
-  Widget _permRow({
-    required String emoji,
+  /// مفتاح إذن واحد: دائرة منقّطة فيها المفتاح وشارة الإذن،
+  /// تنوّر وتتوهج بشرارات عند التفعيل، وبصمة الثعلب تختم.
+  Widget _permKey({
+    required IconData icon,
     required String title,
     required String why,
-    required bool granted,
-    required String button,
+    required bool done,
     required VoidCallback onTap,
+    bool optional = false,
   }) {
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     final muted = thalabMuted(context);
-    final l10n = AppLocalizations.of(context);
-    const green = Color(0xFF5F6B52);
-    return AnimatedContainer(
-      duration: ThalabMotion.effective(context, ThalabMotion.navIndicator),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: ThalabRadius.xlAll,
-        border: Border.all(
-          color: granted
-              ? green.withValues(alpha: 0.6)
-              : theme.dividerColor.withValues(alpha: 0.5),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: PressableScale(
+        onTap: _enablingAll ? null : onTap,
+        semanticLabel: title,
+        selected: done,
+        child: AnimatedContainer(
+          duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          decoration: BoxDecoration(
+            color: dark
+                ? const Color(0xFF22304A)
+                      .withValues(alpha: optional ? 0.5 : 0.76)
+                : Colors.white.withValues(alpha: optional ? 0.48 : 0.72),
+            borderRadius: BorderRadius.circular(17),
+            border: optional
+                ? Border.all(
+                    color: const Color(0xFFB25F22).withValues(alpha: 0.45),
+                    width: 1.4,
+                  )
+                : null,
+            boxShadow: done
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFFFFAA50).withValues(alpha: 0.28),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _keyBadge(done: done, icon: Icons.key_rounded),
+                  PositionedDirectional(
+                    bottom: -5,
+                    end: -5,
+                    child: Container(
+                      width: 21,
+                      height: 21,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: dark
+                            ? const Color(0xFF26365A)
+                            : const Color(0xFFFFF8EC),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF5A3C14)
+                                .withValues(alpha: 0.2),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        icon,
+                        size: 12,
+                        color: const Color(0xFFB25F22),
+                      ),
+                    ),
+                  ),
+                  if (done)
+                    const PositionedDirectional(
+                      top: -8,
+                      start: 0,
+                      child: ExcludeSemantics(
+                        child: Text(
+                          '✦',
+                          style: TextStyle(
+                            color: Color(0xFFF5A83D),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: ThalabType.heavy,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      why,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: muted,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              AnimatedScale(
+                scale: done ? 1.15 : 0.85,
+                duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+                curve: Curves.elasticOut,
+                child: Transform.rotate(
+                  angle: -0.24,
+                  child: Icon(
+                    Icons.pets_rounded,
+                    size: 26,
+                    color: const Color(0xFFC96F2E)
+                        .withValues(alpha: done ? 1 : 0.16),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Text(emoji, style: const TextStyle(fontSize: 26)),
+    );
+  }
+
+  /// دوسة مفتاح: تطلب الإذن الحقيقي، والثعلب يقفز ويتكلم
+  /// بالنتيجة الفعلية لا بوعد.
+  Future<void> _tapPerm({
+    required bool done,
+    required Future<void> Function() action,
+    required bool Function() isDone,
+    required String bubble,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    if (!done) await action();
+    await _refreshPerms();
+    if (!mounted) return;
+    setState(() {
+      _foxJump++;
+      _permBubble = isDone() ? bubble : l10n.onboardingTourBubbleLater;
+    });
+  }
+
+  /// تبويب «فعّلهم كلهم مرة واحدة»: نفس الدفعة الآمنة، وبعدها
+  /// الثعلب يحتفل إن اكتملت فعلًا أو يطمئن إن بقي شيء.
+  Future<void> _enableAllWithBubble() async {
+    final l10n = AppLocalizations.of(context);
+    await _enableAll();
+    if (!mounted) return;
+    setState(() {
+      _foxJump++;
+      _permBubble = _allPermsDone
+          ? l10n.onboardingTourBubbleAllReady
+          : l10n.onboardingTourBubbleLater;
+    });
+  }
+
+  /// مفتاح الموقع يفتح ورقة اختيار الطريقة والمدينة نفسها.
+  Future<void> _openLocationSheet() async {
+    final l10n = AppLocalizations.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            4,
+            20,
+            20 + MediaQuery.viewInsetsOf(sheetContext).bottom,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14.5,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  why,
-                  style: TextStyle(color: muted, fontSize: 12, height: 1.45),
-                ),
-              ],
+          child: SingleChildScrollView(
+            child: _locationCard(
+              thalabMuted(context),
+              onChanged: () => setSheetState(() {}),
             ),
           ),
-          const SizedBox(width: 8),
-          AnimatedSwitcher(
-            duration: ThalabMotion.effective(
-              context,
-              ThalabMotion.navIndicator,
-            ),
-            child: granted
-                ? Semantics(
-                    key: const ValueKey('ok'),
-                    label: l10n.onboardingPermActionLabel(
-                      l10n.onboardingPermGranted,
-                      title,
-                    ),
-                    child: const Icon(
-                      Icons.check_circle_rounded,
-                      color: green,
-                      size: 28,
-                    ),
-                  )
-                : Semantics(
-                    key: const ValueKey('btn'),
-                    label: l10n.onboardingPermActionLabel(button, title),
-                    child: FilledButton.tonal(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      onPressed: onTap,
-                      child: Text(
-                        button,
-                        style: const TextStyle(fontWeight: ThalabType.semibold),
-                      ),
-                    ),
-                  ),
-          ),
-        ],
+        ),
       ),
     );
+    await _refreshPerms();
+    if (!mounted) return;
+    setState(() {
+      _foxJump++;
+      _permBubble = _locationAppliedForChosen
+          ? l10n.onboardingTourBubbleLocation
+          : l10n.onboardingTourBubbleLater;
+    });
   }
 }

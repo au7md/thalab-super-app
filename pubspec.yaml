@@ -61,6 +61,8 @@ flutter:
     - assets/images/bg_light.webp
     - assets/images/bg_dark.webp
     - assets/images/fox_moods/
+    # وضعيات الثعلب في شاشات البداية «جولة الثعلب» المعتمدة.
+    - assets/images/onboarding/
     # صور القرّاء التسعة الحقيقية الموثقة الحقوق (docs/sources/RECITER_PHOTOS.md).
     - assets/images/reciters/
     - assets/google_fonts/

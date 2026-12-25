@@ -11857,4 +11857,128 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rafiqSearchKeywordsRecitations =>
       'تلاوات تلاوة قراء استماع recitations';
+
+  @override
+  String get onboardingTourWelcomeTitle => 'أهلاً بيك في الثعلب';
+
+  @override
+  String get onboardingTourWelcomeSub =>
+      'أنا الثعلب، هوريك التطبيق في خمس خطوات صغيرة، وبعدها كل حاجة جاهزة على ذوقك.';
+
+  @override
+  String get onboardingTourStart => 'يلا نبدأ';
+
+  @override
+  String get onboardingTourSectionsBubble =>
+      'عندي أربع حاجات هتلاقيهم كل يوم، تعال أوريك';
+
+  @override
+  String get onboardingTourRafiqDesc => 'صلاتك وأذكارك ومصحفك';
+
+  @override
+  String get onboardingTourGalleryDesc => 'صورك وفيديوهاتك بترتيب هادي';
+
+  @override
+  String get onboardingTourAudioDesc => 'تسجيلاتك وتلاواتك';
+
+  @override
+  String get onboardingTourMoreDesc => 'أدواتك الصغيرة كلها';
+
+  @override
+  String get onboardingTourSectionsHint =>
+      'كل قسم هادي ومنظم، وهتلاقي نفسك فيه بسرعة 🐾';
+
+  @override
+  String get onboardingTourNameBubble =>
+      'أناديك بإيه؟ واختار الخط اللي عينك ترتاح له';
+
+  @override
+  String get onboardingTourNameHint => 'اسمك لو حابب…';
+
+  @override
+  String get onboardingTourFontsTab => '✒️ تبويب الخطوط';
+
+  @override
+  String get onboardingFontAsil => 'خط الأصيل';
+
+  @override
+  String get onboardingFontAsilDesc => 'واضح ومألوف';
+
+  @override
+  String get onboardingFontBahr => 'خط البحر';
+
+  @override
+  String get onboardingFontBahrDesc => 'دافئ وأوسع';
+
+  @override
+  String get onboardingFontWaraqa => 'خط الورقة';
+
+  @override
+  String get onboardingFontWaraqaDesc => 'مريح للقراءة';
+
+  @override
+  String get onboardingTourFontPreview => 'أهلاً بيك في الثعلب';
+
+  @override
+  String get onboardingTourFontHint =>
+      'الخط بيتبدل على التطبيق كله على طول، وتقدر تغيّره أي وقت من الإعدادات';
+
+  @override
+  String get onboardingTourPermsBubble =>
+      'آخر خطوة قبل الدخول! دوس على كل مفتاح وأنا أفتحه معاك';
+
+  @override
+  String get onboardingTourPermsNote =>
+      'دوس على كل واحدة، وأنا أجهّزها معاك واحدة واحدة — ومفيش حاجة بتتفعّل من وراك.';
+
+  @override
+  String get onboardingTourEnter => 'يلا ندخل 🐾';
+
+  @override
+  String get onboardingTourEnableAll => 'فعّلهم كلهم مرة واحدة';
+
+  @override
+  String get onboardingTourEnableAllSub => 'أنا أفتحهم معاك واحد واحد بالترتيب';
+
+  @override
+  String get onboardingTourMicTitle => 'الميكروفون';
+
+  @override
+  String get onboardingTourMicWhy => 'وقت التسجيل بس، لو حابب';
+
+  @override
+  String get onboardingTourBubbleNotif =>
+      'برافو! كده صوت الأذان هيوصلك في وقته 🔔';
+
+  @override
+  String get onboardingTourBubbleLocation =>
+      'حلو! مواقيتك وقبلتك هيبقوا على مكانك بالظبط 📍';
+
+  @override
+  String get onboardingTourBubbleBattery =>
+      'تمام! الأذان والمنبّه هيصحوا معاك على طول ⏰';
+
+  @override
+  String get onboardingTourBubbleMic => 'جاهز! لما تسجّل هسمعك بوضوح 🎙️';
+
+  @override
+  String get onboardingTourBubbleAutoStart =>
+      'تمام! كده التطبيق هيشتغل في الخلفية براحته 🚀';
+
+  @override
+  String get onboardingTourBubbleLater =>
+      'تمام، سبتها زي ما هي — تقدر ترجعلها أي وقت 🐾';
+
+  @override
+  String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ 🎉';
+
+  @override
+  String get onboardingTourArrivalTitle => 'وصلنا!';
+
+  @override
+  String get onboardingTourArrivalSub =>
+      'كل حاجة جاهزة: أقسامك، واسمك وخطّك، والمفاتيح اللي فتحتها بنفسك.';
+
+  @override
+  String get onboardingTourEnterApp => 'ادخل الثعلب';
 }

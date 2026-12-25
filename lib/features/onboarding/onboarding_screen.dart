@@ -7,8 +7,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/thalab_design.dart';
-import '../../core/fox_mascot.dart';
-import '../../core/locale_controller.dart';
 import '../../core/location_places.dart';
 import '../../core/motion.dart';
 import '../../core/prayer_calc.dart';
@@ -26,18 +24,19 @@ part 'onboarding_permissions.dart';
 part 'onboarding_location.dart';
 part 'onboarding_ready.dart';
 
-/// شاشات البداية «مفاتيح بيت الثعلب» المعتمدة (v4): خمس خطوات —
-/// افتتاحية الأبواب، جولة الأقسام الأربعة، الاسم واللغة والمظهر،
-/// الأذونات، ملخص المفاتيح والدخول. كل خطوة مفتاح يُضاف لحلقة
-/// المفاتيح أعلى الشاشة.
+/// شاشات البداية «جولة الثعلب» المعتمدة من أحمد (v12): خمس
+/// خطوات — ترحيب، الأقسام الأربعة، الاسم وتبويب الخطوط،
+/// الأذونات بمفاتيح تنوّر وبصمة الثعلب، والوصول. الثعلب حاضر
+/// بشكل مختلف في كل خطوة ويفاعل المستخدم في فقاعة كلام.
 ///
-/// الأذونات إجبارية: لا زر دفعة واحدة؛ زر «التالي» في صفحة
-/// الأذونات يفعّل الناقص بطلبات النظام بالترتيب الآمن (إشعارات،
-/// موقع بطريقته المختارة، استثناء بطارية أخيرًا) ولا يتقدم حتى
-/// تكتمل فعلًا. التشغيل التلقائي خيار فردي بزره الخاص.
-/// الموقع اختيار ظاهر: تحديد يدوي بمدينة من القائمة الأوفلاين أو
-/// تحديد فعلي GPS، ويُحفظ في مفاتيح المواقيت نفسها
-/// (`saved_lat/lng/name/mode`) فتنعكس المواقيت والقبلة فورًا.
+/// اللغة والوضع من جهاز المستخدم أول فتح (بلا اختيار في
+/// الجولة)، والاسم اختياري ضمنيًا بلا ألقاب. الأذونات إجبارية:
+/// كل مفتاح يطلب إذنه الحقيقي، وتبويب «فعّلهم كلهم مرة واحدة»
+/// فوق زر الدخول يفعّل الناقص بطلبات النظام بالترتيب الآمن
+/// (إشعارات، موقع بطريقته المختارة، استثناء بطارية أخيرًا)
+/// ولا انتقال حتى تكتمل فعلًا. الميكروفون اختياري يُطلب وقت
+/// التسجيل فقط. الموقع اختيار ظاهر يدوي/فعلي ويُحفظ في مفاتيح
+/// المواقيت نفسها (`saved_lat/lng/name/mode`).
 class OnboardingScreen extends StatefulWidget {
   final WidgetBuilder homeBuilder;
   const OnboardingScreen({super.key, required this.homeBuilder});
@@ -55,7 +54,16 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   final TextEditingController _name = TextEditingController();
   final TextEditingController _citySearch = TextEditingController();
   int _page = 0;
-  int _door = 0;
+
+  /// فقاعة الثعلب في شاشة الأذونات: تتكلم بعد كل مفتاح.
+  String? _permBubble;
+
+  /// عدّاد قفزة الثعلب عند تفعيل مفتاح.
+  int _foxJump = 0;
+
+  /// الميكروفون اختياري: لمسه إقرار فقط، والطلب الحقيقي وقت
+  /// أول تسجيل كما كان دائمًا.
+  bool _micAck = false;
 
   /// لمس المستخدم الاسم فعلًا: التخطي بعدها يحفظه، والتخطي قبلها
   /// لا يمسح اسمًا موجودًا (بيانات مستعادة مثلًا).
@@ -185,7 +193,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final muted = thalabMuted(context);
 
     return PopScope(
@@ -196,36 +203,25 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       child: Scaffold(
         resizeToAvoidBottomInset: true,
         backgroundColor: Colors.transparent,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: theme.brightness == Brightness.dark
-                  ? const [Color(0xFF171412), Color(0xFF12100E)]
-                  : const [Color(0xFFFFF7ED), Color(0xFFFFE9D3)],
-            ),
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                _topBar(muted),
-                Expanded(
-                  child: PageView(
-                    controller: _pc,
-                    onPageChanged: (i) => setState(() => _page = i),
-                    children: [
-                      _welcomePage(muted),
-                      _doorsPage(muted),
-                      _aboutPage(muted),
-                      _permissionsPage(muted),
-                      _readyPage(muted),
-                    ],
-                  ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _topBar(muted),
+              Expanded(
+                child: PageView(
+                  controller: _pc,
+                  onPageChanged: (i) => setState(() => _page = i),
+                  children: [
+                    _welcomePage(muted),
+                    _sectionsPage(muted),
+                    _nameFontPage(muted),
+                    _permissionsPage(muted),
+                    _arrivalPage(muted),
+                  ],
                 ),
-                _bottomBar(),
-              ],
-            ),
+              ),
+              _bottomBar(),
+            ],
           ),
         ),
       ),

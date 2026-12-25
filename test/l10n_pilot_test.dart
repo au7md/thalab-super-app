@@ -58,8 +58,8 @@ void main() {
 
   testWidgets('الترحيب بالعربية افتراضيًا وبنفس النصوص', (t) async {
     await _pump(t, OnboardingScreen(homeBuilder: (_) => const SizedBox()));
-    expect(find.text('أهلًا بك في بيتك الجديد'), findsOneWidget);
-    expect(find.text('التالي'), findsOneWidget);
+    expect(find.text('أهلاً بيك في الثعلب'), findsOneWidget);
+    expect(find.text('يلا نبدأ'), findsOneWidget);
     expect(find.text('تخطي'), findsOneWidget);
     final ctx = t.element(find.byType(OnboardingScreen));
     expect(Directionality.of(ctx), TextDirection.rtl);
@@ -73,8 +73,8 @@ void main() {
       OnboardingScreen(homeBuilder: (_) => const SizedBox()),
       locale: LocaleController.english,
     );
-    expect(find.text('Welcome to your new home'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
+    expect(find.text('Welcome to Thalab'), findsOneWidget);
+    expect(find.text("Let's start"), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
     final ctx = t.element(find.byType(OnboardingScreen));
     expect(Directionality.of(ctx), TextDirection.ltr);

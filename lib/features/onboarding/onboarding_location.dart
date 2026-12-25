@@ -10,7 +10,7 @@ part of 'onboarding_screen.dart';
 extension _OnboardingLocation on _OnboardingScreenState {
   /// بطاقة الموقع: اختيار ظاهر يدوي/فعلي، بحث مدينة عند اليدوي،
   /// وزر اعتماد واحد يعكس الاختيار فعليًا في المواقيت.
-  Widget _locationCard(Color muted) {
+  Widget _locationCard(Color muted, {VoidCallback? onChanged}) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     const green = Color(0xFF5F6B52);
@@ -83,8 +83,10 @@ extension _OnboardingLocation on _OnboardingScreenState {
                   title: l10n.onboardingLocationManual,
                   sub: l10n.onboardingLocationManualSub,
                   selected: _locMethod == _LocationMethod.manual,
-                  onTap: () =>
-                      setState(() => _locMethod = _LocationMethod.manual),
+                  onTap: () {
+                    setState(() => _locMethod = _LocationMethod.manual);
+                    onChanged?.call();
+                  },
                 ),
               ),
               const SizedBox(width: 10),
@@ -94,7 +96,10 @@ extension _OnboardingLocation on _OnboardingScreenState {
                   title: l10n.onboardingLocationGps,
                   sub: l10n.onboardingLocationGpsSub,
                   selected: _locMethod == _LocationMethod.gps,
-                  onTap: () => setState(() => _locMethod = _LocationMethod.gps),
+                  onTap: () {
+                    setState(() => _locMethod = _LocationMethod.gps);
+                    onChanged?.call();
+                  },
                 ),
               ),
             ],
@@ -103,7 +108,10 @@ extension _OnboardingLocation on _OnboardingScreenState {
             const SizedBox(height: 12),
             TextField(
               controller: _citySearch,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) {
+                setState(() {});
+                onChanged?.call();
+              },
               decoration: InputDecoration(
                 hintText: l10n.onboardingCitySearchHint,
                 prefixIcon: const Icon(Icons.search_rounded),
@@ -140,7 +148,12 @@ extension _OnboardingLocation on _OnboardingScreenState {
           const SizedBox(height: 14),
           FilledButton.tonal(
             style: FilledButton.styleFrom(minimumSize: const Size(48, 50)),
-            onPressed: _gpsBusy ? null : _applyChosenLocation,
+            onPressed: _gpsBusy
+                ? null
+                : () async {
+                    await _applyChosenLocation();
+                    onChanged?.call();
+                  },
             child: _gpsBusy
                 ? const SizedBox(
                     width: 22,
@@ -162,13 +175,16 @@ extension _OnboardingLocation on _OnboardingScreenState {
 
   /// بلاطة مدينة ثابتة المقاس في شبكة عمودين: أيقونة واسم
   /// وبلد وعلامة اختيار، بدل شرائح متفاوتة العرض عشوائية.
-  Widget _cityTile(OfflineCityPreset city) {
+  Widget _cityTile(OfflineCityPreset city, {VoidCallback? onChanged}) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final muted = thalabMuted(context);
     final selected = city.name == _city.name && city.country == _city.country;
     return PressableScale(
-      onTap: () => setState(() => _city = city),
+      onTap: () {
+        setState(() => _city = city);
+        onChanged?.call();
+      },
       semanticLabel: city.labelFor(l10n),
       selected: selected,
       child: AnimatedContainer(
