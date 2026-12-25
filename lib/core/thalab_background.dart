@@ -4,133 +4,73 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-/// خلفية التطبيق المعتمدة: فاتح «تدرّج سماوي» أبيض مصفرّ
-/// بلمسة لون الثيم خفيفة جدًا أعلى الشاشة تذوب قبل البطاقات
-/// (كما هو)، وداكن هادئ ناعم #171412–#12100E بلمسة مشمشية
-/// 6% فقط بلا توهّج ولا نقط ولا نجوم. البطاقات ثابتة واضحة
-/// فوقها في الحالين فلا تنافسها الخلفية أبدًا. توضع خلف كل
-/// الشاشات من MaterialApp.builder، والسقالات شفافة فتظهر في
-/// كل الأقسام.
+/// خلفية التطبيق المعتمدة من أحمد (2026-12-25): صورتان مصنوعتان
+/// بروح الثعلب — فاتحة «ظل ورقة على كريمي دافئ وقوس محراب باهت»
+/// وليلية بنفس الفكرة والتكوين على جدار كحلي أغمق بإشعاع مخفّف —
+/// حتى يتناسق الوضعان تمامًا. فوق الصورة حجاب تدرّج هادئ يحمي
+/// تباين النصوص والبطاقات فلا تؤثر الخلفية على أي محتوى فوقها،
+/// وتحتَها قاعدة صلبة بلون الوضع حتى لا يظهر فراغ قبل تحميل
+/// الصورة أو عند فشلها. توضع خلف كل الشاشات من
+/// MaterialApp.builder، والسقالات شفافة فتظهر في كل الأقسام
+/// وكل الشاشات بتناسق واحد.
 class ThalabBackground extends StatelessWidget {
   final Widget child;
   const ThalabBackground({super.key, required this.child});
 
+  /// مسارا الخلفية المعتمدة لكل وضع (مضغوطتان 720×1280 WebP،
+  /// أقل من 10KB للواحدة، فلا عبء على الحجم أو الأداء).
+  static const lightAsset = 'assets/images/bg_light.webp';
+  static const darkAsset = 'assets/images/bg_dark.webp';
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       fit: StackFit.expand,
       children: [
+        // قاعدة صلبة بلون الوضع: لا قفزة ولا فراغ أبدًا.
+        ColoredBox(
+          color: dark ? const Color(0xFF0E1830) : const Color(0xFFFBF1E2),
+        ),
         RepaintBoundary(
-          child: CustomPaint(
-            painter: _SkyBackdropPainter(
-              dark: dark,
-              accent: theme.colorScheme.primary,
-              secondary: theme.colorScheme.secondary,
+          child: Image.asset(
+            dark ? darkAsset : lightAsset,
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+            // فك ترميز بعرض الشاشة تقريبًا لا بالحجم الكامل:
+            // ذاكرة أقل وحركة أنعم، والصورة ناعمة أصلًا فلا فقد.
+            cacheWidth: 720,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox.shrink(),
+          ),
+        ),
+        // حجاب التدرّج: يهدّئ الصورة أكثر كلما نزلنا لمنطقة
+        // البطاقات، فيبقى التباين سليمًا في الوضعين ولا تنافس
+        // الخلفية المحتوى أبدًا.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: dark
+                  ? [
+                      const Color(0xFF0B1428).withValues(alpha: 0.18),
+                      const Color(0xFF0B1428).withValues(alpha: 0.34),
+                      const Color(0xFF0B1428).withValues(alpha: 0.46),
+                    ]
+                  : [
+                      const Color(0xFFFFF8EC).withValues(alpha: 0.10),
+                      const Color(0xFFFFF8EC).withValues(alpha: 0.22),
+                      const Color(0xFFFFF8EC).withValues(alpha: 0.34),
+                    ],
+              stops: const [0, 0.55, 1],
             ),
-            size: Size.infinite,
           ),
         ),
         child,
       ],
     );
   }
-}
-
-class _SkyBackdropPainter extends CustomPainter {
-  final bool dark;
-  final Color accent;
-  final Color secondary;
-  const _SkyBackdropPainter({
-    required this.dark,
-    required this.accent,
-    required this.secondary,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final rect = Offset.zero & size;
-
-    if (!dark) {
-      // الأساس المصفرّ المعتمد لبرتقالي الثعلب: دفء خفيف أعلى
-      // الشاشة يستقر على الأبيض المصفرّ قبل منطقة البطاقات.
-      // لون آخر مختار يصبغ الأساس نفسه بلمسته حتى لا تبقى
-      // الخلفية صفراء برتقالية فوق اختيار أخضر/أزرق.
-      final fox = accent == const Color(0xFFF36B21);
-      Color stop(Color base, double a) =>
-          fox ? base : Color.alphaBlend(secondary.withValues(alpha: a), base);
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              stop(const Color(0xFFFFF6E3), 0.16),
-              stop(const Color(0xFFFDF1DA), 0.12),
-              stop(const Color(0xFFFBF4E6), 0.08),
-              stop(const Color(0xFFFAF3E7), 0.06),
-            ],
-            stops: const [0, 0.30, 0.62, 1],
-          ).createShader(rect),
-      );
-      // لمسة الثيم السماوية: بيضاوية واسعة فوق الحافة العليا
-      // تذوب تمامًا قبل البطاقات (ellipse 120%×34% عند -6%).
-      final glowRect = Rect.fromCenter(
-        center: Offset(size.width / 2, -size.height * 0.06),
-        width: size.width * 1.2,
-        height: size.height * 0.68,
-      );
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              secondary.withValues(alpha: fox ? 0.20 : 0.30),
-              secondary.withValues(alpha: 0),
-            ],
-            stops: const [0, 0.70],
-          ).createShader(glowRect),
-      );
-      return;
-    }
-
-    // الداكن الهادئ المعتمد: أسطح ناعمة #171412 ← #12100E
-    // ← #151210 ولمسة مشمشية (ثانوي الثيم الهادئ) 6% فقط في
-    // الركن العلوي تذوب بهدوء — بلا توهّج برتقالي ولا زخرفة.
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF171412), Color(0xFF12100E), Color(0xFF151210)],
-          stops: [0, 0.55, 1],
-        ).createShader(rect),
-    );
-    final glowRect = Rect.fromCenter(
-      center: Offset(size.width * 0.92, -size.height * 0.04),
-      width: size.width * 1.1,
-      height: size.height * 0.72,
-    );
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            secondary.withValues(
-              alpha: accent == const Color(0xFF96653A) ? 0.06 : 0.13,
-            ),
-            secondary.withValues(alpha: 0),
-          ],
-          stops: const [0, 0.72],
-        ).createShader(glowRect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _SkyBackdropPainter old) =>
-      old.dark != dark || old.accent != accent || old.secondary != secondary;
 }

@@ -56,6 +56,10 @@ flutter:
   generate: true
   assets:
     - assets/images/fox_icon.webp
+    # خلفيتا التطبيق المعتمدتان من أحمد (فاتح/ليلي بنفس الفكرة:
+    # ظل ورقة وقوس محراب باهت)، مضغوطتان 720×1280 WebP.
+    - assets/images/bg_light.webp
+    - assets/images/bg_dark.webp
     - assets/images/fox_moods/
     # صور القرّاء التسعة الحقيقية الموثقة الحقوق (docs/sources/RECITER_PHOTOS.md).
     - assets/images/reciters/
