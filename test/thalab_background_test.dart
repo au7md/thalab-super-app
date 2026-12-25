@@ -20,24 +20,23 @@ void main() {
   });
 
   for (final dark in [false, true]) {
-    testWidgets(
-      'الخلفية ${dark ? 'الليلية' : 'الفاتحة'} تظهر خلف المحتوى',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(
-              brightness: dark ? Brightness.dark : Brightness.light,
-            ),
-            home: const ThalabBackground(child: Text('محتوى')),
+    testWidgets('الخلفية ${dark ? 'الليلية' : 'الفاتحة'} تظهر خلف المحتوى', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: dark ? Brightness.dark : Brightness.light,
           ),
-        );
-        final image = tester.widget<Image>(find.byType(Image));
-        expect(
-          (image.image as AssetImage).assetName,
-          dark ? ThalabBackground.darkAsset : ThalabBackground.lightAsset,
-        );
-        expect(find.text('محتوى'), findsOneWidget);
-      },
-    );
+          home: const ThalabBackground(child: Text('محتوى')),
+        ),
+      );
+      final image = tester.widget<Image>(find.byType(Image));
+      expect(
+        (image.image as AssetImage).assetName,
+        dark ? ThalabBackground.darkAsset : ThalabBackground.lightAsset,
+      );
+      expect(find.text('محتوى'), findsOneWidget);
+    });
   }
 }
