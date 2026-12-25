@@ -23,21 +23,19 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'onboarding_state.dart';
 
-/// شاشة الفتح المعتمدة (معاينة thalab-dark-widgets-splash) بهويتها
-/// نفسها — القوس والثعلب الشفاف في منتصفه، ثم اسم التطبيق وتحية
-/// الوقت بالاسم (ثلاث صيغ لكل وقت من ستة، تتبدل بلا تكرار)
-/// والتاريخ الهجري والصلاة القادمة بموعدها وعدّادها، وكلها من
-/// بيانات الجهاز الفعلية — لكنها تتبع فاتح/داكن التطبيق فعليًا:
-/// داكنة كما اعتُمدت (#12100E–#1E1915 ولمسة مشمشية 7–8%) حين
-/// التطبيق داكن، وعاجية هادئة بنفس القوس حين التطبيق فاتح، فلا
-/// خضة سطوع عند الدخول. نافذة أندرويد الأولى تتبع نظام الجهاز
-/// (values/values-night) بلوني القاعدة نفسيهما قدر الإمكان.
+/// شاشة الفتح العادية كما اعتمدها أحمد (2026-12-25): الثعلب
+/// الشفاف بهالة هادئة فوق خلفية التطبيق المعتمدة نفسها
+/// (ThalabBackground خلف كل الشاشات من MaterialApp.builder،
+/// فاتحة «ظل ورقة» وليلية بنفس الفكرة)، ثم الاسم وشعاره
+/// وتحية الوقت، وبطاقة زجاجية واحدة فيها التاريخ الهجري
+/// والميلادي وتحته «سبحان الله وبحمده» بلا مصدر، ثم الصلاة
+/// القادمة بموعدها وعدّادها — بلا ورد وبلا ازدحام، وكلها من
+/// بيانات الجهاز الفعلية. أسفلها نقاط هادية و«بنجهز رفيقك…».
 ///
-/// الإيقاع: بقاء قصير يُستمتع فيه بالمشهد بعد استقرار التحية، ثم
-/// خروج على مرحلتين هادئتين — تلاشي الافتتاحية كاشفًا خلفية
-/// التطبيق نفسها، ثم دخول الرئيسية بتلاشي وصعود خفيف — وتقليل
-/// الحركة يقصّر البقاء والخروج ويلغي الصعود والتكبير. التهيئة
-/// تعمل بالتوازي ولا تمدّ البقاء إلا بمهلة قصيرة.
+/// الإيقاع: بقاء قصير بلا انتظار مصطنع، ثم خروج على مرحلتين
+/// هادئتين فوق الخلفية نفسها فلا وميض أبيض أو أسود، وتقليل
+/// الحركة يوقف تنفس الثعلب ونبض النقاط ويقصّر البقاء والخروج.
+/// التهيئة تعمل بالتوازي ولا تمدّ البقاء إلا بمهلة قصيرة.
 class SplashScreen extends StatefulWidget {
   final WidgetBuilder homeBuilder;
   final WidgetBuilder onboardingBuilder;
@@ -52,11 +50,9 @@ class SplashScreen extends StatefulWidget {
     this.boot,
   });
 
-  /// بقاء الافتتاحية قبل بدء الخروج: الفتح العادي قصير عمدًا
-  /// (450ms = مدة تشكّل المشهد نفسها، انظر duration رسم القوس
-  /// أدناه) فلا يُقطع نصف المشهد ولا ينتظر المستخدم ثانية كل
-  /// مرة. أول تشغيل يأخذ 1450ms تقديمًا للترحيب، وتقليل الحركة
-  /// يقصّره.
+  /// بقاء الافتتاحية قبل بدء الخروج: الفتح العادي لمحة قصيرة
+  /// عمدًا فلا ينتظر المستخدم كل مرة، وأول تشغيل تقديم أطول
+  /// قليلًا للترحيب، وتقليل الحركة يقصّره.
   static const Duration holdReturning = Duration(milliseconds: 450);
   static const Duration holdFirstLaunch = Duration(milliseconds: 1450);
   static const Duration holdReducedMotion = Duration(milliseconds: 350);
@@ -87,29 +83,35 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashData {
   final String name;
-  final SplashPeriod period;
-  final int variant;
-  final String hijri;
+  final bool morning;
+  final String dateLine;
   final String nextPrayerName;
   final DateTime nextPrayerTime;
+  final String locationName;
 
   const _SplashData({
     required this.name,
-    required this.period,
-    required this.variant,
-    required this.hijri,
+    required this.morning,
+    required this.dateLine,
     required this.nextPrayerName,
     required this.nextPrayerTime,
+    required this.locationName,
   });
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
   _SplashData? _data;
   bool _precached = false;
 
   /// بدأ الخروج: الافتتاحية تتلاشى كاشفة خلفية التطبيق قبل دفع
   /// الوجهة، فلا تبديل مفاجئ بين مشهدين كاملين.
   bool _leaving = false;
+
+  /// تنفس الثعلب الخفيف ونبض نقاط التحميل كما التصور المعتمد؛
+  /// يقفان تمامًا مع تقليل الحركة.
+  late final AnimationController _breathe;
+  late final AnimationController _dots;
 
   bool get _reducedMotion => WidgetsBinding
       .instance
@@ -120,6 +122,18 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    _breathe = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3200),
+    );
+    _dots = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+    if (!_reducedMotion) {
+      _breathe.repeat(reverse: true);
+      _dots.repeat();
+    }
     _go();
   }
 
@@ -128,13 +142,11 @@ class _SplashScreenState extends State<SplashScreen> {
     super.didChangeDependencies();
     if (!_precached) {
       _precached = true;
-      // فكّ ترميز الثعلب بحجم عرضه الفعلي لا 512 كاملة: نفس
+      // فكّ ترميز الثعلب بحجم عرضه الفعلي لا الأصل كاملًا: نفس
       // مفتاح ResizeImage الذي يستعمله Image.asset بـcacheWidth
-      // في القوس، فلا فكّ ثانٍ ولا صورة تقفز بعد أول إطار.
-      final width = MediaQuery.sizeOf(context).width;
+      // أدناه، فلا فكّ ثانٍ ولا صورة تقفز بعد أول إطار.
       final dpr = MediaQuery.devicePixelRatioOf(context);
-      final archWidth = math.min(math.min(width, 460.0) - 110, 258.0);
-      final cacheWidth = (archWidth * 0.58 * dpr).ceil().clamp(1, 512);
+      final cacheWidth = (136 * dpr).ceil().clamp(1, 512);
       precacheImage(
         ResizeImage(const AssetImage(foxTransparentAsset), width: cacheWidth),
         context,
@@ -142,6 +154,21 @@ class _SplashScreenState extends State<SplashScreen> {
         ErrorLog.recordSwallowed(e, where: 'splash:precache-fox');
       });
     }
+    // لو تغيّر إعداد تقليل الحركة أثناء العرض نوقف الحركة فورًا.
+    if (ThalabMotion.reduced(context)) {
+      _breathe.stop();
+      _dots.stop();
+    } else {
+      if (!_breathe.isAnimating) _breathe.repeat(reverse: true);
+      if (!_dots.isAnimating) _dots.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _breathe.dispose();
+    _dots.dispose();
+    super.dispose();
   }
 
   Future<void> _go() async {
@@ -165,8 +192,7 @@ class _SplashScreenState extends State<SplashScreen> {
     final boot = widget.boot ?? Future<void>.value();
     await Future.wait<void>([
       Future<void>.delayed(minShow),
-      // التهيئة لا تمدّ الافتتاحية إلا بمهلة قصيرة فوق البقاء:
-      // كانت تنتظر حتى 3 ثوانٍ فتطول ثم تقفز فجأة للرئيسية.
+      // التهيئة لا تمدّ الافتتاحية إلا بمهلة قصيرة فوق البقاء.
       // إعادة جدولة الأذان نفسها داخل boot عند كل فتح بلا شرط،
       // لا هنا بشرط تأخر الإقلاع.
       boot.timeout(minShow + SplashScreen.bootGrace, onTimeout: () {}),
@@ -190,9 +216,10 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 
-  /// التفاصيل المعروضة من بيانات الجهاز الفعلية: وقت اليوم من
-  /// مواقيت الصلاة، والصلاة القادمة فعلًا (فجر الغد بعد العشاء)،
-  /// والتاريخ الهجري بإزاحة المستخدم المحفوظة.
+  /// التفاصيل المعروضة من بيانات الجهاز الفعلية: الصلاة القادمة
+  /// فعلًا (فجر الغد بعد العشاء)، والتاريخ الهجري بإزاحة
+  /// المستخدم المحفوظة والميلادي بلغة التطبيق، واسم الموقع
+  /// المحفوظ إن وُجد (لا مدينة مخترعة).
   _SplashData _loadData(SharedPreferences prefs) {
     final now = DateTime.now();
     final lat =
@@ -206,25 +233,6 @@ class _SplashScreenState extends State<SplashScreen> {
     final coords = Coordinates(lat, lng);
     final params = prayerParamsFor(lat, lng);
     final pt = PrayerTimes(coords, DateComponents.from(now), params);
-    final period = SplashLogic.periodFor(
-      now: now,
-      fajr: pt.fajr,
-      sunrise: pt.sunrise,
-      dhuhr: pt.dhuhr,
-      asr: pt.asr,
-      maghrib: pt.maghrib,
-      isha: pt.isha,
-    );
-    // صيغة التحية بعدّاد الفتحات نفسه في SplashLogic، لكن بلا
-    // انتظار كتابة القرص: الانتظار كان يؤخر ظهور التحية عن أول
-    // إطار فيقفز التخطيط. الكتابة تتم في الخلفية ولا تُقرأ إلا
-    // في الفتح التالي.
-    final openCount = (prefs.getInt(SplashLogic.openCountKey) ?? 0) + 1;
-    prefs.setInt(SplashLogic.openCountKey, openCount).catchError((Object e) {
-      ErrorLog.recordSwallowed(e, where: 'splash:open-count-save');
-      return false;
-    });
-    final variant = openCount % 3;
 
     final prayers = <(String, DateTime)>[
       ('fajr', pt.fajr),
@@ -253,103 +261,54 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) {
       return _SplashData(
         name: '',
-        period: period,
-        variant: variant,
-        hijri: '',
+        morning: now.hour < 12,
+        dateLine: '',
         nextPrayerName: next.$1,
         nextPrayerTime: next.$2,
+        locationName: '',
       );
     }
     final l10n = AppLocalizations.of(context);
+    final localeTag = Localizations.localeOf(context).toLanguageTag();
     final hijri = l10n.rafiqHomeHijriDate(
       todayH.hDay,
       LocaleFormat.hijriMonthName(l10n, todayH.hMonth.clamp(1, 12)),
       todayH.hYear,
     );
+    final gregorian = intl.DateFormat.yMMMMd(localeTag).format(now);
 
     return _SplashData(
       name: (prefs.getString(OnboardingState.userNameKey) ?? '').trim(),
-      period: period,
-      variant: variant,
-      hijri: hijri,
+      morning: now.hour < 12,
+      dateLine: '$hijri · $gregorian',
       nextPrayerName: PrayerSettings.labelFor(l10n, next.$1),
       nextPrayerTime: next.$2,
+      locationName: (prefs.getString('saved_loc_name') ?? '').trim(),
     );
-  }
-
-  (String, String) _greeting(AppLocalizations l10n, _SplashData data) {
-    final name = data.name.isEmpty
-        ? l10n.onboardingReadyDefaultName
-        : data.name;
-    final greetings = switch (data.period) {
-      SplashPeriod.fajr => [
-        l10n.splashGreetFajr1(name),
-        l10n.splashGreetFajr2(name),
-        l10n.splashGreetFajr3(name),
-      ],
-      SplashPeriod.morning => [
-        l10n.splashGreetMorning1(name),
-        l10n.splashGreetMorning2(name),
-        l10n.splashGreetMorning3(name),
-      ],
-      SplashPeriod.dhuhr => [
-        l10n.splashGreetDhuhr1(name),
-        l10n.splashGreetDhuhr2(name),
-        l10n.splashGreetDhuhr3(name),
-      ],
-      SplashPeriod.asr => [
-        l10n.splashGreetAsr1(name),
-        l10n.splashGreetAsr2(name),
-        l10n.splashGreetAsr3(name),
-      ],
-      SplashPeriod.maghrib => [
-        l10n.splashGreetMaghrib1(name),
-        l10n.splashGreetMaghrib2(name),
-        l10n.splashGreetMaghrib3(name),
-      ],
-      SplashPeriod.night => [
-        l10n.splashGreetNight1(name),
-        l10n.splashGreetNight2(name),
-        l10n.splashGreetNight3(name),
-      ],
-    };
-    final sub = switch (data.period) {
-      SplashPeriod.fajr => l10n.splashSubFajr,
-      SplashPeriod.morning => l10n.splashSubMorning,
-      SplashPeriod.dhuhr => l10n.splashSubDhuhr,
-      SplashPeriod.asr => l10n.splashSubAsr,
-      SplashPeriod.maghrib => l10n.splashSubMaghrib,
-      SplashPeriod.night => l10n.splashSubNight,
-    };
-    return (greetings[data.variant.clamp(0, 2)], sub);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final reduced = ThalabMotion.reduced(context);
+    final dark = ThalabPalette.isDark(context);
     final data = _data;
-    // الافتتاحية تتبع وضع التطبيق الصريح المفعّل فعليًا
-    // (فاتح/داكن)، لا وضعًا ثابتًا.
-    final colors =
-        (ThalabPalette.isDark(context)
-                ? _SplashColors.dark
-                : _SplashColors.light)
-            .withAccent(context);
-    final greeting = data == null ? null : _greeting(l10n, data);
     final fadeOutDuration = reduced
         ? SplashScreen.fadeOutReducedMotion
         : SplashScreen.fadeOut;
+    // نصوص التصور المعتمد بسطوعيها: بني دافئ على الكريمي،
+    // وعاجي على الكحلي، بتباين واضح فوق الخلفيتين.
+    final title = dark ? const Color(0xFFF3EAD9) : const Color(0xFF2B2118);
+    final sub = title.withValues(alpha: 0.78);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // أيقونات شريط الحالة تتبع سطوع الافتتاحية نفسها.
-      value: colors.isDark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        // شفافة عمدًا: الخلفية المرسومة أدناه تغطي المشهد، وحين
-        // تتلاشى عند الخروج تنكشف خلفية التطبيق (ThalabBackground)
-        // نفسها تدريجيًا بدل قفزة لون عند تبديل المسار.
+        // شفافة عمدًا: خلفية التطبيق المعتمدة (ThalabBackground)
+        // خلفها أصلًا من MaterialApp.builder، فتظهر شاشة الفتح
+        // فوقها نفسها وتنتقل لرفيق بلا قفزة ولا وميض، وحين
+        // تتلاشى عند الخروج تنكشف الخلفية ذاتها تدريجيًا.
         backgroundColor: Colors.transparent,
         body: IgnorePointer(
           ignoring: _leaving,
@@ -362,144 +321,124 @@ class _SplashScreenState extends State<SplashScreen> {
               scale: _leaving && !reduced ? 0.985 : 1,
               duration: fadeOutDuration,
               curve: Curves.easeOutCubic,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  RepaintBoundary(
-                    child: CustomPaint(painter: _BackdropPainter(colors)),
-                  ),
-                  SafeArea(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final contentWidth = math.min(
-                          constraints.maxWidth,
-                          460.0,
-                        );
-                        // قوس المعاينة 250×390 على هاتف 375: يتناسب مع
-                        // العرض والطول معًا فلا قصّ على الضيق ولا فيض
-                        // على القصير، والمحتوى يتمرر بهدوء عند الحاجة.
-                        var archWidth = math.min(contentWidth - 110, 258.0);
-                        archWidth = math.min(
-                          archWidth,
-                          math.max(150.0, (constraints.maxHeight - 340) / 1.52),
-                        );
-                        final archHeight = archWidth * 1.52;
-                        return SingleChildScrollView(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: Center(
-                              child: SizedBox(
-                                width: contentWidth,
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    24,
-                                    22,
-                                    24,
-                                    26,
+              child: SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final contentWidth = math.min(constraints.maxWidth, 460.0);
+                    // موضع التصور: المحتوى يبدأ نحو سدس الطول،
+                    // ويتناسب مع الشاشات القصيرة ويتمركز أفقيًا
+                    // ويتمرير بهدوء عند الحاجة فلا قصّ ولا فيض.
+                    final topPad = (constraints.maxHeight * 0.135).clamp(
+                      36.0,
+                      136.0,
+                    );
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
+                          child: SizedBox(
+                            width: contentWidth,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(26, topPad, 26, 34),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _foxHalo(dark, reduced),
+                                  const SizedBox(height: 10),
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      l10n.appTitle,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: title,
+                                        fontSize: 44,
+                                        fontWeight: ThalabType.heavy,
+                                        height: 1.25,
+                                      ),
+                                    ),
                                   ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      _arch(
-                                        archWidth,
-                                        archHeight,
-                                        reduced,
-                                        colors,
-                                      ),
-                                      const SizedBox(height: 20),
-                                      Semantics(
-                                        header: true,
-                                        child: Text(
-                                          l10n.appTitle,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: colors.title,
-                                            fontSize: 40,
-                                            fontWeight: ThalabType.heavy,
-                                            height: 1.25,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      // ارتفاع محجوز ثابت لكتلة التحية
-                                      // والتفاصيل: ظهورها لا يحرّك القوس
-                                      // والعنوان من مكانهما (خضة تخطيط).
-                                      ConstrainedBox(
-                                        constraints: const BoxConstraints(
-                                          minHeight: 124,
-                                        ),
-                                        child: data != null && greeting != null
-                                            ? Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  FadeSlideIn(
-                                                    delay: const Duration(
-                                                      milliseconds: 100,
-                                                    ),
-                                                    child: Text(
-                                                      greeting.$1,
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: TextStyle(
-                                                        color: colors.title,
-                                                        fontSize: 20,
-                                                        fontWeight:
-                                                            ThalabType.heavy,
-                                                        height: 1.5,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 6),
-                                                  FadeSlideIn(
-                                                    delay: const Duration(
-                                                      milliseconds: 180,
-                                                    ),
-                                                    child: Text(
-                                                      greeting.$2,
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: TextStyle(
-                                                        color: colors.sub,
-                                                        fontSize: 14.5,
-                                                        height: 1.65,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 18),
-                                                  FadeSlideIn(
-                                                    delay: const Duration(
-                                                      milliseconds: 260,
-                                                    ),
-                                                    child: _details(
-                                                      l10n,
-                                                      data,
-                                                      colors,
-                                                    ),
-                                                  ),
-                                                ],
-                                              )
-                                            : Semantics(
-                                                label: l10n.splashLoading,
-                                                child: const SizedBox(
-                                                  height: 124,
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    l10n.splashTagline,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: sub,
+                                      fontSize: 17,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // ارتفاع محجوز ثابت لكتلة التحية
+                                  // والبطاقة: ظهور البيانات لا يحرّك
+                                  // الثعلب والاسم من مكانهما.
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 196,
+                                    ),
+                                    child: data != null
+                                        ? Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              FadeSlideIn(
+                                                delay: const Duration(
+                                                  milliseconds: 100,
+                                                ),
+                                                child: _greetingPill(
+                                                  l10n,
+                                                  data,
+                                                  dark,
+                                                  title,
                                                 ),
                                               ),
-                                      ),
-                                      const SizedBox(height: 26),
-                                      ExcludeSemantics(child: _Dots(colors)),
-                                    ],
+                                              const SizedBox(height: 18),
+                                              FadeSlideIn(
+                                                delay: const Duration(
+                                                  milliseconds: 180,
+                                                ),
+                                                child: _detailsCard(
+                                                  l10n,
+                                                  data,
+                                                  dark,
+                                                  title,
+                                                  sub,
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : Semantics(
+                                            label: l10n.splashLoading,
+                                            child: const SizedBox(height: 196),
+                                          ),
                                   ),
-                                ),
+                                  const SizedBox(height: 34),
+                                  ExcludeSemantics(
+                                    child: _Dots(
+                                      controller: _dots,
+                                      reduced: reduced,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    l10n.splashPreparing,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: sub,
+                                      fontSize: 14,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -508,466 +447,274 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 
-  /// القوس المعتمد: حد مشمشي شفاف، سطح متدرج هادئ بلمسة
-  /// مشمشية أعلى المنتصف، هلال ونجوم خافتة ليلًا وشمس هادئة
-  /// وبريق خافت نهارًا، والثعلب الشفاف في المنتصف بلا صندوق
-  /// (الأسود لأيقونة التطبيق فقط).
-  Widget _arch(
-    double width,
-    double height,
-    bool reduced,
-    _SplashColors colors,
-  ) {
-    final radius = BorderRadius.vertical(
-      top: Radius.circular(width / 2),
-      bottom: const Radius.circular(34),
-    );
-    final foxSize = width * 0.58;
-    final cacheWidth = (foxSize * MediaQuery.devicePixelRatioOf(context))
+  /// الثعلب الشفاف (136) داخل هالة دائرية هادئة (158) كما
+  /// التصور، يتنفس صعودًا خفيفًا ويقف مع تقليل الحركة. الأسود
+  /// لأيقونة التطبيق فقط، فلا صندوق خلف الثعلب هنا أبدًا.
+  Widget _foxHalo(bool dark, bool reduced) {
+    final cacheWidth = (136 * MediaQuery.devicePixelRatioOf(context))
         .ceil()
         .clamp(1, 512);
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: reduced ? 1 : 0, end: 1),
-      // نفس مدة البقاء العادي: المشهد يكتمل قبل بدء الخروج.
-      duration: reduced ? Duration.zero : SplashScreen.holdReturning,
-      curve: ThalabMotion.enter,
-      // شجرة القوس الثابتة تُبنى مرة واحدة وتُمرَّر child؛ كل
-      // إطار دخول يعيد بناء الشفافية والإزاحة فقط، لا الحاوية
-      // والقصّ والرسم والصورة ٦٠ مرة في الثانية (تهنيج الفتح).
-      child: Container(
-        key: const ValueKey('splashArch'),
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(color: colors.archBorder),
-          boxShadow: [
-            BoxShadow(
-              color: colors.archShadow,
-              blurRadius: 44,
-              offset: const Offset(0, 20),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(painter: _ArchPainter(colors)),
-                ),
-              ),
-              // خط قوس داخلي خافت يعمّق الإضاءة الهادئة.
-              Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(width / 2 - 10),
-                        bottom: const Radius.circular(26),
-                      ),
-                      border: Border.all(color: colors.archInnerBorder),
-                    ),
-                  ),
-                ),
-              ),
-              Image.asset(
-                foxTransparentAsset,
-                width: foxSize,
-                height: foxSize,
-                fit: BoxFit.contain,
-                // فكّ بحجم العرض الفعلي لا الأصل الكامل.
-                cacheWidth: cacheWidth,
-                errorBuilder: (_, __, ___) => Icon(
-                  Icons.pets_rounded,
-                  size: width * 0.34,
-                  color: colors.foxFallback,
-                ),
-              ),
-            ],
-          ),
+    final fox = Image.asset(
+      foxTransparentAsset,
+      key: const ValueKey('splashFox'),
+      width: 136,
+      height: 136,
+      fit: BoxFit.contain,
+      // فكّ بحجم العرض الفعلي لا الأصل الكامل.
+      cacheWidth: cacheWidth,
+      errorBuilder: (_, __, ___) => Icon(
+        Icons.pets_rounded,
+        size: 92,
+        color: dark ? ThalabPalette.apricot : ThalabPalette.ember,
+      ),
+    );
+    return Container(
+      width: 158,
+      height: 158,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: dark
+              ? [
+                  const Color(0xFFFFBE6E).withValues(alpha: 0.20),
+                  const Color(0xFFFFBE6E).withValues(alpha: 0.06),
+                  const Color(0xFFFFBE6E).withValues(alpha: 0),
+                ]
+              : [
+                  Colors.white.withValues(alpha: 0.55),
+                  Colors.white.withValues(alpha: 0.12),
+                  Colors.white.withValues(alpha: 0),
+                ],
+          stops: const [0, 0.62, 0.72],
         ),
       ),
-      builder: (context, t, child) => Opacity(
-        opacity: t,
-        child: Transform.translate(
-          offset: Offset(0, 14 * (1 - t)),
-          child: child,
+      child: reduced
+          ? fox
+          : AnimatedBuilder(
+              animation: _breathe,
+              builder: (_, child) => Transform.translate(
+                offset: Offset(
+                  0,
+                  -7 * Curves.easeInOut.transform(_breathe.value),
+                ),
+                child: child,
+              ),
+              child: fox,
+            ),
+    );
+  }
+
+  /// تحية الوقت في كبسولة زجاجية كما التصور، وبالاسم إن وُجد
+  /// فقط — بلا ألقاب.
+  Widget _greetingPill(
+    AppLocalizations l10n,
+    _SplashData data,
+    bool dark,
+    Color title,
+  ) {
+    final greeting = data.morning
+        ? l10n.commonGreetingMorning
+        : l10n.commonGreetingEvening;
+    final text = data.name.isEmpty
+        ? '$greeting 🌿'
+        : '${l10n.splashGreetingWithName(greeting, data.name)} 🌿';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        color: dark
+            ? Colors.white.withValues(alpha: 0.10)
+            : Colors.white.withValues(alpha: 0.42),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: title,
+          fontSize: 15,
+          fontWeight: ThalabType.bold,
+          height: 1.5,
         ),
       ),
     );
   }
 
-  /// التاريخ الهجري والصلاة القادمة بموعدها وعدّادها، في رقع
-  /// هادئة بلمسة مشمشية وحد شفاف كما المعاينة، بألوان السطوع
-  /// المفعّل.
-  Widget _details(
+  /// البطاقة الزجاجية الواحدة كما التصور حرفيًا: التاريخ،
+  /// تحته «سبحان الله وبحمده» بلا مصدر، ثم خط فاصل خفيف
+  /// والصلاة القادمة بموعدها وموقعها وكبسولة العدّاد — بلا ورد.
+  Widget _detailsCard(
     AppLocalizations l10n,
     _SplashData data,
-    _SplashColors colors,
+    bool dark,
+    Color title,
+    Color sub,
   ) {
     final now = DateTime.now();
     final diff = data.nextPrayerTime.difference(now);
     final countdown = diff.inHours > 0
-        ? l10n.splashCountdownHours(diff.inHours, diff.inMinutes % 60)
-        : l10n.splashCountdownMinutes(math.max(0, diff.inMinutes));
+        ? l10n.splashRemainingHours(diff.inHours, diff.inMinutes % 60)
+        : l10n.splashRemainingMinutes(math.max(0, diff.inMinutes));
     final timeText = intl.DateFormat.jm(
       Localizations.localeOf(context).toLanguageTag(),
     ).format(data.nextPrayerTime);
+    final divider = dark
+        ? Colors.white.withValues(alpha: 0.14)
+        : const Color(0xFF966E3C).withValues(alpha: 0.22);
 
-    Widget pill(IconData icon, String text) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+    return Container(
+      key: const ValueKey('splashCard'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: colors.pillBackground,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: colors.pillBorder),
+        color: dark
+            ? Colors.white.withValues(alpha: 0.09)
+            : Colors.white.withValues(alpha: 0.46),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: dark
+                ? Colors.black.withValues(alpha: 0.30)
+                : const Color(0xFF5A3C14).withValues(alpha: 0.14),
+            blurRadius: 30,
+            offset: const Offset(0, 12),
+          ),
+        ],
       ),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 17, color: colors.pillIcon),
-          const SizedBox(width: 7),
-          Flexible(
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.pillText,
-                fontSize: 13.5,
-                fontWeight: ThalabType.bold,
-                height: 1.45,
-              ),
+          Text(
+            data.dateLine,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: sub, fontSize: 13, height: 1.5),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '«${l10n.splashDhikr}»',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: title,
+              fontSize: 17,
+              fontWeight: ThalabType.bold,
+              height: 1.5,
             ),
+          ),
+          const SizedBox(height: 14),
+          Container(height: 1, color: divider),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${data.nextPrayerName} $timeText',
+                      style: TextStyle(
+                        color: title,
+                        fontSize: 19,
+                        fontWeight: ThalabType.heavy,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      data.locationName.isEmpty
+                          ? l10n.splashNextPrayer
+                          : '${l10n.splashNextPrayer} · ${data.locationName}',
+                      style: TextStyle(color: sub, fontSize: 12, height: 1.5),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: dark
+                      ? const Color(0xFFF2B56B).withValues(alpha: 0.14)
+                      : const Color(0xFFD97706).withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  countdown,
+                  style: TextStyle(
+                    color: dark
+                        ? const Color(0xFFF2B56B)
+                        : const Color(0xFF9A5A12),
+                    fontSize: 14,
+                    fontWeight: ThalabType.bold,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
-
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 9,
-      runSpacing: 9,
-      children: [
-        pill(Icons.calendar_month_rounded, data.hijri),
-        pill(
-          Icons.mosque_rounded,
-          '${l10n.splashNextPrayer}: ${data.nextPrayerName} · '
-          '$timeText · $countdown',
-        ),
-      ],
-    );
   }
 }
 
-/// ألوان الافتتاحية بسطوعيها: الداكن هو المعتمد حرفيًا،
-/// والفاتح الهوية نفسها على عاجي هادئ (قاعدته #FFF7ED هي
-/// لون نافذة أندرويد الأولى فاتحًا، وقاعدة الداكن #12100E
-/// لونها ليلًا، فلا خطوة لون بين النافذة وأول إطار).
-class _SplashColors {
-  final bool isDark;
-  final Color backdropTop;
-  final Color backdropMid;
-  final Color backdropBottom;
-  final Color backdropGlow;
-  final Color archTop;
-  final Color archBottom;
-  final Color archGlow;
-  final Color archBorder;
-  final Color archInnerBorder;
-  final Color archShadow;
-  final Color title;
-  final Color sub;
-  final Color pillBackground;
-  final Color pillBorder;
-  final Color pillIcon;
-  final Color pillText;
-  final Color dotActive;
-  final Color dotIdle;
-  final Color sparkle;
-  final Color orb;
-  final Color orbCut;
-  final Color foxFallback;
-
-  const _SplashColors({
-    required this.isDark,
-    required this.backdropTop,
-    required this.backdropMid,
-    required this.backdropBottom,
-    required this.backdropGlow,
-    required this.archTop,
-    required this.archBottom,
-    required this.archGlow,
-    required this.archBorder,
-    required this.archInnerBorder,
-    required this.archShadow,
-    required this.title,
-    required this.sub,
-    required this.pillBackground,
-    required this.pillBorder,
-    required this.pillIcon,
-    required this.pillText,
-    required this.dotActive,
-    required this.dotIdle,
-    required this.sparkle,
-    required this.orb,
-    required this.orbCut,
-    required this.foxFallback,
-  });
-
-  /// توهّج الافتتاحية وحبوبها من عائلة لون الثيم المختار،
-  /// والثعلب نفسه يبقى بهويته البرتقالية. مع برتقالي الثعلب
-  /// لا يتغير المشهد المعتمد حرفيًا.
-  _SplashColors withAccent(BuildContext context) {
-    if (ThalabPalette.isFoxAccent(context)) return this;
-    final accent = ThalabPalette.accent(context);
-    final secondary = ThalabPalette.accentSecondary(context);
-    final readable = ThalabPalette.accentReadable(context);
-    Color tint(Color base, Color from) => from.withValues(alpha: base.a);
-    return _SplashColors(
-      isDark: isDark,
-      backdropTop: backdropTop,
-      backdropMid: Color.alphaBlend(
-        secondary.withValues(alpha: isDark ? 0.05 : 0.10),
-        backdropMid,
-      ),
-      backdropBottom: backdropBottom,
-      backdropGlow: tint(backdropGlow, secondary),
-      archTop: archTop,
-      archBottom: Color.alphaBlend(
-        secondary.withValues(alpha: isDark ? 0.06 : 0.10),
-        archBottom,
-      ),
-      archGlow: tint(archGlow, secondary),
-      archBorder: tint(archBorder, accent),
-      archInnerBorder: tint(archInnerBorder, accent),
-      archShadow: archShadow,
-      title: title,
-      sub: sub,
-      pillBackground: tint(pillBackground, secondary),
-      pillBorder: tint(pillBorder, accent),
-      pillIcon: readable,
-      pillText: readable,
-      dotActive: accent,
-      dotIdle: dotIdle,
-      sparkle: tint(sparkle, secondary),
-      orb: orb,
-      orbCut: orbCut,
-      foxFallback: foxFallback,
-    );
-  }
-
-  static const dark = _SplashColors(
-    isDark: true,
-    backdropTop: Color(0xFF12100E),
-    backdropMid: Color(0xFF171310),
-    backdropBottom: Color(0xFF12100E),
-    backdropGlow: Color(0x12D9A06B),
-    archTop: Color(0xFF1E1915),
-    archBottom: Color(0xFF141110),
-    archGlow: Color(0x14D9A06B),
-    archBorder: Color(0x3DE0AA74),
-    archInnerBorder: Color(0x1AE0AA74),
-    archShadow: Color(0x61000000),
-    title: ThalabPalette.nightText,
-    sub: Color(0xFFC9BCAB),
-    pillBackground: Color(0x1CD9A06B),
-    pillBorder: ThalabPalette.borderDark,
-    pillIcon: ThalabPalette.apricotLight,
-    pillText: ThalabPalette.apricotLight,
-    dotActive: Color(0xFFC98F57),
-    dotIdle: Color(0x2EFFEEDC),
-    sparkle: Color(0x61FFEEDC),
-    orb: Color(0xD9E0AA74),
-    orbCut: Color(0xFF1B1613),
-    foxFallback: ThalabPalette.apricot,
-  );
-
-  static const light = _SplashColors(
-    isDark: false,
-    backdropTop: ThalabPalette.ivory,
-    backdropMid: Color(0xFFFFF1DE),
-    backdropBottom: Color(0xFFFFF9F1),
-    backdropGlow: Color(0x29D9A06B),
-    archTop: ThalabPalette.cardLight,
-    archBottom: Color(0xFFFFF2E7),
-    archGlow: Color(0x2ED9A06B),
-    archBorder: Color(0x2EB83A18),
-    archInnerBorder: Color(0x1AB83A18),
-    archShadow: Color(0x2E8A5A33),
-    title: ThalabPalette.ink,
-    sub: ThalabPalette.mutedLight,
-    pillBackground: Color(0x29D9A06B),
-    pillBorder: Color(0x24B83A18),
-    pillIcon: ThalabPalette.ember,
-    pillText: ThalabPalette.emberDeep,
-    dotActive: Color(0xFFC98F57),
-    dotIdle: Color(0x24191714),
-    sparkle: Color(0x528A5A12),
-    orb: Color(0xF2D59A2A),
-    orbCut: Colors.transparent,
-    foxFallback: ThalabPalette.ember,
-  );
-}
-
-/// نقاط المعاينة أسفل شاشة الفتح: الأولى ممتدة بلون بني مشمشي
-/// هادئ والباقي شفاف — زخرفة بصرية فقط.
+/// نقاط التحميل الثلاث أسفل شاشة الفتح كما التصور: تنبض
+/// بتتابع خفيف وتقف مع تقليل الحركة — زخرفة بصرية فقط.
 class _Dots extends StatelessWidget {
-  final _SplashColors colors;
-  const _Dots(this.colors);
+  final AnimationController controller;
+  final bool reduced;
+  const _Dots({required this.controller, required this.reduced});
 
   @override
   Widget build(BuildContext context) {
+    Widget dot(int i) {
+      if (reduced) {
+        return Container(
+          width: 9,
+          height: 9,
+          decoration: const BoxDecoration(
+            color: Color(0x66D97706),
+            shape: BoxShape.circle,
+          ),
+        );
+      }
+      return AnimatedBuilder(
+        animation: controller,
+        builder: (_, __) {
+          final phase = (controller.value - i * 0.12) % 1.0;
+          final pulse = math.sin(phase * math.pi).clamp(0.0, 1.0);
+          return Opacity(
+            opacity: 0.22 + 0.78 * pulse,
+            child: Transform.scale(
+              scale: 1 + 0.35 * pulse,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFD97706),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
-          width: 28,
-          height: 8,
-          decoration: BoxDecoration(
-            color: colors.dotActive,
-            borderRadius: BorderRadius.circular(99),
-          ),
-        ),
-        for (var i = 0; i < 2; i++) ...[
-          const SizedBox(width: 7),
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: colors.dotIdle,
-              borderRadius: BorderRadius.circular(99),
-            ),
-          ),
-        ],
+        dot(0),
+        const SizedBox(width: 9),
+        dot(1),
+        const SizedBox(width: 9),
+        dot(2),
       ],
     );
   }
-}
-
-/// خلفية شاشة الفتح: تدرج هادئ بسطوع التطبيق ولمسة مشمشية
-/// حول القوس.
-class _BackdropPainter extends CustomPainter {
-  final _SplashColors colors;
-  const _BackdropPainter(this.colors);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            colors.backdropTop,
-            colors.backdropMid,
-            colors.backdropBottom,
-          ],
-          stops: const [0, 0.62, 1],
-        ).createShader(rect),
-    );
-    final glowRect = Rect.fromCenter(
-      center: Offset(size.width / 2, size.height * 0.28),
-      width: size.width * 1.15,
-      height: size.height * 0.72,
-    );
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            colors.backdropGlow,
-            colors.backdropGlow.withValues(alpha: 0),
-          ],
-          stops: const [0, 0.72],
-        ).createShader(glowRect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _BackdropPainter old) => old.colors != colors;
-}
-
-/// داخل القوس: سطح متدرج هادئ بلمسة مشمشية أعلى المنتصف،
-/// وهلال ونجوم خافتة ليلًا أو شمس هادئة وبريق نهارًا — إضاءة
-/// بلا توهّج.
-class _ArchPainter extends CustomPainter {
-  final _SplashColors colors;
-  const _ArchPainter(this.colors);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [colors.archTop, colors.archBottom],
-        ).createShader(rect),
-    );
-    final glowRect = Rect.fromCenter(
-      center: Offset(size.width / 2, size.height * 0.20),
-      width: size.width * 1.1,
-      height: size.height * 0.62,
-    );
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [colors.archGlow, colors.archGlow.withValues(alpha: 0)],
-          stops: const [0, 0.72],
-        ).createShader(glowRect),
-    );
-
-    // نجوم/بريق خافت ثابت المواضع.
-    final sparkle = Paint()..color = colors.sparkle;
-    const spots = [
-      (0.20, 0.16),
-      (0.34, 0.30),
-      (0.66, 0.13),
-      (0.82, 0.27),
-      (0.24, 0.42),
-      (0.78, 0.44),
-    ];
-    for (final s in spots) {
-      canvas.drawCircle(
-        Offset(size.width * s.$1, size.height * s.$2),
-        1.6,
-        sparkle,
-      );
-    }
-
-    // هلال مشمشي هادئ أعلى القوس ليلًا، وشمس ذهبية هادئة
-    // بهالة خفيفة نهارًا — الموضع والحجم نفسهما.
-    final center = Offset(size.width * 0.50, size.height * 0.155);
-    final r = size.width * 0.055;
-    if (colors.isDark) {
-      canvas.drawCircle(center, r, Paint()..color = colors.orb);
-      canvas.drawCircle(
-        center + Offset(r * 0.45, -r * 0.28),
-        r * 0.86,
-        Paint()..color = colors.orbCut,
-      );
-    } else {
-      canvas.drawCircle(
-        center,
-        r * 1.9,
-        Paint()..color = colors.orb.withValues(alpha: 0.18),
-      );
-      canvas.drawCircle(center, r, Paint()..color = colors.orb);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ArchPainter old) => old.colors != colors;
 }
 
 /// دخول الوجهة بعد تلاشي الافتتاحية: تلاشي كامل مع صعود

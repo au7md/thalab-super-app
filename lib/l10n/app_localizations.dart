@@ -6880,6 +6880,42 @@ abstract class AppLocalizations {
   /// **'جارٍ تجهيز الثعلب'**
   String get splashLoading;
 
+  /// No description provided for @splashTagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيقك الهادي كل يوم'**
+  String get splashTagline;
+
+  /// No description provided for @splashPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنجهز رفيقك…'**
+  String get splashPreparing;
+
+  /// No description provided for @splashDhikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحان الله وبحمده'**
+  String get splashDhikr;
+
+  /// No description provided for @splashGreetingWithName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{greeting}، {name}'**
+  String splashGreetingWithName(Object greeting, Object name);
+
+  /// No description provided for @splashRemainingHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {hours} س و{minutes} دقيقة'**
+  String splashRemainingHours(Object hours, Object minutes);
+
+  /// No description provided for @splashRemainingMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {minutes} دقيقة'**
+  String splashRemainingMinutes(Object minutes);
+
   /// No description provided for @splashGreetFajr1.
   ///
   /// In ar, this message translates to:
