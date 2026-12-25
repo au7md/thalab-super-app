@@ -15,8 +15,17 @@ void main() {
       expect(LocaleController.fromStorage('en'), LocaleController.english);
     });
 
-    test('التحميل بلا اختيار محفوظ يبقى عربيًّا', () async {
+    test('أول فتح بلا اختيار محفوظ يتبع لغة الجهاز ويُحفظ', () async {
       SharedPreferences.setMockInitialValues({});
+      await LocaleController.instance.load();
+      // بيئة الاختبار إنجليزية: أول فتح إنجليزي ويُحفظ صريحًا.
+      expect(LocaleController.instance.locale.value, LocaleController.english);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('app_locale'), 'en');
+    });
+
+    test('من أكمل البداية بلا اختيار محفوظ يبقى عربيًّا', () async {
+      SharedPreferences.setMockInitialValues({'first_launch_v1.7': false});
       await LocaleController.instance.load();
       expect(LocaleController.instance.locale.value, LocaleController.arabic);
     });

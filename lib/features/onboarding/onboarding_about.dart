@@ -4,88 +4,46 @@ part of 'onboarding_screen.dart';
 // _OnboardingScreenState، والنداءات على `setState` مش استخدام خارجي.
 // ignore_for_file: invalid_use_of_protected_member
 
-/// كارت الباب وصفحة «عن التطبيق» وكروت الاختيار والثيم.
-/// اتقصّ من onboarding_screen.dart زي ما هو، بلا أي تغيير.
-
+/// خطوة الاسم وتبويب الخطوط: الاسم اختياري ضمنيًا بلا ألقاب،
+/// والخطوط بأسمائها المرحة المعتمدة وأيقونة لكل خط، والاختيار
+/// ينعكس على التطبيق كله فورًا ويُحفظ.
 extension _OnboardingAbout on _OnboardingScreenState {
-  Widget _doorCard(
-    int i,
-    (String, String, String, String, Color) door,
-    Color muted,
-  ) {
-    final selected = _door == i;
-    return PressableScale(
-      onTap: () => setState(() => _door = i),
-      semanticLabel: door.$2,
-      selected: selected,
-      child: AnimatedContainer(
-        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        padding: const EdgeInsets.fromLTRB(12, 22, 12, 14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [door.$5, door.$5.withValues(alpha: 0.82)],
-          ),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(72)),
-          border: Border.all(
-            color: selected ? Colors.white : Colors.transparent,
-            width: 2.4,
-          ),
-        ),
-        // تمرير داخلي: مع تكبير النص يتمدد المحتوى بدل فيض الباب.
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ExcludeSemantics(
-                child: Text(door.$1, style: const TextStyle(fontSize: 34)),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                door.$2,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: ThalabType.heavy,
-                  fontSize: 19,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                door.$3,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 12.5),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // 2) الاسم واللغة والمظهر — كل اختيار ينعكس فعليًا فورًا.
-
-  Widget _aboutPage(Color muted) {
+  Widget _nameFontPage(Color muted) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final fonts = [
+      (
+        ThalabFont.cairo,
+        Icons.wb_sunny_rounded,
+        l10n.onboardingFontAsil,
+        l10n.onboardingFontAsilDesc,
+      ),
+      (
+        ThalabFont.alexandria,
+        Icons.waves_rounded,
+        l10n.onboardingFontBahr,
+        l10n.onboardingFontBahrDesc,
+      ),
+      (
+        ThalabFont.readexPro,
+        Icons.eco_rounded,
+        l10n.onboardingFontWaraqa,
+        l10n.onboardingFontWaraqaDesc,
+      ),
+    ];
     return _scrollPage(
       Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(child: _keyLabel(l10n.onboardingKeyName)),
-          const SizedBox(height: 8),
-          Center(child: _title(l10n.onboardingAboutTitle)),
-          const SizedBox(height: 8),
-          _sub(l10n.onboardingAboutSubtitle, muted),
-          const SizedBox(height: 22),
-          Text(
-            l10n.onboardingNameQuestion,
-            style: const TextStyle(fontWeight: FontWeight.w800),
+          _foxHead(
+            'assets/images/onboarding/fox_read.webp',
+            l10n.onboardingTourNameBubble,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 18),
           Semantics(
-            label: l10n.onboardingNameQuestion,
+            label: l10n.onboardingTourNameHint,
+            textField: true,
             child: TextField(
               controller: _name,
               onChanged: (_) => setState(() => _nameTouched = true),
@@ -93,92 +51,101 @@ extension _OnboardingAbout on _OnboardingScreenState {
               textCapitalization: TextCapitalization.words,
               onSubmitted: (_) => FocusScope.of(context).unfocus(),
               decoration: InputDecoration(
-                hintText: l10n.onboardingNameHint,
+                hintText: l10n.onboardingTourNameHint,
                 filled: true,
-                fillColor: theme.cardColor,
-                prefixIcon: Icon(
-                  Icons.person_rounded,
-                  color: ThalabTheme.foxOrange,
-                ),
+                fillColor: dark
+                    ? const Color(0xFF1E2842).withValues(alpha: 0.88)
+                    : Colors.white.withValues(alpha: 0.88),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide(
-                    color: theme.dividerColor.withValues(alpha: 0.6),
+                    color: const Color(0xFFB25F22).withValues(alpha: 0.55),
+                    width: 1.6,
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide(
-                    color: theme.dividerColor.withValues(alpha: 0.6),
+                    color: const Color(0xFFB25F22).withValues(alpha: 0.55),
+                    width: 1.6,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: ThalabRadius.lgAll,
-                  borderSide: BorderSide(
-                    color: ThalabTheme.foxOrange,
-                    width: 1.6,
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(
+                    color: Color(0xFFC96F2E),
+                    width: 1.8,
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.onboardingLanguageQuestion,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          ValueListenableBuilder<Locale>(
-            valueListenable: LocaleController.instance.locale,
-            builder: (_, current, __) => Row(
-              children: [
-                Expanded(
-                  child: _choiceCard(
-                    l10n.settingsLanguageArabic,
-                    current.languageCode != 'en',
-                    () => LocaleController.instance.setLocale(
-                      LocaleController.arabic,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _choiceCard(
-                    l10n.settingsLanguageEnglish,
-                    current.languageCode == 'en',
-                    () => LocaleController.instance.setLocale(
-                      LocaleController.english,
-                    ),
-                  ),
-                ),
-              ],
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: dark
+                  ? const Color(0xFF18223A).withValues(alpha: 0.58)
+                  : const Color(0xFFFFFBF3).withValues(alpha: 0.58),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: const Color(0xFFC96F2E).withValues(alpha: 0.5),
+                width: 1.8,
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.onboardingAppearance,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          ValueListenableBuilder<ThemeMode>(
-            valueListenable: ThemeController.instance.mode,
-            builder: (_, mode, __) => Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: _themeCard(
-                    l10n.themeLight,
-                    false,
-                    mode == ThemeMode.light,
-                    () => ThemeController.instance.setTheme(ThemeMode.light),
+                Text(
+                  l10n.onboardingTourFontsTab,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: ThalabType.heavy,
+                    color: Color(0xFFA85A20),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _themeCard(
-                    l10n.themeDark,
-                    true,
-                    mode == ThemeMode.dark,
-                    () => ThemeController.instance.setTheme(ThemeMode.dark),
+                const SizedBox(height: 10),
+                ValueListenableBuilder<ThalabFont>(
+                  valueListenable: ThemeController.instance.font,
+                  builder: (_, current, __) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < fonts.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 9),
+                        Expanded(
+                          child: _fontCard(
+                            fonts[i],
+                            selected: current == fonts[i].$1,
+                            dark: dark,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ValueListenableBuilder<ThalabFont>(
+                  valueListenable: ThemeController.instance.font,
+                  builder: (_, current, __) => Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFC96F2E).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _name.text.trim().isEmpty
+                          ? l10n.onboardingTourFontPreview
+                          : _name.text.trim(),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: current.family,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -186,115 +153,77 @@ extension _OnboardingAbout on _OnboardingScreenState {
           ),
           const SizedBox(height: 14),
           Text(
-            l10n.onboardingChoicesNote,
-            style: TextStyle(color: muted, fontSize: 12, height: 1.5),
+            l10n.onboardingTourFontHint,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13.5, color: muted, height: 1.7),
           ),
         ],
       ),
     );
   }
 
-  Widget _choiceCard(String label, bool selected, VoidCallback onTap) {
-    final theme = Theme.of(context);
+  Widget _fontCard(
+    (ThalabFont, IconData, String, String) font, {
+    required bool selected,
+    required bool dark,
+  }) {
     return PressableScale(
-      onTap: onTap,
-      semanticLabel: label,
+      onTap: () => ThemeController.instance.setFont(font.$1),
+      semanticLabel: font.$3,
       selected: selected,
       child: AnimatedContainer(
         duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        constraints: const BoxConstraints(minHeight: 52),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        transform: Matrix4.translationValues(0, selected ? -4 : 0, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 11),
         decoration: BoxDecoration(
-          color: selected
-              ? ThalabTheme.foxOrange.withValues(alpha: 0.16)
-              : theme.cardColor,
-          borderRadius: ThalabRadius.lgAll,
+          color: dark
+              ? const Color(0xFF263454).withValues(alpha: 0.85)
+              : Colors.white.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: selected
-                ? ThalabTheme.foxOrange
-                : theme.dividerColor.withValues(alpha: 0.6),
-            width: selected ? 2 : 1,
+            color: selected ? const Color(0xFFC96F2E) : Colors.transparent,
+            width: 1.6,
           ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontWeight: ThalabType.bold,
-            color: selected ? ThalabTheme.foxOrange : null,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _themeCard(
-    String label,
-    bool dark,
-    bool selected,
-    VoidCallback onTap,
-  ) {
-    final bg = dark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
-    final card = dark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
-    final line = dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-    return PressableScale(
-      onTap: onTap,
-      semanticLabel: label,
-      selected: selected,
-      child: AnimatedContainer(
-        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: ThalabRadius.xlAll,
-          border: Border.all(
-            color: selected ? ThalabTheme.foxOrange : line,
-            width: selected ? 2.2 : 1,
-          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFFA05A1E).withValues(alpha: 0.22),
+                    blurRadius: 18,
+                    offset: const Offset(0, 10),
+                  ),
+                ]
+              : null,
         ),
         child: Column(
           children: [
-            Container(
-              height: 44,
-              decoration: BoxDecoration(
-                color: card,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: line),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: ThalabTheme.foxOrange,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 36,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: line,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ],
+            Icon(font.$2, size: 20, color: const Color(0xFFB25F22)),
+            const SizedBox(height: 4),
+            Text(
+              font.$3,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: ThalabType.heavy,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 2),
             Text(
-              label,
+              font.$4,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontWeight: ThalabType.bold,
-                fontSize: 13,
-                color: dark
-                    ? ThalabTheme.darkTextPrimary
-                    : ThalabTheme.darkSlate,
+                fontSize: 11,
+                color: thalabMuted(context),
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              AppLocalizations.of(context).appTitle,
+              style: TextStyle(
+                fontFamily: font.$1.family,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFFC96F2E),
               ),
             ),
           ],
@@ -302,6 +231,4 @@ extension _OnboardingAbout on _OnboardingScreenState {
       ),
     );
   }
-
-  // 3) الأذونات الإجبارية بلا دفعة واحدة، وموقع يدوي/فعلي ظاهر.
 }

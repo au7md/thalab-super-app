@@ -11951,4 +11951,132 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rafiqSearchKeywordsRecitations =>
       'recitations reciter listen تلاوات';
+
+  @override
+  String get onboardingTourWelcomeTitle => 'Welcome to Thalab';
+
+  @override
+  String get onboardingTourWelcomeSub =>
+      'I\'m the fox. I\'ll show you the app in five small steps, then everything is ready your way.';
+
+  @override
+  String get onboardingTourStart => 'Let\'s start';
+
+  @override
+  String get onboardingTourSectionsBubble =>
+      'I have four things you\'ll use every day — come, let me show you';
+
+  @override
+  String get onboardingTourRafiqDesc => 'Your prayers, adhkar, and Mushaf';
+
+  @override
+  String get onboardingTourGalleryDesc =>
+      'Your photos and videos, calmly organized';
+
+  @override
+  String get onboardingTourAudioDesc => 'Your recordings and recitations';
+
+  @override
+  String get onboardingTourMoreDesc => 'All your little tools';
+
+  @override
+  String get onboardingTourSectionsHint =>
+      'Every section is calm and organized — you\'ll feel at home fast 🐾';
+
+  @override
+  String get onboardingTourNameBubble =>
+      'What shall I call you? And pick the font your eyes love';
+
+  @override
+  String get onboardingTourNameHint => 'Your name, if you like…';
+
+  @override
+  String get onboardingTourFontsTab => '✒️ Fonts tab';
+
+  @override
+  String get onboardingFontAsil => 'Al-Asil';
+
+  @override
+  String get onboardingFontAsilDesc => 'Clear and familiar';
+
+  @override
+  String get onboardingFontBahr => 'Al-Bahr';
+
+  @override
+  String get onboardingFontBahrDesc => 'Warm and wider';
+
+  @override
+  String get onboardingFontWaraqa => 'Al-Waraqa';
+
+  @override
+  String get onboardingFontWaraqaDesc => 'Easy for reading';
+
+  @override
+  String get onboardingTourFontPreview => 'Welcome to Thalab';
+
+  @override
+  String get onboardingTourFontHint =>
+      'The font changes across the whole app right away, and you can change it anytime in Settings';
+
+  @override
+  String get onboardingTourPermsBubble =>
+      'Last step before we go in! Tap each key and I\'ll open it with you';
+
+  @override
+  String get onboardingTourPermsNote =>
+      'Tap each one and I\'ll set it up with you, one by one — nothing turns on behind your back.';
+
+  @override
+  String get onboardingTourEnter => 'Let\'s go in 🐾';
+
+  @override
+  String get onboardingTourEnableAll => 'Enable them all at once';
+
+  @override
+  String get onboardingTourEnableAllSub =>
+      'I\'ll open them with you, one by one, in order';
+
+  @override
+  String get onboardingTourMicTitle => 'Microphone';
+
+  @override
+  String get onboardingTourMicWhy => 'Only when recording, if you like';
+
+  @override
+  String get onboardingTourBubbleNotif =>
+      'Bravo! The adhan will reach you right on time 🔔';
+
+  @override
+  String get onboardingTourBubbleLocation =>
+      'Nice! Your prayer times and qibla will match your place 📍';
+
+  @override
+  String get onboardingTourBubbleBattery =>
+      'Done! Adhan and alarms will wake with you ⏰';
+
+  @override
+  String get onboardingTourBubbleMic =>
+      'Ready! When you record, I\'ll hear you clearly 🎙️';
+
+  @override
+  String get onboardingTourBubbleAutoStart =>
+      'Done! The app can work in the background freely 🚀';
+
+  @override
+  String get onboardingTourBubbleLater =>
+      'Okay, left as is — you can come back anytime 🐾';
+
+  @override
+  String get onboardingTourBubbleAllReady =>
+      'All ready! Let\'s go in and start 🎉';
+
+  @override
+  String get onboardingTourArrivalTitle => 'We made it!';
+
+  @override
+  String get onboardingTourArrivalSub =>
+      'Everything is ready: your sections, your name and font, and the keys you opened yourself.';
+
+  @override
+  String get onboardingTourEnterApp => 'Enter Thalab';
 }

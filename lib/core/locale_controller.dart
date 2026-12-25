@@ -1,12 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// متحكم لغة الواجهة (أساس التوطين M1).
+/// متحكم لغة الواجهة.
 ///
-/// الافتراضي عربي دائمًا في هذه المرحلة: غياب `app_locale` أو قيمة غير
-/// معروفة يعني العربية، فلا يتغير سلوك أي مستخدم حالي. الإنجليزية لا تُفعَّل
-/// إلا باختيار صريح محفوظ، وزر الاختيار في الإعدادات وحدة لاحقة بعد
-/// استخراج نصوص كافية. قرار «اتباع لغة النظام عند الاكتمال» لأحمد.
+/// قرار أحمد 2026-12-25: أول فتح بلغة جهاز المستخدم (إنجليزي
+/// الجهاز يفتح إنجليزيًا، وغيره عربيًا) بلا سؤال في شاشات
+/// البداية، ويُحفظ الاختيار فيعلو بعدها. من أكمل البداية قبل
+/// هذا القرار بلا اختيار محفوظ يبقى عربيًا كما كان، فلا تقفز
+/// لغته بلا سبب.
 class LocaleController {
   LocaleController._();
   static final LocaleController instance = LocaleController._();
@@ -19,9 +20,25 @@ class LocaleController {
 
   static Locale fromStorage(String? raw) => raw == 'en' ? english : arabic;
 
+  /// لغة الجهاز عند أول فتح: الإنجليزية وحدها تُقابل بالإنجليزية،
+  /// وكل لغة أخرى بالعربية (لغتا التطبيق).
+  static Locale fromDevice(Locale device) =>
+      device.languageCode == 'en' ? english : arabic;
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    locale.value = fromStorage(prefs.getString('app_locale'));
+    final saved = prefs.getString('app_locale');
+    if (saved != null) {
+      locale.value = fromStorage(saved);
+      return;
+    }
+    final firstLaunch = prefs.getBool('first_launch_v1.7') ?? true;
+    locale.value = firstLaunch
+        ? fromDevice(WidgetsBinding.instance.platformDispatcher.locale)
+        : arabic;
+    if (firstLaunch) {
+      await prefs.setString('app_locale', locale.value.languageCode);
+    }
   }
 
   Future<void> setLocale(Locale newLocale) async {
