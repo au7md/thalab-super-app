@@ -1,6 +1,5 @@
-// رئيسية «المزيد» — «أ · لوحة حية»: اختصارات وهوية وصدقة وكروت
-// مفرودة وملاحظات بلا عنوان فاصل، وغياب تكرار الملف/الإعدادات
-// أسفل والنسبة وفرق التواريخ. وصدقة/ملاحظات حقيقيتان بحفظ فعلي.
+// رئيسية «المزيد» المتكاملة: زرّا وضع/إعدادات وملف وثلاثة
+// أقسام وبطاقة حول التطبيق، بلا بحث وبلا سطر «يومك».
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,20 +26,21 @@ Future<void> _pumpTall(WidgetTester tester, Widget screen) async {
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('اللوحة الحية: اختصارات وهوية وصدقة وكروت مفرودة بلا فاصل', (
+  testWidgets('المتكاملة: قسمان يوميان وحماية وتطبيقك وحول التطبيق', (
     tester,
   ) async {
     seedPreferences();
     await _pumpTall(tester, const MoreHubScreen());
 
-    // ثلاثة اختصارات أعلى الصفحة.
+    // زرّان فقط أعلى الصفحة: الوضع والإعدادات، بلا بحث.
     expect(
       find.byKey(const ValueKey('more-shortcut-settings')),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('more-shortcut-share')), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-shortcut-share')), findsNothing);
     expect(find.byKey(const ValueKey('more-shortcut-theme')), findsOneWidget);
-    expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     expect(find.text('المزيد'), findsOneWidget);
     // بلا AppBar تقليدي.
     expect(find.byType(AppBar), findsNothing);
@@ -54,7 +54,10 @@ void main() {
     expect(find.text('واحة التركيز'), findsNothing);
     expect(find.text('خزنة الثعلب السرية'), findsOneWidget);
 
-    // بلا صندوق أدوات: بطاقات مشهد بترتيب التصور المعتمد.
+    // ثلاثة أقسام التصميم فقط.
+    expect(find.text('أدواتك اليومية'), findsOneWidget);
+    expect(find.text('حمايتك'), findsOneWidget);
+    expect(find.text('تطبيقك'), findsOneWidget);
     expect(find.text('صندوق الأدوات'), findsNothing);
     for (final id in [
       'alarm',
@@ -71,16 +74,23 @@ void main() {
     expect(find.text('ملاحظات سريعة'), findsOneWidget);
     expect(find.byKey(const ValueKey('more-tool-text')), findsNothing);
     expect(find.text('محلل النصوص'), findsNothing);
-    // الترتيب: منبّه ثم ملاحظات ثم خزنة ثم أدوات ثم نسخ/مطوّر،
-    // ومنشئ QR محذوف نهائيًا والمشاركة اختصار فوق لا بطاقة.
+    // الترتيب: منبّه/ملاحظات صفًا، خزنة عريضة، كلمات مرور/عمر،
+    // نسخ ثم حول التطبيق. QR محذوف والمشاركة داخل حول التطبيق.
     expect(find.byKey(const ValueKey('more-tool-qr')), findsNothing);
     double y(String id) =>
         tester.getTopLeft(find.byKey(ValueKey('more-tool-$id'))).dy;
-    expect(y('notes'), greaterThan(y('alarm')));
+    expect(y('notes'), closeTo(y('alarm'), 1));
     expect(y('vault'), greaterThan(y('notes')));
-    expect(y('age'), greaterThan(y('vault')));
+    expect(y('password'), greaterThan(y('vault')));
+    expect(y('age'), closeTo(y('password'), 1));
     expect(y('backup'), greaterThan(y('age')));
-    expect(find.text('عن المطوّر'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-about-card')), findsOneWidget);
+    expect(find.text('حول التطبيق'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-about-share')), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-about-report')), findsOneWidget);
+    expect(find.text('المطوّر'), findsOneWidget);
+    expect(find.text('شارك'), findsOneWidget);
+    expect(find.text('بلّغ'), findsOneWidget);
 
     // لا عنوان فاصل للملاحظات/المشاركة، ولا محذوفات، ولا تكرار
     // ملف/إعدادات أسفل الصفحة (نصوصهما ليست عناصر قائمة).
@@ -88,7 +98,7 @@ void main() {
     expect(find.text('حاسبة النسبة المئوية'), findsNothing);
     expect(find.text('فرق التواريخ'), findsNothing);
     expect(find.text('الإعدادات'), findsNothing);
-    expect(find.text('الملف الشخصي والهوية'), findsOneWidget);
+    expect(find.text('الملف الشخصي'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

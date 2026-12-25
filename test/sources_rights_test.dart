@@ -38,7 +38,9 @@ void main() {
     final screen = libSource(
       'lib/features/more/system/app_settings_screen.dart',
     );
-    expect(screen, contains('SettingsDestination.sourcesRights'));
+    // بلا بحث في الإعدادات: المصادر صف في مجموعة حول التطبيق
+    // يفتح شاشتها الأصلية مباشرة.
+    expect(screen, contains('SettingsSection.about'));
     expect(screen, contains('showSourcesRights'));
     expect(
       File('lib/features/more/sources_rights_screen.dart').existsSync(),

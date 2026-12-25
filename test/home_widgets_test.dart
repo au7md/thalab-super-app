@@ -644,7 +644,7 @@ void main() {
 
     test('قاعدة التخصيص في إعدادات المزيد وقابلة للبحث', () {
       final entry = kSettingsMap.singleWhere((e) => e.id == 'home_widgets');
-      expect(entry.section, SettingsSection.appearance);
+      expect(entry.section, SettingsSection.appearanceLanguage);
       expect(entry.destination, SettingsDestination.widgetCustomization);
       List<String> ids(String query) => searchSettingsMap(
         query,

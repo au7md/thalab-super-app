@@ -302,7 +302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageEnglish => 'English';
 
   @override
-  String get settingsNotificationsGroup => 'Adhan & notifications';
+  String get settingsNotificationsGroup => 'Notifications';
 
   @override
   String get settingsAllNotifications => 'Enable all notifications';
@@ -606,7 +606,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccentSub => 'The accent color used across the app';
 
   @override
-  String get settingsLanguageTitle => 'App language';
+  String get settingsLanguageTitle => 'Language';
 
   @override
   String get settingsLanguageSub =>
@@ -616,7 +616,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDataPrivacyGroup => 'Data & privacy';
 
   @override
-  String get settingsAboutGroup => 'About & help';
+  String get settingsAboutGroup => 'About the app';
 
   @override
   String get settingsLicensesTitle => 'Licenses & attribution';
@@ -10182,7 +10182,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDisabled => 'Disabled';
 
   @override
-  String get settingsTextSizeTitle => 'App text size';
+  String get settingsTextSizeTitle => 'Text size';
 
   @override
   String get settingsTextSizeSub =>
@@ -11183,4 +11183,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupSummaryNotes => 'Notes';
+
+  @override
+  String get moreDailyTools => 'Your daily tools';
+
+  @override
+  String get moreProtection => 'Your protection';
+
+  @override
+  String get moreYourApp => 'Your app';
+
+  @override
+  String get moreHubAlarmSub => 'A gentle wake-up before Fajr';
+
+  @override
+  String get moreHubNotesSub => 'Colors, pins and reminders';
+
+  @override
+  String get moreHubVaultSub => 'Your accounts and files, safe';
+
+  @override
+  String get moreHubPasswordSub => 'Secure generator, nothing saved';
+
+  @override
+  String get moreHubBackupSub => 'Encrypted, automatic, on your device';
+
+  @override
+  String get moreHubAboutTitle => 'About the app';
+
+  @override
+  String get moreHubAboutSub => 'Your calm companion every day';
+
+  @override
+  String get moreHubDeveloperShort => 'Developer';
+
+  @override
+  String get moreHubShareShort => 'Share';
+
+  @override
+  String get moreHubReportShort => 'Report';
+
+  @override
+  String get moreHubLocked => 'Locked';
+
+  @override
+  String get moreHubProfileShort => 'Profile';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'Appearance & language';
+
+  @override
+  String get settingsGroupAppearanceLanguageSub => 'Mode, font and language';
+
+  @override
+  String get settingsGroupPrayerAdhan => 'Prayer & adhan';
+
+  @override
+  String get settingsGroupPrayerAdhanSub =>
+      'Location, muezzin and before/after alerts';
+
+  @override
+  String get settingsGroupNotificationsSub2 => 'Adhkar and daily reminders';
+
+  @override
+  String get settingsGroupPrivacyData => 'Privacy & data';
+
+  @override
+  String get settingsGroupPrivacyDataSub => 'Backup, vault and permissions';
+
+  @override
+  String get settingsGroupAboutSub2 => 'Developer, sharing and sources';
+
+  @override
+  String get settingsProtected => 'Protected';
+
+  @override
+  String get settingsEnabledF => 'Enabled';
+
+  @override
+  String get settingsHintSectionOwn =>
+      'Each section\'s settings live inside it: hiding the vault in the vault, note reminders in notes, alarm sounds in the alarm.';
+
+  @override
+  String get settingsPrayerCenterTitle => 'Prayer times & muezzin';
+
+  @override
+  String get settingsPrayerCenterSub =>
+      'Location, muezzin and before/after alerts per prayer';
+
+  @override
+  String get settingsAdhkarCenterTitle => 'Adhkar & daily reminders';
+
+  @override
+  String get settingsAdhkarCenterSub =>
+      'Morning and evening adhkar and reminders';
+
+  @override
+  String get settingsShareAppTitle => 'Share the app';
+
+  @override
+  String get settingsShareAppSub => 'Share Althalab with someone you love';
+
+  @override
+  String get settingsFontOfficialClear => 'The clear official one';
+
+  @override
+  String get settingsFontComfortable => 'Comfortable to read';
+
+  @override
+  String get settingsFontSample => 'Althalab';
+
+  @override
+  String moreHubBirthdayIn(String days) {
+    return 'Your birthday is in $days days';
+  }
+
+  @override
+  String moreHubAboutVersion(String version) {
+    return 'Althalab $version';
+  }
+
+  @override
+  String get moreHubBirthdayToday => 'Your birthday is today';
+
+  @override
+  String get moreHubYesterday => 'Yesterday';
+
+  @override
+  String get moreHubAgeSub => 'Your exact age';
 }

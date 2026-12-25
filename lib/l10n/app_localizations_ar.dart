@@ -300,7 +300,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageEnglish => 'English';
 
   @override
-  String get settingsNotificationsGroup => 'الأذان والتنبيهات';
+  String get settingsNotificationsGroup => 'الإشعارات';
 
   @override
   String get settingsAllNotifications => 'تفعيل كل التنبيهات';
@@ -602,7 +602,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAccentSub => 'لون التمييز المستخدم في التطبيق كله';
 
   @override
-  String get settingsLanguageTitle => 'لغة التطبيق';
+  String get settingsLanguageTitle => 'اللغة';
 
   @override
   String get settingsLanguageSub => 'العربية أو الإنجليزية، بتأكيد قبل التفعيل';
@@ -611,7 +611,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsDataPrivacyGroup => 'البيانات والخصوصية';
 
   @override
-  String get settingsAboutGroup => 'حول التطبيق والمساعدة';
+  String get settingsAboutGroup => 'حول التطبيق';
 
   @override
   String get settingsLicensesTitle => 'التراخيص والإسناد';
@@ -10101,7 +10101,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsDisabled => 'معطّل';
 
   @override
-  String get settingsTextSizeTitle => 'حجم خط التطبيق';
+  String get settingsTextSizeTitle => 'حجم الخط';
 
   @override
   String get settingsTextSizeSub => 'يطبق بعد التأكيد على كل الشاشات فورًا';
@@ -11090,4 +11090,130 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupSummaryNotes => 'الملاحظات';
+
+  @override
+  String get moreDailyTools => 'أدواتك اليومية';
+
+  @override
+  String get moreProtection => 'حمايتك';
+
+  @override
+  String get moreYourApp => 'تطبيقك';
+
+  @override
+  String get moreHubAlarmSub => 'إيقاظ هادي قبل الفجر';
+
+  @override
+  String get moreHubNotesSub => 'ملوّنة ومثبّتة وتذكيرات';
+
+  @override
+  String get moreHubVaultSub => 'حساباتك وملفاتك في أمان';
+
+  @override
+  String get moreHubPasswordSub => 'مولّد آمن بلا حفظ';
+
+  @override
+  String get moreHubBackupSub => 'مشفّر وتلقائي على جهازك';
+
+  @override
+  String get moreHubAboutTitle => 'حول التطبيق';
+
+  @override
+  String get moreHubAboutSub => 'رفيقك الهادي كل يوم';
+
+  @override
+  String get moreHubDeveloperShort => 'المطوّر';
+
+  @override
+  String get moreHubShareShort => 'شارك';
+
+  @override
+  String get moreHubReportShort => 'بلّغ';
+
+  @override
+  String get moreHubLocked => 'مقفولة';
+
+  @override
+  String get moreHubProfileShort => 'الملف الشخصي';
+
+  @override
+  String get settingsGroupAppearanceLanguage => 'المظهر واللغة';
+
+  @override
+  String get settingsGroupAppearanceLanguageSub => 'الوضع والخط واللغة';
+
+  @override
+  String get settingsGroupPrayerAdhan => 'الصلاة والأذان';
+
+  @override
+  String get settingsGroupPrayerAdhanSub => 'الموقع والمؤذن والتنبيه قبل/بعد';
+
+  @override
+  String get settingsGroupNotificationsSub2 => 'الأذكار والتنبيهات اليومية';
+
+  @override
+  String get settingsGroupPrivacyData => 'الخصوصية والبيانات';
+
+  @override
+  String get settingsGroupPrivacyDataSub => 'النسخ والخزنة والأذونات';
+
+  @override
+  String get settingsGroupAboutSub2 => 'عن المطوّر والمشاركة والمصادر';
+
+  @override
+  String get settingsProtected => 'محمية';
+
+  @override
+  String get settingsEnabledF => 'مفعّلة';
+
+  @override
+  String get settingsHintSectionOwn =>
+      'إعدادات كل قسم جوه قسمه: إخفاء الخزنة في الخزنة، وتذكير الملاحظات في الملاحظات، وأصوات المنبّه في المنبّه.';
+
+  @override
+  String get settingsPrayerCenterTitle => 'مواقيت الصلاة والمؤذن';
+
+  @override
+  String get settingsPrayerCenterSub =>
+      'الموقع والمؤذن والتنبيه قبل/بعد لكل صلاة';
+
+  @override
+  String get settingsAdhkarCenterTitle => 'الأذكار والتنبيهات اليومية';
+
+  @override
+  String get settingsAdhkarCenterSub => 'أذكار الصباح والمساء والتذكيرات';
+
+  @override
+  String get settingsShareAppTitle => 'مشاركة التطبيق';
+
+  @override
+  String get settingsShareAppSub => 'شارك الثعلب مع من تحب';
+
+  @override
+  String get settingsFontOfficialClear => 'الرسمي الواضح';
+
+  @override
+  String get settingsFontComfortable => 'مريح للقراءة';
+
+  @override
+  String get settingsFontSample => 'الثعلب';
+
+  @override
+  String moreHubBirthdayIn(String days) {
+    return 'عيد ميلادك بعد $days يوم';
+  }
+
+  @override
+  String moreHubAboutVersion(String version) {
+    return 'الثعلب $version';
+  }
+
+  @override
+  String get moreHubBirthdayToday => 'عيد ميلادك اليوم';
+
+  @override
+  String get moreHubYesterday => 'أمس';
+
+  @override
+  String get moreHubAgeSub => 'عمرك بدقة';
 }
