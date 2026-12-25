@@ -262,12 +262,12 @@ enum ThalabAccentPreset {
   );
 }
 
-/// خطوط واجهة التطبيق المعتمدة: Cairo رسميًا، وAlexandria
-/// وReadex Pro خياران في الإعدادات. آيات المصحف والأذكار تبقى
+/// خطا واجهة التطبيق المعتمدان: Cairo «خط الأصيل» رسميًا،
+/// وReadex Pro «خط الورقة» خيارًا في الإعدادات. خط الإسكندرية
+/// حُذف نهائيًا بأمر أحمد 2026-12-25. آيات المصحف والأذكار تبقى
 /// على خطوطها القرآنية الصريحة ولا تتبع هذا الاختيار.
 enum ThalabFont {
   cairo('Cairo'),
-  alexandria('Alexandria'),
   readexPro('Readex Pro');
 
   const ThalabFont(this.family);
@@ -335,6 +335,11 @@ class ThemeController {
       (e) => e.name == savedFont,
       orElse: () => ThalabFont.cairo,
     );
+    // ترحيل من اختار خط الإسكندرية المحذوف إلى الأصيل وحفظه،
+    // فلا يبقى اختيار شبح يعيد نفسه كل فتح.
+    if (savedFont != font.value.name) {
+      await prefs.setString('app_font_family', font.value.name);
+    }
   }
 
   Future<void> setFont(ThalabFont newFont) async {

@@ -7620,9 +7620,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get licensesFontCairo => 'خط Cairo';
 
   @override
-  String get licensesFontAlexandria => 'خط Alexandria';
-
-  @override
   String get licensesQuranTextTitle => 'نص القرآن الكريم';
 
   @override
@@ -11086,7 +11083,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsPendingHint => 'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد';
 
   @override
-  String get settingsSubtitle => 'كل شيء مرتب في ست مجموعات';
+  String get settingsSubtitle => 'ست مجموعات مرتبة، بهدوء';
+
+  @override
+  String get settingsResetDefaults => 'إعادة ضبط الإعدادات';
+
+  @override
+  String get settingsResetDefaultsSub =>
+      'المظهر والتنبيهات والتجربة للافتراضي، بلا مساس ببياناتك أو لغتك';
+
+  @override
+  String get settingsResetConfirmTitle => 'إعادة الضبط للافتراضي؟';
+
+  @override
+  String get settingsResetConfirmBody =>
+      'يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الجيب لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.';
+
+  @override
+  String get settingsResetDone => 'رجعت الإعدادات للافتراضي';
 
   @override
   String get settingsAwaitingConfirmation => 'بانتظار التأكيد';
@@ -11927,12 +11941,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingFontAsilDesc => 'واضح ومألوف';
-
-  @override
-  String get onboardingFontBahr => 'خط البحر';
-
-  @override
-  String get onboardingFontBahrDesc => 'دافئ وأوسع';
 
   @override
   String get onboardingFontWaraqa => 'خط الورقة';

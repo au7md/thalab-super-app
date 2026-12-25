@@ -146,6 +146,57 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     if (mounted) setState(() => _updateResult = result);
   }
 
+  /// إعادة ضبط عملية لكل ما يعيش في هذه الشاشة لقيمه
+  /// الافتراضية، بعد تأكيد صريح، وبلا مساس بالبيانات أو اللغة
+  /// أو الملفات أو الجيب نفسه.
+  Future<void> _resetDefaults(AppLocalizations l10n) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.settingsResetConfirmTitle),
+        content: Text(l10n.settingsResetConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.settingsResetDefaults),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final theme = ThemeController.instance;
+    await theme.setTheme(ThemeMode.light);
+    await theme.setAccent(ThalabAccentPreset.foxOrange);
+    await theme.setFont(ThalabFont.cairo);
+    await theme.setTextScale(1.0);
+    await theme.setReduceMotion(false);
+    await WidgetCustomization.syncAccentFromAppPreset(
+      ThalabAccentPreset.foxOrange.name,
+      force: true,
+    );
+    await WidgetSnapshotService.push();
+    await _setMaster(true);
+    await _setFollowRinger(true);
+    await _setHaptic(true);
+    await _setVaultSecure(true);
+    await _setVaultHidden(false);
+    await _setUpdateCheck(true);
+    if (!mounted) return;
+    setState(() {
+      _pendingAccent = null;
+      _pendingMode = null;
+      _pendingFont = null;
+      _pendingTextScale = null;
+      _updateResult = null;
+    });
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.settingsResetDone)));
+  }
+
   Future<void> _setHaptic(bool v) async {
     await Haptics.setEnabled(v);
     if (mounted) setState(() => _haptic = v);
@@ -153,6 +204,12 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     // والإطفاء صامت كما وعد.
     if (v) await Haptics.mediumImpact();
   }
+
+  /// اسم الخط المرح المعتمد كما في التصور وشاشة البداية.
+  String _fontLabel(AppLocalizations l10n, ThalabFont font) => switch (font) {
+    ThalabFont.cairo => l10n.onboardingFontAsil,
+    ThalabFont.readexPro => l10n.onboardingFontWaraqa,
+  };
 
   String _accentLabel(AppLocalizations l10n, ThalabAccentPreset preset) =>
       preset.labelFor(l10n);
@@ -431,6 +488,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     'vault_hidden' => (l10n.settingsVaultHidden, l10n.settingsVaultHiddenSub),
     'haptics' => (l10n.settingsHaptics, l10n.settingsHapticsSub),
     'update_check' => (l10n.settingsUpdateCheck, l10n.settingsUpdateCheckSub),
+    'reset_defaults' => (
+      l10n.settingsResetDefaults,
+      l10n.settingsResetDefaultsSub,
+    ),
     'licenses' => (l10n.settingsLicensesTitle, l10n.settingsLicensesSub),
     'error_log' => (l10n.settingsErrorLogTitle, l10n.settingsErrorLogSub),
     'report_problem' => (l10n.settingsReportTitle, l10n.settingsReportSub),
@@ -463,6 +524,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     'vault_hidden' => Icons.visibility_off_rounded,
     'haptics' => Icons.vibration_rounded,
     'update_check' => Icons.system_update_rounded,
+    'reset_defaults' => Icons.restart_alt_rounded,
     'licenses' => Icons.description_rounded,
     'error_log' => Icons.bug_report_rounded,
     'report_problem' => Icons.support_agent_rounded,
@@ -694,7 +756,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     return switch (section) {
       SettingsSection.appearance =>
         '${_plainLabel(theme.mode.value == ThemeMode.dark ? l10n.themeDark : l10n.themeLight)}'
-            ' · ${theme.font.value.family}'
+            ' · ${_fontLabel(l10n, theme.font.value)}'
             ' · ${_textSizeLabel(l10n, theme.textScale.value)}',
       SettingsSection.language =>
         '${LocaleController.instance.locale.value.languageCode == 'en' ? l10n.settingsLanguageEnglish : l10n.settingsLanguageArabic}'
@@ -760,19 +822,19 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       semanticLabel: _sectionTitleText(l10n, section),
       selected: open,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
         child: Row(
           children: [
             Container(
-              width: 42,
-              height: 42,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: dark ? 0.24 : 0.13),
-                borderRadius: BorderRadius.circular(14),
+                shape: BoxShape.circle,
               ),
               child: Icon(
                 _sectionIcon(section),
-                size: 21,
+                size: 19,
                 color: ThalabPalette.readable(context, accent),
               ),
             ),
@@ -892,9 +954,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           ),
         ),
       ]),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       _group(l10n, SettingsSection.language, [_languageCard(l10n)]),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       _group(l10n, SettingsSection.notifications, [
         _switchRow(
           Icons.notifications_rounded,
@@ -923,7 +985,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               : l10n.settingsDisabled,
         ),
       ]),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       _group(l10n, SettingsSection.dataPrivacy, [
         _navRow(
           Icons.cloud_sync_rounded,
@@ -956,7 +1018,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           _setVaultHidden,
         ),
       ]),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       _group(l10n, SettingsSection.experience, [
         _switchRow(
           Icons.vibration_rounded,
@@ -997,8 +1059,15 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           padding: const EdgeInsetsDirectional.only(start: 49, bottom: 8),
           child: _updateCheckRow(l10n),
         ),
+        _navRow(
+          Icons.restart_alt_rounded,
+          _sectionAccent(SettingsSection.experience),
+          l10n.settingsResetDefaults,
+          l10n.settingsResetDefaultsSub,
+          () => _resetDefaults(l10n),
+        ),
       ]),
-      const SizedBox(height: 10),
+      const SizedBox(height: 12),
       _group(l10n, SettingsSection.aboutHelp, [
         _navRow(
           Icons.verified_user_rounded,

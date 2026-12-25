@@ -133,7 +133,8 @@ const List<SettingsEntry> kSettingsMap = [
       'font',
       'typeface',
       'Cairo',
-      'Alexandria',
+      'خط الأصيل',
+      'خط الورقة',
       'Readex Pro',
     ],
   ),
@@ -315,6 +316,20 @@ const List<SettingsEntry> kSettingsMap = [
     keywords: ['التحديثات', 'إصدار جديد', 'updates', 'new version'],
   ),
   // حول التطبيق والمساعدة — كانت مبعثرة بين «المزيد» وورقة المطوّر.
+  SettingsEntry(
+    id: 'reset_defaults',
+    section: SettingsSection.experience,
+    destination: SettingsDestination.inPlace,
+    anchor: SettingsAnchor.experience,
+    keywords: [
+      'إعادة ضبط',
+      'الافتراضي',
+      'استعادة',
+      'reset',
+      'defaults',
+      'restore',
+    ],
+  ),
   SettingsEntry(
     id: 'licenses',
     section: SettingsSection.aboutHelp,

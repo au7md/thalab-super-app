@@ -33,10 +33,9 @@ void registerThalabLicenses() {
     l10n.licensesFontAmiri: 'assets/google_fonts/OFL-Amiri.txt',
     l10n.licensesFontAmiriQuran: 'assets/google_fonts/OFL-AmiriQuran.txt',
     l10n.licensesFontReadex: 'assets/google_fonts/OFL-ReadexPro.txt',
-    // Cairo وAlexandria خطان محزومان في التطبيق نفسه، ونص OFL المرافق
-    // لهما في assets/fonts؛ إغفالهما كان نقصًا في الإسناد.
+    // Cairo خط محزوم في التطبيق نفسه، ونص OFL المرافق له في
+    // assets/fonts؛ إغفاله كان نقصًا في الإسناد.
     l10n.licensesFontCairo: 'assets/fonts/OFL-Cairo.txt',
-    l10n.licensesFontAlexandria: 'assets/fonts/OFL-Alexandria.txt',
   };
   LicenseRegistry.addLicense(() async* {
     for (final font in fonts.entries) {
@@ -85,7 +84,6 @@ List<String> _manualEntryNames(AppLocalizations l10n) => [
   l10n.licensesFontAmiriQuran,
   l10n.licensesFontReadex,
   l10n.licensesFontCairo,
-  l10n.licensesFontAlexandria,
 ];
 
 /// شاشة «التراخيص والإسناد» المنظمة: مقدمة صادقة، ثم المحتوى

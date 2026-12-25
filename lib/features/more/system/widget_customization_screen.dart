@@ -14,7 +14,7 @@ import '../more_corner_design.dart';
 /// معاينة حية بالأحجام المعتمدة نفسها (صلاة ٤×٢، اختصارات
 /// ٢×٢، وبلاطات مفردة)، وكل اختيار يُحفظ ويُدفع فورًا إلى
 /// الويدجت الموجودة على الشاشة الرئيسية. الخط يرث خط التطبيق
-/// المختار (Cairo/Alexandria/Readex Pro) في المعاينة والإعدادات،
+/// المختار (Cairo/Readex Pro) في المعاينة والإعدادات،
 /// والألوان والتباعدات من لغة «لوحة حية» فاتحًا وداكنًا.
 class WidgetCustomizationScreen extends StatefulWidget {
   const WidgetCustomizationScreen({super.key});

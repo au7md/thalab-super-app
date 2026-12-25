@@ -100,8 +100,8 @@ void main() {
       expect(find.text(group), findsOneWidget, reason: group);
     }
     // مجموعة المظهر مفتوحة، وباقي المحتوى مطوي لا يزحم الشاشة.
-    expect(find.text('كل شيء مرتب في ست مجموعات'), findsOneWidget);
-    expect(find.text('فاتح · Cairo · عادي'), findsOneWidget);
+    expect(find.text('ست مجموعات مرتبة، بهدوء'), findsOneWidget);
+    expect(find.text('فاتح · خط الأصيل · عادي'), findsOneWidget);
     expect(find.text('وضع المظهر'), findsOneWidget);
     expect(find.text('تفعيل كل التنبيهات'), findsNothing);
     expect(t.takeException(), isNull);
@@ -135,10 +135,10 @@ void main() {
 
   testWidgets('الخط وحجمه لا يُفعَّلان إلا بالتأكيد', (t) async {
     await _pump(t);
-    await _tapVisible(t, find.text('Alexandria'));
+    await _tapVisible(t, find.text('خط الورقة'));
     expect(ThemeController.instance.font.value, ThalabFont.cairo);
     await _tapVisible(t, find.text('تأكيد وتفعيل').first);
-    expect(ThemeController.instance.font.value, ThalabFont.alexandria);
+    expect(ThemeController.instance.font.value, ThalabFont.readexPro);
 
     await _tapVisible(t, find.text('أكبر'));
     expect(ThemeController.instance.textScale.value, 1.0);
@@ -182,8 +182,8 @@ void main() {
       textScale: 1.6,
       size: const Size(880, 2340),
     );
-    expect(find.text('Everything arranged in six groups'), findsOneWidget);
-    expect(find.text('Dark · Cairo · Normal'), findsOneWidget);
+    expect(find.text('Six calm, arranged groups'), findsOneWidget);
+    expect(find.text('Dark · Al-Asil · Normal'), findsOneWidget);
     await _tapVisible(t, find.text('اللغة / Language'));
     expect(find.text('App language'), findsOneWidget);
     expect(find.text('العربية'), findsWidgets);
@@ -215,5 +215,25 @@ void main() {
     expect(prefs.getString('app_theme_mode'), isIn(['light', 'dark']));
     expect(ThemeController.instance.textScale.value, 1.15);
     expect(ThemeController.instance.reduceMotion.value, isTrue);
+  });
+
+  testWidgets('إعادة الضبط ترجع الافتراضي بعد تأكيد وبلا مساس باللغة', (
+    t,
+  ) async {
+    ThemeController.instance.mode.value = ThemeMode.dark;
+    ThemeController.instance.font.value = ThalabFont.readexPro;
+    ThemeController.instance.textScale.value = 1.15;
+    await _pump(t);
+    await _tapVisible(t, find.text('التجربة'));
+    await _tapVisible(t, find.text('إعادة ضبط الإعدادات'));
+    expect(find.text('إعادة الضبط للافتراضي؟'), findsOneWidget);
+    await t.tap(find.text('إعادة ضبط الإعدادات').last);
+    await t.pumpAndSettle();
+    expect(ThemeController.instance.mode.value, ThemeMode.light);
+    expect(ThemeController.instance.font.value, ThalabFont.cairo);
+    expect(ThemeController.instance.textScale.value, 1.0);
+    expect(LocaleController.instance.locale.value, LocaleController.arabic);
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
   });
 }

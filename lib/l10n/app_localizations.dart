@@ -13139,12 +13139,6 @@ abstract class AppLocalizations {
   /// **'خط Cairo'**
   String get licensesFontCairo;
 
-  /// No description provided for @licensesFontAlexandria.
-  ///
-  /// In ar, this message translates to:
-  /// **'خط Alexandria'**
-  String get licensesFontAlexandria;
-
   /// No description provided for @licensesQuranTextTitle.
   ///
   /// In ar, this message translates to:
@@ -19184,8 +19178,38 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'كل شيء مرتب في ست مجموعات'**
+  /// **'ست مجموعات مرتبة، بهدوء'**
   String get settingsSubtitle;
+
+  /// No description provided for @settingsResetDefaults.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة ضبط الإعدادات'**
+  String get settingsResetDefaults;
+
+  /// No description provided for @settingsResetDefaultsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر والتنبيهات والتجربة للافتراضي، بلا مساس ببياناتك أو لغتك'**
+  String get settingsResetDefaultsSub;
+
+  /// No description provided for @settingsResetConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الضبط للافتراضي؟'**
+  String get settingsResetConfirmTitle;
+
+  /// No description provided for @settingsResetConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الجيب لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.'**
+  String get settingsResetConfirmBody;
+
+  /// No description provided for @settingsResetDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت الإعدادات للافتراضي'**
+  String get settingsResetDone;
 
   /// No description provided for @settingsAwaitingConfirmation.
   ///
@@ -20692,18 +20716,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'واضح ومألوف'**
   String get onboardingFontAsilDesc;
-
-  /// No description provided for @onboardingFontBahr.
-  ///
-  /// In ar, this message translates to:
-  /// **'خط البحر'**
-  String get onboardingFontBahr;
-
-  /// No description provided for @onboardingFontBahrDesc.
-  ///
-  /// In ar, this message translates to:
-  /// **'دافئ وأوسع'**
-  String get onboardingFontBahrDesc;
 
   /// No description provided for @onboardingFontWaraqa.
   ///

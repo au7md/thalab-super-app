@@ -26,7 +26,6 @@ void main() {
       'خط Amiri Quran',
       'خط Readex Pro',
       'خط Cairo',
-      'خط Alexandria',
       'نص القرآن الكريم',
       'صور صفحات المصحف',
       'تسجيلات الأذان',
@@ -43,7 +42,6 @@ void main() {
 
     expect(textOf('خط Amiri'), contains('SIL Open Font License'));
     expect(textOf('خط Cairo'), contains('SIL Open Font License'));
-    expect(textOf('خط Alexandria'), contains('SIL Open Font License'));
     expect(textOf('نص القرآن الكريم'), contains('quran'));
     expect(textOf('نص القرآن الكريم'), contains('1.3.3'));
     // الصدق في الإسناد: لا نسبة لطبعة غير موثقة في الحزمة.

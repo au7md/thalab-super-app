@@ -146,9 +146,7 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
         constraints: const BoxConstraints(minHeight: 46),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
         decoration: BoxDecoration(
-          color: isPending
-              ? accent.withValues(alpha: dark ? 0.24 : 0.13)
-              : ThalabPalette.card(context),
+          color: isPending ? accent : ThalabPalette.card(context),
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
             color: isPending ? accent : ThalabPalette.border(context),
@@ -162,7 +160,13 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 16, color: readable),
+                  Icon(
+                    icon,
+                    size: 16,
+                    color: isPending
+                        ? (dark ? const Color(0xFF17233A) : Colors.white)
+                        : readable,
+                  ),
                   const SizedBox(width: 5),
                 ],
                 Flexible(
@@ -178,7 +182,7 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                         fontSize: fontSize,
                         fontWeight: ThalabType.heavy,
                         color: isPending
-                            ? readable
+                            ? (dark ? const Color(0xFF17233A) : Colors.white)
                             : ThalabPalette.muted(context),
                       ),
                     ),
@@ -186,7 +190,13 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                 ),
                 if (isCurrent) ...[
                   const SizedBox(width: 4),
-                  Icon(Icons.check_rounded, size: 15, color: readable),
+                  Icon(
+                    Icons.check_rounded,
+                    size: 15,
+                    color: isPending
+                        ? (dark ? const Color(0xFF17233A) : Colors.white)
+                        : readable,
+                  ),
                 ],
               ],
             ),
@@ -198,7 +208,10 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: ThalabType.bold,
-                  color: readable.withValues(alpha: 0.85),
+                  color: isPending
+                      ? (dark ? const Color(0xFF17233A) : Colors.white)
+                            .withValues(alpha: 0.85)
+                      : readable.withValues(alpha: 0.85),
                 ),
               ),
             ],
@@ -306,8 +319,8 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                               setState(() => _pendingAccent = preset);
                             },
                             child: Container(
-                              width: 40,
-                              height: 40,
+                              width: 34,
+                              height: 34,
                               decoration: BoxDecoration(
                                 color: preset.primary,
                                 shape: BoxShape.circle,
@@ -377,22 +390,22 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
               accent: accent,
               title: l10n.settingsFontTitle,
               subtitle: l10n.settingsFontSub,
-              currentLabel: currentFont.family,
+              currentLabel: _fontLabel(l10n, currentFont),
               indent: 0,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ثلاثة خطوط في صف واحد متساوٍ مدمج، كل اسم
-                  // بخطّه نفسه و«الرسمي» سطرًا صغيرًا تحت Cairo.
+                  // خطان في بطاقتين كما في التصور: الاسم المرح
+                  // بخطّه نفسه ووصفه تحته، بلا خط الإسكندرية.
                   Row(
                     children: [
                       for (var i = 0; i < ThalabFont.values.length; i++) ...[
                         Expanded(
                           child: _choiceButton(
-                            label: ThalabFont.values[i].family,
+                            label: _fontLabel(l10n, ThalabFont.values[i]),
                             sublabel: ThalabFont.values[i] == ThalabFont.cairo
-                                ? l10n.settingsFontOfficial
-                                : ' ',
+                                ? '${l10n.settingsFontOfficial} · Cairo'
+                                : 'Readex Pro',
                             fontFamily: ThalabFont.values[i].family,
                             fontSize: 12.5,
                             isCurrent: currentFont == ThalabFont.values[i],
@@ -405,7 +418,7 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                           ),
                         ),
                         if (i != ThalabFont.values.length - 1)
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 10),
                       ],
                     ],
                   ),
