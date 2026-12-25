@@ -1,4 +1,4 @@
-// خريطة الإعدادات الموحدة + بحث الإعدادات: منطق نقي وواجهة.
+// خريطة الإعدادات الخمس: منطق نقي وواجهة بلا بحث.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -89,7 +89,7 @@ void main() {
         byId('home_widgets').destination,
         SettingsDestination.widgetCustomization,
       );
-      expect(byId('home_widgets').section, SettingsSection.appearance);
+      expect(byId('home_widgets').section, SettingsSection.appearanceLanguage);
       expect(byId('backup').destination, SettingsDestination.backup);
       expect(byId('licenses').destination, SettingsDestination.licenses);
       expect(byId('error_log').destination, SettingsDestination.errorLog);
@@ -136,7 +136,7 @@ void main() {
         'الخصوصية',
         displayTextOf: _arText,
         sectionTextOf: (s) =>
-            s == SettingsSection.dataPrivacy ? 'البيانات والخصوصية' : '',
+            s == SettingsSection.privacyData ? 'الخصوصية والبيانات' : '',
       ).map((e) => e.id);
       expect(hits, containsAll(['backup', 'vault_secure']));
     });
@@ -150,102 +150,54 @@ void main() {
         kSettingsMap.where((e) => e.id == 'backup').toList(),
       );
       expect(only.length, 1);
-      expect(only.single.$1, SettingsSection.dataPrivacy);
+      expect(only.single.$1, SettingsSection.privacyData);
       expect(groupSettingsEntries(const []), isEmpty);
     });
   });
 
-  group('واجهة الإعدادات الموحدة', () {
+  group('واجهة الإعدادات الخمس', () {
     setUpAll(loadFonts);
     setUp(() {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       LocaleController.instance.locale.value = LocaleController.arabic;
     });
 
-    testWidgets('بحث «المؤذن» يعرض نتيجته مجمّعة ويخفي باقي المجموعات', (
-      t,
-    ) async {
+    testWidgets('خمس مجموعات بلا بحث وبلا ملف مكرر', (t) async {
       await _pump(t);
-      expect(find.byType(TextField), findsOneWidget);
-      await t.enterText(find.byType(TextField), 'المؤذن');
-      for (var i = 0; i < 5; i++) {
-        await t.pump(const Duration(milliseconds: 200));
+      expect(find.byType(TextField), findsNothing);
+      for (final group in [
+        'المظهر واللغة',
+        'الصلاة والأذان',
+        'الإشعارات',
+        'الخصوصية والبيانات',
+        'حول التطبيق',
+      ]) {
+        expect(find.text(group), findsOneWidget, reason: group);
       }
-      expect(find.textContaining('مركز الإشعارات'), findsWidgets);
-      expect(find.text('الأذان والتنبيهات'), findsOneWidget);
-      expect(find.text('المظهر والهوية اللونية'), findsNothing);
-      expect(t.takeException(), isNull);
-      await unmountScreen(t);
-    });
-
-    testWidgets('بحث إنجليزي في الواجهة العربية يجد الوضع الليلي ويمسح', (
-      t,
-    ) async {
-      await _pump(t);
-      await t.enterText(find.byType(TextField), 'dark');
-      for (var i = 0; i < 5; i++) {
-        await t.pump(const Duration(milliseconds: 200));
-      }
-      expect(find.text('وضع المظهر'), findsOneWidget);
-      expect(find.text('في هذه الشاشة'), findsWidgets);
-
-      await t.tap(find.byTooltip('مسح البحث'));
-      for (var i = 0; i < 5; i++) {
-        await t.pump(const Duration(milliseconds: 200));
-      }
-      // بلا ملف شخصي مكرر في الإعدادات: مدخله الواحد في «المزيد».
       expect(find.text('الملف الشخصي'), findsNothing);
-      expect(find.text('المظهر والهوية اللونية'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });
 
-    testWidgets('نقر نتيجة داخلية يمسح البحث ويمرّر لمجموعتها', (t) async {
+    testWidgets('الصلاة والأذان تفتح مركزها، والإشعارات أذكارها', (t) async {
       await _pump(t);
-      await t.enterText(find.byType(TextField), 'haptics');
-      for (var i = 0; i < 5; i++) {
-        await t.pump(const Duration(milliseconds: 200));
-      }
-      expect(find.text('الاهتزاز التفاعلي'), findsOneWidget);
-      await t.tap(find.text('الاهتزاز التفاعلي'));
-      for (var i = 0; i < 8; i++) {
-        await t.pump(const Duration(milliseconds: 200));
-      }
-      // البحث اتمسح والمجموعات رجعت، ومجموعة التجربة ظاهرة بعد التمرير.
-      expect(find.text('مواقيت الصلاة'), findsNothing);
-      expect(find.text('التجربة'), findsOneWidget);
-      expect(find.byTooltip('مسح البحث'), findsNothing);
+      await t.tap(find.text('الصلاة والأذان'));
+      await t.pumpAndSettle();
+      expect(find.text('مواقيت الصلاة والمؤذن'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('settings-back')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('الإشعارات'));
+      await t.pumpAndSettle();
+      expect(find.text('الأذكار والتنبيهات اليومية'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });
 
-    testWidgets('لا نتائج: حالة فارغة صادقة بالعربية', (t) async {
+    testWidgets('نقاط لون الثيم تعرض كل لون قبل التفعيل', (t) async {
       await _pump(t);
-      await t.enterText(find.byType(TextField), 'زززز');
-      for (var i = 0; i < 5; i++) {
-        await t.pump(const Duration(milliseconds: 200));
-      }
-      expect(find.text('لا إعداد بهذا الاسم'), findsOneWidget);
-      expect(t.takeException(), isNull);
-      await unmountScreen(t);
-    });
-
-    testWidgets('الإنجليزية: بحث ونتائج موطّنة', (t) async {
-      await _pump(t, locale: LocaleController.english);
-      await t.enterText(find.byType(TextField), 'licenses');
-      for (var i = 0; i < 5; i++) {
-        await t.pump(const Duration(milliseconds: 200));
-      }
-      expect(find.text('Licenses & attribution'), findsOneWidget);
-      expect(find.text('About & help'), findsOneWidget);
-      expect(t.takeException(), isNull);
-      await unmountScreen(t);
-    });
-
-    testWidgets('نقاط لون الهوية تعرض كل لون قبل التفعيل', (t) async {
-      await _pump(t);
-      // نقاط الألوان الخمسة بدلالاتها، واسم الحالي ظاهر كقيمة.
-      expect(find.text('برتقالي الثعلب'), findsOneWidget);
+      await t.tap(find.text('المظهر واللغة'));
+      await t.pumpAndSettle();
+      expect(find.text('برتقالي الثعلب'), findsWidgets);
       expect(find.bySemanticsLabel('الأزرق الملكي'), findsOneWidget);
       expect(find.bySemanticsLabel('الياقوتي الدافئ'), findsOneWidget);
       expect(find.textContaining('فاتح'), findsWidgets);
@@ -253,17 +205,26 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('بحث المواقيت والهلال والملف لا يعرض شيئًا في الإعدادات', (
-      t,
-    ) async {
+    testWidgets('حول التطبيق: مطوّر ومشاركة ومصادر وتراخيص وإبلاغ', (t) async {
       await _pump(t);
-      for (final q in ['فرق الهلال', 'طريقة حساب المواقيت', 'الملف الشخصي']) {
-        await t.enterText(find.byType(TextField), q);
-        for (var i = 0; i < 5; i++) {
-          await t.pump(const Duration(milliseconds: 200));
-        }
-        expect(find.text('لا إعداد بهذا الاسم'), findsOneWidget, reason: q);
-      }
+      await t.tap(find.text('حول التطبيق'));
+      await t.pumpAndSettle();
+      expect(find.text('عن المطوّر'), findsOneWidget);
+      expect(find.text('مشاركة التطبيق'), findsOneWidget);
+      expect(find.text('المصادر والحقوق'), findsOneWidget);
+      expect(find.text('التراخيص والإسناد'), findsOneWidget);
+      expect(find.text('بلّغ عن مشكلة'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('الإنجليزية: المجموعات الخمس موطّنة', (t) async {
+      await _pump(t, locale: LocaleController.english);
+      expect(find.text('Appearance & language'), findsOneWidget);
+      expect(find.text('Prayer & adhan'), findsOneWidget);
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Privacy & data'), findsOneWidget);
+      expect(find.text('About the app'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });

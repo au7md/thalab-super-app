@@ -6,7 +6,7 @@ import 'arabic_text.dart';
 /// نهائيًا بأمر أحمد — لكلٍّ مكانه الأصلي وحده (بطاقة المزيد،
 /// شاشة المواقيت، التقويم) ولا مدخل مكرر لها في الإعدادات.
 ///
-/// الخريطة لا تملك أي حالة ولا تكتب أي تفضيل: هي فهرس بحث وتنقّل فقط،
+/// الخريطة لا تملك أي حالة ولا تكتب أي تفضيل: هي فهرس تنقّل فقط (بلا بحث في الواجهة بأمر أحمد)،
 /// فلا تتكرر الحالة ولا تتناقض نسختان من نفس المفتاح. كل إدخال إما
 /// يمرّر لموضعه داخل شاشة الإعدادات ([SettingsAnchor]) أو يفتح الشاشة
 /// الأصلية التي تملك الإعداد ([SettingsDestination]).
@@ -18,12 +18,11 @@ import 'arabic_text.dart';
 
 /// أقسام خريطة الإعدادات بترتيب عرضها.
 enum SettingsSection {
-  appearance,
-  language,
+  appearanceLanguage,
+  prayerAdhan,
   notifications,
-  dataPrivacy,
-  experience,
-  aboutHelp,
+  privacyData,
+  about,
 }
 
 /// أين يعيش الإعداد فعليًا.
@@ -57,15 +56,18 @@ enum SettingsDestination {
 
   /// خزنة الثعلب نفسه (قفلُه وإعداداته يعيشان داخله).
   vault,
+
+  /// ورقة مشاركة التطبيق.
+  shareApp,
 }
 
 /// مجموعات داخل شاشة الإعدادات يمكن التمرير إليها من نتيجة بحث.
 enum SettingsAnchor {
-  appearance,
-  language,
+  appearanceLanguage,
+  prayerAdhan,
   notifications,
-  dataPrivacy,
-  experience,
+  privacyData,
+  about,
 }
 
 /// إدخال واحد في خريطة الإعدادات.
@@ -98,9 +100,9 @@ const List<SettingsEntry> kSettingsMap = [
   // المظهر واللغة — داخل هذه الشاشة.
   SettingsEntry(
     id: 'theme_mode',
-    section: SettingsSection.appearance,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.appearance,
+    anchor: SettingsAnchor.appearanceLanguage,
     keywords: [
       'الوضع الليلي',
       'الوضع الفاتح',
@@ -113,16 +115,16 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'accent_color',
-    section: SettingsSection.appearance,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.appearance,
+    anchor: SettingsAnchor.appearanceLanguage,
     keywords: ['لون التمييز', 'الألوان', 'accent', 'color', 'colour'],
   ),
   SettingsEntry(
     id: 'app_font',
-    section: SettingsSection.appearance,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.appearance,
+    anchor: SettingsAnchor.appearanceLanguage,
     keywords: [
       'الخط',
       'خط التطبيق',
@@ -137,9 +139,9 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'text_size',
-    section: SettingsSection.appearance,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.appearance,
+    anchor: SettingsAnchor.appearanceLanguage,
     keywords: [
       'حجم الخط',
       'تكبير الخط',
@@ -151,7 +153,7 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'home_widgets',
-    section: SettingsSection.appearance,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.widgetCustomization,
     keywords: [
       'ويدجت',
@@ -168,12 +170,12 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'language',
-    section: SettingsSection.language,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.language,
+    anchor: SettingsAnchor.appearanceLanguage,
     keywords: ['اللغة', 'العربية', 'الإنجليزية', 'arabic', 'english', 'locale'],
   ),
-  // الأذان والتنبيهات — مفاتيح عامة هنا، والتفاصيل في مركز الإشعارات.
+  // الصلاة والأذان والإشعارات — مفاتيح عامة هنا، والتفاصيل في مركز الإشعارات بتبويباته.
   SettingsEntry(
     id: 'all_notifications',
     section: SettingsSection.notifications,
@@ -183,14 +185,14 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'follow_ringer',
-    section: SettingsSection.notifications,
+    section: SettingsSection.prayerAdhan,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.notifications,
+    anchor: SettingsAnchor.prayerAdhan,
     keywords: ['الصامت', 'الاهتزاز', 'silent', 'vibrate', 'ringer'],
   ),
   SettingsEntry(
     id: 'notifications_center',
-    section: SettingsSection.notifications,
+    section: SettingsSection.prayerAdhan,
     destination: SettingsDestination.notificationsHub,
     keywords: [
       'مركز الإشعارات',
@@ -207,10 +209,10 @@ const List<SettingsEntry> kSettingsMap = [
       'reminder times',
     ],
   ),
-  // البيانات والخصوصية.
+  // الخصوصية والبيانات.
   SettingsEntry(
     id: 'backup',
-    section: SettingsSection.dataPrivacy,
+    section: SettingsSection.privacyData,
     destination: SettingsDestination.backup,
     keywords: [
       'تصدير',
@@ -225,9 +227,9 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'vault_secure',
-    section: SettingsSection.dataPrivacy,
+    section: SettingsSection.privacyData,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.dataPrivacy,
+    anchor: SettingsAnchor.privacyData,
     keywords: [
       'لقطات الشاشة',
       'الجيب',
@@ -242,9 +244,9 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'vault_hidden',
-    section: SettingsSection.dataPrivacy,
+    section: SettingsSection.privacyData,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.dataPrivacy,
+    anchor: SettingsAnchor.privacyData,
     keywords: [
       'إخفاء الخزنة',
       'إخفاء الجيب',
@@ -258,7 +260,7 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'vault_open',
-    section: SettingsSection.dataPrivacy,
+    section: SettingsSection.privacyData,
     destination: SettingsDestination.vault,
     keywords: [
       'خزنة الثعلب',
@@ -269,19 +271,19 @@ const List<SettingsEntry> kSettingsMap = [
       'passwords',
     ],
   ),
-  // التجربة.
+  // موزعة على مجموعاتها الخمس: لا مجموعة «تجربة» منفصلة.
   SettingsEntry(
     id: 'haptics',
-    section: SettingsSection.experience,
+    section: SettingsSection.notifications,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.experience,
+    anchor: SettingsAnchor.privacyData,
     keywords: ['الاهتزاز', 'vibration', 'haptics', 'haptic feedback'],
   ),
   SettingsEntry(
     id: 'reduce_motion',
-    section: SettingsSection.experience,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.experience,
+    anchor: SettingsAnchor.appearanceLanguage,
     keywords: [
       'تقليل الحركة',
       'الحركة',
@@ -293,17 +295,17 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'update_check',
-    section: SettingsSection.experience,
+    section: SettingsSection.about,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.experience,
+    anchor: SettingsAnchor.about,
     keywords: ['التحديثات', 'إصدار جديد', 'updates', 'new version'],
   ),
-  // حول التطبيق والمساعدة — كانت مبعثرة بين «المزيد» وورقة المطوّر.
+  // حول التطبيق.
   SettingsEntry(
     id: 'reset_defaults',
-    section: SettingsSection.experience,
+    section: SettingsSection.privacyData,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.experience,
+    anchor: SettingsAnchor.privacyData,
     keywords: [
       'إعادة ضبط',
       'الافتراضي',
@@ -315,7 +317,7 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'licenses',
-    section: SettingsSection.aboutHelp,
+    section: SettingsSection.about,
     destination: SettingsDestination.licenses,
     keywords: [
       'التراخيص',
@@ -330,19 +332,19 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'error_log',
-    section: SettingsSection.aboutHelp,
+    section: SettingsSection.about,
     destination: SettingsDestination.errorLog,
     keywords: ['الأخطاء', 'السجل', 'تشخيص', 'errors', 'log', 'diagnostics'],
   ),
   SettingsEntry(
     id: 'report_problem',
-    section: SettingsSection.aboutHelp,
+    section: SettingsSection.about,
     destination: SettingsDestination.reportProblem,
     keywords: ['بلاغ', 'مشكلة', 'دعم', 'report', 'bug', 'support', 'feedback'],
   ),
   SettingsEntry(
     id: 'sources_rights',
-    section: SettingsSection.aboutHelp,
+    section: SettingsSection.about,
     destination: SettingsDestination.sourcesRights,
     keywords: [
       'المصادر والحقوق',
@@ -361,7 +363,7 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   SettingsEntry(
     id: 'about_developer',
-    section: SettingsSection.aboutHelp,
+    section: SettingsSection.about,
     destination: SettingsDestination.developer,
     keywords: [
       'عن المطور',
@@ -373,6 +375,24 @@ const List<SettingsEntry> kSettingsMap = [
       'version',
       'contact',
     ],
+  ),
+  SettingsEntry(
+    id: 'adhkar_center',
+    section: SettingsSection.notifications,
+    destination: SettingsDestination.notificationsHub,
+    keywords: [
+      'أذكار الصباح',
+      'أذكار المساء',
+      'التذكيرات اليومية',
+      'adhkar',
+      'daily reminders',
+    ],
+  ),
+  SettingsEntry(
+    id: 'share_app',
+    section: SettingsSection.about,
+    destination: SettingsDestination.shareApp,
+    keywords: ['مشاركة التطبيق', 'شارك', 'share app', 'share'],
   ),
 ];
 

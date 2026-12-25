@@ -1,20 +1,18 @@
-// بطاقات «المزيد» بمشاهد مرسومة (تصور 2026-12-25): كل بطاقة
-// بهوية قسمها، وأزواج الصف بنفس الحجم حرفيًا،
-// ومخطط ألوان كامل هادئ لكل الواجهات فاتحًا وداكنًا.
+// بطاقات «المزيد» المتكاملة (2026-12-26): أزواج الصف بنفس
+// الحجم، الخزنة والنسخ وحول التطبيق عريضة، فاتحًا وداكنًا،
+// ومخطط ألوان كامل هادئ لكل الواجهات.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_hub_screen.dart';
-import 'package:thalab_app/features/more/more_hub_widgets.dart';
-import 'package:thalab_app/features/more/more_registry.dart';
 
 import 'support/screen_harness.dart';
 
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('بطاقات المشهد: أزواج الصف نفس الحجم والخزنة عريضة', (
+  testWidgets('البطاقات المتكاملة: أزواج متساوية وخزنة ونسخ عريضان', (
     tester,
   ) async {
     seedPreferences();
@@ -27,20 +25,27 @@ void main() {
     }
     Size sizeOf(String id) =>
         tester.getSize(find.byKey(ValueKey('more-tool-$id')));
-    // عمر/كلمات مرور ونسخ/مطوّر: كل زوج نفس الحجم حرفيًا.
-    expect(sizeOf('age').width, closeTo(sizeOf('password').width, 0.5));
-    expect(sizeOf('age').height, closeTo(sizeOf('password').height, 0.5));
-    expect(sizeOf('backup').width, closeTo(sizeOf('developer').width, 0.5));
-    expect(sizeOf('backup').height, closeTo(sizeOf('developer').height, 0.5));
-    // المنبّه والملاحظات والخزنة عريضة بعرض الصف كله.
-    expect(sizeOf('alarm').width, greaterThan(sizeOf('age').width * 1.8));
-    expect(sizeOf('vault').width, closeTo(sizeOf('alarm').width, 0.5));
-    expect(find.byType(MoreSceneCard), findsNWidgets(7));
+    // منبّه/ملاحظات وكلمات مرور/عمر: كل زوج نفس الحجم حرفيًا.
+    expect(sizeOf('alarm').width, closeTo(sizeOf('notes').width, 0.5));
+    expect(sizeOf('alarm').height, closeTo(sizeOf('notes').height, 0.5));
+    expect(sizeOf('password').width, closeTo(sizeOf('age').width, 0.5));
+    expect(sizeOf('password').height, closeTo(sizeOf('age').height, 0.5));
+    // الخزنة والنسخ وحول التطبيق بعرض الصف كله.
+    expect(sizeOf('vault').width, greaterThan(sizeOf('alarm').width * 1.8));
+    expect(sizeOf('backup').width, closeTo(sizeOf('vault').width, 0.5));
+    expect(
+      tester.getSize(find.byKey(const ValueKey('more-about-card'))).width,
+      closeTo(sizeOf('vault').width, 0.5),
+    );
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
 
-  testWidgets('بطاقة مشهد وخزنة بنفس القالب في الفاتح والداكن', (tester) async {
+  testWidgets('الرئيسية المتكاملة فاتحًا وداكنًا بلا فيض', (tester) async {
+    seedPreferences();
+    tester.view.physicalSize = const Size(1080, 6600);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
     for (final dark in [false, true]) {
       await tester.pumpWidget(
         appFor(
@@ -48,33 +53,18 @@ void main() {
             data: dark
                 ? ThalabTheme.buildDarkTheme(ThalabAccentPreset.foxOrange)
                 : ThalabTheme.buildLightTheme(ThalabAccentPreset.foxOrange),
-            child: Scaffold(
-              body: Column(
-                children: [
-                  MoreSceneCard(
-                    kind: MoreSceneKind.alarm,
-                    accent: const Color(0xFF2C4470),
-                    title: 'منبّه',
-                    subtitle: 'وصف',
-                    onTap: () {},
-                  ),
-                  MoreSceneCard(
-                    kind: MoreSceneKind.vault,
-                    accent: const Color(0xFF7C5CBF),
-                    title: 'خزنة الثعلب السرية',
-                    subtitle: 'حساباتك وملفاتك في أمان',
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ),
+            child: const MoreHubScreen(),
           ),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(MoreSceneCard), findsNWidgets(2));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.text('أدواتك اليومية'), findsOneWidget);
+      expect(find.text('حول التطبيق'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
+    await unmountScreen(tester);
   });
 
   test('مخطط ألوان كامل هادئ لكل لون تمييز في الوضعين', () {
