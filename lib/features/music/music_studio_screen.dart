@@ -84,7 +84,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   AppLocalizations get l10n => AppLocalizations.of(context);
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _border => _isDark ? MusicSunny.borderDark : MusicSunny.borderLight;
+  Color get _border =>
+      _isDark ? ThalabPalette.borderDark : ThalabPalette.borderLight;
 
   @override
   void initState() {

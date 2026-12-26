@@ -88,7 +88,7 @@ Future<void> showAddToPlaylistSheet(
                       child: Center(
                         child: Text(
                           l.musicNoPlaylistsYet,
-                          style: TextStyle(color: MusicSunny.muted(ctx)),
+                          style: TextStyle(color: ThalabPalette.muted(ctx)),
                         ),
                       ),
                     )

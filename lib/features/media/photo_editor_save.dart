@@ -19,7 +19,7 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: GallerySunny.night,
+          backgroundColor: ThalabPalette.night,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
@@ -148,7 +148,7 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: GallerySunny.night,
+        backgroundColor: ThalabPalette.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(
           l10n.editorDiscardTitle,

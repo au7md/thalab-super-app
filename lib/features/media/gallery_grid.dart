@@ -8,7 +8,6 @@ import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_thumb_cache.dart';
-import '../../core/design/thalab_design.dart';
 
 /// قطع شبكة المعرض (البند 7: تقسيم الملفات الكبيرة): مجموعات الأيام،
 /// بيانات الألبوم، الدوال النصية المساعدة، ومربّع الوسيط ورأس اليوم.
@@ -206,7 +205,7 @@ class GalleryMediaTile extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: GallerySunny.night.withValues(alpha: 0.82),
+                    color: ThalabPalette.night.withValues(alpha: 0.82),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(

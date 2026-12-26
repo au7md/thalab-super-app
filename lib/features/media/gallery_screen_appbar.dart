@@ -18,7 +18,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 size: 20,
                 color:
                     iconColor ??
-                    GallerySunny.readable(
+                    ThalabPalette.readable(
                       context,
                       Theme.of(context).colorScheme.primary,
                     ),
@@ -40,7 +40,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             tooltip: allSel ? l10n.galleryDeselectAll : l10n.gallerySelectAll,
             icon: Icon(
               allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
-              color: GallerySunny.readable(
+              color: ThalabPalette.readable(
                 context,
                 Theme.of(context).colorScheme.primary,
               ),
@@ -51,7 +51,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             tooltip: l10n.galleryShareSelected,
             icon: Icon(
               Icons.share_rounded,
-              color: GallerySunny.readable(
+              color: ThalabPalette.readable(
                 context,
                 Theme.of(context).colorScheme.primary,
               ),
@@ -70,7 +70,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             tooltip: l10n.galleryViewerMore,
             icon: Icon(
               Icons.more_vert_rounded,
-              color: GallerySunny.readable(
+              color: ThalabPalette.readable(
                 context,
                 Theme.of(context).colorScheme.primary,
               ),
@@ -125,7 +125,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                         Icon(
                           Icons.picture_as_pdf_rounded,
                           size: 20,
-                          color: GallerySunny.readable(
+                          color: ThalabPalette.readable(
                             context,
                             ThalabPalette.accent(context),
                           ),
@@ -216,7 +216,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             tooltip: l10n.commonSearch,
             icon: Icon(
               Icons.search_rounded,
-              color: GallerySunny.readable(
+              color: ThalabPalette.readable(
                 context,
                 Theme.of(context).colorScheme.primary,
               ),
@@ -227,7 +227,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           tooltip: l10n.gallerySortTooltip,
           icon: Icon(
             Icons.sort_rounded,
-            color: GallerySunny.readable(
+            color: ThalabPalette.readable(
               context,
               Theme.of(context).colorScheme.primary,
             ),
@@ -274,7 +274,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
         PopupMenuButton<String>(
           icon: Icon(
             Icons.more_vert_rounded,
-            color: GallerySunny.readable(
+            color: ThalabPalette.readable(
               context,
               Theme.of(context).colorScheme.primary,
             ),
@@ -488,7 +488,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 pinned: true,
                 delegate: _PinnedBarDelegate(
                   height: 58,
-                  background: GallerySunny.background(context),
+                  background: ThalabPalette.background(context),
                   child: _categoryBar(),
                 ),
               ),

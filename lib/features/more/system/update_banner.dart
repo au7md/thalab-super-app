@@ -11,7 +11,6 @@ import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/update_checker.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/design/thalab_design.dart';
 
 /// شريط حالة التحديث بكل حالاته الصادقة: بيفحص / نسخة أحدث متاحة /
 /// إنت على أحدث نسخة / الفحص فشل / الفحص التلقائي مقفول.
@@ -76,7 +75,7 @@ class UpdateBanner extends StatelessWidget {
         const Icon(
           Icons.check_circle_rounded,
           size: 20,
-          color: MoreSunny.sageDeep,
+          color: ThalabPalette.sageDeep,
         ),
         l10n.updateUpToDate(AppInfo.version),
         null,

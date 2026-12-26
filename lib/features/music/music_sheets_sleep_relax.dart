@@ -23,7 +23,7 @@ Future<void> showSleepSheet(BuildContext context) {
             const SizedBox(height: 4),
             Text(
               AppLocalizations.of(ctx).musicSleepTimerNote,
-              style: TextStyle(color: MusicSunny.muted(ctx), fontSize: 12.5),
+              style: TextStyle(color: ThalabPalette.muted(ctx), fontSize: 12.5),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -172,7 +172,7 @@ Future<void> showRelaxSheet(BuildContext context) {
             const SizedBox(height: 4),
             Text(
               AppLocalizations.of(ctx).musicRelaxNote,
-              style: TextStyle(color: MusicSunny.muted(ctx), fontSize: 12.5),
+              style: TextStyle(color: ThalabPalette.muted(ctx), fontSize: 12.5),
             ),
             const SizedBox(height: 14),
             Row(

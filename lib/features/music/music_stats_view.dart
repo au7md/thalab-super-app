@@ -327,7 +327,7 @@ class _SummaryCard extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: ThalabType.bodySm,
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                 ),
               ),
               if (sub != null)
@@ -335,7 +335,7 @@ class _SummaryCard extends StatelessWidget {
                   sub!,
                   style: TextStyle(
                     fontSize: ThalabType.caption,
-                    color: MusicSunny.muted(context),
+                    color: ThalabPalette.muted(context),
                   ),
                 ),
             ],
@@ -420,8 +420,8 @@ class _StatRowTile extends StatelessWidget {
                 borderRadius: ThalabRadius.lgAll,
                 border: Border.all(
                   color: isDark
-                      ? MusicSunny.borderDark
-                      : MusicSunny.borderLight,
+                      ? ThalabPalette.borderDark
+                      : ThalabPalette.borderLight,
                 ),
               ),
               child: Column(
@@ -453,7 +453,7 @@ class _StatRowTile extends StatelessWidget {
                         ),
                         child: const Icon(
                           Icons.music_note_rounded,
-                          color: MusicSunny.ivory,
+                          color: ThalabPalette.ivory,
                           size: ThalabIconSize.md,
                         ),
                       ),
@@ -477,7 +477,7 @@ class _StatRowTile extends StatelessWidget {
                               maxLines: 2,
                               style: TextStyle(
                                 fontSize: ThalabType.captionLg,
-                                color: MusicSunny.muted(context),
+                                color: ThalabPalette.muted(context),
                               ),
                             ),
                           ],
@@ -556,7 +556,7 @@ class _HowCounted extends StatelessWidget {
               style: TextStyle(
                 fontSize: ThalabType.bodySm,
                 height: 1.5,
-                color: MusicSunny.muted(context),
+                color: ThalabPalette.muted(context),
               ),
             ),
           ),

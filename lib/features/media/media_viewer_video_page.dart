@@ -742,7 +742,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                       ),
                       child: Icon(
                         Icons.replay_rounded,
-                        color: GallerySunny.ink,
+                        color: ThalabPalette.ink,
                         size: 40,
                       ),
                     ),
@@ -897,7 +897,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                                       : _completed
                                       ? Icons.replay_rounded
                                       : Icons.play_arrow_rounded,
-                                  color: GallerySunny.ink,
+                                  color: ThalabPalette.ink,
                                   size: 36,
                                 ),
                               ),

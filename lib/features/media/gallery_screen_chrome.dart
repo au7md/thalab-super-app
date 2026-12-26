@@ -126,15 +126,15 @@ extension _GalleryScreenChrome on _GalleryScreenState {
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: GallerySunny.gold.withValues(alpha: 0.16),
+        color: ThalabPalette.gold.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: GallerySunny.gold.withValues(alpha: 0.5)),
+        border: Border.all(color: ThalabPalette.gold.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
           Icon(
             Icons.info_outline_rounded,
-            color: thalabReadableOnSurface(GallerySunny.gold, isDark: _isDark),
+            color: thalabReadableOnSurface(ThalabPalette.gold, isDark: _isDark),
             size: 20,
           ),
           const SizedBox(width: 10),
@@ -163,7 +163,7 @@ extension _GalleryScreenChrome on _GalleryScreenState {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-      child: GallerySunnyEntrance(
+      child: ThalabEntrance(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(

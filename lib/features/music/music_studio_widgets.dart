@@ -32,7 +32,7 @@ class _TrackTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final border = dark ? MusicSunny.borderDark : MusicSunny.borderLight;
+    final border = dark ? ThalabPalette.borderDark : ThalabPalette.borderLight;
     final colors = track.sourceType == 'recording'
         ? <Color>[
             ThalabPalette.accent(context),
@@ -91,7 +91,7 @@ class _TrackTile extends StatelessWidget {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.4,
-                            color: MusicSunny.ivory,
+                            color: ThalabPalette.ivory,
                           ),
                         )
                       : (!selected && isCurrent && isPlaying)
@@ -99,14 +99,17 @@ class _TrackTile extends StatelessWidget {
                       : selected
                       ? const Icon(
                           Icons.check_circle_rounded,
-                          color: MusicSunny.ivory,
+                          color: ThalabPalette.ivory,
                         )
                       : track.sourceType == 'recording'
-                      ? const Icon(Icons.mic_rounded, color: MusicSunny.ivory)
+                      ? const Icon(
+                          Icons.mic_rounded,
+                          color: ThalabPalette.ivory,
+                        )
                       : Text(
                           track.coverInitial,
                           style: const TextStyle(
-                            color: MusicSunny.ivory,
+                            color: ThalabPalette.ivory,
                             fontSize: 19,
                             fontWeight: FontWeight.w900,
                           ),
@@ -127,7 +130,7 @@ class _TrackTile extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       fontSize: 13.5,
                       color: isCurrent
-                          ? MusicSunny.readable(
+                          ? ThalabPalette.readable(
                               context,
                               ThalabPalette.accent(context),
                             )
@@ -141,7 +144,7 @@ class _TrackTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: ThalabType.captionLg,
-                      color: MusicSunny.muted(context),
+                      color: ThalabPalette.muted(context),
                     ),
                   ),
                 ],
@@ -164,7 +167,7 @@ class _TrackTile extends StatelessWidget {
                           context,
                           ThalabPalette.accentReadable(context),
                         )
-                      : MusicSunny.muted(context),
+                      : ThalabPalette.muted(context),
                 ),
                 onPressed: onFav,
               ),
@@ -177,7 +180,7 @@ class _TrackTile extends StatelessWidget {
                 icon: Icon(
                   Icons.more_vert_rounded,
                   size: 20,
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                 ),
                 onPressed: onMenu,
               ),
@@ -267,7 +270,7 @@ class _TopActionCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: MusicSunny.muted(context),
+                      color: ThalabPalette.muted(context),
                       fontSize: ThalabType.captionLg,
                     ),
                   ),
@@ -316,7 +319,7 @@ class _PillButton extends StatelessWidget {
             Icon(
               icon,
               size: 15,
-              color: MusicSunny.readable(
+              color: ThalabPalette.readable(
                 context,
                 ThalabPalette.accent(context),
               ),
@@ -325,7 +328,7 @@ class _PillButton extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: MusicSunny.readable(
+                color: ThalabPalette.readable(
                   context,
                   ThalabPalette.accent(context),
                 ),
@@ -435,7 +438,7 @@ class _FolderMosaic extends StatelessWidget {
       height: size,
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: MusicSunny.ivory.withValues(alpha: 0.18),
+        color: ThalabPalette.ivory.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(12),
       ),
       child: picks.isEmpty
@@ -452,7 +455,7 @@ class _FolderMosaic extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.music_note_rounded,
-                color: MusicSunny.ivory,
+                color: ThalabPalette.ivory,
                 size: 20,
               ),
             )
@@ -518,7 +521,7 @@ class _EqualizerBarsState extends State<_EqualizerBars>
             height: 8.0 + i * 3,
             margin: const EdgeInsets.symmetric(horizontal: 1.5),
             decoration: BoxDecoration(
-              color: MusicSunny.ivory,
+              color: ThalabPalette.ivory,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -541,7 +544,7 @@ class _EqualizerBarsState extends State<_EqualizerBars>
               height: h,
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               decoration: BoxDecoration(
-                color: MusicSunny.ivory,
+                color: ThalabPalette.ivory,
                 borderRadius: BorderRadius.circular(2),
               ),
             );

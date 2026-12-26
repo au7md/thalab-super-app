@@ -76,7 +76,7 @@ void _paintAnnotations(
   FilterQuality quality, {
   String? fontFamily,
   int? selectedIndex,
-  Color selectionColor = GallerySunny.orange,
+  Color selectionColor = ThalabPalette.orange,
 }) {
   if (annotations.isEmpty) return;
   final f = s.frameSize(Size(img.width.toDouble(), img.height.toDouble()));
@@ -448,9 +448,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        backgroundColor: GallerySunny.night,
+        backgroundColor: ThalabPalette.night,
         appBar: AppBar(
-          backgroundColor: GallerySunny.night,
+          backgroundColor: ThalabPalette.night,
           iconTheme: const IconThemeData(color: Colors.white),
           leading: IconButton(
             tooltip: l10n.commonBack,

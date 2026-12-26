@@ -19,13 +19,16 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
               Icon(
                 Icons.audio_file_rounded,
                 size: 44,
-                color: MusicSunny.muted(context),
+                color: ThalabPalette.muted(context),
               ),
               const SizedBox(height: 14),
               Text(
                 l10n.trimmerLoadError,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: MusicSunny.muted(context), height: 1.5),
+                style: TextStyle(
+                  color: ThalabPalette.muted(context),
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
@@ -52,7 +55,7 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
   Widget _buildBusyOverlay() {
     return Positioned.fill(
       child: Container(
-        color: MusicSunny.ink.withValues(alpha: 0.35),
+        color: ThalabPalette.ink.withValues(alpha: 0.35),
         alignment: Alignment.center,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 22),
@@ -177,7 +180,10 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
         Center(
           child: Text(
             l10n.trimmerTotalDuration(AudioStudioUtils.clock(_total)),
-            style: TextStyle(color: MusicSunny.muted(context), fontSize: 12.5),
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: 12.5,
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -261,7 +267,7 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
               child: Container(
                 height: 200,
                 decoration: BoxDecoration(
-                  color: _isDark ? MusicSunny.night : MusicSunny.ink,
+                  color: _isDark ? ThalabPalette.night : ThalabPalette.ink,
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(color: _border, width: 1.5),
                 ),
@@ -308,7 +314,7 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
               Icons.repeat_rounded,
               color: _loop
                   ? ThalabPalette.accent(context)
-                  : MusicSunny.muted(context),
+                  : ThalabPalette.muted(context),
             ),
             onPressed: () => setState(() => _loop = !_loop),
           ),
@@ -340,7 +346,7 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
               ),
               child: Icon(
                 _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: MusicSunny.ivory,
+                color: ThalabPalette.ivory,
                 size: 36,
               ),
             ),
@@ -495,7 +501,10 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
           width: 58,
           child: Text(
             label,
-            style: TextStyle(color: MusicSunny.muted(context), fontSize: 12.5),
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: 12.5,
+            ),
           ),
         ),
         _miniButton('−0.1', onMinus),
@@ -575,7 +584,10 @@ extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
           const SizedBox(height: 4),
           Text(
             l10n.trimmerBookmarksHint,
-            style: TextStyle(color: MusicSunny.muted(context), fontSize: 11.5),
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: 11.5,
+            ),
           ),
           const SizedBox(height: 10),
           Wrap(

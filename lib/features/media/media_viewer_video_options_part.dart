@@ -19,7 +19,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: GallerySunny.night,
+      backgroundColor: ThalabPalette.night,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -113,14 +113,14 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                             '${sp}x',
                             style: TextStyle(
                               color: _playbackSpeed == sp
-                                  ? GallerySunny.ink
+                                  ? ThalabPalette.ink
                                   : Colors.white70,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           selected: _playbackSpeed == sp,
                           selectedColor: ThalabPalette.accent(context),
-                          backgroundColor: GallerySunny.nightCard,
+                          backgroundColor: ThalabPalette.nightCard,
                           showCheckmark: false,
                           onSelected: (_) {
                             setState(() => _playbackSpeed = sp);

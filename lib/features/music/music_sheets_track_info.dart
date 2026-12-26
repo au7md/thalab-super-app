@@ -81,7 +81,7 @@ Future<void> showTrackInfo(BuildContext context, ThalabAudioTrack t) {
                         r[0],
                         style: TextStyle(
                           fontSize: 12,
-                          color: MusicSunny.muted(ctx),
+                          color: ThalabPalette.muted(ctx),
                         ),
                       ),
                     ),

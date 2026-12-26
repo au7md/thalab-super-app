@@ -157,7 +157,7 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
           PopupMenuButton<String>(
             tooltip: l10n.galleryViewerMore,
             offset: const Offset(0, 52),
-            color: GallerySunny.nightCard,
+            color: ThalabPalette.nightCard,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),

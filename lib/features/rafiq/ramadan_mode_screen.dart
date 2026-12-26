@@ -248,7 +248,6 @@ class _RamadanModeScreenState extends State<RamadanModeScreen>
   }
 
   @override
-  @override
   void stopTicker() {
     _ticker?.cancel();
     _ticker = null;

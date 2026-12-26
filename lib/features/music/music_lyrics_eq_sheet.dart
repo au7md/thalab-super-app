@@ -29,8 +29,8 @@ Widget _handle(BuildContext context) => Center(
     margin: const EdgeInsets.only(bottom: 14),
     decoration: BoxDecoration(
       color: Theme.of(context).brightness == Brightness.dark
-          ? MusicSunny.borderDark
-          : MusicSunny.borderLight,
+          ? ThalabPalette.borderDark
+          : ThalabPalette.borderLight,
       borderRadius: BorderRadius.circular(4),
     ),
   ),
@@ -304,7 +304,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: MusicSunny.muted(context),
+                    color: ThalabPalette.muted(context),
                     fontSize: 12.5,
                   ),
                 ),
@@ -316,7 +316,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
                 Text(
                   l.musicLyricsBackupNote,
                   style: TextStyle(
-                    color: MusicSunny.muted(context),
+                    color: ThalabPalette.muted(context),
                     fontSize: 11.5,
                   ),
                 ),
@@ -346,7 +346,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
       Text(
         l.musicLyricsEmptyBody,
         textAlign: TextAlign.center,
-        style: TextStyle(color: MusicSunny.muted(context), height: 1.6),
+        style: TextStyle(color: ThalabPalette.muted(context), height: 1.6),
       ),
       if (_sibling != null) ...[
         const SizedBox(height: 16),
@@ -448,7 +448,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
         const SizedBox(height: 8),
         Text(
           meta,
-          style: TextStyle(color: MusicSunny.muted(context), fontSize: 12),
+          style: TextStyle(color: ThalabPalette.muted(context), fontSize: 12),
         ),
       ],
       const SizedBox(height: 6),
@@ -456,7 +456,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
         parsed.synced
             ? (isCurrent ? l.musicLyricsTapSeek : l.musicLyricsPlayToFollow)
             : l.musicLyricsPlain,
-        style: TextStyle(color: MusicSunny.muted(context), fontSize: 11.5),
+        style: TextStyle(color: ThalabPalette.muted(context), fontSize: 11.5),
       ),
       const SizedBox(height: 10),
       if (parsed.synced && isCurrent)
@@ -556,7 +556,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
               style: TextStyle(
                 fontSize: isActive ? 17 : 15,
                 fontWeight: isActive ? FontWeight.w900 : FontWeight.w500,
-                color: isActive ? null : MusicSunny.muted(context),
+                color: isActive ? null : ThalabPalette.muted(context),
                 height: 1.55,
               ),
             ),
@@ -565,7 +565,10 @@ class _LyricsSheetState extends State<_LyricsSheet> {
             Text(
               fmtClockSeconds(line.time!.inSeconds),
               textDirection: TextDirection.ltr,
-              style: TextStyle(color: MusicSunny.muted(context), fontSize: 11),
+              style: TextStyle(
+                color: ThalabPalette.muted(context),
+                fontSize: 11,
+              ),
             ),
         ],
       ),
@@ -683,7 +686,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
               Text(
                 l.musicEqNote,
                 style: TextStyle(
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                   fontSize: 12,
                   height: 1.6,
                 ),
@@ -717,7 +720,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
         Icon(
           Icons.equalizer_rounded,
           size: 44,
-          color: MusicSunny.muted(context),
+          color: ThalabPalette.muted(context),
         ),
         const SizedBox(height: 10),
         Text(l.musicEqUnavailable, textAlign: TextAlign.center),
@@ -734,7 +737,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
         Text(
           l.musicEqWaiting,
           textAlign: TextAlign.center,
-          style: TextStyle(color: MusicSunny.muted(context), height: 1.6),
+          style: TextStyle(color: ThalabPalette.muted(context), height: 1.6),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -775,7 +778,10 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               l.musicEqOffHint,
-              style: TextStyle(color: MusicSunny.muted(context), fontSize: 12),
+              style: TextStyle(
+                color: ThalabPalette.muted(context),
+                fontSize: 12,
+              ),
             ),
           ),
         Wrap(
@@ -857,7 +863,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: MusicSunny.muted(context),
+                    color: ThalabPalette.muted(context),
                     fontSize: 12,
                   ),
                 ),

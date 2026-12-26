@@ -154,9 +154,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
   int _verifyToken = 0;
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
-  Color get _cardBg => GallerySunny.card(context);
-  Color get _borderColor => GallerySunny.border(context);
-  Color get _textColor => GallerySunny.text(context);
+  Color get _cardBg => ThalabPalette.card(context);
+  Color get _borderColor => ThalabPalette.border(context);
+  Color get _textColor => ThalabPalette.text(context);
 
   // عدد الفئات ثابت (0-6 أساسية، 7-9 وسوم/ذكريات/مكررات)؛
   // أسماؤها من ARB.
@@ -165,15 +165,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
   // الحالي بدل تجميد أول قيمة قُرئت.
   List<Color> get _categoryColors => [
     ThalabPalette.accent(context),
-    GallerySunny.sageDeep,
+    ThalabPalette.sageDeep,
     ThalabPalette.accentReadable(context),
-    GallerySunny.sageDeep,
+    ThalabPalette.sageDeep,
     ThalabPalette.accentReadable(context),
-    GallerySunny.sageDeep,
+    ThalabPalette.sageDeep,
     ThalabPalette.accent(context),
-    GallerySunny.goldDeep,
-    GallerySunny.goldDeep,
-    GallerySunny.sageDeep,
+    ThalabPalette.goldDeep,
+    ThalabPalette.goldDeep,
+    ThalabPalette.sageDeep,
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
@@ -437,7 +437,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: GallerySunny.background(context),
+        backgroundColor: ThalabPalette.background(context),
         appBar: _buildAppBar(list),
         body: _isLoading
             ? Center(

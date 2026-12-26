@@ -6,7 +6,6 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'long_audio_shelf.dart';
 import 'music_models.dart';
-import '../../core/design/thalab_design.dart';
 
 /// عرض «رفّ الصوتيات الطويلة» (Mu2): عناصر بموضع استئناف وشريط
 /// تقدّم وسرعة خاصة وعلامات استماع كفصول، واقتراح مقاطع طويلة
@@ -189,7 +188,7 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
           l10n.musicShelfHonestyNote,
           style: TextStyle(
             fontSize: 12,
-            color: MusicSunny.muted(context),
+            color: ThalabPalette.muted(context),
             height: 1.6,
           ),
         ),
@@ -210,12 +209,12 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? MusicSunny.nightCard : MusicSunny.cardLight,
+        color: isDark ? ThalabPalette.nightCard : ThalabPalette.cardLight,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: playing
               ? ThalabPalette.accent(context).withValues(alpha: 0.6)
-              : (isDark ? MusicSunny.borderDark : MusicSunny.borderLight),
+              : (isDark ? ThalabPalette.borderDark : ThalabPalette.borderLight),
         ),
       ),
       child: Column(
@@ -247,7 +246,7 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                           : fmtClockSeconds(item.durationSeconds),
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: MusicSunny.muted(context),
+                        color: ThalabPalette.muted(context),
                       ),
                     ),
                   ],
@@ -290,7 +289,7 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                 const Icon(
                   Icons.cloud_off_rounded,
                   size: 16,
-                  color: MusicSunny.goldDeep,
+                  color: ThalabPalette.goldDeep,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -298,7 +297,7 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                     l10n.musicShelfNotFound,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: MusicSunny.goldDeep,
+                      color: ThalabPalette.goldDeep,
                       height: 1.5,
                     ),
                   ),

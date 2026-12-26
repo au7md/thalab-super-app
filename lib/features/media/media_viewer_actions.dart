@@ -32,7 +32,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     final safeAvailable = !isVideo && !isGif;
     final choice = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: GallerySunny.night,
+      backgroundColor: ThalabPalette.night,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -59,7 +59,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
               ),
               ListTile(
                 leading: const CircleAvatar(
-                  backgroundColor: GallerySunny.nightSoft,
+                  backgroundColor: ThalabPalette.nightSoft,
                   child: Icon(Icons.share_outlined, color: Colors.white70),
                 ),
                 title: Text(
@@ -80,10 +80,10 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                 leading: CircleAvatar(
                   backgroundColor: safeAvailable
                       ? ThalabPalette.accent(context)
-                      : GallerySunny.nightCard,
+                      : ThalabPalette.nightCard,
                   child: Icon(
                     Icons.shield_outlined,
-                    color: safeAvailable ? GallerySunny.ink : Colors.white54,
+                    color: safeAvailable ? ThalabPalette.ink : Colors.white54,
                   ),
                 ),
                 title: Text(
@@ -166,7 +166,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: GallerySunny.night,
+        backgroundColor: ThalabPalette.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(
           l10n.galleryViewerDeleteTitle,
@@ -302,7 +302,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
 
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: GallerySunny.card(context),
+      backgroundColor: ThalabPalette.card(context),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
