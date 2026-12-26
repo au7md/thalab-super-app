@@ -172,6 +172,7 @@ class MainActivity : FlutterFragmentActivity() {
         VideoEditChannel.register(flutterEngine, this)
         MediaToolsChannel.register(flutterEngine, this)
         Vault2Picker.register(flutterEngine, this)
+        NotesMediaChannel.register(flutterEngine, this)
         VaultKeystoreChannel.register(flutterEngine, this)
         ThalabWidgetChannel.register(flutterEngine, applicationContext)
         val openPayload = MethodChannel(
@@ -588,6 +589,12 @@ class MainActivity : FlutterFragmentActivity() {
                 "stopRecord" -> {
                     val saved = stopAndExportRecordingInternal()
                     result.success(saved)
+                }
+                // «دفتر الثعلب»: إيقاف التسجيل وإعادة مساره المحلي
+                // كما هو، بلا تصدير لمجلد الموسيقى وبلا حذف الملف؛
+                // "" لو لا تسجيل جارٍ أو الملف غير صالح.
+                "stopRecordLocal" -> {
+                    result.success(stopRecordLocalInternal())
                 }
                 "cancelRecord" -> {
                     cancelRecordingInternal()
@@ -1083,14 +1090,26 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    private fun stopAndExportRecordingInternal(): String {
+    /** نتيجة إيقاف تسجيل: مساره المحلي وعنوانه وصلاحية ملفه. */
+    private data class StoppedRecording(
+        val path: String,
+        val title: String,
+        val valid: Boolean
+    )
+
+    /**
+     * إيقاف التسجيل الجاري وتحرير المسجل وتصفير حالته، مع نفس تحقق
+     * صلاحية الملف الذي كان في stopAndExportRecordingInternal:
+     * إيقاف فاشل (فوري بعد البدء يترك ملفًا بلا ترويسة مكتملة) أو
+     * ملف غائب/صغير/بلا مدة معروفة = غير صالح. لا تصدير هنا ولا
+     * حذف؛ القرار لطالب الإيقاف. null لو لا تسجيل جارٍ أصلًا.
+     */
+    private fun stopRecordingInternal(): StoppedRecording? {
         AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
         var stopFailed = false
         try {
             mediaRecorder?.stop()
         } catch (_: Exception) {
-            // إيقاف فوري بعد البدء يرمي ويترك ملفًا بلا ترويسة
-            // مكتملة: لا يُصدَّر كتسجيل سليم.
             stopFailed = true
         }
         try { mediaRecorder?.release() } catch (_: Exception) {}
@@ -1098,7 +1117,7 @@ class MainActivity : FlutterFragmentActivity() {
         isRecPaused = false
         recAccumulatedMs = 0L
         dismissRecordingNotification()
-        val src = currentRecordPath ?: return ""
+        val src = currentRecordPath ?: return null
         val title = currentRecordTitle ?: File(src).nameWithoutExtension
         currentRecordPath = null
         currentRecordTitle = null
@@ -1106,16 +1125,32 @@ class MainActivity : FlutterFragmentActivity() {
         val valid = !stopFailed && srcFile.exists() &&
             srcFile.length() > 512L &&
             AudioStudioTools.durationMs(this, src, "") > 0L
-        if (!valid) {
-            try { srcFile.delete() } catch (_: Exception) {}
+        return StoppedRecording(src, title, valid)
+    }
+
+    private fun stopAndExportRecordingInternal(): String {
+        val stopped = stopRecordingInternal() ?: return ""
+        if (!stopped.valid) {
+            try { File(stopped.path).delete() } catch (_: Exception) {}
             return ""
         }
-        val exported = saveAudioToPublicMusic(src, title, "Thalab Recordings")
-        if (exported.isNotEmpty() && exported != src) {
-            try { File(src).delete() } catch (_: Exception) {}
+        val exported = saveAudioToPublicMusic(stopped.path, stopped.title, "Thalab Recordings")
+        if (exported.isNotEmpty() && exported != stopped.path) {
+            try { File(stopped.path).delete() } catch (_: Exception) {}
             return exported
         }
-        return exported.ifEmpty { src }
+        return exported.ifEmpty { stopped.path }
+    }
+
+    /**
+     * إيقاف تسجيل «دفتر الثعلب»: نفس الإيقاف ونفس تحقق الصلاحية،
+     * لكن المسار المحلي يرجع كما هو بلا تصدير لمجلد الموسيقى وبلا
+     * حذف — حتى الملف غير الصالح يبقى مكانه ويرجع "" فقط، فلا
+     * يختفي ملف من تحت Dart بلا علمه.
+     */
+    private fun stopRecordLocalInternal(): String {
+        val stopped = stopRecordingInternal() ?: return ""
+        return if (stopped.valid) stopped.path else ""
     }
 
     private fun cancelRecordingInternal() {
@@ -1440,6 +1475,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         Vault2Picker.handleResult(this, requestCode, resultCode, data)
+        NotesMediaChannel.handleResult(this, requestCode, resultCode, data)
     }
 
     // تركيز نافذة الثعلب نفسه: شاشة الأذان لا تظهر تلقائيًا
@@ -1595,6 +1631,8 @@ class MainActivity : FlutterFragmentActivity() {
         try { tasbihSoundPool?.release() } catch (_: Exception) {}
         tasbihSoundPool = null
         mediaSession?.release()
+        // مستمع إملاء/نتيجة كاميرا معلّقة لا يعيشان بعد النشاط.
+        NotesMediaChannel.dispose()
         super.onDestroy()
     }
 }
