@@ -32,14 +32,11 @@ void main() {
     seedPreferences();
     await _pumpTall(tester, const MoreHubScreen());
 
-    // زرّان فقط أعلى الصفحة: الوضع والإعدادات، بلا بحث.
-    expect(
-      find.byKey(const ValueKey('more-shortcut-settings')),
-      findsOneWidget,
-    );
+    // زر الوضع فقط أعلى الصفحة، بلا ترس إعدادات وبلا بحث.
+    expect(find.byKey(const ValueKey('more-shortcut-settings')), findsNothing);
     expect(find.byKey(const ValueKey('more-shortcut-share')), findsNothing);
     expect(find.byKey(const ValueKey('more-shortcut-theme')), findsOneWidget);
-    expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.tune_rounded), findsNothing);
     expect(find.byType(TextField), findsNothing);
     expect(find.text('المزيد'), findsOneWidget);
     // بلا AppBar تقليدي.
@@ -59,21 +56,29 @@ void main() {
     expect(find.text('حمايتك'), findsOneWidget);
     expect(find.text('تطبيقك'), findsOneWidget);
     expect(find.text('صندوق الأدوات'), findsNothing);
-    for (final id in ['alarm', 'notes', 'vault', 'backup', 'developer']) {
+    for (final id in [
+      'alarm',
+      'notes',
+      'vault',
+      'appearance',
+      'backup',
+      'developer',
+    ]) {
       expect(find.byKey(ValueKey('more-tool-$id')), findsOneWidget, reason: id);
     }
     expect(find.byKey(const ValueKey('more-tool-share')), findsNothing);
-    expect(find.text('دفتر الثعلب'), findsOneWidget);
+    expect(find.text('ملاحظات سريعة'), findsOneWidget);
     expect(find.byKey(const ValueKey('more-tool-text')), findsNothing);
     expect(find.text('محلل النصوص'), findsNothing);
-    // الترتيب: منبّه/ملاحظات صفًا، خزنة عريضة، نسخ ثم حول
-    // التطبيق. QR محذوف والمشاركة داخل حول التطبيق.
+    // الترتيب: منبّه/ملاحظات صفًا، خزنة عريضة، كلمات مرور/عمر،
+    // نسخ ثم حول التطبيق. QR محذوف والمشاركة داخل حول التطبيق.
     expect(find.byKey(const ValueKey('more-tool-qr')), findsNothing);
     double y(String id) =>
         tester.getTopLeft(find.byKey(ValueKey('more-tool-$id'))).dy;
     expect(y('notes'), closeTo(y('alarm'), 1));
     expect(y('vault'), greaterThan(y('notes')));
-    expect(y('backup'), greaterThan(y('vault')));
+    expect(y('appearance'), greaterThan(y('vault')));
+    expect(y('backup'), greaterThan(y('appearance')));
     expect(find.byKey(const ValueKey('more-about-card')), findsOneWidget);
     expect(find.text('حول التطبيق'), findsOneWidget);
     expect(find.byKey(const ValueKey('more-about-share')), findsOneWidget);
@@ -87,10 +92,8 @@ void main() {
     expect(find.text('ملاحظات ومشاركة'), findsNothing);
     expect(find.text('حاسبة النسبة المئوية'), findsNothing);
     expect(find.text('فرق التواريخ'), findsNothing);
-    // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
-    expect(find.byKey(const ValueKey('more-tool-age')), findsNothing);
-    expect(find.byKey(const ValueKey('more-tool-password')), findsNothing);
     expect(find.text('الإعدادات'), findsNothing);
+    expect(find.text('المظهر واللغة'), findsOneWidget);
     expect(find.text('الملف الشخصي'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
@@ -300,13 +303,8 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '');
     await tester.pump(const Duration(milliseconds: 300));
 
-    // إضافة ورقة جديدة عبر «ورقة جديدة» ثم نوع الملاحظة تحفظ فعليًا.
-    await tester.tap(find.text('ورقة جديدة…'));
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('ورقة جديدة'), findsOneWidget);
-    await tester.tap(find.text('ملاحظة'));
+    // إضافة ملاحظة جديدة عبر المحرر تحفظ فعليًا.
+    await tester.tap(find.text('ملاحظة جديدة'));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -324,23 +322,19 @@ void main() {
       isTrue,
     );
 
-    // حذف بلا تأكيد ينقل الورقة للسلة، وبتراجع فوري تعود.
+    // حذف بلا تأكيد لكن بتراجع فوري.
     final deleteButtons = find.byIcon(Icons.delete_outline_rounded);
     await tester.ensureVisible(deleteButtons.first);
     await tester.pump(const Duration(milliseconds: 700));
     await tester.tap(deleteButtons.first);
     await tester.pump(const Duration(milliseconds: 300));
     prefs = await SharedPreferences.getInstance();
-    final afterDelete = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-    expect(afterDelete.length, 3);
-    expect(afterDelete.where((n) => n.trashed), hasLength(1));
+    expect(quickNotesDecode(prefs.getString(quickNotesPrefsKey)).length, 2);
     await tester.pump(const Duration(milliseconds: 700));
     await tester.tap(find.text('تراجع'));
     await tester.pump(const Duration(milliseconds: 300));
     prefs = await SharedPreferences.getInstance();
-    final afterUndo = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-    expect(afterUndo.length, 3);
-    expect(afterUndo.where((n) => n.trashed), isEmpty);
+    expect(quickNotesDecode(prefs.getString(quickNotesPrefsKey)).length, 3);
     await unmountScreen(tester);
   });
 
