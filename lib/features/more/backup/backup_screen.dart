@@ -322,7 +322,7 @@ class _BackupScreenState extends State<BackupScreen> {
       });
     } catch (e) {
       ErrorLog.instance.record(
-        'backup export failed',
+        'backup create failed',
         StackTrace.current,
         kind: 'backup',
         where: 'backup:create',

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:thalab_app/core/design/thalab_design.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/backup/backup_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
@@ -40,6 +39,8 @@ Future<void> _pump(WidgetTester t) async {
 }
 
 void main() {
+  setUpAll(loadFonts);
+
   test('قوة كلمة المرور تتدرج بالطول والتنوع', () {
     expect(backupPasswordStrength('short'), 0);
     expect(backupPasswordStrength('abcdefgh'), 1);
