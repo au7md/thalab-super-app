@@ -184,13 +184,13 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('الإنجليزية: المجموعات الخمس موطّنة', (t) async {
+    testWidgets('الإنجليزية: المظهر واللغة موطّنة بلا مجموعات', (t) async {
       await _pump(t, locale: LocaleController.english);
       expect(find.text('Appearance & language'), findsOneWidget);
-      expect(find.text('Prayer & adhan'), findsOneWidget);
-      expect(find.text('Notifications'), findsOneWidget);
-      expect(find.text('Privacy & data'), findsOneWidget);
-      expect(find.text('About the app'), findsOneWidget);
+      expect(find.text('Prayer & adhan'), findsNothing);
+      expect(find.text('Notifications'), findsNothing);
+      expect(find.text('Privacy & data'), findsNothing);
+      expect(find.text('About the app'), findsNothing);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });
