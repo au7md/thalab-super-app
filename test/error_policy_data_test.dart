@@ -196,6 +196,7 @@ void main() {
         'backup:record-last',
         'backup:temp-delete',
         'backup:clipboard-clear',
+        'backup:create',
         'backup:export',
         'backup:json-parse',
         'backup:notes-count-decode',
