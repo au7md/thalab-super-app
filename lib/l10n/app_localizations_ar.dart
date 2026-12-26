@@ -11006,18 +11006,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل قسم هادي ومنظم، وهتلاقي نفسك فيه بسرعة 🐾';
 
   @override
-  String get onboardingTourNameBubble =>
-      'أناديك بإيه؟ واختار الخط اللي عينك ترتاح له';
-
-  @override
   String get onboardingTourLocationNameBubble =>
       'اسمك ومدينتك، عشان أرحب بيك ومواقيت الصلاة والقبلة تبقى مظبوطة';
 
   @override
   String get onboardingTourNameHint => 'اسمك لو حابب…';
-
-  @override
-  String get onboardingTourFontsTab => '✒️ تبويب الخطوط';
 
   @override
   String get onboardingFontAsil => 'خط الأصيل';
@@ -11032,13 +11025,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingFontWaraqaDesc => 'مريح للقراءة';
 
   @override
-  String get onboardingTourFontPreview => 'أهلاً بيك في الثعلب';
-
-  @override
-  String get onboardingTourFontHint =>
-      'الخط بيتبدل على التطبيق كله على طول، وتقدر تغيّره أي وقت من الإعدادات';
-
-  @override
   String get onboardingTourPermsBubble =>
       'آخر خطوة قبل الدخول! دوس التالي وأنا أفتحهم معاك واحد واحد';
 
@@ -11050,12 +11036,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingTourEnter => 'يلا ندخل 🐾';
 
   @override
-  String get onboardingTourEnableAll => 'فعّلهم كلهم مرة واحدة';
-
-  @override
-  String get onboardingTourEnableAllSub => 'أنا أفتحهم معاك واحد واحد بالترتيب';
-
-  @override
   String get onboardingTourMicTitle => 'الميكروفون';
 
   @override
@@ -11064,10 +11044,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onboardingTourBubbleNotif =>
       'برافو! كده صوت الأذان هيوصلك في وقته 🔔';
-
-  @override
-  String get onboardingTourBubbleLocation =>
-      'حلو! مواقيتك وقبلتك هيبقوا على مكانك بالظبط 📍';
 
   @override
   String get onboardingTourBubbleBattery =>
@@ -11086,16 +11062,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ 🎉';
-
-  @override
-  String get onboardingTourArrivalTitle => 'وصلنا!';
-
-  @override
-  String get onboardingTourArrivalSub =>
-      'كل حاجة جاهزة: أقسامك، واسمك وخطّك، والمفاتيح اللي فتحتها بنفسك.';
-
-  @override
-  String get onboardingTourEnterApp => 'ادخل الثعلب';
 
   @override
   String get moreNotesTitleHint => 'العنوان';

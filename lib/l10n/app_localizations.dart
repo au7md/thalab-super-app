@@ -19061,12 +19061,6 @@ abstract class AppLocalizations {
   /// **'كل قسم هادي ومنظم، وهتلاقي نفسك فيه بسرعة 🐾'**
   String get onboardingTourSectionsHint;
 
-  /// No description provided for @onboardingTourNameBubble.
-  ///
-  /// In ar, this message translates to:
-  /// **'أناديك بإيه؟ واختار الخط اللي عينك ترتاح له'**
-  String get onboardingTourNameBubble;
-
   /// No description provided for @onboardingTourLocationNameBubble.
   ///
   /// In ar, this message translates to:
@@ -19078,12 +19072,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اسمك لو حابب…'**
   String get onboardingTourNameHint;
-
-  /// No description provided for @onboardingTourFontsTab.
-  ///
-  /// In ar, this message translates to:
-  /// **'✒️ تبويب الخطوط'**
-  String get onboardingTourFontsTab;
 
   /// No description provided for @onboardingFontAsil.
   ///
@@ -19109,18 +19097,6 @@ abstract class AppLocalizations {
   /// **'مريح للقراءة'**
   String get onboardingFontWaraqaDesc;
 
-  /// No description provided for @onboardingTourFontPreview.
-  ///
-  /// In ar, this message translates to:
-  /// **'أهلاً بيك في الثعلب'**
-  String get onboardingTourFontPreview;
-
-  /// No description provided for @onboardingTourFontHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخط بيتبدل على التطبيق كله على طول، وتقدر تغيّره أي وقت من الإعدادات'**
-  String get onboardingTourFontHint;
-
   /// No description provided for @onboardingTourPermsBubble.
   ///
   /// In ar, this message translates to:
@@ -19139,18 +19115,6 @@ abstract class AppLocalizations {
   /// **'يلا ندخل 🐾'**
   String get onboardingTourEnter;
 
-  /// No description provided for @onboardingTourEnableAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'فعّلهم كلهم مرة واحدة'**
-  String get onboardingTourEnableAll;
-
-  /// No description provided for @onboardingTourEnableAllSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنا أفتحهم معاك واحد واحد بالترتيب'**
-  String get onboardingTourEnableAllSub;
-
   /// No description provided for @onboardingTourMicTitle.
   ///
   /// In ar, this message translates to:
@@ -19168,12 +19132,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'برافو! كده صوت الأذان هيوصلك في وقته 🔔'**
   String get onboardingTourBubbleNotif;
-
-  /// No description provided for @onboardingTourBubbleLocation.
-  ///
-  /// In ar, this message translates to:
-  /// **'حلو! مواقيتك وقبلتك هيبقوا على مكانك بالظبط 📍'**
-  String get onboardingTourBubbleLocation;
 
   /// No description provided for @onboardingTourBubbleBattery.
   ///
@@ -19204,24 +19162,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كله جاهز! يلا ندخل ونبدأ 🎉'**
   String get onboardingTourBubbleAllReady;
-
-  /// No description provided for @onboardingTourArrivalTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'وصلنا!'**
-  String get onboardingTourArrivalTitle;
-
-  /// No description provided for @onboardingTourArrivalSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل حاجة جاهزة: أقسامك، واسمك وخطّك، والمفاتيح اللي فتحتها بنفسك.'**
-  String get onboardingTourArrivalSub;
-
-  /// No description provided for @onboardingTourEnterApp.
-  ///
-  /// In ar, this message translates to:
-  /// **'ادخل الثعلب'**
-  String get onboardingTourEnterApp;
 
   /// No description provided for @moreNotesTitleHint.
   ///
