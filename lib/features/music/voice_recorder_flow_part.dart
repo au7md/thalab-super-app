@@ -652,7 +652,10 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
             width: 70,
             child: Text(
               k,
-              style: TextStyle(color: MusicSunny.muted(context), fontSize: 12),
+              style: TextStyle(
+                color: ThalabPalette.muted(context),
+                fontSize: 12,
+              ),
             ),
           ),
           Expanded(

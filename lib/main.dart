@@ -470,7 +470,6 @@ class _MainShellScreenState extends State<MainShellScreen>
   }
 
   @override
-  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       WidgetSnapshotService.push();

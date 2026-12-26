@@ -1,8 +1,7 @@
-import 'package:hijri/hijri_calendar.dart';
 import 'package:quran/quran.dart' as quran;
 
-/// منطق نقي لويدجت الشاشة الرئيسية الأربع: اختيار آية اليوم، ذكر
-/// الوقت، أقرب مناسبة هجرية، ووجهات اللمس.
+/// منطق نقي لويدجت الشاشة الرئيسية: اختيار آية اليوم ووجهات
+/// اللمس.
 /// بلا واجهة وبلا تخزين حتى يُختبر وحده؛ الخدمة في
 /// widget_snapshot_service.dart تجمع البيانات الحقيقية وتدفعها
 /// للجانب الأصلي، والرسم كله RemoteViews في Kotlin.
@@ -45,64 +44,6 @@ const List<(int, int)> widgetVerseRefs = [
       Duration.millisecondsPerDay;
   return widgetVerseRefs[epochDay.abs() % widgetVerseRefs.length];
 }
-
-/// قسم «ذكر وقتك» بنفس منطق بانر مركز الأذكار ورفيقي حتى لا
-/// يختلف الذكر بين الشاشة والويدجت.
-String widgetAdhkarKeyForHour(int hour) {
-  if (hour >= 4 && hour < 7) return 'istiqaz';
-  if (hour >= 7 && hour < 15) return 'sabah';
-  if (hour >= 15 && hour < 20) return 'masaa';
-  return 'nawm';
-}
-
-/// مناسبة هجرية كما في شاشة التقويم (نفس القائمة، بلا ادعاءات
-/// فضل): المعرّف يترجم من ARB في الخدمة.
-const List<(String, int, int)> widgetHijriEvents = [
-  ('newYear', 1, 1),
-  ('ashura', 1, 10),
-  ('rajabStart', 7, 1),
-  ('isra', 7, 27),
-  ('midShaban', 8, 15),
-  ('ramadanStart', 9, 1),
-  ('laylatAlQadr', 9, 21),
-  ('eidAlFitr', 10, 1),
-  ('arafah', 12, 9),
-  ('eidAlAdha', 12, 10),
-];
-
-/// أقرب مناسبة هجرية قادمة (اليوم نفسه = صفر) مع إزاحة الهلال
-/// التي ضبطها المستخدم، بنفس حساب شاشة التقويم.
-({String id, int daysUntil}) widgetNextHijriEvent(
-  DateTime now,
-  int hijriOffset,
-) {
-  final today = DateTime(now.year, now.month, now.day);
-  final adjusted = DateTime(today.year, today.month, today.day + hijriOffset);
-  final todayH = HijriCalendar.fromDate(adjusted);
-  String bestId = widgetHijriEvents.first.$1;
-  var bestDays = 1 << 30;
-  for (final e in widgetHijriEvents) {
-    var year = todayH.hYear;
-    if (e.$2 < todayH.hMonth || (e.$2 == todayH.hMonth && e.$3 < todayH.hDay)) {
-      year++;
-    }
-    final g = HijriCalendar().hijriToGregorian(year, e.$2, e.$3);
-    final gregorian = DateTime(g.year, g.month, g.day - hijriOffset);
-    final days = DateTime.utc(
-      gregorian.year,
-      gregorian.month,
-      gregorian.day,
-    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
-    if (days >= 0 && days < bestDays) {
-      bestDays = days;
-      bestId = e.$1;
-    }
-  }
-  return (id: bestId, daysUntil: bestDays == 1 << 30 ? 0 : bestDays);
-}
-
-/// خطوة رفيقي الجاية: أول خطوة لم تتم من خطوات اليوم الخمس
-/// (صباح، ورد، مساء، سبحة، نوم) أو -1 لو تمت كلها. نفس ترتيب
 
 /// وجهات لمس الويدجت: قائمة مغلقة واحدة يتقاسمها Dart وKotlin
 /// (MainActivity يرفض أي حمولة خارجها، فلا يفتح تطبيق آخر شاشة

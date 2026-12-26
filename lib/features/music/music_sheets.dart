@@ -18,7 +18,6 @@ import 'music_controller.dart';
 import 'music_lyrics_eq_sheet.dart';
 import 'music_models.dart';
 import 'music_stats_view.dart';
-import '../../core/design/thalab_design.dart';
 import '../../core/error_log.dart';
 import '../../core/transitions.dart';
 part 'music_sheets_track_menu.dart';
@@ -41,8 +40,8 @@ Widget _handle(BuildContext context) => Center(
     margin: const EdgeInsets.only(bottom: 14),
     decoration: BoxDecoration(
       color: Theme.of(context).brightness == Brightness.dark
-          ? MusicSunny.borderDark
-          : MusicSunny.borderLight,
+          ? ThalabPalette.borderDark
+          : ThalabPalette.borderLight,
       borderRadius: BorderRadius.circular(4),
     ),
   ),

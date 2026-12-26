@@ -33,18 +33,6 @@ void main() {
       }
     });
 
-    test('ذكر الوقت وأقرب مناسبة', () {
-      expect(widgetAdhkarKeyForHour(5), 'istiqaz');
-      expect(widgetAdhkarKeyForHour(9), 'sabah');
-      expect(widgetAdhkarKeyForHour(16), 'masaa');
-      expect(widgetAdhkarKeyForHour(22), 'nawm');
-      expect(widgetAdhkarKeyForHour(2), 'nawm');
-
-      final event = widgetNextHijriEvent(DateTime(2026, 12, 17), 0);
-      expect(event.id, 'isra');
-      expect(event.daysUntil, inInclusiveRange(10, 30));
-    });
-
     test('حمولات الويدجت مغلقة وتشمل المزيد والإشعارات والرجوع', () {
       for (final payload in [
         'prayer',

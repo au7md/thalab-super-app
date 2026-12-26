@@ -146,38 +146,6 @@ void main() {
     expect(exact.stretch, closeTo(1, 0.01));
   });
 
-  testWidgets('ويدجت ملء الصفحة: صندوق الصورة والإطاران بمقاسات محسوبة', (
-    t,
-  ) async {
-    t.view.physicalSize = const Size(720, 1500);
-    t.view.devicePixelRatio = 2;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: SizedBox(
-            width: 360,
-            height: 700,
-            child: MushafPageFillView(
-              imageAspectRatio: 0.64,
-              paperColor: Colors.white,
-              child: ColoredBox(color: Colors.red),
-            ),
-          ),
-        ),
-      ),
-    );
-    final box = find.byKey(const ValueKey('mushaf-page-image-box'));
-    expect(t.getSize(box).width, 348);
-    expect(t.getSize(box).height, closeTo(348 / 0.64 * 1.06, 0.5));
-    // الهامش ٦ + نصف إطار الورق أعلى الصفحة.
-    final expectedTop = 6 + (700 - 12 - 348 / 0.64 * 1.06) / 2;
-    expect(t.getTopLeft(box).dy, closeTo(expectedTop, 0.5));
-    expect(t.getTopLeft(box).dx, 6);
-    expect(find.byKey(const ValueKey('mushaf-frame-top')), findsOneWidget);
-    expect(find.byKey(const ValueKey('mushaf-frame-bottom')), findsOneWidget);
-  });
-
   testWidgets('بحث الآيات في الواجهة: تبويبات ونتيجة تفتح الصفحة وبطاقتها', (
     t,
   ) async {

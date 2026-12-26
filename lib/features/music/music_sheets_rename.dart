@@ -20,7 +20,7 @@ Future<void> showRenameDialog(
           const SizedBox(height: 8),
           Text(
             AppLocalizations.of(ctx).musicRenameNote,
-            style: TextStyle(color: MusicSunny.muted(ctx), fontSize: 11.5),
+            style: TextStyle(color: ThalabPalette.muted(ctx), fontSize: 11.5),
           ),
         ],
       ),

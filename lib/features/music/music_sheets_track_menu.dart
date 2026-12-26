@@ -61,7 +61,7 @@ Future<void> showTrackMenu(
                         child: Text(
                           track.coverInitial,
                           style: const TextStyle(
-                            color: MusicSunny.ivory,
+                            color: ThalabPalette.ivory,
                             fontSize: 19,
                             fontWeight: FontWeight.w900,
                           ),
@@ -87,7 +87,7 @@ Future<void> showTrackMenu(
                         Text(
                           '${track.metadataLine} • ${fmtClockSeconds(track.durationSeconds)}',
                           style: TextStyle(
-                            color: MusicSunny.muted(ctx),
+                            color: ThalabPalette.muted(ctx),
                             fontSize: 11.5,
                           ),
                         ),

@@ -112,7 +112,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                       decoration: BoxDecoration(
                         color: _state.aspectIdx == i
                             ? ThalabPalette.accent(context)
-                            : GallerySunny.nightCard,
+                            : ThalabPalette.nightCard,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: _state.aspectIdx == i
@@ -127,7 +127,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                           maxLines: 1,
                           style: TextStyle(
                             color: _state.aspectIdx == i
-                                ? GallerySunny.ink
+                                ? ThalabPalette.ink
                                 : Colors.white70,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -154,7 +154,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
               child: Text(
                 l10n.editorSaveNoteShort,
                 style: const TextStyle(
-                  color: GallerySunny.mutedDark,
+                  color: ThalabPalette.mutedDark,
                   fontSize: 10.5,
                 ),
               ),

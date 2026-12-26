@@ -488,7 +488,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: GallerySunny.night,
+        backgroundColor: ThalabPalette.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(
           l10n.videoStudioDiscardTitle,
@@ -556,9 +556,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        backgroundColor: GallerySunny.night,
+        backgroundColor: ThalabPalette.night,
         appBar: AppBar(
-          backgroundColor: GallerySunny.night,
+          backgroundColor: ThalabPalette.night,
           iconTheme: const IconThemeData(color: Colors.white),
           title: Text(
             l10n.videoStudioTitle,

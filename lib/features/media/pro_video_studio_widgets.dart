@@ -43,7 +43,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: handleW),
                 height: 46,
                 decoration: BoxDecoration(
-                  color: GallerySunny.nightCard,
+                  color: ThalabPalette.nightCard,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -251,7 +251,7 @@ class _ToolTabBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = selected ? GallerySunny.ink : Colors.white70;
+    final c = selected ? ThalabPalette.ink : Colors.white70;
     return Semantics(
       button: true,
       selected: selected,
@@ -334,7 +334,7 @@ class _InfoLine extends StatelessWidget {
             child: Text(
               '$label:',
               style: const TextStyle(
-                color: GallerySunny.mutedDark,
+                color: ThalabPalette.mutedDark,
                 fontSize: 13,
               ),
             ),

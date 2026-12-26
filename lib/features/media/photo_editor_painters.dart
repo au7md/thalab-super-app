@@ -16,7 +16,7 @@ class _EditPainter extends CustomPainter {
     this.draft,
     this.fontFamily,
     this.selectedText,
-    this.selectionColor = GallerySunny.orange,
+    this.selectionColor = ThalabPalette.orange,
   });
 
   @override

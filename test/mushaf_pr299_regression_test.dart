@@ -137,9 +137,10 @@ void main() {
     test('مفاتيح تخصيص الويدجت باقية ومفاتيح أسلوب الصلاة القديمة محذوفة مع مفاتيح المصحف', () {
       for (final lang in ['ar', 'en']) {
         final keys = arb(lang).keys.toSet();
+        // العدد الدقيق بعد حذف مفاتيح رمضان الميتة في تنظيف المهملات.
         expect(
           keys.where((k) => k.startsWith('widgetCustom')).length,
-          greaterThanOrEqualTo(44),
+          42,
           reason: 'widgetCustom في $lang',
         );
         for (final key in [

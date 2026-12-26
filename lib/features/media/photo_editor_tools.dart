@@ -67,7 +67,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                       Icon(
                         icon,
                         size: 18,
-                        color: active ? GallerySunny.ink : Colors.white,
+                        color: active ? ThalabPalette.ink : Colors.white,
                       ),
                       const SizedBox(width: 5),
                       Flexible(
@@ -77,7 +77,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                             label,
                             maxLines: 1,
                             style: TextStyle(
-                              color: active ? GallerySunny.ink : Colors.white,
+                              color: active ? ThalabPalette.ink : Colors.white,
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                             ),
@@ -132,7 +132,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               child: Text(
                 hint,
                 style: const TextStyle(
-                  color: GallerySunny.mutedDark,
+                  color: ThalabPalette.mutedDark,
                   fontSize: 10.5,
                 ),
               ),
@@ -242,7 +242,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: active ? GallerySunny.ink : Colors.white70,
+                  color: active ? ThalabPalette.ink : Colors.white70,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                 ),
@@ -280,7 +280,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                   label,
                   maxLines: 1,
                   style: TextStyle(
-                    color: active ? GallerySunny.ink : Colors.white70,
+                    color: active ? ThalabPalette.ink : Colors.white70,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -305,7 +305,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
           style: const TextStyle(color: Colors.white, fontSize: 15),
           decoration: InputDecoration(
             hintText: l10n.editorTextHint,
-            hintStyle: const TextStyle(color: GallerySunny.mutedDark),
+            hintStyle: const TextStyle(color: ThalabPalette.mutedDark),
             counterText: '',
             filled: true,
             fillColor: const Color(0xFF14100D),
@@ -409,7 +409,10 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
         const SizedBox(height: 6),
         Text(
           l10n.editorTextLiveHint,
-          style: const TextStyle(color: GallerySunny.mutedDark, fontSize: 10.5),
+          style: const TextStyle(
+            color: ThalabPalette.mutedDark,
+            fontSize: 10.5,
+          ),
         ),
       ],
     );
@@ -537,7 +540,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
 
   Widget _tabBtn(int i, IconData icon, String label) {
     final sel = _tab == i;
-    final c = sel ? GallerySunny.ink : Colors.white70;
+    final c = sel ? ThalabPalette.ink : Colors.white70;
     return Semantics(
       button: true,
       selected: sel,

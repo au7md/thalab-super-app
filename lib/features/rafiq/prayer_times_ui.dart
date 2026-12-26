@@ -5,8 +5,6 @@ import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/location_places.dart';
-import '../../core/theme.dart';
-import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 
 /// قطع واجهة شاشة مواقيت الصلاة (البند 7: تقسيم الملفات الكبيرة):
@@ -380,80 +378,4 @@ class PrayerRowData {
     required this.icon,
     required this.time,
   });
-}
-
-class ShortcutData {
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  final bool busy;
-
-  const ShortcutData(
-    this.label,
-    this.icon,
-    this.color,
-    this.onTap, {
-    this.busy = false,
-  });
-}
-
-class NaflRow extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String timeWindow;
-
-  const NaflRow({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.timeWindow,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textColor = Theme.of(context).brightness == Brightness.dark
-        ? ThalabTheme.darkTextPrimary
-        : ThalabTheme.darkSlate;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13.5,
-                  color: textColor,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: ThalabPalette.accentReadable(context).withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            timeWindow,
-            style: TextStyle(
-              color: ThalabPalette.accentReadable(context),
-              fontWeight: FontWeight.bold,
-              fontSize: 11.5,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }

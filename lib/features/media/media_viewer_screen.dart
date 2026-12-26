@@ -234,7 +234,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   @override
   Widget build(BuildContext context) {
     if (_items.isEmpty) {
-      return const Scaffold(backgroundColor: GallerySunny.night);
+      return const Scaffold(backgroundColor: ThalabPalette.night);
     }
     final currentAsset = _items[_currentIndex];
     final isFav = _favoriteIds.contains(currentAsset.id);
@@ -244,7 +244,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     final showBottomBar = !_isScreenLocked && !_slideshow;
 
     return Scaffold(
-      backgroundColor: GallerySunny.night,
+      backgroundColor: ThalabPalette.night,
       body: Stack(
         children: [
           PageView.builder(

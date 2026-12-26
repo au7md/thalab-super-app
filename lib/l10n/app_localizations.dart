@@ -203,12 +203,6 @@ abstract class AppLocalizations {
   /// **'تخطي'**
   String get commonSkip;
 
-  /// No description provided for @commonEnable.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفعيل'**
-  String get commonEnable;
-
   /// No description provided for @themeLight.
   ///
   /// In ar, this message translates to:
@@ -221,41 +215,11 @@ abstract class AppLocalizations {
   /// **'🌙 ليلي'**
   String get themeDark;
 
-  /// No description provided for @onboardingStartNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'افتح الباب'**
-  String get onboardingStartNow;
-
-  /// No description provided for @onboardingWelcomeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أهلًا بك في بيتك الجديد'**
-  String get onboardingWelcomeTitle;
-
-  /// No description provided for @onboardingWelcomeSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أنا الثعلب. هسلّمك مفاتيح بيتك خطوة خطوة: صلاتك وصورك وصوتياتك وأدواتك، بلا إزعاج وبلا حساب.'**
-  String get onboardingWelcomeSubtitle;
-
-  /// No description provided for @onboardingFeaturesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'دي أبواب بيتك الأربعة'**
-  String get onboardingFeaturesTitle;
-
   /// No description provided for @onboardingFeatureRafiqTitle.
   ///
   /// In ar, this message translates to:
   /// **'رفيق'**
   String get onboardingFeatureRafiqTitle;
-
-  /// No description provided for @onboardingFeatureRafiqDesc.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستة أركان ورفيقي'**
-  String get onboardingFeatureRafiqDesc;
 
   /// No description provided for @onboardingFeatureGalleryTitle.
   ///
@@ -263,71 +227,17 @@ abstract class AppLocalizations {
   /// **'المعرض'**
   String get onboardingFeatureGalleryTitle;
 
-  /// No description provided for @onboardingFeatureGalleryDesc.
-  ///
-  /// In ar, this message translates to:
-  /// **'صور وفيديو وتحرير'**
-  String get onboardingFeatureGalleryDesc;
-
   /// No description provided for @onboardingFeatureAudioTitle.
   ///
   /// In ar, this message translates to:
   /// **'الصوتيات'**
   String get onboardingFeatureAudioTitle;
 
-  /// No description provided for @onboardingFeatureAudioDesc.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشغل ومسجّل'**
-  String get onboardingFeatureAudioDesc;
-
   /// No description provided for @onboardingFeatureMoreTitle.
   ///
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get onboardingFeatureMoreTitle;
-
-  /// No description provided for @onboardingFeatureMoreDesc.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدواتك وخزنتك السرية'**
-  String get onboardingFeatureMoreDesc;
-
-  /// No description provided for @onboardingAboutTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'نناديك بإيه؟'**
-  String get onboardingAboutTitle;
-
-  /// No description provided for @onboardingNameQuestion.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسمك (اختياري)'**
-  String get onboardingNameQuestion;
-
-  /// No description provided for @onboardingNameHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'مثال: أحمد'**
-  String get onboardingNameHint;
-
-  /// No description provided for @onboardingAppearance.
-  ///
-  /// In ar, this message translates to:
-  /// **'مظهر التطبيق'**
-  String get onboardingAppearance;
-
-  /// No description provided for @onboardingPermissionsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذونات بسبب واضح'**
-  String get onboardingPermissionsTitle;
-
-  /// No description provided for @onboardingPermissionsSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'فعّلها كلها مرة واحدة، أو اختار كل إذن لوحده. الرفض آمن وتكمل عادي.'**
-  String get onboardingPermissionsSubtitle;
 
   /// No description provided for @onboardingPermNotificationsTitle.
   ///
@@ -353,12 +263,6 @@ abstract class AppLocalizations {
   /// **'عشان النظام ما يوقفش التطبيق ويفوتك الأذان.'**
   String get onboardingPermBatteryWhy;
 
-  /// No description provided for @onboardingPermBatteryButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'استثناء'**
-  String get onboardingPermBatteryButton;
-
   /// No description provided for @onboardingPermAutoStartTitle.
   ///
   /// In ar, this message translates to:
@@ -371,12 +275,6 @@ abstract class AppLocalizations {
   /// **'مهم في أوبو وشاومي وسامسونج: فعّل النشاط في الخلفية ثم ارجع.'**
   String get onboardingPermAutoStartWhy;
 
-  /// No description provided for @onboardingPermAutoStartButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح'**
-  String get onboardingPermAutoStartButton;
-
   /// No description provided for @onboardingPermLocationTitle.
   ///
   /// In ar, this message translates to:
@@ -388,12 +286,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختار الطريقة الظاهرة قدامك، ومفيش إجبار على أي واحدة.'**
   String get onboardingPermLocationWhy;
-
-  /// No description provided for @onboardingMicNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'المايكروفون يُطلب فقط عند أول تسجيل، والصور عند فتح المعرض. تقدر تكمل أذوناتك لاحقًا من تشخيص الأذان والإشعارات في رفيق.'**
-  String get onboardingMicNote;
 
   /// No description provided for @onboardingLocationDeniedForever.
   ///
@@ -413,24 +305,6 @@ abstract class AppLocalizations {
   /// **'صديقي'**
   String get onboardingReadyDefaultName;
 
-  /// No description provided for @onboardingAboutSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسمك يظهر في تحيتك وملفك بس، ومش بيطلع بره جهازك.'**
-  String get onboardingAboutSubtitle;
-
-  /// No description provided for @onboardingReadySummary.
-  ///
-  /// In ar, this message translates to:
-  /// **'دي مفاتيحك اللي اخترتها، وكلها قابلة للتغيير بعدين.'**
-  String get onboardingReadySummary;
-
-  /// No description provided for @onboardingPromiseNoAccount.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدون حساب'**
-  String get onboardingPromiseNoAccount;
-
   /// No description provided for @onboardingPromiseOffline.
   ///
   /// In ar, this message translates to:
@@ -442,72 +316,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بياناتك على جهازك'**
   String get onboardingPromiseDataOnDevice;
-
-  /// No description provided for @onboardingKeyDoors.
-  ///
-  /// In ar, this message translates to:
-  /// **'المفتاح الأول · جولة البيت'**
-  String get onboardingKeyDoors;
-
-  /// No description provided for @onboardingDoorsSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'المس أي باب تعرف جواه إيه بالظبط.'**
-  String get onboardingDoorsSubtitle;
-
-  /// No description provided for @onboardingDoorRafiqDetail.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصحف المصوّر، الأذكار، السبحة، القبلة، التقويم، رمضان — وبطاقة رفيقي ترتّب يومك حول صلاتك.'**
-  String get onboardingDoorRafiqDetail;
-
-  /// No description provided for @onboardingDoorGalleryDetail.
-  ///
-  /// In ar, this message translates to:
-  /// **'صورك وفيديوهاتك بتعديل وتنظيم ومشاركة، وصوت الجهاز في الفيديو بإيماءة.'**
-  String get onboardingDoorGalleryDetail;
-
-  /// No description provided for @onboardingDoorAudioDetail.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشغل جهاز حقيقي من الإشعارات، ومسجّل صوت بقص وتحرير وموجات واضحة.'**
-  String get onboardingDoorAudioDetail;
-
-  /// No description provided for @onboardingDoorMoreDetail.
-  ///
-  /// In ar, this message translates to:
-  /// **'خزنة الثعلب السرية، ملاحظات سريعة، منبّه، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.'**
-  String get onboardingDoorMoreDetail;
-
-  /// No description provided for @onboardingKeyName.
-  ///
-  /// In ar, this message translates to:
-  /// **'المفتاح الثاني · اسمك على الباب'**
-  String get onboardingKeyName;
-
-  /// No description provided for @onboardingKeyPerms.
-  ///
-  /// In ar, this message translates to:
-  /// **'المفتاح الثالث · بلا إزعاج'**
-  String get onboardingKeyPerms;
-
-  /// No description provided for @onboardingKeyReady.
-  ///
-  /// In ar, this message translates to:
-  /// **'بيتك جاهز'**
-  String get onboardingKeyReady;
-
-  /// No description provided for @onboardingEnableAllSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإشعارات واستثناء البطارية والموقع بطريقته المختارة تحت'**
-  String get onboardingEnableAllSub;
-
-  /// No description provided for @onboardingEnableAllDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل الأذونات مفعّلة ✓'**
-  String get onboardingEnableAllDone;
 
   /// No description provided for @onboardingLocationManual.
   ///
@@ -545,71 +353,11 @@ abstract class AppLocalizations {
   /// **'ابحث عن مدينتك'**
   String get onboardingCitySearchHint;
 
-  /// No description provided for @onboardingSummaryName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسمك'**
-  String get onboardingSummaryName;
-
-  /// No description provided for @onboardingSummaryLanguageAppearance.
-  ///
-  /// In ar, this message translates to:
-  /// **'اللغة والمظهر'**
-  String get onboardingSummaryLanguageAppearance;
-
-  /// No description provided for @onboardingSummaryPerms.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأذونات المفعّلة'**
-  String get onboardingSummaryPerms;
-
-  /// No description provided for @onboardingSummaryLocation.
-  ///
-  /// In ar, this message translates to:
-  /// **'طريقة الموقع'**
-  String get onboardingSummaryLocation;
-
-  /// No description provided for @onboardingSummaryNotSet.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير محدد'**
-  String get onboardingSummaryNotSet;
-
-  /// No description provided for @onboardingGreetingSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'رفيقك اليومي — صلاتك الجاية وذكر وقتك في انتظارك'**
-  String get onboardingGreetingSub;
-
   /// No description provided for @onboardingLocationApplied.
   ///
   /// In ar, this message translates to:
   /// **'الموقع معتمد: {city}'**
   String onboardingLocationApplied(Object city);
-
-  /// No description provided for @onboardingPermsCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'{done} من {total}'**
-  String onboardingPermsCount(Object done, Object total);
-
-  /// No description provided for @onboardingGreetingPreview.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلام عليكم يا {name}'**
-  String onboardingGreetingPreview(Object name);
-
-  /// No description provided for @settingsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإعدادات والتخصيص'**
-  String get settingsTitle;
-
-  /// No description provided for @settingsAppearanceGroup.
-  ///
-  /// In ar, this message translates to:
-  /// **'المظهر والهوية اللونية'**
-  String get settingsAppearanceGroup;
 
   /// No description provided for @settingsLanguageGroup.
   ///
@@ -659,18 +407,6 @@ abstract class AppLocalizations {
   /// **'عند الصامت أو الاهتزاز: إشعار بدون صوت، ولو رجع عادي أثناء الأذان يكمل من موضعه التقديري'**
   String get settingsFollowRingerSub;
 
-  /// No description provided for @settingsNotificationsCenter.
-  ///
-  /// In ar, this message translates to:
-  /// **'مركز الإشعارات'**
-  String get settingsNotificationsCenter;
-
-  /// No description provided for @settingsNotificationsCenterSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأذان، المؤذن، الصوت، الأذكار والمناسبات'**
-  String get settingsNotificationsCenterSub;
-
   /// No description provided for @settingsBackupTitle.
   ///
   /// In ar, this message translates to:
@@ -682,12 +418,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي'**
   String get settingsBackupSub;
-
-  /// No description provided for @settingsExperienceGroup.
-  ///
-  /// In ar, this message translates to:
-  /// **'التجربة'**
-  String get settingsExperienceGroup;
 
   /// No description provided for @settingsHaptics.
   ///
@@ -743,35 +473,11 @@ abstract class AppLocalizations {
   /// **'ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)'**
   String get settingsSearchHint;
 
-  /// No description provided for @settingsSearchClear.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح البحث'**
-  String get settingsSearchClear;
-
-  /// No description provided for @settingsNoResultsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا إعداد بهذا الاسم'**
-  String get settingsNoResultsTitle;
-
-  /// No description provided for @settingsNoResultsSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.'**
-  String get settingsNoResultsSub;
-
   /// No description provided for @settingsThemeModeTitle.
   ///
   /// In ar, this message translates to:
   /// **'وضع المظهر'**
   String get settingsThemeModeTitle;
-
-  /// No description provided for @settingsThemeModeSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'فاتح أو ليلي، بتأكيد قبل التفعيل'**
-  String get settingsThemeModeSub;
 
   /// No description provided for @settingsAccentTitle.
   ///
@@ -791,12 +497,6 @@ abstract class AppLocalizations {
   /// **'Cairo الرسمي، وخياران لراحة عينك'**
   String get settingsFontSub;
 
-  /// No description provided for @settingsFontOfficial.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرسمي'**
-  String get settingsFontOfficial;
-
   /// No description provided for @settingsFontPreview.
   ///
   /// In ar, this message translates to:
@@ -812,7 +512,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWidgetsSub.
   ///
   /// In ar, this message translates to:
-  /// **'الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين'**
+  /// **'الكحلي العملي: الصلاة والاختصارات، بشكلها وحجمها المعتمدين'**
   String get settingsWidgetsSub;
 
   /// No description provided for @widgetCustomTitle.
@@ -836,7 +536,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetCustomPreviewHint.
   ///
   /// In ar, this message translates to:
-  /// **'الصلاة والصوتيات ٤×٢ · الاختصارات ورمضان ٢×٢'**
+  /// **'الصلاة ٤×٢ · الاختصارات ٢×٢'**
   String get widgetCustomPreviewHint;
 
   /// No description provided for @widgetCustomSurface.
@@ -1115,18 +815,6 @@ abstract class AppLocalizations {
   /// **'ملاحظات سريعة'**
   String get widgetShortcutNotes;
 
-  /// No description provided for @widgetCustomRamadanSection.
-  ///
-  /// In ar, this message translates to:
-  /// **'ويدجت رمضان'**
-  String get widgetCustomRamadanSection;
-
-  /// No description provided for @widgetCustomShowRamadanDua.
-  ///
-  /// In ar, this message translates to:
-  /// **'سطر الدعاء'**
-  String get widgetCustomShowRamadanDua;
-
   /// No description provided for @widgetCustomReset.
   ///
   /// In ar, this message translates to:
@@ -1175,24 +863,6 @@ abstract class AppLocalizations {
   /// **'هـ'**
   String get widgetHijriSuffix;
 
-  /// No description provided for @widgetPreviewRamadanDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'٥٨'**
-  String get widgetPreviewRamadanDays;
-
-  /// No description provided for @widgetPreviewRamadanLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'يومًا لرمضان'**
-  String get widgetPreviewRamadanLabel;
-
-  /// No description provided for @widgetPreviewRamadanDua.
-  ///
-  /// In ar, this message translates to:
-  /// **'اللهم بلّغنا رمضان'**
-  String get widgetPreviewRamadanDua;
-
   /// No description provided for @onboardingPermsRequired.
   ///
   /// In ar, this message translates to:
@@ -1216,12 +886,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العربية أو الإنجليزية، بتأكيد قبل التفعيل'**
   String get settingsLanguageSub;
-
-  /// No description provided for @settingsDataPrivacyGroup.
-  ///
-  /// In ar, this message translates to:
-  /// **'البيانات والخصوصية'**
-  String get settingsDataPrivacyGroup;
 
   /// No description provided for @settingsAboutGroup.
   ///
@@ -1433,12 +1097,6 @@ abstract class AppLocalizations {
   /// **'إصدار التطبيق'**
   String get settingsVersionTitle;
 
-  /// No description provided for @settingsHereBadge.
-  ///
-  /// In ar, this message translates to:
-  /// **'في هذه الشاشة'**
-  String get settingsHereBadge;
-
   /// No description provided for @prayerFajr.
   ///
   /// In ar, this message translates to:
@@ -1564,12 +1222,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الياقوتي الدافئ'**
   String get accentCrimson;
-
-  /// No description provided for @onboardingReadyTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'جاهز يا {name}!'**
-  String onboardingReadyTitle(String name);
 
   /// No description provided for @gallerySearchHint.
   ///
@@ -3773,12 +3425,6 @@ abstract class AppLocalizations {
   /// **'الورد القرآني اليومي'**
   String get notifWird;
 
-  /// No description provided for @notifDailyAt.
-  ///
-  /// In ar, this message translates to:
-  /// **'يومياً {time}'**
-  String notifDailyAt(String time);
-
   /// No description provided for @notifHijriTitle.
   ///
   /// In ar, this message translates to:
@@ -4570,12 +4216,6 @@ abstract class AppLocalizations {
   /// **'ملف'**
   String get vaultKindFile;
 
-  /// No description provided for @vaultKindNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملاحظة'**
-  String get vaultKindNote;
-
   /// No description provided for @vaultKindCapsule.
   ///
   /// In ar, this message translates to:
@@ -4690,12 +4330,6 @@ abstract class AppLocalizations {
   /// **'هذه النسخة المشفّرة من إصدار أحدث — حدّث التطبيق ثم حاول مجددًا'**
   String get backupUnsupportedEncrypted;
 
-  /// No description provided for @backupEncryptedNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك.'**
-  String get backupEncryptedNote;
-
   /// No description provided for @commonCopy.
   ///
   /// In ar, this message translates to:
@@ -4713,12 +4347,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم النسخ ✓'**
   String get commonCopied;
-
-  /// No description provided for @quickAgeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حاسبة العمر الدقيق'**
-  String get quickAgeTitle;
 
   /// No description provided for @quickPasswordTitle.
   ///
@@ -5968,47 +5596,11 @@ abstract class AppLocalizations {
   /// **'بعد {minutes} دقيقة'**
   String splashCountdownMinutes(Object minutes);
 
-  /// No description provided for @splashWirdDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'أتممت ورد اليوم ✓'**
-  String get splashWirdDone;
-
-  /// No description provided for @splashDhikrDhuhrSource.
-  ///
-  /// In ar, this message translates to:
-  /// **'متفق عليه'**
-  String get splashDhikrDhuhrSource;
-
   /// No description provided for @onboardingStepProgress.
   ///
   /// In ar, this message translates to:
   /// **'الخطوة {current} من {total}'**
   String onboardingStepProgress(int current, int total);
-
-  /// No description provided for @onboardingLanguageQuestion.
-  ///
-  /// In ar, this message translates to:
-  /// **'لغة التطبيق'**
-  String get onboardingLanguageQuestion;
-
-  /// No description provided for @onboardingChoicesNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'تقدر تغيّر الاسم واللغة والمظهر أي وقت من الإعدادات وملفك الشخصي.'**
-  String get onboardingChoicesNote;
-
-  /// No description provided for @onboardingPermGranted.
-  ///
-  /// In ar, this message translates to:
-  /// **'مفعّل'**
-  String get onboardingPermGranted;
-
-  /// No description provided for @onboardingPermActionLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'{action}: {title}'**
-  String onboardingPermActionLabel(String action, String title);
 
   /// No description provided for @galleryTagsCategory.
   ///
@@ -7121,24 +6713,6 @@ abstract class AppLocalizations {
   /// **'ملاحظات وصور وملفات وكبسولات — رقم سري واحد'**
   String get moreToolVaultSubtitle;
 
-  /// No description provided for @moreToolAgeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حاسبة العمر'**
-  String get moreToolAgeTitle;
-
-  /// No description provided for @moreToolAgeSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'عمرك بالسنة والشهر واليوم'**
-  String get moreToolAgeSubtitle;
-
-  /// No description provided for @moreToolPasswordTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلمات المرور'**
-  String get moreToolPasswordTitle;
-
   /// No description provided for @moreToolPasswordSubtitle.
   ///
   /// In ar, this message translates to:
@@ -7168,18 +6742,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوضع الليلي'**
   String get moreHubThemeDarkTooltip;
-
-  /// No description provided for @moreHubToolbox.
-  ///
-  /// In ar, this message translates to:
-  /// **'صندوق الأدوات'**
-  String get moreHubToolbox;
-
-  /// No description provided for @moreHubShareApp.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاركة التطبيق'**
-  String get moreHubShareApp;
 
   /// No description provided for @moreHubShareText.
   ///
@@ -7228,18 +6790,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أعد إدخال الرقم للتأكيد'**
   String get vaultPinReenter;
-
-  /// No description provided for @vaultPinWeakExplain.
-  ///
-  /// In ar, this message translates to:
-  /// **'هذا الرقم مكرر كله وسهل التخمين، فلا يُقبل. اختر 6 أرقام مختلفة لا تتكرر كلها.'**
-  String get vaultPinWeakExplain;
-
-  /// No description provided for @vaultPinInvalidExplain.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرقم السري يجب أن يكون 6 أرقام بالضبط.'**
-  String get vaultPinInvalidExplain;
 
   /// No description provided for @vaultAlreadyExistsExplain.
   ///
@@ -7319,59 +6869,11 @@ abstract class AppLocalizations {
   /// **'المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.'**
   String get mushafTafsirRights;
 
-  /// No description provided for @quranAudioTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'التلاوة'**
-  String get quranAudioTitle;
-
-  /// No description provided for @quranAudioSurahLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة {name} — تنزيل للسورة كاملة'**
-  String quranAudioSurahLine(String name);
-
   /// No description provided for @quranAudioReciterLine.
   ///
   /// In ar, this message translates to:
   /// **'القارئ: {name}'**
   String quranAudioReciterLine(String name);
-
-  /// No description provided for @quranAudioNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصوت بيتنزّل من AlQuran Cloud أو MP3Quran ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.'**
-  String get quranAudioNote;
-
-  /// No description provided for @quranAudioDownloadSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنزيل السورة'**
-  String get quranAudioDownloadSurah;
-
-  /// No description provided for @quranAudioDeleteSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف تنزيل السورة'**
-  String get quranAudioDeleteSurah;
-
-  /// No description provided for @quranAudioDeleteAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف كل التنزيلات'**
-  String get quranAudioDeleteAll;
-
-  /// No description provided for @quranAudioDownloadingPercent.
-  ///
-  /// In ar, this message translates to:
-  /// **'بينزّل… {percent}٪'**
-  String quranAudioDownloadingPercent(String percent);
-
-  /// No description provided for @quranAudioDownloadingUnknown.
-  ///
-  /// In ar, this message translates to:
-  /// **'بينزّل…'**
-  String get quranAudioDownloadingUnknown;
 
   /// No description provided for @quranAudioCachedTotal.
   ///
@@ -7390,12 +6892,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كيلو'**
   String get quranAudioKilobyte;
-
-  /// No description provided for @quranAudioDownloadFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'التنزيل ما كمّلش ({code})، جرّب تاني'**
-  String quranAudioDownloadFailed(String code);
 
   /// No description provided for @quranAudioPlay.
   ///
@@ -7427,18 +6923,6 @@ abstract class AppLocalizations {
   /// **'السورة كاملة'**
   String get quranAudioModeSurah;
 
-  /// No description provided for @quranAudioSurahLineAyah.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة {name} — آية بآية مع التتبّع'**
-  String quranAudioSurahLineAyah(String name);
-
-  /// No description provided for @quranAudioAyahLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'آية {verse} من {total}'**
-  String quranAudioAyahLine(String verse, String total);
-
   /// No description provided for @quranAudioAyahPrev.
   ///
   /// In ar, this message translates to:
@@ -7450,36 +6934,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الآية اللي بعدها'**
   String get quranAudioAyahNext;
-
-  /// No description provided for @quranAudioAyahCached.
-  ///
-  /// In ar, this message translates to:
-  /// **'منزّل {done} من {total} آية'**
-  String quranAudioAyahCached(String done, String total);
-
-  /// No description provided for @quranAudioAyahDownload.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنزيل آيات السورة'**
-  String get quranAudioAyahDownload;
-
-  /// No description provided for @quranAudioAyahDelete.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف آيات السورة'**
-  String get quranAudioAyahDelete;
-
-  /// No description provided for @quranAudioAyahDownloading.
-  ///
-  /// In ar, this message translates to:
-  /// **'بينزّل… {done} من {total}'**
-  String quranAudioAyahDownloading(String done, String total);
-
-  /// No description provided for @searchTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'البحث الشامل'**
-  String get searchTitle;
 
   /// No description provided for @searchHint.
   ///
@@ -7498,18 +6952,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأذكار'**
   String get searchGroupAdhkar;
-
-  /// No description provided for @searchGroupNotes.
-  ///
-  /// In ar, this message translates to:
-  /// **'الملاحظات'**
-  String get searchGroupNotes;
-
-  /// No description provided for @searchGroupTools.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأدوات والأقسام'**
-  String get searchGroupTools;
 
   /// No description provided for @searchSeeAll.
   ///
@@ -7559,41 +7001,17 @@ abstract class AppLocalizations {
   /// **'تلاوة'**
   String get quranAudioOpen;
 
-  /// No description provided for @mushafTafsirCopy.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ التفسير'**
-  String get mushafTafsirCopy;
-
   /// No description provided for @mushafTafsir.
   ///
   /// In ar, this message translates to:
   /// **'تفسير'**
   String get mushafTafsir;
 
-  /// No description provided for @mushafTafsirShare.
-  ///
-  /// In ar, this message translates to:
-  /// **'كارت التفسير'**
-  String get mushafTafsirShare;
-
-  /// No description provided for @mushafTafsirShareTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحرير كارت التفسير'**
-  String get mushafTafsirShareTitle;
-
   /// No description provided for @mushafTafsirRightsLink.
   ///
   /// In ar, this message translates to:
   /// **'بيان حقوق المجمع'**
   String get mushafTafsirRightsLink;
-
-  /// No description provided for @mushafTafsirRightsCopied.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتنسخ رابط بيان الحقوق'**
-  String get mushafTafsirRightsCopied;
 
   /// No description provided for @mushafTafsirLoadFailed.
   ///
@@ -7660,12 +7078,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختر طريقة قفل خزنتك'**
   String get vaultChooseMethodTitle;
-
-  /// No description provided for @vaultChooseMethodSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر ما يناسبك، وتقدر تغيّره لاحقًا بعد فتح الخزنة.'**
-  String get vaultChooseMethodSub;
 
   /// No description provided for @vaultMethodPin4.
   ///
@@ -7775,12 +7187,6 @@ abstract class AppLocalizations {
   /// **'متابعة بـ{method}'**
   String vaultContinueWith(String method);
 
-  /// No description provided for @vaultNextEnterConfirm.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخطوة التالية: إدخال الرمز ثم تأكيده مرة ثانية'**
-  String get vaultNextEnterConfirm;
-
   /// No description provided for @vaultEnterCodeTitle.
   ///
   /// In ar, this message translates to:
@@ -7835,12 +7241,6 @@ abstract class AppLocalizations {
   /// **'ابحث داخل الخزنة…'**
   String get vaultSearchInsideHint;
 
-  /// No description provided for @vaultEncryptedOnDevice.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشفّرة على جهازك'**
-  String get vaultEncryptedOnDevice;
-
   /// No description provided for @vaultItemsInDrawers.
   ///
   /// In ar, this message translates to:
@@ -7852,12 +7252,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أدراجك الأربعة'**
   String get vaultYourDrawers;
-
-  /// No description provided for @vaultEachDrawerPlace.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل درج له مكانه'**
-  String get vaultEachDrawerPlace;
 
   /// No description provided for @vaultDrawerAccountsDesc.
   ///
@@ -7882,12 +7276,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رسائل تفتح في موعدها'**
   String get vaultDrawerCapsulesDesc;
-
-  /// No description provided for @vaultNextCapsule.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكبسولة القادمة'**
-  String get vaultNextCapsule;
 
   /// No description provided for @vaultRecentItems.
   ///
@@ -8663,12 +8051,6 @@ abstract class AppLocalizations {
   /// **'مظهر الصفحة'**
   String get mushafPageAppearance;
 
-  /// No description provided for @mushafAppearanceAuto.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلقائي'**
-  String get mushafAppearanceAuto;
-
   /// No description provided for @mushafAppearanceLight.
   ///
   /// In ar, this message translates to:
@@ -8723,23 +8105,11 @@ abstract class AppLocalizations {
   /// **'سورة {name}'**
   String mushafSurahTitle(String name);
 
-  /// No description provided for @mushafBookmarkTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ علامة مرجعية'**
-  String get mushafBookmarkTooltip;
-
   /// No description provided for @mushafSharePageTooltip.
   ///
   /// In ar, this message translates to:
   /// **'مشاركة الصفحة'**
   String get mushafSharePageTooltip;
-
-  /// No description provided for @mushafSharePageText.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقرأ الآن سورة {name} - صفحة {page} من تطبيق الثعلب.'**
-  String mushafSharePageText(String name, int page);
 
   /// No description provided for @mushafPageOf.
   ///
@@ -8825,12 +8195,6 @@ abstract class AppLocalizations {
   /// **'تعذّر تنزيل {count} صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.'**
   String mushafDownloadPartial(int count);
 
-  /// No description provided for @mushafDownloadingOffline.
-  ///
-  /// In ar, this message translates to:
-  /// **'جاري التنزيل للقراءة بدون إنترنت: {count} / 604'**
-  String mushafDownloadingOffline(int count);
-
   /// No description provided for @mushafFilterFavorites.
   ///
   /// In ar, this message translates to:
@@ -8897,12 +8261,6 @@ abstract class AppLocalizations {
   /// **'علامة محفوظة'**
   String get mushafSavedVerseBadge;
 
-  /// No description provided for @mushafFavoritesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'علاماتي والمفضلة'**
-  String get mushafFavoritesTitle;
-
   /// No description provided for @mushafFavoritesEmptyTitle.
   ///
   /// In ar, this message translates to:
@@ -8968,12 +8326,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ختمة مكتملة'**
   String get mushafKhatmaFinishedTitle;
-
-  /// No description provided for @mushafKhatmaFinishedBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'أتممت قراءة القرآن كاملًا في هذه الختمة.'**
-  String get mushafKhatmaFinishedBody;
 
   /// No description provided for @mushafKhatmaEdit.
   ///
@@ -11687,12 +11039,6 @@ abstract class AppLocalizations {
   /// **'اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.'**
   String get agePickHint;
 
-  /// No description provided for @ageSummary.
-  ///
-  /// In ar, this message translates to:
-  /// **'عمري {years} سنة و{months} شهر و{days} يوم (إجمالي {totalDays} يوم)'**
-  String ageSummary(int years, int months, int days, int totalDays);
-
   /// No description provided for @ageNowTitle.
   ///
   /// In ar, this message translates to:
@@ -11734,18 +11080,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وُلدت يوم'**
   String get ageBornOn;
-
-  /// No description provided for @ageBirthDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'تاريخ الميلاد'**
-  String get ageBirthDate;
-
-  /// No description provided for @ageTapToPick.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط للاختيار'**
-  String get ageTapToPick;
 
   /// No description provided for @ageBirthdayReminder.
   ///
@@ -11909,12 +11243,6 @@ abstract class AppLocalizations {
   /// **'اتركه فارغًا لو لا تريد اسمًا'**
   String get profileNameHint;
 
-  /// No description provided for @profileGender.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجنس'**
-  String get profileGender;
-
   /// No description provided for @profileMale.
   ///
   /// In ar, this message translates to:
@@ -12029,12 +11357,6 @@ abstract class AppLocalizations {
   /// **'جميع الحقوق محفوظة للمطوّر، عدا ما تخصّه تراخيص الطرف الثالث أدناه.'**
   String get licensesLegalese;
 
-  /// No description provided for @backupLastInfo.
-  ///
-  /// In ar, this message translates to:
-  /// **'آخر نسخة: {time}  •  {size} كيلوبايت'**
-  String backupLastInfo(String time, String size);
-
   /// No description provided for @backupShareSubject.
   ///
   /// In ar, this message translates to:
@@ -12052,12 +11374,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر إنشاء النسخة الاحتياطية'**
   String get backupCreateFailed;
-
-  /// No description provided for @backupRestoreAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'استعادة'**
-  String get backupRestoreAction;
 
   /// No description provided for @backupPasteFirst.
   ///
@@ -12088,12 +11404,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ستُستبدل بياناتك الحالية بالنسخة:\n{summary}\n\nلا يمكن التراجع.'**
   String backupRestoreBody(String summary);
-
-  /// No description provided for @backupRestored.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمت استعادة البيانات ✓'**
-  String get backupRestored;
 
   /// No description provided for @backupRestoreFailed.
   ///
@@ -12154,12 +11464,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.'**
   String get backupRestoreHint;
-
-  /// No description provided for @backupRestoreData.
-  ///
-  /// In ar, this message translates to:
-  /// **'استعادة البيانات'**
-  String get backupRestoreData;
 
   /// No description provided for @backupCryptoOutOfRange.
   ///
@@ -12611,30 +11915,6 @@ abstract class AppLocalizations {
   /// **'ليلك هدوء وراحة بال 🌱'**
   String get rafiqBannerPhrase11;
 
-  /// No description provided for @rafiqBannerKindTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'جملة الوقت'**
-  String get rafiqBannerKindTime;
-
-  /// No description provided for @rafiqBannerKindDhikr.
-  ///
-  /// In ar, this message translates to:
-  /// **'ذكر'**
-  String get rafiqBannerKindDhikr;
-
-  /// No description provided for @rafiqBannerKindDua.
-  ///
-  /// In ar, this message translates to:
-  /// **'دعوة'**
-  String get rafiqBannerKindDua;
-
-  /// No description provided for @rafiqBannerKindSalawat.
-  ///
-  /// In ar, this message translates to:
-  /// **'صلاة على النبي'**
-  String get rafiqBannerKindSalawat;
-
   /// No description provided for @rafiqHomeArkanak.
   ///
   /// In ar, this message translates to:
@@ -12892,12 +12172,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أذكار بعد الصلاة'**
   String get notifAfterPrayer;
-
-  /// No description provided for @notifAfterPrayerSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'بعد كل صلاة بـ {minutes} دقائق'**
-  String notifAfterPrayerSub(String minutes);
 
   /// No description provided for @notifDailyDhikr.
   ///
@@ -14177,12 +13451,6 @@ abstract class AppLocalizations {
   /// **'{index} من {total}'**
   String adhkarPositionPill(int index, int total);
 
-  /// No description provided for @adhkarStatusDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'أتممت {done} من {total} أذكار'**
-  String adhkarStatusDone(int done, int total);
-
   /// No description provided for @adhkarRepeatLine.
   ///
   /// In ar, this message translates to:
@@ -14531,12 +13799,6 @@ abstract class AppLocalizations {
   /// **'صفحات سريعة'**
   String get mushafSearchQuickPages;
 
-  /// No description provided for @mushafSharePageCard.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاركة الصفحة كصورة'**
-  String get mushafSharePageCard;
-
   /// No description provided for @mushafSettingsTitle.
   ///
   /// In ar, this message translates to:
@@ -14549,29 +13811,11 @@ abstract class AppLocalizations {
   /// **'إبقاء الشاشة مضيئة أثناء القراءة'**
   String get mushafKeepAwake;
 
-  /// No description provided for @mushafShowPageNumber.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار رقم الصفحة'**
-  String get mushafShowPageNumber;
-
   /// No description provided for @mushafPageVersesStrip.
   ///
   /// In ar, this message translates to:
   /// **'آيات الصفحة'**
   String get mushafPageVersesStrip;
-
-  /// No description provided for @mushafTapVerseNumber.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط رقم الآية لعرضها'**
-  String get mushafTapVerseNumber;
-
-  /// No description provided for @mushafVerseNumberTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الآية {verse}'**
-  String mushafVerseNumberTitle(int verse);
 
   /// No description provided for @mushafCompletePage.
   ///
@@ -14621,12 +13865,6 @@ abstract class AppLocalizations {
   /// **'اكتب رقمًا من ١ إلى ٦٠٤'**
   String get mushafGoToPageError;
 
-  /// No description provided for @mushafPageCompleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'أتممت الصفحة {page} ✓'**
-  String mushafPageCompleted(int page);
-
   /// No description provided for @mushafWardCompletedToast.
   ///
   /// In ar, this message translates to:
@@ -14650,12 +13888,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قالب الكارت'**
   String get mushafCardTemplate;
-
-  /// No description provided for @mushafCardSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'مقاس الكارت'**
-  String get mushafCardSize;
 
   /// No description provided for @mushafCardFontSize.
   ///
@@ -14765,42 +13997,6 @@ abstract class AppLocalizations {
   /// **'تعذّر حفظ الكارت، جرّب المشاركة بدلًا من الحفظ.'**
   String get mushafCardSaveFailed;
 
-  /// No description provided for @mushafTplGold.
-  ///
-  /// In ar, this message translates to:
-  /// **'ذهبي'**
-  String get mushafTplGold;
-
-  /// No description provided for @mushafTplGreen.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخضر'**
-  String get mushafTplGreen;
-
-  /// No description provided for @mushafTplNight.
-  ///
-  /// In ar, this message translates to:
-  /// **'ليلي'**
-  String get mushafTplNight;
-
-  /// No description provided for @mushafTplWhite.
-  ///
-  /// In ar, this message translates to:
-  /// **'أبيض'**
-  String get mushafTplWhite;
-
-  /// No description provided for @mushafTplRose.
-  ///
-  /// In ar, this message translates to:
-  /// **'وردي'**
-  String get mushafTplRose;
-
-  /// No description provided for @mushafTplMint.
-  ///
-  /// In ar, this message translates to:
-  /// **'نعناعي'**
-  String get mushafTplMint;
-
   /// No description provided for @mushafSizeSquare.
   ///
   /// In ar, this message translates to:
@@ -14831,23 +14027,11 @@ abstract class AppLocalizations {
   /// **'＋ ختمة جديدة'**
   String get mushafKhatmaAddNew;
 
-  /// No description provided for @mushafKhatmaOfTotal.
-  ///
-  /// In ar, this message translates to:
-  /// **'من الختمة'**
-  String get mushafKhatmaOfTotal;
-
   /// No description provided for @mushafKhatmaWardRange.
   ///
   /// In ar, this message translates to:
   /// **'ورد اليوم: الصفحات {start} – {end}'**
   String mushafKhatmaWardRange(int start, int end);
-
-  /// No description provided for @mushafKhatmaWardSummary.
-  ///
-  /// In ar, this message translates to:
-  /// **'أتممت {done} من {total} صفحة اليوم • أنت في {juz} • باقي {days} يومًا على خطتك'**
-  String mushafKhatmaWardSummary(int done, int total, String juz, int days);
 
   /// No description provided for @mushafKhatmaContinueWard.
   ///
@@ -14855,89 +14039,11 @@ abstract class AppLocalizations {
   /// **'أكمل ورد اليوم من صفحة {page}'**
   String mushafKhatmaContinueWard(int page);
 
-  /// No description provided for @mushafKhatmaTasks.
-  ///
-  /// In ar, this message translates to:
-  /// **'مهام اليوم'**
-  String get mushafKhatmaTasks;
-
   /// No description provided for @mushafKhatmaTasksCount.
   ///
   /// In ar, this message translates to:
   /// **'{done} من {total}'**
   String mushafKhatmaTasksCount(int done, int total);
-
-  /// No description provided for @mushafTaskFirstPages.
-  ///
-  /// In ar, this message translates to:
-  /// **'قراءة أول {count} صفحات من الورد'**
-  String mushafTaskFirstPages(int count);
-
-  /// No description provided for @mushafTaskFirstPagesSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصفحات {start} – {end}'**
-  String mushafTaskFirstPagesSub(int start, int end);
-
-  /// No description provided for @mushafTaskDoneSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمت'**
-  String get mushafTaskDoneSub;
-
-  /// No description provided for @mushafTaskRemaining.
-  ///
-  /// In ar, this message translates to:
-  /// **'إكمال {count} صفحة متبقية'**
-  String mushafTaskRemaining(int count);
-
-  /// No description provided for @mushafTaskRemainingSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصفحات {start} – {end} • اضغط «إتمام الصفحة» في وضع الختمة'**
-  String mushafTaskRemainingSub(int start, int end);
-
-  /// No description provided for @mushafTaskBookmark.
-  ///
-  /// In ar, this message translates to:
-  /// **'وضع علامة عند موضع الوقوف'**
-  String get mushafTaskBookmark;
-
-  /// No description provided for @mushafTaskBookmarkSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'حتى تكمل غدًا من نفس الموضع'**
-  String get mushafTaskBookmarkSub;
-
-  /// No description provided for @mushafTaskFinishJuz.
-  ///
-  /// In ar, this message translates to:
-  /// **'إنهاء {juz}'**
-  String mushafTaskFinishJuz(String juz);
-
-  /// No description provided for @mushafTaskFinishJuzSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'ينتهي عند صفحة {page} • ضمن ورد اليوم'**
-  String mushafTaskFinishJuzSub(int page);
-
-  /// No description provided for @mushafKhatmaPlanDetails.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفاصيل الخطة'**
-  String get mushafKhatmaPlanDetails;
-
-  /// No description provided for @mushafKhatmaDonePages.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} صفحة'**
-  String mushafKhatmaDonePages(int count);
-
-  /// No description provided for @mushafKhatmaDoneOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'منجزة من {total} ({percent}٪)'**
-  String mushafKhatmaDoneOf(int total, int percent);
 
   /// No description provided for @mushafKhatmaRemainingPages.
   ///
@@ -14945,95 +14051,17 @@ abstract class AppLocalizations {
   /// **'{count} صفحة'**
   String mushafKhatmaRemainingPages(int count);
 
-  /// No description provided for @mushafKhatmaRemainingOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'متبقية على الإتمام'**
-  String get mushafKhatmaRemainingOf;
-
-  /// No description provided for @mushafKhatmaDailyWard.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} صفحة'**
-  String mushafKhatmaDailyWard(int count);
-
-  /// No description provided for @mushafKhatmaDailyWardSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'وردك اليومي في خطة {days} يومًا'**
-  String mushafKhatmaDailyWardSub(int days);
-
   /// No description provided for @mushafKhatmaDaysLeft.
   ///
   /// In ar, this message translates to:
   /// **'{count} يومًا'**
   String mushafKhatmaDaysLeft(int count);
 
-  /// No description provided for @mushafKhatmaDaysLeftSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'باقية • بدأت قبل {age} يومًا'**
-  String mushafKhatmaDaysLeftSub(int age);
-
-  /// No description provided for @mushafKhatmaWardsRatio.
-  ///
-  /// In ar, this message translates to:
-  /// **'{done} من {total}'**
-  String mushafKhatmaWardsRatio(int done, int total);
-
-  /// No description provided for @mushafKhatmaWardsRatioSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام مكتملة الورد'**
-  String get mushafKhatmaWardsRatioSub;
-
-  /// No description provided for @mushafKhatmaStreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} أيام'**
-  String mushafKhatmaStreak(int count);
-
-  /// No description provided for @mushafKhatmaStreakSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'أطول سلسلة إتمام متتالية'**
-  String get mushafKhatmaStreakSub;
-
-  /// No description provided for @mushafKhatmaLastSeven.
-  ///
-  /// In ar, this message translates to:
-  /// **'آخر ٧ أيام'**
-  String get mushafKhatmaLastSeven;
-
-  /// No description provided for @mushafKhatmaCompensateNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'أي ورد ناقص يتعوّض تلقائيًا بتوزيعه على الأيام التالية من غير ما يضيع تقدمك.'**
-  String get mushafKhatmaCompensateNote;
-
   /// No description provided for @mushafKhatmaDuration.
   ///
   /// In ar, this message translates to:
   /// **'مدة الختمة'**
   String get mushafKhatmaDuration;
-
-  /// No description provided for @mushafKhatmaDurationNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير المدة يعيد توزيع الورد ولا يمس تقدمك.'**
-  String get mushafKhatmaDurationNote;
-
-  /// No description provided for @mushafKhatmaJuzGrid.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأجزاء الثلاثون'**
-  String get mushafKhatmaJuzGrid;
-
-  /// No description provided for @mushafKhatmaJuzLegend.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأخضر تمّ • البرتقالي الحالي • الأبيض قادم — اضغط أي جزء للقراءة منه.'**
-  String get mushafKhatmaJuzLegend;
 
   /// No description provided for @mushafKhatmaNewTitle.
   ///
@@ -15107,12 +14135,6 @@ abstract class AppLocalizations {
   /// **'وردك اليومي: {count} صفحة'**
   String mushafKhatmaDailyComputed(int count);
 
-  /// No description provided for @mushafKhatmaDailyComputedSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'٦٠٤ صفحات على {days} يومًا • تقدر تغيّر المدة بعدين من غير ما يضيع تقدمك.'**
-  String mushafKhatmaDailyComputedSub(int days);
-
   /// No description provided for @mushafKhatmaReminderDaily.
   ///
   /// In ar, this message translates to:
@@ -15130,12 +14152,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حفظ التغييرات'**
   String get mushafKhatmaSaveChanges;
-
-  /// No description provided for @mushafTodayLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'اليوم'**
-  String get mushafTodayLabel;
 
   /// No description provided for @notifTabPrayers.
   ///
@@ -15749,12 +14765,6 @@ abstract class AppLocalizations {
   /// **'خطوتك الجاية الآن'**
   String get rafiqiNextStepLabel;
 
-  /// No description provided for @rafiqiHeroFajrTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذكار الصباح ووردك قبل الشروق'**
-  String get rafiqiHeroFajrTitle;
-
   /// No description provided for @rafiqiHeroFajrBody.
   ///
   /// In ar, this message translates to:
@@ -15803,24 +14813,6 @@ abstract class AppLocalizations {
   /// **'ابدأ أذكار المساء'**
   String get rafiqiHeroAsrGo;
 
-  /// No description provided for @rafiqiHeroMaghribTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'استعد للمغرب وكمّل وردك'**
-  String get rafiqiHeroMaghribTitle;
-
-  /// No description provided for @rafiqiHeroMaghribBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'باقي على الأذان وقت قصير. اقرأ من وردك وبعد الصلاة أذكارها على طول.'**
-  String get rafiqiHeroMaghribBody;
-
-  /// No description provided for @rafiqiHeroMaghribGo.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكمل وردك'**
-  String get rafiqiHeroMaghribGo;
-
   /// No description provided for @rafiqiHeroNightTitle.
   ///
   /// In ar, this message translates to:
@@ -15838,18 +14830,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أذكار النوم'**
   String get rafiqiHeroNightGo;
-
-  /// No description provided for @rafiqiLater.
-  ///
-  /// In ar, this message translates to:
-  /// **'بعدين'**
-  String get rafiqiLater;
-
-  /// No description provided for @rafiqiLaterToast.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمام، خليها بعد شوية'**
-  String get rafiqiLaterToast;
 
   /// No description provided for @rafiqiPrayerWhen.
   ///
@@ -15893,12 +14873,6 @@ abstract class AppLocalizations {
   /// **'ورد المصحف'**
   String get rafiqiStepWirdTitle;
 
-  /// No description provided for @rafiqiStepWirdSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'{total} صفحة على مدار اليوم'**
-  String rafiqiStepWirdSub(String total);
-
   /// No description provided for @rafiqiStepMasaaSub.
   ///
   /// In ar, this message translates to:
@@ -15910,12 +14884,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السبحة'**
   String get rafiqiStepTasbihTitle;
-
-  /// No description provided for @rafiqiStepTasbihSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'{target} مرة'**
-  String rafiqiStepTasbihSub(String target);
 
   /// No description provided for @rafiqiStepNightTitle.
   ///
@@ -16025,18 +14993,6 @@ abstract class AppLocalizations {
   /// **'اكتمل ذكرك، تقبل الله'**
   String get rafiqiDhikrDone;
 
-  /// No description provided for @rafiqiCardsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'وردك وختمتك'**
-  String get rafiqiCardsTitle;
-
-  /// No description provided for @rafiqiWirdCardTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورد اليوم'**
-  String get rafiqiWirdCardTitle;
-
   /// No description provided for @rafiqiWirdCardValue.
   ///
   /// In ar, this message translates to:
@@ -16049,18 +15005,6 @@ abstract class AppLocalizations {
   /// **'صفحة {page} • سورة {surah}'**
   String rafiqiWirdCardPageValue(String page, String surah);
 
-  /// No description provided for @rafiqiCompletePage.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكمل صفحة'**
-  String get rafiqiCompletePage;
-
-  /// No description provided for @rafiqiKhatmaCardTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ختمتك'**
-  String get rafiqiKhatmaCardTitle;
-
   /// No description provided for @rafiqiKhatmaCardValue.
   ///
   /// In ar, this message translates to:
@@ -16072,12 +15016,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ ختمة جديدة'**
   String get rafiqiKhatmaNone;
-
-  /// No description provided for @rafiqiOpenKhatma.
-  ///
-  /// In ar, this message translates to:
-  /// **'افتح الختمة'**
-  String get rafiqiOpenKhatma;
 
   /// No description provided for @rafiqiTasbihCardTitle.
   ///
@@ -16103,23 +15041,11 @@ abstract class AppLocalizations {
   /// **'اكتملت جولتك'**
   String get rafiqiTasbihRoundDone;
 
-  /// No description provided for @rafiqiAdhkarCardTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذكار وقتك'**
-  String get rafiqiAdhkarCardTitle;
-
   /// No description provided for @rafiqiAdhkarCardValue.
   ///
   /// In ar, this message translates to:
   /// **'{category} • {done} من {total}'**
   String rafiqiAdhkarCardValue(String category, String done, String total);
-
-  /// No description provided for @rafiqiCompleteAdhkar.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكملها'**
-  String get rafiqiCompleteAdhkar;
 
   /// No description provided for @rafiqiNote.
   ///
@@ -16175,18 +15101,6 @@ abstract class AppLocalizations {
   /// **'لا حول ولا قوة إلا بالله'**
   String get rafiqiTasbihPhrase8;
 
-  /// No description provided for @moreSmallToolsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدوات صغيرة'**
-  String get moreSmallToolsTitle;
-
-  /// No description provided for @ageDeleteBirthDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف تاريخ الميلاد المحفوظ'**
-  String get ageDeleteBirthDate;
-
   /// No description provided for @passwordClipboardClears.
   ///
   /// In ar, this message translates to:
@@ -16210,12 +15124,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نبذة'**
   String get profileBio;
-
-  /// No description provided for @profileMoodTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعبير الثعلب'**
-  String get profileMoodTitle;
 
   /// No description provided for @profileMoodLaughing.
   ///
@@ -16265,23 +15173,11 @@ abstract class AppLocalizations {
   /// **'خجول'**
   String get profileMoodShy;
 
-  /// No description provided for @profileMoodToday.
-  ///
-  /// In ar, this message translates to:
-  /// **'{mood} اليوم'**
-  String profileMoodToday(String mood);
-
   /// No description provided for @profileAddPhotoOptional.
   ///
   /// In ar, this message translates to:
   /// **'إضافة صورة شخصية (اختياري)'**
   String get profileAddPhotoOptional;
-
-  /// No description provided for @profileKeepFox.
-  ///
-  /// In ar, this message translates to:
-  /// **'أو ابقَ بثعلبك التعبيري'**
-  String get profileKeepFox;
 
   /// No description provided for @profileDetailsTitle.
   ///
@@ -16294,12 +15190,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يوم الميلاد (اختياري)'**
   String get profileBirthdate;
-
-  /// No description provided for @profileBirthdateAdd.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف يوم ميلادك'**
-  String get profileBirthdateAdd;
 
   /// No description provided for @profileBirthdateClear.
   ///
@@ -16366,24 +15256,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختياري — أضفه لو حابب'**
   String get profileBirthdateOptionalHint;
-
-  /// No description provided for @settingsAccentApply.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفعيل اللون'**
-  String get settingsAccentApply;
-
-  /// No description provided for @settingsAccentActive.
-  ///
-  /// In ar, this message translates to:
-  /// **'اللون الحالي'**
-  String get settingsAccentActive;
-
-  /// No description provided for @moreHubShareSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك الثعلب مع من تحب'**
-  String get moreHubShareSubtitle;
 
   /// No description provided for @moreSadaqahTitle.
   ///
@@ -16535,12 +15407,6 @@ abstract class AppLocalizations {
   /// **'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك'**
   String get moreNotesEmptyHint;
 
-  /// No description provided for @moreNotesAdd.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملاحظة جديدة'**
-  String get moreNotesAdd;
-
   /// No description provided for @moreNotesHint.
   ///
   /// In ar, this message translates to:
@@ -16564,12 +15430,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء التثبيت'**
   String get moreNotesUnpin;
-
-  /// No description provided for @moreNotesEdit.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحرير'**
-  String get moreNotesEdit;
 
   /// No description provided for @moreNotesNoResults.
   ///
@@ -16661,23 +15521,11 @@ abstract class AppLocalizations {
   /// **'صلة رحم أو سؤال عن غائب'**
   String get moreSadaqahSuggestion6;
 
-  /// No description provided for @moreSadaqahReminderSection.
-  ///
-  /// In ar, this message translates to:
-  /// **'التذكير اليومي'**
-  String get moreSadaqahReminderSection;
-
   /// No description provided for @moreSadaqahReminderDaily.
   ///
   /// In ar, this message translates to:
   /// **'ذكّرني كل يوم'**
   String get moreSadaqahReminderDaily;
-
-  /// No description provided for @moreSadaqahReminderAt.
-  ///
-  /// In ar, this message translates to:
-  /// **'يصل التذكير الساعة {time}'**
-  String moreSadaqahReminderAt(String time);
 
   /// No description provided for @moreSadaqahReminderOptional.
   ///
@@ -16702,12 +15550,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ورقة جديدة…'**
   String get moreNotesComposerHint;
-
-  /// No description provided for @moreNotesCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملاحظاتك ({count})'**
-  String moreNotesCount(int count);
 
   /// No description provided for @moreNotesDeleted.
   ///
@@ -16805,35 +15647,11 @@ abstract class AppLocalizations {
   /// **'الثعلب ـ رفيق'**
   String get adhanScreenBrand;
 
-  /// No description provided for @adhanScreenKicker.
-  ///
-  /// In ar, this message translates to:
-  /// **'حان الآن وقت صلاة'**
-  String get adhanScreenKicker;
-
-  /// No description provided for @adhanScreenPhraseFajr.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصلاة خيرٌ من النوم'**
-  String get adhanScreenPhraseFajr;
-
   /// No description provided for @adhanScreenPhrase.
   ///
   /// In ar, this message translates to:
   /// **'حيّ على الصلاة، حيّ على الفلاح'**
   String get adhanScreenPhrase;
-
-  /// No description provided for @adhanScreenMuezzin.
-  ///
-  /// In ar, this message translates to:
-  /// **'بصوت المؤذن {name}'**
-  String adhanScreenMuezzin(String name);
-
-  /// No description provided for @adhanScreenRunning.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأذان جارٍ الآن'**
-  String get adhanScreenRunning;
 
   /// No description provided for @adhanScreenRemains.
   ///
@@ -16858,12 +15676,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مكالمة جارية — الصوت يرجع بعدها'**
   String get adhanScreenCallMuted;
-
-  /// No description provided for @adhanScreenFinished.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهى الأذان — تقبّل الله صلاتك'**
-  String get adhanScreenFinished;
 
   /// No description provided for @adhanScreenStop.
   ///
@@ -16901,23 +15713,11 @@ abstract class AppLocalizations {
   /// **'اكتمل الأذان'**
   String get adhanScreenCompleted;
 
-  /// No description provided for @adhanScreenVerseLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'من القرآن الكريم'**
-  String get adhanScreenVerseLabel;
-
   /// No description provided for @adhanScreenVerseFajr.
   ///
   /// In ar, this message translates to:
   /// **'﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾'**
   String get adhanScreenVerseFajr;
-
-  /// No description provided for @adhanScreenVerseFajrSource.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة الإسراء · الآية ٧٨'**
-  String get adhanScreenVerseFajrSource;
 
   /// No description provided for @adhanScreenVerseDhuhr.
   ///
@@ -16925,23 +15725,11 @@ abstract class AppLocalizations {
   /// **'﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾'**
   String get adhanScreenVerseDhuhr;
 
-  /// No description provided for @adhanScreenVerseDhuhrSource.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة الروم · الآية ١٧'**
-  String get adhanScreenVerseDhuhrSource;
-
   /// No description provided for @adhanScreenVerseAsr.
   ///
   /// In ar, this message translates to:
   /// **'﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾'**
   String get adhanScreenVerseAsr;
-
-  /// No description provided for @adhanScreenVerseAsrSource.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة العصر · الآيتان ١-٢'**
-  String get adhanScreenVerseAsrSource;
 
   /// No description provided for @adhanScreenVerseMaghrib.
   ///
@@ -16949,29 +15737,11 @@ abstract class AppLocalizations {
   /// **'﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾'**
   String get adhanScreenVerseMaghrib;
 
-  /// No description provided for @adhanScreenVerseMaghribSource.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة طه · الآية ١٣٠'**
-  String get adhanScreenVerseMaghribSource;
-
   /// No description provided for @adhanScreenVerseIsha.
   ///
   /// In ar, this message translates to:
   /// **'﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾'**
   String get adhanScreenVerseIsha;
-
-  /// No description provided for @adhanScreenVerseIshaSource.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة الإسراء · الآية ٧٩'**
-  String get adhanScreenVerseIshaSource;
-
-  /// No description provided for @adhanScreenAfterDuaLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'دعاء بعد الأذان'**
-  String get adhanScreenAfterDuaLabel;
 
   /// No description provided for @adhanScreenAfterDua.
   ///
@@ -16979,23 +15749,11 @@ abstract class AppLocalizations {
   /// **'اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه'**
   String get adhanScreenAfterDua;
 
-  /// No description provided for @adhanScreenAfterDuaSource.
-  ///
-  /// In ar, this message translates to:
-  /// **'رواه البخاري'**
-  String get adhanScreenAfterDuaSource;
-
   /// No description provided for @adhanScreenAdhkarAfter.
   ///
   /// In ar, this message translates to:
   /// **'أذكار بعد الصلاة'**
   String get adhanScreenAdhkarAfter;
-
-  /// No description provided for @adhanScreenCloseShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'إغلاق'**
-  String get adhanScreenCloseShort;
 
   /// No description provided for @adhanPeriodMorning.
   ///
@@ -17045,65 +15803,11 @@ abstract class AppLocalizations {
   /// **'ورد اليوم: {done} من {total} • متبقي {remaining}'**
   String mushafKhatmaWardProgress(int done, int total, int remaining);
 
-  /// No description provided for @mushafNextPage.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصفحة التالية'**
-  String get mushafNextPage;
-
-  /// No description provided for @mushafPreviousPage.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصفحة السابقة'**
-  String get mushafPreviousPage;
-
-  /// No description provided for @mushafKhatmaCompleteInReader.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإتمام صفحةً صفحة من شاشة القراءة: إتمام الصفحة ينقلك للتالية، وآخر صفحة في الورد إتمام الورد'**
-  String get mushafKhatmaCompleteInReader;
-
-  /// No description provided for @mushafKhatmaWardPage.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحة {page}'**
-  String mushafKhatmaWardPage(int page);
-
-  /// No description provided for @mushafKhatmaPageDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمّت'**
-  String get mushafKhatmaPageDone;
-
-  /// No description provided for @mushafKhatmaPageCurrent.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحالية'**
-  String get mushafKhatmaPageCurrent;
-
-  /// No description provided for @mushafKhatmaPageNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'بعدها'**
-  String get mushafKhatmaPageNext;
-
   /// No description provided for @mushafCardCopyText.
   ///
   /// In ar, this message translates to:
   /// **'نسخ النص'**
   String get mushafCardCopyText;
-
-  /// No description provided for @mushafCardFontSmaller.
-  ///
-  /// In ar, this message translates to:
-  /// **'تصغير الخط'**
-  String get mushafCardFontSmaller;
-
-  /// No description provided for @mushafCardFontBigger.
-  ///
-  /// In ar, this message translates to:
-  /// **'تكبير الخط'**
-  String get mushafCardFontBigger;
 
   /// No description provided for @quranAudioSpeed.
   ///
@@ -17135,36 +15839,6 @@ abstract class AppLocalizations {
   /// **'تكرار السورة'**
   String get quranAudioRepeatSurah;
 
-  /// No description provided for @quranAudioRepeatTimes.
-  ///
-  /// In ar, this message translates to:
-  /// **'عدد مرات تكرار الآية'**
-  String get quranAudioRepeatTimes;
-
-  /// No description provided for @quranAudioRepeatForever.
-  ///
-  /// In ar, this message translates to:
-  /// **'بلا حدّ'**
-  String get quranAudioRepeatForever;
-
-  /// No description provided for @quranAudioPauseBetween.
-  ///
-  /// In ar, this message translates to:
-  /// **'وقفة بعد كل آية'**
-  String get quranAudioPauseBetween;
-
-  /// No description provided for @quranAudioPauseSeconds.
-  ///
-  /// In ar, this message translates to:
-  /// **'{seconds} ث'**
-  String quranAudioPauseSeconds(int seconds);
-
-  /// No description provided for @quranAudioShowText.
-  ///
-  /// In ar, this message translates to:
-  /// **'إظهار نص الآية أثناء التلاوة'**
-  String get quranAudioShowText;
-
   /// No description provided for @quranAudioBack.
   ///
   /// In ar, this message translates to:
@@ -17176,24 +15850,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقديم ١٠ ثوانٍ'**
   String get quranAudioForward;
-
-  /// No description provided for @quranAudioStopDownload.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف التنزيل'**
-  String get quranAudioStopDownload;
-
-  /// No description provided for @quranAudioAyahDownloadCurrent.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنزيل الآية الحالية'**
-  String get quranAudioAyahDownloadCurrent;
-
-  /// No description provided for @quranAudioAyahDeleteCurrent.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف الآية الحالية المحفوظة'**
-  String get quranAudioAyahDeleteCurrent;
 
   /// No description provided for @mushafKhatmaActive.
   ///
@@ -17411,12 +16067,6 @@ abstract class AppLocalizations {
   /// **'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد'**
   String get settingsPendingHint;
 
-  /// No description provided for @settingsSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'ست مجموعات مرتبة، بهدوء'**
-  String get settingsSubtitle;
-
   /// No description provided for @settingsResetDefaults.
   ///
   /// In ar, this message translates to:
@@ -17452,12 +16102,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بانتظار التأكيد'**
   String get settingsAwaitingConfirmation;
-
-  /// No description provided for @settingsEnabled.
-  ///
-  /// In ar, this message translates to:
-  /// **'مفعّل'**
-  String get settingsEnabled;
 
   /// No description provided for @settingsDisabled.
   ///
@@ -17524,42 +16168,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها'**
   String get settingsVaultOpenSub;
-
-  /// No description provided for @settingsGroupAppearanceSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'الوضع واللون والخط وحجمه والويدجت'**
-  String get settingsGroupAppearanceSub;
-
-  /// No description provided for @settingsGroupLanguageSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'عربي أو إنجليزي بتأكيد'**
-  String get settingsGroupLanguageSub;
-
-  /// No description provided for @settingsGroupNotificationsSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأذان والأذكار والتنبيهات'**
-  String get settingsGroupNotificationsSub;
-
-  /// No description provided for @settingsGroupDataSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'النسخ والخزنة والخصوصية'**
-  String get settingsGroupDataSub;
-
-  /// No description provided for @settingsGroupExperienceSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاهتزاز والحركة والتحديثات'**
-  String get settingsGroupExperienceSub;
-
-  /// No description provided for @settingsGroupAboutSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصادر والتراخيص والمساعدة والإصدار'**
-  String get settingsGroupAboutSub;
 
   /// No description provided for @vaultOpenSubtitleMinutes.
   ///
@@ -17867,12 +16475,6 @@ abstract class AppLocalizations {
   /// **'المنبّه'**
   String get alarmTitle;
 
-  /// No description provided for @alarmSubtitleCalm.
-  ///
-  /// In ar, this message translates to:
-  /// **'استيقاظ دقيق، بلا ازدحام'**
-  String get alarmSubtitleCalm;
-
   /// No description provided for @alarmToday.
   ///
   /// In ar, this message translates to:
@@ -17884,36 +16486,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'غدًا'**
   String get alarmTomorrow;
-
-  /// No description provided for @alarmSystemCalm.
-  ///
-  /// In ar, this message translates to:
-  /// **'نظامك بهدوء'**
-  String get alarmSystemCalm;
-
-  /// No description provided for @alarmCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =0{لا منبّهات} =1{منبّه واحد} =2{منبّهات اثنان} few{{count} منبّهات} many{{count} منبّهًا} other{{count} منبّه}}'**
-  String alarmCount(int count);
-
-  /// No description provided for @alarmLongPressNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'يعمل مقفولًا وبعد إعادة التشغيل. اضغط مطولًا لتخطّي التالي أو النسخ أو الحذف.'**
-  String get alarmLongPressNote;
-
-  /// No description provided for @alarmVacationOff.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوقف · تخطّي العطلات حسب كل منبّه'**
-  String get alarmVacationOff;
-
-  /// No description provided for @alarmNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'المنبّه القادم'**
-  String get alarmNext;
 
   /// No description provided for @alarmNoNext.
   ///
@@ -17944,12 +16516,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملفاتي'**
   String get alarmProfiles;
-
-  /// No description provided for @alarmMyAlarms.
-  ///
-  /// In ar, this message translates to:
-  /// **'منبّهاتي'**
-  String get alarmMyAlarms;
 
   /// No description provided for @alarmProfileAll.
   ///
@@ -17992,12 +16558,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا منبّهات في هذا الملف بعد'**
   String get alarmEmpty;
-
-  /// No description provided for @alarmEmptySub.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط + لإنشاء أول منبّه'**
-  String get alarmEmptySub;
 
   /// No description provided for @alarmNew.
   ///
@@ -18089,36 +16649,6 @@ abstract class AppLocalizations {
   /// **'الصوت'**
   String get alarmSound;
 
-  /// No description provided for @alarmSoundSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'خمس نغمات منبّه حقيقية أو صوت من هاتفك'**
-  String get alarmSoundSub;
-
-  /// No description provided for @alarmGradual.
-  ///
-  /// In ar, this message translates to:
-  /// **'صوت متدرّج'**
-  String get alarmGradual;
-
-  /// No description provided for @alarmGradualSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'يبدأ أوضح تدريجيًا حتى يصل لقوته الكاملة'**
-  String get alarmGradualSub;
-
-  /// No description provided for @alarmSunrise.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضاءة الشروق'**
-  String get alarmSunrise;
-
-  /// No description provided for @alarmSunriseSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'شاشة الرنين تنوّر تدريجيًا'**
-  String get alarmSunriseSub;
-
   /// No description provided for @alarmVibration.
   ///
   /// In ar, this message translates to:
@@ -18148,12 +16678,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نبضات'**
   String get alarmVibrationPulse;
-
-  /// No description provided for @alarmSnoozeChallenge.
-  ///
-  /// In ar, this message translates to:
-  /// **'الغفوة والتحدّي'**
-  String get alarmSnoozeChallenge;
 
   /// No description provided for @alarmSnoozeMinutes.
   ///
@@ -18203,24 +16727,6 @@ abstract class AppLocalizations {
   /// **'تأكيد الاستيقاظ'**
   String get alarmWakeConfirm;
 
-  /// No description provided for @alarmWakeConfirmSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرنّ بعد ١٠ دقائق حتى لا تعود للنوم'**
-  String get alarmWakeConfirmSub;
-
-  /// No description provided for @alarmSkipHolidays.
-  ///
-  /// In ar, this message translates to:
-  /// **'تخطّي العطلات'**
-  String get alarmSkipHolidays;
-
-  /// No description provided for @alarmSkipHolidaysSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'عطلات مصر الرسمية وأيامك الخاصة'**
-  String get alarmSkipHolidaysSub;
-
   /// No description provided for @alarmSave.
   ///
   /// In ar, this message translates to:
@@ -18245,12 +16751,6 @@ abstract class AppLocalizations {
   /// **'تراجع'**
   String get alarmUndo;
 
-  /// No description provided for @alarmDuplicate.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ'**
-  String get alarmDuplicate;
-
   /// No description provided for @alarmSkipNext.
   ///
   /// In ar, this message translates to:
@@ -18263,35 +16763,11 @@ abstract class AppLocalizations {
   /// **'سيُتخطّى الموعد القادم'**
   String get alarmSkippedNext;
 
-  /// No description provided for @alarmSystem.
-  ///
-  /// In ar, this message translates to:
-  /// **'نظامي وإحصائي'**
-  String get alarmSystem;
-
   /// No description provided for @alarmVacation.
   ///
   /// In ar, this message translates to:
   /// **'وضع الإجازة'**
   String get alarmVacation;
-
-  /// No description provided for @alarmVacationSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'المنبّهات المتكررة تستريح حتى التاريخ المختار'**
-  String get alarmVacationSub;
-
-  /// No description provided for @alarmVacationUntil.
-  ///
-  /// In ar, this message translates to:
-  /// **'إجازة حتى {date}'**
-  String alarmVacationUntil(String date);
-
-  /// No description provided for @alarmCustomSkipDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام خاصة للتخطّي'**
-  String get alarmCustomSkipDays;
 
   /// No description provided for @alarmAddSkipDay.
   ///
@@ -18311,12 +16787,6 @@ abstract class AppLocalizations {
   /// **'تذكير النوم'**
   String get alarmBedtime;
 
-  /// No description provided for @alarmBedtimeSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'قبل المنبّه القادم بـ {hours} ساعات ونصف'**
-  String alarmBedtimeSub(String hours);
-
   /// No description provided for @alarmBedtimeTitle.
   ///
   /// In ar, this message translates to:
@@ -18329,47 +16799,11 @@ abstract class AppLocalizations {
   /// **'منبّهك القادم {time} — نوم هادئ'**
   String alarmBedtimeBody(String time);
 
-  /// No description provided for @alarmStats.
-  ///
-  /// In ar, this message translates to:
-  /// **'استيقاظي'**
-  String get alarmStats;
-
-  /// No description provided for @alarmStatStreak.
-  ///
-  /// In ar, this message translates to:
-  /// **'سلسلة بلا غفوة'**
-  String get alarmStatStreak;
-
   /// No description provided for @alarmStatAverage.
   ///
   /// In ar, this message translates to:
   /// **'متوسط الاستيقاظ'**
   String get alarmStatAverage;
-
-  /// No description provided for @alarmStatWeek.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقافات هذا الأسبوع'**
-  String get alarmStatWeek;
-
-  /// No description provided for @alarmStatSnoozes.
-  ///
-  /// In ar, this message translates to:
-  /// **'غفوات هذا الأسبوع'**
-  String get alarmStatSnoozes;
-
-  /// No description provided for @alarmDaysUnit.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} أيام'**
-  String alarmDaysUnit(String count);
-
-  /// No description provided for @alarmNoStats.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستظهر إحصاءاتك بعد أول إيقاف للمنبّه'**
-  String get alarmNoStats;
 
   /// No description provided for @alarmSoundMarimbaMorning.
   ///
@@ -18401,30 +16835,6 @@ abstract class AppLocalizations {
   /// **'رنين كلاسيكي قوي'**
   String get alarmSoundClassicRing;
 
-  /// No description provided for @alarmSoundBundled.
-  ///
-  /// In ar, this message translates to:
-  /// **'مدمج — يعمل دون اتصال'**
-  String get alarmSoundBundled;
-
-  /// No description provided for @alarmSoundDownload.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنزيل مرة واحدة'**
-  String get alarmSoundDownload;
-
-  /// No description provided for @alarmSoundDownloaded.
-  ///
-  /// In ar, this message translates to:
-  /// **'منزّل — يعمل دون اتصال'**
-  String get alarmSoundDownloaded;
-
-  /// No description provided for @alarmSoundDownloading.
-  ///
-  /// In ar, this message translates to:
-  /// **'جارٍ التنزيل…'**
-  String get alarmSoundDownloading;
-
   /// No description provided for @alarmSoundDownloadFailed.
   ///
   /// In ar, this message translates to:
@@ -18449,41 +16859,11 @@ abstract class AppLocalizations {
   /// **'صوت من الهاتف'**
   String get alarmSoundFromPhone;
 
-  /// No description provided for @alarmSoundFromPhoneSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر ملفًا صوتيًا من جهازك'**
-  String get alarmSoundFromPhoneSub;
-
   /// No description provided for @alarmSoundPreview.
   ///
   /// In ar, this message translates to:
   /// **'معاينة'**
   String get alarmSoundPreview;
-
-  /// No description provided for @alarmSoundDeleteDownload.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف التنزيل'**
-  String get alarmSoundDeleteDownload;
-
-  /// No description provided for @alarmSoundImported.
-  ///
-  /// In ar, this message translates to:
-  /// **'من هاتفك'**
-  String get alarmSoundImported;
-
-  /// No description provided for @alarmSoundTooLarge.
-  ///
-  /// In ar, this message translates to:
-  /// **'الملف أكبر من الحد المسموح'**
-  String get alarmSoundTooLarge;
-
-  /// No description provided for @alarmSoundUnsupported.
-  ///
-  /// In ar, this message translates to:
-  /// **'صيغة الصوت غير مدعومة'**
-  String get alarmSoundUnsupported;
 
   /// No description provided for @alarmSoundImportFailed.
   ///
@@ -18503,29 +16883,11 @@ abstract class AppLocalizations {
   /// **'غفوة {minutes} دقائق'**
   String alarmSnooze(String minutes);
 
-  /// No description provided for @alarmSnoozeLeft.
-  ///
-  /// In ar, this message translates to:
-  /// **'باقي {count}'**
-  String alarmSnoozeLeft(String count);
-
   /// No description provided for @alarmStop.
   ///
   /// In ar, this message translates to:
   /// **'إيقاف'**
   String get alarmStop;
-
-  /// No description provided for @alarmStopAfterChallenge.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف بعد حلّ التحدّي'**
-  String get alarmStopAfterChallenge;
-
-  /// No description provided for @alarmMathPrompt.
-  ///
-  /// In ar, this message translates to:
-  /// **'حلّ لتُوقف: {a} + {b} = ؟'**
-  String alarmMathPrompt(String a, String b);
 
   /// No description provided for @alarmTypingPrompt.
   ///
@@ -18575,29 +16937,11 @@ abstract class AppLocalizations {
   /// **'أنا مستيقظ'**
   String get alarmConfirmAwake;
 
-  /// No description provided for @alarmPermissionNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'يعمل والتطبيق مقفول وبعد إعادة التشغيل. إن لم تظهر شاشة الرنين فوق القفل، اسمح للثعلب بالتنبيهات كاملة الشاشة من إعدادات النظام.'**
-  String get alarmPermissionNote;
-
-  /// No description provided for @alarmOnceDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهى'**
-  String get alarmOnceDone;
-
   /// No description provided for @alarmEveryDaysShort.
   ///
   /// In ar, this message translates to:
   /// **'كل {days} أيام'**
   String alarmEveryDaysShort(String days);
-
-  /// No description provided for @alarmOnDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'{date}'**
-  String alarmOnDate(String date);
 
   /// No description provided for @alarmWeekdayShortSat.
   ///
@@ -18659,12 +17003,6 @@ abstract class AppLocalizations {
   /// **'الثعلب رفيق'**
   String get recitationsBrand;
 
-  /// No description provided for @recitationsTagline.
-  ///
-  /// In ar, this message translates to:
-  /// **'استمع بهدوء'**
-  String get recitationsTagline;
-
   /// No description provided for @recitationsSearchHint.
   ///
   /// In ar, this message translates to:
@@ -18676,12 +17014,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استكمل الاستماع'**
   String get recitationsContinue;
-
-  /// No description provided for @recitationsStoppedHere.
-  ///
-  /// In ar, this message translates to:
-  /// **'توقفت هنا'**
-  String get recitationsStoppedHere;
 
   /// No description provided for @recitationsReciters.
   ///
@@ -18700,12 +17032,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استكشف'**
   String get recitationsExplore;
-
-  /// No description provided for @recitationsBySurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'حسب السورة'**
-  String get recitationsBySurah;
 
   /// No description provided for @recitationsFavorites.
   ///
@@ -18796,12 +17122,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابحث عن سورة…'**
   String get recitationsSearchSurah;
-
-  /// No description provided for @recitationsSearchReciter.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث عن قارئ…'**
-  String get recitationsSearchReciter;
 
   /// No description provided for @recitationsDownloadedMark.
   ///
@@ -19289,12 +17609,6 @@ abstract class AppLocalizations {
   /// **'لون الملاحظة'**
   String get moreNotesColor;
 
-  /// No description provided for @moreNotesLabelAdd.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة وسم'**
-  String get moreNotesLabelAdd;
-
   /// No description provided for @moreNotesLabelHint.
   ///
   /// In ar, this message translates to:
@@ -19438,12 +17752,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حساباتك وملفاتك في أمان'**
   String get moreHubVaultSub;
-
-  /// No description provided for @moreHubPasswordSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'مولّد آمن بلا حفظ'**
-  String get moreHubPasswordSub;
 
   /// No description provided for @moreHubBackupSub.
   ///
@@ -19613,35 +17921,17 @@ abstract class AppLocalizations {
   /// **'الثعلب'**
   String get settingsFontSample;
 
-  /// No description provided for @moreHubBirthdayIn.
-  ///
-  /// In ar, this message translates to:
-  /// **'عيد ميلادك بعد {days} يوم'**
-  String moreHubBirthdayIn(String days);
-
   /// No description provided for @moreHubAboutVersion.
   ///
   /// In ar, this message translates to:
   /// **'الثعلب {version}'**
   String moreHubAboutVersion(String version);
 
-  /// No description provided for @moreHubBirthdayToday.
-  ///
-  /// In ar, this message translates to:
-  /// **'عيد ميلادك اليوم'**
-  String get moreHubBirthdayToday;
-
   /// No description provided for @moreHubYesterday.
   ///
   /// In ar, this message translates to:
   /// **'أمس'**
   String get moreHubYesterday;
-
-  /// No description provided for @moreHubAgeSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'عمرك بدقة'**
-  String get moreHubAgeSub;
 
   /// No description provided for @moreNotesAddImage.
   ///

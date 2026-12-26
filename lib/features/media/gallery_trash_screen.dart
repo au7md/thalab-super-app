@@ -10,7 +10,6 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_trash.dart';
 import 'media_events.dart';
-import '../../core/design/thalab_design.dart';
 
 /// شاشة سلة محذوفات المعرض: ما نقله الثعلب لسلة نظام أندرويد، مع
 /// استعادة وحذف نهائي صريح ونسيان سجل. كل عملية تعلن نتيجتها بصدق
@@ -181,7 +180,7 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: GallerySunny.background(context),
+      backgroundColor: ThalabPalette.background(context),
       appBar: AppBar(
         title: Text(l10n.galleryTrashTitle),
         actions: [

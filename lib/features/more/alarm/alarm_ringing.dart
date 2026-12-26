@@ -161,7 +161,6 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final confirm = _parsed.kind == 'confirm';
