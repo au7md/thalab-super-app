@@ -716,9 +716,9 @@ class _AlarmTimeWheelState extends State<AlarmTimeWheel> {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  periodPill(isArabic ? 'ص' : 'AM', false),
+                  periodPill(AppLocalizations.of(context).commonAm, false),
                   const SizedBox(height: 8),
-                  periodPill(isArabic ? 'م' : 'PM', true),
+                  periodPill(AppLocalizations.of(context).commonPm, true),
                 ],
               ),
             ],

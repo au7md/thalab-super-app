@@ -295,7 +295,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }) {
     final primary = Theme.of(context).colorScheme.primary;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    const arDigits = ['١', '٢', '٣'];
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -317,7 +316,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Text(
-                  ar ? arDigits[step - 1] : '$step',
+                  ar ? String.fromCharCode(0x660 + step) : '$step',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,
