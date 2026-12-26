@@ -126,9 +126,11 @@ void main() {
 
   test('لصق الاستيراد له نفس سقف الملف قبل أي فك', () {
     final backup = read('lib/features/more/backup/backup_screen.dart');
-    final cap = backup.indexOf('raw.length > _maxImportBytes');
+    // داخل _restore نفسه: ذكر أسبق في مسار ملف مقيّد الحجم أصلًا.
+    final restore = backup.substring(backup.indexOf('Future<void> _restore'));
+    final cap = restore.indexOf('raw.length > _maxImportBytes');
     expect(cap, greaterThanOrEqualTo(0));
-    expect(cap, lessThan(backup.indexOf('isEncryptedBackupJson(raw)')));
+    expect(cap, lessThan(restore.indexOf('isEncryptedBackupJson(raw)')));
     expect(backup, contains('backupImportTooLarge'));
   });
 
