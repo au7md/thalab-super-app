@@ -7,7 +7,6 @@ import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/rafiq_notifications_service.dart';
 import 'package:thalab_app/core/thalab_hub_service.dart';
 import 'package:thalab_app/features/more/more_registry.dart';
-import 'package:thalab_app/features/more/utilities/quick_utilities.dart';
 
 /// غياب المحذوفات من إعادة بناء «المزيد»: لا مدخل في السجل، ولا
 /// مفتاح يسافر في النسخة الاحتياطية بأي اتجاه، ولا زرع من نسخة
@@ -62,26 +61,20 @@ void main() {
         'alarm',
         'notes',
         'vault',
-        'age',
-        'password',
         'backup',
         'developer',
       ]);
       for (final id in ['student_hub', 'focus', 'qr']) {
         expect(MoreRegistry.byId(id), isNull, reason: id);
       }
-      expect(MoreRegistry.smallTools.map((t) => t.id), ['age', 'password']);
+      // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
+      expect(MoreRegistry.byId('password'), isNull);
+      expect(MoreRegistry.byId('age'), isNull);
       // محلل النصوص محذوف نهائيًا، والملاحظات السريعة مكانه.
       expect(MoreRegistry.byId('text'), isNull);
       for (final id in removedIds) {
         expect(MoreRegistry.byId(id), isNull, reason: id);
       }
-      // الأداتان الصغيرتان فقط بأيقونات موحّدة الأسلوب؛ صدقة
-      // والملاحظات كارتان عاديان في السجل لا داخل ورقة الأدوات.
-      expect(MoreRegistry.smallTools.map((t) => t.icon).toSet(), {
-        QuickUtilitiesSheet.ageIcon,
-        QuickUtilitiesSheet.passwordIcon,
-      });
     },
   );
 

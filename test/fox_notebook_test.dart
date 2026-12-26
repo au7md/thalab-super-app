@@ -164,6 +164,7 @@ void main() {
       var saved = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
       expect(saved.single.trashed, isTrue);
 
+      await tester.pump(const Duration(milliseconds: 1000));
       await tester.tap(find.text('تراجع'));
       await tester.pump(const Duration(milliseconds: 400));
       prefs = await SharedPreferences.getInstance();

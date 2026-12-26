@@ -299,20 +299,6 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
               l10n.errorLogLatest(_formatTime(_items.first['t'] ?? '')),
               style: TextStyle(fontSize: 12.5, color: muted),
             ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.lock_outline_rounded, size: 16, color: muted),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l10n.errorLogPrivacyNote,
-                    style: TextStyle(fontSize: 12, height: 1.5, color: muted),
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
       ),

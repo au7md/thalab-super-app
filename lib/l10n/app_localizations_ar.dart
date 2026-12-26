@@ -2433,6 +2433,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه النسخة المشفّرة من إصدار أحدث — حدّث التطبيق ثم حاول مجددًا';
 
   @override
+  String get commonCopy => 'نسخ النتيجة';
+
+  @override
   String get commonShare => 'مشاركة';
 
   @override
@@ -2440,6 +2443,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickPasswordTitle => 'مولد كلمات المرور';
+
+  @override
+  String get passwordNotStored =>
+      'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.';
 
   @override
   String get videoStudioTitle => 'استوديو تحرير الفيديو';
@@ -3806,6 +3813,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get moreToolVaultSubtitle =>
       'ملاحظات وصور وملفات وكبسولات — رقم سري واحد';
+
+  @override
+  String get moreToolPasswordSubtitle => 'مولّد كلمات قوية';
 
   @override
   String get moreToolBackupTitle => 'النسخ الاحتياطي';
@@ -6445,7 +6455,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifChannelBirthdayName => 'عيد الميلاد - الثعلب';
 
   @override
+  String get passwordStrengthWeak => 'ضعيفة';
+
+  @override
+  String get passwordStrengthMedium => 'متوسطة';
+
+  @override
+  String get passwordStrengthStrong => 'قوية';
+
+  @override
   String get passwordStrengthVeryStrong => 'قوية جداً';
+
+  @override
+  String passwordStrengthTitle(String strength, int bits) {
+    return 'قوة كلمة المرور: $strength  (إنتروبيا ≈ $bits بت)';
+  }
+
+  @override
+  String passwordStrengthSemantics(String strength, int bits) {
+    return 'قوة كلمة المرور $strength، إنتروبيا $bits بت';
+  }
+
+  @override
+  String get passwordGenerateNew => 'توليد جديد';
+
+  @override
+  String passwordLengthChars(int length) {
+    return '$length حرف';
+  }
+
+  @override
+  String passwordLengthSemantics(int length) {
+    return 'طول كلمة المرور $length حرف';
+  }
+
+  @override
+  String passwordLengthLabel(int length) {
+    return 'الطول: $length حرف';
+  }
+
+  @override
+  String get passwordUpper => 'أحرف كبيرة (A-Z)';
+
+  @override
+  String get passwordLower => 'أحرف صغيرة (a-z)';
+
+  @override
+  String get passwordNumbers => 'أرقام (0-9)';
+
+  @override
+  String get passwordSymbols => 'رموز خاصة (!@#\$)';
 
   @override
   String get passwordExcludeAmbiguous => 'استبعاد الأحرف المتشابهة (O 0 l 1 I)';
@@ -8684,6 +8743,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqiTasbihPhrase8 => 'لا حول ولا قوة إلا بالله';
 
   @override
+  String get passwordClipboardClears => 'ستُمسح من الحافظة بعد دقيقة';
+
+  @override
   String get pocketExport => 'تصدير مشفر للخزنة';
 
   @override
@@ -8825,16 +8887,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.';
 
   @override
-  String get moreNotesTitle => 'ملاحظات سريعة';
+  String get moreNotesTitle => 'دفتر الثعلب';
 
   @override
-  String get moreNotesSubtitle => 'ملاحظة بضغطة وتثبيت الأهم';
+  String get moreNotesSubtitle => 'أوراقك منظمة، صورة ورسم وصوت';
 
   @override
-  String get moreNotesEmpty => 'لا ملاحظات بعد';
+  String get moreNotesEmpty => 'دفترك فاضي لسه';
 
   @override
-  String get moreNotesEmptyHint => 'اكتب أول ملاحظة وستبقى هنا على جهازك';
+  String get moreNotesEmptyHint => 'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك';
 
   @override
   String get moreNotesHint => 'اكتب ملاحظتك...';
@@ -8915,7 +8977,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح';
 
   @override
-  String get moreNotesComposerHint => 'اكتب ما لا تريد نسيانه…';
+  String get moreNotesComposerHint => 'ورقة جديدة…';
 
   @override
   String get moreNotesDeleted => 'حُذفت الملاحظة';
@@ -10132,7 +10194,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreHubAlarmSub => 'إيقاظ هادي قبل الفجر';
 
   @override
-  String get moreHubNotesSub => 'ملوّنة ومثبّتة وتذكيرات';
+  String get moreHubNotesSub => 'أوراق وصور ورسم وصوت';
 
   @override
   String get moreHubVaultSub => 'حساباتك وملفاتك في أمان';

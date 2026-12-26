@@ -25,11 +25,12 @@ void main() {
     }
     Size sizeOf(String id) =>
         tester.getSize(find.byKey(ValueKey('more-tool-$id')));
-    // منبّه/ملاحظات وكلمات مرور/عمر: كل زوج نفس الحجم حرفيًا.
+    // منبّه/ملاحظات: الزوج نفس الحجم حرفيًا. كلمات المرور
+    // محذوفة وحاسبة العمر داخل الملف الشخصي فلا بطاقة لهما.
     expect(sizeOf('alarm').width, closeTo(sizeOf('notes').width, 0.5));
     expect(sizeOf('alarm').height, closeTo(sizeOf('notes').height, 0.5));
-    expect(sizeOf('password').width, closeTo(sizeOf('age').width, 0.5));
-    expect(sizeOf('password').height, closeTo(sizeOf('age').height, 0.5));
+    expect(find.byKey(const ValueKey('more-tool-password')), findsNothing);
+    expect(find.byKey(const ValueKey('more-tool-age')), findsNothing);
     // الخزنة والنسخ وحول التطبيق بعرض الصف كله.
     expect(sizeOf('vault').width, greaterThan(sizeOf('alarm').width * 1.8));
     expect(sizeOf('backup').width, closeTo(sizeOf('vault').width, 0.5));

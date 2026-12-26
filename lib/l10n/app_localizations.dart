@@ -4330,6 +4330,12 @@ abstract class AppLocalizations {
   /// **'هذه النسخة المشفّرة من إصدار أحدث — حدّث التطبيق ثم حاول مجددًا'**
   String get backupUnsupportedEncrypted;
 
+  /// No description provided for @commonCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ النتيجة'**
+  String get commonCopy;
+
   /// No description provided for @commonShare.
   ///
   /// In ar, this message translates to:
@@ -4347,6 +4353,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مولد كلمات المرور'**
   String get quickPasswordTitle;
+
+  /// No description provided for @passwordNotStored.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.'**
+  String get passwordNotStored;
 
   /// No description provided for @videoStudioTitle.
   ///
@@ -6664,6 +6676,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملاحظات وصور وملفات وكبسولات — رقم سري واحد'**
   String get moreToolVaultSubtitle;
+
+  /// No description provided for @moreToolPasswordSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مولّد كلمات قوية'**
+  String get moreToolPasswordSubtitle;
 
   /// No description provided for @moreToolBackupTitle.
   ///
@@ -11063,11 +11081,89 @@ abstract class AppLocalizations {
   /// **'عيد الميلاد - الثعلب'**
   String get notifChannelBirthdayName;
 
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيفة'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسطة'**
+  String get passwordStrengthMedium;
+
+  /// No description provided for @passwordStrengthStrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوية'**
+  String get passwordStrengthStrong;
+
   /// No description provided for @passwordStrengthVeryStrong.
   ///
   /// In ar, this message translates to:
   /// **'قوية جداً'**
   String get passwordStrengthVeryStrong;
+
+  /// No description provided for @passwordStrengthTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة كلمة المرور: {strength}  (إنتروبيا ≈ {bits} بت)'**
+  String passwordStrengthTitle(String strength, int bits);
+
+  /// No description provided for @passwordStrengthSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة كلمة المرور {strength}، إنتروبيا {bits} بت'**
+  String passwordStrengthSemantics(String strength, int bits);
+
+  /// No description provided for @passwordGenerateNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'توليد جديد'**
+  String get passwordGenerateNew;
+
+  /// No description provided for @passwordLengthChars.
+  ///
+  /// In ar, this message translates to:
+  /// **'{length} حرف'**
+  String passwordLengthChars(int length);
+
+  /// No description provided for @passwordLengthSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول كلمة المرور {length} حرف'**
+  String passwordLengthSemantics(int length);
+
+  /// No description provided for @passwordLengthLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول: {length} حرف'**
+  String passwordLengthLabel(int length);
+
+  /// No description provided for @passwordUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحرف كبيرة (A-Z)'**
+  String get passwordUpper;
+
+  /// No description provided for @passwordLower.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحرف صغيرة (a-z)'**
+  String get passwordLower;
+
+  /// No description provided for @passwordNumbers.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام (0-9)'**
+  String get passwordNumbers;
+
+  /// No description provided for @passwordSymbols.
+  ///
+  /// In ar, this message translates to:
+  /// **'رموز خاصة (!@#\$)'**
+  String get passwordSymbols;
 
   /// No description provided for @passwordExcludeAmbiguous.
   ///
@@ -14969,6 +15065,12 @@ abstract class AppLocalizations {
   /// **'لا حول ولا قوة إلا بالله'**
   String get rafiqiTasbihPhrase8;
 
+  /// No description provided for @passwordClipboardClears.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُمسح من الحافظة بعد دقيقة'**
+  String get passwordClipboardClears;
+
   /// No description provided for @pocketExport.
   ///
   /// In ar, this message translates to:
@@ -15248,25 +15350,25 @@ abstract class AppLocalizations {
   /// No description provided for @moreNotesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ملاحظات سريعة'**
+  /// **'دفتر الثعلب'**
   String get moreNotesTitle;
 
   /// No description provided for @moreNotesSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'ملاحظة بضغطة وتثبيت الأهم'**
+  /// **'أوراقك منظمة، صورة ورسم وصوت'**
   String get moreNotesSubtitle;
 
   /// No description provided for @moreNotesEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا ملاحظات بعد'**
+  /// **'دفترك فاضي لسه'**
   String get moreNotesEmpty;
 
   /// No description provided for @moreNotesEmptyHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب أول ملاحظة وستبقى هنا على جهازك'**
+  /// **'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك'**
   String get moreNotesEmptyHint;
 
   /// No description provided for @moreNotesHint.
@@ -15410,7 +15512,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreNotesComposerHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب ما لا تريد نسيانه…'**
+  /// **'ورقة جديدة…'**
   String get moreNotesComposerHint;
 
   /// No description provided for @moreNotesDeleted.
@@ -17606,7 +17708,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreHubNotesSub.
   ///
   /// In ar, this message translates to:
-  /// **'ملوّنة ومثبّتة وتذكيرات'**
+  /// **'أوراق وصور ورسم وصوت'**
   String get moreHubNotesSub;
 
   /// No description provided for @moreHubVaultSub.

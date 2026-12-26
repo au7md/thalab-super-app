@@ -47,7 +47,7 @@ void main() {
 
     test('مولّد كلمات المرور لا يلغي مؤقّت المسح عند الإغلاق', () {
       final pw = read(
-        'lib/features/more/utilities/quick_tool_bodies_password.dart',
+        'lib/features/more/vault2/password_generator_screen.dart',
       );
       final dispose = pw.substring(pw.indexOf('void dispose()'));
       expect(

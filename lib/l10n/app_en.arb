@@ -886,9 +886,11 @@
   "backupRestorePasswordBody": "Enter the password you chose when creating this backup. It will not be stored.",
   "backupWrongPassword": "Wrong password or modified file — no data was restored",
   "backupUnsupportedEncrypted": "This encrypted backup is from a newer version — update the app and try again",
+  "commonCopy": "Copy result",
   "commonShare": "Share",
   "commonCopied": "Copied ✓",
   "quickPasswordTitle": "Password generator",
+  "passwordNotStored": "Generated on your device only; never stored, logged, or backed up.",
   "videoStudioTitle": "Video editor studio",
   "videoStudioOpenFailed": "This video could not be opened for editing",
   "videoStudioNoEdits": "There are no edits to save",
@@ -1520,6 +1522,7 @@
   "hubFutureMessageTitle": "Message to the future",
   "moreToolVaultTitle": "The Secret Fox Vault",
   "moreToolVaultSubtitle": "Notes, photos, files, and capsules — one PIN",
+  "moreToolPasswordSubtitle": "Strong password generator",
   "moreToolBackupTitle": "Backup",
   "moreToolBackupSubtitle": "Export and restore your data (excluding the vault)",
   "moreHubThemeLightTooltip": "Light mode",
@@ -3246,7 +3249,61 @@
     }
   },
   "notifChannelBirthdayName": "Birthday - Thalab",
+  "passwordStrengthWeak": "Weak",
+  "passwordStrengthMedium": "Medium",
+  "passwordStrengthStrong": "Strong",
   "passwordStrengthVeryStrong": "Very strong",
+  "passwordStrengthTitle": "Password strength: {strength}  (entropy ≈ {bits} bits)",
+  "@passwordStrengthTitle": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordStrengthSemantics": "Password strength {strength}, entropy {bits} bits",
+  "@passwordStrengthSemantics": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordGenerateNew": "Generate new",
+  "passwordLengthChars": "{length} characters",
+  "@passwordLengthChars": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordLengthSemantics": "Password length {length} characters",
+  "@passwordLengthSemantics": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordLengthLabel": "Length: {length} characters",
+  "@passwordLengthLabel": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordUpper": "Uppercase (A-Z)",
+  "passwordLower": "Lowercase (a-z)",
+  "passwordNumbers": "Numbers (0-9)",
+  "passwordSymbols": "Special symbols (!@#$)",
   "passwordExcludeAmbiguous": "Exclude similar characters (O 0 l 1 I)",
   "percentValue": "{value}%",
   "@percentValue": {
@@ -4620,6 +4677,7 @@
   "rafiqiTasbihPhrase6": "Allahumma salli wa sallim ala nabiyyina Muhammad",
   "rafiqiTasbihPhrase7": "SubhanAllahi wa bihamdih, SubhanAllahil-Azim",
   "rafiqiTasbihPhrase8": "La hawla wa la quwwata illa billah",
+  "passwordClipboardClears": "It will be cleared from the clipboard after a minute",
   "pocketExport": "Encrypted vault export",
   "pocketImport": "Import encrypted vault",
   "profileBio": "Bio",
@@ -4673,10 +4731,10 @@
   "moreSadaqahNotifBody": "A small good-deed idea for today is waiting 🌿",
   "moreSadaqahChannelName": "Ongoing charity reminder",
   "moreSadaqahNote": "No donation collection here — just a small daily good-deed habit, with its data on your device.",
-  "moreNotesTitle": "Quick notes",
-  "moreNotesSubtitle": "A note in one tap, pin what matters",
-  "moreNotesEmpty": "No notes yet",
-  "moreNotesEmptyHint": "Write your first note and it will stay here on your device",
+  "moreNotesTitle": "Fox Notebook",
+  "moreNotesSubtitle": "Your sheets organized, image, drawing and voice",
+  "moreNotesEmpty": "Your notebook is empty",
+  "moreNotesEmptyHint": "Your sheets start here, tap ＋ and pick a sheet type",
   "moreNotesHint": "Write your note...",
   "moreNotesSearchHint": "Search your notes",
   "moreNotesPin": "Pin",
@@ -4721,7 +4779,7 @@
   "moreSadaqahReminderOptional": "Off — turn it on for a daily reminder",
   "moreSadaqahReminderMasterOff": "App notifications are off in Rafiq settings — enable them first",
   "moreSadaqahReminderNoPermission": "Reminder not enabled: notification permission not granted",
-  "moreNotesComposerHint": "Write what you do not want to forget…",
+  "moreNotesComposerHint": "New sheet…",
   "moreNotesDeleted": "Note deleted",
   "moreNotesUndo": "Undo",
   "moreNotesLimit": "You reached {count} notes — delete old ones first",
@@ -5332,7 +5390,7 @@
   "moreProtection": "Your protection",
   "moreYourApp": "Your app",
   "moreHubAlarmSub": "A gentle wake-up before Fajr",
-  "moreHubNotesSub": "Colors, pins and reminders",
+  "moreHubNotesSub": "Sheets, images, drawing and voice",
   "moreHubVaultSub": "Your accounts and files, safe",
   "moreHubBackupSub": "Encrypted, automatic, on your device",
   "moreHubAboutTitle": "About the app",

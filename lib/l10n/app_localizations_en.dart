@@ -2450,6 +2450,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This encrypted backup is from a newer version — update the app and try again';
 
   @override
+  String get commonCopy => 'Copy result';
+
+  @override
   String get commonShare => 'Share';
 
   @override
@@ -2457,6 +2460,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickPasswordTitle => 'Password generator';
+
+  @override
+  String get passwordNotStored =>
+      'Generated on your device only; never stored, logged, or backed up.';
 
   @override
   String get videoStudioTitle => 'Video editor studio';
@@ -3839,6 +3846,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moreToolVaultSubtitle =>
       'Notes, photos, files, and capsules — one PIN';
+
+  @override
+  String get moreToolPasswordSubtitle => 'Strong password generator';
 
   @override
   String get moreToolBackupTitle => 'Backup';
@@ -6477,7 +6487,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifChannelBirthdayName => 'Birthday - Thalab';
 
   @override
+  String get passwordStrengthWeak => 'Weak';
+
+  @override
+  String get passwordStrengthMedium => 'Medium';
+
+  @override
+  String get passwordStrengthStrong => 'Strong';
+
+  @override
   String get passwordStrengthVeryStrong => 'Very strong';
+
+  @override
+  String passwordStrengthTitle(String strength, int bits) {
+    return 'Password strength: $strength  (entropy ≈ $bits bits)';
+  }
+
+  @override
+  String passwordStrengthSemantics(String strength, int bits) {
+    return 'Password strength $strength, entropy $bits bits';
+  }
+
+  @override
+  String get passwordGenerateNew => 'Generate new';
+
+  @override
+  String passwordLengthChars(int length) {
+    return '$length characters';
+  }
+
+  @override
+  String passwordLengthSemantics(int length) {
+    return 'Password length $length characters';
+  }
+
+  @override
+  String passwordLengthLabel(int length) {
+    return 'Length: $length characters';
+  }
+
+  @override
+  String get passwordUpper => 'Uppercase (A-Z)';
+
+  @override
+  String get passwordLower => 'Lowercase (a-z)';
+
+  @override
+  String get passwordNumbers => 'Numbers (0-9)';
+
+  @override
+  String get passwordSymbols => 'Special symbols (!@#\$)';
 
   @override
   String get passwordExcludeAmbiguous =>
@@ -8752,6 +8811,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqiTasbihPhrase8 => 'La hawla wa la quwwata illa billah';
 
   @override
+  String get passwordClipboardClears =>
+      'It will be cleared from the clipboard after a minute';
+
+  @override
   String get pocketExport => 'Encrypted vault export';
 
   @override
@@ -8898,17 +8961,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'No donation collection here — just a small daily good-deed habit, with its data on your device.';
 
   @override
-  String get moreNotesTitle => 'Quick notes';
+  String get moreNotesTitle => 'Fox Notebook';
 
   @override
-  String get moreNotesSubtitle => 'A note in one tap, pin what matters';
+  String get moreNotesSubtitle =>
+      'Your sheets organized, image, drawing and voice';
 
   @override
-  String get moreNotesEmpty => 'No notes yet';
+  String get moreNotesEmpty => 'Your notebook is empty';
 
   @override
   String get moreNotesEmptyHint =>
-      'Write your first note and it will stay here on your device';
+      'Your sheets start here, tap ＋ and pick a sheet type';
 
   @override
   String get moreNotesHint => 'Write your note...';
@@ -8990,7 +9054,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminder not enabled: notification permission not granted';
 
   @override
-  String get moreNotesComposerHint => 'Write what you do not want to forget…';
+  String get moreNotesComposerHint => 'New sheet…';
 
   @override
   String get moreNotesDeleted => 'Note deleted';
@@ -10218,7 +10282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreHubAlarmSub => 'A gentle wake-up before Fajr';
 
   @override
-  String get moreHubNotesSub => 'Colors, pins and reminders';
+  String get moreHubNotesSub => 'Sheets, images, drawing and voice';
 
   @override
   String get moreHubVaultSub => 'Your accounts and files, safe';

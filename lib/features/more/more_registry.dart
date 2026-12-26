@@ -10,12 +10,11 @@ import 'alarm/alarm_screen.dart';
 import 'developer_sheet.dart';
 import 'more_corner_design.dart';
 import 'quick_notes_screen.dart';
-import 'utilities/quick_utilities.dart';
 import '../../core/transitions.dart';
 
 /// عنصر واحد باقٍ في قسم «المزيد» بعد إعادة التنظيم
 /// (تصور 2026-12-25): منبّه الثعلب، ملاحظات سريعة، خزنة
-/// الثعلب السرية، حاسبة العمر، كلمات المرور، النسخ
+/// الثعلب السرية، النسخ
 /// الاحتياطي، عن المطوّر. ركن الطلاب وواحة التركيز ومنشئ
 /// QR خرجوا من «المزيد» نهائيًا فلا مدخل لهم هنا.
 ///
@@ -38,8 +37,6 @@ class MoreTool {
     'alarm' => l10n.moreToolAlarmTitle,
     'notes' => l10n.moreNotesTitle,
     'vault' => l10n.moreToolVaultTitle,
-    'age' => l10n.moreToolAgeTitle,
-    'password' => l10n.moreToolPasswordTitle,
     'backup' => l10n.moreToolBackupTitle,
     'developer' => l10n.settingsAboutDeveloperTitle,
     _ => id,
@@ -49,8 +46,6 @@ class MoreTool {
     'alarm' => l10n.moreToolAlarmSubtitle,
     'notes' => l10n.moreNotesSubtitle,
     'vault' => l10n.moreToolVaultSubtitle,
-    'age' => l10n.moreToolAgeSubtitle,
-    'password' => l10n.moreToolPasswordSubtitle,
     'backup' => l10n.moreToolBackupSubtitle,
     'developer' => l10n.settingsAboutDeveloperSub,
     _ => '',
@@ -63,7 +58,8 @@ Future<void> _push(BuildContext context, Widget page) async {
 
 /// مداخل «المزيد» الباقية فقط، بترتيب ظهورها في التصور
 /// المعتمد: منبّه عريض، ملاحظات عريضة، خزنة عريضة،
-/// عمر/كلمات مرور صفًا، نسخ/مطوّر صفًا أسفل.
+/// نسخ ثم حول التطبيق أسفل. كلمات المرور حُذفت نهائيًا
+/// 2026-12-26 وحاسبة العمر انتقلت داخل الملف الشخصي.
 class MoreRegistry {
   MoreRegistry._();
 
@@ -87,18 +83,6 @@ class MoreRegistry {
       open: (c) => AppRoutes.push(c, AppRoute.vault2),
     ),
     MoreTool(
-      id: 'age',
-      icon: QuickUtilitiesSheet.ageIcon,
-      color: MoreCornerColors.age,
-      open: (c) async => QuickUtilitiesSheet.showAgeCalculator(c),
-    ),
-    MoreTool(
-      id: 'password',
-      icon: QuickUtilitiesSheet.passwordIcon,
-      color: MoreCornerColors.password,
-      open: (c) async => QuickUtilitiesSheet.showPasswordGenerator(c),
-    ),
-    MoreTool(
       id: 'backup',
       icon: Icons.cloud_sync_rounded,
       color: MoreCornerColors.backup,
@@ -118,7 +102,4 @@ class MoreRegistry {
     }
     return null;
   }
-
-  /// الأداتان الصغيرتان وحدهما.
-  static List<MoreTool> get smallTools => [byId('age')!, byId('password')!];
 }
