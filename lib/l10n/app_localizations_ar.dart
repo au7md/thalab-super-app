@@ -10763,4 +10763,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetCustomShortcutsHint => 'اختر ٤ تظهر على الشاشة الرئيسية';
+
+  @override
+  String get settingsThemeModeSub => 'يتغير فورًا بلا تأكيد';
 }

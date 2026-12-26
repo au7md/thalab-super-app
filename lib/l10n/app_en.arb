@@ -5637,5 +5637,6 @@
   "privacyOnDeviceTitle": "Your data on your device",
   "privacyOnDeviceSub": "Backups are your choice, with your password",
   "settingsWidgetsShort": "Widget",
-  "widgetCustomShortcutsHint": "Pick 4 to show on your home screen"
+  "widgetCustomShortcutsHint": "Pick 4 to show on your home screen",
+  "settingsThemeModeSub": "Changes instantly, no confirmation"
 }

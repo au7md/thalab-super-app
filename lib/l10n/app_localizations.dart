@@ -18778,6 +18778,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختر ٤ تظهر على الشاشة الرئيسية'**
   String get widgetCustomShortcutsHint;
+
+  /// No description provided for @settingsThemeModeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتغير فورًا بلا تأكيد'**
+  String get settingsThemeModeSub;
 }
 
 class _AppLocalizationsDelegate

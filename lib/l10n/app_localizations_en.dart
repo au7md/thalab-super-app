@@ -10858,4 +10858,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetCustomShortcutsHint => 'Pick 4 to show on your home screen';
+
+  @override
+  String get settingsThemeModeSub => 'Changes instantly, no confirmation';
 }

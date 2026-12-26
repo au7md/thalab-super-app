@@ -6684,5 +6684,6 @@
   "privacyOnDeviceTitle": "بياناتك على جهازك",
   "privacyOnDeviceSub": "النسخ الاحتياطي باختيارك وبكلمة مرورك",
   "settingsWidgetsShort": "الويدجت",
-  "widgetCustomShortcutsHint": "اختر ٤ تظهر على الشاشة الرئيسية"
+  "widgetCustomShortcutsHint": "اختر ٤ تظهر على الشاشة الرئيسية",
+  "settingsThemeModeSub": "يتغير فورًا بلا تأكيد"
 }
