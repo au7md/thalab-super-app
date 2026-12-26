@@ -6587,6 +6587,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNameHint => 'Leave empty if you do not want a name';
 
   @override
+  String get profileNotebookCardSub => 'Your card in Thalab';
+
+  @override
+  String get profileNameBioTitle => 'Your name and bio';
+
+  @override
+  String profileBirthdayRemaining(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get profileBirthdateLabel => 'Birth date';
+
+  @override
   String get profileMale => 'Male';
 
   @override
@@ -8884,9 +8898,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileBirthdateClear => 'Remove birthday';
 
   @override
-  String get profileIdCard => 'ID card';
-
-  @override
   String get profileIdCardBrand => 'Althalab — ID card';
 
   @override
@@ -8899,18 +8910,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStepPhotoTitle => 'Your photo or your fox';
 
   @override
-  String get profileStepDataTitle => 'Your info';
-
-  @override
   String get profileYourPhoto => 'Your photo';
-
-  @override
-  String get profileIdCardShareable => 'Shareable';
-
-  @override
-  String profileYourFoxMood(String mood) {
-    return 'Your fox: $mood';
-  }
 
   @override
   String get profileBirthdateOptionalHint => 'Optional — add it if you like';
@@ -10215,6 +10215,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubBackupSub => 'Encrypted, automatic, on your device';
+
+  @override
+  String get moreHubAppearanceSub =>
+      'Mode, font, language and home-screen widget';
 
   @override
   String get moreHubAboutTitle => 'About the app';

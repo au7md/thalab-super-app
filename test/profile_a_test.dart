@@ -1,4 +1,5 @@
-// الملف الشخصي «٢ · ثلاث خطوات»: صورتك أو ثعلبك، بياناتك، تفاصيلك،
+// الملف الشخصي «دفترك الأنيق»: كارت غلاف دفتر فوق فيه الاسم وتاريخ
+// الميلاد والمتبقي، وصفحات مسطرة: صورتك أو ثعلبك، اسمك ونبذتك، تفاصيلك،
 // ذكر/أنثى فقط بلا خيار ثالث، وحفظ فعلي ونسخ احتياطي.
 // ignore: deprecated_member_use
 import 'dart:io';
@@ -34,6 +35,7 @@ void main() {
       'profile_bio': 'نبذة قصيرة',
       'profile_mood': 'confident',
       'user_gender': 'male',
+      'profile_birthdate': '1995-03-15',
     });
     await ThalabHubService.instance.init(force: true);
   });
@@ -51,13 +53,16 @@ void main() {
     for (final e in FoxExpression.values) {
       expect(find.text(e.labelFor(ar)), findsWidgets, reason: e.id);
     }
-    expect(find.text(ar.profileBio), findsOneWidget);
-    // ثلاث خطوات مرقّمة، وأول بلاطة «صورتك» من الجهاز.
+    // كارت غلاف الدفتر فوق: الاسم وتاريخ الميلاد والمتبقي ومشاركة.
+    expect(find.text(ar.profileNotebookCardSub), findsOneWidget);
+    expect(find.textContaining('مارس 1995'), findsOneWidget);
+    expect(find.textContaining('متبقي'), findsWidgets);
+    expect(find.text(ar.commonShare), findsOneWidget);
+    // الصفحات المسطرة، وأول بلاطة «صورتك» من الجهاز.
     expect(find.text(ar.profileStepPhotoTitle), findsOneWidget);
-    expect(find.text(ar.profileStepDataTitle), findsOneWidget);
+    expect(find.text(ar.profileNameBioTitle), findsOneWidget);
     expect(find.text(ar.profileDetailsTitle), findsOneWidget);
     expect(find.text(ar.profileYourPhoto), findsOneWidget);
-    expect(find.text(ar.profileIdCardShareable), findsOneWidget);
     // صورة من جهاز المستخدم بمنتقي النظام موجودة فعليًا.
     expect(find.byIcon(Icons.photo_camera_rounded), findsWidgets);
     for (final e in FoxExpression.values) {
@@ -70,10 +75,6 @@ void main() {
 
     await tester.tap(find.text(ar.profileMoodTender).first);
     await tester.pumpAndSettle();
-    expect(
-      find.text(ar.profileYourFoxMood(ar.profileMoodTender)),
-      findsWidgets,
-    );
 
     await tester.ensureVisible(find.text(ar.profileFemale));
     await tester.tap(find.text(ar.profileFemale));

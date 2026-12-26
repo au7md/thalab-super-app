@@ -11243,6 +11243,30 @@ abstract class AppLocalizations {
   /// **'اتركه فارغًا لو لا تريد اسمًا'**
   String get profileNameHint;
 
+  /// No description provided for @profileNotebookCardSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقتك في الثعلب'**
+  String get profileNotebookCardSub;
+
+  /// No description provided for @profileNameBioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك ونبذتك'**
+  String get profileNameBioTitle;
+
+  /// No description provided for @profileBirthdayRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {days} يوم'**
+  String profileBirthdayRemaining(int days);
+
+  /// No description provided for @profileBirthdateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get profileBirthdateLabel;
+
   /// No description provided for @profileMale.
   ///
   /// In ar, this message translates to:
@@ -15197,12 +15221,6 @@ abstract class AppLocalizations {
   /// **'حذف يوم الميلاد'**
   String get profileBirthdateClear;
 
-  /// No description provided for @profileIdCard.
-  ///
-  /// In ar, this message translates to:
-  /// **'كارت التعريف'**
-  String get profileIdCard;
-
   /// No description provided for @profileIdCardBrand.
   ///
   /// In ar, this message translates to:
@@ -15227,29 +15245,11 @@ abstract class AppLocalizations {
   /// **'صورتك أو ثعلبك'**
   String get profileStepPhotoTitle;
 
-  /// No description provided for @profileStepDataTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'بياناتك'**
-  String get profileStepDataTitle;
-
   /// No description provided for @profileYourPhoto.
   ///
   /// In ar, this message translates to:
   /// **'صورتك'**
   String get profileYourPhoto;
-
-  /// No description provided for @profileIdCardShareable.
-  ///
-  /// In ar, this message translates to:
-  /// **'قابل للمشاركة'**
-  String get profileIdCardShareable;
-
-  /// No description provided for @profileYourFoxMood.
-  ///
-  /// In ar, this message translates to:
-  /// **'ثعلبك: {mood}'**
-  String profileYourFoxMood(String mood);
 
   /// No description provided for @profileBirthdateOptionalHint.
   ///
@@ -17578,6 +17578,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مشفّر وتلقائي على جهازك'**
   String get moreHubBackupSub;
+
+  /// No description provided for @moreHubAppearanceSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع والخط واللغة وويدجت الشاشة الرئيسية'**
+  String get moreHubAppearanceSub;
 
   /// No description provided for @moreHubAboutTitle.
   ///

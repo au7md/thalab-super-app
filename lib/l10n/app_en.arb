@@ -3341,6 +3341,17 @@
   "profileAddName": "Add your name",
   "profilePersonalName": "Personal name",
   "profileNameHint": "Leave empty if you do not want a name",
+  "profileNotebookCardSub": "Your card in Thalab",
+  "profileNameBioTitle": "Your name and bio",
+  "profileBirthdayRemaining": "{days} days left",
+  "profileBirthdateLabel": "Birth date",
+  "@profileBirthdayRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "profileMale": "Male",
   "profileFemale": "Female",
   "profileSaveChanges": "Save changes",
@@ -4716,22 +4727,11 @@
   "profileDetailsTitle": "Your details",
   "profileBirthdate": "Birthday (optional)",
   "profileBirthdateClear": "Remove birthday",
-  "profileIdCard": "ID card",
   "profileIdCardBrand": "Althalab — ID card",
   "profileIdCardShare": "Share ID card",
   "profileIdCardShareFailed": "Could not share the ID card",
   "profileStepPhotoTitle": "Your photo or your fox",
-  "profileStepDataTitle": "Your info",
   "profileYourPhoto": "Your photo",
-  "profileIdCardShareable": "Shareable",
-  "profileYourFoxMood": "Your fox: {mood}",
-  "@profileYourFoxMood": {
-    "placeholders": {
-      "mood": {
-        "type": "String"
-      }
-    }
-  },
   "profileBirthdateOptionalHint": "Optional — add it if you like",
   "moreSadaqahTitle": "Ongoing charity",
   "moreSadaqahSubtitle": "A good deed whose effect lasts",
@@ -5358,6 +5358,7 @@
   "moreHubNotesSub": "Sheets, images, drawing and voice",
   "moreHubVaultSub": "Your accounts and files, safe",
   "moreHubBackupSub": "Encrypted, automatic, on your device",
+  "moreHubAppearanceSub": "Mode, font, language and home-screen widget",
   "moreHubAboutTitle": "About the app",
   "moreHubAboutSub": "Your calm companion every day",
   "moreHubDeveloperShort": "Developer",

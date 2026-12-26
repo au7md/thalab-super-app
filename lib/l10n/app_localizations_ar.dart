@@ -6554,6 +6554,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNameHint => 'اتركه فارغًا لو لا تريد اسمًا';
 
   @override
+  String get profileNotebookCardSub => 'بطاقتك في الثعلب';
+
+  @override
+  String get profileNameBioTitle => 'اسمك ونبذتك';
+
+  @override
+  String profileBirthdayRemaining(int days) {
+    return 'متبقي $days يوم';
+  }
+
+  @override
+  String get profileBirthdateLabel => 'تاريخ الميلاد';
+
+  @override
   String get profileMale => 'ذكر';
 
   @override
@@ -8815,9 +8829,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileBirthdateClear => 'حذف يوم الميلاد';
 
   @override
-  String get profileIdCard => 'كارت التعريف';
-
-  @override
   String get profileIdCardBrand => 'الثعلب ـ كارت تعريف';
 
   @override
@@ -8830,18 +8841,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileStepPhotoTitle => 'صورتك أو ثعلبك';
 
   @override
-  String get profileStepDataTitle => 'بياناتك';
-
-  @override
   String get profileYourPhoto => 'صورتك';
-
-  @override
-  String get profileIdCardShareable => 'قابل للمشاركة';
-
-  @override
-  String profileYourFoxMood(String mood) {
-    return 'ثعلبك: $mood';
-  }
 
   @override
   String get profileBirthdateOptionalHint => 'اختياري — أضفه لو حابب';
@@ -10127,6 +10127,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreHubBackupSub => 'مشفّر وتلقائي على جهازك';
+
+  @override
+  String get moreHubAppearanceSub =>
+      'الوضع والخط واللغة وويدجت الشاشة الرئيسية';
 
   @override
   String get moreHubAboutTitle => 'حول التطبيق';

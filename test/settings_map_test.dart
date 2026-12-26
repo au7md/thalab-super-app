@@ -162,41 +162,20 @@ void main() {
       LocaleController.instance.locale.value = LocaleController.arabic;
     });
 
-    testWidgets('خمس مجموعات بلا بحث وبلا ملف مكرر', (t) async {
+    testWidgets('المظهر واللغة مباشرة بلا مجموعات وبلا ملف مكرر', (t) async {
       await _pump(t);
       expect(find.byType(TextField), findsNothing);
-      for (final group in [
-        'المظهر واللغة',
-        'الصلاة والأذان',
-        'الإشعارات',
-        'الخصوصية والبيانات',
-        'حول التطبيق',
-      ]) {
-        expect(find.text(group), findsOneWidget, reason: group);
+      expect(find.text('المظهر واللغة'), findsOneWidget);
+      for (final gone in ['الصلاة والأذان', 'الخصوصية والبيانات']) {
+        expect(find.text(gone), findsNothing, reason: gone);
       }
       expect(find.text('الملف الشخصي'), findsNothing);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });
 
-    testWidgets('الصلاة والأذان تفتح مركزها، والإشعارات أذكارها', (t) async {
-      await _pump(t);
-      await t.tap(find.text('الصلاة والأذان'));
-      await t.pumpAndSettle();
-      expect(find.text('مواقيت الصلاة والمؤذن'), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('settings-back')));
-      await t.pumpAndSettle();
-      await t.tap(find.text('الإشعارات'));
-      await t.pumpAndSettle();
-      expect(find.text('الأذكار والتنبيهات اليومية'), findsOneWidget);
-      expect(t.takeException(), isNull);
-      await unmountScreen(t);
-    });
-
     testWidgets('نقاط لون الثيم تعرض كل لون قبل التفعيل', (t) async {
       await _pump(t);
-      await t.tap(find.text('المظهر واللغة'));
-      await t.pumpAndSettle();
       expect(find.text('برتقالي الثعلب'), findsWidgets);
       expect(find.bySemanticsLabel('الأزرق الملكي'), findsOneWidget);
       expect(find.bySemanticsLabel('الياقوتي الدافئ'), findsOneWidget);
@@ -205,26 +184,13 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('حول التطبيق: مطوّر ومشاركة ومصادر وتراخيص وإبلاغ', (t) async {
-      await _pump(t);
-      await t.tap(find.text('حول التطبيق'));
-      await t.pumpAndSettle();
-      expect(find.text('عن المطوّر'), findsOneWidget);
-      expect(find.text('مشاركة التطبيق'), findsOneWidget);
-      expect(find.text('المصادر والحقوق'), findsOneWidget);
-      expect(find.text('التراخيص والإسناد'), findsOneWidget);
-      expect(find.text('بلّغ عن مشكلة'), findsOneWidget);
-      expect(t.takeException(), isNull);
-      await unmountScreen(t);
-    });
-
-    testWidgets('الإنجليزية: المجموعات الخمس موطّنة', (t) async {
+    testWidgets('الإنجليزية: المظهر واللغة موطّنة بلا مجموعات', (t) async {
       await _pump(t, locale: LocaleController.english);
       expect(find.text('Appearance & language'), findsOneWidget);
-      expect(find.text('Prayer & adhan'), findsOneWidget);
-      expect(find.text('Notifications'), findsOneWidget);
-      expect(find.text('Privacy & data'), findsOneWidget);
-      expect(find.text('About the app'), findsOneWidget);
+      expect(find.text('Prayer & adhan'), findsNothing);
+      expect(find.text('Notifications'), findsNothing);
+      expect(find.text('Privacy & data'), findsNothing);
+      expect(find.text('About the app'), findsNothing);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });

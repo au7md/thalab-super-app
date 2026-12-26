@@ -31,12 +31,11 @@ import 'system/report_problem.dart';
 import 'system/update_banner.dart';
 import '../../core/error_log.dart';
 
-/// رئيسية «المزيد» المتكاملة المعتمدة (2026-12-26): عنوان
-/// وزرّا الوضع والإعدادات، ملف شخصي، ثم ثلاثة أقسام فقط —
-/// أدواتك اليومية (منبّه/ملاحظات بحالتهما الحقيقية)، حمايتك
-/// (خزنة عريضة بالثعلب، كلمات مرور/عمر)، تطبيقك (نسخ
-/// احتياطي وبطاقة حول التطبيق بالمطوّر والمشاركة والإبلاغ).
-/// بلا بحث وبلا سطر «يومك»، وبألوان التصميم فاتحًا وليليًا.
+/// رئيسية «المزيد» بشكل ١ المعتمد (2026-12-26): عنوان وزر
+/// الوضع فقط، ملف شخصي، ثم ثلاثة أقسام فقط — أدواتك اليومية
+/// (منبّه/ملاحظات بحالتهما الحقيقية)، حمايتك (خزنة عريضة
+/// بالثعلب)، تطبيقك (المظهر واللغة، النسخ الاحتياطي، حول
+/// التطبيق). بلا ركن/بطاقة إعدادات وبلا بحث وبلا سطر «يومك».
 class MoreHubScreen extends StatefulWidget {
   const MoreHubScreen({super.key});
 
@@ -270,6 +269,20 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     return _digits('${at.day}/${at.month}/${at.year}');
   }
 
+  /// حالة بطاقة المظهر واللغة الحقيقية: الوضع الحالي واسم
+  /// الخط المرح، كما في شكل ١ المعتمد.
+  String _appearanceState(AppLocalizations l10n) {
+    final theme = ThemeController.instance;
+    final mode = theme.isDark ? l10n.themeDark : l10n.themeLight;
+    final plainMode = mode
+        .replaceAll(RegExp(r'[^\p{L}\p{N} ]', unicode: true), '')
+        .trim();
+    final font = theme.font.value == ThalabFont.readexPro
+        ? l10n.onboardingFontWaraqa
+        : l10n.onboardingFontAsil;
+    return '$plainMode · ${font.split(' ').last}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -409,6 +422,23 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 const SizedBox(height: 11),
                 enter(
                   _MoreToolCard(
+                    key: const ValueKey('more-tool-appearance'),
+                    dark: dark,
+                    light: const [Color(0xFFE7DDFF), Color(0xFFCDBCF7)],
+                    darkColors: const [Color(0xFF3A2A63), Color(0xFF2B1F4D)],
+                    foreground: dark
+                        ? const Color(0xFFE7DDFF)
+                        : const Color(0xFF3D2470),
+                    icon: Icons.dark_mode_rounded,
+                    title: l10n.settingsGroupAppearanceLanguage,
+                    subtitle: l10n.moreHubAppearanceSub,
+                    state: _appearanceState(l10n),
+                    onTap: () => _pushAndRefresh(const AppSettingsScreen()),
+                  ),
+                ),
+                const SizedBox(height: 11),
+                enter(
+                  _MoreToolCard(
                     key: const ValueKey('more-tool-backup'),
                     dark: dark,
                     light: const [Color(0xFFDCEFFB), Color(0xFFB7DCF7)],
@@ -448,8 +478,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     );
   }
 
-  /// العنوان وزرّان فقط كما في التصميم: الوضع فاتح/ليلي،
-  /// ثم الإعدادات في الطرف. المشاركة داخل بطاقة حول التطبيق.
+  /// العنوان وزر الوضع فاتح/ليلي فقط كما في شكل ١: لا ترس
+  /// إعدادات فوق، فالمظهر واللغة بطاقة في «تطبيقك».
   Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(
@@ -476,14 +506,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               onTap: () => ThemeController.instance.toggle(),
             );
           },
-        ),
-        const SizedBox(width: 7),
-        _shortcut(
-          context,
-          key: const ValueKey('more-shortcut-settings'),
-          icon: Icons.tune_rounded,
-          tooltip: l10n.commonSettings,
-          onTap: () => _pushAndRefresh(const AppSettingsScreen()),
         ),
       ],
     );

@@ -42,10 +42,10 @@ void main() {
     expect(main, contains('tab == 3 && VaultVisibility.hidden.value'));
     expect(main, contains('_openScreen(const Vault2Screen())'));
 
-    final settings = File('lib/features/more/system/app_settings_screen.dart')
+    final settings = File('lib/features/more/vault2/vault2_browse_part.dart')
         .readAsStringSync();
     expect(settings, contains('settingsVaultHidden'));
-    expect(settings, contains('_setVaultHidden'));
+    expect(settings, contains('VaultVisibility.setHidden'));
 
     final backup = libSource('lib/core/backup_prefs.dart');
     expect(backup, contains("'vault_hidden_from_more'"));

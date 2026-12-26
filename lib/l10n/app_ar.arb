@@ -4309,6 +4309,17 @@
   "profileAddName": "أضف اسمك",
   "profilePersonalName": "الاسم الشخصي",
   "profileNameHint": "اتركه فارغًا لو لا تريد اسمًا",
+  "profileNotebookCardSub": "بطاقتك في الثعلب",
+  "profileNameBioTitle": "اسمك ونبذتك",
+  "profileBirthdayRemaining": "متبقي {days} يوم",
+  "profileBirthdateLabel": "تاريخ الميلاد",
+  "@profileBirthdayRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "profileMale": "ذكر",
   "profileFemale": "أنثى",
   "profileSaveChanges": "حفظ التغييرات",
@@ -5763,22 +5774,11 @@
   "profileDetailsTitle": "تفاصيلك",
   "profileBirthdate": "يوم الميلاد (اختياري)",
   "profileBirthdateClear": "حذف يوم الميلاد",
-  "profileIdCard": "كارت التعريف",
   "profileIdCardBrand": "الثعلب ـ كارت تعريف",
   "profileIdCardShare": "مشاركة كارت التعريف",
   "profileIdCardShareFailed": "تعذّرت مشاركة كارت التعريف",
   "profileStepPhotoTitle": "صورتك أو ثعلبك",
-  "profileStepDataTitle": "بياناتك",
   "profileYourPhoto": "صورتك",
-  "profileIdCardShareable": "قابل للمشاركة",
-  "profileYourFoxMood": "ثعلبك: {mood}",
-  "@profileYourFoxMood": {
-    "placeholders": {
-      "mood": {
-        "type": "String"
-      }
-    }
-  },
   "profileBirthdateOptionalHint": "اختياري — أضفه لو حابب",
   "moreSadaqahTitle": "صدقة جارية",
   "moreSadaqahSubtitle": "عمل خير يستمر أثره",
@@ -6405,6 +6405,7 @@
   "moreHubNotesSub": "أوراق وصور ورسم وصوت",
   "moreHubVaultSub": "حساباتك وملفاتك في أمان",
   "moreHubBackupSub": "مشفّر وتلقائي على جهازك",
+  "moreHubAppearanceSub": "الوضع والخط واللغة وويدجت الشاشة الرئيسية",
   "moreHubAboutTitle": "حول التطبيق",
   "moreHubAboutSub": "رفيقك الهادي كل يوم",
   "moreHubDeveloperShort": "المطوّر",

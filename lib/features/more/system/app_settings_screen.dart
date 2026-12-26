@@ -1,13 +1,11 @@
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
-import '../../../core/app_routes.dart';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/app_info.dart';
 import '../../../core/design/thalab_design.dart';
 import '../../../core/haptics.dart';
 import '../../../core/locale_controller.dart';
@@ -22,30 +20,23 @@ import '../../../core/vault_visibility.dart';
 import '../../../home_widgets/widget_customization.dart';
 import '../../../home_widgets/widget_snapshot_service.dart';
 import '../../../l10n/app_localizations.dart';
-import '../developer_sheet.dart';
-import '../licenses_screen.dart';
 import '../more_corner_design.dart';
-import '../more_hub_widgets.dart';
-import '../../rafiq/prayer_times_ui.dart';
-import 'report_problem.dart';
-import '../sources_rights_screen.dart';
-import 'update_banner.dart';
 import 'widget_customization_screen.dart';
 import '../../../core/transitions.dart';
 
 part 'app_settings_appearance_part.dart';
 
-/// الإعدادات المعتمدة (2026-12-26): خمس مجموعات فقط في
-/// بطاقة واحدة بصفوف صغيرة وحالة حقيقية قبل الفتح — المظهر
-/// واللغة، الصلاة والأذان، الإشعارات، الخصوصية والبيانات،
-/// حول التطبيق — وكل مجموعة شاشة لوحدها. بلا بحث. كل تغيير
-/// كبير اختيار معلّق لا يُفعَّل إلا بالتأكيد، وبلا «حسب
-/// الجهاز». إعدادات كل قسم جوه قسمه، وما يعيش في شاشة أخرى
-/// يوصَل إليه برابط لشاشته الأصلية بلا نسخ حالة.
+/// شاشة «المظهر واللغة» بشكل ١ المعتمد (2026-12-26): لا ركن
+/// إعدادات ولا قائمة مجموعات؛ هذه الشاشة للمظهر واللغة وويدجت
+/// الشاشة الرئيسية وتقليل الحركة والاهتزاز وإعادة الضبط فقط.
+/// باقي الإعدادات في أقسامها الأصلية بلا ضياع: الصلاة والأذان
+/// والإشعارات في مركز الإشعارات، حماية/إخفاء الخزنة داخل
+/// الخزنة، النسخ في بطاقته، وفحص التحديث داخل حول التطبيق.
+/// كل تغيير كبير اختيار معلّق لا يُفعَّل إلا بالتأكيد.
 class AppSettingsScreen extends StatefulWidget {
   const AppSettingsScreen({super.key, this.section});
 
-  /// المجموعة المفتوحة؛ غيابها يعني قائمة المجموعات الخمس.
+  /// توافق مع مداخل قديمة: الشاشة دائمًا المظهر واللغة.
   final SettingsSection? section;
 
   @override
@@ -53,13 +44,7 @@ class AppSettingsScreen extends StatefulWidget {
 }
 
 class _AppSettingsScreenState extends State<AppSettingsScreen> {
-  bool _notifMaster = true;
-  bool _followRinger = true;
   bool _haptic = true;
-  bool _vaultSecure = true;
-  bool _vaultHidden = false;
-  bool _updateCheck = true;
-  String _cityLabel = '';
 
   /// لون التمييز المعروض في المعاينة ولم يُفعَّل بعد: النقر على
   /// مصغّرة يعاين فقط، وزر التفعيل وحده يطبّق — فلا يتغير التطبيق
@@ -69,7 +54,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   ThalabFont? _pendingFont;
   Locale? _pendingLocale;
   double? _pendingTextScale;
-  UpdateCheckResult? _updateResult;
 
   @override
   void initState() {
@@ -81,55 +65,27 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _notifMaster = prefs.getBool('notif_master_enabled') ?? true;
-      _followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
       _haptic = prefs.getBool('settings_haptic') ?? true;
-      _vaultSecure = prefs.getBool(ScreenSecure.prefKey) ?? true;
-      _vaultHidden = prefs.getBool(VaultVisibility.prefKey) ?? false;
-      _cityLabel = prefs.getString('saved_loc_name') ?? '';
     });
-    final updateCheck = await UpdateChecker.isEnabled();
-    if (mounted) setState(() => _updateCheck = updateCheck);
   }
 
   Future<void> _setMaster(bool v) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('notif_master_enabled', v);
-    if (mounted) setState(() => _notifMaster = v);
     RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   Future<void> _setFollowRinger(bool v) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('adhan_follow_ringer', v);
-    if (mounted) setState(() => _followRinger = v);
     RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
-  Future<void> _setVaultSecure(bool v) async {
-    await ScreenSecure.setEnabled(v);
-    if (mounted) setState(() => _vaultSecure = v);
-  }
+  Future<void> _setVaultSecure(bool v) => ScreenSecure.setEnabled(v);
 
-  Future<void> _setVaultHidden(bool v) async {
-    await VaultVisibility.setHidden(v);
-    if (mounted) setState(() => _vaultHidden = v);
-  }
+  Future<void> _setVaultHidden(bool v) => VaultVisibility.setHidden(v);
 
-  Future<void> _setUpdateCheck(bool v) async {
-    await UpdateChecker.setEnabled(v);
-    if (mounted) setState(() => _updateCheck = v);
-  }
-
-  /// فحص يدوي صريح بطلب المستخدم: يشتغل حتى لو الفحص التلقائي مقفول،
-  /// ويعرض حالته بصدق (بيفحص/أحدث نسخة/فيه تحديث/فشل) بدل الصمت.
-  Future<void> _checkUpdateNow() async {
-    setState(
-      () => _updateResult = const UpdateCheckResult(UpdateCheckState.checking),
-    );
-    final result = await UpdateChecker.check(force: true);
-    if (mounted) setState(() => _updateResult = result);
-  }
+  Future<void> _setUpdateCheck(bool v) => UpdateChecker.setEnabled(v);
 
   /// إعادة ضبط عملية لكل ما يعيش في هذه الشاشة لقيمه
   /// الافتراضية، بعد تأكيد صريح، وبلا مساس بالبيانات أو اللغة
@@ -176,7 +132,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       _pendingMode = null;
       _pendingFont = null;
       _pendingTextScale = null;
-      _updateResult = null;
     });
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.settingsResetDone)));
@@ -210,22 +165,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   /// الفاتح والداكن؛ اختيار الأخضر يلوّن الإعدادات كلها
   /// أخضر فور التأكيد لا مجموعة المظهر وحدها.
   /// لون أيقونة كل مجموعة كما في التصميم المعتمد.
-  Color _sectionAccent(SettingsSection section) => switch (section) {
-    SettingsSection.appearanceLanguage => const Color(0xFF5B3F8F),
-    SettingsSection.prayerAdhan => const Color(0xFF2E7D32),
-    SettingsSection.notifications => const Color(0xFF9A6C14),
-    SettingsSection.privacyData => const Color(0xFF14705E),
-    SettingsSection.about => const Color(0xFF1D6FB8),
-  };
-
-  /// خلفية أيقونة المجموعة الفاتحة كما في التصميم.
-  Color _sectionIconBg(SettingsSection section) => switch (section) {
-    SettingsSection.appearanceLanguage => const Color(0xFFE4D8F7),
-    SettingsSection.prayerAdhan => const Color(0xFFCFE8C9),
-    SettingsSection.notifications => const Color(0xFFF6DDAE),
-    SettingsSection.privacyData => const Color(0xFFBFE6DD),
-    SettingsSection.about => const Color(0xFFC4DEF2),
-  };
+  Color _sectionAccent(SettingsSection section) => const Color(0xFF5B3F8F);
 
   Widget _valuePill(String label, Color accent) {
     accent = ThalabPalette.identity(context, accent);
@@ -380,39 +320,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     );
   }
 
-  Widget _updateCheckRow(AppLocalizations l10n) {
-    final result = _updateResult;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: result?.state == UpdateCheckState.checking
-                ? null
-                : _checkUpdateNow,
-            icon: const Icon(Icons.system_update_rounded, size: 18),
-            label: Text(l10n.updateCheckNow),
-          ),
-        ),
-        if (result != null)
-          UpdateBanner.status(
-            state: result.state,
-            version: result.version,
-            onRetry: _checkUpdateNow,
-            onDismiss:
-                result.state == UpdateCheckState.available &&
-                    result.version != null
-                ? () async {
-                    await UpdateChecker.dismiss(result.version!);
-                    if (mounted) setState(() => _updateResult = null);
-                  }
-                : () => setState(() => _updateResult = null),
-          ),
-      ],
-    );
-  }
-
   String _textSizeLabel(AppLocalizations l10n, double scale) {
     final labels = [
       l10n.settingsTextSizeSmall,
@@ -430,58 +337,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     return labels[best];
   }
 
-  // ---------------------------------------------------------- المجموعات الخمس
-  String _sectionTitle(AppLocalizations l10n, SettingsSection section) =>
-      switch (section) {
-        SettingsSection.appearanceLanguage =>
-          l10n.settingsGroupAppearanceLanguage,
-        SettingsSection.prayerAdhan => l10n.settingsGroupPrayerAdhan,
-        SettingsSection.notifications => l10n.settingsNotificationsGroup,
-        SettingsSection.privacyData => l10n.settingsGroupPrivacyData,
-        SettingsSection.about => l10n.settingsAboutGroup,
-      };
-
-  String _sectionSub(AppLocalizations l10n, SettingsSection section) =>
-      switch (section) {
-        SettingsSection.appearanceLanguage =>
-          l10n.settingsGroupAppearanceLanguageSub,
-        SettingsSection.prayerAdhan => l10n.settingsGroupPrayerAdhanSub,
-        SettingsSection.notifications => l10n.settingsGroupNotificationsSub2,
-        SettingsSection.privacyData => l10n.settingsGroupPrivacyDataSub,
-        SettingsSection.about => l10n.settingsGroupAboutSub2,
-      };
-
-  IconData _sectionIcon(SettingsSection section) => switch (section) {
-    SettingsSection.appearanceLanguage => Icons.dark_mode_rounded,
-    SettingsSection.prayerAdhan => Icons.mosque_rounded,
-    SettingsSection.notifications => Icons.notifications_rounded,
-    SettingsSection.privacyData => Icons.shield_rounded,
-    SettingsSection.about => Icons.info_outline_rounded,
-  };
-
-  /// حالة المجموعة الحقيقية قبل فتحها كما في التصميم.
-  String _sectionChip(AppLocalizations l10n, SettingsSection section) {
-    final theme = ThemeController.instance;
-    return switch (section) {
-      SettingsSection.appearanceLanguage =>
-        '${_plainLabel(theme.mode.value == ThemeMode.dark ? l10n.themeDark : l10n.themeLight)}'
-            ' · ${_fontLabel(l10n, theme.font.value).split(' ').last}',
-      SettingsSection.prayerAdhan => _cityChip(l10n),
-      SettingsSection.notifications =>
-        _notifMaster ? l10n.settingsEnabledF : l10n.settingsDisabled,
-      SettingsSection.privacyData => l10n.settingsProtected,
-      SettingsSection.about => AppInfo.version,
-    };
-  }
-
-  String _cityChip(AppLocalizations l10n) {
-    final stored = _cityLabel.trim();
-    final resolved = stored.isEmpty
-        ? offlineCityPresets.first.labelFor(l10n)
-        : resolveLocationLabel(l10n, stored);
-    return resolved.split(RegExp('[\\u060C,]')).first.trim();
-  }
-
+  // ---------------------------------------------------------- المظهر واللغة
   /// بطاقة القائمة الواحدة: سطح شفاف بحدّ هادئ وصفوف مفصولة
   /// بخطوط خفيفة، كما في التصميم فاتحًا وليليًا.
   Widget _cardList(List<Widget> rows) {
@@ -524,307 +380,57 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     );
   }
 
-  Widget _groupRow(AppLocalizations l10n, SettingsSection section) {
-    final dark = ThalabPalette.isDark(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final accent = _sectionAccent(section);
-    return PressableScale(
-      key: ValueKey('settings-group-${section.name}'),
-      onTap: () async {
-        Haptics.selectionClick();
-        await Navigator.of(context).push(
-          ThalabPageRoute<void>(
-            builder: (_) => AppSettingsScreen(section: section),
-          ),
-        );
-        if (mounted) _load();
-      },
-      semanticLabel:
-          '${_sectionTitle(l10n, section)} · ${_sectionChip(l10n, section)}',
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: dark
-                      ? Colors.white.withValues(alpha: 0.11)
-                      : _sectionIconBg(section),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(
-                  _sectionIcon(section),
-                  size: 20,
-                  color: dark ? ThalabPalette.text(context) : accent,
-                ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _sectionTitle(l10n, section),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: ThalabPalette.text(context),
-                        height: 1.4,
-                      ),
-                    ),
-                    Text(
-                      _sectionSub(l10n, section),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: ThalabPalette.text(context)
-                            .withValues(alpha: 0.75),
-                        height: 1.45,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 112),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: dark
-                        ? const Color(0xFF2A3A5F)
-                        : const Color(0xFFF3E2BA),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    _sectionChip(l10n, section),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: dark
-                          ? const Color(0xFFF2E9D8)
-                          : const Color(0xFF6B4A12),
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ),
-              Icon(
-                rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-                size: 16,
-                color: ThalabPalette.text(context).withValues(alpha: 0.5),
-              ),
-            ],
+  List<Widget> _appearanceContent(AppLocalizations l10n) {
+    final accent = _sectionAccent(SettingsSection.appearanceLanguage);
+    return [
+      _appearanceCard(l10n),
+      _languageCard(l10n),
+      _cardList([
+        _navRow(
+          Icons.widgets_rounded,
+          accent,
+          l10n.settingsWidgetsTitle,
+          l10n.settingsWidgetsSub,
+          () => Navigator.of(context).push(
+            ThalabPageRoute<void>(
+              builder: (_) => const WidgetCustomizationScreen(),
+            ),
           ),
         ),
-      ),
-    );
-  }
-
-  List<Widget> _groupContent(AppLocalizations l10n, SettingsSection section) {
-    final accent = _sectionAccent(section);
-    return switch (section) {
-      SettingsSection.appearanceLanguage => [
-        _appearanceCard(l10n),
-        _languageCard(l10n),
-        _cardList([
-          _navRow(
-            Icons.widgets_rounded,
+        ValueListenableBuilder<bool>(
+          valueListenable: ThemeController.instance.reduceMotion,
+          builder: (_, reduceMotion, __) => _switchRow(
+            Icons.motion_photos_off_rounded,
             accent,
-            l10n.settingsWidgetsTitle,
-            l10n.settingsWidgetsSub,
-            () => Navigator.of(context).push(
-              ThalabPageRoute<void>(
-                builder: (_) => const WidgetCustomizationScreen(),
-              ),
-            ),
+            l10n.settingsReduceMotion,
+            l10n.settingsReduceMotionSub,
+            reduceMotion,
+            (v) => ThemeController.instance.setReduceMotion(v),
           ),
-          ValueListenableBuilder<bool>(
-            valueListenable: ThemeController.instance.reduceMotion,
-            builder: (_, reduceMotion, __) => _switchRow(
-              Icons.motion_photos_off_rounded,
-              accent,
-              l10n.settingsReduceMotion,
-              l10n.settingsReduceMotionSub,
-              reduceMotion,
-              (v) => ThemeController.instance.setReduceMotion(v),
-            ),
-          ),
-        ]),
-      ],
-      SettingsSection.prayerAdhan => [
-        _cardList([
-          _navRow(
-            Icons.mosque_rounded,
-            accent,
-            l10n.settingsPrayerCenterTitle,
-            l10n.settingsPrayerCenterSub,
-            () => AppRoutes.pushNotifications(context, tab: 0),
-            valueLabel: _cityChip(l10n),
-          ),
-          _switchRow(
-            Icons.volume_off_rounded,
-            accent,
-            l10n.settingsFollowRinger,
-            l10n.settingsFollowRingerSub,
-            _followRinger,
-            _setFollowRinger,
-          ),
-        ]),
-      ],
-      SettingsSection.notifications => [
-        _cardList([
-          _switchRow(
-            Icons.notifications_rounded,
-            accent,
-            l10n.settingsAllNotifications,
-            l10n.settingsAllNotificationsSub,
-            _notifMaster,
-            _setMaster,
-          ),
-          _navRow(
-            Icons.menu_book_rounded,
-            accent,
-            l10n.settingsAdhkarCenterTitle,
-            l10n.settingsAdhkarCenterSub,
-            () => AppRoutes.pushNotifications(context, tab: 1),
-          ),
-          _switchRow(
-            Icons.vibration_rounded,
-            accent,
-            l10n.settingsHaptics,
-            l10n.settingsHapticsSub,
-            _haptic,
-            _setHaptic,
-            feedback: false,
-          ),
-        ]),
-      ],
-      SettingsSection.privacyData => [
-        _cardList([
-          _navRow(
-            Icons.cloud_sync_rounded,
-            accent,
-            l10n.settingsBackupTitle,
-            l10n.settingsBackupSub,
-            () => AppRoutes.push(context, AppRoute.backup),
-          ),
-          _navRow(
-            Icons.lock_rounded,
-            accent,
-            l10n.settingsVaultOpenTitle,
-            l10n.settingsVaultOpenSub,
-            () => AppRoutes.push(context, AppRoute.vault2),
-          ),
-          _switchRow(
-            Icons.shield_rounded,
-            accent,
-            l10n.settingsVaultSecure,
-            l10n.settingsVaultSecureSub,
-            _vaultSecure,
-            _setVaultSecure,
-          ),
-          _switchRow(
-            Icons.visibility_off_rounded,
-            accent,
-            l10n.settingsVaultHidden,
-            l10n.settingsVaultHiddenSub,
-            _vaultHidden,
-            _setVaultHidden,
-          ),
-          _navRow(
-            Icons.restart_alt_rounded,
-            accent,
-            l10n.settingsResetDefaults,
-            l10n.settingsResetDefaultsSub,
-            () => _resetDefaults(l10n),
-          ),
-        ]),
-      ],
-      SettingsSection.about => [
-        _cardList([
-          _navRow(
-            Icons.code_rounded,
-            accent,
-            l10n.settingsAboutDeveloperTitle,
-            l10n.settingsAboutDeveloperSub,
-            () => showDeveloperSheet(context),
-          ),
-          _navRow(
-            Icons.share_rounded,
-            accent,
-            l10n.settingsShareAppTitle,
-            l10n.settingsShareAppSub,
-            () => showShareAppSheet(context),
-          ),
-          _navRow(
-            Icons.verified_user_rounded,
-            accent,
-            l10n.settingsSourcesRightsTitle,
-            l10n.settingsSourcesRightsSub,
-            () => showSourcesRights(context),
-          ),
-          _navRow(
-            Icons.description_rounded,
-            accent,
-            l10n.settingsLicensesTitle,
-            l10n.settingsLicensesSub,
-            () => showThalabLicenses(context),
-          ),
-          _navRow(
-            Icons.support_agent_rounded,
-            accent,
-            l10n.settingsReportTitle,
-            l10n.settingsReportSub,
-            () => showReportProblemSheet(context),
-          ),
-          _navRow(
-            Icons.bug_report_rounded,
-            accent,
-            l10n.settingsErrorLogTitle,
-            l10n.settingsErrorLogSub,
-            () => AppRoutes.push(context, AppRoute.errorLog),
-          ),
-          _switchRow(
-            Icons.system_update_rounded,
-            accent,
-            l10n.settingsUpdateCheck,
-            l10n.settingsUpdateCheckSub,
-            _updateCheck,
-            _setUpdateCheck,
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 49, bottom: 8),
-            child: _updateCheckRow(l10n),
-          ),
-          _organizedRow(
-            icon: Icons.info_outline_rounded,
-            accent: accent,
-            title: l10n.settingsVersionTitle,
-            subtitle: '',
-            trailing: _valuePill(AppInfo.display, accent),
-          ),
-        ]),
-      ],
-    };
+        ),
+        _switchRow(
+          Icons.vibration_rounded,
+          accent,
+          l10n.settingsHaptics,
+          l10n.settingsHapticsSub,
+          _haptic,
+          _setHaptic,
+          feedback: false,
+        ),
+        _navRow(
+          Icons.restart_alt_rounded,
+          accent,
+          l10n.settingsResetDefaults,
+          l10n.settingsResetDefaultsSub,
+          () => _resetDefaults(l10n),
+        ),
+      ]),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final section = widget.section;
     final dark = ThalabPalette.isDark(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
@@ -876,9 +482,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      section == null
-                          ? l10n.commonSettings
-                          : _sectionTitle(l10n, section),
+                      l10n.settingsGroupAppearanceLanguage,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -891,28 +495,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              if (section == null) ...[
-                _cardList([
-                  for (final s in SettingsSection.values) _groupRow(l10n, s),
-                ]),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    l10n.settingsHintSectionOwn,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.85,
-                      color: ThalabPalette.text(context)
-                          .withValues(alpha: 0.85),
-                    ),
-                  ),
-                ),
-              ] else
-                for (final child in _groupContent(l10n, section)) ...[
-                  child,
-                  const SizedBox(height: 8),
-                ],
+              for (final child in _appearanceContent(l10n)) ...[
+                child,
+                const SizedBox(height: 8),
+              ],
             ],
           ),
         ),

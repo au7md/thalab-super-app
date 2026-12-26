@@ -65,7 +65,7 @@ Future<void> _tapVisible(WidgetTester t, Finder finder) async {
 }
 
 Future<void> _openGroup(WidgetTester t, String title) async {
-  await _tapVisible(t, find.text(title).first);
+  // الشاشة تفتح على المظهر واللغة مباشرة بلا قائمة مجموعات.
 }
 
 void main() {
@@ -89,48 +89,16 @@ void main() {
     ThemeController.instance.reduceMotion.value = false;
   });
 
-  testWidgets('لا حسب الجهاز ولا بحث، وخمس مجموعات بحالاتها', (t) async {
+  testWidgets('لا حسب الجهاز ولا بحث ولا مجموعات، المظهر مباشرة', (t) async {
     await _pump(t);
     expect(find.textContaining('حسب النظام'), findsNothing);
     expect(find.textContaining('حسب الجهاز'), findsNothing);
     expect(find.byType(TextField), findsNothing);
-    for (final group in [
-      'المظهر واللغة',
-      'الصلاة والأذان',
-      'الإشعارات',
-      'الخصوصية والبيانات',
-      'حول التطبيق',
-    ]) {
-      expect(find.text(group), findsOneWidget, reason: group);
+    expect(find.text('المظهر واللغة'), findsOneWidget);
+    for (final gone in ['الصلاة والأذان', 'الخصوصية والبيانات']) {
+      expect(find.text(gone), findsNothing, reason: gone);
     }
-    // حالة كل مجموعة قبل فتحها، ومحتواها لا يزحم القائمة.
-    expect(find.text('فاتح · الأصيل'), findsOneWidget);
-    expect(find.text('مفعّلة'), findsOneWidget);
-    expect(find.text('محمية'), findsOneWidget);
-    expect(find.text('1.2.0'), findsOneWidget);
-    expect(find.text('وضع المظهر'), findsNothing);
-    expect(find.textContaining('إعدادات كل قسم جوه قسمه'), findsOneWidget);
-    expect(t.takeException(), isNull);
-    await unmountScreen(t);
-  });
-
-  testWidgets('كل مجموعة شاشة لوحدها والرجوع يرد للقائمة', (t) async {
-    await _pump(t);
-    await _openGroup(t, 'المظهر واللغة');
     expect(find.text('وضع المظهر'), findsOneWidget);
-    await t.scrollUntilVisible(
-      find.text('اللغة'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('اللغة'), findsOneWidget);
-    await t.drag(find.byType(ListView), const Offset(0, 2400));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('settings-back')));
-    await t.pumpAndSettle();
-    expect(find.text('الصلاة والأذان'), findsOneWidget);
-    await _openGroup(t, 'الصلاة والأذان');
-    expect(find.text('مواقيت الصلاة والمؤذن'), findsOneWidget);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });
@@ -199,8 +167,6 @@ void main() {
       size: const Size(880, 2340),
     );
     expect(find.text('Appearance & language'), findsOneWidget);
-    expect(find.text('Dark · Al-Asil'), findsOneWidget);
-    await _tapVisible(t, find.text('Appearance & language'));
     await t.scrollUntilVisible(
       find.text('Language'),
       300,
@@ -208,15 +174,6 @@ void main() {
     );
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('العربية'), findsWidgets);
-    expect(t.takeException(), isNull);
-    await unmountScreen(t);
-  });
-
-  testWidgets('المصادر والحقوق ظاهرة في مجموعة حول التطبيق', (t) async {
-    await _pump(t);
-    await _openGroup(t, 'حول التطبيق');
-    expect(find.text('المصادر والحقوق'), findsOneWidget);
-    expect(find.text('التراخيص والإسناد'), findsOneWidget);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });
@@ -245,7 +202,7 @@ void main() {
     ThemeController.instance.font.value = ThalabFont.readexPro;
     ThemeController.instance.textScale.value = 1.15;
     await _pump(t);
-    await _openGroup(t, 'الخصوصية والبيانات');
+
     await _tapVisible(t, find.text('إعادة ضبط الإعدادات'));
     expect(find.text('إعادة الضبط للافتراضي؟'), findsOneWidget);
     await t.tap(find.text('إعادة ضبط الإعدادات').last);
