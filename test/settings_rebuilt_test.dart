@@ -144,6 +144,9 @@ void main() {
     expect(find.text('تأكيد وتفعيل'), findsNothing);
     expect(find.text('إلغاء'), findsNothing);
 
+    // درج اللغة فوق: نرجع لأعلى القائمة حتى يُبنى من جديد.
+    await t.drag(find.byType(ListView), const Offset(0, 1600));
+    await t.pumpAndSettle();
     await _tapVisible(t, find.text('English').last);
     expect(LocaleController.instance.locale.value, LocaleController.english);
     final prefs = await SharedPreferences.getInstance();
