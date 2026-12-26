@@ -44,7 +44,9 @@ String alarmDaysSummary(AppLocalizations l10n, Set<int> weekdays) {
   final base = contiguous && picked.length > 1
       ? '${alarmWeekdayName(l10n, picked.first)} – '
             '${alarmWeekdayName(l10n, picked.last)}'
-      : picked.map((d) => alarmWeekdayName(l10n, d)).join('، ');
+      : picked
+            .map((d) => alarmWeekdayName(l10n, d))
+            .join(l10n.commonSemanticSeparator);
   final off = [
     for (final d in order)
       if (!weekdays.contains(d)) d,
