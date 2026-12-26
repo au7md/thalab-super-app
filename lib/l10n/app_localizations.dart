@@ -17759,6 +17759,12 @@ abstract class AppLocalizations {
   /// **'مشفّر وتلقائي على جهازك'**
   String get moreHubBackupSub;
 
+  /// No description provided for @moreHubAppearanceSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع والخط واللغة وويدجت الشاشة الرئيسية'**
+  String get moreHubAppearanceSub;
+
   /// No description provided for @moreHubAboutTitle.
   ///
   /// In ar, this message translates to:

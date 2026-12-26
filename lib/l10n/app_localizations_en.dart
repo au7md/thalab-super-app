@@ -10315,6 +10315,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreHubBackupSub => 'Encrypted, automatic, on your device';
 
   @override
+  String get moreHubAppearanceSub =>
+      'Mode, font, language and home-screen widget';
+
+  @override
   String get moreHubAboutTitle => 'About the app';
 
   @override

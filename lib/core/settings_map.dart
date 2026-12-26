@@ -177,13 +177,6 @@ const List<SettingsEntry> kSettingsMap = [
   ),
   // الصلاة والأذان والإشعارات — مفاتيح عامة هنا، والتفاصيل في مركز الإشعارات بتبويباته.
   SettingsEntry(
-    id: 'all_notifications',
-    section: SettingsSection.notifications,
-    destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.notifications,
-    keywords: ['إيقاف التنبيهات', 'كتم', 'mute', 'disable notifications'],
-  ),
-  SettingsEntry(
     id: 'follow_ringer',
     section: SettingsSection.prayerAdhan,
     destination: SettingsDestination.inPlace,
@@ -228,8 +221,7 @@ const List<SettingsEntry> kSettingsMap = [
   SettingsEntry(
     id: 'vault_secure',
     section: SettingsSection.privacyData,
-    destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.privacyData,
+    destination: SettingsDestination.vault,
     keywords: [
       'لقطات الشاشة',
       'الجيب',
@@ -245,8 +237,7 @@ const List<SettingsEntry> kSettingsMap = [
   SettingsEntry(
     id: 'vault_hidden',
     section: SettingsSection.privacyData,
-    destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.privacyData,
+    destination: SettingsDestination.vault,
     keywords: [
       'إخفاء الخزنة',
       'إخفاء الجيب',
@@ -274,9 +265,9 @@ const List<SettingsEntry> kSettingsMap = [
   // موزعة على مجموعاتها الخمس: لا مجموعة «تجربة» منفصلة.
   SettingsEntry(
     id: 'haptics',
-    section: SettingsSection.notifications,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.privacyData,
+    anchor: SettingsAnchor.appearanceLanguage,
     keywords: ['الاهتزاز', 'vibration', 'haptics', 'haptic feedback'],
   ),
   SettingsEntry(
@@ -303,9 +294,9 @@ const List<SettingsEntry> kSettingsMap = [
   // حول التطبيق.
   SettingsEntry(
     id: 'reset_defaults',
-    section: SettingsSection.privacyData,
+    section: SettingsSection.appearanceLanguage,
     destination: SettingsDestination.inPlace,
-    anchor: SettingsAnchor.privacyData,
+    anchor: SettingsAnchor.appearanceLanguage,
     keywords: [
       'إعادة ضبط',
       'الافتراضي',
