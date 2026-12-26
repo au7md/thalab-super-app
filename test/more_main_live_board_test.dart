@@ -31,14 +31,11 @@ void main() {
     seedPreferences();
     await _pumpTall(tester, const MoreHubScreen());
 
-    // زرّان فقط أعلى الصفحة: الوضع والإعدادات، بلا بحث.
-    expect(
-      find.byKey(const ValueKey('more-shortcut-settings')),
-      findsOneWidget,
-    );
+    // زر الوضع فقط أعلى الصفحة، بلا ترس إعدادات وبلا بحث.
+    expect(find.byKey(const ValueKey('more-shortcut-settings')), findsNothing);
     expect(find.byKey(const ValueKey('more-shortcut-share')), findsNothing);
     expect(find.byKey(const ValueKey('more-shortcut-theme')), findsOneWidget);
-    expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.tune_rounded), findsNothing);
     expect(find.byType(TextField), findsNothing);
     expect(find.text('المزيد'), findsOneWidget);
     // بلا AppBar تقليدي.
@@ -58,7 +55,7 @@ void main() {
     expect(find.text('حمايتك'), findsOneWidget);
     expect(find.text('تطبيقك'), findsOneWidget);
     expect(find.text('صندوق الأدوات'), findsNothing);
-    for (final id in ['alarm', 'vault', 'backup', 'developer']) {
+    for (final id in ['alarm', 'vault', 'appearance', 'backup', 'developer']) {
       expect(find.byKey(ValueKey('more-tool-$id')), findsOneWidget, reason: id);
     }
     expect(find.byKey(const ValueKey('more-tool-share')), findsNothing);
@@ -68,10 +65,12 @@ void main() {
     expect(find.text('محلل النصوص'), findsNothing);
     double y(String id) =>
         tester.getTopLeft(find.byKey(ValueKey('more-tool-$id'))).dy;
-    // الترتيب: منبّه عريض وحده، خزنة عريضة، نسخ ثم حول
-    // التطبيق. الدفتر وQR محذوفان والمشاركة داخل حول التطبيق.
+    // الترتيب: منبّه عريض وحده، خزنة عريضة، المظهر واللغة
+    // في تطبيقك، ثم النسخ وحول التطبيق. الدفتر محذوف نهائيًا
+    // والمشاركة داخل حول التطبيق.
     expect(y('vault'), greaterThan(y('alarm')));
-    expect(y('backup'), greaterThan(y('vault')));
+    expect(y('appearance'), greaterThan(y('vault')));
+    expect(y('backup'), greaterThan(y('appearance')));
     expect(find.byKey(const ValueKey('more-about-card')), findsOneWidget);
     expect(find.text('حول التطبيق'), findsOneWidget);
     expect(find.byKey(const ValueKey('more-about-share')), findsOneWidget);
@@ -97,7 +96,7 @@ void main() {
     seedPreferences();
     await ThemeController.instance.setTheme(ThemeMode.light);
     await _pumpTall(tester, const MoreHubScreen());
-    expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.dark_mode_rounded), findsWidgets);
 
     await tester.tap(find.byKey(const ValueKey('more-shortcut-theme')));
     await tester.pump(const Duration(milliseconds: 300));

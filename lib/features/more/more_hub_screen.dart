@@ -31,12 +31,13 @@ import 'system/report_problem.dart';
 import 'system/update_banner.dart';
 import '../../core/error_log.dart';
 
-/// رئيسية «المزيد» المتكاملة المعتمدة (2026-12-26): عنوان
-/// وزرّا الوضع والإعدادات، ملف شخصي، ثم ثلاثة أقسام فقط —
-/// أدواتك اليومية (منبّه الثعلب وحده ببطاقة عريضة)، حمايتك
-/// (خزنة عريضة بالثعلب، كلمات مرور/عمر)، تطبيقك (نسخ
-/// احتياطي وبطاقة حول التطبيق بالمطوّر والمشاركة والإبلاغ).
-/// بلا بحث وبلا سطر «يومك»، وبألوان التصميم فاتحًا وليليًا.
+/// رئيسية «المزيد» بشكل ١ وبلا دفتر (2026-12-26): عنوان
+/// وزر الوضع فقط، ملف شخصي «دفترك الأنيق»، ثم ثلاثة أقسام
+/// فقط — أدواتك اليومية (منبّه الثعلب وحده ببطاقة عريضة:
+/// القادم الحقيقي ووقته وكبسولات التكرار والاهتزاز)، حمايتك
+/// (خزنة عريضة بالثعلب)، تطبيقك (المظهر واللغة، النسخ
+/// الاحتياطي، حول التطبيق). بلا ركن/بطاقة إعدادات وبلا
+/// دفتر ملاحظات وبلا بحث وبلا سطر «يومك».
 class MoreHubScreen extends StatefulWidget {
   const MoreHubScreen({super.key});
 
@@ -53,8 +54,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   /// نسخة أحدث وجدها فحص الشهر التلقائي ولم تُخفَ بعد.
   String? _updateVersion;
 
-  /// حالة البطاقات الحقيقية: المنبّه القادم، معاينة أحدث
-  /// الملاحظات، ووقت آخر نسخة احتياطية. تُقرأ من التفضيلات
+  /// حالة البطاقات الحقيقية: المنبّه القادم ووقت آخر نسخة
+  /// احتياطية. تُقرأ من التفضيلات
   /// مباشرة بلا آثار جانبية (لا استهلاك أحداث منبّه ولا
   /// تثبيت مواعيد من مجرد فتح «المزيد»).
   (FoxAlarm, DateTime)? _nextAlarm;
@@ -138,15 +139,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     (FoxAlarm, DateTime)? next;
     try {
       final rawAlarms = prefs.getString(AlarmService.alarmsKey);
-      final rawSettings = prefs.getString(AlarmService.settingsKey);
-      final settings = AlarmSettings.fromJson(
-        rawSettings == null ? null : jsonDecode(rawSettings),
-      );
       final decoded = rawAlarms == null ? null : jsonDecode(rawAlarms);
       if (decoded is List) {
         for (final alarm
             in decoded.map(FoxAlarm.fromJson).whereType<FoxAlarm>()) {
-          final when = nextAlarmOccurrence(alarm, settings);
+          final when = nextAlarmOccurrence(alarm);
           if (when != null && (next == null || when.isBefore(next.$2))) {
             next = (alarm, when);
           }
@@ -252,6 +249,20 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     return _digits('${at.day}/${at.month}/${at.year}');
   }
 
+  /// حالة بطاقة المظهر واللغة الحقيقية: الوضع الحالي واسم
+  /// الخط المرح، كما في شكل ١ المعتمد.
+  String _appearanceState(AppLocalizations l10n) {
+    final theme = ThemeController.instance;
+    final mode = theme.isDark ? l10n.themeDark : l10n.themeLight;
+    final plainMode = mode
+        .replaceAll(RegExp(r'[^\p{L}\p{N} ]', unicode: true), '')
+        .trim();
+    final font = theme.font.value == ThalabFont.readexPro
+        ? l10n.onboardingFontWaraqa
+        : l10n.onboardingFontAsil;
+    return '$plainMode · ${font.split(' ').last}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -344,6 +355,23 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 const SizedBox(height: 11),
                 enter(
                   _MoreToolCard(
+                    key: const ValueKey('more-tool-appearance'),
+                    dark: dark,
+                    light: const [Color(0xFFE7DDFF), Color(0xFFCDBCF7)],
+                    darkColors: const [Color(0xFF3A2A63), Color(0xFF2B1F4D)],
+                    foreground: dark
+                        ? const Color(0xFFE7DDFF)
+                        : const Color(0xFF3D2470),
+                    icon: Icons.dark_mode_rounded,
+                    title: l10n.settingsGroupAppearanceLanguage,
+                    subtitle: l10n.moreHubAppearanceSub,
+                    state: _appearanceState(l10n),
+                    onTap: () => _pushAndRefresh(const AppSettingsScreen()),
+                  ),
+                ),
+                const SizedBox(height: 11),
+                enter(
+                  _MoreToolCard(
                     key: const ValueKey('more-tool-backup'),
                     dark: dark,
                     light: const [Color(0xFFDCEFFB), Color(0xFFB7DCF7)],
@@ -383,8 +411,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     );
   }
 
-  /// العنوان وزرّان فقط كما في التصميم: الوضع فاتح/ليلي،
-  /// ثم الإعدادات في الطرف. المشاركة داخل بطاقة حول التطبيق.
+  /// العنوان وزر الوضع فاتح/ليلي فقط كما في شكل ١: لا ترس
+  /// إعدادات فوق، فالمظهر واللغة بطاقة في «تطبيقك».
   Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(
@@ -411,14 +439,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               onTap: () => ThemeController.instance.toggle(),
             );
           },
-        ),
-        const SizedBox(width: 7),
-        _shortcut(
-          context,
-          key: const ValueKey('more-shortcut-settings'),
-          icon: Icons.tune_rounded,
-          tooltip: l10n.commonSettings,
-          onTap: () => _pushAndRefresh(const AppSettingsScreen()),
         ),
       ],
     );
@@ -721,16 +741,17 @@ class _AlarmWideCard extends StatelessWidget {
   final (FoxAlarm, DateTime)? next;
   final VoidCallback onTap;
 
+  // كبسولة التكرار بالنموذج الجديد: مرة واحدة، أو مخصص
+  // (أيام محددة أو كل كام يوم بفاصله الحقيقي).
   String _repeatLabel(AppLocalizations l10n, FoxAlarm alarm) =>
       switch (alarm.repeat) {
-        AlarmRepeat.once => l10n.alarmRepeatOnceLong,
-        AlarmRepeat.daily => l10n.alarmRepeatDaily,
-        AlarmRepeat.weekdays => l10n.alarmRepeatWeekdaysLong,
-        AlarmRepeat.custom => l10n.alarmRepeatCustomShort,
-        AlarmRepeat.interval => l10n.alarmRepeatInterval(
-          '${alarm.intervalDays}',
-        ),
-        AlarmRepeat.date => l10n.alarmRepeatDate,
+        AlarmRepeat.once => l10n.alarmRepeatOnce,
+        AlarmRepeat.custom => switch (alarm.customMode) {
+          AlarmCustomMode.days => l10n.alarmRepeatCustom,
+          AlarmCustomMode.interval => l10n.alarmEveryDaysShort(
+            '${alarm.intervalDays}',
+          ),
+        },
       };
 
   @override

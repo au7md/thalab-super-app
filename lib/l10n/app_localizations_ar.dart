@@ -6551,6 +6551,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNameHint => 'اتركه فارغًا لو لا تريد اسمًا';
 
   @override
+  String get profileNotebookCardSub => 'بطاقتك في الثعلب';
+
+  @override
+  String get profileNameBioTitle => 'اسمك ونبذتك';
+
+  @override
+  String profileBirthdayRemaining(int days) {
+    return 'متبقي $days يوم';
+  }
+
+  @override
+  String get profileBirthdateLabel => 'تاريخ الميلاد';
+
+  @override
   String get profileMale => 'ذكر';
 
   @override
@@ -9393,25 +9407,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmNextShort => 'القادم';
 
   @override
-  String get alarmTime => 'الوقت';
-
-  @override
   String get alarmDetails => 'التفاصيل';
 
   @override
   String get alarmNameShort => 'الاسم';
-
-  @override
-  String get alarmRepeatOnceLong => 'مرة واحدة';
-
-  @override
-  String get alarmRepeatWeekdaysLong => 'أيام الأسبوع';
-
-  @override
-  String get alarmRepeatCustomShort => 'مخصص';
-
-  @override
-  String get alarmSleepVacation => 'النوم والإجازة';
 
   @override
   String get alarmNoAlarmsYet => 'لا منبّهات بعد';
@@ -9441,30 +9440,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmSkipHolidaysShort => 'تخطّي العطل';
 
   @override
-  String get alarmSleepGoal => 'هدف النوم';
-
-  @override
-  String get alarmEveryNight => 'كل ليلة';
-
-  @override
   String get alarmSnoozeShort => 'الغفوة';
 
   @override
   String get alarmDuplicateLong => 'نسخ المنبّه';
 
   @override
-  String get alarmCustomSkipShort => 'أيام تخطٍّ خاصة';
-
-  @override
   String get alarmSunriseShort => 'شروق الشاشة';
 
   @override
   String get alarmAwakeDone => 'أنا صحيت ✓';
-
-  @override
-  String alarmHoursShort(String hours) {
-    return '$hours س';
-  }
 
   @override
   String get alarmTitle => 'المنبّه';
@@ -9492,30 +9477,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get alarmProfiles => 'ملفاتي';
-
-  @override
-  String get alarmProfileAll => 'الكل';
-
-  @override
-  String get alarmProfileStudy => 'دراسة';
-
-  @override
-  String get alarmProfileWork => 'شغل';
-
-  @override
-  String get alarmProfileLate => 'سهر';
-
-  @override
-  String get alarmProfileTravel => 'سفر';
-
-  @override
-  String get alarmProfileGeneral => 'عام';
-
-  @override
-  String get alarmEmpty => 'لا منبّهات في هذا الملف بعد';
-
-  @override
   String get alarmNew => 'منبّه جديد';
 
   @override
@@ -9531,30 +9492,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmRepeat => 'التكرار';
 
   @override
-  String get alarmRepeatOnce => 'مرة';
+  String get alarmRepeatOnce => 'مرة واحدة';
 
   @override
   String get alarmRepeatDaily => 'كل يوم';
 
   @override
-  String get alarmRepeatWeekdays => 'أيام الدراسة';
-
-  @override
-  String get alarmRepeatCustom => 'أيام مخصصة';
-
-  @override
-  String alarmRepeatInterval(String days) {
-    return 'كل $days أيام';
-  }
-
-  @override
-  String get alarmRepeatDate => 'تاريخ محدد';
-
-  @override
-  String get alarmIntervalDays => 'الفاصل بالأيام';
-
-  @override
-  String get alarmPickDate => 'اختر التاريخ';
+  String get alarmRepeatCustom => 'مخصص';
 
   @override
   String get alarmWake => 'الاستيقاظ';
@@ -9576,11 +9520,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alarmVibrationPulse => 'نبضات';
-
-  @override
-  String alarmSnoozeMinutes(String minutes) {
-    return 'غفوة $minutes دقائق';
-  }
 
   @override
   String alarmSnoozeMax(String count) {
@@ -9622,29 +9561,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alarmSkippedNext => 'سيُتخطّى الموعد القادم';
-
-  @override
-  String get alarmVacation => 'وضع الإجازة';
-
-  @override
-  String get alarmAddSkipDay => 'إضافة يوم';
-
-  @override
-  String get alarmNoSkipDays => 'لا أيام خاصة بعد';
-
-  @override
-  String get alarmBedtime => 'تذكير النوم';
-
-  @override
-  String get alarmBedtimeTitle => 'وقت النوم';
-
-  @override
-  String alarmBedtimeBody(String time) {
-    return 'منبّهك القادم $time — نوم هادئ';
-  }
-
-  @override
-  String get alarmStatAverage => 'متوسط الاستيقاظ';
 
   @override
   String get alarmSoundMarimbaMorning => 'ماريمبا الصباح';
@@ -9727,25 +9643,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get alarmWeekdayShortSat => 'س';
+  String get alarmWeekdayShortSat => 'سبت';
 
   @override
-  String get alarmWeekdayShortSun => 'ح';
+  String get alarmWeekdayShortSun => 'أحد';
 
   @override
-  String get alarmWeekdayShortMon => 'ن';
+  String get alarmWeekdayShortMon => 'اثن';
 
   @override
-  String get alarmWeekdayShortTue => 'ث';
+  String get alarmWeekdayShortTue => 'ثلا';
 
   @override
-  String get alarmWeekdayShortWed => 'ر';
+  String get alarmWeekdayShortWed => 'أرب';
 
   @override
-  String get alarmWeekdayShortThu => 'خ';
+  String get alarmWeekdayShortThu => 'خمي';
 
   @override
-  String get alarmWeekdayShortFri => 'ج';
+  String get alarmWeekdayShortFri => 'جمع';
 
   @override
   String get alarmSourceNote =>
@@ -10072,6 +9988,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreHubBackupSub => 'مشفّر وتلقائي على جهازك';
+
+  @override
+  String get moreHubAppearanceSub =>
+      'الوضع والخط واللغة وويدجت الشاشة الرئيسية';
 
   @override
   String get moreHubAboutTitle => 'حول التطبيق';
@@ -10491,17 +10411,68 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacyOnDeviceSub => 'النسخ الاحتياطي باختيارك وبكلمة مرورك';
 
   @override
-  String get profileIdCard => 'كارت التعريف';
+  String get alarmEditShort => 'تعديل';
 
   @override
-  String get profileIdCardShareable => 'قابل للمشاركة';
+  String get alarmOptions => 'خيارات';
 
   @override
-  String get profileStepDataTitle => 'بياناتك';
+  String get alarmCustomDays => 'أيام محددة';
 
   @override
-  String profileYourFoxMood(String mood) {
-    return 'ثعلبك: $mood';
+  String get alarmCustomInterval => 'كل كام يوم';
+
+  @override
+  String get alarmIntervalSummary => 'يتكرر بنفس الفاصل من يوم بدايته';
+
+  @override
+  String get alarmDate => 'التاريخ';
+
+  @override
+  String get alarmOnceRings => 'هيرن';
+
+  @override
+  String get alarmNameOnCard => 'كده هيبان اسمه في كارت المنبّه من بره';
+
+  @override
+  String get alarmPresetStudy => 'دراسة';
+
+  @override
+  String get alarmPresetWork => 'شغل';
+
+  @override
+  String get alarmPresetFajrLong => 'منبّه الفجر';
+
+  @override
+  String get alarmPresetMedicine => 'دواء';
+
+  @override
+  String get alarmPresetQiyam => 'قيام الليل';
+
+  @override
+  String get alarmWeekdaySat => 'السبت';
+
+  @override
+  String get alarmWeekdaySun => 'الأحد';
+
+  @override
+  String get alarmWeekdayMon => 'الاثنين';
+
+  @override
+  String get alarmWeekdayTue => 'الثلاثاء';
+
+  @override
+  String get alarmWeekdayWed => 'الأربعاء';
+
+  @override
+  String get alarmWeekdayThu => 'الخميس';
+
+  @override
+  String get alarmWeekdayFri => 'الجمعة';
+
+  @override
+  String alarmDayOff(String day) {
+    return '$day إجازة';
   }
 
   @override

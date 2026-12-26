@@ -195,10 +195,7 @@ Future<void> _bootServices() {
     resyncAdhan: RafiqNotificationsService.instance.resyncFromSavedLocation,
     syncAlarm: () async {
       final alarmBundle = await AlarmService.load();
-      await AlarmService.syncNative(
-        alarms: alarmBundle.alarms,
-        settings: alarmBundle.settings,
-      );
+      await AlarmService.syncNative(alarms: alarmBundle.alarms);
     },
     onError: (label, e, stackTrace) {
       if (label == 'notifications-init') {
@@ -792,8 +789,8 @@ class _MainShellScreenState extends State<MainShellScreen>
             () => _openScreen(const Vault2Screen()),
           ),
           NavQuickAction(
-            l10n.commonSettings,
-            Icons.settings_rounded,
+            l10n.settingsGroupAppearanceLanguage,
+            Icons.dark_mode_rounded,
             const Color(0xFF65594D),
             () => _openScreen(const AppSettingsScreen()),
           ),

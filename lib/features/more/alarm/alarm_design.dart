@@ -41,14 +41,16 @@ class AlarmCard extends StatelessWidget {
   }
 }
 
-/// صف تفاصيل: بلاطة أيقونة وعنوان، وطرفه مفتاح أو سهم،
-/// بلا قيمة مكتوبة كما اعتمد أحمد.
+/// صف تفاصيل: بلاطة أيقونة وعنوان وقيمته الحالية ظاهرة،
+/// وطرفه نقط ••• برتقالية تشتغل شغل السهم كما اعتمد أحمد،
+/// أو مفتاح تبديل.
 class AlarmRow extends StatelessWidget {
   const AlarmRow({
     super.key,
     required this.icon,
     required this.title,
     this.trailing,
+    this.value,
     this.onTap,
     this.onLongPress,
     this.titleColor,
@@ -56,6 +58,9 @@ class AlarmRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final Widget? trailing;
+
+  /// القيمة الحالية مكتوبة بجانب النقط، بلا فتح الصف.
+  final String? value;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final Color? titleColor;
@@ -80,12 +85,22 @@ class AlarmRow extends StatelessWidget {
               ),
             ),
           ),
-          trailing ??
-              Icon(
-                Icons.chevron_left_rounded,
-                size: 20,
-                color: ThalabPalette.muted(context),
+          if (value != null) ...[
+            Flexible(
+              child: Text(
+                value!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: ThalabPalette.muted(context),
+                ),
               ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          trailing ?? const AlarmDots(),
         ],
       ),
     );
@@ -201,6 +216,32 @@ class AlarmPlusButton extends StatelessWidget {
         iconSize: size * 0.52,
         constraints: BoxConstraints.tightFor(width: size, height: size),
         padding: EdgeInsets.zero,
+      ),
+    );
+  }
+}
+
+/// نقط ••• برتقالية في دائرة هادئة: خيارات الصف أو الكارت،
+/// بدل الأسهم في كل المنبّه.
+class AlarmDots extends StatelessWidget {
+  const AlarmDots({super.key, this.size = 36});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = ThalabPalette.isDark(context);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: alarmOrange.withValues(alpha: dark ? 0.20 : 0.14),
+      ),
+      child: Icon(
+        Icons.more_horiz_rounded,
+        size: size * 0.62,
+        color: dark ? const Color(0xFFF6B26B) : alarmOrangeDeep,
       ),
     );
   }
