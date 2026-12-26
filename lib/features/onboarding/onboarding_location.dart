@@ -224,7 +224,7 @@ extension _OnboardingLocation on _OnboardingScreenState {
       selected: selected,
       child: AnimatedContainer(
         duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        height: 62,
+        constraints: const BoxConstraints(minHeight: 62),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: selected
