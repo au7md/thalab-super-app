@@ -70,18 +70,6 @@
             </intent-filter>
         </activity>
 
-        <!-- كاميرا «دفتر الثعلب»: كاميرا النظام تكتب الصورة في
-             كاش التطبيق عبر هذا المزوّد بإذن مؤقت على الرابط وحده،
-             بلا صلاحية CAMERA وبلا كشف أي مسار آخر. -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.notes_fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/notes_file_paths" />
-        </provider>
 
 
         <!-- مستقبلات الإشعارات المجدولة وإعادة جدولتها بعد إعادة التشغيل -->
@@ -284,9 +272,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabNotesWidgetReceiver" android:exported="true" android:label="@string/widget_single_notes_label">
+        <!-- بلاطة دفتر الملاحظات مفردة محذوفة: tombstone يرسم الاختصارات ولا يظهر في المنتقي -->
+        <receiver android:name="com.au7md.thalab_app.ThalabNotesWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_notes_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>
         <!-- بلاطتا طلاب وQR مفردتان محذوفتان: tombstone يرسم الاختصارات ولا يظهر في المنتقي -->
         <receiver android:name="com.au7md.thalab_app.ThalabStudentsSingleWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
@@ -315,11 +304,6 @@
     </application>
 
     <queries>
-        <!-- إملاء «دفتر الثعلب» بـSpeechRecognizer: بدونه رؤية
-             الحزم في أندرويد 11+ تخفي خدمة التعرّف فيبدو غير متاح. -->
-        <intent>
-            <action android:name="android.speech.RecognitionService" />
-        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />

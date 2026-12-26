@@ -53,30 +53,26 @@ void main() {
     'report_problem',
   ];
 
-  test(
-    'السجل للباقي فقط: منبّه/ملاحظات/خزنة/أدوات/نسخ/مطوّر (صدقة في رفيق)',
-    () {
-      // ركن الطلاب وواحة التركيز ومنشئ QR حُذفت نهائيًا بأمر أحمد.
-      expect(MoreRegistry.all.map((t) => t.id), [
-        'alarm',
-        'notes',
-        'vault',
-        'backup',
-        'developer',
-      ]);
-      for (final id in ['student_hub', 'focus', 'qr']) {
-        expect(MoreRegistry.byId(id), isNull, reason: id);
-      }
-      // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
-      expect(MoreRegistry.byId('password'), isNull);
-      expect(MoreRegistry.byId('age'), isNull);
-      // محلل النصوص محذوف نهائيًا، والملاحظات السريعة مكانه.
-      expect(MoreRegistry.byId('text'), isNull);
-      for (final id in removedIds) {
-        expect(MoreRegistry.byId(id), isNull, reason: id);
-      }
-    },
-  );
+  test('السجل للباقي فقط: منبّه/خزنة/نسخ/مطوّر (صدقة في رفيق)', () {
+    // ركن الطلاب وواحة التركيز ومنشئ QR حُذفت نهائيًا بأمر أحمد.
+    expect(MoreRegistry.all.map((t) => t.id), [
+      'alarm',
+      'vault',
+      'backup',
+      'developer',
+    ]);
+    for (final id in ['student_hub', 'focus', 'qr', 'notes']) {
+      expect(MoreRegistry.byId(id), isNull, reason: id);
+    }
+    // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
+    expect(MoreRegistry.byId('password'), isNull);
+    expect(MoreRegistry.byId('age'), isNull);
+    // محلل النصوص ودفتر الملاحظات محذوفان نهائيًا.
+    expect(MoreRegistry.byId('text'), isNull);
+    for (final id in removedIds) {
+      expect(MoreRegistry.byId(id), isNull, reason: id);
+    }
+  });
 
   const blockedKeys = [
     // خزنة قديمة وجديدة

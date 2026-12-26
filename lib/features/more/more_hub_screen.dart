@@ -33,7 +33,7 @@ import '../../core/error_log.dart';
 
 /// رئيسية «المزيد» المتكاملة المعتمدة (2026-12-26): عنوان
 /// وزرّا الوضع والإعدادات، ملف شخصي، ثم ثلاثة أقسام فقط —
-/// أدواتك اليومية (منبّه/ملاحظات بحالتهما الحقيقية)، حمايتك
+/// أدواتك اليومية (منبّه الثعلب وحده ببطاقة عريضة)، حمايتك
 /// (خزنة عريضة بالثعلب، كلمات مرور/عمر)، تطبيقك (نسخ
 /// احتياطي وبطاقة حول التطبيق بالمطوّر والمشاركة والإبلاغ).
 /// بلا بحث وبلا سطر «يومك»، وبألوان التصميم فاتحًا وليليًا.
@@ -58,7 +58,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   /// مباشرة بلا آثار جانبية (لا استهلاك أحداث منبّه ولا
   /// تثبيت مواعيد من مجرد فتح «المزيد»).
   (FoxAlarm, DateTime)? _nextAlarm;
-  int _notesCount = 0;
   DateTime? _lastBackupAt;
 
   /// بايتات صورة الملف مفكوكة مرة واحدة لكل قيمة محفوظة:
@@ -130,7 +129,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   /// قراءة حالات البطاقات من مفاتيح التفضيلات القائمة نفسها
-  /// (منبّه/ملاحظات/نسخ) بفكّ متسامح: أي بيانات تالفة تعني
+  /// (منبّه/نسخ) بفكّ متسامح: أي بيانات تالفة تعني
   /// حالة فارغة صادقة لا تعطلًا ولا أرقامًا مخترعة.
   Future<void> _loadCardStates() async {
     final prefs = await SharedPreferences.getInstance();
@@ -157,31 +156,10 @@ class _MoreHubScreenState extends State<MoreHubScreen>
       ErrorLog.recordSwallowed(e, where: 'more-hub:alarm-state');
     }
 
-    var notesCount = 0;
-    try {
-      final decoded = jsonDecode(
-        prefs.getString('more_quick_notes_v1') ?? '[]',
-      );
-      if (decoded is List) {
-        for (final item in decoded) {
-          if (item is! Map) continue;
-          final text = '${item['text'] ?? item['title'] ?? item['body'] ?? ''}'
-              .trim();
-          final checklist = item['checklist'];
-          if (text.isNotEmpty || (checklist is List && checklist.isNotEmpty)) {
-            notesCount++;
-          }
-        }
-      }
-    } catch (e) {
-      ErrorLog.recordSwallowed(e, where: 'more-hub:notes-count');
-    }
-
     final backupMs = prefs.getInt('last_backup_at_ms');
     if (!mounted) return;
     setState(() {
       _nextAlarm = next;
-      _notesCount = notesCount;
       _lastBackupAt = backupMs == null
           ? null
           : DateTime.fromMillisecondsSinceEpoch(backupMs);
@@ -192,7 +170,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // عند الرجوع لتبويب «المزيد» نحدّث الهوية وحالات البطاقات
-    // (المنبّه/الملاحظات قد تغيّرا في قسميهما).
+    // (المنبّه قد تغيّر في قسمه).
     final active = TickerMode.valuesOf(context).enabled;
     if (active && !_wasActive) {
       _hub.refresh();
@@ -278,7 +256,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final alarm = MoreRegistry.byId('alarm')!;
-    final notes = MoreRegistry.byId('notes')!;
     final vault = MoreRegistry.byId('vault')!;
     final backup = MoreRegistry.byId('backup')!;
     final developer = MoreRegistry.byId('developer')!;
@@ -331,58 +308,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 enter(section(l10n.moreDailyTools)),
                 const SizedBox(height: 11),
                 enter(
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _MoreToolCard(
-                            key: const ValueKey('more-tool-alarm'),
-                            big: true,
-                            dark: dark,
-                            light: const [Color(0xFFDBE4F5), Color(0xFFB9CBE9)],
-                            darkColors: const [
-                              Color(0xFF24365C),
-                              Color(0xFF1A2A4A),
-                            ],
-                            foreground: dark
-                                ? const Color(0xFFEAF0FF)
-                                : const Color(0xFF1D3358),
-                            icon: Icons.alarm_rounded,
-                            title: alarm.titleFor(l10n),
-                            subtitle: l10n.moreHubAlarmSub,
-                            state: next == null
-                                ? l10n.alarmNoNext
-                                : TimeOfDay(
-                                    hour: next.$2.hour,
-                                    minute: next.$2.minute,
-                                  ).format(context),
-                            onTap: () => _openTool(alarm),
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: _MoreToolCard(
-                            key: const ValueKey('more-tool-notes'),
-                            big: true,
-                            dark: dark,
-                            light: const [Color(0xFFFDF0C4), Color(0xFFF7DF9A)],
-                            darkColors: const [
-                              Color(0xFF574A22),
-                              Color(0xFF453A18),
-                            ],
-                            foreground: dark
-                                ? const Color(0xFFFFEEC2)
-                                : const Color(0xFF5C4712),
-                            icon: Icons.description_rounded,
-                            title: notes.titleFor(l10n),
-                            subtitle: l10n.moreHubNotesSub,
-                            state: _digits('$_notesCount'),
-                            onTap: () => _openTool(notes),
-                          ),
-                        ),
-                      ],
-                    ),
+                  _AlarmWideCard(
+                    key: const ValueKey('more-tool-alarm'),
+                    dark: dark,
+                    title: alarm.titleFor(l10n),
+                    next: next,
+                    onTap: () => _openTool(alarm),
                   ),
                 ),
                 const SizedBox(height: 11),
@@ -646,7 +577,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 
 /// بطاقة أداة التصميم المتكامل: تدرّج هادئ بلون القسم،
 /// أيقونة ٣٨ في مربع شفاف، عنوان ووصف، وكبسولة حالة
-/// حقيقية. [big] عمودية (يومية) وغيرها صفّية.
+/// حقيقية، صفّية عريضة.
 class _MoreToolCard extends StatelessWidget {
   const _MoreToolCard({
     super.key,
@@ -659,7 +590,6 @@ class _MoreToolCard extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.state,
-    this.big = false,
   });
 
   final bool dark;
@@ -670,7 +600,6 @@ class _MoreToolCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? state;
-  final bool big;
   final VoidCallback onTap;
 
   Widget _iconBox() => Container(
@@ -733,7 +662,7 @@ class _MoreToolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = Container(
-      constraints: BoxConstraints(minHeight: big ? 88 : 64),
+      constraints: const BoxConstraints(minHeight: 64),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -751,44 +680,208 @@ class _MoreToolCard extends StatelessWidget {
           ),
         ],
       ),
-      child: big
-          ? Stack(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [_iconBox(), const SizedBox(height: 8), _texts()],
-                ),
-                if (state != null)
-                  PositionedDirectional(
-                    top: 0,
-                    end: 0,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 104),
-                      child: _statePill(),
-                    ),
-                  ),
-              ],
-            )
-          : Row(
-              children: [
-                _iconBox(),
-                const SizedBox(width: 9),
-                Expanded(child: _texts()),
-                if (state != null) ...[
-                  const SizedBox(width: 8),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 104),
-                    child: _statePill(),
-                  ),
-                ],
-              ],
+      child: Row(
+        children: [
+          _iconBox(),
+          const SizedBox(width: 9),
+          Expanded(child: _texts()),
+          if (state != null) ...[
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 104),
+              child: _statePill(),
             ),
+          ],
+        ],
+      ),
     );
     return PressableScale(
       onTap: onTap,
       semanticLabel: state == null ? '$title · $subtitle' : '$title · $state',
       child: content,
+    );
+  }
+}
+
+/// بطاقة منبّه الثعلب العريضة وحده في «أدواتك اليومية»
+/// (تصميم بلا دفتر 2026-12-26): أيقونة واسم، القادم
+/// الحقيقي ووقته كبيرًا، كبسولات التكرار والاهتزاز
+/// و«＋ منبّه جديد»، وشمس شروق هادية في الركن.
+class _AlarmWideCard extends StatelessWidget {
+  const _AlarmWideCard({
+    super.key,
+    required this.dark,
+    required this.title,
+    required this.next,
+    required this.onTap,
+  });
+
+  final bool dark;
+  final String title;
+  final (FoxAlarm, DateTime)? next;
+  final VoidCallback onTap;
+
+  String _repeatLabel(AppLocalizations l10n, FoxAlarm alarm) =>
+      switch (alarm.repeat) {
+        AlarmRepeat.once => l10n.alarmRepeatOnceLong,
+        AlarmRepeat.daily => l10n.alarmRepeatDaily,
+        AlarmRepeat.weekdays => l10n.alarmRepeatWeekdaysLong,
+        AlarmRepeat.custom => l10n.alarmRepeatCustomShort,
+        AlarmRepeat.interval => l10n.alarmRepeatInterval(
+          '${alarm.intervalDays}',
+        ),
+        AlarmRepeat.date => l10n.alarmRepeatDate,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final foreground = dark ? const Color(0xFFE6EEFF) : const Color(0xFF1D2C52);
+    final n = next;
+    Widget pill(String label, {bool plus = false}) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: plus
+            ? const Color(0xFFF28C28)
+            : Colors.white.withValues(alpha: dark ? 0.15 : 0.6),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        style: TextStyle(
+          color: plus ? Colors.white : foreground,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          height: 1.35,
+        ),
+      ),
+    );
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: n == null
+          ? '$title · ${l10n.alarmNoNext}'
+          : '$title · ${TimeOfDay(hour: n.$2.hour, minute: n.$2.minute).format(context)}',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 106),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: dark
+                ? const [Color(0xFF26365F), Color(0xFF1A2749)]
+                : const [Color(0xFFDBE7FF), Color(0xFFBCD2FB)],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        ),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              end: -38,
+              bottom: -48,
+              child: Container(
+                width: 92,
+                height: 92,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const RadialGradient(
+                    colors: [Color(0xFFFFB35C), Color(0xFFF28C28)],
+                  ),
+                  color: const Color(0xFFF28C28).withValues(alpha: 0.55),
+                ),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(
+                          alpha: dark ? 0.13 : 0.55,
+                        ),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Icon(
+                        Icons.alarm_rounded,
+                        size: 22,
+                        color: foreground,
+                      ),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: foreground,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              height: 1.4,
+                            ),
+                          ),
+                          Text(
+                            n == null
+                                ? l10n.alarmNoNext
+                                : '${l10n.moreHubAlarmNext} · '
+                                      '${n.$1.label.isEmpty ? l10n.moreHubAlarmSub : n.$1.label}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: foreground.withValues(alpha: 0.82),
+                              fontSize: 11.5,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (n != null)
+                      Text(
+                        TimeOfDay(
+                          hour: n.$2.hour,
+                          minute: n.$2.minute,
+                        ).format(context),
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: foreground,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w900,
+                          height: 1.3,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (n != null) pill(_repeatLabel(l10n, n.$1)),
+                    if (n != null)
+                      pill(
+                        n.$1.vibration == AlarmVibration.off
+                            ? l10n.alarmVibrationOff
+                            : l10n.moreHubAlarmVibrationOn,
+                      ),
+                    pill('＋ ${l10n.alarmNew}', plus: true),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

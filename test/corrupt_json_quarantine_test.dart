@@ -53,7 +53,6 @@ void main() {
     const wired = <String>[
       'lib/features/music/playlist_logic.dart',
       'lib/core/location_places.dart',
-      'lib/features/more/quick_notes_screen.dart',
       'lib/features/media/gallery_trash.dart',
       'lib/features/media/gallery_organize.dart',
       'lib/core/adhkar_progress.dart',

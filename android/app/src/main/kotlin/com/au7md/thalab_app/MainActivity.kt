@@ -172,7 +172,6 @@ class MainActivity : FlutterFragmentActivity() {
         VideoEditChannel.register(flutterEngine, this)
         MediaToolsChannel.register(flutterEngine, this)
         Vault2Picker.register(flutterEngine, this)
-        NotesMediaChannel.register(flutterEngine, this)
         VaultKeystoreChannel.register(flutterEngine, this)
         ThalabWidgetChannel.register(flutterEngine, applicationContext)
         val openPayload = MethodChannel(
@@ -590,7 +589,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val saved = stopAndExportRecordingInternal()
                     result.success(saved)
                 }
-                // «دفتر الثعلب»: إيقاف التسجيل وإعادة مساره المحلي
+                // إيقاف التسجيل وإعادة مساره المحلي
                 // كما هو، بلا تصدير لمجلد الموسيقى وبلا حذف الملف؛
                 // "" لو لا تسجيل جارٍ أو الملف غير صالح.
                 "stopRecordLocal" -> {
@@ -1143,7 +1142,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     /**
-     * إيقاف تسجيل «دفتر الثعلب»: نفس الإيقاف ونفس تحقق الصلاحية،
+     * إيقاف التسجيل: نفس الإيقاف ونفس تحقق الصلاحية،
      * لكن المسار المحلي يرجع كما هو بلا تصدير لمجلد الموسيقى وبلا
      * حذف — حتى الملف غير الصالح يبقى مكانه ويرجع "" فقط، فلا
      * يختفي ملف من تحت Dart بلا علمه.
@@ -1475,7 +1474,6 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         Vault2Picker.handleResult(this, requestCode, resultCode, data)
-        NotesMediaChannel.handleResult(this, requestCode, resultCode, data)
     }
 
     // تركيز نافذة الثعلب نفسه: شاشة الأذان لا تظهر تلقائيًا
@@ -1528,7 +1526,7 @@ class MainActivity : FlutterFragmentActivity() {
             "notifications", "music:play", "music:next", "music:prev",
             "music:ff", "music:rw",
             "rafiqi", "sadaqah", "alarm",
-            "recitations", "notes"
+            "recitations", "notes" /* محذوفة: تهبط في المزيد */
         )
         val adhkarOk = payload.startsWith("adhkar:") &&
             payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")
@@ -1632,7 +1630,6 @@ class MainActivity : FlutterFragmentActivity() {
         tasbihSoundPool = null
         mediaSession?.release()
         // مستمع إملاء/نتيجة كاميرا معلّقة لا يعيشان بعد النشاط.
-        NotesMediaChannel.dispose()
         super.onDestroy()
     }
 }

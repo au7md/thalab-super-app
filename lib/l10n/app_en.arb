@@ -124,7 +124,6 @@
   "widgetShortcutRecitations": "Recitations",
   "widgetShortcutSadaqah": "Sadaqah",
   "widgetShortcutAlarm": "Alarm",
-  "widgetShortcutNotes": "Quick notes",
   "widgetCustomReset": "Reset to approved navy",
   "widgetCustomResetHint": "Restores the exact approved form, size and shortcuts",
   "widgetCustomApplied": "Applied immediately to placed widgets",
@@ -4716,22 +4715,11 @@
   "profileDetailsTitle": "Your details",
   "profileBirthdate": "Birthday (optional)",
   "profileBirthdateClear": "Remove birthday",
-  "profileIdCard": "ID card",
   "profileIdCardBrand": "Althalab — ID card",
   "profileIdCardShare": "Share ID card",
   "profileIdCardShareFailed": "Could not share the ID card",
   "profileStepPhotoTitle": "Your photo or your fox",
-  "profileStepDataTitle": "Your info",
   "profileYourPhoto": "Your photo",
-  "profileIdCardShareable": "Shareable",
-  "profileYourFoxMood": "Your fox: {mood}",
-  "@profileYourFoxMood": {
-    "placeholders": {
-      "mood": {
-        "type": "String"
-      }
-    }
-  },
   "profileBirthdateOptionalHint": "Optional — add it if you like",
   "moreSadaqahTitle": "Ongoing charity",
   "moreSadaqahSubtitle": "A good deed whose effect lasts",
@@ -4754,15 +4742,6 @@
   "moreSadaqahNotifBody": "A small good-deed idea for today is waiting 🌿",
   "moreSadaqahChannelName": "Ongoing charity reminder",
   "moreSadaqahNote": "No donation collection here — just a small daily good-deed habit, with its data on your device.",
-  "moreNotesTitle": "Fox Notebook",
-  "moreNotesSubtitle": "Your sheets organized, image, drawing and voice",
-  "moreNotesEmpty": "Your notebook is empty",
-  "moreNotesEmptyHint": "Your sheets start here, tap ＋ and pick a sheet type",
-  "moreNotesHint": "Write your note...",
-  "moreNotesSearchHint": "Search your notes",
-  "moreNotesPin": "Pin",
-  "moreNotesUnpin": "Unpin",
-  "moreNotesNoResults": "No notes match your search",
   "moreSadaqahStreakDays": "{count} days in a row",
   "@moreSadaqahStreakDays": {
     "placeholders": {
@@ -4802,17 +4781,6 @@
   "moreSadaqahReminderOptional": "Off — turn it on for a daily reminder",
   "moreSadaqahReminderMasterOff": "App notifications are off in Rafiq settings — enable them first",
   "moreSadaqahReminderNoPermission": "Reminder not enabled: notification permission not granted",
-  "moreNotesComposerHint": "New sheet…",
-  "moreNotesDeleted": "Note deleted",
-  "moreNotesUndo": "Undo",
-  "moreNotesLimit": "You reached {count} notes — delete old ones first",
-  "@moreNotesLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "developerAboutTitle": "The maker of Thalab 🌿",
   "developerAboutBody": "Ahmed Mohamed Ahmed, developer of Thalab: one home in Arabic and English for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.",
   "developerSectionsTitle": "The four sections of Thalab",
@@ -5372,48 +5340,10 @@
   "onboardingTourArrivalTitle": "We made it!",
   "onboardingTourArrivalSub": "Everything is ready: your sections, your name and font, and the keys you opened yourself.",
   "onboardingTourEnterApp": "Enter Thalab",
-  "moreNotesTitleHint": "Title",
-  "moreNotesFilterAll": "All",
-  "moreNotesFilterPinned": "Pinned",
-  "moreNotesFilterReminders": "Reminders",
-  "moreNotesFilterLabels": "Labels",
-  "moreNotesFilterArchive": "Archive",
-  "moreNotesOthers": "Others",
-  "moreNotesArchive": "Archive",
-  "moreNotesUnarchive": "Unarchive",
-  "moreNotesArchived": "Note archived",
-  "moreNotesUnarchived": "Restored from archive",
-  "moreNotesColor": "Note color",
-  "moreNotesLabelHint": "Label name",
-  "moreNotesReminder": "Reminder",
-  "moreNotesReminderSet": "Reminder set",
-  "moreNotesReminderChange": "Change reminder",
-  "moreNotesReminderClear": "Remove reminder",
-  "moreNotesReminderChannel": "Note reminders",
-  "moreNotesReminderTitle": "Note reminder",
-  "moreNotesChecklist": "Checklist",
-  "moreNotesChecklistAdd": "Add item",
-  "moreNotesChecklistItemHint": "New item",
-  "moreNotesToChecklist": "Turn into checklist",
-  "moreNotesToText": "Turn into text",
-  "moreNotesEmptyPinned": "No pinned notes",
-  "moreNotesEmptyReminders": "No reminders",
-  "moreNotesEmptyLabels": "No labels yet",
-  "moreNotesEmptyArchive": "No archived notes",
-  "moreNotesEdited": "Edited {date}",
-  "@moreNotesEdited": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "backupSummaryNotes": "Notes",
   "moreDailyTools": "Your daily tools",
   "moreProtection": "Your protection",
   "moreYourApp": "Your app",
   "moreHubAlarmSub": "A gentle wake-up before Fajr",
-  "moreHubNotesSub": "Sheets, images, drawing and voice",
   "moreHubVaultSub": "Your accounts and files, safe",
   "moreHubBackupSub": "Encrypted, automatic, on your device",
   "moreHubAboutTitle": "About the app",
@@ -5452,109 +5382,6 @@
     }
   },
   "moreHubYesterday": "Yesterday",
-  "moreNotesAddImage": "From your device",
-  "moreNotesAddToSheet": "Add to sheet",
-  "moreNotesAllPapers": "All sheets",
-  "moreNotesAudioFailed": "Audio failed, try again",
-  "moreNotesAudioSaved": "Voice sheet saved",
-  "moreNotesBrush": "Brush",
-  "moreNotesChecklistProgress": "{done} of {total} done",
-  "@moreNotesChecklistProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "moreNotesClearDrawing": "Clear drawing",
-  "moreNotesDefaultColor": "New sheet color",
-  "moreNotesDeleteForever": "Delete forever",
-  "moreNotesDictate": "Dictate",
-  "moreNotesDictateFailed": "No clear speech heard, try again",
-  "moreNotesDrawHint": "Draw on the sheet by hand",
-  "moreNotesDrawers": "Notebook drawers",
-  "moreNotesDuplicate": "Make a copy",
-  "moreNotesDuplicated": "Sheet copied",
-  "moreNotesEditDrawing": "Edit drawing",
-  "moreNotesEmptyTrash": "Trash is empty",
-  "moreNotesEraser": "Eraser",
-  "moreNotesFilterTrash": "Trash",
-  "moreNotesImageFailed": "Could not add the image",
-  "moreNotesImageTooLarge": "Image is too large",
-  "moreNotesImagesLimit": "At most {count} images per sheet",
-  "@moreNotesImagesLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreNotesKindAudio": "Voice",
-  "moreNotesKindAudioHint": "Record, speech is written",
-  "moreNotesKindChecklistHint": "Steps checked one by one",
-  "moreNotesKindDrawing": "Drawing",
-  "moreNotesKindDrawingHint": "Draw on the sheet",
-  "moreNotesKindImage": "Image",
-  "moreNotesKindImageHint": "From device or camera",
-  "moreNotesKindText": "Note",
-  "moreNotesKindTextHint": "Write on a ruled sheet",
-  "moreNotesNewSheet": "New sheet",
-  "moreNotesNotebookSettings": "Notebook settings",
-  "moreNotesOrganize": "Reminder, color and labels",
-  "moreNotesPause": "Pause",
-  "moreNotesPen": "Pen",
-  "moreNotesPinnedSection": "Your top sheets",
-  "moreNotesPlay": "Play",
-  "moreNotesReRecord": "Re-record",
-  "moreNotesRecord": "Record",
-  "moreNotesRecording": "Recording…",
-  "moreNotesRecordingPaused": "Recording paused",
-  "moreNotesRedo": "Redo",
-  "moreNotesReminderNextWeek": "Next week",
-  "moreNotesReminderPick": "Pick a time…",
-  "moreNotesReminderTodayEvening": "Today 6 PM",
-  "moreNotesReminderTomorrowMorning": "Tomorrow 9 AM",
-  "moreNotesRestore": "Restore",
-  "moreNotesRestored": "Sheet restored from trash",
-  "moreNotesResume": "Resume",
-  "moreNotesSheetOptions": "Sheet options",
-  "moreNotesSortNewest": "Newest first",
-  "moreNotesSortOldest": "Oldest first",
-  "moreNotesSortReminder": "Next reminder first",
-  "moreNotesStopSave": "Stop and save",
-  "moreNotesTakePhoto": "Camera",
-  "moreNotesTemplateDiary": "Diary",
-  "moreNotesTemplateDiaryBody": "Today…\nBest moment…\nTomorrow I want…",
-  "moreNotesTemplateMeeting": "Meeting",
-  "moreNotesTemplateMeetingBody": "Attendees…\nWe agreed…\nNext step…",
-  "moreNotesTemplateRecipe": "Recipe",
-  "moreNotesTemplateRecipeBody": "Ingredients…\nMethod…\nNote…",
-  "moreNotesTemplateStudy": "Study plan",
-  "moreNotesTemplateStudy1": "Review the lesson",
-  "moreNotesTemplateStudy2": "Solve exercises",
-  "moreNotesTemplateStudy3": "Summarize on one sheet",
-  "moreNotesTemplateTravel": "Travel list",
-  "moreNotesTemplateTravel1": "Important papers",
-  "moreNotesTemplateTravel2": "Clothes for the days",
-  "moreNotesTemplateTravel3": "Charger and earphones",
-  "moreNotesTemplates": "Ready templates",
-  "moreNotesTranscript": "Your speech, written",
-  "moreNotesTranscriptHint": "Dictation writes here, and you can edit it…",
-  "moreNotesTrashHint": "Deleted forever after {days} days",
-  "@moreNotesTrashHint": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "moreNotesTrashed": "Sheet moved to trash",
-  "moreNotesUntitled": "Untitled sheet",
-  "moreNotesViewGrid": "Grid",
-  "moreNotesViewList": "Sheet list",
   "vaultSetupHeroSub": "Your accounts, notes, files and capsules behind its lock, encrypted on your device.",
   "vaultOpenNowTitle": "Your vault is open now",
   "vaultAddWhatTitle": "What shall we hide?",
@@ -5678,5 +5505,19 @@
   "privacyNoAccountTitle": "No account and no ads",
   "privacyNoAccountSub": "And no tracking",
   "privacyOnDeviceTitle": "Your data on your device",
-  "privacyOnDeviceSub": "Backups are your choice, with your password"
+  "privacyOnDeviceSub": "Backups are your choice, with your password",
+  "profileIdCard": "ID card",
+  "profileIdCardShareable": "Shareable",
+  "profileStepDataTitle": "Your info",
+  "profileYourFoxMood": "Your fox: {mood}",
+  "@profileYourFoxMood": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "moreHubAlarmNext": "Next",
+  "moreHubAlarmVibrationOn": "Vibration on",
+  "backupSummaryAlarms": "Alarms"
 }

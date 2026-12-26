@@ -809,12 +809,6 @@ abstract class AppLocalizations {
   /// **'المنبّه'**
   String get widgetShortcutAlarm;
 
-  /// No description provided for @widgetShortcutNotes.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملاحظات سريعة'**
-  String get widgetShortcutNotes;
-
   /// No description provided for @widgetCustomReset.
   ///
   /// In ar, this message translates to:
@@ -15197,12 +15191,6 @@ abstract class AppLocalizations {
   /// **'حذف يوم الميلاد'**
   String get profileBirthdateClear;
 
-  /// No description provided for @profileIdCard.
-  ///
-  /// In ar, this message translates to:
-  /// **'كارت التعريف'**
-  String get profileIdCard;
-
   /// No description provided for @profileIdCardBrand.
   ///
   /// In ar, this message translates to:
@@ -15227,29 +15215,11 @@ abstract class AppLocalizations {
   /// **'صورتك أو ثعلبك'**
   String get profileStepPhotoTitle;
 
-  /// No description provided for @profileStepDataTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'بياناتك'**
-  String get profileStepDataTitle;
-
   /// No description provided for @profileYourPhoto.
   ///
   /// In ar, this message translates to:
   /// **'صورتك'**
   String get profileYourPhoto;
-
-  /// No description provided for @profileIdCardShareable.
-  ///
-  /// In ar, this message translates to:
-  /// **'قابل للمشاركة'**
-  String get profileIdCardShareable;
-
-  /// No description provided for @profileYourFoxMood.
-  ///
-  /// In ar, this message translates to:
-  /// **'ثعلبك: {mood}'**
-  String profileYourFoxMood(String mood);
 
   /// No description provided for @profileBirthdateOptionalHint.
   ///
@@ -15383,60 +15353,6 @@ abstract class AppLocalizations {
   /// **'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.'**
   String get moreSadaqahNote;
 
-  /// No description provided for @moreNotesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'دفتر الثعلب'**
-  String get moreNotesTitle;
-
-  /// No description provided for @moreNotesSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'أوراقك منظمة، صورة ورسم وصوت'**
-  String get moreNotesSubtitle;
-
-  /// No description provided for @moreNotesEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'دفترك فاضي لسه'**
-  String get moreNotesEmpty;
-
-  /// No description provided for @moreNotesEmptyHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك'**
-  String get moreNotesEmptyHint;
-
-  /// No description provided for @moreNotesHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب ملاحظتك...'**
-  String get moreNotesHint;
-
-  /// No description provided for @moreNotesSearchHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث في ملاحظاتك'**
-  String get moreNotesSearchHint;
-
-  /// No description provided for @moreNotesPin.
-  ///
-  /// In ar, this message translates to:
-  /// **'تثبيت'**
-  String get moreNotesPin;
-
-  /// No description provided for @moreNotesUnpin.
-  ///
-  /// In ar, this message translates to:
-  /// **'إلغاء التثبيت'**
-  String get moreNotesUnpin;
-
-  /// No description provided for @moreNotesNoResults.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا نتائج مطابقة لبحثك'**
-  String get moreNotesNoResults;
-
   /// No description provided for @moreSadaqahStreakDays.
   ///
   /// In ar, this message translates to:
@@ -15544,30 +15460,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح'**
   String get moreSadaqahReminderNoPermission;
-
-  /// No description provided for @moreNotesComposerHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورقة جديدة…'**
-  String get moreNotesComposerHint;
-
-  /// No description provided for @moreNotesDeleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُذفت الملاحظة'**
-  String get moreNotesDeleted;
-
-  /// No description provided for @moreNotesUndo.
-  ///
-  /// In ar, this message translates to:
-  /// **'تراجع'**
-  String get moreNotesUndo;
-
-  /// No description provided for @moreNotesLimit.
-  ///
-  /// In ar, this message translates to:
-  /// **'وصلت لحد {count} ملاحظة — احذف القديم أولًا'**
-  String moreNotesLimit(int count);
 
   /// No description provided for @developerAboutTitle.
   ///
@@ -17537,186 +17429,6 @@ abstract class AppLocalizations {
   /// **'ادخل الثعلب'**
   String get onboardingTourEnterApp;
 
-  /// No description provided for @moreNotesTitleHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'العنوان'**
-  String get moreNotesTitleHint;
-
-  /// No description provided for @moreNotesFilterAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get moreNotesFilterAll;
-
-  /// No description provided for @moreNotesFilterPinned.
-  ///
-  /// In ar, this message translates to:
-  /// **'مثبتة'**
-  String get moreNotesFilterPinned;
-
-  /// No description provided for @moreNotesFilterReminders.
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكيرات'**
-  String get moreNotesFilterReminders;
-
-  /// No description provided for @moreNotesFilterLabels.
-  ///
-  /// In ar, this message translates to:
-  /// **'وسوم'**
-  String get moreNotesFilterLabels;
-
-  /// No description provided for @moreNotesFilterArchive.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأرشيف'**
-  String get moreNotesFilterArchive;
-
-  /// No description provided for @moreNotesOthers.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخرى'**
-  String get moreNotesOthers;
-
-  /// No description provided for @moreNotesArchive.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرشفة'**
-  String get moreNotesArchive;
-
-  /// No description provided for @moreNotesUnarchive.
-  ///
-  /// In ar, this message translates to:
-  /// **'إلغاء الأرشفة'**
-  String get moreNotesUnarchive;
-
-  /// No description provided for @moreNotesArchived.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُرشفت الملاحظة'**
-  String get moreNotesArchived;
-
-  /// No description provided for @moreNotesUnarchived.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُعيدت من الأرشيف'**
-  String get moreNotesUnarchived;
-
-  /// No description provided for @moreNotesColor.
-  ///
-  /// In ar, this message translates to:
-  /// **'لون الملاحظة'**
-  String get moreNotesColor;
-
-  /// No description provided for @moreNotesLabelHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم الوسم'**
-  String get moreNotesLabelHint;
-
-  /// No description provided for @moreNotesReminder.
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكير'**
-  String get moreNotesReminder;
-
-  /// No description provided for @moreNotesReminderSet.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم ضبط التذكير'**
-  String get moreNotesReminderSet;
-
-  /// No description provided for @moreNotesReminderChange.
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير التذكير'**
-  String get moreNotesReminderChange;
-
-  /// No description provided for @moreNotesReminderClear.
-  ///
-  /// In ar, this message translates to:
-  /// **'إزالة التذكير'**
-  String get moreNotesReminderClear;
-
-  /// No description provided for @moreNotesReminderChannel.
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكيرات الملاحظات'**
-  String get moreNotesReminderChannel;
-
-  /// No description provided for @moreNotesReminderTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكير بملاحظة'**
-  String get moreNotesReminderTitle;
-
-  /// No description provided for @moreNotesChecklist.
-  ///
-  /// In ar, this message translates to:
-  /// **'قائمة مهام'**
-  String get moreNotesChecklist;
-
-  /// No description provided for @moreNotesChecklistAdd.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة عنصر'**
-  String get moreNotesChecklistAdd;
-
-  /// No description provided for @moreNotesChecklistItemHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'عنصر جديد'**
-  String get moreNotesChecklistItemHint;
-
-  /// No description provided for @moreNotesToChecklist.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحويل إلى قائمة مهام'**
-  String get moreNotesToChecklist;
-
-  /// No description provided for @moreNotesToText.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحويل إلى نص'**
-  String get moreNotesToText;
-
-  /// No description provided for @moreNotesEmptyPinned.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا ملاحظات مثبتة'**
-  String get moreNotesEmptyPinned;
-
-  /// No description provided for @moreNotesEmptyReminders.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا تذكيرات'**
-  String get moreNotesEmptyReminders;
-
-  /// No description provided for @moreNotesEmptyLabels.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا وسوم بعد'**
-  String get moreNotesEmptyLabels;
-
-  /// No description provided for @moreNotesEmptyArchive.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا ملاحظات مؤرشفة'**
-  String get moreNotesEmptyArchive;
-
-  /// No description provided for @moreNotesEdited.
-  ///
-  /// In ar, this message translates to:
-  /// **'عُدّلت {date}'**
-  String moreNotesEdited(String date);
-
-  /// No description provided for @backupSummaryNotes.
-  ///
-  /// In ar, this message translates to:
-  /// **'الملاحظات'**
-  String get backupSummaryNotes;
-
   /// No description provided for @moreDailyTools.
   ///
   /// In ar, this message translates to:
@@ -17740,12 +17452,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إيقاظ هادي قبل الفجر'**
   String get moreHubAlarmSub;
-
-  /// No description provided for @moreHubNotesSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'أوراق وصور ورسم وصوت'**
-  String get moreHubNotesSub;
 
   /// No description provided for @moreHubVaultSub.
   ///
@@ -17932,480 +17638,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أمس'**
   String get moreHubYesterday;
-
-  /// No description provided for @moreNotesAddImage.
-  ///
-  /// In ar, this message translates to:
-  /// **'من جهازك'**
-  String get moreNotesAddImage;
-
-  /// No description provided for @moreNotesAddToSheet.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة للورقة'**
-  String get moreNotesAddToSheet;
-
-  /// No description provided for @moreNotesAllPapers.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل الأوراق'**
-  String get moreNotesAllPapers;
-
-  /// No description provided for @moreNotesAudioFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر الصوت، حاول تاني'**
-  String get moreNotesAudioFailed;
-
-  /// No description provided for @moreNotesAudioSaved.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورقة صوتية محفوظة'**
-  String get moreNotesAudioSaved;
-
-  /// No description provided for @moreNotesBrush.
-  ///
-  /// In ar, this message translates to:
-  /// **'فرشة'**
-  String get moreNotesBrush;
-
-  /// No description provided for @moreNotesChecklistProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'{done} من {total} خلصوا'**
-  String moreNotesChecklistProgress(int done, int total);
-
-  /// No description provided for @moreNotesClearDrawing.
-  ///
-  /// In ar, this message translates to:
-  /// **'مسح الرسم'**
-  String get moreNotesClearDrawing;
-
-  /// No description provided for @moreNotesDefaultColor.
-  ///
-  /// In ar, this message translates to:
-  /// **'لون الورقة الجديدة'**
-  String get moreNotesDefaultColor;
-
-  /// No description provided for @moreNotesDeleteForever.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف نهائي'**
-  String get moreNotesDeleteForever;
-
-  /// No description provided for @moreNotesDictate.
-  ///
-  /// In ar, this message translates to:
-  /// **'إملاء صوتي'**
-  String get moreNotesDictate;
-
-  /// No description provided for @moreNotesDictateFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'ما سمعتش كلام واضح، حاول تاني'**
-  String get moreNotesDictateFailed;
-
-  /// No description provided for @moreNotesDrawHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ارسم بيدك على الورقة'**
-  String get moreNotesDrawHint;
-
-  /// No description provided for @moreNotesDrawers.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدراج الدفتر'**
-  String get moreNotesDrawers;
-
-  /// No description provided for @moreNotesDuplicate.
-  ///
-  /// In ar, this message translates to:
-  /// **'عمل نسخة'**
-  String get moreNotesDuplicate;
-
-  /// No description provided for @moreNotesDuplicated.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتعملت نسخة من الورقة'**
-  String get moreNotesDuplicated;
-
-  /// No description provided for @moreNotesEditDrawing.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل الرسم'**
-  String get moreNotesEditDrawing;
-
-  /// No description provided for @moreNotesEmptyTrash.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلة فاضية'**
-  String get moreNotesEmptyTrash;
-
-  /// No description provided for @moreNotesEraser.
-  ///
-  /// In ar, this message translates to:
-  /// **'ممحاة'**
-  String get moreNotesEraser;
-
-  /// No description provided for @moreNotesFilterTrash.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلة'**
-  String get moreNotesFilterTrash;
-
-  /// No description provided for @moreNotesImageFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّرت إضافة الصورة'**
-  String get moreNotesImageFailed;
-
-  /// No description provided for @moreNotesImageTooLarge.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصورة كبيرة أوي'**
-  String get moreNotesImageTooLarge;
-
-  /// No description provided for @moreNotesImagesLimit.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقصى عدد صور في الورقة {count}'**
-  String moreNotesImagesLimit(int count);
-
-  /// No description provided for @moreNotesKindAudio.
-  ///
-  /// In ar, this message translates to:
-  /// **'صوت'**
-  String get moreNotesKindAudio;
-
-  /// No description provided for @moreNotesKindAudioHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّل، وكلامك يُكتب'**
-  String get moreNotesKindAudioHint;
-
-  /// No description provided for @moreNotesKindChecklistHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'خطوات تُشطب واحدة واحدة'**
-  String get moreNotesKindChecklistHint;
-
-  /// No description provided for @moreNotesKindDrawing.
-  ///
-  /// In ar, this message translates to:
-  /// **'رسم'**
-  String get moreNotesKindDrawing;
-
-  /// No description provided for @moreNotesKindDrawingHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ارسم على الورقة'**
-  String get moreNotesKindDrawingHint;
-
-  /// No description provided for @moreNotesKindImage.
-  ///
-  /// In ar, this message translates to:
-  /// **'صورة'**
-  String get moreNotesKindImage;
-
-  /// No description provided for @moreNotesKindImageHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'من جهازك أو بالكاميرا'**
-  String get moreNotesKindImageHint;
-
-  /// No description provided for @moreNotesKindText.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملاحظة'**
-  String get moreNotesKindText;
-
-  /// No description provided for @moreNotesKindTextHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب على ورقة مسطّرة'**
-  String get moreNotesKindTextHint;
-
-  /// No description provided for @moreNotesNewSheet.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورقة جديدة'**
-  String get moreNotesNewSheet;
-
-  /// No description provided for @moreNotesNotebookSettings.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعدادات الدفتر'**
-  String get moreNotesNotebookSettings;
-
-  /// No description provided for @moreNotesOrganize.
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكير ولون ووسوم'**
-  String get moreNotesOrganize;
-
-  /// No description provided for @moreNotesPause.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف مؤقت'**
-  String get moreNotesPause;
-
-  /// No description provided for @moreNotesPen.
-  ///
-  /// In ar, this message translates to:
-  /// **'قلم'**
-  String get moreNotesPen;
-
-  /// No description provided for @moreNotesPinnedSection.
-  ///
-  /// In ar, this message translates to:
-  /// **'أهم أوراقك فوق'**
-  String get moreNotesPinnedSection;
-
-  /// No description provided for @moreNotesPlay.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل'**
-  String get moreNotesPlay;
-
-  /// No description provided for @moreNotesReRecord.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة التسجيل'**
-  String get moreNotesReRecord;
-
-  /// No description provided for @moreNotesRecord.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسجيل'**
-  String get moreNotesRecord;
-
-  /// No description provided for @moreNotesRecording.
-  ///
-  /// In ar, this message translates to:
-  /// **'بيسجّل…'**
-  String get moreNotesRecording;
-
-  /// No description provided for @moreNotesRecordingPaused.
-  ///
-  /// In ar, this message translates to:
-  /// **'التسجيل واقف مؤقتًا'**
-  String get moreNotesRecordingPaused;
-
-  /// No description provided for @moreNotesRedo.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة'**
-  String get moreNotesRedo;
-
-  /// No description provided for @moreNotesReminderNextWeek.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأسبوع الجاي'**
-  String get moreNotesReminderNextWeek;
-
-  /// No description provided for @moreNotesReminderPick.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختار وقت…'**
-  String get moreNotesReminderPick;
-
-  /// No description provided for @moreNotesReminderTodayEvening.
-  ///
-  /// In ar, this message translates to:
-  /// **'النهاردة ٦ م'**
-  String get moreNotesReminderTodayEvening;
-
-  /// No description provided for @moreNotesReminderTomorrowMorning.
-  ///
-  /// In ar, this message translates to:
-  /// **'غدًا ٩ صباحًا'**
-  String get moreNotesReminderTomorrowMorning;
-
-  /// No description provided for @moreNotesRestore.
-  ///
-  /// In ar, this message translates to:
-  /// **'استعادة'**
-  String get moreNotesRestore;
-
-  /// No description provided for @moreNotesRestored.
-  ///
-  /// In ar, this message translates to:
-  /// **'رجعت الورقة من السلة'**
-  String get moreNotesRestored;
-
-  /// No description provided for @moreNotesResume.
-  ///
-  /// In ar, this message translates to:
-  /// **'استكمال'**
-  String get moreNotesResume;
-
-  /// No description provided for @moreNotesSheetOptions.
-  ///
-  /// In ar, this message translates to:
-  /// **'خيارات الورقة'**
-  String get moreNotesSheetOptions;
-
-  /// No description provided for @moreNotesSortNewest.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأحدث أولًا'**
-  String get moreNotesSortNewest;
-
-  /// No description provided for @moreNotesSortOldest.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأقدم أولًا'**
-  String get moreNotesSortOldest;
-
-  /// No description provided for @moreNotesSortReminder.
-  ///
-  /// In ar, this message translates to:
-  /// **'اللي جاي الأول'**
-  String get moreNotesSortReminder;
-
-  /// No description provided for @moreNotesStopSave.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف وحفظ'**
-  String get moreNotesStopSave;
-
-  /// No description provided for @moreNotesTakePhoto.
-  ///
-  /// In ar, this message translates to:
-  /// **'كاميرا'**
-  String get moreNotesTakePhoto;
-
-  /// No description provided for @moreNotesTemplateDiary.
-  ///
-  /// In ar, this message translates to:
-  /// **'يوميات'**
-  String get moreNotesTemplateDiary;
-
-  /// No description provided for @moreNotesTemplateDiaryBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'النهاردة…\nأحلى حاجة حصلت…\nبكرة عايز…'**
-  String get moreNotesTemplateDiaryBody;
-
-  /// No description provided for @moreNotesTemplateMeeting.
-  ///
-  /// In ar, this message translates to:
-  /// **'اجتماع'**
-  String get moreNotesTemplateMeeting;
-
-  /// No description provided for @moreNotesTemplateMeetingBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحضور…\nاتفقنا على…\nالخطوة الجاية…'**
-  String get moreNotesTemplateMeetingBody;
-
-  /// No description provided for @moreNotesTemplateRecipe.
-  ///
-  /// In ar, this message translates to:
-  /// **'وصفة'**
-  String get moreNotesTemplateRecipe;
-
-  /// No description provided for @moreNotesTemplateRecipeBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'المقادير…\nالطريقة…\nملحوظة…'**
-  String get moreNotesTemplateRecipeBody;
-
-  /// No description provided for @moreNotesTemplateStudy.
-  ///
-  /// In ar, this message translates to:
-  /// **'خطة مذاكرة'**
-  String get moreNotesTemplateStudy;
-
-  /// No description provided for @moreNotesTemplateStudy1.
-  ///
-  /// In ar, this message translates to:
-  /// **'مراجعة الدرس'**
-  String get moreNotesTemplateStudy1;
-
-  /// No description provided for @moreNotesTemplateStudy2.
-  ///
-  /// In ar, this message translates to:
-  /// **'حل تمارين'**
-  String get moreNotesTemplateStudy2;
-
-  /// No description provided for @moreNotesTemplateStudy3.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلخيص في ورقة'**
-  String get moreNotesTemplateStudy3;
-
-  /// No description provided for @moreNotesTemplateTravel.
-  ///
-  /// In ar, this message translates to:
-  /// **'قائمة سفر'**
-  String get moreNotesTemplateTravel;
-
-  /// No description provided for @moreNotesTemplateTravel1.
-  ///
-  /// In ar, this message translates to:
-  /// **'أوراق مهمة'**
-  String get moreNotesTemplateTravel1;
-
-  /// No description provided for @moreNotesTemplateTravel2.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدوم على قد الأيام'**
-  String get moreNotesTemplateTravel2;
-
-  /// No description provided for @moreNotesTemplateTravel3.
-  ///
-  /// In ar, this message translates to:
-  /// **'شاحن وسماعات'**
-  String get moreNotesTemplateTravel3;
-
-  /// No description provided for @moreNotesTemplates.
-  ///
-  /// In ar, this message translates to:
-  /// **'قوالب جاهزة'**
-  String get moreNotesTemplates;
-
-  /// No description provided for @moreNotesTranscript.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلامك مكتوب'**
-  String get moreNotesTranscript;
-
-  /// No description provided for @moreNotesTranscriptHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإملاء بيكتب هنا، وتقدر تعدّل بنفسك…'**
-  String get moreNotesTranscriptHint;
-
-  /// No description provided for @moreNotesTrashHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'تتمسح نهائيًا بعد {days} يوم'**
-  String moreNotesTrashHint(int days);
-
-  /// No description provided for @moreNotesTrashed.
-  ///
-  /// In ar, this message translates to:
-  /// **'راحت الورقة للسلة'**
-  String get moreNotesTrashed;
-
-  /// No description provided for @moreNotesUntitled.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورقة بلا عنوان'**
-  String get moreNotesUntitled;
-
-  /// No description provided for @moreNotesViewGrid.
-  ///
-  /// In ar, this message translates to:
-  /// **'شبكة'**
-  String get moreNotesViewGrid;
-
-  /// No description provided for @moreNotesViewList.
-  ///
-  /// In ar, this message translates to:
-  /// **'قائمة أوراق'**
-  String get moreNotesViewList;
 
   /// No description provided for @vaultSetupHeroSub.
   ///
@@ -19024,6 +18256,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'النسخ الاحتياطي باختيارك وبكلمة مرورك'**
   String get privacyOnDeviceSub;
+
+  /// No description provided for @profileIdCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت التعريف'**
+  String get profileIdCard;
+
+  /// No description provided for @profileIdCardShareable.
+  ///
+  /// In ar, this message translates to:
+  /// **'قابل للمشاركة'**
+  String get profileIdCardShareable;
+
+  /// No description provided for @profileStepDataTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك'**
+  String get profileStepDataTitle;
+
+  /// No description provided for @profileYourFoxMood.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثعلبك: {mood}'**
+  String profileYourFoxMood(String mood);
+
+  /// No description provided for @moreHubAlarmNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادم'**
+  String get moreHubAlarmNext;
+
+  /// No description provided for @moreHubAlarmVibrationOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز شغال'**
+  String get moreHubAlarmVibrationOn;
+
+  /// No description provided for @backupSummaryAlarms.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّهات'**
+  String get backupSummaryAlarms;
 }
 
 class _AppLocalizationsDelegate

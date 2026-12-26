@@ -74,7 +74,6 @@ const _extractedFiles = [
   'lib/features/more/more_hub_screen.dart',
   'lib/features/more/more_hub_widgets.dart',
   'lib/features/rafiq/sadaqah_screen.dart',
-  'lib/features/more/quick_notes_screen.dart',
   // G4: لوحاتي موطّنة من اليوم الأول.
   'lib/features/media/gallery_collage.dart',
   'lib/features/media/gallery_collage_screen.dart',
@@ -239,6 +238,8 @@ const _extractedFiles = [
   'lib/features/music/audio_trim_logic.dart',
   'lib/features/music/audio_channel_hub.dart',
   // U9أ: الأدوات السريعة (رموز وحدات ثابتة والعرض من ARB).
+  'lib/features/more/utilities/quick_tool_bodies.dart',
+  'lib/features/more/utilities/quick_tool_bodies_password.dart',
   'lib/features/more/utilities/quick_tools_math.dart',
   // U9ب: الملف الشخصي والتراخيص والنسخ الاحتياطي.
   'lib/features/more/system/profile_and_settings.dart',
