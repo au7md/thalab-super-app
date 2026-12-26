@@ -325,7 +325,7 @@ class _BackupScreenState extends State<BackupScreen> {
         'backup export failed',
         StackTrace.current,
         kind: 'backup',
-        where: 'backup:export',
+        where: 'backup:create',
         errorType: '${e.runtimeType}',
       );
       // لا نعرض نص الاستثناء الخام (مسار/تفاصيل منصة) للمستخدم،

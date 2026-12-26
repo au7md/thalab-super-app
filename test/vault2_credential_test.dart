@@ -144,7 +144,9 @@ void main() {
       expect(home, contains('vaultYourDrawers'));
       expect(home, contains('vaultItemsInDrawers'));
       expect(home, contains('vaultCapsuleOpensInDays'));
-      expect(home, contains('vaultAddToVault'));
+      expect(home, contains('_vaultFab'));
+      final design = read('lib/features/more/vault2/vault2_design_part.dart');
+      expect(design, contains('vaultAddToVault'));
       expect(home, contains('_lockNow'));
       expect(home, contains('_showAddSheet'));
     });

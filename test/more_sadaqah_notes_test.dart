@@ -186,7 +186,9 @@ void main() {
         expect(MoreRegistry.byId('notes'), isNotNull);
         expect(MoreRegistry.byId('percent'), isNull);
         expect(MoreRegistry.byId('date_diff'), isNull);
-        expect(MoreRegistry.smallTools.map((t) => t.id), ['age', 'password']);
+        // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
+        expect(MoreRegistry.byId('age'), isNull);
+        expect(MoreRegistry.byId('password'), isNull);
         expect(MoreRegistry.byId('text'), isNull);
       },
     );
@@ -194,8 +196,8 @@ void main() {
     test('عنوانا الركنين ووصفاهما بالعربية والإنجليزية', () {
       final ar = lookupAppLocalizations(const Locale('ar'));
       final en = lookupAppLocalizations(const Locale('en'));
-      expect(MoreRegistry.byId('notes')!.titleFor(ar), 'ملاحظات سريعة');
-      expect(MoreRegistry.byId('notes')!.titleFor(en), 'Quick notes');
+      expect(MoreRegistry.byId('notes')!.titleFor(ar), 'دفتر الثعلب');
+      expect(MoreRegistry.byId('notes')!.titleFor(en), 'Fox Notebook');
       expect(MoreRegistry.byId('notes')!.subtitleFor(en), isNotEmpty);
     });
   });
@@ -446,6 +448,11 @@ void main() {
       expect(find.text('دفترك فاضي لسه'), findsOneWidget);
 
       await tester.tap(find.text('ورقة جديدة…'));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // شريط الإنشاء يفتح أنواع الورقة أولًا؛ ملاحظة نصية للمحرر.
+      await tester.tap(find.text('ملاحظة'));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
