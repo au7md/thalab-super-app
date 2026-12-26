@@ -1,5 +1,5 @@
 // إصلاحات المزيد/الإعدادات: صدقة افتراضية ٨ صباحًا مع احترام
-// الإطفاء الصريح، ثيم شامل الأسطح، فحص تحديث كل ١٠ أيام،
+// الإطفاء الصريح، ثيم شامل الأسطح، فحص تحديث كل شهر،
 // اهتزاز حقيقي بالمفتاح. (واحة التركيز وQR حُذفتا نهائيًا.)
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -91,8 +91,8 @@ void main() {
     expect(darkTouches, hasLength(5));
   });
 
-  test('فحص التحديث: الاستحقاق كل ١٠ أيام وكاش ناجح لا شبكة', () async {
-    expect(UpdateChecker.checkInterval, const Duration(days: 10));
+  test('فحص التحديث: الاستحقاق كل شهر وكاش ناجح لا شبكة', () async {
+    expect(UpdateChecker.checkInterval, const Duration(days: 30));
     final nineDaysAgo = DateTime.now()
         .subtract(const Duration(days: 9))
         .millisecondsSinceEpoch;

@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:thalab_app/features/more/utilities/quick_utilities.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/features/more/utilities/quick_tools_math.dart';
 
@@ -114,78 +113,5 @@ void main() {
         closeTo(10 * (math.log(26) / math.ln2), 1e-9),
       );
     });
-  });
-
-  testWidgets('الأداتان كروت مستقلة وبلا محلل نصوص أو نسبة أو فرق تواريخ', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ar'),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const SmallToolsScreen(),
-      ),
-    );
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('حاسبة العمر'), findsOneWidget);
-    expect(find.text('كلمات المرور'), findsOneWidget);
-    expect(find.text('محلل النصوص'), findsNothing);
-    expect(find.textContaining('النسبة المئوية'), findsNothing);
-    expect(find.textContaining('فرق التواريخ'), findsNothing);
-    // سهم فتح لكل كارت، وأيقونة موحّدة الأسلوب لكل أداة.
-    expect(find.byIcon(Icons.chevron_left_rounded), findsNWidgets(2));
-    expect(find.byIcon(QuickUtilitiesSheet.ageIcon), findsOneWidget);
-    expect(find.byIcon(QuickUtilitiesSheet.passwordIcon), findsOneWidget);
-
-    // كل أداة تفتح شاشتها المستقلة.
-    await tester.tap(find.text('حاسبة العمر'));
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('حاسبة العمر الدقيق'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  });
-
-  testWidgets('كلمة المرور شاشة مستقلة وبلا زر مشاركة', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ar'),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: ElevatedButton(
-              onPressed: () =>
-                  QuickUtilitiesSheet.showPasswordGenerator(context),
-              child: const Text('password'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('password'));
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('مولد كلمات المرور'), findsOneWidget);
-    // كلمة المرور نسخ فقط: لا مشاركة أبدًا، وتنبيه عدم الحفظ ظاهر.
-    expect(find.byIcon(Icons.share_rounded), findsNothing);
-    expect(find.textContaining('لا تُحفظ'), findsOneWidget);
   });
 }

@@ -114,11 +114,12 @@ class _ThalabLicensesScreenState extends State<ThalabLicensesScreen> {
     return MoreCornerScaffold(
       title: l10n.developerLicenses,
       subtitle: l10n.licensesLegalese,
+      accent: MoreCornerColors.developer,
       children: [
         Container(
           decoration: moreCornerCardDecoration(
             context,
-            accent: MoreCornerColors.settings,
+            accent: MoreCornerColors.developer,
             emphasized: true,
           ),
           padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
@@ -239,14 +240,17 @@ class _LicenseTile extends StatelessWidget {
     return Container(
       decoration: moreCornerCardDecoration(
         context,
-        accent: MoreCornerColors.settings,
+        accent: MoreCornerColors.developer,
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           tilePadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
           childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
-          iconColor: ThalabPalette.readable(context, MoreCornerColors.settings),
+          iconColor: ThalabPalette.readable(
+            context,
+            MoreCornerColors.developer,
+          ),
           title: Text(
             name,
             style: TextStyle(

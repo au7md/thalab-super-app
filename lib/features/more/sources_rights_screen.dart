@@ -52,7 +52,7 @@ class SourcesRightsScreen extends StatelessWidget {
     return Container(
       decoration: moreCornerCardDecoration(
         context,
-        accent: MoreCornerColors.settings,
+        accent: MoreCornerColors.developer,
       ),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
       child: Column(
@@ -85,7 +85,7 @@ class SourcesRightsScreen extends StatelessWidget {
           minimumSize: const Size(0, 48),
           foregroundColor: ThalabPalette.readable(
             context,
-            MoreCornerColors.settings,
+            MoreCornerColors.developer,
           ),
         ),
         icon: const Icon(Icons.open_in_new_rounded, size: 15),
@@ -108,6 +108,7 @@ class SourcesRightsScreen extends StatelessWidget {
     return MoreCornerScaffold(
       title: l10n.settingsSourcesRightsTitle,
       subtitle: l10n.sourcesSubtitle,
+      accent: MoreCornerColors.developer,
       children: [
         MoreCornerSectionTitle(
           title: l10n.sourcesAdhanSection,

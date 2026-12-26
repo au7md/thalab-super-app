@@ -23,6 +23,7 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'alarm/alarm_models.dart';
 import 'alarm/alarm_service.dart';
+import 'about_screen.dart';
 import 'more_hub_widgets.dart';
 import 'more_registry.dart';
 import 'system/profile_and_settings.dart';
@@ -49,7 +50,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   int _hijriOffset = 0;
   bool _wasActive = true;
 
-  /// نسخة أحدث وجدها فحص الـ١٠ أيام التلقائي ولم تُخفَ بعد.
+  /// نسخة أحدث وجدها فحص الشهر التلقائي ولم تُخفَ بعد.
   String? _updateVersion;
 
   /// حالة البطاقات الحقيقية: المنبّه القادم، معاينة أحدث
@@ -107,7 +108,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   /// فحص التحديث التلقائي عند فتح «المزيد»: يحترم إيقاف
-  /// المستخدم واستحقاق الـ١٠ أيام داخل UpdateChecker نفسه،
+  /// المستخدم واستحقاق الشهر داخل UpdateChecker نفسه،
   /// فلا شبكة إلا عند الاستحقاق، والتنبيه شريط هادئ هنا فقط.
   Future<void> _checkForUpdate() async {
     final version = await UpdateChecker.newerVersion();
@@ -273,28 +274,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     return _digits('${at.day}/${at.month}/${at.year}');
   }
 
-  String _ageSubtitle(AppLocalizations l10n) {
-    final birth = DateTime.tryParse(_hub.profileBirthdate);
-    if (birth == null) return l10n.moreHubAgeSub;
-    final now = DateTime.now();
-    var next = DateTime(now.year, birth.month, birth.day);
-    final today = DateTime(now.year, now.month, now.day);
-    if (next.isBefore(today)) {
-      next = DateTime(now.year + 1, birth.month, birth.day);
-    }
-    final days = next.difference(today).inDays;
-    if (days == 0) return l10n.moreHubBirthdayToday;
-    return l10n.moreHubBirthdayIn(_digits('$days'));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final alarm = MoreRegistry.byId('alarm')!;
     final notes = MoreRegistry.byId('notes')!;
     final vault = MoreRegistry.byId('vault')!;
-    final age = MoreRegistry.byId('age')!;
-    final password = MoreRegistry.byId('password')!;
     final backup = MoreRegistry.byId('backup')!;
     final developer = MoreRegistry.byId('developer')!;
     final dark = ThalabPalette.isDark(context);
@@ -424,53 +409,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                         ),
                 ),
                 const SizedBox(height: 11),
-                enter(
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _MoreToolCard(
-                            key: const ValueKey('more-tool-password'),
-                            dark: dark,
-                            light: const [Color(0xFFD3EFEC), Color(0xFFA9DDD6)],
-                            darkColors: const [
-                              Color(0xFF174A46),
-                              Color(0xFF123A37),
-                            ],
-                            foreground: dark
-                                ? const Color(0xFFD8F5F0)
-                                : const Color(0xFF14524C),
-                            icon: Icons.key_rounded,
-                            title: password.titleFor(l10n),
-                            subtitle: l10n.moreHubPasswordSub,
-                            onTap: () => _openTool(password),
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: _MoreToolCard(
-                            key: const ValueKey('more-tool-age'),
-                            dark: dark,
-                            light: const [Color(0xFFFBE7C8), Color(0xFFF3D09A)],
-                            darkColors: const [
-                              Color(0xFF5C4722),
-                              Color(0xFF4A3A1A),
-                            ],
-                            foreground: dark
-                                ? const Color(0xFFFFE9C4)
-                                : const Color(0xFF6B4A16),
-                            icon: Icons.cake_rounded,
-                            title: age.titleFor(l10n),
-                            subtitle: _ageSubtitle(l10n),
-                            onTap: () => _openTool(age),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 11),
                 enter(section(l10n.moreYourApp)),
                 const SizedBox(height: 11),
                 enter(
@@ -500,6 +438,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     developerLabel: l10n.moreHubDeveloperShort,
                     shareLabel: l10n.moreHubShareShort,
                     reportLabel: l10n.moreHubReportShort,
+                    onTap: () => showAboutApp(context),
                     onDeveloper: () => _openTool(developer),
                     onShare: () => showShareAppSheet(context),
                     onReport: () => showReportProblemSheet(context),
@@ -976,6 +915,7 @@ class _AboutCard extends StatelessWidget {
     required this.developerLabel,
     required this.shareLabel,
     required this.reportLabel,
+    required this.onTap,
     required this.onDeveloper,
     required this.onShare,
     required this.onReport,
@@ -987,6 +927,7 @@ class _AboutCard extends StatelessWidget {
   final String developerLabel;
   final String shareLabel;
   final String reportLabel;
+  final VoidCallback onTap;
   final VoidCallback onDeveloper;
   final VoidCallback onShare;
   final VoidCallback onReport;
@@ -1025,96 +966,107 @@ class _AboutCard extends StatelessWidget {
       );
     }
 
-    return Container(
-      key: const ValueKey('more-about-card'),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: dark
-              ? const [Color(0xFF274A2E), Color(0xFF1D3A24)]
-              : const [Color(0xFFE6F3DF), Color(0xFFCFE8C2)],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF3D6B2A).withValues(alpha: 0.11),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: Image.asset(
-              'assets/images/onboarding/fox_wave.webp',
-              width: 48,
-              height: 48,
-              fit: BoxFit.contain,
-              cacheWidth: (48 * MediaQuery.devicePixelRatioOf(context))
-                  .ceil()
-                  .clamp(1, 256),
+    return Semantics(
+      button: true,
+      label: title,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            key: const ValueKey('more-about-card'),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: dark
+                    ? const [Color(0xFF274A2E), Color(0xFF1D3A24)]
+                    : const [Color(0xFFE6F3DF), Color(0xFFCFE8C2)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF3D6B2A).withValues(alpha: 0.11),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    height: 1.4,
+                ExcludeSemantics(
+                  child: Image.asset(
+                    'assets/images/onboarding/fox_wave.webp',
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.contain,
+                    cacheWidth: (48 * MediaQuery.devicePixelRatioOf(context))
+                        .ceil()
+                        .clamp(1, 256),
                   ),
                 ),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: foreground.withValues(alpha: 0.78),
-                    fontSize: 11.5,
-                    height: 1.5,
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: foreground,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.4,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: foreground.withValues(alpha: 0.78),
+                          fontSize: 11.5,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          act(
+                            const ValueKey('more-tool-developer'),
+                            Icons.eco_rounded,
+                            developerLabel,
+                            onDeveloper,
+                          ),
+                          act(
+                            const ValueKey('more-about-share'),
+                            Icons.share_rounded,
+                            shareLabel,
+                            onShare,
+                          ),
+                          act(
+                            const ValueKey('more-about-report'),
+                            Icons.flag_rounded,
+                            reportLabel,
+                            onReport,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    act(
-                      const ValueKey('more-tool-developer'),
-                      Icons.eco_rounded,
-                      developerLabel,
-                      onDeveloper,
-                    ),
-                    act(
-                      const ValueKey('more-about-share'),
-                      Icons.share_rounded,
-                      shareLabel,
-                      onShare,
-                    ),
-                    act(
-                      const ValueKey('more-about-report'),
-                      Icons.flag_rounded,
-                      reportLabel,
-                      onReport,
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
