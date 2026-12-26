@@ -448,10 +448,11 @@ void main() {
       expect(find.text('دفترك فاضي لسه'), findsOneWidget);
 
       await tester.tap(find.text('ورقة جديدة…'));
-      for (var i = 0; i < 10; i++) {
+      for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      // شريط الإنشاء يفتح أنواع الورقة أولًا؛ ملاحظة نصية للمحرر.
+      // شريط الإنشاء يفتح «ورقة جديدة» بأنواعها، ومنها الملاحظة النصية.
+      expect(find.text('ورقة جديدة'), findsOneWidget);
       await tester.tap(find.text('ملاحظة'));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));

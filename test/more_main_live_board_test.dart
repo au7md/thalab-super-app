@@ -64,9 +64,6 @@ void main() {
     }
     expect(find.byKey(const ValueKey('more-tool-share')), findsNothing);
     expect(find.text('دفتر الثعلب'), findsOneWidget);
-    // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
-    expect(find.byKey(const ValueKey('more-tool-age')), findsNothing);
-    expect(find.byKey(const ValueKey('more-tool-password')), findsNothing);
     expect(find.byKey(const ValueKey('more-tool-text')), findsNothing);
     expect(find.text('محلل النصوص'), findsNothing);
     // الترتيب: منبّه/ملاحظات صفًا، خزنة عريضة، نسخ ثم حول
@@ -90,6 +87,9 @@ void main() {
     expect(find.text('ملاحظات ومشاركة'), findsNothing);
     expect(find.text('حاسبة النسبة المئوية'), findsNothing);
     expect(find.text('فرق التواريخ'), findsNothing);
+    // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
+    expect(find.byKey(const ValueKey('more-tool-age')), findsNothing);
+    expect(find.byKey(const ValueKey('more-tool-password')), findsNothing);
     expect(find.text('الإعدادات'), findsNothing);
     expect(find.text('الملف الشخصي'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -300,12 +300,12 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '');
     await tester.pump(const Duration(milliseconds: 300));
 
-    // إضافة ملاحظة جديدة عبر المحرر تحفظ فعليًا.
+    // إضافة ورقة جديدة عبر «ورقة جديدة» ثم نوع الملاحظة تحفظ فعليًا.
     await tester.tap(find.text('ورقة جديدة…'));
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    // شريط الإنشاء يفتح أنواع الورقة أولًا؛ ملاحظة نصية للمحرر.
+    expect(find.text('ورقة جديدة'), findsOneWidget);
     await tester.tap(find.text('ملاحظة'));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -324,24 +324,23 @@ void main() {
       isTrue,
     );
 
-    // حذف بلا تأكيد لكن بتراجع فوري.
+    // حذف بلا تأكيد ينقل الورقة للسلة، وبتراجع فوري تعود.
     final deleteButtons = find.byIcon(Icons.delete_outline_rounded);
     await tester.ensureVisible(deleteButtons.first);
     await tester.pump(const Duration(milliseconds: 700));
     await tester.tap(deleteButtons.first);
     await tester.pump(const Duration(milliseconds: 300));
     prefs = await SharedPreferences.getInstance();
-    // الحذف في دفتر الثعلب نقل للسلة، لا حذف نهائي.
-    var decoded = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-    expect(decoded.length, 3);
-    expect(decoded.where((n) => n.trashed).length, 1);
-    await tester.pump(const Duration(milliseconds: 1000));
+    final afterDelete = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
+    expect(afterDelete.length, 3);
+    expect(afterDelete.where((n) => n.trashed), hasLength(1));
+    await tester.pump(const Duration(milliseconds: 700));
     await tester.tap(find.text('تراجع'));
     await tester.pump(const Duration(milliseconds: 300));
     prefs = await SharedPreferences.getInstance();
-    decoded = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-    expect(decoded.length, 3);
-    expect(decoded.where((n) => n.trashed), isEmpty);
+    final afterUndo = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
+    expect(afterUndo.length, 3);
+    expect(afterUndo.where((n) => n.trashed), isEmpty);
     await unmountScreen(tester);
   });
 
