@@ -1,6 +1,10 @@
 part of 'vault2_screen.dart';
 
-/// نظام الخزنة البصري الواحد — «رفّ واحد» (إعادة بناء 2026-12-20).
+/// نظام الخزنة البصري الواحد — تصور «خزنة الثعلب السرية»
+/// المعتمد من أحمد 2026-12-26: بطاقة بنفسجية بالثعلب بالمفتاح
+/// في الإعداد والرئيسية والإضافة، أدراج ملوّنة (حسابات بنفسجي،
+/// ملاحظات ليلكي، ملفات أزرق، كبسولات وردي)، صفوف في بطاقة
+/// واحدة، وزر ＋ عائم في الرئيسية.
 ///
 /// قبل هذا كانت الخزنة ثلاث لغات فوق بعضها: إعداد/رئيسية جديدة
 /// (بطاقات ملونة ٢×٢)، وقفل/أدراج/قوائم قديمة بلغة «أركان المزيد»
@@ -10,8 +14,8 @@ part of 'vault2_screen.dart';
 ///  * هيكل واحد ([_vaultShell]): شريط علوي واحد (رجوع/عنوان/حالة/
 ///    إجراءات) + جسم + شريط إجراء سفلي اختياري، في كل الحالات:
 ///    إعداد، قفل، رئيسية، درج، بحث.
-///  * رفّ أدراج واحد ([_drawerRail]) بأعداد حية يظهر في الرئيسية
-///    وداخل الدرج نفسه، فلا «شاشة داخل شاشة» ولا قفزة لغة.
+///  * بطاقات أدراج ملوّنة في الرئيسية هي التنقّل، وكل درج
+///    عنوانه وفلاتره وزر إضافته كما في التصور.
 ///  * بطاقة/صف/زر/حقل/شريحة/حالة فارغة/خطأ/تحميل واحدة للجميع،
 ///    وأوراق وحوارات بنفس الزاوية والحشوة والأزرار.
 ///  * ألوان: بنفسجي هوية الخزنة ([MoreCornerColors.vault]،
@@ -30,12 +34,23 @@ extension _Vault2DesignPart on _Vault2ScreenState {
   Color _drawerTint(BuildContext context, int tab) {
     final dark = ThalabPalette.isDark(context);
     final base = switch (tab) {
-      0 => const Color(0xFF3D6391), // حسابات: أزرق هادئ
-      1 => const Color(0xFF3F7A52), // ملاحظات: أخضر هادئ
-      2 => const Color(0xFF9A6A1C), // ملفات: ذهبي عميق
-      _ => const Color(0xFF6A4D8F), // كبسولات: بنفسجي هادئ
+      0 => const Color(0xFF5B4396), // حسابات: بنفسجي الخزنة
+      1 => const Color(0xFF8E5FB8), // ملاحظات: ليلكي
+      2 => const Color(0xFF3D6391), // ملفات: أزرق هادئ
+      _ => const Color(0xFFB45A7D), // كبسولات: وردي هادئ
     };
     return dark ? Color.lerp(base, Colors.white, 0.42)! : base;
+  }
+
+  /// لون بطاقة الدرج الممتلئة في الرئيسية (التصور المعتمد).
+  Color _drawerCardColor(BuildContext context, int tab) {
+    final dark = ThalabPalette.isDark(context);
+    return switch (tab) {
+      0 => dark ? const Color(0xFF4A3578) : const Color(0xFF5B4396),
+      1 => dark ? const Color(0xFF7A4FA3) : const Color(0xFF9B6BC7),
+      2 => dark ? const Color(0xFF33567E) : const Color(0xFF3D6391),
+      _ => dark ? const Color(0xFF9C4E6E) : const Color(0xFFB45A7D),
+    };
   }
 
   IconData _drawerIcon(int tab) => switch (tab) {
@@ -81,6 +96,9 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     VoidCallback? onBack,
     List<Widget> actions = const [],
     bool scrollBody = false,
+    String? title,
+    IconData leadingIcon = Icons.shield_outlined,
+    Widget? floatingButton,
   }) {
     final l10n = AppLocalizations.of(context);
     final content = scrollBody
@@ -94,81 +112,59 @@ extension _Vault2DesignPart on _Vault2ScreenState {
           );
     return Scaffold(
       backgroundColor: Colors.transparent, // خلفية التطبيق الموحّدة
+      floatingActionButton: floatingButton,
       body: SafeArea(
         child: Column(
           children: [
+            // شريط علوي بسيط كما في التصور: رجوع/درع في بطاقة
+            // صغيرة، العنوان وحالته، والإجراءات في الطرف.
             Padding(
-              padding: const EdgeInsets.fromLTRB(_pagePad, 12, _pagePad, 8),
-              child: Container(
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                    colors: [
-                      Color.alphaBlend(
-                        MoreCornerColors.vault.withValues(
-                          alpha: ThalabPalette.isDark(context) ? 0.42 : 0.20,
+              padding: const EdgeInsets.fromLTRB(_pagePad, 12, _pagePad, 10),
+              child: Row(
+                children: [
+                  if (onBack != null)
+                    _vaultIconButton(
+                      context,
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: l10n.commonBack,
+                      onPressed: onBack,
+                    )
+                  else
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: ThalabPalette.card(context),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: ThalabPalette.border(context),
                         ),
-                        ThalabPalette.card(context),
                       ),
-                      Color.alphaBlend(
-                        MoreCornerColors.vault.withValues(
-                          alpha: ThalabPalette.isDark(context) ? 0.18 : 0.08,
+                      child: Icon(
+                        leadingIcon,
+                        size: 21,
+                        color: moreCornerReadable(
+                          context,
+                          MoreCornerColors.vault,
                         ),
-                        ThalabPalette.card(context),
                       ),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: MoreCornerColors.vault.withValues(
-                      alpha: ThalabPalette.isDark(context) ? 0.50 : 0.32,
                     ),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    if (onBack != null) ...[
-                      _vaultIconButton(
-                        context,
-                        icon: Icons.arrow_back_rounded,
-                        tooltip: l10n.commonBack,
-                        onPressed: onBack,
-                      ),
-                      const SizedBox(width: 10),
-                    ] else ...[
-                      ExcludeSemantics(
-                        child: MoreCalmFloat(
-                          pulse: true,
-                          child: Image.asset(
-                            'assets/images/onboarding/fox_key.webp',
-                            width: 46,
-                            height: 46,
-                            fit: BoxFit.contain,
-                            cacheWidth:
-                                (46 * MediaQuery.devicePixelRatioOf(context))
-                                    .ceil()
-                                    .clamp(1, 256),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title ?? l10n.vaultTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: ThalabPalette.text(context),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.vaultTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w800,
-                              color: ThalabPalette.text(context),
-                            ),
-                          ),
+                        if (subtitle.isNotEmpty)
                           Text(
                             subtitle,
                             maxLines: 1,
@@ -178,12 +174,11 @@ extension _Vault2DesignPart on _Vault2ScreenState {
                               color: ThalabPalette.muted(context),
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
-                    for (final a in actions) ...[const SizedBox(width: 8), a],
-                  ],
-                ),
+                  ),
+                  for (final a in actions) ...[const SizedBox(width: 8), a],
+                ],
               ),
             ),
             Expanded(child: content),
@@ -195,6 +190,107 @@ extension _Vault2DesignPart on _Vault2ScreenState {
           ],
         ),
       ),
+    );
+  }
+
+  /// البطاقة البنفسجية بالثعلب بالمفتاح — توقيع التصور المعتمد
+  /// في الإعداد والرئيسية وورقة الإضافة.
+  Widget _vaultHero(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    String? pill,
+  }) {
+    final dark = ThalabPalette.isDark(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: dark
+              ? const [Color(0xFF4A3578), Color(0xFF3A2A63)]
+              : const [Color(0xFF6A4FA8), Color(0xFF533D8C)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: MoreCalmFloat(
+              pulse: true,
+              child: Image.asset(
+                'assets/images/onboarding/fox_key.webp',
+                width: 58,
+                height: 58,
+                fit: BoxFit.contain,
+                cacheWidth: (58 * MediaQuery.devicePixelRatioOf(context))
+                    .ceil()
+                    .clamp(1, 256),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.55,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+                if (pill != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      pill,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// زر ＋ العائم البنفسجي في رئيسية الخزنة (التصور المعتمد).
+  Widget _vaultFab(BuildContext context, {required VoidCallback? onPressed}) {
+    final l10n = AppLocalizations.of(context);
+    return FloatingActionButton(
+      tooltip: l10n.vaultAddToVault,
+      onPressed: onPressed,
+      backgroundColor: MoreCornerColors.vault,
+      foregroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: const Icon(Icons.add_rounded, size: 28),
     );
   }
 
@@ -449,90 +545,6 @@ extension _Vault2DesignPart on _Vault2ScreenState {
     );
   }
 
-  // ---------------------------------------------------------- الرفّ
-  /// رفّ الأدراج الأربعة: تنقّل واحد بأعداد حية، يظهر في
-  /// الرئيسية (لا درج محدد = نظرة عامة) وداخل الدرج (محدد)،
-  /// فالتنقل بين الأدراج لمسة واحدة بلا رجوع للرئيسية.
-  Widget _drawerRail(BuildContext context, {int? selected}) {
-    final l10n = AppLocalizations.of(context);
-    return Row(
-      children: [
-        for (var tab = 0; tab < 4; tab++) ...[
-          if (tab > 0) const SizedBox(width: 8),
-          Expanded(
-            child: _drawerRailCell(
-              context,
-              tab: tab,
-              name: _drawerName(l10n, tab),
-              count: _drawerCount(tab),
-              selected: selected == tab,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _drawerRailCell(
-    BuildContext context, {
-    required int tab,
-    required String name,
-    required int count,
-    required bool selected,
-  }) {
-    final tint = _drawerTint(context, tab);
-    final accent = ThalabPalette.accent(context);
-    return Material(
-      color: selected
-          ? accent.withValues(
-              alpha: ThalabPalette.isDark(context) ? 0.20 : 0.13,
-            )
-          : ThalabPalette.card(context),
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => _openDrawer(tab),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: selected ? accent : ThalabPalette.border(context),
-              width: selected ? 1.6 : 1,
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(_drawerIcon(tab), size: 21, color: tint),
-              const SizedBox(height: 4),
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: ThalabPalette.text(context),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '$count',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: selected
-                      ? ThalabPalette.accentIcon(context)
-                      : ThalabPalette.muted(context),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// فتح درج من أي مكان (رفّ/بطاقة/بحث): نفس الانتقال ونفس
   /// تصفير الفلتر، والبحث يبقى كما هو إن كان جاريًا.
   void _openDrawer(int tab) {
@@ -561,20 +573,40 @@ extension _Vault2DesignPart on _Vault2ScreenState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: ThalabPalette.accent(context).withValues(
-                  alpha: ThalabPalette.isDark(context) ? 0.16 : 0.10,
+            // الثعلب بالمفتاح في الحالة الفارغة كما في التصور،
+            // والأيقونة شارة صغيرة بجانبه لا بديل عنه.
+            Stack(
+              alignment: AlignmentDirectional.bottomEnd,
+              children: [
+                ExcludeSemantics(
+                  child: MoreCalmFloat(
+                    pulse: true,
+                    child: Image.asset(
+                      'assets/images/onboarding/fox_key.webp',
+                      width: 92,
+                      height: 92,
+                      fit: BoxFit.contain,
+                      cacheWidth: (92 * MediaQuery.devicePixelRatioOf(context))
+                          .ceil()
+                          .clamp(1, 320),
+                    ),
+                  ),
                 ),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                size: 30,
-                color: ThalabPalette.accentIcon(context),
-              ),
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: ThalabPalette.card(context),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: ThalabPalette.border(context)),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 17,
+                    color: moreCornerReadable(context, MoreCornerColors.vault),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
             Text(
@@ -598,7 +630,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 16),
-              _vaultGhostButton(
+              _vaultPrimaryButton(
                 context,
                 label: actionLabel,
                 icon: Icons.add_rounded,
@@ -743,6 +775,12 @@ extension _Vault2DesignPart on _Vault2ScreenState {
                         color: ThalabPalette.text(ctx),
                       ),
                     ),
+                  ),
+                  _vaultIconButton(
+                    ctx,
+                    icon: Icons.close_rounded,
+                    tooltip: AppLocalizations.of(ctx).commonCancel,
+                    onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
               ),

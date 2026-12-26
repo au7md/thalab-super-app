@@ -11558,4 +11558,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreNotesViewList => 'قائمة أوراق';
+
+  @override
+  String get vaultSetupHeroSub =>
+      'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها، مشفّرة على جهازك.';
+
+  @override
+  String get vaultOpenNowTitle => 'خزنتك مفتوحة الآن';
+
+  @override
+  String get vaultAddWhatTitle => 'إيه اللي هنخبيه؟';
+
+  @override
+  String get vaultAddWhatSub => 'كل حاجة بتتشفّر قبل ما تتخزن.';
+
+  @override
+  String get vaultSettingsTitle => 'إعدادات الخزنة';
+
+  @override
+  String get vaultFirstItem => 'أول عنصر في الخزنة';
+
+  @override
+  String get vaultClipboardClearsNote => 'النسخ يُمسح من الحافظة بعد 30 ثانية';
+
+  @override
+  String get vaultSelfDestructLabel => 'تدمير ذاتي';
+
+  @override
+  String get vaultTagLabel => 'الوسم';
+
+  @override
+  String get vaultDeleteFromVault => 'حذف من الخزنة';
+
+  @override
+  String get vaultNewAccount => 'حساب جديد';
+
+  @override
+  String get vaultPasswordGeneratorSub => 'كلمة قوية بضغطة واحدة';
+
+  @override
+  String get vaultNotesFilesTitle => 'ملاحظات وملفات';
 }

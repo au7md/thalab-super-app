@@ -20116,6 +20116,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قائمة أوراق'**
   String get moreNotesViewList;
+
+  /// No description provided for @vaultSetupHeroSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها، مشفّرة على جهازك.'**
+  String get vaultSetupHeroSub;
+
+  /// No description provided for @vaultOpenNowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خزنتك مفتوحة الآن'**
+  String get vaultOpenNowTitle;
+
+  /// No description provided for @vaultAddWhatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي هنخبيه؟'**
+  String get vaultAddWhatTitle;
+
+  /// No description provided for @vaultAddWhatSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل حاجة بتتشفّر قبل ما تتخزن.'**
+  String get vaultAddWhatSub;
+
+  /// No description provided for @vaultSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات الخزنة'**
+  String get vaultSettingsTitle;
+
+  /// No description provided for @vaultFirstItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول عنصر في الخزنة'**
+  String get vaultFirstItem;
+
+  /// No description provided for @vaultClipboardClearsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ يُمسح من الحافظة بعد 30 ثانية'**
+  String get vaultClipboardClearsNote;
+
+  /// No description provided for @vaultSelfDestructLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدمير ذاتي'**
+  String get vaultSelfDestructLabel;
+
+  /// No description provided for @vaultTagLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسم'**
+  String get vaultTagLabel;
+
+  /// No description provided for @vaultDeleteFromVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من الخزنة'**
+  String get vaultDeleteFromVault;
+
+  /// No description provided for @vaultNewAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب جديد'**
+  String get vaultNewAccount;
+
+  /// No description provided for @vaultPasswordGeneratorSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة قوية بضغطة واحدة'**
+  String get vaultPasswordGeneratorSub;
+
+  /// No description provided for @vaultNotesFilesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات وملفات'**
+  String get vaultNotesFilesTitle;
 }
 
 class _AppLocalizationsDelegate
